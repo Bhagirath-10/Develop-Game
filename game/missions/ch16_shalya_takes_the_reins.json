@@ -138,7 +138,7 @@
       "objectives": [
         {
           "id": "yoke",
-          "type": "collect",
+          "type": "collect", "params": {"spook_counter": "horses_scared"},
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.yoke",
             "en": "Yoke the four white horses (4).",
@@ -314,6 +314,7 @@
           "location": "loc_field_middle",
           "radius_m": 25,
           "params": {
+            "trample_counter": "own_trampled",
             "obstacles": "fleeing_crowd",
             "no_trample": true
           }
@@ -494,6 +495,7 @@
           "location": "loc_karna_tent",
           "radius_m": 15,
           "params": {
+            "jolt_counter": "hard_bumps",
             "walk_pace": true,
             "cargo": "vrishasena_body",
             "cut_to_m": 370
@@ -977,19 +979,10 @@
       "id": "perfect_wheels",
       "text": {
         "key": "m.ch16_shalya_takes_the_reins.medal.perfect_wheels",
-        "en": "Fit the wheels with no mistake.",
-        "hi": "पहिए बिना भूल के लगाओ।"
+        "en": "Yoke the four white horses without scaring them.",
+        "hi": "चारों सफ़ेद घोड़ों को डराए बिना जोतो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "wheel_mistakes",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "horses_scared", "value": 1}]}
     },
     {
       "id": "no_trample",

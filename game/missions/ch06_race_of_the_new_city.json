@@ -242,7 +242,7 @@
             "lost_flag": "ch06.ashu_won",
             "loose_wheel_unless_flag": "ch06.found_loose_pin",
             "ram_flag": "ch06.rammed_ashu",
-            "clear_win_flag": "ch06.won_clear"
+            "lead_flag": {"flag": "ch06.won_clear", "meters": 10}
           }
         },
         {

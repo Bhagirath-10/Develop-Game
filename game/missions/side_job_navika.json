@@ -128,6 +128,7 @@
           "location": "loc_ganga_far_landing",
           "radius_m": 10,
           "params": {
+            "line_m": 30,
             "vehicle": "obj_ferry_boat",
             "rowing": true,
             "current": 0.4,
@@ -641,8 +642,8 @@
       "id": "straight",
       "text": {
         "key": "m.side_job_navika.medal.straight",
-        "en": "Never drift below the landing.",
-        "hi": "धारा में बहकर घाट से नीचे कभी न जाओ।"
+        "en": "Cross the river straight to the far landing.",
+        "hi": "नदी सीधे पार करो, दूसरे घाट तक।"
       },
       "check": {
         "type": "not",

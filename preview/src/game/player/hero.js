@@ -22,6 +22,7 @@ import { FairFight } from './fair_fight.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
+import { wearRiding, swayRiding, astride } from './riding.js';
 import { Rides } from './rides.js';
 import { attachElephants } from './elephant.js';
 import { Satchel, Carry } from './satchel.js';
@@ -468,7 +469,7 @@ export class HeroControl {
   // the procedural layer over the clip (body.js)
   poseHero(dt, seat) {
     const rig = this.hero.rig, obj = this.hero.obj, ps = [];
-    if (seat) ps.push(MOVES[seat.pose]);
+    if (seat) ps.push(seat.astride < 1 ? astride(seat.astride) : MOVES[seat.pose]);
     if (this.moves.swim && !seat) { const k = (Math.sin(performance.now() / 420) + 1) / 2; ps.push(addPoses(scalePose(MOVES.swimA, k), scalePose(MOVES.swimB, 1 - k))); }
     if (this.moves.air) ps.push(MOVES.tuck);
     if (this.moves.action) ps.push(this.moves.action.kind === 'vault' ? MOVES.vault : MOVES.climb);
@@ -483,7 +484,9 @@ export class HeroControl {
     if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }
     const lp = this.patra.leaf.pose(dt); if (lp) ps.push(lp);          // the palm leaf in his hands (src/ui/patra_leaf.js)
     if (this.debugPose) { ps.length = 0; ps.push(this.debugPose); }
+    wearRiding(rig, seat && seat.saddle, seat && MOVES[seat.pose].legs);          // his long clothes over the saddle, or as they were
     if (ps.length) applyPose(rig, obj, addPoses(...ps), { blade: this.weapons.handMesh() });
+    if (seat && seat.saddle) swayRiding(rig, this.state.speed, performance.now() / 1000);
     this.weapons.orientShield(obj, this.melee.blocking);
   }
 

@@ -24,6 +24,7 @@ import { ENC_W } from './encounters_words.js';
 import { gltfLoader } from '../gltf.js';
 import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
+import { dull } from '../render/burning.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -152,7 +153,7 @@ function makePlume(kind) {
   const smoke = kind === 'smoke'; const grp = new THREE.Group(); grp.name = 'enc_plume';
   const n = 8; const sprites = [];
   for (let i = 0; i < n; i++) {
-    const m = new THREE.SpriteMaterial({ map: puffTexture(), color: smoke ? 0x4a4440 : 0xb8a07a, transparent: true, depthWrite: false, opacity: 0, fog: false });
+    const m = dull(new THREE.SpriteMaterial({ map: puffTexture(), color: smoke ? 0x4a4440 : 0xb8a07a, transparent: true, depthWrite: false, opacity: 0, fog: false }));
     const s = new THREE.Sprite(m); s.userData.p = i / n; grp.add(s); sprites.push(s);
   }
   return { grp, sprites, smoke, h: smoke ? 26 : 7, w: smoke ? 7 : 5, k: 1 };

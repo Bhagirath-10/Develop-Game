@@ -7,14 +7,15 @@
 import { groundAt } from '../render/groundlife.js';
 
 const BEDS = { wind: 0.2, leaves: 0.1, river: 0.34, town: 0.2, crickets: 0.11, cicadas: 0.045 };     // loudness of each bed at level 1
-const NIGHT = { morning: 0.2, noon: 0, afternoon: 0, evening: 0.9 };
+const NIGHT = { morning: 0.2, noon: 0, afternoon: 0, evening: 0.75, night: 1 };
 const BIRDS = {         // [name, weight] by the hour (crows head home in the evening, the koel calls most in the morning)
   morning: [['koel', 3], ['mynah', 3], ['sparrow', 3], ['crow', 2], ['peafowl', 0.6]],
   noon: [['crow', 4], ['mynah', 2], ['sparrow', 2], ['koel', 1]],
   afternoon: [['crow', 3], ['mynah', 3], ['sparrow', 2.5], ['koel', 1.5], ['peafowl', 0.3]],
   evening: [['crow', 4], ['mynah', 1.5], ['sparrow', 2], ['peafowl', 0.8]],
+  night: [['peafowl', 1]],               // (asleep: a peacock startled now and then; the owl has its own time)
 };
-const BIRD_RATE = { morning: 1, noon: 0.35, afternoon: 0.6, evening: 0.45 };
+const BIRD_RATE = { morning: 1, noon: 0.35, afternoon: 0.6, evening: 0.45, night: 0.03 };
 // props that make a sound now and then, and props that sound all the time (a fire, talk at a stall)
 const PROP_SHOTS = { well: 'well', grindstone: 'grind', mortar_pestle: 'pestle', winnowing_tray: 'winnow', cart_spoked: 'cart', cart_solid: 'cart' };
 const PROP_LOOPS = { hearth: 'fire', stall_cloth: 'chatter', stall_pottery: 'chatter', stall_vegetables: 'chatter', stall_metalware: 'chatter' };
@@ -131,7 +132,7 @@ export class Ambience {
     // birds in the trees by day
     if ((T.bird -= dt) <= 0) {
       const rate = (BIRD_RATE[e.time] ?? 0.5) * (0.35 + e.trees) * (1 - 0.5 * e.town) * (1 - 0.7 * e.high);
-      T.bird = (1.5 + Math.random() * 5) / Math.max(0.12, rate);
+      T.bird = (1.5 + Math.random() * 5) / Math.max(e.time === 'night' ? 0.05 : 0.12, rate);
       let name = pick(BIRDS[e.time] || BIRDS.afternoon);
       if (name === 'koel' && e.time !== 'morning' && Math.random() < 0.5) name = 'mynah';
       this.spot(p, cam, 14, 40, 8);

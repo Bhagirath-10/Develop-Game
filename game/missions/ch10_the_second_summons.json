@@ -591,8 +591,8 @@
                     "do": "show_hint",
                     "text": {
                     "key": "hint.ch10_the_second_summons.prayaschitta.c_share.take",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    "en": "To atone, see the old river priest.",
+                    "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
                     }
                     }],
           "then": "c_share_take"
@@ -671,8 +671,8 @@
       "id": "fast_catch",
       "text": {
         "key": "m.ch10_the_second_summons.medal.fast_catch",
-        "en": "Catch the Pandavas within 200 seconds.",
-        "hi": "200 सेकंड के भीतर पांडवों को पकड़ो।"
+        "en": "Catch the Pandavas within 280 seconds.",
+        "hi": "280 सेकंड के भीतर पांडवों को पकड़ो।"
       },
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "ford_fast"}]}
     },
@@ -687,7 +687,7 @@
     },
     {
       "id": "quick_wheel",
-      "text": { "key": "m.ch10_the_second_summons.medal.quick_wheel", "en": "Fit the wheel in under a minute.", "hi": "एक मिनट से कम में पहिया लगाओ।" },
+      "text": { "key": "m.ch10_the_second_summons.medal.quick_wheel", "en": "Fit the wheel in under 45 seconds.", "hi": "45 सेकंड से कम में पहिया लगाओ।" },
       "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "wheel_fast" }] }
     }
   ],

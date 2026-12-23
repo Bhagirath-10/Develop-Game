@@ -104,7 +104,7 @@
           "location": "loc_sabha_hall_door",
           "radius_m": 8,
           "time_limit_s": 120,
-          "params": {"breach_counter": "breaches", "nonlethal": true, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
+          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
         }
       ],
       "next": "the_brothers"
@@ -940,10 +940,10 @@
       "id": "no_breach",
       "text": {
         "key": "m.ch10_the_doorkeeper.medal.no_breach",
-        "en": "Hold the crowd without a single person getting through.",
-        "hi": "बिना एक भी व्यक्ति के अंदर गए भीड़ को रोको।"
+        "en": "Hold the crowd; never step away from the door.",
+        "hi": "भीड़ रोको; द्वार से कभी न हटो।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "breaches", "value": 1}]}
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "door_left", "value": 1}]}
     },
     {
       "id": "gentle",

@@ -741,6 +741,7 @@
     }
   ],
   "fail_tips": {
+    "forgot": { "key": "m.side_re_wounded_traveller.tip.forgot", "en": "Say the lines in the order you heard.", "hi": "सुने हुए क्रम में बोलो।" },
     "courier_killed": {
       "key": "m.side_re_wounded_traveller.tip.courier_killed",
       "en": "Stand over him; strike whoever comes.",

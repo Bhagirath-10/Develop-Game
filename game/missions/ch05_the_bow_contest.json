@@ -1107,19 +1107,10 @@
       "id": "gentle_hands",
       "text": {
         "key": "m.ch05_the_bow_contest.medal.gentle_hands",
-        "en": "Hold the crowd without anyone falling.",
-        "hi": "बिना किसी को गिराए भीड़ को रोको।"
+        "en": "Hold the crowd without striking anyone.",
+        "hi": "किसी को मारे बिना भीड़ रोको।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch05.crowd_fell",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch05.struck_crowd", "equals": true}]}
     },
     {
       "id": "pulled_out",
