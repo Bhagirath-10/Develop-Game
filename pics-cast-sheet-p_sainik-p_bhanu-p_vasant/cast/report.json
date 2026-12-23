@@ -1,0 +1,29 @@
+{
+ "started": "2026-12-23T16:47:21.725Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "p_bhanu, p_sainik, p_vasanti: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/front_1_01.png",
+   "note": "p_bhanu, p_sainik, p_vasanti"
+  },
+  {
+   "file": "out/cast/behind_1_01.png",
+   "note": "p_bhanu, p_sainik, p_vasanti"
+  },
+  {
+   "file": "out/cast/seated_1_01.png",
+   "note": "p_bhanu, p_sainik, p_vasanti"
+  }
+ ]
+}
