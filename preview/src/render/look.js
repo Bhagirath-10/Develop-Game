@@ -293,8 +293,8 @@ export class Look {
       const S = T.sunShadow, sh = this.sun.shadow;
       this.sun.castShadow = true;
       if (sh.map) { sh.map.dispose(); sh.map = null; }
-      sh.mapSize.set(S.map, S.map); sh.bias = -0.0004; sh.normalBias = 0.03; sh.radius = 1;
-      Object.assign(sh.camera, { left: -S.box, right: S.box, top: S.box, bottom: -S.box, near: 1, far: 600 }); sh.camera.updateProjectionMatrix();
+      sh.mapSize.set(S.map, S.map); sh.normalBias = 0.03; sh.radius = 1;
+      Object.assign(sh.camera, { left: -S.box, right: S.box, top: S.box, bottom: -S.box, near: 1, far: 600 }); sh.camera.updateProjectionMatrix(); fitBias(sh);
     } else if (this.shadowsOn) {
       this.csm = new CSM({
         camera: this.camera, parent: this.scene, cascades: T.cascades, maxFar: T.shadowFar, mode: 'practical',
@@ -303,7 +303,7 @@ export class Look {
       });
       this.csm.fade = true;
       this.csm.lights.forEach((l, i) => {
-        l.shadow.bias = -0.00012 * (i + 1); l.shadow.normalBias = 0.025 * (1 + i * 1.5); l.shadow.radius = 2;
+        fitBias(l.shadow); l.shadow.normalBias = 0.025 * (1 + i * 1.5); l.shadow.radius = 2;
         l.name = 'sun_cascade_' + i;
       });
       this.csmId = (this.csmId || 0) + 1;
@@ -373,7 +373,7 @@ export class Look {
     if (this.T.sunShadow && this.shadowCleared) {
       const S = this.T.sunShadow, sh = this.sun.shadow;
       this.shadowCleared = false;
-      Object.assign(sh.camera, { left: -S.box, right: S.box, top: S.box, bottom: -S.box, near: 1, far: 600 }); sh.camera.updateProjectionMatrix();
+      Object.assign(sh.camera, { left: -S.box, right: S.box, top: S.box, bottom: -S.box, near: 1, far: 600 }); sh.camera.updateProjectionMatrix(); fitBias(sh);
     }
     this.renderer.shadowMap.needsUpdate = true;
     this.resize();
@@ -541,9 +541,9 @@ export class Look {
       return;
     }
     if (this.csm) {
-      if (this.fovSeen !== cam.fov || this.aspectSeen !== cam.aspect) { this.fovSeen = cam.fov; this.aspectSeen = cam.aspect; this.csm.updateFrustums(); }
+      if (this.fovSeen !== cam.fov || this.aspectSeen !== cam.aspect) { this.fovSeen = cam.fov; this.aspectSeen = cam.aspect; this.csm.updateFrustums(); for (const l of this.csm.lights) fitBias(l.shadow); }
       this.csm.maxFar = this.overview ? 1600 : this.T.shadowFar;
-      if (this.maxFarSeen !== this.csm.maxFar) { this.maxFarSeen = this.csm.maxFar; this.csm.updateFrustums(); }
+      if (this.maxFarSeen !== this.csm.maxFar) { this.maxFarSeen = this.csm.maxFar; this.csm.updateFrustums(); for (const l of this.csm.lights) fitBias(l.shadow); }
       cam.updateMatrixWorld();
       this.csm.update();
       // the low tier draws the shadow maps every other frame (the maps keep the light's matrix they were drawn with)
@@ -583,5 +583,8 @@ export class Look {
     if (this.frameNo % (S.every || 1) === 0) this.renderer.shadowMap.needsUpdate = true;
   }
 }
+// The shadow bias of a sun light: a little more than one point of its map, in metres along the ray.  As one number for
+// every map it was 17 to 24 cm: the shadow of a man began that far from his feet, and he seemed to float.
+function fitBias(sh) { const c = sh.camera; sh.bias = -1.2 * ((c.right - c.left) / sh.mapSize.x) / (c.far - c.near); }
 const _sc = new THREE.Color();
 const _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sp = new THREE.Vector3();
