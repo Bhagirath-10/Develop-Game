@@ -219,7 +219,20 @@ function* tileMapSteps(e) {
   // trees: leaves lie under the crowns
   const trees = (e.place.trees || []).map((t) => ({ x: t.pos[0], y: t.pos[1], r: 2.2 + 3.0 * (t.size || 1) }))
     .concat(e.place.dressTrees || []);
-  e.groundLife = { mask, N, H, n, step, trees };
+  e.groundLife = { mask, N, H, n, step, trees }; coverFloors(e);
+}
+// The floors laid on the ground of the town after its tile was built (the rooms of the story, src/game/scene_places.js):
+// nothing grows through them.  list: { at: km, c, s: its turn, w, d: half its size in metres }
+let floors = [], floorsAt = 0;
+export function setFloors(world, list) { floors = list; floorsAt++; for (const e of world.tiles.values()) if (e.groundLife) coverFloors(e); }
+function coverFloors(e) {
+  const { mask, N } = e.groundLife;
+  for (const f of floors) {
+    const cx = (f.at.x - e.tile.x) * 1000, cy = (f.at.y - e.tile.y) * 1000, r = Math.hypot(f.w, f.d) + 1; if (cx < -r || cy < -r || cx > N + r || cy > N + r) continue;
+    for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(N - 1, cy + r); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(N - 1, cx + r); x++) {
+      const a = x + 0.5 - cx, b = cy - y - 0.5; if (Math.abs(a * f.c - b * f.s) < f.w + 0.5 && Math.abs(b * f.c + a * f.s) < f.d + 0.5) mask[y * N + x] = 2;
+    }
+  }
 }
 function heightIn(m, x, y) {          // tile-local metres east / north
   const fx = Math.min(m.n - 1.001, Math.max(0, x / m.step)), fy = Math.min(m.n - 1.001, Math.max(0, y / m.step));
@@ -338,8 +351,8 @@ export class GroundLife {
     this.puffMat.uniforms.px.value = (camera && camera.userData.pxScale) || 1;
     this.updatePuffs(dt);
     if (this.s.off) return;
-    if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.originSeen === `${world.origin.x},${world.origin.y}`) return;
-    this.at = centre.clone(); this.originSeen = `${world.origin.x},${world.origin.y}`;
+    if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.floorsSeen === floorsAt && this.originSeen === `${world.origin.x},${world.origin.y}`) return;
+    this.at = centre.clone(); this.floorsSeen = floorsAt; this.originSeen = `${world.origin.x},${world.origin.y}`;
     this.place(world, centre);
   }
 

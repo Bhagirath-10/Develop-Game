@@ -13,7 +13,7 @@ import { part } from './prop_plain.js';
 import { C, hip } from './scene_places.js';
 import { PLANS } from './scene_rooms_plan.js';
 
-const PI = Math.PI, K = { lac: 0x9a3f28, lime: 0xd9ccb2, soot: 0x6e5a48, earth: 0x8a6446, dye: 0x6a241b, brown: 0x6b4a38, plum: 0x6a3550, green: 0x4f6b3a, bronze: 0xa9793a, ceiling: 0x4a3524 };
+const PI = Math.PI, K = { lac: 0x9a3f28, lime: 0xd9ccb2, soot: 0x6e5a48, earth: 0x8a6446, dye: 0x6a241b, brown: 0x6b4a38, plum: 0x6a3550, green: 0x4f6b3a, bronze: 0xa9793a, ceiling: 0x9c7a56 };
 const line = (a, b, step) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); };
 
 // the shade of a room, painted on everything inside it: o.w, o.d, o.H; lit: [x, z] of each lamp and hearth
@@ -84,11 +84,13 @@ function shell(T, o) {
 const block = (T, x, z, w, d) => { for (const a of line(-w / 2 + 0.3, w / 2 - 0.3, 0.6)) for (const b of line(-d / 2 + 0.3, d / 2 - 0.3, 0.6)) T.solids.push([x + a, z + b, 0.42]); };
 const pot = (T, x, z, k = 1, c = C.clay, y = 0) => { part(T.P, new THREE.LatheGeometry([[0, 0], [0.22, 0.02], [0.4, 0.34], [0.36, 0.6], [0.18, 0.76], [0.25, 0.86]].map(([r, h]) => new THREE.Vector2(r * k, h * k)), 10), c, x, y, z); };
 const bolster = (T, x, z, len, c, ry = 0, y = 0.02) => part(T.P, new THREE.CapsuleGeometry(0.17, len, 3, 7), c, x, y + 0.17, z, PI / 2, 0, PI / 2 + ry);
+// what the camera stays outside of (never drawn): the canopies, between whose posts it would hang
+const veil = (T, x, z, w, h, d) => part(T.veils || (T.veils = []), new THREE.BoxGeometry(w, h, d), C.linen, x, h / 2, z);
 // a low bed or couch: turned gold feet, a frame, a mattress, a bolster at its head; canopy: four posts and a cloth
 function couch(T, x, z, { w = 2.2, d = 1.25, c = C.red, trim = C.gold, h = 0.34, canopy = null } = {}) {
   for (const a of [-1, 1]) for (const b of [-1, 1]) part(T.P, new THREE.CylinderGeometry(0.06, 0.1, h, 6), trim, x + a * (w / 2 - 0.12), h / 2, z + b * (d / 2 - 0.12));
   T.box(C.wood, w, 0.12, d, x, h - 0.04, z); T.box(c, w - 0.08, 0.16, d - 0.08, x, h + 0.08, z); T.box(trim, w - 0.06, 0.05, d - 0.06, x, h + 0.1, z); bolster(T, x - w / 2 + 0.3, z, d - 0.6, trim, PI / 2, h + 0.22);
-  if (canopy) { for (const a of [-1, 1]) for (const b of [-1, 1]) T.stick(trim, [x + a * w / 2, 0, z + b * d / 2], [x + a * w / 2, 2.5, z + b * d / 2], 0.045, 0.035, 6); T.box(canopy, w + 0.2, 0.09, d + 0.2, x, 2.5, z); for (const b of [-1, 1]) T.hang(canopy, w + 0.2, 0.34, x, 2.52, z + b * (d / 2 + 0.1), 0, 6); T.hang(canopy, 0.55, 2.3, x - w / 2 + 0.3, 2.5, z + d / 2 + 0.05, 0, 3); }
+  if (canopy) { for (const a of [-1, 1]) for (const b of [-1, 1]) T.stick(trim, [x + a * w / 2, 0, z + b * d / 2], [x + a * w / 2, 2.5, z + b * d / 2], 0.045, 0.035, 6); T.box(canopy, w + 0.2, 0.09, d + 0.2, x, 2.5, z); for (const b of [-1, 1]) T.hang(canopy, w + 0.2, 0.34, x, 2.52, z + b * (d / 2 + 0.1), 0, 6); T.hang(canopy, 0.55, 2.3, x - w / 2 + 0.3, 2.5, z + d / 2 + 0.05, 0, 3); veil(T, x, z, w + 0.4, 2.6, d + 0.4); }
   block(T, x, z, w, d);
 }
 // the high seat: three steps, a wide seat with a back, a canopy on four posts (s: 1 the Kurus', less for a smaller court)
@@ -98,6 +100,7 @@ export function throne(T, z, { s = 1, H = 4.1, red = C.red, gold = C.gold, base 
   for (const a of [-1, 1]) for (const b of [0, 1]) part(T.P, new THREE.CylinderGeometry(0.1, 0.15, 0.5, 7), gold, a * 1.05, 0.9, z + 0.35 - b * 1.1);
   for (const a of [-1, 1]) { part(T.P, new THREE.SphereGeometry(0.16, 8, 6), gold, a * 1.2, 2.85, z - 0.85); for (const b of [-1, 1]) T.stick(gold, [a * 1.95 * s, 0.6, z + b * 1.35 * s], [a * 1.95 * s, H, z + b * 1.35 * s], 0.055, 0.05, 7); }
   T.box(red, 4.4 * s, 0.12, 3.2 * s, 0, H, z); for (const b of [-1, 1]) T.hang(gold, 4.4 * s, 0.42, 0, H + 0.02, z + b * 1.6 * s, 0, 8);
+  veil(T, 0, z, 4.6 * s, H + 0.12, 3.4 * s);
   for (let r = -3.2 * s; r <= 3.2 * s + 0.01; r += 1.1 * s) T.solids.push([r, z + 1.6 * s, 0.8 * s], [r, z - 1.4 * s, 0.8 * s]); T.solids.push([-3 * s, z, 0.8 * s], [3 * s, z, 0.8 * s]);
 }
 // what makes a hall a court: rows of painted pillars, the high seat, cloths on the walls, carpets, the mats and bolsters of the elders on

@@ -15,6 +15,7 @@ import { makeChariot } from './player/mount.js';
 import { onlookers, beasts } from './onlookers.js';
 import { SHAPES, part, plainMat } from './prop_plain.js';
 import { flameTexture } from '../render/flame.js';
+import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
 import { SETS_MID } from './scene_places_mid.js';          // chapters 4 to 6
 import { rooms } from './scene_rooms.js';
@@ -420,7 +421,7 @@ export class ScenePlaces {
       const box = ([x, z, hw, hd], door) => ({ x: x * c + z * s, y: x * s - z * c, hw, hd, rot: a, ...(door ? { door } : {}) });
       out.push({ id: 'room_' + l.id, x: at.x, y: at.y, size: 0, walled: false, L: { solids: [...P.walls.map((b) => box(b)), box(P.door, true)], R: P.R } });
     }
-    if (all) this.planned = key; this.yards = yards; w.rooms = out; w.roomsAt = (w.roomsAt || 0) + 1;
+    if (all) this.planned = key; this.yards = yards; setFloors(w, yards); w.rooms = out; w.roomsAt = (w.roomsAt || 0) + 1;
   }
   // a cart, a chariot, a horse that a mission puts at a place with a room of ours stands before its door, not between the beds
   yard(p, model) {
@@ -436,7 +437,7 @@ export class ScenePlaces {
     if (S.level) { const F = S.floor; let hi = 0, lo = 0; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const h = T.y(F.x + (i / 12 - 0.5) * F.w, F.z + (j / 12 - 0.5) * F.d); hi = Math.max(hi, h); lo = Math.min(lo, h); } hi = Math.min(1.2, hi) + 0.08; o.y += hi; T.low = lo - hi; T.y = () => 0; }          // (a room: its floor level, over the highest ground under it)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
-    group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); if (T.caps) { const m = new THREE.Mesh(mergeGeometries(T.caps, false), plainMat); m.name = 'set_cap'; m.visible = false; group.add(m); } g.root.add(group);
+    group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); for (const [P, name] of [[T.caps, 'set_cap'], [T.veils, 'set_veil']]) if (P) { const m = new THREE.Mesh(mergeGeometries(P, false), plainMat); m.name = name; m.visible = false; group.add(m); } g.root.add(group);
     const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
@@ -446,7 +447,7 @@ export class ScenePlaces {
       const [a, b] = at2(x, z); if (!e) { L.solids.push({ x: o.x + a, z: o.z + b, r }); continue; }
       for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
     }
-    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = null;
+    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = null;
   }
   tilesRound(at) { const out = []; for (const e of this.g.world.tiles.values()) if (e.place && at.x > e.tile.x - 0.06 && at.x < e.tile.x + 1.06 && at.y > e.tile.y - 0.06 && at.y < e.tile.y + 1.06) out.push(e); return out; }
   // those who watch: only while the place is open and he is near
@@ -471,7 +472,7 @@ export class ScenePlaces {
   // the town's cattle and dogs stay out of a set (x, z in the scene)
   grazing(x, z) { for (const L of this.live.values()) if (L.state !== 'old') { const c = this.g.sceneOf(L.group.position); if ((c.x - x) ** 2 + (c.z - z) ** 2 < L.r * L.r) return true; } return false; }
   // walls and roofs the follow camera keeps on the hero's side of (main.js)
-  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|set_cap)$/.test(m.name)) this.blockers.push(m); for (const p of this.g.props.values()) if (p.look && p.look.userData.walls) this.blockers.push(...p.look.userData.walls); }
+  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|set_cap|set_veil)$/.test(m.name)) this.blockers.push(m); for (const p of this.g.props.values()) if (p.look && p.look.userData.walls) this.blockers.push(...p.look.userData.walls); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
 }
 let flameMat = null;
