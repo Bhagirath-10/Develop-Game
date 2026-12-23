@@ -12,7 +12,7 @@
   @font-face { font-family: "Tiro Devanagari Hindi"; src: url(fonts/tiro-devanagari-hindi.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap;
                unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09; }
   :root { --ink: #f4ead6; --dim: #c9b896; --panel: rgba(28, 20, 12, 0.72); --gold: #d9a441; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9c4c9; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14100b; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
   canvas#view { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
   canvas#view:active { cursor: grabbing; }
   .panel { position: fixed; background: var(--panel); border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 6px; padding: 8px 10px; pointer-events: none; }
@@ -122,8 +122,6 @@
   .g-screen .medals li.got { color: #fff; } .g-screen .medals li.got i { background: var(--gold); border-color: #fff3cf; box-shadow: 0 0 8px var(--gold); }
   .g-screen .rewards { display: grid; grid-template-columns: auto auto; gap: 3px 22px; justify-content: center; text-align: left; font-size: 15px; }
   .g-screen .rewards div { display: contents; } .g-screen .rewards span { color: var(--dim); } .g-screen .rewards b { color: #fff; font-weight: 600; }
-  .g-screen .unlocks { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
-  .g-screen .unlocks span { font-size: 12px; padding: 2px 8px; border: 1px solid rgba(217,164,65,0.5); border-radius: 10px; color: #f1d9a0; }
   .g-screen .btns { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
   .g-screen small { display: block; margin-top: 10px; color: var(--dim); }
   .g-btn { font: 600 15px/1 inherit; padding: 11px 20px; border-radius: 4px; border: 1px solid var(--gold); background: rgba(28, 20, 12, 0.9); color: var(--ink); cursor: pointer; }
@@ -345,7 +343,7 @@
   .sv-txt { padding: 9px 12px 11px; display: flex; flex-direction: column; gap: 2px; }
   .sv-txt b { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--u-gold); }
   .ui-layer.hi .sv-txt b { letter-spacing: 0.02em; }
-  .sv-txt span { font-size: 14px; color: #fff6e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sv-txt span { font-size: 14px; line-height: 1.3; color: #fff6e0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .sv-txt span.e { color: var(--u-mute); font-style: italic; }
   .sv-txt small { font-size: 11.5px; color: var(--u-dim); }
 
@@ -388,7 +386,8 @@
   .jr-chh:hover { background: rgba(224, 173, 79, 0.07); }
   .jr-chh.focus { background: rgba(224, 173, 79, 0.16); box-shadow: inset 3px 0 0 var(--u-gold2); }
   .jr-list { display: none; list-style: none; margin: 0; padding: 2px 0 10px 42px; }
-  .jr-chap.open .jr-list { display: block; }
+  .jr-chap.open .jr-list, .jr-closing .jr-list { display: block; }
+  .jr-closing .jr-list { padding-left: 14px; }
   .jr-list li { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; font-size: 13px; color: var(--u-dim); }
   .jr-list li i { flex: none; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--u-mute); }
   .jr-list li span { flex: 1; }
@@ -482,7 +481,7 @@
 
   /* ---- phones (landscape about 860 x 360) and other touch screens */
   @media (max-width: 640px), (pointer: coarse) {
-    .ui-pausebtn { display: flex; position: fixed; left: var(--hm-l, 10px); top: var(--hm-t, 10px); z-index: 4; width: calc(44px * var(--touch-scale)); height: calc(44px * var(--touch-scale)); gap: 6px; align-items: center; justify-content: center;
+    .ui-pausebtn { display: flex; position: fixed; left: var(--hm-l, 10px); top: var(--hm-t, 10px); z-index: 4; width: max(48px, calc(48px * var(--touch-scale))); height: max(48px, calc(48px * var(--touch-scale))); gap: 6px; align-items: center; justify-content: center;
                    border-radius: 50%; border: 1px solid var(--u-gold); background: rgba(28, 20, 12, 0.72); opacity: max(var(--touch-op), 0.5); padding: 0; cursor: pointer; }
     .ui-pausebtn i { display: block; width: 4px; height: 15px; border-radius: 1px; background: var(--u-ink); }
     #minimap { width: calc(110px * var(--hud)); height: calc(110px * var(--hud)); }
@@ -521,6 +520,7 @@
     .ls-mark { margin-bottom: 16px; } .ls-mark .wheel { width: 44px; height: 44px; margin-bottom: 10px; } .ls-mark b { font-size: 26px; }
     .ls-tip { bottom: 6vh; } .ls-tip span { font-size: 14px; }
     .in-place small { font-size: 13px; } .in-place b { font-size: 28px; } .in-place { top: calc(10vh + 3vh); }
+    .in-skip { bottom: auto; top: calc(10vh + 2vh); }      /* (beside the line there is no room for it) */
     .in-sub { bottom: calc(10vh + 2vh); width: min(760px, 80vw); } .in-sub span { font-size: calc(var(--sub-size) - 3px); line-height: 1.4; }
     .md-box p { font-size: 14px; }
   }
@@ -573,7 +573,8 @@
   .g-next { display: none; align-items: center; gap: 8px; font-size: 15px; color: #fff; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0,0,0,0.8); }
   .g-next.on { display: flex; }
   .g-next i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; background: #e3a72f; color: #1b140d; font: 700 13px/1 system-ui; font-style: normal; border: 2px solid #1b140d; text-shadow: none; }
-  .g-next .d { color: #f3d08a; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }      /* "· 1.2 km" never split over two lines */
+  .g-next .d { color: #f3d08a; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }      /* "1.2 km" never split over two lines */
+  .g-next .t { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .g-next em { font-style: normal; }
   #game-ui.cine .g-next, body:has(.g-objective.on) .g-next { display: none; }
   .g-teaser { position: fixed; left: 16px; top: 34%; width: min(380px, 42vw); padding: 12px 16px 12px 16px; background: linear-gradient(90deg, rgba(14, 10, 6, 0.92), rgba(14, 10, 6, 0.75)); border-left: 3px solid #e3a72f;
               opacity: 0; transform: translateX(-24px); transition: opacity 0.5s, transform 0.5s; pointer-events: none; zoom: var(--hud); }
@@ -586,6 +587,9 @@
   #game-ui.cine .g-teaser { opacity: 0; }
   .g-chapter { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; opacity: 0; pointer-events: none; width: min(720px, 90vw); }
   .g-chapter.on { animation: gchap 7s forwards; }
+  /* a soft dark ground behind it (gold on bright sand could not be read), and the Next line under the top row waits */
+  .g-chapter::before { content: ""; position: absolute; inset: -34px -60px; z-index: -1; background: radial-gradient(closest-side, rgba(10, 6, 3, 0.62), rgba(10, 6, 3, 0.4) 55%, rgba(10, 6, 3, 0)); }
+  body:has(#game-ui .g-chapter.on) #game-ui .g-next { display: none; }
   .g-chapter small { font-size: 14px; letter-spacing: 0.4em; text-transform: uppercase; color: #e3a72f; text-shadow: 0 1px 6px #000; }
   .g-chapter h1 { margin: 8px 0 0; font: 600 52px/1.05 var(--serif); color: #fff; text-shadow: 0 3px 18px #000; }
   .g-chapter h2 { margin: 4px 0 0; font: 400 24px/1.2 "Tiro Devanagari Hindi", "Noto Sans Devanagari", serif; color: #f1d9a0; text-shadow: 0 2px 8px #000; }
@@ -658,7 +662,6 @@
   .pth-none { color: var(--u-mute); font: italic 15px/1.4 var(--disp); }
   .pth-outs { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 24px; }
   .pth-outs li { break-inside: avoid; padding: 3px 0; font-size: 13px; color: var(--u-dim); } .pth-outs li b { font-weight: 500; color: #efe3c8; }
-  .p-tab.path { color: var(--u-gold2); }
   /* the ending: cards over the slow flight, then the credits */
   .ui-ending { position: absolute; inset: 0; animation: ufade 1.2s; }
   .en-bars i { position: absolute; left: 0; right: 0; height: 10vh; background: #000; } .en-bars i:first-child { top: 0; } .en-bars i:last-child { bottom: 0; }
@@ -740,6 +743,15 @@
   #game-ui .g-objective, #game-ui .g-next { font-size: var(--hud-fs-l); line-height: 1.3; text-align: center; color: #fff; text-shadow: var(--hud-shadow); }
   #game-ui .g-objective .t::before { width: 8px; height: 8px; margin-right: 8px; background: var(--hud-gold); }
   #game-ui .g-objective .d, #game-ui .g-next .d { color: var(--hud-gold); }
+  #game-ui .g-next { max-width: max(100%, min(300px, 47vw)); }      /* (a phone's size with a mouse: the column is only 84 px) */
+  /* on a phone the name of the next mission shows for 7 s, then the letter and the distance stay (the "clues" guidance
+     hides the distance, so there the name stays) */
+  @media (max-height: 500px) {
+    #game-ui .g-next em { display: none; }
+    #game-ui .g-next { padding: 2px 8px 2px 3px; border-radius: var(--hud-r); background: var(--hud-bg2); }
+    body:not([data-guidance="clues"]) #game-ui .g-next .t { animation: gnextname 7s forwards; }
+  }
+  @keyframes gnextname { 0%, 94% { max-width: 300px; margin-right: 0; opacity: 1; } 100% { max-width: 0; margin-right: -8px; opacity: 0; } }
   #game-ui .g-next i { width: 18px; height: 18px; font-size: 12px; border-width: 1.5px; }
   #game-ui .g-top > .g-hint { display: none; opacity: 1; padding: 5px 12px; background: var(--hud-bg2); border: 0; border-radius: var(--hud-r); font-size: var(--hud-fs); line-height: 1.35; text-align: center; }
   #game-ui .g-top > .g-hint.on { display: block; animation: gfade 0.3s; }
@@ -808,7 +820,9 @@
   }
   /* touch: the subtitles between the stick and the action cluster; the mission prompt is the context button */
   body.hero-touch #game-ui .g-bottom { left: var(--zone-l, 20%); right: var(--zone-r, 30%); width: auto; transform: none; bottom: calc(8px + var(--sa-b, 0px)); }
-  body.hero-touch.hc-menu #game-ui .g-bottom { right: calc(var(--talk-w, 280px) + 20px); }
+  /* (the menu is 292 px wide where --talk-w is 260: a long line lay 28 px under it on a 640 px phone; the stick is away
+     while the menu is open, so the line has the whole left side) */
+  body.hero-touch.hc-menu #game-ui .g-bottom { left: calc(12px + var(--sa-l, 0px)); right: calc(max(var(--talk-w, 280px), 292px) + var(--sa-r, 0px) + 28px); }
   body.hero-touch #game-ui.cine .g-bottom { left: 8%; right: 8%; bottom: 10.5vh; }
   body.hero-touch #game-ui .g-prompt { display: none !important; }
   body.hero-touch #game-ui .g-choice { min-height: 44px; padding: 8px 14px; font-size: 14px; }
@@ -819,6 +833,53 @@
   body.hero-touch .hc-talk { right: var(--hm-r, 10px); bottom: var(--hm-b, 10px); top: auto; transform: none; width: var(--talk-w, 280px); max-height: calc(100vh - var(--rcol-b, 160px) - 20px); }
   body.hero-touch .hc-talk.on { grid-template-columns: 1fr 1fr; }
   body.hero-touch .hc-talk .hc-row { font-size: 13px; padding: 4px 8px; line-height: 1.15; }
+
+  /* ---- the menus on a phone: inside the safe area, rows a thumb can hit, a sign where a list goes on (more.js) */
+  .ui-panel { padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
+  .set-note { bottom: var(--safe-b); }
+  .ch-endings { right: calc(max(20px, 4vw) + var(--safe-r)); margin-top: var(--safe-t); }
+  .mm-col, .pz-col, .mm-foot { left: calc(max(28px, 7vw) + var(--safe-l)); }
+  .mm-col, .pz-col { padding-top: var(--safe-t); padding-bottom: var(--safe-b); }
+  .mm-foot { bottom: calc(16px + var(--safe-b)); }
+  .pz-info { right: calc(max(24px, 5vw) + var(--safe-r)); bottom: calc(max(28px, 8vh) + var(--safe-b)); }
+  .ui-layer .pf-chip { min-height: 44px; right: calc(max(16px, 3vw) + var(--safe-r)); top: calc(14px + var(--safe-t)); }
+  .ui-layer .pf-who, .ui-modal { padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
+  .ui-saving { left: calc(22px + var(--safe-l)); bottom: calc(20px + var(--safe-b)); }
+  .in-place { left: max(7vw, calc(var(--safe-l) + 14px)); } .in-skip { right: max(4vw, calc(var(--safe-r) + 14px)); }
+  .ui-hints { padding-right: calc(max(20px, 4vw) + var(--safe-r)); padding-left: calc(max(20px, 4vw) + var(--safe-l)); padding-bottom: calc(12px + var(--safe-b)); }
+  .u-more.more-dn { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, 0.25)); mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, 0.25)); }
+  .u-more.more-up { -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 26px); mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 26px); }
+  .u-more.more-up.more-dn { -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 26px, #000 calc(100% - 34px), rgba(0, 0, 0, 0.25)); mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 26px, #000 calc(100% - 34px), rgba(0, 0, 0, 0.25)); }
+  .u-more-dn { position: sticky; bottom: calc(6px - var(--more-pb, 0px)); align-self: center; justify-self: center; flex: none; display: none; width: 0; height: 0; margin: 0 0 0 50%; grid-column: 1 / -1; pointer-events: none; z-index: 2; }
+  .mm-list > .u-more-dn, .pz-list > .u-more-dn, .p-body.set > .u-more-dn, .p-body.jy > .u-more-dn, .p-body.cr > .u-more-dn { margin: 0; } .p-body.cr > .u-more-dn { align-self: flex-end; }
+  .u-more-dn::after { content: ""; position: absolute; left: -6px; bottom: 6px; width: 12px; height: 12px; border: solid var(--u-gold2); border-width: 0 3px 3px 0; transform: rotate(45deg); filter: drop-shadow(0 0 3px #000); }
+  .more-dn > .u-more-dn { display: block; }
+  @media (max-height: 500px) {
+    .mm-col, .pz-col, .mm-foot { left: calc(max(20px, 5vw) + var(--safe-l)); }
+    .mm-col, .pz-col { padding-top: calc(8px + var(--safe-t)); padding-bottom: calc(6px + var(--safe-b)); }
+    .mm-list, .pz-list { min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+    .mm-list::-webkit-scrollbar, .pz-list::-webkit-scrollbar { display: none; }
+    .mm-item, .pz-list .mm-item { flex: none; min-height: 44px; display: flex; flex-direction: column; justify-content: center; } .mm-item::before { left: 0; }
+    .mm-foot { display: none; }                          /* (the title says it) */
+    .mm-note { position: fixed; right: calc(16px + var(--safe-r)); bottom: calc(10px + var(--safe-b)); margin: 0; }
+    .pz-info { right: calc(14px + var(--safe-r)); bottom: calc(14px + var(--safe-b)); }
+    .p-back, .set-ctl .arr.wide, .p-body .ui-btn, .md-btns .ui-btn { min-height: 44px; } .p-head { height: 50px; } .p-back { min-width: 64px; }
+    .set-row, .ch-item, .mp-item, .jr-chh { min-height: 44px; }
+    .set-ctl .arr { width: 40px; height: 40px; } .set-ctl input[type=range] { height: 40px; }
+    .ui-title .t-name { font-size: clamp(34px, 8vw, 64px); }
+  }
+  @media (max-width: 720px) {
+    .ui-layer .ui-title.t-has-save .t-name { font-size: 5.6vw; } .ui-layer .pf-chip span { max-width: 5.5em; }
+  }
+  /* the chapters on a small phone held sideways: the list and the chapter side by side, as on a wider one */
+  @media (min-width: 480px) and (max-width: 640px) { .p-body.ch { grid-template-columns: 210px 1fr; gap: 0 16px; overflow: hidden; } }
+  .ch-list { padding-bottom: 12px; }
+
+  /* the goal of the moment and its metres on a dark plate: white and gold on a white sky or in its own beam of light
+     could not be read (and with a rim, for fire and night) */
+  @media (min-height: 501px) { #game-ui .g-next.on { padding: 3px 12px 4px 6px; border-radius: var(--hud-r); background: rgba(14, 11, 8, 0.62); } }
+  #game-ui .g-objective:not(:empty) { padding: 3px 12px 4px; border-radius: var(--hud-r); background: rgba(14, 11, 8, 0.78); box-shadow: 0 0 0 1px rgba(255, 244, 222, 0.14); }
+  #game-ui .g-objective .d, #game-ui .g-next .d { color: #ffd98a; font-weight: 600; white-space: nowrap; }
 </style>
 </head>
 <body>
