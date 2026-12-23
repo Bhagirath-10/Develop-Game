@@ -5,8 +5,9 @@
 //            Reset asks first and keeps the language; a loaded save leaves the settings alone;
 //   nostore  a browser that keeps nothing: the language chosen first holds for the session;
 //   pad      a controller: the lesson names its buttons, the Menu button held skips the fight.
+//   font     a phone set to large letters (?font=1.15): the game's large text is on at the first start.
 //   node preview/test_menus.mjs              (after: npm run build)
-// Env: MENUS_ONLY=phone|nostore|pad.  Writes preview/out/menus/report.json and pictures; exits 1 on a failed check.
+// Env: MENUS_ONLY=phone|nostore|pad|font.  Writes preview/out/menus/report.json and pictures; exits 1 on a failed check.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -27,7 +28,7 @@ const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const NOTCH = { l: 40, r: 30 };
 
-async function open(name, opts, init) {
+async function open(name, opts, init, query = '') {
   const R = { checks: [], errors: [] }; report.runs[name] = R;
   const touch = !!opts.hasTouch;
   const ctx = await browser.newContext(opts);
@@ -41,7 +42,7 @@ async function open(name, opts, init) {
   T.waitMode = (m) => page.waitForFunction((x) => window.__preview.ui.mode() === x, m, { timeout: 200000 });
   T.press = async (id) => { const sel = `[data-ui="${id}"]`; await page.waitForSelector(sel, { state: 'visible' }); if (touch) await page.tap(sel); else await page.click(sel); await sleep(450); };
   T.shot = async (f) => { await page.screenshot({ path: path.join(OUT, `${name}_${f}.jpg`), type: 'jpeg', quality: 70, timeout: 300000 }); };
-  await page.goto(`http://127.0.0.1:${port}/?title=1&who=1&q=phone`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${port}/?title=1&who=1&q=phone${query}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && window.__preview.ui && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
   T.check('page loaded', !(await T.E(() => window.__preview.errors.length)));
   return T;
@@ -148,7 +149,20 @@ async function pad() {
   await done(T);
 }
 
-const ALL = { phone, nostore, pad };
+// a phone set to large letters: a new player starts with the game's large text; what he chooses stays
+async function font() {
+  let T = await open('font', PHONE, null, '&font=1.15'); const S = () => T.E(() => ({ on: window.__preview.ui.settings().big_text, body: document.body.className }));
+  T.check('phone letters 1.15: large text is on at the first start', (await S()).on === true, await S());
+  await T.press('who_play'); await T.waitMode('title'); T.check('and stays on after the first screen', (await S()).on === true);
+  await T.page.touchscreen.tap(300, 200); await T.waitMode('menu'); await sleep(900);
+  const r = await T.E(() => [...document.querySelectorAll('.ui-layer button')].filter((b) => b.offsetWidth && b.scrollWidth > b.clientWidth + 2).map((b) => b.textContent.trim())); T.check('large text: no word cut in the main menu', !r.length, r); await T.shot('main');
+  await T.E(() => window.__preview.ui.profiles.setSetting('big_text', false)); await T.page.reload({ waitUntil: 'load' });
+  await T.page.waitForFunction(() => window.__preview && window.__preview.ui && window.__preview.ready, null, { timeout: 300000 });
+  T.check('switched off by the player: off after the next start', (await S()).on === false, await S()); await done(T);
+  T = await open('font1', PHONE, null, '&font=1.1'); T.check('phone letters 1.1: as designed', (await S()).on === false); await done(T);
+}
+
+const ALL = { phone, nostore, pad, font };
 for (const [k, fn] of Object.entries(ALL)) {
   if (process.env.MENUS_ONLY && process.env.MENUS_ONLY !== k) continue;
   try { await fn(); } catch (e) { failed = true; console.log(`FAIL [${k}] ${e.stack}`); (report.runs[k] ||= {}).crash = String(e); }

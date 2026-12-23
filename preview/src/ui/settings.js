@@ -24,10 +24,20 @@ function firstLanguage() {
   if (START_IN !== 'phone') return START_IN;
   try { return /^hi\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'hi' : 'en'; } catch { return 'en'; }
 }
+// The font size set on the phone (1 normal, up to 2): the app hands it over (DeviceBridge.java), a test page with
+// ?font=1.3.  Who reads large letters there starts with the game's own large text; what he chooses later stays.
+export const BIG_FROM = 1.15;
+export function phoneFont() {
+  try {
+    const q = Number(new URLSearchParams(location.search).get('font')); if (q > 0) return q;
+    const D = window.RathayugaDevice; const f = D && Number(JSON.parse(D.state()).font); return f > 0 ? f : 1;
+  } catch { return 1; }
+}
 export function defaults(fromUi) {
   const d = { ...BASE };
   for (const k of Object.keys(BASE)) if (fromUi && fromUi[k] !== undefined && typeof fromUi[k] !== 'object') d[k] = fromUi[k];
   d.language = firstLanguage();
+  if (phoneFont() >= BIG_FROM) d.big_text = true;
   return d;
 }
 

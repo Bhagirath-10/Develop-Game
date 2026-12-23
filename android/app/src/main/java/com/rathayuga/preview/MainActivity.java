@@ -68,6 +68,9 @@ public class MainActivity extends Activity {
         // every page is the game's own, from the APK: no Safe Browsing look-ups (they start a service and check each
         // navigation, for nothing here)
         s.setSafeBrowsingEnabled(false);
+        // the page's own text sizes hold: the phone's font size, up to twice as large, cut the words on the round buttons.
+        // The page is told of it (DeviceBridge, "font") and starts with its own large text instead (ui/settings.js).
+        s.setTextZoom(100);
         // a game, not a page: no zoom (a WebView that may zoom waits on every tap to see whether a second one follows),
         // nothing drawn ahead off screen, no scroll bars or overscroll glow on a drag
         s.setSupportZoom(false);
