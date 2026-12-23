@@ -204,7 +204,7 @@
           "id": "citizens",
           "npc": "npc_a_townsman",
           "model": "mourning_citizens_x30",
-          "location": "loc_hastinapura_west_gate"
+          "location": "loc_hastinapura_palace_gate_west"
         },
         { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_kurujangala_road_shrine" },
         { "do": "set_npc_task", "id": "vidura", "task": "walk_to", "location": "loc_kurujangala_road_shrine" },
@@ -236,6 +236,21 @@
           }
         },
         {
+          "id": "citizens",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.citizens",
+            "en": "Weeping citizens crowd the road. Ask them to walk behind, not in front (3).",
+            "hi": "रोते नागरिक सड़क पर भीड़ लगाते हैं। उनसे आगे नहीं, पीछे चलने को कहो (3)।"
+          },
+          "target": "npc_a_townsman",
+          "count": 3,
+          "params": {
+            "skill": "vak",
+            "gentle": true
+          }
+        },
+        {
           "id": "lead",
           "type": "escort",
           "hud": {
@@ -249,22 +264,8 @@
           "params": {
             "convoy": 8,
             "max_spread_m": 120,
-            "cut_to_m": 30
-          }
-        },
-        {
-          "id": "citizens",
-          "type": "talk_to",
-          "hud": {
-            "key": "m.ch17_the_blind_kings_road_k.o.citizens",
-            "en": "Weeping citizens crowd the road. Ask them to walk behind, not in front (3).",
-            "hi": "रोते नागरिक सड़क पर भीड़ लगाते हैं। उनसे आगे नहीं, पीछे चलने को कहो (3)।"
-          },
-          "target": "npc_a_townsman",
-          "count": 3,
-          "params": {
-            "skill": "vak",
-            "gentle": true
+            "cut_to_m": 30,
+            "after": "citizens"
           }
         }
       ],
@@ -464,7 +465,6 @@
           "timer": "haul",
           "seconds": 420
         },
-        { "do": "set_npc_task", "id": "satyaki", "task": "walk_to", "location": "loc_kurukshetra_meeting_ground" },
         { "do": "set_npc_task", "id": "dhritarashtra", "task": "walk_to", "location": "loc_kurukshetra_meeting_ground" },
         { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_kurukshetra_meeting_ground" },
         { "do": "set_npc_task", "id": "vidura", "task": "walk_to", "location": "loc_kurukshetra_meeting_ground" },
@@ -559,6 +559,13 @@
           "id": "krishna",
           "npc": "npc_krishna",
           "model": "krishna_travel",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyaki",
+          "npc": "npc_satyaki",
+          "model": "yadava_warrior",
           "location": "loc_kurukshetra_meeting_ground"
         },
         {

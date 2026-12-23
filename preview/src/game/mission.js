@@ -572,7 +572,13 @@ function stageFail(stage, kind) {
   return null;
 }
 class TalkTo extends Objective {
-  onStart() { this.n = 0; this.listen('TalkedTo', (t) => { if (!this.ctx.matches(this.def.target, t.entityId, t.npcId, null)) return; this.n++; this.countInto(1, 'count_in'); if (this.n >= this.count()) this.met(); }); }
+  onStart() { this.n = 0; this.heard = new Set(); this.listen('TalkedTo', (t) => { if (!this.ctx.matches(this.def.target, t.entityId, t.npcId, null)) return; this.n++; this.heard.add(t.entityId); this.countInto(1, 'count_in'); if (this.n >= this.count()) this.met(); }); }
+  // whom to go to when the goal names no place: the nearest of them he has not talked to (then the nearest); an entity id
+  whom() {
+    const c = this.ctx, all = [...new Set([c.entityIdOf(this.def.target), ...c.cleanup.filter((e) => c.matches(this.def.target, e.entityId, e.npcId, null)).map((e) => e.entityId)])]
+      .map((id) => ({ id, d: c.isOut(id) ? null : c.playerDistanceTo(id), old: this.heard.has(id) })).filter((x) => x.d !== null);
+    const fresh = all.filter((x) => !x.old), L = fresh.length ? fresh : all; return L.length ? L.reduce((a, b) => (b.d < a.d ? b : a)).id : null;
+  }
 }
 class Collect extends Objective {
   onStart() {
@@ -952,8 +958,18 @@ class Tracker {
         if (p) { this.ctx.hub.hud.setBlip(id, { pos: p, kind: 'objective', radius: isChase(o.def) && o.def.target ? 2 : o.def.radius_m || 0, ...(isChase(o.def) && o.def.target ? { follow: o.def.target } : { location: place }) }); this.blips.add(id); }
       } else if (!want && this.blips.has(id)) { this.ctx.hub.hud.clearBlip(id); this.blips.delete(id); }
     }
+    this.toWhom(show);
   }
-  clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); }
+  // PREVIEW: somebody to talk to, in a goal without a place: while that goal is the one shown, the marker and the metres are his
+  toWhom(show) {
+    const hud = this.ctx.hub.hud, o = show && show.whom && !show.placeId && show.def.show_blip !== false ? show : null, id = o && 'obj:' + o.def.id, t = this.talk;
+    if (t && (!o || t.id !== id)) { hud.clearBlip(t.id); this.blips.delete(t.id); this.talk = null; }
+    if (!o || (t && t.id === id && t.n === o.n && !this.ctx.isOut(t.who) && this.ctx.positionOf(t.who))) return;
+    const who = o.whom(), pos = who && this.ctx.positionOf(who); if (!pos) return;
+    const rest = [...(hud.blips instanceof Map ? hud.blips : [])].filter(([k, b]) => k !== id && b.kind === 'objective'); for (const [k] of rest) hud.clearBlip(k);          // (the first of them is the one whose metres are read: game.js)
+    this.talk = { id, who, n: o.n }; hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 }); this.blips.add(id); for (const [k, b] of rest) hud.setBlip(k, b);
+  }
+  clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); this.talk = null; }
 }
 
 // ---------------------------------------------------------------- dialogue (SubtitleDialoguePlayer)

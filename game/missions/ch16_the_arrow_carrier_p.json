@@ -496,6 +496,17 @@
           "location": "loc_pandava_council_tent"
         },
         {
+          "do": "despawn",
+          "id": "patti"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "listeners",
+          "npc": "npc_s_padati",
+          "model": "soldiers_x3",
+          "location": "loc_pandava_council_tent"
+        },
+        {
           "do": "play_cutscene",
           "conversation": "c_tent"
         },

@@ -416,7 +416,7 @@
           "id": "mourners",
           "npc": "npc_a_priest",
           "model": "funeral_procession_x10",
-          "location": "loc_market_lane"
+          "location": "loc_hastinapura_west_gate"
         },
         {
           "do": "spawn_npc",

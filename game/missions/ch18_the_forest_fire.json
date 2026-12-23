@@ -127,7 +127,7 @@
           "id": "citizens",
           "npc": "npc_a_townsman",
           "model": "mourning_citizens_x40",
-          "location": "loc_hastina_royal_road"
+          "location": "loc_hastinapura_west_gate_west"
         },
         {
           "do": "play_cutscene",

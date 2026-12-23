@@ -101,6 +101,25 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   };
   for (const what of ['down', 'dead', 'gone']) for (const when of ['before', 'while']) { if (what === 'gone' && when === 'while') continue; const r = run(what, when); say(`a foe who is ${what} ${when} his words says no more and nobody waits for him`, r.kept === 1 && r.said === (when === 'before' ? 0 : 1) && r.s <= 1.5 && !r.left, r); }
 }
+// somebody to talk to, in a goal without a place: the marker (and the metres, read from the first of them) is at the nearest he
+// has not talked to, while that goal is the one shown
+{
+  const at = 'loc_hastinapura_west_gate', G = place(at), W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [], stages: [{ id: 'a', on_enter: ['one', 'two'].map((id) => ({ do: 'spawn_npc', id, npc: 'npc_a_townsman', location: at })),
+    objectives: [{ id: 'go', type: 'go_to', location: at, radius_m: 8, hud: 'x' }, { id: 'ask', type: 'talk_to', target: 'npc_a_townsman', count: 2, hud: 'x' }, { id: 'on', type: 'go_to', location: 'loc_hastinapura_palace_gate', radius_m: 8, hud: 'x' }], next: 'pass' }] });
+  const B = new Map(), hub = W.runner.hub, seen = []; hub.hud = new Proxy({ blips: B, setBlip: (i, b) => B.set(i, b), clearBlip: (i) => B.delete(i) }, { get: (t, k) => t[k] || none });
+  W.hero = { x: G.x, y: G.y + 0.3 }; W.runner.start('made'); const [one, two] = [...W.npcs.values()]; one.pos = { x: G.x + 0.02, y: G.y }; two.pos = { x: G.x + 0.05, y: G.y };
+  const look = () => { W.tick(0.3); const [k, b] = [...B][0] || []; seen.push(`${k}${b && b.follow ? '@' + (b.follow === one.id ? 'one' : b.follow === two.id ? 'two' : b.follow) : ''}/${B.size}`); };
+  look(); W.hero = { ...G }; look(); W.bus.emit('TalkedTo', { entityId: one.id, npcId: one.npcId }); look(); W.bus.emit('TalkedTo', { entityId: two.id, npcId: two.npcId }); look();
+  const want = 'obj:go/2 obj:ask@one/2 obj:ask@two/2 obj:on/1'; say('the marker goes to the one to talk to, then to the next', seen.join(' ') === want, seen.join(' '));
+  // whoever is met at the end of a way stands there: the cut of the road does not jump over him
+  const past = []; let n = 0;
+  for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')); for (const st of m.stages) st.objectives.forEach((o, i) => {
+    if (o.type !== 'talk_to' || o.optional || o.location || !st.objectives.some((x) => x.location && (x.params || {}).cut_to_m)) return; const before = st.objectives.slice(0, i).reverse().find((x) => x.location && !x.optional); if (!before || !(before.params || {}).cut_to_m) return;
+    const S = enter(m, st); if (!S) return; const E = S.R.ctx.cleanup.filter((e) => S.R.ctx.matches(o.target, e.entityId, e.npcId, null)).map((e) => S.W.npcs.get(e.entityId)).filter(Boolean), P = place(before.location), rides = JSON.stringify((before.params || {}).passenger || '');
+    if (!E.length || E.some((e) => e.task === 'follow_player' || before.target === e.npcId || rides.includes(`"${e.localId}"`))) return; n++; const d = Math.min(...E.map((e) => metres(e.pos, P))); if (d > 120) past.push(`${m.id}/${st.id}/${o.id} ${Math.round(d)} m`);
+  }); }
+  say('nobody he has to talk to at the end of a cut road was left behind on it', !past.length && n > 0, past.length ? past : { n });
+}
 if (process.env.LOG) fs.writeFileSync(process.env.LOG, JSON.stringify({ log, kept }, null, 1));
 say('talks kept for the goal', kept.length > 25, { talks, kept: kept.length, missions: new Set(kept.map((k) => k.split('/')[0])).size }); console.log('   ' + kept.join(' '));
 say('every line of them is said, on foot and at a gallop', !lost.length, few(lost));
