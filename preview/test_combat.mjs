@@ -161,6 +161,40 @@ async function run(name, opts) {
   };
   if (process.env.COMBAT_PART === 'tempo') { await partTempo(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 
+  const partSneak = async () => {
+  // ---------------------------------------------------------------- 5c. sneaking past a calm guard (phone): no weapon, Sneak stays; seen and attacked: the weapon
+  if (touch) {
+    step('sneak past a guard');
+    await home(); await clear();
+    await E(() => { const w = window.__preview.hero._h.weapons; if (w.drawn) w.holster(); });
+    const gid = await spawn('soldier', 6, 0, 'test_guard');
+    await E(async (id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id);
+      for (let k = 0; k < 1200 && !n.loaded; k++) await new Promise((r) => setTimeout(r, 50));
+      const p = g.sceneOf(n.pos); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; }, gid);      // he looks away
+    if (!(await S()).crouch) await tapBtn('second');            // Sneak, by touch
+    // creep up behind him to 3 m, a step at a time
+    for (let k = 0; k < 6; k++) {
+      await E(([id, k]) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); const p = g.sceneOf(n.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length();
+        if (L > 3) h.state.pos.addScaledVector(to.normalize(), Math.min(0.6, L - 3)); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; }, [gid, k]);
+      await frames(2);
+    }
+    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow }; }, gid);
+    check('phone: sneaking up behind a calm guard to 3 m: no weapon comes out, the Sneak button stays (Stand)', calm.d <= 3.3 && !calm.drawn && calm.crouch && !calm.engaged && calm.second === 'crouch', calm);
+    await shot('sneak_guard', 'phone: sneaking behind a calm guard, no weapon, Stand / Sneak in its place');
+    // he turns round: seen, he comes at the hero; the weapon comes out
+    await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); const p = g.sceneOf(n.pos); n.yaw = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); n.obj.rotation.y = n.yaw; }, gid);
+    const seen = await (async () => { const end = Date.now() + 60000 * SLOW; let x; do { await frames(1); x = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { engaged: !!(n.tac && n.tac.engaged), state: n.tac && n.tac.state, drawn: h.weapons.drawn, weapon: h.weapons.current }; }, gid); } while (!x.drawn && Date.now() < end); return x; })();
+    check('phone: then he sees him and comes on: the weapon comes out by itself', seen.engaged && seen.drawn && seen.weapon !== 'fists', seen);
+    // with the weapon out (Block in Sneak's place), Sneak is under "more"
+    await tapBtn('more'); await frames(2);
+    const sn = await E(() => { const b = document.querySelector('#hero-ui .hc-btn[data-hc="sneak"]'); return { on: !!(b && b.classList.contains('on')), text: b ? b.textContent.trim() : null, second: window.__preview.hero._h.ui.meaning && window.__preview.hero._h.ui.meaning.second }; });
+    check('phone: with the weapon out, Sneak is still there under "more"', sn.on, sn);
+    if (sn.on) { await tapBtn('sneak'); await frames(2); }
+    await shot('sneak_more', 'phone: in a fight, Sneak under "more"');
+    await clear();
+  }
+  };
+  if (process.env.COMBAT_PART === 'sneak') { await partSneak(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
   // COMBAT_PART=down: only that part (a quick look on a slow machine)
   if (process.env.COMBAT_PART === 'down') { await partDown(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 
@@ -389,37 +423,7 @@ async function run(name, opts) {
   await E(() => { const g = window.__preview.game._game, B = window.__by; for (const k of ['t1', 't2', 'foe']) if (g.npcs.has(B[k])) g.despawnNpc(B[k]); });
   await clear();
 
-  // ---------------------------------------------------------------- 5c. sneaking past a calm guard (phone): no weapon, Sneak stays; seen and attacked: the weapon
-  if (touch) {
-    step('sneak past a guard');
-    await home(); await clear();
-    await E(() => { const w = window.__preview.hero._h.weapons; if (w.drawn) w.holster(); });
-    const gid = await spawn('soldier', 6, 0, 'test_guard');
-    await E(async (id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id);
-      for (let k = 0; k < 1200 && !n.loaded; k++) await new Promise((r) => setTimeout(r, 50));
-      const p = g.sceneOf(n.pos); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; }, gid);      // he looks away
-    if (!(await S()).crouch) await tapBtn('second');            // Sneak, by touch
-    // creep up behind him to 3 m, a step at a time
-    for (let k = 0; k < 6; k++) {
-      await E(([id, k]) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); const p = g.sceneOf(n.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length();
-        if (L > 3) h.state.pos.addScaledVector(to.normalize(), Math.min(0.6, L - 3)); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; }, [gid, k]);
-      await frames(2);
-    }
-    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow }; }, gid);
-    check('phone: sneaking up behind a calm guard to 3 m: no weapon comes out, the Sneak button stays (Stand)', calm.d <= 3.3 && !calm.drawn && calm.crouch && !calm.engaged && calm.second === 'crouch', calm);
-    await shot('sneak_guard', 'phone: sneaking behind a calm guard, no weapon, Stand / Sneak in its place');
-    // he turns round: seen, he comes at the hero; the weapon comes out
-    await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); const p = g.sceneOf(n.pos); n.yaw = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); n.obj.rotation.y = n.yaw; }, gid);
-    const seen = await (async () => { const end = Date.now() + 60000 * SLOW; let x; do { await frames(1); x = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { engaged: !!(n.tac && n.tac.engaged), state: n.tac && n.tac.state, drawn: h.weapons.drawn, weapon: h.weapons.current }; }, gid); } while (!x.drawn && Date.now() < end); return x; })();
-    check('phone: then he sees him and comes on: the weapon comes out by itself', seen.engaged && seen.drawn && seen.weapon !== 'fists', seen);
-    // with the weapon out (Block in Sneak's place), Sneak is under "more"
-    await tapBtn('more'); await frames(2);
-    const sn = await E(() => { const b = document.querySelector('#hero-ui .hc-btn[data-hc="sneak"]'); return { on: !!(b && b.classList.contains('on')), text: b ? b.textContent.trim() : null, second: window.__preview.hero._h.ui.meaning && window.__preview.hero._h.ui.meaning.second }; });
-    check('phone: with the weapon out, Sneak is still there under "more"', sn.on, sn);
-    if (sn.on) { await tapBtn('sneak'); await frames(2); }
-    await shot('sneak_more', 'phone: in a fight, Sneak under "more"');
-    await clear();
-  }
+  await partSneak();
 
   // ---------------------------------------------------------------- 6. the setting by the Settings screen (English and Hindi)
   step('settings');
