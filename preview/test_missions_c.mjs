@@ -229,7 +229,7 @@ try {
     a = (await until('desktop: the flank gives way (our line falls back past the hero)', (x) => x.state === 'fall_back' && x.sides[0].mode !== 3, 60) || {}).a;
     await jump('dhruva', 'loc_vajra_slot_p', 4);      // the shield-mate down out in front, under the arrows (one way of the choice)
     const v = await until('desktop: a red ring shows where the arrows will fall', (x) => x.ring, 60);
-    if (v) { await o.drawn(2); await page.screenshot({ path: path.join(OUT, 'desktop_3_volley.png') }); }
+    if (v) { await o.drawn(2); await page.screenshot({ path: path.join(OUT, 'desktop_3_volley.png') }); check('desktop: the arrows come only when the player can see (not while the road is cut and the picture dark)', await E(() => { const g = window.__preview.game._game; return !g.sys.inDark && !(g.fadeEl && g.fadeEl.classList.contains('on')); })); }
     await until('desktop: the arrows fall (the hero stood in the ring)', (x) => x.hits >= 1 || x.volley === 'wait', 40);
     await jump('sunset', null, 4);
     await until('desktop: at sunset both sides turn back to camp', (x) => x.state === 'withdraw' && x.sides.every((s) => s.turn === 1), 30);

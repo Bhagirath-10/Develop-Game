@@ -232,7 +232,7 @@ async function partGrooms() {
   const st = await E(() => {
     const S = window.S, g = S.g; const tags = [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => ({ text: e.textContent, r: e.getBoundingClientRect() })).map((t) => ({ text: t.text, x: Math.round(t.r.left), y: Math.round(t.r.top), w: Math.round(t.r.width), h: Math.round(t.r.height) }));
     const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-    return { prompt: g.hud.lastPrompt || null, tags, down: !!S.g2.down, heroToG1: +d(g.sceneOf(S.g1.pos), S.c.state.pos).toFixed(2), heroToG2: +d(g.sceneOf(S.g2.pos), S.c.state.pos).toFixed(2), seen: [S.g1, S.g2].map((n) => ({ vis: n.obj.visible, y: +(n.pos.y - S.g.heroF0().y).toFixed(2), lie: n._lie ? { lean: !!n._lie.lean, rz: +n._lie.rz.toFixed(2) } : null, task: n.task || null })), now: S.pr.now().faults };
+    return { prompt: g.hud.lastPrompt || null, tags, down: !!S.g2.down, heroToG1: +d(g.sceneOf(S.g1.pos), S.c.state.pos).toFixed(2), heroToG2: +d(g.sceneOf(S.g2.pos), S.c.state.pos).toFixed(2), seen: [S.g1, S.g2].map((n) => ({ vis: n.obj.visible, mounted: !!n.mounted, tac: n.tac && n.tac.state, y: +(n.pos.y - S.g.heroF0().y).toFixed(2), lie: n._lie ? { lean: !!n._lie.lean, rz: +n._lie.rz.toFixed(2) } : null, task: n.task || null })), now: S.pr.now().faults };
   });
   // seen from the open side, the wall behind them (as in the owner's picture), and from along the wall
   await E(() => { const S = window.S, n = S.wall.normal; S.g.sys.heroHp = 100; S.c.state.camYaw = Math.atan2(-n.x, -n.z); S.c.state.camPitch = -0.35; });
@@ -249,7 +249,10 @@ async function partGrooms() {
   check('grooms: at most one name tag (the fallen man has none; the one who fights may stand out of sight), not two of one name', st.down && st.tags.length <= 1, st.tags);
   // the two standing: told apart
   await E(() => { const S = window.S; S.g3 = S.spawn('npc_s_ashvapala', 'groom_gandhara', S.c.state.pos.clone().addScaledVector(S.wall.normal, 3), null); });
-  await page_wait(P, () => window.S.g3.loaded); await frames(6);
+  await page_wait(P, () => window.S.g3.loaded);
+  // both before the lens: he looks from the wall into the open, the other groom is set beside this one
+  await E(() => { const S = window.S, g = S.g, n = S.wall.normal, side = S.V(-n.z, 0, n.x); S.g1.task = null; for (const [m, k] of [[S.g1, -1.2], [S.g3, 1.2]]) { const q = S.c.state.pos.clone().addScaledVector(n, 5).addScaledVector(side, k); g.placeNpc(m, g.onGround(q.sub(g.root.position))); } S.c.state.camYaw = S.c.state.yaw = Math.atan2(n.x, n.z); S.c.state.camPitch = 0; });
+  await frames(12); await shot('grooms_two', 'two standing men of one name');
   const two = await E(() => [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => e.textContent));
   check('grooms: two standing men of one name are told apart (a number on each tag that is shown)', two.length >= 1 && new Set(two).size === two.length && two.every((t) => /\d$/.test(t)), two);
   await P.ctx.close();
@@ -312,10 +315,10 @@ async function partFollow() {
   const a9 = await E(async () => {
     const S = window.S, g = S.g, n = S.fol[0], { side, n: wn } = S.fw; const hw = g.sys.headway;
     g.placeNpc(n, g.onGround(g.heroF0().clone().addScaledVector(side, 30).addScaledVector(wn, 1.5)));
-    let last = n.pos.clone(), maxSeen = 0, t0 = performance.now(), back = null, frames = 0, seen = 0;
-    while (performance.now() - t0 < 15000) { await new Promise((r) => requestAnimationFrame(r)); frames++;
+    let last = n.pos.clone(), maxSeen = 0, r0 = performance.now(), t0 = g.simT * 1000, back = null, frames = 0, seen = 0;          // (15 s of the game's time: a busy machine runs slower than the clock)
+    while (g.simT * 1000 - t0 < 15000 && performance.now() - r0 < 120000) { await new Promise((r) => requestAnimationFrame(r)); frames++;
       const step = Math.hypot(n.pos.x - last.x, n.pos.z - last.z); if (hw && (hw.seen(n.pos) || hw.seen(last))) { seen++; maxSeen = Math.max(maxSeen, step); } last.copy(n.pos);
-      const d = Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z); if (d < 5) { back = (performance.now() - t0) / 1000; break; } }
+      const d = Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z); if (d < 5) { back = +(g.simT - t0 / 1000).toFixed(1); break; } }
     return { maxSeen: +maxSeen.toFixed(2), back, frames, seenFrames: seen, left: +Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z).toFixed(1) };
   });
   console.log('  follow a9', JSON.stringify(a9));

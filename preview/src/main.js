@@ -1,6 +1,7 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
-import { NearHide, camFloor } from './game/camclear.js';
+import { NearHide, WallSwing, camFloor } from './game/camclear.js';
+import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
@@ -688,31 +689,23 @@ function floorAt(p, feetY) {
   return world.heightAt(p, false);          // below the ground (should not happen): back onto the ground
 }
 // is there a wall between the feet and the next step?
+// (the walls of every map piece that comes near: near_walls.js; off the built tiles the wide land's own walls too)
+const _walls = [], _wo = new THREE.Vector3();
 function wallAhead(p, dir, dist) {
-  const km = world.toWorldKm(p); let e = world.tileAt(km.x, km.y);
-  if (!e) return land ? land.wallAhead(p, dir, dist) : null;          // off the built tiles: the wide land's own walls
-  // within 3 m of the tile's edge the step may end on the next tile: its walls count (the ray's end tells which)
-  if (e && (km.x - e.tile.x < 0.003 || km.y - e.tile.y < 0.003 || e.tile.x + 1 - km.x < 0.003 || e.tile.y + 1 - km.y < 0.003)) {
-    const k2 = world.toWorldKm(_edge.copy(p).addScaledVector(dir, dist + 0.3)); const e2 = world.tileAt(k2.x, k2.y);
-    if (e2 && e2 !== e && e2.collider) { const n = wallOf(e2, p, dir, dist); if (n) return n; }
+  collidersNear(world, p, dist + 0.3, _walls);
+  if (_walls.length) for (const h of [0.75, 1.4]) {
+    ray.set(_wo.set(p.x, p.y + h, p.z), dir); ray.far = dist + 0.3;
+    const hit = ray.intersectObjects(_walls, false)[0];
+    if (hit && hit.face) return hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
   }
-  return e && e.collider ? wallOf(e, p, dir, dist) : null;
-}
-const _edge = new THREE.Vector3();
-function wallOf(e, p, dir, dist) {
-  for (const h of [0.75, 1.4]) {
-    ray.set(new THREE.Vector3(p.x, p.y + h, p.z), dir); ray.far = dist + 0.3;
-    const hit = ray.intersectObject(e.collider, false)[0];
-    if (hit && hit.face) return hit.face.normal.clone().transformDirection(e.collider.matrixWorld);
-  }
-  return null;
+  if (!land) return null; const km = world.toWorldKm(p); return world.tileAt(km.x, km.y) ? null : land.wallAhead(p, dir, dist);
 }
 
 // floating origin
 function recentre() {
   state.ground = world.heightAt(state.pos, false);
   const shift = world.recentre(state.pos);
-  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (town) town.shift(shift); if (ground) ground.shift(shift); if (green) green.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
+  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (town) town.shift(shift); if (ground) ground.shift(shift); if (green) green.shift(shift); if (ctl) ctl.shift(shift); if (solid) solid.shift(shift); updateFarLand(); }
 }
 
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
@@ -746,6 +739,7 @@ function treeAt(p, pad = 0) {
 }
 
 function updateHero(dt) {
+  if (!state.fast) outOfFloor();
   if (ctl) { ctl.move(dt); recentre(); return; }    // the hero's own moves (src/game/player/moves.js)
   const locked = game && game.inputLocked();     // cutscenes, mission screens
   const f = locked ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y - tune.pad.y;
@@ -806,7 +800,7 @@ function updateHero(dt) {
 // pulls in in front of walls and roofs behind him and eases back out, and bobs and sways gently with his steps.
 function setView(v, arg = 0) { state.view = v; state.viewArg = arg; }
 const camTarget = new THREE.Vector3();
-const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false };
+const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false, swing: new WallSwing() };
 // critically damped spring, implicit (stable at 1 FPS too): moves x toward `to`, returns the new velocity
 function spring(x, v, to, omega, dt) {
   const f = 1 + 2 * dt * omega, oo = omega * omega, det = 1 / (f + dt * dt * oo);
@@ -815,7 +809,7 @@ function spring(x, v, to, omega, dt) {
     v[k] = (v[k] + dt * oo * (to[k] - x[k])) * det; x[k] = nx;
   }
 }
-const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cp = new THREE.Vector3();
+const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _cp = new THREE.Vector3();
 function updateCamera(dt) {
   setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
@@ -872,20 +866,30 @@ function updateCamera(dt) {
   let d = dist;
   const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
   if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
+  // how far back the way `b` is open from the head
+  const room = (b) => {
+    let r = dist;
+    if (objs.length) for (const off of [0, -0.22, 0.22]) {
+      ray.set(_ro.copy(pivot).addScaledVector(right, off), b); ray.far = dist + 0.3;
+      const hit = ray.intersectObjects(objs, false)[0];
+      // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
+      if (hit) r = Math.min(r, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
+    }
+    if (land) { const t = land.towns.rayDist(pivot, b, r + 0.3); if (t < Infinity) r = Math.min(r, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(b.x, b.z)))); }      // the land's walls and houses (src/land/towns.js)
+    return r;
+  };
   if (objs.length && !state.fast) {
     ray.set(camTarget, right); ray.far = shoulder + 0.25;
     const hs = ray.intersectObjects(objs, false)[0];
     if (hs) pivot.copy(camTarget).addScaledVector(right, Math.max(0, hs.distance - 0.25));
-    for (const off of [0, -0.22, 0.22]) {
-      const o = pivot.clone().addScaledVector(right, off);
-      ray.set(o, back); ray.far = dist + 0.3;
-      const hit = ray.intersectObjects(objs, false)[0];
-      // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
-      if (hit) d = Math.min(d, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
-    }
   }
+  if (!state.fast) d = cam.swing.update(room, back, dist, dt);          // (pressed against a wall it comes round to the open side: camclear.js)
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
-  if (land && !state.fast) { const t = land.towns.rayDist(pivot, back, d + 0.3); if (t < Infinity) d = Math.min(d, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }      // the land's walls and houses (src/land/towns.js)
+  // on a horse or a chariot in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
+  if (objs.length && !state.fast && ctl && (ctl.mount.riding || ctl.mount.driving) && !(ctl.elephants && ctl.elephants.on)) {
+    const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), eye = _ce.copy(pivot).addScaledVector(back, d).sub(low), far = eye.length();
+    ray.set(low, eye.divideScalar(far)); ray.far = far; const hit = ray.intersectObjects(objs, false)[0]; if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));
+  }
   // sitting, kneeling, drinking low: a real distance (the camera sat in his shoulder, his head half the phone: int5
   // phone_sit). Leaves, awnings and props do not pull it in then, only walls of the tiles and the land's towns do.
   if ((state.camLift || 0) < -0.1 && d < 2.4 && !state.fast) {
@@ -1141,10 +1145,19 @@ addEventListener('resize', () => {
 });
 
 // put the hero exactly at a km point (a save put back): on the floor under z (m) or on the ground, facing deg (0 north)
+// the ground at p, or a floor built on it up to 2 m higher (game.js ground): set down on the earth under the king's hall,
+// he stood in its floor
+function raised(p) { return game && game.ground && game.root ? game.ground(p.clone().sub(game.root.position)) : null; }
+// the building he stands in came after him: once, when the walls of his piece of the map are there, up onto its floor
+let stoodIn = null;
+function outOfFloor() {
+  const e = world.tileAt(world.toWorldKm(state.pos).x, world.toWorldKm(state.pos).y), c = (e && e.collider) || null; if (c === stoodIn) return; stoodIn = c; if (!c) return;
+  const y = raised(state.pos); if (y !== null && y - state.pos.y > 0.3 && y - state.pos.y < 2.1) { state.pos.y = y; state.vy = 0; }
+}
 function placeKm(x, y, z, deg) {
   const p = world.toLocal(x, y);
   const f = z != null ? floorAt(p, z) : null;
-  p.y = f ?? world.heightAt(p, false) ?? 0;
+  p.y = f ?? raised(p) ?? world.heightAt(p, false) ?? 0;
   // a save put back: if someone or something stands there now, the free spot beside it (game/solid.js)
   if (solid && solid.on && !solid.clearAt(p, { self: state })) p.copy(solid.safeSpot(p, { self: state, maxR: 2 }));
   state.pos.copy(p); state.vy = 0; state.speed = 0;

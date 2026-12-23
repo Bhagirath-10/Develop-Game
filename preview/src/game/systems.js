@@ -331,6 +331,8 @@ export class MissionWorld {
     return all.sort((a, b) => flat(b).distanceTo(flat(k.goal)) - flat(a).distanceTo(flat(k.goal)))[0];
   }
   roadLeft(k) { return flat(this.farthest(k)).distanceTo(flat(k.goal)); }
+  // the picture is dark (a road being cut): nothing falls on the hero and nobody hurts him, he cannot see it come
+  get inDark() { return !!(this.dark || (this.cuts && this.cuts[0] && this.cuts[0].fade != null)); }
   updateCut(dt) {
     if (this.dark) {          // until the ground at the new place is there
       this.dark.t += dt; const { t, km } = this.dark;
@@ -439,8 +441,7 @@ export class MissionWorld {
     if (this.entities(d.target).some((x) => x.pickups && x.pickups.length)) return;
     const spots = [], end = P(d, 'trail_to') && this.entityPos(P(d, 'trail_to')), from = end && this.entityPos(P(d, 'trail_from')) || g.heroF0();
     if (end) {      // params.trail_to: a trail of dropped things from the hero (or trail_from) to a place, the last one shortly before it
-      const way = flat(end).sub(flat(from)), L = Math.max(4, way.length() - (Number(P(d, 'short_m')) || 9)); way.normalize(); const side = V(way.z, 0, -way.x);
-      for (let i = 1; i <= n; i++) spots.push({ pos: g.free(from.clone().addScaledVector(way, L * i / n).addScaledVector(side, i < n ? Math.sin(i * 2.7) * Math.min(4, L * 0.05) : 0), 6, 0.6), itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap' });
+      for (const q of this.trailSpots(d, from, end)) spots.push({ pos: q, itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap' });
     } else if (ents.length) {
       const per = Math.ceil(n / ents.length);
       for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId });
@@ -460,6 +461,19 @@ export class MissionWorld {
     for (const s of spots) this.addPickup({ ...s, objectiveId: d.id, see });
     this.loads.begin(d);
     void c;
+  }
+  // where the pieces of a trail lie: on the line from -> end, or through the corners of params.trail_way (km points: a
+  // cart keeps to the streets; laid straight through the houses, a piece lay in a walled yard)
+  trailSpots(d, from, end) {
+    const n = d.count > 0 ? d.count : 1, way = P(d, 'trail_way'), pts = [flat(from), ...(Array.isArray(way) ? way.map(([x, y]) => flat(this.g.kmToF0({ x, y }))) : []), flat(end)], out = [];
+    let total = 0; for (let i = 1; i < pts.length; i++) total += pts[i].distanceTo(pts[i - 1]);
+    const L = Math.max(4, total - (Number(P(d, 'short_m')) || 9)), wide = Math.min(way ? 1.2 : 4, L * 0.05);
+    for (let k = 1; k <= n; k++) {
+      let m = (L * k) / n, i = 1; for (; i < pts.length - 1 && m > pts[i].distanceTo(pts[i - 1]); i++) m -= pts[i].distanceTo(pts[i - 1]);
+      const u = pts[i].clone().sub(pts[i - 1]), l = u.length(); u.normalize();
+      out.push(this.g.free(pts[i - 1].clone().addScaledVector(u, Math.min(m, l)).addScaledVector(V(u.z, 0, -u.x), k < n ? Math.sin(k * 2.7) * wide : 0), 6, 0.6));
+    }
+    return out;
   }
   setDrift(s, r) {
     const g = this.g, a = this.entityPos(r.from), t = this.entityPos(r.toward); if (!a || !t) return;
@@ -879,7 +893,7 @@ export class MissionWorld {
     if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
   hurtHero(amount) {
-    if (this.heroHp <= 0) return;
+    if (this.heroHp <= 0 || this.inDark) return;
     this.heroHp -= amount;
     if (this.hpFloor && this.heroHp < this.hpFloor) this.heroHp = this.hpFloor;      // the cold open's fight: he cannot fall there (ui/coldfight.js)
     if (this.heroHp <= 0) { this.heroHp = 0; this.g.bus.emit('PlayerDied', { heroId: this.g.hub.world.heroId }); }

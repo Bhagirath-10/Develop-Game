@@ -15,6 +15,7 @@
 // somewhere, the hero, and two others in turn).
 import * as THREE from 'three';
 import { listBodies, capsule, segDist, exemptPair, R_PERSON, footprint, boxDepth } from './solid_bodies.js';
+import { collidersNear } from './near_walls.js';
 import { solidsRound } from './player/mountcollide.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -46,9 +47,12 @@ export class Solid {
 
   // ---------------------------------------------------------------- walls, trunks, props
   // (off the built tiles: the walls and houses of the wide land's places, src/land/towns.js, asked through LAND)
-  collider(p) { const w = this.c.world; const km = w.toWorldKm(p); const e = w.tileAt(km.x, km.y); return e ? e.collider || null : w.land && w.land.towns && w.land.towns.rayDist ? LAND : null; }
+  // the tiles' walls that come within 4 m, the next tile's too (near_walls.js); null: none
+  collider(p) { const w = this.c.world; const near = collidersNear(w, p, 4); if (near.length) return near; const km = w.toWorldKm(p); return w.tileAt(km.x, km.y) ? null : w.land && w.land.towns && w.land.towns.rayDist ? LAND : null; }
+  // the same walls with both faces to ask
+  bothFaces(col) { return col.map((c) => { let m = this.twins.get(c); if (!m) { m = new THREE.Mesh(c.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(c, m); } m.matrixWorld = c.matrixWorld; return m; }); }
   // a wall within `far` of the point o (at its own height) along d: the distance, or -1
-  wallT(col, o, d, far) { if (col === LAND) { const t = this.c.world.land.towns.rayDist(o, d, far); return t <= far ? t : -1; } this.ray.set(o, d); this.ray.far = far; const h = this.ray.intersectObject(col, false)[0]; return h ? h.distance : -1; }
+  wallT(col, o, d, far) { if (col === LAND) { const t = this.c.world.land.towns.rayDist(o, d, far); return t <= far ? t : -1; } this.ray.set(o, d); this.ray.far = far; const h = this.ray.intersectObjects(col, false)[0]; return h ? h.distance : -1; }
   // may a body at p (feet) move `len` along d (level, unit)?  rays at three heights, as far as the step and his radius
   wayClear(p, d, len, r = WALL_R) {
     const col = this.collider(p);
@@ -75,11 +79,11 @@ export class Solid {
   // A room or a hall with a roof is not that: people stand there.
   inSolid(p) {
     const col = this.collider(p); if (!col || col === LAND) return false;
-    let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
+    const m = this.bothFaces(col);
     let backs = 0, fronts = 0;
     for (const d of DIR8) {
-      _o.set(p.x, p.y + 1.15, p.z); this.ray.set(_o, d); this.ray.far = 3; const h = this.ray.intersectObject(m, false)[0]; if (!h) continue;
-      _q.copy(h.face.normal).transformDirection(m.matrixWorld); if (_q.dot(d) <= 0) fronts++; else backs++;
+      _o.set(p.x, p.y + 1.15, p.z); this.ray.set(_o, d); this.ray.far = 3; const h = this.ray.intersectObjects(m, false)[0]; if (!h) continue;
+      _q.copy(h.face.normal).transformDirection(h.object.matrixWorld); if (_q.dot(d) <= 0) fronts++; else backs++;
     }
     return backs >= 3 && backs > 2 * fronts;
   }
@@ -132,6 +136,12 @@ export class Solid {
     return p.clone();
   }
 
+  // the map's centre moves: the places kept in scene numbers come along (the fallen were thrown a kilometre: doc 21 I4)
+  shift(d) {
+    const g = this.c.game(), all = [this.c.state, ...(g ? g.npcs.values() : []), ...this.c.npcs()];
+    for (const n of all) for (const o of [n._lie, this.last.get(n)]) if (o) { o.x += d.x; o.z += d.z; }
+    this.stale();
+  }
   // ---------------------------------------------------------------- moving a body
   put(B, x, z) {
     const g = this.c.game(), w = this.c.world;
@@ -392,8 +402,8 @@ export class Solid {
   // behind, less than 0.8 m apart.  p is moved out through the nearer one (0.3 m clear); true: it was inside
   outOfThin(p) {
     const col = this.collider(p); if (!col || col === LAND) return false;
-    let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
-    const back = (d, sgn) => { _o.set(p.x, p.y + 0.5, p.z); _d.copy(d).multiplyScalar(sgn); this.ray.set(_o, _d); this.ray.far = 0.6; const h = this.ray.intersectObject(m, false)[0]; if (!h) return -1; _q.copy(h.face.normal).transformDirection(m.matrixWorld); return _q.dot(_d) > 0 ? h.distance : -1; };
+    const m = this.bothFaces(col);
+    const back = (d, sgn) => { _o.set(p.x, p.y + 0.5, p.z); _d.copy(d).multiplyScalar(sgn); this.ray.set(_o, _d); this.ray.far = 0.6; const h = this.ray.intersectObjects(m, false)[0]; if (!h) return -1; _q.copy(h.face.normal).transformDirection(h.object.matrixWorld); return _q.dot(_d) > 0 ? h.distance : -1; };
     let best = null, bt = 9;
     for (let i = 0; i < 4; i++) { const d = DIR8[i]; const t1 = back(d, 1); if (t1 < 0) continue; const t2 = back(d, -1); if (t2 < 0 || t1 + t2 > 0.8) continue; if (t1 < bt) { bt = t1; best = [d, 1]; } if (t2 < bt) { bt = t2; best = [d, -1]; } }
     if (!best) return false;
@@ -404,8 +414,8 @@ export class Solid {
     const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz); if (len < 1e-3) return false;
     const col = this.collider(_q3.set(bx, y, bz)); if (!col || col === LAND) return false;          // (the built tiles' walls: they have two faces to ask)
     _o.set(ax, y, az); _d.set(dx / len, 0, dz / len);
-    let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
-    this.ray.set(_o, _d); this.ray.far = len; return this.ray.intersectObject(m, false).length > 0;
+    const m = this.bothFaces(col);
+    this.ray.set(_o, _d); this.ray.far = len; return this.ray.intersectObjects(m, false).length > 0;
   }
   // how much room a lying body has from the feet (x, y, z) along dir, up to far: to the first wall (down his middle at
   // two heights and along both sides), trunk, solid thing or change of floor (a plinth's edge)
@@ -420,11 +430,11 @@ export class Solid {
   // wall's face (pushed there) comes out through that face, not deeper
   offWall(p) {
     const col = this.collider(p); if (!col || col === LAND) return p;
-    let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
+    const m = this.bothFaces(col);
     for (let n = 0; n < 2; n++) {
       let best = null, bt = 0.4, back = false;
-      for (const d of DIR16) { _o.set(p.x, p.y + 0.5, p.z); this.ray.set(_o, d); this.ray.far = 0.4; const h = this.ray.intersectObject(m, false)[0]; if (!h || h.distance >= bt) continue;
-        _q.copy(h.face.normal).transformDirection(m.matrixWorld); bt = h.distance; best = d; back = _q.dot(d) > 0; }
+      for (const d of DIR16) { _o.set(p.x, p.y + 0.5, p.z); this.ray.set(_o, d); this.ray.far = 0.4; const h = this.ray.intersectObjects(m, false)[0]; if (!h || h.distance >= bt) continue;
+        _q.copy(h.face.normal).transformDirection(h.object.matrixWorld); bt = h.distance; best = d; back = _q.dot(d) > 0; }
       if (!best) break;
       if (back) { p.x += best.x * (bt + 0.4); p.z += best.z * (bt + 0.4); } else { p.x -= best.x * (0.4 - bt); p.z -= best.z * (0.4 - bt); }
     }
