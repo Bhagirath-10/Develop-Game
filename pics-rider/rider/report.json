@@ -1,0 +1,2622 @@
+{
+ "riders": {
+  "p_vasanti": {
+   "height": 1.629,
+   "cm": 162,
+   "horse": 2.035,
+   "parts": 19,
+   "slices": {
+    "frames": 6,
+    "all_ms": 66.9,
+    "longest_ms": 19.1
+   },
+   "before": {
+    "stand": {
+     "cloth_in_pct": 50.3,
+     "deepest_cm": 24.4,
+     "hem_over_belly_cm": -33.8,
+     "legs_in_pct": 28.9,
+     "bare_thigh_pct": 28.1,
+     "seat_cm": [
+      -30.4
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 50.7,
+     "deepest_cm": 22.9,
+     "hem_over_belly_cm": -33.5,
+     "legs_in_pct": 30.5,
+     "bare_thigh_pct": 30.5,
+     "seat_cm": [
+      -27.9,
+      -27.4,
+      -28.8,
+      -29.8,
+      -28.8
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 49.2,
+     "deepest_cm": 21.8,
+     "hem_over_belly_cm": -30.9,
+     "legs_in_pct": 32.1,
+     "bare_thigh_pct": 18.6,
+     "seat_cm": [
+      -25.8,
+      -24,
+      -24.3,
+      -26.4,
+      -23.4
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 47.6,
+     "deepest_cm": 20.8,
+     "hem_over_belly_cm": -33.9,
+     "legs_in_pct": 33.7,
+     "bare_thigh_pct": 23.8,
+     "seat_cm": [
+      -21.2,
+      -29.8,
+      -25.4,
+      -25.3,
+      -23.6
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 48.6,
+     "deepest_cm": 21.2,
+     "hem_over_belly_cm": -30.6,
+     "legs_in_pct": 30.3,
+     "bare_thigh_pct": 19.3,
+     "seat_cm": [
+      -23.8,
+      -21,
+      -27.5,
+      -21.9,
+      -21.8
+     ]
+    }
+   },
+   "after": {
+    "stand": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 24.2,
+     "legs_in_pct": 1.3,
+     "bare_thigh_pct": 2.5,
+     "seat_cm": [
+      -1.6
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 1,
+     "hem_over_belly_cm": 21.3,
+     "legs_in_pct": 1.4,
+     "bare_thigh_pct": 2.9,
+     "seat_cm": [
+      -1.7,
+      -1.7,
+      -1.7,
+      -1.6,
+      -1.7
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 22.1,
+     "legs_in_pct": 0.7,
+     "bare_thigh_pct": 3.9,
+     "seat_cm": [
+      -0.8,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0.8,
+     "hem_over_belly_cm": 23.5,
+     "legs_in_pct": 0.6,
+     "bare_thigh_pct": 3.2,
+     "seat_cm": [
+      -1.4,
+      0.7,
+      -0.1,
+      0.2,
+      -0.5
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 22.2,
+     "legs_in_pct": 1.3,
+     "bare_thigh_pct": 2.5,
+     "seat_cm": [
+      -1.2,
+      -1.1,
+      -1.3,
+      -1.1,
+      -1
+     ]
+    }
+   },
+   "off": {
+    "meshes": 2,
+    "laid": 1,
+    "back": true,
+    "shared": true,
+    "kb": 173,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     1.9,
+     1.1
+    ]
+   },
+   "cost": {
+    "lay_ms": 66.9,
+    "most_ms": 66.9,
+    "made": 1,
+    "before": {
+     "calls": 12,
+     "triangles": 82928
+    },
+    "after": {
+     "calls": 12,
+     "triangles": 79676
+    },
+    "frame_ms": 0.0059
+   }
+  },
+  "p_bhanu": {
+   "height": 1.773,
+   "cm": 172,
+   "horse": 2.035,
+   "parts": 16,
+   "slices": {
+    "frames": 5,
+    "all_ms": 53.6,
+    "longest_ms": 23
+   },
+   "before": {
+    "stand": {
+     "cloth_in_pct": 66.8,
+     "deepest_cm": 24,
+     "hem_over_belly_cm": -8.5,
+     "legs_in_pct": 40.1,
+     "bare_thigh_pct": 31,
+     "seat_cm": [
+      -28.5
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 63.5,
+     "deepest_cm": 22.8,
+     "hem_over_belly_cm": -9.5,
+     "legs_in_pct": 39.5,
+     "bare_thigh_pct": 30.9,
+     "seat_cm": [
+      -27.3,
+      -28.4,
+      -30.2,
+      -30.4,
+      -28.9
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 62.1,
+     "deepest_cm": 21.7,
+     "hem_over_belly_cm": -6.1,
+     "legs_in_pct": 39.9,
+     "bare_thigh_pct": 30.2,
+     "seat_cm": [
+      -25.8,
+      -27.8,
+      -19.9,
+      -24.7,
+      -29.5
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 59.8,
+     "deepest_cm": 21.9,
+     "hem_over_belly_cm": -6.4,
+     "legs_in_pct": 39.8,
+     "bare_thigh_pct": 27.3,
+     "seat_cm": [
+      -22.8,
+      -27.3,
+      -19.3,
+      -24.7,
+      -25.4
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 59,
+     "deepest_cm": 22,
+     "hem_over_belly_cm": -7.3,
+     "legs_in_pct": 40.5,
+     "bare_thigh_pct": 32,
+     "seat_cm": [
+      -22.6,
+      -26.4,
+      -24.4,
+      -22.3,
+      -29.4
+     ]
+    }
+   },
+   "after": {
+    "stand": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 24.2,
+     "legs_in_pct": 5.3,
+     "bare_thigh_pct": 4.5,
+     "seat_cm": [
+      -0.7
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 22.1,
+     "legs_in_pct": 4,
+     "bare_thigh_pct": 5.1,
+     "seat_cm": [
+      -0.1,
+      0.2,
+      0.2,
+      0,
+      -0.2
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 21.3,
+     "legs_in_pct": 3.9,
+     "bare_thigh_pct": 6.7,
+     "seat_cm": [
+      -0.8,
+      -0.9,
+      -0.9,
+      -0.9,
+      -1
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 21.3,
+     "legs_in_pct": 3.7,
+     "bare_thigh_pct": 7.9,
+     "seat_cm": [
+      0.8,
+      0.3,
+      0.8,
+      0.2,
+      -0.6
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 23.8,
+     "legs_in_pct": 2.8,
+     "bare_thigh_pct": 7.1,
+     "seat_cm": [
+      0.8,
+      0.7,
+      0.7,
+      0.6,
+      0.4
+     ]
+    }
+   },
+   "off": {
+    "meshes": 3,
+    "laid": 2,
+    "back": true,
+    "shared": true,
+    "kb": 1185,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     0.5,
+     4.4
+    ]
+   },
+   "cost": {
+    "lay_ms": 50.7,
+    "most_ms": 66.9,
+    "made": 4,
+    "before": {
+     "calls": 13,
+     "triangles": 71840
+    },
+    "after": {
+     "calls": 13,
+     "triangles": 68688
+    },
+    "frame_ms": 0.0055
+   }
+  },
+  "p_sainik": {
+   "height": 1.797,
+   "cm": 176,
+   "horse": 2.035,
+   "parts": 19,
+   "slices": {
+    "frames": 5,
+    "all_ms": 34.4,
+    "longest_ms": 23
+   },
+   "before": {
+    "stand": {
+     "cloth_in_pct": 57.6,
+     "deepest_cm": 24.3,
+     "hem_over_belly_cm": -15.5,
+     "legs_in_pct": 40.6,
+     "bare_thigh_pct": 24.3,
+     "seat_cm": [
+      -28.4
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 55.3,
+     "deepest_cm": 22.5,
+     "hem_over_belly_cm": -16.1,
+     "legs_in_pct": 40.6,
+     "bare_thigh_pct": 20.1,
+     "seat_cm": [
+      -26.6,
+      -28.1,
+      -28.9,
+      -27.7,
+      -26
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 48.8,
+     "deepest_cm": 21.5,
+     "hem_over_belly_cm": -12.4,
+     "legs_in_pct": 39.1,
+     "bare_thigh_pct": 19.6,
+     "seat_cm": [
+      -17.7,
+      -24.5,
+      -26.6,
+      -18.4,
+      -21.8
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 50.8,
+     "deepest_cm": 21.8,
+     "hem_over_belly_cm": -12.1,
+     "legs_in_pct": 39.3,
+     "bare_thigh_pct": 18.7,
+     "seat_cm": [
+      -24.5,
+      -21.1,
+      -22.2,
+      -26.9,
+      -20.1
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 51.2,
+     "deepest_cm": 20.5,
+     "hem_over_belly_cm": -13.9,
+     "legs_in_pct": 39.6,
+     "bare_thigh_pct": 18.7,
+     "seat_cm": [
+      -20.7,
+      -24.3,
+      -22.5,
+      -23.4,
+      -21.7
+     ]
+    }
+   },
+   "after": {
+    "stand": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 20.8,
+     "legs_in_pct": 4.2,
+     "bare_thigh_pct": 3.5,
+     "seat_cm": [
+      0.1
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 18.9,
+     "legs_in_pct": 4.4,
+     "bare_thigh_pct": 3.5,
+     "seat_cm": [
+      -0.2,
+      -0.1,
+      0,
+      0,
+      -0.1
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 15.9,
+     "legs_in_pct": 5.2,
+     "bare_thigh_pct": 6.6,
+     "seat_cm": [
+      0.1,
+      0.1,
+      0.1,
+      0.2,
+      0.2
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 18.1,
+     "legs_in_pct": 4.2,
+     "bare_thigh_pct": 6.3,
+     "seat_cm": [
+      1.5,
+      1.9,
+      0,
+      3.9,
+      -0.1
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 18.5,
+     "legs_in_pct": 3.2,
+     "bare_thigh_pct": 8,
+     "seat_cm": [
+      0.4,
+      0.3,
+      0.5,
+      0.3,
+      0.3
+     ]
+    }
+   },
+   "off": {
+    "meshes": 2,
+    "laid": 1,
+    "back": true,
+    "shared": true,
+    "kb": 176,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     1.6,
+     3.8
+    ]
+   },
+   "cost": {
+    "lay_ms": 34.4,
+    "most_ms": 66.9,
+    "made": 6,
+    "before": {
+     "calls": 13,
+     "triangles": 70769
+    },
+    "after": {
+     "calls": 13,
+     "triangles": 67405
+    },
+    "frame_ms": 0.0031
+   }
+  },
+  "o_bahu": {
+   "height": 1.877,
+   "cm": 172,
+   "horse": 2.035,
+   "parts": 19,
+   "slices": {
+    "frames": 4,
+    "all_ms": 34.6,
+    "longest_ms": 23
+   },
+   "before": {
+    "stand": {
+     "cloth_in_pct": 62.1,
+     "deepest_cm": 23.9,
+     "hem_over_belly_cm": -11.2,
+     "legs_in_pct": 35,
+     "bare_thigh_pct": 31.9,
+     "seat_cm": [
+      -34.7
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 61.8,
+     "deepest_cm": 23.9,
+     "hem_over_belly_cm": -12.3,
+     "legs_in_pct": 33.6,
+     "bare_thigh_pct": 31.6,
+     "seat_cm": [
+      -34.4,
+      -36.2,
+      -36.3,
+      -34.8,
+      -33.7
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 61,
+     "deepest_cm": 21.8,
+     "hem_over_belly_cm": -9.6,
+     "legs_in_pct": 35,
+     "bare_thigh_pct": 27.9,
+     "seat_cm": [
+      -31.4,
+      -29.8,
+      -30,
+      -30.9,
+      -28.3
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 58.4,
+     "deepest_cm": 22.9,
+     "hem_over_belly_cm": -9.9,
+     "legs_in_pct": 35.2,
+     "bare_thigh_pct": 30,
+     "seat_cm": [
+      -28.1,
+      -28.8,
+      -33.7,
+      -26.1,
+      -30.1
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 57.9,
+     "deepest_cm": 22.5,
+     "hem_over_belly_cm": -8.7,
+     "legs_in_pct": 36.9,
+     "bare_thigh_pct": 27.3,
+     "seat_cm": [
+      -31.4,
+      -28.8,
+      -32.9,
+      -29.5,
+      -28.6
+     ]
+    }
+   },
+   "after": {
+    "stand": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 26.8,
+     "legs_in_pct": 0.5,
+     "bare_thigh_pct": 4.4,
+     "seat_cm": [
+      -0.2
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 26.3,
+     "legs_in_pct": 0.2,
+     "bare_thigh_pct": 3.8,
+     "seat_cm": [
+      0.1,
+      0,
+      -0.1,
+      -0.2,
+      -0.3
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 24.7,
+     "legs_in_pct": 0.5,
+     "bare_thigh_pct": 3.9,
+     "seat_cm": [
+      -0.4,
+      -0.3,
+      -0.3,
+      -0.4,
+      -0.3
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 27.1,
+     "legs_in_pct": 0.9,
+     "bare_thigh_pct": 8,
+     "seat_cm": [
+      1.5,
+      0.7,
+      0.9,
+      -1,
+      2.9
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 23.8,
+     "legs_in_pct": 0,
+     "bare_thigh_pct": 5.5,
+     "seat_cm": [
+      0.6,
+      0.5,
+      0.4,
+      0.4,
+      0.4
+     ]
+    }
+   },
+   "off": {
+    "meshes": 3,
+    "laid": 2,
+    "back": true,
+    "shared": true,
+    "kb": 1411,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     1.9,
+     4.1
+    ]
+   },
+   "cost": {
+    "lay_ms": 22.7,
+    "most_ms": 66.9,
+    "made": 9,
+    "before": {
+     "calls": 13,
+     "triangles": 84585
+    },
+    "after": {
+     "calls": 13,
+     "triangles": 81458
+    },
+    "frame_ms": 0.0036
+   }
+  },
+  "yudhishthira": {
+   "height": 1.846,
+   "cm": 176,
+   "horse": 2.035,
+   "parts": 19,
+   "slices": {
+    "frames": 4,
+    "all_ms": 31.4,
+    "longest_ms": 23
+   },
+   "before": {
+    "stand": {
+     "cloth_in_pct": 50.4,
+     "deepest_cm": 24.5,
+     "hem_over_belly_cm": -29,
+     "legs_in_pct": 35.8,
+     "bare_thigh_pct": 15.8,
+     "seat_cm": [
+      -30.3
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 46.3,
+     "deepest_cm": 22.5,
+     "hem_over_belly_cm": -29.9,
+     "legs_in_pct": 33.6,
+     "bare_thigh_pct": 18.8,
+     "seat_cm": [
+      -30.7,
+      -32,
+      -31.4,
+      -29.8,
+      -29.7
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 46.5,
+     "deepest_cm": 22.8,
+     "hem_over_belly_cm": -26.6,
+     "legs_in_pct": 34.8,
+     "bare_thigh_pct": 16.9,
+     "seat_cm": [
+      -28,
+      -27.6,
+      -22.8,
+      -28.5,
+      -29
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 46.1,
+     "deepest_cm": 21.6,
+     "hem_over_belly_cm": -26.9,
+     "legs_in_pct": 35.4,
+     "bare_thigh_pct": 16.5,
+     "seat_cm": [
+      -29.9,
+      -24.6,
+      -24.6,
+      -24.7,
+      -30.2
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 46.9,
+     "deepest_cm": 22,
+     "hem_over_belly_cm": -27,
+     "legs_in_pct": 35.9,
+     "bare_thigh_pct": 19.6,
+     "seat_cm": [
+      -25.3,
+      -28,
+      -25.1,
+      -25,
+      -30.9
+     ]
+    }
+   },
+   "after": {
+    "stand": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 19.6,
+     "legs_in_pct": 0.2,
+     "bare_thigh_pct": 3.6,
+     "seat_cm": [
+      -0.2
+     ]
+    },
+    "walk": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 20.7,
+     "legs_in_pct": 0.1,
+     "bare_thigh_pct": 3.3,
+     "seat_cm": [
+      0.6,
+      0.9,
+      0.9,
+      0.8,
+      0.8
+     ]
+    },
+    "trot": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 16.8,
+     "legs_in_pct": 0.1,
+     "bare_thigh_pct": 5.7,
+     "seat_cm": [
+      0.5,
+      -0.2,
+      -0.2,
+      -0.3,
+      -0.4
+     ]
+    },
+    "gallop": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 17,
+     "legs_in_pct": 0.8,
+     "bare_thigh_pct": 8,
+     "seat_cm": [
+      1.2,
+      0.7,
+      0.3,
+      2,
+      0.2
+     ]
+    },
+    "jump": {
+     "cloth_in_pct": 0,
+     "deepest_cm": 0,
+     "hem_over_belly_cm": 19.7,
+     "legs_in_pct": 0,
+     "bare_thigh_pct": 6,
+     "seat_cm": [
+      1.2,
+      1.3,
+      1.3,
+      1.4,
+      1.3
+     ]
+    }
+   },
+   "off": {
+    "meshes": 2,
+    "laid": 1,
+    "back": true,
+    "shared": true,
+    "kb": 175,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     0.5,
+     3.1
+    ]
+   },
+   "cost": {
+    "lay_ms": 31.4,
+    "most_ms": 66.9,
+    "made": 11,
+    "before": {
+     "calls": 13,
+     "triangles": 82910
+    },
+    "after": {
+     "calls": 13,
+     "triangles": 79581
+    },
+    "frame_ms": 0.0031
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "p_vasanti: laid in slices within 100 frames when he is not the hero",
+   "ok": true,
+   "detail": {
+    "frames": 6,
+    "all_ms": 66.9,
+    "longest_ms": 19.1
+   }
+  },
+  {
+   "name": "p_vasanti stand: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     50.3,
+     24.4
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti stand: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -33.8,
+    "after": 24.2
+   }
+  },
+  {
+   "name": "p_vasanti stand: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -30.4
+    ],
+    "after": [
+     -1.6
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti stand: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 28.1,
+    "after": 2.5
+   }
+  },
+  {
+   "name": "p_vasanti walk: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     50.7,
+     22.9
+    ],
+    "after": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti walk: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -33.5,
+    "after": 21.3
+   }
+  },
+  {
+   "name": "p_vasanti walk: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -27.9,
+     -27.4,
+     -28.8,
+     -29.8,
+     -28.8
+    ],
+    "after": [
+     -1.7,
+     -1.7,
+     -1.7,
+     -1.6,
+     -1.7
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti walk: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 30.5,
+    "after": 2.9
+   }
+  },
+  {
+   "name": "p_vasanti trot: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     49.2,
+     21.8
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti trot: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -30.9,
+    "after": 22.1
+   }
+  },
+  {
+   "name": "p_vasanti trot: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -25.8,
+     -24,
+     -24.3,
+     -26.4,
+     -23.4
+    ],
+    "after": [
+     -0.8,
+     -0.6,
+     -0.5,
+     -0.4,
+     -0.3
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti trot: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 18.6,
+    "after": 3.9
+   }
+  },
+  {
+   "name": "p_vasanti gallop: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     47.6,
+     20.8
+    ],
+    "after": [
+     0,
+     0.8
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti gallop: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -33.9,
+    "after": 23.5
+   }
+  },
+  {
+   "name": "p_vasanti gallop: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -21.2,
+     -29.8,
+     -25.4,
+     -25.3,
+     -23.6
+    ],
+    "after": [
+     -1.4,
+     0.7,
+     -0.1,
+     0.2,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti gallop: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 23.8,
+    "after": 3.2
+   }
+  },
+  {
+   "name": "p_vasanti jump: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     48.6,
+     21.2
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti jump: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -30.6,
+    "after": 22.2
+   }
+  },
+  {
+   "name": "p_vasanti jump: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -23.8,
+     -21,
+     -27.5,
+     -21.9,
+     -21.8
+    ],
+    "after": [
+     -1.2,
+     -1.1,
+     -1.3,
+     -1.1,
+     -1
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti jump: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 19.3,
+    "after": 2.5
+   }
+  },
+  {
+   "name": "p_vasanti: covered on the way up, and off the horse his clothes are as they were made",
+   "ok": true,
+   "detail": {
+    "meshes": 2,
+    "laid": 1,
+    "back": true,
+    "shared": true,
+    "kb": 173,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     1.9,
+     1.1
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti: no draw call and no triangle more",
+   "ok": true,
+   "detail": {
+    "lay_ms": 66.9,
+    "most_ms": 66.9,
+    "made": 1,
+    "before": {
+     "calls": 12,
+     "triangles": 82928
+    },
+    "after": {
+     "calls": 12,
+     "triangles": 79676
+    },
+    "frame_ms": 0.0059
+   }
+  },
+  {
+   "name": "p_vasanti near: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "p_vasanti near: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0.4,
+    "hem_over_belly_cm": 26,
+    "legs_in_pct": 0.5,
+    "bare_thigh_pct": 4.9,
+    "seat_cm": [
+     0,
+     0.6,
+     -0.1,
+     -1.4,
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti far off: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "p_vasanti far off: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 26.6,
+    "legs_in_pct": 0.3,
+    "bare_thigh_pct": 6.2,
+    "seat_cm": [
+     -1.4,
+     1.6,
+     1.1,
+     1.4,
+     2
+    ]
+   }
+  },
+  {
+   "name": "p_vasanti aiming a bow: his hips stay astride, his cloth lies as before",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 24.8,
+    "legs_in_pct": 0.9,
+    "bare_thigh_pct": 6.1,
+    "seat_cm": [
+     -0.6
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu: laid in slices within 100 frames when he is not the hero",
+   "ok": true,
+   "detail": {
+    "frames": 5,
+    "all_ms": 53.6,
+    "longest_ms": 23
+   }
+  },
+  {
+   "name": "p_bhanu stand: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     66.8,
+     24
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu stand: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -8.5,
+    "after": 24.2
+   }
+  },
+  {
+   "name": "p_bhanu stand: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -28.5
+    ],
+    "after": [
+     -0.7
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu stand: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 31,
+    "after": 4.5
+   }
+  },
+  {
+   "name": "p_bhanu walk: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     63.5,
+     22.8
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu walk: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -9.5,
+    "after": 22.1
+   }
+  },
+  {
+   "name": "p_bhanu walk: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -27.3,
+     -28.4,
+     -30.2,
+     -30.4,
+     -28.9
+    ],
+    "after": [
+     -0.1,
+     0.2,
+     0.2,
+     0,
+     -0.2
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu walk: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 30.9,
+    "after": 5.1
+   }
+  },
+  {
+   "name": "p_bhanu trot: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     62.1,
+     21.7
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu trot: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -6.1,
+    "after": 21.3
+   }
+  },
+  {
+   "name": "p_bhanu trot: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -25.8,
+     -27.8,
+     -19.9,
+     -24.7,
+     -29.5
+    ],
+    "after": [
+     -0.8,
+     -0.9,
+     -0.9,
+     -0.9,
+     -1
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu trot: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 30.2,
+    "after": 6.7
+   }
+  },
+  {
+   "name": "p_bhanu gallop: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     59.8,
+     21.9
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu gallop: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -6.4,
+    "after": 21.3
+   }
+  },
+  {
+   "name": "p_bhanu gallop: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -22.8,
+     -27.3,
+     -19.3,
+     -24.7,
+     -25.4
+    ],
+    "after": [
+     0.8,
+     0.3,
+     0.8,
+     0.2,
+     -0.6
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu gallop: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 27.3,
+    "after": 7.9
+   }
+  },
+  {
+   "name": "p_bhanu jump: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     59,
+     22
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu jump: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -7.3,
+    "after": 23.8
+   }
+  },
+  {
+   "name": "p_bhanu jump: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -22.6,
+     -26.4,
+     -24.4,
+     -22.3,
+     -29.4
+    ],
+    "after": [
+     0.8,
+     0.7,
+     0.7,
+     0.6,
+     0.4
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu jump: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 32,
+    "after": 7.1
+   }
+  },
+  {
+   "name": "p_bhanu: covered on the way up, and off the horse his clothes are as they were made",
+   "ok": true,
+   "detail": {
+    "meshes": 3,
+    "laid": 2,
+    "back": true,
+    "shared": true,
+    "kb": 1185,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     0.5,
+     4.4
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu: no draw call and no triangle more",
+   "ok": true,
+   "detail": {
+    "lay_ms": 50.7,
+    "most_ms": 66.9,
+    "made": 4,
+    "before": {
+     "calls": 13,
+     "triangles": 71840
+    },
+    "after": {
+     "calls": 13,
+     "triangles": 68688
+    },
+    "frame_ms": 0.0055
+   }
+  },
+  {
+   "name": "p_bhanu near: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "p_bhanu near: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 21.9,
+    "legs_in_pct": 3.3,
+    "bare_thigh_pct": 7.9,
+    "seat_cm": [
+     0.7,
+     0.5,
+     0.7,
+     -0.2,
+     -0.1
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu far off: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "p_bhanu far off: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0.2,
+    "deepest_cm": 0.8,
+    "hem_over_belly_cm": 22.2,
+    "legs_in_pct": 4.8,
+    "bare_thigh_pct": 10.3,
+    "seat_cm": [
+     1.3,
+     -1.4,
+     4.5,
+     -2.9,
+     3.7
+    ]
+   }
+  },
+  {
+   "name": "p_bhanu aiming a bow: his hips stay astride, his cloth lies as before",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 25.7,
+    "legs_in_pct": 0.9,
+    "bare_thigh_pct": 6.8,
+    "seat_cm": [
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "p_sainik: laid in slices within 100 frames when he is not the hero",
+   "ok": true,
+   "detail": {
+    "frames": 5,
+    "all_ms": 34.4,
+    "longest_ms": 23
+   }
+  },
+  {
+   "name": "p_sainik stand: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     57.6,
+     24.3
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_sainik stand: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -15.5,
+    "after": 20.8
+   }
+  },
+  {
+   "name": "p_sainik stand: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -28.4
+    ],
+    "after": [
+     0.1
+    ]
+   }
+  },
+  {
+   "name": "p_sainik stand: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 24.3,
+    "after": 3.5
+   }
+  },
+  {
+   "name": "p_sainik walk: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     55.3,
+     22.5
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_sainik walk: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -16.1,
+    "after": 18.9
+   }
+  },
+  {
+   "name": "p_sainik walk: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -26.6,
+     -28.1,
+     -28.9,
+     -27.7,
+     -26
+    ],
+    "after": [
+     -0.2,
+     -0.1,
+     0,
+     0,
+     -0.1
+    ]
+   }
+  },
+  {
+   "name": "p_sainik walk: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 20.1,
+    "after": 3.5
+   }
+  },
+  {
+   "name": "p_sainik trot: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     48.8,
+     21.5
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_sainik trot: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -12.4,
+    "after": 15.9
+   }
+  },
+  {
+   "name": "p_sainik trot: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -17.7,
+     -24.5,
+     -26.6,
+     -18.4,
+     -21.8
+    ],
+    "after": [
+     0.1,
+     0.1,
+     0.1,
+     0.2,
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "p_sainik trot: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 19.6,
+    "after": 6.6
+   }
+  },
+  {
+   "name": "p_sainik gallop: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     50.8,
+     21.8
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_sainik gallop: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -12.1,
+    "after": 18.1
+   }
+  },
+  {
+   "name": "p_sainik gallop: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -24.5,
+     -21.1,
+     -22.2,
+     -26.9,
+     -20.1
+    ],
+    "after": [
+     1.5,
+     1.9,
+     0,
+     3.9,
+     -0.1
+    ]
+   }
+  },
+  {
+   "name": "p_sainik gallop: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 18.7,
+    "after": 6.3
+   }
+  },
+  {
+   "name": "p_sainik jump: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     51.2,
+     20.5
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "p_sainik jump: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -13.9,
+    "after": 18.5
+   }
+  },
+  {
+   "name": "p_sainik jump: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -20.7,
+     -24.3,
+     -22.5,
+     -23.4,
+     -21.7
+    ],
+    "after": [
+     0.4,
+     0.3,
+     0.5,
+     0.3,
+     0.3
+    ]
+   }
+  },
+  {
+   "name": "p_sainik jump: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 18.7,
+    "after": 8
+   }
+  },
+  {
+   "name": "p_sainik: covered on the way up, and off the horse his clothes are as they were made",
+   "ok": true,
+   "detail": {
+    "meshes": 2,
+    "laid": 1,
+    "back": true,
+    "shared": true,
+    "kb": 176,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     1.6,
+     3.8
+    ]
+   }
+  },
+  {
+   "name": "p_sainik: no draw call and no triangle more",
+   "ok": true,
+   "detail": {
+    "lay_ms": 34.4,
+    "most_ms": 66.9,
+    "made": 6,
+    "before": {
+     "calls": 13,
+     "triangles": 70769
+    },
+    "after": {
+     "calls": 13,
+     "triangles": 67405
+    },
+    "frame_ms": 0.0031
+   }
+  },
+  {
+   "name": "p_sainik near: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "p_sainik near: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 21.5,
+    "legs_in_pct": 3,
+    "bare_thigh_pct": 7.5,
+    "seat_cm": [
+     1.4,
+     2.5,
+     1.7,
+     1.7,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "p_sainik far off: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "p_sainik far off: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0.5,
+    "hem_over_belly_cm": 22.1,
+    "legs_in_pct": 3.6,
+    "bare_thigh_pct": 9.3,
+    "seat_cm": [
+     1.1,
+     0.2,
+     1.3,
+     -0.1,
+     3.5
+    ]
+   }
+  },
+  {
+   "name": "p_sainik aiming a bow: his hips stay astride, his cloth lies as before",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 22.2,
+    "legs_in_pct": 7,
+    "bare_thigh_pct": 4.7,
+    "seat_cm": [
+     0.3
+    ]
+   }
+  },
+  {
+   "name": "o_bahu: laid in slices within 100 frames when he is not the hero",
+   "ok": true,
+   "detail": {
+    "frames": 4,
+    "all_ms": 34.6,
+    "longest_ms": 23
+   }
+  },
+  {
+   "name": "o_bahu stand: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     62.1,
+     23.9
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "o_bahu stand: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -11.2,
+    "after": 26.8
+   }
+  },
+  {
+   "name": "o_bahu stand: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -34.7
+    ],
+    "after": [
+     -0.2
+    ]
+   }
+  },
+  {
+   "name": "o_bahu stand: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 31.9,
+    "after": 4.4
+   }
+  },
+  {
+   "name": "o_bahu walk: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     61.8,
+     23.9
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "o_bahu walk: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -12.3,
+    "after": 26.3
+   }
+  },
+  {
+   "name": "o_bahu walk: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -34.4,
+     -36.2,
+     -36.3,
+     -34.8,
+     -33.7
+    ],
+    "after": [
+     0.1,
+     0,
+     -0.1,
+     -0.2,
+     -0.3
+    ]
+   }
+  },
+  {
+   "name": "o_bahu walk: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 31.6,
+    "after": 3.8
+   }
+  },
+  {
+   "name": "o_bahu trot: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     61,
+     21.8
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "o_bahu trot: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -9.6,
+    "after": 24.7
+   }
+  },
+  {
+   "name": "o_bahu trot: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -31.4,
+     -29.8,
+     -30,
+     -30.9,
+     -28.3
+    ],
+    "after": [
+     -0.4,
+     -0.3,
+     -0.3,
+     -0.4,
+     -0.3
+    ]
+   }
+  },
+  {
+   "name": "o_bahu trot: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 27.9,
+    "after": 3.9
+   }
+  },
+  {
+   "name": "o_bahu gallop: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     58.4,
+     22.9
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "o_bahu gallop: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -9.9,
+    "after": 27.1
+   }
+  },
+  {
+   "name": "o_bahu gallop: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -28.1,
+     -28.8,
+     -33.7,
+     -26.1,
+     -30.1
+    ],
+    "after": [
+     1.5,
+     0.7,
+     0.9,
+     -1,
+     2.9
+    ]
+   }
+  },
+  {
+   "name": "o_bahu gallop: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 30,
+    "after": 8
+   }
+  },
+  {
+   "name": "o_bahu jump: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     57.9,
+     22.5
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "o_bahu jump: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -8.7,
+    "after": 23.8
+   }
+  },
+  {
+   "name": "o_bahu jump: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -31.4,
+     -28.8,
+     -32.9,
+     -29.5,
+     -28.6
+    ],
+    "after": [
+     0.6,
+     0.5,
+     0.4,
+     0.4,
+     0.4
+    ]
+   }
+  },
+  {
+   "name": "o_bahu jump: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 27.3,
+    "after": 5.5
+   }
+  },
+  {
+   "name": "o_bahu: covered on the way up, and off the horse his clothes are as they were made",
+   "ok": true,
+   "detail": {
+    "meshes": 3,
+    "laid": 2,
+    "back": true,
+    "shared": true,
+    "kb": 1411,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     1.9,
+     4.1
+    ]
+   }
+  },
+  {
+   "name": "o_bahu: no draw call and no triangle more",
+   "ok": true,
+   "detail": {
+    "lay_ms": 22.7,
+    "most_ms": 66.9,
+    "made": 9,
+    "before": {
+     "calls": 13,
+     "triangles": 84585
+    },
+    "after": {
+     "calls": 13,
+     "triangles": 81458
+    },
+    "frame_ms": 0.0036
+   }
+  },
+  {
+   "name": "o_bahu near: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "o_bahu near: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 27.4,
+    "legs_in_pct": 0.5,
+    "bare_thigh_pct": 9.9,
+    "seat_cm": [
+     1.5,
+     0.5,
+     1,
+     -0.5,
+     0.4
+    ]
+   }
+  },
+  {
+   "name": "o_bahu far off: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "o_bahu far off: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 25,
+    "legs_in_pct": 1.3,
+    "bare_thigh_pct": 9,
+    "seat_cm": [
+     2.2,
+     -1.4,
+     4.2,
+     -0.6,
+     3
+    ]
+   }
+  },
+  {
+   "name": "o_bahu aiming a bow: his hips stay astride, his cloth lies as before",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 28.2,
+    "legs_in_pct": 0.3,
+    "bare_thigh_pct": 5.4,
+    "seat_cm": [
+     -0.1
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira: laid in slices within 100 frames when he is not the hero",
+   "ok": true,
+   "detail": {
+    "frames": 4,
+    "all_ms": 31.4,
+    "longest_ms": 23
+   }
+  },
+  {
+   "name": "yudhishthira stand: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     50.4,
+     24.5
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira stand: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -29,
+    "after": 19.6
+   }
+  },
+  {
+   "name": "yudhishthira stand: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -30.3
+    ],
+    "after": [
+     -0.2
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira stand: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 15.8,
+    "after": 3.6
+   }
+  },
+  {
+   "name": "yudhishthira walk: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     46.3,
+     22.5
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira walk: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -29.9,
+    "after": 20.7
+   }
+  },
+  {
+   "name": "yudhishthira walk: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -30.7,
+     -32,
+     -31.4,
+     -29.8,
+     -29.7
+    ],
+    "after": [
+     0.6,
+     0.9,
+     0.9,
+     0.8,
+     0.8
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira walk: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 18.8,
+    "after": 3.3
+   }
+  },
+  {
+   "name": "yudhishthira trot: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     46.5,
+     22.8
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira trot: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -26.6,
+    "after": 16.8
+   }
+  },
+  {
+   "name": "yudhishthira trot: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -28,
+     -27.6,
+     -22.8,
+     -28.5,
+     -29
+    ],
+    "after": [
+     0.5,
+     -0.2,
+     -0.2,
+     -0.3,
+     -0.4
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira trot: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 16.9,
+    "after": 5.7
+   }
+  },
+  {
+   "name": "yudhishthira gallop: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     46.1,
+     21.6
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira gallop: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -26.9,
+    "after": 17
+   }
+  },
+  {
+   "name": "yudhishthira gallop: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -29.9,
+     -24.6,
+     -24.6,
+     -24.7,
+     -30.2
+    ],
+    "after": [
+     1.2,
+     0.7,
+     0.3,
+     2,
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira gallop: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 16.5,
+    "after": 8
+   }
+  },
+  {
+   "name": "yudhishthira jump: under 2 in 100 of the cloth in the horse, none deeper than 3 cm",
+   "ok": true,
+   "detail": {
+    "before": [
+     46.9,
+     22
+    ],
+    "after": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira jump: the hem ends above the belly",
+   "ok": true,
+   "detail": {
+    "before": -27,
+    "after": 19.7
+   }
+  },
+  {
+   "name": "yudhishthira jump: he sits on the back (within 6 cm)",
+   "ok": true,
+   "detail": {
+    "before": [
+     -25.3,
+     -28,
+     -25.1,
+     -25,
+     -30.9
+    ],
+    "after": [
+     1.2,
+     1.3,
+     1.3,
+     1.4,
+     1.3
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira jump: his thighs are covered",
+   "ok": true,
+   "detail": {
+    "before": 19.6,
+    "after": 6
+   }
+  },
+  {
+   "name": "yudhishthira: covered on the way up, and off the horse his clothes are as they were made",
+   "ok": true,
+   "detail": {
+    "meshes": 2,
+    "laid": 1,
+    "back": true,
+    "shared": true,
+    "kb": 175,
+    "bareGoing": [
+     0,
+     0,
+     0,
+     0.5,
+     3.1
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira: no draw call and no triangle more",
+   "ok": true,
+   "detail": {
+    "lay_ms": 31.4,
+    "most_ms": 66.9,
+    "made": 11,
+    "before": {
+     "calls": 13,
+     "triangles": 82910
+    },
+    "after": {
+     "calls": 13,
+     "triangles": 79581
+    },
+    "frame_ms": 0.0031
+   }
+  },
+  {
+   "name": "yudhishthira near: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "yudhishthira near: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 19.6,
+    "legs_in_pct": 0.4,
+    "bare_thigh_pct": 8.4,
+    "seat_cm": [
+     1.1,
+     1.3,
+     0.4,
+     1,
+     0.1
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira far off: his cloth is one sheet with one hem, no tears",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "yudhishthira far off: his thighs are covered, no cloth in the horse",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 19.6,
+    "legs_in_pct": 1.8,
+    "bare_thigh_pct": 9,
+    "seat_cm": [
+     1.2,
+     2.9,
+     -0.9,
+     4.6,
+     -0.8
+    ]
+   }
+  },
+  {
+   "name": "yudhishthira aiming a bow: his hips stay astride, his cloth lies as before",
+   "ok": true,
+   "detail": {
+    "cloth_in_pct": 0,
+    "deepest_cm": 0,
+    "hem_over_belly_cm": 21.2,
+    "legs_in_pct": 0,
+    "bare_thigh_pct": 4.3,
+    "seat_cm": [
+     0
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": []
+}
