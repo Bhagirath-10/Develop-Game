@@ -1,0 +1,47 @@
+{
+ "started": "2026-12-23T01:44:43.390Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "perf": {
+    "loadS": 22
+   }
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "perf": {
+    "loadS": 17
+   }
+  }
+ },
+ "passes": 4,
+ "failed": false
+}
