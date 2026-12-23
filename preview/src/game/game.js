@@ -6,6 +6,7 @@ import { dyeRig, dressOne } from './dye.js';
 import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
+import { hideNames } from './disguise.js';
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
@@ -153,7 +154,7 @@ export class Game {
     this.def = mission;
     this.locs = new Map(locs.locations.map((l) => [l.id, l]));
     this.locCache = new Map(); this.moved = new Map();
-    this.hud = new Hud(document.getElementById('game-ui'), { lang: this.params.get('lang') === 'hi' ? 'hi' : 'en' });
+    this.hud = new Hud(document.getElementById('game-ui'), { lang: this.params.get('lang') === 'hi' ? 'hi' : 'en' }); hideNames(this);
     // a hint is shown once per save: its key is kept in the flags (saved with the world; not journaled by a retry)
     this.hud.hintOnce = (k) => { const f = k.startsWith('hint.') ? k : 'hint.' + k; if (this.flags.get(f)) return false; this.flags.set(f, true); return true; };
     this.hud.onLang = () => this.relabel();
