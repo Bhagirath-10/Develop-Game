@@ -1,0 +1,29 @@
+{
+ "checks": [
+  {
+   "name": "data: every story mission of ch13-18 has a twist stage (59 of 59)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: the battle missions have armies (31), and an army names only stages of its mission",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: every new fail has its fail tip",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: chases and rescues are paced for a phone player",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: no follow or escort leg of ch13-18 takes much more than a minute (long roads cut)",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_first_morning_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "phone: the phone draws a smaller army (at most 420 soldiers)",
+   "ok": true,
+   "detail": {
+    "foot": 320,
+    "meshes": [
+     {
+      "kind": "foot",
+      "count": 320,
+      "visible": true,
+      "tris": 59520
+     },
+     {
+      "kind": "chariot",
+      "count": 29,
+      "visible": true,
+      "tris": 9628
+     },
+     {
+      "kind": "horse",
+      "count": 43,
+      "visible": true,
+      "tris": 5676
+     },
+     {
+      "kind": "elephant",
+      "count": 3,
+      "visible": true,
+      "tris": 14922
+     },
+     {
+      "kind": "banner",
+      "count": 24,
+      "visible": true,
+      "tris": 864
+     }
+    ]
+   }
+  },
+  {
+   "name": "phone: the armies add at most 10 draw calls (7, and 3 for the near war elephant)",
+   "ok": true,
+   "detail": {
+    "own": 7,
+    "with": {
+     "calls": 109,
+     "tris": 960460
+    },
+    "without": {
+     "calls": 104,
+     "tris": 869884
+    }
+   }
+  },
+  {
+   "name": "phone: a battle stays inside the phone budget (under 220 draws a frame)",
+   "ok": true,
+   "detail": {
+    "calls": 109,
+    "tris": 960460
+   }
+  },
+  {
+   "name": "phone: the army is under 100 k triangles",
+   "ok": true,
+   "detail": {
+    "armyTris": 90610
+   }
+  },
+  {
+   "name": "phone: the tug bar covers nothing of the touch HUD",
+   "ok": true,
+   "detail": {
+    "bar": true,
+    "rect": [
+     357,
+     6,
+     150,
+     5
+    ],
+    "hits": []
+   }
+  },
+  {
+   "name": "phone: the banner twist starts with its timer",
+   "ok": true,
+   "detail": {
+    "stage": "the_banner",
+    "timers": {
+     "t_the_banner": 158.5
+    }
+   }
+  },
+  {
+   "name": "phone: the fail card gives the twist's tip",
+   "ok": true,
+   "detail": {
+    "card": "Mission failedThe line broke.TipFight at the line. Do not chase.RetryFrom checkpointRestartFrom startQuit",
+    "fail": {
+     "reason": "The line broke.",
+     "why": "The line broke.",
+     "tip": "Fight at the line. Do not chase.",
+     "checkpoint": "the_line",
+     "failId": "the_line_broke",
+     "canSkip": false,
+     "restart": true,
+     "fails": 1
+    }
+   }
+  },
+  {
+   "name": "phone: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "phone": {
+  "with": {
+   "calls": 109,
+   "tris": 960460
+  },
+  "without": {
+   "calls": 104,
+   "tris": 869884
+  },
+  "armyTris": 90610,
+  "foot": 320
+ }
+}
