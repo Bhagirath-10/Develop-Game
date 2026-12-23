@@ -26,7 +26,7 @@ export class LandNav {
       const r = (L.R + 45) / 1000; if (cut(line, s, r)) out.push({ s, L, r });
     }
     // (the halls and houses of the story that stand alone in the open land: scene_places.js; one in a town belongs to the town's square, solids below)
-    for (const s of this.world.rooms || []) if (Math.hypot(s.x - me.x, s.y - me.y) < NEAR_KM && !out.some((p) => Math.max(Math.abs(p.s.x - s.x), Math.abs(p.s.y - s.y)) < p.r - s.L.R / 1000) && cut(line, s, (s.L.R + 20) / 1000)) out.push({ s, L: s.L, r: (s.L.R + 20) / 1000 });
+    for (const s of this.world.rooms || []) if (!s.tile && Math.hypot(s.x - me.x, s.y - me.y) < NEAR_KM && !out.some((p) => Math.max(Math.abs(p.s.x - s.x), Math.abs(p.s.y - s.y)) < p.r - s.L.R / 1000) && cut(line, s, (s.L.R + 20) / 1000)) out.push({ s, L: s.L, r: (s.L.R + 20) / 1000 });
     return out;
   }
   // the walls and houses in a place's square: its own, and those of the places beside it (a contest ground at a town's wall)

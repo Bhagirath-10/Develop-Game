@@ -411,15 +411,15 @@ export class ScenePlaces {
     }
   }
   // is the land's square under a place drawn in its fine form (its heights differ from the coarse one by up to a metre: the place is built again)
-  // the walls of the rooms off the built tiles, for the ways of the people and the gold line of the radar: always, also while a room is
+  // the walls of the rooms, for the ways of the people and the gold line of the radar: always, also while a room is
   // not put together yet (a way is planned 2 km ahead); again when a room comes or goes with the story
   plans() {
     const g = this.g, w = g.world, on = this.list.filter((l) => { const S = SETS[l.set]; if (!S.plan) return false; const st = S.state ? S.state(g) : 'on'; return st && st !== 'raw'; }), key = on.map((l) => l.id).join(); if (key === this.planned) return;
     const out = [], yards = []; let all = true; for (const l of on) {
       const at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) { all = false; continue; }
-      const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) }); if (g.sys.builtTile(at)) continue;
+      const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) });
       const box = ([x, z, hw, hd], door) => ({ x: x * c + z * s, y: x * s - z * c, hw, hd, rot: a, ...(door ? { door } : {}) });
-      out.push({ id: 'room_' + l.id, x: at.x, y: at.y, size: 0, walled: false, L: { solids: [...P.walls.map((b) => box(b)), box(P.door, true)], R: P.R } });
+      out.push({ id: 'room_' + l.id, x: at.x, y: at.y, size: 0, walled: false, L: { solids: [...P.walls.map((b) => box(b)), box(P.door, true)], R: P.R }, tile: !!g.sys.builtTile(at), hw: S.plan.w / 2 + 0.36, hd: S.plan.d / 2 + 0.36, rot: a });
     }
     if (all) this.planned = key; this.yards = yards; setFloors(w, yards); w.rooms = out; w.roomsAt = (w.roomsAt || 0) + 1;
   }

@@ -23,5 +23,7 @@ export const PLANS = {
 export function wallsOfRoom(o) {
   const t = 0.18, W = o.w / 2 + t, D = o.d / 2 + t, dx = (o.door && o.door.x) || 0, dw = ((o.door && o.door.w) || 3.2) / 2, out = [[-W, 0, t, D + t], [W, 0, t, D + t]], along = (z, a, b) => { if (b - a > 0.1) out.push([(a + b) / 2, z, (b - a) / 2, t]); };
   along(D, -W, dx - dw); along(D, dx + dw, W); if (o.back === undefined) along(-D, -W, W); else { along(-D, -W, o.back - 0.8); along(-D, o.back + 0.8, W); }
+  // the pillars of a porch (scene_rooms.js shell): 2.86 m before the front wall
+  if (o.porch) for (let n = Math.max(2, Math.round(o.w / 6)), i = 0; i <= n; i++) { const x = (i / n - 0.5) * (o.w - 0.6); if (Math.abs(x - dx) >= dw) out.push([x, o.d / 2 + 2.86, 0.32, 0.32]); }
   return { walls: out, door: [dx, D, 1.05, 3], R: Math.hypot(W, D) + 3 };
 }

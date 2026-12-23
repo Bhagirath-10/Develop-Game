@@ -2,7 +2,7 @@
 // lane: the coarse cells round it are shut and the plan finds nothing.  From such an end the way out is felt in 1 m
 // steps with the hero's own wall test (open(a, b)), until ground is reached that the coarse grid knows as open.  Sliced
 // as the others (generators); a yard is a few hundred looks.  Nothing found: nobody can walk there.
-import { CELL } from './nav.js';
+import { CELL, cellKey } from './nav.js';
 
 const STEP = 1.0, FINE = 0.5, MOST = 2600, REACH = 48, OPEN_CELLS = 1200, LOOKS = 10;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -14,7 +14,9 @@ export class TileWays {
   *plan(a, b) {
     // (an end known to lie in a closed piece: no search over the whole town for it, that is the dear kind)
     const N = this.nav, shut = (p) => { const i = Math.floor(p.x * 1000 / CELL), j = Math.floor(p.y * 1000 / CELL); return N.knows(i, j) && !N.blockedGlobal(i, j) && !this.wide(i, j, new Map()); };
-    let r = shut(a) || shut(b) ? null : yield* N.plan(a, b);
+    // (an end in a room of the story: the grid has it closed as a whole, the way through its door is felt)
+    const room = (p) => N.rooms().has(cellKey(Math.floor(p.x * 1000 / CELL), Math.floor(p.y * 1000 / CELL)));
+    let r = room(a) || room(b) || shut(a) || shut(b) ? null : yield* N.plan(a, b);
     if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], r[r.length - 1])) return r;
     const out = (yield* this.exit(a)) || (yield* this.exit(a, null, FINE)); if (!out) { this.stats.shut++; return null; }
     const inn = (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE)); if (!inn) { this.stats.shut++; return null; }
