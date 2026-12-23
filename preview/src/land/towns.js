@@ -433,7 +433,7 @@ export class LandTowns {
     // many houses, tents and wall runs instanced)
     const few = [];
     for (const [k, list] of by) {
-      if (list.length <= 40) { for (const it of list) few.push(geo(k).clone().applyMatrix4(at(it))); continue; }
+      if (list.length <= (this.phone ? 120 : 40)) { for (const it of list) few.push(geo(k).clone().applyMatrix4(at(it))); continue; }
       const m = new THREE.InstancedMesh(geo(k), this.mat, list.length);
       list.forEach((it, i) => m.setMatrixAt(i, at(it)));
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;
@@ -460,6 +460,23 @@ export class LandTowns {
       _p.set((it.x - O.x) * 1000, o.h - 0.05, -(it.y - O.y) * 1000); _q.setFromAxisAngle(_up, it.rot); _s.set(w, h, d);
       parts.push(geo(it.kind).clone().applyMatrix4(_m.compose(_p, _q, _s)));
       this.rsSolid.push({ x: _p.x, z: _p.z, r: Math.max(w, d) * 0.45 });
+    }
+    // the fords: a row of stakes on each side of the way across, stepping stones down each bank
+    for (const f of this.spec.fords) {
+      if (Math.abs(f.x - km.x) > R || Math.abs(f.y - km.y) > R || this.world.tileAt(f.x, f.y)) continue;
+      const dir = this.fordDir(f); if (!dir) continue;
+      const [ux, uy] = dir, nx = -uy, ny = ux, half = f.r, hw = 0.004;
+      for (let t = -half; t <= half; t += 0.005) for (const sd of [-1, 1]) {
+        const x = f.x + ux * t + nx * hw * sd, y = f.y + uy * t + ny * hw * sd, g = this.fn.height(x, y);
+        if (g > WATER_Y + 0.6) continue;                                      // (only where the water is)
+        _p.set((x - O.x) * 1000, g - 0.1, -(y - O.y) * 1000); _q.setFromAxisAngle(_up, hash2(Math.round(x * 1e4), Math.round(y * 1e4), 5) * 6); _s.set(0.16, Math.max(1.2, WATER_Y + 0.9 - g), 0.16);
+        parts.push(geo('post').clone().applyMatrix4(_m.compose(_p, _q, _s)));
+      }
+      for (let t = -half - 0.012; t <= half + 0.012; t += 0.0035) {
+        const x = f.x + ux * t, y = f.y + uy * t, g = this.fn.height(x, y); if (g < WATER_Y - 0.5 || g > WATER_Y + 0.9) continue;
+        _p.set((x - O.x) * 1000 + (hash2(Math.round(t * 1e4), 1, 6) - 0.5) * 2, g - 0.1, -(y - O.y) * 1000); _q.setFromAxisAngle(_up, t * 900); _s.set(0.7, 0.35, 0.55);
+        parts.push(geo('stone').clone().applyMatrix4(_m.compose(_p, _q, _s)));
+      }
     }
     for (const b of this.banksNear(km, R)) {
       // (the steps face the water: their low end, local -z, turned to (nx, -ny) in the scene)
@@ -500,6 +517,20 @@ export class LandTowns {
       if (c.bank && !this.world.tileAt(c.bank.x, c.bank.y)) out.push(c.bank);
     }
     return out;
+  }
+  // the way across at a ford: along its road where it crosses (the road's nearest leg), else across the river
+  fordDir(f) {
+    if (f.dir !== undefined) return f.dir;
+    let best = null, bd = 0.05;
+    for (const r of this.spec.roads) {
+      if (f.road && r.id !== f.road) continue;
+      for (let i = 0; i < r.pts.length - 1; i++) {
+        const a = r.pts[i], b = r.pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; if (!L2) continue;
+        const t = Math.max(0, Math.min(1, ((f.x - a[0]) * dx + (f.y - a[1]) * dy) / L2)), d = Math.hypot(a[0] + dx * t - f.x, a[1] + dy * t - f.y);
+        if (d < bd) { bd = d; const L = Math.sqrt(L2); best = [dx / L, dy / L]; }
+      }
+    }
+    return (f.dir = best);
   }
   // a thing by the road at a scene point (widened by pad m), or null
   bump(p, pad = 0) { for (const b of this.rsSolid || []) if ((b.x - p.x) ** 2 + (b.z - p.z) ** 2 < (b.r + pad) ** 2) return 'solid'; return null; }

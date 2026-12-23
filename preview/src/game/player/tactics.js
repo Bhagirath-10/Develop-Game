@@ -23,6 +23,7 @@ import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js
 import { makeWeaponMesh, WEAPONS } from './weapons.js';
 import { arrowMesh } from '../archery.js';
 import { loadHorse, makeHorse, animateHorse } from './mount.js';
+import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './riding.js';
 import './tactics_words.js';
 import { wallBetween, lineBlocked } from './sight.js';
 
@@ -184,7 +185,7 @@ export class Tactics {
     try {
       const H = makeHorse(await loadHorse(this.h.base, this.h.world));
       if (n.gone || n.down || !n.rig) return;
-      n.obj.add(H.o); T.horse = H; T.mounted = true; T.lift = H.height * 0.6 - (n.height || 1.75) * 0.53; this.release(n); T.state = 'ride';
+      n.obj.add(H.o); T.horse = H; T.mounted = true; T.sd = saddleOf(H.o); H.o.position.z = -T.sd.S.z; T.lift = T.sd.S.top - sitHeight(n.rig); this.release(n); T.state = 'ride';
       this.horses.push({ H, n });
     } catch (e) { this.log.push('no horse ' + (e && e.message)); }
   }
@@ -194,7 +195,7 @@ export class Tactics {
     // the horse is left standing where he got down (in the mission's frame)
     n.obj.remove(H.o); H.o.position.copy(n.pos).add(V(0.9, 0, 0)); H.o.rotation.y = n.yaw; g.root.add(H.o);
     const r = this.horses.find((x) => x.H === H); if (r) r.loose = true;
-    if (n.rig) n.rig.root.position.y = -n.rig.footY;
+    if (n.rig) { n.rig.root.position.set(0, -n.rig.footY, 0); wearRiding(n.rig, null); }
     T.state = 'stagger'; T.t = 0.8; this.log.push('dismount ' + n.id);
   }
   // the band of a foe and its leader: a champion, a named chief, else the first of three or more
@@ -360,7 +361,13 @@ export class Tactics {
   }
   // where a body lands after a knock-back (melee.knock) or a dodge (p in the mission's frame): the one function for it,
   // so the body-separation work (ui10/solid) can put a safe-placement rule here
-  landAt(n, p) { const g = this.g; g.sys.moveThing(n, g.onGround(p.clone())); }
+  // (only onto a free place, solid.js: a dodge's step is refused by a wall, a trunk or a body; "the next man" who comes in
+  // from 7 m off stands on the nearest open ground, not in the house beside the lane)
+  landAt(n, p) {
+    const g = this.g;
+    if (g.solid && g.solid.on) { const d = flat(p).sub(flat(n.pos)), L = d.length(); if (L > 1e-3 && L < 1.5) { if (!g.stepClear(n, d.divideScalar(L), L)) return; } else if (L >= 1.5 && g.world.heightAt(g.sceneOf(p), false) !== null) p = g.free(p, 5, 0.5); }
+    g.sys.moveThing(n, g.onGround(p.clone()));
+  }
   release(n) { const T = n.tac; if (T && T.token) { T.token = false; T.tokenKind = null; } }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : D.attackers;
@@ -736,7 +743,7 @@ export class Tactics {
     const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && (n.tac ? n.tac.engaged : true) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
     this.autoDraw(near, foes.length > 0, dt);
     this.drawSigns(foes);
-    for (const r of this.horses) { const sp = r.loose ? 0 : (r.n.tac && r.n.tac.hSpeed) || 0; animateHorse(r.H, sp, dt); if (r.n.tac) r.n.tac.hSpeed = 0; }
+    for (const r of this.horses) { const sp = r.loose ? 0 : (r.n.tac && r.n.tac.hSpeed) || 0; animateHorse(r.H, sp, dt); if (r.n.tac) { r.n.tac.hSpeed = 0; r.n.tac.pace = sp; } }
   }
   // down to 0 prana outside a story mission, whatever brought him there (a foe, a beast, the watch, anything later): he
   // is knocked down and gets up after 1.5 s with 30 (a free-roam fall was a dead end: at 0 nothing healed him, the foes
@@ -837,9 +844,11 @@ export class Tactics {
     const g = this.g; if (!g) return;
     for (const n of g.npcs.values()) {
       const T = n.tac; if (!T || !n.rig || n.down || n.gone || skipped(n.rig)) continue;
-      if (T.mounted) n.rig.root.position.y = -n.rig.footY + (T.lift || 0);
+      // in the saddle, with the horse's back in every gait, his long clothes over it (riding.js)
+      if (T.mounted) { const q = n.obj.worldToLocal(sitOn(V(), T.sd, n.rig, T.pace || 0)); n.rig.root.position.set(q.x, q.y - n.rig.footY, q.z); wearRiding(n.rig, T.sd, MOVES.ride.legs); }
       const p = this.poseOf(n, T); if (!p) continue;
       applyPose(n.rig, n.obj, p, { blade: T.blade || undefined });
+      if (T.mounted) swayRiding(n.rig, T.pace || 0, now());
       if (T.shield) this.orientShield(n, T);
     }
   }
