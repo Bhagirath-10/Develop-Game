@@ -2,13 +2,13 @@
 // each set by its own code to the point over a head) are looked at together once a frame.  The nearer one keeps its
 // place; one that would lie on it is lifted over it (up to two rows), and hidden when there is no room there either.
 // A tag whose middle is on the screen stays whole inside it (it was cut at the edge), and none lies on the bars, the
-// round map or the buttons at the top: there it is hidden.
+// round map, the buttons or the goal's line: there it is hidden.
 // No layout is read for a tag: its box is reckoned from its text (so a frame costs a few dozen comparisons); the boxes
 // of the HUD are read twice a second.
 const ROW = 22;             // a tag's height and the gap over it (px)
 const EDGE = 6;             // the room to the screen's edge (px)
 const boxes = [];
-const HUD = '#minimap, #hero-ui .hc-bars, #hero-ui .hc-status, #game-ui .g-heat, #game-ui .g-dharma, .ui-pausebtn, #hero-ui .hc-btn.ico.on';
+const HUD = '#minimap, #hero-ui .hc-bars, #hero-ui .hc-status, #game-ui .g-heat, #game-ui .g-dharma, .ui-pausebtn, #hero-ui .hc-btn.on, #game-ui .g-top > *';
 let hud = [], hudAt = -1e9;
 function hudBoxes() {
   const now = performance.now(); if (now - hudAt < 500) return hud; hudAt = now;

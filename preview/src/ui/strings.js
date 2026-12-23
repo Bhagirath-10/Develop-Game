@@ -38,8 +38,8 @@ export const S = {
     ferry: 'Ferry', landmark: 'Landmark', activity: 'Pastime', story_place: 'Story place', viewpoint: 'Viewpoint', home: 'Home',
     not_yet: 'Not yet', labels: 'Names', centre: 'Find me', zoom_in: 'Zoom in', zoom_out: 'Zoom out', legend: 'Legend', built_land: 'Built land',
     // journal
-    j_now: 'Now', j_missions: 'Missions', j_log: 'Log', j_none: 'Nothing yet. Go to the gold letter.',
-    j_no_mission: 'No mission now. Go to the gold letter.', j_heard: 'heard', j_done: 'done',
+    j_now: 'Now', j_missions: 'Missions', j_log: 'Log', j_none: 'Nothing yet. Go to the story letter.',
+    j_no_mission: 'No mission now. Go to the story letter.', j_heard: 'heard', j_done: 'done',
     j_started: 'Started', j_passed: 'Done', j_failed: 'Failed', j_checkpoint: 'Checkpoint', j_objective_now: 'Now',
     // settings
     s_language: 'Language', s_system: 'System', s_subtitles: 'Subtitles', s_on: 'On', s_off: 'Off', s_story: 'Story only', s_sub_size: 'Subtitle size',
@@ -90,8 +90,8 @@ export const S = {
     side_blip: 'अन्य काम', event_blip: 'अचानक भेंट', you: 'आप', giver: 'कथा', objective_blip: 'लक्ष्य', person: 'व्यक्ति', waypoint: 'चिह्न', tirtha: 'स्नान-घाट',
     ferry: 'नाव-घाट', landmark: 'प्रमुख स्थान', activity: 'खेल', story_place: 'कथा-स्थान', viewpoint: 'दृश्य-स्थल', home: 'घर',
     not_yet: 'अभी नहीं', labels: 'नाम', centre: 'मुझे ढूँढें', zoom_in: 'पास', zoom_out: 'दूर', legend: 'संकेत', built_land: 'बनी भूमि',
-    j_now: 'अभी', j_missions: 'मिशन', j_log: 'घटनाएँ', j_none: 'अभी कुछ नहीं। सुनहरे अक्षर तक जाइए।',
-    j_no_mission: 'अभी कोई मिशन नहीं। सुनहरे अक्षर तक जाइए।', j_heard: 'सुना', j_done: 'पूरा',
+    j_now: 'अभी', j_missions: 'मिशन', j_log: 'घटनाएँ', j_none: 'अभी कुछ नहीं। कथा वाले अक्षर तक जाइए।',
+    j_no_mission: 'अभी कोई मिशन नहीं। कथा वाले अक्षर तक जाइए।', j_heard: 'सुना', j_done: 'पूरा',
     j_started: 'शुरू', j_passed: 'पूरा', j_failed: 'विफल', j_checkpoint: 'पड़ाव', j_objective_now: 'अभी',
     s_language: 'भाषा', s_system: 'सिस्टम', s_subtitles: 'उपशीर्षक', s_on: 'चालू', s_off: 'बंद', s_story: 'केवल कथा', s_sub_size: 'उपशीर्षक का आकार',
     s_sub_bg: 'उपशीर्षक की छाया', s_speaker: 'बोलने वाले का नाम', s_quality: 'ग्राफ़िक्स', s_auto: 'स्वतः', s_phone: 'फ़ोन', s_low: 'कम', s_medium: 'मध्यम', s_high: 'ऊँची', s_balanced: 'संतुलित', s_battery: 'बैटरी (30 fps)', s_warm: 'गरम',
@@ -190,7 +190,7 @@ export const ENDINGS = {
 export const TIPS = [
   { kind: 'tip', en: 'Pause for the map, the journal and your saves.', hi: 'मानचित्र, वृत्तांत और सहेजे खेल के लिए विराम दबाएँ।' },
   { kind: 'tip', en: 'The game saves at every checkpoint.', hi: 'हर पड़ाव पर खेल अपने आप सहेजा जाता है।' },
-  { kind: 'tip', en: 'Gold letters are the story. Blue ones are side work.', hi: 'सुनहरे अक्षर कथा हैं। नीले अन्य काम हैं।' },
+  { kind: 'tip', en: 'Gold and white letters are the story. Blue: side work.', hi: 'सुनहरे और सफ़ेद अक्षर कथा हैं। नीले अन्य काम हैं।' },
   { kind: 'tip', en: 'The wheel is your Dharma. It shapes the ending.', hi: 'चक्र आपका धर्म है। उसी से अंत बनता है।' },
   { kind: 'tip', en: 'Walk while you carry a heavy load.', hi: 'भारी बोझ हो तो धीरे चलें।' },
   { kind: 'tip', en: 'A filling bar means someone sees you.', hi: 'भरती पट्टी: कोई आपको देख रहा है।' },

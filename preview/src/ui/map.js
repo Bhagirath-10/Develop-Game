@@ -411,7 +411,7 @@ export class PauseMap {
     const m = s > 2000 ? 50 : s > 800 ? 100 : s > 300 ? 500 : s > 120 ? 1000 : s > 30 ? 2000 : s > 8 ? 10000 : 25000; const len = (m / 1000) * s;
     ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.fillRect(12, h - 30, len + 16, 20);
     ctx.fillStyle = '#f4ead6'; ctx.fillRect(20, h - 18, len, 3); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText(m >= 1000 ? `${m / 1000} km` : `${m} m`, 20, h - 21);
+    const hi = this.o.lang() === 'hi'; ctx.fillText(m >= 1000 ? `${m / 1000} ${hi ? 'किमी' : 'km'}` : `${m} ${hi ? 'मी' : 'm'}`, 20, h - 21);
     // north
     ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.beginPath(); ctx.arc(w - 26, 26, 15, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', w - 26, 27);
