@@ -224,7 +224,8 @@
           "optional": true,
           "params": {
             "item": "item_spare_wheel",
-            "time_limit_s": 60
+            "time_limit_s": 60,
+            "lost_flag": "ch17.the_blind_kings_road_k_wheel_lost"
           }
         },
         {
