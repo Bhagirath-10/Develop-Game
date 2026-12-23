@@ -236,6 +236,7 @@ export class Melee {
     if (h.wallAhead(a.pos(_a), to, m)) return;
     if (a.kind === 'mission' && h.tactics && h.game) { h.tactics.landAt(a.ref, p.sub(h.game.root.position)); return; }   // one place for a body to land (tactics.js landAt)
     const gy = h.world.heightAt(p, false); if (gy !== null) p.y = gy;
+    const sol = h.game && h.game.solid; if (sol && sol.on && !sol.clearAt(p, { people: false })) return;          // not against a wall's face, not into a trunk (solid.js)
     a.setPos(p);
   }
   strikeInnocent(a) {
