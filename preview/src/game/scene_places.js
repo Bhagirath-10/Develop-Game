@@ -402,11 +402,13 @@ export class ScenePlaces {
     for (const l of this.list) {
       const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
-      if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y))) { this.drop(l.id); continue; }
+      if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y) || (!L.fine && this.fine(at)))) { this.drop(l.id); continue; }
       if (!L && d < S.see && state) { this.build(l, S, at, state); continue; }
       if (L) { L.group.visible = !(RQ.phone && (L.tile || S.town)) || d < 60 + L.r || !!g.camOverride; this.life(L, S, d, hour); }          // (in a town nobody sees further than the next street)
     }
   }
+  // is the land's square under a place drawn in its fine form (its heights differ from the coarse one by up to a metre: the place is built again)
+  fine(at) { const T = this.g.world.land && this.g.world.land.terrain, c = T && !this.g.world.tileAt(at.x, at.y) && T.chunks.get(Math.floor(at.x) + ',' + Math.floor(at.y)); return !!(c && c.data && c.segs === 64); }
   build(l, S, at, state) {
     const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) { this.t = 0.05; return; }       // (its ground is still coming)
     o.y = gy; const tc = Math.cos(S.turn || 0), ts = Math.sin(S.turn || 0), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
@@ -414,7 +416,7 @@ export class ScenePlaces {
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = S.turn || 0;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
     group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); if (T.caps) { const m = new THREE.Mesh(mergeGeometries(T.caps, false), plainMat); m.name = 'set_cap'; m.visible = false; group.add(m); } g.root.add(group);
-    const L = { group, state, tile: e, solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);
+    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;

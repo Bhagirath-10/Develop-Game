@@ -132,7 +132,7 @@ class Game {
         const h = rc.intersectObjects(cols, false)[0];
         if (h && h.point.y > t + 0.04) up = h.point.y - t;
       }
-      this.floors.set(k, { up, t: now });
+      this.floors.set(k, { up, t: this.world.tileAt(km.x, km.y) ? now : now - 14000 });          // (no building loaded here yet: look again in a second)
     }
     return t + up;
   }
