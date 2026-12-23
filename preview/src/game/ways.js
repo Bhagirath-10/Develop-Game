@@ -18,6 +18,7 @@ import { inPicture } from './comings.js';
 
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
+const LOOK_M = 30;                    // so far a level look over a tile's ground is trusted
 const SHOULDER = 0.3;                 // a felt way has this much room to both sides (m)
 const AFLOAT = /boat|raft|ferry|dugout|barge|canoe|float/i;          // things that go on the water: their way is the water
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -25,7 +26,7 @@ const _a = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Ways {
   constructor(g) {
-    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => this.roomy(this.f0(a), this.f0(b))) : null);
+    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => this.roomy(this.f0(a), this.f0(b)), (a, b) => this.clear(this.g.onGround(new THREE.Vector3(this.f0(a).x, 0, this.f0(a).z)), this.g.onGround(new THREE.Vector3(this.f0(b).x, 0, this.f0(b).z)), 0.2, true)) : null);
     this.queue = []; this.job = null; this.t = 0;
     this.counts = { plans: 0, none: 0, held: 0, aside: 0, moved: 0, rejoined: 0, swam: 0 }; this.ms = 0; this.noWay = [];
   }
@@ -36,7 +37,10 @@ export class Ways {
   clear(a, b, pad = 0.55, swim = false) {
     const A = this.km(a), B = this.km(b); if (!this.walls.clear(A, B, pad, swim)) return false;
     const w = this.g.c && this.g.c.wallAhead; if (!w || (!this.onTile(A) && !this.onTile(B))) return true;
-    const len = d2(a, b); if (len < 0.05) return true; if (!swim && this.tileRiver(a, b, len)) return false; const dir = _d.set((b.x - a.x) / len, 0, (b.z - a.z) / len);
+    const len = d2(a, b); if (len < 0.05) return true; if (!swim && this.tileRiver(a, b, len)) return false;
+    // (a long look goes along the ground, piece by piece: a level one ran under a town's gate that stands a metre higher)
+    if (len > LOOK_M) { const n = Math.ceil(len / (LOOK_M * 0.8)), at = (i) => (i ? this.g.onGround(new THREE.Vector3(a.x + (b.x - a.x) * i / n, a.y ?? 0, a.z + (b.z - a.z) * i / n)) : a); let p = a; for (let i = 1; i <= n; i++) { const q = at(i); if (!this.clear(p, q, pad, true)) return false; p = q; } return true; }
+    const dir = _d.set((b.x - a.x) / len, 0, (b.z - a.z) / len);
     if (this.onTile(A) && w(this.g.sceneOf(_a.set(a.x, a.y ?? 0, a.z)), dir, len)) return false;
     return !(this.onTile(B) && w(this.g.sceneOf(this.g.onGround(new THREE.Vector3(b.x, a.y ?? 0, b.z))), dir.negate(), len));          // (back too: a collider's faces are seen from one side only)
   }
@@ -44,7 +48,13 @@ export class Ways {
   // and he stood before that corner for good
   roomy(A, B) {
     const l = Math.hypot(B.x - A.x, B.z - A.z) || 1, x = (B.z - A.z) / l * SHOULDER, z = -(B.x - A.x) / l * SHOULDER, at = (p, s) => this.g.onGround(new THREE.Vector3(p.x + x * s, 0, p.z + z * s));
-    for (const s of [0, 1, -1]) if (!this.clear(at(A, s), at(B, s), 0.2, true)) return false; return !this.trunk(A, B);
+    for (const s of [0, 1, -1]) if (!this.clear(at(A, s), at(B, s), 0.2, true)) return false; return !this.ledge(at(A, 0), at(B, 0)) && !this.trunk(A, B);
+  }
+  // a ledge higher than a step (0.65 m) but under the height the walls are asked at (0.75 m): nobody steps up it, and a cart, a
+  // horse or one who is led is not sent down it either
+  ledge(a, b) {
+    const w = this.g.c && this.g.c.wallAhead, l = d2(a, b); if (!w || l < 0.05) return false; const dir = _d.set((b.x - a.x) / l, 0, (b.z - a.z) / l), low = (p) => { const q = this.g.sceneOf(p.clone()); q.y -= 0.08; return q; };
+    return !!((this.onTile(this.km(a)) && w(low(a), dir, l)) || (this.onTile(this.km(b)) && w(low(b), dir.negate(), l)));
   }
   // deep water of a built tile on the way (the land's own: ways_land.js)
   tileRiver(a, b, len) {
@@ -217,12 +227,25 @@ export class Ways {
   }
   // the spot m metres before the goal on the way from `from` (frame 0): where a cut road goes on
   before(goal, from, m) {
-    let r = null; const long = (p) => p.reduce((t, q, i) => t + (i ? Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0), 0) * 1000;
-    for (let h = Math.max(0.3, m / 1000 + 0.15), i = 0; i < 4; i++, h *= 2) { r = this.planNow(this.km(goal), this.km(from), true, h); if (!r || !r.more || long(r.path) >= m) break; }          // (its cut end never lies in a town: from the middle of a wide one it was cut to nothing, and he was set down on the goal)
-    if (r && r.loose) r = this.streets(this.km(goal), this.km(from), m) || r;          // (a line over the houses is no way)
-    if (!r || r.path.length < 2) return null; let left = m / 1000;
+    const r = this.wayBack(goal, from, m); if (!r || r.path.length < 2) return null; let left = m / 1000;
     for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1], d = Math.hypot(q.x - p.x, q.y - p.y); if (left > d) { left -= d; continue; } const k = d ? left / d : 0; return this.stand({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }); }
     return r.more || r.ok ? this.stand(r.end) : null;
+  }
+  // the way from the goal back toward `from`, at least m metres of it (km points)
+  wayBack(goal, from, m, swim = true) {
+    let r = null; const long = (p) => p.reduce((t, q, i) => t + (i ? Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0), 0) * 1000;
+    for (let h = Math.max(0.3, m / 1000 + 0.15), i = 0; i < 4; i++, h *= 2) { r = this.planNow(this.km(goal), this.km(from), swim, h); if (!r || !r.more || long(r.path) >= m) break; }          // (its cut end never lies in a town: from the middle of a wide one it was cut to nothing, and he was set down on the goal)
+    if (r && r.loose && swim) r = this.streets(this.km(goal), this.km(from), m) || r;          // (a line over the houses is no way)
+    if (r && !r.loose && r.path.length > 2) r.path = this.noSpur(r.path, m); return r;
+  }
+  // a way that runs some metres off to the road and comes back past its own start (the shrine beside the road: 10 m out and
+  // 10 m back, and he was set down 14 m from it, not 30): it begins where it passes
+  noSpur(path, m) {
+    const a = path[0]; let gone = 0, cut = null;
+    for (let i = 0; i + 1 < path.length && gone < m; i++) { const p = path[i], q = path[i + 1], L = Math.hypot(q.x - p.x, q.y - p.y) * 1000;
+      for (let d = 0; d < L && gone + d < m; d += 3) { const k = d / L, c = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }, s = Math.hypot(c.x - a.x, c.y - a.y) * 1000; if (gone + d > 8 && s < (gone + d) * 0.6 && this.walls.clear(a, c, 0.7, false)) cut = [a, c, ...path.slice(i + 1)]; }
+      gone += L; }
+    return cut || path;
   }
   // a way over the built town's own streets from a (km): to b, or when b is outside it to a spot that way, then to the
   // sides (a long line comes from the map of the roads, and its cut end may lie in a house)

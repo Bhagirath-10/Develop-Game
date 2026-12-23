@@ -8,6 +8,7 @@
 // tree tests off the tiles -> heightAt / wallAhead / treeAt; update() once a frame.  ?land=0: the old flat plain.
 import * as THREE from 'three';
 import { makeSpec, DOMAIN, HEART, segDist } from './spec.js';
+import { layerEdges } from './edge_colour.js';
 import { LandFn } from './height.js';
 import { LandTerrain, LandWorker } from './terrain.js';
 import { LandFlora } from './flora.js';
@@ -39,6 +40,7 @@ const CSS = `
 .mp-card-b button:disabled{opacity:0.45}
 `;
 
+const LATE_S = 20;          // (s of the game: beingCleared)
 export class Land {
   // o: { world, scene, base, phone, shadows, state, game(), ctl(), place(x, y, deg), lang(), chapter() }
   static async create(o) {
@@ -60,10 +62,11 @@ export class Land {
     this.flora = new LandFlora({ world: o.world, group, phone: this.phone, shadows: o.shadows, terrain: this.terrain, fn });
     this.cover = new LandCover({ world: o.world, group, terrain: this.terrain, fn, phone: this.phone });
     this.towns = new LandTowns({ world: o.world, group, fn, spec, phone: this.phone, chapter: o.chapter });
-    this.roads = new LandRoads({ world: o.world, group, fn, spec, phone: this.phone, heightKm: (x, y) => this.terrain.heightKm(x, y) });
+    this.roads = new LandRoads({ world: o.world, group, fn, spec, phone: this.phone, heightKm: (x, y) => this.terrain.heightKm(x, y), drawnKm: (x, y) => this.terrain.drawnHeightKm(x, y), built: () => this.terrain.stats.built });
     setTimeout(() => { if (!this.roads.graph) this.roads.buildGraph(); }, 4000);       // the GPS's road network, in a quiet moment after the start
     this.explore = new LandExplore({ land: this, world: o.world, state: o.state, game: o.game, ctl: o.ctl, place: o.place, lang: o.lang });
     this.landings();
+    this.holdS = Number(new URLSearchParams(location.search).get('slowclear')) || 0;
     this.tileKeys = ''; this.townT = 0; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
     o.world.land = this;
     setMapLand(this);              // the pause map and the radar paint the land (src/ui/mapland.js)
@@ -119,12 +122,12 @@ export class Land {
     const list = [];
     for (const [id, e] of this.world.tiles) {
       if (had.has(id)) { had.delete(id); continue; }
-      this.clearing = Promise.all([this.clearing, this.clearTile(e).finally(() => { e.cleared = true; })]).catch((x) => console.warn('land clear', x));
+      e.inAt = this.gt || 0; this.clearing = Promise.all([this.clearing, this.clearTile(e).finally(() => { e.cleared = true; })]).catch((x) => console.warn('land clear', x));
       const edges = this.edgesOf(e); if (!edges) continue;
       this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, null);
       list.push({ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: null });
       this.terrain.dirtyNear(e.tile.x, e.tile.y);
-      // the colours along its edges from its ground colours (the _ground.bin grid, sRGB), once fetched
+      // the colours along its edges as its ground is drawn (edge_colour.js); a plain tile's from its _ground.bin grid (sRGB)
       this.edgeColours(e).then((C) => {
         if (!C || this.world.tiles.get(id) !== e) return;
         this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, C); this.worker.tiles([{ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: C }]);
@@ -145,9 +148,16 @@ export class Land {
   // still being taken off?  (Asked in that moment, a place was moved for a house that is gone a second later, and stayed
   // there: the stable master and the cars stood in the stalls, and nobody could get to him)
   openCircles() { return this.circles || (this.circles = [...this.spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...this.spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]); }
-  beingCleared(km) { const e = this.world.tileAt(km.x, km.y); return !!e && !e.cleared && this.openCircles().some(([x, y, r]) => Math.hypot(km.x - x, km.y - y) * 1000 < r); }
+  // (longer than LATE_S of the game nobody waits: then what stands there counts, and nothing a mission needs stays in a house)
+  beingCleared(km, more = 0) { const e = this.world.tileAt(km.x, km.y); return !!e && !e.cleared && (this.gt || 0) - (e.inAt ?? 0) < LATE_S && this.openCircles().some(([x, y, r]) => Math.hypot(km.x - x, km.y - y) * 1000 < r + more); }
+  // How much of that work is done between two frames: 6 ms; more when more of the game goes by in a frame (a slow phone, the
+  // tests' player: the same rule for all, 200 ms of work for a second of the game); and most while the screen is dark or loads.
+  gameTime(dt) { this.gt = (this.gt || 0) + dt; }
+  hurry() { this.hurryAt = performance.now(); }
+  share(since) { return performance.now() - (this.hurryAt ?? -1e9) < 300 ? 60 : Math.max(6, Math.min(400, ((this.gt || 0) - since) * 200)); }
   async clearTile(e) {
     const t = e.tile, near = (x, y) => x > t.x - 0.1 && x < t.x + 1.1 && y > t.y - 0.1 && y < t.y + 1.1;
+    while (this.holdS && (this.gt || 0) - e.inAt < this.holdS) await nextFrame();          // (only for the test of a slow phone: ?slowclear=600, test_clearing.mjs)
     const circles = this.openCircles()
       .filter(([x, y]) => near(x, y)).map(([x, y, r]) => [(x - t.x) * 1000, (y - t.y) * 1000, r]);
     if (!circles.length) return 0;
@@ -167,10 +177,13 @@ export class Land {
       if (o.name !== 'collider' && KEEP.test((o.material && o.material.name) || '')) return;
       if (o.geometry.attributes.position) list.push(o);
     });
-    let t0 = performance.now(), xz = null, from = null;
-    const brk = async () => { if (performance.now() - t0 < 6) return; span('land_clear', performance.now() - t0); await nextFrame(); t0 = performance.now(); };
-    for (const o of list.sort((a, b) => (a.geometry.attributes.position === b.geometry.attributes.position ? 0 : a.geometry.attributes.position.count - b.geometry.attributes.position.count))) {
-      const g = o.geometry, pos = g.attributes.position; m.multiplyMatrices(inv, o.matrixWorld);
+    let t0 = performance.now(), xz = null, from = null, mine = 6;
+    const brk = async () => { if (performance.now() - t0 < mine) return; span('land_clear', performance.now() - t0); const g0 = this.gt || 0; await nextFrame(); mine = this.share(g0); t0 = performance.now(); };
+    // (the walls first: from then on the ground is open for all who ask; the drawn houses follow)
+    const wall = (o) => o.name === 'collider', walls = list.filter(wall); e._mgrid = null;
+    for (const o of walls.concat(list.filter((o) => !wall(o)).sort((a, b) => (a.geometry.attributes.position === b.geometry.attributes.position ? 0 : a.geometry.attributes.position.count - b.geometry.attributes.position.count)))) {
+      if (!wall(o) && !e.cleared) { e.cleared = true; this.world.nearAt = null; }
+      const g = o.geometry, pos = g.attributes.position; m.multiplyMatrices(inv.copy(e.group.matrixWorld).invert(), o.matrixWorld);          // (asked anew each time: the map's middle may move between two frames, then nothing was cut and the houses stood in the story's rooms)
       const el = m.elements, key = pos.uuid || pos;
       if (from !== key || o.name === 'collider') {                 // the pieces of one mesh share its corners
         const p = positions(g); xz = new Float32Array(pos.count * 2); from = key;
@@ -217,7 +230,7 @@ export class Land {
     return { h: H, c: C };
   }
   async edgeColours(e) {
-    const t = e.tile; if (!t.ground || !t.grid_n) return null;
+    const t = e.tile, seen = layerEdges(e.group); if (seen) return seen; if (!t.ground || !t.grid_n) return null;
     const buf = await fetch(this.o.base + t.ground).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
     if (!buf) return null;
     const b = new Uint8Array(buf), n = t.grid_n; if (b.length < n * n * 3) return null;
@@ -234,7 +247,8 @@ export class Land {
   async ready(km, ms = 20000) {
     const t0 = performance.now();
     const want = () => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = Math.floor(km.x) + dx, y = Math.floor(km.y) + dy; if (this.world.tileAt(x + 0.5, y + 0.5)) continue; const c = this.terrain.chunks.get(x + ',' + y); if (!c || !c.mesh || (!dx && !dy && c.segs !== c.want)) return false; } return true; };          // (his own square in its fine form: the coarse one put a bank under water)
-    while (!want() && performance.now() - t0 < ms) { this.terrain.update(km, this.world.toLocal(km.x, km.y), Infinity); await new Promise((r) => setTimeout(r, 30)); }
+    const clear = () => { const e = this.world.tileAt(km.x, km.y); return !e || e.cleared || performance.now() - t0 > Math.min(ms, 4000) || !this.openCircles().some(([x, y, r]) => Math.hypot(km.x - x, km.y - y) * 1000 < r + 60); };
+    while (!(want() && clear()) && performance.now() - t0 < ms) { this.hurry(); this.terrain.update(km, this.world.toLocal(km.x, km.y), Infinity); await new Promise((r) => setTimeout(r, 30)); }
   }
   testApi() {
     return {

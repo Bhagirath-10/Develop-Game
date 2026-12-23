@@ -115,7 +115,7 @@ export class Solid {
     if (opts.people === false) return true;
     const list = this.fresh(); _a.set(p.x, p.y + R_PERSON, p.z); _b.set(p.x, p.y + 1.5, p.z);
     for (let i = 0; i < list.length; i++) {
-      const B = list[i]; if (B.ref === opts.self || B.hiddenBody || B.fly || (B.kind === 'hero' && B.seated)) continue;
+      const B = list[i]; if ((opts.things && !B.fixed) || B.ref === opts.self || B.hiddenBody || B.fly || (B.kind === 'hero' && B.seated)) continue;
       if (Math.abs(B.pos.x - p.x) > 5 || Math.abs(B.pos.z - p.z) > 5) continue;
       const cb = capsule(B, this.cap1);
       if (segDist(_a, _b, cb.a, cb.b, _c, _d) < R_PERSON + cb.r + GAP) return false;

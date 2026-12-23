@@ -174,7 +174,8 @@
           "model": "kaurava_archers_x10",
           "location": "loc_field_kaurava_front",
           "task": "fight_player"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }
       ],
       "objectives": [
         {

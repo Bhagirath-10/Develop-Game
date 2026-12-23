@@ -157,7 +157,8 @@ export class Session {
     if (hm) { if (hm.riding) hm.dismount(true); if (hm.driving) hm.leaveChariot(); }
     this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
     // far out on the land (src/land): its ground is made round him, then he is set on it
-    if (this.c.world.land && !this.c.world.tileAt(pos.x_km, pos.y_km)) { await this.c.world.land.ready({ x: pos.x_km, y: pos.y_km }, 15000); this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg); }
+    if (this.c.world.land && this.c.world.tileAt(pos.x_km, pos.y_km)) await this.c.world.land.ready({ x: pos.x_km, y: pos.y_km }, 4000);          // (until the houses on a story place's open ground are gone)
+    else if (this.c.world.land) { await this.c.world.land.ready({ x: pos.x_km, y: pos.y_km }, 15000); this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg); }
     const a = b.missions.active;
     if (g && g.campaign && a && !g.runner.missions[a.id]) await g.campaign.load(a.id);
     let mission = null; if (g) g.setMoon(true);

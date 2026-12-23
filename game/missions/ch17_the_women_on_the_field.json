@@ -209,6 +209,9 @@
           "model": "field_dead_covered_x5",
           "location": "loc_field_middle"
         },
+        { "do": "set_npc_task", "id": "kunti", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "sharada", "task": "walk_to", "location": "loc_field_middle" },
         {
           "do": "play_dialogue",
           "conversation": "c_field"
@@ -428,6 +431,10 @@
           "model": "king_dead_covered",
           "location": "loc_samantapanchaka"
         },
+        { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "kunti", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "sharada", "task": "walk_to", "location": "loc_samantapanchaka" },
         {
           "do": "play_dialogue",
           "conversation": "c_lake"

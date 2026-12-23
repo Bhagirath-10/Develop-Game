@@ -312,11 +312,14 @@ async function run(name, opts) {
     const t1 = g.npcs.get(g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_by_town', entityId: 'test_by_town_a' }));
     const t2 = g.npcs.get(g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_by_town', entityId: 'test_by_town_b' }));
     for (let k = 0; k < 1200 && !(foe.loaded && t1.loaded && t2.loaded); k++) await new Promise((r) => setTimeout(r, 50));
-    window.__by = { foe: foe.id, t1: t1.id, t2: t2.id, at: { foe: h.state.pos.clone().addScaledVector(fwd, 1.4), t1: h.state.pos.clone().addScaledVector(fwd, 0.85).addScaledVector(side, 0.2), t2: h.state.pos.clone().addScaledVector(fwd, 0.9).addScaledVector(side, -0.75) }, put };
+    window.__by = { foe: foe.id, t1: t1.id, t2: t2.id, at: { hero: h.state.pos.clone(), yaw: h.state.yaw, foe: h.state.pos.clone().addScaledVector(fwd, 1.4), t1: h.state.pos.clone().addScaledVector(fwd, 0.85).addScaledVector(side, 0.2), t2: h.state.pos.clone().addScaledVector(fwd, 0.9).addScaledVector(side, -0.75) }, put };
     h.melee.log.length = 0; return { loaded: foe.loaded && t1.loaded && t2.loaded };
   });
   // ten real blows (a click, a tap of Strike); before each the three stand where they were (a blow pushes a man back)
   const placeBy = () => E(() => { const h = window.__preview.hero._h, g = h.game, B = window.__by; const f = g.npcs.get(B.foe);
+    // (the hero too: every blow carries him half a step on, after the first he stood on the foe's place, the foe was pushed
+    // aside, and nine blows went past him)
+    h.state.pos.copy(B.at.hero); h.state.yaw = B.at.yaw; h.state.speed = 0; if (h.moves.action) h.moves.action = null;
     for (const k of ['foe', 't1', 't2']) { const n = g.npcs.get(B[k]); if (n) B.put(n, B.at[k]); }
     if (f && f.tac) { f.tac.cd = 99; f.tac.state = 'circle'; f.tac.token = false; f.hp = f.maxHp = 9999; } g.sys.heroHp = 100; h.melee.flinch = 0; h.melee.lock = null; h.moves.bala = Math.max(h.moves.bala, 60); window.__byBala = Math.min(window.__byBala ?? 100, h.moves.bala); });
   const trace = [];
@@ -334,8 +337,8 @@ async function run(name, opts) {
   // with no foe near, a blow at a townsman is still a crime
   const crime = await E(async () => {
     const h = window.__preview.hero._h, g = h.game, B = window.__by; let seen = 0; const off = g.bus.on('Crime', (e) => { if (e.kind === 'strike_person') seen++; });
-    g.despawnNpc(B.foe); B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
-    h.melee.light(); for (let k = 0; k < 120 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));
+    h.state.pos.copy(B.at.hero); h.state.yaw = B.at.yaw; g.despawnNpc(B.foe); B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
+    h.melee.light(); for (let k = 0; k < 2400 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));      // (a slow machine draws a picture in seconds)
     if (typeof off === 'function') off();
     return { seen, log: h.melee.log.slice(-3) };
   });

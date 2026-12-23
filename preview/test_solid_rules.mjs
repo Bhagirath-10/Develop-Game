@@ -242,6 +242,7 @@ for (const lane of [false, true]) {
   const far = mk('walker', 3, 5); run([far], 7); check('one who stands beside its way is left where he is', far.p.x === 3, far.p.x);
   const slow = mk('walker', 0.2, 2); run([slow], 1.2); check('a team at a walk moves nobody ahead of time', slow.p.x === 0.2, slow.p.x);
   const w = mk('walker', 0.2, 4); run([w], 7, (p, d) => d.x > 0); check('a wall on his nearer side: he steps to the other', w.p.x <= -(0.92 + 0.3), w.p.x);
+  const g = mk('walker', 1.25, 4); run([g], 7, (p, d) => d.x > 0); check('a guard with his back to the gate\'s wall, clear of the team, does not step across before it', g.p.x === 1.25, g.p.x);
   const m = mk('mission', 0.2, 4); run([m], 7); check('one of the mission\'s own people does not jump aside', m.p.x === 0.2, m.p.x);
   const h = { actorsNear: () => [mk('mission', 0.1, 1.2)], game: null };
   check('the team is reined in 1.5 m before a mission\'s own person', standsAhead(h, { speed: 6, pos: nose }, fwd, nose, 0.92) === 'person');

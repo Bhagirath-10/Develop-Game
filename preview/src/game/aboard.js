@@ -2,19 +2,32 @@
 // and Karna ran behind it.  When he is beside it he steps up, behind the driver and to one side; he stays on as long as the
 // player drives and nothing else is asked of him, and steps down beside the wheel when a scene begins (its camera needs people
 // who stand apart), when the player gets off, or when he has to walk, fight or flee.
-// The floor holds two; a third keeps by the chariot as before (systems.js keepNear).  Check: test_aboard.mjs.
+// The floor holds two at the sides; a third stands behind them at the open back, and the two then stand further forward.  A fourth
+// keeps by the chariot as before (systems.js keepNear).  Check: test_aboard.mjs.
 import * as THREE from 'three';
 import { CHARIOT } from './player/mount.js';
-export const PLACES = [[0.33, -0.3], [-0.33, -0.3]], REACH = 4.5, STEP_S = 0.45;          // [to the side, forward] on the floor; metres; seconds
+export const PLACES = [[0.33, -0.3], [-0.33, -0.3], [0, -0.42]], FULL = [[0.38, -0.1], [-0.38, -0.1], [0, -0.42]], REACH = 4.5, STEP_S = 0.45;          // [to the side, forward] on the floor; metres; seconds
 const STAYS = new Set([null, undefined, '', 'idle', 'follow_player']);          // the tasks of one who has nothing else to do
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+// Who comes along to a place (task walk_to, the place of a way goal of this stage) sets out when that goal has its turn: he
+// walked off during the scene or the night watch before it, and the scene spoke to his back.
+const LEGS = new Set(['go_to', 'escort', 'follow', 'drive_chariot', 'reach_unseen', 'race', 'deliver']);
+export function notYet(tracker, place) {
+  if (!tracker || !tracker.stage || tracker.stage.complete_when === 'any') return false; let open = false;
+  for (const o of tracker.active) {
+    if (o.def.location === place && LEGS.has(o.def.type)) return open && o.state === 'active';
+    if (!o.def.optional && (o.state === 'active' || o.state === 'waiting')) open = true;
+  }
+  return false;
+}
 
 export class Aboard {
   constructor(sys) { this.sys = sys; this.on = new Map(); }          // person -> { place, t, from }
   // the chariot the player drives now (not the slow bullock cart: its floor is full of sacks)
   car() { const s = this.sys, m = s.g.c.heroControls && s.g.c.heroControls.mount; return s.vehicle && !s.ox && m && m.driving && m.chariot ? m.chariot : null; }
   at(car, place) {          // a place on the floor (the places of people are frame 0, the chariot's is the scene's)
-    const [x, z] = PLACES[place], s = Math.sin(car.yaw), c = Math.cos(car.yaw), p = car.pos.clone().sub(this.sys.g.root.position);
+    const [x, z] = ([...this.on.values()].some((o) => o.place === 2) ? FULL : PLACES)[place], s = Math.sin(car.yaw), c = Math.cos(car.yaw), p = car.pos.clone().sub(this.sys.g.root.position);
     return p.add(V(c * x + s * z, CHARIOT.deck + 0.04, -s * x + c * z));
   }
   // asked by keepNear for everyone who keeps by the player: true = he is on the chariot (or stepping up)
@@ -28,8 +41,9 @@ export class Aboard {
   stays(n) { return !n.gone && !n.retired && !n.down && !n.dead && !this.sys.g.cine && (this.sys.passengerOf(n) || STAYS.has(n.task)); }
   down(n) {
     const S = this.on.get(n); if (!S) return; this.on.delete(n); if (n.gone) return;
-    const g = this.sys.g, m = g.c.heroControls.mount, car = m && m.chariot, side = PLACES[S.place][0] > 0 ? 1 : -1; if (!car) { this.sys.moveThing(n, g.onGround(n.pos.clone())); return; }
-    const p = car.pos.clone().sub(g.root.position).add(V(Math.cos(car.yaw) * 1.9 * side, 0, -Math.sin(car.yaw) * 1.9 * side)); this.sys.moveThing(n, g.onGround(g.free(p, 3, 0.4)));
+    const g = this.sys.g, m = g.c.heroControls.mount, car = m && m.chariot, [side, back] = [[1.9, 0], [-1.9, 0], [0, 2]][S.place], sin = Math.sin(car && car.yaw), cos = Math.cos(car && car.yaw);          // each to his own place: beside the one wheel, the other, behind the car
+    if (!car) { this.sys.moveThing(n, g.onGround(n.pos.clone())); return; }
+    const p = car.pos.clone().sub(g.root.position).add(V(cos * side - sin * back, 0, -sin * side - cos * back)); this.sys.moveThing(n, g.onGround(g.free(p, 3, 0.4)));
   }
   leave() { for (const n of [...this.on.keys()]) this.down(n); }
   // every logic step, after the people and the chariot have moved

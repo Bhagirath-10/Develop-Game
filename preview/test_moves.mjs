@@ -146,7 +146,11 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 3. sit on a cot (desktop) / a stool (phone)
   step('sit');
   const seat = touch ? 'stool' : 'charpai';
-  const at = await E((id) => window.__preview.hero.goToSpot(id), seat); await frames(3);
+  let at = null;
+  for (let k = 0; k < 4; k++) {      // somebody may walk up to him: the button says Talk then, so another free seat is chosen
+    at = await E((id) => window.__preview.hero.goToSpot(id), seat); await frames(6);
+    if (!at || (await S()).context === 'sit') break;
+  }
   if (at) {
     s = await until(`the context is "sit" by the ${seat}`, (x) => x.context === 'sit');
     const y0 = s.y;
@@ -154,6 +158,7 @@ async function run(name, opts) {
     s = await until('sitting', (x) => x.busy === 'sit');
     await frames(4); s = await S();
     check(`${touch ? 'the context button' : 'F'} by a ${seat}: he sits on it (sit_cross, on the seat)`, s.busy === 'sit' && s.clip === 'sit_cross' && s.y > y0 + 0.1 && s.context === 'stand_up', { y0, y: s.y, clip: s.clip, context: s.context, at });
+    { const drawn = await E((id) => { const P = window.__preview, h = P.game._game.state.pos, m = P.game._game.world.props.models.get(id); let best = 99; for (const { im } of m ? m.lod[0] : []) for (let i = 0; i < (im.visible ? im.count : 0); i++) { const a = im.instanceMatrix.array, k = i * 16; best = Math.min(best, Math.hypot(a[k + 12] - h.x, a[k + 14] - h.z)); } return +best.toFixed(2); }, seat); check('the seat under him is drawn (he does not sit on air)', drawn < 1.5, drawn); }
     { const off = await E(() => window.__preview.hero.state().shieldOff); check('sitting on a seat: the shield is on his back, not in the air over him', off === null || off < 0.4, off); }
     await shot('sit', `sitting on a ${seat}`);
     if (touch) await stick(-60); else await page.keyboard.down('KeyW');
@@ -215,6 +220,16 @@ async function run(name, opts) {
     await frames(4);
     const w1 = (await E(() => window.__preview.hero.walkers())).find((w) => w.name === who);
     check('G: shove the person in front (he steps back, says something)', s.acts.shove >= 1 && w1.dist > w0.dist + 0.3, { before: w0, after: w1, line: s.line, log: s.actLog });
+    // Krishna, an elder or a queen (actors.js REVERED): the same man under such an id is neither shoved nor struck, and it costs nothing
+    if (await E(() => window.__preview.hero.goToWalker(0, 1.0))) {
+      await frames(3);
+      const rv = await E(async () => { const h = window.__preview.hero._h, a = h.actorsNear(h.state.pos, 1.8).find((x) => x.kind === 'walker'); if (!a) return null; const c = a.ref.c; a.ref.c = { ...c, id: 'krishna' };
+        const p0 = a.pos().clone(), d0 = h.dharma(), n = { shove: h.acts.counts.shove, log: h.melee.log.length };
+        h.acts.shoveT = 0; const shoved = h.acts.shove(a); h.state.yaw = Math.atan2(p0.x - h.state.pos.x, p0.z - h.state.pos.z);
+        const landed = h.melee.resolve({ kind: 'light', move: 'jab', weapon: 'fists' }); const log = h.melee.log.slice(n.log);
+        a.ref.c = c; return { revered: true, shoved, landed, log, toast: h.lastToast, moved: a.pos().distanceTo(p0), dharma: h.dharma() - d0 }; });
+      check('Krishna and the elders cannot be shoved or struck; it costs nothing', rv && !rv.shoved && !rv.landed && rv.moved < 0.05 && rv.dharma === 0 && rv.log.some((l) => /^spared/.test(l)) && !rv.log.some((l) => /^innocent/.test(l)), rv);
+    }
   }
   const who2 = await E(() => window.__preview.hero.goToWalker(2, 1.3)); await frames(3);
   const sh0 = (await S()).acts.shove;
@@ -290,7 +305,7 @@ async function run(name, opts) {
 
     // ---------------------------------------------------------------- 10. the camera swings back behind the horse
     step('horse camera');
-    await home();
+    await home(); await E(() => { const g = window.__preview.game._game; if (g.heat) g.heat.clear(true); }); await frames(2);      // (the watch is still after him from the silent kill)
     const horse = await E(async () => { const h = window.__preview.hero._h; if (!h.mount.horse) await h.mount.spawnHorse(); h.mount.horse.state = 'waiting'; h.mount.horse.pos.copy(h.state.pos).add({ x: 2.5, y: 0, z: 0 }); return true; }).catch((e) => String(e));
     if (horse === true) {
       await E(() => window.__preview.hero.nextTo('horse')); await frames(2);

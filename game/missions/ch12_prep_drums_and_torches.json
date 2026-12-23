@@ -326,7 +326,7 @@
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.dry_run",
             "en": "Nila looks over the bends.",
-            "hi": "नीला मोड़ों को देखता है।"
+            "hi": "नीला मोड़ों को देखती है।"
           },
           "show_blip": false,
           "params": {

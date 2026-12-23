@@ -48,7 +48,8 @@ for (let i = 0; i < 3000 && n; i++) {
 check('a long walk goes on and on, straight for the most part, never through a wall, seldom back', steps === 3000 && !bad && turns < 900 && back < 150 && seen.size > 60, { steps, turns, back, bad, places: seen.size });
 
 // the real capital, when a tile is at hand
-const T = process.env.CITY_TILE || '/home/user/helpers/phone_site/assets/tiles/t_08_09/t_08_09_placements.json';
+const T = process.env.CITY_TILE || [new URL('./site/assets/tiles', import.meta.url).pathname, '/home/user/helpers/phone_site/assets/tiles'].map((d) => `${d}/t_08_09/t_08_09_placements.json`).find((f) => fs.existsSync(f)) || '';
+if (!T && process.env.CI) check('the capital is at hand (on GitHub a check that asked nothing is no pass)', false);
 if (fs.existsSync(T)) {
   const pl = JSON.parse(fs.readFileSync(T)); const t0 = performance.now(); const s = R.solidsOf(pl, 0, 0); const t1 = performance.now();
   const real = new R.StreetNet((x, y) => (x >= 0 && y >= 0 && x < 1000 && y < 1000 ? s : null)); const l = real.near(700, 300, 70, 1e9); for (const p of l) real.next(p);

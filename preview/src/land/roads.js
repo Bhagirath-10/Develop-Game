@@ -9,11 +9,38 @@ import { WATER_Y, ROAD_HALF } from './spec.js';
 const COL = { kings_road: [0.34, 0.27, 0.18], village_track: [0.31, 0.25, 0.17], pilgrim_path: [0.3, 0.25, 0.17], track: [0.3, 0.24, 0.16] };
 const STEP = 0.008;                       // km between the strip's cross sections
 
+// a polygon ([km x, km y, ...] corners) cut along the lines of the ground's finest grid and its diagonals (build.js
+// gridHeight; the lines of the coarser grids are among them): a list of polygons
+const CELL = 1 / 64, LINES = [(q) => q[0] / CELL, (q) => q[1] / CELL, (q) => (q[0] - q[1]) / CELL];
+function cutByGrid(poly) {
+  let list = [poly];
+  for (const f of LINES) {
+    let lo = Infinity, hi = -Infinity; for (const q of poly) { const d = f(q); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    for (let c = Math.floor(lo) + 1; c < hi; c++) {
+      const next = [];
+      for (const P of list) {
+        const A = [], B = [];
+        for (let i = 0; i < P.length; i++) {
+          const q = P[i], r = P[(i + 1) % P.length], d = f(q) - c, e = f(r) - c;
+          if (d <= 0) A.push(q); if (d >= 0) B.push(q);
+          if ((d < 0 && e > 0) || (d > 0 && e < 0)) { const t = d / (d - e), m = q.map((v, k) => v + (r[k] - v) * t); A.push(m); B.push(m); }
+        }
+        if (A.length > 2) next.push(A); if (B.length > 2) next.push(B);
+      }
+      list = next;
+    }
+  }
+  return list;
+}
+
 export class LandRoads {
-  // o: { world, group, fn, spec, phone }
+  // o: { world, group, fn, spec, phone, heightKm; drawnKm: the ground as it is drawn; built: how many squares were made }
   constructor(o) {
-    Object.assign(this, { world: o.world, fn: o.fn, spec: o.spec, phone: !!o.phone, heightKm: o.heightKm || null });
+    Object.assign(this, { world: o.world, fn: o.fn, spec: o.spec, phone: !!o.phone, heightKm: o.heightKm || null, drawnKm: o.drawnKm || null, built: o.built || (() => 0) });
     this.R = this.phone ? 0.9 : 3.2;        // km of road drawn round the hero
+    // the strip is made again after `again` km; within `near` it is laid on the drawn ground corner by corner (wider than
+    // `again`, or he comes to a stretch that was not: it lay under the grass)
+    this.again = this.phone ? 0.25 : 0.6; this.near2 = (this.phone ? 0.45 : 0.9) ** 2;
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.98, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
     this.mat.name = 'land_road';
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.mesh.name = 'land_roads'; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.renderOrder = 1;
@@ -32,14 +59,29 @@ export class LandRoads {
     });
     this.at = null; this.graph = null;
   }
-  // the strips round km (made again after 300 m, or when the tiles change)
+  // the strips round km, made again after a way (`again`), or when the tiles or the ground change: in slices of about a
+  // millisecond a frame, the old strip stays until the new one is ready.  force: all of it now (tests)
   update(km, force = false) {
-    const O = this.world.origin, tk = [...this.world.tiles.keys()].join();
-    if (!force && this.at && Math.hypot(this.at.x - km.x, this.at.y - km.y) < (this.phone ? 0.25 : 0.6) && this.O === O.x + ',' + O.y && this.tk === tk) return;
-    this.at = { x: km.x, y: km.y }; this.O = O.x + ',' + O.y; this.tk = tk;
+    const O = this.world.origin, tk = [...this.world.tiles.keys()].join(), t = performance.now(), key = O.x + ',' + O.y;
+    const far = this.at ? Math.hypot(this.at.x - km.x, this.at.y - km.y) : Infinity;
+    // (ground made again near him, in a finer grid: the strip is laid on it again, at most once in a second)
+    const laid = !this.job && this.builtAt !== this.built() && t - (this.laidAt || 0) > 1000;
+    if (force || laid || far >= this.again || this.O !== key || this.tk !== tk) {
+      const D = this.drawnAt; this.hurry = !D || Math.hypot(D.x - km.x, D.y - km.y) > this.again * 1.6;            // (he was set down elsewhere, or there is no road yet)
+      this.at = { x: km.x, y: km.y }; this.O = key; this.tk = tk; this.builtAt = this.built(); this.laidAt = t;
+      this.job = this.make(this.at, { x: O.x, y: O.y });
+    }
+    // the old strip in its place while the scene's origin moves under it
+    if (this.drawnO) this.mesh.position.set((this.drawnO.x - O.x) * 1000, 0, -(this.drawnO.y - O.y) * 1000);
+    if (!this.job) return;
+    const end = t + (force ? Infinity : this.hurry ? 4 : 1); let now;
+    do { if (this.job.next().done) { this.job = null; now = performance.now(); break; } now = performance.now(); } while (now < end);
+    const S = this.slices || (this.slices = { n: 0, ms: 0, max: 0, made: 0 }); S.n++; S.ms += now - t; S.max = Math.max(S.max, now - t); if (!this.job) S.made++;
+  }
+  // makes the strips round km and puts them in the scene; gives way after every cross section
+  * make(km, O) {
     const pos = [], col = [], idx = [];
     const R = this.R, R2 = R * R;
-    let budget = this.phone ? 150 : 1200, more = false;         // new heights a frame (the rest the next frames)
     for (const L of this.lines) {
       const b = L.box; if (km.x < b[0] - R || km.x > b[2] + R || km.y < b[1] - R || km.y > b[3] + R) continue;
       const hw = (ROAD_HALF[L.r.cls] || 1.5), c = COL[L.r.cls] || COL.track, kings = L.r.cls === 'kings_road';
@@ -47,38 +89,54 @@ export class LandRoads {
       const across = kings ? [[-1.25, 0], [-0.85, 0.85], [-0.45, 1], [0, 0.95], [0.45, 1], [0.85, 0.85], [1.25, 0]] : [[-1.35, 0], [-0.6, 0.9], [0, 1], [0.6, 0.9], [1.35, 0]];
       const shade = kings ? [1, 1, 0.82, 1.08, 0.82, 1, 1] : [1, 1, 1.05, 1, 1];
       if (!L.H) { L.H = new Float32Array(L.P.length / 2); for (let i = 0; i < L.H.length; i++) L.H[i] = NaN; }
-      let prev = -1;
+      let prev = -1, old = null;
       for (let i = 0; i < L.P.length; i += 2) {
         const x = L.P[i], y = L.P[i + 1];
         const on = (x - km.x) ** 2 + (y - km.y) ** 2 < R2 && !this.fn.inTile(x, y) && !this.world.tileAt(x, y);
-        if (!on) { prev = -1; continue; }
+        if (!on) { prev = -1; if (!(i & 254)) yield; continue; }
         const j = i / 2;
-        if (Number.isNaN(L.H[j])) { if (budget-- <= 0) { more = true; prev = -1; continue; } L.H[j] = this.heightKm ? this.heightKm(x, y) : this.fn.height(x, y); }
+        if (Number.isNaN(L.H[j])) { L.H[j] = this.heightKm ? this.heightKm(x, y) : this.fn.height(x, y); }
         const xa = L.P[Math.max(0, i - 2)], ya = L.P[Math.max(1, i - 1)], xb = L.P[Math.min(L.P.length - 2, i + 2)], yb = L.P[Math.min(L.P.length - 1, i + 3)];
         let tx = xb - xa, ty = yb - ya; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
         const nx = -ty, ny = tx;           // left (km frame)
-        const base = pos.length / 3, h = L.H[j] + 0.07;
-        for (let a = 0; a < across.length; a++) {
-          const [u, alpha] = across[a], w = (u * hw) / 1000;
-          pos.push((x + nx * w - O.x) * 1000, h, -((y + ny * w) - O.y) * 1000);
-          // (going down a bank to the water the strip fades: the ground's own trodden earth goes on, the water hides it)
-          col.push(c[0] * shade[a], c[1] * shade[a], c[2] * shade[a], alpha * Math.min(1, Math.max(0, (L.H[j] - WATER_Y - 0.6) / 1.4)));
-        }
-        if (prev >= 0) for (let a = 0; a < across.length - 1; a++) { const p0 = prev + a, p1 = base + a; idx.push(p0, p0 + 1, p1 + 1, p0, p1 + 1, p1); }
+        // near him each corner lies on the ground as it is drawn now: a strip at the land's own height lay up to 12 cm
+        // under a square drawn in a coarser grid
+        const h = L.H[j] + 0.07, near = this.drawnKm && (x - km.x) ** 2 + (y - km.y) ** 2 < this.near2;
+        const sees = Math.min(1, Math.max(0, (L.H[j] - WATER_Y - 0.6) / 1.4)), row = [];
+        for (let a = 0; a < across.length; a++) { const w = (across[a][0] * hw) / 1000, u = x + nx * w, v = y + ny * w; row.push(u, near ? this.drawnKm(u, v) + 0.07 : h, v); }
+        // (going down a bank to the water the strip fades: the ground's own trodden earth goes on, the water hides it)
+        const put = (u, v, e, sh, al) => { pos.push((u - O.x) * 1000, e, -(v - O.y) * 1000); col.push(c[0] * sh, c[1] * sh, c[2] * sh, al * (near ? Math.min(1, Math.max(0, (e - WATER_Y - 0.12) / 0.35)) : 1)); return pos.length / 3 - 1; };
+        const base = pos.length / 3, n = across.length;
+        for (let a = 0; a < n; a++) put(row[a * 3], row[a * 3 + 2], row[a * 3 + 1], shade[a], across[a][1] * sees);
+        // between two cross sections the ground may bend (a bank, a gully, a hillside): there the strip is cut along the
+        // lines of the ground's grid, so each piece lies flat on one triangle of it, neither over it nor under it
+        if (prev >= 0 && near && old.near && this.bends(old.row, row)) {
+          for (let a = 0; a < n - 1; a++) {
+            const at = (R, k, dry) => [R[k * 3], R[k * 3 + 2], shade[k], across[k][1] * dry];
+            for (const P of cutByGrid([at(old.row, a, old.sees), at(row, a, sees), at(row, a + 1, sees), at(old.row, a + 1, old.sees)])) { const f = P.map((q) => put(q[0], q[1], this.drawnKm(q[0], q[1]) + 0.07, q[2], q[3])); for (let k = 2; k < f.length; k++) idx.push(f[0], f[k - 1], f[k]); }
+          }
+        } else if (prev >= 0) for (let a = 0; a < n - 1; a++) { const p0 = prev + a, p1 = base + a; idx.push(p0, p1 + 1, p0 + 1, p0, p1, p1 + 1); }          // (facing up: the other way round no strip was ever seen from above)
         prev = base;
+        old = { row, near, sees };
+        yield;
       }
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+    const g = new THREE.BufferGeometry(), up = new Int8Array(pos.length); for (let i = 1; i < up.length; i += 3) up[i] = 127;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); yield;
+    g.setAttribute('normal', new THREE.BufferAttribute(up, 3, true));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); yield;
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
-    this.mesh.geometry.dispose(); this.mesh.geometry = g;
+    this.mesh.geometry.dispose(); this.mesh.geometry = g; this.drawnO = O; this.drawnAt = km; this.mesh.position.set(0, 0, 0);
     this.tris = idx.length / 3;
-    if (more) this.at = null;
+  }
+  // does the ground between two cross sections (rows of km x, height, km y) leave the straight strip?
+  bends(A, B) {
+    const last = A.length - 3, off = (o, q, t) => { const m = (R, k) => (R[o + k] + R[q + k]) / 2; return Math.abs(this.drawnKm(m(A, 0) * (1 - t) + m(B, 0) * t, m(A, 2) * (1 - t) + m(B, 2) * t) + 0.07 - m(A, 1) * (1 - t) - m(B, 1) * t) > 0.02; };
+    for (let o = 0; o <= last; o += 3) { for (const t of [0.12, 0.3, 0.5, 0.7, 0.88]) if (off(o, o, t)) return true; if (o < last && (off(o, o + 3, 0) || off(o, o + 3, 0.5) || off(o, o + 3, 1))) return true; }
+    return false;
   }
   // a built tile came in: its edges' heights are new
-  tilesChanged() { for (const L of this.lines) L.H = null; this.at = null; }
+  tilesChanged() { for (const L of this.lines) L.H = null; this.job = null; this.at = null; }
 
   // ---------------------------------------------------------------- the road network for the GPS
   buildGraph() {

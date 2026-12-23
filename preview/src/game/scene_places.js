@@ -411,6 +411,16 @@ export class ScenePlaces {
       if (L) { L.group.visible = !(RQ.phone && (L.tile || S.town)) || d < 60 + L.r || !!g.camOverride; this.life(L, S, d, hour); }          // (in a town nobody sees further than the next street)
     }
   }
+  // the places within `m` of a point are set up now, before a way there is made and he is put on it (a cut road: he
+  // stood behind the wall of a yard that was not there yet)
+  ensure(km, m = 60) {
+    const g = this.g; if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
+    for (const l of this.list) {
+      const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at || Math.hypot(at.x - km.x, at.y - km.y) * 1000 > m) continue;
+      const L = this.live.get(l.id); if (L) { if (L.tile === g.world.tileAt(at.x, at.y)) continue; this.drop(l.id); }
+      const state = S.state ? S.state(g) : 'on'; if (state && !(g.sys.builtTile(at) && !g.world.tileAt(at.x, at.y))) this.build(l, S, at, state);
+    }
+  }
   // is the land's square under a place drawn in its fine form (its heights differ from the coarse one by up to a metre: the place is built again)
   // the walls of the rooms, for the ways of the people and the gold line of the radar: always, also while a room is
   // not put together yet (a way is planned 2 km ahead); again when a room comes or goes with the story
@@ -457,8 +467,8 @@ export class ScenePlaces {
     // (a room on the line between two tiles is told to both: the king's house stands on x = 9 km)
     const near = e ? this.tilesRound(at) : [], km = g.f0ToKm(o); L.near = near.length;
     for (const [x, z, r] of T.solids) {
-      const [a, b] = at2(x, z); if (!e) { L.solids.push({ x: o.x + a, z: o.z + b, r }); continue; }
-      for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
+      const [a, b] = at2(x, z); if (!e) { L.solids.push({ x: o.x + a, z: o.z + b, r, room: !!S.plan }); continue; }          // (room: its walls are told by its plan, nav.js bars)
+      for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r, room: !!S.plan }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
     }
     this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
   }

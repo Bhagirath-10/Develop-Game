@@ -8,6 +8,7 @@
 //                (report().jumps.refused), and he walks as far as he can get: the mission stops there, as for a player
 import * as THREE from 'three';
 import { carWay } from './autopilot_car.js';
+import { groundOf } from './nav.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -26,6 +27,8 @@ export class Feet {
     const W = this.ways, pts = []; let at = W.km(a), len = 0, unproven = false; const to = W.km(b), end = W.walls.free(to, 0.9, true) || to;
     for (let k = 0; k < 60; k++) {
       const r = W.planNow(at, end, true); if (!r || !r.ok) return { pts: null, why: `${r ? r.why : 'no plan'} at ${r ? `${r.end.x.toFixed(4)},${r.end.y.toFixed(4)}` : '?'}` };
+      // (the spots he learned by running against them closed the last gap: forgotten, and looked once more)
+      if (r.loose && W.shun.length) { W.shun = []; return this.route(a, b); }
       if (r.loose) return { pts: null, why: 'shut in on the old ground' };
       for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1]; len += Math.hypot(q.x - p.x, q.y - p.y) * 1000; const f = W.f0(q); if (W.onTile(p) || W.onTile(q)) { const e = W.f0(p); if (d2(e, f) > 0.5 && !this.open(e, f)) unproven = true; } pts.push(f); }
       if (!r.more) { const miss = Math.hypot(r.end.x - end.x, r.end.y - end.y) * 1000; return miss > 6 ? { pts: null, why: `ends ${Math.round(miss)} m short` } : { pts, len, unproven }; }
@@ -56,19 +59,27 @@ export class Feet {
     for (; i > 0; i--, m = 0) { const d = d2(pts[i], pts[i - 1]); for (; m <= d && d > 0; m += 10, left += 10) { q = V(pts[i].x + (pts[i - 1].x - pts[i].x) * m / d, 0, pts[i].z + (pts[i - 1].z - pts[i].z) * m / d); const k = W.km(q); if (!W.walls.wet(k.x, k.y)) break; q = null; } if (q) break; }
     if (!q || r.len - left < 50) return 0; this.put(this.g.onGround(q)); this.jumps.made++; return r.len - left;
   }
+  // is the straight line free for what he has under him: a man, or a team a metre and more to each side (a gate's tower stood 0.9 m into its way)
+  sees(a, b, pad) {
+    if (!this.ways.clear(a, b, this.seat ? 1.4 : pad, !this.seat)) return false; if (!this.seat) return true; const L = d2(a, b); if (L < 3) return true;
+    const x = (b.z - a.z) / L * 1.1, z = -(b.x - a.x) / L * 1.1, f = Math.min(4, L / 2) / L, at = (p, s) => this.g.onGround(V(p.x + x * s, 0, p.z + z * s)), from = V(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f);
+    return this.ways.clear(at(from, 1), at(b, 1), 0.2, true) && this.ways.clear(at(from, -1), at(b, -1), 0.2, true);
+  }
   // the next corner toward p
   corner(p, dt, stop = 0) {
     const g = this.g, h = g.heroF0(); if (this.was && d2(this.was, h) > 20) { this.way = this.leads = this.out = this.stuck = this.ring = null; this.known.clear(); } this.was = { x: h.x, z: h.z };          // (a road was cut: the corners of the old way are behind him, he ran back to them)
+    // the walls of a town came in after the way was made (it ran straight at the gate's tower): anew, as a player steers when he sees the gate
+    const built = groundOf(g.world); if (this.built !== built) { this.built = built; this.known.clear(); this.ways.shun = []; if (this.way && !this.way.car) { this.way.again = true; this.way.look = 0; } }
     let w = this.way; this.t += dt; const moved = w ? d2(w.to, p) : 1e9;
     // held with the team: from here a way that is wide enough for it (autopilot_car.js), kept until he is there
     if (w && w.car) { if (moved < 3 && this.seat) { while (w.pts.length > 1 && d2(w.pts[0], h) < 3) w.pts.shift(); if (this.t < w.till) return w.pts[0]; } w = this.way = null; }
     if (this.wantCar && this.seat && d2(h, p) < 130) { this.wantCar = false; const pts = carWay(g, h, p, Math.max(stop, 3)); if (pts && pts.length) { w = this.way = { to: V().copy(p), look: 0, pts, car: true, till: this.t + 60 }; this.out = null; return pts[0]; } }
     if (!w || this.t > w.look || moved > 3) {
-      if (d2(h, p) < 200 && this.ways.clear(h, p, this.seat ? 1.4 : 0.5, !this.seat) && !(d2(h, p) < 40 && this.ways.trunk(h, p))) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
+      if (d2(h, p) < 200 && this.sees(h, p, 0.5) && !(d2(h, p) < 40 && this.ways.trunk(h, p))) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
       else if (!w || !w.pts || moved > Math.max(3, d2(h, p) * 0.1) || w.again) { const r = this.route(h, p); w = this.way = { to: V().copy(p), look: this.t + (r.pts ? 0.4 : 5), pts: r.pts ? r.pts.slice() : null, why: r.pts ? null : r.why }; if (!r.pts) this.refuse(p, r.why, 'walking');
         // (after somebody who runs the way is made anew every moment, and its first corner is often a step behind him: he ran to and fro at the corner of a house)
-        else for (let i = 0; i < 2 && w.pts.length > 1 && this.ways.clear(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), this.seat ? 1.4 : 0.7, !this.seat); i++) w.pts.shift(); }
-      else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.ways.clear(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), this.seat ? 1.4 : 0.7, !this.seat)) w.pts.shift(); }
+        else for (let i = 0; i < 2 && w.pts.length > 1 && this.sees(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), 0.7); i++) w.pts.shift(); }
+      else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.sees(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), 0.7)) w.pts.shift(); }
     }
     if (w.pts) { const near = this.seat ? 3 : 0.7; while (w.pts.length > 1 && d2(w.pts[0], h) < near) w.pts.shift(); return w.pts.length > 1 || d2(w.pts[0], h) > near ? w.pts[0] : p; }      // (the last corner is up to a few metres beside the place itself)
     return p;
@@ -96,15 +107,20 @@ export class Feet {
     const S = this.stuck || (this.stuck = { x, z, t: 0, k: 0 }); if (Math.hypot(s.pos.x - S.x, s.pos.z - S.z) > 1) { this.stuck = null; return; }
     S.t += dt; if (S.t > 5) { S.t = 0; S.k++; if (this.way) this.way.again = true; this.way && (this.way.look = 0); const by = s.blocked || 'nothing'; this.blocked[by] = (this.blocked[by] || 0) + 1; this.hold(S.k, c, h); this.side = { t: 1.2, a: (S.k % 2 ? 1 : -1) * (1.2 + 0.4 * (S.k % 3)) }; }
   }
-  // he moves, but to and fro on one spot (round a man, a cart, a corner): after 12 s inside 4 m he is held there too
+  // he moves, but to and fro on one spot (round a man, a cart, a corner): after 12 s inside 4 m he is held there too (12 m on wheels: before
+  // the steps of the assembly hall he turned the team in rings of 8 m for ten minutes; a player gets off)
   circle(dt, c, h, left) {
-    const R = this.ring; if (!R || d2(R, h) > 4 || left < 1) { this.ring = { x: h.x, z: h.z, t: 0, k: 0 }; return; }
+    const R = this.ring; if (!R || d2(R, h) > (this.seat ? 12 : 4) || left < 1) { this.ring = { x: h.x, z: h.z, t: 0, k: 0 }; return; }
     R.t += dt; if (R.t < 12) return; R.t = 0; R.k++; this.blocked.round = (this.blocked.round || 0) + 1; if (this.seat) { this.wantCar = true; this.way = null; } else this.hold(2, c, h);
   }
   // held twice at one spot: whatever stands there (a man, a cart, a trunk) is planned round for a while
   hold(k, c, h) {
     const W = this.ways; W.shun = W.shun.filter((s) => s.till > this.t); if (k < 2) return; const d = d2(c, h) || 1, m = Math.min(0.8, d);
-    W.shun.push({ x: h.x + (c.x - h.x) / d * m, z: h.z + (c.z - h.z) / d * m, r: 0.7, till: this.t + 60 }); this.known.clear(); this.way = null;
+    W.shun.push({ x: h.x + (c.x - h.x) / d * m, z: h.z + (c.z - h.z) / d * m, r: 0.7, till: this.t + 60 });
+    // (a chariot stands there with its team, seven metres long: round the whole of it, as one goes who sees it; spot by spot he stayed in the corner between pole and box)
+    const g = this.g, M = this.ctl && this.ctl.mount, cars = [...g.props.values()].filter((p) => p.car && p.look && !p.gone).map((p) => ({ at: p.pos, yaw: p.look.rotation.y })); if (M && M.chariot && M.chariot.pos && !M.driving) cars.push({ at: M.chariot.pos.clone().sub(g.sceneOf(V())), yaw: M.chariot.yaw });
+    if (!this.seat) for (const q of cars) if (d2(q.at, h) < 7) for (const a of [-1, 0.6, 2.2, 3.8]) { const s = { x: q.at.x + Math.sin(q.yaw) * a, z: q.at.z + Math.cos(q.yaw) * a, r: 1.3, till: this.t + 60 }; if (d2(s, h) > s.r + 0.1) W.shun.push(s); }
+    this.known.clear(); this.way = null;
   }
   // where he stands and what holds him, for a report (null: nothing does)
   held() {

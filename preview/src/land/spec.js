@@ -14,6 +14,10 @@ import { hash2, clamp, vnoise } from './noise.js';
 export const DOMAIN = { x0: -24, y0: -20, x1: 40, y1: 44 };       // the drawn land (km)
 export const HEART = { x0: 0, y0: 0, x1: 16, y1: 16 };            // the heartland of regions.json
 export const WATER_Y = 0.65;                                       // the rivers' surface (tile_build.py, main.js)
+// The bed of deep water, the same colour on the land and on the built tiles: a tenth of it shows through the water, and
+// two beds of other colours beside each other were a straight line across the river at a tile's edge.
+export const BED = [0.11, 0.095, 0.06];
+export const bedAt = (h) => { const t = Math.min(1, Math.max(0, (WATER_Y - 0.5 - h) / 1.3)); return t * t * (3 - 2 * t); };   // 0 at half a metre of water, 1 at 1.8 m
 const FAR_REGIONS = new Set(['magadha', 'anarta', 'gandhara']);
 
 // the rivers past the heartland's edge: upstream (before the first point) and downstream (after the last), [x, y, width m]
@@ -81,6 +85,20 @@ function meander(pts, amp, seed) {
   });
 }
 const lenOf = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
+
+// Where the king's roads leave the built tiles of Hastinapura (km, just outside; test_roadedge.mjs reads them from the
+// tiles' files): the tile's builder led them from the gates, up to 8 m beside the plan's line, on a road 9 m wide.
+const TILE_ENDS = [['road_hastina_indraprastha', 7.9994, 9.6108], ['road_hastina_kurukshetra', 7.9995, 10.9204]];
+// the line led through (x, y): moved there at its nearest point, less and less over 80 m either way
+function leadTo(pts, x, y) {
+  const R = 0.08, step = 0.008, S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  let bd = 0.02, bs = -1; for (let i = 1; i < pts.length; i++) { const [d, t] = segDist(x, y, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]); if (d < bd) { bd = d; bs = S[i - 1] + (S[i] - S[i - 1]) * t; } }
+  if (bs < 0) return pts;
+  const at = (s) => { let i = 1; while (i < S.length - 1 && S[i] < s) i++; const t = Math.min(1, Math.max(0, (s - S[i - 1]) / ((S[i] - S[i - 1]) || 1))); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]; };
+  const p = at(bs), dx = x - p[0], dy = y - p[1], out = pts.filter((_, i) => S[i] <= bs - R);
+  for (let s = -R; s <= R + 1e-9; s += step) { if (bs + s < 0 || bs + s > S[S.length - 1]) continue; const t = 1 - Math.abs(s) / R, f = t * t * (3 - 2 * t), q = at(bs + s); out.push([q[0] + dx * f, q[1] + dy * f]); }
+  return out.concat(pts.filter((_, i) => S[i] >= bs + R));
+}
 
 // ---------------------------------------------------------------- biomes
 // the biome of a 1 km square outside the heartland, after the real country round it
@@ -307,5 +325,6 @@ export function makeSpec(regions, locs) {
       if (d < 0.2 && w * 2000 < 300 && !spec.fords.some((f) => Math.hypot(f.x - p[0], f.y - p[1]) < 0.1)) spec.fords.push({ x: p[0], y: p[1], r: w + 0.03, river: null, road: null, loc: l.id, w: w * 2000 });
     }
   }
+  for (const [id, x, y] of TILE_ENDS) { const r = spec.roads.find((q) => q.id === id); if (r) r.pts = leadTo(r.pts, x, y); }
   return spec;
 }

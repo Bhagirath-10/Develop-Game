@@ -316,7 +316,41 @@
             "seconds": 45,
             "horses_panic": true
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "bolted",
+          "when": {
+            "type": "distance_greater",
+            "entity": "karna",
+            "meters": 300
+          },
+          "reason": {
+            "key": "m.ch16_shalya_takes_the_reins.f.bolted",
+            "en": "The horses bolted with the crowd and you lost Karna.",
+            "hi": "घोड़े भीड़ के साथ भाग गए और तुमने कर्ण को खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch16_shalya_takes_the_reins.w.bolted",
+            "en": "You are falling behind. Get closer.",
+            "hi": "तुम पीछे छूट रहे हो। पास आओ।"
+          },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "flood"
+    },
+    {
+      "id": "flood",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "karna"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_kurukshetra_middle"},
+        {"do": "despawn", "id": "shalya"},
+        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_kurukshetra_middle"}
+      ],
+      "objectives": [
         {
           "id": "through",
           "type": "drive_chariot",
@@ -325,7 +359,7 @@
             "en": "Drive against the flood of runners back to Karna.",
             "hi": "भागते लोगों की बाढ़ के विरुद्ध कर्ण तक वापस चलो।"
           },
-          "location": "loc_field_middle",
+          "location": "loc_kurukshetra_middle",
           "radius_m": 25,
           "params": {
             "trample_counter": "own_trampled",
@@ -424,6 +458,8 @@
       "id": "cut_off",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "karna"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_field_middle"},
         {
           "do": "spawn_npc",
           "id": "obj_panchala_raider",

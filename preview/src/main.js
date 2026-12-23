@@ -977,7 +977,7 @@ function stream(now) {
 let mini = null;
 // the radar: round, turning with the camera, GPS line, blips (src/ui/radar.js)
 function setupMinimap() {
-  mini = new Radar({ cv: document.getElementById('minimap'), world, state, camera, manifest, base: BASE, game: () => game, waypoint: () => ui.waypoint, phone: !!looks.T.phone });
+  mini = new Radar({ cv: document.getElementById('minimap'), world, state, camera, manifest, base: BASE, game: () => game, waypoint: () => ui.waypoint, phone: !!looks.T.phone, streaming: () => loading.size > 0 });
   api.radar = mini.testApi({ setWaypoint: (km) => ui.setWaypoint(km), setHeat: (h) => { mini.heatTest = h && game ? { ...h, lastSeen: h.lastSeen ? new THREE.Vector3(h.lastSeen.x, h.lastSeen.y || 0, h.lastSeen.z) : game.heroF0() } : null; } });     // (the game's own heat module stays: the radar draws this one)
 }
 function drawMinimap() { if (mini) mini.draw(); }

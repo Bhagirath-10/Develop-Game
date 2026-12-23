@@ -109,6 +109,10 @@
           "model": "horse_white_sacrificial",
           "location": "loc_east_road_escort_camp"
         },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_manipura_river_ford" },
+        { "do": "set_npc_task", "id": "ashvajit", "task": "walk_to", "location": "loc_manipura_river_ford" },
+        { "do": "set_npc_task", "id": "vrishaketu", "task": "walk_to", "location": "loc_manipura_river_ford" },
+        { "do": "set_npc_task", "id": "horse", "task": "walk_to", "location": "loc_manipura_river_ford" },
         {
           "do": "play_dialogue",
           "conversation": "c_vrishaketu"
@@ -137,6 +141,11 @@
     {
       "id": "the_ford",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_manipura_gate" },
+        { "do": "set_npc_task", "id": "ashvajit", "task": "walk_to", "location": "loc_manipura_gate" },
+        { "do": "set_npc_task", "id": "horse", "task": "walk_to", "location": "loc_manipura_gate" }
+      ],
       "objectives": [
         {
           "id": "ford",
@@ -161,6 +170,8 @@
       "id": "the_gifts",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "vrishaketu" },
+        { "do": "spawn_npc", "id": "vrishaketu", "npc": "npc_x_vrishaketu", "model": "young_warrior_anga", "location": "loc_manipura_field" },
         {
           "do": "spawn_npc",
           "id": "babhruvahana",
@@ -222,11 +233,7 @@
           "timer": "t_cut_off",
           "seconds": 50
         },
-        {
-          "do": "set_npc_task",
-          "id": "vrishaketu",
-          "task": "follow_player"
-        },
+        { "do": "set_npc_task", "id": "manipuris", "task": "walk_to", "location": "loc_manipura_field" },
         {
           "do": "play_dialogue",
           "conversation": "c_cut_off"
@@ -278,6 +285,10 @@
           "model": "horse_escort_x10",
           "location": "loc_manipura_field"
         },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_manipura_field" },
+        { "do": "set_npc_task", "id": "babhruvahana", "task": "walk_to", "location": "loc_manipura_field" },
+        { "do": "set_npc_task", "id": "chitrangada", "task": "walk_to", "location": "loc_manipura_field" },
+        { "do": "set_npc_task", "id": "ulupi", "task": "walk_to", "location": "loc_manipura_field" },
         {
           "do": "set_npc_task",
           "id": "ashvajit",
@@ -305,6 +316,7 @@
           "location": "loc_manipura_field",
           "radius_m": 60,
           "params": {
+            "passenger": "vrishaketu",
             "combat_driving": true,
             "seconds": 120,
             "arrow_cover": true

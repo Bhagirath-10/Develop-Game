@@ -43,7 +43,7 @@ const t0 = Date.now(); const step = (s) => console.log(`  [${Math.round((Date.no
 const AT = { market: [8.9975, 9.26, 0], market2: [9.0, 9.345, 180], end: [9.0, 9.215, 0], side: [9.0045, 9.262, 90], town: [7.3, 9.552, 0] };
 try {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: PHONE, hasTouch: PHONE, deviceScaleFactor: 1 }); const page = await ctx.newPage(); page.setDefaultTimeout(240000);
-  page.on('pageerror', (e) => report.errors.push(String((e && e.stack) || e))); page.on('console', (m) => { if (m.type() === 'error' || (/WebGL|shader/i.test(m.text()) && !/GPU stall/.test(m.text()))) report.errors.push(m.text().slice(0, 1500)); });
+  page.on('pageerror', (e) => report.errors.push(String((e && e.stack) || e))); page.on('console', (m) => { if (m.type() === 'error' || (/WebGL|shader/i.test(m.text()) && !/GPU stall|GL Driver Message \(OpenGL, Performance/.test(m.text()))) report.errors.push(m.text().slice(0, 1500)); });
   // every tile is said to be here (the pack of the local test leaves the palace quarter out)
   await page.route('**/assets/manifest.json', async (r) => { const x = await r.fetch(); const j = await x.json(); delete j.content; await r.fulfill({ response: x, json: j }); });
   await page.goto(`http://127.0.0.1:${port}/?q=${process.env.MARKET_PAGEQ || (PHONE ? 'phone' : 'medium')}&city=on&encounters=0`, { waitUntil: 'load' });

@@ -193,6 +193,28 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
+        public void FollowLeash_StandsWhileTheSceneBeforeItIsWatched()
+        {
+            string lines = string.Join(", ", System.Linq.Enumerable.Repeat("{ 'speaker': 'npc_x_tester', 'text': { 'en': 'One two three four five six seven eight nine ten.' } }", 4));
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + ", { 'do': 'play_cutscene', 'conversation': 'c' } ], 'objectives': [ " +
+                "{ 'id': 'w', 'type': 'watch_cutscene', 'hud': { 'en': 'Watch.' }, 'params': { 'conversation': 'c' } }, " +
+                "{ 'id': 'f', 'type': 'follow', 'hud': { 'en': 'Follow.' }, 'target': 'thief', 'location': 'loc_b', 'params': { 'keep_between_m': [8, 30], 'lost_after_s': 2 } } ], 'next': 'pass' }",
+                "'dialogue': [ { 'id': 'c', 'kind': 'cutscene', 'lines': [ " + lines + " ] } ],"))
+            {
+                r.W.PlayerPosition = new WorldPos(5.2, 5.0);
+                r.Start();
+                r.Tick(4);
+                Assert.False(r.Done("w"));
+                Assert.False(r.Failed);                        // 200 m off, but he is watching
+                for (int i = 0; i < 400 && !r.Done("w"); i++) r.Tick(0.25);
+                Assert.True(r.Done("w"));
+                Assert.False(r.Failed);
+                r.Tick(3);
+                Assert.True(r.Failed);                         // after it the seconds run as before
+            }
+        }
+
+        [Fact]
         public void FollowSettle_NothingCountsBeforeThePlayerWasInsideTheBand_ForAtMostSettleS()
         {
             using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +

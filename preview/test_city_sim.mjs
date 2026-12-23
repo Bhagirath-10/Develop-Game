@@ -8,8 +8,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)); const TILES = process.env.CITY_TILES || '/home/user/helpers/phone_site/assets/tiles';
-if (!fs.existsSync(`${TILES}/t_08_09/t_08_09_placements.json`)) { console.log('SKIP the town is not at hand: ' + TILES); process.exit(0); }
+const HERE = path.dirname(fileURLToPath(import.meta.url)); const TILES = process.env.CITY_TILES || [process.env.TILES, path.join(HERE, 'site/assets/tiles'), '/home/user/helpers/phone_site/assets/tiles'].find((d) => d && fs.existsSync(`${d}/t_08_09/t_08_09_placements.json`)) || path.join(HERE, 'site/assets/tiles');
+if (!fs.existsSync(`${TILES}/t_08_09/t_08_09_placements.json`)) { console.log((process.env.CI ? 'FAIL' : 'SKIP') + ' the town is not at hand, nothing was asked: ' + TILES); process.exit(process.env.CI ? 1 : 0); }          // (on GitHub a check that asked nothing is no pass)
 Object.defineProperty(globalThis, 'navigator', { value: { webdriver: false, userAgent: 'node' }, configurable: true }); globalThis.self = globalThis; globalThis.window = globalThis; globalThis.location = { search: '', href: 'http://x/' }; globalThis.addEventListener = () => {};
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const ctx2d = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
