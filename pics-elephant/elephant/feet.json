@@ -1,0 +1,85 @@
+[
+ {
+  "what": "a foot on the ground stands still: under a fifth of his speed at every gait",
+  "ok": true,
+  "d": {
+   "walk": {
+    "mid": 0.02,
+    "p90": 3.19,
+    "n": 459,
+    "v": 1.6,
+    "yaw": 0
+   },
+   "fast": {
+    "mid": 0.05,
+    "p90": 5.56,
+    "n": 233,
+    "v": 4.2,
+    "yaw": 0
+   },
+   "turn": {
+    "mid": 0.35,
+    "p90": 5.44,
+    "n": 286,
+    "v": 4.2,
+    "yaw": -1.34
+   },
+   "charge": {
+    "mid": 0.09,
+    "p90": 7.2,
+    "n": 163,
+    "v": 5.6,
+    "yaw": -1.56
+   }
+  }
+ },
+ {
+  "what": "on rolling land he lies along it: no foot floats or sinks (a foot bone is 0.2 m up)",
+  "ok": true,
+  "d": {
+   "worst": [
+    {
+     "low": 0.14,
+     "pitch": -0.2,
+     "roll": -0.04
+    },
+    {
+     "low": 0.15,
+     "pitch": -0.17,
+     "roll": -0.11
+    },
+    {
+     "low": 0.14,
+     "pitch": -0.08,
+     "roll": -0.12
+    },
+    {
+     "low": 0.2,
+     "pitch": 0.04,
+     "roll": -0.12
+    },
+    {
+     "low": 0.25,
+     "pitch": 0.14,
+     "roll": -0.12
+    },
+    {
+     "low": 0.24,
+     "pitch": 0.19,
+     "roll": -0.1
+    }
+   ],
+   "f": [
+    0.23,
+    0.23,
+    0.21,
+    0.21
+   ]
+  }
+ },
+ {
+  "what": "uphill he is slower",
+  "ok": true,
+  "d": 3.42
+ }
+]

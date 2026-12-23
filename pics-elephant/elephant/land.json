@@ -1,0 +1,216 @@
+[
+ {
+  "what": "uphill in the foothills he climbs, slower, his feet on the ground",
+  "ok": true,
+  "d": {
+   "off": 0.04,
+   "tree": 0,
+   "depth": 0,
+   "up": 3.73,
+   "down": 0,
+   "why": {},
+   "vmin": 2.32,
+   "vmax": 4.06,
+   "from": {
+    "x": 10.839999999999918,
+    "y": 14.099999999999966
+   },
+   "went": 16.09,
+   "on": true
+  }
+ },
+ {
+  "what": "and down again, faster",
+  "ok": true,
+  "d": {
+   "off": 0.05,
+   "tree": 0,
+   "depth": 0,
+   "up": 0,
+   "down": 3.61,
+   "why": {},
+   "vmin": 2.24,
+   "vmax": 4.2,
+   "from": {
+    "x": 10.846599256058667,
+    "y": 14.114047568751987
+   },
+   "went": 15.35,
+   "on": true
+  }
+ },
+ {
+  "what": "through the ford he wades and comes out on the other bank",
+  "ok": true,
+  "d": {
+   "r1": {
+    "off": 0.01,
+    "tree": 0,
+    "depth": 0.25,
+    "up": 0,
+    "down": 0.78,
+    "why": {},
+    "vmin": 2.34,
+    "vmax": 4.2,
+    "from": {
+     "x": 7.862466538110323,
+     "y": 11.018589682278511
+    },
+    "went": 17.46,
+    "on": true
+   },
+   "r2": {
+    "off": 0.03,
+    "tree": 0,
+    "depth": 0.25,
+    "up": 2.08,
+    "down": 0,
+    "why": {},
+    "vmin": 3.66,
+    "vmax": 4.2,
+    "from": {
+     "x": 7.8782909238241485,
+     "y": 11.011210650034558
+    },
+    "went": 41.23,
+    "on": true
+   },
+   "dry": 0
+  }
+ },
+ {
+  "what": "deep water stops him: never deeper than he can stand",
+  "ok": true,
+  "d": {
+   "off": 0.03,
+   "tree": 0,
+   "depth": 1.54,
+   "up": 0,
+   "down": 2.39,
+   "why": {
+    "deep": 30
+   },
+   "vmin": -0.7,
+   "vmax": 4.2,
+   "from": {
+    "x": 6.293760166205737,
+    "y": 7.124157948915516
+   },
+   "went": 39.57,
+   "on": true
+  }
+ },
+ {
+  "what": "in the forest no trunk goes through him",
+  "ok": true,
+  "d": {
+   "r": {
+    "off": 0,
+    "tree": 0,
+    "depth": 0,
+    "up": 0,
+    "down": 0.09,
+    "why": {
+     "tree": 20
+    },
+    "vmin": -0.7,
+    "vmax": 4.2,
+    "from": {
+     "x": 11.3,
+     "y": 7.4
+    },
+    "went": 25.01,
+    "on": true
+   },
+   "n": 300,
+   "q": {
+    "off": 0,
+    "tree": 0,
+    "depth": 0,
+    "up": 0,
+    "down": 0,
+    "why": {
+     "tree": 30
+    },
+    "vmin": -0.7,
+    "vmax": 1.49,
+    "from": {
+     "x": 11.325013166666666,
+     "y": 7.4
+    },
+    "went": 0.58,
+    "on": true
+   }
+  }
+ },
+ {
+  "what": "a horse too is stopped by a trunk of the land, before him and beside his nose",
+  "ok": true,
+  "d": {
+   "front": {
+    "on": true,
+    "into": 0,
+    "beside": 2.15,
+    "rode": 4.85
+   },
+   "side": {
+    "on": true,
+    "into": 0,
+    "beside": 0.97,
+    "rode": 7.6
+   }
+  }
+ },
+ {
+  "what": "down a village lane, no house goes through him",
+  "ok": true,
+  "d": {
+   "r": {
+    "off": 0,
+    "tree": 0,
+    "depth": 0,
+    "up": 0,
+    "down": 0.04,
+    "why": {},
+    "vmin": 1.6,
+    "vmax": 1.6,
+    "from": {
+     "x": 8.513423915080917,
+     "y": 10.27542768826707
+    },
+    "went": 18.17,
+    "on": true
+   },
+   "inWall": [
+    false,
+    false,
+    false,
+    false
+   ]
+  }
+ },
+ {
+  "what": "a keeper with his elephant stands at the elephant catchers' camp",
+  "ok": true,
+  "d": {
+   "there": true,
+   "no": [],
+   "log": [
+    "stands at test 0 m",
+    "s_ele_lend",
+    "gets on",
+    "sits",
+    "crash",
+    "down",
+    "gone",
+    "stands at test 0 m",
+    "s_ele_lend",
+    "gets on",
+    "sits",
+    "down",
+    "gone",
+    "stands at loc_kheda_camp 130 m"
+   ]
+  }
+ }
+]

@@ -1,0 +1,99 @@
+[
+ {
+  "what": "he stands there with his keeper",
+  "ok": false,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": false,
+   "climb": null,
+   "near": false,
+   "dist": 2.02,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": false,
+    "d": 2.27,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 0 m"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.35,
+    "y": 10.45
+   }
+  }
+ },
+ {
+  "what": "the button says so",
+  "ok": false,
+  "d": {
+   "act": "mission",
+   "L": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "whistle": "whistle",
+    "attack": "attack",
+    "second": "crouch",
+    "third": "jump",
+    "context": "context"
+   }
+  }
+ },
+ {
+  "what": "F: he begins to climb",
+  "ok": false,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": false,
+   "climb": null,
+   "near": false,
+   "dist": 2.02,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 2.27,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 0 m"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.35,
+    "y": 10.45
+   }
+  }
+ },
+ {
+  "what": "mount ran to its end",
+  "ok": false,
+  "d": "page.evaluate: TypeError: Cannot read properties of null (reading 'elephant')\n    at eval (eval at evaluate (:311:30), <anonymous>:1:456)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at Object.E (/home/runner/work/Develop-Game/Develop-Game/preview/test_elephant.mjs:44:29)\n    at Object.mount (/home/runner/work/Develop-Game/Develop-Game/preview/test_elephant.mjs:129:62)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_elephant.mjs:231:88"
+ }
+]

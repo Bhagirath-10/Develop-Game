@@ -1,0 +1,262 @@
+[
+ {
+  "what": "en 640 walk: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "attack": "attack",
+    "third": "ele_trumpet"
+   }
+  }
+ },
+ {
+  "what": "en 640 fast: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "attack": "attack",
+    "third": "ele_trumpet"
+   }
+  }
+ },
+ {
+  "what": "en 640 afraid: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "third": "ele_calm"
+   }
+  }
+ },
+ {
+  "what": "en 800 walk: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "attack": "attack",
+    "third": "ele_trumpet"
+   }
+  }
+ },
+ {
+  "what": "en 800 fast: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "attack": "attack",
+    "third": "ele_trumpet"
+   }
+  }
+ },
+ {
+  "what": "en 800 afraid: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "third": "ele_calm"
+   }
+  }
+ },
+ {
+  "what": "en: a tap on Call, Swing, Faster, Slower, Get off does it",
+  "ok": true,
+  "d": {
+   "l1": true,
+   "l2": true,
+   "g1": 1,
+   "g2": 0,
+   "on": false,
+   "log": [
+    "trumpet",
+    "sweep",
+    "gets off",
+    "down",
+    "s_ele_back"
+   ]
+  }
+ },
+ {
+  "what": "hi 640 walk: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "attack": "attack",
+    "third": "ele_trumpet"
+   }
+  }
+ },
+ {
+  "what": "hi 640 fast: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "attack": "attack",
+    "third": "ele_trumpet"
+   }
+  }
+ },
+ {
+  "what": "hi 640 afraid: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "third": "ele_calm"
+   }
+  }
+ },
+ {
+  "what": "hi 800 walk: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "attack": "attack",
+    "third": "ele_trumpet"
+   }
+  }
+ },
+ {
+  "what": "hi 800 fast: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "attack": "attack",
+    "third": "ele_trumpet"
+   }
+  }
+ },
+ {
+  "what": "hi 800 afraid: no button over another or off the screen",
+  "ok": true,
+  "d": {
+   "over": [],
+   "out": [],
+   "m": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "faster": "faster",
+    "slower": "slower",
+    "context": "context",
+    "third": "ele_calm"
+   }
+  }
+ },
+ {
+  "what": "hi: a tap on Call, Swing, Faster, Slower, Get off does it",
+  "ok": true,
+  "d": {
+   "l1": true,
+   "l2": true,
+   "g1": 1,
+   "g2": 0,
+   "on": false,
+   "log": [
+    "trumpet",
+    "sweep",
+    "gets off",
+    "down",
+    "s_ele_back"
+   ]
+  }
+ }
+]

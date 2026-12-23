@@ -1,0 +1,208 @@
+[
+ {
+  "what": "in a room with others: only a line that says no",
+  "ok": true,
+  "d": {
+   "log": [
+    "stands at test 7 m",
+    "ele_room"
+   ],
+   "toast": "No elephants here: you play with others now."
+  }
+ },
+ {
+  "what": "riding the elephant his own horse waits",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": true,
+   "climb": null,
+   "near": false,
+   "dist": 0,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 2.27,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m",
+    "ele_room",
+    "s_ele_lend",
+    "gets on",
+    "ele_hello",
+    "sits"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.44501577740429
+   }
+  }
+ },
+ {
+  "what": "a room opens: he is set down",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": false,
+   "climb": null,
+   "near": true,
+   "dist": 1.88,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 2.27,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m",
+    "ele_room",
+    "s_ele_lend",
+    "gets on",
+    "ele_hello",
+    "sits",
+    "down",
+    "s_ele_back"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.44501577740429
+   }
+  }
+ },
+ {
+  "what": "a mission starts: he is set down",
+  "ok": true,
+  "d": {
+   "on1": true,
+   "log": [
+    "stands at test 7 m",
+    "ele_room",
+    "s_ele_lend",
+    "gets on",
+    "ele_hello",
+    "sits",
+    "down",
+    "s_ele_back",
+    "gets on",
+    "sits",
+    "ele_story",
+    "down"
+   ]
+  }
+ },
+ {
+  "what": "taken somewhere else, he is there and on his feet",
+  "ok": true,
+  "d": [
+   "taken away",
+   "down",
+   "s_ele_back"
+  ]
+ },
+ {
+  "what": "left, his keeper comes and takes him back",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": false,
+   "climb": null,
+   "near": false,
+   "dist": 4,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 3.19,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "sits",
+    "down",
+    "s_ele_back",
+    "gets on",
+    "sits",
+    "ele_story",
+    "down",
+    "s_ele_lend",
+    "gets on",
+    "sits",
+    "taken away",
+    "down",
+    "s_ele_back",
+    "s_ele_back"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.44501577740429
+   }
+  }
+ },
+ {
+  "what": "after a trampling the keeper refuses",
+  "ok": true,
+  "d": [
+   "down",
+   "s_ele_back",
+   "gets on",
+   "sits",
+   "ele_story",
+   "down",
+   "s_ele_lend",
+   "gets on",
+   "sits",
+   "taken away",
+   "down",
+   "s_ele_back",
+   "s_ele_back",
+   "s_ele_angry"
+  ]
+ },
+ {
+  "what": "the bow from his neck: the arrow and the camera start up there",
+  "ok": true,
+  "d": {
+   "up": 3.34,
+   "cam": 3.64,
+   "bow": true
+  }
+ }
+]

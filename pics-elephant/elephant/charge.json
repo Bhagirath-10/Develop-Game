@@ -1,0 +1,298 @@
+[
+ {
+  "what": "Charge: a warning first",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": true,
+   "climb": null,
+   "near": false,
+   "dist": 0,
+   "mode": "wind",
+   "gait": 2,
+   "speed": 4.06,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": false,
+    "d": 14.14,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m",
+    "s_ele_lend",
+    "gets on",
+    "ele_hello",
+    "sits",
+    "wind"
+   ],
+   "fled": 1,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.429031832959843
+   }
+  }
+ },
+ {
+  "what": "then he charges, faster than any man runs",
+  "ok": true,
+  "d": [
+   [
+    0.23,
+    "wind",
+    2.1,
+    100,
+    0
+   ],
+   [
+    0.43,
+    "charge",
+    2.01,
+    99.5,
+    0
+   ],
+   [
+    0.63,
+    "charge",
+    2.57,
+    98,
+    0
+   ],
+   [
+    0.83,
+    "charge",
+    3.13,
+    96.5,
+    0
+   ],
+   [
+    1.03,
+    "charge",
+    3.69,
+    95,
+    0
+   ],
+   [
+    1.2,
+    "charge",
+    4.15,
+    93.8,
+    0
+   ],
+   [
+    1.4,
+    "charge",
+    4.71,
+    92.3,
+    0
+   ],
+   [
+    1.6,
+    "charge",
+    5.27,
+    90.8,
+    0
+   ],
+   [
+    1.8,
+    "charge",
+    5.6,
+    89.3,
+    0
+   ]
+  ]
+ },
+ {
+  "what": "the robber is thrown aside and badly hurt",
+  "ok": true,
+  "d": {
+   "hp": 38,
+   "d": 14,
+   "hits": [
+    {
+     "who": "Test bandit",
+     "how": "charge",
+     "foe": true,
+     "aside": false,
+     "down": false
+    },
+    {
+     "who": "Champa",
+     "how": "charge",
+     "foe": false,
+     "aside": false,
+     "down": true
+    }
+   ]
+  }
+ },
+ {
+  "what": "the peaceful man lies on the ground: a crime, and Dharma is lost",
+  "ok": true,
+  "d": {
+   "foe": {
+    "hp": 38,
+    "d": 14
+   },
+   "man": {
+    "down": true,
+    "rot": 1.57
+   },
+   "crimes": [
+    "down_person"
+   ],
+   "stirs": 6,
+   "dharma": -8,
+   "last": null,
+   "line": null,
+   "before": 0
+  }
+ },
+ {
+  "what": "his feet throw up dust",
+  "ok": true,
+  "d": 20
+ },
+ {
+  "what": "people heard him coming",
+  "ok": true,
+  "d": 6
+ },
+ {
+  "what": "the charge tires him and he slows by himself",
+  "ok": true,
+  "d": [
+   [
+    "charge",
+    5.6,
+    54
+   ],
+   [
+    "charge",
+    5.6,
+    46.8
+   ],
+   [
+    "charge",
+    5.6,
+    39
+   ],
+   [
+    "charge",
+    5.6,
+    31.5
+   ],
+   [
+    "charge",
+    5.6,
+    24
+   ],
+   [
+    "charge",
+    5.6,
+    16.5
+   ],
+   [
+    "charge",
+    5.6,
+    9
+   ],
+   [
+    "charge",
+    5.6,
+    1.5
+   ],
+   [
+    "free",
+    3.85,
+    3.4
+   ],
+   [
+    "free",
+    1.75,
+    7.6
+   ],
+   [
+    "free",
+    1.6,
+    11.8
+   ],
+   [
+    "free",
+    1.6,
+    16
+   ],
+   [
+    "free",
+    1.6,
+    20.2
+   ],
+   [
+    "free",
+    1.6,
+    24.4
+   ],
+   [
+    "free",
+    1.6,
+    28.6
+   ],
+   [
+    "free",
+    1.6,
+    32.8
+   ]
+  ]
+ },
+ {
+  "what": "the keeper is angry",
+  "ok": true,
+  "d": [
+   "stands at test 7 m",
+   "s_ele_lend",
+   "gets on",
+   "ele_hello",
+   "sits",
+   "wind",
+   "ele_hint",
+   "charge",
+   "charge hits Test bandit",
+   "charge hits Champa",
+   "charge_end tired",
+   "ele_tired"
+  ]
+ },
+ {
+  "what": "the trunk throws a man who stands before him",
+  "ok": true,
+  "d": {
+   "hp": 56,
+   "hits": [
+    {
+     "who": "Test bandit",
+     "how": "sweep",
+     "foe": true,
+     "aside": false,
+     "down": false
+    }
+   ]
+  }
+ },
+ {
+  "what": "cattle near his way ran off",
+  "ok": true,
+  "d": [
+   null,
+   10.7,
+   6.9
+  ]
+ }
+]
