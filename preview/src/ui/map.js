@@ -236,6 +236,24 @@ export class PauseMap {
     }
     return c;
   }
+  // the words beside the icons: the story's first, then the places, then work and the rest.  Each takes free room at its
+  // icon (right, left, under, over it); one that finds none is left out and comes back when the map is zoomed in.
+  // this.wordBoxes: where they stand (test_text.mjs)
+  drawWords(ctx, words, marks, names) {
+    const taken = names.slice(); this.wordBoxes = []; this.wordsOut = [];
+    ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)';
+    for (const o of words.sort((a, b) => a.rank - b.rank)) {
+      const tw = ctx.measureText(o.text).width, hh = 8, gap = o.r + 3;
+      const at = [[o.x + gap, o.y], [o.x - gap - tw, o.y], [o.x - tw / 2, o.y + o.r + 9], [o.x - tw / 2, o.y - o.r - 9]].find(([x, y]) => {
+        const b = [x - 2, y - hh, x + tw + 2, y + hh];
+        if (taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return false;
+        return !marks.some((m) => Math.hypot(m.x - Math.max(b[0], Math.min(b[2], m.x)), m.y - Math.max(b[1], Math.min(b[3], m.y))) < m.r - 1);
+      });
+      if (!at) { this.wordsOut.push(o.text); continue; }
+      const b = [at[0] - 2, at[1] - hh, at[0] + tw + 2, at[1] + hh]; taken.push(b); this.wordBoxes.push({ text: o.text, box: b });
+      ctx.fillStyle = o.ink; ctx.strokeText(o.text, at[0], at[1]); ctx.fillText(o.text, at[0], at[1]);
+    }
+  }
   draw() {
     const cv = this.cv, ctx = this.ctx, dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
@@ -323,6 +341,7 @@ export class PauseMap {
       blipsAt.push({ b, x, y, at: x < -20 || y < -20 || x > w + 20 || y > h + 20 ? [x, y] : take(x, y, 12) });
     }
     const placesAt = [];
+    const words = [], names = [];      // the icons' words, drawn last (drawWords); the boxes of the towns' names
     for (const p of this.o.places()) {
       const [x, y] = this.toScreen(p.x, p.y); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
       placesAt.push({ p, x, y, at: take(x, y, 11) });
@@ -346,7 +365,7 @@ export class PauseMap {
         let best = y0, bn = hits(y0);
         for (const dy of [-26, 26, -48, 48]) { if (!bn) break; const n = hits(y0 + dy); if (n < bn) { bn = n; best = y0 + dy; } }
         if (marks.some((o) => o.ui && o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > best - hh && o.y - o.r < best + hh)) continue;     // (not under the map's buttons)
-        shown.push([x, best]);
+        shown.push([x, best]); names.push([x - hw, best - hh, x + hw, best + hh]);
         ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
         ctx.strokeText(nm, x, best); ctx.fillText(nm, x, best);
       }
@@ -362,7 +381,7 @@ export class PauseMap {
         const [a, b] = this.ml.nameOf(p.t, lang); const size = p.big ? Math.round(Math.min(20, Math.max(12, s * 0.018))) : 12;
         const ny = at[1] - (p.big ? 22 : 17), hw = a.length * size * 0.36 + 6;
         if (marks.some((o) => o.ui && o.x + o.r > at[0] - hw && o.x - o.r < at[0] + hw && o.y + o.r > ny - size && o.y - o.r < ny + size * 1.8)) continue;     // (not under the map's buttons)
-        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, at[0], ny, size, p.big);
+        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, at[0], ny, size, p.big); names.push([at[0] - hw, ny - size * 0.7, at[0] + hw, ny + size * (s >= 90 && b ? 1.5 : 0.7)]);
       }
       if (this.labels) this.ml.drawBharataNames(ctx, this, lang, w, h);
     }
@@ -370,10 +389,7 @@ export class PauseMap {
     for (const { p, x, y, at } of placesAt) {
       leader(x, y, at);
       ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, p.kind, 1); ctx.restore();
-      if (this.labels && s > 600) {
-        ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#f4ead6';
-        ctx.strokeText(p.label, at[0] + 14, at[1]); ctx.fillText(p.label, at[0] + 14, at[1]);
-      }
+      if (this.labels && s > 600) words.push({ text: p.label, x: at[0], y: at[1], r: 11, rank: 1, ink: '#f4ead6' });
     }
     // the watch's search area and the GPS line (src/ui/radar.js)
     const hc = heatCircle();
@@ -400,8 +416,9 @@ export class PauseMap {
       if (!at) { drawRumourArea(ctx, x, y, Math.max(14, (b.area / 1000) * s), b.note, (b.x * 1000) % 7, 13); continue; }
       leader(x, y, at);
       ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, b.kind, 1.15, b); ctx.restore();
-      if (b.label && this.labels && s > 600) { ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#cfe2ff'; ctx.strokeText(b.label, at[0] + 16, at[1]); ctx.fillText(b.label, at[0] + 16, at[1]); }
+      if (b.label && this.labels && s > 600) words.push({ text: b.label, x: at[0], y: at[1], r: 13, rank: /^(objective|giver|waypoint)$/.test(b.kind) ? 0 : 2, ink: '#cfe2ff' });
     }
+    this.drawWords(ctx, words, marks, names);
     if (wpAt) { ctx.save(); ctx.translate(wpAt[0], wpAt[1]); drawIcon(ctx, 'waypoint', 1.3); ctx.restore(); }
     if (me) { ctx.save(); ctx.translate(meAt[0], meAt[1]); drawIcon(ctx, 'you', 1.35, { rot: Math.PI - me.yaw }); ctx.restore(); }
     // scale bar
