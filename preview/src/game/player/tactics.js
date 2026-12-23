@@ -275,7 +275,8 @@ export class Tactics {
       if (!n.hurt && now() - b.calledAt > 8 && this.others(n).some((m) => !(m.tac && m.tac.engaged))) { b.calledAt = now(); T.state = 'call'; T.t = D.callT; this.say(n, 't_help', D.callT + 0.6); }
       else this.toCircle(n);
     }
-    if (d > 80) { T.engaged = false; T.alerted = false; this.release(n); T.state = 'idle'; n.speed = 0; return true; }
+    if (d > 160) { T.engaged = false; T.alerted = false;      // (systems.js brings a fight's far men to 150 m)
+      this.release(n); T.state = 'idle'; n.speed = 0; return true; }
     n.faceTarget = hero.clone();
     if (heroDown) { this.release(n); if (d < 4) g.sys.step(n, flat(n.pos).addScaledVector(dir, -2), dt, 1.4, 0); return true; }
     if (T.mounted) return this.rider(n, hero, dt, d, dir);
@@ -401,7 +402,21 @@ export class Tactics {
   }
   // where a body lands after a knock-back (melee.knock) or a dodge (p in the mission's frame): the one function for it,
   // so the body-separation work (ui10/solid) can put a safe-placement rule here
-  landAt(n, p) { const g = this.g; g.sys.moveThing(n, g.onGround(p.clone())); }
+  // (doc 21 A7) never into a wall, a trunk or another body: the push is shortened (all, two thirds, a third) until the
+  // way and the spot are free, else he stays where he is
+  landAt(n, p) {
+    const g = this.g, h = this.h; const from = n.pos.clone(); const d = flat(p).sub(flat(from)); const L = d.length(); if (L < 1e-3) return;
+    const dir = d.clone().divideScalar(L); const sFrom = g.sceneOf(from);
+    for (const k of [1, 0.66, 0.33]) {
+      const q = from.clone().addScaledVector(dir, L * k); const sq = g.sceneOf(q);
+      if (h.wallAhead && h.wallAhead(sFrom, dir, L * k + 0.3)) continue;
+      if (h.treeAt && h.treeAt(sq, 0.35)) continue;
+      if (flat(sq).distanceTo(flat(h.state.pos)) < 0.6) continue;
+      let busy = false; for (const m of g.npcs.values()) if (m !== n && !m.gone && m.obj && flat(m.pos).distanceTo(flat(q)) < 0.6) { busy = true; break; }
+      if (busy) continue;
+      g.sys.moveThing(n, g.onGround(q)); return;
+    }
+  }
   release(n) { const T = n.tac; if (T && T.token) { T.token = false; T.tokenKind = null; } }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : D.attackers;
@@ -702,6 +717,13 @@ export class Tactics {
         n.tac.token = true; n.tac.tokenKind = 'melee'; n.tac.waitT = 0; n.tac.state = 'approach'; n.tac.t = 0;
       }
     }
+    // ---- (doc 21 B5) a mission's fight with nobody coming: after 10 s with no foe of it engaged and the hero not
+    // sneaking, the nearest one is told of him and comes (from any distance: systems.js brought the far ones to 150 m)
+    const missionFoes = g.runner && g.runner.ctx ? g.sys.foes().filter((n) => n.tac && !n.down && n.task === 'fight_player' && !n.watch) : [];
+    if (missionFoes.length && !missionFoes.some((n) => n.tac.engaged) && !h.moves.crouch) {
+      this.farT = (this.farT || 0) + dt;
+      if (this.farT > 10) { this.farT = 0; const n = missionFoes.sort((a, b) => (a.tac.d || 1e9) - (b.tac.d || 1e9))[0]; n.tac.alerted = true; this.log.push('come_on ' + n.id); }
+    } else this.farT = 0;
     // ---- a fight never stands still: no blow for a while (the hero holding his guard, the men falling back or
     // circling), the nearest man who can fight takes the next turn at once (Easy 6 s, Normal 4 s, Hard 2.5 s)
     if (!this.lastBlowT) this.lastBlowT = now();

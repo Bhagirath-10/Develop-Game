@@ -263,6 +263,31 @@ async function run(name, opts) {
   }
   };
   if (process.env.COMBAT_PART === 'sneak') { await partSneak(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+  // doc 21 B5: the fight's foe stands 100 m away and the hero waits: one comes to him within 45 game seconds
+  const partFar = async () => {
+    step('the far foe comes');
+    const r = await E(async () => {
+      const W = window.__preview, g = W.game._game, h = W.hero._h;
+      if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit(); g.sys.heroHp = 100; h.moves.crouch = false;
+      await W.game.army().start('ch17_the_blind_kings_road_k'); W.game.teleport('loc_kurujangala_road_shrine'); W.game.army().jump('road_bandits');
+      for (let k = 0; k < 400; k++) { if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); const f = g.sys.foes().filter((n) => n.task === 'fight_player'); if (f.length && f.every((n) => n.loaded)) break; await new Promise((x) => setTimeout(x, 50)); }
+      const foes = g.sys.foes().filter((n) => n.task === 'fight_player'); if (!foes.length) return { error: 'no foes' };
+      // the hero goes 100 m away from them
+      const c = foes[0].pos; const away = g.heroF0().sub(c).setY(0); if (away.lengthSq() < 1e-3) away.set(1, 0, 0); away.normalize();
+      const to = g.sceneOf(c.clone().addScaledVector(away, 100)); h.state.pos.copy(h.freeSpot(to, 6, 0.5)); for (const n of foes) if (n.tac) { n.tac.engaged = false; n.tac.alerted = false; n.tac.state = 'idle'; }
+      const t0 = g.simT; let came = null;
+      for (let k = 0; k < 3000 && came === null; k++) {
+        if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); g.sys.heroHp = 100; g.step(0.05);
+        if (g.sys.foes().some((n) => n.tac && n.tac.engaged && flat3(g, n) < 6)) came = g.simT - t0;
+        if (g.simT - t0 > 90) break; if (k % 20 === 0) await new Promise((x) => setTimeout(x, 0));
+      }
+      function flat3(g, n) { const p = g.sceneOf(n.pos); return Math.hypot(p.x - h.state.pos.x, p.z - h.state.pos.z); }
+      const out = { came: came === null ? null : Math.round(came), start: 100, log: h.tactics.log.filter((l) => l.startsWith('come_on')).slice(-2) };
+      g.runner.quit(); if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } g.sys.heroHp = 100; return out;
+    });
+    check('doc 21 B5: the fight\'s foes 100 m away, the hero waiting: one comes to him within 45 game seconds', !r.error && r.came !== null && r.came <= 45, r);
+  };
+  if (process.env.COMBAT_PART === 'far') { await partFar(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
   // COMBAT_PART=down: only that part (a quick look on a slow machine)
   if (process.env.COMBAT_PART === 'down') { await partDown(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 
@@ -660,11 +685,37 @@ async function run(name, opts) {
         g.despawnNpc(id); return out;
       });
       check('doc 21 B3: five charges at a man with a wall behind him: the horse never goes through it', B3.mounted && B3.crossed === 0, B3);
+      // A7: 200 blows that knock men back by the wall, round a tree and in a crowd: no body goes through a wall, into a
+      // trunk or into another body
+      const A7 = await E(async () => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics, mel = h.melee; const ws = window.__wallStand; const V3 = h.state.pos.constructor;
+        h.state.pos.copy(ws.pos); h.state.yaw = h.state.camYaw = ws.yaw;
+        const ids = []; for (let i = 0; i < 4; i++) ids.push(tc.testSpawn(['bandit', 'soldier', 'bandit', 'soldier'][i], 1.2 + i * 0.4, (i - 1.5) * 0.7, 'test_a7'));
+        const men = ids.map((id) => g.npcs.get(id)); for (let k = 0; k < 1200 && !men.every((m) => m.loaded); k++) await new Promise((r) => setTimeout(r, 50));
+        for (const m of men) { tc.init(m); m.maxHp = m.hp = 99999; }
+        let blows = 0, bad = 0; const why = [];
+        const near = (m, q, r) => men.some((o) => o !== m && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < r);
+        for (let i = 0; i < 200; i++) {
+          const m = men[i % men.length]; const a = h.actorFor('mission', m);
+          const p = g.sceneOf(m.pos); const ang = Math.random() * Math.PI * 2;
+          h.state.pos.copy(h.freeSpot(p.clone().add(new V3(Math.sin(ang) * 1.1, 0, Math.cos(ang) * 1.1)), 1, 0.3));
+          const before = m.pos.clone(); const crowdBefore = near(m, before, 0.45);
+          mel.knock(a, 0.3 + Math.random() * 0.5); blows++;
+          const after = m.pos.clone(); const moved = Math.hypot(after.x - before.x, after.z - before.z) > 0.02; if (!moved) continue;
+          const sa = g.sceneOf(after), sb = g.sceneOf(before); const d = sa.clone().sub(sb).setY(0); const L = d.length(); d.normalize();
+          const wall = !!h.wallAhead(sb, d, Math.max(0, L - 0.3)); const tree = !!(h.treeAt && h.treeAt(sa, 0.2)); const crowd = !crowdBefore && near(m, after, 0.45);
+          if (wall || tree || crowd) { bad++; if (why.length < 4) why.push({ wall, tree, crowd, L: Math.round(L * 100) / 100 }); }
+        }
+        for (const id of ids) g.despawnNpc(id);
+        return { blows, bad, why };
+      });
+      check('doc 21 A7: 200 blows by a wall and in a crowd: no body knocked into a wall, a trunk or another body', A7.blows === 200 && A7.bad === 0, A7);
     }
     await clear();
   }
 
   await partTempo();
+  await partFar();
   await partDown();
 
   R.time = Math.round((Date.now() - t0) / 1000);
