@@ -34,6 +34,7 @@ import { Dangers } from './dangers.js';  // who comes and goes, burning wood tha
 import { plainProp } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
 import { BoatRide } from './boat.js';      // a boat he rows himself
+import { dryStart } from './shore.js';     // a scene's start on dry ground
 import { Rings } from './rings.js';      // a horse to calm, sparks to beat out
 import { Tow } from './tow.js';          // a boat pulled along the bank (params.tow)
 import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
@@ -413,7 +414,7 @@ export class MissionWorld {
     const g = this.g, km = this.ctx.resolveLocation(id); if (!km) return;
     const to = g.kmToF0(km); if (flat(to).distanceTo(flat(g.heroF0())) < near) return;
     const loaded = !!g.world.tileAt(km.x, km.y); const at = to.clone().add(V(0, 0, 3.2));
-    this.putHero(g.onGround(loaded || g.world.land ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
+    this.putHero(g.onGround(loaded || g.world.land ? dryStart((p) => g.ground(p), (p) => g.free(p, 3, 0.6), to, g.free(at, 8, 0.6)) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
   }
   dim(km) { if (this.g.fadeEl) this.g.fadeEl.classList.add('on'); const D = this.dark = { t: 0, km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }, land = this.g.world.land;
