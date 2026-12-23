@@ -84,6 +84,7 @@ jobs:
           node test_roads_ground.mjs
           node test_turns.mjs
           node test_places.mjs
+          node test_beside.mjs
           node test_army_dry.mjs
           node test_shore.mjs
           node test_edge_colour.mjs
