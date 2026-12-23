@@ -1,0 +1,93 @@
+{
+ "started": "2026-12-23T09:16:52.097Z",
+ "fix": true,
+ "parts": {
+  "town": {
+   "total": 0,
+   "seconds": 22.8,
+   "samples": 422,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "follow": {
+   "total": 0,
+   "seconds": 22.4,
+   "samples": 433,
+   "by": {},
+   "exempt": {},
+   "events": []
+  }
+ },
+ "checks": [
+  {
+   "name": "town: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "town: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 22.8,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "follow: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 22.4,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: no companion stays between the camera and the hero",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_town_crowd.png",
+   "note": "walking through the people of the first town"
+  },
+  {
+   "file": "out/solid/after_town_wall.png",
+   "note": "walking along a wall"
+  },
+  {
+   "file": "out/solid/after_follow_wall.png",
+   "note": "two followers, along a wall"
+  },
+  {
+   "file": "out/solid/after_follow_back.png",
+   "note": "two followers, turned round and walked back through them"
+  }
+ ],
+ "errors": [],
+ "beast": null,
+ "seconds": 195,
+ "passes": 6,
+ "failed": false
+}
