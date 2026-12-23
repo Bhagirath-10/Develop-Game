@@ -789,6 +789,10 @@
           "hour": 19
         },
         {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
           "do": "spawn_npc",
           "id": "susharma",
           "npc": "npc_susharma",
@@ -908,6 +912,10 @@
         {
           "do": "set_time",
           "hour": 22
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
         },
         {
           "do": "despawn",

@@ -13,6 +13,7 @@ import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
 import { onHead } from './acting.js';
 import { NAMES_PLAIN } from './names_plain.js';
+import { dyeFar } from './city_look.js';
 
 // body: the built character (the first built of the list; the last one is the fallback of game/characters/scene_cast.json); colours: the clothes dyed (linear rgb, by material); hide: the meshes / materials put away
 const JEWELS = /^(gold|ruby|emerald|pearl|silver|capcloth|feather|forest_feather|quill|quiverleather|arrow_wood|bone|bead)/i;
@@ -71,6 +72,8 @@ export function dress(rig, c) {
     });
     o.material = Array.isArray(o.material) ? out : out[0];
   });
+  // the far body of the phone tier wears the same (it stood there in the body's own colours past eleven metres)
+  if (rig.far) dyeFar(rig, (mat, name) => (BOW.test(name) || JEWELS.test(mat) || (t.hide && (t.hide.test(name) || t.hide.test(mat))) ? false : (t.colours && t.colours[mat]) || null));
   // put away for good (the phone's crowd shows and hides a body's parts by distance: these are not in it any more)
   for (const o of away) if (o.parent) o.parent.remove(o);
   if (t.child) { rig.root.scale.setScalar(0.72); rig.footY *= 0.72; rig.height *= 0.72; }

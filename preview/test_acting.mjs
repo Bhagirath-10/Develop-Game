@@ -162,6 +162,17 @@ async function scene(P, tag) {
   if (back && back.ok) check(`${tag}: a perform for seconds ends and he takes up his task again`, true);
   await shot(`${tag}_perform`, 'the archer kneels (perform)');
 
+  // ---- which way the back bends: a bow, a weeping man, one who touches an elder's feet lean forward (they leant backwards
+  // from the first day: the sign in body.js applyPose), one who is afraid leans back; and nobody's feet are in the ground
+  step(`${tag}: backs`);
+  const bid = await E(() => window.__preview.game.acting.spawn('townsman_old', { ahead: 6, side: -5, id: 'act_back' })); await waitFor(`${tag}: he is in`, (id) => ({ ok: window.__preview.game.acting.ready(id) }), bid, 150000);
+  const lean = async (act) => { if (act) await E(({ id, act }) => window.__preview.game.acting.perform(id, act, { seconds: 90 }), { id: bid, act }); await frames(16); return E((id) => { const g = window.__preview.game._game, n = g.npcs.get(id), B = n.rig.bones, o = n.obj, V = o.position.constructor; o.updateMatrixWorld(true);
+    const at = (k) => o.worldToLocal(B[k].getWorldPosition(new V())), h = o.getWorldPosition(new V()); return { lean: +(at('DEF-spine.006').z - at('DEF-spine.001').z).toFixed(3), feet: +Math.min(...['L', 'R'].map((s) => B['DEF-foot.' + s].getWorldPosition(new V()).y - n.pos.y)).toFixed(3), y: +(h.y - n.pos.y).toFixed(3) }; }, bid); };
+  const straight = await lean(null), backs = {}; for (const act of ['bow_head', 'touch_feet', 'weep', 'cower', 'pray', 'hammer', 'tend', 'afraid']) backs[act] = await lean(act);
+  check(`${tag}: who bows, weeps, prays, works or touches feet leans forward; who is afraid leans back`, Object.entries(backs).every(([k, v]) => (k === 'afraid' ? v.lean < straight.lean - 0.02 : v.lean > straight.lean + (k === 'touch_feet' ? 0.3 : 0.08))), { straight, backs });
+  check(`${tag}: nobody's feet are in the ground`, Object.values(backs).every((v) => v.feet > -0.08), backs);
+  await E((id) => window.__preview.game.acting.perform(id, 'stand', { seconds: 0.1 }), bid);
+
   // ---- spacing: no body in a body. Two put on one spot step apart for a talk; a handing over closes to a reach; an
   // embrace is a marked contact (n.contact) that the separation of bodies leaves alone
   step(`${tag}: spacing`);
