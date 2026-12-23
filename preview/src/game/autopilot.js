@@ -352,6 +352,8 @@ export class Autopilot {
     const id = this.placeOf(o); const p = this.posOf(id);
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
     if (this.blown()) { this.travel(p, SPEED.run, dt, o.radius(3) * 0.8, `${o.def.id}: seen already (${o.unseen.seenFlag}), going on`); return; }
+    // (he set out in the last seconds of the man's way out, turned back, and was met in the open: he waits for the next time when this one is too short)
+    const R = this.opts.honest && this.g.sys.dangers.rounds.get(o.def.id); if (R && R.state === 'away') { const h = this.g.heroF0(), d = flat(h).distanceTo(flat(R.post)), m = Math.min(R.sight, 30) + 5; if (d > m - 1 && d < m + 12 && flat(p).distanceTo(flat(h)) / this.speedFor(o) > R.gone - R.t) { this.g.state.speed = 0; this.why = `${o.def.id}: he is back soon, waiting for the next time`; return; } }
     if (this.opts.honest && this.g.sys.dangers.rounds.has(o.def.id)) { this.travel(p, this.speedFor(o), dt, o.radius(3) * 0.6, `${o.def.id}: he is away, now`); return; }      // somebody who comes and goes: hide() tells when to wait
     this.sneakTo(p, o.radius(3), dt, o.def.id, true);
   }
