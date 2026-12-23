@@ -182,7 +182,10 @@
             "hi": "राजकुमारों के बाहर जाते समय फाटक का पहरा लो।"
           },
           "location": "loc_pandava_camp_gate",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "see_out",
@@ -260,7 +263,10 @@
             "hi": "धृष्टद्युम्न के तंबू में झाँको।"
           },
           "target": "npc_dhrishtadyumna",
-          "location": "loc_dhrishtadyumna_tent"
+          "location": "loc_dhrishtadyumna_tent",
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "sons",
@@ -282,7 +288,10 @@
             "hi": "अश्व-पंक्तियाँ जाँचो। साईस खड़े-खड़े सो रहे हैं।"
           },
           "location": "loc_pandava_horse_lines",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "thatch",
@@ -293,7 +302,10 @@
             "hi": "रसोई-पंक्तियाँ देखो: सूखा छप्पर, दबी आग।"
           },
           "location": "loc_pandava_cook_lines",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "drain",
@@ -311,7 +323,8 @@
             "late_after_s": 360,
             "late_flag": "ch17.scout_slow",
             "search": true,
-            "skill": "mriga"
+            "skill": "mriga",
+            "cut_to_m": 30
           }
         }
       ],
@@ -388,7 +401,8 @@
           "location": "loc_raiders_banyan",
           "radius_m": 120,
           "params": {
-            "patrols": "pandava_pickets"
+            "patrols": "pandava_pickets",
+            "cut_to_m": 129
           }
         },
         {
@@ -403,7 +417,8 @@
           "location": "loc_raiders_banyan",
           "params": {
             "min_distance_m": 40,
-            "max_distance_m": 150
+            "max_distance_m": 150,
+            "cut_to_m": 39
           }
         }
       ],
@@ -495,7 +510,8 @@
           "radius_m": 30,
           "params": {
             "patrols": "pandava_pickets",
-            "crawl": true
+            "crawl": true,
+            "cut_to_m": 129
           }
         },
         {
@@ -547,7 +563,10 @@
             "hi": "बिना दिखे बरगद तक लौटो।"
           },
           "location": "loc_raiders_banyan",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "tell",
@@ -1018,7 +1037,11 @@
     }
   ],
   "fail_tips": {
-    "seen": { "key": "m.ch17_deed_night_raid_scout.tip.seen", "en": "Crouch. Stay out of their sight.", "hi": "झुककर चलो। उनकी नज़र से दूर रहो।" }
+    "seen": {
+      "key": "m.ch17_deed_night_raid_scout.tip.seen",
+      "en": "Crouch. Stay out of their sight.",
+      "hi": "झुककर चलो। उनकी नज़र से दूर रहो।"
+    }
   },
   "medals": [
     {
@@ -1046,7 +1069,26 @@
         "en": "Kaurava side: let no picket see you.",
         "hi": "कौरव पक्ष: कोई पहरेदार तुम्हें न देखे।"
       },
-      "check": {"type": "all", "of": [{"type": "flag", "flag": "dharma.side", "equals": "kaurava"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "seen_by_pickets", "value": 1}]}]}
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "seen_by_pickets",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {

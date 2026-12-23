@@ -250,6 +250,11 @@
         {
           "do": "stop_timer",
           "timer": "t_cutpurse"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_cutpurse",
+          "task": "idle"
         }
       ],
       "next": "the_bed"
@@ -317,6 +322,21 @@
           "id": "obj_listeners",
           "model": "listeners_mats_x5",
           "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhishma",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "krishna",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "yudhishthira2",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",

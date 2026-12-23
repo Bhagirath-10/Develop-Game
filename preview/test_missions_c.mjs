@@ -184,14 +184,14 @@ try {
     if (r) {
       a = r.a;
       const foes = (await o.S()).npcs.filter((n) => /enemy_foot/.test(n.local || '') && n.dist < 45);
-      check('desktop: the battle goal has its men there (several real foes near the hero)', foes.length >= 4, foes);
+      check('desktop: the battle goal has its men there (three real foes near the hero, the rest as each falls; the army fights round them)', foes.length >= 3, foes);
       check('desktop: the fight is where the hero is (the line a few metres ahead of him)', a.line != null && Math.abs(a.line - a.hero) < 25, { line: a.line, hero: a.hero });
       await until('desktop: men fall in the fight', (x) => x.sides[0].fallen + x.sides[1].fallen >= 4, 60);
       await E(() => window.__preview.game.face('loc_bhishma_division_slot_k')); await o.drawn(3);
       await page.screenshot({ path: path.join(OUT, 'desktop_2_clash.png') });
       const withArmy = await draws(6); await armyVisible(false); const without = await draws(6); await armyVisible(true); const again = await draws(6);
       const own = await E(() => window.__preview.game.army().draws());
-      check('desktop: the armies add at most 7 draw calls (their own visible meshes; the page before and after for the record)', own <= 7, { own, with: withArmy, without, again });
+      check('desktop: the armies add at most 10 draw calls (7 for the armies, 3 for the one war elephant drawn in full near the hero; their own visible meshes, the page before and after for the record)', own <= 10, { own, with: withArmy, without, again });
       report.desktop = { with: withArmy, without, instances: a.instances };
       // the hero brings foes down: their heart sinks, ours rises
       const m0 = (await A()).sides.map((s) => s.morale);
@@ -228,7 +228,7 @@ try {
       await page.screenshot({ path: path.join(OUT, 'phone_1_clash.png') });
       const withArmy = await draws(8); await armyVisible(false); const without = await draws(8); await armyVisible(true);
       const armyTris = a.meshes.reduce((s, m) => s + m.tris, 0); const own = await E(() => window.__preview.game.army().draws());
-      check('phone: the armies add at most 7 draw calls', own <= 7 && withArmy.calls - without.calls <= 9, { own, with: withArmy, without });
+      check('phone: the armies add at most 10 draw calls (7, and 3 for the near war elephant)', own <= 10 && withArmy.calls - without.calls <= 12, { own, with: withArmy, without });
       check('phone: a battle stays inside the phone budget (under 220 draws a frame)', withArmy.calls < 220, withArmy);
       check('phone: the army is under 100 k triangles', armyTris < 100000, { armyTris });
       report.phone = { with: withArmy, without, armyTris, foot };

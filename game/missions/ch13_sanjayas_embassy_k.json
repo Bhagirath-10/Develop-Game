@@ -125,6 +125,11 @@
           "location": "loc_envoy_road_thicket"
         },
         {
+          "do": "set_npc_task",
+          "id": "dasyu_chief",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_dasyus"
         }
@@ -210,6 +215,11 @@
           "seconds": 60
         },
         {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_cutpurse"
         }
@@ -248,6 +258,11 @@
         {
           "do": "stop_timer",
           "timer": "t_cutpurse"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_gift_thief",
+          "task": "idle"
         }
       ],
       "next": "kings_door"
@@ -256,6 +271,11 @@
       "id": "kings_door",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "idle"
+        },
         {
           "do": "set_time",
           "hour": 1
@@ -386,6 +406,11 @@
         {
           "do": "play_cutscene",
           "conversation": "c_hall"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dridha",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
