@@ -1,0 +1,59 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch12_deed_herds_of_matsya&timescale=0.33)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "touchplay ch12_deed_herds_of_matsya: the goal is on screen within 5 s",
+   "ok": true,
+   "detail": {
+    "text": "The Trigarta riders are driving the herds onto the plain. Break their line (12).",
+    "secs": 0.3
+   }
+  },
+  {
+   "name": "touchplay ch12_deed_herds_of_matsya: a foe to strike is near (under 25 m) within 5 s",
+   "ok": true,
+   "detail": {
+    "secs": 0.3,
+    "d": 2.2,
+    "labels": []
+   }
+  },
+  {
+   "name": "touchplay ch12_deed_herds_of_matsya: the fight is played to its end by touch (the stage ends, or a fail with its tip)",
+   "ok": true,
+   "detail": {
+    "stage": "king_taken",
+    "secs": 440
+   }
+  },
+  {
+   "name": "touchplay ch12_deed_herds_of_matsya: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "touch_ch12_deed_herds_of_matsya": {
+  "goal": {
+   "text": "The Trigarta riders are driving the herds onto the plain. Break their line (12).",
+   "secs": 0.3
+  },
+  "firstFoe": {
+   "secs": 0.3,
+   "d": 2.2,
+   "labels": []
+  },
+  "firstHit": 16.2,
+  "blows": 87,
+  "blocks": 0,
+  "rolls": 0,
+  "lowestBlood": 69,
+  "end": {
+   "stage": "king_taken",
+   "secs": 440
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch09_gates_of_the_rajasuya&timescale=0.33)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "touchplay ch09_gates_of_the_rajasuya: the goal is on screen within 5 s",
+   "ok": true,
+   "detail": {
+    "text": "Knock down the brawlers (4).",
+    "secs": 0.1
+   }
+  },
+  {
+   "name": "touchplay ch09_gates_of_the_rajasuya: a foe to strike is near (under 25 m) within 5 s",
+   "ok": true,
+   "detail": {
+    "secs": 0.1,
+    "d": 2.2,
+    "labels": []
+   }
+  },
+  {
+   "name": "touchplay ch09_gates_of_the_rajasuya: the fight is played to its end by touch (the stage ends, or a fail with its tip)",
+   "ok": true,
+   "detail": {
+    "stage": "ekalavya",
+    "secs": 686
+   }
+  },
+  {
+   "name": "touchplay ch09_gates_of_the_rajasuya: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "touch_ch09_gates_of_the_rajasuya": {
+  "goal": {
+   "text": "Knock down the brawlers (4).",
+   "secs": 0.1
+  },
+  "firstFoe": {
+   "secs": 0.1,
+   "d": 2.2,
+   "labels": []
+  },
+  "firstHit": 8.3,
+  "blows": 36,
+  "blocks": 43,
+  "rolls": 7,
+  "lowestBlood": 47,
+  "end": {
+   "stage": "ekalavya",
+   "secs": 686
+  }
+ }
+}

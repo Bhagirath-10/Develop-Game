@@ -1,0 +1,59 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_first_morning_p&timescale=0.33)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "touchplay ch14_the_first_morning_p: the goal is on screen within 5 s",
+   "ok": true,
+   "detail": {
+    "text": "Hold the left prong. Do not give way.",
+    "secs": 0.3
+   }
+  },
+  {
+   "name": "touchplay ch14_the_first_morning_p: a foe to strike is near (under 25 m) within 5 s",
+   "ok": true,
+   "detail": {
+    "secs": 0.3,
+    "d": 2.2,
+    "labels": []
+   }
+  },
+  {
+   "name": "touchplay ch14_the_first_morning_p: the fight is played to its end by touch (the stage ends, or a fail with its tip)",
+   "ok": true,
+   "detail": {
+    "stage": "to_prince",
+    "secs": 926
+   }
+  },
+  {
+   "name": "touchplay ch14_the_first_morning_p: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "touch_ch14_the_first_morning_p": {
+  "goal": {
+   "text": "Hold the left prong. Do not give way.",
+   "secs": 0.3
+  },
+  "firstFoe": {
+   "secs": 0.3,
+   "d": 2.2,
+   "labels": []
+  },
+  "firstHit": 23.2,
+  "blows": 29,
+  "blocks": 8,
+  "rolls": 3,
+  "lowestBlood": 87,
+  "end": {
+   "stage": "to_prince",
+   "secs": 926
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch15_outside_the_wheel_k&timescale=0.33)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "touchplay ch15_outside_the_wheel_k: the goal is on screen within 5 s",
+   "ok": true,
+   "detail": {
+    "text": "Bhima's mace-men hit the door. Hold it.",
+    "secs": 0.4
+   }
+  },
+  {
+   "name": "touchplay ch15_outside_the_wheel_k: a foe to strike is near (under 25 m) within 5 s",
+   "ok": true,
+   "detail": {
+    "secs": 0.4,
+    "d": 2.2,
+    "labels": [
+     "Bhadra"
+    ]
+   }
+  },
+  {
+   "name": "touchplay ch15_outside_the_wheel_k: the fight is played to its end by touch (the stage ends, or a fail with its tip)",
+   "ok": true,
+   "detail": {
+    "stage": "inner",
+    "secs": 732
+   }
+  },
+  {
+   "name": "touchplay ch15_outside_the_wheel_k: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "touch_ch15_outside_the_wheel_k": {
+  "goal": {
+   "text": "Bhima's mace-men hit the door. Hold it.",
+   "secs": 0.4
+  },
+  "firstFoe": {
+   "secs": 0.4,
+   "d": 2.2,
+   "labels": [
+    "Bhadra"
+   ]
+  },
+  "firstHit": 15.9,
+  "blows": 44,
+  "blocks": 10,
+  "rolls": 10,
+  "lowestBlood": 75,
+  "end": {
+   "stage": "inner",
+   "secs": 732
+  }
+ }
+}
