@@ -52,10 +52,14 @@ export class TileWays {
     const back = (i, j, met) => { const pts = []; let k = key(i, j); while (k !== -1) { const u = Math.floor(k / 1024) - 512, v = (k % 1024) - 512; pts.push(u || v ? at(u, v) : p); k = from.get(k); } pts.reverse(); if (met) pts.push(to); const s = this.pull(pts); return { pts: s, end: s[s.length - 1], met: !!met }; };
     let looks = 0;
     // p itself is in something that stands about (the middle of a hall is a man's seat, a cart stands on the spot): from the nearest free spots beside it
-    if (this.wall && !DIRS.some(([dx, dy]) => this.open(p, at(dx, dy)))) for (let r = Math.max(1, Math.round(1 / step)), R = 4 / step; r <= R; r++) { let n = 0; for (let k = 0; k < 12; k++) {
-      const u = Math.round(Math.sin(k * 0.5236) * r), v = Math.round(Math.cos(k * 0.5236) * r), q = at(u, v), k2 = key(u, v); if (from.has(k2) || this.wall(p, q) === false || !DIRS.some(([dx, dy]) => this.open(q, at(u + dx, v + dy)))) continue; from.set(k2, key(0, 0)); Q.push([u, v]); n++; }
-      yield; if (n) break; }
-    for (let n = 0; n < Q.length && n < MOST / step / step; n++) {
+    const self = this, seed = function* () { for (let r = Math.max(1, Math.round(1 / step)), R = 4 / step; r <= R; r++) { let n = 0; for (let k = 0; k < 12; k++) {
+      const u = Math.round(Math.sin(k * 0.5236) * r), v = Math.round(Math.cos(k * 0.5236) * r), q = at(u, v), k2 = key(u, v); if (from.has(k2) || self.wall(p, q) === false || !DIRS.some(([dx, dy]) => self.open(q, at(u + dx, v + dy)))) continue; from.set(k2, key(0, 0)); Q.push([u, v]); n++; }
+      yield; if (n) return true; } return false; };
+    let tried = !this.wall; if (!tried && !DIRS.some(([dx, dy]) => this.open(p, at(dx, dy)))) { tried = true; yield* seed(); }
+    // (pressed against a wall he can go only along it, the look back from each step away from it meets the wall behind him: from the
+    // free spots beside him then.  A man there was "shut in" in the open street)
+    for (let n = 0; n < MOST / step / step; n++) {
+      if (n >= Q.length) { if (tried) break; tried = true; if (!(yield* seed())) break; }
       const [i, j] = Q[n], a = at(i, j);
       if (to && hyp(a, to) < 0.02 && this.open(a, to)) return back(i, j, true);
       if (this.wide(Math.floor(a.x * 1000 / CELL), Math.floor(a.y * 1000 / CELL), known)) return back(i, j);
