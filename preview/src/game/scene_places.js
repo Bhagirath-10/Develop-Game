@@ -394,7 +394,7 @@ export function nuts(T, x, z, n, y) { for (let i = 0; i < n; i++) { const a = i 
 
 // ---------------------------------------------------------------- near the hero they stand, far away they go
 export class ScenePlaces {
-  constructor(g) { this.g = g; this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; }
+  constructor(g) { this.g = g; this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; g.bus.on('StageStarted', (e) => this.toDoor(e.stageId)); }
   tick(dt) {
     // twice a second, also while the story stands still; at once when he was set down somewhere else (a checkpoint, a ride)
     const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20; this.t -= dt; if (this.t > 0 && now - this.real < 500 && !far) return;
@@ -425,10 +425,20 @@ export class ScenePlaces {
     if (all) this.planned = key; this.yards = yards; setFloors(w, yards); w.rooms = out; w.roomsAt = (w.roomsAt || 0) + 1;
   }
   // a cart, a chariot, a horse that a mission puts at a place with a room of ours stands before its door, not between the beds
-  yard(p, model) {
-    if (!/cart|chariot|wagon|horse|bullock|elephant|_ox/.test(model || '')) return p; if (!this.list) this.tick(1); const g = this.g;
-    for (const Y of this.yards || []) { const o = g.kmToF0(Y.at), a = p.x - o.x, b = p.z - o.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x + Math.max(-3, Math.min(3, x)) + 3.4, Z = Y.out; return g.onGround(V(o.x + X * Y.c + Z * Y.s, 0, o.z + Z * Y.c - X * Y.s)); }
-    return p;
+  yard(p, model) { const q = /cart|chariot|wagon|horse|bullock|elephant|_ox/.test(model || '') ? this.outside(p) : null; return q ? q.pos : p; }
+  // a stage that begins in a room and goes on somewhere else, with nobody speaking first: he looks to the door, not into a corner
+  toDoor(id) {
+    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && st.objectives && st.objectives.find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
+    const h = g.heroF0(), at = c.resolveLocation(o.location), to = at && g.kmToF0(at); if (!to || Math.hypot(to.x - h.x, to.z - h.z) < 8) return;
+    for (const Y of this.yards || []) { const q = g.kmToF0(Y.at), a = h.x - q.x, b = h.z - q.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x - x, Z = Math.max(1, Y.d - z); g.state.yaw = g.state.camYaw = Math.atan2(X * Y.c + Z * Y.s, Z * Y.c - X * Y.s); return; }
+  }
+  // p (frame 0) is in a room of ours: the free ground before its door where a whole team stands, and the way it faces there
+  // (off from the door, or along the front of the house where the lane is narrow); else null
+  outside(p, where) {
+    if (!this.list) this.tick(1); const g = this.g;
+    for (const Y of this.yards || []) { const o = g.kmToF0(Y.at), a = p.x - o.x, b = p.z - o.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x + Math.max(-3, Math.min(3, x)) + 3.4, Z = Y.out; const pos = g.onGround(V(o.x + X * Y.c + Z * Y.s, 0, o.z + Z * Y.c - X * Y.s)), s = g.sceneOf(pos).add(V(0, 0.9, 0)), a0 = Math.atan2(Y.s, Y.c); if (where) return { pos, yaw: a0 };
+      const free = (r) => { const d = V(Math.sin(r), 0, Math.cos(r)); let m = 0; while (m < 14 && !g.c.wallAhead(s, d, m + 1)) m++; return m; }, yaw = [a0, a0 + Math.PI / 2, a0 - Math.PI / 2].map((r, i) => [r, free(r) - i * 0.1]).sort((x, y) => (Math.min(12, y[1]) - Math.min(12, x[1])))[0][0]; return { pos, yaw }; }
+    return null;
   }
   fine(at) { const T = this.g.world.land && this.g.world.land.terrain, c = T && !this.g.world.tileAt(at.x, at.y) && T.chunks.get(Math.floor(at.x) + ',' + Math.floor(at.y)); return !!(c && c.data && c.segs === 64); }
   build(l, S, at, state) {

@@ -11,6 +11,6 @@ export function placed(h, pos, yaw) {
   const m = h.mount; const x = m && (m.riding ? m.horse : m.driving ? m.chariot : null);
   if (!x) return false;
   x.pos.copy(pos); if (yaw !== undefined) x.yaw = yaw;
-  x.speed = 0; m.gait = 0; m.transit = null;
+  x.speed = 0; m.gait = 0; m.transit = null; if (m.beforeDoor(x)) { h.state.pos.copy(x.pos); h.state.yaw = h.state.camYaw = x.yaw; }          // (into a room: he sits on it before the door)
   return true;
 }

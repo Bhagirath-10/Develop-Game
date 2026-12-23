@@ -24,7 +24,7 @@ async function look(cut) {
   const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10']); if (!tiles) return null;
   const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));
   const fn = new M.LandFn(spec), group = new T.Group(), towns = new M.LandTowns({ world: w, group, fn, spec, phone: true }), roads = new M.LandRoads({ world: w, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
-  const land = w.land = { towns, roads, spec, fn, treeAt: () => null, heightAt: (p) => { const k = w.toWorldKm(p); return fn.height(k.x, k.y); }, ready: async () => {} }; roads.buildGraph();
+  const land = w.land = { wallAhead: (...a) => towns.wallAhead(...a), towns, roads, spec, fn, treeAt: () => null, heightAt: (p) => { const k = w.toWorldKm(p); return fn.height(k.x, k.y); }, ready: async () => {} }; roads.buildGraph();
   const near = M.main.near({ world: w, land }), spot = new Map(spec.spots.map((q) => [q[3], { x: q[0], y: q[1] }]));
   const g = Object.create(M.Game.prototype); Object.assign(g, { world: w, origin0: { x: 8, y: 9 }, root: new T.Group(), npcs: new Map(), props: new Map(), slots: new Map(), moved: new Map(), locCache: new Map(), locs: new Map(locs.map((l) => [l.id, l])), manifest: { tiles: w.m.tiles }, bus: { emit() {}, on() {} }, flags: { get: () => null }, progress: { chapter: 9 }, def: null,
     state: { pos: V(), yaw: 0, camYaw: 0, speed: 0 }, camera: null, hub: { log() {}, clock: { hour: 11 }, world: { playerPosition: () => w.toWorldKm(g.state.pos) } } });
@@ -56,6 +56,14 @@ async function look(cut) {
       for (let i = 0; i + 1 < pts.length; i++) { const A = g.kmToF0(pts[i]), B = g.kmToF0(pts[i + 1]), m = Math.ceil(A.distanceTo(B) / 0.1) || 1; len += A.distanceTo(B); if (Math.min(A.distanceTo(o), B.distanceTo(o), A.clone().add(B).multiplyScalar(0.5).distanceTo(o)) < 200) for (let k = 0; k <= m && !hit; k++) { const v = A.clone().lerp(B, k / m); if (v.distanceTo(o) < R && solid(g.sceneOf(v), 0.15)) hit = [+(v.x - o.x).toFixed(1), +(v.z - o.z).toFixed(1)]; } }
       const off = Math.hypot(e.x - q.x, e.y - q.y) * 1000; if (hit || off > 1.5) bad.push([l.id, p === mid ? 'way out' : 'way in', hit ? 'through a wall at' : 'ends away from it', ...(hit || [Math.round(off)])]); res.push(Math.round(len));
     }
+    // no horse and no team is ever put into the room: whoever is put on one in there (the middle, the corners) comes to it before the door,
+    // where the car and its two horses (2 m wide, from 1.6 m behind to 4 m before) have room, and 8 m to drive off
+    { let ahead = 0; for (const [x, z] of [[0, 0], [plan.w / 2 - 0.6, D - 0.6], [0.6 - plan.w / 2, 0.6 - D], [plan.w / 2 - 0.6, 0.6 - D], [0.6 - plan.w / 2, D - 0.6]]) {
+      const m = Object.create(M.Mount.prototype), car = { pos: g.sceneOf(at2(x, z)), yaw: 0 }; m.h = { game: g }; if (!m.beforeDoor(car)) { bad.push([l.id, 'a team put in at', x, z, 'stays in']); continue; }
+      const v = car.pos.clone().sub(g.root.position), f = V(Math.sin(car.yaw), 0, Math.cos(car.yaw)), s = V(f.z, 0, -f.x); if (inside(v)) bad.push([l.id, 'a team is set down inside']);
+      for (let u = -1.6; u <= 4; u += 0.4) for (const k of [-0.9, 0, 0.9]) if (solid(car.pos.clone().addScaledVector(f, u).addScaledVector(s, k), 0.1)) { bad.push([l.id, 'something stands where the team waits', +u.toFixed(1), k]); u = 9; break; }
+      for (ahead = 0; ahead < 30 && !near.wallAhead(car.pos.clone().add(V(0, 0.9, 0)), f, ahead + 1); ahead++); if (ahead < 8) bad.push([l.id, 'no way ahead of the team', ahead]);
+    } res.push('team ' + ahead); }
     stats.push([l.id, L.tile ? 'town' : 'land', used.get(l.id).length, ...res]);
   }
   // those who only watch, at every dressed place: set out after it is put together (the arena's guests: an error in the page, every mission there stood still)

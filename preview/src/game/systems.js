@@ -557,7 +557,7 @@ export class MissionWorld {
   // his chariot is brought to him: getting on puts him where it stands (player/mount.js), and he left it on another road
   carHere() {
     const g = this.g, m = g.c.heroControls && g.c.heroControls.mount; if (!m || m.driving || !m.chariot) return;
-    m.chariot.pos.copy(g.state.pos); m.chariot.yaw = g.state.yaw;
+    m.chariot.pos.copy(g.state.pos); m.chariot.yaw = g.state.yaw; m.beforeDoor(m.chariot);
   }
   // params.cart: he drives the village's slow bullock cart, not a chariot (player/rides.js puts a taken cart under him the
   // same way).  His own chariot waits; it is his again when the mission is over and he has stepped down

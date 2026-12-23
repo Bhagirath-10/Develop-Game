@@ -181,9 +181,16 @@ export class Mount {
     if (this.driving) return;
     // the one he left somewhere else is brought to him (board() took him to where it stood, a kilometre back)
     const c = this.chariot, s = this.h.state;
-    if (c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
+    if (!this.beforeDoor(c, s.pos) && c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
     this.board(true);
   }
+  // a horse or a team never stands in a room of the story: before its door (game/scene_places.js).  True: it was moved
+  beforeDoor(x, p = x.pos) {
+    const g = this.h.game, q = g && g.places && g.places.outside(p.clone().sub(g.root.position)); if (!q) return false;
+    x.pos.copy(q.pos).add(g.root.position); x.yaw = q.yaw; x.speed = 0; return true;
+  }
+  // where a called one comes to: beside him, or before the door of the room he is in
+  callGoal(goal) { const g = this.h.game, q = g && g.places && g.places.outside(this.h.state.pos.clone().sub(g.root.position), true); return q ? q.pos.clone().add(g.root.position) : goal; }
   // ---- getting on and off
   horseNear(r = 3) { return !!(this.horse && this.horse.state !== 'ridden' && this.horse.pos.distanceTo(this.h.state.pos) < r) || (this.riding && r > 3); }
   chariotNear(r = 3.4) { return !!(this.chariot && !this.driving && this.chariot.pos.distanceTo(this.h.state.pos) < r); }
@@ -222,7 +229,8 @@ export class Mount {
     if (this.riding) this.dismount(true);
     // the player never jumps through the world: a mission's car that stands far off (he left it on another road) is
     // brought to him, on free ground close by, and he gets on there
-    if (Math.hypot(c.pos.x - h.state.pos.x, c.pos.z - h.state.pos.z) > 4) { c.pos.copy(h.freeSpot(h.state.pos, 3, 1.4)); c.yaw = h.state.yaw; this.log.push('chariot brought'); }
+    if (this.beforeDoor(c, h.state.pos)) { if (h.game) h.game.flash(); h.state.camYaw = c.yaw; }          // (he comes out of the room to it, behind a short dark)
+    else if (Math.hypot(c.pos.x - h.state.pos.x, c.pos.z - h.state.pos.z) > 4) { c.pos.copy(h.freeSpot(h.state.pos, 3, 1.4)); c.yaw = h.state.yaw; this.log.push('chariot brought'); }
     this.driving = true; c.state = 'driven'; this.gait = 0; c.speed = 0;
     h.state.pos.copy(c.pos); h.state.yaw = c.yaw; h.melee.unlock();
     if (!fromMission && h.game) { this.emitting = true; h.game.sys.vehicle = c.vehicleId || 'chariot'; h.game.bus.emit('PlayerVehicleChanged', { vehicle: c.vehicleId || 'chariot' }); this.emitting = false; }
@@ -375,7 +383,7 @@ export class Mount {
         // the stable hand drives it up beside the hero: the car 3 m to his right, the team ahead
         const right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
         if (!c.side || c.side0 !== s.yaw) { c.side0 = s.yaw; c.side = h.wallAhead(s.pos, right, 3.9) && !h.wallAhead(s.pos, right.clone().negate(), 3.9) ? -1 : 1; }      // (a wall there: to his left)
-        const goal = s.pos.clone().addScaledVector(right, 3.0 * c.side);
+        const goal = this.callGoal(s.pos.clone().addScaledVector(right, 3.0 * c.side));
         const to = V(goal.x - c.pos.x, 0, goal.z - c.pos.z); const d = to.length();
         if (d < 0.8 || (d < 2 && c.pos.distanceTo(s.pos) < 3.3)) { c.state = 'waiting'; c.speed = 0; h.say('chariot_here', 1.5); }   // close enough to board (chariotNear 3.4 m)
         else {
@@ -434,6 +442,7 @@ export class Mount {
       x.sideOk = true;
       if (h.wallAhead(s.pos, side, SIDE_M + 0.6) || h.bumpInto(goal)) { x.side = -x.side; side.negate(); goal = s.pos.clone().addScaledVector(side, SIDE_M); }
     }
+    goal = this.callGoal(goal);
     const to = V(goal.x - x.pos.x, 0, goal.z - x.pos.z); const d = to.length();
     x.comeT = (x.comeT || 0) + dt;
     // round the walls and houses, through the gate (game/ways.js): the next corner, the goal itself, or null: it waits for its way
