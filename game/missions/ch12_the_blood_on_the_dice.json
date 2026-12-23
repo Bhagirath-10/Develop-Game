@@ -221,9 +221,9 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_prop", "id": "water_bowl", "model": "bronze_bowl", "location": "loc_virata_kitchen" },
-        { "do": "start_timer", "timer": "blood", "seconds": 60 },
+        { "do": "start_timer", "timer": "blood", "seconds": 200 },
         { "do": "play_dialogue", "conversation": "c_blood" },
-        { "do": "start_timer", "timer": "blood_fast", "seconds": 30 }
+        { "do": "start_timer", "timer": "blood_fast", "seconds": 160 }
       ],
       "objectives": [
         {
@@ -1211,8 +1211,8 @@
       "id": "not_a_drop",
       "text": {
         "key": "m.ch12_the_blood_on_the_dice.medal.not_a_drop",
-        "en": "Bring the bowl in under thirty breaths.",
-        "hi": "तीस साँसों में कटोरा लाओ।"
+        "en": "Bring the bowl in under forty breaths.",
+        "hi": "चालीस साँसों में कटोरा लाओ।"
       },
       "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "blood_fast" }] }
     }

@@ -1997,6 +1997,20 @@
    "note": "In the stream; the water pot drifts south to the ferry. [DESIGN]"
   },
   {
+   "id": "loc_hastina_child",
+   "name": {
+    "en": "Water near the steps",
+    "hi": "सीढ़ियों के पास की धारा"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [64, -29],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays. [DESIGN]"
+  },
+  {
    "id": "loc_hastina_ferry",
    "name": {
     "en": "Ganga ferry of Hastinapura",

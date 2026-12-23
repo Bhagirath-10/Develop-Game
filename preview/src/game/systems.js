@@ -344,14 +344,33 @@ export class MissionWorld {
       if (there && this.dark.snap) { this.dark.snap = false; this.dark.t = 0; if (this.dark.road) this.dark.road(); else this.putHero(this.g.onGround(this.g.free(this.g.heroF0(), 30, 1)), this.g.state.yaw, V(1, 0, 0)); }
       else if (t > 8 || (t > 0.4 && !this.dark.wait && (!km || there))) this.light();
     }
-    const k = this.cuts[0]; if (!k || !this.ctx) return;
+    if (!this.cuts.length || !this.ctx) return;
+    // only the road of the goal he is at: "Bring the carts home" stands in the stage with "Find the attendants", and three
+    // seconds after the scene he was at the palace gate, five kilometres from them
+    const due = this.cuts.findIndex((c) => c.fade != null || this.cutTurn(c.d) || this.setOut(c)); if (due < 0) return; if (due > 0) this.cuts.unshift(this.cuts.splice(due, 1)[0]);
+    const k = this.cuts[0]; if (!k.due) { k.due = true; k.t = 0; k.from = this.g.heroF0(); }
     if (k.fade != null) { k.fade += dt; if (k.fade >= 0.3) { this.cuts.shift(); this.cutRoad(k); } return; }
     const hero = flat(this.g.heroF0()); k.t += dt;
     if (this.roadLeft(k) <= cutFrom(k.m)) { this.cuts.shift(); return; }
     const talk = this.ctx.runner.dialogue; const talking = !!(this.g.cine || (talk.current && !talk.paused) || talk.queue.length);
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers
+    if (k.d.optional && !this.setOut(k)) return;          // one he need not do: only when he sets out for it himself
     k.fade = 0; if (this.g.fadeEl) this.g.fadeEl.classList.add('on');
+  }
+  // is what stands before this goal in its stage done?  (all goals of a stage are open at once, the file has them in their order)
+  cutTurn(d) {
+    const t = this.ctx.runner && this.ctx.runner.tracker; if (!t || !t.stage || t.stage.complete_when === 'any') return true;
+    for (const o of t.active) { if (o.def.id === d.id) return true; if (!o.def.optional && (o.state === 'active' || o.state === 'waiting')) return false; }
+    return true;
+  }
+  // he goes there of his own will, before its turn or though he need not: 100 m nearer to it, and no nearer to the goal that is due
+  setOut(k) {
+    const hero = flat(this.g.heroF0()), left = this.roadLeft(k), t = this.ctx.runner && this.ctx.runner.tracker;
+    const first = t && t.active.find((o) => !o.def.optional && o.def.id !== k.d.id && (o.state === 'active' || o.state === 'waiting')), d = first && first.def, id = d && (d.location ?? d.target);
+    if (!k.out || k.out.id !== (d ? d.id : null)) k.out = { id: d ? d.id : null, left, from: hero, near: null };
+    const km = id && /^loc_/.test(id) ? this.ctx.resolveLocation(id) : null, at = km ? this.g.kmToF0(km) : id ? this.entityPos(id) : null, near = at ? flat(at).distanceTo(hero) : null; if (k.out.near == null) k.out.near = near;
+    return left < k.out.left - 100 && hero.distanceTo(k.out.from) >= 100 && (!d || (near != null && near > k.out.near - 10));
   }
   cutRoad(k) {
     const g = this.g, was = g.heroF0(), from = this.farthest(k).clone(), { at, km } = this.putOnRoad(k, from);
@@ -625,7 +644,6 @@ export class MissionWorld {
     }
     this.race = { objectiveId: d.id, route, path, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), horses, horse: horses && typeof P(d, 'mount') === 'string' ? P(d, 'mount') : null, laps, perLap: Math.max(1, Math.round(route.length / laps)) };
     this.gap('systems', 'race', 'race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first');
-    g.hud.toast(mgw(g.hud.lang, laps > 1 ? 'race_go_laps' : 'race_go', { n: laps }), 3);
     // params.stay_with: they ride to the same place at the player's pace (they walked, and he galloped away from them)
     if (horses && finish && P(d, 'stay_with')) for (const n of g.npcs.values()) if (!n.gone && n.task === 'walk_to' && n.taskArgs && n.taskArgs.location === d.location) n.pace = { objectiveId: d.id, goal: g.kmToF0(finish) };
     this.race.course = drawCourse(g, this.race);
@@ -639,6 +657,9 @@ export class MissionWorld {
   }
   updateRace(dt) {
     const r = this.race; if (!r || r.done) return;
+    // both stand while he watches the scene before the race: Kichaka was at the court door before the cry was over
+    if (this.watching) return;
+    if (!r.on) { r.on = true; this.g.hud.toast(mgw(this.g.hud.lang, r.laps > 1 ? 'race_go_laps' : 'race_go', { n: r.laps }), 3); }
     r.t += dt;
     if (r.horses && !r.taken) this.takeHorse(r);
     const me = this.ctx.playerPosition();
@@ -935,8 +956,11 @@ export class MissionWorld {
     if (x.task === 'fight_player') x.task = null;
     if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
+  // he watches or answers a scene the stage asks for: he cannot fight then, so nobody hurts him (the slingers of the stage
+  // before killed him while he heard the elders)
+  get watching() { return !!(this.g.cine || (this.g.runner && this.g.runner.inScene)); }
   hurtHero(amount) {
-    if (this.heroHp <= 0 || this.inDark) return;
+    if (this.heroHp <= 0 || this.inDark || this.watching) return;
     this.heroHp -= amount;
     if (this.hpFloor && this.heroHp < this.hpFloor) this.heroHp = this.hpFloor;      // the cold open's fight: he cannot fall there (ui/coldfight.js)
     if (this.heroHp <= 0) { this.heroHp = 0; this.g.bus.emit('PlayerDied', { heroId: this.g.hub.world.heroId }); }
