@@ -1,0 +1,534 @@
+{
+ "started": "2026-12-23T01:35:00.749Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch02_race_for_anga": {
+    "status": "passed",
+    "stage": "karna_word",
+    "sim_s": 234,
+    "total": 2,
+    "bodies": 2,
+    "by": {
+     "mount/wall": {
+      "count": 2,
+      "seconds": 13.7,
+      "worstCm": 190.4,
+      "worst": {
+       "type": "mount/wall",
+       "a": "prop:prop3",
+       "b": "wall",
+       "cm": 190.4,
+       "s": 0.4,
+       "from": 1.4,
+       "mission": "ch02_race_for_anga",
+       "stage": "night_check",
+       "cine": false,
+       "where": {
+        "x_km": 9.2483,
+        "y_km": 9.2542,
+        "y": 5.66
+       },
+       "names": [
+        "chariot_two_horse_light",
+        "wall"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 396,
+     "passenger": 2389,
+     "hidden": 585,
+     "riding": 1910
+    }
+   },
+   "ch03_karnas_charge": {
+    "status": "passed",
+    "stage": "blame",
+    "sim_s": 225,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "riding": 1783,
+     "hidden": 204,
+     "passenger": 403,
+     "robot": 450
+    }
+   },
+   "ch05_the_bow_contest": {
+    "status": "passed",
+    "stage": "aftermath",
+    "sim_s": 153,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1499,
+     "hidden": 24
+    }
+   },
+   "ch07_the_freed_kings": {
+    "status": "passed",
+    "stage": "the_hall",
+    "sim_s": 119,
+    "total": 1,
+    "bodies": 1,
+    "by": {
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.2,
+      "worstCm": 96,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc3",
+       "b": "chariot",
+       "cm": 96,
+       "s": 0.2,
+       "from": 113.6,
+       "mission": "ch07_the_freed_kings",
+       "stage": "to_indraprastha",
+       "cine": false,
+       "where": {
+        "x_km": 20.6034,
+        "y_km": 13.1985,
+        "y": 4.7
+       },
+       "names": [
+        "npc_x_captive_king",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "riding": 693,
+     "robot": 450
+    }
+   },
+   "ch09_gates_of_the_rajasuya": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 229,
+    "total": 1,
+    "bodies": 0,
+    "by": {
+     "fallen/under ground": {
+      "count": 1,
+      "seconds": 6.4,
+      "worstCm": 8.5,
+      "worst": {
+       "type": "fallen/under ground",
+       "a": "mission:npc10",
+       "b": "ground",
+       "cm": 8.5,
+       "s": 6.4,
+       "from": 198.6,
+       "mission": "ch09_gates_of_the_rajasuya",
+       "stage": "ekalavya",
+       "cine": false,
+       "where": {
+        "x_km": 6.0568,
+        "y_km": 6.3086,
+        "y": -0.96
+       },
+       "names": [
+        "npc_x_kamboja_groom",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2267,
+     "hidden": 293
+    }
+   },
+   "ch11_karnas_conquest": {
+    "status": "passed",
+    "stage": "home",
+    "sim_s": 59,
+    "total": 42,
+    "bodies": 42,
+    "by": {
+     "person/mount": {
+      "count": 42,
+      "seconds": 4.4,
+      "worstCm": 96,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc1",
+       "b": "chariot",
+       "cm": 96,
+       "s": 0.2,
+       "from": 11.1,
+       "mission": "ch11_karnas_conquest",
+       "stage": "the_sons",
+       "cine": false,
+       "where": {
+        "x_km": 8.1038,
+        "y_km": 10.8362,
+        "y": 6.2
+       },
+       "names": [
+        "npc_karna",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "riding": 564,
+     "hidden": 82
+    }
+   },
+   "ch13_deed_envoys_road": {
+    "status": "passed",
+    "stage": "to_the_city",
+    "sim_s": 218,
+    "total": 1,
+    "bodies": 1,
+    "by": {
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 56,
+      "worst": {
+       "type": "person/mount",
+       "a": "hero",
+       "b": "prop:prop6",
+       "cm": 56,
+       "s": 0.1,
+       "from": 1.2,
+       "mission": "ch13_deed_envoys_road",
+       "stage": "the_plan",
+       "cine": true,
+       "where": {
+        "x_km": 3.8006,
+        "y_km": 3.2008,
+        "y": 7.78
+       },
+       "names": [
+        "hero",
+        "chariot_four_horse_royal"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2147,
+     "hidden": 44
+    }
+   },
+   "ch15_the_horse_lines_at_night": {
+    "status": "passed",
+    "stage": "bind",
+    "sim_s": 45,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 424
+    }
+   },
+   "ch17_the_guest_by_night": {
+    "status": "softlock",
+    "stage": "the_streets",
+    "sim_s": 1174,
+    "total": 2,
+    "bodies": 1,
+    "by": {
+     "feet over ground": {
+      "count": 1,
+      "seconds": 83.6,
+      "worstCm": 179.6,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc7",
+       "b": "ground",
+       "cm": 179.6,
+       "s": 83.6,
+       "from": 22.2,
+       "mission": "ch17_the_guest_by_night",
+       "stage": "the_guest",
+       "cine": false,
+       "where": {
+        "x_km": 8.9936,
+        "y_km": 9.4741,
+        "y": 6.21
+       },
+       "names": [
+        "npc_krishna",
+        "ground"
+       ]
+      }
+     },
+     "person/wall": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 105.3,
+      "worst": {
+       "type": "person/wall",
+       "a": "mission:npc7",
+       "b": "wall",
+       "cm": 105.3,
+       "s": 0.1,
+       "from": 190.4,
+       "mission": "ch17_the_guest_by_night",
+       "stage": "the_guest",
+       "cine": false,
+       "where": {
+        "x_km": 8.9514,
+        "y_km": 9.6305,
+        "y": 5.24
+       },
+       "names": [
+        "npc_krishna",
+        "wall"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 11710,
+     "hidden": 6
+    }
+   },
+   "ch08_the_elephant_king": {
+    "status": "passed",
+    "stage": "load_tribute",
+    "sim_s": 130,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1259,
+     "hidden": 44
+    }
+   },
+   "side_act_wrestling_bout": {
+    "status": "passed",
+    "stage": "done",
+    "sim_s": 16,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 135,
+     "hidden": 65
+    }
+   },
+   "side_re_stuck_wheel": {
+    "status": "passed",
+    "stage": "thanks",
+    "sim_s": 5,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 41
+    }
+   },
+   "ch03_march_of_the_levy": {
+    "status": "passed",
+    "stage": "to_camp",
+    "sim_s": 320,
+    "total": 1,
+    "bodies": 1,
+    "by": {
+     "person/person": {
+      "count": 1,
+      "seconds": 0.4,
+      "worstCm": 5.4,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc5",
+       "b": "mission:npc6",
+       "cm": 5.4,
+       "s": 0.4,
+       "from": 62.7,
+       "mission": "ch03_march_of_the_levy",
+       "stage": "night_raid",
+       "cine": false,
+       "where": {
+        "x_km": 9.3964,
+        "y_km": 6.6097,
+        "y": 3.76
+       },
+       "names": [
+        "npc_o_bhadra",
+        "npc_o_kshema"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 3160
+    }
+   },
+   "ch06_race_of_the_new_city": {
+    "status": "passed",
+    "stage": "the_report",
+    "sim_s": 759,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 416,
+     "hidden": 718,
+     "riding": 7144,
+     "passenger": 1227
+    }
+   }
+  },
+  "missions_total": 48
+ },
+ "checks": [
+  {
+   "name": "m_ch02_race_for_anga: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_karnas_charge: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch05_the_bow_contest: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch07_the_freed_kings: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch09_gates_of_the_rajasuya: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch11_karnas_conquest: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch13_deed_envoys_road: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch15_the_horse_lines_at_night: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch17_the_guest_by_night: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch08_the_elephant_king: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_act_wrestling_bout: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_re_stuck_wheel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_march_of_the_levy: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch06_race_of_the_new_city: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: 14 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch02_race_for_anga": {
+     "mount/wall": 2
+    },
+    "ch07_the_freed_kings": {
+     "person/mount": 1
+    },
+    "ch11_karnas_conquest": {
+     "person/mount": 42
+    },
+    "ch13_deed_envoys_road": {
+     "person/mount": 1
+    },
+    "ch17_the_guest_by_night": {
+     "person/wall": 1
+    },
+    "ch03_march_of_the_levy": {
+     "person/person": 1
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_m_ch02_race_for_anga.png",
+   "note": "the end of the run"
+  },
+  {
+   "file": "out/solid/after_m_ch07_the_freed_kings.png",
+   "note": "the end of the run"
+  },
+  {
+   "file": "out/solid/after_m_ch11_karnas_conquest.png",
+   "note": "the end of the run"
+  },
+  {
+   "file": "out/solid/after_m_ch13_deed_envoys_road.png",
+   "note": "the end of the run"
+  },
+  {
+   "file": "out/solid/after_m_ch17_the_guest_by_night.png",
+   "note": "the end of the run"
+  },
+  {
+   "file": "out/solid/after_m_ch03_march_of_the_levy.png",
+   "note": "the end of the run"
+  }
+ ],
+ "errors": [],
+ "seconds": 1165,
+ "passes": 15,
+ "failed": true
+}
