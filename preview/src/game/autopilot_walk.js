@@ -47,10 +47,12 @@ export class Feet {
   }
   put(q) { const g = this.g, s = g.state; s.pos.copy(g.sceneOf(q)); s.vy = 0; s.speed = 0; if (this.seat) this.seat.pos.copy(s.pos); this.way = null; this.stuck = null; }
   refuse(q, reason, why) { const b = this.ways.km(q), t = `${why || ''}: no way to ${b.x.toFixed(4)},${b.y.toFixed(4)} (${reason})`; if (!this.jumps.refused.includes(t) && this.jumps.refused.length < 30) { this.jumps.refused.push(t); this.g.hub.log('autopilot: jump refused, ' + t); } }
-  // over a long road: to the point `left` metres before its end, on the way itself
+  // over a long road: to the point `left` metres before its end, on the way itself; is that in a river, then to this side of it
   skip(p, left) {
-    const r = this.reach(p); if (!r.pts) { this.refuse(p, r.why, 'long road'); return 0; } const pts = [this.g.heroF0(), ...r.pts]; let m = left, i = pts.length - 1;
-    while (i > 0 && d2(pts[i], pts[i - 1]) < m) { m -= d2(pts[i], pts[i - 1]); i--; } if (i <= 0) return 0; const d = d2(pts[i], pts[i - 1]), q = V(pts[i].x + (pts[i - 1].x - pts[i].x) * m / d, 0, pts[i].z + (pts[i - 1].z - pts[i].z) * m / d); this.put(this.g.onGround(q)); this.jumps.made++; return r.len - left;
+    const r = this.reach(p); if (!r.pts) { this.refuse(p, r.why, 'long road'); return 0; } const W = this.ways, pts = [this.g.heroF0(), ...r.pts]; let m = left, i = pts.length - 1;
+    while (i > 0 && d2(pts[i], pts[i - 1]) < m) { m -= d2(pts[i], pts[i - 1]); i--; } let q = null;
+    for (; i > 0; i--, m = 0) { const d = d2(pts[i], pts[i - 1]); for (; m <= d && d > 0; m += 10, left += 10) { q = V(pts[i].x + (pts[i - 1].x - pts[i].x) * m / d, 0, pts[i].z + (pts[i - 1].z - pts[i].z) * m / d); const k = W.km(q); if (!W.walls.wet(k.x, k.y)) break; q = null; } if (q) break; }
+    if (!q || r.len - left < 50) return 0; this.put(this.g.onGround(q)); this.jumps.made++; return r.len - left;
   }
   // the next corner toward p
   corner(p, dt) {

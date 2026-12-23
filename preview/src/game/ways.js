@@ -158,7 +158,7 @@ export class Ways {
   }
   // on the player's own track, or round him where nothing stands between them
   rejoin(n, hero, gap) {
-    const g = this.g, ok = (p) => { const d = d2(p, hero); if (d < Math.max(1.5, gap * 0.8) || d > 14 || this.seen(p)) return false; const k = this.km(p); return !this.walls.at(k.x, k.y, 0.5) && !this.walls.wet(k.x, k.y) && this.clear(hero, p, 0.1); };
+    const g = this.g, H = this.km(hero), swims = this.walls.wet(H.x, H.y) && !this.dry(n), ok = (p) => { const d = d2(p, hero); if (d < Math.max(1.5, gap * 0.8) || d > 14 || this.seen(p)) return false; const k = this.km(p); return !this.walls.at(k.x, k.y, 0.5) && (swims || !this.walls.wet(k.x, k.y)) && this.clear(hero, p, 0.1, swims); };      // (the player swims: beside him in the water)
     let at = null; const T = g.trail || []; for (let i = T.length - 1; i >= Math.max(0, T.length - 40) && !at; i -= 2) if (ok(T[i])) at = T[i].clone();
     for (let r = Math.max(gap, 2.5); r < 13 && !at; r += 2.5) for (let k = 0; k < 10 && !at; k++) { const a = g.state.yaw + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.63, q = new THREE.Vector3(hero.x + Math.sin(a) * r, hero.y, hero.z + Math.cos(a) * r); if (ok(q)) at = q; }
     if (!at) return false; g.onGround(at); n.path = null; g.sys.moveThing(n, at); n.way = null; this.counts.rejoined++; return true;
