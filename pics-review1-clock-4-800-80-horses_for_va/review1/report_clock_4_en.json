@@ -1,0 +1,2929 @@
+{
+ "started": "2026-12-23T20:24:57.908Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch04_purochanas_mule_car is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "talk_vasanti: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch04_horses_for_varanavata is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_end",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch04_escort_to_varanavata is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_contact",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch04_the_cart_for_baka is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "at_well: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch04_purochanas_mule_car",
+   "status": "passed",
+   "why": "talk_vasanti: waiting for the choice",
+   "wall_s": 24,
+   "game_s": 429,
+   "from_last_end_m": null,
+   "total": {
+    "still": 120,
+    "cutscene": 62,
+    "move": 234,
+    "still+talk": 14,
+    "move+talk": 4,
+    "fight": 7,
+    "answer": 0
+   },
+   "metres": 1064,
+   "skippedKm": 0,
+   "spans": {
+    "hire": {
+     "metres": 0,
+     "by": {
+      "still": 72,
+      "cutscene": 44.1
+     }
+    },
+    "load": {
+     "metres": 88,
+     "by": {
+      "still": 0.2,
+      "move": 37.9
+     }
+    },
+    "drive": {
+     "metres": 598,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 1.8,
+      "move": 119.7,
+      "still": 14.1
+     }
+    },
+    "the_site": {
+     "metres": 109,
+     "by": {
+      "move": 32.3,
+      "still": 1.3,
+      "cutscene": 17.8
+     }
+    },
+    "closed_mouths": {
+     "metres": 23,
+     "by": {
+      "move+talk": 1.5,
+      "fight": 6.5,
+      "still+talk": 0.1,
+      "move": 0.6,
+      "still": 31.3
+     }
+    },
+    "home": {
+     "metres": 246,
+     "by": {
+      "move": 42.7,
+      "still": 1.8,
+      "move+talk": 0.1,
+      "still+talk": 14.4,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 117,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "secs": 38,
+     "metres": 88,
+     "pic": true
+    },
+    {
+     "t": 157,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "secs": 167,
+     "metres": 694,
+     "pic": true
+    },
+    {
+     "t": 350,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "secs": 76,
+     "metres": 247,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "metres": 661
+    },
+    {
+     "t": 120,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "metres": 595
+    },
+    {
+     "t": 158,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "metres": 1335
+    },
+    {
+     "t": 294,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "metres": 266
+    },
+    {
+     "t": 385,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "metres": 1614
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_vasanti: tell"
+   ],
+   "log": [
+    {
+     "t": 72.5,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "You are the Anga driver?",
+     "who": "npc_purochana",
+     "secs": 3,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 75.5,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "They say you brought news from Kampilya faster than the wind.",
+     "who": "npc_purochana",
+     "secs": 4.8,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 80.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "I need that, and a closed mouth.",
+     "who": "npc_purochana",
+     "secs": 3.6,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 83.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Mules, sir? I drive horses.",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 86.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Mules do not tire, and they do not talk. Neither will you.",
+     "who": "npc_purochana",
+     "secs": 5.1,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 92,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Prince Duryodhana pays well for both.",
+     "who": "npc_purochana",
+     "secs": 3.3,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 95.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "I ride with you.",
+     "who": "npc_o_kanaka",
+     "secs": 2.7,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 98,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Think of me as a sack of grain that listens.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 102.5,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Where to?",
+     "who": "p_bhanu",
+     "secs": 2.1,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 104.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Varanavata. A fine house is being built there for",
+     "who": "npc_purochana",
+     "secs": 4.199999999999999,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 108.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "the sons of Pandu, for the festival.",
+     "who": "npc_purochana",
+     "secs": 3.6,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 112.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "It must be ready before the moon is full.",
+     "who": "npc_purochana",
+     "secs": 4.199999999999999,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 116.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 116.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "hint",
+     "text": "Take one jar at a time to the car. If you run, it slips."
+    },
+    {
+     "t": 116.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "objective",
+     "text": "Load the six sealed jars. Walk: they break if you run!"
+    },
+    {
+     "t": 119.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "Near: Royal storehouse"
+    },
+    {
+     "t": 126.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "Carry it over"
+    },
+    {
+     "t": 132.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 135.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 140.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 145.1,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 149.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 154.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 154.7,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 154.7,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "line",
+     "text": "Careful with the jars, suta. Ghee is dear this year.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 154.7,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "objective",
+     "text": "Drive the mule car to Varanavata. Go easy: the jars!"
+    },
+    {
+     "t": 157.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "toast",
+     "text": "Near: Varanavata"
+    },
+    {
+     "t": 159.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "toast",
+     "text": "Found: Varanavata"
+    },
+    {
+     "t": 218.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "toast",
+     "text": "Something cracked!"
+    },
+    {
+     "t": 290.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 290.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "objective",
+     "text": "Bring the car to the new house outside the town."
+    },
+    {
+     "t": 292.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "toast",
+     "text": "Something cracked!"
+    },
+    {
+     "t": 293.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "toast",
+     "text": "Near: The yard before the house of lac"
+    },
+    {
+     "t": 324,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "line",
+     "text": "Unload here. The workmen will mix it into the plaster tonight.",
+     "who": "npc_purochana",
+     "secs": 4.8,
+     "conv": "c_site",
+     "k": "cutscene"
+    },
+    {
+     "t": 324,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "objective",
+     "text": "Watch the workmen."
+    },
+    {
+     "t": 328.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "line",
+     "text": "More lac? The walls already drink it like a thirsty ox.",
+     "who": "npc_s_takshan",
+     "secs": 4.8,
+     "conv": "c_site",
+     "k": "cutscene"
+    },
+    {
+     "t": 333.7,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "line",
+     "text": "Then give them more to drink. Five nishka for the suta. Go home.",
+     "who": "npc_purochana",
+     "secs": 5.4,
+     "conv": "c_site",
+     "k": "cutscene"
+    },
+    {
+     "t": 339.1,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "line",
+     "text": "You were never here.",
+     "who": "npc_purochana",
+     "secs": 2.7,
+     "conv": "c_site",
+     "k": "cutscene"
+    },
+    {
+     "t": 341.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 341.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "line",
+     "text": "Kanaka pays for closed mouths. This way is cheaper.",
+     "who": "npc_x_thug_knife",
+     "secs": 4.199999999999999,
+     "conv": "c_thugs",
+     "k": "scripted"
+    },
+    {
+     "t": 341.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "objective",
+     "text": "Kanaka's men want you silent! Fight (2)"
+    },
+    {
+     "t": 343.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 345,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 346,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "line",
+     "text": "Five nishka, and a knife after. Fine builders.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_thugs",
+     "k": "scripted"
+    },
+    {
+     "t": 348.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "objective",
+     "text": "Keep the mule car"
+    },
+    {
+     "t": 381.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 381.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "objective",
+     "text": "Drive home to the sutas' quarter."
+    },
+    {
+     "t": 385,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "toast",
+     "text": "Near: Sutas' quarter"
+    },
+    {
+     "t": 426.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "line",
+     "text": "Bhanu! Gone six days and back with mules. Has Karna sold his horses?",
+     "who": "npc_p_vasanti",
+     "secs": 5.4,
+     "conv": "c_vasanti",
+     "k": "choice"
+    },
+    {
+     "t": 426.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "objective",
+     "text": "Vasanti is waiting at the stables."
+    },
+    {
+     "t": 431.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "line",
+     "text": "A job for Duryodhana's builder. Jars to Varanavata.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_vasanti",
+     "k": "choice"
+    },
+    {
+     "t": 435.7,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "line",
+     "text": "Varanavata. Where the sons of Pandu are to go for the festival.",
+     "who": "npc_p_vasanti",
+     "secs": 5.1,
+     "conv": "c_vasanti",
+     "k": "choice"
+    },
+    {
+     "t": 440.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "choice",
+     "text": "Lac, resin and ghee in the walls, and the man from Gandhara laughed about fire. Tell it to whoever you tell things to. || Only jars, Vasanti. Only jars."
+    },
+    {
+     "t": 440.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "feed",
+     "text": "+5 Dharma"
+    },
+    {
+     "t": 440.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "feed",
+     "text": "Respect −1: Gandhara"
+    },
+    {
+     "t": 440.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "line",
+     "text": "Then I never heard it from you.",
+     "who": "npc_p_vasanti",
+     "secs": 3.6,
+     "conv": "c_vasanti_told",
+     "k": "scripted"
+    },
+    {
+     "t": 440.9,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch04_purochanas_mule_car passed"
+    },
+    {
+     "t": 440.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 440.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 3"
+    },
+    {
+     "t": 441.3,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "News from Krita of the dice"
+    }
+   ]
+  },
+  {
+   "id": "ch04_horses_for_varanavata",
+   "status": "passed",
+   "why": "watching c_end",
+   "wall_s": 21,
+   "game_s": 253,
+   "from_last_end_m": 652,
+   "total": {
+    "still": 16,
+    "cutscene": 59,
+    "move": 145,
+    "still+talk": 14,
+    "move+talk": 16,
+    "answer": 0
+   },
+   "metres": 735,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 3.8,
+      "cutscene": 28.2
+     }
+    },
+    "stables": {
+     "metres": 109,
+     "by": {
+      "still": 7.4,
+      "move": 30.4,
+      "cutscene": 8.3
+     }
+    },
+    "thief": {
+     "metres": 63,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 6.6,
+      "move": 2.9
+     }
+    },
+    "judge": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "move+talk": 0.1,
+      "still+talk": 9.9,
+      "answer": 0.1
+     }
+    },
+    "the_buyer": {
+     "metres": 29,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 4.8,
+      "move": 3.4,
+      "still": 0.1
+     }
+    },
+    "fodder": {
+     "metres": 123,
+     "by": {
+      "move+talk": 3.9,
+      "move": 30.4,
+      "still": 0.3
+     }
+    },
+    "gate": {
+     "metres": 410,
+     "by": {
+      "move": 79,
+      "still": 5,
+      "cutscene": 23.2,
+      "still+talk": 3.6,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 474,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "secs": 30,
+     "metres": 101,
+     "pic": true
+    },
+    {
+     "t": 552,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "secs": 115,
+     "metres": 520,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 442,
+     "m": null,
+     "s": null,
+     "metres": 652
+    },
+    {
+     "t": 477,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "metres": 433
+    },
+    {
+     "t": 545,
+     "m": "ch04_horses_for_varanavata",
+     "s": "the_buyer",
+     "metres": 520
+    },
+    {
+     "t": 553,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "metres": 1638
+    },
+    {
+     "t": 568,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "metres": 1912
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_groom: master",
+    "c_pair: steady"
+   ],
+   "log": [
+    {
+     "t": 442.2,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 442.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": null,
+     "kind": "card",
+     "text": "Horses for Varanavata | Tomorrow Pandu's sons leave. Check their axles and choose the horses for Kunti's chariot."
+    },
+    {
+     "t": 442.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "objective",
+     "text": "Hear Vidura's steward."
+    },
+    {
+     "t": 446,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "You are Dyuman's son, the one who drives for Karna.",
+     "who": "npc_o_sumukha",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 450.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "My master Vidura asks a favour of the best driver in Hastinapura.",
+     "who": "npc_o_sumukha",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 455.7,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "The sons of Pandu leave for Varanavata tomorrow.",
+     "who": "npc_o_sumukha",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 459.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "Look at their horses and their axles. Look the way a driver looks.",
+     "who": "npc_o_sumukha",
+     "secs": 5.4,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 465,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "And why does the wise Vidura not trust the royal stables?",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 469.8,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "My master trusts everyone. That is why he asks twice.",
+     "who": "npc_o_sumukha",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 474.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 474.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "objective",
+     "text": "Go to the royal stables."
+    },
+    {
+     "t": 477.4,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "toast",
+     "text": "Near: Royal stables of Hastinapura"
+    },
+    {
+     "t": 502,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "objective",
+     "text": "Speak to the stable master."
+    },
+    {
+     "t": 504,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "line",
+     "text": "The princes' chariots, all greased this morning. Look for yourself, driver.",
+     "who": "npc_x_stable_master",
+     "secs": 4.8,
+     "conv": "c_master",
+     "k": "cutscene"
+    },
+    {
+     "t": 504,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "toast",
+     "text": "Talk: Stable master"
+    },
+    {
+     "t": 508.8,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "line",
+     "text": "New grease can hide an old trick.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_master",
+     "k": "cutscene"
+    },
+    {
+     "t": 512.3,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "objective",
+     "text": "Look at the wheels of the chariots (3)."
+    },
+    {
+     "t": 512.3,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 519,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 520.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 520.3,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "line",
+     "text": "Not the new bronze pins. Old copper, soft as butter, and fresh scratches.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_axles",
+     "k": "scripted"
+    },
+    {
+     "t": 520.3,
+     "m": "ch04_horses_for_varanavata",
+     "s": "thief",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 520.3,
+     "m": "ch04_horses_for_varanavata",
+     "s": "thief",
+     "kind": "objective",
+     "text": "The groom runs for the market. Catch him!"
+    },
+    {
+     "t": 521.6,
+     "m": "ch04_horses_for_varanavata",
+     "s": "thief",
+     "kind": "toast",
+     "text": "Put away"
+    },
+    {
+     "t": 525.8,
+     "m": "ch04_horses_for_varanavata",
+     "s": "thief",
+     "kind": "line",
+     "text": "Scratches? Then ask the groom who greased them.",
+     "who": "npc_x_stable_master",
+     "secs": 3.9,
+     "conv": "c_axles",
+     "k": "scripted"
+    },
+    {
+     "t": 526.9,
+     "m": "ch04_horses_for_varanavata",
+     "s": "thief",
+     "kind": "line",
+     "text": "Stop him! Driver, your legs are younger than mine!",
+     "who": "npc_x_stable_master",
+     "secs": 4.199999999999999,
+     "conv": "c_run",
+     "k": "scripted"
+    },
+    {
+     "t": 529.9,
+     "m": "ch04_horses_for_varanavata",
+     "s": "judge",
+     "kind": "objective",
+     "text": "The groom kneels. He has the pins."
+    },
+    {
+     "t": 530,
+     "m": "ch04_horses_for_varanavata",
+     "s": "judge",
+     "kind": "line",
+     "text": "Don't hit me! All eight pins. Varanavata's builder buys bronze from us all.",
+     "who": "npc_x_pin_groom",
+     "secs": 5.4,
+     "conv": "c_groom",
+     "k": "choice"
+    },
+    {
+     "t": 535.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "judge",
+     "kind": "line",
+     "text": "(Purochana. Building in a hurry, and paying anything for it.)",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_groom",
+     "k": "choice"
+    },
+    {
+     "t": 540,
+     "m": "ch04_horses_for_varanavata",
+     "s": "judge",
+     "kind": "choice",
+     "text": "Up. You will say it all again to the stable master. || Keep your skin. But you will tell Vidura's steward everything this builder buys."
+    },
+    {
+     "t": 540.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "judge",
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 540.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "the_buyer",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 540.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "the_buyer",
+     "kind": "line",
+     "text": "That one, in the striped cloth. He pays for the pins.",
+     "who": "npc_x_pin_groom",
+     "secs": 4.8,
+     "conv": "c_buyer",
+     "k": "scripted"
+    },
+    {
+     "t": 540.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "the_buyer",
+     "kind": "objective",
+     "text": "Follow the pin buyer. Stand still when he looks back."
+    },
+    {
+     "t": 545.3,
+     "m": "ch04_horses_for_varanavata",
+     "s": "the_buyer",
+     "kind": "toast",
+     "text": "Near: Shakuni's house"
+    },
+    {
+     "t": 548.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "the_buyer",
+     "kind": "line",
+     "text": "Shakuni's door. Pins for Purochana, paid from Gandhara.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_buyer_end",
+     "k": "scripted"
+    },
+    {
+     "t": 548.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 548.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "objective",
+     "text": "Cut green fodder by the old tank (3)."
+    },
+    {
+     "t": 552.7,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "toast",
+     "text": "Near: Grazing ground by the old tank"
+    },
+    {
+     "t": 564.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 564.4,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 564.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 564.6,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "objective",
+     "text": "Take the fodder to the stables."
+    },
+    {
+     "t": 567.8,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "toast",
+     "text": "Near: Royal stables of Hastinapura"
+    },
+    {
+     "t": 583.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "fodder",
+     "kind": "objective",
+     "text": "Brush down the horses."
+    },
+    {
+     "t": 583.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 583.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "objective",
+     "text": "Drive Kunti's chariot to the palace gate yourself."
+    },
+    {
+     "t": 667.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "line",
+     "text": "You are Karna's driver, and yet you came to see to our horses.",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_yudhi",
+     "k": "cutscene"
+    },
+    {
+     "t": 667.1,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "objective",
+     "text": "Yudhishthira comes out."
+    },
+    {
+     "t": 672.6,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "line",
+     "text": "Horses do not ask whose sons they carry, prince.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_yudhi",
+     "k": "cutscene"
+    },
+    {
+     "t": 676.8,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "line",
+     "text": "No. Men ask. Choose the pair for my mother's chariot.",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_yudhi",
+     "k": "cutscene"
+    },
+    {
+     "t": 681.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "line",
+     "text": "You know them better than I do.",
+     "who": "npc_yudhishthira",
+     "secs": 3.6,
+     "conv": "c_yudhi",
+     "k": "cutscene"
+    },
+    {
+     "t": 684.8,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "line",
+     "text": "Two pairs stand ready in the yard.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_pair",
+     "k": "choice"
+    },
+    {
+     "t": 684.8,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "objective",
+     "text": "Choose the pair for Kunti's chariot."
+    },
+    {
+     "t": 688.4,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "choice",
+     "text": "The old bays. Slow, but they have never shied at a crowd. || The young greys. If the road turns bad, they will outrun it."
+    },
+    {
+     "t": 688.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "feed",
+     "text": "+1 Dharma"
+    },
+    {
+     "t": 688.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "line",
+     "text": "We will remember you. One day we may need fast horses, and friends.",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 688.5,
+     "m": "ch04_horses_for_varanavata",
+     "s": "gate",
+     "kind": "objective",
+     "text": "Yudhishthira takes his leave."
+    },
+    {
+     "t": 694,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch04_horses_for_varanavata passed"
+    },
+    {
+     "t": 694,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 694.3,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: Words in a Strange Tongue"
+    }
+   ]
+  },
+  {
+   "id": "ch04_escort_to_varanavata",
+   "status": "passed",
+   "why": "watching c_contact",
+   "wall_s": 22,
+   "game_s": 332,
+   "from_last_end_m": 195,
+   "total": {
+    "move": 202,
+    "still": 3,
+    "cutscene": 99,
+    "still+talk": 18,
+    "move+talk": 4,
+    "minigame": 7,
+    "answer": 0
+   },
+   "metres": 717,
+   "skippedKm": 0,
+   "spans": {
+    "vidura_man": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "still": 1.8,
+      "cutscene": 43.2
+     }
+    },
+    "the_road": {
+     "metres": 110,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 3.7,
+      "move": 26.9,
+      "still": 0.2
+     }
+    },
+    "the_ford": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "minigame": 7.4,
+      "still": 0.1
+     }
+    },
+    "welcome": {
+     "metres": 130,
+     "by": {
+      "still": 0.9,
+      "move": 36
+     }
+    },
+    "the_house": {
+     "metres": 361,
+     "by": {
+      "move": 100.1,
+      "cutscene": 37.8
+     }
+    },
+    "purochana_offer": {
+     "metres": 0,
+     "by": {
+      "still+talk": 17.7,
+      "answer": 0.1
+     }
+    },
+    "contact": {
+     "metres": 114,
+     "by": {
+      "still": 0.2,
+      "move": 38.6,
+      "cutscene": 18
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 746,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "secs": 27,
+     "metres": 97,
+     "pic": true
+    },
+    {
+     "t": 781,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_ford",
+     "secs": 137,
+     "metres": 490,
+     "pic": true
+    },
+    {
+     "t": 974,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "secs": 39,
+     "metres": 113,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 695,
+     "m": null,
+     "s": null,
+     "metres": 195
+    },
+    {
+     "t": 742,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "metres": 458
+    },
+    {
+     "t": 746,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "metres": 1183
+    },
+    {
+     "t": 781,
+     "m": "ch04_escort_to_varanavata",
+     "s": "welcome",
+     "metres": 585
+    },
+    {
+     "t": 784,
+     "m": "ch04_escort_to_varanavata",
+     "s": "welcome",
+     "metres": 190
+    },
+    {
+     "t": 974,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "metres": 287
+    },
+    {
+     "t": 991,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "metres": 259
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_purochana: accept"
+   ],
+   "log": [
+    {
+     "t": 699.2,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "You walked to Kampilya and back and kept your spear clean.",
+     "who": "npc_o_sumukha",
+     "secs": 4.8,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 704.1,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "My master notices such things.",
+     "who": "npc_o_sumukha",
+     "secs": 3,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 707,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "What does the king's minister want with a potter's son?",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 711.5,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "The sons of Pandu go to Varanavata. The palace sends guards.",
+     "who": "npc_o_sumukha",
+     "secs": 4.8,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 716.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "One of them will be you.",
+     "who": "npc_o_sumukha",
+     "secs": 3.3,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 719.6,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "Guard them, like any guard. Watch Purochana, like no guard does.",
+     "who": "npc_o_sumukha",
+     "secs": 4.8,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 724.4,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "And when a man says to you 'the hole",
+     "who": "npc_o_sumukha",
+     "secs": 4.199999999999999,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 728.6,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "is deeper than the fire', do what he asks.",
+     "who": "npc_o_sumukha",
+     "secs": 4.199999999999999,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 732.8,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "The hole is deeper than the fire. I will remember.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 737.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "vidura_man",
+     "kind": "line",
+     "text": "What hole? What fire? Do not tell me. I only carry spears.",
+     "who": "npc_o_kshema",
+     "secs": 5.1,
+     "conv": "c_vidura_man",
+     "k": "cutscene"
+    },
+    {
+     "t": 742.4,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 742.4,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Why does the king send them away?",
+     "who": "npc_a_townsman",
+     "secs": 3.6,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 742.4,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "Guard the carts of the sons of Pandu on the road."
+    },
+    {
+     "t": 746,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Varanavata is a market town, not a place for princes.",
+     "who": "npc_a_townsman",
+     "secs": 4.5,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 746.4,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Near: Hindon ford"
+    },
+    {
+     "t": 746.5,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "kind": "warning",
+     "text": "Too far! Get closer"
+    },
+    {
+     "t": 771.2,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Marked: Dice-hall lane"
+    },
+    {
+     "t": 773.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "Optional: gently turn the mourners back home (5)."
+    },
+    {
+     "t": 773.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_ford",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 773.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_ford",
+     "kind": "hint",
+     "text": "A wheel cracked on the stones of the ford. Lift the axle, knock out the pin, fit the spare."
+    },
+    {
+     "t": 773.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_ford",
+     "kind": "objective",
+     "text": "Fit a new wheel to Kunti's cart in the ford."
+    },
+    {
+     "t": 780.9,
+     "m": "ch04_escort_to_varanavata",
+     "s": "welcome",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 780.9,
+     "m": "ch04_escort_to_varanavata",
+     "s": "welcome",
+     "kind": "objective",
+     "text": "The town pours out to greet them. Bring the carts to the house."
+    },
+    {
+     "t": 784.1,
+     "m": "ch04_escort_to_varanavata",
+     "s": "welcome",
+     "kind": "toast",
+     "text": "Near: The house of lac"
+    },
+    {
+     "t": 817.8,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 817.8,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "objective",
+     "text": "Carry the queen's chest into the inner room."
+    },
+    {
+     "t": 917.9,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "Welcome, sons of Pandu. The house is called Shiva, the blessed one.",
+     "who": "npc_purochana",
+     "secs": 5.1,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 917.9,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "objective",
+     "text": "Keep your eyes down."
+    },
+    {
+     "t": 923.1,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "Every room is new.",
+     "who": "npc_purochana",
+     "secs": 2.7,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 925.8,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "It is a fine house, Purochana. We thank our father.",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 930.2,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "Bhima. Smell the walls. Fat, and lac, and ghee.",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 934.4,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "This house is made to burn.",
+     "who": "npc_yudhishthira",
+     "secs": 3.3,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 937.7,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "Then let us go back where we came from. Tonight.",
+     "who": "npc_bhima",
+     "secs": 4.5,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 942.2,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "No. If Purochana sees that we know,",
+     "who": "npc_yudhishthira",
+     "secs": 3.6,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 945.8,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "he will burn us in it by force. We stay. We watch. We wait.",
+     "who": "npc_yudhishthira",
+     "secs": 5.7,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 951.5,
+     "m": "ch04_escort_to_varanavata",
+     "s": "the_house",
+     "kind": "line",
+     "text": "(The chest. Put the chest down. You heard nothing.)",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_smell",
+     "k": "cutscene"
+    },
+    {
+     "t": 955.7,
+     "m": "ch04_escort_to_varanavata",
+     "s": "purochana_offer",
+     "kind": "line",
+     "text": "You. The guard with the honest face.",
+     "who": "npc_purochana",
+     "secs": 3.6,
+     "conv": "c_purochana",
+     "k": "choice"
+    },
+    {
+     "t": 955.7,
+     "m": "ch04_escort_to_varanavata",
+     "s": "purochana_offer",
+     "kind": "objective",
+     "text": "Purochana has an offer for the guard with the honest face."
+    },
+    {
+     "t": 959.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "purochana_offer",
+     "kind": "line",
+     "text": "From tonight you sleep at the gate of this house.",
+     "who": "npc_purochana",
+     "secs": 4.5,
+     "conv": "c_purochana",
+     "k": "choice"
+    },
+    {
+     "t": 963.8,
+     "m": "ch04_escort_to_varanavata",
+     "s": "purochana_offer",
+     "kind": "line",
+     "text": "And every few days you tell me where the princes go,",
+     "who": "npc_purochana",
+     "secs": 4.8,
+     "conv": "c_purochana",
+     "k": "choice"
+    },
+    {
+     "t": 968.6,
+     "m": "ch04_escort_to_varanavata",
+     "s": "purochana_offer",
+     "kind": "line",
+     "text": "whom they meet, what they eat. A nishka for each telling.",
+     "who": "npc_purochana",
+     "secs": 4.8,
+     "conv": "c_purochana",
+     "k": "choice"
+    },
+    {
+     "t": 973.4,
+     "m": "ch04_escort_to_varanavata",
+     "s": "purochana_offer",
+     "kind": "choice",
+     "text": "Gold is gold. I will tell you. || I guard the princes, sir. I do not count their meals."
+    },
+    {
+     "t": 973.5,
+     "m": "ch04_escort_to_varanavata",
+     "s": "purochana_offer",
+     "kind": "feed",
+     "text": "−5 Dharma"
+    },
+    {
+     "t": 973.5,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 973.5,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "kind": "objective",
+     "text": "It is night. Reach the festival ground unseen."
+    },
+    {
+     "t": 990.7,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "kind": "toast",
+     "text": "Near: Festival ground of Varanavata"
+    },
+    {
+     "t": 1012.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "kind": "line",
+     "text": "The hole is deeper than the fire.",
+     "who": "npc_khanaka",
+     "secs": 3.6,
+     "conv": "c_contact",
+     "k": "cutscene"
+    },
+    {
+     "t": 1012.3,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "kind": "objective",
+     "text": "Meet the man who knows the words."
+    },
+    {
+     "t": 1015.9,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "kind": "line",
+     "text": "Then dig, friend. I will keep the lamps away.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_contact",
+     "k": "cutscene"
+    },
+    {
+     "t": 1020.1,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "kind": "line",
+     "text": "This is the miner. He has no name tonight, and neither have you.",
+     "who": "npc_o_sumukha",
+     "secs": 5.4,
+     "conv": "c_contact",
+     "k": "cutscene"
+    },
+    {
+     "t": 1025.5,
+     "m": "ch04_escort_to_varanavata",
+     "s": "contact",
+     "kind": "line",
+     "text": "Tomorrow, after the second watch. Show me where the guards sleep.",
+     "who": "npc_khanaka",
+     "secs": 4.8,
+     "conv": "c_contact",
+     "k": "cutscene"
+    },
+    {
+     "t": 1030.3,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch04_escort_to_varanavata passed"
+    },
+    {
+     "t": 1030.3,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 1030.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 3"
+    },
+    {
+     "t": 1030.6,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Marked: Arena of the display of arms"
+    }
+   ]
+  },
+  {
+   "id": "ch04_the_cart_for_baka",
+   "status": "passed",
+   "why": "at_well: waiting for the choice",
+   "wall_s": 14,
+   "game_s": 524,
+   "from_last_end_m": 1777,
+   "total": {
+    "still+talk": 18,
+    "move+talk": 44,
+    "move": 343,
+    "still": 7,
+    "cutscene": 111,
+    "answer": 0
+   },
+   "metres": 1138,
+   "skippedKm": 0,
+   "spans": {
+    "the_word": {
+     "metres": 141,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 19.6,
+      "move": 19.7,
+      "still": 0.1
+     }
+    },
+    "the_turn": {
+     "metres": 46,
+     "by": {
+      "move": 12.9,
+      "still": 5.1,
+      "cutscene": 57
+     }
+    },
+    "load": {
+     "metres": 59,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 19.7,
+      "move": 9.9,
+      "still": 0.1
+     }
+    },
+    "push": {
+     "metres": 107,
+     "by": {
+      "still": 0.3,
+      "move": 29.8
+     }
+    },
+    "sent_back": {
+     "metres": 242,
+     "by": {
+      "cutscene": 12.4,
+      "still": 0.1,
+      "move": 75.1
+     }
+    },
+    "the_fight": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 1.9,
+      "cutscene": 42
+     }
+    },
+    "slip_away": {
+     "metres": 351,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 3.8,
+      "move": 141.8,
+      "still": 0.1
+     }
+    },
+    "home": {
+     "metres": 192,
+     "by": {
+      "move": 53.2,
+      "move+talk": 0.2,
+      "still": 0.1,
+      "still+talk": 17.8,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 1051,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "secs": 38,
+     "metres": 117,
+     "pic": true
+    },
+    {
+     "t": 1166,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "secs": 40,
+     "metres": 125,
+     "pic": true
+    },
+    {
+     "t": 1218,
+     "m": "ch04_the_cart_for_baka",
+     "s": "sent_back",
+     "secs": 77,
+     "metres": 242,
+     "pic": true
+    },
+    {
+     "t": 1341,
+     "m": "ch04_the_cart_for_baka",
+     "s": "slip_away",
+     "secs": 193,
+     "metres": 523,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1031,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "metres": 1777
+    },
+    {
+     "t": 1051,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "metres": 3844
+    },
+    {
+     "t": 1179,
+     "m": "ch04_the_cart_for_baka",
+     "s": "push",
+     "metres": 1219
+    },
+    {
+     "t": 1354,
+     "m": "ch04_the_cart_for_baka",
+     "s": "slip_away",
+     "metres": 772
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_secret: keep_secret"
+   ],
+   "log": [
+    {
+     "t": 1031.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": null,
+     "kind": "card",
+     "text": "The Cart for Baka | Vidura sends you to Ekachakra as a farmhand, to watch over the poor brahmin's guests. It is the brahmin's turn to send a cart of food and a man to Baka. Load the cart, push it to the forest with the big guest, and keep the secret of what you see."
+    },
+    {
+     "t": 1031.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "kind": "line",
+     "text": "From the steward: a farmhand is wanted at Ekachakra,",
+     "who": "npc_s_courier",
+     "secs": 4.199999999999999,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 1031.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "kind": "objective",
+     "text": "Go to Ekachakra, dressed as a farmer."
+    },
+    {
+     "t": 1035.5,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "kind": "line",
+     "text": "in the house of the poor brahmin by the tank.",
+     "who": "npc_s_courier",
+     "secs": 4.5,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 1040,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "kind": "line",
+     "text": "Go as a farmer. Ask nothing. Watch the brahmin's guests.",
+     "who": "npc_s_courier",
+     "secs": 4.5,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 1044.5,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "kind": "line",
+     "text": "Guests. A mother and five sons, perhaps?",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 1048.1,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "kind": "line",
+     "text": "The steward said: ask nothing.",
+     "who": "npc_s_courier",
+     "secs": 3,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 1051.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_word",
+     "kind": "toast",
+     "text": "Near: Ekachakra"
+    },
+    {
+     "t": 1070.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1070.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "objective",
+     "text": "Go to the poor brahmin's house by the tank."
+    },
+    {
+     "t": 1088.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "toast",
+     "text": "Talk: Brahmin of Ekachakra"
+    },
+    {
+     "t": 1088.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "You came in a bad week, stranger.",
+     "who": "npc_a_farmer",
+     "secs": 3.6,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1088.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "objective",
+     "text": "The village is weeping."
+    },
+    {
+     "t": 1092.5,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "Tomorrow it is this house's turn to feed Baka.",
+     "who": "npc_a_farmer",
+     "secs": 4.199999999999999,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1096.7,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "Who is Baka?",
+     "who": "p_sainik",
+     "secs": 2.4,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1099.1,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "The strongman of the forest clan beyond the tank.",
+     "who": "npc_a_farmer",
+     "secs": 4.199999999999999,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1103.3,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "Every week a cart of rice,",
+     "who": "npc_a_farmer",
+     "secs": 3.3,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1106.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "two buffaloes, and a man to drive them.",
+     "who": "npc_a_farmer",
+     "secs": 3.9,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1110.5,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "The man does not come back.",
+     "who": "npc_a_farmer",
+     "secs": 3.3,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1113.8,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "My wife, my daughter, my son: each offers to go. I will go.",
+     "who": "npc_ekachakra_brahmin",
+     "secs": 5.4,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1119.2,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "You gave us shelter, brahmin. You will not go, nor any of yours.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1124.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "I have five sons. One of them will take the cart.",
+     "who": "npc_kunti",
+     "secs": 4.8,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1129.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "A guest die for his host? I cannot allow it.",
+     "who": "npc_ekachakra_brahmin",
+     "secs": 4.5,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1133.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "He will not die.",
+     "who": "npc_kunti",
+     "secs": 2.7,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1136.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "He is strong, and he has done such things before.",
+     "who": "npc_kunti",
+     "secs": 4.5,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1141.1,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_turn",
+     "kind": "line",
+     "text": "A whole cart of rice? Mother, you are kind to me.",
+     "who": "npc_bhima",
+     "secs": 4.8,
+     "conv": "c_village",
+     "k": "cutscene"
+    },
+    {
+     "t": 1145.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1145.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "line",
+     "text": "Have you heard? Across the Ganga a forest chief called Hidimba is dead.",
+     "who": "npc_a_farmer",
+     "secs": 5.4,
+     "conv": "c_load",
+     "k": "scripted"
+    },
+    {
+     "t": 1145.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "objective",
+     "text": "Load the pots of rice onto the cart (6)."
+    },
+    {
+     "t": 1147.1,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "Carry it over"
+    },
+    {
+     "t": 1150.2,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 1151.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "line",
+     "text": "A big brahmin killed him with his bare hands, they say.",
+     "who": "npc_a_farmer",
+     "secs": 4.8,
+     "conv": "c_load",
+     "k": "scripted"
+    },
+    {
+     "t": 1154.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 1156.2,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "line",
+     "text": "A big brahmin.",
+     "who": "p_sainik",
+     "secs": 2.4,
+     "conv": "c_load",
+     "k": "scripted"
+    },
+    {
+     "t": 1158.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "line",
+     "text": "Brahmins are not what they were.",
+     "who": "npc_a_farmer",
+     "secs": 3.3,
+     "conv": "c_load",
+     "k": "scripted"
+    },
+    {
+     "t": 1159.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 1161.8,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "line",
+     "text": "Load faster, farmhand. The rice is getting cold.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_load",
+     "k": "scripted"
+    },
+    {
+     "t": 1164.1,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 1169.3,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 1174.8,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 1174.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "objective",
+     "text": "Yoke the two buffaloes."
+    },
+    {
+     "t": 1175.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "1 / 2"
+    },
+    {
+     "t": 1175.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "load",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 1175.7,
+     "m": "ch04_the_cart_for_baka",
+     "s": "push",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1175.7,
+     "m": "ch04_the_cart_for_baka",
+     "s": "push",
+     "kind": "objective",
+     "text": "Take the cart and the big guest to Baka's forest."
+    },
+    {
+     "t": 1178.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "push",
+     "kind": "toast",
+     "text": "Near: Baka's forest lair"
+    },
+    {
+     "t": 1179,
+     "m": "ch04_the_cart_for_baka",
+     "s": "push",
+     "kind": "warning",
+     "text": "Too far! Get closer"
+    },
+    {
+     "t": 1205.8,
+     "m": "ch04_the_cart_for_baka",
+     "s": "sent_back",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1205.8,
+     "m": "ch04_the_cart_for_baka",
+     "s": "sent_back",
+     "kind": "line",
+     "text": "Go back now. No man of the village should be here when Baka comes.",
+     "who": "npc_bhima",
+     "secs": 5.7,
+     "conv": "c_sent_back",
+     "k": "cutscene"
+    },
+    {
+     "t": 1205.8,
+     "m": "ch04_the_cart_for_baka",
+     "s": "sent_back",
+     "kind": "objective",
+     "text": "Bhima sent you back. Creep up the ridge and watch!"
+    },
+    {
+     "t": 1211.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "sent_back",
+     "kind": "line",
+     "text": "And you?",
+     "who": "p_sainik",
+     "secs": 2.1,
+     "conv": "c_sent_back",
+     "k": "cutscene"
+    },
+    {
+     "t": 1213.7,
+     "m": "ch04_the_cart_for_baka",
+     "s": "sent_back",
+     "kind": "line",
+     "text": "I will eat first. It is rude to fight hungry.",
+     "who": "npc_bhima",
+     "secs": 4.5,
+     "conv": "c_sent_back",
+     "k": "cutscene"
+    },
+    {
+     "t": 1293.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "objective",
+     "text": "Watch from the ridge."
+    },
+    {
+     "t": 1295.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "Who eats my rice? Who sits in my cart and eats my rice?",
+     "who": "npc_baka",
+     "secs": 5.4,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1300.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "A guest of Ekachakra. Wait. Two mouthfuls are left.",
+     "who": "npc_bhima",
+     "secs": 4.199999999999999,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1305.1,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "Then finish it in the house of Yama!",
+     "who": "npc_baka",
+     "secs": 3.9,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1308.9,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "He tears up a young tree.",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1312.2,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "And Bhima goes on eating, with his back turned.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1316.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "Now I am full. Come.",
+     "who": "npc_bhima",
+     "secs": 3,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1319.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "They wrestled until the earth shook. Then, silence.",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1323.3,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "People of Baka's clan! Your chief is dead.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1327.2,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "Swear that you will never again take a man from the villages,",
+     "who": "npc_bhima",
+     "secs": 5.1,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1332.3,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "and you will live.",
+     "who": "npc_bhima",
+     "secs": 2.7,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1335,
+     "m": "ch04_the_cart_for_baka",
+     "s": "the_fight",
+     "kind": "line",
+     "text": "We swear it.",
+     "who": "npc_a_rakshasa_clan",
+     "secs": 2.4,
+     "conv": "c_baka",
+     "k": "cutscene"
+    },
+    {
+     "t": 1337.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "slip_away",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1337.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "slip_away",
+     "kind": "line",
+     "text": "Someone pushed that cart. Watch who comes back.",
+     "who": "npc_x_hunter_torch",
+     "secs": 3.9,
+     "conv": "c_hunt",
+     "k": "scripted"
+    },
+    {
+     "t": 1337.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "slip_away",
+     "kind": "hint",
+     "text": "Crouch. Move when they look away."
+    },
+    {
+     "t": 1337.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "slip_away",
+     "kind": "objective",
+     "text": "Baka's men watch the field path. Slip past them unseen"
+    },
+    {
+     "t": 1354.4,
+     "m": "ch04_the_cart_for_baka",
+     "s": "slip_away",
+     "kind": "toast",
+     "text": "Near: Fields of Ekachakra"
+    },
+    {
+     "t": 1483.2,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1483.2,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "objective",
+     "text": "You are past them. Run home before the sky grows light!"
+    },
+    {
+     "t": 1534.7,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "line",
+     "text": "Baka's body is lying at the village gate! Who did it? Who?",
+     "who": "npc_a_townsman",
+     "secs": 5.1,
+     "conv": "c_secret",
+     "k": "choice"
+    },
+    {
+     "t": 1534.7,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "objective",
+     "text": "At the well the villagers are asking questions."
+    },
+    {
+     "t": 1541.7,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "line",
+     "text": "A brahmin who knows great mantras took pity on us.",
+     "who": "npc_ekachakra_brahmin",
+     "secs": 4.5,
+     "conv": "c_secret",
+     "k": "choice"
+    },
+    {
+     "t": 1546.2,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "line",
+     "text": "He asked that his name not be told.",
+     "who": "npc_ekachakra_brahmin",
+     "secs": 3.9,
+     "conv": "c_secret",
+     "k": "choice"
+    },
+    {
+     "t": 1550,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "line",
+     "text": "You, farmhand! You pushed the cart. What did you see?",
+     "who": "npc_a_townsman",
+     "secs": 4.5,
+     "conv": "c_secret",
+     "k": "choice"
+    },
+    {
+     "t": 1554.5,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "choice",
+     "text": "Nothing. I ran home when the forest grew dark. || I helped. Who do you think held the buffaloes? || It was the big guest in the brahmin's house. I saw him."
+    },
+    {
+     "t": 1554.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 1554.6,
+     "m": "ch04_the_cart_for_baka",
+     "s": "home",
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 1554.6,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch04_the_cart_for_baka passed"
+    },
+    {
+     "t": 1554.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Forest folk"
+    },
+    {
+     "t": 1555.1,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Kings' Camp"
+    },
+    {
+     "t": 1555.2,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 109
+}
