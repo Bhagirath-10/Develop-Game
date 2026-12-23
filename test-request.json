@@ -1,0 +1,12 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "solid-brawl",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "brawl"
+   }
+  }
+ ]
+}
