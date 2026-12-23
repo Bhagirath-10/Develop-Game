@@ -43,7 +43,7 @@ import { makeEve, eveCard, EVE } from './eve.js';                // "The eve of 
 import { activeEntry } from '../game/heroes_rules.js';
 import { OB6 } from '../game/endcards.js';                        // "Your deeds will decide how this story ends." (doc 18 OB6)
 import { ew } from '../game/endcards_words.js';
-import { installPadMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
+import { installPadMode, keysMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
 import { padw } from './pad_words.js';
 const TITLE_S = 2.6;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
@@ -228,7 +228,7 @@ class Ui {
     // the menu opens when the finger goes up (data-tap: tap.js clicks it and drops the browser's own click of that touch):
     // opened on the press, the rest of the same tap pressed whatever the menu had under the finger
     v.dataset.tap = '1';
-    v.addEventListener('pointerdown', (e) => { this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; });
+    v.addEventListener('pointerdown', (e) => { this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : keysMode(); });
     v.addEventListener('click', () => { this.toMenu(); if (this.device === 'touch') this.shieldTaps(400); });
     const go = titleContinue(this, v);   // a save: Continue first and focused, then Menu
     this.prof.chip(v);                   // who is playing: tap to switch
@@ -1052,7 +1052,7 @@ class Ui {
       if (this.mode === 'intro' && ['Space', 'Enter', 'Escape', 'NumpadEnter'].includes(e.code)) { this.holdEnd('key'); e.stopImmediatePropagation(); }
     }, true);
     addEventListener('pointerdown', (e) => {
-      const dev = e.pointerType === 'touch' ? 'touch' : 'kb';
+      const dev = e.pointerType === 'touch' ? 'touch' : keysMode();
       if (dev !== this.device) { this.device = dev; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
     }, true);
     this.pad = { prev: [], rep: {}, t: 0 };
@@ -1065,7 +1065,7 @@ class Ui {
     if (this.editor) { if (code === 'Escape' || code === 'Backspace') { e.preventDefault(); this.editor.close(); } return; }      // the touch layout editor
     if (this.prof.inputKey(e)) return;                                       // typing a player's name
     if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(code)) return;     // browser keys (reload, devtools ...)
-    if (this.device !== 'kb' && !e.repeat) { this.device = 'kb'; if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
+    if (this.device !== keysMode() && !e.repeat) { this.device = keysMode(); if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
     const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); return true; };
     if (m === 'play') {
       if (e.repeat) return;

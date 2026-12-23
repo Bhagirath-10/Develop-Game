@@ -36,6 +36,7 @@ import { Controls } from '../../ui/controls.js';
 import { Patra } from '../../ui/patra.js';
 import { PadNav } from '../../ui/padnav.js';
 import { aimAssist } from '../../ui/access.js';
+import { keysMode } from '../../ui/padmode.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
@@ -129,7 +130,7 @@ export class HeroControl {
     // E is the context button (as on a phone): by his horse or chariot it mounts before a talk with a mission person
     // who stands within 3 m (the armoury master walking with him in ch01, a market keeper, an owner);
     // what the mission wants (a start, a dropped thing, a talk it waits for) still comes first
-    g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract));
+    g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract) || (/^(sit|pray|drink)$/.test(this.contextAction() || '') && this.doContext()));
     g.bus.on('MissionFailed', () => this.acts.letGo('mission failed')); g.bus.on('PlayerDied', () => this.acts.letGo('fell'));
     this.origHurt = g.sys.hurtHero.bind(g.sys);
     g.sys.hurtHero = (amount) => {
@@ -163,7 +164,7 @@ export class HeroControl {
     // mouse events, not pointer events: a second button pressed while one is held (draw while aiming) makes no
     // pointerdown, only a mousedown
     const fromTouch = (e) => !!(e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
-    cv.addEventListener('mousedown', (e) => { if (fromTouch(e)) return; this.input.device = 'kb'; this.input.mouseDown(e); });
+    cv.addEventListener('mousedown', (e) => { if (fromTouch(e)) return; this.input.device = keysMode(); this.input.mouseDown(e); });
     addEventListener('mousemove', (e) => { if (!fromTouch(e)) this.input.mouseMove(e); });
     addEventListener('mouseup', (e) => { if (!fromTouch(e)) this.input.mouseUp(e); });
     cv.addEventListener('auxclick', (e) => e.preventDefault());
@@ -172,7 +173,7 @@ export class HeroControl {
   key(e) {
     if (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight') return false;
     if (e.code === 'KeyV' && e.shiftKey) return false;            // Shift+V: main.js's review flight; V: the first-person view
-    this.input.device = 'kb';
+    this.input.device = keysMode();
     this.input.key(e, true);
     if (this.social.menu || this.wheelOpen || this.satchelOpen || this.shopOpen) {
       if (/^(Arrow|Digit|Enter|Space|KeyG|KeyT|KeyF|KeyE|KeyW|KeyS|KeyA|KeyD|KeyH|Tab)/.test(e.code) && (this.shopOpen || !/^Key[ADH]/.test(e.code))) return true;
