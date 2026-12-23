@@ -173,6 +173,11 @@
           "location": "loc_field_middle"
         },
         {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_charge"
         }
@@ -394,6 +399,11 @@
           "location": "loc_chakravyuha_inner"
         },
         {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ring"
         }
@@ -401,7 +411,11 @@
       "objectives": [
         {
           "id": "clear",
-          "type": "collect", "params": {"late_after_s": 120, "late_flag": "ch15.ow_wounded_late"},
+          "type": "collect",
+          "params": {
+            "late_after_s": 120,
+            "late_flag": "ch15.ow_wounded_late"
+          },
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.clear",
             "en": "Inside the wheel: drag the wounded out of the chariots' path (4).",
@@ -475,6 +489,11 @@
           "id": "obj_abhimanyu_wheel",
           "model": "broken_chariot_wheel_gold",
           "location": "loc_chakravyuha_inner"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "jeerer",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -1100,7 +1119,16 @@
         "en": "Drag all four wounded clear within two minutes.",
         "hi": "दो मिनट में चारों घायलों को बाहर खींचो।"
       },
-      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch15.ow_wounded_late", "equals": true}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15.ow_wounded_late",
+            "equals": true
+          }
+        ]
+      }
     },
     {
       "id": "refused",

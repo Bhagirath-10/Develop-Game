@@ -312,6 +312,11 @@
           "seconds": 150
         },
         {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_arrow_rain"
         }
@@ -398,6 +403,16 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_cry"
         },
@@ -478,6 +493,26 @@
           "do": "start_timer",
           "timer": "weapon",
           "seconds": 30
+        },
+        {
+          "do": "set_npc_task",
+          "id": "arjuna",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "krishna",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -1096,7 +1131,16 @@
         "en": "Never leave your line at dawn.",
         "hi": "भोर में अपनी पंक्ति कभी न छोड़ो।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "line_left", "value": 1}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "line_left",
+            "value": 1
+          }
+        ]
+      }
     },
     {
       "id": "mahout",

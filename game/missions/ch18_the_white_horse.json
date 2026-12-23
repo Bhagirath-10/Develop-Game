@@ -273,6 +273,11 @@
           "seconds": 60
         },
         {
+          "do": "set_npc_task",
+          "id": "ashvajit",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_halter"
         }
@@ -311,6 +316,11 @@
         {
           "do": "stop_timer",
           "timer": "t_halter"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_halter_thief",
+          "task": "idle"
         }
       ],
       "next": "village"
