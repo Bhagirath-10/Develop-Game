@@ -15,9 +15,9 @@ const el = () => ({ style: {}, classList: { add() {}, remove() {}, contains: () 
 globalThis.self = globalThis; globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.document = { createElement: el, createElementNS: el, getElementById: () => null, addEventListener() {}, removeEventListener() {}, head: el(), body: el(), querySelector: () => null, querySelectorAll: () => [] };
 globalThis.location = { search: '', href: 'http://x/', hostname: 'x' }; globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} }); globalThis.innerWidth = 1280; globalThis.innerHeight = 720;
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'ways_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs'), src = (f) => JSON.stringify(path.join(HERE, 'src', f));
-fs.writeFileSync(entry, `export * as THREE from 'three'; export { LandTowns } from ${src('land/towns.js')}; export { makeSpec } from ${src('land/spec.js')}; export { LandFn } from ${src('land/height.js')}; export { LandRoads } from ${src('land/roads.js')}; export { Game } from ${src('game/game.js')}; export { MissionWorld } from ${src('game/systems.js')}; export { Ways } from ${src('game/ways.js')};`);
+fs.writeFileSync(entry, `export * as THREE from 'three'; export { LandTowns } from ${src('land/towns.js')}; export { makeSpec } from ${src('land/spec.js')}; export { LandFn } from ${src('land/height.js')}; export { LandRoads } from ${src('land/roads.js')}; export { Game } from ${src('game/game.js')}; export { MissionWorld } from ${src('game/systems.js')}; export { Ways } from ${src('game/ways.js')}; export { Lanes, laneOf, cornersOf } from ${src('game/race_lane.js')};`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text' } });
-const { THREE, LandTowns, makeSpec, LandFn, LandRoads, Game, MissionWorld, Ways } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { THREE, LandTowns, makeSpec, LandFn, LandRoads, Game, MissionWorld, Ways, Lanes, laneOf, cornersOf } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 
 // ---------------------------------------------------------------- the land and a game with nothing in it but people
 const BUILT = [[8, 9], [8, 10], [9, 9], [9, 10]], isBuilt = (x, y) => BUILT.some(([a, b]) => Math.floor(x) === a && Math.floor(y) === b), OFF = !!process.env.WAYS_OFF, SHOW = !!process.env.WAYS_SHOW;
@@ -102,6 +102,29 @@ const free = (x, y) => fn.height(x, y) > 0.3 && !new Ways(game()).walls.at(x, y,
   }
   check(`rivers: ${m} times the watch stands on the other bank; a friend comes over (by the ford or swimming), at worst in 1.8 times the straight walk`, m > 8 && over === m, { m, over });
   check(`${n} who flee were watched`, n > 8, { n });
+}
+// ---------------------------------------------------------------- 6. the rivals of the races on the land: the whole car, 4 m by 1.6 m
+if (!OFF) {
+  const at = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0], y: q[1] }])), dirM = path.join(HERE, '../game/missions'); let races = 0, stands = 0; const inWall = {}, inCar = {}; const t0 = performance.now(); let looks2 = 0;
+  const box = (p, yaw) => { const out = []; for (let l = -2; l <= 2; l += 0.5) for (const w of [-0.8, 0, 0.8]) out.push([p.x + Math.sin(yaw) * l + Math.cos(yaw) * w, p.z + Math.cos(yaw) * l - Math.sin(yaw) * w]); return out; };
+  const within = (q, p, yaw) => { const dx = q[0] - p.x, dz = q[1] - p.z; return Math.abs(dx * Math.sin(yaw) + dz * Math.cos(yaw)) < 2 && Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)) < 0.8; };
+  for (const f of fs.readdirSync(dirM).filter((q) => q.endsWith('.json'))) {
+    const d = JSON.parse(fs.readFileSync(path.join(dirM, f)));
+    for (const st of d.stages) for (const o of st.objectives) {
+      if (o.type !== 'race') continue; const P = o.params || {}, end = at.get(o.location), post = at.get(P.turning_post), via = [P.checkpoints, P.relays, P.route_via].find(Array.isArray) || [], marks = [...via.map((v) => at.get(v)).filter(Boolean), ...(post ? [post] : []), end].filter(Boolean); if (!end || !marks.length) continue;
+      const from = post || via.length ? end : null; if (!from || [from, ...marks].some((q) => isBuilt(q.x, q.y))) continue; races++;
+      const g = game(); for (const q of [from, ...marks]) for (const s of spec.settlements) if (!isBuilt(s.x, s.y) && Math.hypot(s.x - q.x, s.y - q.y) < 3) towns.places.set(s.id, { s, lay: towns.lay(s) }); setHero(g, from, 0.7);
+      const pth = g.sys.ways.course(from, marks), r = { start: from, path: pth }; let len = 0, prev = from; for (const k of pth) { len += Math.hypot(k.km.x - prev.x, k.km.y - prev.y) * 1000; prev = k.km; } const L = new Lanes(g, (m) => g.kmToF0(MissionWorld.prototype.along.call(null, r, m)), len, cornersOf(from, pth), !!P.on_foot), rv = [0, 1, 2, 3, 4].map(() => ({}));
+      if (P.on_foot) continue; const hero = { x: g.heroF0().x, z: g.heroF0().z, yaw: 0.7 };
+      for (let t = 0; t < len / 6.75 * 1.2; t += 0.1) { L.t = t; if (t > 2) { const m = Math.min(len - 0.5, (t - 2) * 7), u = g.kmToF0(MissionWorld.prototype.along.call(null, r, m)), w = g.kmToF0(MissionWorld.prototype.along.call(null, r, m + 0.4)); hero.x = u.x; hero.z = u.z; if (Math.hypot(w.x - u.x, w.z - u.z) > 0.1) hero.yaw = Math.atan2(w.x - u.x, w.z - u.z); } const others = [hero];          // (the player stands across the road for 2 s, then drives down its middle; whom he drives into then is his own car's test)
+         for (const [i, v] of rv.entries()) { const q = L.drive(v, Math.min(len, t * 6.75 / (1 + 0.04 * i)), laneOf(i), hero, 0.1); v.at = { x: q.pos.x, z: q.pos.z, yaw: q.yaw }; others.push(v.at);
+        if (Math.round(t * 10) % 3) continue; stands++; const B = box(q.pos, q.yaw); for (const b of B) { const s = solidAt(g.f0ToKm(V(b[0], 0, b[1]))); if (s) { (inWall[d.id] = inWall[d.id] || new Set()).add(Math.round(v.m)); break; } } for (const e of others.slice(t > 2 ? 1 : 0, -1)) if (B.some((b) => within(b, e, e.yaw))) { (inCar[d.id] = inCar[d.id] || new Set()).add(`${others.indexOf(e) ? 'rival' : 'hero'} at ${Math.round(t)} s, ${Math.round(v.m)} m of ${Math.round(len)}`); } } }
+      looks2 += L.looks;
+    }
+  }
+  const show = (w) => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, { times: v.size, first: [...v].slice(0, 4) }]));
+  check(`races: the rivals of ${races} races on the land, ${stands} stands of a whole car: never in a wall`, races > 2 && !Object.keys(inWall).length, show(inWall));
+  check('races: never in the player\'s chariot or in each other\'s', !Object.keys(inCar).length, show(inCar)); console.log('  walls asked', looks2, 'in', Math.round(performance.now() - t0), 'ms');
 }
 check(`nobody went into a wall, a house or (foes) deep water: ${looks} looks`, faults.size === 0 && looks > 1e5, Object.fromEntries([...faults].map(([k, v]) => [k, { times: v.length, first: v.slice(0, 4) }])));
 if (!OFF) check('cheap: a step of one of them, and the planning a step', ms / people < 0.15 && plan / steps < 1.5 && worstPlan < 150, { a_person_us: Math.round(ms / people * 1000), planning_us_a_step: Math.round(plan / steps * 1000), worst_step_ms: Math.round(worst), worst_planning_ms: Math.round(worstPlan), steps });

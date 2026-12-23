@@ -24,7 +24,8 @@ import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
 import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
-import { drawCourse, removeCourse, laneShift } from './race_course.js';      // flags along a race's course, rivals in lanes
+import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
+import { Lanes, laneOf, cornersOf } from './race_lane.js';      // the rivals' lanes, off the walls
 import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
 import { wallBetween } from './player/sight.js';      // no blow through a wall (doc 21 C3)
 
@@ -566,11 +567,13 @@ export class MissionWorld {
     const mark = r.route[r.next];
     if (mark && flatM(me, mark.km) <= 12) { r.next++; this.raceMark(r); }
     // the rivals' bodies move along the route at their pace
+    // (in lanes of their own, off the walls, round the player's chariot and each other: race_lane.js)
+    const L = r.lanes || (r.lanes = new Lanes(this.g, (m) => this.g.kmToF0(this.along(r, m)), r.len, cornersOf(r.start, r.path), r.onFoot)), mt = this.g.c.heroControls && this.g.c.heroControls.mount, car = !r.onFoot && mt && mt.chariot, h = car ? car.pos.clone().sub(this.g.root.position) : this.g.heroF0();
+    L.t = r.t; const hero = { x: h.x, z: h.z, yaw: car ? car.yaw : this.g.state.yaw };
     for (const [ri, rv] of r.rivals.entries()) {
-      const f = Math.min(1, r.t / rv.time); const ents = this.entities(rv.id);
-      if (!ents.length) continue;
-      const p = this.along(r, f * r.len); const q = p && this.along(r, Math.min(r.len, f * r.len + 25));
-      if (p) for (const x of ents) { const to = this.g.onGround(laneShift(this.g.kmToF0(p), q && this.g.kmToF0(q), ri)); if (!this.isProp(x) && !r.onFoot) rideRival(x, q && this.g.onGround(this.g.kmToF0(q)), this.g.c.heroControls); this.moveThing(x, to); }
+      const ents = this.entities(rv.id); if (!ents.length) continue;
+      const q = L.drive(rv, Math.min(1, r.t / rv.time) * r.len, laneOf(ri), hero, dt), to = this.g.onGround(q.pos);
+      for (const x of ents) { if (!this.isProp(x) && !r.onFoot) rideRival(x, this.g.onGround(q.ahead), this.g.c.heroControls); this.moveThing(x, to.clone()); }
     }
     if (r.next >= r.route.length) {
       r.done = true;
