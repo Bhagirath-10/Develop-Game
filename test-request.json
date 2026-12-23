@@ -1,0 +1,12 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "town_roads-line",
+   "file": "test_town_roads.mjs",
+   "env": {
+    "TOWN_PARTS": "line"
+   }
+  }
+ ]
+}
