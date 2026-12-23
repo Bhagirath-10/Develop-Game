@@ -12,14 +12,14 @@ const dirOf = (yaw, o = _d) => o.set(Math.sin(yaw), 0, Math.cos(yaw));
 export const HALF = { horse: 0.42, chariot: 0.95 }, TAIL = { horse: 1.0, chariot: 1.15 };
 const BACK_MPS = 0.8;                    // stepping back
 
-// is there a wall within `len` of the body turned to `yaw`? (its middle line; for a chariot the lines of its two horses too)
+// how many of the body's lines meet a wall within `len`, the body turned to `yaw`: its middle, and a chariot's two horses
 function wallIn(h, x, yaw, len, isHorse) {
-  const f = dirOf(yaw); if (h.wallAhead(x.pos, f, len - 0.3)) return true; if (isHorse) return false;
-  for (const s of [-0.75, 0.75]) if (h.wallAhead(_p.copy(x.pos).addScaledVector(_s.set(f.z, 0, -f.x), s), f, len - 0.3)) return true;
-  return false;
+  const f = dirOf(yaw); let n = h.wallAhead(x.pos, f, len - 0.3) ? 1 : 0; if (isHorse) return n;
+  for (const s of [-0.75, 0.75]) if (h.wallAhead(_p.copy(x.pos).addScaledVector(_s.set(f.z, 0, -f.x), s), f, len - 0.3)) n++;
+  return n;
 }
 // would this turn put the nose, or a horse of the team, (deeper) into a wall?
-export const noseIn = (h, x, turn, len, isHorse) => wallIn(h, x, x.yaw + turn, len - 0.12, isHorse) && !wallIn(h, x, x.yaw, len - 0.12, isHorse);
+export const noseIn = (h, x, turn, len, isHorse) => { const n = wallIn(h, x, x.yaw + turn, len - 0.12, isHorse); return n > 0 && n > wallIn(h, x, x.yaw, len - 0.12, isHorse); };
 // one step back of m metres, if nothing is behind it
 export function backFree(h, x, isHorse, m) {
   const f = dirOf(x.yaw, V()), b = f.clone().negate(), tail = isHorse ? TAIL.horse : TAIL.chariot, end = x.pos.clone().addScaledVector(b, tail + m);
@@ -35,7 +35,7 @@ export function offWalls(h, x, dt, isHorse, len) {
   if (!push) return 0; const s = Math.sign(push), m = Math.min(1.1 * dt, 0.1);
   if (h.wallAhead(x.pos, side(s), W - 0.3 + m)) return 0;
   const near = wallIn(h, x, x.yaw, len - 0.12, isHorse); x.pos.addScaledVector(side(s), m);
-  if (!near && wallIn(h, x, x.yaw, len - 0.12, isHorse)) { x.pos.addScaledVector(side(s), -m); return 0; }        // (standing aslant: not with the nose into the other wall)
+  if (wallIn(h, x, x.yaw, len - 0.12, isHorse) > near) { x.pos.addScaledVector(side(s), -m); return 0; }        // (standing aslant: not with the nose into the other wall)
   return s;
 }
 // a wall ahead (its normal n) met at a slant: the way along it, or null (straight at it, or a corner)
