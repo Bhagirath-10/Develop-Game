@@ -1,0 +1,368 @@
+[
+ {
+  "what": "he stands there with his keeper",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": false,
+   "climb": null,
+   "near": true,
+   "dist": 2.02,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 2.27,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.44501577740429
+   }
+  }
+ },
+ {
+  "what": "-3 m off the ground, he is put on it, and he can climb on",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": false,
+   "climb": null,
+   "near": true,
+   "dist": 2.02,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 2.27,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.44501577740429
+   }
+  }
+ },
+ {
+  "what": "3 m off the ground, he is put on it, and he can climb on",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": false,
+   "climb": null,
+   "near": true,
+   "dist": 2.02,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 2.27,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.44501577740429
+   }
+  }
+ },
+ {
+  "what": "the button says so",
+  "ok": true,
+  "d": {
+   "act": "ride_elephant",
+   "L": {
+    "weapon": "weapon",
+    "satchel": "satchel",
+    "quick": "quick",
+    "more": "more",
+    "whistle": "whistle",
+    "attack": "attack",
+    "second": "crouch",
+    "third": "jump",
+    "context": "context"
+   }
+  }
+ },
+ {
+  "what": "F: he begins to climb",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": true,
+   "climb": 0.03,
+   "near": false,
+   "dist": 2.01,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 2.27,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m",
+    "s_ele_lend",
+    "gets on"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.44501577740429
+   }
+  }
+ },
+ {
+  "what": "he sits on the neck, his hips on the seat",
+  "ok": true,
+  "d": {
+   "seat": {
+    "d": 0,
+    "up": 0.81,
+    "rig": 1.7965633088489101,
+    "joints": 0.119,
+    "ctx": "horse",
+    "horse": true,
+    "own": true
+   },
+   "s": {
+    "off": false,
+    "there": true,
+    "place": "test",
+    "on": true,
+    "climb": null,
+    "near": false,
+    "dist": 0,
+    "mode": "free",
+    "gait": 0,
+    "speed": 0,
+    "yaw": 0,
+    "stamina": 100,
+    "fear": 0,
+    "uneasy": false,
+    "keeper": {
+     "loaded": true,
+     "d": 2.27,
+     "task": null
+    },
+    "left": false,
+    "hits": [],
+    "log": [
+     "stands at test 7 m",
+     "s_ele_lend",
+     "gets on",
+     "ele_hello",
+     "sits"
+    ],
+    "fled": 0,
+    "sign": false,
+    "no": [],
+    "km": {
+     "x": 9.344559230793273,
+     "y": 10.44501577740429
+    }
+   }
+  }
+ },
+ {
+  "what": "W: he sets off slowly and walks at 1.6 m/s",
+  "ok": true,
+  "d": [
+   0.61,
+   1.19,
+   1.6,
+   1.6,
+   1.6,
+   1.6,
+   1.6,
+   1.6,
+   1.6,
+   1.6
+  ]
+ },
+ {
+  "what": "again: a fast walk",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": true,
+   "climb": null,
+   "near": false,
+   "dist": 0,
+   "mode": "free",
+   "gait": 2,
+   "speed": 4.2,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 23.34,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m",
+    "s_ele_lend",
+    "gets on",
+    "ele_hello",
+    "sits",
+    "ele_hint"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.419804832959842
+   }
+  }
+ },
+ {
+  "what": "F while he walks: first he comes to a stand",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": true,
+   "climb": null,
+   "near": false,
+   "dist": 0,
+   "mode": "free",
+   "gait": 0,
+   "speed": 4.06,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 0,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 23.62,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m",
+    "s_ele_lend",
+    "gets on",
+    "ele_hello",
+    "sits",
+    "ele_hint",
+    "ele_stay"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.419531832959843
+   }
+  }
+ },
+ {
+  "what": "then he is down on free ground beside him",
+  "ok": true,
+  "d": {
+   "s": {
+    "on": false,
+    "dist": 1.88,
+    "log": [
+     "stands at test 7 m",
+     "s_ele_lend",
+     "gets on",
+     "ele_hello",
+     "sits",
+     "ele_hint",
+     "ele_stay",
+     "gets off",
+     "down"
+    ]
+   },
+   "at": {
+    "y": 0,
+    "wall": false,
+    "riding": false,
+    "horse": false
+   },
+   "st": [
+    3.5,
+    2.94,
+    2.45,
+    1.89,
+    1.4,
+    0.91,
+    0.35,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+]
