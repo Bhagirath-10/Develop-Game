@@ -219,7 +219,7 @@ export class Wild {
     // his blows and arrows, and big bodies in his way
     const mel = h.melee, resolve = mel.resolve.bind(mel); mel.resolve = (at) => resolve(at) || this.blow(at);
     const targets = g.arrowTargets.bind(g); g.arrowTargets = () => this.addTargets(targets());
-    const bump = h.bumpInto; h.bumpInto = (p) => bump(p) || this.inWay(p);
+    const bump = h.bumpInto; h.bumpInto = (p, from) => bump(p, from) || this.inWay(p);
     const update = h.update.bind(h); h.update = (dt, real) => { update(dt, real); this.update(dt); };
     g.bus.on('Commotion', (e) => { if (e && e.pos) this.noise(e.pos.x, e.pos.z, e.radius || 20); });
   }
