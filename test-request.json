@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch04_the_buyers_of_lac-",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch04_the_buyers_of_lac,ch05_the_kings_camp,ch07_the_freed_kings,ch07_the_old_singer,ch08_the_abhira_wells,ch08_the_elephant_king,ch08_the_treasure_home,ch08_the_tribute_column,ch09_the_first_honour,ch10_cushions_for_the_new_hall,ch11_karnas_conquest,ch12_deed_herds_of_matsya,ch12_prep_chariot_wheels"
+   }
+  }
+ ]
+}
