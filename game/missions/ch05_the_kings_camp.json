@@ -206,7 +206,7 @@
           "id": "catch_ox",
           "type": "follow",
           "hud": { "key": "m.ch05c.o.ox", "en": "An ox bolts off the raft! Catch him", "hi": "एक बैल बेड़े से भागा! पकड़ो" },
-          "target": "obj_ox",
+          "target": "npc_x_runaway_ox",
           "location": "loc_kampilya_steps",
           "radius_m": 10,
           "params": { "catch_m": 3, "lost_flag": "ch05.kc_ox_lost", "start_at": "loc_kampilya_ferry", "head_start_m": 26, "lose_distance_m": 95 }

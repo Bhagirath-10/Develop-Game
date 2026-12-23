@@ -17,6 +17,7 @@ export class BoatRide {
     for (const k of ['MissionEnded', 'MissionRetry']) b.on(k, () => this.end(false));
   }
   say(k, s = 2.6) { const w = WORDS[k]; this.g.hud.toast(w[this.g.hud.lang] || w.en, s); audio.ui('objective'); }
+  get waits() { return !!(this.on && !this.on.aboard && !this.on.landed); }      // he is about to be put into it
   get aboard() { return !!(this.on && this.on.aboard); }
   wet(p) { const h = this.g.ground(p); return h !== null && h !== undefined && h < WATER_Y - DEEP; }
   goalAt() { const d = this.on.d, id = d.location || d.target, km = id && this.sys.ctx && this.sys.ctx.resolveLocation(id); return km ? this.g.kmToF0(km) : null; }
@@ -24,7 +25,7 @@ export class BoatRide {
     const O = this.on, g = this.g, hc = g.c.heroControls, x = this.sys.entities(O.c.boat)[0], hero = g.heroF0(); if (!hc || !x) return;
     let best = null; for (let r = 0; r <= 90 && !best; r += 6) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, p = hero.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)); if (this.wet(p) && this.wet(p.clone().add(V(Math.sin(a) * 4, 0, Math.cos(a) * 4)))) { best = p.add(V(Math.sin(a) * 4, 0, Math.cos(a) * 4)); break; } if (!r) break; }
     if (!best) return; const mt = hc.mount; if (mt.driving) mt.leaveChariot(); else if (mt.riding) mt.dismount(true);
-    const goal = this.goalAt(), to = goal ? flat(goal).sub(flat(best)) : V(0, 0, 1); O.yaw = Math.atan2(to.x, to.z); best.y = DECK; g.placeHero(best, O.yaw); O.boat = x; O.aboard = true;
+    const goal = this.goalAt(), to = goal ? flat(goal).sub(flat(best)) : V(0, 0, 1); O.yaw = Math.atan2(to.x, to.z); best.y = DECK; g.placeHero(best, O.yaw); O.boat = x; O.aboard = true; if (x.look) x.look.position.copy(x.base || x.pos);      // (a thing spawned at his feet is shown a little aside: game.js)
     const m = hc.moves, depth = m.waterDepth, floor = hc.floorAt; O.undo = () => { m.waterDepth = depth; hc.floorAt = floor; };
     m.waterDepth = () => 0;                      // he stands in the boat, he does not swim; the bank stops the boat
     hc.floorAt = (p) => { const h = hc.world.heightAt(p, false); return h !== null && h < WATER_Y - DEEP ? DECK : null; };

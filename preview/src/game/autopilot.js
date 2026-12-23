@@ -279,7 +279,7 @@ export class Autopilot {
     const to = flat(p).sub(flat(hero)); const len = to.length();
     if (len <= stop) return true;
     if (this.opts.honest && g.speedCap) speed = Math.min(speed, g.speedCap(SPEED));
-    const B = g.sys.boat; if (B.on && !B.aboard) { this.why = `${why}: into the boat`; g.state.speed = 0; return false; }
+    const B = g.sys.boat; if (B.waits) { this.why = `${why}: into the boat`; g.state.speed = 0; return false; }
     if (B.aboard) { const by = B.steer(hero, p); if (by) to.copy(flat(by).sub(flat(hero))); }
     if (len > LONG_M && !this.opts.honest) {
       const q = p.clone().addScaledVector(to.normalize(), -Math.min(200, len - stop)); this.skippedKm += (len - 200) / 1000;
