@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch05_the_potters_guests",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch05_the_potters_guests,ch07_deed_captive_kings_scout,ch08_the_nishada_king,ch08_the_western_march,ch09_the_tribute_count,ch13_deed_envoys_road_scout,ch17_prep_the_sleeping_watch"
+   }
+  }
+ ]
+}

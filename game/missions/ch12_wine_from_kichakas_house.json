@@ -154,8 +154,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.shadow",
-            "en": "Follow Malini through the palace lanes to Kichaka's house. His men at the corners must not see you.",
-            "hi": "महल की गलियों से कीचक के घर तक मालिनी के पीछे जाओ। नुक्कड़ों पर खड़े उसके आदमी तुम्हें न देखें।"
+            "en": "Follow Malini. Kichaka's men must not see.",
+            "hi": "मालिनी के पीछे चलो। कीचक के आदमी न देखें।"
           },
           "location": "loc_kichaka_house",
           "radius_m": 12,
@@ -207,15 +207,16 @@
           "type": "race",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.to_court",
-            "en": "Malini is running for the king's court with Kichaka behind her. Take the servants' lane and get there first to open the side door.",
-            "hi": "मालिनी राजा की सभा की ओर दौड़ रही है, कीचक उसके पीछे है। सेवकों की गली से जाओ और पहले पहुँचकर बगल का द्वार खोलो।"
+            "en": "Beat Kichaka to the court door!",
+            "hi": "कीचक से पहले सभा के द्वार पहुँचो!"
           },
           "location": "loc_virata_sabha",
           "radius_m": 5,
-          "time_limit_s": 45,
-          "params": {
+          "time_limit_s": 60,
+          "params": { "on_foot": true,
             "route": "servants_lane",
             "rival": "kichaka",
+            "rival_speed": 0.45,
             "place": 1
           }
         }
@@ -352,7 +353,8 @@
           "npc": "npc_s_palace_guard",
           "model": "guard_night",
           "location": "loc_virata_kitchen"
-        }
+        },
+        { "do": "spawn_prop", "id": "corridor_lamps", "model": "oil_lamp", "location": "loc_virata_kitchen" }
       ],
       "objectives": [
         {
@@ -360,8 +362,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.lure",
-            "en": "Midnight. Malini slips toward the kitchen. Draw the old chamberlain of the women's quarters away with a question about the queen's jewels.",
-            "hi": "आधी रात। मालिनी चुपके से रसोई की ओर जाती है। रनिवास के बूढ़े कंचुकी को रानी के आभूषणों का प्रश्न पूछकर दूर ले जाओ।"
+            "en": "Draw the old chamberlain away.",
+            "hi": "बूढ़े प्रबंधक को दूर ले जाओ।"
           },
           "target": "npc_s_old_chamberlain",
           "params": {
@@ -373,8 +375,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.watch_door",
-            "en": "Keep watch at the kitchen court. No guard's lamp may come round the corner (90 s).",
-            "hi": "रसोई के आँगन पर पहरा दो। कोई पहरेदार का दीया कोने से न मुड़े (90 से.)।"
+            "en": "Keep the lamps from the kitchen (90 s).",
+            "hi": "दीपकों को रसोई से दूर रखो (90 से)।"
           },
           "location": "loc_virata_kitchen",
           "radius_m": 25,
@@ -403,6 +405,14 @@
           "params": {
             "conversation": "c_kitchen"
           }
+        },
+        {
+          "id": "snuff_lamps",
+          "type": "collect",
+          "hud": { "key": "m.ch12_wine_from_kichakas_house.o.snuff_lamps", "en": "Snuff the corridor lamps (3).", "hi": "गलियारे के दीपक बुझाओ (3)।" },
+          "target": "obj_corridor_lamps",
+          "location": "loc_virata_kitchen",
+          "count": 3
         }
       ],
       "next": "empty_hall"
@@ -414,6 +424,10 @@
         {
           "do": "set_time",
           "hour": 17
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
         },
         {
           "do": "spawn_prop",
@@ -438,22 +452,6 @@
       ],
       "objectives": [
         {
-          "id": "girls",
-          "type": "escort",
-          "hud": {
-            "key": "m.ch12_wine_from_kichakas_house.o.girls",
-            "en": "Next evening. Take the princess's dancing girls home from the dancing hall before dark, so it stands empty tonight.",
-            "hi": "अगली शाम। राजकुमारी की नृत्य करने वाली लड़कियों को अँधेरे से पहले नृत्यशाला से घर ले जाओ, ताकि आज रात वह ख़ाली रहे।"
-          },
-          "target": "obj_dancing_girls",
-          "location": "loc_sudeshna_quarters",
-          "radius_m": 8,
-          "params": {
-            "group": true,
-            "max_gap_m": 15
-          }
-        },
-        {
           "id": "hall",
           "type": "watch_cutscene",
           "hud": {
@@ -465,12 +463,22 @@
           "params": {
             "conversation": "c_hall"
           }
-        }
-      ],
-      "on_exit": [
+        },
         {
-          "do": "play_cutscene",
-          "conversation": "c_hall"
+          "id": "girls",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch12_wine_from_kichakas_house.o.girls",
+            "en": "Take the dancing girls home before dark.",
+            "hi": "अँधेरे से पहले नर्तकियों को घर ले चलो।"
+          },
+          "target": "obj_dancing_girls",
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 8,
+          "params": {
+            "group": true,
+            "max_gap_m": 15
+          }
         }
       ],
       "next": "pass"
@@ -794,7 +802,7 @@
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_tend.2",
             "en": "Nothing stings any more, Vasanti. I have been dragged by the hair in two courts now. The first had kings in it too.",
-            "hi": "अब कुछ नहीं जलता, वासंती। अब तक दो सभाओं में मुझे बालों से घसीटा गया है। पहली में भी राजा बैठे थे।"
+            "hi": "अब कुछ नहीं जलता, वसंती। अब तक दो सभाओं में मुझे बालों से घसीटा गया है। पहली में भी राजा बैठे थे।"
           }
         },
         {
@@ -830,7 +838,7 @@
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_tend.6",
             "en": "Tonight I must go somewhere, Vasanti. If anyone asks, I was asleep beside you.",
-            "hi": "आज रात मुझे कहीं जाना है, वासंती। अगर कोई पूछे, तो मैं तुम्हारे पास सो रही थी।"
+            "hi": "आज रात मुझे कहीं जाना है, वसंती। अगर कोई पूछे, तो मैं तुम्हारे पास सो रही थी।"
           }
         },
         {
@@ -1070,6 +1078,7 @@
     {
       "kind": "design",
       "note": "Places: loc_sudeshna_quarters = queen's quarters, palace of Viratanagara; loc_kichaka_house = Kichaka's house beside the palace (Viratanagara); loc_virata_sabha = Virata's court hall in the palace; loc_virata_kitchen = the royal kitchen court of the palace; loc_virata_kitchen_garden = herb garden behind the kitchen; loc_dance_hall = poi dance_hall; loc_viratanagara = settlement viratanagara."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: snuffing the corridor lamps while Malini speaks to the cook is our design." }
   ]
 }
