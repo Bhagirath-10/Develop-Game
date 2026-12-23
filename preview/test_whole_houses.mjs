@@ -45,7 +45,7 @@ async function tile(id, x, y, drawn, circles, life = []) {
   const inside = (a, b) => C.some(([cx, cy, r]) => (a - cx) ** 2 + (b - cy) ** 2 < r * r), at = (b) => { let best = '', d = 1e9; for (const c of C) { const q = Math.hypot(b.x - c[0], b.y - c[1]) - c[2]; if (q < d) { d = q; best = c[3]; } } return best; };
   const stand = []; let n = 0;
   drawn.forEach((d, k) => { if (FLAT.test(d.name)) return; const i0 = before.get(k), now = e.group.children[k].geometry.index.array, mid = (t) => inside((d.p[i0[t] * 3] + d.p[i0[t + 1] * 3] + d.p[i0[t + 2] * 3]) / 3, -(d.p[i0[t] * 3 + 2] + d.p[i0[t + 1] * 3 + 2] + d.p[i0[t + 2] * 3 + 2]) / 3), left = (t) => now[t] !== now[t + 1] || i0[t] === i0[t + 1];
-    for (const b of bodies(d.p, i0, left)) { b.name = d.name; if (b.long) continue; if (b.left && b.left < b.n) res.torn.push([d.name, at(b), Math.round(b.x), Math.round(b.y)]); if (b.left) res.stay++; else { res.gone++; b.away = true; } if (C.some((c) => Math.hypot(b.x - c[0], b.y - c[1]) < c[2] + 30)) stand.push(b); }
+    for (const b of bodies(d.p, i0, left)) { b.name = d.name; if (b.long) continue; if (b.left && b.left < b.n) res.torn.push([d.name, at(b), Math.round(b.x), Math.round(b.y), `${b.left} of ${b.n} left`, [0, 2, 1].map((c) => +(b.hi[c] - b.lo[c]).toFixed(2)).join(' x ')]); if (b.left) res.stay++; else { res.gone++; b.away = true; } if (C.some((c) => Math.hypot(b.x - c[0], b.y - c[1]) < c[2] + 30)) stand.push(b); }
     for (const b of bodies(d.p, i0, (t) => !mid(t))) if (!b.long && b.left && b.left < b.n) res.old++;
     for (let t = 0; t < now.length; t += 3) if (left(t)) n++; });
   // the collider: the same triangles as the drawn solid meshes
@@ -99,5 +99,14 @@ if (sum.tiles) { const s = (l) => ({ n: l.length, first: l.slice(0, 6) });
   check('a street: the houses the circle reaches go whole, nothing is torn or left hanging', r.gone > 0 && r.stay > 0 && !r.torn.length && !r.split.length && !r.float.length && !r.apart, { gone: r.gone, stay: r.stay, torn: r.torn.length, split: r.split.length, float: r.float.length, by_the_old_rule: r.old });
   const far = await tile('t_00_00', 0, 0, drawn.map((d) => ({ ...d, i: d.i.slice() })), [[0.4, 0.485, 10.2, 'before the houses']]);
   check('a street: a yard that touches no wall leaves every house', far.gone === 0 && !far.torn.length, { gone: far.gone });
+  // a row, wall to wall, as at the royal stables: the gables of the middle house stand on the shared walls, one a hair (4 mm)
+  // off its wall's top, one a hand over it (5 cm).  The circle reaches the first two houses; the third's middle is nearer to
+  // those gables than their own house's.  They go with their house, and the third keeps all of its own
+  M.clear(); const at = turn(0, 0, 0), HOUSES = [[242.43, 259.04, 250.62, 263.87], [250.62, 259.08, 258.38, 264.16], [258.38, 260.07, 264.1, 264.97]], res = {};
+  for (const [k, [x0, y0, x1, y1]] of HOUSES.entries()) box('h' + k, at, (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 5.87, 2.7825);
+  const [, , [x2, y2, , y3]] = HOUSES; for (const [n, x, up] of [['gable_west', 250.618, 0.004], ['gable_east', 258.382, 0.004], ['trim_east', 258.382, 0.05], ['trim_third', x2 - 0.002, 0.05]]) { const [a, b] = n === 'trim_third' ? [y2, y3] : [259.08, 264.16]; put(n, [[x, a, 8.6525 + up], [x, b, 8.6525 + up], [x, (a + b) / 2, 10.16]].map((q) => at(...q)), [[0, 1, 2]]); }
+  const row = [...M.values()], one = { name: 'brick', p: Float32Array.from(row.flatMap((m) => m.p)), i: [] }; let from = 0; for (const m of row) { one.i.push(...m.i.map((k) => k + from)); m.from = from; from += m.p.length / 3; }
+  const e = tileOf('t_00_00', 0, 0, [one]), g = housesOn({ P: e.collider.geometry.attributes.position.array, I: e.collider.geometry.index.array, meshes: [0], flat: [false] }, [[250, 264, 8]]).gone; for (const m of row) res[m.name] = g[m.from];
+  check('a row, wall to wall: a gable on a shared wall goes with its own house, not with the next', ['h0', 'h1', 'gable_west', 'gable_east', 'trim_east'].every((k) => res[k] === 1) && !res.h2 && !res.trim_third, res);
 }
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

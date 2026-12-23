@@ -13,7 +13,7 @@
 // LONG: a body longer than that is no house, but a town wall or a platform.  The builder's houses are 12 m at most, the
 // longest thing on one 25 m, the shortest piece of a town wall 47 m.  REACH: so far round a circle triangles are read; a
 // body of LONG by LONG metres that touches the circle is then always seen whole (its diagonal is 37 m).
-const LONG = 26, REACH = 37, SIDE = 2, TALL = 1.6, BESIDE = 2.4, INTO = 0.4, HEAD = 2.1, STEP = 3000, YARD = 12;
+const LONG = 26, REACH = 37, SIDE = 2, TALL = 1.6, BESIDE = 2.4, INTO = 0.4, HEAD = 2.1, STEP = 3000, YARD = 12, WELD = 0.01;
 // how deep a turned rectangle reaches into a circle (metres; negative: that far outside)
 export const into = (r, [x, y, rad]) => { const dx = x - r.x, dy = y - r.y, u = Math.abs(dx * r.c + dy * r.s) - r.w / 2, v = Math.abs(dy * r.c - dx * r.s) - r.d / 2; return rad - Math.hypot(Math.max(0, u), Math.max(0, v)); };
 // a point's distance from a turned rectangle (0 inside)
@@ -45,13 +45,19 @@ export function openNow(P, I, meshes, flat, circles) {
 }
 
 export function housesOn({ P, I, meshes, flat }, circles) {
-  const nv = P.length / 3, gone = new Uint8Array(nv), f = new Int32Array(nv);
+  const nv = P.length / 3, gone = new Uint8Array(nv), f = new Int32Array(nv), next = new Int32Array(nv);
   // 1. the triangles joined into bodies: corners of one mesh at one place are one (the files give each face its own)
-  const find = (a) => { while (f[a] !== a) a = f[a] = f[f[a]]; return a; };
+  const find = (a) => { while (f[a] !== a) a = f[a] = f[f[a]]; return a; }, side = (u) => (u < 0.25 ? -1 : u > 0.75 ? 1 : 0);
   for (let m = 0; m < meshes.length; m++) {
     const at = new Map(), end = m + 1 < meshes.length ? meshes[m + 1] : nv;
     for (let v = meshes[m]; v < end; v++) { if (flat[m]) { gone[v] = 2; f[v] = v; continue; }
-      const k = (Math.round((P[v * 3] + 100) * 200) * 262144 + Math.round((100 - P[v * 3 + 2]) * 200)) * 32768 + (Math.round((P[v * 3 + 1] + 20) * 200) & 32767), q = at.get(k); if (q === undefined) { at.set(k, v); f[v] = v; } else f[v] = q; }
+      // (in cells of 4 cm; one within 1 cm of a cell's side looks into the next one too: a gable stands a hair off its wall)
+      const x = (P[v * 3] + 100) * 25, y = (100 - P[v * 3 + 2]) * 25, z = (P[v * 3 + 1] + 20) * 25, i = Math.floor(x), j = Math.floor(y), l = Math.floor(z), di = side(x - i), dj = side(y - j), dl = side(z - l); f[v] = v;
+      for (let n = 0; n < 8; n++) {
+        if ((n & 1 && !di) || (n & 2 && !dj) || (n & 4 && !dl)) continue; const k = ((i + (n & 1 ? di : 0)) * 32768 + j + (n & 2 ? dj : 0)) * 32768 + ((l + (n & 4 ? dl : 0)) & 32767), first = at.get(k); let same = false;
+        for (let q = first === undefined ? -1 : first; q >= 0 && !same; q = next[q]) if (Math.abs(P[q * 3] - P[v * 3]) < WELD && Math.abs(P[q * 3 + 1] - P[v * 3 + 1]) < WELD && Math.abs(P[q * 3 + 2] - P[v * 3 + 2]) < WELD) { f[find(v)] = find(q); same = true; }
+        if (!n && !same) { next[v] = first === undefined ? -1 : first; at.set(k, v); }
+      } }
   }
   for (let t = 0; t < I.length; t += 3) { const a = find(I[t]); f[find(I[t + 1])] = a; f[find(I[t + 2])] = a; }
   // 2. each body: its box and its triangles
@@ -75,14 +81,16 @@ export function housesOn({ P, I, meshes, flat }, circles) {
   for (const b of big) b.r = rect(b);
   // (the houses round a spot, by cells of 8 m)
   const houses = [], cells = new Map(), add = (r, b, walls) => { const h = { r, b, walls }, e = (r.w * Math.abs(r.c) + r.d * Math.abs(r.s)) / 2 + BESIDE, g = (r.w * Math.abs(r.s) + r.d * Math.abs(r.c)) / 2 + BESIDE; houses.push(h); for (let i = Math.floor((r.x - e) / 8); i <= Math.floor((r.x + e) / 8); i++) for (let j = Math.floor((r.y - g) / 8); j <= Math.floor((r.y + g) / 8); j++) { const k = i * 4096 + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(h); } };
-  const home = (x, y, more) => { let best = null, d0 = more, m0 = 0; for (const h of cells.get(Math.floor(x / 8) * 4096 + Math.floor(y / 8)) || []) { const d = away(h.r, x, y); if (d > d0 || (d === d0 && !best)) continue; const m = Math.hypot(h.r.x - x, h.r.y - y); if (d < d0 || m < m0) { d0 = d; m0 = m; best = h; } } return best; };
+  // (the nearest; on a wall two houses share the one that covers more of it, then the one whose middle is nearer)
+  const share = (r, b) => { let n = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (away(r, b.x0 + (b.x1 - b.x0) * i / 2, b.y0 + (b.y1 - b.y0) * j / 2) < 0.3) n++; return n; };
+  const home = (x, y, more, b) => { let best = null, d0 = more, m0 = 0; for (const h of cells.get(Math.floor(x / 8) * 4096 + Math.floor(y / 8)) || []) { const d = away(h.r, x, y); if (d > d0 + 0.05 || d > more || (d === d0 && !best)) continue; const m = Math.hypot(h.r.x - x, h.r.y - y) - 100 * share(h.r, b); if (!best || d < d0 - 0.05 || m < m0) { d0 = Math.min(d, best ? d0 : d); m0 = m; best = h; } } return best; };
   const walls = (b) => b.r.walls > 0.6 && b.z1 - b.z0 >= TALL && Math.min(b.r.w, b.r.d) >= SIDE, area = (b) => b.r.w * b.r.d;
   big.sort((a, b) => a.z0 - b.z0 || area(b) - area(a));
-  for (const b of big) if (walls(b)) { const h = home(b.r.x, b.r.y, 1e-6); if (h) h.b.push(b); else add(b.r, [b], true); b.in = true; }
-  for (const b of big.filter((b) => !b.in).sort((a, b) => area(b) - area(a))) { const h = home(b.r.x, b.r.y, 1); if (h) h.b.push(b); else add(b.r, [b], false); }
+  for (const b of big) if (walls(b)) { const h = home(b.r.x, b.r.y, 1e-6, b); if (h) h.b.push(b); else add(b.r, [b], true); b.in = true; }
+  for (const b of big.filter((b) => !b.in).sort((a, b) => area(b) - area(a))) { const h = home(b.r.x, b.r.y, 1, b); if (h) h.b.push(b); else add(b.r, [b], false); }
   // 4. the small things: to the house they are on or beside; the others (a well, a cart, a cow) by themselves, those that
   // touch together
-  const loose = []; for (const b of small) { const h = home(b.x, b.y, BESIDE); if (h) h.b.push(b); else loose.push(b); }
+  const loose = []; for (const b of small) { const h = home(b.x, b.y, BESIDE, b); if (h) h.b.push(b); else loose.push(b); }
   while (loose.length) { const g = [loose.pop()]; for (let i = 0; i < g.length; i++) for (let j = loose.length - 1; j >= 0; j--) { const a = g[i], b = loose[j]; if (a.x0 - 0.2 < b.x1 && b.x0 - 0.2 < a.x1 && a.y0 - 0.2 < b.y1 && b.y0 - 0.2 < a.y1 && a.z0 - 0.3 < b.z1 && b.z0 - 0.3 < a.z1) { g.push(b); loose.splice(j, 1); } } houses.push({ r: null, b: g, walls: false }); }
   // 5. what reaches into a circle goes whole: walls and floors below a man's head; eaves over the edge may stay
   for (const h of houses) {
