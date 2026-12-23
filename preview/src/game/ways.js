@@ -217,9 +217,20 @@ export class Ways {
   }
   // the spot m metres before the goal on the way from `from` (frame 0): where a cut road goes on
   before(goal, from, m) {
-    const r = this.planNow(this.km(goal), this.km(from), true, Math.max(0.3, m / 1000 + 0.15)); if (!r || r.path.length < 2) return null; let left = m / 1000;
+    let r = null; const long = (p) => p.reduce((t, q, i) => t + (i ? Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0), 0) * 1000;
+    for (let h = Math.max(0.3, m / 1000 + 0.15), i = 0; i < 4; i++, h *= 2) { r = this.planNow(this.km(goal), this.km(from), true, h); if (!r || !r.more || long(r.path) >= m) break; }          // (its cut end never lies in a town: from the middle of a wide one it was cut to nothing, and he was set down on the goal)
+    if (r && r.loose) r = this.streets(this.km(goal), this.km(from), m) || r;          // (a line over the houses is no way)
+    if (!r || r.path.length < 2) return null; let left = m / 1000;
     for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1], d = Math.hypot(q.x - p.x, q.y - p.y); if (left > d) { left -= d; continue; } const k = d ? left / d : 0; return this.stand({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }); }
     return r.more || r.ok ? this.stand(r.end) : null;
+  }
+  // a way over the built town's own streets from a (km): to b, or when b is outside it to a spot that way, then to the
+  // sides (a long line comes from the map of the roads, and its cut end may lie in a house)
+  streets(a, b, m) {
+    const T = this.planner.tiles; if (!T || !this.onTile(a)) return null; const look = (p) => { const run = T.plan(a, p); let r; do r = run.next(); while (!r.done); return r.value && r.value.length > 1 ? { path: r.value, end: r.value[r.value.length - 1], ok: true } : null; };
+    const w = Math.atan2(b.y - a.y, b.x - a.x), d = Math.hypot(b.x - a.x, b.y - a.y); if (d < 1.5 && this.onTile(b)) { const r = look(b); if (r) return r; }
+    for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const p = { x: a.x + Math.cos(w + k * 0.785) * (m + 60) / 1000, y: a.y + Math.sin(w + k * 0.785) * (m + 60) / 1000 }, r = this.onTile(p) && look(p); if (r) return r; }
+    return null;
   }
   // a trunk, a hut, or a spot of `shun` ({ x, z, r }: where the test's player was held) between two spots?  Only for a
   // plan on the built tiles and for the test's player: whoever walks looks at the walls and steps round a trunk
