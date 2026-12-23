@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "town_roads-open",
+   "file": "test_town_roads.mjs",
+   "env": {
+    "TOWN_PARTS": "open"
+   }
+  }
+ ]
+}
