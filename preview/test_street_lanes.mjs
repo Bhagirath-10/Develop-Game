@@ -58,11 +58,13 @@ for (const town of byTown.values()) {
   };
   const here = (x, y) => mine.some((e) => x >= e.tile.x * 1000 && x < e.tile.x * 1000 + 1000 && y >= e.tile.y * 1000 && y < e.tile.y * 1000 + 1000), list = streets.filter((q) => [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]].every(([a, b]) => here(q.x + a, q.y + b)));
   // each side street from the main street, coming from the north and from the south, and out of it to both: by its own mouth
-  const mouths = [], [w0, e0, ys] = (() => { let a = null; const y = []; for (const e of mine) for (const S of M.streetsOf(e.place)) if (Math.abs(e.tile.x * 1000 + (S.w + S.e) / 2 - town.x) < 3) { a = [e.tile.x * 1000 + S.w, e.tile.x * 1000 + S.e]; for (const q of S.ys) if (!y.some((v) => Math.abs(v - q - e.tile.y * 1000) < 1)) y.push(q + e.tile.y * 1000); } return a ? [...a, y.sort((p, q) => p - q)] : [0, 0, []]; })();
+  const mouths = [], [w0, e0, ys] = (() => { let a = null; const y = []; for (const e of mine) for (const S of M.streetsOf(e.place)) if (Math.abs(e.tile.x * 1000 + (S.w + S.e) / 2 - town.x) < 3) { a = [Math.max(a ? a[0] : -1e9, e.tile.x * 1000 + S.w), Math.min(a ? a[1] : 1e9, e.tile.x * 1000 + S.e)]; for (const q of S.ys) if (!y.some((v) => Math.abs(v - q - e.tile.y * 1000) < 1)) y.push(q + e.tile.y * 1000); } return a ? [...a, y.sort((p, q) => p - q)] : [0, 0, []]; })();
   for (const y of ys) for (const [x, h] of [[w0, 24], [e0, 8]]) {
     const o = h === 8 ? 1 : -1; if (!here(x + o * 20, y - 30) || !here(x + o * 20, y + 30) || !streets.some((q) => Math.abs(q.y - y) < 1 && (q.x - x) * o > 0 && (q.x - x) * o < 40)) continue;
     const box = [Math.min(town.x - 9, x + o * 16), y - 30, Math.max(town.x + 9, x + o * 16), y + 30], mid = town.x, no = [];
     for (const [name, s, a] of [['north', 22, 16], ['south', -22, 0]]) { if (!go([-3, 0, 3].map((d) => [mid + d, y + s, a]), 1, 0.5, box).there(x + o * 12, y, h, 1.5)) no.push('in from the ' + name); if (!go([-1, 0, 1].map((d) => [x + o * 12, y + d, (h + 16) % 32]), 1, 0.5, box).there(mid, y + s, (a + 16) % 32, 4)) no.push('out to the ' + name); }
+    // (and the lane itself, 4 m wide, from the main street's middle into the side street: nothing with a body stands in it)
+    for (const e of mine) for (const t of e.place.life || []) { const r = t.type === 'prop' ? M.PROP_R[t.id] : /^(cow|bullock|horse)$/.test(t.id) ? 0.8 : 0, u = (e.tile.x * 1000 + t.pos[0] - mid) * o, v = Math.abs(e.tile.y * 1000 + t.pos[1] - y); if (r && u > 0 && u < Math.abs(x - mid) + 12 && v < 2 + r * 0.7) no.push(`${t.id} in the lane`); }
     mouths.push({ at: [Math.round(x), Math.round(y)], no });
   }
   const bad = mouths.filter((m) => m.no.length); check(`${town.id}: from the main street into each side street and out of it, without a way round`, !mouths.length || !bad.length, { mouths: mouths.length, not: bad.length, first: bad.slice(0, 20) });

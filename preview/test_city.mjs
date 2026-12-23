@@ -2,7 +2,7 @@
 // the phone's two picture sizes and on a desktop.  A watch runs in the page at every frame and sees what a player would:
 //   nobody appears or vanishes in the picture (unless the picture itself is new), nobody stands in a house, a prop, a tree
 //   or another person, nobody walks on the spot, no two who look alike stand near each other
-//   CITY_PARTS=look,market,lane,gate,night,horse,fear,scene,cost node preview/test_city.mjs       (after: npm run build)
+//   CITY_PARTS=look,market,lane,gate,night,horse,fear,scene,sit,cost node preview/test_city.mjs       (after: npm run build)
 // Writes preview/out/city/<part>.json and pictures; exits with 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,13 +10,13 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { unlike, TWINS } from './src/game/city_rules.js';
-import { knownParts } from './part_names.mjs'; knownParts('CITY_PARTS', ['look', 'market', 'lane', 'gate', 'night', 'horse', 'fear', 'scene', 'cost']);
+import { knownParts } from './part_names.mjs'; knownParts('CITY_PARTS', ['look', 'market', 'lane', 'gate', 'night', 'horse', 'fear', 'scene', 'sit', 'cost']);
 
 const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'city'); fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.CITY_PARTS || 'look,market,lane,gate,night,horse,fear,scene,cost').split(',');
+const PARTS = (process.env.CITY_PARTS || 'look,market,lane,gate,night,horse,fear,scene,sit,cost').split(',');
 const [W, H] = (process.env.CITY_SIZE || '640x360').split('x').map(Number); const PHONE = process.env.CITY_Q !== 'desktop'; const TAG = process.env.CITY_TAG || `${PHONE ? '' : 'desktop_'}${W}`;
 const report = { parts: PARTS, checks: [], errors: [], numbers: {} }; let failed = false;
 const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 700) : ''}`); };
@@ -102,9 +102,9 @@ try {
       const sat = await E(() => {
         const C = window.__preview.game._game.city, W = C.world, two = []; const cot = (p) => { for (const e of W.tiles.values()) { const l = (e.place.life || []).find((q) => q.id === p.id && Math.hypot(q.pos[0] + e.tile.x * 1000 - p.ex, q.pos[1] + e.tile.y * 1000 - p.ey) < 0.1); if (l) return { e, l }; } return null; };
         const at = (p) => Math.hypot(p.x - C.wx(C.state.pos), p.y - C.wy(C.state.pos)), posts = C.posts.filter((p) => p.seat && !p.taken && !p.bad && cot(p) && at(p) < 60).sort((a, b) => at(a) - at(b)), folk = C.live.filter((n) => !n.mate && !n.tl.post && n.c.cls !== 'child');
-        for (let i = 0; i < 2 && posts[i] && folk[i]; i++) { const n = folk[i], p = posts[i]; n.tl.post = p; p.taken = n; C.stand(n); n.tl.timer = 600; two.push({ n, p, ...cot(p) }); } window.__sit = two; return { posts: posts.length, folk: folk.length, sitting: two.map((q) => [q.n.sitting, q.n.tl.mode, q.p.id]) };
+        for (let i = 0; i < 2 && posts[i] && folk[i]; i++) { const n = folk[i], p = posts[i]; n.tl.post = p; p.taken = n; C.stand(n); n.tl.timer = 600; two.push({ n, p, ...cot(p) }); } window.__sit = two; return { posts: posts.length, folk: folk.length, all: C.posts.filter((p) => p.seat).map((p) => [p.id, p.kind, !!p.taken, !!p.bad, Math.round(at(p)), !!cot(p)]).slice(0, 12), sitting: two.map((q) => [q.n.sitting, q.n.tl.mode, q.p.id]) };
       }); await frames(8); await shot('sit_1');
-      await E(() => { const q = window.__sit[0]; q.y = q.n.rig.root.position.y; if (q) q.e.place.life = q.e.place.life.filter((l) => l !== q.l); }); await frames(20); await shot('sit_2');
+      await E(() => { const q = window.__sit[0]; if (q) q.e.place.life = q.e.place.life.filter((l) => l !== q.l); }); await frames(20); await shot('sit_2');
       const now = await E(() => window.__sit.map((q) => ({ sits: q.n.sitting, mode: q.n.tl.mode, onIt: q.n.tl.post === q.p, live: q.n.inUse, root: +q.n.rig.root.position.y.toFixed(2) })));
       check('sit: two sit on their cots', sat.sitting.length === 2 && sat.sitting.every((q) => q[0] && q[1] === 'post'), sat); check('sit: his cot goes and he stands up; the other one stays seated', now.length === 2 && !now[0].sits && !now[0].onIt && now[0].mode !== 'post' && now[1].sits && now[1].onIt, now);
     } else {
