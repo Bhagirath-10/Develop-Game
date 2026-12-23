@@ -80,7 +80,7 @@ export class Market {
   // still people at most (the slow steps of the phone tier: fewer), full ones in their place, triangles
   most() { return this.phone ? [110, 96, 48][this.step] ?? 96 : 110; }
   fulls() { return this.phone ? [3, 2, 1][this.step] ?? 2 : 4; }
-  budget() { return this.phone ? [11200, 11200, 8000][this.step] ?? 11200 : 60000; }
+  budget() { return this.phone ? [10800, 10800, 8000][this.step] ?? 10800 : 60000; }
   // is there a market round him that these people serve?
   live() { return this.on && this.S && this.S.mesh && this.kits.size > 0 && this.sites.size > 0; }
   open() { return !R.isNight(this.C.hour()) && !/night/i.test(this.C.c.timeName ? this.C.c.timeName() || '' : ''); }
@@ -313,8 +313,8 @@ export class Market {
   }
   lod(o, x_, x, y, d, r, k) {
     // (in the picture: a little before he is in it, and out of the list only when he is well out of it)
-    // (below 0.5 the steps stay where they are and the farthest people are left out: fewer of them, never torn clothes)
-    const C = this.C, far = o.role && k < 0.5 ? 172 * k : 86; k = Math.max(0.5, k); if (this.phone && d > (x_.lod < 0 ? far : far + 4)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
+    // (below 0.5 the farthest people are left out, and the steps come no nearer than 0.38: fewer of them, never torn clothes)
+    const C = this.C, far = o.role && k < 0.5 ? 172 * k : 86; k = Math.max(0.38, k); if (this.phone && d > (x_.lod < 0 ? far : far + 4)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
     _s.center.set(x - C.ox, C.state.pos.y + 0.8, C.oy - y); _s.radius = r + 0.9; if (!_f.intersectsSphere(_s)) { if (x_.lod < 0) { o.seen = false; return; } _s.radius = r + 4; if (!_f.intersectsSphere(_s)) { this.out.push(o); return; } }
     o.seen = true; let l = 0; for (let i = 0; i < 3; i++) if (d > LOD[i] * k * (x_.lod >= 0 && x_.lod <= i ? 1.07 : 0.95)) l = i + 1; if (this.step === 2 && l === 0) l = 1; this.S.set(x_, l);
   }
