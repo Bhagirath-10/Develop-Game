@@ -20,6 +20,9 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.ends
       Object.values(o).forEach(go); }; go(st);
   }
 }
+// where a mission wants him unseen in a room, and somebody stands in there who must not see him
+const hide = []; for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) { const m = read('missions/' + f);
+  for (const st of m.stages || []) for (const o of st.objectives || []) if (o.type === 'reach_unseen' && used.has(o.location)) for (const w of (o.params && o.params.watchers) || []) { const u = used.get(o.location).find((x) => x.m === m.id && x.what === w && x.npc); if (u) hide.push({ m: m.id, st: st.id, at: o.location, R: o.radius_m || 3, s: o.params.detect_meter_s || 1.5, goes: !!o.params.comes_and_goes, u }); } }
 async function look(cut) {
   const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10']); if (!tiles) return null;
   const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));
@@ -33,7 +36,7 @@ async function look(cut) {
   const s = Object.create(M.MissionWorld.prototype); Object.assign(s, { g, cuts: [], rawPlace: (id) => spot.get(id) || null }); g.sys = s; const W = (s.ways = new M.Ways(g)), P = (g.places = new M.ScenePlaces(g));
   const run = (it) => { let v; do v = it.next(); while (!v.done); return v.value; }, home = { x: 8.7, y: 9.28 };
   run(W.planner.tiles.nav.plan({ x: 8.7, y: 9.28 }, { x: 9.3, y: 9.28 }));          // (the town's walk grid, made before a room is there)
-  const bad = [], stats = []; let things = 0, crowds = 0;
+  const bad = [], stats = [], hidden = []; let things = 0, crowds = 0;
   for (const l of rooms) {
     const at = spot.get(l.id), o = g.onGround(g.kmToF0(at)); g.state.pos.copy(o); P.t = 0; P.real = 0; for (let i = 0; i < 3; i++) { P.at = null; P.tick(1); } const L = P.live.get(l.id); if (!L) { bad.push([l.id, 'not built']); continue; }
     const plan = PLANS[l.set], a = L.group.rotation.y, c = Math.cos(a), n = Math.sin(a), at2 = (x, z) => V(o.x + x * c + z * n, o.y, o.z + z * c - x * n), dx = (plan.door && plan.door.x) || 0, D = plan.d / 2;
@@ -56,6 +59,17 @@ async function look(cut) {
       for (let i = 0; i + 1 < pts.length; i++) { const A = g.kmToF0(pts[i]), B = g.kmToF0(pts[i + 1]), m = Math.ceil(A.distanceTo(B) / 0.1) || 1; len += A.distanceTo(B); if (Math.min(A.distanceTo(o), B.distanceTo(o), A.clone().add(B).multiplyScalar(0.5).distanceTo(o)) < 200) for (let k = 0; k <= m && !hit; k++) { const v = A.clone().lerp(B, k / m); if (v.distanceTo(o) < R && solid(g.sceneOf(v), 0.15)) hit = [+(v.x - o.x).toFixed(1), +(v.z - o.z).toFixed(1)]; } }
       const off = Math.hypot(e.x - q.x, e.y - q.y) * 1000; if (hit || off > 1.5) bad.push([l.id, p === mid ? 'way out' : 'way in', hit ? 'through a wall at' : 'ends away from it', ...(hit || [Math.round(off)])]); res.push(Math.round(len));
     }
+    // unseen: from a spot nobody in there sees (a wall, the door post) to the goal's ring at a run, before the eye over the watcher is full.
+    // He turns to whoever comes within 7 m of him in the open; further off he looks round and can be waited for (game.js watcherSees, postGuards)
+    for (const h of hide.filter((x) => x.at === l.id)) {
+      g.slots.set(l.id, { prince: 0, other: h.u.k }); const w = g.slotFor({ location: l.id, model: h.u.model }), eye = g.sceneOf(w).add(V(0, 1.5, 0)), memo = new Map();
+      const seenAt = (i, j) => { const k = key(i, j); if (!memo.has(k)) { const v = V(o.x + i * S, o.y, o.z + j * S), q = g.sceneOf(v).add(V(0, 1.2, 0)); memo.set(k, Math.hypot(v.x - w.x, v.z - w.z) < 7.5 && g.lineOfSight(eye, q)); } return memo.get(k); };
+      // the shortest way in sight, from the ring outward to the first spot out of his sight that is outside the room
+      const best = new Map(), B = [[]]; for (const k of seen) { const i = Math.round(k / 4096), j = k - i * 4096; if (Math.hypot(i, j) * S < h.R * 0.9 && Math.hypot(i, j) * S > h.R * 0.9 - 0.3) { best.set(k, 0); B[0].push([i, j]); } }
+      let got = null; for (let c = 0; c < B.length && got === null; c++) for (let q = 0; q < (B[c] || []).length; q++) { const [i, j] = B[c][q]; if (best.get(key(i, j)) < c) continue; if (!seenAt(i, j) && !inside(V(o.x + i * S, 0, o.z + j * S))) { got = c * S; break; }
+        for (const [a1, b1] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a1, v = j + b1, k = key(u, v); if (!seen.has(k)) continue; const e = c + (seenAt(u, v) ? 1 : 0); if (best.has(k) && best.get(k) <= e) continue; best.set(k, e); (B[e] || (B[e] = [])).push([u, v]); } }
+      const may = 3.6 * h.s * 0.92; hidden.push([h.m, h.st, l.id, `${got === null ? 'no way' : got.toFixed(1) + ' m'} in his sight`, `${may.toFixed(1)} m may be`]); if (!h.goes && (got === null || got > may)) bad.push([l.id, `${h.m}/${h.st}`, 'no cover near enough', got, +may.toFixed(1)]);
+    }
     // no horse and no team is ever put into the room: whoever is put on one in there (the middle, the corners) comes to it before the door,
     // where the car and its two horses (2 m wide, from 1.6 m behind to 4 m before) have room, and 8 m to drive off
     { let ahead = 0; for (const [x, z] of [[0, 0], [plan.w / 2 - 0.6, D - 0.6], [0.6 - plan.w / 2, 0.6 - D], [plan.w / 2 - 0.6, 0.6 - D], [0.6 - plan.w / 2, D - 0.6]]) {
@@ -71,14 +85,14 @@ async function look(cut) {
     const Z = M.SETS[l.set], at = spot.get(l.id); g.state.pos.copy(g.onGround(g.kmToF0(at))); P.drop(l.id); P.build(l, Z, at, l.set === 'race_stand' ? 'race' : l.set === 'arena' ? 'show' : 'on'); const L = P.live.get(l.id); if (!L) continue;
     try { L.T.seats = []; Z.people(L.T, L.state, g); crowds++; } catch (e) { bad.push([l.id, 'its onlookers', String(e).slice(0, 120)]); } P.drop(l.id);
   }
-  return { bad, stats, things, crowds };
+  return { bad, stats, things, crowds, hidden };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 const r = await look(null);
 if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
-  for (const s of r.stats) console.log('  ', s.join(' ')); for (const b of r.bad) console.log('  ', JSON.stringify(b));
-  say('all that the missions put into the rooms is reached from the door, and the ways lead in and out by it', !r.bad.length && r.things > (only.length ? 0 : 100), { rooms: rooms.length, things: r.things, crowds: r.crowds, bad: r.bad.length });
+  for (const s of r.stats) console.log('  ', s.join(' ')); for (const h of r.hidden) console.log('  ', h.join(' ')); for (const b of r.bad) console.log('  ', JSON.stringify(b));
+  say('all that the missions put into the rooms is reached from the door, the ways lead in and out by it, and who must not be seen has cover', !r.bad.length && r.things > (only.length ? 0 : 100), { rooms: rooms.length, things: r.things, crowds: r.crowds, unseen: r.hidden.length, bad: r.bad.length });
   if (process.env.PROVE !== '0' && !only.length) { const b = await look([['game/nav.js', 'if (!r.tile) continue;', 'continue;']]); say('without the rooms in the walk grid the check fails', b.bad.length > r.bad.length, b.bad.slice(0, 4)); }
 }
 void kin; console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
