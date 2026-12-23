@@ -461,6 +461,10 @@ function placePeople(npcRigs, others, startPos, startYaw) {
 async function loadRest(rest, others, startPos, startYaw) {
   const t0 = performance.now();
   const restDrawn = warmer.drawRest();       // (first draws of what the first picture did not show)
+  // the people of the running scene first: the walker's people and the props start to come once those have their bodies
+  // (twelve bodies read at once kept the one he is to meet waiting; at most 12 s, for a body that does not come)
+  while (game && performance.now() - t0 < 12000 && [...game.npcs.values()].some((n) => !n.loaded && !n.gone)) await nextFrame();
+  mark('scene_people');
   const npcP = Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours).catch((e) => { errors.push(`character ${c.id}: ${e.message || e}`); return null; })));
   world.startLife(OPT);
   // each part's shaders and pictures are made before it is put into the world (a frame drawn in between would make
