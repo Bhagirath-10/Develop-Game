@@ -125,6 +125,38 @@ async function run(name, opts) {
   check('Retry after it: the mission again, prana full', ins.every((x) => x.retry && x.retry.hp >= 100 && !x.retry.fail && x.retry.state === 'stage'), ins.map((x) => x.retry));
   check('on a horse in the mission when he fell', ins.some((x) => x.how === 'horse' && x.up && x.up.riding), ins.find((x) => x.how === 'horse'));
   };
+  // the tempo: game seconds from a fight's start (foes 5 m off, already seen) to the first blow started, the hero
+  // standing still, holding his guard, or striking; one foe and three (Normal)
+  const partTempo = async () => {
+    step('tempo');
+    await home();
+    const res = [];
+    for (const n of [1, 3]) for (const how of ['stand', 'block', 'strike']) {
+      const r = await E(async ([n, how]) => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics;
+        for (const x of [...g.npcs.values()]) if (x.tac || /^test_/.test(x.localId || '')) g.despawnNpc(x.id);
+        g.sys.heroHp = 100; h.melee.setBlock(false); tc.firstWindup = {};
+        const ids = []; for (let i = 0; i < n; i++) ids.push(tc.testSpawn(['soldier', 'bandit', 'soldier'][i], 5, (i - 1) * 0.6, 'test_tempo_' + n + how));
+        const men = ids.map((id) => g.npcs.get(id));
+        for (let k = 0; k < 1200 && !men.every((m) => m.loaded); k++) await new Promise((r) => setTimeout(r, 50));
+        const t0 = g.simT; let first = null, k = 0;
+        while (g.simT - t0 < 15 && first === null) {
+          if (how === 'block') { h.melee.setBlock(true); h.melee.blockT0 = performance.now() / 1000 - 1; }
+          if (how === 'strike' && !h.melee.attack && (k++ % 6) === 0) { const f = men.filter((m) => !m.down).sort((a, b) => a.tac && b.tac ? a.tac.d - b.tac.d : 0)[0]; if (f) { const p = g.sceneOf(f.pos); h.state.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); } h.melee.light(); }
+          g.sys.heroHp = 100; g.step(0.05); await new Promise((r) => setTimeout(r, 5));
+          const ts = ids.map((id) => tc.firstWindup[id]).filter((x) => x != null); if (ts.length) first = Math.min(...ts) - t0;
+        }
+        h.melee.setBlock(false);
+        const out = { n, how, first: first === null ? null : Math.round(first * 10) / 10, states: men.map((m) => m.tac && m.tac.state) };
+        for (const id of ids) g.despawnNpc(id); return out;
+      }, [n, how]);
+      res.push(r);
+    }
+    console.log('  tempo ' + JSON.stringify(res));
+    check('the tempo: a foe starts a blow within 4 game seconds of a fight (1 or 3 foes; the hero standing, guarding, striking)', res.every((r) => r.first !== null && r.first <= 4), res);
+  };
+  if (process.env.COMBAT_PART === 'tempo') { await partTempo(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+
   // COMBAT_PART=down: only that part (a quick look on a slow machine)
   if (process.env.COMBAT_PART === 'down') { await partDown(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 
@@ -509,6 +541,7 @@ async function run(name, opts) {
     await clear();
   }
 
+  await partTempo();
   await partDown();
 
   R.time = Math.round((Date.now() - t0) / 1000);

@@ -410,6 +410,7 @@ export class Tactics {
   }
   windup(n, maybeHeavy = true) {
     const T = n.tac, K = T.K, D = this.D; this.lastBlowT = now();
+    this.firstWindup = this.firstWindup || {}; if (!this.firstWindup[n.id]) this.firstWindup[n.id] = this.g.simT;      // (test_combat: the tempo)
     T.state = 'windup'; T.heavy = maybeHeavy && K.heavy > 0 && Math.random() < K.pHeavy;
     T.combo = T.heavy ? 1 : Math.round(rnd(K.combo[0], K.combo[1] + (D.combo ? 0.49 : -0.49)));
     T.combo = Math.max(1, T.combo);
