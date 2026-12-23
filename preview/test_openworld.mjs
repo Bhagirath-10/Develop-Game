@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Carry, MissionRunner, Bus, Campaign } = mod;
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Carry, MissionRunner, Bus, Campaign } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -123,6 +123,11 @@ const horses = (h) => h.scene.children.length;
     const h = { weapons: w, said: [], say(k) { this.said.push(k); }, mount: {}, moves: {}, carry: {}, melee: {}, bow: {} }, t = { h, g: {}, log: [], calmT: 0, noKill: () => false }, run = (near, any, s) => { for (let i = 0; i < s * 10; i++) Tactics.prototype.autoDraw.call(t, near, any, 0.1); };
     run(true, false, 20); check('a fight with the watch: the sword comes out once and stays out', w.drawn && h.said.length === 1, h.said);
     run(false, false, 6); check('the fight is over: it is put away', !w.drawn && h.said.length === 2, h.said); }
+  // a group shown by one body: the two men put beside it fight, and so does the body itself (it stands for all the others), but not what is only to be scared off or has its own task
+  { const run = (task, params) => { const body = { npcId: 'npc_a', pos: new THREE.Vector3(9, 0, 0), task }, npcs = new Map(); const g = { npcs, sys: { defeatEntities: () => [body], isProp: () => false, moveThing() {} }, heroF0: () => new THREE.Vector3(), spawnNpc: (r) => { npcs.set(r.entityId, {}); return r.entityId; }, onGround: (v) => v, free: (v) => v };
+      Twists.prototype.reinforce.call({ g }, { id: 'o', target: 'npc_a', count: 12, params }); return [body.task, npcs.size]; };
+    const r = { plain: run(null), flees: run('flee'), scared: run(null, { scare_only: true }) };
+    check('twelve foes shown by one body: that body fights too, not only the two beside it; one that flees or is only to be scared off does not', r.plain[0] === 'fight_player' && r.plain[1] === 2 && r.flees[0] === 'flee' && r.scared[0] === null, r); }
   // the next man of a group beside a wall: the free place on that side lies 4 m from the hero, he comes from the other
   { const at = (x, z) => new THREE.Vector3(x, 0, z), hero = at(0, 0), n = { pos: at(0, 2) }, me = { g: { free: (q) => (q.x < 0 ? q.clone().setLength(4) : q) } }; let near = 99;
     for (let i = 0; i < 300; i++) near = Math.min(near, Tactics.prototype.nextAt.call(me, n, hero).length()); check('beside a wall the next man of a group still comes in from 6 m or more', near >= 6, near); }

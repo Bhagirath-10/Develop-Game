@@ -37,6 +37,9 @@ export class Twists {
   reinforce(d) {
     const g = this.g, sys = g.sys; const bodies = sys.defeatEntities(d).filter((x) => !sys.isProp(x) && !x.gone);
     const first = bodies[0]; if (!first || !d.target) return;
+    // the group's own body fights as well when its file gave it no task (it stands for all the men but the two beside it: in
+    // twelve against one those two fell, and the ten others stood there and let themselves be struck); not what is only to be scared off
+    if (!P(d, 'scare_only')) for (const x of bodies) if (!x.task && !x.down && !x.dead && !x.animal) x.task = 'fight_player';
     const want = Math.min((d.count || 1) - bodies.length, 2); if (want <= 0) return;      // (three in sight; the rest come as each falls: tactics restand)
     const hero = g.heroF0(); const to = flat(first.pos).sub(flat(hero)); if (to.lengthSq() < 1e-4) to.set(0, 0, 1); to.normalize();
     const side = new THREE.Vector3(to.z, 0, -to.x);
