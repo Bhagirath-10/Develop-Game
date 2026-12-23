@@ -19,7 +19,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE,
 fs.mkdirSync(OUT, { recursive: true });
 const [VW, VH] = (process.env.SIZE || '800x360').split('x').map(Number), LIMIT = Number(process.env.PLAY_TIME_S || (process.env.CI ? 420 : 240)) * 1000, PICS = process.env.PICS !== '0';
 const plays = (process.env.PLAYS || '').split(/[;/]/).map((s) => s.trim()).filter(Boolean).map((s) => { const [id, choice, flags] = s.split(':'); return { id, choice: Number(choice || 0), flags: (flags || '').split(',').filter(Boolean).map((f) => f.split('=')) }; });
-if (!plays.length) { console.log('PASSED: no PLAYS given, nothing to do'); process.exit(0); }
+if (!plays.length) { console.log('FAILED: no PLAYS given, nothing was played (PLAYS=<mission>:<answer>[:flag=value,..]/<mission>:0)'); process.exit(1); }
+const unknown = plays.filter((p) => !fs.existsSync(path.join(HERE, '../game/missions', p.id + '.json'))).map((p) => p.id); if (unknown.length) { console.log(`FAILED: no such mission: ${unknown.join(', ')}`); process.exit(1); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const server = await serve(0), port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
