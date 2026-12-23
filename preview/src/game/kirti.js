@@ -104,6 +104,7 @@ export class KirtiTrack {
   // the kind of mount he is on now, or null
   mountNow() {
     const h = this.g.c && this.g.c.heroControls; const m = h && h.mount; if (!m) return null;
+    if (m.riding && m.horse && m.horse.elephant) return 'elephant';       // not his own horse (elephant.js)
     if (m.riding && m.horse) { const t = h.rides && h.rides.taken; return t && t.x === m.horse && t.kind !== 'cart' ? t.kind : 'own'; }
     if (m.driving && m.chariot) { const id = String(m.chariot.vehicleId || 'chariot'); return /cart|car$/.test(id) ? 'cart' : /boat|raft/.test(id) ? null : 'chariot'; }
     return null;
