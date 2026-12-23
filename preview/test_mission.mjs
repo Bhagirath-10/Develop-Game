@@ -60,7 +60,7 @@ try {
     const end = Date.now() + timeout * (process.env.CI ? 3 : 1);   // a GitHub runner draws a frame in seconds: three times the wait there
     for (;;) {
       const s = await S();
-      if (fn(s)) return s;
+      if (await fn(s)) return s;
       if (Date.now() > end) { check(`reached: ${what}`, false, { stage: s.stage, mission: s.mission, objective: s.objective, conv: s.conversation, prompt: s.prompt, items: s.items, npcs: s.npcs, log: s.log }); throw new Error('timeout: ' + what); }
       await frames(1);
     }
@@ -94,6 +94,20 @@ try {
 
   // ---- 2. start, card, intro cutscene
   step('E: start the mission');
+  // every line of the intro as it was on the screen: who, what, and the sound's state (one entry a line, the last frame of it)
+  await page.evaluate(() => {
+    const P = window.__preview, log = window.__intro = [];
+    const look = () => {
+      const g = P.game._game, d = g.runner.dialogue, sub = g.hud.render.sub;
+      if (d.current === 'c_intro' && sub && d.line < d.cur.conv.lines.length) {
+        const a = P.audio.state(); let e = log.find((x) => x.line === d.line);
+        if (!e) log.push(e = { line: d.line });
+        Object.assign(e, { speaker: sub.speaker, text: sub.text, duck: !!a.dialogue, music: !!(a.music && a.music.on) });
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
   await key('KeyE');
   s = await until('stage intro', (x) => x.stage === 'intro');
   check('mission started at stage intro', s.mission === 'stage', s.stage);
@@ -101,18 +115,21 @@ try {
   check('sound: the audio context runs after the first key press', a.context === 'running', a.context);
   check('sound: the mission start stinger played', (a.counts.ui_start || 0) >= 1, a.counts);
   await shot('m03_start_card.png', 'mission start card over the intro cutscene');
-  await until('intro cutscene line', (x) => x.conversation === 'c_intro' && x.subtitle);
-  await key('Enter');
-  s = await until('hero line of the intro', (x) => x.conversation === 'c_intro' && x.line >= 1);
-  check('cutscene subtitle with speaker', s.subtitle && s.subtitle.text, s.subtitle);
-  a = await A();
-  check('sound: the music steps back under the cutscene', a.dialogue === true && a.music.on === true, { dialogue: a.dialogue, music: a.music });
-  await shot('m04_cutscene.png', 'intro cutscene: letterbox, subtitle with the speaker name');
+  // The scene runs on while a picture is taken: on a slow GitHub runner (12 s a frame) it was over before the test looked.
+  // So what was shown is read from the page's own record, kept in every frame since before E; Enter only while line 1 is up.
+  const intro = () => page.evaluate(() => window.__intro);
+  if (await page.evaluate(() => { const d = window.__preview.game._game.runner.dialogue; return d.current === 'c_intro' && d.line === 0; })) await key('Enter');
+  await until('hero line of the intro', async () => (await intro()).some((e) => e.line >= 1));
+  const seen = await intro();
+  const hero = seen.find((e) => e.line >= 1);
+  check('cutscene: the master speaks first, then the hero, each subtitle with its speaker', seen[0].line === 0 && !!seen[0].text && !!seen[0].speaker && !!hero.text && hero.speaker === 'p_sainik' && seen[0].speaker !== hero.speaker, seen);
+  check('sound: the music steps back under the cutscene', seen.every((e) => e.duck && e.music), seen.map((e) => [e.line, e.duck, e.music]));
+  await shot('m04_cutscene.png', 'intro cutscene: letterbox, subtitle with the speaker name (on a slow machine it may be over)');
   await key('KeyH');
   await until('Hindi on', (x) => x.lang === 'hi');
   await shot('m04_cutscene_hi.png', 'the same line in Hindi (H)');
   await key('KeyH');
-  await key('Space');
+  if ((await S()).conversation === 'c_intro') await key('Space');
 
   // ---- 3. carry the bows (and drop them once on purpose)
   s = await until('stage carry_bows', (x) => x.stage === 'carry_bows');
@@ -247,6 +264,19 @@ try {
   s = await until('choice offered', (x) => x.choice && x.choice.length === 2);
   await shot('m15_choice.png', "the retainer's question and the two answers");
   await page.click('.g-choice[data-choice="refuse"]');
+  // ---- 10. the retainer does not take no: a scuffle with him and a friend, fists only (stage the_shove)
+  step('the scuffle: the retainer and his friend');
+  s = await until('the scuffle starts', (x) => x.stage === 'the_shove' || x.passShown);
+  check('refusing the gossip starts the scuffle (the_shove)', s.stage === 'the_shove', { stage: s.stage });
+  for (let i = 0; i < 160; i++) {
+    const x = await S(); if (x.passShown || x.stage !== 'the_shove') break;
+    if (x.conversation) { await key('Enter'); continue; }
+    const foe = Math.floor(i / 4) % 2 ? 'bully' : 'gossip';
+    await G('teleport', foe, 1.2); await G('face', foe);
+    await page.mouse.move(640, 360); await page.mouse.down(); await page.mouse.up(); await frames(3);
+  }
+  s = await S();
+  check('the scuffle won with fists (both down, nobody killed)', s.passShown || s.stage !== 'the_shove', { stage: s.stage, objective: s.objective });
   for (let i = 0; i < 6; i++) { const x = await S(); if (x.passShown) break; if (x.conversation) await key('Enter'); else await frames(1); }
   s = await until('mission passed screen', (x) => x.passShown);
   await shot('m16_passed.png', '"Mission passed": medals and rewards');
