@@ -5,13 +5,15 @@
 //           made at run time (src/land, doc 04 C9)
 //   models  every character file: skinned, the clips the game plays, face and eyes with their pictures, his height
 //   arms    no skin through a blouse with the arms hanging down (every file, from eight sides, without a browser)
+//   riders  a man and a woman on a horse, near and some metres off, from the side and behind: the cloth over both thighs
+//           and down the sides, one hem, no tears, nothing in the horse (test_rider.mjs)
 //   sheet   (only when asked for) pictures: everybody from the front, from behind and seated, and the animals
 //   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
 //           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
 //   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
 //           his age and sex, never a king and never nothing, and gets his own out of sight; draws, triangles, memory
 //           and the time a body takes
-// node preview/test_cast.mjs      Env: CAST_PARTS=data,models,arms,page,phone   CAST_PAGE=1/3 (a share of the pictures)
+// node preview/test_cast.mjs      Env: CAST_PARTS=data,models,arms,riders,page,phone   CAST_PAGE=1/3 (a share of the pictures)
 // Writes preview/out/cast/report.json and pictures; exits with 1 on a failure.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +27,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(H
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
 const SITE = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.join(HERE, 'site');
 const ONLY = (process.env.CAST_ONLY || '').split(',').filter(Boolean);      // (CAST_ONLY=kripa,bhima: these alone are looked at)
-const PARTS = (process.env.CAST_PARTS || 'data,models,arms,page,phone').split(',');
+const PARTS = (process.env.CAST_PARTS || 'data,models,arms,riders,page,phone').split(',');
 const SLOW = process.env.CI ? 3 : 1;
 const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const report = { started: new Date().toISOString(), checks: [], shots: [] };
@@ -152,6 +154,15 @@ if (PARTS.includes('arms')) {
   report.arms = rows; const bl = rows.filter((x) => x.wears), over = (p, mm) => rows.filter((x) => x[p] > mm).sort((x, y) => y[p] - x[p]);
   check(`arms hanging down, walking and talking, no skin comes through a blouse (${bl.length} blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)`, bl.length > (ONLY.length ? 0 : 20 / of) && !bl.some((x) => x.blouse >= 400) && !rows.some((x) => x.none), { over: over('blouse', 399).map((x) => [x.id, x.blouse, x.worst]), no_clip: rows.filter((x) => x.none).map((x) => [x.id, x.none]) });
   console.log('  legs through the skirt or dhoti (mm2, the largest spot): ' + JSON.stringify(over('skirt', 199).map((x) => [x.id, x.skirt, x.worst])).slice(0, 6000));
+}
+
+if (PARTS.includes('riders')) {
+  step('riders');
+  const who = (ONLY.length ? ONLY : ['p_sainik', 'p_vasanti']).filter((x) => manifest.characters.some((c) => c.id === x)).slice(0, 2);
+  const r = spawnSync(process.execPath, [path.join(HERE, 'test_rider.mjs')], { env: { ...process.env, RIDERS: who.join(','), Q: 'phone', VIEWS: 'left,back', AFTER: '1' }, encoding: 'utf8', timeout: 900000, maxBuffer: 1 << 26 });
+  const bad = (r.stdout || '').split('\n').filter((l) => /^(FAIL|PAGE ERROR)/.test(l)); console.log((r.stdout || '').split('\n').filter((l) => /tears|aiming|no cloth in/.test(l)).join('\n'));
+  check(`on a horse the cloth lies over both thighs and hangs at the sides, without tears (${who.join(', ')}; near, far off, aiming a bow)`, who.length > 0 && r.status === 0 && !bad.length, bad.slice(0, 8).join(' | ') || (r.status === 0 ? undefined : (r.stderr || '').slice(-400)));
+  const D = path.join(HERE, 'out', 'rider'); for (const f of fs.existsSync(D) ? fs.readdirSync(D) : []) if (/\.jpg$/.test(f) && who.some((w) => f.startsWith(w))) { fs.copyFileSync(path.join(D, f), path.join(OUT, 'rider_' + f)); report.shots.push({ file: path.join('out', 'cast', 'rider_' + f), note: 'on a horse' }); }
 }
 
 let playwright = null, browser = null;

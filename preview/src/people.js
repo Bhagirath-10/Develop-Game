@@ -208,6 +208,24 @@ function keepCorners(g, idx) {
   g.setIndex(new THREE.BufferAttribute(from.length > 65535 ? out : new Uint16Array(out), 1));
 }
 const FAR_MOST = 7000;
+// The clothes are made with a thickness: an outside and a lining a few millimetres under it.  Thinned each by itself, the
+// two came through each other (a blouse in patches of light and dark, a shawl in shreds).  The far body has the outside
+// only: a triangle that looks toward the bone it hangs on is lining.
+const LINED = /^(choli|kavacha|uttariya|dhoti|sari|sash|antariya|lungi)/i;
+function noLining(o, idx) {
+  const g = o.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, B = o.skeleton.bones, inv = o.skeleton.boneInverses, m = new THREE.Matrix4();
+  const at = inv.map((q) => new THREE.Vector3().setFromMatrixPosition(m.copy(q).invert())), nameOf = (b) => (b.userData && b.userData.name) || b.name;
+  const pair = (n) => B.findIndex((b) => nameOf(b) === n), hips = pair('DEF-spine'), low = hips < 0 ? null : at[hips].clone().setY(at[hips].y - 1.2);
+  const to = B.map((b, i) => { if (/^skirt|^DEF-(thigh|shin|pelvis)/.test(nameOf(b)) && low) return low; const c = b.children.map((x) => B.indexOf(x)).find((k) => k >= 0); return c === undefined ? at[i] : at[c]; });
+  const from = B.map((b, i) => (to[i] === low && low ? at[hips] : at[i])), seg = new THREE.Line3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), mid = new THREE.Vector3(), q = new THREE.Vector3();
+  const out = []; let bi = 0;
+  for (let t = 0; t < idx.length; t += 3) {
+    const i = idx[t]; a.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); b.fromBufferAttribute(P, idx[t + 1]).applyMatrix4(o.bindMatrix); c.fromBufferAttribute(P, idx[t + 2]).applyMatrix4(o.bindMatrix);
+    mid.copy(a).add(b).add(c).divideScalar(3); n.copy(b).sub(a).cross(c.sub(a)).normalize(); let w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); bi = I.getComponent(i, k); }
+    seg.set(from[bi], to[bi]).closestPointToPoint(mid, true, q); if (n.dot(mid.sub(q).normalize()) > -0.15) out.push(i, idx[t + 1], idx[t + 2]);
+  }
+  return out.length > idx.length * 0.35 && out.length < idx.length * 0.8 ? new Uint32Array(out) : idx;           // (a garment of one layer keeps all)
+}
 export async function farBody(root) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
@@ -234,7 +252,7 @@ export async function farBody(root) {
     const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
     if (!nor || !si || !sw) continue;
     const n = g.index.count;
-    let idx = new Uint32Array(g.index.array);
+    let idx = new Uint32Array(g.index.array); if (LINED.test(o.material.name || '')) idx = noLining(o, idx);
     if (n / 3 > 400) {
       const F = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
