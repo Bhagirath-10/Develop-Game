@@ -21,13 +21,14 @@ import { setClip } from '../people.js';
 import { MOVES, applyPose, scalePose, skipped } from './player/body.js';
 import { crowd } from '../render/crowd.js';
 import { TOWN_WORDS } from './townlife_words.js';
+import { inPicture } from './comings.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
 const WALK = 1.3, RUN = 3.9;                 // m/s
 const WATER_Y = 0.65;                        // river surface (tile_build.py)
-const BRAVE = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|drona|kripa|guard|soldier|retainer/;
-const ELDER = /bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master/;
+const BRAVE = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|drona|kripa|guard|soldier|retainer|chowki|smith/;
+const ELDER = /bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master|priest/;
 // what a person does at each kind of place: how far from its middle he stands, and how long (s)
 const SPOT = {
   dodge: { r: 0, stay: [4, 8] },
@@ -71,7 +72,7 @@ export class TownLife {
   hour() {
     if (this.hourSet !== null) return this.hourSet;
     const g = this.game; if (g && typeof g.hour === 'number') return g.hour;
-    return { morning: 7, noon: 11, afternoon: 15, evening: 18.5 }[this.c.timeName()] ?? 12;
+    return { morning: 7, noon: 11, afternoon: 15, evening: 18.5, night: 21.5 }[this.c.timeName()] ?? 12;
   }
   isNight() { const h = this.hour(); return h >= 20 || h < 5; }
 
@@ -135,7 +136,8 @@ export class TownLife {
           else if (s.timer <= 0) this.goBack(n);
           break;
         case 'inside':
-          if (!indoors && s.timer <= 0 && !planned) { planned = true; this.comeOut(n); }
+          // out again at his door, or where he went in once nobody looks there (doc 21 G2)
+          if (!indoors && s.timer <= 0 && !planned && (s.door || !this.seen(n.obj.position))) { planned = true; this.comeOut(n); }
           break;
         case 'afraid': case 'cower': case 'brave':
           if (s.danger) n.obj.rotation.y = turnTo(n.obj.rotation.y, yawTo(n.obj.position, s.danger), dt * 5);
@@ -157,7 +159,8 @@ export class TownLife {
       role: n.c && n.c.sex !== 'female' && BRAVE.test(n.c.id || '') ? 'brave' : ELDER.test((n.c && n.c.id) || '') ? 'elder' : 'common' };
     n.phase = 0; n.amount = 0;
     const brave = this.people().filter((x) => x.tl && x.tl.role === 'brave');
-    n.tl.keep = n.tl.role === 'brave' && brave.indexOf(n) < (crowd.on ? 1 : 2);
+    // (out at night: the town's watchman of townsfolk.js, else the first brave ones)
+    n.tl.keep = n.c && n.c.town ? n.c.town.work === 'spear_guard' : n.tl.role === 'brave' && brave.indexOf(n) < (crowd.on ? 1 : 2);
   }
 
   // ---------------------------------------------------------------- the places to go
@@ -327,6 +330,8 @@ export class TownLife {
     else if (s.why === 'home') { s.mode = 'inside'; n.away = true; n.obj.visible = false; n.moving = true; s.timer = rnd(2, 10); this.counts.home++; }
   }
   near(n, r) { return flatDist(n.obj.position, this.state.pos) < r; }
+  // where the player can see it (the camera's picture, within 80 m)
+  seen(p) { const w = _d.copy(p); const parent = this.people()[0] && this.people()[0].obj.parent; if (parent) parent.localToWorld(w); return inPicture(this.c.camera, w, 1, 80); }
 
   // ---------------------------------------------------------------- walking a path
   walk(n, dt) {
@@ -413,14 +418,16 @@ export class TownLife {
     if (best) { s.door = best.sp; this.setWalk(n, best.path, WALK * 1.1, 'home'); s.mode = 'indoors'; return; }
     // no door near: he goes in where he is, once the hero is not close by
     s.door = null;
-    if (this.near(n, 20)) { s.mode = 'stay'; s.timer = 30; s.retryAt = this.t + 8; n.moving = false; return; }
+    // (not where the player sees him, within 80 m: doc 21 G2)
+    if (this.seen(n.obj.position)) { s.mode = 'stay'; s.timer = 30; s.retryAt = this.t + 8; n.moving = false; return; }
     s.why = 'home'; this.arrive(n);
   }
   comeOut(n) {
     const s = n.tl; n.away = false; n.obj.visible = true; n.moving = true; this.counts.out++;
     s.mode = 'back'; const path = this.route(n.obj.position, s.home);
     if (path) this.setWalk(n, path, WALK, 'back');
-    else { n.obj.position.copy(s.home); this.rejoinHome(n); }
+    else if (!this.seen(n.obj.position) && !this.seen(s.home)) { n.obj.position.copy(s.home); this.rejoinHome(n); }
+    else { s.home.copy(n.obj.position); s.homeGroup = null; s.homeSit = false; this.rejoinHome(n); }       // no way home in sight: here is home
   }
 
   // ---------------------------------------------------------------- trouble
@@ -626,6 +633,7 @@ export class TownLife {
         return n.c.short;
       },
       talkingTo: () => { const h = T.hero; const m = h && h.social && h.social.menu; return m ? m.a.name() : null; },
+      seenAt: (i) => { const n = T.people()[i]; return n ? T.seen(n.obj.position) : null; },
       calmNow: () => { for (const n of T.people()) if (n.tl && n.tl.calmAt) n.tl.calmAt = T.t; },
       bus: () => !!T.bus,
     };

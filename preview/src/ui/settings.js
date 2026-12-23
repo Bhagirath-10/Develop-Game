@@ -1,6 +1,6 @@
 // Player settings (doc 11 C14, C15, C16; defaults from game/ui/ui.json settings_defaults), kept on this device in
 // localStorage (a private window or a blocked store just keeps them for the session) and applied at once.
-import { scopeKey } from './profiles.js';
+import { scopeKey, activeProfile } from './profiles.js';
 import { applyAccess } from './access.js';
 const KEY0 = 'rathayuga.settings.v1';
 const KEY = () => scopeKey(KEY0);               // the active player profile's settings (profiles.js)
@@ -9,6 +9,7 @@ const KEY = () => scopeKey(KEY0);               // the active player profile's s
 export const BASE = {
   language: 'en', subtitles: 'on', subtitle_size: 'M', subtitle_bg_opacity: 60, speaker_names: true,
   quality: 'auto', hud_scale: 100, camera_shake: 100, invert_look: false,
+  mount_camera: 'on',            // on a horse or a chariot the look swings back behind it: on | slow | off (player/view.js)
   touch_button_opacity: 60, touch_button_scale: 100, hud_mode: 'fade', guidance: 'path',
   master_volume: 80, music: true, music_volume: 70, sfx_volume: 80, ambience_volume: 80, difficulty: 'yoddha',
   show_perf: false,
@@ -16,9 +17,17 @@ export const BASE = {
   big_text: false, reduce_motion: false, color_marks: false, hold_to_toggle: false, aim_assist: 'high',
 };
 
+// A new player starts in English, also on a phone set to Hindi (the owner's decision of 13 December), and the first screen offers both
+// languages (profile_ui.js).  'phone' here: a Hindi phone starts in Hindi.  Who has played before keeps what is stored.
+const START_IN = 'en';
+function firstLanguage() {
+  if (START_IN !== 'phone') return START_IN;
+  try { return /^hi\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'hi' : 'en'; } catch { return 'en'; }
+}
 export function defaults(fromUi) {
   const d = { ...BASE };
   for (const k of Object.keys(BASE)) if (fromUi && fromUi[k] !== undefined && typeof fromUi[k] !== 'object') d[k] = fromUi[k];
+  d.language = firstLanguage();
   return d;
 }
 
@@ -27,7 +36,8 @@ export function loadSettings(fromUi) {
   try {
     const raw = localStorage.getItem(KEY());
     if (raw) { const s = JSON.parse(raw); for (const k of Object.keys(d)) if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
-    if (d.language !== 'hi') d.language = 'en';      // an old 'system' setting: English (Hindi only when chosen)
+    if (d.language !== 'hi') d.language = 'en';      // an old 'system' setting: English, as that player has seen it so far
+    if (!raw && activeProfile()) d.language = 'en';  // a player from before the choice on the first screen, who never opened Settings: as it was
     // the old Graphics choices (phone, low, medium): now Auto, High, Balanced, Battery
     if (!['auto', 'high', 'balanced', 'battery'].includes(d.quality)) d.quality = d.quality === 'medium' || d.quality === 'low' ? 'balanced' : 'auto';
   } catch { /* no storage: defaults */ }
@@ -38,8 +48,7 @@ export function storeSettings(s) {
   try { localStorage.setItem(KEY(), JSON.stringify(s)); return true; } catch { return false; }
 }
 
-// the language to show: English, unless the player chose Hindi in Settings (or a test page asks with ?lang=hi).
-// The phone's own language is not used: a new player always starts in English.
+// the language to show: the player's setting (English till he chooses Hindi), or a test page's ?lang=hi
 export function pickLanguage(s, params) {
   if (s.language === 'hi') return 'hi';
   if (params && params.get('lang') === 'hi') return 'hi';
@@ -60,5 +69,6 @@ export function applyCss(s) {
   b.classList.toggle('no-speaker', !s.speaker_names);
   b.dataset.hudMode = ['classic', 'fade', 'compass'].includes(s.hud_mode) ? s.hud_mode : 'fade';      // src/ui/hudmode.js
   b.dataset.guidance = ['path', 'wind', 'clues'].includes(s.guidance) ? s.guidance : 'path';           // src/ui/guidance.js
+  b.dataset.difficulty = ['katha', 'yoddha', 'maharathi'].includes(s.difficulty) ? s.difficulty : 'yoddha';   // how foes fight (game/player/tactics.js)
   applyAccess(s);                                                                                      // src/ui/access.js
 }
