@@ -180,7 +180,7 @@ export class LandFn {
       let prof = 1e9;
       // (the banks wind: the width wanders by a fifth over some 80 m and by a few metres over 20 m, so no bank is a
       // ruler's line; little bays, spits of sand)
-      const wan = c.riv.length ? (vnoise(x * 12, y * 12, 77) - 0.5) * 0.44 : 0, wan2 = c.riv.length ? (vnoise(x * 48, y * 48, 78) - 0.5) * 9 : 0;
+      const wan = c.riv.length ? (vnoise(x * 14, y * 14, 77) - 0.5) * 0.7 : 0, wan2 = c.riv.length ? (vnoise(x * 50, y * 50, 78) - 0.5) * 16 : 0;
       for (const it of c.riv) {
         const dx = it.bx - it.ax, dy = it.by - it.ay, L2 = dx * dx + dy * dy;
         let t = L2 > 0 ? ((x - it.ax) * dx + (y - it.ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;

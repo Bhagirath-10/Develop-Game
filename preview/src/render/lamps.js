@@ -143,7 +143,7 @@ export class LampField {
     const put = (kind, x, y) => { const k = Math.floor(x / CELL) + ',' + Math.floor(y / CELL), h = hash(x + 3, y), c = cells.get(k) || []; if (!cells.has(k)) cells.set(k, c); if (c.some((o) => Math.hypot(o.x - x, o.y - y) < 10)) return; c.push({ x, y, z: null, kind, on: h * 0.7, late: kind !== 'door' || h < 0.5, ph: h * 40 }); n++; };
     for (const it of (pl.lay && pl.lay.items) || []) {
       const ox = Math.sin(it.rot || 0), oy = -Math.cos(it.rot || 0), side = 0.24 * it.w;
-      if (/^(flat|thatch|tall|round|leaf|tent|tentR)$/.test(it.k)) { if (hash(it.x, it.y + 5) < 0.6) put('door', it.x + ox * (it.d / 2 + 0.45) - oy * side, it.y + oy * (it.d / 2 + 0.45) + ox * side); } else if (it.k === 'fire' || it.k === 'altar') put('fire', it.x, it.y); else if (it.k === 'stall') put('stall', it.x + ox * 1.8, it.y + oy * 1.8); else if (it.k === 'guard') put('gate', it.x, it.y);      // (the gates' guard places: torches)
+      if (/^(flat|thatch|tall|round|leaf|tent|tentR)$/.test(it.k)) { if (hash(it.x, it.y + 5) < 0.6) put('door', it.x + ox * (it.d / 2 + 0.45) - oy * side, it.y + oy * (it.d / 2 + 0.45) + ox * side); } else if (it.k === 'fire' || it.k === 'altar') put('fire', it.x, it.y); else if (it.k === 'stall') put('stall', it.x + ox * 1.8, it.y + oy * 1.8); else if (it.k === 'guard' || it.k === 'door') put('gate', it.x, it.y);      // (the gates' guard places and door leaves: torches)
     }
     return { cells, n, id: s.id };
   }
