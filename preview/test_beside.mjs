@@ -13,7 +13,7 @@ ${cut('function solidsNear(p) {', '// floating origin\nfunction recentre')}
 ${cut('function clearAround(q, room) {', '// ---------------------------------------------------------------- input')}
 return { wallAhead, freeSpot, openFloor, inHall }; }`;
 const page = path.join(dir, 'main_parts.js'); fs.writeFileSync(page, parts);
-fs.writeFileSync(entry, `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export { onlyOnce } from ${J('comings.js')}; export * as THREE from 'three'; export { near } from ${JSON.stringify(page)}; export { Game } from ${J('game.js')}; export { World } from ${S('world.js')}; export { LandTowns } from ${S('land/towns.js')};
+fs.writeFileSync(entry, `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export { onlyOnce, oneMan } from ${J('comings.js')}; export * as THREE from 'three'; export { near } from ${JSON.stringify(page)}; export { Game } from ${J('game.js')}; export { World } from ${S('world.js')}; export { LandTowns } from ${S('land/towns.js')};
   export { makeSpec } from ${S('land/spec.js')}; export { LandFn } from ${S('land/height.js')}; export { LandWalls } from ${J('ways_land.js')}; export { openPalace } from ${S('render/doorways.js')}; export { positions } from ${S('render/bvh.js')};
   export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' } });
@@ -81,6 +81,26 @@ say('in a run without a fail nobody is moved', r.free === 0, r.free);
   const def = { id: 'made', chapter: 1, start_stage: 'a', retry: { skip_after_fails: 1 }, dialogue: [], stages: [{ id: 'a', on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', model: 'soldier', location: 'loc_abhira_ghosha', task: 'follow_player' }, { do: 'spawn_npc', id: 'guard', npc: 'npc_s_guard', model: 'soldier', location: 'loc_abhira_ghosha' }], objectives: [{ id: 'w', type: 'wait', params: { until_timer: 'never' } }], next: 'b' }, { id: 'b', checkpoint: true, on_enter: [], objectives: [{ id: 'w', type: 'wait', params: { until_timer: 'never' } }], next: 'pass' }] };
   const W = world(def, true), R = W.runner, [k, guard] = (R.start('made'), [...W.npcs.values()]); W.hero.copy(k.home).add(new THREE.Vector3(900, 0, 0)); R.failMission('t', 't', false); R.canSkip = true; R.skip();
   say('after Skip as well, and the guard stays at his post', R.ctx.stageId === 'b' && k.pos.distanceTo(W.hero) < 5 && guard.pos.distanceTo(guard.home) < 0.01, { stage: R.ctx.stageId, his: +k.pos.distanceTo(W.hero).toFixed(1) });
+}
+// Whoever comes along is not made a second time: a later stage that brings the same person under another name finds him with
+// the player, and he met his own double there (Dridha in the Envoy's Road).  Over every way through every mission.
+const twice = (m) => {
+  const bad = new Set(), seen = new Set(), stage = new Map(m.stages.map((s) => [s.id, s])), one = (npc) => M.oneMan(npc) || /^npc_x_/.test(npc);
+  const go = (id, live, way) => {
+    const s = stage.get(id), key = id + JSON.stringify([...live]); if (!s || way.includes(id) || seen.has(key)) return; seen.add(key); live = new Map(live);
+    for (const list of [s.on_enter || [], s.on_exit || []]) {
+      const made = []; for (const a of list) { if (a.do === 'spawn_npc') { made.push(a); live.set(a.id, [a.npc, a.task || '']); } else if (a.do === 'set_npc_task' && live.has(a.id)) live.set(a.id, [live.get(a.id)[0], a.task]); else if (a.do === 'despawn') live.delete(a.id); }
+      for (const a of made) for (const [k, [npc, task]] of live) if (k !== a.id && npc === a.npc && one(npc) && task === 'follow_player') bad.add(`${m.id}/${id}: ${k} comes along, ${a.id} is made at ${a.location}`);
+    }
+    for (const to of nexts(s)) go(to, live, [...way, id]);
+  };
+  go(m.start_stage, new Map(), []); return { bad: [...bad], ways: seen.size };
+};
+{
+  const D = path.join(HERE, '../game/missions'), all = fs.readdirSync(D).filter((f) => f.endsWith('.json')).map((f) => twice(JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')))), bad = all.flatMap((x) => x.bad);
+  say('nobody who comes along is made a second time', !bad.length && all.length > 150, { missions: all.length, ways: all.reduce((t, x) => t + x.ways, 0), bad });
+  const S = (id, on_enter, next) => ({ id, on_enter, next, objectives: [] }), made = (id) => ({ do: 'spawn_npc', id, npc: 'npc_o_kshema', location: 'loc_' + id }), task = (id, t) => ({ do: 'set_npc_task', id, task: t }), T = (...stages) => twice({ id: 'made', start_stage: 'a', stages }).bad.length;
+  say('and this check finds one', T(S('a', [made('k'), task('k', 'follow_player')], 'b'), S('b', [made('k2')], 'pass')) === 1 && T(S('a', [made('k'), task('k', 'follow_player')], 'b'), S('b', [task('k', 'idle'), made('k2')], 'pass')) === 0 && T(S('a', [made('k'), task('k', 'follow_player')], 'b'), S('b', [made('k')], 'pass')) === 0, {});
 }
 const n = look(false); say('without the rule this check fails', n.far.length > 100 && n.unsaid.length > 20, { far: few(n.far), unsaid: few(n.unsaid) });
 // ---------------------------------------------------------------- on the real ground

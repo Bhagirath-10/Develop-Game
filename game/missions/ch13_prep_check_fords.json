@@ -96,7 +96,7 @@
           "do": "spawn_prop",
           "id": "obj_stake_bundle",
           "model": "reed_bundle_x6",
-          "location": "loc_khandava_reed_ford"
+          "location": "loc_khandava_reed_bundle"
         },
         {
           "do": "play_cutscene",

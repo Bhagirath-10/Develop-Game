@@ -2828,6 +2828,20 @@
    "note": "Below the overlook. [DESIGN]"
   },
   {
+   "id": "loc_khandava_reed_bundle",
+   "name": {
+    "en": "Stakes by the reed ford",
+    "hi": "सरकंडा घाट के पास खूँटे"
+   },
+   "at": {
+    "poi": "khandava_overlook"
+   },
+   "offset_m": [107, -50],
+   "kind": "river",
+   "chapters": [13, 13],
+   "note": "The bundle of stakes lies here, 3 m beside the place where the hero stands. [DESIGN]"
+  },
+  {
    "id": "loc_khandava_reed_deep",
    "name": {
     "en": "Deep water by the reed ford",
