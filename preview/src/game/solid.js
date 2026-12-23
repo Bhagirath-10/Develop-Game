@@ -440,6 +440,20 @@ export class Solid {
     }
     return p;
   }
+  // the hero beaten in the saddle: where his feet come down and which way he faces, so that he lies on his back clear of walls,
+  // carts, beasts and people (he lay between the oxen, under the pole of a carter's cart).  null: nowhere near is free
+  fallSpot(at, yaw, len = 1.75) {
+    if (!this.on) return null;
+    const list = this.bodies.filter((B) => B.kind !== 'hero' && !B.ridden), caps = list.map((B) => capsule(B, {})), f = V(), n = V(), way = V(), sx = Math.cos(yaw), sz = -Math.sin(yaw);
+    for (const off of [0.45, 1.2, 2, 2.8]) for (const s of [1, -1]) {
+      way.set(sx * s, 0, sz * s); f.copy(at).addScaledVector(way, off); if (!this.wayClear(at, way, off)) continue;
+      for (let k = 0; k < 12; k++) {
+        const y = yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 6); n.set(-Math.sin(y), 0, -Math.cos(y));
+        if (this.lieClear(f, n, len, list, caps, -1)) return { x: f.x, z: f.z, yaw: y };
+      }
+    }
+    return null;
+  }
   lieClear(feet, dir, len, list, caps, idx, fallenOnly) {
     const col = this.collider(feet);
     if (col) {

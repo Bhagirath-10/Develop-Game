@@ -209,7 +209,7 @@ export class Mount {
   fallOff() {
     if (this.driving) return this.leaveChariot();
     const x = this.horse, high = !!(x && x.elephant); if (!this.dismount(true)) return false;
-    if (!high) { this.h.state.pos.copy(x.pos).add(V(Math.cos(x.yaw) * 0.45, 0, -Math.sin(x.yaw) * 0.45)); x.shy = { yaw: x.yaw, left: 5 }; }
+    if (!high) { this.h.state.pos.copy(x.pos).add(V(Math.cos(x.yaw) * 0.45, 0, -Math.sin(x.yaw) * 0.45)); const S = this.h.game && this.h.game.solid, q = S && S.fallSpot(x.pos, x.yaw); if (q) { this.h.state.pos.x = q.x; this.h.state.pos.z = q.z; this.h.state.yaw = q.yaw; } x.shy = { yaw: x.yaw, left: 5 }; }
     return true;
   }
   shyStep(x, dt) {
