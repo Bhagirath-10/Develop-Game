@@ -159,12 +159,21 @@ const CHECKS = {
   LANE: { what: 'riding through a lane the camera sees horse and rider, not the roofs',
     cut: [['main.js', 'if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));', '']],
     async run(M, say) {
-      const T = M.THREE, w0 = worldOf(M, [madeTile(M, 8, 9, () => 4, [[150, 104.5, 40, 1, 4, 7.4], [150, 99.5, 40, 1, 4, 7.4], [150, 103.7, 40, 0.8, 7.2, 7.35], [150, 100.3, 40, 0.8, 7.2, 7.35], [140, 102, 1.5, 4, 7.2, 7.35], [150, 102, 1.5, 4, 7.2, 7.35]])]);
-      for (const [name, w, line] of [['the made lane', w0, [[132, 102], [165, 102]]], ['the town, the lane from 8.810, 9.640', await realWorld(M), [[806, 640], [817, 640]]]]) {
-        if (!w) continue; let hid = 0, looks = 0; const first = [], ray = new T.Raycaster();
-        for (const back of [0, 1]) { const [a, b] = back ? [line[1], line[0]] : line, E = eye(M, w, a, true), s = E.s; s.camLift = 0.95; s.camFar = 1.35; s.yaw = s.camYaw = Math.atan2(b[0] - a[0], -(b[1] - a[1])); const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.12);
-          for (let i = 0; i < 60; i++) E.frame(); for (let i = 0; i <= n; i++) { s.pos.x = a[0] + (b[0] - a[0]) * i / n; s.pos.z = -(a[1] + (b[1] - a[1]) * i / n); E.frame(1 / 30); looks++; const e = E.camera.position, body = s.pos.clone().setY(s.pos.y + 1.3).sub(e), far = body.length(); ray.set(e, body.divideScalar(far)); ray.far = far - 0.2; if (ray.intersectObjects(E.near.solidsNear(s.pos), false).length) { hid++; first.push([+s.pos.x.toFixed(1), +(-s.pos.z).toFixed(1)]); } } }
-        say(`${name}: ${looks} pictures`, looks > 100 && hid <= looks * 0.02, { behind_a_roof: hid, first: first.slice(0, 3) });
+      // low eaves (2.3 m) on both sides.  The player looks along the lane and aslant over it, up to 50 degrees.  Not asked:
+      // straight across the made lane (70 degrees), where the eave is 1.1 m from the horse; the camera comes no nearer than
+      // 1.9 m, and there the eave still hides him.  In the town's lane that is a picture in ninety.
+      const T = M.THREE, w0 = worldOf(M, [madeTile(M, 8, 9, () => 4, [[150, 104.5, 40, 1, 4, 6.6], [150, 99.5, 40, 1, 4, 6.6], [150, 103.6, 40, 1, 6.3, 6.42], [150, 100.4, 40, 1, 6.3, 6.42]])]);
+      for (const [name, w, a, b] of [['the made lane', w0, [134, 102], [166, 102]], ['the town, the lane from 8.810, 9.640', await realWorld(M), [806, 640], [817, 640]]]) {
+        if (!w) continue; let looks = 0, most = 0; const hid = {}, ray = new T.Raycaster();
+        for (const [p, q] of [[a, b], [b, a]]) for (const off of [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9]) {
+          const E = eye(M, w, p, true), s = E.s; s.camLift = 1.05; s.camFar = 1.15; s.yaw = Math.atan2(q[0] - p[0], -(q[1] - p[1])); s.camYaw = s.yaw + off; for (let i = 0; i < 60; i++) E.frame();
+          for (let i = 0; i <= 90; i++) {
+            s.pos.x = p[0] + (q[0] - p[0]) * i / 90; s.pos.z = -(p[1] + (q[1] - p[1]) * i / 90); s.pos.y = w.heightAt(s.pos, false); E.frame(); looks++;
+            const e = E.camera.position, body = s.pos.clone().setY(s.pos.y + 1.3).sub(e), far = body.length(); ray.set(e, body.divideScalar(far)); ray.far = far - 0.2;
+            if (ray.intersectObjects(E.near.solidsNear(s.pos), false).length) { const k = (p === a ? 'there ' : 'back ') + off; hid[k] = (hid[k] || 0) + 1; most = Math.max(most, hid[k]); }
+          }
+        }
+        say(`${name}: ${looks} pictures`, looks > 1000 && most <= 5, { hidden_of_91: hid });
       }
     } },
 };
