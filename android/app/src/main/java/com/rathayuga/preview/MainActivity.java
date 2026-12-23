@@ -6,6 +6,7 @@ import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.net.Uri;
 import android.os.Build;
@@ -61,6 +62,9 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // "Play together" (docs/design/19-multiplayer.md): plain ws:// is shut. NetBridge below opens it only while the
+        // player joins a Sabha at a home-network address; an internet server must be wss://, which this never stops.
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         // every page is the game's own, from the APK: no Safe Browsing look-ups (they start a service and check each
         // navigation, for nothing here)
         s.setSafeBrowsingEnabled(false);
@@ -107,6 +111,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new DeviceBridge(this), "RathayugaDevice");
         // how far the rest of the files are (window.RathayugaContent.state(), preview/src/ui/content.js)
         web.addJavascriptInterface(new ContentBridge(packs), "RathayugaContent");
+        // plain ws:// for a home-network address only (window.RathayugaNet.home(host), preview/src/net/sabha_net.js)
+        web.addJavascriptInterface(new NetBridge(), "RathayugaNet");
         setContentView(web);
         // A controller (doc 18 MO7): the WebView hands a pad's buttons and sticks to the page's Gamepad API, but only
         // the events of the view that has the focus. It takes the focus at once, so a pad works before the first touch.
@@ -143,6 +149,30 @@ public class MainActivity extends Activity {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             if (pm != null && pm.isSustainedPerformanceModeSupported()) getWindow().setSustainedPerformanceMode(true);
         }
+    }
+
+    /** Play together: a plain ws:// connection only to a home-network address; for any other host it is shut again. */
+    final class NetBridge {
+        @JavascriptInterface
+        public boolean home(String host) {
+            final boolean ok = homeHost(host);
+            runOnUiThread(() -> {
+                if (web != null) web.getSettings().setMixedContentMode(ok ? WebSettings.MIXED_CONTENT_ALWAYS_ALLOW : WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            });
+            return ok;
+        }
+    }
+
+    // this phone, or a private address: 10/8, 172.16/12, 192.168/16, 169.254/16. Never a name (it can point anywhere)
+    // and only the plain form with four numbers. The same rule as homeHost in preview/src/net/sabha_net.js.
+    static boolean homeHost(String host) {
+        if (host == null) return false;
+        if (host.equals("localhost") || host.equals("[::1]")) return true;
+        if (!host.matches("(0|[1-9][0-9]{0,2})(\\.(0|[1-9][0-9]{0,2})){3}")) return false;
+        String[] p = host.split("\\.");
+        int[] n = new int[4];
+        for (int i = 0; i < 4; i++) { n[i] = Integer.parseInt(p[i]); if (n[i] > 255) return false; }
+        return n[0] == 127 || n[0] == 10 || (n[0] == 172 && n[1] >= 16 && n[1] <= 31) || (n[0] == 192 && n[1] == 168) || (n[0] == 169 && n[1] == 254);
     }
 
     private WebResourceResponse serve(String path) {
