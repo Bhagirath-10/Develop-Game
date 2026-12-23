@@ -84,7 +84,7 @@
         },
         {
           "do": "set_time",
-          "hour": 19
+          "hour": 21.5
         },
         {
           "do": "set_weather",
