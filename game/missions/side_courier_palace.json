@@ -317,12 +317,18 @@
             "mistakes_counter": "mistakes",
             "show_words_s": 0
           }
-        }
-      ],
-      "on_exit": [
+        },
         {
-          "do": "play_dialogue",
-          "conversation": "c_reply"
+          "id": "hear_reply",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_courier_palace.o.hear_reply",
+            "en": "Hear the reply and keep it in mind.",
+            "hi": "उत्तर सुनो और याद रखो।"
+          },
+          "params": {
+            "conversation": "c_reply"
+          }
         }
       ],
       "next": "tailed"
