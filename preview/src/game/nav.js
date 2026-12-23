@@ -35,15 +35,23 @@ function heightGrid(tile, ground) {
   };
 }
 
-function* buildTile(e, out) {
-  const N = TILE_CELLS, blk = out.blk;
-  const hAt = heightGrid(e.tile, e.ground);
+// what of a tile's walls lies over its edge (the palace's platform reaches 76 m into the next tile) goes into out.over:
+// the global cells there; it was left out, and the ways and the gold line went through it
+function* buildTile(e, out, tiles) {
+  const N = TILE_CELLS, blk = out.blk, over = out.over;
+  const hAt = heightGrid(e.tile, e.ground), next = new Map(), far = 1000;
+  // the ground's height at (x, y) metres in this tile's frame, over its edge the next tile's (not loaded: the edge's own)
+  const ground = (x, y) => {
+    if (x >= 0 && y >= 0 && x < far && y < far) return hAt(x, y); const i = Math.floor(x / far), j = Math.floor(y / far), k = i * 64 + j;
+    if (!next.has(k)) { const q = tiles && tiles.get(tileId(e.tile.x + i, e.tile.y + j)); next.set(k, q ? heightGrid(q.tile, q.ground) : null); }
+    const h = next.get(k); return h ? h(x - i * far, y - j * far) : hAt(x, y);
+  };
   // deep water
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) { const h = hAt((i + 0.5) * CELL, (j + 0.5) * CELL); if (h !== null && h < DEEP_Y) blk[j * N + i] = 1; }
     if ((j & 31) === 31) yield;
   }
-  const mark = (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); if (i >= 0 && j >= 0 && i < N && j < N) blk[j * N + i] = 1; };
+  const mark = (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); if (i >= 0 && j >= 0 && i < N && j < N) blk[j * N + i] = 1; else over.add(cellKey(e.tile.x * N + i, e.tile.y * N + j)); };
   // huts, wells and big trees of a dressed place (src/school.js), tile-local metres
   for (const s of e.place?.dressSolids || []) {
     for (let y = s.y - s.r; y <= s.y + s.r; y += CELL * 0.5) for (let x = s.x - s.r; x <= s.x + s.r; x += CELL * 0.5) if ((x - s.x) ** 2 + (y - s.y) ** 2 <= s.r * s.r) mark(x, y);
@@ -75,9 +83,9 @@ function* buildTile(e, out) {
       const ks = Math.max(1, Math.ceil(base * (1 - f) / 0.75));
       for (let q = 0; q <= ks; q++) {
         const g = q / ks, x = x0 + (x1 - x0) * g, y = y0 + (y1 - y0) * g, n = z0 + (z1 - z0) * g;
-        const h = hAt(x, n);
-        const over = y - (h === null ? Math.min(A.y, B.y, C.y) : h);
-        if (over > BAND_LO && over < BAND_HI) mark(x, n);
+        const h = ground(x, n);
+        const up = y - (h === null ? Math.min(A.y, B.y, C.y) : h);
+        if (up > BAND_LO && up < BAND_HI) mark(x, n);
       }
       work += ks;
     }
@@ -85,6 +93,7 @@ function* buildTile(e, out) {
   }
 }
 const _c = new THREE.Vector3(), _d = new THREE.Vector3();
+const cellKey = (gx, gy) => gx * 1048576 + gy, cellOf = (k) => [Math.floor(k / 1048576), k % 1048576];
 
 // --------------------------------------------------------------- a binary heap of cell indices by f
 class Heap {
@@ -113,8 +122,9 @@ export class Nav {
   }
   grid(e) {
     let g = this.grids.get(e.tile.id);
-    if (g && g.entry !== e) { this.grids.delete(e.tile.id); g = null; }
-    if (!g) { g = { blk: new Uint8Array(TILE_CELLS * TILE_CELLS), done: false, entry: e, job: null }; g.job = buildTile(e, g); this.grids.set(e.tile.id, g); }
+    const geo = e.collider ? e.collider.geometry : null;          // (a new one: the houses on a story place's ground are gone, land.js clearTile)
+    if (g && (g.entry !== e || g.geo !== geo)) { this.grids.delete(e.tile.id); g = null; }
+    if (!g) { g = { blk: new Uint8Array(TILE_CELLS * TILE_CELLS), over: new Set(), done: false, entry: e, geo, job: null }; g.job = buildTile(e, g, this.world.tiles); this.grids.set(e.tile.id, g); }
     return g;
   }
   // tiles no longer loaded let their grids go
@@ -124,8 +134,9 @@ export class Nav {
     const tx = Math.floor(gx / TILE_CELLS), ty = Math.floor(gy / TILE_CELLS);
     const e = this.world.tiles.get(tileId(tx, ty));
     if (!e) return 0; const g = this.grids.get(e.tile.id); if (!g || !g.done) return 0;
-    return g.blk[(gy - ty * TILE_CELLS) * TILE_CELLS + (gx - tx * TILE_CELLS)];
+    return g.blk[(gy - ty * TILE_CELLS) * TILE_CELLS + (gx - tx * TILE_CELLS)] || (this.overAt(gx, gy) ? 1 : 0);
   }
+  overAt(gx, gy) { const k = cellKey(gx, gy); for (const g of this.grids.values()) if (g.done && g.over.size && g.over.has(k)) return true; return false; }
   blockedKm(x, y) { return this.blockedGlobal(Math.floor(x * 1000 / CELL), Math.floor(y * 1000 / CELL)); }
 
   // A generator: plans from km point a to km point b; yields while working, returns [{x, y}, ...] in km (or null)
@@ -166,6 +177,7 @@ export class Nav {
       const ix0 = Math.max(x0, tx * TILE_CELLS), ix1 = Math.min(x0 + W, (tx + 1) * TILE_CELLS), iy0 = Math.max(y0, ty * TILE_CELLS), iy1 = Math.min(y0 + H, (ty + 1) * TILE_CELLS);
       for (let y = iy0; y < iy1; y++) { const src = (y - ty * TILE_CELLS) * TILE_CELLS - tx * TILE_CELLS; blk.set(g.blk.subarray(src + ix0, src + ix1), (y - y0) * W + (ix0 - x0)); }
     }
+    for (const g of this.grids.values()) if (g.done) for (const k of g.over) { const [x, y] = cellOf(k); if (x >= x0 && y >= y0 && x < x0 + W && y < y0 + H) blk[(y - y0) * W + (x - x0)] = 1; }
     seen.fill(0, 0, n);
     // start and goal on free cells (the nearest free one round a blocked end)
     const free = (cx, cy) => {
