@@ -77,14 +77,19 @@ async function balance(R, check) {
         await W.game.army().start(m); if (pl) W.game.teleport(pl);
         for (const id of [].concat(bf || [])) { W.game.army().jump(id); for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
         W.game.army().jump(st);
-        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, react: 0.5 };
+        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0 }, tl: h.tactics.log.length, react: 0.5 };
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
+        const foes0Now = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
         const foes0 = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player').length;
         window.__botTick = (dt) => {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
           if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
           if (g.runner.ctx && g.runner.ctx.stageId !== B.stage0) { B.end = { win: true, t: Math.round(B.t) }; return; }
           if (B.goal) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal); if (o) B.n = o.n || 0; if (B.fought && (!o || o.state !== 'active')) { B.end = { win: true, t: Math.round(B.t) }; return; } }
+          // (how many strike at one moment: winding up, striking, charging, aiming; what took his prana; what he did against it)
+          { const on = foes0Now(), k = Math.min(9, on.filter((n) => ['windup', 'strike', 'charge', 'aim'].includes(n.tac.state)).length); B.atk[k] = (B.atk[k] || 0) + dt; if (!B.far && on.length) B.far = Math.round(Math.min(...on.map((n) => n.tac.d || 99)));
+            for (const l of tc.log.slice(B.tl)) { const q = /^blow (\S+) (\S+) (\d+)$/.exec(l); if (q) { const key = q[2] + (Number(q[3]) ? '' : '_stopped'); const e = (B.kinds[key] ||= [0, 0]); e[0]++; e[1] += Number(q[3]); } } B.tl = tc.log.length;
+            if (h.melee.dodge && !B.rolling) B.own.rolls++; B.rolling = !!h.melee.dodge; B.own.block_s = (B.own.block_s || 0) + (h.melee.blocking ? dt : 0); }
           { const me = g.heroF0(); B.by = Math.max(B.by, [...g.npcs.values()].filter((n) => !n.down && !n.gone && (n.task === 'follow_player' || n.escort || n.ally) && n.pos.distanceTo(me) < 15).length); }
           if (B.t > 300) { B.end = { win: false, why: 'time', t: 300 }; return; }
           if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
@@ -110,8 +115,8 @@ async function balance(R, check) {
         };
       }, [mid, stage, place, dset, before || null, goal || null]);
       const end = Date.now() + 1500000;          // (the whole battle of ch12 takes over 200 s of the game's time)
-      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, n: B.n, by: B.by, blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
-      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, by: b.by, felled: b.n, why: b.end && b.end.why });
+      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, n: B.n, by: B.by, far: B.far, atk: Object.fromEntries(Object.entries(B.atk).map(([k, v]) => [k, Math.round(v)])), took: B.kinds, rolls: B.own.rolls, block_s: Math.round(B.own.block_s || 0), blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
+      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, by: b.by, felled: b.n, from_m: b.far, at_once_s: b.atk, took: b.took, rolls: b.rolls, block_s: b.block_s, why: b.end && b.end.why });
       console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
       if (process.env.BALANCE_TRACE) for (const l of await E(() => window.__bot.tr)) console.log('    ' + JSON.stringify(l));
     }
