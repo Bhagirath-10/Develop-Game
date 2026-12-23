@@ -129,6 +129,8 @@ async function run(name, opts, query) {
     const edge = await E(() => { const P = window.__preview, t = P.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0], built = P.game._game.world.m.tiles; while (built.some((q) => q.x === t[0] - 1 && q.y === t[1])) t[0]--; return { x: t[0], y: t[1] + 0.5 }; });
     // (a line with no tree trunk on it: in w9c/w9d a tile's tree stood on y + 0.5 km 4.5 m from the edge, and he
     // walked into it; a player steps round it, the test walks a clear line)
+    // (the tile he will walk on must be in before its trees can be seen: the phone had not loaded it yet)
+    await go(edge.x + 0.02, edge.y, 270); await until('the tile at the edge', ([x, y]) => window.__preview.state().tiles.some((id) => { const [a, b] = id.slice(2).split('_').map(Number); return a === x && b === Math.floor(y); }), 120000, [edge.x, edge.y]); await frames(6);
     edge.y = await E(([ex, ey]) => {
       const h = window.__preview.hero._h, w = h.world;
       for (const dy of [0, 0.01, -0.01, 0.02, -0.02, 0.035, -0.035, 0.05, -0.05]) {
