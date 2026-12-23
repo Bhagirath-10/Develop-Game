@@ -1,0 +1,18 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "review1-clock-1-7-8-10-11-12-14-800-",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_SKIP": "1",
+    "REVIEW_CH": "7,8,10,11,12,14",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "100",
+    "REVIEW_ONLY": "ch07_gifts_for_the_hall,ch07_timber_for_the_hall,ch10_the_doorkeeper,ch10_the_eve_of_the_game,ch11_the_golden_plough,ch11_vidura_sent_away,ch12_the_blood_on_the_dice,ch12_wine_from_kichakas_house,ch12_the_new_sairandhri,ch14_the_news_at_night",
+    "REVIEW_SHOTS": "*:5"
+   }
+  }
+ ]
+}
