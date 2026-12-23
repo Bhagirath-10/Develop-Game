@@ -146,10 +146,12 @@ export class Heroes {
     const look = V(); cam.getWorldDirection(look); look.multiplyScalar(8).add(cam.position);
     const at = (v) => { const k = W.toWorldKm(v); return { x: k.x, y: k.y, h: v.y }; };
     let up; const top = new Promise((r) => { up = r; });
-    const f = this.flight = { ...o, phase: 'up', t: 0, from: at(cam.position), look: at(look), yaw: this.c.state.camYaw, hero0: this.c.state.pos.y, up, top, ready: false, fade: access.calm, t0: performance.now(), last: performance.now(), marks: {} };
+    // under a roof the camera does not go through the boards: the change where he stands is a dark moment, a long one is dark while it leaves or enters the room
+    const roof = !!(g.places && g.places.under(o.A)), here = o.plan.km < 0.03;
+    const f = this.flight = { ...o, roof, phase: 'up', t: 0, from: at(cam.position), look: at(look), yaw: this.c.state.camYaw, hero0: this.c.state.pos.y, up, top, ready: false, fade: access.calm || (roof && here), t0: performance.now(), last: performance.now(), marks: {} };
     document.body.classList.add('hs-fly');
     this.wheel.card(this.card(o.id), o.lines || []);
-    if (f.fade) this.wheel.dark.classList.add('on');
+    if (f.fade || roof) this.wheel.dark.classList.add('on');
     g.camOverride = () => this.flyCam();
     this.h.input.clearAll(); this.c.state.speed = 0;
     try { audio.ui('move'); } catch { /* no sound yet */ }
@@ -175,13 +177,13 @@ export class Heroes {
     if (f.phase === 'up') {
       const k = ease(f.t / P.up), a = this.above(A, f.hero0, P.height, f.yaw);
       out = { pos: this.km(f.from, f.from.h).lerp(a.pos, k), look: this.km(f.look, f.look.h).lerp(a.look, Math.min(1, k * 1.6)) };
-      if (f.t >= P.up) { f.phase = 'over'; f.t = 0; f.marks.top = now - f.t0; f.up(); }
+      if (f.t >= P.up) { f.phase = 'over'; f.t = 0; f.marks.top = now - f.t0; if (!f.fade) this.wheel.dark.classList.remove('on'); f.up(); }
     } else if (f.phase === 'over') {
       const k = P.pan ? ease(f.t / P.pan) : 1; const at = { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k };
       out = this.above(at, f.hero0, P.height, f.yaw);
-      if (f.t >= P.pan + (f.first ? 1.8 : 0.25) && (f.ready || f.t > 45)) { f.phase = 'down'; f.t = 0; f.marks.down = now - f.t0; f.yaw1 = s.camYaw; if (f.fade) this.wheel.dark.classList.remove('on'); }
+      if (f.t >= P.pan + (f.first ? 1.8 : 0.25) && (f.ready || f.t > 45)) { f.phase = 'down'; f.t = 0; f.marks.down = now - f.t0; f.yaw1 = s.camYaw; f.roof1 = !f.fade && !!(this.g.places && this.g.places.under(B)); if (f.fade) this.wheel.dark.classList.remove('on'); }
     } else {
-      const k = f.t / P.down, a = this.above(B, s.pos.y, P.height, f.yaw), b = this.below();
+      const k = f.t / P.down; if (f.roof1 && k > 0.4) this.wheel.dark.classList.add('on'); const a = this.above(B, s.pos.y, P.height, f.yaw), b = this.below();
       out = { pos: a.pos.lerp(b.pos, ease(k)), look: a.look.lerp(b.look, ease(Math.max(0, k * 1.5 - 0.5))) };
       if (k >= 1) { this.endFlight(); return f.fade ? null : out; }
     }

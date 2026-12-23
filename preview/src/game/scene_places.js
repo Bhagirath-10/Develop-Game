@@ -432,6 +432,8 @@ export class ScenePlaces {
     const h = g.heroF0(), at = c.resolveLocation(o.location), to = at && g.kmToF0(at); if (!to || Math.hypot(to.x - h.x, to.z - h.z) < 8) return;
     for (const Y of this.yards || []) { const q = g.kmToF0(Y.at), a = h.x - q.x, b = h.z - q.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x - x, Z = Math.max(1, Y.d - z); g.state.yaw = g.state.camYaw = Math.atan2(X * Y.c + Z * Y.s, Z * Y.c - X * Y.s); return; }
   }
+  // is this place (km) under the roof of a room of ours
+  under(km) { if (!this.list) this.tick(1); return (this.yards || []).some((Y) => { const a = (km.x - Y.at.x) * 1000, b = (Y.at.y - km.y) * 1000; return Math.abs(a * Y.c - b * Y.s) < Y.w && Math.abs(b * Y.c + a * Y.s) < Y.d; }); }
   // p (frame 0) is in a room of ours: the free ground before its door where a whole team stands, and the way it faces there
   // (off from the door, or along the front of the house where the lane is narrow); else null
   outside(p, where) {
