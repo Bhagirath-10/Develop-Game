@@ -5,7 +5,7 @@
 // 8 m kept while he is near), its ground as it is drawn (the chunks' own grids: height, slope and colour), its trees
 // (trunks, and shade), its roads, houses, pens, and the places missions use.  On a built tile the 1 m map of its own
 // plants (groundlife.js) says where the ground is open; there ours only fringe the edge to the land.
-import { vnoise, smooth, clamp, hash2 } from '../land/noise.js';
+import { vnoise, smooth, clamp, hash2, fbm } from '../land/noise.js';
 import { gridHeight } from '../land/build.js';
 import { WATER_Y } from '../land/spec.js';
 import { landPlot } from '../land/plots.js';
@@ -42,7 +42,7 @@ export class GreenPlace {
   constructor(world) {
     this.world = world; this.land = world.land; this.fn = this.land.fn; this.layers = [];
     this.gi = new Int32Array(NB2).fill(2 ** 30); this.gj = new Int32Array(NB2); this.gv = new Float32Array(NB2 * FN); this.look = {}; this.e = new Float32Array(FN); this.vary = new Uint8Array(FN); this.varyN = 0; this.sq = new Int32Array(4);
-    this.bare = 1e9; this.askTile = false; this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
+    this.now = () => performance.now(); this.bare = 1e9; this.askTile = false; this.logs = new Float64Array(96); this.logN = 0; this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
     this.tr = new Float32Array(3 * 96); this.trN = 0; this.legs = new Float64Array(5 * 48); this.legN = 0; this.sp = new Float32Array(2 * 24); this.spN = 0; this.places = []; this.box = new Float64Array(6 * 64); this.boxN = 0;
   }
   setLevel(L) {
@@ -57,7 +57,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
 
   // fills missing cells round x, z (absolute metres, x east, z south), the nearest first, for at most `ms`; how many
   fill(x, z, t, ms) {
-    const T = this.land.terrain, sig = `${T.stats.built},${this.land.tileKeys}`, t0 = performance.now(); let made = 0;
+    const T = this.land.terrain, sig = `${T.stats.built},${this.land.tileKeys}`, t0 = this.now(); let made = 0;
     // the ground was made again somewhere, or a tile came or went: every cell is looked at once more
     if (sig !== this.sig || this.fn.tiles !== this.keys) { if (this.fn.tiles !== this.keys) { this.keys = this.fn.tiles;          // (a new list each time: also when a tile's colours come in after it)
       this.gi.fill(2 ** 30); this.changed = true; } this.sig = sig; for (const Y of this.layers) Y.at = 0; }
@@ -69,7 +69,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       while (Y.at < Y.ring.length) {
         const i = ci + Y.ring[Y.at], j = cj + Y.ring[Y.at + 1], c = Y.cell(i, j), g = this.ground(i * Y.size + 1, j * Y.size + 1);
         if (c.i === i && c.j === j && c.seen && c.src === g) { Y.at += 2; continue; }
-        if (performance.now() - t0 > ms) { if (Y === this.layers[0]) this.bare = Math.hypot((i + 0.5) * Y.size - x, (j + 0.5) * Y.size - z); return made; }
+        if (this.now() - t0 > ms) { if (Y === this.layers[0]) this.bare = Math.hypot((i + 0.5) * Y.size - x, (j + 0.5) * Y.size - z); return made; }
         const same = c.i === i && c.j === j && c.seen;
         if (!g) { if (!same || this.world.tileAt((i + 0.5) * Y.size / 1000, -(j + 0.5) * Y.size / 1000)) { c.i = i; c.j = j; c.ok = false; c.seen = false; c.total = 0; } Y.holes = true; Y.at += 2; continue; }
         c.i = i; c.j = j; c.src = g; c.seen = true; c.ok = true; this.cell(Y, c, g); made++;
@@ -95,7 +95,9 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
   corner(i, j) {
     const s = mod(j, NB) * NB + mod(i, NB), o = s * FN; if (this.gi[s] === i && this.gj[s] === j) return o;
     this.gi[s] = i; this.gj[s] = j; const v = this.gv, q = this.fn.sample(i * 0.008, -j * 0.008, this.look), flow = Math.max(q.sand, q.wet);
-    v[o + FARM] = q.farm; v[o + FOREST] = q.forest; v[o + TOWN] = Math.max(q.town, q.street); v[o + WET] = q.wet; v[o + SAND] = q.sand; v[o + DUNE] = Math.min(1, q.dune); v[o + ROCK] = q.rock;
+    // (no field is painted under a forest: land/build.js, `fo`)
+    const fo = q.farm > 0 && q.forest > 0 ? q.forest * Math.max(smooth(0.35, 0.6, fbm(i * 0.0176, -j * 0.0176, 2, 61)), smooth(0.7, 0.85, q.forest) * 0.9) * (1 - q.road) : 0;
+    v[o + FARM] = q.farm * (1 - fo); v[o + FOREST] = q.forest; v[o + TOWN] = Math.max(q.town, q.street); v[o + WET] = q.wet; v[o + SAND] = q.sand; v[o + DUNE] = Math.min(1, q.dune); v[o + ROCK] = q.rock;
     // how green the country is, from its colour: the terai and the sal forest most, the desert least
     v[o + LUSH] = smooth(0.78, 1.16, q.g / Math.max(0.01, q.r)); v[o + STILL] = q.h < WATER_Y && flow < 0.03 ? 1 : 0; v[o + GULLY] = q.gully; v[o + ROAD] = q.road; v[o + N15] = vnoise(i * (8 / 15), j * (8 / 15), 201); v[o + N90] = vnoise(i * (8 / 90), j * (8 / 90), 203); return o;
   }
@@ -193,7 +195,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
   cell(Y, c, G) {
     this.Y = Y; this.c = c; c.n.fill(0); c.total = 0; this.lo = 1e9; this.hi = -1e9; c.ox = this.world.origin.x * 1000; c.oz = -this.world.origin.y * 1000;
     const x0 = c.i * Y.size, z0 = c.j * Y.size, D = this.land.spec.domain; this.base = hash(c.i, c.j, Y.size);
-    if (x0 > D.x0 * 1000 + 300 && x0 < D.x1 * 1000 - 300 && z0 < -D.y0 * 1000 - 300 && z0 > -D.y1 * 1000 + 300) { this.around(x0, z0, Y.size); if (Y.size === 8) this.small(x0, z0, G, Y.R); else this.large(x0, z0, G, Y.R); }
+    if (x0 > D.x0 * 1000 + 300 && x0 < D.x1 * 1000 - 300 && z0 < -D.y0 * 1000 - 300 && z0 > -D.y1 * 1000 + 300) { this.around(x0, z0, Y.size); this.fallen(x0, z0, Y.size); if (Y.size === 8) this.small(x0, z0, G, Y.R); else this.large(x0, z0, G, Y.R); }
     if (c.total) { c.y = (this.lo + this.hi) / 2; c.up = (this.hi - this.lo) / 2; }
   }
   // what every plant asks first: 0 when nothing may stand here, else how freely it grows (0..1)
@@ -211,12 +213,21 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
   // the poles and young trees that land/flora.js (fill) sets between a deep forest's own: on a seeded grid, in no list,
   // so the same grid is asked here (its cell and hashes: keep the two alike; test_green looks at the trunks)
   pole(x, z) {
+    for (let k = 0; k < this.logN; k++) { const o = k * 4, L = this.logs, u = (x - L[o]) * L[o + 2] - (z - L[o + 1]) * L[o + 3], v = (x - L[o]) * L[o + 3] + (z - L[o + 1]) * L[o + 2]; if (Math.abs(u) < 4.3 && Math.abs(v) < 0.62) return true; }
     const c = this.land.flora.phone ? 6.5 : 5, y = -z, i = Math.floor(x / c), j = Math.floor(y / c); if (hash2(i, j, 84) < 0.3) return false;
     return ((i + 0.15 + hash2(i, j, 81) * 0.7) * c - x) ** 2 + ((j + 0.15 + hash2(i, j, 82) * 0.7) * c - y) ** 2 < 0.25;
   }
+  // the fallen trunks of that grid (3 to 8 m long) that reach into a cell
+  fallen(x0, z0, size) {
+    this.logN = 0; const c = this.land.flora.phone ? 6.5 : 5;
+    for (let j = Math.floor((-z0 - size - 4.5) / c); j <= Math.floor((-z0 + 4.5) / c); j++) for (let i = Math.floor((x0 - 4.5) / c); i <= Math.floor((x0 + size + 4.5) / c); i++) {
+      if (hash2(i, j, 83) <= 0.97 || this.logN >= 24) continue; const o = this.logN++ * 4, a = hash2(i, j, 87) * 6.283, L = this.logs;
+      L[o] = (i + 0.15 + hash2(i, j, 81) * 0.7) * c; L[o + 1] = -(j + 0.15 + hash2(i, j, 82) * 0.7) * c; L[o + 2] = Math.cos(a); L[o + 3] = Math.sin(a);
+    }
+  }
   bundAt(e, n) { return landPlot(e, n).edge; }
-  // on a field nothing grows but on the bunds between the plots
-  field(x, z, e, w) { const farm = smooth(0.18, 0.3, e[FARM]); if (farm <= 0) return 1; const d = landPlot(x, -z).edge; this.bund = d < w; return d < w ? 1 : d < 2.4 && farm > 0.4 ? 0 : 1 - farm; }
+  // on a field nothing grows but on the bunds between the plots (crops stand from 0.45 on: land/cover.js)
+  field(x, z, e, w) { const farm = smooth(0.3, 0.45, e[FARM]); if (farm <= 0) return 1; const d = landPlot(x, -z).edge; this.bund = d < w; return d < w ? 1 : d < 2.4 && farm > 0.4 ? 0 : 1 - farm; }
 
   // the small things: grass, weeds, flowers, reeds; leaves and lotus; pebbles.  Tried n times, the ones that are seen farthest first
   small(x0, z0, G, R) {
@@ -231,8 +242,8 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       const lush = clamp(e[LUSH] + wet * 0.7 - dune * 0.5 - e[GULLY] * 0.3, 0, 1);
       // ------------ the water's edge
       if (up < 0.75) {
-        if (up < -0.45) continue; const stand = vnoise(x / 24, z / 24, 211) * 0.7 + n2 * 0.3; if (this.low || stand < (up < 0.1 ? 0.52 : 0.46) || r0 > 0.75 * free) continue;
-        if (up < 0.12 || r1 < 0.35) this.tint(0.21 + 0.05 * r2, 0.29 + 0.05 * r3, 0.1, 0.1), this.put(B_, x, z, g.h - 0.05, 0.6 + 0.4 * r1, 1.0 + 0.9 * stand * (0.5 + r2), fade);
+        if (up < -0.45) continue; const stand = vnoise(x / 24, z / 24, 211) * 0.7 + n2 * 0.3; if (this.low || stand < (up < 0.1 ? 0.46 : 0.38) || r0 > 0.85 * free) continue;
+        if (up < 0.12 || r1 < 0.5) this.tint(0.21 + 0.05 * r2, 0.29 + 0.05 * r3, 0.1, 0.1), this.put(B_, x, z, g.h - 0.05, 0.6 + 0.4 * r1, 1.0 + 0.9 * stand * (0.5 + r2), fade);
         else this.tint(0.3 + 0.06 * r2, 0.36 + 0.05 * r3, 0.14, 0.12), this.put(G_, x, z, g.h - 0.04, 0.4 + 0.3 * r1, 0.3 + 0.35 * r2, fade);
         continue;
       }
@@ -240,25 +251,25 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       const grazed = Math.max(smooth(0.52, 0.64, big), this.graze * 0.9) * (1 - dune);
       let dens = 0.16 + 1.25 * smooth(0.26, 0.66, patch); dens = dens * (0.72 + 0.4 * lush) + grazed * 0.25;
       if (dune > 0.02) dens = dens + (0.62 * smooth(0.5, 0.74, patch) + 0.02 - dens) * smooth(0.1, 0.8, dune);
-      dens *= (1 - 0.86 * sand) * (1 - 0.35 * wood) * (1 - 0.45 * this.shade) * (1 - 0.4 * e[ROCK]) * (this.bund ? 1.5 : 1) * free * (0.3 + 0.7 * smooth(0.25, 1.6, this.rd)); if (r0 > dens) continue;
-      const y = g.h - 0.03, s = 0.75 + 0.5 * r3, low = this.low;
+      dens *= (1 - 0.86 * sand) * (1 - 0.35 * wood) * (1 - 0.45 * this.shade) * (1 - 0.4 * e[ROCK]) * (this.bund ? 1.5 : 1) * free * (0.3 + 0.7 * smooth(0.25, 1.1, this.rd)); if (wood > 0.1) dens = Math.max(dens, (0.42 + 0.5 * smooth(0.3, 0.55, patch)) * wood * free * smooth(0.25, 0.9, this.rd)); if (this.rd < 4.5 && dune < 0.3) dens += 0.35 * smooth(0.3, 0.9, this.rd) * (1 - smooth(2.2, 4.5, this.rd)) * free; if (r0 > dens) continue;
+      const y = g.h - 0.03, s = 0.75 + 0.5 * r3, low = this.low, verge = smooth(0.3, 0.9, this.rd) * (1 - smooth(2.2, 4.5, this.rd));
       if (sand > 0.35 && dune < 0.3) {          // the bank: kasa and munja in stands, else a few dry tufts
         if (!low && patch > 0.52 && r1 < 0.6) this.tint(0.42, 0.45, 0.28, 0.05), this.put(B_, x, z, y, 0.7 * s, 1.15 + 0.75 * r2, fade); else this.tint(0.42, 0.38, 0.2, 0.15), this.put(G_, x, z, y, 0.42 * s, 0.24 + 0.2 * r2, fade);
       } else if (dune > 0.4) {                    // the desert: tussocks of sewan
         this.tint(0.46 + 0.1 * r2, 0.36 + 0.07 * r2, 0.17, 0.2); this.put(G_, x, z, y, (0.6 + 0.45 * r3) * (r1 < 0.7 ? 1 : 0.6), r1 < 0.7 ? 0.32 + 0.26 * r2 : 0.2, fade);
       } else if (wood > 0.45 && (this.shade > 0.1 || r1 < wood * 0.55)) {          // the forest's floor: low leafy things and thin grass
-        if (r2 < 0.12) this.tint(0.17 + 0.06 * r3, 0.25 + 0.06 * r3, 0.07, 0.15), this.put(B_, x, z, y, 0.7 * s, -0.42 * s, fade * 0.8);
-        else if (r2 < 0.55) this.tint(0.18 + 0.05 * r3, 0.26 + 0.05 * r3, 0.07, 0.2), this.put(G_, x, z, y, 0.62 * s, 0.26 * s, fade);
-        else this.tint(0.27 + 0.1 * r3, 0.29 + 0.05 * r3, 0.1, 0.25), this.put(G_, x, z, y, 0.46 * s, 0.34 * s, fade);
+        if (r2 < 0.2 + 0.12 * smooth(0.45, 0.65, n2)) this.tint(0.17 + 0.06 * r3, 0.25 + 0.06 * r3, 0.07, 0.15), this.put(B_, x, z, y, 0.95 * s, -(0.4 + 0.35 * r1) * s, fade * 0.8);
+        else if (r2 < 0.55) this.tint(0.18 + 0.05 * r3, 0.26 + 0.05 * r3, 0.07, 0.2), this.put(G_, x, z, y, 0.85 * s, 0.38 * s, fade);
+        else this.tint(0.27 + 0.1 * r3, 0.29 + 0.05 * r3, 0.1, 0.25), this.put(G_, x, z, y, 0.66 * s, (0.4 + 0.3 * n2) * s, fade);
       } else if (r1 < grazed) {                  // cropped short by the herds, with a few flowers they leave
         if (r2 > (n2 > 0.58 ? 0.86 : 0.985)) this.tint(1, 1, 1, 0), this.put(F_, x, z, y, 0.36 * s, 0.3 * s, fade);
         else this.grass(lush + 0.18, r2, 0.5), this.put(G_, x, z, y, 0.46 * s, (0.16 + 0.12 * r3) * (0.8 + 0.6 * patch), fade);
       } else {
-        const tall = smooth(0.5, 0.72, patch) * (1 - smooth(0.42, 0.56, big)), t = r2 * 0.6 + n2 * 0.4;
+        const tall = Math.max(smooth(0.44, 0.64, patch) * (1 - smooth(0.46, 0.6, big)), 0.75 * verge), t = r2 * 0.6 + n2 * 0.4;
         if (!low && r3 < tall * 0.7) {
-          if (lush > 0.55 && r1 > 0.2) this.grass(lush, r2, 0.15), this.put(G_, x, z, y, 0.66 * s, (0.6 + 0.55 * tall * lush) * (0.75 + 0.5 * r2), fade);
-          else this.tint(0.47 + 0.08 * r2, 0.38 + 0.06 * r2, 0.18, 0.18), this.put(G_, x, z, y, 0.6 * s, (0.6 + 0.3 * tall) * (0.8 + 0.4 * r1), fade);
-        } else if (r1 > (n2 > 0.56 ? 0.925 : 0.985) && lush > 0.25) this.tint(1, 1, 1, 0), this.put(F_, x, z, y, 0.42 * s, 0.42 * s, fade);
+          if (lush > 0.55 && r1 > 0.2) this.grass(lush, r2, 0.15), this.put(G_, x, z, y, 0.66 * s, (0.65 + 0.65 * tall * lush) * (0.75 + 0.5 * r2), fade);
+          else this.tint(0.47 + 0.08 * r2, 0.38 + 0.06 * r2, 0.18, 0.18), this.put(G_, x, z, y, 0.6 * s, (0.65 + 0.35 * tall) * (0.8 + 0.4 * r1), fade);
+        } else if (r1 > (verge > 0.3 ? 0.88 : n2 > 0.56 ? 0.925 : 0.985) && lush > 0.25) this.tint(1, 1, 1, 0), this.put(F_, x, z, y, 0.42 * s, 0.42 * s, fade);
         else if (r1 > 0.9) this.grass(lush + 0.25, r2, 0.2), this.put(G_, x, z, y, 0.55 * s, 0.22 * s, fade);
         else if (t > 0.18 + lush * 0.75) this.grass(lush - 0.25, r2, 0.22), this.put(G_, x, z, y, 0.6 * s, (0.26 + 0.2 * patch) * (0.8 + 0.5 * r3), fade);
         else this.grass(lush, r2, 0.22), this.put(G_, x, z, y, 0.5 * s, (0.25 + 0.22 * patch) * (0.8 + 0.5 * r3), fade);
@@ -298,7 +309,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
         if (r0 > 1.35 * smooth(0.44, 0.62, clump)) continue; const kasa = vnoise(x / 60, z / 60, 233) > 0.5;
         if (kasa) this.tint(0.42, 0.45, 0.28, 0.05); else this.tint(0.42 + 0.05 * r2, 0.4, 0.2, 0.1); this.put(B_, x, z, y, 1.35 * s, 1.7 + 0.7 * r2, fade); continue;
       }
-      let p = 0.1 + 0.75 * smooth(0.5, 0.68, clump); p *= (1 - 0.7 * this.graze) * (1 - 0.5 * smooth(0.52, 0.64, e[N90])) * free; if (dune > 0.3) p = 0.07 + 0.5 * smooth(0.52, 0.7, clump); if (this.bund) p = 0.55; if (wood > 0.4) p = 0.3 + 0.6 * smooth(0.4, 0.62, clump); if (r0 > p) continue;
+      let p = 0.1 + 0.75 * smooth(0.5, 0.68, clump); p *= (1 - 0.7 * this.graze) * (1 - 0.5 * smooth(0.52, 0.64, e[N90])) * free; if (dune > 0.3) p = 0.07 + 0.5 * smooth(0.52, 0.7, clump); if (this.bund) p = 0.55; if (wood > 0.4) p = 0.42 + 0.55 * smooth(0.36, 0.58, clump); else if (this.rd < 7 && dune < 0.3) p += 0.22 * free; if (r0 > p) continue;
       if (dune > 0.3 || (lush < 0.12 && r2 < 0.55)) {          // thorn scrub: karira, ber, dry twigs
         const w = (0.95 + 0.9 * r1) * s; if (r2 < 0.42) this.tint(0.2, 0.25, 0.09, 0.1), this.put(B_, x, z, y, w * 1.25, -(w * 1.05), fade); else if (r2 < 0.7) this.tint(0.22, 0.24, 0.11, 0.15), this.put(B_, x, z, y, w * 1.35, -(w * 0.9), fade); else if (r2 < 0.86) this.tint(0.34, 0.28, 0.19, 0.15), this.put(B_, x, z, y, w, -(w * 0.8), fade * 0.8); else this.tint(0.48, 0.38, 0.18, 0.2), this.put(G_, x, z, y, 1.2 * s, 0.75 * s, fade * 0.8);
       } else if (wood > 0.4) {                    // under the trees: vasa bushes, saplings
