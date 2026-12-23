@@ -58,10 +58,8 @@ export class Feet {
   }
   // the next corner toward p
   corner(p, dt, stop = 0) {
-    const g = this.g, h = g.heroF0(); this.t += dt;
-    // set down somewhere else (a road cut short): the way from there, not the old one (he walked back to its first corner, 1700 m)
-    if (this.last && d2(this.last, h) > 20) { this.way = null; this.stuck = null; this.out = null; } this.last = { x: h.x, z: h.z };
-    let w = this.way; const moved = w ? d2(w.to, p) : 1e9;
+    const g = this.g, h = g.heroF0(); if (this.was && d2(this.was, h) > 20) { this.way = this.leads = this.out = this.stuck = this.ring = null; this.known.clear(); } this.was = { x: h.x, z: h.z };          // (a road was cut: the corners of the old way are behind him, he ran back to them)
+    let w = this.way; this.t += dt; const moved = w ? d2(w.to, p) : 1e9;
     // held with the team: from here a way that is wide enough for it (autopilot_car.js), kept until he is there
     if (w && w.car) { if (moved < 3 && this.seat) { while (w.pts.length > 1 && d2(w.pts[0], h) < 3) w.pts.shift(); if (this.t < w.till) return w.pts[0]; } w = this.way = null; }
     if (this.wantCar && this.seat && d2(h, p) < 130) { this.wantCar = false; const pts = carWay(g, h, p, Math.max(stop, 3)); if (pts && pts.length) { w = this.way = { to: V().copy(p), look: 0, pts, car: true, till: this.t + 60 }; this.out = null; return pts[0]; } }
