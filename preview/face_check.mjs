@@ -1,0 +1,32 @@
+// The rule of the scene camera, measured in the page (src/game/scene_shot.js shotFault): the face of the one who speaks is
+// in the picture, not covered, not turned away.  Used by test_side_late.mjs (whole plays) and test_faces.mjs (the opening
+// scene of every mission).  watchFaces runs in the page: it looks at EVERY line of a scene as the scene begins (the robot
+// skips the rest of it) and stops the robot at the first line, so that the picture really drawn can be looked at too.
+export function watchFaces({ nowait } = {}) {
+  window.__preview.game.autopilot().peek((g, ap) => {
+    const W = window.__faces = { lines: 0, scenes: 0, bad: [], other: [], ready: null }, seen = new Set();
+    if (nowait) g.hub.npcs.bodyThere = () => true;       // the control: the scene does not wait for the bodies
+    const decide = ap.decide.bind(ap); ap.decide = (dt) => { if (!ap.paused) decide(dt); };       // a robot that stands still does not skip the scene either
+    let busy = false;
+    const look = (e) => {
+      if (busy || !g.cine || g.cine.conv !== e.conversation || !g.cine.who || seen.has(e.conversation)) return;
+      seen.add(e.conversation); W.scenes++; busy = true;
+      try {
+        const conv = g.def.dialogue.find((d) => d.id === e.conversation);
+        conv.lines.forEach((l, index) => {
+          if (!l.speaker || l.speaker === 'narrator') return;
+          g.onLine({ conversation: e.conversation, index, speaker: l.speaker, key: l.text && l.text.key }); W.lines++;
+          const fault = g.cine.who.speaker ? g.sceneFault(true) : `${l.speaker} is not there`;
+          const sp = g.cine.who.speaker; if (sp && sp !== 'hero' && sp.npcId !== l.speaker && sp.localId !== l.speaker) W.other.push(`${l.speaker} is not there, the picture shows ${sp.npcId || sp.id}`);
+          if (fault) W.bad.push(`${e.conversation} line ${index + 1}: ${fault}`);
+        });
+        g.onLine(e);
+      } catch (x) { W.bad.push(`${e.conversation}: ${String(x && x.stack || x).slice(0, 260)}`); } finally { busy = false; }
+      W.ready = e.conversation; ap.paused = true; ap.renderLeft = 3;
+    };
+    g.bus.on('DialogueLine', look);
+    if (g.cine && g.cine.line) look(g.cine.line);       // the scene began as the page came up
+  });
+}
+// the picture as it is drawn now (the robot stands still in a scene): null, or what is wrong with it
+export const drawnFault = (page) => page.evaluate(() => window.__preview.game.autopilot().peek((g) => (!g.cine ? 'the scene is over already' : !(g.cine.who && g.cine.who.speaker) ? null : g.sceneFault())));

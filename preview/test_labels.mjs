@@ -1,0 +1,29 @@
+// The names over the world and the Hindi of a place's name inside a line, without the picture.
+//   node preview/test_labels.mjs
+import { declutter, widthOf } from './src/ui/label_declutter.js';
+import { oblique, withPlace } from './src/game/hindi.js';
+import { greetAt } from './src/game/city_rules.js';
+import { CITY_WORDS } from './src/game/city_words.js';
+let bad = 0, n = 0; const ok = (c, t, x = '') => { n++; if (!c) bad++; console.log(`${c ? 'ok  ' : 'FAIL'} ${t} ${c ? '' : JSON.stringify(x)}`); };
+// a tag as its own code leaves it: a text and the point over a head
+const tag = (x, y, dist, text) => ({ textContent: text, classList: { contains: () => false }, style: { left: `${x}px`, top: `${y}px`, display: 'block', marginTop: '' }, _dist: dist });
+const shown = (l) => l.filter((e) => e.style.display !== 'none').map((e) => { const x = parseFloat(e.style.left), y = parseFloat(e.style.top) + (parseFloat(e.style.marginTop) || 0), w = widthOf(e) / 2; return { x0: x - w, x1: x + w, y0: y - 20, y1: y }; });
+const clash = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+{ // crowds at the range: a fixed row of numbers in place of chance, so a fault comes again
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  let over = 0, n1 = 0;
+  for (let k = 0; k < 400; k++) {
+    const l = Array.from({ length: 9 }, () => tag(r() * 700 - 30, 60 + r() * 250, r() * 30, 'Duryodhana the prince'.slice(0, 5 + Math.floor(r() * 16))));
+    declutter({ children: l }); const bs = shown(l); n1 += bs.length;
+    bs.forEach((b, i) => { for (let j = 0; j < i; j++) if (clash(b, bs[j])) over++; });
+  }
+  ok(n1 > 1200, 'most names show', n1); ok(!over, 'no name on another', over);
+}
+
+for (const [a, b] of [['धनुर्विद्या का मैदान', 'धनुर्विद्या के मैदान'], ['हस्तिनापुर', 'हस्तिनापुर']]) ok(oblique(a) === b, `Hindi: ${a} before a postposition`, oblique(a));
+ok(withPlace('{place} के पास', 'धनुर्विद्या का मैदान') === 'धनुर्विद्या के मैदान के पास', 'Hindi: near the range', withPlace('{place} के पास', 'धनुर्विद्या का मैदान'));
+
+{ const day = /\b(day|sun|morning|noon)\b|दिन|धूप|सूरज|सुबह/i, words = [];
+  for (const h of [21, 23, 1, 3]) for (let i = 0; i < 20; i++) for (const w of [CITY_WORDS.en, CITY_WORDS.hi]) for (const l of w[greetAt(h, i / 20)]) if (day.test(l) && !words.includes(l)) words.push(l);
+  ok(!words.length && greetAt(12, 0.1) === 'greet', 'at night nobody greets with the day or the sun', words); }
+console.log(bad ? `FAILED ${bad} of ${n}` : `PASSED ${n}`); process.exit(bad ? 1 : 0);

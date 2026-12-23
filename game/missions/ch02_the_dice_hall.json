@@ -106,7 +106,7 @@
           "id": "play_dice", "type": "minigame",
           "hud": { "key": "m.ch02d.o.play", "en": "Win the spear (best of three)", "hi": "भाला जीतिए (तीन में दो)" },
           "target": "npc_x_dice_cheat", "minigame": "dice",
-          "params": { "rounds": 3, "need_wins": 2, "stake_item": "item_school_spear", "player_stake_nishka": 1, "wins_counter": "dice_wins", "opponent_cheats": true }
+          "params": { "rounds": 3, "need_wins": 2, "stake_item": "item_school_spear", "player_stake_nishka": 1, "wins_counter": "dice_wins", "lost_flag": "ch02_dice.lost_game", "opponent_cheats": true }
         }
       ],
       "next": [
@@ -129,10 +129,25 @@
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch02d.o.hand", "en": "You have lost. What now?", "hi": "तुम हार गए। अब क्या?" }, "params": { "conversation": "c_hand" } }
       ],
       "on_exit": [ { "do": "give_item", "item": "item_school_spear" } ],
-      "next": [
-        { "if": { "type": "flag", "flag": "ch02_dice.exposed", "equals": true }, "goto": "outside" },
-        { "goto": "shakuni" }
-      ]
+      "next": [ { "if": { "type": "flag", "flag": "ch02_dice.exposed", "equals": true }, "goto": "cheat_runs" }, { "goto": "shakuni" } ]
+    },
+    {
+      "id": "cheat_runs",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_npc_task", "id": "cheat", "task": "flee" }, { "do": "play_dialogue", "conversation": "c_runs" } ],
+      "objectives": [
+        {
+          "id": "catch_cheat",
+          "type": "follow",
+          "hud": { "key": "m.ch02d.o.runs", "en": "The cheat runs to friends! Catch him", "hi": "ठग साथियों की ओर भागा! पकड़िए" },
+          "target": "obj_cheat",
+          "location": "loc_dice_hall_lane",
+          "radius_m": 6,
+          "params": { "head_start_m": 8, "catch_m": 3, "lost_flag": "ch02_dice.cheat_ran" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "cheat", "task": "idle" } ],
+      "next": "outside"
     },
     {
       "id": "outside",
@@ -182,8 +197,16 @@
     {
       "id": "return_spear",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 4 }, { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }, { "do": "start_timer", "timer": "count_fast", "seconds": 140 }, { "do": "play_dialogue", "conversation": "c_kshema" } ],
+      "on_enter": [ { "do": "set_time", "hour": 4 }, { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }, { "do": "start_timer", "timer": "count_fast", "seconds": 150 }, { "do": "play_dialogue", "conversation": "c_kshema" }, { "do": "spawn_npc", "id": "watchman", "npc": "npc_x_night_watchman", "model": "guard_night", "location": "loc_school_armoury" }, { "do": "set_npc_task", "id": "watchman", "task": "stand_guard" }, { "do": "show_hint", "text": { "key": "hint.ch02d.watch", "en": "A watchman. Crouch and wait.", "hi": "पहरेदार। झुकिए और रुकिए।" } } ],
       "objectives": [
+        {
+          "id": "slip_in",
+          "type": "reach_unseen",
+          "hud": { "key": "m.ch02d.o.slip", "en": "Slip past the night watchman", "hi": "रात के पहरेदार से बचकर निकलिए" },
+          "location": "loc_school_armoury",
+          "radius_m": 4,
+          "params": { "watchers": ["watchman"], "detect_meter_s": 2.0, "seen_flag": "ch02_dice.watch_saw", "half_seen_flag": "ch02_dice.watch_half" }
+        },
         {
           "id": "spear_back", "type": "deliver",
           "hud": { "key": "m.ch02d.o.return", "en": "Put the spear back by dawn", "hi": "भोर से पहले भाला रखिए" },
@@ -191,6 +214,19 @@
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "count_fast" }, { "do": "take_item", "item": "item_school_spear" } ],
+      "next": [ { "if": { "type": "flag", "flag": "ch02_dice.watch_saw", "equals": true }, "goto": "the_watchman" }, { "goto": "news" } ]
+    },
+    {
+      "id": "the_watchman",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "answer_watch",
+          "type": "choose",
+          "hud": { "key": "m.ch02d.o.watch", "en": "The watchman holds up his lamp", "hi": "पहरेदार ने दीया उठाया" },
+          "params": { "conversation": "c_watchman" }
+        }
+      ],
       "next": "news"
     },
     {
@@ -385,6 +421,40 @@
         { "speaker": "p_sainik", "mood": "proud", "text": { "key": "d.ch02d.news.6", "en": "We march?", "hi": "हम कूच करेंगे?" } },
         { "speaker": "npc_o_armoury_master", "mood": "sad", "text": { "key": "d.ch02d.news.7", "en": "You march, boy. Tell your mother before the sun is high.", "hi": "तुम कूच करोगे, लड़के। सूरज चढ़ने से पहले अपनी माँ को बता देना।" } }
       ]
+    },
+    {
+      "id": "c_runs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_dice_cheat",
+          "mood": "angry",
+          "text": { "key": "d.ch02d.runs.1", "en": "Brothers! The armoury boy wants a beating!", "hi": "भाइयो! शस्त्रागार वाले को पिटाई चाहिए!" }
+        }
+      ]
+    },
+    {
+      "id": "c_watchman",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_night_watchman",
+          "mood": "stern",
+          "text": { "key": "d.ch02d.watch.1", "en": "Who goes to the armoury before the conch?", "hi": "शंख से पहले शस्त्रागार कौन जाता है?" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": { "key": "d.ch02d.watch.truth", "en": "A friend's spear. I bring it home.", "hi": "मित्र का भाला। मैं उसे लौटा रहा हूँ।" },
+          "effects": [ { "do": "add_dharma", "amount": 2 }, { "do": "set_flag", "flag": "ch02_dice.told_watch", "value": true } ]
+        },
+        {
+          "id": "nuts",
+          "text": { "key": "d.ch02d.watch.nuts", "en": "Take these dice nuts, and forget my face.", "hi": "ये गोटियाँ लो, और मेरा चेहरा भूल जाओ।" },
+          "effects": [ { "do": "add_dharma", "amount": -2 }, { "do": "set_flag", "flag": "ch02_dice.bribed_watch", "value": true } ]
+        }
+      ]
     }
   ],
 
@@ -401,8 +471,30 @@
     },
     {
       "id": "before_light",
-      "text": { "key": "m.ch02d.medal.light", "en": "Return the spear in 100 seconds", "hi": "100 सेकंड में भाला लौटाइए" },
+      "text": { "key": "m.ch02d.medal.light", "en": "Return the spear in two and a half minutes", "hi": "ढाई मिनट में भाला लौटाइए" },
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "count_fast" } ] }
+    },
+    {
+      "id": "caught_cheat",
+      "text": { "key": "m.ch02d.medal.cheat", "en": "Catch the cheat before the lane", "hi": "गली से पहले ठग को पकड़िए" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "catch_cheat" },
+          { "type": "not", "of": [ { "type": "flag", "flag": "ch02_dice.cheat_ran", "equals": true } ] }
+        ]
+      }
+    },
+    {
+      "id": "night_shadow",
+      "text": { "key": "m.ch02d.medal.watch", "en": "Pass the watchman unseen", "hi": "पहरेदार से अनदेखे निकलिए" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "slip_in" },
+          { "type": "not", "of": [ { "type": "flag", "flag": "ch02_dice.watch_saw", "equals": true } ] }
+        ]
+      }
     }
   ],
 

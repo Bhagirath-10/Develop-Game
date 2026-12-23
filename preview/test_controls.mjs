@@ -43,9 +43,12 @@ async function run(name, opts) {
   check('page loaded', loadErr.length === 0 && (await E(() => !!window.__preview.hero)), loadErr);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const S = () => E(() => window.__preview.hero.state());
+  // what may hold the buttons back: an answer box (a witness caught, the watch), a menu, a cutscene; and what the button would do
+  const holdUp = () => E(() => { const P = window.__preview, h = P.hero._h, g = P.game && P.game._game, t = P.game && P.game.heat ? P.game.heat.state() : null;
+    return { act: h.contextAction(), choice: g && g.choice ? [...document.querySelectorAll('#game-ui .g-choices.on .g-choice')].map((b) => b.textContent) : null, locked: !!(g && g.inputLocked()), menu: !!h.social.menu, wheel: h.wheelOpen, gestures: h.acts.wheel.open, ui: P.ui.mode(), heat: t && { level: t.level, parley: t.parley, wit: t.wit.parley, log: t.log.slice(-6) } }; }).catch((e) => String(e));
   const until = async (what, fn, ms = 90000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);   // a GitHub runner draws a frame in seconds: three times the wait there
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ctx: s.ctx, mode: s.mode, mount: s.mount, melee: s.melee, toast: s.toast }); return s; } await frames(1); }
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ctx: s.ctx, mode: s.mode, held: await holdUp(), mount: s.mount, melee: s.melee, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note, forSheet) => {
@@ -95,26 +98,30 @@ async function run(name, opts) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 40 }] }); await frames(2);
     const walk = await S();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 100 }] });
-    const s1 = await until('sprint with the stick past its ring', (s) => s.mode === 'sprint' && s.bala < 97);
-    sprintBala = s1.bala;
-    check('phone: the stick walks, past its ring it sprints and bala drains', walk.mode !== 'stand' && s1.mode === 'sprint' && s1.bala < 97, { walk: walk.mode, mode: s1.mode, bala: s1.bala, speed: s1.speed });
+    const s1 = await until('sprint with the stick past its ring', (s) => s.mode === 'sprint' && s.speed > 4);
+    await frames(6); const s2 = await S(); sprintBala = s2.bala;
+    check('phone: the stick walks, past its ring it sprints; running costs no bala (as in GTA)', walk.mode !== 'stand' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { walk: walk.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
     await page.keyboard.down('KeyW'); await frames(2);
     await page.keyboard.down('ShiftLeft'); await frames(2);
     const run = await S();
-    await page.keyboard.up('ShiftLeft'); await page.keyboard.down('ShiftLeft');          // a second tap, held: sprint (RDR2)
-    const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.bala < 97);
-    sprintBala = s1.bala;
-    check('Shift held jogs, a second tap held sprints, bala drains', run.mode === 'run' && s1.mode === 'sprint' && s1.bala < 97, { run: run.mode, mode: s1.mode, bala: s1.bala, speed: s1.speed });
+    await page.keyboard.up('ShiftLeft'); await frames(2);
+    // two quick taps, the second held: sprint (RDR2).  (Sent in one go: a look at the hero between them took longer than
+    // the 0.6 s two taps may be apart, on a busy machine.)
+    await Promise.all([page.keyboard.down('ShiftLeft'), page.keyboard.up('ShiftLeft')]); await frames(1); await page.keyboard.down('ShiftLeft');
+    const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.speed > 4);
+    await frames(6); const s2 = await S(); sprintBala = s2.bala;
+    check('Shift held jogs, a second tap held sprints; running costs no bala (as in GTA)', run.mode === 'run' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { run: run.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
     await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW');
   }
   // (the breath waits 1 s of game time, then fills: wait for it frame by frame, up to a minute, rather than a fixed
   // number of frames; a slow runner's frame is 0.25 s of game time at most, a fast one's 0.02 s)
+  await E(() => window.__preview.hero.setBala(40));         // (spent by the special moves: a dodge, a heavy blow)
   const b0 = (await S()).bala; let b1 = b0; const bEnd = Date.now() + 60000 * (process.env.CI ? 3 : 1);
   // (on a slow runner it may be full again before it is first read: then it rose from where the sprint left it)
   while (b1 <= b0 && b0 < 100 && Date.now() < bEnd) { await frames(2); b1 = (await S()).bala; }
-  check('bala fills again at rest', b1 > b0 || (b0 >= 100 && sprintBala < 100), { sprint: sprintBala, before: b0, after: b1, why: b1 > b0 ? undefined : await E(() => { const h = window.__preview.hero._h, m = h.moves; return { restT: m.balaRestT, mode: m.mode, speed: h.state.speed, winded: m.winded, busy: !!h.acts.busy, riding: h.mount.riding, ctx: h.ctxNow, ui: window.__preview.ui.mode(), timeScale: h.timeScale, frames: window.__preview.frames, stick: h.input.stick && { on: h.input.stick.on, edge: h.input.stick.edge } }; }) });
+  check('bala fills again at rest', b1 > b0, { sprint: sprintBala, before: b0, after: b1, why: b1 > b0 ? undefined : await E(() => { const h = window.__preview.hero._h, m = h.moves; return { restT: m.balaRestT, mode: m.mode, speed: h.state.speed, winded: m.winded, busy: !!h.acts.busy, riding: h.mount.riding, ctx: h.ctxNow, ui: window.__preview.ui.mode(), timeScale: h.timeScale, frames: window.__preview.frames, stick: h.input.stick && { on: h.input.stick.on, edge: h.input.stick.edge } }; }) });
 
   // ---------------------------------------------------------------- 2. sneak lowers detection (the mission's stealth meter)
   step('sneak');
@@ -211,12 +218,15 @@ async function run(name, opts) {
   if (touch) await tapBtn('attack', 6); else { await page.mouse.down(); await frames(4); await sleep(700); await frames(1); await page.mouse.up(); }
   s = await until('heavy strike', (x) => x.attack === 'chop' || x.melee.filter((m) => m.startsWith('hit ')).length >= 2, 30000);
   check('heavy strike (hold)', s.attack === 'chop' || s.melee.filter((m) => m.startsWith('hit ')).length >= 2, s.melee);
-  // block: held while the foe strikes (every 1.8 s within 1.9 m)
-  await E(() => { window.__preview.hero._h.melee.log.length = 0; });
+  // block: held while the foe strikes.  (Blows are stronger since the fights of tactics.js: by now the foe may be badly
+  // hurt and falling back ("Fall back!"), and the hero low; both get their health back, so the foe comes on again)
+  // (a heavy blow still held back by a slow runner lands first: wait for it, then start the clean log)
+  for (let i = 0; i < 20 && (await S()).attack; i++) await frames(1);
+  await E(() => { const h = window.__preview.hero._h, g = h.game; g.sys.heroHp = 100; for (const n of g.npcs.values()) if (n.localId === 'test_bandit' && !n.down) { n.hp = n.maxHp || 90; if (n.tac) { n.tac.fallBack = false; n.tac.retreated = true; n.tac.cd = 0; if (['retreat', 'stagger', 'waver'].includes(n.tac.state)) n.tac.state = 'circle'; } } h.melee.log.length = 0; });
   if (touch) { const p = await btn('second'); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }); }
   else await page.mouse.down({ button: 'right' });
   s = await until('a blow blocked or parried', (x) => x.melee.some((m) => m === 'blocked' || m === 'parry'), 60000);
-  check('block (and parry): the foe\'s blow is taken on the guard', s.blocking && s.melee.some((m) => m === 'blocked' || m === 'parry'), { blocking: s.blocking, log: s.melee });
+  check('block (and parry): the foe\'s blow is taken on the guard', s.blocking && s.melee.some((m) => m === 'blocked' || m === 'parry'), { blocking: s.blocking, log: s.melee, hp: s.hp, foe: await E(() => { const t = window.__preview.hero.tactics(); return { foes: t.foes.map((f) => [f.id, f.state, f.hp, f.d, f.token]), log: t.log.slice(-8) }; }) });
   if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await page.mouse.up({ button: 'right' });
   // dodge: Space / a swipe on the right side
   const bd = (await S()).bala;
@@ -379,7 +389,9 @@ async function run(name, opts) {
   await talkPick('m_directions');
   await frames(3);
   s = await S();
-  check('ask the way: metres and a direction', /\d+ ?(m|metres|मीटर|मी)\b|\d+ ?(m|मी)\s/.test(s.line || ''), s.line);
+  // (what was said, from the log: somebody else nearby may say a word right after the answer)
+  const told = (s.talkLog || []).filter((l) => l.startsWith('says: ')).map((l) => l.slice(6)).join(' ');
+  check('ask the way: how many paces and a direction', /\d+ (paces|कदम|क़दम) ?\S+/.test(told), told);
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('the menu again', (x) => !!x.menu, 90000);
   const d1 = (await S()).dharma;
@@ -433,10 +445,20 @@ async function run(name, opts) {
   s = await until('thrown and landed', (x) => x.carryLog.some((l) => l.startsWith('landed')), 30000);
   check('throw it where the camera looks: it lands and makes a noise', !s.held && s.carryLog.some((l) => l.startsWith('landed')), s.carryLog);
   await E(() => window.__preview.hero.goToThing('pot')); await frames(3);
+  // the labels are renewed ten times a second.  Here they have "just been renewed" when he picks the pot up: the button must
+  // read Drop in that same frame all the same (two runs in GitHub's queue tapped it while it was still Block, and kept the pot)
+  if (touch) { for (let i = 0; i < 40 && !(await E(() => window.__preview.hero._h.ui.meaning.context === 'pick_up')); i++) await frames(1); await E(() => { window.__preview.hero._h.ui.tick = performance.now() + 600000; }); }
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('a pot in the hand', (x) => x.held === 'pot', 30000);
+  if (touch) { const m = await E(() => { const u = window.__preview.hero._h.ui, w = u.btn.second.innerText; const r = { second: u.meaning.second, word: w }; u.tick = 0; return r; }); check('phone: the pot in the hand, the button reads Drop in the same frame', m.second === 'drop', m); await frames(1); }
+  // (what lies under the finger and whether the game takes any button)
+  const look = () => E(() => { const w = window.__preview, g = w.game && w.game._game, b = document.querySelector('#hero-ui .hc-btn[data-hc="second"]'), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, u = document.elementFromPoint(x, y);
+    return { word: b.innerText, on: b.classList.contains('on'), under: u && (u.dataset.hc || u.closest('.hc-btn')?.dataset.hc || u.id || u.className), locked: !!(g && g.inputLocked && g.inputLocked()), choice: !!(g && g.choice), ui: w.ui.mode(), body: document.body.className, crouch: w.hero.state().crouch }; });
+  const seen = [await look()];
   if (touch) await tapBtn('second'); else await key('KeyG');
+  seen.push(await look());
   s = await until('dropped', (x) => !x.held, 30000);
+  if (s.held) console.log('  the pot stays in the hand:', JSON.stringify([...seen, await look()]));
   check('drop it (G / Drop)', !s.held && s.carryLog.some((l) => l.startsWith('dropped')), s.carryLog);
 
   // ---------------------------------------------------------------- 12. performance with the controls on, and the Controls page

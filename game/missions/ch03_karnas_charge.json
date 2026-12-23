@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch03_karnas_charge.summary",
-    "en": "The sons of Dhritarashtra will not wait for Arjuna. Drive the second chariot behind Karna into Kampilya, keep his quivers full while the whole city fights back from its roofs, and bring a fallen driver out alive.",
-    "hi": "धृतराष्ट्र के पुत्र अर्जुन की प्रतीक्षा नहीं करेंगे। कर्ण के पीछे दूसरा रथ कांपिल्य में ले जाओ, उनके तूणीर भरे रखो जब पूरा नगर छतों से लड़ रहा हो, और गिरे हुए सारथी को जीवित निकाल लाओ।"
+    "en": "Drive the second chariot behind Karna into Kampilya. Keep his quivers full, and come out alive.",
+    "hi": "कर्ण के पीछे दूसरा रथ कांपिल्य में ले जाइए। उनके तूणीर भरे रखिए, और जीवित लौटिए।"
   },
   "chapter": 3,
   "kingdom": "city",
@@ -74,7 +74,9 @@
     "died": { "key": "m.ch03_karnas_charge.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
     "lost_karna": { "key": "m.ch03_karnas_charge.tip.lost_karna", "en": "Stay right behind Karna.", "hi": "कर्ण के ठीक पीछे रहें।" },
     "hurt_citizen_child": { "key": "m.ch03_karnas_charge.tip.hurt_citizen_child", "en": "Slow down in the streets.", "hi": "गलियों में धीरे चलाएँ।" },
-    "driver_died": { "key": "m.ch03_karnas_charge.tip.driver_died", "en": "Go to the fallen driver first.", "hi": "पहले गिरे सारथी के पास जाएँ।" }
+    "driver_died": { "key": "m.ch03_karnas_charge.tip.driver_died", "en": "Go to the fallen driver first.", "hi": "पहले गिरे सारथी के पास जाएँ।" },
+    "hurt_child_roofs": { "key": "m.ch03_karnas_charge.tip.hurt_child_roofs", "en": "Slow down where people stand.", "hi": "जहाँ लोग हों, धीमे चलो।" },
+    "caught": { "key": "m.ch03_karnas_charge.tip.caught", "en": "Drive straight for the camp. Do not turn back.", "hi": "सीधे छावनी चलो। मुड़ो मत।" }
   },
   "replay": { "allowed": true},
   "start_stage": "eager",
@@ -163,8 +165,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch03_karnas_charge.follow",
-            "en": "Stay inside the dust of Karna's car. Too close and the wheels lock; too far and his quivers run dry.",
-            "hi": "कर्ण के रथ की धूल के भीतर रहो। बहुत पास तो पहिए फँसेंगे; बहुत दूर तो उनके तूणीर खाली हो जाएँगे।"
+            "en": "Stay near Karna, but not too close.",
+            "hi": "कर्ण के पास रहिए, पर बहुत पास नहीं।"
           }
         }
       ],
@@ -174,13 +176,14 @@
           "type": "follow",
           "hud": {
             "key": "m.ch03_karnas_charge.o.follow_karna",
-            "en": "Drive behind Karna's chariot to the gate of Kampilya.",
-            "hi": "कर्ण के रथ के पीछे कांपिल्य के द्वार तक चलो।"
+            "en": "Drive behind Karna to the city gate",
+            "hi": "कर्ण के पीछे नगर-द्वार तक चलिए"
           },
           "target": "npc_karna",
           "location": "loc_kampilya_gate",
           "radius_m": 20,
           "params": {
+            "cut_to_m": 500,
             "min_gap_m": 8,
             "max_gap_m": 45,
             "vehicle": "obj_bhanu_chariot"
@@ -199,6 +202,7 @@
           "radius_m": 20,
           "optional": true,
           "params": {
+            "cut_to_m": 500,
             "place": 1
           }
         }
@@ -230,6 +234,12 @@
       "id": "the_streets",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "karna" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_armoured", "location": "loc_kampilya_streets" },
+        { "do": "despawn", "id": "duryodhana" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_kampilya_streets" },
+        { "do": "despawn", "id": "ashu" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_kampilya_streets" },
         {
           "do": "spawn_npc",
           "id": "citizens",
@@ -265,8 +275,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch03_karnas_charge.o.resupply",
-            "en": "Bring arrows to Karna's car (3 times) while the city fights back.",
-            "hi": "नगर लड़ रहा है, तीन बार कर्ण के रथ तक बाण पहुँचाओ।"
+            "en": "Bring arrows to Karna (3 times)",
+            "hi": "कर्ण तक बाण पहुँचाइए (3 बार)"
           },
           "target": "item_arrow_bundles_6",
           "count": 3,
@@ -284,7 +294,8 @@
             "hi": "गलियों में रथ को टूटने मत दो।"
           },
           "target": "obj_bhanu_chariot",
-          "time_limit_s": 100
+          "time_limit_s": 100,
+          "params": { "start_at": "loc_kampilya_streets" }
         }
       ],
       "fail": [
@@ -297,11 +308,54 @@
           },
           "reason": {
             "key": "m.ch03_karnas_charge.f.hurt_citizen_child",
-            "en": "You drove into a child. A suta who does that is no suta.",
-            "hi": "तुम्हारा रथ एक बच्चे से टकरा गया। ऐसा करने वाला सूत, सूत नहीं।"
+            "en": "You drove into a child.",
+            "hi": "आपका रथ एक बच्चे से टकरा गया।"
           }
         }
       ],
+      "next": "the_roofs"
+    },
+    {
+      "id": "the_roofs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "roof_1", "npc": "npc_x_archer_old", "model": "panchala_archer", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "roof_2", "npc": "npc_x_archer_young", "model": "panchala_archer", "location": "loc_kampilya_well" },
+        { "do": "spawn_npc", "id": "roof_3", "npc": "npc_x_archer_red", "model": "panchala_archer", "location": "loc_kampilya_market" },
+        { "do": "set_npc_task", "id": "roof_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "roof_2", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "roof_3", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_roofs" },
+        { "do": "start_timer", "timer": "roofs_fast", "seconds": 60 }
+      ],
+      "objectives": [
+        {
+          "id": "clear_roofs",
+          "type": "defeat",
+          "hud": { "key": "m.ch03k.o.roofs", "en": "Archers above! Bring them down (3)", "hi": "ऊपर तीरंदाज़! उन्हें गिराइए (3)" },
+          "target": "obj_roof",
+          "count": 3
+        },
+        {
+          "id": "hold_car",
+          "type": "survive",
+          "hud": { "key": "m.ch03k.o.hold_car", "en": "Keep the chariot whole", "hi": "रथ को टूटने मत दो" },
+          "target": "obj_bhanu_chariot",
+          "time_limit_s": 45
+        }
+      ],
+      "fail": [
+        {
+          "id": "hurt_child_roofs",
+          "when": { "type": "flag", "flag": "ch03.child_hurt", "equals": true },
+          "reason": {
+            "key": "m.ch03k.f.child2",
+            "en": "You drove into a child.",
+            "hi": "आपका रथ एक बच्चे से टकरा गया।"
+          }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "roofs_fast" } ],
       "next": "fallen_driver"
     },
     {
@@ -322,8 +376,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch03_karnas_charge.o.pick_up",
-            "en": "A Kaurava driver is down by the well. Stop beside him and pull him up.",
-            "hi": "कुएँ के पास एक कौरव सारथी गिरा है। उसके पास रुककर उसे ऊपर खींचो।"
+            "en": "Pull up the driver by the well",
+            "hi": "कुएँ के पास गिरे सारथी को उठाइए"
           },
           "target": "npc_s_sarathi",
           "location": "loc_kampilya_well",
@@ -334,11 +388,11 @@
         },
         {
           "id": "out_gate",
-          "type": "drive_chariot",
+          "type": "drive_chariot", "params": {"damage_flag": "ch03.bhanu_wheel_damaged"},
           "hud": {
             "key": "m.ch03_karnas_charge.o.out_gate",
-            "en": "Get out of the gate before it is shut.",
-            "hi": "द्वार बंद होने से पहले बाहर निकलो।"
+            "en": "Get out before the gate shuts",
+            "hi": "द्वार बंद होने से पहले निकलिए"
           },
           "location": "loc_kampilya_gate",
           "radius_m": 15
@@ -375,7 +429,10 @@
           "do": "set_npc_task",
           "id": "pursuers",
           "task": "fight_player"
-        }
+        },
+        { "do": "start_timer", "timer": "caught_by_cars", "seconds": 200 },
+        { "do": "start_timer", "timer": "outran_fast", "seconds": 120 },
+        { "do": "show_hint", "text": { "key": "hint.ch03k.chase", "en": "Do not stop. Keep to open road.", "hi": "रुकिए मत। खुली सड़क पर रहिए।" } }
       ],
       "objectives": [
         {
@@ -383,21 +440,37 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch03_karnas_charge.o.lose_pursuers",
-            "en": "Outrun the Panchala chariots back to the camp.",
-            "hi": "पांचाल रथों से आगे निकलकर छावनी लौटो।"
+            "en": "Outrun the Panchala chariots to the camp",
+            "hi": "पांचाल रथों से पहले छावनी पहुँचिए"
           },
           "location": "loc_levy_camp",
           "radius_m": 25,
           "params": {
-            "pursuers": "obj_panchala_chariots"
+            "damage_flag": "ch03.bhanu_wheel_damaged",
+            "pursuers": "obj_panchala_chariots",
+            "cut_to_m": 1000
           }
         }
       ],
-      "next": "blame"
+      "next": "blame",
+      "fail": [
+        {
+          "id": "caught",
+          "when": { "type": "timer_expired", "timer": "caught_by_cars" },
+          "reason": { "key": "m.ch03k.f.caught", "en": "The Panchala chariots caught you.", "hi": "पांचाल रथों ने तुम्हें घेर लिया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "caught_by_cars" }, { "do": "stop_timer", "timer": "outran_fast" } ]
     },
     {
       "id": "blame",
       "on_enter": [
+        { "do": "despawn", "id": "duryodhana" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_levy_camp" },
+        { "do": "despawn", "id": "karna" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_armoured", "location": "loc_levy_camp" },
+        { "do": "despawn", "id": "ashu" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_levy_camp" },
         {
           "do": "play_dialogue",
           "conversation": "c_blame"
@@ -443,8 +516,17 @@
           "mood": "proud",
           "text": {
             "key": "d.ch03_karnas_charge.c_eager.1",
-            "en": "Why wait for the teacher's favourite? We are the king's sons. Drupada is ours to take.",
-            "hi": "गुरु के प्रिय शिष्य की प्रतीक्षा क्यों? हम राजा के पुत्र हैं। द्रुपद को पकड़ना हमारा काम है।"
+            "en": "Why wait for the teacher's favourite? We are the king's sons.",
+            "hi": "गुरु के प्रिय शिष्य की प्रतीक्षा क्यों? हम राजा के पुत्र हैं।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.1b",
+            "en": "Drupada is ours to take.",
+            "hi": "द्रुपद को पकड़ना हमारा काम है।"
           }
         },
         {
@@ -452,8 +534,17 @@
           "mood": "calm",
           "text": {
             "key": "d.ch03_karnas_charge.c_eager.2",
-            "en": "Then let us take him before the sun is high. Bhanu! You drive the second car behind mine. Keep my quivers full.",
-            "hi": "तो सूरज चढ़ने से पहले उसे पकड़ लें। भानु! तुम मेरे पीछे दूसरा रथ चलाओ। मेरे तूणीर भरे रहें।"
+            "en": "Then let us take him before the sun is high. Bhanu!",
+            "hi": "तो सूरज चढ़ने से पहले उसे पकड़ लें। भानु!"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.2b",
+            "en": "You drive the second car behind mine. Keep my quivers full.",
+            "hi": "तुम मेरे पीछे दूसरा रथ चलाओ। मेरे तूणीर भरे रहें।"
           }
         },
         {
@@ -470,8 +561,26 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_karnas_charge.c_eager.4",
-            "en": "Hear your father, son. In the lanes of a city a chariot is only a cart. Do not race. Come back alive.",
-            "hi": "बेटा, पिता की सुनो। नगर की गलियों में रथ बस एक गाड़ी है। दौड़ मत लगाना। जीवित लौटना।"
+            "en": "Hear your father, son.",
+            "hi": "बेटा, पिता की सुनो।"
+          }
+        },
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.4b",
+            "en": "In the lanes of a city a chariot is only a cart.",
+            "hi": "नगर की गलियों में रथ बस एक गाड़ी है।"
+          }
+        },
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.4c",
+            "en": "Do not race. Come back alive.",
+            "hi": "दौड़ मत लगाना। जीवित लौटना।"
           }
         },
         {
@@ -531,8 +640,17 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_karnas_charge.c_streets.4",
-            "en": "There is no line, prince. Turn the cars. We go out the way we came.",
-            "hi": "कोई पंक्ति नहीं बची, राजकुमार। रथ मोड़ो। जिस रास्ते आए, उसी से निकलेंगे।"
+            "en": "There is no line, prince. Turn the cars.",
+            "hi": "कोई पंक्ति नहीं बची, राजकुमार। रथ मोड़ो।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_streets.4b",
+            "en": "We go out the way we came.",
+            "hi": "जिस रास्ते आए, उसी से निकलेंगे।"
           }
         },
         {
@@ -564,8 +682,17 @@
           "mood": "angry",
           "text": {
             "key": "d.ch03_karnas_charge.c_blame.1",
-            "en": "Who turned first? Someone turned first, and the rest ran after him like goats.",
-            "hi": "पहले कौन मुड़ा? कोई पहले मुड़ा, और बाकी बकरियों की तरह उसके पीछे भागे।"
+            "en": "Who turned first?",
+            "hi": "पहले कौन मुड़ा?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_blame.1b",
+            "en": "Someone turned first, and the rest ran after him like goats.",
+            "hi": "कोई पहले मुड़ा, और बाकी बकरियों की तरह उसके पीछे भागे।"
           }
         },
         {
@@ -601,8 +728,8 @@
           "id": "truth",
           "text": {
             "key": "d.ch03_karnas_charge.c_blame.choice.truth",
-            "en": "We rode in with no plan, and a whole city came out against us. No one turned first. Everyone turned.",
-            "hi": "हम बिना योजना के घुसे, और पूरा नगर हमारे विरुद्ध निकल आया। कोई पहले नहीं मुड़ा। सब मुड़े।"
+            "en": "We had no plan. No one turned first. Everyone turned.",
+            "hi": "हमारे पास कोई योजना नहीं थी। कोई पहले नहीं मुड़ा। सब मुड़े।"
           },
           "requires": {
             "type": "skill_at_least",
@@ -676,6 +803,26 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_roofs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch03k.roofs.1",
+            "en": "Archers in the lane to the well! Clear it, Bhanu!",
+            "hi": "कुएँ की गली में तीरंदाज़! रास्ता साफ़ करो, भानु!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": { "key": "d.ch03k.roofs.2", "en": "Then the driver by the well waits a little longer.", "hi": "तब तक कुएँ वाला सारथी थोड़ा और रुकेगा।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -695,8 +842,8 @@
       "id": "no_scratch",
       "text": {
         "key": "m.ch03_karnas_charge.medal.whole",
-        "en": "Bring the chariot back with no broken spoke.",
-        "hi": "रथ को बिना एक भी अरा तोड़े वापस लाओ।"
+        "en": "Bring the chariot back without a crash",
+        "hi": "रथ को बिना टक्कर के वापस लाइए"
       },
       "check": {
         "type": "not",
@@ -706,6 +853,25 @@
             "flag": "ch03.bhanu_wheel_damaged",
             "equals": true
           }
+        ]
+      }
+    },
+    {
+      "id": "roofs_fast",
+      "text": { "key": "m.ch03k.medal.roofs", "en": "Clear the archers in 60 seconds", "hi": "60 सेकंड में तीरंदाज़ गिराओ" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "clear_roofs" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "roofs_fast" } ] } ]
+      }
+    },
+    {
+      "id": "outran",
+      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in two minutes", "hi": "दो मिनट में छावनी पहुँचो" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "lose_pursuers" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "outran_fast" } ] }
         ]
       }
     }
