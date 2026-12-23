@@ -42,7 +42,15 @@ async function look(cut, only) {
     const keep = new Map([...N.grids].map(([id, q]) => [id, [q.blk.slice(), q.over.size]]));
     let st = 'on'; try { st = S.state ? S.state(g) : 'on'; } catch { st = 'on'; } SP.build(l, S, at, st || 'on'); const L = SP.live.get(l.id); if (!L || !L.solids.length) { if (L) SP.drop(l.id); continue; } sets++;
     N.fresh && N.fresh(); { let ms = 1e9; for (let i = 0; i < 5; i++) { for (const q of N.grids.values()) q.sig = -1; const t0 = performance.now(); N.fresh && N.fresh(); ms = Math.min(ms, performance.now() - t0); } times.push(ms); if (process.env.SET_ALL) console.log('   ms', l.id, L.solids.length, ms.toFixed(2)); }          // (the best of five: the machine is shared)
-    const goal = W.km(g.free(g.onGround(g.kmToF0(at)), 6, 0.6)); let none = 0, tried = 0; const miss = [];
+    const goal = W.km(g.free(g.onGround(g.kmToF0(at)), 6, 0.6)); 
+    // SET_MAP=<place,...>: a metre a sign.  # wall, o something of the place, - closed for the walk grid, + a man comes here from the middle, . open but he does not
+    if (process.env.SET_MAP && !cut && process.env.SET_MAP.split(',').includes(l.id)) {
+      const n = 90, H = 45, seen = new Uint8Array(n * n), c0 = W.f0(goal), q = [[H, H]], pt = (i, j) => W.km({ x: c0.x + i - H, z: c0.z - (j - H) }); seen[H * n + H] = 1;
+      while (q.length) { const [i, j] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b; if (u < 0 || v < 0 || u >= n || v >= n || seen[v * n + u] || !felt.open(pt(i, j), pt(u, v))) continue; seen[v * n + u] = 1; q.push([u, v]); } }
+      for (let j = n - 1; j >= 0; j--) { let t = ''; for (let i = 0; i < n; i++) { const k = pt(i, j), p = g.sceneOf(g.onGround(g.kmToF0(k))); t += seen[j * n + i] ? '+' : treeAt(p, 0) ? 'o' : [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => near.wallAhead(p, V(a, 0, b), 0.6)) ? '#' : N.blockedKm(k.x, k.y) ? '-' : '.'; } console.log(`   ${t}  ${pt(0, j).y.toFixed(3)}`); }
+      console.log(`   ${l.id}: x from ${pt(0, 0).x.toFixed(3)}, a metre a sign`);
+    }
+    let none = 0, tried = 0; const miss = [];
     for (let k = 0; k < 16; k++) {
       const a = k * Math.PI / 4, far = k < 8 ? 0.07 : 0.025, q = g.free(g.onGround(g.kmToF0({ x: at.x + Math.sin(a) * far, y: at.y + Math.cos(a) * far })), 12, 0.8), from = W.km(q); if (!w.tileAt(from.x, from.y) || run(felt.exit(from)) === null) continue; tried++; ways++;
       const r = run(felt.plan(from, goal)); if (!r || m(r[r.length - 1], goal) > 3) { none++; miss.push(from); if (process.env.SET_ALL) console.log('   none', l.id, JSON.stringify(from), JSON.stringify(goal), r ? `ends ${Math.round(m(r[r.length - 1], goal))} m short` : 'no plan', `felt from the goal: ${!!run(felt.exit(goal))}`); continue; } const hit = meets(r); if (hit) out.push([l.id, `from ${Math.round(a * 57.3) % 360} deg, ${far * 1000} m`, 'through a wall at', hit.x.toFixed(4), hit.y.toFixed(4)].join(' '));
