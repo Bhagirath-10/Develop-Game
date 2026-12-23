@@ -412,7 +412,13 @@
         {
           "do": "play_dialogue",
           "conversation": "c_ride"
-        }
+        },
+        { "do": "set_npc_task", "id": "virata", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "shatanika", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "kanka", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "ballava", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "tantipala", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "granthika", "task": "walk_to", "location": "loc_matsya_ghosha_1" }
       ],
       "objectives": [
         {
