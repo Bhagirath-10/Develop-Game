@@ -528,7 +528,7 @@
         {
           "do": "start_timer",
           "timer": "ring_fast",
-          "seconds": 570
+          "seconds": 480
         },
         {
           "do": "spawn_prop",

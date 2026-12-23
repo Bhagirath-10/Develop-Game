@@ -856,7 +856,7 @@ class Tracker {
       const place = o.placeId;
       if (want && place && !this.blips.has(id)) {
         const p = this.ctx.resolveLocation(place);
-        if (p) { this.ctx.hub.hud.setBlip(id, { pos: p, kind: 'objective', radius: o.def.radius_m || 0, ...(isChase(o.def) && o.def.target ? { follow: o.def.target } : { location: place }) }); this.blips.add(id); }
+        if (p) { this.ctx.hub.hud.setBlip(id, { pos: p, kind: 'objective', radius: isChase(o.def) && o.def.target ? 2 : o.def.radius_m || 0, ...(isChase(o.def) && o.def.target ? { follow: o.def.target } : { location: place }) }); this.blips.add(id); }
       } else if (!want && this.blips.has(id)) { this.ctx.hub.hud.clearBlip(id); this.blips.delete(id); }
     }
   }

@@ -1185,7 +1185,7 @@ class Game {
     this.updatePlaceLabel();
     this.updateStoryHud();
     const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
-    this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), objBlip.pos) : null);
+    this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
