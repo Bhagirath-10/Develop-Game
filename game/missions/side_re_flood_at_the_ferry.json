@@ -196,26 +196,10 @@
             "hi": "तीनों को नाव में बिठाओ, बूढ़ी माँ को पहले।"
           },
           "target": "npc_a_farmer",
+          "location": "loc_ganga_sandbar_hastina",
           "radius_m": 4,
           "params": {
             "board": "obj_ferry_boat"
-          }
-        },
-        {
-          "id": "cow",
-          "type": "escort",
-          "hud": {
-            "key": "m.side_re_flood_at_the_ferry.o.cow",
-            "en": "Optional: bring the cow behind the boat.",
-            "hi": "चाहो तो: गाय को नाव के पीछे तैराकर ले चलो।"
-          },
-          "target": "obj_family_cow",
-          "optional": true,
-          "location": "loc_hastina_ferry",
-          "radius_m": 12,
-          "params": {
-            "tow_rope": true,
-            "done_flag": "re.flood.cow_saved"
           }
         },
         {
@@ -234,6 +218,24 @@
               "with": ["family_2", "family_3", "family_1"]
             },
             "after": "people",
+            "cut_to_m": 220
+          }
+        },
+        {
+          "id": "cow",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.cow",
+            "en": "Optional: bring the cow behind the boat.",
+            "hi": "चाहो तो: गाय को नाव के पीछे तैराकर ले चलो।"
+          },
+          "target": "obj_family_cow",
+          "optional": true,
+          "location": "loc_hastina_ferry",
+          "radius_m": 40,
+          "params": {
+            "tow_rope": true,
+            "done_flag": "re.flood.cow_saved",
             "cut_to_m": 220
           }
         }

@@ -242,7 +242,7 @@ export class Autopilot {
   playBoard() {
     const sys = this.g.sys; const b = sys.board; if (!this.ready('board', 0.3)) return;
     if (b.kind === 'approaches') {
-      const pick = b.list.find((a) => a.ok) || b.list[this.opts.choice % Math.max(1, b.list.length)];
+      const pick = b.list.find((a) => a.id === this.opts.approach) || b.list.find((a) => a.ok) || b.list[this.opts.choice % Math.max(1, b.list.length)];
       if (pick) { this.choices.push(`approach: ${pick.id}${pick.ok ? '' : ' (its prep missions not passed)'}`); sys.pickApproach(pick.id); }
     } else if (b.kind === 'crew') {
       const c = this.g.runner.ctx; const r = b.roles.find((x) => !c.crew.has(x.role));
