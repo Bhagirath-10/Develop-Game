@@ -127,7 +127,7 @@ export class Acts {
     const cosFront = Math.cos(THREE.MathUtils.degToRad(50)), cosBack = Math.cos(THREE.MathUtils.degToRad(TAKEDOWN.behind));
     let best = null, bd = TAKEDOWN.reach;
     for (const a of h.actorsNear(s.pos, TAKEDOWN.reach + 0.3)) {
-      if (a.down || !a.loaded || a.sitting || a.gone || h.melee.spars.has(a.id) || a.ref.heldDown) continue;
+      if (a.down || !a.loaded || a.sitting || a.gone || h.melee.spars.has(a.id) || a.ref.heldDown || a.revered) continue;
       if (a.kind === 'mission') {
         const n = a.ref; const foe = g && g.sys.isFoe(n);
         if (n.task === 'fight_player' || n.escort || n.task === 'follow_player' || (n.npcId && !foe)) continue;
@@ -201,7 +201,9 @@ export class Acts {
       const move = Math.hypot(f, r) > 0.35;
       const jump = P('k:Space') || P('p:2') || P('t:jump'), crouch = P('k:ControlLeft') || P('k:ControlRight') || P('p:10') || P('t:crouch');
       const ctxKey = P('k:KeyF') || P('k:KeyE') || P('p:3') || P('t:context');
+      const on = ctxKey && h.getsOn();                          // the button says Mount: one press ends the gesture and gets on
       if (move || jump || crouch || ctxKey) this.stop();
+      if (on) h.doContext();
       return true;
     }
     // shove: G / B on foot with nothing in the hand
@@ -275,6 +277,13 @@ export class Acts {
     else if (g === 'g_taunt') { if (a && !h.melee.isFoe(a)) { h.social.reply(a, 'r_taunt'); h.social.react(a, 'step_back'); } this.emit('Commotion', { pos: s.pos.clone(), radius: 8, kind: 'taunt' }); }
     return true;
   }
+  // a hold let go before its end (doc 21 C8): the hero struck, fallen, or the mission failed; both are free at once
+  letGo(why) {
+    const b = this.busy; if (!b || b.kind !== 'takedown') return false;
+    this.busy = null; this.h.moves.mode = 'stand';
+    const r = b.a && b.a.ref; if (r) { r.heldDown = false; if (b.a.kind === 'walker') r.busy = false; else r.hitT = 1.2; }
+    this.log.push('let go ' + why); return true;
+  }
   stop() {
     const b = this.busy; if (!b) return;
     const s = this.state;
@@ -288,6 +297,7 @@ export class Acts {
     const h = this.h, s = this.state;
     if (this.busy || performance.now() - this.shoveT < 600) return false;
     const a = target || this.frontPerson(1.5); if (!a) return false;
+    if (a.revered) { if (!bump) h.melee.spared(a); return false; }
     if (bump && h.moves.bala < SHOVE_BALA) return false;
     if (!h.moves.spend(SHOVE_BALA)) { h.say('out_of_breath', 1); return false; }
     this.shoveT = performance.now(); this.shoveAnim = { t: 0 };
@@ -454,7 +464,7 @@ export class Acts {
   testApi() {
     const h = this.h, acts = this;
     return {
-      // stand next to the nearest seat / shrine / well of the loaded tiles (id), facing it
+      // stand next to the nearest seat / shrine / well of the loaded tiles (id), facing it; a seat with nobody beside it
       goToSpot: (id) => {
         const s = h.state; let best = null, bd = 1e12;
         for (const e of h.world.tiles.values()) {
@@ -462,7 +472,7 @@ export class Acts {
           for (const list of [e.place.life, e.place.dressSpots]) for (const t of list || []) {
             if (t.id !== id || (t.type && t.type !== 'prop')) continue;
             const p = V(ox + t.pos[0], oy + (t.z ?? 0), oz - t.pos[1]); const d = p.distanceToSquared(s.pos);
-            if (d < bd) { bd = d; best = { p, rot: t.rot || 0 }; }
+            if (d < bd && !(SEAT[id] && [...h.actorsNear(p, 4)].length)) { bd = d; best = { p, rot: t.rot || 0 }; }      // a person beside the seat takes the button (Talk)
           }
         }
         if (!best) return null;

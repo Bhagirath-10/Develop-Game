@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_re_flood_at_the_ferry",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_re_flood_at_the_ferry:0/side_w_physician:0/side_w_horse_trader:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640"
+   }
+  }
+ ]
+}
