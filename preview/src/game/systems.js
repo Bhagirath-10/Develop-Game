@@ -306,6 +306,8 @@ export class MissionWorld {
   // params.lead_m (a follow): he is already that far ahead of the player, on his way (at most half of it), his back to him
   putAhead(x, goalKm, m) {
     const g = this.g, hero = g.heroF0(), way = flat(g.kmToF0(goalKm)).sub(flat(hero)); const at = hero.clone().addScaledVector(way.clone().normalize(), Math.min(m, way.length() / 2));
+    // (on the way itself, not straight ahead: out of a house whose door looks the other way he came back past the player, and saw him)
+    let q = g.f0ToKm(hero), left = Math.min(m, way.length() / 2) / 1000; for (const p of this.ways.whole(q, goalKm, false) || []) { const d = Math.hypot(p.x - q.x, p.y - q.y); if (d >= left) { at.copy(g.kmToF0({ x: q.x + (p.x - q.x) * left / d, y: q.y + (p.y - q.y) * left / d })); break; } left -= d; q = p; }
     if (!this.isProp(x)) x.path = null; this.moveThing(x, g.onGround(g.free(at, 3, 0.6))); if (x.yaw !== undefined) { x.yaw = Math.atan2(way.x, way.z); if (x.obj) x.obj.rotation.y = x.yaw; } x.walkDir = way;
   }
   // params.fetch_m (an escort): the person is fetch_m from the end of the way, on the side where the mission put him (a

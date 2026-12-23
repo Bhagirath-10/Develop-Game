@@ -25,7 +25,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [35, 70],
+   "offset_m": [62, 55],
    "kind": "temple_grove",
    "chapters": [10, 10],
    "note": "Fire hall inside the palace. [EPIC] daily fire rite; place [DESIGN]"
@@ -3659,7 +3659,7 @@
    "set": "palace_store",
    "offset_m": [70, 40],
    "kind": "other",
-   "chapters": [2, 2],
+   "chapters": [2, 10],
    "note": "Store yard a chariot can reach, beside the palace kitchens. [DESIGN] A roofed store with jars, grain and chests."
   },
   {
