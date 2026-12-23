@@ -161,7 +161,7 @@
           "location": "loc_market_lane",
           "radius_m": 9,
           "params": {
-            "cut_to_m": 120
+            "cut_to_m": 60
           }
         }
       ],
@@ -426,6 +426,10 @@
           "task": "follow_player"
         },
         {
+          "do": "play_dialogue",
+          "conversation": "c_last_road"
+        },
+        {
           "do": "spawn_npc",
           "id": "captain",
           "npc": "npc_x_gate_captain",
@@ -459,7 +463,7 @@
           "location": "loc_hastinapura_west_gate",
           "radius_m": 10,
           "params": {
-            "cut_to_m": 140
+            "cut_to_m": 55
           }
         }
       ],
@@ -746,6 +750,57 @@
               "amount": 2
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "c_last_road",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_last_road.1",
+            "en": "I asked your king for one thing. Give back what is theirs.",
+            "hi": "मैंने तुम्हारे राजा से एक ही बात माँगी। जो उनका है, लौटा दो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_last_road.2",
+            "en": "And what did he say?",
+            "hi": "और उन्होंने क्या कहा?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_last_road.3",
+            "en": "That he will send a man to talk.",
+            "hi": "कि वे बात करने एक आदमी भेजेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_last_road.4",
+            "en": "Kings send a man to talk when they mean no.",
+            "hi": "राजा जब मना करते हैं, तब बात करने आदमी भेजते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_last_road.5",
+            "en": "Then he gave me a shawl. It is a very good shawl.",
+            "hi": "फिर मुझे एक शॉल दिया। शॉल बहुत अच्छा है।"
+          }
         }
       ]
     },

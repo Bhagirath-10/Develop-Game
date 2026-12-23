@@ -9,11 +9,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { gltfLoader } from '../gltf.js';
 import { makeHorse, makeChariot } from './player/mount.js';
 import { burns } from '../render/burning.js';
+import { makeFlame } from '../render/flame.js';
 
 const WOOD = 0x6b4a2c, DARK = 0x4a321e, CLAY = 0x9a5b3a, JUTE = 0xb09468, STRAW = 0xc2a45c, LINEN = 0xe6dcc4, STONE = 0x8d8574, EARTH = 0x7d6242,
   IRON = 0x6a6a70, GOLD = 0xc9973a, LEAF = 0x55692f, RED = 0x9c2f22;
 const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, name: 'plain_prop' });
-const flameMat = new THREE.MeshBasicMaterial({ color: 0xffa336, transparent: true, opacity: 0.85, depthWrite: false, name: 'plain_flame' });
 
 // a part: its geometry in a colour, moved to its place
 function part(P, geo, colour, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
@@ -58,6 +58,27 @@ const S = {
   brazier(P, x, z) { for (let i = 0; i < 3; i++) part(P, cyl(0.025, 0.6, 5), IRON, x + Math.cos(i * 2.1) * 0.18, 0.3, z + Math.sin(i * 2.1) * 0.18); part(P, lathe([[0, 0.5], [0.2, 0.54], [0.32, 0.7], [0.28, 0.7]]), IRON, x, 0, z); P.flames.push([x, 0.66, z, 0.45]); },
   ploughGold(P, x, z) { S.plough(P, x, z, GOLD); },
   plough(P, x, z, c = WOOD) { part(P, cyl(0.05, 2.3, 6), c, x, 0.42, z + 0.75, Math.PI / 2 - 0.16); part(P, new THREE.BoxGeometry(0.13, 0.12, 0.8), DARK, x, 0.1, z - 0.3, 0.14); part(P, new THREE.ConeGeometry(0.07, 0.3, 6), c === GOLD ? GOLD : IRON, x, 0.06, z + 0.2, Math.PI / 2 + 0.2); part(P, cyl(0.035, 1, 6), c, x, 0.55, z - 0.62, -0.3); },
+  // a well of field stone with its beam, rope and pot
+  well(P, x, z) { part(P, lathe([[1.0, 0], [1.02, 0.7], [0.72, 0.74], [0.7, 0.1], [0, 0.1]]), STONE, x, 0, z); part(P, cyl(0.7, 0.02, 14), 0x1d2a2c, x, 0.3, z);
+    for (let i = 0; i < 11; i++) { const a = i * 0.571; part(P, new THREE.BoxGeometry(0.5, 0.2, 0.34), i % 2 ? STONE : 0x7a7264, x + Math.sin(a) * 0.9, 0.72, z + Math.cos(a) * 0.9, 0, a, 0.03 * (i % 3)); }
+    for (const d of [-0.95, 0.95]) part(P, cyl(0.07, 2.1, 7), WOOD, x + d, 1.05, z); part(P, cyl(0.06, 2.3, 7), DARK, x, 2.05, z, 0, 0, Math.PI / 2); part(P, cyl(0.13, 0.4, 8), JUTE, x, 2.05, z, 0, 0, Math.PI / 2); part(P, cyl(0.015, 1.1, 4), JUTE, x + 0.1, 1.5, z); S.jar(P, x + 1.45, z + 0.5); S.jar(P, x + 1.2, z + 0.95); },
+  // a dry water-cut in flat land: two banks of broken earth with stones in the bed between them, 11 m long
+  gully(P, x, z) {
+    for (const d of [-1, 1]) for (let i = 0; i < 8; i++) { const b = ball(1); b.scale(0.95 + 0.25 * Math.sin(i * 3 + d), 0.62 + 0.24 * Math.sin(i * 2.3 + d), 1.15); part(P, b, i % 3 ? EARTH : 0x6a5236, x + d * (3.6 + 0.3 * Math.sin(i * 1.7)) + 0.5 * Math.sin(i * 0.6), 0, z - 5.2 + i * 1.5, 0, i); }
+    for (let i = 0; i < 12; i++) { const b = ball(0.13 + 0.05 * (i % 3)); b.scale(1.2, 0.6, 1); part(P, b, i % 2 ? STONE : 0x9a8d72, x + 0.5 * Math.sin(i * 0.6) + Math.sin(i * 5.1) * 0.8, 0.05, z - 5 + i * 0.9); } },
+  // a craftsman's open shed: four posts, a thatched roof, a bench, a wheel against the post
+  shed(P, x, z) { for (const a of [-2.2, 2.2]) for (const b of [-1.5, 1.5]) part(P, cyl(0.09, b < 0 ? 2.3 : 2.9, 7), WOOD, x + a, b < 0 ? 1.15 : 1.45, z + b); part(P, new THREE.BoxGeometry(5.4, 0.18, 4.2), STRAW, x, 2.72, z, -0.2); for (const b of [-1, 0, 1]) part(P, new THREE.BoxGeometry(5.5, 0.07, 0.09), DARK, x, 2.86 + b * 0.27, z + b * 1.3, -0.2);
+    part(P, new THREE.BoxGeometry(2.4, 0.08, 0.6), WOOD, x - 0.4, 0.8, z - 1.1); for (const d of [-1.4, 0.6]) part(P, new THREE.BoxGeometry(0.1, 0.78, 0.5), DARK, x + d, 0.39, z - 1.1); for (const d of [-1, -0.5, 0.1]) part(P, cyl(0.03, 0.45, 5), IRON, x + d, 0.87, z - 1.1, 0, d, Math.PI / 2); S.wheel(P, x + 1.7, z - 1.2); S.wheel(P, x + 2.5, z + 0.9); },
+  // a mat with bowls of rice on leaf plates
+  meal(P, x, z) { part(P, new THREE.BoxGeometry(1.5, 0.03, 0.8), JUTE, x, 0.02, z); for (const d of [-0.62, 0.62]) part(P, new THREE.BoxGeometry(0.08, 0.034, 0.8), RED, x + d, 0.022, z); for (const d of [-0.32, 0.32]) { part(P, cyl(0.24, 0.015, 9), LEAF, x + d, 0.045, z); part(P, lathe([[0, 0.02], [0.1, 0.02], [0.17, 0.13], [0.155, 0.13], [0.09, 0.05]]), CLAY, x + d, 0.04, z); const b = ball(0.14); b.scale(1, 0.55, 1); part(P, b, 0xf3eee0, x + d, 0.155, z); } },
+  // a wrestlers' ring: raked sand inside a low rope on posts
+  sandRing(P, x, z) { part(P, cyl(4.6, 0.5, 28), 0xd8c08c, x, -0.2, z); for (let i = 1; i < 5; i++) part(P, new THREE.TorusGeometry(i * 0.95, 0.03, 4, 30), 0xc4aa74, x, 0.05, z, Math.PI / 2); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + 0.26; part(P, cyl(0.05, 0.6, 6), WOOD, x + Math.sin(a) * 4.6, 0.3, z + Math.cos(a) * 4.6); part(P, cyl(0.02, 2.38, 4), JUTE, x + Math.sin(a + 0.262) * 4.45, 0.48, z + Math.cos(a + 0.262) * 4.45, 0, a + 0.262, Math.PI / 2); } },
+  // turned earth: seven furrows, 9 m long
+  furrows(P, x, z) { for (let i = 0; i < 7; i++) { const b = new THREE.CylinderGeometry(0.24, 0.24, 9, 6); b.rotateX(Math.PI / 2); b.scale(1, 0.6, 1); part(P, b, i % 2 ? 0x5a4128 : 0x664b30, x + (i - 3) * 0.62, 0, z + Math.sin(i * 2) * 0.3); } },
+  // a grain bin of clay as high as a man, its straw lid beside it
+  bin(P, x, z) { part(P, lathe([[0.55, 0], [0.75, 0.5], [0.72, 1.1], [0.5, 1.45], [0.42, 1.5], [0.4, 1.4]]), 0xa9835a, x, 0, z); for (const y of [0.45, 0.95]) part(P, new THREE.TorusGeometry(0.76, 0.03, 5, 18), CLAY, x, y, z, Math.PI / 2); part(P, new THREE.ConeGeometry(0.5, 0.35, 10), STRAW, x + 1.1, 0.17, z + 0.3); },
+  // a great rope in a coil as wide as a man is long
+  coil(P, x, z) { for (let i = 0; i < 6; i++) part(P, new THREE.TorusGeometry(0.75 - 0.04 * (i % 2) - 0.015 * i, 0.075, 6, 22), i % 2 ? JUTE : 0xa08558, x, 0.08 + i * 0.12, z, Math.PI / 2); part(P, cyl(0.07, 1.2, 6), JUTE, x + 1.1, 0.07, z + 0.2, 0, 0.3, Math.PI / 2); },
   hut(P, x, z) { part(P, cyl(1.45, 1.6, 10), JUTE, x, 0.8, z); part(P, new THREE.ConeGeometry(2.1, 1.5, 10), STRAW, x, 2.25, z); part(P, new THREE.BoxGeometry(0.75, 1.3, 0.1), DARK, x, 0.65, z + 1.42); for (const d of [-0.45, 0.45]) S.post(P, x + d, z + 1.5, 1.45); },
   sack(P, x, z) { part(P, lathe([[0, 0], [0.24, 0.02], [0.27, 0.2], [0.2, 0.4], [0.07, 0.48], [0.12, 0.56], [0, 0.55]]), JUTE, x, 0, z, 0.06); },
   basket(P, x, z, fill = STRAW) { part(P, cyl(0.2, 0.26, 12, 0.29), 0xa07c48, x, 0.13, z); part(P, new THREE.SphereGeometry(0.27, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), fill, x, 0.22, z); },
@@ -68,7 +89,7 @@ const S = {
   marker(P, x, z) { part(P, cyl(0.035, 1.3, 6), WOOD, x, 0.65, z); part(P, new THREE.BoxGeometry(0.34, 0.2, 0.02), RED, x + 0.19, 1.16, z); },
   stone(P, x, z) { part(P, new THREE.DodecahedronGeometry(0.3), STONE, x, 0.18, z, x * 2, z * 3); },
   cairn(P, x, z) { for (const [r, y] of [[0.3, 0.14], [0.22, 0.42], [0.15, 0.64]]) part(P, new THREE.DodecahedronGeometry(r), STONE, x, y, z, y * 5, y * 9); },
-  torch(P, x, z) { part(P, cyl(0.03, 1.5, 6), DARK, x, 0.75, z); P.flames.push([x, 1.6, z, 0.3]); },
+  torch(P, x, z) { part(P, cyl(0.03, 1.5, 6), DARK, x, 0.75, z); P.flames.push([x, 1.46, z, 0.3]); },
   lamp(P, x, z) { part(P, lathe([[0, 0], [0.09, 0.02], [0.13, 0.06], [0.11, 0.06]]), CLAY, x, 0, z); P.flames.push([x, 0.1, z, 0.1]); },
   lampPost(P, x, z) { part(P, cyl(0.05, 1.9, 7), WOOD, x, 0.95, z); part(P, lathe([[0, 0], [0.09, 0.02], [0.14, 0.08], [0.12, 0.08]]), CLAY, x, 1.9, z); P.flames.push([x, 2.02, z, 0.16]); },
   fire(P, x, z) { for (let i = 0; i < 5; i++) { const a = i * 1.257; part(P, cyl(0.06, 0.9, 6), DARK, x + Math.cos(a) * 0.2, 0.17, z + Math.sin(a) * 0.2, Math.PI / 2 - 0.35, -a - Math.PI / 2); } P.flames.push([x, 0.3, z, 0.8]); },
@@ -105,6 +126,7 @@ const S = {
 // the name read word by word: the first line that fits.  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
   [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],
+  [/(^|_)well(_|$)/, 'well', 4], [/gully/, 'gully', 12], [/shed(_|$)/, 'shed', 7], [/rice_bowls|meal_mat/, 'meal', 1.8], [/sand_ring/, 'sandRing', 10], [/furrows/, 'furrows', 5], [/grain_bin/, 'bin', 1.9], [/rope_coil/, 'coil', 1.9],
   [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
   [/gold_jar/, 'goldJar', 0.5], [/umbrella/, 'umbrella', 2.2], [/brazier/, 'brazier', 1.5], [/cloth_bundle/, 'tied', 0.6], [/(^|_)hut(_|$)/, 'hut', 5],
   [/bed_of_arrows/, 'arrowBed'], [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
@@ -155,6 +177,6 @@ export function plainProp(model, hc) {
   const P = []; P.flames = [];
   for (const [x, z] of places(k.n, k.gap)) S[k.shape](P, x, z);
   const m = new THREE.Mesh(mergeGeometries(P, false), mat); m.castShadow = m.receiveShadow = true; g.add(m); for (const q of P) q.dispose();
-  for (const [x, y, z, h] of P.flames) { const f = new THREE.Mesh(new THREE.ConeGeometry(h * 0.32, h, 8), flameMat); f.position.set(x, y + h / 2, z); g.add(burns(f, h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand')); }
+  for (const [x, y, z, h] of P.flames) { const f = makeFlame(h); f.position.set(x, y, z); g.add(burns(f, h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand')); }
   return g;
 }

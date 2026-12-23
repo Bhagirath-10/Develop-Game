@@ -84,6 +84,12 @@
           "location": "loc_mothers_basket"
         },
         {
+          "do": "spawn_prop",
+          "id": "bowls",
+          "model": "rice_bowls",
+          "location": "loc_mothers_mat"
+        },
+        {
           "do": "set_flag",
           "flag": "wan.bowls.end",
           "value": ""
@@ -542,6 +548,12 @@
     {
       "id": "table_end",
       "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "table",
+          "model": "rice_bowls",
+          "location": "loc_hut_mat"
+        },
         {
           "do": "spawn_npc",
           "id": "son_b",

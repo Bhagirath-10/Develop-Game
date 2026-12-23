@@ -107,6 +107,12 @@
           "location": "loc_field_middle"
         },
         {
+          "do": "spawn_prop",
+          "id": "well",
+          "model": "stone_well",
+          "location": "loc_field_well"
+        },
+        {
           "do": "set_flag",
           "flag": "job.water.last",
           "value": ""
@@ -288,6 +294,12 @@
         },
         {
           "do": "spawn_prop",
+          "id": "gully",
+          "model": "dry_gully",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_prop",
           "id": "gully_wheel",
           "model": "broken_chariot",
           "location": "loc_water_gully"
@@ -454,7 +466,17 @@
           "target": "npc_x_wounded_captain",
           "minigame": "recite_message",
           "params": {
-            "words": ["the wells are low", "drive the herds home", "before the full moon"],
+            "words": [
+              "wells",
+              "are",
+              "low",
+              "drive",
+              "herds",
+              "home",
+              "before",
+              "full",
+              "moon"
+            ],
             "mistakes_counter": "word_slips",
             "max_mistakes": 4
           }
@@ -522,6 +544,12 @@
       "on_enter": [
         {
           "do": "spawn_prop",
+          "id": "gully_v",
+          "model": "dry_gully",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_prop",
           "id": "car",
           "model": "broken_chariot",
           "location": "loc_water_gully"
@@ -530,7 +558,7 @@
           "do": "spawn_prop",
           "id": "dead_horse",
           "model": "horse_dead",
-          "location": "loc_water_gully"
+          "location": "loc_water_gully_horse"
         },
         {
           "do": "spawn_npc",
