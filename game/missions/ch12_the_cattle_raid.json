@@ -47,8 +47,8 @@
           "id": "to_karna", "type": "talk_to",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.to_karna",
-            "en": "Report to Karna at the Kuru camp on the north border of Matsya.",
-            "hi": "मत्स्य की उत्तरी सीमा पर कुरु डेरे में कर्ण के पास पहुँचो।"
+            "en": "Report to Karna at the Kuru camp.",
+            "hi": "कुरु शिविर में कर्ण को सूचना दो।"
           },
           "target": "npc_karna", "location": "loc_kuru_camp_matsya", "radius_m": 4
         },
@@ -79,14 +79,14 @@
             "hi": "कुरु पंक्ति के साथ कर्ण का रथ उत्तरी चरागाहों में उतारो।"
           },
           "location": "loc_matsya_north_pastures", "radius_m": 60,
-          "params": { "formation": "line", "keep_within_m": 50 }
+          "params": { "formation": "line", "keep_within_m": 50, "cut_to_m": 300 }
         },
         {
           "id": "herd", "type": "collect",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.herd",
-            "en": "Turn the north herds toward Hastinapura. Use the goad, not the bow (4 herds).",
-            "hi": "उत्तरी झुंडों को हस्तिनापुर की ओर मोड़ो। अंकुश से, धनुष से नहीं (4 झुंड)।"
+            "en": "Turn the herds with the goad (4).",
+            "hi": "अंकुश से झुंड मोड़ो (4)।"
           },
           "target": "obj_herd_group", "count": 4, "location": "loc_matsya_north_pastures", "radius_m": 300,
           "params": { "herding": true, "hurt_herder_flag": "ch12.bhanu_hurt_gopa" }
@@ -99,6 +99,31 @@
         }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_cowherds_run" } ],
+      "next": "the_slingers"
+    },
+    {
+      "id": "the_slingers",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "slingers_1", "npc": "npc_x_matsya_slinger_tall", "model": "cowherd", "location": "loc_matsya_north_pastures" },
+        { "do": "spawn_npc", "id": "slingers_2", "npc": "npc_x_matsya_slinger_old", "model": "cowherd", "location": "loc_matsya_north_pastures_east" },
+        { "do": "spawn_npc", "id": "slingers_3", "npc": "npc_x_matsya_slinger_young", "model": "cowherd", "location": "loc_matsya_north_pastures_west" },
+        { "do": "set_npc_task", "id": "slingers", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_slings" }
+      ],
+      "objectives": [
+        {
+          "id": "weather_slings",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch12_the_cattle_raid.o.weather_slings",
+            "en": "The cowherds fight back with slings. Hold on.",
+            "hi": "ग्वाले गोफन से लड़ते हैं। टिके रहो।"
+          },
+          "params": { "seconds": 40 }
+        }
+      ],
       "next": "the_prince"
     },
     {
@@ -121,11 +146,11 @@
           "id": "follow", "type": "follow",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.follow",
-            "en": "Karna wants to know who it is. Follow the chariot at a distance on Karna's fast horse.",
-            "hi": "कर्ण जानना चाहते हैं वह कौन है। कर्ण के तेज़ घोड़े पर दूरी रखकर रथ के पीछे चलो।"
+            "en": "Follow the chariot at a distance.",
+            "hi": "दूरी से रथ का पीछा करो।"
           },
           "target": "npc_uttara", "location": "loc_shami_tree", "radius_m": 50,
-          "params": { "min_gap_m": 60, "max_gap_m": 250, "mount": "horse_riding", "seen_flag": "ch12.bhanu_seen" }
+          "params": { "min_gap_m": 60, "max_gap_m": 250, "mount": "horse_riding", "seen_flag": "ch12.bhanu_seen", "cut_to_m": 60 }
         }
       ],
       "fail": [
@@ -199,6 +224,7 @@
         {
           "id": "ride_back", "type": "go_to",
           "hud": { "key": "m.ch12_the_northern_raid.o.ride_back", "en": "Ride back to the Kuru line, fast.", "hi": "तेज़ी से कुरु पंक्ति तक लौटो।" },
+          "params": { "cut_to_m": 150 },
           "location": "loc_matsya_north_pastures", "radius_m": 40
         },
         {
@@ -509,6 +535,22 @@
           "effects": [ { "do": "set_flag", "flag": "ch12.bhanu_word", "value": "silent" } ]
         }
       ]
+    },
+    {
+      "id": "c_slings",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_cattle_raid.c_slings.1",
+            "en": "Brave boys. Do not kill them, Bhanu. Drive past.",
+            "hi": "साहसी लड़के। इन्हें मत मारो, भानु। आगे निकलो।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -520,6 +562,15 @@
         "hi": "बिना दिखे शमी वृक्ष को देखो।"
       },
       "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch12.bhanu_seen", "equals": true } ] }
+    },
+    {
+      "id": "no_herder_hurt",
+      "text": {
+        "key": "m.ch12_the_cattle_raid.medal.no_herder_hurt",
+        "en": "Turn the herds without hurting a cowherd.",
+        "hi": "किसी ग्वाले को चोट पहुँचाए बिना झुंड मोड़ो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch12.bhanu_hurt_gopa", "equals": true }] }
     }
   ],
   "rewards": { "xp": 250, "skill_xp": { "ratha": 20, "ashva": 10, "gudha": 10 }, "nishka": 10, "unlocks": ["mission:ch12_the_northern_raid"] },
@@ -541,6 +592,10 @@
     {
       "kind": "design",
       "note": "Split in two for phones (doc 18 MS4): the raid and the shami tree are ch12_the_cattle_raid; Arjuna's conch and the duel stay ch12_the_northern_raid."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the cowherds' slings are our invention; the gopas running to the city for help is the epic's (Virata Parva, go-grahana)."
     }
   ]
 }
