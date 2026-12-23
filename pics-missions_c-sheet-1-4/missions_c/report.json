@@ -1,0 +1,696 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_eighth_day_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_p break_horse: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_eighth_day_p",
+    "s": "break_horse",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 134,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_p cut_off: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_eighth_day_p",
+    "s": "cut_off",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 152,
+    "nearest": 13.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_p the_turn: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_eighth_day_p",
+    "s": "the_turn",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 149,
+    "nearest": 13.5,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_grandsires_secret_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_p day9: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_grandsires_secret_p",
+    "s": "day9",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 153,
+    "nearest": 13.3,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_p day10: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_grandsires_secret_p",
+    "s": "day10",
+    "state": "push",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 159,
+    "nearest": 15.6,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_karna_takes_the_field)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field first_charge: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "first_charge",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 162,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field resupply: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "resupply",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 155,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field driver_down: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "driver_down",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 14,
+    "nearest": 12.7,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field bolted: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": false,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "bolted",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 9,
+    "nearest": 12.8,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field yudhishthira_push: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": false,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "yudhishthira_push",
+    "state": "push",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 0,
+    "nearest": null,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_the_elephant_screen_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p hold_gap: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": false,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "hold_gap",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p elephant: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "elephant",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 144,
+    "nearest": 13.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p guard_captain: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "guard_captain",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 73,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p mercy: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "mercy",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 67,
+    "nearest": 13.8,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p arjuna: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "arjuna",
+    "state": "push",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 51,
+    "nearest": 12.3,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch16_the_arrow_carrier_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_k carry: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_k",
+    "s": "carry",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 152,
+    "nearest": 14.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_k cart_fire: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_k",
+    "s": "cart_fire",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 145,
+    "nearest": 14.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_k spare: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": false,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_k",
+    "s": "spare",
+    "state": "withdraw",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch16_the_sunken_wheel)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch16_the_sunken_wheel duel_ground: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": false,
+   "detail": {
+    "m": "ch16_the_sunken_wheel",
+    "s": "duel_ground",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_sunken_wheel crown: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_sunken_wheel",
+    "s": "crown",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 148,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_sunken_wheel wheel: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_sunken_wheel",
+    "s": "wheel",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 145,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_sunken_wheel: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "sheet": [
+  {
+   "m": "ch14_the_eighth_day_p",
+   "s": "break_horse",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 134,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_eighth_day_p",
+   "s": "cut_off",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 152,
+   "nearest": 13.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_eighth_day_p",
+   "s": "the_turn",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 149,
+   "nearest": 13.5,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_grandsires_secret_p",
+   "s": "day9",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 153,
+   "nearest": 13.3,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_grandsires_secret_p",
+   "s": "day10",
+   "state": "push",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 159,
+   "nearest": 15.6,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "first_charge",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 162,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "resupply",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 155,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "driver_down",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 14,
+   "nearest": 12.7,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "bolted",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 9,
+   "nearest": 12.8,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "yudhishthira_push",
+   "state": "push",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 0,
+   "nearest": null,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "hold_gap",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "elephant",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 144,
+   "nearest": 13.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "guard_captain",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 73,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "mercy",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 67,
+   "nearest": 13.8,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "arjuna",
+   "state": "push",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 51,
+   "nearest": 12.3,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_k",
+   "s": "carry",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 152,
+   "nearest": 14.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_k",
+   "s": "cart_fire",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 145,
+   "nearest": 14.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_k",
+   "s": "spare",
+   "state": "withdraw",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_sunken_wheel",
+   "s": "duel_ground",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_sunken_wheel",
+   "s": "crown",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 148,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_sunken_wheel",
+   "s": "wheel",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 145,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  }
+ ]
+}
