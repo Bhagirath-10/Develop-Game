@@ -76,7 +76,9 @@ for (const [n, p] of plays.entries()) {
         // and a picture as he comes to the place of a goal, on foot or in a boat: what stands there is to be seen
         const come = new Set(), goalNear = () => { for (const o of g.runner.tracker?.active || []) { const d = o.def, km = d.location && o.state === 'active' && g.runner.ctx.resolveLocation(d.location); if (!km || come.has(d.id)) continue; const q = g.kmToF0(km), h = g.heroF0(); if (Math.hypot(q.x - h.x, q.z - h.z) < 22) { come.add(d.id); return 'at-' + d.id; } } return null; };
         const spent = window.__late.spent = {};      // game seconds by what the robot did (its note without the numbers)
-        ap.watch = () => { watch(); if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        // no beast of the streets vanishes before his eyes to make room for two who talk (talk_room.js): only far off, or as a scene begins
+        let herd = new Map(); const vanished = window.__late.vanished = []; const beasts = () => { const A = g.world.animals, h = g.sceneOf(g.heroF0()); if (!A || !A.live) return; if (!g.cine) for (const [k, a] of herd) if (!A.live.has(k)) { const d = Math.hypot(a.x - h.x, a.z - h.z); if (d < 70 && g.places.talk.has(a.x, a.z)) vanished.push(`${a.id} ${Math.round(d)} m from him`); } herd = new Map([...A.live].map(([k, a]) => [k, { id: a.id, x: a.o.position.x, z: a.o.position.z }])); };
+        ap.watch = () => { watch(); beasts(); if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
     }, { fl: p.flags, choice: p.choice, pics: PICS });
     for (;;) {
@@ -88,10 +90,20 @@ for (const [n, p] of plays.entries()) {
     }
     face = await page.evaluate(() => ({ lines: window.__faces.lines, bad: window.__faces.bad })); errors.push(...face.bad.map((x) => 'scene ' + x));
     await shot('end_' + st.status);
+    { const v = await page.evaluate(() => window.__late.vanished).catch(() => []); if (v && v.length) errors.push(`a beast vanished before his eyes: ${v.slice(0, 4).join(', ')}`); }
   } catch (e) { errors.push(String(e && e.message || e).slice(0, 300)); }
   const ok = st.status === 'passed' && !errors.length; if (!ok) bad++;
   console.log(`${ok ? 'ok   ' : 'FAIL '} ${p.id} (answer ${p.choice}${p.flags.length ? ', ' + p.flags.map((f) => f.join('=')).join(' ') : ''}): ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s; ${face.lines} lines of scenes looked at for the speaker's face; stages ${seen.join(' > ')}${ok ? '' : ` | at ${st.stage}: ${st.why || ''} | fails ${JSON.stringify(st.fails || []).slice(0, 300)} | ${errors.join(' | ')}`}`);
   if (!ok && (st.held || st.jumps)) console.log(`      held ${JSON.stringify(st.held || null).slice(0, 700)}; ways refused ${JSON.stringify((st.jumps || {}).refused || []).slice(0, 500)}`);
+  // a team that was held: the ground there, north up, 2 m a sign (. room for a team, t tight, # a wall, a letter: a thing that stops it, @ where it was held)
+  if (!ok && st.held && st.held.seat && st.held.at) console.log(await page.evaluate(({ at }) => {
+    const g = window.__preview.game._game, c = g.kmToF0({ x: at[0], y: at[1] }), V = c.constructor, hc = g.c.heroControls, seen = {}, names = {}; let out = '      the ground where he was held:\n';
+    const wall = (q, r) => { for (let k = 0; k < 12; k++) if (g.c.wallAhead(q, new V(Math.sin(k * Math.PI / 6), 0, Math.cos(k * Math.PI / 6)), r)) return true; return false; };
+    const things = []; for (const e of g.world.tiles.values()) for (const l of e.place.life || []) if (l.type === 'prop' || l.type === 'market' || l.id) things.push([e.group.position.x + l.pos[0], e.group.position.z - l.pos[1], l.id]);
+    for (let dz = -44; dz <= 44; dz += 2) { let row = '      '; for (let dx = -50; dx <= 50; dx += 2) { const q = g.sceneOf(g.onGround(new V(c.x + dx, 0, c.z + dz))), b = hc.mount && hc.mount.blockedAt ? hc.mount.blockedAt(q) : null, t = things.filter((x) => Math.hypot(x[0] - q.x, x[1] - q.z) < 1.1)[0];
+      if (t) { names[t[2]] = names[t[2]] || String.fromCharCode(97 + Object.keys(names).length % 26); } row += !dx && !dz ? '@' : wall(q, 0.6) ? '#' : t ? names[t[2]] : wall(q, 1.5) ? 't' : '.'; } out += row + '\n'; }
+    return out + '      ' + JSON.stringify(names);
+  }, { at: st.held.at }).catch((e) => 'no map: ' + String(e).slice(0, 200)));
   if (st.gaps) console.log(`      result ${JSON.stringify(st.result || {}).slice(0, 400)}`);
   { const rooms = await page.evaluate(() => window.__late.rooms).catch(() => []); if (rooms && rooms.length) console.log(`      room for the team: ${rooms.join('; ')}`); }
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
