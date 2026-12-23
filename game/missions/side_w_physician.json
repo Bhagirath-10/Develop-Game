@@ -133,6 +133,11 @@
           "id": "set_herbs",
           "model": "herb_bush_x6",
           "location": "loc_forest_edge_herbs"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhishak",
+          "task": "follow_player"
         }
       ],
       "objectives": [
@@ -231,10 +236,6 @@
           "location": "loc_hastina_steps"
         },
         {
-          "do": "despawn",
-          "id": "bhishak"
-        },
-        {
           "do": "start_timer",
           "timer": "bleed",
           "seconds": 210
@@ -253,7 +254,7 @@
           "radius_m": 10,
           "time_limit_s": 150,
           "params": {
-            "cut_to_m": 320
+            "cut_to_m": 230
           }
         }
       ],
@@ -284,13 +285,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_npc",
-          "id": "bhishak",
-          "npc": "npc_o_w_physician",
-          "model": "physician",
-          "location": "loc_hastina_steps"
-        },
-        {
           "do": "spawn_prop",
           "id": "obj_handcart",
           "model": "handcart_wood",
@@ -299,11 +293,6 @@
         {
           "do": "play_dialogue",
           "conversation": "c_set"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "bhishak",
-          "task": "follow_player"
         }
       ],
       "objectives": [
@@ -348,6 +337,11 @@
       "id": "the_truth",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "bhishak",
+          "task": "idle"
+        },
         {
           "do": "despawn",
           "id": "nanda"

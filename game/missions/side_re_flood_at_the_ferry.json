@@ -203,7 +203,8 @@
           "radius_m": 12,
           "params": {
             "tow_rope": true,
-            "done_flag": "re.flood.cow_saved"
+            "done_flag": "re.flood.cow_saved",
+            "cut_to_m": 220
           }
         },
         {
@@ -264,7 +265,7 @@
         {
           "do": "start_timer",
           "timer": "swept",
-          "seconds": 70
+          "seconds": 80
         },
         {
           "do": "start_timer",

@@ -151,7 +151,7 @@
           "params": {
             "carry": true,
             "mount_allowed": true,
-            "cut_to_m": 260
+            "cut_to_m": 200
           }
         }
       ],

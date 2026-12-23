@@ -237,7 +237,7 @@
           "params": {
             "mount": "obj_relay_horse_2",
             "strain_counter": "horse_strain",
-            "cut_to_m": 450
+            "cut_to_m": 250
           }
         },
         {

@@ -489,7 +489,7 @@
         {
           "do": "start_timer",
           "timer": "straw",
-          "seconds": 150
+          "seconds": 165
         },
         {
           "do": "play_dialogue",
@@ -997,7 +997,8 @@
             "hi": "पुआल! पानी, जल्दी! रसोई के घड़े भरे हैं!"
           }
         }
-      ]
+      ],
+      "max_distance_m": 400
     },
     {
       "id": "c_groom",

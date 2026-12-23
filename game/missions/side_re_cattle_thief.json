@@ -263,7 +263,10 @@
           },
           "target": "obj_calf",
           "location": "loc_kuru_goshtha",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 150
+          }
         }
       ],
       "on_exit": [
@@ -276,7 +279,14 @@
           "timer": "calf_fast"
         }
       ],
-      "next": "pass"
+      "next": "pass",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "headman",
+          "task": "follow_player"
+        }
+      ]
     }
   ],
   "global_fail": [
