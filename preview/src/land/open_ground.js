@@ -10,7 +10,9 @@
 //     2 cut by the circle
 //   P: corners x, y up, z (-z is north; metres of the tile), I: triangles, meshes: the first corner of each mesh the
 //   collider was made of, flat: is that mesh lying ground (a street), circles: [[east, north, radius]]
-// (a body longer than LONG is not looked at as one; REACH: so far round a circle that a shorter one is always seen whole)
+// LONG: a body longer than that is no house, but a town wall or a platform.  The builder's houses are 12 m at most, the
+// longest thing on one 25 m, the shortest piece of a town wall 47 m.  REACH: so far round a circle triangles are read; a
+// body of LONG by LONG metres that touches the circle is then always seen whole (its diagonal is 37 m).
 const LONG = 26, REACH = 37, SIDE = 2, TALL = 1.6, BESIDE = 2.4, INTO = 0.4, HEAD = 2.1, STEP = 3000;
 // how deep a turned rectangle reaches into a circle (metres; negative: that far outside)
 export const into = (r, [x, y, rad]) => { const dx = x - r.x, dy = y - r.y, u = Math.abs(dx * r.c + dy * r.s) - r.w / 2, v = Math.abs(dy * r.c - dx * r.s) - r.d / 2; return rad - Math.hypot(Math.max(0, u), Math.max(0, v)); };
@@ -19,14 +21,17 @@ const away = (r, x, y) => { const dx = x - r.x, dy = y - r.y; return Math.hypot(
 
 function* parts(P, I, meshes, flat, circles) {
   // (a map of the tile and 100 m round it in cells of 4 m: near a circle or not)
-  const N = 300, map = new Uint8Array(N * N); for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (const [cx, cy, r] of circles) if ((i * 4 - 98 - cx) ** 2 + (j * 4 - 98 - cy) ** 2 < (r + REACH + 3) ** 2) { map[i * N + j] = 1; break; }
+  const N = 300, map = new Uint8Array(N * N); for (const [cx, cy, r] of circles) {
+    const q = r + REACH + 3, i1 = Math.min(N - 1, Math.ceil((cx + q + 98) / 4)), j0 = Math.max(0, Math.floor((cy - q + 98) / 4)), j1 = Math.min(N - 1, Math.ceil((cy + q + 98) / 4));
+    for (let i = Math.max(0, Math.floor((cx - q + 98) / 4)); i <= i1; i++) for (let j = j0; j <= j1; j++) if ((i * 4 - 98 - cx) ** 2 + (j * 4 - 98 - cy) ** 2 < q * q) map[i * N + j] = 1;
+  }
   const nv = P.length / 3, no = new Int32Array(nv), T = new Int32Array(I.length / 3); let nt = 0;
-  for (let t = 0; t < I.length; t += 3) { if (t % (STEP * 9) === 0) yield; const a = I[t] * 3, i = (P[a] + 100) >> 2, j = (100 - P[a + 2]) >> 2; if (i >= 0 && j >= 0 && i < N && j < N && map[i * N + j]) { T[nt++] = t; no[I[t]] = no[I[t + 1]] = no[I[t + 2]] = 1; } }
-  let n = 0; const first = [], vs = new Int32Array(nt * 3); for (let v = 0, m = 0; v < nv; v++) { if (v % (STEP * 8) === 0) yield; while (m < meshes.length && meshes[m] <= v) { first.push(n); m++; } if (no[v]) { vs[n] = v; no[v] = n++; } }
+  for (let t = 0; t < I.length; t += 3) { if (t % (STEP * 3) === 0) yield; const a = I[t] * 3, i = (P[a] + 100) >> 2, j = (100 - P[a + 2]) >> 2; if (i >= 0 && j >= 0 && i < N && j < N && map[i * N + j]) { T[nt++] = t; no[I[t]] = no[I[t + 1]] = no[I[t + 2]] = 1; } }
+  let n = 0; const first = [], vs = new Int32Array(nt * 3); for (let v = 0, m = 0; v < nv; v++) { if (v % (STEP * 3) === 0) yield; while (m < meshes.length && meshes[m] <= v) { first.push(n); m++; } if (no[v]) { vs[n] = v; no[v] = n++; } }
   while (first.length < meshes.length) first.push(n);
-  const p = new Float32Array(n * 3), ix = new Uint32Array(nt * 3);
-  for (let i = 0; i < n; i++) { if (i % (STEP * 4) === 0) yield; const k = vs[i] * 3; p[i * 3] = P[k]; p[i * 3 + 1] = P[k + 1]; p[i * 3 + 2] = P[k + 2]; }
-  for (let i = 0; i < nt; i++) { if (i % (STEP * 4) === 0) yield; for (let q = 0; q < 3; q++) ix[i * 3 + q] = no[I[T[i] + q]]; }
+  yield; const p = new Float32Array(n * 3), ix = new Uint32Array(nt * 3);
+  for (let i = 0; i < n; i++) { if (i % STEP === 0) yield; const k = vs[i] * 3; p[i * 3] = P[k]; p[i * 3 + 1] = P[k + 1]; p[i * 3 + 2] = P[k + 2]; }
+  for (let i = 0; i < nt; i++) { if (i % STEP === 0) yield; for (let q = 0; q < 3; q++) ix[i * 3 + q] = no[I[T[i] + q]]; }
   return { P: p, I: ix, meshes: first, flat, vs: vs.subarray(0, n) };
 }
 export async function nearPart(P, I, meshes, flat, circles, brk) { const g = parts(P, I, meshes, flat, circles); for (;;) { const r = g.next(); if (r.done) return r.value; await brk(); } }

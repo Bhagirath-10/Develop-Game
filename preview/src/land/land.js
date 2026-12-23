@@ -178,21 +178,23 @@ export class Land {
       if (o.geometry.attributes.position) list.push(o);
     });
     let t0 = performance.now(), own = null, from = null, mine = 6;
-    const brk = async () => { if (performance.now() - t0 < mine) return; span('land_clear', performance.now() - t0); const g0 = this.gt || 0; await nextFrame(); mine = this.share(g0); t0 = performance.now(); };
+    // (steps: how long the work took at a time, over its share, and until the ground was open; test_whole_houses.mjs)
+    const steps = (e.clearSteps = { n: 0, most: 0, over: 0, tree: 0, open: 0 }), t1 = performance.now(), done = () => { const d = performance.now() - t0; steps.n++; steps.most = Math.max(steps.most, d); steps.over = Math.max(steps.over, d - mine); span('land_clear', d); };
+    const brk = async () => { if (performance.now() - t0 < mine) return; done(); const g0 = this.gt || 0; await nextFrame(); mine = this.share(g0); t0 = performance.now(); };
     // which houses go, whole ones: decided once, on the collider, and carried to the drawn meshes by their corners' numbers
     // (open_ground.js); gone[corner of the collider]: 0 stays, 1 goes, 2 cut by the circle, triangle by triangle
     const col = e.collider && e.collider.userData.meshes ? e.collider : null, of = new Map(); let gone = null;
     if (col) {
       const meshes = col.userData.meshes, P = col.geometry.attributes.position; for (const q of meshes) of.set(q.of, q.at);
       const part = await nearPart(P.array, col.geometry.index.array, meshes.map((q) => q.at), meshes.map((q) => q.flat), circles, brk), { vs, ...send } = part;
-      const r = await this.worker.run({ type: 'houses', part: send, circles }); t0 = performance.now();
-      gone = new Uint8Array(P.count); for (let i = 0; i < vs.length; i++) gone[vs[i]] = r.gone[i];
+      const job = this.worker.run({ type: 'houses', part: send, circles }); done(); const r = await job; t0 = performance.now();
+      gone = new Uint8Array(P.count); for (let i = 0; i < vs.length; i++) { if (i % 6000 === 5999) await brk(); gone[vs[i]] = r.gone[i]; }
       await brk();
     }
     // (the walls first: from then on the ground is open for all who ask; the drawn houses follow)
     const wall = (o) => o.name === 'collider', walls = list.filter(wall); e._mgrid = null;
     for (const o of walls.concat(list.filter((o) => !wall(o)).sort((a, b) => (a.geometry.attributes.position === b.geometry.attributes.position ? 0 : a.geometry.attributes.position.count - b.geometry.attributes.position.count)))) {
-      if (!wall(o) && !e.cleared) { e.cleared = true; this.world.nearAt = null; }
+      if (!wall(o) && !e.cleared) { e.cleared = true; steps.open = performance.now() - t1; this.world.nearAt = null; }
       const g = o.geometry, pos = g.attributes.position, n = g.index ? g.index.count : pos.count, ia = g.index ? g.index.array : null, at = o === col ? 0 : of.get(pos);
       // its corners on the map, where the circle cuts: the collider's own numbers; of what is not in it (a yard) anew each
       // time, for the map's middle may move between two frames
@@ -210,7 +212,7 @@ export class Land {
       // the collider: without them, or a ray through the point would hit
       const inPlace = !wall(o) && ia, keep = inPlace ? null : new Uint32Array(n); let kn = 0, cutN = 0;
       for (let k = 0; k < n; k += 3) {
-        if (k % 60000 === 59997) await brk();
+        if (k % 9000 === 8997) await brk();
         const a = ia ? ia[k] : k, b = ia ? ia[k + 1] : k + 1, c = ia ? ia[k + 2] : k + 2;
         if (cut(a, b, c)) { cutN++; if (inPlace) ia[k + 1] = ia[k + 2] = a; continue; }
         if (keep) { keep[kn++] = a; keep[kn++] = b; keep[kn++] = c; }
@@ -218,13 +220,13 @@ export class Land {
       dropped += cutN; if (inPlace && cutN) g.index.needsUpdate = true;
       await brk();
       if (inPlace || !cutN) continue;
-      const left = keep.slice(0, kn), index = new THREE.BufferAttribute(pos.count > 65535 ? left : new Uint16Array(left), 1);
+      await brk(); const left = keep.slice(0, kn), index = new THREE.BufferAttribute(pos.count > 65535 ? left : new Uint16Array(left), 1);
       if (!wall(o) || !g.boundsTree) { g.setIndex(index); continue; }
       // the collider: a new shape with its own tree; the old one holds until that is ready
       const ng = new THREE.BufferGeometry(); ng.setAttribute('position', pos); ng.setIndex(index);
-      await buildBvh(ng); o.geometry = ng; t0 = performance.now();
+      done(); t0 = performance.now(); const tree = buildBvh(ng); steps.tree = performance.now() - t0; await tree; o.geometry = ng; t0 = performance.now();
     }
-    span('land_clear', performance.now() - t0);
+    done();
     this.world.nearAt = null;
     this.cleared = (this.cleared || 0) + dropped;
     return dropped;

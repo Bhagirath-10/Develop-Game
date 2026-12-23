@@ -28,9 +28,9 @@ function tileOf(id, x, y, drawn) {
   return { tile: { id, x, y }, group, collider, place: { trees: [] }, inAt: 0 };
 }
 async function clear(e, circles) {
-  const L = Object.create(Land.prototype); Object.assign(L, { gt: 0, circles, world: { nearAt: null }, worker: { run: async (m) => ({ gone: OLD ? new Uint8Array(m.part.P.length / 3).fill(2) : housesOn(m.part, m.circles).gone }) } });
+  const L = Object.create(Land.prototype); Object.assign(L, { gt: 0, circles, world: { nearAt: null }, worker: { run: (m) => new Promise((ok) => setTimeout(() => ok({ gone: OLD ? new Uint8Array(m.part.P.length / 3).fill(2) : housesOn(m.part, m.circles).gone }), 0)) } });
   let k = 0; const step = []; let last = performance.now(); moved = () => { const now = performance.now(); step.push(now - last); last = now; k++; e.group.position.set(k * 500 % 3000, 0, -k * 1000 % 7000); e.group.updateMatrixWorld(true); }; e.group.position.set(700, 0, 300); e.group.updateMatrixWorld(true);
-  const t0 = performance.now(); await L.clearTile(e); moved = null; return { ms: Math.round(performance.now() - t0), frames: k };
+  const t0 = performance.now(); await L.clearTile(e); moved = null; const r = (v) => Math.round(v * 10) / 10, q = e.clearSteps; return { ms: Math.round(performance.now() - t0), frames: k, step: r(q.most), over: r(q.over), open: Math.round(q.open) };
 }
 // each body of a mesh: its triangles, which of them are gone
 function bodies(p, i0, left) {
@@ -71,7 +71,7 @@ async function load(file) {
 const T = path.join(SITE, 'assets/tiles'), sum = { tiles: 0, old: 0, torn: [], float: [], solid: [], split: [], apart: 0, gone: 0 };
 for (const id of fs.existsSync(T) ? fs.readdirSync(T).filter((d) => /^t_\d+_\d+$/.test(d)).sort() : []) {
   const f = [`${id}_static_pbr.glb`, `${id}_static.glb`].map((n) => path.join(T, id, n)).find((q) => fs.existsSync(q)); if (!f) continue; const [, x, y] = id.split('_').map(Number), r = await tile(id, x, y, await load(f), all); if (!r) continue;
-  console.log('INFO', id, JSON.stringify({ torn_by_the_old_rule: r.old, torn: r.torn.length, float: r.float.length, solid: r.solid.length, bodies_gone: r.gone, ms: r.ms, frames: r.frames })); sum.tiles++; sum.old += r.old; sum.gone += r.gone; sum.apart += Math.abs(r.apart); for (const k of ['torn', 'float', 'solid', 'split']) sum[k].push(...r[k].map((q) => [id, ...q]));
+  console.log('INFO', id, JSON.stringify({ torn_by_the_old_rule: r.old, torn: r.torn.length, float: r.float.length, solid: r.solid.length, bodies_gone: r.gone, ms: r.ms, frames: r.frames, longest_step_ms: r.step, open_after_ms: r.open })); sum.tiles++; sum.old += r.old; sum.gone += r.gone; sum.apart += Math.abs(r.apart); for (const k of ['torn', 'float', 'solid', 'split']) sum[k].push(...r[k].map((q) => [id, ...q]));
 }
 if (sum.tiles) { const s = (l) => ({ n: l.length, first: l.slice(0, 6) }); 
   check('no house is torn: each body is there or gone', !sum.torn.length, { ...s(sum.torn), by_the_old_rule: sum.old });
