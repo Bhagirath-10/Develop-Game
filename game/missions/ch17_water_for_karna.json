@@ -136,7 +136,8 @@
               "broken_bow"
             ],
             "skill": "mriga",
-            "difficulty": 2
+            "difficulty": 2,
+            "lost_flag": "ch17.water_for_karna_search_lost"
           }
         },
         {

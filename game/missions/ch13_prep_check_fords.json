@@ -161,7 +161,8 @@
           "params": {
             "mode": "sound_the_ford",
             "points": 6,
-            "deep_counter": "too_deep"
+            "deep_counter": "too_deep",
+            "lost_flag": "ch13.prep_check_fords_sound_lost"
           }
         },
         {

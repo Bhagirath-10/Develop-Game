@@ -51,11 +51,12 @@ export class Twists {
   tick(dt) {
     const g = this.g, sys = g.sys; if (!sys || !g.runner || g.runner.state !== 'stage') return;
     const hero = g.heroF0();
-    // the carried one: picked up within 2.5 m, then he goes with the hero
+    // the carried one: picked up within 4.2 m, then he goes with the hero
     for (const [oid, c] of this.carry) {
       if (c.on) continue;
       for (const x of sys.entities(c.target)) {
-        if (flat(x.pos).distanceTo(flat(hero)) < 2.5) { x.escort = oid; c.on = true; g.hud.toast('✓', 0.8); }
+        // (4.2 m: a standard stands 3.5 m beside its place, game.js spawnProp, and he is at the place)
+        if (flat(x.pos).distanceTo(flat(hero)) < 4.2) { x.escort = oid; c.on = true; g.hud.toast('✓', 0.8); }
       }
     }
     // the champion's heavy blow: a flash, then the blow if the hero is still in reach

@@ -151,6 +151,7 @@
           "location": "loc_prasthala_side_gate_west"
         },
         { "do": "set_npc_task", "id": "wall_men", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "nakula_night", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_alarm" }
       ],
       "objectives": [
@@ -177,6 +178,8 @@
         { "do": "spawn_npc", "id": "trigarta_warriors", "npc": "npc_x_trigarta_guard", "model": "hill_warrior_group", "location": "loc_prasthala" },
         { "do": "set_npc_task", "id": "trigarta_warriors", "task": "fight_player" },
         { "do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala_goat_path" },
+        { "do": "set_npc_task", "id": "nakula_night", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "kshema_night", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_gate" }
       ],
       "objectives": [
@@ -325,13 +328,6 @@
           "model": "hill_warrior_young",
           "location": "loc_prasthala_east"
         },
-        {
-          "do": "spawn_npc",
-          "id": "hill_hotheads_3",
-          "npc": "npc_x_trigarta_hothead_young",
-          "model": "hill_warrior_young",
-          "location": "loc_prasthala_west"
-        },
         { "do": "set_npc_task", "id": "hill_hotheads", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_ambush" }
       ],
@@ -341,31 +337,22 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch08_the_western_march.o.stop_hotheads",
-            "en": "Hotheads attack! Knock them down, kill none (3).",
-            "hi": "उग्र युवक टूटे! गिराओ, मारो मत (3)।"
+            "en": "Hotheads attack! Knock them down, kill none (2).",
+            "hi": "उग्र युवक टूटे! गिराओ, मारो मत (2)।"
           },
           "target": "obj_hill_hotheads",
-          "count": 3,
-          "params": { "nonlethal_ok": true, "count_kills_in": "hotheads_killed" }
+          "count": 2,
+          "params": { "nonlethal": true, "count_kills_in": "hotheads_killed" }
         },
         {
           "id": "keep_elder",
           "type": "defend",
           "hud": { "key": "m.ch08_the_western_march.o.keep_elder", "en": "Keep the elder safe.", "hi": "बुज़ुर्ग को सुरक्षित रखो।" },
           "target": "npc_x_abhira_elder",
-          "params": { "seconds": 40 }
+          "params": { "seconds": 40, "until_objective": "stop_hotheads" }
         }
       ],
       "fail": [
-        {
-          "id": "truce_blood",
-          "when": { "type": "counter_at_least", "counter": "hotheads_killed", "value": 1 },
-          "reason": {
-            "key": "m.ch08_the_western_march.f.truce_blood",
-            "en": "Blood on the truce path. The hill lord shuts his gate.",
-            "hi": "संधि की राह पर ख़ून। पहाड़ी सरदार ने द्वार बंद किया।"
-          }
-        },
         {
           "id": "broke_truce",
           "when": {
@@ -426,8 +413,7 @@
   "fail_tips": {
     "broke_truce": {"key": "m.ch08_the_western_march.tip.truce", "en": "Keep your weapon down near hill men.", "hi": "पहाड़ी लोगों के पास हथियार नीचे रखो।"},
     "left_elder": {"key": "m.ch08_the_western_march.tip.elder", "en": "Walk slowly. The elder is old.", "hi": "धीरे चलो। बुज़ुर्ग बूढ़े हैं।"},
-    "left_charge": {"key": "m.ch08_the_western_march.tip.charge", "en": "Fight near the gate, beside the riders.", "hi": "द्वार के पास, घुड़सवारों के साथ लड़ो।"},
-    "truce_blood": { "key": "m.ch08_the_western_march.tip.truce_blood", "en": "Knock them down. Never strike to kill.", "hi": "गिराओ। मारने का वार कभी नहीं।" }
+    "left_charge": {"key": "m.ch08_the_western_march.tip.charge", "en": "Fight near the gate, beside the riders.", "hi": "द्वार के पास, घुड़सवारों के साथ लड़ो।"}
   },
 
   "global_fail": [

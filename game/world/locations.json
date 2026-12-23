@@ -754,6 +754,91 @@
    "note": "[EPIC] killed in his sleep in the night raid; place [DESIGN]"
   },
   {
+   "id": "loc_sabha_throne",
+   "name": {
+    "en": "The king's seat",
+    "hi": "राजा का आसन"
+   },
+   "at": {
+    "poi": "sabha_hall"
+   },
+   "offset_m": [0, 12],
+   "kind": "hall",
+   "chapters": [10, 10],
+   "note": "At the head of the hall: Dhritarashtra and the elders. Wave 8: its own spot, so the people the mission puts in the hall do not stand inside each other (at most three a spot). [DESIGN]"
+  },
+  {
+   "id": "loc_sabha_teachers_seats",
+   "name": {
+    "en": "The teachers' seats",
+    "hi": "आचार्यों के आसन"
+   },
+   "at": {
+    "poi": "sabha_hall"
+   },
+   "offset_m": [-8, 1],
+   "kind": "hall",
+   "chapters": [10, 10],
+   "note": "Drona, Kripa. Wave 8: its own spot, so the people the mission puts in the hall do not stand inside each other (at most three a spot). [DESIGN]"
+  },
+  {
+   "id": "loc_sabha_kaurava_seats",
+   "name": {
+    "en": "The Kauravas' seats",
+    "hi": "कौरवों के आसन"
+   },
+   "at": {
+    "poi": "sabha_hall"
+   },
+   "offset_m": [-7, 8],
+   "kind": "hall",
+   "chapters": [10, 10],
+   "note": "Duryodhana, his brothers, Karna. Wave 8: its own spot, so the people the mission puts in the hall do not stand inside each other (at most three a spot). [DESIGN]"
+  },
+  {
+   "id": "loc_sabha_pandava_seats",
+   "name": {
+    "en": "The Pandavas' seats",
+    "hi": "पांडवों के आसन"
+   },
+   "at": {
+    "poi": "sabha_hall"
+   },
+   "offset_m": [7, 8],
+   "kind": "hall",
+   "chapters": [10, 10],
+   "note": "Bhima, Arjuna. Wave 8: its own spot, so the people the mission puts in the hall do not stand inside each other (at most three a spot). [DESIGN]"
+  },
+  {
+   "id": "loc_sabha_twins_seats",
+   "name": {
+    "en": "The twins' seats",
+    "hi": "जुड़वाँ भाइयों के आसन"
+   },
+   "at": {
+    "poi": "sabha_hall"
+   },
+   "offset_m": [8, 1],
+   "kind": "hall",
+   "chapters": [10, 10],
+   "note": "Nakula, Sahadeva. Wave 8: its own spot, so the people the mission puts in the hall do not stand inside each other (at most three a spot). [DESIGN]"
+  },
+  {
+   "id": "loc_royal_stables_yard",
+   "name": {
+    "en": "The stable yard",
+    "hi": "अस्तबल का आँगन"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [250, -136],
+   "kind": "other",
+   "clear_radius_m": 8,
+   "chapters": [11, 11],
+   "note": "Open ground 14 m from the stables, where Karna's four-horse war chariot stands to be harnessed (not in the stalls or the troughs). Wave 8. [DESIGN]"
+  },
+  {
    "id": "loc_dice_board_sabha",
    "name": {
     "en": "The gaming board",
@@ -3679,7 +3764,7 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [-20, 500],
+   "offset_m": [-120, 500],
    "kind": "temple_grove",
    "chapters": [10, 11],
    "note": "[EPIC] (mem) the Pandavas halt at the banyan Pramana. ch10 says north of hastina_steps; ch11 notes say near hastina_ghat (south): north of the steps taken."

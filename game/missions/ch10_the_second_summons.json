@@ -115,7 +115,7 @@
           "reason": {"key": "m.ch10_the_second_summons.f.too_late", "en": "The Pandavas crossed the ford and were gone.", "hi": "पांडव घाट पार करके चले गए।"}
         }
       ],
-      "on_exit": [{"do": "stop_timer", "timer": "ford"}, {"do": "stop_timer", "timer": "ford_fast"}],
+      "on_exit": [{"do": "stop_timer", "timer": "ford"}, {"do": "stop_timer", "timer": "ford_fast"}, { "do": "set_npc_task", "id": "obj_pandava_column", "task": "idle" }],
       "next": "the_message"
     },
     {
@@ -179,7 +179,11 @@
     {
       "id": "lead_back",
       "checkpoint": true,
-      "on_enter": [{"do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_sabha_hall_door"}, {"do": "play_dialogue", "conversation": "c_usher"}],
+      "on_enter": [
+        { "do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_sabha_hall_door" },
+        { "do": "set_npc_task", "id": "usher", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_usher" }
+      ],
       "objectives": [
         {
           "id": "lead_column",
@@ -219,7 +223,7 @@
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 3 }
+          "params": { "difficulty": 3, "lost_flag": "ch10.the_second_summons_fit_wheel_lost" }
         }
       ],
       "fail": [

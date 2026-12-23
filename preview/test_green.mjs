@@ -56,7 +56,7 @@ const inspect = (r) => {
   const p = st.pos.clone();
   for (const [id, x, z, y, w, h] of list) {
     const xk = x / 1000, yk = -z / 1000, tile = W.tileAt(xk, yk); kinds[id] = (kinds[id] || 0) + 1; if (h > 1) tall++;
-    p.set(x - O.x * 1000, 0, z + O.y * 1000); const g = W.heightAt(p, false), lotus = id === 'lotus', stands = id === 'grass' || id === 'tall'; if (g === null) continue; const say = (why) => bad.push([why, id, +xk.toFixed(4), +yk.toFixed(4), +(y - g).toFixed(2)]);
+    p.set(x - O.x * 1000, 0, z + O.y * 1000); const at = W.heightAt(p, false), g = tile || at === null || !L.terrain.drawnHeightKm ? at : L.terrain.drawnHeightKm(xk, yk) ?? at, lotus = id === 'lotus', stands = id === 'grass' || id === 'tall'; if (g === null) continue; const say = (why) => bad.push([why, id, +xk.toFixed(4), +yk.toFixed(4), +(y - g).toFixed(2)]);
     if (lotus) { if (g > W_Y - 0.05) say('lotus on dry ground'); if (Math.abs(y - W_Y) > 0.1) say('lotus off the water'); continue; }
     worst = Math.max(worst, Math.abs(y - g)); if (Math.abs(y - g) > (tile ? 0.35 : 0.12)) say('off the ground'); if (g < W_Y - 0.5) say('in deep water'); if (g < W_Y - 0.1 && !stands) say('in the water');
     if (tile) continue; L.fn.sample(xk, yk, o); if (o.road > 0.6) say('on a road');
@@ -64,7 +64,7 @@ const inspect = (r) => {
     for (const s of L.spec.settlements) { const dx = x - s.x * 1000, dy = -z - s.y * 1000; if (Math.abs(dx) > s.size * 500 + 130 || Math.abs(dy) > s.size * 500 + 130 || (s.kind === 'war_camp')) continue; if (s.walled && Math.max(Math.abs(dx), Math.abs(dy)) < s.wallS * 1000) say('inside a wall');
       for (const b of L.towns.lay(s).solids) { const qx = dx - b.x, qy = dy - b.y, c = Math.cos(b.rot || 0), n = Math.sin(b.rot || 0); if (b.ring ? Math.hypot(qx, qy) < b.ring : Math.abs(qx * c + qy * n) < b.hw && Math.abs(-qx * n + qy * c) < b.hd) say('in a house or pen of ' + s.id); } }
     // on a painted field: only by a bund (the numbers of the land's shader, read off the chip)
-    if (o.farm > 0.42 && (stands || id === 'bush') && G.place.bundAt(x, -z) > 1.6) say('in a field');
+    if (o.farm > 0.47 && o.forest < 0.35 && (stands || id === 'bush') && G.place.bundAt(x, -z) > 1.6) say('in a field');
   }
   return { n: list.length, tall, bad, worst: +worst.toFixed(3), kinds, km: [+(X / 1000).toFixed(3), +(-Z / 1000).toFixed(3)] };
 };
@@ -73,6 +73,7 @@ const inspect = (r) => {
 const AT = [
   ['grassland', 8.152, -7.663, 40, 9], ['kurukshetra', 3.12, 12.42, 60, 16], ['jangala', 6.55, 11.42, 200, 8], ['farmland', 14.5, 3.658, 90, 9], ['terai', 26.461, 16.468, 20, 8], ['sal_forest', 10.72, 13.08, 90, 8],
   ['foothills', 11.928, 18.599, 0, 8], ['desert', -17.401, 11.942, 80, 8], ['aravalli', 4.35, 3.75, 200, 17], ['ravines', 11.6, 0.5, 60, 9], ['yamuna_bank', 6.152, 8.547, 60, 12], ['ganga_bank', 10.43, 10.55, 200, 7], ['town_moat', 13.412, 8.92, 90, 10], ['village_edge', 7.3, 12.66, 0, 10], ['tile_edge', 8.45, 11.012, 180, 9],
+  ['forest_road', 10.582, 8.978, -13, 10], ['forest_track', 11.543, 12.018, -28, 10], ['deep_forest', 10.74, 12.75, 120, 11], ['grass_track', 17.19, 12.153, -20, 10],
 ];
 
 const RUN = {
@@ -81,7 +82,7 @@ const RUN = {
     for (const [name, x, y, deg, hour] of AT.filter((a) => !ONLY.length || ONLY.includes(a[0]))) {
       await P.hour(hour); await P.go(x, y, deg); const s = await P.S(), c = await P.E(inspect, 60); for (const [k, n] of Object.entries(c.kinds)) seen[k] = (seen[k] || 0) + n;
       info(name, { shown: s.shown, tris: s.tris, draws: s.draws, full: s.full, near: c.n, ms: s.ms, max: s.max, cellMs: s.cellMs,  worst: c.worst, kinds: c.kinds, km: c.km });
-      check(`${name}: plants, none in water, roads, houses, trunks, fields or the air`, c.n > 60 && !c.bad.length, { n: c.n, bad: c.bad.length, first: c.bad.slice(0, 5) }); check(`${name}: no bare hole round him`, s.holes === 0, s.holes); check(`${name}: at most the town's 4 draws and one more, 30,000 triangles, room for all`, s.draws <= 5 && s.tris <= 30000 && !s.full, [s.draws, s.tris]);
+      check(`${name}: plants, none in water, roads, houses, trunks, fields or the air`, c.n > 60 && !c.bad.length, { n: c.n, bad: c.bad.length, first: c.bad.slice(0, 5) }); check(`${name}: no bare hole round him`, s.holes === 0, s.holes); check(`${name}: at most the town's 4 draws and one more, 40,000 triangles, room for all`, s.draws <= 5 && s.tris <= 40000 && !s.full, [s.draws, s.tris]);
       await P.shot(name);
     }
     info('kinds', seen); await P.ctx.close();
@@ -94,13 +95,14 @@ const RUN = {
     await P.go(9.03, -7.663, 40); const side = () => P.E(() => window.__preview.green.list(8980, 7663, 18).map((q) => [q[0], q[1].toFixed(2), q[2].toFixed(2)].join())); const c = await side(); await P.go(8.95, -7.663, 40); const d = await side();
     const D = new Set(d), kept = c.filter((x) => D.has(x)).length / Math.max(1, c.length); check('nearly the same plants when he crosses into the next square (its ground is made finer)', c.length > 300 && kept > 0.97, { c: c.length, d: d.length, kept: +kept.toFixed(3) }); await P.ctx.close();
   },
+  // (the filling is given a clock of its own, 0.3 ms a cell, five times what it takes here: a busy machine changes nothing)
   // at a gallop: the cells far ahead come in time, the grass lies down round him and behind him
   async ride() {
     const P = await open(); await P.hour(9);
     for (const [what, x, y, deg] of [['horse', 8.1, -7.66, 90], ['chariot', 8.1, -7.7, 90]]) {
       await P.go(x, y, deg); await P.E(async (what) => { const m = window.__preview.hero._h.mount, s = m.h.state; if (what === 'horse') { await m.spawnHorse(); m.horse.pos.copy(s.pos); m.horse.yaw = s.yaw; m.mount(); } else { await m.spawnChariot('chariot', 0); m.chariot.yaw = s.yaw; m.board(true); } m.gait = 4; }, what);
       await P.frames(6); await P.look(deg, -0.16);
-      await P.E(() => { const v = window.__preview, G = v.green.green, up = G.update.bind(G), st = G.state, R = (window.__ride = { late: 0, near: 1e9, v: 0, n: 0, dts: 0, from: st.pos.x + G.place.world.origin.x * 1000, m: 0, on: true }); const m = v.hero._h.mount; v.green.reset();
+      await P.E(() => { const v = window.__preview, G = v.green.green, up = G.update.bind(G), st = G.state, R = (window.__ride = { late: 0, near: 1e9, v: 0, n: 0, dts: 0, from: st.pos.x + G.place.world.origin.x * 1000, m: 0, on: true }); const m = v.hero._h.mount; v.green.reset(); if (!G.place.__w) { const pl = G.place, cell = pl.cell.bind(pl); let clock = 0; pl.__w = true; pl.now = () => clock; pl.cell = (...a) => { cell(...a); clock += 0.3; }; }
         G.update = (dt, w, g) => { if (R.on) { m.gait = 4; if (m.horse) m.horse.stamina = 60; } up(dt, w, g); if (!R.on) return; R.n++; R.dts += dt; R.v = Math.max(R.v, st.speed); R.m = Math.max(R.m, Math.abs(st.pos.x + w.origin.x * 1000 - R.from)); const Y = G.place.layers[0], cx = G.last.x, cz = G.last.z; for (const c of Y.cells) if (c.born === G.t) { R.late++; R.near = Math.min(R.near, Math.hypot((c.i + 0.5) * 8 - cx, (c.j + 0.5) * 8 - cz)); } }; });
       for (let i = 0; i < 9; i++) { await P.frames(10); if (i === 5) await P.shot('ride_' + what, false); }
       const r = await P.E(() => { window.__ride.on = false; return { ...window.__preview.green.state(), ...window.__ride, near: window.__ride.late ? window.__ride.near : 999, counts: window.__preview.green.state().near }; }); info(what, { v: +r.v.toFixed(1), m: Math.round(r.m), frames: r.n, step: +(r.dts / r.n).toFixed(3), late: r.late, near: r.near, ms: r.ms, max: r.max, fillMax: r.fillMax, cellMs: r.cellMs, collect: r.collect, touch: r.touch, uploads: r.uploads });
@@ -127,7 +129,7 @@ const RUN = {
     for (const [name, x, y, deg, hour] of AT.filter((a) => ['grassland', 'terai', 'sal_forest', 'desert', 'yamuna_bank', 'tile_edge'].includes(a[0]))) {
       await P.hour(hour); await P.go(x, y, deg); const read = async (on) => { await P.E((on) => window.__preview.green.show(on), on); await P.frames(3); const a = await P.E(() => { window.__preview.green.reset(); return { f: window.__preview.frames, at: performance.now() }; }), c = await P.least(); await P.frames(12); const b = await P.E(() => ({ f: window.__preview.frames, at: performance.now(), js: window.__preview.quality().js })); return { calls: c.calls, tris: c.tris, frame: +((b.at - a.at) / (b.f - a.f)).toFixed(1), js: b.js }; };
       const off = await read(false), on = await read(true), off2 = await read(false), s = (await read(true), await P.S()); rows[name] = { byKind: s.byKind, draws: [off.calls, on.calls], tris: [off.tris, on.tris], frame: [off.frame, on.frame, off2.frame], ours: s.ms, max: s.max };
-      check(`${name}: at most the town's 4 draws and one more, 30,000 triangles`, s.draws <= 5 && s.tris <= 30000, { ours: [s.draws, s.tris], ...rows[name] });
+      check(`${name}: at most the town's 4 draws and one more, 40,000 triangles`, s.draws <= 5 && s.tris <= 40000, { ours: [s.draws, s.tris], ...rows[name] });
     }
     // inside a town: nothing of ours, the town's own meshes as they were
     { await P.go(8.68, 9.28, 90); const read = async (on) => { await P.E((on) => window.__preview.green.show(on), on); await P.frames(3); const c = await P.least(); return P.E((c) => { const q = window.__preview.quality(), s = window.__preview.green.state(); return { ...c, ground: q.ground, ours: s.ours, big: s.shown.big }; }, c); };

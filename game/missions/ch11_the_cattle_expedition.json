@@ -204,27 +204,11 @@
       "id": "count_the_herds",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 11
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_herd",
-          "model": "cattle_herd_x4",
-          "location": "loc_dvaita_pastures"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "herders",
-          "npc": "npc_s_gopa",
-          "model": "farmer",
-          "location": "loc_kaurava_cattle_camp"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_counting"
-        }
+        { "do": "set_time", "hour": 11 },
+        { "do": "spawn_prop", "id": "obj_herd", "model": "cattle_herd_x4", "location": "loc_dvaita_pastures" },
+        { "do": "spawn_npc", "id": "herders", "npc": "npc_s_gopa", "model": "farmer", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "vikarna", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_counting" }
       ],
       "objectives": [
         {
@@ -311,15 +295,9 @@
       "id": "battle",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_npc_task",
-          "id": "gandharvas",
-          "task": "fight_player"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_battle"
-        }
+        { "do": "set_npc_task", "id": "gandharvas", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_battle" }
       ],
       "objectives": [
         {
@@ -379,7 +357,8 @@
           "minigame": "wheel_fitting",
           "params": {
             "variant": "cut_traces",
-            "difficulty": 2
+            "difficulty": 2,
+            "lost_flag": "ch11.the_cattle_expedition_cut_horse_lost"
           }
         }
       ],

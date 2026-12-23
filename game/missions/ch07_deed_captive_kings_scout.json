@@ -82,7 +82,7 @@
         { "id": "learn_places", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.learn", "en": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).", "hi": "ऊपर से नगर को समझो: द्वार, चैत्यक के नगाड़े, अखाड़ा, कारागार (4)।" }, "target": "obj_city_sights", "count": 4, "params": { "observe": ["loc_girivraja_gate", "loc_chaityaka_peak", "loc_wrestling_pit", "loc_captive_kings"], "hold_focus_s": 2, "uses_core": "dhyana" } },
         { "id": "learn_paths", "type": "collect", "optional": true, "hud": { "key": "m.ch07_deed_captive_kings_scout.o.paths", "en": "Find the goat paths down the inner slope (optional, 2).", "hi": "भीतरी ढलान की बकरी वाली पगडंडियाँ खोजो (ऐच्छिक, 2)।" }, "target": "obj_goat_paths", "count": 2, "params": { "observe": ["loc_vaihara_goat_path", "loc_chaityaka_goat_path"], "hold_focus_s": 2 } }
       ],
-      "on_exit": [ { "do": "play_dialogue", "conversation": "c_survey" } ],
+      "on_exit": [{ "do": "set_npc_task", "id": "nila", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_survey" }],
       "next": "market"
     },
     {

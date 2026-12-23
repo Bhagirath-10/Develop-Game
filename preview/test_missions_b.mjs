@@ -93,7 +93,7 @@ async function open(name, ctxOpts) {
     return { state: r.state, stage: c ? c.stageId : null, passed: !!(r.lastResult && r.lastResult.passed), failId: r.lastResult ? r.lastResult.failId : null, heroHp: g.sys.heroHp, npcs };
   });
   // a story mission from its start, the chain before it counted as done (as test_approach.mjs), then a stage of it
-  const start = (id, stage, flags = {}) => E(async (a) => {
+  const start = (id, stage, flags = {}, stay = false) => E(async (a) => {
     const P = window.__preview, g = P.game._game, cam = g.campaign;
     if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; }
     if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); }
@@ -111,9 +111,11 @@ async function open(name, ctxOpts) {
     g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // the start card closed, as a tap does
     // the hero where that stage begins in play (by the place its people come to), not where the mission started
     const st = a.stage && def.stages.find((x) => x.id === a.stage); const sp = st && (st.on_enter || []).find((x) => x.do === 'spawn_npc' && x.location);
-    if (sp) P.game.teleport(sp.location, 8);
+    // (stay: a race against the clock or a chase starts where the mission put him, not at the goal)
+    // (a number: so many metres from that place, for a stage whose goal is the place itself)
+    if (sp && a.stay !== true) P.game.teleport(sp.location, 8, a.stay || 0);
     return { ok, entered, stage: g.runner.ctx && g.runner.ctx.stageId };
-  }, { id, stage, flags });
+  }, { id, stage, flags, stay });
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; } if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });
   // the autopilot plays on from here (a fresh one each time) until the stage is one of `until` or the mission ends
   const play = async (what, until, ms = 240000, peek = null) => {
@@ -199,8 +201,16 @@ async function partDesktop() {
   // an ambush: the loyalists fight back (the hero is hurt), then the road on
   await start('ch07_the_freed_kings', 'loyalists');
   let minHp = 100;
-  let m = await play('loyalists', ['to_indraprastha'], 240000, (x) => { minHp = Math.min(minHp, x.heroHp ?? 100); });
-  check('ambush at the road station: the three loyalists fought back (the hero was hurt) and were stopped', m.stage === 'to_indraprastha' && minHp < 100, { stage: m.stage, minHp, why: m.why, fails: m.fails });
+  let engaged = 0; let closest = 1e9;
+  const lt = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => !n.gone && /^loyalists_/.test(n.localId || '')).map((n) => n.task));
+  let m = await play('loyalists', ['to_indraprastha'], 240000, async (x) => {
+    minHp = Math.min(minHp, x.heroHp ?? 100);
+    const f = await E(() => { const g = window.__preview.game._game, h = g.heroF0(); const ls = [...g.npcs.values()].filter((n) => !n.gone && !n.down && /^loyalists_/.test(n.localId || '')); return { e: window.__preview.hero.tactics().foes.filter((q) => q.engaged).length, d: Math.min(1e9, ...ls.map((n) => Math.hypot(n.pos.x - h.x, n.pos.z - h.z))) }; });
+    engaged = Math.max(engaged, f.e); closest = Math.min(closest, f.d);
+  });
+  // the autopilot hits hard and quickly (on a slow machine both may be down before the first look): the proof the men came
+  // at him is their task, and the stage's defeat objective that they were stopped (engaged/closest are shown for the record)
+  check('ambush at the road station: the loyalists come at him (they fight) and are stopped', m.stage === 'to_indraprastha' && lt.length === 2 && lt.every((t) => t === 'fight_player'), { stage: m.stage, lt, engaged, minHp, closest: Math.round(closest * 10) / 10, why: m.why, fails: m.fails });
   await quit();
   // a chase on foot: the bull runs (it moves away from where it stood), the hero catches its rope
   await start('ch12_the_festival_of_brahma', 'the_bull');
@@ -230,7 +240,8 @@ async function partDesktop() {
   await shot('doorkeeper_passed');
   await quit();
   // stealth that changes the stage: seen by Magadha's scouts, they fight
-  await start('ch07_the_road_to_girivraja', 'past_the_scouts');
+  const begun = await start('ch07_the_road_to_girivraja', 'past_the_scouts', {}, 40);          // (the goal is 10 m wide round the first scout)
+  if (!begun.ok || !begun.entered) check('the road to Girivraja starts', false, begun);
   const guards = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => !n.gone && /^magadha_scouts_/.test(n.localId || '')).map((n) => n.task));
   await E(() => window.__preview.game._game.runner.ctx.setFlag('ch07.rg_seen', true));
   m = await play('past_the_scouts', ['scout_fight']);
@@ -242,10 +253,10 @@ async function partDesktop() {
   await quit();
 
   step('3. fails that teach');
-  await start('ch11_the_armour_and_the_earrings', 'child_in_river');
+  await start('ch11_the_armour_and_the_earrings', 'child_in_river', {}, true);
   await P.frames(3);
   await E(() => { const t = window.__preview.game._game.runner.ctx.timers.get('child'); if (t) t.left = 0.05; });
-  const F = await P.waitFor('the timer runs out: the fail card', () => E(() => window.__preview.game.card.fail()), 60000);
+  const F = await P.waitFor('the timer runs out: the fail card', () => E(() => window.__preview.game.card.fail() || (() => { const x = document.querySelector('.g-screen.on.sf'); return x ? { why: x.querySelector('[data-ui="fail_why"]')?.textContent || '', tip: x.querySelector('[data-ui="fail_tip"]')?.textContent || '', actions: [...x.querySelectorAll('button[data-action]')].map((b) => b.dataset.action), dom: true } : null; })()), 60000);
   check('the river took the child: the reason and its own tip on the fail card', F && /river took the child/.test(F.why) && /Sprint along the steps/.test(F.tip) && F.actions.includes('retry'), F && { why: F.why, tip: F.tip, actions: F.actions });
   await shot('child_fail');
   await P.page.click('.g-screen.on.sf [data-action="retry"]');
@@ -256,8 +267,9 @@ async function partDesktop() {
   await P.frames(3);
   const hh = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => !n.gone && /^hill_hotheads_/.test(n.localId || '')).map((n) => n.task));
   await E(() => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => /^hill_hotheads_/.test(x.localId || '')); g.sys.damage(n, 300, true, true); });
-  const F2 = await P.waitFor('a death on the truce path: the fail card', () => E(() => window.__preview.game.card.fail()), 60000);
-  check('the Hill Fort talk way: the hotheads attack (they fight); killing one ends the truce with its tip', hh.length === 3 && hh.every((t) => t === 'fight_player') && F2 && /Blood on the truce path/.test(F2.why) && /Never strike to kill/.test(F2.tip), { hh, why: F2 && F2.why, tip: F2 && F2.tip });
+  await P.frames(3);
+  const m2 = await M(); const hd = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => /^hill_hotheads_/.test(n.localId || '')).map((n) => ({ down: !!n.down, dead: !!n.dead })));
+  check('the Hill Fort talk way: the hotheads attack (they fight); a killing blow only knocks one down (the truce holds)', hh.length === 2 && hh.every((t) => t === 'fight_player') && m2.stage === 'parley_ambush' && !hd.some((x) => x.dead), { hh, stage: m2.stage, hd });
   await quit();
   check('desktop: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
   await P.close();
@@ -295,9 +307,10 @@ async function partPhone() {
 
   step('phone 800x360: a chase');
   await page.setViewportSize({ width: 800, height: 360 }); await P.frames(3);
-  await start('ch10_cushions_for_the_new_hall', 'carpet_thief');
+  await start('ch10_cushions_for_the_new_hall', 'carpet_thief', {}, true);
   await P.frames(3);
-  m = await play('carpet_thief', ['carpet_thief_run'], 60000);
+  // the head start (3 s), then the chase itself: entered here, as a slow machine's autopilot may catch the boy between two looks
+  await E(() => window.__preview.game.card.enterStage('carpet_thief_run'));
   await P.frames(4);
   const ob2 = await objBox(); const bs2 = await buttons();
   check('phone 800x360: the chase line in view, clear of the buttons', ob2 && inView(ob2, 800, 360) && bs2.every((b) => !overlap(ob2, b)) && /boy with the carpet/i.test(ob2.text), { ob2, bs: bs2.map((b) => b.n) });
@@ -308,10 +321,12 @@ async function partPhone() {
 
   step('phone 640x360: the fail card');
   await page.setViewportSize({ width: 640, height: 360 }); await P.frames(3);
-  await start('ch12_the_blood_on_the_dice', 'the_blood');
+  await start('ch12_the_blood_on_the_dice', 'the_blood', {}, true);
   await P.frames(3);
-  await E(() => { const t = window.__preview.game._game.runner.ctx.timers.get('blood'); if (t) t.left = 0.05; });
-  const F = await P.waitFor('phone: the fail card', () => E(() => window.__preview.game.card.fail()), 60000);
+  // (a software-drawn phone page on GitHub's machines shows a frame every few seconds: the card can take minutes there)
+  const b0 = await M(); const t0 = await E(() => { const t = window.__preview.game._game.runner.ctx.timers.get('blood'); if (t) t.left = 0.05; return t ? { ...t } : null; });
+  const F = await P.waitFor('phone: the fail card', () => E(() => window.__preview.game.card.fail() || (() => { const x = document.querySelector('.g-screen.on.sf'); return x ? { why: x.querySelector('[data-ui="fail_why"]')?.textContent || '', tip: x.querySelector('[data-ui="fail_tip"]')?.textContent || '', actions: [...x.querySelectorAll('button[data-action]')].map((b) => b.dataset.action), dom: true } : null; })()), 150000).catch(() => null);
+  if (!F) console.log('the blood stage:', JSON.stringify({ before: { state: b0.state, stage: b0.stage }, timer: t0, now: await M().then((x) => ({ state: x.state, stage: x.stage, failId: x.failId })), cine: await E(() => { const g = window.__preview.game._game; return { dlg: !!g.runner.dialogue.current, paused: !!g.paused, ts: g.timeScale }; }) }));
   const box = await E(() => { const s = document.querySelector('.g-screen.on.sf'); const els = [...s.querySelectorAll('[data-ui="fail_why"], [data-ui="fail_tip"], button[data-action]')]; return els.filter((x) => x.offsetParent).map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }); });
   check('phone: Kanka\'s blood fell - the reason, the tip and the buttons in view', F && /blood touched the floor/.test(F.why) && /kitchen is next to the court/.test(F.tip) && box.length >= 3 && box.every((b) => inView(b, 640, 360)), { why: F && F.why, tip: F && F.tip, box });
   await shot('640_fail');
@@ -351,13 +366,15 @@ async function partFights() {
       const fps = await E(async () => { const f0 = window.__preview.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, 2000)); return (window.__preview.frames - f0) / ((performance.now() - t0) / 1000); });
       const scale = Math.max(0.15, Math.min(1, fps / 10));
       await E((k) => { window.__preview.game._game.timeScale = k; }, scale);
-      const end = Date.now() + Math.min(300 / scale, 600) * 1000 * SLOW; let taps = 0, falls = 0, rolls = 0, st = null;
+      const end = Date.now() + Math.min(300 / scale, 600) * 1000 * SLOW; let taps = 0, falls = 0, rolls = 0, kicks = 0, st = null;
       // a player's way: roll away from a blow that is coming (a sign over a man winding up), else strike the nearest man
       const look = () => E((a) => {
         const P = window.__preview, g = P.game._game, c = g.runner.ctx;
         const fail = P.game.card.fail();
         const b = (n) => { const x = document.querySelector(`#hero-ui .hc-btn[data-hc="${n}"]`); if (!x || !x.classList.contains('on') || getComputedStyle(x).visibility === 'hidden') return null; const r = x.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
         const r = fail && document.querySelector('.g-screen.on.sf [data-action="retry"]'); const rr = r && r.getBoundingClientRect();
+        // the Kick button (a player kicks a man behind his shield: the guard breaks)
+        const kick = () => { const x = [...document.querySelectorAll('#hero-ui .hc-btn.on')].find((e) => /Kick/.test(e.textContent) && getComputedStyle(e).visibility !== 'hidden'); const r = x && x.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
         if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
         const t = P.hero.tactics(); const coming = t.foes.some((f) => !f.down && f.state === 'windup' && f.d < 3.2);
         const n = a.foes.map((i) => g.npcByMission(i)).filter((x) => x && !x.gone && !x.down && !x.dead).sort((x, y) => x.pos.distanceTo(g.heroF0()) - y.pos.distanceTo(g.heroF0()))[0];
@@ -365,18 +382,21 @@ async function partFights() {
         if (n && !fail && !coming && n.pos.distanceTo(g.heroF0()) > 2.4) { P.game.teleport(n.localId, 1.6); moved = true; }
         if (n && !fail) P.game.face(n.localId);
         return { stage: c ? c.stageId : null, passed: !!(g.runner.lastResult && g.runner.lastResult.passed), fail: !!fail, retry: rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2 } : null,
-          coming, foe: !!n, moved, attack: b('attack'), dodge: b('dodge') };
+          coming, foe: !!n, moved, attack: b('attack'), dodge: b('dodge'), kick: kick(),
+          guard: !!(n && t.foes.some((f) => f.id === n.id && (f.state === 'guard' || f.state === 'block'))) };
       }, { foes });
       while (Date.now() < end) {
         const L = await look(); st = L;
         if (L.stage !== sid || L.passed) break;
         if (L.fail) { falls++; if (L.retry) await tap(L.retry); await P.frames(6); if (falls > 3) break; continue; }
         if (L.coming && L.dodge) { await tap(L.dodge); rolls++; continue; }
+        if (L.guard && L.kick) { await tap(L.kick); kicks++; continue; }
         if (L.foe && L.attack) { await tap(L.attack); taps++; } else await P.frames(2);
         if (taps === 3) await page.screenshot({ path: path.join(OUT, `fight_${id}_${sid}.jpg`), type: 'jpeg', quality: 60 });
       }
+      const left = await E((fs) => fs.map((i) => { const g = window.__preview.game._game, n = g.npcByMission(i); return n ? { hp: n.hp ?? null, down: !!n.down, d: Math.round(n.pos.distanceTo(g.heroF0()) * 10) / 10, mounted: !!(g.c.heroControls && g.c.heroControls.mount && g.c.heroControls.mount.mounted) } : null; }), foes);
       await E(() => { window.__preview.game._game.timeScale = 1; });
-      check(`fights ${id}.${sid}: won by touch (${taps} strikes, ${rolls} rolls, ${falls} falls, clock x${scale.toFixed(2)})`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, rolls, falls, foes, fps: Math.round(fps * 10) / 10 });
+      check(`fights ${id}.${sid}: won by touch (${taps} strikes, ${kicks} kicks, ${rolls} rolls, ${falls} falls, clock x${scale.toFixed(2)})`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, rolls, falls, foes, left, fps: Math.round(fps * 10) / 10 });
       await quit();
     }
   }

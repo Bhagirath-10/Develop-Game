@@ -46,7 +46,7 @@ export class Press {
   }
   // a runner starts ahead of the hero, to one side, and runs across his way
   lane(x, hero, ahead) {
-    const O = this.on, g = this.g, km = O.d.location && this.sys.ctx.resolveLocation(O.d.location), to = km ? flat(g.kmToF0(km)).sub(flat(hero)) : V(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); if (to.lengthSq() < 1) return; to.normalize(); const side = V(to.z, 0, -to.x).multiplyScalar(Math.random() < 0.5 ? 1 : -1);
+    const O = this.on, g = this.g, km = O.d.location && this.sys.ctx.resolveLocation(O.d.location), to = km ? flat(g.kmToF0(km)).sub(flat(hero)) : V(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); if (to.lengthSq() < 0.25) to.set(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); to.normalize(); const side = V(to.z, 0, -to.x).multiplyScalar(Math.random() < 0.5 ? 1 : -1);
     const from = hero.clone().addScaledVector(to, ahead).addScaledVector(side, 11 + Math.random() * 5); x.path = null; this.sys.moveThing(x, g.onGround(from)); x.pr.dir = side.clone().multiplyScalar(-1).addScaledVector(to, -0.35).normalize(); x.pr.left = 26; x.pr.hit = false;
   }
   move(x, hero, dt) {

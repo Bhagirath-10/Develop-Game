@@ -34,6 +34,74 @@ const server = await serve(Number(process.env.PORT || 0));
 const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
+// ---------------------------------------------------------------- the balance table (COMBAT_PART=balance): a player who
+// reacts after 0.5 s (blocks a gold sign, rolls from a red one, strikes an open man, else the nearest in reach) plays one
+// fight each of the chapters, BALANCE_TRIES times (5), on BALANCE_DIFF (normal); BALANCE=1,4,... picks chapters.
+// Wanted on Normal: lowest prana (of 100) chapters 1-3 about 70-85, 4-9 about 50-70, 10-18 about 30-55, 4 or 5 wins of 5
+const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', null], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate'],
+  12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
+  17: ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine'] };
+const WANT = (ch) => (ch <= 3 ? [70, 85] : ch <= 9 ? [50, 70] : [30, 55]);
+async function balance(R, check) {
+  const chs = (process.env.BALANCE || Object.keys(FIGHTS).join(',')).split(',').map(Number); const tries = Number(process.env.BALANCE_TRIES || 5);
+  const diff = process.env.BALANCE_DIFF || 'normal'; const dset = { easy: 'katha', normal: 'yoddha', hard: 'maharathi' }[diff];
+  R.balance = {};
+  for (const ch of chs) {
+    const [mid, stage, place] = FIGHTS[ch];
+    const ctx = await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }); const page = await ctx.newPage(); page.setDefaultTimeout(240000);
+    page.on('pageerror', (e) => R.errors.push(String(e)));
+    await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=${mid}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
+    const E = (fn, a) => page.evaluate(fn, a);
+    const rows = [];
+    for (let k = 0; k < tries; k++) {
+      await E(async ([m, st, pl, ds]) => {
+        const W = window.__preview, g = W.game._game, h = W.hero._h; document.body.dataset.difficulty = ds;
+        if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
+        g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
+        await W.game.army().start(m); if (pl) W.game.teleport(pl); W.game.army().jump(st);
+        const B = window.__bot = { t: 0, hp: [], seen: new Map(), end: null, stage0: st, react: 0.5 };
+        if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
+        window.__botTick = (dt) => {
+          const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
+          if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
+          if (g.runner.ctx && g.runner.ctx.stageId !== B.stage0) { B.end = { win: true, t: Math.round(B.t) }; return; }
+          if (B.t > 300) { B.end = { win: false, why: 'time', t: 300 }; return; }
+          if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
+          B.hp.push(g.sys.heroHp);
+          const foes = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
+          for (const n of foes) { const w = n.tac.state === 'windup' ? (n.tac.heavy ? 'heavy' : 'light') : null; if (w && !B.seen.has(n.id + w)) B.seen.set(n.id + w, B.t); if (!w) { B.seen.delete(n.id + 'light'); B.seen.delete(n.id + 'heavy'); } }
+          const ready = (n, w) => B.seen.has(n.id + w) && B.t - B.seen.get(n.id + w) >= B.react;
+          const near = foes.filter((n) => n.tac.d < 3.2).sort((a, b) => a.tac.d - b.tac.d);
+          const face = (n) => { const p = g.sceneOf(n.pos); h.state.yaw = h.state.camYaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); };
+          const heavy = near.find((n) => n.tac.state === 'windup' && n.tac.heavy && ready(n, 'heavy'));
+          const light = near.find((n) => n.tac.state === 'windup' && !n.tac.heavy && ready(n, 'light'));
+          if (heavy && !h.melee.dodge) { h.melee.setBlock(false); const p = g.sceneOf(heavy.pos); const away = h.state.pos.clone().sub(p).setY(0).normalize(); h.melee.startDodge(new away.constructor(-away.z, 0, away.x)); return; }
+          if (light) { if (!h.melee.blocking) h.melee.setBlock(true); face(light); return; }
+          h.melee.setBlock(false);
+          const open = near.find((n) => n.tac.openUntil > tc.clock() || n.tac.state === 'stagger' || n.tac.state === 'recover');
+          const tgt = open || near[0] || foes.sort((a, b) => a.tac.d - b.tac.d)[0]; if (!tgt) return;
+          face(tgt);
+          if (tgt.tac.d > 1.6) { const p = g.sceneOf(tgt.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length(); if (L > 1.5) h.state.pos.addScaledVector(to.normalize(), Math.min(L - 1.4, 3.6 * dt)); return; }
+          if (!h.melee.attack && h.melee.canAct()) { h.melee.lock = h.actorFor('mission', tgt); h.melee.light(); }
+        };
+      }, [mid, stage, place, dset]);
+      const end = Date.now() + 900000;
+      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t) }; }); if (b.end || Date.now() > end) break; }
+      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, why: b.end && b.end.why });
+      console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
+    }
+    await ctx.close();
+    const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), med = lows[Math.floor(lows.length / 2)];
+    R.balance[ch] = { mission: mid, stage, diff, wins, tries, lows, median: med };
+    console.log(`  BALANCE ch${ch} ${diff}: ${wins}/${tries} wins, lowest prana ${lows.join(' ')} (median ${med})`);
+    const [lo, hi] = WANT(ch);
+    if (diff === 'normal') check(`balance ch${ch} (${mid} ${stage}), Normal: ${wins} of ${tries} won (4-5 wanted), lowest prana median ${med} (${lo}-${hi} wanted)`, wins >= Math.ceil(tries * 0.8) && med >= lo - 10 && med <= hi + 10, R.balance[ch]);
+    else if (diff === 'hard') check(`balance ch${ch} Hard: ${wins} of ${tries} won (2-3 of 5 wanted)`, wins >= 1 && wins <= Math.ceil(tries * 0.8), R.balance[ch]);
+    else check(`balance ch${ch} Easy: ${wins} of ${tries} won (all wanted)`, wins === tries, R.balance[ch]);
+  }
+}
+
 async function run(name, opts) {
   const R = { checks: [], errors: [], console: [], shots: [] };
   report.runs[name] = R;
@@ -62,6 +130,10 @@ async function run(name, opts) {
     for (;;) { t = await T(); let ok = false; try { ok = fn(t); } catch { ok = false; } if (ok) return t; if (Date.now() > end) { check(what, false, { counts: t.counts, foes: t.foes, log: t.log.slice(-12) }); return t; } await frames(1); }
   };
   const clear = async () => { await E(() => { const g = window.__preview.game._game; for (const n of [...g.npcs.values()]) if (n.tac || /^test_/.test(n.localId || '')) g.despawnNpc(n.id); const h = window.__preview.hero._h; h.melee.unlock(); h.melee.setBlock(false); h.tactics.reset(); g.sys.heroHp = 100; h.weapons.shieldOn = false; }); await frames(2); };
+  // a tap of a touch button by its name (data-hc), when it is shown (a slow runner may show it a few frames late)
+  const tapBtn = async (name) => { let p = null; const end = Date.now() + 30000 * SLOW;
+    while (!p && Date.now() < end) { p = await E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, name); if (!p) await frames(1); }
+    if (p) await page.touchscreen.tap(p.x, p.y); await frames(2); return !!p; };
   const spawn = (model, dist, ang, band) => E((a) => window.__preview.hero._h.tactics.testSpawn(a[0], a[1], a[2], a[3]), [model, dist, ang, band]);
   const home = async () => { await E(() => { const P = window.__preview; const st = P.state(); window.__home = window.__home || { x: st.x_km, y: st.y_km }; P.teleportKm(window.__home.x, window.__home.y); P.face(0); P.setView('follow'); }); await frames(3); };
   await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
@@ -125,6 +197,98 @@ async function run(name, opts) {
   check('Retry after it: the mission again, prana full', ins.every((x) => x.retry && x.retry.hp >= 100 && !x.retry.fail && x.retry.state === 'stage'), ins.map((x) => x.retry));
   check('on a horse in the mission when he fell', ins.some((x) => x.how === 'horse' && x.up && x.up.riding), ins.find((x) => x.how === 'horse'));
   };
+  // the tempo: game seconds from a fight's start (foes 5 m off, already seen) to the first blow started, the hero
+  // standing still, holding his guard, or striking; one foe and three (Normal)
+  const partTempo = async () => {
+    step('tempo');
+    await home();
+    const res = [];
+    for (const n of [1, 3]) for (const how of ['stand', 'block', 'strike']) {
+      const r = await E(async ([n, how]) => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics;
+        for (const x of [...g.npcs.values()]) if (x.tac || /^test_/.test(x.localId || '')) g.despawnNpc(x.id);
+        g.sys.heroHp = 100; h.melee.setBlock(false); tc.firstWindup = {};
+        const ids = []; for (let i = 0; i < n; i++) ids.push(tc.testSpawn(['soldier', 'bandit', 'soldier'][i], 5, (i - 1) * 0.6, 'test_tempo_' + n + how));
+        const men = ids.map((id) => g.npcs.get(id));
+        for (let k = 0; k < 1200 && !men.every((m) => m.loaded); k++) await new Promise((r) => setTimeout(r, 50));
+        const t0 = g.simT; let first = null, k = 0;
+        while (g.simT - t0 < 15 && first === null) {
+          if (how === 'block') { h.melee.setBlock(true); h.melee.blockT0 = performance.now() / 1000 - 1; }
+          if (how === 'strike' && !h.melee.attack && (k++ % 6) === 0) { const f = men.filter((m) => !m.down).sort((a, b) => a.tac && b.tac ? a.tac.d - b.tac.d : 0)[0]; if (f) { const p = g.sceneOf(f.pos); h.state.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); } h.melee.light(); }
+          g.sys.heroHp = 100; g.step(0.05); await new Promise((r) => setTimeout(r, 5));
+          const ts = ids.map((id) => tc.firstWindup[id]).filter((x) => x != null); if (ts.length) first = Math.min(...ts) - t0;
+        }
+        h.melee.setBlock(false);
+        const out = { n, how, first: first === null ? null : Math.round(first * 10) / 10, states: men.map((m) => m.tac && m.tac.state) };
+        for (const id of ids) g.despawnNpc(id); return out;
+      }, [n, how]);
+      res.push(r);
+    }
+    console.log('  tempo ' + JSON.stringify(res));
+    check('the tempo: a foe starts a blow within 4 game seconds of a fight (1 or 3 foes; the hero standing, guarding, striking)', res.every((r) => r.first !== null && r.first <= 4), res);
+  };
+  if (process.env.COMBAT_PART === 'tempo') { await partTempo(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+
+  const partSneak = async () => {
+  // ---------------------------------------------------------------- 5c. sneaking past a calm guard (phone): no weapon, Sneak stays; seen and attacked: the weapon
+  if (touch) {
+    step('sneak past a guard');
+    await home(); await clear();
+    await E(() => { const w = window.__preview.hero._h.weapons; if (w.drawn) w.holster(); });
+    if (!(await S()).crouch) await tapBtn('second');            // Sneak, by touch (before he is there)
+    const gid = await spawn('soldier', 6, 0, 'test_guard');
+    await E(async (id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id);
+      const away = () => { const p = g.sceneOf(n.pos); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; };   // he looks away
+      away(); for (let k = 0; k < 1200 && !n.loaded; k++) { away(); await new Promise((r) => setTimeout(r, 50)); } away(); }, gid);
+    // creep up behind him to 3 m, a step at a time
+    for (let k = 0; k < 6; k++) {
+      await E(([id, k]) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); const p = g.sceneOf(n.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length();
+        if (L > 3) h.state.pos.addScaledVector(to.normalize(), Math.min(0.6, L - 3)); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; }, [gid, k]);
+      await frames(2);
+    }
+    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow }; }, gid);
+    check('phone: sneaking up behind a calm guard to 3 m: no weapon comes out, the Sneak button stays (Stand)', calm.d <= 3.3 && !calm.drawn && calm.crouch && !calm.engaged && calm.second === 'crouch', calm);
+    await shot('sneak_guard', 'phone: sneaking behind a calm guard, no weapon, Stand / Sneak in its place');
+    // he turns round: seen, he comes at the hero; the weapon comes out
+    await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); const p = g.sceneOf(n.pos); n.yaw = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); n.obj.rotation.y = n.yaw; }, gid);
+    const seen = await (async () => { const end = Date.now() + 60000 * SLOW; let x; do { await frames(1); x = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { engaged: !!(n.tac && n.tac.engaged), state: n.tac && n.tac.state, drawn: h.weapons.drawn, weapon: h.weapons.current }; }, gid); } while (!x.drawn && Date.now() < end); return x; })();
+    check('phone: then he sees him and comes on: the weapon comes out by itself', seen.engaged && seen.drawn && seen.weapon !== 'fists', seen);
+    // with the weapon out (Block in Sneak's place), Sneak is under "more"
+    await tapBtn('more'); await frames(2);
+    const sn = await E(() => { const b = document.querySelector('#hero-ui .hc-btn[data-hc="sneak"]'); return { on: !!(b && b.classList.contains('on')), text: b ? b.textContent.trim() : null, second: window.__preview.hero._h.ui.meaning && window.__preview.hero._h.ui.meaning.second }; });
+    check('phone: with the weapon out, Sneak is still there under "more"', sn.on, sn);
+    if (sn.on) { await tapBtn('sneak'); await frames(2); }
+    await shot('sneak_more', 'phone: in a fight, Sneak under "more"');
+    await clear();
+  }
+  };
+  if (process.env.COMBAT_PART === 'sneak') { await partSneak(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+  // doc 21 B5: the fight's foe stands 100 m away and the hero waits: one comes to him within 45 game seconds
+  const partFar = async () => {
+    step('the far foe comes');
+    const r = await E(async () => {
+      const W = window.__preview, g = W.game._game, h = W.hero._h;
+      if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit(); g.sys.heroHp = 100; h.moves.crouch = false;
+      const mid = 'ch17_the_blind_kings_road_k'; await g.campaign.load(mid); if (!W.game.army().start(mid)) return { error: 'not started', state: g.runner.state };
+      W.game.teleport('loc_kurujangala_road_shrine'); W.game.army().jump('road_bandits');
+      for (let k = 0; k < 400; k++) { if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); const f = g.sys.foes().filter((n) => n.task === 'fight_player'); if (f.length && f.every((n) => n.loaded)) break; await new Promise((x) => setTimeout(x, 50)); }
+      const foes = g.sys.foes().filter((n) => n.task === 'fight_player'); if (!foes.length) return { error: 'no foes' };
+      // the hero goes 100 m away from them
+      const c = foes[0].pos; const away = g.heroF0().sub(c).setY(0); if (away.lengthSq() < 1e-3) away.set(1, 0, 0); away.normalize();
+      const to = g.sceneOf(c.clone().addScaledVector(away, 100)); h.state.pos.copy(h.freeSpot(to, 6, 0.5)); for (const n of foes) if (n.tac) { n.tac.engaged = false; n.tac.alerted = false; n.tac.state = 'idle'; }
+      const t0 = g.simT; let came = null;
+      for (let k = 0; k < 3000 && came === null; k++) {
+        if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); g.sys.heroHp = 100; g.step(0.05);
+        if (g.sys.foes().some((n) => n.tac && n.tac.engaged && flat3(g, n) < 6)) came = g.simT - t0;
+        if (g.simT - t0 > 90) break; if (k % 20 === 0) await new Promise((x) => setTimeout(x, 0));
+      }
+      function flat3(g, n) { const p = g.sceneOf(n.pos); return Math.hypot(p.x - h.state.pos.x, p.z - h.state.pos.z); }
+      const out = { came: came === null ? null : Math.round(came), start: 100, log: h.tactics.log.filter((l) => l.startsWith('come_on')).slice(-2) };
+      g.runner.quit(); if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } g.sys.heroHp = 100; return out;
+    });
+    check('doc 21 B5: the fight\'s foes 100 m away, the hero waiting: one comes to him within 45 game seconds', !r.error && r.came !== null && r.came <= 45, r);
+  };
+  if (process.env.COMBAT_PART === 'far') { await partFar(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
   // COMBAT_PART=down: only that part (a quick look on a slow machine)
   if (process.env.COMBAT_PART === 'down') { await partDown(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 
@@ -233,7 +397,7 @@ async function run(name, opts) {
     // parry: the guard raised just before the blow
     h.melee.setBlock(false); h.melee.setBlock(true); h.melee.blockT0 = performance.now() / 1000;
     const hp0 = g.sys.heroHp; tc.hitHero(foe, 8, 'light');
-    r.parry = { took: hp0 - g.sys.heroHp, state: foe.tac.state, open: foe.tac.openUntil > performance.now() / 1000, flash: tc.flashEl.classList.contains('on'), log: h.melee.log.slice(-2) };
+    r.parry = { took: hp0 - g.sys.heroHp, state: foe.tac.state, open: foe.tac.openUntil > tc.clock(), flash: tc.flashEl.classList.contains('on'), log: h.melee.log.slice(-2) };
     // a heavy blow on a held guard (not a parry): a part of it and much breath
     h.melee.blockT0 = performance.now() / 1000 - 1; const b0 = h.moves.bala, hp1 = g.sys.heroHp; tc.hitHero(foe, 18, 'heavy');
     r.heavy = { took: Math.round((hp1 - g.sys.heroHp) * 10) / 10, bala: Math.round(b0 - h.moves.bala), log: h.melee.log.slice(-2) };
@@ -330,7 +494,7 @@ async function run(name, opts) {
   // ten real blows (a click, a tap of Strike); before each the three stand where they were (a blow pushes a man back)
   const placeBy = () => E(() => { const h = window.__preview.hero._h, g = h.game, B = window.__by; const f = g.npcs.get(B.foe);
     for (const k of ['foe', 't1', 't2']) { const n = g.npcs.get(B[k]); if (n) B.put(n, B.at[k]); }
-    if (f && f.tac) { f.tac.cd = 99; f.tac.state = 'circle'; f.tac.token = false; f.hp = f.maxHp = 9999; } g.sys.heroHp = 100; h.melee.flinch = 0; h.melee.lock = null; });
+    if (f && f.tac) { f.tac.cd = 99; f.tac.state = 'circle'; f.tac.token = false; f.hp = f.maxHp = 9999; } g.sys.heroHp = 100; h.melee.flinch = 0; h.melee.lock = null; h.moves.bala = Math.max(h.moves.bala, 60); window.__byBala = Math.min(window.__byBala ?? 100, h.moves.bala); });
   for (let i = 0; i < 10; i++) {
     await placeBy(); await frames(1);
     if (touch) { const b = await E(() => { const e = document.querySelector('#hero-ui .hc-btn[data-hc="attack"].on'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); if (b) await page.touchscreen.tap(b.x, b.y); }
@@ -338,8 +502,9 @@ async function run(name, opts) {
     for (let f = 0; f < 30; f++) { await frames(1); if (!(await E(() => !!window.__preview.hero._h.melee.attack))) break; }
   }
   const byLog = await E(() => window.__preview.hero._h.melee.log.slice());
+  const byWhy = await E(() => { const h = window.__preview.hero._h, g = h.game; const el = document.elementFromPoint(640, 360); return { locked: g.inputLocked(), ui: window.__preview.ui.mode(), at: el ? (el.id || el.className || el.tagName) : null, ctx: h.ctxNow, weapon: h.weapons.current, strikes: h.counts.strike, bala: Math.round(h.moves.bala), mission: g.runner.ctx && g.runner.ctx.def.id, cine: !!g.cine, choice: !!g.choice, fail: !!g.failInfo }; });
   const onFoe = byLog.filter((l) => /^hit test_by|^foe_/.test(l)).length, onTown = byLog.filter((l) => l.startsWith('innocent')).length;
-  check(`a townsman between and one beside the hero and his foe: ten ${touch ? 'taps of Strike' : 'clicks'} never strike a townsman`, by.loaded && onTown === 0 && onFoe >= 5, { onFoe, onTown, log: byLog.slice(-8) });
+  check(`a townsman between and one beside the hero and his foe: ten ${touch ? 'taps of Strike' : 'clicks'} never strike a townsman`, by.loaded && onTown === 0 && onFoe >= 5, { onFoe, onTown, log: byLog.slice(-8), why: byWhy });
   // with no foe near, a blow at a townsman is still a crime
   const crime = await E(async () => {
     const h = window.__preview.hero._h, g = h.game, B = window.__by; let seen = 0; const off = g.bus.on('Crime', (e) => { if (e.kind === 'strike_person') seen++; });
@@ -351,6 +516,8 @@ async function run(name, opts) {
   check('with no foe near, a blow at a townsman still lands on him and is a crime', crime.seen >= 1 && crime.log.some((l) => l.startsWith('innocent')), crime);
   await E(() => { const g = window.__preview.game._game, B = window.__by; for (const k of ['t1', 't2', 'foe']) if (g.npcs.has(B[k])) g.despawnNpc(B[k]); });
   await clear();
+
+  await partSneak();
 
   // ---------------------------------------------------------------- 6. the setting by the Settings screen (English and Hindi)
   step('settings');
@@ -441,8 +608,22 @@ async function run(name, opts) {
         for (let i = 0; i < 30; i++) { tc.loose(ar, g.heroF0()); for (let k = 0; k < 20; k++) tc.tick(0.03); }
         out.c3arrows = { hits: tc.counts.arrowHits - ah0, stopped: (tc.counts.arrowWalls || 0) - aw0 };
         // C2: the lock takes the open foe at 9 m, not the one behind the wall at 5 m
-        g.despawnNpc(aid); put(fid, behind(5)); const oid = tc.testSpawn('bandit', 9, Math.PI, 'test_open'); const o = g.npcs.get(oid); tc.init(o); o.tac.engaged = true;
-        mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid) };
+        g.despawnNpc(aid); put(fid, behind(5));
+        // the open one at 9 m where the hero sees him clearly (behind the hero or to a side: a tree or a house there too
+        // on the full page would hide him as well)
+        const oid = tc.testSpawn('bandit', 9, Math.PI, 'test_open'); const o = g.npcs.get(oid); tc.init(o); o.tac.engaged = true;
+        const tried = [];
+        for (const a2 of [Math.PI, Math.PI - 0.6, Math.PI + 0.6, Math.PI / 2, -Math.PI / 2, Math.PI - 1.2, Math.PI + 1.2]) {
+          const y = h.state.yaw + a2; put(oid, h.state.pos.clone().add(new V3(Math.sin(y) * 9, 0, Math.cos(y) * 9)));
+          const bw = mel.behindWall(h.actorFor('mission', o)); tried.push([Math.round(a2 * 10) / 10, bw]); if (!bw) break;
+        }
+        out.c2tried = tried;
+        if (tried.every((t) => t[1])) {      // (every way blocked: what blocks, from the hero and from the man)
+          const y = h.state.yaw + Math.PI; const dir = new V3(Math.sin(y), 0, Math.cos(y)); const op = h.actorFor('mission', o).pos(new V3());
+          let fromHero = null, fromFoe = null; for (let x = 0; x < 9; x += 0.25) { if (fromHero === null && h.wallAhead(h.state.pos, dir, x)) fromHero = x + 0.3; if (fromFoe === null && h.wallAhead(op, dir.clone().negate(), x)) fromFoe = x + 0.3; }
+                    out.c2why = { fromHero, fromFoe, eyeHits: (() => { const g2 = h.game; const eye = h.state.pos.clone().add(new V3(0, 1.5, 0)), ch = op.clone().add(new V3(0, 1.3, 0)); const d = ch.clone().sub(eye); const L = d.length(); d.normalize(); const rc = h.c && h.c.ray; void rc; return { L: Math.round(L * 10) / 10, heroY: Math.round(h.state.pos.y * 100) / 100, foeY: Math.round(op.y * 100) / 100 }; })() };
+        }
+        mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid), tried: out.c2tried, why: out.c2why, foes: mel.foes().map((a) => [a.ref.id, Math.round(a.pos(new V3()).distanceTo(h.state.pos) * 10) / 10, a.down]) };
         // C4: a foe behind the house at 10 m stays idle for 20 s
         g.despawnNpc(oid); g.despawnNpc(fid);
         const iid = tc.testSpawn('bandit', 2, 0, 'test_idle'); const idle = put(iid, behind(10));
@@ -505,10 +686,37 @@ async function run(name, opts) {
         g.despawnNpc(id); return out;
       });
       check('doc 21 B3: five charges at a man with a wall behind him: the horse never goes through it', B3.mounted && B3.crossed === 0, B3);
+      // A7: 200 blows that knock men back by the wall, round a tree and in a crowd: no body goes through a wall, into a
+      // trunk or into another body
+      const A7 = await E(async () => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics, mel = h.melee; const ws = window.__wallStand; const V3 = h.state.pos.constructor;
+        h.state.pos.copy(ws.pos); h.state.yaw = h.state.camYaw = ws.yaw;
+        const ids = []; for (let i = 0; i < 4; i++) ids.push(tc.testSpawn(['bandit', 'soldier', 'bandit', 'soldier'][i], 1.2 + i * 0.4, (i - 1.5) * 0.7, 'test_a7'));
+        const men = ids.map((id) => g.npcs.get(id)); for (let k = 0; k < 1200 && !men.every((m) => m.loaded); k++) await new Promise((r) => setTimeout(r, 50));
+        for (const m of men) { tc.init(m); m.maxHp = m.hp = 99999; }
+        let blows = 0, bad = 0; const why = [];
+        const near = (m, q, r) => men.some((o) => o !== m && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < r);
+        for (let i = 0; i < 200; i++) {
+          const m = men[i % men.length]; const a = h.actorFor('mission', m);
+          const p = g.sceneOf(m.pos); const ang = Math.random() * Math.PI * 2;
+          h.state.pos.copy(h.freeSpot(p.clone().add(new V3(Math.sin(ang) * 1.1, 0, Math.cos(ang) * 1.1)), 1, 0.3));
+          const before = m.pos.clone(); const crowdBefore = near(m, before, 0.45);
+          mel.knock(a, 0.3 + Math.random() * 0.5); blows++;
+          const after = m.pos.clone(); const moved = Math.hypot(after.x - before.x, after.z - before.z) > 0.02; if (!moved) continue;
+          const sa = g.sceneOf(after), sb = g.sceneOf(before); const d = sa.clone().sub(sb).setY(0); const L = d.length(); d.normalize();
+          const wall = !!h.wallAhead(sb, d, Math.max(0, L - 0.3)); const tree = !!(h.treeAt && h.treeAt(sa, 0.2)); const crowd = !crowdBefore && near(m, after, 0.45);
+          if (wall || tree || crowd) { bad++; if (why.length < 4) why.push({ wall, tree, crowd, L: Math.round(L * 100) / 100 }); }
+        }
+        for (const id of ids) g.despawnNpc(id);
+        return { blows, bad, why };
+      });
+      check('doc 21 A7: 200 blows by a wall and in a crowd: no body knocked into a wall, a trunk or another body', A7.blows === 200 && A7.bad === 0, A7);
     }
     await clear();
   }
 
+  await partTempo();
+  await partFar();
   await partDown();
 
   R.time = Math.round((Date.now() - t0) / 1000);
@@ -519,8 +727,13 @@ async function run(name, opts) {
 try {
   const only = process.env.COMBAT_ONLY;
   const runs = [];
+  if (process.env.COMBAT_PART === 'balance') runs.push(async () => { const R = { checks: [], errors: [], console: [], shots: [] }; report.runs.balance = R;
+    const check = (what, ok, detail) => { R.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} [balance] ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`); };
+    await balance(R, check); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); });
+  else {
   if (!only || only === 'desktop') runs.push(() => run('desktop', { viewport: { width: 1280, height: 720 } }));
   if (!only || only === 'phone') runs.push(() => run('phone', { ...playwright.devices['Pixel 7 landscape'] }));
+  }
   for (const r of runs) { try { await r(); } catch (e) { failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e); } }
 } catch (e) { failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e); }
 report.passed = !failed;
