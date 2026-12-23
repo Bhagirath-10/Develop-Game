@@ -408,7 +408,7 @@
         },
         {
           "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.1", "en": "A nut not from my heap. In the king's hall!", "hi": "यह गुठली मेरे ढेर की नहीं। राजा की शाला में!" },
-          "hand": "cheat", "anim": "tend", "acts": [ { "id": "cheat", "act": "palm" } ]
+          "hand": "cheat", "anim": "stern", "acts": [ { "id": "cheat", "act": "palm" } ]
         },
         { "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.2", "en": "His winnings go back. The spear to the boy. You, out!", "hi": "उसकी जीत लौटाओ। भाला लड़के को। तुम, बाहर!" } },
         { "speaker": "npc_x_dice_cheat", "mood": "angry", "text": { "key": "d.ch02d.exp.3", "en": "Outside, armoury boy. My friends would like to meet you.", "hi": "बाहर मिलना, शस्त्रागार वाले। मेरे दोस्त तुमसे मिलना चाहेंगे।" } }

@@ -59,8 +59,8 @@ export class ColdOpen {
     const fire = new THREE.Group(); fire.name = 'cold_open_fire';
     // (low on the horizon, orange and flat, not big clouds in the sky: two pink stains were seen there, int5 01_cold_open)
     for (let k = 0; k < 9; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff7a1c : 0xffa23c, transparent: true, opacity: (k > 5 ? 0.2 : 0.34) * dim, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 10 + (k % 3) * 2.5 + (k > 5 ? 3 : 0);    // just over the wall: the camp's fire low on the night sky
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff7a1c : 0xffa23c, transparent: true, opacity: k > 5 ? 0.34 : 0.5, depthWrite: false, fog: false }));          // (laid over the sky: added to its blue it was a pink stain)
+      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 6 + (k % 3) * 1.5 + (k > 5 ? 2 : 0);    // just over the wall: the camp's fire low on the night sky
       s.position.copy(p); const sc = (k > 5 ? 20 : 12) + (k % 4) * 3; s.scale.set(sc, sc * 0.5, 1); s.userData.base = sc; s.userData.ph = k * 1.7; s.userData.flat = true;
       fire.add(s);
     }
@@ -79,8 +79,14 @@ export class ColdOpen {
       s.position.copy(p); s.scale.set(sc, sc * 2, 1); s.userData.base = sc; s.userData.ph = k * 2.3; s.userData.low = true;
       fire.add(burns(s, 'fire'));
     }
-    g.root.add(fire);
-    this.staged = { gate, inward, side, hero, kripa, runner: null, runFrom, runTo, fire, weapons, was };
+    // (what burns there: a low heap of charred poles and cloth under each flame; a flame alone hung in the air)
+    const heap = new THREE.Group(), char = new THREE.MeshStandardMaterial({ color: 0x1d1510, roughness: 1 }), lump = new THREE.DodecahedronGeometry(0.5), pole = new THREE.CylinderGeometry(0.045, 0.06, 1.7, 5);
+    for (const s of fire.children) if (s.userData.low) {
+      const at = s.position, y = at.y - s.userData.base * 0.95, one = new THREE.Mesh(lump, char); one.position.set(at.x, y + 0.02, at.z); one.scale.set(1.5, 0.5, 1.2); one.rotation.y = s.userData.ph; heap.add(one);
+      for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(pole, char), a = s.userData.ph + i * 2.1; q.position.set(at.x + Math.cos(a) * 0.4, y + 0.34, at.z + Math.sin(a) * 0.4); q.rotation.set(Math.sin(a) * 1.05, 0, -Math.cos(a) * 1.05, 'YXZ'); heap.add(q); }
+    }
+    g.root.add(heap); g.root.add(fire);
+    this.staged = { gate, inward, side, hero, kripa, runner: null, runFrom, runTo, fire, heap, weapons, was };
     return true;
   }
   unstage() {
@@ -94,6 +100,7 @@ export class ColdOpen {
     if (hc && s.weapons) { Object.assign(hc.weapons, s.weapons); hc.weapons.refresh(); }
     if (g.economy) { g.economy.kitStr = null; g.economy.syncKit(); }        // the weapons he owns (economy.js), as they were
     if (hc && hc.rides && hc.rides.offWas !== undefined) { hc.rides.off = hc.rides.offWas; delete hc.rides.offWas; }
+    g.root.remove(s.heap); s.heap.children[0]?.material.dispose(); for (const o of s.heap.children) o.geometry.dispose();
     g.root.remove(s.fire); for (const sp of s.fire.children) sp.material.dispose();
     for (const id of ['cold_kripa', 'cold_runner']) g.despawnNpc(id);
     // the cold open leaves nothing behind: no deeds of the fight, no wanted level, the Dharma as it was

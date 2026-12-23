@@ -126,7 +126,8 @@ const SHIELD_UP = { armL: [-0.15, -0.3, 0.95, 0.75, 0.45, 0.45, 1] };
 const LANCE = { armR: [0.25, -0.6, 0.6, 0, 0, 1, 1], blade: [0, -0.08, 1, 1] };
 
 const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.2] };      // the rank and file of a group (extraHp, extraDmg) in chapters 1-3, 4-9, 10-18: ch17's four bandits took 6 of 100 prana
-const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below); on Hard, whose pause is short already, never under 0.8 (dead in 10 to 21 s in chapter 14)
+const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below); on Hard, whose pause is short already, it stays whole
+const HARD_DMG = [1, 0.9, 0.78];      // Hard's blows (1.45) with the late chapters' heavier foes: dead in 7 to 30 s in chapter 14, 0 of 5 won
 export class Tactics {
   constructor(h) {
     this.h = h;
@@ -325,7 +326,7 @@ export class Tactics {
           if (T.heavy) { T.openUntil = now() + D.open; this.counts.opens++; this.hint('t_hint_open', 2.5); }
         }
         break;
-      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle && this.tierNow < 2 ? 1.4 : 1) * Math.max(PAUSE[this.tierNow || 0], this.diff === 'hard' ? 0.8 : 0); this.toCircle(n); } break;
+      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle && this.tierNow < 2 ? 1.4 : 1) * Math.max(PAUSE[this.tierNow || 0], this.diff === 'hard' ? 1 : 0); this.toCircle(n); } break;
       case 'guard': if (d > 2.6) g.sys.step(n, hero, dt, 1.2, 2.2); if (T.t <= 0) this.toCircle(n); break;
       case 'parry': if (T.t <= 0) this.toCircle(n); break;
       case 'dodge': {
@@ -575,7 +576,7 @@ export class Tactics {
 
   // ---------------------------------------------------------------- the blow lands on the hero (melee.incoming decides)
   hitHero(n, base, kind) {
-    const g = this.g; let dmg = base * this.D.dmg * (n.tac && n.tac.extra ? Math.min(1, this.D.extraDmg * MANY.dmg[this.tier()]) : 1);
+    const g = this.g; let dmg = base * this.D.dmg * (this.diff === 'hard' ? HARD_DMG[this.tier()] : 1) * (n.tac && n.tac.extra ? Math.min(1, this.D.extraDmg * MANY.dmg[this.tier()]) : 1);
     if (g.autopilot && g.autopilot.on) dmg *= 0.33;         // the mission robot does not block or roll
     const sys = g.sys; sys.hitBy = n; sys.hitKind = kind;
     const before = sys.heroHp;
