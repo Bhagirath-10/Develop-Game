@@ -1,0 +1,18 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "review1-clock-1-12-800-45-ch12_the_b",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_SKIP": "1",
+    "REVIEW_CH": "12",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "45",
+    "REVIEW_ONLY": "ch12_the_blood_on_the_dice,ch12_the_cattle_raid,ch12_the_festival_of_brahma,ch12_the_new_sairandhri,ch12_the_night_watch,ch12_the_northern_raid,ch12_the_queens_brother,ch12_the_spies_return,ch12_thirteen_days,ch12_wine_from_kichakas_house",
+    "REVIEW_SHOTS": "the_dice:4,watch_him:6,the_prince:4,the_slingers:6,start:4,reward:4,crowd:6,the_bull_run:3,vidura:4,night:4,groom_run_run:3,kinsmen:4,dawn:4,block_gate:6,other_road:8,the_conch:4,the_sleep:4,brief:4,orders:4,trigarta_riders:6,the_order:4,the_court:4,night_kitchen:6"
+   }
+  }
+ ]
+}
