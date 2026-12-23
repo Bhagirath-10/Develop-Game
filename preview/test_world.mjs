@@ -125,7 +125,8 @@ async function run(name, opts, query) {
     const worst = seam.reduce((m, s) => Math.max(m, Math.abs(s.d)), 0);
     check('the land meets the built tiles\' edges (3 m apart, the step under 0.8 m)', seam.length >= 4 && worst < 0.8, { n: seam.length, worst, seam: seam.slice(0, 8) });
     // walk west off the west edge of the built tiles (the westmost loaded tile, in the middle of its west edge)
-    const edge = await E(() => { const t = window.__preview.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; return { x: t[0], y: t[1] + 0.5 }; });
+    // (and past any built tile that is not loaded yet: the phone holds fewer, he walked onto t_07_08, which came in under him, and the land there is rightly not drawn)
+    const edge = await E(() => { const P = window.__preview, t = P.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0], built = P.game._game.world.m.tiles; while (built.some((q) => q.x === t[0] - 1 && q.y === t[1])) t[0]--; return { x: t[0], y: t[1] + 0.5 }; });
     // (a line with no tree trunk on it: in w9c/w9d a tile's tree stood on y + 0.5 km 4.5 m from the edge, and he
     // walked into it; a player steps round it, the test walks a clear line)
     edge.y = await E(([ex, ey]) => {
@@ -397,7 +398,9 @@ async function run(name, opts, query) {
       await E(() => window.__preview.radar.setWaypoint(null)); await frames(3);
       await E((t) => window.__preview.radar.setWaypoint(t), inside);
       // (the route to this goal: its target is the new way mark, planned through)
-      const rs = await E(([t, T]) => new Promise((ok) => { const t0 = performance.now(); const f = () => { const r = window.__preview.radar.state(); if (r.route && !r.planning && r.target && Math.hypot(r.target.x - t.x, r.target.y - t.y) < 1e-6 && Math.hypot(r.route[r.route.length - 1].x - t.x, r.route[r.route.length - 1].y - t.y) < 0.01) ok(r); else if (performance.now() - t0 > T) ok(null); else setTimeout(f, 200); }; f(); }), [inside, 240000 * SLOW]);
+      // (the game plans 5 ms a picture; at three seconds a picture, GitHub's desktop, 240 pictures were not enough: the plan gets 40 ms of work a turn here.
+      // A found way may end up to 25 m from the goal, the radar's own rule)
+      const rs = await E(([t, T]) => new Promise((ok) => { const t0 = performance.now(); const f = () => { window.__preview.radar.planNow(40); const r = window.__preview.radar.state(); if (r.route && !r.planning && r.target && Math.hypot(r.target.x - t.x, r.target.y - t.y) < 1e-6 && Math.hypot(r.route[r.route.length - 1].x - t.x, r.route[r.route.length - 1].y - t.y) < 0.026) ok(r); else if (performance.now() - t0 > T) ok(null); else setTimeout(f, 200); }; f(); }), [inside, 240000 * SLOW]);
       const legs = rs ? await E((rt) => { const r = window.__preview.radar; let n = 0; for (let i = 1; i < rt.length; i++) if (r.segmentHits(rt[i - 1], rt[i])) n++; return n; }, rs.route) : -1;
       check('N2: a goal no way reaches: the line is dashed (no solid line through a wall)', rs && (!rs.routeOk || legs === 0), { routeOk: rs && rs.routeOk, legs, n: rs && rs.route.length });
       await E(() => window.__preview.radar.setWaypoint(null));
