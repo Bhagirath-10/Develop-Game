@@ -78,7 +78,7 @@
         {
           "id": "go_stables", "type": "go_to",
           "hud": { "key": "m.ch02a.o.stables", "en": "Check your chariot at the stables", "hi": "अश्वशाला में अपना रथ देखिए" },
-          "location": "loc_royal_stables", "radius_m": 6
+          "location": "loc_royal_stables", "radius_m": 6, "params": { "cut_to_m": 150 }
         },
         {
           "id": "check_pins", "type": "collect",
@@ -105,12 +105,12 @@
           "id": "reach_pin", "type": "reach_unseen",
           "hud": { "key": "m.ch02a.o.sneak", "en": "Sneak into the Gandhara stable", "hi": "गान्धार अश्वशाला में छिपकर जाइए" },
           "target": "obj_good_pin", "location": "loc_gandhara_stable", "radius_m": 3,
-          "params": { "watchers": ["groom_1", "groom_2"], "cover": ["stall", "hay", "cart"], "detect_meter_s": 2.0, "seen_flag": "ch02_race.seen", "half_seen_flag": "ch02_race.half_seen" }
+          "params": { "cut_to_m": 60, "watchers": ["groom_1", "groom_2"], "cover": ["stall", "hay", "cart"], "detect_meter_s": 2.0, "seen_flag": "ch02_race.seen", "half_seen_flag": "ch02_race.half_seen" }
         },
         {
           "id": "take_pin", "type": "collect",
           "hud": { "key": "m.ch02a.o.take", "en": "Take back your axle pin.", "hi": "अपनी धुरी की कील वापस लो।" },
-          "target": "item_axle_pin", "count": 1
+          "target": "item_axle_pin", "location": "loc_gandhara_stable", "radius_m": 3, "count": 1
         }
       ],
       "fail": [],
@@ -133,7 +133,7 @@
         {
           "id": "down_grooms",
           "type": "defeat",
-          "hud": { "key": "m.ch02a.o.grooms", "en": "The grooms saw you! Knock them down (2)", "hi": "साईसों ने देख लिया! उन्हें गिराइए (2)" },
+          "hud": { "key": "m.ch02a.o.grooms", "en": "Seen! Knock the grooms down (2)", "hi": "देख लिया! साईसों को गिराइए (2)" },
           "target": "obj_groom",
           "count": 2,
           "params": { "non_lethal": true }
@@ -148,7 +148,7 @@
         {
           "id": "killed_groom",
           "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_groom_old" }, { "type": "npc_dead", "npc": "npc_x_groom_young" } ] },
-          "reason": { "key": "m.ch02a.f.killed", "en": "You killed a groom. You are out of the race.", "hi": "आपने साईस को मार डाला। दौड़ से बाहर।" }
+          "reason": { "key": "m.ch02a.f.killed", "en": "You killed a groom. No race for you.", "hi": "आपने साईस को मार डाला। अब दौड़ नहीं।" }
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "grooms_more" } ],
@@ -170,7 +170,7 @@
           "id": "get_out", "type": "reach_unseen",
           "hud": { "key": "m.ch02a.o.out", "en": "Get out unseen", "hi": "छिपकर बाहर निकलिए" },
           "location": "loc_royal_stables", "radius_m": 6,
-          "params": { "watchers": ["groom_1", "groom_2"], "detect_meter_s": 2.0, "seen_flag": "ch02_race.seen", "half_seen_flag": "ch02_race.half_seen" }
+          "params": { "cut_to_m": 60, "watchers": ["groom_1", "groom_2"], "detect_meter_s": 2.0, "seen_flag": "ch02_race.seen", "half_seen_flag": "ch02_race.half_seen" }
         }
       ],
       "fail": [
@@ -197,7 +197,7 @@
         {
           "id": "see_father", "type": "talk_to",
           "hud": { "key": "m.ch02a.o.father", "en": "Go to your father at the start", "hi": "आरंभ पर पिता के पास जाइए" },
-          "target": "npc_o_dyuman", "location": "loc_arena_road_start", "radius_m": 3
+          "target": "npc_o_dyuman", "location": "loc_arena_road_start", "radius_m": 3, "params": { "cut_to_m": 150 }
         }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_blessing" } ],
@@ -221,7 +221,7 @@
           "hud": { "key": "m.ch02a.o.race", "en": "Race three laps", "hi": "तीन चक्कर दौड़िए" },
           "target": "obj_bhanu_chariot_race", "location": "loc_arena_road_start", "radius_m": 10,
           "params": {
-            "laps": 3, "turning_post": "loc_arena_road_post",
+            "laps": 3, "turning_post": "loc_arena_road",
             "rivals": ["npc_o_ashu", "rival_madra", "rival_kosala", "rival_kashi", "rival_vatsa"], "rival_count": 5,
             "place_flag": "ch02_race_for_anga.place",
             "if_flag": { "ch02_race.sabotaged_ashu": "ashu_yoke_breaks_lap_2" },
@@ -236,6 +236,7 @@
     },
     {
       "id": "won",
+      "checkpoint": true,
       "on_enter": [ { "do": "play_cutscene", "conversation": "c_won" } ],
       "objectives": [
         { "id": "watch_won", "type": "watch_cutscene", "hud": { "key": "m.ch02a.o.won", "en": "Take the garland.", "hi": "माला लो।" }, "params": { "conversation": "c_won" }, "show_blip": false }
@@ -244,6 +245,7 @@
     },
     {
       "id": "lost",
+      "checkpoint": true,
       "on_enter": [ { "do": "play_cutscene", "conversation": "c_lost" } ],
       "objectives": [
         { "id": "watch_lost", "type": "watch_cutscene", "hud": { "key": "m.ch02a.o.lost", "en": "Walk the horses.", "hi": "घोड़ों को टहलाओ।" }, "params": { "conversation": "c_lost" }, "show_blip": false }
@@ -362,6 +364,7 @@
     },
     {
       "id": "c_race_calls",
+      "max_distance_m": 1000,
       "kind": "scripted",
       "interrupt": "drop",
       "lines": [

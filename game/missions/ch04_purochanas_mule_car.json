@@ -124,7 +124,7 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_mule_car", "model": "mule_car_closed", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_sealed_jars", "model": "jar_sealed_x6", "location": "loc_royal_storehouse" },
-        { "do": "start_timer", "timer": "load_fast", "seconds": 85 },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 90 },
         { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "The jars are heavy and slippery. Walk; a dropped jar breaks.", "hi": "घड़े भारी और फिसलन वाले हैं। चलो; गिरा घड़ा टूटता है।" } }
       ],
       "objectives": [
@@ -212,6 +212,7 @@
           "location": "loc_lac_house",
           "radius_m": 12,
           "params": {
+            "cargo_counter": "jars_broken",
             "vehicle": "obj_mule_car"
           }
         },
@@ -305,7 +306,7 @@
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.talk_vasanti",
             "en": "Vasanti is waiting at the stables.",
-            "hi": "वसंती अस्तबल पर प्रतीक्षा कर रही है।"
+            "hi": "वसंती अश्वशाला में प्रतीक्षा कर रही है।"
           },
           "params": {
             "conversation": "c_vasanti"
@@ -461,7 +462,7 @@
           "text": {
             "key": "d.ch04_purochanas_mule_car.c_road.4",
             "en": "And it takes a flame so well.",
-            "hi": "और आग भी कितनी अच्छी पकड़ता है।"
+            "hi": "और आग भी कितनी जल्दी पकड़ती है।"
           }
         },
         {
@@ -536,7 +537,7 @@
           "text": {
             "key": "d.ch04_purochanas_mule_car.c_vasanti.1",
             "en": "Bhanu! Gone six days and back with mules. Has Karna sold his horses?",
-            "hi": "भानु! छह दिन गायब, और खच्चरों के साथ लौटे। क्या कर्ण ने अपने घोड़े बेच दिए?"
+            "hi": "भानु! छह दिन ग़ायब, और खच्चरों के साथ लौटे। क्या कर्ण ने अपने घोड़े बेच दिए?"
           }
         },
         {
@@ -545,7 +546,7 @@
           "text": {
             "key": "d.ch04_purochanas_mule_car.c_vasanti.2",
             "en": "A job for Duryodhana's builder. Jars to Varanavata.",
-            "hi": "दुर्योधन के कारीगर का काम था। वारणावत तक घड़े।"
+            "hi": "दुर्योधन के निर्माता का काम था। वारणावत तक घड़े।"
           }
         },
         {
@@ -650,7 +651,7 @@
         {
           "speaker": "p_bhanu",
           "mood": "angry",
-          "text": { "key": "d.ch04p.thugs.2", "en": "Five nishka, and a knife after. Fine builders.", "hi": "पाँच निष्क, फिर छुरा। अच्छे कारीगर।" }
+          "text": { "key": "d.ch04p.thugs.2", "en": "Five nishka, and a knife after. Fine builders.", "hi": "पाँच निष्क, फिर छुरा। वाह रे निर्माता।" }
         }
       ]
     }
@@ -678,8 +679,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_purochanas_mule_car.medal.load",
-        "en": "Load the car in under 60 seconds.",
-        "hi": "60 सेकंड से कम में गाड़ी लादो।"
+        "en": "Load the car in under 90 seconds.",
+        "hi": "90 सेकंड से कम में गाड़ी लादो।"
       },
       "check": {
         "type": "not",

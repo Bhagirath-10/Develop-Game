@@ -512,8 +512,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_morning.2",
-            "en": "My wheels do not come off, lord. My father's wheel came off once, and he told the story for twenty years.",
-            "hi": "मेरे पहिये नहीं निकलते, स्वामी। मेरे पिता का एक बार निकला था, और वे बीस बरस वही कहानी सुनाते रहे।"
+            "en": "My father lost one wheel, lord, and told the story for twenty years.",
+            "hi": "मेरे पिता का एक पहिया निकला था, स्वामी। वे बीस बरस वही कहानी सुनाते रहे।"
           }
         },
         {
@@ -626,8 +626,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_hold.1",
-            "en": "Your bay is rolling his eye, Anga. Hold his head down, or he will be in the river.",
-            "hi": "तुम्हारा कुम्मैत आँख घुमा रहा है, अंग वाले। उसका सिर नीचे रखो, नहीं तो वह नदी में होगा।"
+            "en": "Your bay is scared, Anga. Hold him, or he ends in the river.",
+            "hi": "तुम्हारा कुम्मैत बिदक रहा है, अंग वाले। लगाम कसो, नहीं तो नदी में जा कूदेगा।"
           }
         },
         {
@@ -686,8 +686,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_the_bow.4",
-            "en": "I will tell what I saw from the horses' heads, and no more. He lifted the bow. He bent it. The whole field went quiet.",
-            "hi": "मैं वही कहूँगा जो मैंने घोड़ों के सिरों के पास से देखा, उससे ज़्यादा नहीं। उन्होंने धनुष उठाया। उसे झुकाया। सारा मैदान शांत हो गया।"
+            "en": "This I saw. He lifted the bow. He bent it. The field went quiet.",
+            "hi": "यह मैंने देखा। उन्होंने धनुष उठाया। उसे झुकाया। सारा मैदान शांत हो गया।"
           }
         },
         {
@@ -704,8 +704,8 @@
           "mood": "proud",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_the_bow.6",
-            "en": "I saw this. He put the bow down. He looked up at the sun. He walked back to his seat, and he did not hurry.",
-            "hi": "मैंने यह देखा। उन्होंने धनुष रख दिया। सूर्य की ओर देखा। अपने आसन पर लौट गए, और जल्दी नहीं की।"
+            "en": "He put it down. He looked at the sun. He walked back, unhurried.",
+            "hi": "उन्होंने धनुष रख दिया। सूर्य की ओर देखा। और बिना जल्दी किए अपने आसन पर लौट गए।"
           }
         },
         {
@@ -780,8 +780,8 @@
           "mood": "proud",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.1",
-            "en": "Who are you, brahmin, who fights like this? Are you the art of the bow itself? Are you Rama, son of Jamadagni? Are you Indra?",
-            "hi": "तुम कौन हो, ब्राह्मण, जो ऐसे लड़ते हो? क्या तुम स्वयं धनुर्विद्या हो? क्या तुम जमदग्नि के पुत्र राम हो? क्या तुम इंद्र हो?"
+            "en": "Who are you, brahmin? The art of the bow itself? Parashurama? Or Indra?",
+            "hi": "तुम कौन हो, ब्राह्मण? स्वयं धनुर्वेद हो? परशुराम हो? या इंद्र हो?"
           }
         },
         {
@@ -849,8 +849,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_song.1",
-            "en": "Suta! You were at the horses' heads all day. Sing us what happened at the bow.",
-            "hi": "सूत! तुम दिन भर घोड़ों के सिरों के पास थे। हमें सुनाओ धनुष के पास क्या हुआ।"
+            "en": "Suta! You held the horses there all day. What happened at the bow?",
+            "hi": "सूत! तुम दिन भर घोड़े थामे वहीं खड़े थे। सुनाओ, धनुष के पास क्या हुआ।"
           }
         },
         {
@@ -878,7 +878,7 @@
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_song.choice.true_song",
             "en": "Sing it true: Karna's arm, and the brahmin's fair shot.",
-            "hi": "सच गाओ: कर्ण की भुजा, और ब्राह्मण का न्यायपूर्ण बाण।"
+            "hi": "सच गाओ: कर्ण की भुजा, और ब्राह्मण का सच्चा निशाना।"
           },
           "effects": [
             {
@@ -1089,8 +1089,8 @@
       "id": "fast_drive",
       "text": {
         "key": "m.ch05_karna_at_the_bow.medal.fast_drive",
-        "en": "Reach the field in under 150 seconds.",
-        "hi": "150 सेकंड से कम में मैदान पहुँचो।"
+        "en": "Reach the field within three and a half minutes.",
+        "hi": "साढ़े तीन मिनट में मैदान पहुँचो।"
       },
       "check": {
         "type": "not",

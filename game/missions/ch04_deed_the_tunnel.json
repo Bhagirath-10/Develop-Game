@@ -260,6 +260,7 @@
             "hi": "साथी चुनो।"
           },
           "params": {
+            "hired_flag": {"flag": "ch04.crew_hired_outside", "roles": ["miner", "boatman"], "best": ["npc_khanaka", "npc_x_vidura_boatman"]},
             "from": "crew"
           }
         }
@@ -298,14 +299,15 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.carry_earth",
-            "en": "Carry the last baskets of earth from the tunnel to the ditch, unseen (8).",
-            "hi": "सुरंग की आखिरी टोकरियाँ बिना दिखे खाई तक ढोओ (8)।"
+            "en": "Carry the earth to the ditch, unseen (8).",
+            "hi": "मिट्टी की टोकरियाँ छिपकर खाई तक ढोओ (8)।"
           },
           "target": "obj_earth_baskets",
           "count": 8,
           "location": "loc_earth_ditch",
           "radius_m": 4,
           "params": {
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "watchers": [
               "purochana_men"
             ],
@@ -592,6 +594,7 @@
           "location": "loc_vidura_boat_landing",
           "radius_m": 12,
           "params": {
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "max_gap_m": 20,
             "watchers": [
               "fire_runners"
@@ -610,8 +613,8 @@
           },
           "reason": {
             "key": "m.ch04_deed_the_tunnel.f.family_seen",
-            "en": "Someone saw the sons of Pandu alive in the wood. The whole plan is undone.",
-            "hi": "किसी ने पाण्डु के पुत्रों को वन में जीवित देख लिया। पूरी योजना बिगड़ गई।"
+            "en": "The sons of Pandu were seen alive.",
+            "hi": "किसी ने पांडु के पुत्रों को जीवित देख लिया।"
           }
         }
       ],
@@ -651,6 +654,7 @@
           "location": "loc_vidura_boat_landing",
           "radius_m": 12,
           "params": {
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "vehicle": "obj_vidura_boat",
             "passengers": "obj_pandava_family",
             "watchers": [
@@ -702,7 +706,7 @@
         {
           "do": "start_timer",
           "timer": "dawn",
-          "seconds": 255
+          "seconds": 270
         },
         {
           "do": "spawn_prop",
@@ -774,8 +778,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_last_night.2",
-            "en": "The tunnel is ready but for the last earth. When the boards lift, the family comes out to you.",
-            "hi": "सुरंग तैयार है, बस आखिरी मिट्टी बाकी है। जब तख्ते उठेंगे, परिवार तुम्हारे पास निकल आएगा।"
+            "en": "Only the last earth is left. Then the family comes out to you.",
+            "hi": "बस आख़िरी मिट्टी बाकी है। फिर परिवार सुरंग से तुम्हारे पास निकल आएगा।"
           }
         },
         {
@@ -802,7 +806,7 @@
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_last_night.5",
             "en": "Your share is from my master's own purse. Spend it far from Varanavata.",
-            "hi": "तुम्हारा हिस्सा मेरे स्वामी की अपनी थैली से है। इसे वारणावत से दूर खर्च करना।"
+            "hi": "तुम्हारा हिस्सा मेरे स्वामी की अपनी थैली से है। इसे वारणावत से दूर ख़र्च करना।"
           }
         },
         {
@@ -827,7 +831,7 @@
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_dig.1",
             "en": "Small baskets. Many trips. A big basket spills, and spilled earth talks.",
-            "hi": "छोटी टोकरियाँ। कई चक्कर। बड़ी टोकरी छलकती है, और छलकी मिट्टी बोलती है।"
+            "hi": "छोटी टोकरियाँ। कई चक्कर। बड़ी टोकरी से मिट्टी गिरती है, और गिरी मिट्टी चुगली करती है।"
           }
         },
         {
@@ -844,8 +848,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_dig.3",
-            "en": "Wells, granaries, a drain under a king's kitchen. Never a road out of a fire. There is always a first time.",
-            "hi": "कुएँ, अन्न-भंडार, एक राजा की रसोई के नीचे नाली। आग से बाहर का रास्ता कभी नहीं। हर बात की पहली बार होती है।"
+            "en": "Wells, granaries, a king's drain. Never before a road out of fire.",
+            "hi": "कुएँ, कोठार, राजा की रसोई की नाली। पर आग से निकलने का रास्ता पहली बार।"
           }
         }
       ]
@@ -978,7 +982,7 @@
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_fire.1",
             "en": "Listen. The boards are moving. They are in the tunnel.",
-            "hi": "सुनो। तख्ते हिल रहे हैं। वे सुरंग में हैं।"
+            "hi": "सुनो। तख़्ते हिल रहे हैं। वे सुरंग में हैं।"
           }
         },
         {
@@ -995,8 +999,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_fire.3",
-            "en": "Smoke. The whole sky over Varanavata is red.",
-            "hi": "धुआँ। वारणावत के ऊपर सारा आसमान लाल है।"
+            "en": "The sky over Varanavata is red.",
+            "hi": "वारणावत का सारा आसमान लाल हो गया है।"
           }
         },
         {
@@ -1004,8 +1008,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_fire.4",
-            "en": "Soldier. You are Vidura's man?",
-            "hi": "सैनिक। तुम विदुर के आदमी हो?"
+            "en": "Soldier. Did my uncle Vidura send you?",
+            "hi": "सैनिक। तुम्हें काका विदुर ने भेजा है?"
           }
         },
         {
@@ -1112,8 +1116,8 @@
       "id": "no_alarm",
       "text": {
         "key": "m.ch04_deed_the_tunnel.medal.alarm",
-        "en": "Finish the deed without any watcher's meter filling halfway.",
-        "hi": "किसी भी पहरेदार का मीटर आधा भरे बिना यह काम पूरा करो।"
+        "en": "Let no guard even look up.",
+        "hi": "किसी पहरेदार को भनक तक न लगने दो।"
       },
       "check": {
         "type": "not",

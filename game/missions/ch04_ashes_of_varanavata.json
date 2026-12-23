@@ -201,8 +201,8 @@
           },
           "reason": {
             "key": "m.ch04_ashes_of_varanavata.f.tunnel_found",
-            "en": "Kanaka found the mouth of the tunnel. Shakuni will know the sons of Pandu live.",
-            "hi": "कनक को सुरंग का मुँह मिल गया। शकुनि जान जाएगा कि पाण्डु के पुत्र जीवित हैं।"
+            "en": "Kanaka found the tunnel. Shakuni will know everything.",
+            "hi": "कनक को सुरंग मिल गई। शकुनि सब जान जाएगा।"
           }
         }
       ],
@@ -387,7 +387,7 @@
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.answer",
             "en": "Vidura asks who helped you.",
-            "hi": "विदुर पूछते हैं किसने तुम्हारी मदद की।"
+            "hi": "विदुर पूछते हैं किसने तुम्हारी सहायता की।"
           },
           "params": {
             "conversation": "c_report"
@@ -527,8 +527,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_ashes_of_varanavata.c_kanaka.3",
-            "en": "How lucky.",
-            "hi": "कितना भाग्य।"
+            "en": "How lucky you are.",
+            "hi": "भाग्य अच्छा है तुम्हारा।"
           }
         }
       ],
@@ -709,8 +709,8 @@
           "mood": "sad",
           "text": {
             "key": "d.ch04_ashes_of_varanavata.c_report.5",
-            "en": "Then their rites are done in Hastinapura under other names. Remember them, even if the city does not.",
-            "hi": "तो उनके संस्कार हस्तिनापुर में दूसरे नामों से हो रहे हैं। उन्हें याद रखना, भले नगर न रखे।"
+            "en": "Then Hastinapura mourns them under other names. You must remember who they were.",
+            "hi": "तो हस्तिनापुर उन्हें दूसरे नामों से रोएगा। नगर भूले, पर तुम उन्हें याद रखना।"
           }
         },
         {
@@ -719,7 +719,7 @@
           "text": {
             "key": "d.ch04_ashes_of_varanavata.c_report.6",
             "en": "Did anyone else help you?",
-            "hi": "क्या किसी और ने तुम्हारी मदद की?"
+            "hi": "क्या किसी और ने तुम्हारी सहायता की?"
           }
         }
       ],
@@ -822,7 +822,7 @@
         {
           "speaker": "p_vasanti",
           "mood": "amused",
-          "text": { "key": "d.ch04a.rider.2", "en": "A loose stone, a fallen rider. Such bad luck today.", "hi": "ढीला पत्थर, गिरा सवार। आज कैसा दुर्भाग्य।" }
+          "text": { "key": "d.ch04a.rider.2", "en": "A loose stone, a fallen rider. Such bad luck today.", "hi": "ढीला पत्थर, गिरा सवार। आज दिन ही ख़राब है।" }
         }
       ]
     }
@@ -848,16 +848,7 @@
         "en": "Lose Kanaka's rider before the city gate.",
         "hi": "नगर-द्वार से पहले कनक के घुड़सवार से पीछा छुड़ाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch04.tail_at_gate",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch04.led_spy_to_vidura", "equals": true}]}
     },
     {
       "id": "clean_ash",
@@ -929,8 +920,8 @@
   "fail_tips": {
     "rider_told": {
       "key": "m.ch04_ashes_of_varanavata.tip.rider_told",
-      "en": "Run at once. Cut the corner to the gate.",
-      "hi": "तुरंत दौड़ो। द्वार की ओर कोना काटो।"
+      "en": "Run! Take the lane to the gate.",
+      "hi": "दौड़ो! गली से द्वार तक पहुँचो।"
     }
   }
 }

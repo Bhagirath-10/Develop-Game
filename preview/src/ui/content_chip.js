@@ -5,7 +5,7 @@
 // PREVIEW TRANSLATION: the Hindi is made for the review page, not yet checked by a translator.
 const W = {
   en: { get: 'Downloading world {n}%', wait: 'More world when online', done: 'World ready' },
-  hi: { get: 'दुनिया डाउनलोड {n}%', wait: 'ऑनलाइन होने पर और दुनिया', done: 'दुनिया तैयार' },
+  hi: { get: 'संसार आ रहा है {n}%', wait: 'इंटरनेट मिलने पर और संसार', done: 'संसार तैयार' },
 };
 const CSS = `
 .ct-chip { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 60; pointer-events: none;

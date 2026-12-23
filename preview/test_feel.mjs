@@ -1,271 +1,225 @@
-// The feel of missions and daily work, and the special look (src/game/feel.js, src/render/feel_look.js), on a computer
-// (medium tier, 1280 x 720) and a phone (the phone tier at its full step, a Pixel 7 held sideways):
-//   - the title's film over the city (cuts between shots), birds, kitchen smoke and banners round the hero, the rim on
-//     people, the water's waves; the sky's life off on the phone's low step
-//   - a mission's start (bars, the place stamp, the start card), a new objective sliding in, the fail band and colour,
-//     the last blow's slow motion, camera shake, the passed band with numbers counting up, then the card
-//   - fainted, seized by the watch, a side job's start band and its pay (a cheer from the people near), a letter while
-//     riding comes as a call (and is read)
-//   - the frame cost on the phone tier (draws, triangles, JS a frame), printed and kept in out/feel/report.json
-// Pictures of 6 scenes in out/feel/<tier>_<scene>_<tag>.png; with FEEL_BEFORE=<site folder> the same pictures of that
-// copy too, and before | after side by side (<tier>_<scene>_ab.png).
-//   node test_feel.mjs                       FEEL_TIERS=desk,phone   FEEL_BEFORE=<folder>   FEEL_ONLY=before|after   CI=1 (longer waits)
-// Fails (exit 1) on a failed check or a page error.
+// The first minutes under the thumb (review of the first hour, points 4, 6, 7, 9 and the small ones), on a phone held
+// sideways, in English or Hindi.     cd preview && npm run build && node test_feel.mjs
+// Parts (FEEL_PARTS, comma; default all):
+//   title   a tap anywhere on the title opens the menu and presses nothing in it; the same for a double tap
+//   opening a tap goes to the next line from the first one on; the button a hint asks for glows; no feed in the battle
+//   fight   the first school fight (ch01 the_shove): fists, one at a time, nobody dies, the block it teaches pays
+//   bow     the bow lesson by touch, in the player's language
+//   after   after the first mission: one text at a time, the horse first, one meter explained
+//   marker  the next mission's line in free roam: one line with any name, then only the letter and the distance
+//   small   the language on the first screen, 48 px top buttons, a fail tip that helps
+// Env: FEEL_LANG=en|hi  FEEL_VP=800|640       Pictures and report.json: preview/out/feel/
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
+import { serve } from './serve.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, 'out', 'feel');
-fs.mkdirSync(OUT, { recursive: true });
-const TIERS = (process.env.FEEL_TIERS || 'desk,phone').split(',');
+const LANG = process.env.FEEL_LANG === 'hi' ? 'hi' : 'en';
+const VP = process.env.FEEL_VP === '640' ? { width: 640, height: 360 } : { width: 800, height: 360 };
+const PARTS = (process.env.FEEL_PARTS || 'title,opening,fight,bow,after,marker,small').split(',');
+const OUT = path.join(HERE, 'out', 'feel'); fs.mkdirSync(OUT, { recursive: true });
 const SLOW = process.env.CI ? 3 : 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let failed = false;
-const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`); };
-const report = { at: new Date().toISOString(), runs: {} };
-// the world scenes: km, compass direction he faces, time of day
-const SCENES = {
-  street: { x: 9.0, y: 9.405, deg: 0, time: 'afternoon' },
-  dusk: { x: 8.68, y: 9.28, deg: 268, time: 'evening' },
-  river: { x: 9.73, y: 9.30, deg: 95, time: 'morning' },
-};
-
-function server(dir) {
-  return new Promise((ok, no) => {
-    const env = { ...process.env }; if (dir) env.SITE_DIR = dir; else delete env.SITE_DIR;
-    const port = 20000 + Math.floor(Math.random() * 20000);
-    const q = spawn(process.execPath, [path.join(HERE, 'serve.mjs'), String(port)], { env, stdio: ['ignore', 'pipe', 'inherit'] });
-    q.stdout.once('data', () => ok({ port, stop: () => q.kill() }));
-    q.on('error', no);
-  });
-}
-
+const T0 = Date.now(); const report = { lang: LANG, vp: VP, checks: [], shots: [], errors: [] }; let failed = false;
+const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 700) : ''}`); return !!ok; };
+const step = (s) => console.log(`  [${Math.round((Date.now() - T0) / 1000)} s] ${s}`);
+const server = await serve(Number(process.env.PORT || 0)); const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let sites = [[process.env.FEEL_AS || 'after', null]];      // FEEL_AS=before: this page is the one before (its pictures only, no checks of the feel)
-if (process.env.FEEL_BEFORE) sites.unshift(['before', process.env.FEEL_BEFORE]);
-if (process.env.FEEL_ONLY) sites = sites.filter(([t]) => t === process.env.FEEL_ONLY);      // FEEL_ONLY=before: that copy's pictures alone (paired with an earlier run's)
-const files = {};
 
-for (const [tag, dir] of sites) {
-  const srv = await server(dir);
-  const after = tag === 'after';
-  for (const tier of TIERS) {
-    const phone = tier === 'phone';
-    const ctx = phone ? await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }) : await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const page = await ctx.newPage(); page.setDefaultTimeout(600000 * SLOW);
-    const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
-    const glErrs = []; page.on('console', (m) => { if (m.type() === 'error' && /shader|WebGLProgram|GL_INVALID/i.test(m.text())) glErrs.push(m.text().slice(0, 300)); });
-    const E = (fn, a) => page.evaluate(fn, a);
-    const t0 = Date.now(); const R = report.runs[`${tier}_${tag}`] = { checks: [] };
-    const step = (s) => console.log(`  [${tag} ${tier} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
-    const draw = async (k = 2) => { await E((x) => window.__preview.draw(x), k); await page.waitForFunction(() => window.__preview.drawLeft === 0, null, { timeout: 300000 * SLOW }); };
-    const frames = async (n) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 120000 * SLOW }); };
-    const hud = async (on) => E((on) => { let s = document.getElementById('feel-test-hide'); if (!s) { s = document.createElement('style'); s.id = 'feel-test-hide'; s.textContent = 'body > *:not(#view) { display: none !important; }'; document.head.appendChild(s); } s.disabled = on; }, on);
-    const shot = async (name, note, k = 3) => {
-      await draw(k);
-      const f = path.join(OUT, `${tier}_${name}_${tag}.png`);
-      await page.screenshot({ path: f, timeout: 300000 * SLOW });
-      (files[`${tier}_${name}`] ||= {})[tag] = f; step(`picture ${path.basename(f)}${note ? ': ' + note : ''}`);
-    };
-    const F = () => E(() => (window.__preview.feel ? window.__preview.feel.state() : null));
-    const S = () => E(() => window.__preview.game.state());
-    const until = async (what, fn, timeout = 120000) => {
-      const end = Date.now() + timeout * SLOW;
-      for (;;) { const s = await S(); if (fn(s)) return s; if (Date.now() > end) { check(`${tier}: reached ${what}`, false, { stage: s.stage, mission: s.mission }); return null; } await frames(1); }
-    };
-
-    // ---------------------------------------------------------------- the title: the film over the city
-    const q = phone ? 'phone&step=0' : 'medium';
-    await page.goto(`http://127.0.0.1:${srv.port}/?q=${q}&title=1&stream=1&dynres=0&draw=demand&events=0`, { waitUntil: 'load' });
-    await page.waitForFunction(() => window.__preview && window.__preview.ui && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 900000 * SLOW, polling: 500 });
-    step(`loaded (${(await E(() => window.__preview.ui.mode()))})`);
-    if (after) {
-      const T0 = await E(() => window.__preview.titleCam.state());
-      await E(() => window.__preview.titleCam.next()); await frames(3);
-      const T1 = await E(() => window.__preview.titleCam.state());
-      check(`${tier}: the title films the city, shot after shot`, T0.tour && T1.cuts >= 1 && T1.shot !== T0.shot, { T0, T1 });
-    } else await frames(3);
-    await shot('title', 'the title', 3);
-
-    // ---------------------------------------------------------------- into play; the world scenes
-    await E(() => window.__preview.ui.skipToPlay());
-    await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 60000 * SLOW });
-    await hud(false);
-    for (const [name, s] of Object.entries(SCENES)) {
-      await E(({ s }) => { const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening'].indexOf(s.time); P.setTime(i); P.teleportKm(s.x, s.y); P.face(s.deg); P.setView('follow'); }, { s });
-      await frames(12); await draw(4);
-      // (the game's own clock may have moved the hour meanwhile: the scene's time again, just before the picture)
-      await E(({ s }) => { window.__preview.setTime(['afternoon', 'morning', 'noon', 'evening'].indexOf(s.time)); }, { s });
-      await shot(name, `${s.time}`, 3);
-      if (after && name === 'street') {
-        const sky = await E(() => window.__preview.sky());
-        check(`${tier}: birds, smoke and banners round the hero`, sky.on && sky.birds >= 15 && sky.smoke >= 1 && sky.banners >= 2, sky);
-        const rim = await E(() => { const r = []; window.__preview.three.scene.traverse((o) => { if (o.isSkinnedMesh || o.isMesh) for (const m of [].concat(o.material || [])) if (m.defines && 'RIM_LIGHT' in m.defines) r.push(m.uuid); }); return new Set(r).size; });
-        check(`${tier}: people carry the rim light`, rim >= 3, rim);
-        const water = await E(() => { let n = 0; window.__preview.three.scene.traverse((o) => { if (o.material && o.material.name === 'river' && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'water-glints') n++; }); return n; });
-        R.water = water;
-      }
-    }
-    // the frame cost on the phone tier: a few seconds drawn live in the street
-    if (phone) {
-      await E(({ s }) => { const P = window.__preview; P.setTime(0); P.teleportKm(s.x, s.y); P.face(s.deg); }, { s: SCENES.street });
-      await E(() => { window.__preview.drawOnDemand = false; });
-      await sleep(9000 * SLOW);
-      const Q = await E(() => { const q = window.__preview.quality(); return { draws: q.calls, triangles: q.triangles, js: q.js, jsMax: q.jsMax, frameMs: q.frameMs, step: q.stepName, programs: window.__preview.three.renderer.info.programs.length }; });
-      await E(() => { window.__preview.drawOnDemand = true; });
-      R.cost = Q; step(`phone cost: ${JSON.stringify(Q)}`);
-      if (after) {
-        // the low step: no birds, smoke or banners
-        await E(() => window.__preview.setPhoneStep(1)); await frames(2);
-        const s1 = await E(() => window.__preview.sky());
-        check('phone low step: the sky\'s life is off', !s1.on, s1);
-        await E(() => window.__preview.setPhoneStep(0)); await frames(2);
-      }
-    }
-    await E(() => window.__preview.setTime(0));
-    await hud(true);
-
-    // ---------------------------------------------------------------- a mission: the start
-    await E(() => window.__preview.game.teleport('loc_school_armoury', 0.3));
-    const off = await until('the mission offered', (x) => x.offered === 'ch01_school_of_arms', 60000);
-    if (after) await E(() => window.__preview.feel.hold(true));
-    if (off) {
-      if (phone) await E(() => window.__preview.game._game.interact()); else await page.keyboard.press('KeyE');
-      await until('the mission started', (x) => x.mission === 'stage');
-      await sleep(700);
-      if (after) {
-        const f = await F();
-        // (black bars of its own unless the mission opens on a cutscene, as ch01 does: the cutscene's bars then)
-        check(`${tier}: the start: the place stamp with the town, black bars`, f.n.intro === 1 && /Armoury|शस्त्रागार/.test(f.lastStamp || '') && /Hastinapura|हस्तिनापुर/.test(f.lastStamp || '') && (f.bars || (await S()).conversation), { n: f.n.intro, stamp: f.lastStamp, bars: f.bars, log: f.log });
-      }
-      await shot('mission_start', 'the start of a mission', 2);
-      if (after) {
-        const who = () => E(() => { const g = window.__preview.game._game, w = g.cine && g.cine.who, id = (x) => (x === 'hero' ? 'hero' : x ? x.id || x.npcId : null);
-          return { cine: !!g.cine, sp: w ? id(w.speaker) : null, li: w ? id(w.listener) : null, line: w ? w.e.key : null, plans: g.shotPlans || 0, plan: g.cine && g.cine.plan ? g.cine.plan.slice(0, 3) : null }; });
-        const w0 = await who();
-        await E(() => window.__preview.game.next()); await frames(4);
-        const w1 = await who();
-        // (planned whenever the one who speaks is there; on the full page in the title-to-play flow the ch01 giver was not
-        // in the world when the scene played: then there is nobody to frame, noted)
-        if (!w0.sp && !w1.li) console.log(`  note: ${tier}: the speaker of the start scene is not in the world (${w0.line})`);
-        check(`${tier}: the cutscene line's camera is planned (speaker seen, nothing before his face)`, w1.plans >= 1 || (!w0.sp && !w1.li), { w0, w1 });
-        await shot('cutscene_line', 'the next line of the start scene', 2);
-      }
-      // the intro cutscene skipped, the first objective slides in
-      await E(() => window.__preview.game.skip());
-      await until('an objective', (x) => !!x.objective && !x.conversation, 90000);
-      if (after) {
-        const f = await F();
-        check(`${tier}: a new objective slides in with a sound`, f.n.objective >= 1 && (await E(() => document.querySelector('#game-ui .g-objective').classList.contains('fx-in'))), f.n);
-        // the camera: shake, and slow motion
-        await E(() => window.__preview.feel.shake(0.1));
-        const sh = await F(); check(`${tier}: a blow shakes the camera`, sh.shake > 0.02, sh.shake);
-        await E(() => window.__preview.feel.slowmo(0.3, 2.5)); await frames(1);
-        const sl = await F(); check(`${tier}: slow motion on the last blow`, sl.n.slowmo >= 1 && sl.slow < 0.95, { slow: sl.slow, n: sl.n.slowmo });
-        // the fail: grey world, the band, then the card with Retry
-        await E(() => window.__preview.game.card.enterStage('set_target'));
-        await until('stage set_target', (x) => x.stage === 'set_target');
-        const fid = await E(() => window.__preview.game.card.failNow());
-        await page.waitForFunction(() => { const g = window.__preview.feel.state().grade; return g && g.sat < 0.6; }, null, { timeout: 30000 * SLOW }).catch(() => {});
-        const ff = await F();
-        check(`${tier}: the fail band with the reason, the world goes grey`, fid && ff.band && ff.band.kind === 'fail' && ff.band.line.length > 0 && ff.grade && ff.grade.sat < 0.6, { fid, band: ff.band, grade: ff.grade });
-        await shot('failed', 'mission failed', 2);
-        await E(() => window.__preview.feel.hold(false));
-        await page.waitForSelector('.g-screen.on.sf [data-action="retry"]', { timeout: 60000 * SLOW });
-        await sleep(1500);
-        await page.click('.g-screen.on.sf [data-action="retry"]');
-        await until('retried', (x) => x.mission === 'stage' && !x.fail);
-        await sleep(1500);
-        check(`${tier}: after Retry the colour comes back`, !(await F()).grade || (await F()).grade.sat > 0.9, (await F()).grade);
-      }
-      // the pass: the band with the numbers, then the card
-      if (after) await E(() => window.__preview.feel.hold(true));
-      await E(() => window.__preview.ui.profiles.finishMission());
-      await page.waitForSelector('.g-screen.on.pass', { timeout: 120000 * SLOW });
-      await sleep(900);
-      if (after) {
-        const f = await F();
-        check(`${tier}: the passed band: title and what was earned counting up`, f.band && f.band.kind === 'pass' && /School of Arms/.test(f.band.line) && Array.isArray(f.stats) && f.stats.length >= 1, { band: f.band, stats: f.stats });
-        await shot('passed', 'mission passed: the band', 1);
-        await E(() => window.__preview.feel.hold(false));
-        await sleep(2600);
-      } else await sleep(1500);
-      await shot('passed_card', 'the card', 2);
-      const cont = await page.$('[data-ui="card_continue"]') || await page.$('.g-screen.pass [data-action="continue"]');
-      if (cont) await cont.click();
-      await page.waitForFunction(() => !document.querySelector('.g-screen.on.pass'), null, { timeout: 60000 * SLOW });
-      if (after) check(`${tier}: the band and the colour go with the card`, !(await F()).band);
-    } else check(`${tier}: the mission was offered`, false);
-
-    if (after) {
-      await E(() => window.__preview.feel.hold(true));
-      // ---------------------------------------------------------------- fainted, seized
-      await E(() => window.__preview.game.heat.setHp(0)); await frames(3);
-      let f = await F();
-      check(`${tier}: fainted outside a mission: the band, slow motion`, f.n.fainted === 1 && f.band && f.band.kind === 'faint', { n: f.n, band: f.band, log: f.log.slice(-4) });
-      await shot('fainted', 'fainted', 1);
-      await E(() => window.__preview.game.heat.setHp(100));
-      await E(() => window.__preview.feel.hold(false)); await sleep(1000); await E(() => window.__preview.feel.hold(true));
-      await E(() => window.__preview.game._game.bus.emit('Busted', { fine: 2, level: 2 })); await frames(2);
-      f = await F(); check(`${tier}: seized by the watch: the band and the fine`, f.n.seized === 1 && f.band && f.band.kind === 'seized' && /2/.test(f.band.line), f.band);
-      await shot('seized', 'seized by the watch', 1);
-      // ---------------------------------------------------------------- a side job: start band, pay, cheer
-      await E(() => window.__preview.game._game.bus.emit('ActivityStarted', { kind: 'race', wager: 2 })); await frames(2);
-      f = await F(); check(`${tier}: a side job starts with its title band`, f.n.jobStart === 1 && f.band && f.band.kind === 'job', f.band);
-      await shot('job_start', 'a side job starts', 1);
-      await E(() => window.__preview.game._game.bus.emit('ActivityEnded', { kind: 'race', won: true, pay: 5, record: null, abandoned: false })); await frames(2);
-      await sleep(700);
-      f = await F(); check(`${tier}: a job won: the pay counting up, the people cheer`, f.n.jobEnd === 1 && f.band && f.band.kind === 'jobwin' && f.n.cheer === 1 && f.stats !== undefined, { band: f.band, cheer: f.n.cheer, cheered: f.cheered });
-      await shot('job_won', 'a job won: the pay', 1);
-      await E(() => window.__preview.feel.hold(false));
-      // ---------------------------------------------------------------- a letter while riding: a call
-      const call = await E(async () => {
-        const H = window.__preview.hero._h, P = window.__preview.hero._h.patra;
-        H.mount.riding = true;
-        P.prime = false; P.st.skipped = [];            // (a new game's first look primes the letters already due: here they come)
-        let id = P.check(true);
-        // (one came already in this run: the latest, as if it came now)
-        if (!id && P.st.got.length) { const r = P.st.got[P.st.got.length - 1]; r.read = false; id = r.id; window.__preview.game._game.bus.emit('PatraLetter', { id, from: P.view(r).from }); }
-        await new Promise((r) => setTimeout(r, 300));
-        const st = window.__preview.feel.state();
-        return { id, call: st.call, n: st.n.call };
-      });
-      check(`${tier}: a letter while riding comes as a call`, !!call.id && call.n === 1 && call.call && call.call.id === call.id && call.call.page.length > 0, call);
-      await shot('call', 'a letter while riding: a call', 1);
-      const read = await page.waitForFunction((id) => { const p = window.__preview.hero._h.patra; const r = p.st.got.find((x) => x.id === id); return r && r.read; }, call.id, { timeout: 120000 * SLOW }).then(() => true).catch(() => false);
-      check(`${tier}: the call heard, the letter is read`, read);
-      await E(() => { window.__preview.hero._h.mount.riding = false; });
-      R.feel = await F();
-    }
-    check(`${tier} ${tag}: no page errors`, !errs.length, errs.slice(0, 3));
-    check(`${tier} ${tag}: no shader errors`, !glErrs.length, glErrs.slice(0, 2));
-    R.errors = errs.slice(0, 5);
-    await ctx.close();
-  }
-  srv.stop();
+async function phone(name, query, opts = {}) {
+  const ctx = await browser.newContext({ viewport: VP, deviceScaleFactor: 2, locale: opts.locale || 'en-IN', ...(opts.mouse ? {} : { isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent }) });
+  const page = await ctx.newPage(); page.setDefaultTimeout(200000 * SLOW);
+  page.on('pageerror', (e) => { report.errors.push(`${name}: ${String(e).slice(0, 300)}`); console.log('  page error:', String(e).slice(0, 300)); });
+  await page.goto(`http://127.0.0.1:${port}/${query}${opts.noLang ? '' : (query.includes('?') ? '&' : '?') + 'lang=' + LANG}`, { waitUntil: 'load' });
+  const E = (fn, a) => page.evaluate(fn, a); const cdp = await ctx.newCDPSession(page); let n = 0;
+  const ready = () => page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
+  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k); };
+  const shot = async (file, note) => { const f = path.join(OUT, `${name}_${LANG}_${VP.width}_${String(++n).padStart(2, '0')}_${file}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 78, timeout: 300000 }); report.shots.push({ file: path.basename(f), note }); };
+  const tapAt = async (p, hold = 0) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }); if (hold) await sleep(hold); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+  // a real quick tap: both ends sent at once (each answer waits for a frame, and a frame takes long here)
+  const quickTap = (p) => Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]);
+  const mode = () => E(() => window.__preview.ui.mode());
+  const waitMode = (m) => page.waitForFunction((x) => window.__preview.ui && window.__preview.ui.mode() === x, m);
+  return { ctx, page, E, cdp, ready, frames, shot, tapAt, quickTap, mode, waitMode };
 }
-await browser.close();
+// the pass screen away, as a thumb does it
+const goOn = async (P) => { await P.page.waitForSelector('.g-screen.on [data-action="continue"]', { timeout: 120000 * SLOW }).catch(() => {}); for (let k = 0; k < 10 && (await P.E(() => { const b = document.querySelector('.g-screen.on [data-action="continue"]'); if (b) b.click(); return !!b; })); k++) await sleep(300); };
+const start = (P, id, stage) => P.E(async ([i, s]) => { const W = window.__preview, g = W.game._game; if (g.runner.busy) g.runner.quit(); W.game.campaign().jumpToMission(i, {}); await g.campaign.load(i); g.def = g.campaign.defs.get(i); if (g.ensureGiver) g.ensureGiver(g.def); W.game.teleport(g.def.giver.location, 2); g.triggers.accept(i); W.game.teleport('loc_school_range', 1); if (s === 'the_shove') W.game.card.enterStage('report');       /* (the second bully comes in there) */ if (s) W.game.card.enterStage(s); g.hud.card.click(); return W.game.state().stage; }, [id, stage]);
 
-// before | after, side by side
-{
-  const sharp = require('sharp');
-  for (const k of Object.keys(files)) {
-    const v = { before: path.join(OUT, `${k}_before.png`), after: path.join(OUT, `${k}_after.png`) };
-    if (!fs.existsSync(v.before) || !fs.existsSync(v.after)) continue;
-    const a = await sharp(v.before).metadata();
-    const w = Math.min(a.width, 1280), h = Math.round(a.height * w / a.width);
-    const [A, B] = await Promise.all([v.before, v.after].map((f) => sharp(f).resize(w, h).toBuffer()));
-    await sharp({ create: { width: w * 2 + 8, height: h, channels: 3, background: '#000' } })
-      .composite([{ input: A, left: 0, top: 0 }, { input: B, left: w + 8, top: 0 }]).png().toFile(path.join(OUT, `${k}_ab.png`));
-    console.log(`side by side: out/feel/${k}_ab.png`);
+// ---------------------------------------------------------------- title
+async function partTitle() {
+  const P = await phone('title', '?title=1');
+  await P.page.waitForFunction(() => window.__preview && window.__preview.ready && ['who', 'title'].includes(window.__preview.ui.mode()), null, { timeout: 400000 * SLOW });
+  if ((await P.mode()) === 'who') { await P.page.tap('[data-ui="who_play"]'); await P.waitMode('title'); }
+  const at = () => P.E(() => ({ mode: window.__preview.ui.mode(), panel: (document.querySelector('.ui-panel') || { dataset: {} }).dataset.screen || null }));
+  const again = async () => { await P.E(() => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }))); if ((await P.mode()) !== 'title') { await P.page.reload({ waitUntil: 'load' }); await P.ready(); await P.waitMode('title'); } };
+  for (const [fx, fy, twice] of [[0.5, 0.5], [0.5, 0.8], [0.2, 0.4], [0.2, 0.6], [0.4, 0.6], [0.2, 0.5, true]]) {
+    await sleep(500); const p = { x: VP.width * fx, y: VP.height * fy }; await P.tapAt(p, 60); if (twice) { await sleep(80); await P.tapAt(p, 40); }
+    await sleep(1200); const s = await at(); check(`title: a ${twice ? 'double ' : ''}tap at ${fx} ${fy} opens the menu and nothing in it`, s.mode === 'menu' && !s.panel, s);
+    if (fx === 0.5 && fy === 0.5) await P.shot('menu', 'after one tap in the middle of the title');
+    await again();
+  }
+  await P.ctx.close();
+}
+
+// ---------------------------------------------------------------- the first school fight
+async function partFight() {
+  const P = await phone('fight', '?title=0&events=0'); await P.ready();
+  check('fight: the stage begins', (await start(P, 'ch01_school_of_arms', 'the_shove')) === 'the_shove');
+  // a thumb inside the page, by game time: "mash" taps Strike every half second, "learn" holds Block while an arm is up
+  await P.E(() => {
+    const g = window.__preview.game._game, h = window.__preview.hero._h, B = window.__bot = { men: [], how: null, t: 0, tap: 0, log: [], hp: [], both: 0 };
+    const was = g.step.bind(g);
+    g.step = (dt) => {
+      was(dt); if (!B.how || !(dt > 0)) return; B.t += dt; const f = h.fair.state(); for (const n of h.fair.men) if (!B.men.includes(n)) B.men.push(n); B.hp.push(Math.round(g.sys.heroHp)); if (g.failInfo) B.fail = true;
+      if (f.men.filter((m) => m.phase === 'wind').length > 1) B.both++;
+      B.armed = B.armed || f.men.some((m) => m.weapon); B.state = f; B.stopped = Math.max(B.stopped || 0, f.stopped); if (!f.men.length || f.men.every((m) => m.down)) { if (!B.end && B.t > 2) { B.end = B.t; h.input.release('t:block'); } return; }
+      B.tap -= dt; const wind = f.men.some((m) => m.phase === 'wind'), open = f.men.some((m) => m.phase === 'open' && m.dist < 2.2);
+      if (B.how === 'learn') { if (wind) h.input.press('t:block'); else h.input.release('t:block'); if (open && B.tap <= 0) { h.input.tap('t:attack'); B.tap = 0.4; } }
+      else if (B.tap <= 0) { h.input.tap('t:attack'); B.tap = 0.5; }
+    };
+  });
+  await P.page.waitForFunction(() => window.__preview.hero.fair().men.length === 2);
+  await P.frames(6); await P.shot('start', 'the first moment');
+  await P.page.waitForFunction(() => window.__preview.hero.fair().men.some((m) => m.phase === 'wind'), null, { polling: 50 }); await P.shot('wind', 'an arm is up: the Block button glows');
+  { const c = await P.E(() => !!document.querySelector('.hs-card.on')); check('fight: no card about the hero lies over the fight', !c, { card: c }); }
+  const glow = await P.E(() => [...document.querySelectorAll('.btn-glow')].map((b) => b.textContent.trim())); check('fight: the Block button glows', glow.length === 1, glow);
+  check('fight: no hint about the sword', !/sword|तलवार/i.test(await P.E(() => window.__preview.game._game.hud.lastHint || '')), await P.E(() => window.__preview.game._game.hud.lastHint));
+  const play = async (how) => {
+    await P.E((x) => { Object.assign(window.__bot, { how: x, t: 0, tap: 0, hp: [], end: null, fail: false, both: 0, stopped: 0, downs0: window.__preview.hero.fair().downs }); }, how);
+    const till = Date.now() + 200000 * SLOW; let seen = false, B;
+    for (;;) { await sleep(250); B = await P.E(() => { const b = window.__bot, f = window.__preview.hero.fair(); return { t: Math.round(b.t), end: b.end, fail: b.fail, both: b.both, armed: b.armed, min: Math.min(...b.hp), downs: f.downs - b.downs0, down: f.down, stopped: b.stopped, st: b.state && b.state.men }; });
+      if (B.down && !seen) { seen = true; await P.frames(1); await P.shot(how + '_down', 'on the ground'); } if (B.end || B.fail || Date.now() > till) break; }
+    console.log('FIGHT', how, JSON.stringify(B)); await P.shot(how + '_end', 'the end'); return B;
+  };
+  const learn = await play('learn');
+  check('fight: block, then strike: won in 40 s', learn.end && learn.end < 40, learn); check('fight: never two at once, no weapons', !learn.both && !learn.armed); check('fight: no fail', !learn.fail);
+  await P.E(() => { window.__bot.how = null; }); await goOn(P); await P.frames(8); await P.shot('after', 'they stand up again');
+  check('fight: they stand up again', await P.E(() => window.__bot.men.every((n) => n.gone || !n.down)));
+  await start(P, 'ch01_school_of_arms', 'the_shove'); await P.frames(3);
+  const mash = await play('mash');
+  check('fight: only tapping Strike never kills him, and takes longer than the lesson', mash.end && !mash.fail && mash.end > learn.end, { mash: mash.end, learn: learn.end, downs: mash.downs });
+  await P.ctx.close();
+}
+// ---------------------------------------------------------------- the bow lesson, with a real finger
+async function partBow() {
+  const P = await phone('bow', '?title=0&events=0'); await P.ready();
+  check('bow: the stage begins', (await start(P, 'ch01_school_of_arms', 'practice')) === 'practice');
+  await P.page.waitForFunction(() => !!window.__preview.game._game.arch && document.querySelector('.g-tbtn.draw'));
+  const st = () => P.E(() => { const g = window.__preview.game._game, d = document.querySelector('.g-tbtn.draw'), r = d.getBoundingClientRect(), a = g.arch; return { words: [...document.querySelectorAll('.g-tbtn')].map((b) => b.textContent), glow: d.classList.contains('btn-glow'), hint: g.hud.hintBox.classList.contains('on') ? g.hud.hintBox.textContent : '', left: a && a.left, draw: a && a.draw, talk: !!g.runner.dialogue.current, yaw: g.state.camYaw, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; });
+  await P.page.waitForFunction(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current) g.runner.dialogue.nextLine(); return !g.runner.dialogue.current && document.querySelector('.g-tbtn.draw.btn-glow'); }, null, { polling: 200 });
+  await P.frames(2); let s = await st();
+  check('bow: the two buttons are in the language of the game', LANG === 'hi' ? s.words.join() === 'साधें,खींचें' : s.words.join() === 'Aim,Draw', s.words);
+  check('bow: Draw glows; the hint names the button, not a mouse', s.glow && (LANG === 'hi' ? /खींचें/ : /Draw/).test(s.hint) && !/mouse|माउस/i.test(s.hint), s.hint);
+  await P.shot('hold', 'the lesson: the button glows, the hint names it');
+  const T = (type, x, y) => P.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 7 }] });
+  const x0 = s.x, y0 = s.y, yaw0 = s.yaw;
+  await T('touchStart', x0, y0); await P.page.waitForFunction(() => window.__preview.game._game.arch.draw > 0.9, null, { polling: 50 });
+  for (let i = 1; i <= 6; i++) { await T('touchMove', x0 - i * 8, y0 - i * 2); await P.frames(1); }
+  s = await st(); check('bow: held down, the thumb slides and the view turns', Math.abs(s.yaw - yaw0) > 0.02 && s.left === 5, { yaw0, yaw: s.yaw }); check('bow: the next word: slide, let go; no glow while he draws', s.hint && !s.glow, s.hint);
+  await P.shot('slide', 'drawing: the second word');
+  await T('touchEnd'); await P.frames(3); s = await st();
+  check('bow: the finger lifts: the arrow flies, the lesson is over', s.left === 4 && !s.glow && !s.hint, s);
+  await T('touchStart', x0, y0); await P.frames(2); await T('touchEnd'); await P.frames(2); s = await st(); check('bow: it does not come again', !s.glow && !s.hint, s);
+  await P.shot('done', 'after the first arrow');
+  await P.ctx.close();
+}
+
+// ---------------------------------------------------------------- the opening: taps, the glow of Roll, no feed in the fight
+async function partOpening() {
+  const P = await phone('opening', '?title=1&events=1'); await P.ready();
+  await P.page.waitForFunction(() => ['who', 'title'].includes(window.__preview.ui.mode()));
+  if ((await P.mode()) === 'who') { await P.page.tap('[data-ui="who_play"]'); await P.waitMode('title'); }
+  const plan = await P.E(() => window.__preview.ui.openingPlan()); const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const free = sum(plan.cold.slice(2)) + plan.cards + sum(plan.intro) + plan.loading; check('opening: from the battle to the school at most 32 s, untouched', free <= 32, { s: Math.round(free * 10) / 10, plan });
+  await sleep(600); await P.tapAt({ x: 320, y: 180 }, 40); await P.waitMode('menu'); await sleep(1500); await P.page.tap('[data-ui="new_game"]'); await P.waitMode('intro');
+  const line = () => P.E(() => ({ i: window.__preview.ui.introLine(), t: performance.now(), mode: window.__preview.ui.mode() }));
+  await P.page.waitForFunction(() => window.__preview.ui.introLine() === 0); await P.E(() => window.__preview.ui.holdIntro(true)); await sleep(700); await P.shot('first_line', 'the first line; "Tap: next"');
+  await P.quickTap({ x: 320, y: 180 }); await P.page.waitForFunction(() => window.__preview.ui.introLine() === 1, null, { timeout: 30000 }).catch(() => {}); check('opening: a tap goes to the next line, from the first one on', (await line()).i === 1, await line());
+  await sleep(900); await P.quickTap({ x: 320, y: 180 }); await P.page.waitForFunction(() => window.__preview.ui.fight().on, null, { timeout: 120000 * SLOW }).catch(() => {}); await P.E(() => window.__preview.ui.holdIntro(false)); check('opening: a second tap: the battle', await P.E(() => window.__preview.ui.fight().on));
+  const act = () => P.E(() => [...document.querySelectorAll('.btn-glow')].map((b) => b.dataset.hc));
+  const wave = (n) => P.E((k) => { const g = window.__preview.game._game, F = g.c.heroControls.c.ui.cold.fight; while (F.wave < k) { for (const f of F.foes) if (!f.down) g.sys.damage ? g.sys.damage(f, 999, 'hero') : (f.down = true); for (const f of F.foes) f.down = true; F.nextWave(); } const me = g.heroF0(); F.standing().forEach((f, i) => { f.pos.copy(me).add({ x: 2 + i, y: 0, z: 2 }); }); }, n);
+  await wave(0); await P.page.waitForFunction(() => document.querySelector('.btn-glow'), null, { timeout: 60000, polling: 50 }).catch(() => {}); check('opening: Strike glows for the first man', (await act()).includes('attack'), await act());
+  await wave(1); await P.page.waitForFunction(() => [...document.querySelectorAll('.btn-glow')].some((b) => b.dataset.hc === 'dodge'), null, { timeout: 60000, polling: 50 }).catch(() => {}); check('opening: Roll glows for the two', (await act()).join() === 'dodge', await act()); await P.shot('roll', '"Tap Roll", and the button glows');
+  await P.page.tap('[data-hc="dodge"]'); await P.frames(4); check('opening: used once, it is out', !(await act()).includes('dodge'), await act());
+  await P.E(() => { const g = window.__preview.game._game; g.hud.consequence('<b>?</b> Someone nearby needs help', 'event_blue', 8); g.hud.consequence('<b>+2 Dharma</b>', 'good', 5, 'dharma'); }); await P.frames(4);
+  check('opening: no feed line in the battle', await P.E(() => !document.querySelector('.g-feedline'))); 
+  await P.E(() => window.__preview.game._game.c.heroControls.c.ui.cold.fight.finish('held')); await P.waitMode('intro');
+  const t0 = Date.now(); for (let k = 0; k < 40 && (await P.mode()) === 'intro'; k++) { const was = (await line()).i; await sleep(320); await P.quickTap({ x: 320, y: 180 }); await sleep(500); if (k === 0) report.firstAfter = [was, (await line()).i]; }
+  await P.waitMode('play'); step(`taps from the battle to the school: ${Math.round((Date.now() - t0) / 1000)} s of the clock`); await P.frames(4); await P.shot('school', 'the school');
+  await P.ctx.close();
+}
+
+// ---------------------------------------------------------------- after the first mission: one text at a time, the horse first
+async function partAfter() {
+  const P = await phone('after', '?title=0&events=1&next=1'); await P.ready();
+  await start(P, 'ch01_school_of_arms'); await P.frames(4);
+  await P.E(() => { const g = window.__preview.game._game, L = window.__seen = []; const on = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.textContent.trim() ? e.textContent.trim() : null; };
+    window.__texts = () => ({ sub: on('.g-sub.on'), hint: on('.g-hint.on'), teaser: on('.g-teaser.on'), title: on('.g-chapter.on'), card: on('.nx:not(.mini):not(.out)'), pill: on('.nx.mini:not(.out)'), feed: on('.g-feedline:not(.out)'), feeds: document.querySelectorAll('.g-feedline:not(.out)').length, next: on('.g-next.on') });
+    const was = g.step.bind(g); g.step = (dt) => { was(dt); if (g.passResult || g.passShown || g.runner.busy) return; const t = window.__texts(), k = ['sub', 'hint', 'teaser', 'title', 'card', 'feed'].filter((x) => t[x]); const key = k.join('+') + (t.pill ? '+pill' : '') + (t.next ? '|next' : '') + '|' + g.opening.step + '|' + (t.feed || t.teaser || ''); if (!L.length || L[L.length - 1].key !== key) L.push({ key, k, feeds: t.feeds, next: !!t.next, step: g.opening.step, t: Math.round(g.oneText.t * 10) / 10, text: (t.feed || t.teaser || t.card || t.hint || t.sub || t.title || '').slice(0, 70) }); }; });
+  check('after: the first mission passes (test hook)', await P.E(() => window.__preview.ui.profiles.finishMission())); await goOn(P);
+  const step_ = () => P.E(() => window.__preview.game.opening().state());
+  await P.page.waitForFunction(() => { const g = window.__preview.game._game; return g.opening.step === 'horse' && g.hud.hintBox.classList.contains('on'); }, null, { timeout: 200000 * SLOW, polling: 100 }); await P.shot('horse', 'first the horse alone'); console.log('NOW', JSON.stringify(await P.E(() => window.__texts())));
+  await P.page.waitForFunction(() => { const o = window.__preview.game.opening().state(); return o.horse && o.horse.dist < 4; }, null, { timeout: 200000 * SLOW, polling: 200 }).catch(() => {});
+  await P.E(() => window.__preview.game._game.c.heroControls.mount.mount()); await P.page.waitForFunction(() => window.__preview.game.opening().state().riding, null, { timeout: 120000 * SLOW }); await P.frames(3); await P.shot('mounted', 'in the saddle: the title card alone');
+  const till = Date.now() + 260000 * SLOW; let pic = {}; while (Date.now() < till) { await sleep(300); const t = await P.E(() => window.__texts()); for (const k of ['teaser', 'feed', 'pill']) if (t[k] && !pic[k]) { pic[k] = t[k]; await P.shot(k, t[k].slice(0, 60)); } if (pic.pill) break; }
+  const L = await P.E(() => window.__seen); report.after = L; for (const x of L) console.log('TEXT', x.t, x.step, x.k.join('+') || '-', x.next ? '(next)' : '', x.text);
+  // (somebody who begins to speak while a line of the feed stands there is no fault: speech does not wait; a new line on top of speech is one)
+  const spoke = (x, i) => x.k.join() === 'sub,feed' && i > 0 && L[i - 1].k.includes('feed');
+  check('after: never two texts at once', !L.some((x, i) => (x.k.filter((q) => q !== 'sub' || !x.k.includes('hint')).length > 1 && !spoke(x, i)) || x.feeds > 1), L.filter((x) => x.k.length > 1).slice(0, 6));
+  check('after: while the horse waits: no card, no feed, no Next line', !L.some((x) => (x.step === 'horse' || x.step === 'wait') && (x.k.includes('teaser') || x.k.includes('card') || x.k.includes('feed') || x.next)), L.filter((x) => x.step === 'horse').slice(0, 5));
+  check('after: riding, "What next?" is one line, not a card over the horse', !!pic.pill && !L.some((x) => x.k.includes('card')), pic);
+  const one = await P.E(() => ({ st: window.__preview.game._game.oneText.state(), flags: [...window.__preview.game._game.flags].filter(([k]) => /hint\.meter/.test(k)) })); console.log('METERS', JSON.stringify(one));
+  check('after: one meter explained after this mission', one.flags.filter(([k, v]) => v === true).length === 1, one);
+  if (pic.pill && (await P.E(() => !!document.querySelector('.nx.mini:not(.out) header')))) { await P.page.tap('.nx.mini header'); await P.frames(3); await P.shot('card', 'the tap opens the card'); check('after: a tap on the line opens the card', await P.E(() => !!document.querySelector('.nx:not(.mini):not(.out)')));
+    const R = await P.E(() => [...document.querySelectorAll('.nx header small, .nx-o, .nx-x')].map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.ui || 'title', l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom) }; }));
+    check('after: story, side job and rumour can all be tapped, none over another', R.length === 5 && R.every((a, i) => a.r - a.l > 30 && R.every((b, j) => j <= i || a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t)), R); }
+  await P.ctx.close();
+}
+
+// ---------------------------------------------------------------- the next mission's line
+// the longest names of the story missions in this language, on a touch phone and on a page of that size with a mouse
+async function partMarker() {
+  const names = fs.readdirSync(path.join(HERE, '../game/missions')).filter((f) => /^ch\d.*\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8')).title).filter(Boolean).map((t) => t[LANG]).sort((a, b) => b.length - a.length);
+  for (const mouse of [false, true]) {
+    const P = await phone(mouse ? 'marker_mouse' : 'marker', '?title=0&events=0', { mouse }); await P.ready(); await P.page.waitForSelector('.g-next.on');
+    const own = await P.E(() => document.querySelector('.g-next').textContent);
+    for (const [i, name, m] of [[0, names[0], 523], [1, names[1], 1234]]) {
+      const look = () => P.E(() => { const q = (x) => { const e = document.querySelector('.g-next ' + x), r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), o: +getComputedStyle(e).opacity, text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 }; };
+        const b = document.querySelector('.g-next').getBoundingClientRect(); return { box: [Math.round(b.left), Math.round(b.width), Math.round(b.height)], t: q('.t'), d: q('.d') }; });
+      await P.E(([n, d]) => { const h = window.__preview.game._game.hud, C = Object.getPrototypeOf(h); h.setNext = () => {}; h.nextDistance = () => {}; C.setNext.call(h, h.t('next') + ': ' + n, 'A'); C.nextDistance.call(h, d); }, [name, m]);
+      const a = await look(); check(`marker${mouse ? ' (mouse)' : ''}: one line with the name`, a.box[2] <= 26 && a.d.h <= 26 && a.t.w > 60 && !/ /.test(a.d.text), { name, ...a }); await P.shot(`name${i}`, 'a new goal: ' + name);
+      await sleep(8500); const b = await look(); check(`marker${mouse ? ' (mouse)' : ''}: then only the letter and the distance`, b.t.w === 0 && b.box[1] < 110 && b.box[2] <= 26, b); if (!i) await P.shot('short', 'after seven seconds');
+    }
+    console.log('  its own line:', own); await P.ctx.close();
   }
 }
-fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
-console.log(failed ? 'FAILED' : 'OK');
+
+// ---------------------------------------------------------------- the first screen's language, the top buttons, the fail tips
+async function partSmall() {
+  let P = await phone('small', '?who=1&title=1', { locale: 'hi-IN', noLang: true }); await P.page.waitForFunction(() => window.__preview && window.__preview.ui && window.__preview.ui.mode() === 'who', null, { timeout: 400000 * SLOW });
+  const lang = () => P.E(() => ({ html: document.documentElement.lang, h: document.querySelector('.pf-who h2')?.textContent, on: document.querySelector('.pf-lbtn.on')?.textContent }));
+  let s = await lang(); check('small: a Hindi phone starts in English too, and offers both', s.on === 'English' && /Who/.test(s.h), s); await P.shot('who_en', 'the first screen on a Hindi phone');
+  await P.page.fill('[data-ui="who_name"]', 'Asha'); await P.page.tap('[data-ui="who_lang_hi"]'); await sleep(300); s = await lang(); const nm = await P.E(() => document.querySelector('[data-ui="who_name"]').value);
+  check('small: a tap on Hindi: Hindi at once, the name stays', s.on === 'हिन्दी' && /[\u0900-\u097f]/.test(s.h) && nm === 'Asha', { ...s, nm }); await P.shot('who_hi', 'after a tap on Hindi');
+  await P.page.tap('[data-ui="who_play"]'); await P.waitMode('title'); await P.page.reload({ waitUntil: 'load' }); await P.page.waitForFunction(() => window.__preview && window.__preview.ui && window.__preview.ui.mode() === 'title', null, { timeout: 400000 * SLOW });
+  check('small: the choice is kept after a reload', (await P.E(() => document.documentElement.lang)) === 'hi'); await P.ctx.close();
+  P = await phone('small', '?title=0&events=0'); await P.ready(); await start(P, 'ch01_school_of_arms', 'carry_bows'); await P.frames(6);
+  const B = await P.E(() => [...document.querySelectorAll('.ui-pausebtn, .hc-btn.on, .pt-tbtn')].map((b) => { const r = b.getBoundingClientRect(); return { n: b.dataset.hc || b.className, l: r.left, r: r.right, t: r.top, w: r.width, h: r.height }; }).filter((b) => b.w && b.t < 40).sort((a, b) => a.l - b.l));
+  check('small: the top buttons are 48 px and 8 px apart', B.length >= 5 && B.every((b) => b.w >= 47.9 && b.h >= 47.9) && B.every((b, i) => !i || b.l - B[i - 1].r >= 7.9), B.map((b) => [b.n, Math.round(b.l), Math.round(b.w)])); await P.shot('top', 'the top buttons');
+  const tip = await P.E(() => { const g = window.__preview.game._game; const out = {}; g.runner.failMission('zz', 'Test.', false); out.stage = g.runner.ctx && g.runner.ctx.stageId; out.tip = g.failInfo && g.failInfo.tip; return out; }); check('small: the fail tip says what to do', tip.tip && !/new way|नया तरीका/.test(tip.tip), tip); await P.frames(2); await P.shot('fail', 'the fail card');
+  await P.ctx.close();
+}
+
+const ALL = { title: partTitle, fight: partFight, bow: partBow, opening: partOpening, after: partAfter, marker: partMarker, small: partSmall };
+try {
+  for (const p of PARTS) { step(p); await ALL[p](); }
+  check('no page errors', !report.errors.length, report.errors.slice(0, 5));
+} catch (e) { failed = true; console.error('FAIL', e); } finally { fs.writeFileSync(path.join(OUT, `report_${PARTS.join('-')}_${LANG}_${VP.width}.json`), JSON.stringify(report, null, 1)); await browser.close(); server.close(); }
+console.log(`${failed ? 'FAILED' : 'PASSED'} (${report.shots.length} pictures, ${Math.round((Date.now() - T0) / 1000)} s)`);
 process.exit(failed ? 1 : 0);

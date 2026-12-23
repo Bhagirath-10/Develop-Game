@@ -145,6 +145,7 @@
           "location": "loc_ganga_sandbar_hastina",
           "radius_m": 12,
           "params": {
+            "line_m": 30,
             "vehicle": "obj_ferry_boat",
             "rowing": true,
             "current": 0.7,
@@ -179,8 +180,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.cow",
-            "en": "Optional: swim the cow across behind the boat on a rope.",
-            "hi": "वैकल्पिक: रस्सी से गाय को नाव के पीछे तैराकर पार ले चलो।"
+            "en": "Optional: bring the cow behind the boat.",
+            "hi": "चाहो तो: गाय को नाव के पीछे तैराकर ले चलो।"
           },
           "target": "obj_family_cow",
           "optional": true,
@@ -188,7 +189,7 @@
           "radius_m": 12,
           "params": {
             "tow_rope": true,
-            "saved_flag": "re.flood.cow_saved"
+            "done_flag": "re.flood.cow_saved"
           }
         },
         {
@@ -270,8 +271,8 @@
           },
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.reach_boy",
-            "en": "A boy swept off the bank! Row to him.",
-            "hi": "एक बालक किनारे से बह गया! उसकी ओर खेओ।"
+            "en": "A boy fell in! Row to him.",
+            "hi": "एक बालक बह गया! नाव उसकी ओर ले चलो।"
           }
         },
         {
@@ -496,8 +497,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_re_flood_at_the_ferry.c_old_lie.1",
-            "en": "You know, a palace runner once brought me word: ten boats for the king's herds. The steward swore he said twenty.",
-            "hi": "जानते हो, एक बार महल का एक दूत मेरे पास संदेश लाया: राजा के झुंड के लिए दस नावें। प्रबंधक ने क़सम खाई कि उसने बीस कहा था।"
+            "en": "A runner once said ten boats. The steward swore it was twenty.",
+            "hi": "जानते हो, एक बार महल के दूत ने मुझसे दस नावें कहीं। प्रबंधक ने सौगंध खाई, बीस कही थीं।"
           }
         },
         {
@@ -585,8 +586,8 @@
       "id": "true_course",
       "text": {
         "key": "m.side_re_flood_at_the_ferry.medal.true_course",
-        "en": "Reach the sandbar without drifting below it.",
-        "hi": "टापू के नीचे बहे बिना वहाँ पहुँचो।"
+        "en": "Cross straight to the sandbar.",
+        "hi": "सीधे बालू के टापू तक जाओ।"
       },
       "check": {
         "type": "not",
@@ -697,7 +698,7 @@
     "boy_lost": {
       "key": "m.side_re_flood_at_the_ferry.tip.boy_lost",
       "en": "Row with the current, not across it.",
-      "hi": "धारा के साथ खेओ, उसके आर-पार नहीं।"
+      "hi": "धारा के साथ नाव चलाओ, उसके आर-पार नहीं।"
     }
   }
 }

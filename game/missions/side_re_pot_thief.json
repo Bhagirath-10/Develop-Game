@@ -193,8 +193,8 @@
           },
           "hud": {
             "key": "m.side_re_pot_thief.o.beat_toughs",
-            "en": "His lane friends come to take the pot. Fists.",
-            "hi": "उसके गली के साथी घड़ा लेने आते हैं। मुक्के।"
+            "en": "His friends want the pot. Fists only.",
+            "hi": "उसके साथी घड़ा लेने आते हैं। केवल मुक्के।"
           }
         }
       ],
@@ -207,8 +207,8 @@
           },
           "reason": {
             "key": "m.side_re_pot_thief.f.tough_dead",
-            "en": "A dead man in the milk yard, over a pot.",
-            "hi": "एक घड़े के लिए दूध के आँगन में मरा आदमी।"
+            "en": "A man died over a pot.",
+            "hi": "एक घड़े के लिए एक आदमी मारा गया।"
           }
         }
       ],
@@ -409,8 +409,8 @@
       "id": "fast_catch",
       "text": {
         "key": "m.side_re_pot_thief.medal.fast_catch",
-        "en": "Run him down within 30 seconds.",
-        "hi": "30 सेकंड के भीतर उसे पकड़ो।"
+        "en": "Run him down within 45 seconds.",
+        "hi": "45 सेकंड के भीतर उसे पकड़ो।"
       },
       "check": {
         "type": "not",

@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_job_suta_driver.summary",
-    "en": "Drive an old minister of the court to the river steps for his dawn bath and back to the palace before the court sits. He hates being shaken, and Ashu is on the road looking for a race.",
-    "hi": "सभा के एक बूढ़े मंत्री को प्रातः स्नान के लिए घाट तक ले जाओ और सभा बैठने से पहले महल वापस लाओ। उन्हें झटके से नफ़रत है, और आशु सड़क पर दौड़ ढूँढ रहा है।"
+    "en": "Drive an old minister to his dawn bath and back. He hates being shaken.",
+    "hi": "बूढ़े मंत्री को प्रातः स्नान के लिए घाट ले जाओ, और सभा से पहले लौटाओ। झटके उन्हें नहीं भाते।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -112,14 +112,14 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_job_suta_driver.o.harness",
-            "en": "Optional: yoke the bays yourself and check the pins.",
-            "hi": "वैकल्पिक: घोड़े स्वयं जोतो और कीलें जाँचो।"
+            "en": "Optional: yoke the bays, check the pins.",
+            "hi": "चाहो तो: घोड़े स्वयं जोतो और कीलें जाँचो।"
           },
           "target": "obj_minister_chariot",
           "minigame": "wheel_fitting",
           "params": {
             "variant": "yoke_and_pins",
-            "pin_check_flag": "job.suta.pins_checked"
+            "done_flag": "job.suta.pins_checked"
           },
           "optional": true
         },
@@ -205,8 +205,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_job_suta_driver.o.water",
-            "en": "Optional: water the horses and rub them down.",
-            "hi": "वैकल्पिक: घोड़ों को पानी पिलाओ और मलो।"
+            "en": "Optional: water the horses and rub them.",
+            "hi": "चाहो तो: घोड़ों को पानी पिलाओ और मालिश करो।"
           },
           "target": "obj_minister_chariot",
           "count": 1,
@@ -626,8 +626,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.side_job_suta_driver.c_pin.1",
-            "en": "Look at the near wheel. Someone wants this car on its side.",
-            "hi": "पास वाला पहिया देखो। कोई चाहता है यह रथ पलट जाए।"
+            "en": "Look at this wheel. Someone wants this chariot on its side.",
+            "hi": "यह पहिया देखो। कोई चाहता है, यह रथ पलट जाए।"
           }
         }
       ]
@@ -639,7 +639,7 @@
       "text": {
         "key": "m.side_job_suta_driver.medal.eggs",
         "en": "Finish with no more than one jolt.",
-        "hi": "एक से ज़्यादा झटके के बिना काम पूरा करो।"
+        "hi": "पूरे रास्ते में एक से अधिक झटका न लगे।"
       },
       "check": {
         "type": "not",

@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_job_gopa.summary",
-    "en": "Take twelve of the king's cows from the pens to the grazing ground at dawn, keep the strays together, guard them when the wolves come at dusk, and count every one back in.",
-    "hi": "भोर में राजा की बारह गायों को बाड़े से चरागाह ले जाओ, भटकने वालियों को साथ रखो, शाम को भेड़िए आएँ तो उनकी रक्षा करो, और हर एक को गिनकर वापस लाओ।"
+    "en": "Take twelve cows to graze at dawn. Keep them safe from wolves. Bring all twelve home.",
+    "hi": "भोर में बारह गायें चराने ले जाओ। भेड़ियों से बचाओ। बारहों को घर लाओ।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -87,6 +87,7 @@
       "id": "take_herd",
       "checkpoint": true,
       "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.side_job_gopa.herd", "en": "Walk with the herd. If you run, the cows stray.", "hi": "झुंड के साथ चलो। दौड़ोगे तो गायें भटकेंगी।" } },
         {
           "do": "spawn_npc",
           "id": "chief",
@@ -140,7 +141,7 @@
       "objectives": [
         {
           "id": "strays",
-          "type": "collect",
+          "type": "collect", "params": {"late_after_s": 90, "late_flag": "job.gopa.strays_late"},
           "hud": {
             "key": "m.side_job_gopa.o.strays",
             "en": "Two cows have wandered into the barley. Turn them back before the farmer sees.",
@@ -327,12 +328,12 @@
       "when": {
         "type": "counter_at_least",
         "counter": "lost",
-        "value": 4
+        "value": 6
       },
       "reason": {
         "key": "m.side_job_gopa.f.herd_lost",
-        "en": "You lost a third of the herd. The chief takes the staff from your hand.",
-        "hi": "तुमने एक तिहाई झुंड खो दिया। मुखिया तुम्हारे हाथ से लाठी ले लेता है।"
+        "en": "You lost half the herd. The chief takes the staff from your hand.",
+        "hi": "तुमने आधा झुंड खो दिया। मुखिया तुम्हारे हाथ से लाठी ले लेता है।"
       }
     },
     {
@@ -360,8 +361,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_job_gopa.c_morning.1",
-            "en": "Twelve, counted twice. The one with the broken horn leads; the others follow her, not you.",
-            "hi": "बारह, दो बार गिनी हुई। टूटे सींग वाली आगे चलती है; बाक़ी उसके पीछे चलती हैं, तुम्हारे नहीं।"
+            "en": "Twelve, counted twice. The broken horn leads; they follow her, not you.",
+            "hi": "बारह, दो बार गिनी हुई। टूटे सींग वाली आगे चलती है; बाकी उसके पीछे, तुम्हारे नहीं।"
           }
         },
         {
@@ -405,8 +406,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_job_gopa.c_morning.6",
-            "en": "Do not strike them. A cow remembers the hand that hit her, and gives less milk to the whole pen.",
-            "hi": "उन्हें मारना मत। गाय मारने वाले हाथ को याद रखती है, और पूरे बाड़े को कम दूध देती है।"
+            "en": "Never strike them. A cow remembers, and her milk dries up.",
+            "hi": "उन्हें मारना मत। गाय मारने वाला हाथ नहीं भूलती, और दूध रोक लेती है।"
           }
         }
       ]
@@ -500,8 +501,8 @@
       "id": "all_home",
       "text": {
         "key": "m.side_job_gopa.medal.all_home",
-        "en": "Bring all twelve cows home.",
-        "hi": "बारहों गायें घर लाओ।"
+        "en": "Drive all twelve cows without scaring one.",
+        "hi": "एक भी गाय को डराए बिना बारहों हाँको।"
       },
       "check": {
         "type": "not",
@@ -518,19 +519,10 @@
       "id": "no_crop",
       "text": {
         "key": "m.side_job_gopa.medal.no_crop",
-        "en": "Turn the strays back before they spoil the barley.",
-        "hi": "भटकी गायों को जौ खराब करने से पहले लौटाओ।"
+        "en": "Turn the strays back within 90 seconds.",
+        "hi": "90 सेकंड में भटकी गायों को लौटाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "crop_damage",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "job.gopa.strays_late", "equals": true}]}
     },
     {
       "id": "rustler_fast",
@@ -617,6 +609,7 @@
     }
   ],
   "fail_tips": {
+    "herd_lost": { "key": "m.side_job_gopa.tip.herd_lost", "en": "Walk behind the cows. Do not sprint.", "hi": "गायों के पीछे चलो। तेज़ मत दौड़ो।" },
     "rustled": {
       "key": "m.side_job_gopa.tip.rustled",
       "en": "Run him down before the barley.",

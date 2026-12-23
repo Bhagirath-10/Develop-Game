@@ -263,8 +263,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_ascetic.o.walk",
-            "en": "He wishes to bathe at the river steps of Hastinapura. Walk with him; he is slow.",
-            "hi": "वह हस्तिनापुर के घाट पर स्नान करना चाहता है। उसके साथ चलो; वह धीरे चलता है।"
+            "en": "Walk with him to the river. Slowly.",
+            "hi": "उनके साथ घाट तक धीरे-धीरे चलो।"
           },
           "target": "npc_o_w_ascetic",
           "location": "loc_hastina_steps",
@@ -297,8 +297,8 @@
           },
           "reason": {
             "key": "m.side_w_ascetic.f.killed_snake",
-            "en": "You killed the cobra that was only sleeping in the sun. The ascetic walks on without you.",
-            "hi": "तुमने धूप में सोते नाग को मार दिया। तपस्वी तुम्हारे बिना आगे चल देता है।"
+            "en": "You killed a sleeping cobra. The ascetic leaves.",
+            "hi": "तुमने सोते नाग को मार दिया। तपस्वी चले गए।"
           }
         }
       ],
@@ -324,8 +324,8 @@
           },
           "hud": {
             "key": "m.side_w_ascetic.o.answer_pilgrim",
-            "en": "A pilgrim offers to carry the old man's bundle.",
-            "hi": "एक तीर्थयात्री बूढ़े की गठरी उठाने को कहता है।"
+            "en": "A pilgrim offers to carry his bundle.",
+            "hi": "एक यात्री तपस्वी की गठरी उठाना चाहता है। उत्तर दो।"
           }
         }
       ],
@@ -387,8 +387,8 @@
           },
           "reason": {
             "key": "m.side_w_ascetic.f.bundle_lost",
-            "en": "The thief is gone with the old man's bundle.",
-            "hi": "चोर बूढ़े की गठरी लेकर चला गया।"
+            "en": "The thief took the old man's bundle.",
+            "hi": "चोर तपस्वी की गठरी ले गया।"
           }
         }
       ],
@@ -435,8 +435,8 @@
           },
           "reason": {
             "key": "m.side_w_ascetic.f.pilgrim_dead",
-            "en": "Blood on the bathing steps, before the old man's eyes.",
-            "hi": "बूढ़े की आँखों के सामने घाट पर ख़ून।"
+            "en": "Blood on the steps, before a holy man.",
+            "hi": "तपस्वी की आँखों के सामने घाट पर रक्त बहा।"
           }
         }
       ],
@@ -686,7 +686,7 @@
           "text": {
             "key": "d.side_w_ascetic.c_q2.a_debts",
             "en": "A gambler's debts.",
-            "hi": "जुआरी के कर्ज़।"
+            "hi": "जुआरी के ऋण।"
           }
         }
       ]
@@ -788,8 +788,8 @@
           "id": "both",
           "text": {
             "key": "d.side_w_ascetic.c_q4.both",
-            "en": "To open it, and then stand in it himself, so the gate is still guarded.",
-            "hi": "खोलना, और फिर खुद उसमें खड़े हो जाना, ताकि द्वार फिर भी सुरक्षित रहे।"
+            "en": "Open it, and stand in it himself. The gate stays guarded.",
+            "hi": "खोलना, और ख़ुद उसमें खड़े हो जाना, ताकि पहरा बना रहे।"
           },
           "requires": {
             "type": "skill_at_least",
@@ -923,7 +923,7 @@
           "text": {
             "key": "d.side_w_ascetic.c_pilgrim.choice.let",
             "en": "That is kind. Take it.",
-            "hi": "यह अच्छा है। ले लो।"
+            "hi": "बड़ी कृपा। ले लो।"
           },
           "effects": [
             {
@@ -938,7 +938,7 @@
           "text": {
             "key": "d.side_w_ascetic.c_pilgrim.choice.refuse",
             "en": "His hands are clean. Yours are not. Go.",
-            "hi": "उनके हाथ साफ़ हैं। तुम्हारे नहीं। जाओ।"
+            "hi": "इनका मन साफ़ है, तुम्हारा नहीं। जाओ।"
           },
           "effects": [
             {
@@ -1087,7 +1087,7 @@
     "pilgrim_dead": {
       "key": "m.side_w_ascetic.tip.pilgrim_dead",
       "en": "Fists, before a holy man.",
-      "hi": "संत के सामने मुक्के।"
+      "hi": "तपस्वी के सामने केवल मुक्के।"
     }
   }
 }

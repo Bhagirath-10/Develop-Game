@@ -144,7 +144,10 @@
             "hi": "बाज़ार की गली के बुनकरों के पास जाओ।"
           },
           "location": "loc_market_lane",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "meet_weaver",
@@ -241,7 +244,14 @@
           }
         }
       ],
-      "next": "caught"
+      "next": "caught",
+      "on_exit": [
+        {
+          "do": "set_npc_task",
+          "id": "snatcher",
+          "task": "idle"
+        }
+      ]
     },
     {
       "id": "caught",
@@ -257,6 +267,89 @@
           "params": {
             "conversation": "c_caught"
           }
+        }
+      ],
+      "next": "the_door"
+    },
+    {
+      "id": "the_door",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_cloth_thieves",
+          "npc": "npc_x_cart_thief",
+          "model": "townsman",
+          "location": "loc_maids_hall"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_cloth_thieves",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_door",
+          "seconds": 75
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sharada",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_door"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_door_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.the_door_hold",
+            "en": "Guard the linen at the hall door.",
+            "hi": "हॉल के द्वार पर कपड़े की रक्षा करो।"
+          },
+          "location": "loc_maids_hall",
+          "radius_m": 30,
+          "params": {
+            "seconds": 30
+          }
+        },
+        {
+          "id": "the_door_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.the_door_foes",
+            "en": "Chase off the thieves (2).",
+            "hi": "चोरों को भगाओ (2)।"
+          },
+          "target": "obj_cloth_thieves",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_door_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_door"
+          },
+          "reason": {
+            "key": "m.ch14_linen_for_the_field.f.the_door_broke",
+            "en": "The thieves took the linen.",
+            "hi": "चोर कपड़ा ले गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_door"
         }
       ],
       "next": "tear"
@@ -339,7 +432,10 @@
             "hi": "महल के द्वार पर पट्टियों को गाड़ियों पर चढ़वाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "watch_carts",
@@ -587,6 +683,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_the_door",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "text": {
+            "en": "Thieves at the door! The linen!",
+            "hi": "द्वार पर चोर! कपड़ा!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -664,5 +775,20 @@
       "kind": "design",
       "note": "GTA pass: a cloth snatcher in the market lane (a chase, failed if he gets away), and the carts leave at dusk (a timer that fails the stage; the medal timer is half of it)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_door_broke": {
+      "en": "Stay by the door.",
+      "hi": "द्वार के पास रहो।"
+    },
+    "gone": {
+      "en": "Keep him in sight.",
+      "hi": "उसे नज़र में रखो।"
+    },
+    "carts_left": {
+      "en": "Do the strips first, fast.",
+      "hi": "पहले पट्टियाँ, जल्दी।"
+    }
+  },
+  "est_minutes": 8
 }

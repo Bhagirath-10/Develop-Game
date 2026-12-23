@@ -54,7 +54,7 @@
         { "do": "play_dialogue", "conversation": "c_set_out" }
       ],
       "objectives": [
-        { "id": "follow_nila", "type": "follow", "hud": { "key": "m.ch07_prep_hill_paths.o.follow", "en": "Follow Nila to the foot of Chaityaka. No torch yet.", "hi": "नील के पीछे चैत्यक की तलहटी तक चलो। अभी मशाल नहीं।" }, "target": "npc_o_nila", "location": "loc_chaityaka_goat_path", "radius_m": 6, "params": { "max_distance_m": 12 } }
+        { "id": "follow_nila", "type": "follow", "hud": { "key": "m.ch07_prep_hill_paths.o.follow", "en": "Follow Nila to the foot of Chaityaka. No torch yet.", "hi": "नील के पीछे चैत्यक की तलहटी तक चलो। अभी मशाल नहीं।" }, "target": "npc_o_nila", "location": "loc_chaityaka_goat_path", "radius_m": 6, "params": { "max_distance_m": 12, "cut_to_m": 150 } }
       ],
       "fail": [
         { "id": "lost_nila", "when": { "type": "distance_greater", "location": "loc_chaityaka_goat_path", "meters": 3500 }, "reason": { "key": "m.ch07_prep_hill_paths.f.lost", "en": "You lost Nila in the dark.", "hi": "तुम अँधेरे में नील से बिछड़ गए।" }, "warn_first": { "key": "m.ch07_prep_hill_paths.w.lost", "en": "Stay behind Nila.", "hi": "नील के पीछे रहो।" }, "warn_seconds": 15 }
@@ -82,7 +82,7 @@
         { "do": "spawn_prop", "id": "obj_watch_fire", "model": "campfire_large", "location": "loc_chaityaka_peak" }
       ],
       "objectives": [
-        { "id": "pass_fire", "type": "reach_unseen", "hud": { "key": "m.ch07_prep_hill_paths.o.fire", "en": "Cross the shoulder of the hill below the drum keepers' fire. Stay out of the firelight.", "hi": "नगाड़े वालों की आग के नीचे से पहाड़ी का कंधा पार करो। आग की रोशनी से बाहर रहो।" }, "location": "loc_chaityaka_inner_slope", "radius_m": 6, "params": { "watchers": ["drum_keepers"], "light_source": "obj_watch_fire", "detect_meter_s": 1.5 } }
+        { "id": "pass_fire", "type": "reach_unseen", "hud": { "key": "m.ch07_prep_hill_paths.o.fire", "en": "Cross the shoulder of the hill below the drum keepers' fire. Stay out of the firelight.", "hi": "नगाड़े वालों की आग के नीचे से पहाड़ी का कंधा पार करो। आग की रोशनी से बाहर रहो।" }, "location": "loc_chaityaka_inner_slope", "radius_m": 6, "params": { "watchers": ["drum_keepers"], "light_source": "obj_watch_fire", "detect_meter_s": 1.5, "cut_to_m": 150 } }
       ],
       "fail": [
         { "id": "drums_beat", "when": { "type": "flag", "flag": "ch07.drums_alarm", "equals": true }, "reason": { "key": "m.ch07_prep_hill_paths.f.drums", "en": "The drum keepers saw you. The great drums sound and every gate in the valley shuts.", "hi": "नगाड़े वालों ने तुम्हें देख लिया। बड़े नगाड़े बज उठे और घाटी का हर द्वार बंद हो गया।" } }
@@ -98,7 +98,7 @@
         { "do": "play_dialogue", "conversation": "c_leopard" }
       ],
       "objectives": [
-        { "id": "keep_off", "type": "survive", "hud": { "key": "m.ch07_prep_hill_paths.o.leopard", "en": "A leopard! Light the torch and keep it off Nila until it gives up (45 s).", "hi": "तेंदुआ! मशाल जलाओ और जब तक वह हार न माने, उसे नील से दूर रखो (45 सेकंड)।" }, "target": "npc_o_nila", "time_limit_s": 45, "params": { "torch_scares": true, "count_wounds_in": "leopard_wounds" } }
+        { "id": "keep_off", "type": "survive", "hud": { "key": "m.ch07_prep_hill_paths.o.leopard", "en": "A leopard! Light the torch and keep it off Nila until it gives up (45 s).", "hi": "तेंदुआ! मशाल जलाओ और उसे नीला से दूर रखो (45 सेकंड)।" }, "target": "npc_o_nila", "time_limit_s": 45, "params": { "torch_scares": true, "count_wounds_in": "leopard_wounds" } }
       ],
       "fail": [
         { "id": "nila_mauled", "when": { "type": "npc_dead", "npc": "npc_o_nila" }, "reason": { "key": "m.ch07_prep_hill_paths.f.nila", "en": "The leopard took Nila.", "hi": "तेंदुआ नील को ले गया।" } }
@@ -109,7 +109,7 @@
       "id": "down_by_dawn",
       "checkpoint": true,
       "objectives": [
-        { "id": "get_down", "type": "go_to", "hud": { "key": "m.ch07_prep_hill_paths.o.down", "en": "Get back down to the valley village before the dawn watch.", "hi": "भोर के पहरे से पहले घाटी के गाँव लौटो।" }, "location": "loc_magadha_grama", "radius_m": 8 }
+        { "id": "get_down", "type": "go_to", "hud": { "key": "m.ch07_prep_hill_paths.o.down", "en": "Get back down to the valley village before the dawn watch.", "hi": "भोर के पहरे से पहले घाटी के गाँव लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_magadha_grama", "radius_m": 8 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_done" } ],
       "next": "pass"

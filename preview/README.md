@@ -569,12 +569,13 @@ PHONE_SITE=/tmp/site_phone node test_download.mjs      # the whole plan played i
   placements and ground colours of every tile (the map and the radar show the whole world from the start);
   the hero and every person of the cold open and chapter 1 (`PEOPLE` in `src/game/game.js`, read by the script) and
   three ordinary bodies (a soldier, a woman, an old man) who stand in for whoever is still to come; the horse (chapter 1 lends one); the school's archery targets and weapon racks; the
-  bark and leaf pictures of the far trees. Measured on the current models: **about 14.5 MB as an APK** (estimated by
-  the script from each file's zipped size; the workflow prints the real APK size and warns over 15 MB), down from 29 MB.
+  bark and leaf pictures of the far trees. Measured on the current models: **about 17 MB as an APK** (estimated by
+  the script from each file's zipped size, budget 18 MB; the workflow prints the real APK size, about 1 MB more).
 - **Downloaded once**, in this order: `town` (the other ordinary bodies: the crowd), `world` (the other tiles, the near
   tree models, the other village props and the animals), `people1` (the persons who first appear in chapters 1 to 4),
   `people2` (5 to 10), `people3` (11 to 18). A person whose own body is not in yet is shown by an ordinary body of his
-  age and sex and changes to his own while the player does not see him (`src/game/swap.js`). SIZES_HERE
+  age and sex and changes to his own while the player does not see him (`src/game/swap.js`). Measured with 151 people, 8 tiles
+  and 17 animals: `town` 16.3 MB, `world` 17.2 MB, `people1` 25.0 MB, `people2` 10.9 MB, `people3` 25.2 MB, together 94.6 MB.
   Each zip is the same bytes for the same files (fixed times, sorted
   names), so its name, a hash, changes only when its files do. `assets/content.json` (for the page: which file is in
   which pack) and `assets/content.txt` (for the app: each pack's address, size and SHA-256) are written into the APK;
@@ -606,7 +607,8 @@ PHONE_SITE=/tmp/site_phone node test_download.mjs      # the whole plan played i
 - **CI** (`.github/workflows/android.yml`): the APK job splits the phone pack after packing it and uploads the packs
   as the artifact `rathayuga-content`; the phone job turns the emulator's network off (the first run is played
   offline: the first pack must be enough; `phone_check.mjs` checks the page knows the rest and asks the app about
-  it) and, when the test passed, uploads the packs to the release before the APK that names them. Each build
+  it). When the test passed, and only on the branch `game-pipeline`, the job `publish` uploads the packs to the
+  release and then the APK that names them; on other branches the APK stays an artifact of the run. Each published build
   uploads its packs again (which dates them); packs no build has used for 14 days are deleted.
 - **`test_download.mjs`**: splits the phone pack with this commit's code, then plays the app in Chromium: one local
   server is the app's address (the first pack, then the packs that are in), the app's own `ContentPacks.java` runs on

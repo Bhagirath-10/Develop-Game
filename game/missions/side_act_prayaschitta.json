@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_act_prayaschitta.summary",
-    "en": "An old priest sits on the river steps of Hastinapura for those who carry a wrong they cannot put down. Choose your atonement: bathe at the tirtha and give a gift without asking for thanks, or give a day of seva at the brahmins' cow pen. Neither undoes what was done, but both move your dharma back toward the light.",
-    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन लोगों के लिए बैठता है जो कोई ऐसा अन्याय ढो रहे हैं जिसे वे उतार नहीं पाते। अपना प्रायश्चित्त चुनो: तीर्थ पर स्नान करो और धन्यवाद माँगे बिना दान दो, या ब्राह्मणों की गोशाला में एक दिन की सेवा दो। कोई भी किए हुए को मिटाता नहीं, पर दोनों तुम्हारे धर्म को फिर प्रकाश की ओर ले जाते हैं।"
+    "en": "Atone at the river steps: bathe and give, or serve the cows for a day.",
+    "hi": "घाट पर प्रायश्चित्त करो: स्नान और दान, या एक दिन गायों की सेवा।"
   },
   "kingdom": "city",
   "tags": [
@@ -90,7 +90,7 @@
       "change": {
         "key": "m.side_act_prayaschitta.a.seva.change",
         "en": "A day of work at the cow pen. Free.",
-        "hi": "गोशाला में एक दिन का काम। मुफ़्त।"
+        "hi": "गोशाला में एक दिन का काम। कुछ नहीं लगेगा।"
       }
     }
   ],
@@ -224,7 +224,7 @@
         {
           "do": "start_timer",
           "timer": "current_fast",
-          "seconds": 25
+          "seconds": 30
         },
         {
           "do": "play_dialogue",
@@ -430,8 +430,8 @@
           "radius_m": 4,
           "hud": {
             "key": "m.side_act_prayaschitta.o.catch_cow",
-            "en": "The old cow bolted at a dog. Catch her rope.",
-            "hi": "बूढ़ी गाय कुत्ते से भड़ककर भागी। उसकी रस्सी पकड़ो।"
+            "en": "The old cow bolted! Catch her rope.",
+            "hi": "बूढ़ी गाय भागी! उसकी रस्सी पकड़ो।"
           },
           "params": {
             "catch": true,
@@ -558,8 +558,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_act_prayaschitta.c_priest.1",
-            "en": "You carry it on your face, child. Everyone on these steps can see it. The law gives two ways to put it down: the tirtha and the seva.",
-            "hi": "तुम इसे अपने चेहरे पर ढो रहे हो, बच्चे। इन सीढ़ियों पर सब देख सकते हैं। धर्म इसे उतारने के दो मार्ग देता है: तीर्थ और सेवा।"
+            "en": "It is on your face, child. Two ways: bathe and give, or serve.",
+            "hi": "चेहरे पर लिखा है, बेटा। बोझ उतारने के दो मार्ग हैं: स्नान और दान, या सेवा।"
           }
         },
         {
@@ -567,8 +567,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_act_prayaschitta.c_priest.2",
-            "en": "The river washes, and a gift given without asking for thanks pays. Or the cows of the brahmins need hands for a day, and hands that work do not have time to do harm.",
-            "hi": "नदी धोती है, और धन्यवाद माँगे बिना दिया दान चुकाता है। या ब्राह्मणों की गायों को एक दिन के लिए हाथ चाहिए, और काम करने वाले हाथों के पास हानि करने का समय नहीं होता।"
+            "en": "The river washes, a gift repays. Or serve: busy hands do no harm.",
+            "hi": "नदी धोती है, दान ऋण उतारता है। या गायों की सेवा करो। काम करते हाथ बुरा नहीं करते।"
           }
         },
         {
@@ -576,8 +576,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_act_prayaschitta.c_priest.3",
-            "en": "Neither undoes what was done. Both change who does the next thing.",
-            "hi": "कोई भी किए हुए को मिटाता नहीं। दोनों बदलते हैं कि अगला काम कौन करेगा।"
+            "en": "Neither undoes what you did. But a better person does the next deed.",
+            "hi": "जो हुआ, वह मिटेगा नहीं। पर अगला काम एक बदला हुआ मनुष्य करेगा।"
           }
         }
       ]
@@ -591,8 +591,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_act_prayaschitta.c_gift.1",
-            "en": "The river has had you. Now the gift. Not to me: to whoever needs it on these steps.",
-            "hi": "नदी ने तुम्हें ले लिया। अब दान। मुझे नहीं: इन सीढ़ियों पर जिसे ज़रूरत हो उसे।"
+            "en": "The river has done its part. Now the gift, to someone in need.",
+            "hi": "नदी ने अपना काम कर दिया। अब दान, उसे जिसे यहाँ आवश्यकता हो।"
           }
         }
       ],
@@ -660,8 +660,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_act_prayaschitta.c_gopa.1",
-            "en": "The priest sent you? Then you know where the fork is. The fodder is by the well, and the old cow has sores that want washing.",
-            "hi": "पुरोहित ने भेजा? तो तुम्हें पता है काँटा कहाँ है। चारा कुएँ के पास है, और बूढ़ी गाय के घाव धोने हैं।"
+            "en": "The priest sent you? Fodder is by the well. The cow has sores.",
+            "hi": "पुरोहित ने भेजा? चारा कुएँ के पास है, और बूढ़ी गाय के घाव धोने हैं।"
           }
         }
       ]
@@ -692,7 +692,7 @@
           "text": {
             "key": "d.side_act_prayaschitta.c_current.1",
             "en": "A cry downstream. A small boy, and the river pulling.",
-            "hi": "नीचे की ओर एक चीख़। एक छोटा बालक, और नदी खींच रही है।"
+            "hi": "नीचे की ओर एक चीख। एक छोटा बालक, और नदी खींच रही है।"
           }
         }
       ]
@@ -707,8 +707,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.side_act_prayaschitta.c_cow.1",
-            "en": "The dog! She is blind in one eye. Get her before the road.",
-            "hi": "कुत्ता! वह एक आँख से अंधी है। सड़क से पहले पकड़ो।"
+            "en": "The dog! She sees with one eye only. Catch her before the road.",
+            "hi": "कुत्ता! गाय को एक आँख से नहीं दिखता। सड़क से पहले पकड़ो।"
           }
         }
       ]

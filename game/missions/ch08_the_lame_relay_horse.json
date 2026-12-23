@@ -10,7 +10,7 @@
   "summary": {
     "key": "m.ch08_the_lame_relay_horse.summary",
     "en": "One of the relay horses Bhanu rode in the race from Magadha came back lame, and the relay master of the Doab wants it mended or paid for. Get a salve from the physician, ride out to the station, treat the horse yourself, and settle who pays for a year of a horse.",
-    "hi": "मगध से होड़ में भानु ने जिन डाक-घोड़ों की सवारी की, उनमें से एक लंगड़ा लौटा, और दोआब की डाक-चौकी का मुखिया चाहता है कि उसका इलाज हो या दाम मिले। वैद्य से लेप लो, चौकी तक जाओ, ख़ुद घोड़े का इलाज करो, और तय करो कि एक घोड़े के एक साल का दाम कौन देगा।"
+    "hi": "मगध से होड़ में भानु ने जिन डाक-घोड़ों की सवारी की, उनमें से एक लंगड़ा लौटा, और दोआब की दूत-पड़ाव का मुखिया चाहता है कि उसका इलाज हो या दाम मिले। वैद्य से लेप लो, चौकी तक जाओ, ख़ुद घोड़े का इलाज करो, और तय करो कि एक घोड़े के एक साल का दाम कौन देगा।"
   },
   "chapter": 8,
   "kingdom": "kuru",
@@ -69,6 +69,13 @@
     "from": "checkpoint",
     "skip_after_fails": 2,
     "on_death": "fail_mission"
+  },
+  "fail_tips": {
+    "killed_thief": {
+      "key": "m.ch08_the_lame_relay_horse.tip.killed_thief",
+      "en": "Use the goad or fists. Knock down only.",
+      "hi": "अंकुश या मुक्के से। केवल गिराओ।"
+    }
   },
   "replay": {
     "allowed": true
@@ -135,6 +142,7 @@
             "en": "Go to the horse physician in the market lane.",
             "hi": "बाज़ार की गली में घोड़ों के वैद्य के पास जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_market_lane",
           "radius_m": 8
         },
@@ -196,13 +204,11 @@
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.to_relay",
             "en": "Ride to the courier relay station of the Doab.",
-            "hi": "दोआब की डाक-चौकी जाओ।"
+            "hi": "दोआब की दूत-पड़ाव जाओ।"
           },
           "location": "loc_doab_relay",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 4
-          }
+          "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
         },
         {
           "id": "see_master",
@@ -210,7 +216,7 @@
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.see_master",
             "en": "Find the relay master.",
-            "hi": "डाक-चौकी के मुखिया को ढूँढो।"
+            "hi": "दूत-पड़ाव के मुखिया को ढूँढो।"
           },
           "target": "npc_x_relay_master",
           "location": "loc_doab_relay",
@@ -254,8 +260,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.catch_horse",
-            "en": "A courier gallops in blowing his horn, and the lame horse bolts on its bad leg. Catch its halter before it breaks down for good.",
-            "hi": "एक हरकारा सींग बजाता हुआ सरपट आता है, और लँगड़ा घोड़ा अपनी ख़राब टाँग पर भाग खड़ा होता है। हमेशा के लिए टूटने से पहले उसकी लगाम पकड़ो।"
+            "en": "The lame horse bolts! Catch its halter.",
+            "hi": "लंगड़ा घोड़ा भागा! लगाम पकड़ो।"
           },
           "target": "npc_s_ashvapala",
           "location": "loc_doab_road_bend",
@@ -308,6 +314,42 @@
           "params": {
             "seconds": 15,
             "activity": "walk_horse"
+          }
+        }
+      ],
+      "next": "horse_thieves"
+    },
+    {
+      "id": "horse_thieves",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "horse_thieves_1", "npc": "npc_x_horse_thief_tall", "model": "bandit", "location": "loc_doab_relay" },
+        { "do": "spawn_npc", "id": "horse_thieves_2", "npc": "npc_x_horse_thief_old", "model": "bandit", "location": "loc_doab_relay_east" },
+        { "do": "set_npc_task", "id": "horse_thieves", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_horse_thieves" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_horse_thieves",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.stop_horse_thieves",
+            "en": "Stop the horse thieves. No killing (2).",
+            "hi": "घोड़ा-चोरों को रोको। मारना नहीं (2)।"
+          },
+          "target": "obj_horse_thieves",
+          "count": 2,
+          "params": { "nonlethal_ok": true, "count_kills_in": "thieves_killed" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_thief",
+          "when": { "type": "counter_at_least", "counter": "thieves_killed", "value": 1 },
+          "reason": {
+            "key": "m.ch08_the_lame_relay_horse.f.killed_thief",
+            "en": "A suta does not kill for a horse. The master wanted them alive.",
+            "hi": "सूत घोड़े के लिए हत्या नहीं करता। मालिक उन्हें ज़िंदा चाहता था।"
           }
         }
       ],
@@ -394,7 +436,7 @@
           "text": {
             "key": "d.ch08_the_lame_relay_horse.c_brief.1",
             "en": "The relay master of the Doab has sent a runner to me. To me! About a horse.",
-            "hi": "दोआब के डाक-चौकी के स्वामी ने मेरे पास धावक भेजा है। मेरे पास! एक घोड़े के लिए।"
+            "hi": "दोआब के दूत-पड़ाव के स्वामी ने मेरे पास धावक भेजा है। मेरे पास! एक घोड़े के लिए।"
           }
         },
         {
@@ -551,6 +593,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_horse_thieves",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_relay_master",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_horse_thieves.1",
+            "en": "Men at the horse line! Take them alive!",
+            "hi": "घोड़ों की कतार में आदमी! ज़िंदा पकड़ो!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -641,6 +699,7 @@
     {
       "kind": "fact",
       "note": "There is no writing in the period (doc 02 B5): the relay master sends a runner, and debts are sent by word, not written."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the horse thieves at the relay station are our invention." }
   ]
 }

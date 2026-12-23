@@ -42,6 +42,7 @@ const STRAND_TRIS = 12000;        // a strand mesh (long beard, moustache, long 
 const SIMPLIFY_MIN_TRIS = 400;    // smaller meshes (arrows, quiver parts) stay as they are
 const SIMPLIFY_FLOOR_TRIS = 300, SIMPLIFY_FLOOR_RATIO = 0.06, SIMPLIFY_FLOOR_CAP = 3000;   // a simplified mesh keeps at least this much
 const TEX = { char: 1024, animal: 512, prop: 512 };   // largest texture side (px) in the phone pack
+const TEX_BIG = /\/elephant[^/]*\.glb$/;             // a beast that fills the screen: 1024
 const TEX_CUTOUT = 512;           // hair cards, brows, lashes (textures with alpha on cut-out / blended materials)
 const WEBP_QUALITY = 82, WEBP_ALPHA_QUALITY = 70;
 const SNAP_POSITIONS = new Set(['char', 'animal', 'prop', 'tree']);
@@ -390,7 +391,7 @@ async function packGlb(src, dst, kind) {
     if (v instanceof Float32Array) for (let i = 0; i < v.length; i++) v[i] = Math.round(v[i] * 16384) / 16384;
   }
   if (root.listAnimations().length) await doc.transform(resample({ cleanup: false }));
-  if (TEX[kind] && root.listTextures().length) await webpTextures(doc, TEX[kind], body ? BODY_CUTOUT : TEX_CUTOUT);
+  if (TEX[kind] && root.listTextures().length) await webpTextures(doc, TEX_BIG.test(src) ? 1024 : TEX[kind], body ? BODY_CUTOUT : TEX_CUTOUT);
   // (not the tree models: their bark and leaf pictures are put on by world.js, the glTF's materials have none; without
   // their UVs every leaf card read the empty corner of the leaf picture and was cut away: bare trees on the phone)
   if (kind !== 'tree') dropUnusedUVs(doc);

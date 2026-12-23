@@ -60,7 +60,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "brief",
   "stages": [
     {
@@ -159,6 +161,14 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch13_prep_fresh_horses.string",
+            "en": "Drive gently. Each knock can lose you a horse.",
+            "hi": "धीरे हाँको। हर टक्कर पर एक घोड़ा छूट सकता है।"
+          }
+        },
+        {
           "do": "set_time",
           "hour": 21
         },
@@ -207,7 +217,8 @@
           "radius_m": 12,
           "params": {
             "towing": "obj_horse_string",
-            "horse_stamina": true
+            "horse_stamina": true,
+            "cut_to_m": 160
           }
         },
         {
@@ -245,12 +256,12 @@
           "when": {
             "type": "counter_at_least",
             "counter": "horses_loose",
-            "value": 3
+            "value": 5
           },
           "reason": {
             "key": "m.ch13_prep_fresh_horses.f.string_lost",
-            "en": "Three horses ran off into the fields. The relay will be short.",
-            "hi": "तीन घोड़े खेतों में भाग गए। पड़ाव पर घोड़े कम पड़ेंगे।"
+            "en": "Most of the horses ran off into the fields. The relay will be short.",
+            "hi": "ज़्यादातर घोड़े खेतों में भाग गए। पड़ाव पर घोड़े कम पड़ेंगे।"
           }
         }
       ],
@@ -591,13 +602,20 @@
       ]
     }
   ],
+  "fail_tips": {
+    "string_lost": {
+      "key": "m.ch13_prep_fresh_horses.tip.string_lost",
+      "en": "Slow down in the dark. Keep to the road.",
+      "hi": "अँधेरे में धीमे चलो। रास्ते पर रहो।"
+    }
+  },
   "medals": [
     {
       "id": "sound_horses",
       "text": {
         "key": "m.ch13_prep_fresh_horses.medal.sound_horses",
-        "en": "Pick nine sound horses with no lame one among them.",
-        "hi": "नौ स्वस्थ घोड़े चुनो, उनमें एक भी लंगड़ा न हो।"
+        "en": "Look at every horse: pick no lame one.",
+        "hi": "हर घोड़े को देखो: कोई लंगड़ा न चुनो।"
       },
       "check": {
         "type": "not",

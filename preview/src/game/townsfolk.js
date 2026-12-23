@@ -12,26 +12,29 @@ import { applyPose, track, skipped } from './player/body.js';
 import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
 import { onHead } from './acting.js';
+import { NAMES_PLAIN } from './names_plain.js';
 
 // body: the built character (the first built of the list; the last one is the fallback of game/characters/scene_cast.json); colours: the clothes dyed (linear rgb, by material); hide: the meshes / materials put away
 const JEWELS = /^(gold|ruby|emerald|pearl|silver|capcloth|feather|forest_feather|quill|quiverleather|arrow_wood|bone|bead)/i;
 const BOW = /^(bow|arrow|arrow_glb|quiver|crown|crown_cap|forest_feather|necklace\d*)/i;
 export const TOWNSFOLK = [
-  { id: 'town_vendor_champa', en: 'Champa', hi: 'चम्पा', what: { en: 'greens seller', hi: 'सब्ज़ीवाली' }, sex: 'female', body: ['o_shona', 'o_gauri', 'kunti', 'p_vasanti'], work: 'sell', group: 0,
+  { id: 'town_vendor_champa', en: 'Champa', hi: 'चम्पा', what: { en: 'greens seller', hi: 'साग वाली' }, sex: 'female', body: ['o_shona', 'o_gauri', 'kunti', 'p_vasanti'], work: 'sell', group: 0,
     colours: { Choli: [0.55, 0.32, 0.04], Uttariya: [0.6, 0.12, 0.05], Dhoti: [0.5, 0.42, 0.25] } },
   { id: 'town_water_ganga', en: 'Ganga', hi: 'गंगा', what: { en: 'water carrier', hi: 'पनिहारिन' }, sex: 'female', body: ['o_gauri', 'o_shona', 'kunti', 'p_vasanti'], work: 'carry_pot', well: true, group: 0,
     colours: { Choli: [0.08, 0.2, 0.42], Uttariya: [0.35, 0.05, 0.08], Veil: [0.35, 0.05, 0.08], Dhoti: [0.55, 0.5, 0.38] } },
-  { id: 'town_chowki_veeru', en: 'Veeru', hi: 'वीरू', what: { en: 'watchman', hi: 'पहरेदार' }, sex: 'male', body: ['jayadratha', 'jarasandha', 'krishna', 'o_bahu'], work: 'spear_guard', group: 0, brave: true,
+  { id: 'town_chowki_veeru', en: 'Vira', hi: 'वीर', what: { en: 'watchman', hi: 'पहरेदार' }, sex: 'male', body: ['jayadratha', 'jarasandha', 'o_bahu'], work: 'spear_guard', group: 0, brave: true,
     colours: { Uttariya: [0.3, 0.025, 0.012], Turban: [0.45, 0.2, 0.02], Dhoti: [0.5, 0.45, 0.36] } },
-  { id: 'town_smith_bhola', en: 'Bhola', hi: 'भोला', what: { en: 'smith', hi: 'लोहार' }, sex: 'male', body: ['jarasandha', 'jayadratha', 'krishna', 'o_bahu'], work: 'hammer', group: 1, brave: true,
+  { id: 'town_smith_bhola', en: 'Bhola', hi: 'भोला', what: { en: 'smith', hi: 'लोहार' }, sex: 'male', body: ['jarasandha', 'jayadratha', 'o_bahu'], work: 'hammer', group: 1, brave: true,
     colours: { Dhoti: [0.16, 0.1, 0.06], Sash: [0.08, 0.05, 0.03] }, hide: /^(uttariya|crown|necklace)/i },
-  { id: 'town_cowherd_gopu', en: 'Gopu', hi: 'गोपू', what: { en: 'cowherd boy', hi: 'ग्वाला' }, sex: 'male', body: ['ekalavya', 'krishna', 'p_bhanu'], work: 'herd', child: true, group: 1,
+  { id: 'town_cowherd_gopu', en: 'Gopu', hi: 'गोपू', what: { en: 'cowherd boy', hi: 'ग्वाला' }, sex: 'male', body: ['ekalavya', 'p_bhanu'], work: 'herd', child: true, group: 1,
     colours: { Dhoti: [0.6, 0.5, 0.2], Sash: [0.5, 0.1, 0.04] } },
-  { id: 'town_priest_haridas', en: 'Haridas', hi: 'हरिदास', what: { en: 'fire priest', hi: 'पुरोहित' }, sex: 'male', body: ['vyasa', 'krishna', 'o_armoury_master'], work: 'pray_fire', elder: true, group: 2,
+  { id: 'town_priest_haridas', en: 'Agnidatta', hi: 'अग्निदत्त', what: { en: 'fire priest', hi: 'पुरोहित' }, sex: 'male', body: ['vyasa', 'o_armoury_master'], work: 'pray_fire', elder: true, group: 2,
     colours: { Uttariya: [0.6, 0.3, 0.05], Dhoti: [0.7, 0.65, 0.5] } },
   { id: 'town_sweeper_kamla', en: 'Kamla', hi: 'कमला', what: { en: 'housewife', hi: 'गृहिणी' }, sex: 'female', body: ['kunti', 'o_gauri', 'o_shona', 'p_vasanti'], work: 'sweep', group: 3,
     colours: { Veil: [0.55, 0.3, 0.06], Uttariya: [0.55, 0.3, 0.06], Choli: [0.3, 0.07, 0.05], Dhoti: [0.45, 0.4, 0.3] } },
 ];
+// their names for every line and card (hud.name): the gossip stood there as "Town water ganga"
+for (const t of TOWNSFOLK) NAMES_PLAIN[t.id] = { en: t.en, hi: t.hi };
 
 let langOf = () => 'en';
 export function setTownLang(fn) { langOf = fn; }

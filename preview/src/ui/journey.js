@@ -3,6 +3,7 @@
 // ui_data.json (make_data.mjs, from game/missions) in story order, campaign.js CHAIN / SIDE, and what the save or the
 // running game says was passed (missionLog: medals, outcome), the flags (chNN.done, dharma.side), Dharma, the purse,
 // the play time and the side activities' records (activities.js).  No mission list is written here.
+import { activeEntry } from '../game/heroes_rules.js';
 import { CHAIN, SIDE, chapterFlag, bandOf } from '../game/campaign.js';
 import { pw, crestSvg } from './profile_words.js';
 import { COLORS } from './profiles.js';
@@ -28,7 +29,7 @@ export function srcFromGame(g, extra = {}) {
 function openNow(cam) { const o = cam.openChain().map((m) => m.id); const n = cam.next(); if (n && o[0] !== n.id) { o.splice(o.indexOf(n.id), 1); o.unshift(n.id); } return o; }
 export function srcFromSave(save) {
   if (!save || !save.body) return emptySrc();
-  const b = save.body, h = (b.heroes && b.heroes.p_sainik) || {}, flags = (b.world && b.world.flags) || {};
+  const b = save.body, h = activeEntry(save), flags = (b.world && b.world.flags) || {};
   return { passed: new Map((b.missions?.passed || []).map(({ id, ...rec }) => [id, rec])), flag: (k) => flags[k], dharma: h.dharma || 0, xp: h.xp || 0,
     money: (h.purse?.nishka || 0) + (h.purse?.krishnala || 0) / 100, playTime: save.header?.play_time_s || 0,
     jobs: b.jobs && b.jobs.rec ? b.jobs.rec : null, active: b.missions?.active?.id || null, open: null };
@@ -195,7 +196,7 @@ export function buildJourney(body, res, u, J, profile) {
 // (state: new | got | kept | no); tier: the metal of the best (copper / silver / gold); replay: this run was a replay
 // (the story does not move: no rewards, no progress); onReplay: the Replay (or Again) button, null for none
 export function missionCard(screen, o) {
-  const { lang, title, kind, max, earned, before, after, chapter, chapterDone, onContinue, medals = [], tier = 'copper', replay = false, onReplay = null } = o;
+  const { lang, title, kind, max, earned, before, after, chapter, chapterDone, onContinue, medals = [], tier = 'copper', replay = false, onReplay = null, opened = [] } = o;
   const w = (k) => pw(lang, k), m = (k) => mw(lang, k);
   const story = CHAIN.has(kind);
   const ch = chapter ? after.chapters.find((c) => c.n === chapter) : null;
@@ -213,6 +214,7 @@ export function missionCard(screen, o) {
     `<div class="pfc-medal" data-ui="card_tier" data-tier="${tier}">${coinSvg(tier)}<b>${esc(m(tier))}</b></div>` +
     (max ? `<ul class="pfc-stars md-list" data-ui="card_stars">${medals.map((x) => `<li class="${x.state}"><i></i><span>${esc(x.text)}</span>${x.state === 'new' ? `<em>${esc(m('new_medal'))}</em>` : ''}</li>`).join('')}</ul>` : '') +
     (earned.length ? `<div class="pfc-earn">${earned.map(([v, k]) => `<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>` : '') +
+    (opened.length ? `<div class="pfc-new" data-ui="card_new"><small>${esc(w('new_map'))}</small>${opened.slice(0, 3).map((x) => `<span>${esc(x)}</span>`).join('')}${opened.length > 3 ? `<em>+${opened.length - 3}</em>` : ''}</div>` : '') +
     prog + `<div class="btns"></div></div>`;
   const row = screen.querySelector('.btns');
   if (onReplay) {

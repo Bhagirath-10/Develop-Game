@@ -128,6 +128,7 @@
           "location": "loc_ganga_far_landing",
           "radius_m": 10,
           "params": {
+            "line_m": 30,
             "vehicle": "obj_ferry_boat",
             "rowing": true,
             "current": 0.4,
@@ -167,7 +168,7 @@
           "hud": {
             "key": "m.side_job_navika.o.back",
             "en": "Row back empty for the potter.",
-            "hi": "कुम्हार के लिए ख़ाली नाव वापस लाओ।"
+            "hi": "कुम्हार के लिए खाली नाव वापस लाओ।"
           },
           "location": "loc_hastina_ferry",
           "radius_m": 10,
@@ -295,8 +296,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_job_navika.o.swimmer",
-            "en": "Optional: one goat jumped! Pull her out of the water.",
-            "hi": "वैकल्पिक: एक बकरी कूद गई! उसे पानी से निकालो।"
+            "en": "Optional: a goat jumped! Pull her out.",
+            "hi": "चाहो तो: एक बकरी कूद गई! उसे निकालो।"
           },
           "target": "obj_goat_swimming",
           "count": 1,
@@ -571,8 +572,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_job_navika.c_goats.1",
-            "en": "They have never been in a boat. Neither have I. Good luck to all of us.",
-            "hi": "ये कभी नाव में नहीं बैठीं। न मैं। हम सबको शुभकामनाएँ।"
+            "en": "They were never in a boat. Nor was I. Ganga help us all.",
+            "hi": "ये कभी नाव में नहीं बैठीं। मैं भी नहीं। गंगा मैया हम सबकी रक्षा करें।"
           }
         }
       ]
@@ -641,8 +642,8 @@
       "id": "straight",
       "text": {
         "key": "m.side_job_navika.medal.straight",
-        "en": "Never drift below the landing.",
-        "hi": "कभी घाट के नीचे मत बहो।"
+        "en": "Cross the river straight to the far landing.",
+        "hi": "नदी सीधे पार करो, दूसरे घाट तक।"
       },
       "check": {
         "type": "not",

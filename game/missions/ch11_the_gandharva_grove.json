@@ -282,10 +282,7 @@
           "target": "obj_arjuna_chariot",
           "location": "loc_gandharva_grove",
           "radius_m": 40,
-          "params": {
-            "max_gap_m": 80,
-            "sprint_stamina": true
-          }
+          "params": { "max_gap_m": 80, "sprint_stamina": true, "cut_to_m": 150 }
         }
       ],
       "next": "p_parley"
@@ -361,8 +358,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.hold_flank",
-            "en": "The hill men will not listen. Hold Arjuna's left flank: knock down or drive off their bowmen (8).",
-            "hi": "पहाड़ी लोग नहीं मानते। अर्जुन के बाएँ पक्ष को सँभालो: उनके धनुर्धरों को गिराओ या भगाओ (8)।"
+            "en": "Hold Arjuna's left flank (8).",
+            "hi": "अर्जुन का बायाँ पक्ष थामो (8)।"
           },
           "target": "npc_a_gandharva",
           "count": 8,
@@ -383,6 +380,30 @@
           "target": "npc_bhima",
           "time_limit_s": 60,
           "optional": true
+        }
+      ],
+      "next": "p_second_wave"
+    },
+    {
+      "id": "p_second_wave",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "tree_archers_1", "npc": "npc_x_gandharva_archer_tall", "model": "gandharva", "location": "loc_gandharva_grove" },
+        { "do": "spawn_npc", "id": "tree_archers_2", "npc": "npc_x_gandharva_archer_old", "model": "gandharva", "location": "loc_gandharva_grove_east" },
+        { "do": "spawn_npc", "id": "tree_archers_3", "npc": "npc_x_gandharva_archer_young", "model": "gandharva", "location": "loc_gandharva_grove_west" },
+        { "do": "set_npc_task", "id": "tree_archers", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_archers" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_archers",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.hold_archers",
+            "en": "Archers in the trees! Hold by Arjuna's chariot.",
+            "hi": "पेड़ों में धनुर्धर! अर्जुन के रथ के पास टिको।"
+          },
+          "params": { "seconds": 40, "stay_in_radius_m": 25 }
         }
       ],
       "next": "p_chitrasena"
@@ -414,8 +435,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.p_friends",
-            "en": "A tall man in a white cloth walks out of the trees with his hands open.",
-            "hi": "सफ़ेद वस्त्र में एक लंबा आदमी खुले हाथों के साथ पेड़ों से बाहर आता है।"
+            "en": "A man in white walks out.",
+            "hi": "सफ़ेद वस्त्र में एक आदमी आता है।"
           },
           "show_blip": false,
           "params": {
@@ -475,17 +496,13 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.ladies",
-            "en": "Walk the carts of the royal ladies back to the cattle camp. Eyes on the road, not on them.",
-            "hi": "राजकीय स्त्रियों की गाड़ियाँ गो-शिविर तक वापस ले चलो। नज़र रास्ते पर रखो, उन पर नहीं।"
+            "en": "Walk the ladies' carts to camp.",
+            "hi": "रानियों की गाड़ियाँ शिविर तक ले चलो।"
           },
           "target": "obj_ladies_carts",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 30,
-          "params": {
-            "max_gap_m": 30,
-            "respect_rule": "keep_distance_from_women",
-            "rude_counter": "rude"
-          }
+          "params": { "max_gap_m": 30, "respect_rule": "keep_distance_from_women", "rude_counter": "rude", "cut_to_m": 150 }
         }
       ],
       "next": "p_end"
@@ -556,14 +573,7 @@
           "count": 6,
           "location": "loc_gandharva_grove",
           "radius_m": 60,
-          "params": {
-            "unseen": true,
-            "watchers": [
-              "gandharvas"
-            ],
-            "detect_meter_s": 2.0,
-            "seen_flag": "ch11.p_seen_at_ropes"
-          }
+          "params": { "unseen": true, "watchers": ["gandharvas"], "detect_meter_s": 2.0, "seen_flag": "ch11.p_seen_at_ropes", "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -646,17 +656,13 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.ladies",
-            "en": "Walk the carts of the royal ladies back to the cattle camp. Eyes on the road, not on them.",
-            "hi": "राजकीय स्त्रियों की गाड़ियाँ गो-शिविर तक वापस ले चलो। नज़र रास्ते पर रखो, उन पर नहीं।"
+            "en": "Walk the ladies' carts to camp.",
+            "hi": "रानियों की गाड़ियाँ शिविर तक ले चलो।"
           },
           "target": "obj_ladies_carts",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 30,
-          "params": {
-            "max_gap_m": 30,
-            "respect_rule": "keep_distance_from_women",
-            "rude_counter": "rude"
-          }
+          "params": { "max_gap_m": 30, "respect_rule": "keep_distance_from_women", "rude_counter": "rude", "cut_to_m": 150 }
         }
       ],
       "next": "p_end"
@@ -698,6 +704,7 @@
             "en": "Walk into the grove. Bow down.",
             "hi": "कुंज में जाओ। धनुष नीचे।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_gandharva_grove",
           "radius_m": 20
         },
@@ -876,8 +883,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.wriggle",
-            "en": "Your hands are tied to a cart wheel. Work the knot loose against the iron rim.",
-            "hi": "तुम्हारे हाथ गाड़ी के पहिए से बँधे हैं। लोहे की हाल पर रगड़कर गाँठ ढीली करो।"
+            "en": "Work your hands free of the wheel.",
+            "hi": "पहिये से अपने हाथ छुड़ाओ।"
           },
           "minigame": "wheel_fitting",
           "params": {
@@ -890,8 +897,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.free_others",
-            "en": "Creep along the cart line and cut Kshema and the herdsmen free (4).",
-            "hi": "गाड़ियों की कतार के साथ सरककर क्षेम और ग्वालों को छुड़ाओ (4)।"
+            "en": "Cut Kshema and the herdsmen free (4).",
+            "hi": "क्षेम और ग्वालों को छुड़ाओ (4)।"
           },
           "target": "obj_prisoner_bonds",
           "count": 4,
@@ -954,17 +961,14 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.turn_herds",
-            "en": "The herds have broken in the noise and run for the marsh. Turn them back to dry ground with the herdsmen (3).",
-            "hi": "शोर में झुंड बिखरकर दलदल की ओर भाग रहे हैं। ग्वालों के साथ उन्हें सूखी ज़मीन की ओर मोड़ो (3)।"
+            "en": "Turn the herds from the marsh (3).",
+            "hi": "झुंडों को दलदल से मोड़ो (3)।"
           },
           "target": "obj_herd",
           "count": 3,
           "location": "loc_dvaita_pastures",
           "radius_m": 500,
-          "params": {
-            "turn_herd": true,
-            "loss_counter": "cattle_lost"
-          }
+          "params": { "turn_herd": true, "loss_counter": "cattle_lost", "cut_to_m": 150 }
         },
         {
           "id": "calf",
@@ -977,6 +981,44 @@
           "target": "obj_stuck_calf",
           "count": 3,
           "optional": true
+        }
+      ],
+      "next": "k_looters"
+    },
+    {
+      "id": "k_looters",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "tent_looters_1", "npc": "npc_x_camp_looter_tall", "model": "townsman_rough", "location": "loc_kaurava_cattle_camp" },
+        {
+          "do": "spawn_npc",
+          "id": "tent_looters_2",
+          "npc": "npc_x_camp_looter_old",
+          "model": "townsman_rough",
+          "location": "loc_kaurava_cattle_camp_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "tent_looters_3",
+          "npc": "npc_x_camp_looter_young",
+          "model": "townsman_rough",
+          "location": "loc_kaurava_cattle_camp_west"
+        },
+        { "do": "set_npc_task", "id": "tent_looters", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_looters" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_looters",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.stop_looters",
+            "en": "Camp followers loot the prince's tent. Stop them (3).",
+            "hi": "शिविर के लोग राजकुमार का तंबू लूट रहे हैं। रोको (3)।"
+          },
+          "target": "obj_tent_looters",
+          "count": 3,
+          "params": { "nonlethal_ok": true }
         }
       ],
       "next": "k_rescue"
@@ -1072,9 +1114,7 @@
           },
           "location": "loc_karna_roadside_camp",
           "radius_m": 15,
-          "params": {
-            "mount": "horse_riding"
-          }
+          "params": { "mount": "horse_riding", "cut_to_m": 300 }
         }
       ],
       "next": "k_karna"
@@ -1091,6 +1131,7 @@
             "en": "Bring Karna back to the prince's tent.",
             "hi": "कर्ण को राजकुमार के डेरे तक वापस लाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_karna",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 10
@@ -1885,6 +1926,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_archers",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_archers.1",
+            "en": "Stay by the wheels. Let them waste their arrows.",
+            "hi": "पहियों के पास रहो। उन्हें तीर गँवाने दो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_looters",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_looters.1",
+            "en": "While the prince is bound, his own men rob him!",
+            "hi": "राजकुमार बँधा है, और उसके अपने लूट रहे हैं!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1920,29 +1993,10 @@
       "id": "all_herds",
       "text": {
         "key": "m.ch11_the_gandharva_grove.medal.all_herds",
-        "en": "Kaurava side: turn the herds with fewer than 50 head lost.",
-        "hi": "कौरव पक्ष: 50 से कम पशु खोकर झुंडों को मोड़ो।"
+        "en": "Kaurava side: turn the herds; let none stray.",
+        "hi": "कौरव पक्ष: झुंड मोड़ो; एक भी न भटके।"
       },
-      "check": {
-        "type": "all",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "dharma.side",
-            "equals": "kaurava"
-          },
-          {
-            "type": "not",
-            "of": [
-              {
-                "type": "counter_at_least",
-                "counter": "cattle_lost",
-                "value": 50
-              }
-            ]
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "flag", "flag": "dharma.side", "equals": "kaurava"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "cattle_lost", "value": 1}]}]}
     },
     {
       "id": "calves",
@@ -2064,6 +2118,7 @@
     {
       "kind": "design",
       "note": "The three ways of the Pandava side (doc 18 MS9): beside Arjuna as before; cutting the ropes while Arjuna asks; going ahead with Arjuna's name to Chitrasena, his teacher of music and dance in Indra's hall in the epic (Vana Parva). The two new ways are our invention."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the archers' second wave in the grove and the looters in the Kuru camp are our invention." }
   ]
 }

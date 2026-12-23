@@ -72,7 +72,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "muster",
   "stages": [
     {
@@ -185,6 +187,7 @@
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 5,
           "params": {
+            "stumble_counter": "king_hurried",
             "walk_only": true,
             "hand_on_arm": true
           }
@@ -222,7 +225,8 @@
           "radius_m": 30,
           "params": {
             "convoy": 8,
-            "max_spread_m": 120
+            "max_spread_m": 120,
+            "cut_to_m": 30
           }
         },
         {
@@ -275,6 +279,86 @@
             "hi": "शोभायात्रा के पास लौटो।"
           },
           "warn_seconds": 30
+        }
+      ],
+      "next": "road_bandits"
+    },
+    {
+      "id": "road_bandits",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_shrine_bandits",
+          "npc": "npc_a_bandit",
+          "model": "bandit",
+          "location": "loc_kurujangala_road_shrine"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_shrine_bandits",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_road_bandits",
+          "seconds": 85
+        },
+        {
+          "do": "set_npc_task",
+          "id": "yuyutsu",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road_bandits"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "road_bandits_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.road_bandits_hold",
+            "en": "Bandits at the shrine. Shield the carts.",
+            "hi": "मंदिर पर डाकू। गाड़ियों की रक्षा करो।"
+          },
+          "location": "loc_kurujangala_road_shrine",
+          "radius_m": 30,
+          "params": {
+            "seconds": 40
+          }
+        },
+        {
+          "id": "road_bandits_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.road_bandits_foes",
+            "en": "Drive the bandits off (4).",
+            "hi": "डाकुओं को भगाओ (4)।"
+          },
+          "target": "obj_shrine_bandits",
+          "count": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "road_bandits_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_road_bandits"
+          },
+          "reason": {
+            "key": "m.ch17_the_blind_kings_road_k.f.road_bandits_broke",
+            "en": "The bandits robbed the widows.",
+            "hi": "डाकुओं ने विधवाओं को लूट लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_road_bandits"
         }
       ],
       "next": "the_three"
@@ -393,7 +477,10 @@
             "hi": "खाली कौरव शिविर में दुर्योधन के अभ्यास-आँगन जाओ।"
           },
           "location": "loc_duryodhana_practice_yard",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "haul",
@@ -408,7 +495,8 @@
           "params": {
             "vehicle": "ox_cart",
             "heavy": true,
-            "time_limit_s": 300
+            "time_limit_s": 300,
+            "cut_to_m": 265
           }
         }
       ],
@@ -559,8 +647,14 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_p_vasanti"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_townsman" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_townsman"
+          }
         ]
       },
       "reason": {
@@ -959,6 +1053,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_road_bandits",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_yuyutsu",
+          "text": {
+            "en": "They think the old king has no guard. Show them.",
+            "hi": "उन्हें लगता है बूढ़े राजा का कोई रक्षक नहीं। दिखा दो।"
+          },
+          "mood": "stern"
+        }
+      ]
     }
   ],
   "medals": [
@@ -966,15 +1075,15 @@
       "id": "together",
       "text": {
         "key": "m.ch17_the_blind_kings_road_k.medal.together",
-        "en": "Keep the carts together all the way.",
-        "hi": "पूरे रास्ते गाड़ियों को साथ रखो।"
+        "en": "Lead the blind king slowly; never hurry him.",
+        "hi": "अंधे राजा को धीरे ले चलो; कभी जल्दी न करो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "convoy_spread",
+            "counter": "king_hurried",
             "value": 1
           }
         ]
@@ -1048,5 +1157,16 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "road_bandits_broke": {
+      "en": "Keep between the carts and them.",
+      "hi": "गाड़ियों और उनके बीच रहो।"
+    },
+    "carts_lost": {
+      "en": "Keep the carts close.",
+      "hi": "गाड़ियाँ पास रखो।"
+    }
+  },
+  "est_minutes": 12
 }

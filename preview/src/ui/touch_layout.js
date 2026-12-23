@@ -120,8 +120,9 @@ export function placeSet(G, set, names) {
 export function geometry(o) {
   const { W, H, sa, hud = 1, ts = 1, touch = true, compass = false } = o;
   const M = touch ? 12 : 10, ML = M + sa.l, MR = M + sa.r, MT = M + sa.t, MB = M + sa.b;
-  const bt = Math.max(44, Math.round(46 * Math.min(ts, 1.25)));
-  const pause = Math.max(44, Math.round(44 * ts));
+  // (a thumb wants 48 px and 8 px between; they were 46 and 6, the pause button 44)
+  const bt = Math.max(48, Math.round(48 * Math.min(ts, 1.25)));
+  const pause = Math.max(48, Math.round(48 * ts));
   const rowH = touch ? Math.max(bt, pause) : Math.round(44 * hud);
   const u = Math.min(1.12, Math.max(1, H / 400)) * Math.min(Math.max(ts, 0.75), 1.25);
   // the radar grows with the HUD size, but on a touch screen its column (the radar, the bars, the watch: R + 60 px) ends
@@ -132,7 +133,7 @@ export function geometry(o) {
   // the top column (objective, hints, the new-mission card) between the sides: on a touch screen also clear of the
   // context button's column (on a 640 px phone the card under the objective came down onto it)
   const side = Math.max(Math.max(R, feedW) + M + 8, touch ? Math.round((SLOT.X[0] + SLOT.X[2] / 2) * u) + GAP : 0) + Math.max(sa.l, sa.r);
-  const stL = touch ? ML + pause + 6 + bt + 6 : ML;
+  const stL = touch ? ML + pause + GAP + bt + GAP : ML;
   const railR = compass ? W - MR : W - MR - R - 8;
   const barsT = compass ? MT + rowH + 6 : MT + R + 6;
   const rcolB = barsT + 6 * hud + 14;

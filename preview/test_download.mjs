@@ -24,6 +24,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+import { thinPhone } from './thin_phone.mjs';
+
 const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -33,6 +35,7 @@ const REPO = path.resolve(HERE, '..');
 const OUT = path.join(HERE, 'out', 'download');
 fs.mkdirSync(OUT, { recursive: true });
 const PHONE = path.resolve(process.env.PHONE_SITE || path.join(HERE, 'site'));
+const STREET = new Set(['cow', 'bullock', 'calf', 'goat', 'dog', 'chicken', 'horse']);      // loaded at the start (src/life.js); the others when needed
 const Q = process.env.DOWNLOAD_Q || 'low';
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'ry-download-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,8 +48,9 @@ const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detai
 // ------------------------------------------------------------------ 1. the phone page with this commit's code, split
 log(`phone pack: ${PHONE}`);
 const SITE = path.join(HERE, 'site');
-const phone = path.join(WORK, 'phone');
-fs.cpSync(PHONE, phone, { recursive: true, dereference: true, filter: (f) => !f.endsWith('.map') });
+let phone = path.join(WORK, 'phone');
+if (PHONE === SITE) phone = thinPhone(SITE, WORK);                 // the whole built page: made small and packed for the phone first
+else fs.cpSync(PHONE, phone, { recursive: true, dereference: true, filter: (f) => !f.endsWith('.map') });
 if (PHONE !== SITE) {
   fs.writeFileSync(path.join(phone, 'app.js'), fs.readFileSync(path.join(SITE, 'app.js'), 'utf8').replace(/\n\/\/# sourceMappingURL=\S+\s*$/, '\n'));
   fs.copyFileSync(path.join(SITE, 'index.html'), path.join(phone, 'index.html'));
@@ -64,7 +68,7 @@ const hostServer = http.createServer((req, res) => {
   const name = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1);
   const f = path.join(WORK, 'split', 'packs', name);
   host.requests.push({ name, range: req.headers.range || null });
-  if (!/^rathayuga-[a-z]+-[0-9a-f]{12}\.zip$/.test(name) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
+  if (!/^rathayuga-[a-z0-9]+-[0-9a-f]{12}\.zip$/.test(name) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
   const size = fs.statSync(f).size;
   let start = 0, end = size - 1, code = 200;
   const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
@@ -284,7 +288,7 @@ try {
   await sleep(3000);
   c = await C(P);
   const man = JSON.parse(fs.readFileSync(path.join(BASE, 'assets/manifest.json'), 'utf8'));
-  const nProps = man.life && man.life.props ? man.life.props.catalogue.length : 0, nAnimals = man.life && man.life.animals ? man.life.animals.catalogue.length : 0;
+  const nProps = man.life && man.life.props ? man.life.props.catalogue.length : 0, nAnimals = man.life && man.life.animals ? man.life.animals.catalogue.filter((a) => STREET.has(a.id)).length : 0;
   const st = await E(() => window.__preview.state());
   const near = laterTiles.filter((id) => { const t = man.tiles.find((x) => x.id === id); return t && Math.abs(t.x - Math.floor(st.x_km)) <= 1 && Math.abs(t.y - Math.floor(st.y_km)) <= 1; });
   check('B: the big tiles near the hero come into the world', near.every((t) => c.world.tiles.includes(t)), { near, loaded: c.world.tiles });

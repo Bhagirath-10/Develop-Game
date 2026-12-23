@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_job_palagala_relay.summary",
-    "en": "Carry the palace's word to the herders' camp on the Yamuna: ride to the relay station, change horses, say the message to the herd chief, and bring his answer back to the relay before the night rider leaves.",
-    "hi": "महल का संदेश यमुना के चरवाहों के डेरे तक ले जाओ: दूत-पड़ाव तक घोड़ा दौड़ाओ, घोड़ा बदलो, ग्वालों के मुखिया को संदेश सुनाओ, और रात के सवार के निकलने से पहले उसका उत्तर पड़ाव तक वापस लाओ।"
+    "en": "Carry the word to the herd chief. Bring his answer before the night rider leaves.",
+    "hi": "ग्वालों के मुखिया को संदेश दो। रात के सवार के निकलने से पहले उत्तर लाओ।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -127,6 +127,7 @@
       "id": "ride_one",
       "checkpoint": true,
       "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.side_job_palagala_relay.horse", "en": "When the horse tires, slow down, or he breaks down.", "hi": "घोड़ा थके तो धीमे चलो, नहीं तो वह बैठ जाएगा।" } },
         {
           "do": "spawn_prop",
           "id": "obj_relay_horse_1",
@@ -153,8 +154,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_palagala_relay.o.to_relay",
-            "en": "Ride to the relay station of Kurujangala. Spare the horse on the hills.",
-            "hi": "कुरुजांगल के दूत-पड़ाव तक घोड़ा दौड़ाओ। चढ़ाई पर घोड़े को बख़्शो।"
+            "en": "Ride to Kurujangala's relay. Spare the horse.",
+            "hi": "कुरुजांगल के दूत-पड़ाव तक जाओ। घोड़े को थकाओ मत।"
           },
           "location": "loc_relay_station_kj",
           "radius_m": 10,
@@ -290,8 +291,8 @@
           "radius_m": 5,
           "hud": {
             "key": "m.side_job_palagala_relay.o.ride_down",
-            "en": "A rider grabbed the herd chief's token. Ride him down!",
-            "hi": "एक सवार मुखिया की मुहर छीन ले गया। उसका पीछा करो!"
+            "en": "He took the token. Ride him down!",
+            "hi": "उसने मुहर छीन ली! घोड़े पर उसे पकड़ो।"
           },
           "params": {
             "catch": true,
@@ -342,8 +343,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_palagala_relay.o.back_relay",
-            "en": "Ride back to the relay before the night rider leaves for the city.",
-            "hi": "रात का सवार शहर के लिए निकले, उससे पहले पड़ाव लौटो।"
+            "en": "Be back before the night rider leaves.",
+            "hi": "रात के सवार के निकलने से पहले पड़ाव लौटो।"
           },
           "location": "loc_relay_station_kj",
           "radius_m": 10,
@@ -449,7 +450,7 @@
           "text": {
             "key": "d.side_job_palagala_relay.c_relay.2",
             "en": "When does the night rider leave for the city?",
-            "hi": "रात का सवार शहर के लिए कब निकलता है?"
+            "hi": "रात का सवार नगर के लिए कब निकलता है?"
           }
         },
         {
@@ -482,7 +483,7 @@
           "text": {
             "key": "d.side_job_palagala_relay.c_answer.2",
             "en": "Say to the palace: the herds will be at the ford. The wells are low. Send salt.",
-            "hi": "महल से कहना: झुंड घाट पर होंगे। कुएँ कम हैं। नमक भेजो।"
+            "hi": "महल से कहना: झुंड घाट पर होंगे। कुओं में पानी कम है। नमक भेजो।"
           }
         },
         {
@@ -491,7 +492,7 @@
           "text": {
             "key": "d.side_job_palagala_relay.c_answer.3",
             "en": "The herds will be at the ford. The wells are low. Send salt.",
-            "hi": "झुंड घाट पर होंगे। कुएँ कम हैं। नमक भेजो।"
+            "hi": "झुंड घाट पर होंगे। कुओं में पानी कम है। नमक भेजो।"
           }
         },
         {
@@ -518,7 +519,7 @@
           "text": {
             "key": "d.side_job_palagala_relay.c_answer.6",
             "en": "Thank you, grandfather. The night rider will not wait for my thirst.",
-            "hi": "धन्यवाद, बाबा। रात का सवार मेरी प्यास के लिए नहीं रुकेगा।"
+            "hi": "आपकी कृपा है, बाबा। पर रात का सवार मेरी प्यास के लिए नहीं रुकेगा।"
           }
         }
       ]
@@ -654,6 +655,8 @@
     }
   ],
   "fail_tips": {
+    "forgot": { "key": "m.side_job_palagala_relay.tip.forgot", "en": "Say the lines in the order you heard.", "hi": "सुने हुए क्रम में बोलो।" },
+    "blown": { "key": "m.side_job_palagala_relay.tip.blown", "en": "Gallop in short bursts. Then let him trot.", "hi": "थोड़ी देर सरपट दौड़ाओ। फिर दुलकी चलने दो।" },
     "token_lost": {
       "key": "m.side_job_palagala_relay.tip.token_lost",
       "en": "Gallop, then ease off on the hills.",

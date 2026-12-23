@@ -43,6 +43,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "caught_on_field": {
+      "key": "m.ch12_the_northern_raid.tip.caught_on_field",
+      "en": "Press when the wheel lines up.",
+      "hi": "जब पहिया सीध में हो, तब दबाओ।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "the_conch",
   "stages": [
@@ -213,9 +220,44 @@
           },
           "location": "loc_kuru_camp_matsya",
           "radius_m": 40,
-          "params": {
-            "under_fire": true,
-            "damage_counter": "chariot_hits"
+          "params": { "under_fire": true, "damage_counter": "chariot_hits", "cut_to_m": 300 }
+        }
+      ],
+      "next": "the_wheel_off"
+    },
+    {
+      "id": "the_wheel_off",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "start_timer", "timer": "arrows", "seconds": 80 },
+        { "do": "start_timer", "timer": "arrows_fast", "seconds": 40 },
+        { "do": "play_dialogue", "conversation": "c_wheel" }
+      ],
+      "objectives": [
+        {
+          "id": "fit_wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.fit_wheel",
+            "en": "A wheel is off under the arrows. Fit it!",
+            "hi": "बाणों के बीच पहिया निकला। लगाओ!"
+          },
+          "target": "obj_karna_chariot",
+          "minigame": "wheel_fitting",
+          "params": { "difficulty": 3 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught_on_field",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "arrows" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fit_wheel" }] }]
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.caught_on_field",
+            "en": "The white horses came round again. Karna is taken.",
+            "hi": "सफ़ेद घोड़े फिर घूम आए। कर्ण पकड़े गए।"
           }
         }
       ],
@@ -308,8 +350,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.home",
-            "en": "Drive Karna home toward Hastinapura, behind the herds that are going back to Matsya.",
-            "hi": "कर्ण को हस्तिनापुर की ओर ले चलो, मत्स्य लौट रहे झुंडों के पीछे।"
+            "en": "Drive Karna home behind the herds.",
+            "hi": "झुंडों के पीछे कर्ण को घर ले चलो।"
           },
           "location": "loc_kuru_camp_matsya",
           "radius_m": 30,
@@ -550,6 +592,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_wheel",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_wheel.1",
+            "en": "I can still hold a bow, Bhanu. Fix the wheel.",
+            "hi": "मैं अब भी धनुष थाम सकता हूँ, भानु। पहिया ठीक करो।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -562,10 +620,19 @@
       "id": "few_hits",
       "text": {
         "key": "m.ch12_the_northern_raid.medal.few_hits",
-        "en": "Get Karna off the field with the chariot hit fewer than 5 times.",
-        "hi": "रथ पर 5 से कम तीर खाकर कर्ण को मैदान से निकालो।"
+        "en": "Drive Karna off with at most one hit.",
+        "hi": "कर्ण को निकालो, रथ पर एक ही चोट लगे।"
       },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "chariot_hits", "value": 5 } ] }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "chariot_hits", "value": 2}]}
+    },
+    {
+      "id": "quick_wheel",
+      "text": {
+        "key": "m.ch12_the_northern_raid.medal.quick_wheel",
+        "en": "Fit the wheel in under forty breaths.",
+        "hi": "चालीस साँसों में पहिया लगाओ।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "arrows_fast" }] }
     }
   ],
   "rewards": {
@@ -621,6 +688,7 @@
     {
       "kind": "design",
       "note": "Places: loc_kuru_camp_matsya = new: the Kuru army camp on the northern border of Matsya, a few kos north of Viratanagara (settlement viratanagara, region Matsya); loc_matsya_north_pastures = new: the grazing of the north herds between the camp and the city; loc_shami_tree = poi shami_tree."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the wheel that comes off as Bhanu drives Karna off the field is our invention." }
   ]
 }

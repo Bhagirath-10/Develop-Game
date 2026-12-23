@@ -4,10 +4,14 @@ import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
+import { Land } from './land/land.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
+import { DayClock } from './render/night.js';
+import { setDull } from './render/burning.js';
+import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
 import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.js';
@@ -20,10 +24,14 @@ import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
 import { attachEconomy } from './game/economy.js';
 import { attachCurio } from './game/curio.js';
+import { attachHeroes } from './game/heroes.js';
 import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
 import { attachFeel } from './game/feel.js';            // the feel of missions and work: intros, bands, slow motion, shake (Dec 22)
 import { SkyLife } from './render/feel_look.js';        // birds, kitchen smoke, banners in the wind, the river's waves
+import { attachSabha } from './net/sabha_play.js';
+import { attachWild } from './game/wild.js';
+import { attachCity } from './game/city_life.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
@@ -91,7 +99,8 @@ let qmode = 'auto';
 const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.phone ? 14 : undefined };
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, 9000);
+const LAND = P.get('land') !== '0';         // the land round the built tiles (src/land); ?land=0: the old flat plain
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, LAND ? 48000 : 9000);
 const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS, phoneStep: stepPick.step });
 const governor = new FpsGovernor((tier, fps, dir) => {
   if (!tierPick.auto) return;
@@ -189,6 +198,8 @@ const farLand = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandar
 farLand.name = 'far_land_not_built';
 scene.add(farLand);
 function updateFarLand() {
+  farLand.visible = !land;
+  if (land) return;
   const box = new THREE.Box3();
   for (const e of world.tiles.values()) box.union(new THREE.Box3().setFromObject(e.ground));
   if (box.isEmpty()) return;
@@ -208,13 +219,14 @@ function updateFarLand() {
   farLand.position.y = 3.2;
 }
 
-// Time of day (src/render/look.js TIMES: afternoon, morning, noon, evening): sun, sky, haze, dust and colour grade.
-let timeIdx = 0;
-function setTime(i) {
-  timeIdx = (i + TIMES.length) % TIMES.length;
-  looks.setTime(TIMES[timeIdx]);
-  if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(0.5 + 0.5 * Math.sin(THREE.MathUtils.degToRad(TIMES[timeIdx].el))));
-}
+// Time of day (src/render/look.js TIMES: afternoon, morning, noon, evening, night): sun, sky, haze, dust and colour
+// grade; by its name or as the game's clock runs (src/render/night.js DayClock).
+let timeIdx = 0, lamps = null;
+const day = new DayClock({ looks, times: TIMES, hour: () => (game ? game.hour : null), shown: (i, t) => {
+  timeIdx = i; setDull(1 - 0.84 * (t.night || 0)); const lit = Math.sin(THREE.MathUtils.degToRad(t.el));
+  if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(t.night ? (0.5 + 0.5 * t.lit) * (1 - 0.72 * t.night) : 0.5 + 0.5 * lit));
+} });
+const setTime = (i) => day.name(i), setHour = (h) => day.set(h);
 
 // ---------------------------------------------------------------- loading
 const loadText = document.getElementById('loadtext'), loadBar = document.getElementById('loadbar');
@@ -226,7 +238,7 @@ const loadW = (k) => { const L = (api.ui && api.ui.lang && api.ui.lang()) === 'h
 
 const labels = new Labels(document.getElementById('labels'));
 const hud = document.getElementById('hud');
-let world, manifest, hero, npcs = [], ground = null;
+let world, manifest, hero, npcs = [], ground = null, land = null;
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
 let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
@@ -288,10 +300,15 @@ async function boot() {
   world = new World(manifest, BASE);
   world.applyTier(looks.T);
   scene.add(world.root);
+  // the land round the built tiles (src/land): made while the start tiles load
+  const landP = LAND ? Land.create({ world, scene, base: BASE, phone: !!looks.T.phone, shadows: OPT.shadows, state, game: () => game, ctl: () => ctl,
+    place: (x, y, deg) => placeKm(x, y, null, deg), lang: () => (api.ui && api.ui.lang && api.ui.lang()) || 'en', chapter: () => (game && game.progress ? game.progress.chapter : 1) })
+    .catch((e) => { errors.push('land: ' + ((e && e.message) || e)); console.error(e); return null; }) : null;
   ground = new GroundLife(scene, looks.T.grass);
   sky = new SkyLife({ scene, world, game: () => game }); sky.setTier(looks.T); looks.onTier = (T) => sky.setTier(T); api.sky = () => sky.state();
   ground.lazy = STREAM;          // its masks are made in pieces after the title (loadRest)
   setTime(0);
+  lamps = new LampField({ scene, world: () => world, land: () => land });
 
   const start = manifest.start;
   world.origin = { x: Math.floor(start.x_km), y: Math.floor(start.y_km) };
@@ -317,6 +334,7 @@ async function boot() {
   progress(0.05, loadW('world'));
   await world.load(first, { ...OPT, life: !STREAM }, (f) => progress(0.05 + 0.55 * f));
   mark('start_tiles');
+  if (landP) { land = await landP; if (land) { await land.ready({ x: start.x_km, y: start.y_km }); api.land = land.testApi(); } mark('land'); }
 
   progress(0.62, loadW('people'));
   const heroRig = await heroP;
@@ -341,7 +359,7 @@ async function boot() {
   const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
     progress(0.95, loadW('story'));
-    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES, looks,
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, setHour, TIMES, looks,
       walkers: () => npcs, prepareCharacter, bodiesKept, bodyHere: (id) => content.bodyHere(id, manifest, BASE), wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
@@ -357,10 +375,14 @@ async function boot() {
     api.hero = ctl.testApi();
   }
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
+  if (game && ctl) api.heroes = attachHeroes(game, ctl, { world, state, camera }).testApi();     // the three heroes: whose mission it is, the hero wheel (src/game/heroes.js)
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
   if (game) { feel = attachFeel(game, ctl, { camera, state, looks, tune, ui, world, walkers: () => npcs.filter((n) => !n.away), timeName: () => TIMES[timeIdx].name, uiData: () => ui.data }); api.feel = feel.testApi(); }
+  if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
+  if (game && ctl) api.wild = attachWild(game, ctl, { world, state, camera }).testApi();     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
+  if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();
@@ -605,13 +627,19 @@ const STEP_UP = 0.65;          // highest step the hero climbs without jumping (
 const DEEP = 1.1;              // water deeper than this stops him (m)
 const WATER_Y = 0.65;          // river surface height (tile_build.py)
 
+// (a building near a tile's edge is in the next tile's collider: the tiles within 60 m are all asked)
 function solidsNear(p) {
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y);
-  return e ? [e.ground, e.collider].filter(Boolean) : [];
+  const out = e ? [e.ground, e.collider].filter(Boolean) : [];
+  for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) {
+    const n = (dx || dy) && world.tileAt(km.x + dx, km.y + dy);
+    if (n && n !== e && n.collider && !out.includes(n.collider)) out.push(n.collider);
+  }
+  return out;
 }
 // highest surface under a point that is not more than STEP_UP above the feet
 function floorAt(p, feetY) {
-  const objs = solidsNear(p); if (!objs.length) return null;
+  const objs = solidsNear(p); if (!objs.length) return land ? world.heightAt(p, false) : null;     // off the tiles: the land (src/land)
   ray.set(new THREE.Vector3(p.x, feetY + STEP_UP, p.z), new THREE.Vector3(0, -1, 0)); ray.far = 200;
   const h = ray.intersectObjects(objs, false);
   if (h.length) return h[0].point.y;
@@ -619,7 +647,7 @@ function floorAt(p, feetY) {
 }
 // is there a wall between the feet and the next step?
 function wallAhead(p, dir, dist) {
-  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e || !e.collider) return null;
+  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e || !e.collider) return !e && land ? land.wallAhead(p, dir, dist) : null;
   for (const h of [0.75, 1.4]) {
     ray.set(new THREE.Vector3(p.x, p.y + h, p.z), dir); ray.far = dist + 0.3;
     const hit = ray.intersectObject(e.collider, false)[0];
@@ -643,7 +671,7 @@ function bumpInto(p) {
 }
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
 function treeAt(p, pad = 0) {
-  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;
+  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return land ? land.treeAt(p, pad) : null;
   const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z);
   for (const t of e.place.trees || []) {
     const r = 0.3 + 0.25 * t.size + pad;
@@ -792,7 +820,8 @@ function updateCamera(dt) {
       if (hit) d = Math.min(d, Math.max(0.6, hit.distance - 0.3));
     }
   }
-  if (!state.fast) d = crownLimit(world, pivot, back, d);          // out of the tree crowns (src/game/player/mountcollide.js)
+  if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
+  if (land && !state.fast) { const t = land.towns.rayDist(pivot, back, d + 0.3); if (t < Infinity) d = Math.min(d, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }      // the land's walls and houses (src/land/towns.js)
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
   // pulled in close by a wall: up over his head, looking down past it (not on his neck; doc 20 #5)
@@ -820,7 +849,9 @@ function setFov(f, k) {
 
 // ---------------------------------------------------------------- streaming: load built neighbour tiles as the hero moves
 const loading = new Set();
-let streamT = 0;
+let streamT = 0, dropped = 0;
+const STREAM_DROP = P.get('drop') !== '0';         // ?drop=0: the tiles stay once loaded
+const DROP_MS = Number(P.get('dropms')) || 30000;   // (a test lets them go sooner)
 function stream(now) {
   if (now - streamT < 1000) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
@@ -828,6 +859,14 @@ function stream(now) {
     if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id) || !content.tileReady(t, BASE)) continue;
     loading.add(t.id);
     world.load([t.id], OPT).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
+  }
+  // a tile over 2 km from him for half a minute is let go (world.unload; doc 21 O2); not while the rest streams in
+  if (api.streaming || !STREAM_DROP) return;
+  for (const [id, e] of world.tiles) {
+    const far = Math.max(Math.abs(e.tile.x - cx), Math.abs(e.tile.y - cy)) > 2;
+    if (!far) { e.farSince = 0; continue; }
+    if (!e.farSince) e.farSince = now;
+    else if (now - e.farSince > DROP_MS) { world.unload(id); dropped++; updateFarLand(); }
   }
 }
 
@@ -921,6 +960,8 @@ function frame(now) {
   const t0 = performance.now();
   // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
   const frozen = ui.frozen();
+  crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
+  crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
   updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {
     updateHero(dt);
@@ -937,6 +978,7 @@ function frame(now) {
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.cull(camera.position);
+  if (land) land.update(frozen ? 0 : dt, state.view === 'overview' ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
@@ -967,6 +1009,8 @@ function frame(now) {
       thermal.slowDown(looks.phoneStep, why); setPhoneStep(thermal.level, why);
     }
   }
+  day.follow(frozen ? 0 : dt);
+  if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour, looks.time.night || 0);
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests
@@ -1022,8 +1066,9 @@ Object.assign(api, {
       cap: thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0), mode: qmode, battery: !!looks.T.battery, warm: thermal.hot, label: qualityLabel(), thermal: thermal.state(), texShrunk: api.texShrunk || 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
       precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       step: looks.T.phone ? looks.phoneStep : null, stepName: looks.T.phone ? looks.T.stepName : null, gpu: tierPick.gpu || '',
-      frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null,
-      load: { ...perf.marks }, streaming: !!api.streaming };
+      frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null, frameMed: frameMs.length ? +frameMs.slice().sort((a, c) => a - c)[frameMs.length >> 1].toFixed(1) : null,
+      load: { ...perf.marks }, streaming: !!api.streaming,
+      memory: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, tiles: world ? world.tiles.size : 0, dropped } };
   },
   // the phone tier's step (0, 1 = phone-low, 2 = phone-lite), as the page would take it in play
   setPhoneStep: (n) => { setPhoneStep(n, 'test'); return looks.phoneStep; },
@@ -1033,7 +1078,9 @@ Object.assign(api, {
   qualityMode: (m) => setQualityMode(m),
   look,
   three: { scene, camera, renderer, look: looks, dynres },
-  setTime,
+  setTime, setHour,
+  // the time of day as it is shown now (test_night.mjs)
+  light: () => ({ ...day.state(), field: lamps && lamps.state() }),
   state: () => {
     const km = world.toWorldKm(state.pos);
     return { x_km: km.x, y_km: km.y, y: state.pos.y, ground: world.heightAt(state.pos, false), floor: floorAt(state.pos, state.pos.y),

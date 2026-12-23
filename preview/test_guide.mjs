@@ -101,7 +101,11 @@ async function run(name, opts) {
   const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(1200); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); step(path.basename(f)); };
   const GD = (k, ...a) => E(([kk, aa]) => window.__preview.guide[kk](...aa), [k, a]);
   const setG = async (m) => { await E((x) => window.__preview.ui.profiles.setSetting('guidance', x), m); await frames(2); };
-  const until = async (what, fn, ms = 60000) => { const end = Date.now() + ms * SLOW; for (;;) { let v = null; try { v = await fn(); } catch { v = null; } if (v) return v; if (Date.now() > end) { check(what, false); return null; } await frames(1); } };
+  // (given at least 80 frames, 20 s of play, whatever the machine takes to draw them: a runner drew one in 12 s)
+  const until = async (what, fn, ms = 60000) => {
+    const f0 = await E(() => window.__preview.frames), end = Date.now() + ms * SLOW, last = end + 1200000;
+    for (;;) { let v = null; try { v = await fn(); } catch { v = null; } if (v) return v; if (Date.now() > last || (Date.now() > end && (await E(() => window.__preview.frames)) - f0 >= 80)) { check(what, false); return null; } await frames(1); }
+  };
   // free roam, no mission running (a test browser starts at the first mission's giver)
   await E(() => { const g = window.__preview.game._game; try { g.runner.dialogue.stopAll(); if (g.runner.state === 'stage') g.runner.quit(); } catch { /* none */ } g.hud.failScreen(null); g.failInfo = null; g.setHour(11); });
   await E(() => { const P = window.__preview; const s = P.state(); window.__home = { x: s.x_km, y: s.y_km }; });
@@ -112,7 +116,7 @@ async function run(name, opts) {
   const heroKm = async () => { const s = await E(() => window.__preview.state()); return { x: s.x_km, y: s.y_km }; };
   const bearing = (a, b) => (Math.atan2(b.x - a.x, b.y - a.y) * 180 / Math.PI + 360) % 360;
   const angDiff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
-  const WELL = { x: 8.9727, y: 9.1812 };          // the well of the market square (curio_spots.js, a star stone there)
+  const WELL = { x: 8.9910, y: 9.1806 };          // the well of the market square (curio_spots.js, a star stone there)
 
   check('Settings > Guide is Path by default', (await GD('mode')) === 'path' && (await E(() => document.body.dataset.guidance)) === 'path' && (await E(() => window.__preview.ui.settings().guidance)) === 'path');
 
@@ -222,7 +226,11 @@ async function run(name, opts) {
         await shot('smoke_column', 'Smoke: a column over a chance meeting on the road');
       }
       await E(() => window.__preview.game.encounters().goTo()); await frames(4);
-      await until('Smoke: it goes once the hero is there', async () => !(await GD('smoke')), 60000);
+      // (it fades over 5 s of the game: 20 frames and more, and a slow runner drew one in 12 s here)
+      const f0 = await E(() => window.__preview.frames); let gone = null;
+      for (const end = Date.now() + 1200000; Date.now() < end;) { gone = !(await GD('smoke')); if (gone || (await E(() => window.__preview.frames)) - f0 > 80) break; await frames(1); }
+      const met = await E(() => { const s = window.__preview.game.encounters().state(); return { live: s.live && { phase: s.live.phase, dist: s.live.dist }, end: s.lastEnd }; });
+      check('Smoke: it goes once the hero is there', gone, { met, smoke: await GD('smoke') });
       await E(() => window.__preview.game.encounters().finish()); await frames(2);
     }
 

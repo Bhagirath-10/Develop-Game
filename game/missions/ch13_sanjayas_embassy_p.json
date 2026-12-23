@@ -68,7 +68,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "council",
   "stages": [
     {
@@ -177,7 +179,8 @@
           "location": "loc_matsya_border_stone",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse"
+            "mount": "obj_riding_horse",
+            "cut_to_m": 265
           }
         },
         {
@@ -203,7 +206,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "fast_travel_after_km": 2
+            "fast_travel_after_km": 2,
+            "cut_to_m": 160
           }
         }
       ],
@@ -219,6 +223,16 @@
           "npc": "npc_x_angry_soldier",
           "model": "panchala_citizen_armed",
           "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dridha",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -260,8 +274,8 @@
           },
           "target": "obj_sanjaya_chariot",
           "params": {
-            "seconds": 75,
-            "hit_counter": "insults"
+            "left_counter": "envoy_left",
+            "seconds": 75
           }
         }
       ],
@@ -339,6 +353,60 @@
           "show_blip": false,
           "params": {
             "conversation": "c_hall"
+          }
+        }
+      ],
+      "next": "the_listener"
+    },
+    {
+      "id": "the_listener",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_envoy_servant",
+          "npc": "npc_x_envoy_servant",
+          "model": "servant",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_envoy_servant",
+          "task": "stand_guard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_listener_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.the_listener_slip",
+            "en": "Shadow the envoy's servant to the guest house.",
+            "hi": "दूत के सेवक का छिपकर पीछा करो।"
+          },
+          "location": "loc_upaplavya_guest_house",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_envoy_servant"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch13.the_listener_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_listener_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.the_listener_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_p.f.the_listener_seen",
+            "en": "The servant saw you following.",
+            "hi": "सेवक ने तुम्हें पीछा करते देख लिया।"
           }
         }
       ],
@@ -422,6 +490,16 @@
           "location": "loc_envoy_road_thicket"
         },
         {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dasyu_chief",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_dasyus"
         }
@@ -440,7 +518,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "ride_ahead_m": 60
+            "ride_ahead_m": 60,
+            "cut_to_m": 160
           }
         },
         {
@@ -489,6 +568,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_farewell"
         }
@@ -506,7 +590,8 @@
           "location": "loc_matsya_border_stone",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse"
+            "mount": "obj_riding_horse",
+            "cut_to_m": 160
           }
         },
         {
@@ -539,10 +624,22 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_dridha"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
-          { "type": "npc_hurt_by_player", "npc": "npc_krishna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_bhima" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          }
         ]
       },
       "reason": {
@@ -1017,15 +1114,15 @@
       "id": "untouched",
       "text": {
         "key": "m.ch13_sanjayas_embassy_p.medal.untouched",
-        "en": "Let nothing at all hit the envoy's chariot.",
-        "hi": "दूत के रथ पर कुछ भी मत पड़ने दो।"
+        "en": "Stay by the envoy's chariot until the crowd goes.",
+        "hi": "भीड़ हटने तक दूत के रथ के पास रहो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "insults",
+            "counter": "envoy_left",
             "value": 1
           }
         ]
@@ -1035,8 +1132,8 @@
       "id": "no_bruises",
       "text": {
         "key": "m.ch13_sanjayas_embassy_p.medal.no_bruises",
-        "en": "Push back the crowd without hurting one man of your camp.",
-        "hi": "अपने शिविर के एक भी आदमी को चोट पहुँचाए बिना भीड़ को पीछे करो।"
+        "en": "Strike no one but the five angry men.",
+        "hi": "पाँच क्रोधित सैनिकों के सिवा किसी को न मारो।"
       },
       "check": {
         "type": "not",
@@ -1158,5 +1255,20 @@
       "kind": "design",
       "note": "Places: loc_upaplavya_hall = the council hall in settlement upaplavya; loc_upaplavya_gate = its east gate; loc_upaplavya_guest_house = the guest house by the hall where envoys sleep; loc_matsya_border_stone = a boundary stone on the road 3 km north-east of upaplavya at the edge of region matsya; loc_envoy_road_thicket = thorn thicket on the same road 1.5 km north-east of upaplavya."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_listener_seen": {
+      "en": "Keep far back, in the dark.",
+      "hi": "अँधेरे में, दूर पीछे रहो।"
+    },
+    "left_envoy": {
+      "en": "Stay with the envoy.",
+      "hi": "दूत के साथ रहो।"
+    },
+    "sanjaya_dead": {
+      "en": "Keep the dasyus off his horses.",
+      "hi": "दस्युओं को उसके घोड़ों से दूर रखो।"
+    }
+  },
+  "est_minutes": 12
 }

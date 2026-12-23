@@ -108,8 +108,8 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.snataka", "en": "You are a young brahmin home from your studies. Walk slowly, staff in hand, eyes calm. Running or a drawn knife breaks the disguise.", "hi": "तुम विद्या पूरी करके लौटते युवा ब्राह्मण हो। हाथ में दंड लिए, शांत आँखों से धीरे चलो। दौड़ना या चाकू निकालना वेश तोड़ देगा।" } }
       ],
       "objectives": [
-        { "id": "pass_gate", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings.o.gate", "en": "Walk in through the gate with the guests.", "hi": "अतिथियों के साथ द्वार से भीतर चलो।" }, "location": "loc_girivraja_gate", "radius_m": 6, "params": { "walk_only": true, "disguise": "snataka" } },
-        { "id": "stable_yard", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.yard", "en": "Slip away from the guests through the stable yard the servant left open.", "hi": "सेवक के खुले छोड़े अस्तबल से अतिथियों से अलग हो जाओ।" }, "location": "loc_girivraja_stable_yard", "radius_m": 5, "params": { "watchers": ["gate_guards"], "detect_meter_s": 2.0 } }
+        { "id": "pass_gate", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings.o.gate", "en": "Walk in through the gate with the guests.", "hi": "अतिथियों के साथ द्वार से भीतर चलो।" }, "location": "loc_girivraja_gate", "radius_m": 6, "params": { "walk_only": true, "disguise": "snataka", "cut_to_m": 150 } },
+        { "id": "stable_yard", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.yard", "en": "Slip away from the guests through the stable yard the servant left open.", "hi": "सेवक के खुले छोड़े अस्तबल से अतिथियों से अलग हो जाओ।" }, "location": "loc_girivraja_stable_yard", "radius_m": 5, "params": { "watchers": ["gate_guards"], "detect_meter_s": 2.0, "cut_to_m": 150 } }
       ],
       "fail": [
         { "id": "disguise_broken", "when": { "type": "flag", "flag": "ch07.disguise_broken", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings.f.disguise", "en": "A guard saw a soldier under the white cloth.", "hi": "एक पहरेदार ने श्वेत वस्त्र के नीचे सैनिक पहचान लिया।" } }
@@ -125,7 +125,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.hills", "en": "Follow the cairns you built. They point the way down; the drum keepers' fire is on your left.", "hi": "अपने बनाए पत्थर-ढेरों के पीछे चलो। वे नीचे का रास्ता दिखाते हैं; नगाड़े वालों की आग तुम्हारे बाएँ है।" } }
       ],
       "objectives": [
-        { "id": "climb_in", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.climb", "en": "Climb over Chaityaka along the cairns and down the goat path behind the pit.", "hi": "पत्थर-ढेरों के सहारे चैत्यक पार करो और अखाड़े के पीछे बकरी की पगडंडी से उतरो।" }, "location": "loc_prison_grate", "radius_m": 6, "params": { "watchers": ["drum_keepers"], "path": "loc_chaityaka_goat_path", "detect_meter_s": 1.5, "seen_flag": "ch07.drums_alarm" } }
+        { "id": "climb_in", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.climb", "en": "Climb over Chaityaka along the cairns and down the goat path behind the pit.", "hi": "पत्थर-ढेरों के सहारे चैत्यक पार करो और अखाड़े के पीछे बकरी की पगडंडी से उतरो।" }, "location": "loc_prison_grate", "radius_m": 6, "params": { "watchers": ["drum_keepers"], "path": "loc_chaityaka_goat_path", "detect_meter_s": 1.5, "seen_flag": "ch07.drums_alarm", "cut_to_m": 150 } }
       ],
       "next": "the_challenge"
     },
@@ -171,7 +171,7 @@
         { "do": "spawn_prop", "id": "obj_key_ring", "model": "bronze_key_ring", "location": "loc_captive_kings" }
       ],
       "objectives": [
-        { "id": "take_keys", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.keys", "en": "The fourteenth night. The drums have sounded and the old jailer sleeps. Take his keys without waking him.", "hi": "चौदहवीं रात। नगाड़े बज चुके हैं और बूढ़ा जेलर सो रहा है। उसे जगाए बिना चाबियाँ लो।" }, "target": "obj_key_ring", "location": "loc_captive_kings", "radius_m": 2, "params": { "watchers": ["jailers", "old_jailer"], "detect_meter_s": 1.2, "pick_up": "item_prison_keys", "seen_flag": "ch07.jailer_woke" } }
+        { "id": "take_keys", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.keys", "en": "The fourteenth night. The drums have sounded and the old jailer sleeps. Take his keys without waking him.", "hi": "चौदहवीं रात। नगाड़े बज चुके हैं और बूढ़ा जेलर सो रहा है। उसे जगाए बिना चाबियाँ लो।" }, "target": "obj_key_ring", "location": "loc_captive_kings", "radius_m": 2, "params": { "half_seen_flag": "ch07.keys_half_seen", "watchers": ["jailers", "old_jailer"], "detect_meter_s": 1.2, "pick_up": "item_prison_keys", "seen_flag": "ch07.jailer_woke" } }
       ],
       "on_exit": [ { "do": "give_item", "item": "item_prison_keys" } ],
       "next": "the_fall"
@@ -211,7 +211,7 @@
       ],
       "objectives": [
         { "id": "unlock_cells", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings.o.cells", "en": "Unlock the cells (6).", "hi": "कोठरियाँ खोलो (6)।" }, "target": "obj_cell_doors", "count": 6, "params": { "needs_item": "item_prison_keys" } },
-        { "id": "carry_weak", "type": "deliver", "hud": { "key": "m.ch07_deed_captive_kings.o.carry", "en": "Help the kings who cannot walk out to the cart in the yard.", "hi": "जो राजा चल नहीं सकते, उन्हें सहारा देकर आँगन की गाड़ी तक लाओ।" }, "target": "npc_x_captive_king", "location": "loc_girivraja_stable_yard", "radius_m": 6, "count": 3, "params": { "carry_slow": true } }
+        { "id": "carry_weak", "type": "deliver", "hud": { "key": "m.ch07_deed_captive_kings.o.carry", "en": "Help the kings who cannot walk out to the cart in the yard.", "hi": "जो राजा चल नहीं सकते, उन्हें सहारा देकर आँगन की गाड़ी तक लाओ।" }, "target": "npc_x_captive_king", "location": "loc_girivraja_stable_yard", "radius_m": 6, "count": 3, "params": { "carry_slow": true, "cut_to_m": 150 } }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_prison_keys" } ],
       "next": "switch_to_bhanu"
@@ -227,7 +227,7 @@
       ],
       "objectives": [
         { "id": "switch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings.o.switch", "en": "Switch to Bhanu.", "hi": "भानु पर जाओ।" }, "params": { "switch_to": "p_bhanu" } },
-        { "id": "drive_springs", "type": "drive_chariot", "hud": { "key": "m.ch07_deed_captive_kings.o.drive", "en": "Drive the cart of weak kings gently to the healers at the hot springs.", "hi": "कमज़ोर राजाओं की गाड़ी धीरे-धीरे गर्म सोतों पर वैद्यों तक ले चलो।" }, "target": "obj_kings_cart", "location": "loc_hot_springs", "radius_m": 15, "params": { "cargo": "wounded", "count_jolts_in": "cart_jolts", "crowd_in_streets": true } }
+        { "id": "drive_springs", "type": "drive_chariot", "hud": { "key": "m.ch07_deed_captive_kings.o.drive", "en": "Drive the cart of weak kings gently to the healers at the hot springs.", "hi": "कमज़ोर राजाओं की गाड़ी धीरे-धीरे गर्म सोतों पर वैद्यों तक ले चलो।" }, "target": "obj_kings_cart", "location": "loc_hot_springs", "radius_m": 15, "params": { "cargo": "wounded", "count_jolts_in": "cart_jolts", "crowd_in_streets": true, "cut_to_m": 300 } }
       ],
       "next": "freedom"
     },
