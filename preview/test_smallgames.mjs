@@ -2,7 +2,7 @@
 //   places   won and lost, on a small phone and a desktop, in English and Hindi: one result, the score the wins, a miss for
 //            every lost round, all of it on the screen, buttons big enough for a finger and clear of the pause button, no
 //            English and no raw ids in Hindi, and not too long
-//   fair     a player whose hand is 0.1 to 0.25 s late: at difficulty 1 most win the first time; a slow phone is no harder
+//   fair     a player who sees the right thing but whose hand is up to 0.1 to 0.25 s late: at difficulty 1 most win the first time; a slow phone is no harder
 //   scene    a real mission: the window waits for the opening talk, hides (its clock stands) when a talk begins, a passer-by's
 //            line does not stop it, and no other button than Pause is on the screen while it is up ("Say it back" too);
 //            two of one stage come one after the other, none over a race, and one about a thing opens beside it
@@ -56,8 +56,9 @@ if (PARTS.includes('places')) {
   const page = await open(''); check(`the missions have ${list.length} small games`, list.length > 55, true); const kinds = {}; let longest = 0;
   for (const [size, w, h] of [['phone', 640, 360], ['desktop', 1280, 720]]) for (const lang of ['en', 'hi']) {
     await page.setViewportSize({ width: w, height: h });
-    for (const [i, L] of list.entries()) for (const lose of [false, true]) {
-      const r = await play(page, { L, lang, bad: lose, look: true, seed: 11 + i }), tag = `${size} ${lang} ${L.m}/${L.id} ${lose ? 'lost' : 'won'}`, all = r.texts.join(' '), one = r.results[0] || {}, every = L.params.win_needed === false;
+    const all8 = list.flatMap((L, i) => [false, true].map((lose) => ({ L, lang, bad: lose, look: true, seed: 11 + i }))), R = []; for (let i = 0; i < all8.length; i += 12) R.push(...await plays(page, all8.slice(i, i + 12)));
+    for (const [i, { L, bad: lose }] of all8.entries()) {
+      const r = R[i], tag = `${size} ${lang} ${L.m}/${L.id} ${lose ? 'lost' : 'won'}`, all = r.texts.join(' '), one = r.results[0] || {}, every = L.params.win_needed === false;
       check(`${tag}: opens and ends by itself`, !r.err && !r.stuck && !r.left && r.kind === 'small', { err: r.err, stuck: r.stuck, left: r.left, kind: r.kind });
       check(`${tag}: one result, the right one`, r.results.length === 1 && one.success === (!lose || every) && one.objectiveId === L.id && one.minigame === L.k, r.results);
       check(`${tag}: the score is the wins, a miss for every lost round`, lose ? one.score === 0 && r.misses === (every ? r.rounds : r.rounds - r.need + 1) : one.score === (every ? r.rounds : r.need) && r.misses === 0, { ...one, misses: r.misses, rounds: r.rounds, need: r.need });

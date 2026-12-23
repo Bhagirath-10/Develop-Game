@@ -2,14 +2,14 @@
 // in English and Hindi.  No build words ("preview minigame") and no raw ids ("recite message") on screen.
 export const MG_WORDS = {
   en: {
-    recite_message: 'Say it back', wheel_fitting: 'Fit the wheel', tracking: 'Read the tracks', wrestling: 'Wrestle', archery: 'Shoot',
+    recite_message: 'Say it back', wheel_fitting: 'Fit the wheel', lift_heavy: 'Lift the wheel out', tracking: 'Read the tracks', wrestling: 'Wrestle', archery: 'Shoot',
     dice: 'Throw the dice', chariot_race: 'Drive', forge: 'Strike the iron', other: 'Get it right',
     learn: 'Listen well', learned: 'I know it',
     round: 'Round {n} / {of}',
     race_go: 'Go! Follow the marks', race_go_laps: 'Go! {n} laps', race_lap: 'Lap {n} / {of}',
   },
   hi: {
-    recite_message: 'दोहराएँ', wheel_fitting: 'पहिया बिठाएँ', tracking: 'पदचिह्न पढ़ें', wrestling: 'कुश्ती', archery: 'निशाना लगाएँ',
+    recite_message: 'दोहराएँ', wheel_fitting: 'पहिया बिठाएँ', lift_heavy: 'पहिया निकालें', tracking: 'पदचिह्न पढ़ें', wrestling: 'कुश्ती', archery: 'निशाना लगाएँ',
     dice: 'पासा फेंकें', chariot_race: 'रथ हाँकें', forge: 'लोहा पीटें', other: 'ठीक से करें',
     learn: 'ध्यान से सुनें', learned: 'याद है',
     round: 'दौर {n} / {of}',
@@ -157,7 +157,6 @@ export const MG_TITLES = {
   'ch13_prep_check_fords/sound': ['Measure the water', 'गहराई नापें'],
   'ch17_the_owl_and_the_crows/yoke_again': ['Wrap the wheels', 'पहियों पर कपड़ा लपेटें'],
   'ch17_water_for_karna/search': ['Search the field', 'मैदान में खोजें'],
-  'ch05_the_kings_camp/lift_wheel': ['Lift the wheel out', 'पहिया निकालें'],
   'side_act_chariot_race/check': ['Check the pins', 'कीलें जाँचें'],
   'side_act_raivataka_road_race/wheel': ['Lift the wheel', 'पहिया उठाएँ'],
   'side_job_suta_driver/harness': ['Yoke the horses', 'घोड़े जोतें'],
