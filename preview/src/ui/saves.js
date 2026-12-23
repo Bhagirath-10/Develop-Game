@@ -49,6 +49,23 @@ export function writeSlotSync(slot, save, opts = {}) {
     try { const s = { ...save, header: { ...save.header, thumbnail: null } }; localStorage.setItem(pre() + slot, JSON.stringify(s)); return true; } catch { return false; }
   }
 }
+// many slots at once (saves read from a file, saves_safe.js): all of them, or on a full storage none (every slot as it
+// was).  The saves they replace stay as their copies where there is room.
+export function replaceSlots(saves) {
+  const P = pre(), old = new Map();
+  try { for (const slot of Object.keys(saves)) for (const k of [P + slot, P + slot + '.bak']) old.set(k, localStorage.getItem(k)); } catch { return false; }
+  const write = (map) => {
+    for (const k of old.keys()) localStorage.removeItem(k);          // (the room the old ones took)
+    for (const [slot, save] of Object.entries(saves)) localStorage.setItem(P + slot, JSON.stringify(map(save)));
+  };
+  let ok = false;
+  try { write((s) => s); ok = true; } catch {
+    try { write((s) => ({ ...s, header: { ...s.header, thumbnail: null } })); ok = true; } catch { /* not even without the pictures */ }
+  }
+  if (!ok) { try { for (const k of old.keys()) localStorage.removeItem(k); for (const [k, v] of old) if (v !== null) localStorage.setItem(k, v); } catch { /* they fitted before */ } return false; }
+  for (const slot of Object.keys(saves)) { const v = old.get(P + slot); if (v) { try { localStorage.setItem(P + slot + '.bak', v); } catch { break; } } }
+  return true;
+}
 export function deleteSlot(slot) { try { const P = pre(); localStorage.removeItem(P + slot); localStorage.removeItem(P + slot + '.bak'); return true; } catch { return false; } }
 
 // is the body what the checksum says?  (only to find damaged files, C11.5; not anti-cheat)
@@ -66,30 +83,59 @@ export function listSaves(nManual = 16, nAuto = 3) {
 }
 // the suspend save (doc 11 C11.4): written at once when the app goes to the background (resume.js); Continue offers it
 export const SUSPEND = 'suspend';
+// which of two saves is newer: the running number first (a device clock set back made an old save look newer, doc 21
+// M4), then the time; a save from before the numbers has none and is older than any that has one
+export function newer(a, b) {
+  const sa = a && a.header ? a.header.seq ?? -1 : -2, sb = b && b.header ? b.header.seq ?? -1 : -2;
+  if (sa !== sb) return sa > sb;
+  return String((a && a.header && a.header.saved_at) || '') > String((b && b.header && b.header.saved_at) || '');
+}
 export function latestSave(nManual = 16, nAuto = 3) {
   let best = null;
-  for (const s of [...listSaves(nManual, nAuto), { slot: SUSPEND, kind: 'suspend', save: readSlot(SUSPEND) }]) if (s.save && s.save.header && (!best || s.save.header.saved_at > best.save.header.saved_at)) best = s;
+  for (const s of [...listSaves(nManual, nAuto), { slot: SUSPEND, kind: 'suspend', save: readSlot(SUSPEND) }]) if (s.save && s.save.header && (!best || newer(s.save, best.save))) best = s;
   return best;
 }
 // the autosave slot to write next: an empty one, else the oldest
 export function nextAutoSlot(nAuto = 3) {
   let pick = null;
   for (const slot of autoSlots(nAuto)) {
-    const s = readSlot(slot); if (!s) return slot;
-    if (!pick || s.header.saved_at < pick.at) pick = { slot, at: s.header.saved_at };
+    const s = readSlot(slot); if (!s || !s.header) return slot;
+    if (!pick || newer(pick.save, s)) pick = { slot, save: s };
   }
   return pick.slot;
+}
+// the running number of the next save (kept per player, and never below the highest one there is)
+export function nextSeq() {
+  let n = 0;
+  try { n = Number(localStorage.getItem(pre() + 'seq')) || 0; } catch { /* no storage */ }
+  for (const s of [...listSaves(), { save: readSlot(SUSPEND) }]) if (s.save && s.save.header && s.save.header.seq > n) n = s.save.header.seq;
+  n += 1;
+  try { localStorage.setItem(pre() + 'seq', String(n)); } catch { /* full: the number is still right next time (from the saves) */ }
+  return n;
+}
+// a save of an older format brought up to this one, step by step (doc 21 M8); null for a newer format this game cannot
+// read (a save made by a later version of the app)
+export const MIGRATE = {
+  // 0 -> 1: the first saves had no format_version; nothing else changed
+  0: (s) => ({ ...s, format_version: 1 }),
+};
+export function migrate(save) {
+  if (!save || save.format !== FORMAT) return null;
+  let v = save.format_version ?? 0, s = save;
+  if (v > FORMAT_VERSION) return null;
+  while (v < FORMAT_VERSION) { const step = MIGRATE[v]; if (!step) return null; s = step(s); v = s.format_version ?? v + 1; }
+  return s;
 }
 
 export async function makeSave(slot, kind, header, body) {
   return { format: FORMAT, format_version: FORMAT_VERSION, game_version: GAME_VERSION,
-    header: { slot, kind, saved_at: new Date().toISOString(), platform: 'web', ...header }, checksum: await digest(canonical(body)), body };
+    header: { slot, kind, saved_at: new Date().toISOString(), platform: 'web', ...header, seq: nextSeq() }, checksum: await digest(canonical(body)), body };
 }
 
 // the same at once, for the suspend save: no wait for a hash (FNV-1a, which verify() reads too)
 export function makeSaveSync(slot, kind, header, body) {
   return { format: FORMAT, format_version: FORMAT_VERSION, game_version: GAME_VERSION,
-    header: { slot, kind, saved_at: new Date().toISOString(), platform: 'web', ...header }, checksum: fnv1a(canonical(body)), body };
+    header: { slot, kind, saved_at: new Date().toISOString(), platform: 'web', ...header, seq: nextSeq() }, checksum: fnv1a(canonical(body)), body };
 }
 
 // JSON copies of the mission runner's checkpoint (Maps and Sets of mission.js MissionCtx.takeCheckpoint) and back
