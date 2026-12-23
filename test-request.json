@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch12_the_festival_of_br",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch12_the_festival_of_brahma,ch12_the_northern_raid,ch13_deed_envoys_road_scout,ch13_prep_fresh_horses,ch13_sanjayas_embassy_p,ch14_the_healers_for_the_grandsire,ch15_karna_takes_the_field,ch16_the_road_of_the_women,ch16_the_search_at_the_lake_p,ch17_deed_night_raid,ch17_deed_night_raid_scout"
+   }
+  }
+ ]
+}
