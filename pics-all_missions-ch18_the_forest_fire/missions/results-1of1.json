@@ -1,0 +1,86 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T22:48:18.616Z",
+ "seconds": 382,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch18_the_forest_fire",
+   "kind": "story",
+   "chapter": 18,
+   "title": "The Forest Fire",
+   "stages": 6,
+   "status": "softlock",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch18_the_forest_fire_1_start.jpg",
+     "note": "started (start blip (E)), stage leaving"
+    },
+    {
+     "file": "shots/ch18_the_forest_fire_4_end.jpg",
+     "note": "softlock: stage leaving - crowd: walking to npc_a_townsman"
+    }
+   ],
+   "load_s": 23,
+   "stage": "leaving",
+   "stages_reached": [
+    "leaving"
+   ],
+   "objectives": [
+    {
+     "id": "hear",
+     "type": "watch_cutscene",
+     "state": "done",
+     "optional": false
+    },
+    {
+     "id": "lead",
+     "type": "escort",
+     "state": "done",
+     "optional": false
+    },
+    {
+     "id": "crowd",
+     "type": "talk_to",
+     "state": "active",
+     "optional": false
+    }
+   ],
+   "why": "crowd: walking to npc_a_townsman",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": null,
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_townsman": "not built: stand-in body b_merchant"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch18_the_old_kings_gifts.done = true"
+   ],
+   "sim_s": 1054,
+   "teleports": 1,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch18_the_forest_fire",
+    "[mission ch18_the_forest_fire] set_weather: the preview has one weather",
+    "place loc_hastina_royal_road: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "road of lead cut: 357 m, on to loc_hastinapura_west_gate from 183 m",
+    "autopilot: jump refused, lead 13 m to go: no way to 8.70,9.52 (8.6983,9.5155: ends 10 m short)",
+    "autopilot: no progress for 900 s: crowd: walking to npc_a_townsman"
+   ],
+   "seconds": 382
+  }
+ ]
+}
