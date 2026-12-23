@@ -153,7 +153,7 @@
           "type": "defend",
           "hud": { "key": "m.ch08_the_nishada_king.o.keep_drivers", "en": "Keep the bound drivers alive.", "hi": "बँधे गाड़ीवानों को जीवित रखो।" },
           "target": "bound_drivers",
-          "params": { "seconds": 60 }
+          "params": { "seconds": 60, "until_objective": "storm_gully" }
         }
       ],
       "fail": [

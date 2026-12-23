@@ -144,7 +144,7 @@
           "type": "defend",
           "hud": { "key": "m.ch07_the_freed_kings.o.guard_king", "en": "Keep them from the old king.", "hi": "उन्हें बूढ़े राजा से दूर रखो।" },
           "target": "npc_x_captive_king",
-          "params": { "seconds": 45 }
+          "params": { "seconds": 45, "until_objective": "stop_loyalists" }
         }
       ],
       "fail": [

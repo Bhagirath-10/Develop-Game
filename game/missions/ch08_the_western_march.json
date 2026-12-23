@@ -349,7 +349,7 @@
           "type": "defend",
           "hud": { "key": "m.ch08_the_western_march.o.keep_elder", "en": "Keep the elder safe.", "hi": "बुज़ुर्ग को सुरक्षित रखो।" },
           "target": "npc_x_abhira_elder",
-          "params": { "seconds": 40 }
+          "params": { "seconds": 40, "until_objective": "stop_hotheads" }
         }
       ],
       "fail": [
