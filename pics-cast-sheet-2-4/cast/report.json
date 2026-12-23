@@ -1,0 +1,131 @@
+{
+ "started": "2026-12-23T22:05:32.356Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "adhiratha, b_archer, b_brahmin, b_girl, b_guard_palace, b_merchant: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "b_old_woman, b_padati_old, b_townsman_1, b_townswoman_1, b_widow, bhagadatta: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "chitrangada, dhrishtadyumna, drona, duryodhana, ghatotkacha, jayadratha: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "kichaka, krishna, nakula, o_ashvajit, o_dridha, o_krita: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "o_sharada, o_sumukha, o_w_gambler, o_w_physician, p_vasanti, rukmini: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "satyajit, shatanika, shveta, town_chowki_veeru, town_sweeper_kamla, ulupi: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "vidura, vyasa: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/front_2_01.png",
+   "note": "adhiratha, b_archer, b_brahmin, b_girl, b_guard_palace, b_merchant"
+  },
+  {
+   "file": "out/cast/behind_2_01.png",
+   "note": "adhiratha, b_archer, b_brahmin, b_girl, b_guard_palace, b_merchant"
+  },
+  {
+   "file": "out/cast/seated_2_01.png",
+   "note": "adhiratha, b_archer, b_brahmin, b_girl, b_guard_palace, b_merchant"
+  },
+  {
+   "file": "out/cast/front_2_02.png",
+   "note": "b_old_woman, b_padati_old, b_townsman_1, b_townswoman_1, b_widow, bhagadatta"
+  },
+  {
+   "file": "out/cast/behind_2_02.png",
+   "note": "b_old_woman, b_padati_old, b_townsman_1, b_townswoman_1, b_widow, bhagadatta"
+  },
+  {
+   "file": "out/cast/seated_2_02.png",
+   "note": "b_old_woman, b_padati_old, b_townsman_1, b_townswoman_1, b_widow, bhagadatta"
+  },
+  {
+   "file": "out/cast/front_2_03.png",
+   "note": "chitrangada, dhrishtadyumna, drona, duryodhana, ghatotkacha, jayadratha"
+  },
+  {
+   "file": "out/cast/behind_2_03.png",
+   "note": "chitrangada, dhrishtadyumna, drona, duryodhana, ghatotkacha, jayadratha"
+  },
+  {
+   "file": "out/cast/seated_2_03.png",
+   "note": "chitrangada, dhrishtadyumna, drona, duryodhana, ghatotkacha, jayadratha"
+  },
+  {
+   "file": "out/cast/front_2_04.png",
+   "note": "kichaka, krishna, nakula, o_ashvajit, o_dridha, o_krita"
+  },
+  {
+   "file": "out/cast/behind_2_04.png",
+   "note": "kichaka, krishna, nakula, o_ashvajit, o_dridha, o_krita"
+  },
+  {
+   "file": "out/cast/seated_2_04.png",
+   "note": "kichaka, krishna, nakula, o_ashvajit, o_dridha, o_krita"
+  },
+  {
+   "file": "out/cast/front_2_05.png",
+   "note": "o_sharada, o_sumukha, o_w_gambler, o_w_physician, p_vasanti, rukmini"
+  },
+  {
+   "file": "out/cast/behind_2_05.png",
+   "note": "o_sharada, o_sumukha, o_w_gambler, o_w_physician, p_vasanti, rukmini"
+  },
+  {
+   "file": "out/cast/seated_2_05.png",
+   "note": "o_sharada, o_sumukha, o_w_gambler, o_w_physician, p_vasanti, rukmini"
+  },
+  {
+   "file": "out/cast/front_2_06.png",
+   "note": "satyajit, shatanika, shveta, town_chowki_veeru, town_sweeper_kamla, ulupi"
+  },
+  {
+   "file": "out/cast/behind_2_06.png",
+   "note": "satyajit, shatanika, shveta, town_chowki_veeru, town_sweeper_kamla, ulupi"
+  },
+  {
+   "file": "out/cast/seated_2_06.png",
+   "note": "satyajit, shatanika, shveta, town_chowki_veeru, town_sweeper_kamla, ulupi"
+  },
+  {
+   "file": "out/cast/front_2_07.png",
+   "note": "vidura, vyasa"
+  },
+  {
+   "file": "out/cast/behind_2_07.png",
+   "note": "vidura, vyasa"
+  },
+  {
+   "file": "out/cast/seated_2_07.png",
+   "note": "vidura, vyasa"
+  }
+ ]
+}
