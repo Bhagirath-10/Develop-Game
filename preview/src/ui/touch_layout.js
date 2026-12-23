@@ -120,10 +120,13 @@ export function placeSet(G, set, names) {
 export function geometry(o) {
   const { W, H, sa, hud = 1, ts = 1, touch = true, compass = false } = o;
   const M = touch ? 12 : 10, ML = M + sa.l, MR = M + sa.r, MT = M + sa.t, MB = M + sa.b;
-  const bt = Math.max(44, Math.round(46 * Math.min(ts, 1.25)));
-  const pause = Math.max(44, Math.round(44 * ts));
+  // (a thumb wants 48 px and 8 px between; they were 46 and 6, the pause button 44)
+  const bt = Math.max(48, Math.round(48 * Math.min(ts, 1.25)));
+  const pause = Math.max(48, Math.round(48 * ts));
   const rowH = touch ? Math.max(bt, pause) : Math.round(44 * hud);
-  const u = Math.min(1.12, Math.max(1, H / 400)) * Math.min(Math.max(ts, 0.75), 1.25);
+  // (upright, big buttons: no wider than the room beside the stick)
+  const beside = H > W ? (W - MR - Math.max(W * 0.15, ML + STICK_R + 6) - STICK_R - GAP) / (SLOT.X[0] + SLOT.X[2] / 2) : 9;
+  const u = Math.min(Math.min(1.12, Math.max(1, H / 400)) * Math.min(Math.max(ts, 0.75), 1.25), beside);
   // the radar grows with the HUD size, but on a touch screen its column (the radar, the bars, the watch: R + 60 px) ends
   // over the cluster's top slot, so a big HUD on a short phone does not push the buttons onto each other
   const room = H - sa.b - CLUSTER_TOP * u - GAP - 60 - (M + sa.t);
@@ -132,7 +135,7 @@ export function geometry(o) {
   // the top column (objective, hints, the new-mission card) between the sides: on a touch screen also clear of the
   // context button's column (on a 640 px phone the card under the objective came down onto it)
   const side = Math.max(Math.max(R, feedW) + M + 8, touch ? Math.round((SLOT.X[0] + SLOT.X[2] / 2) * u) + GAP : 0) + Math.max(sa.l, sa.r);
-  const stL = touch ? ML + pause + 6 + bt + 6 : ML;
+  const stL = touch ? ML + pause + GAP + bt + GAP : ML;
   const railR = compass ? W - MR : W - MR - R - 8;
   const barsT = compass ? MT + rowH + 6 : MT + R + 6;
   const rcolB = barsT + 6 * hud + 14;
@@ -140,4 +143,14 @@ export function geometry(o) {
   const stick = { x: Math.max(W * 0.15, ML + STICK_R + 6), y: Math.min(H * 0.72, H - MB - STICK_R) };
   const keep = [{ l: 0, t: 0, r: W, b: MT + rowH + 4 }, { l: W - MR - R - 6, t: 0, r: W, b: barsT + 54 }, { l: 0, t: 0, r: ML + feedW + 6, b: MT + rowH + 8 + 96 }];
   return { W, H, M, ML, MR, MT, MB, sa, R, bt, pause, rowH, u, feedW, side, stL, railR, barsT, rcolB, topT, stick, keep };
+}
+// the small buttons left of the radar, right to left, each at its own place: name -> [x, y, column].  On a phone held
+// upright the row is too short and they lay on the pause and the weapon button: those stand in a column at the left
+// edge then, between the feed and the stick
+export function railPlaces(G, slots) {
+  const out = {}, step = G.bt + GAP, x = (i) => G.railR - (slots.length - 1 - i) * step - G.bt / 2;
+  const over = G.H > G.W ? slots.filter((n, i) => x(i) - G.bt / 2 < G.stL).length : 0;
+  const top = Math.max(G.MT + G.rowH + GAP, Math.min(G.MT + G.rowH + 112, G.stick.y - STICK_R - GAP - over * step));
+  slots.forEach((n, i) => { out[n] = i < over ? [G.ML + G.bt / 2, top + (over - 1 - i) * step + G.bt / 2, true] : [x(i), G.MT + G.rowH / 2, false]; });
+  return out;
 }

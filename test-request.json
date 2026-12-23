@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-7-800-60-gifts_for_the",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "7",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "60",
+    "REVIEW_ONLY": "gifts_for_the_hall"
+   }
+  }
+ ]
+}
