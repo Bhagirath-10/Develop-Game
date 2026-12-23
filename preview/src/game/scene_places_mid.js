@@ -380,6 +380,20 @@ export const SETS_MID = {
 
   // ------------------------------------------------------------------ the banks, the yards and the posts of chapter 4
   // The great banyan of the Kurus (ch04, ch06): where the carts of a long road gather.  A wide crown on many legs, a bench of earth, cloth strips, carts.
+  // The far end of the miner's tunnel (ch04): a hole in a bank of earth, its boards pushed aside, in a small wood;
+  // the way to the Ganga goes out between the trees (east by north).
+  tunnel_wood: {
+    see: 170, keep: 230,
+    make(T) {
+      sub(T, -6.4, -5.4, 0.75, (Q) => { const y = Q.y(0, 0);
+        part(Q.P, new THREE.SphereGeometry(1, 14, 7, 0, 2 * PI, 0, PI / 2).scale(4.2, 1.75, 3), 0x6a5138, 0, y - 0.1, -2.7); part(Q.P, new THREE.SphereGeometry(1, 10, 5, 0, 2 * PI, 0, PI / 2).scale(1.7, 0.8, 1.4), 0x775c40, 4.3, y - 0.05, 0.4);
+        Q.box(0x0c0907, 1.7, 1.35, 0.1, 0, y - 0.05, 0.05); for (const k of [-1, 1]) Q.stick(C.wood, [k * 0.98, y - 0.3, 0.16], [k * 0.9, y + 1.45, 0.16], 0.12, 0.1, 6); Q.stick(C.wood, [-1.3, y + 1.42, 0.16], [1.3, y + 1.46, 0.16], 0.12, 0.11, 6);
+        for (let i = 0; i < 4; i++) Q.box(C.pale, 0.34, 0.06, 1.7, 1.9 + i * 0.4, y + 0.06 + 0.05 * (i % 2), 0.9 + 0.15 * i, 0.3 + 0.2 * i); Q.lamp(-1.7, 0.7, 0.55, 'hand'); Q.thing('basket', -2.5, 0.5, 0, null, 0x775c40); Q.thing('rope', -2.2, 1.4);
+        for (const x of [-3, -1.5, 0, 1.5, 3]) Q.solids.push([x, -2.4, 1.5]); });
+      const at = (a, b) => [0.905 * a + 0.425 * b, -0.425 * a + 0.905 * b]; for (const [a, b, r, h, k] of [[9, -8, 4.2, 8.4, 201], [14, 7.6, 4.6, 9.4, 202], [25, -7.4, 4.4, 8.8, 203], [31, 8.4, 4.2, 9, 204], [-9, 6.5, 4.8, 9.8, 205], [-13, -10, 4.4, 9, 206]]) tree(T, ...at(a, b), r, h, k);
+      for (const [a, b, k] of [[7, 5.4, 0.4], [19, -5.6, 2.1]]) T.thing('logs', ...at(a, b), k);
+    }, open: () => true,
+  },
   great_banyan: {
     see: 190, keep: 250, crowd: { bodies: 4, tris: 420 },
     make(T) {
