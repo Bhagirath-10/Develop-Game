@@ -493,18 +493,19 @@ export class Tactics {
         // he steers at the hero's side as he comes (Hard follows him more), past him, then on
         T.warn = 'charge'; T.warnK = Math.max(0, 1 - d / 16);
         const aimAt = flat(hero).addScaledVector(V(-dir.z, 0, dir.x), T.side * 0.8);
-        if (!T.passed) T.goal.lerp(aimAt.clone().addScaledVector(dir, 8), Math.min(1, dt * (this.diff === 'hard' ? 2.5 : 1.2)));
+        if (!T.passed) T.goal.lerp(aimAt.clone().addScaledVector(dir, 4.5), Math.min(1, dt * (this.diff === 'hard' ? 2.5 : 1.2)));
         const before = d;
         if (!go(T.goal, D.charge)) { T.state = 'turn'; T.t = 1.2; T.openUntil = now() + 1.2; this.release(n); break; }
         if (!T.passed && d < 1.6) { T.passed = true; this.hitHero(n, T.K.charge, 'charge'); }
         if (!T.passed && before < 3 && flat(n.pos).sub(flat(hero)).dot(dir) > 0) T.passed = true;
-        if (flat(n.pos).distanceTo(T.goal) < 1.2 || T.t <= -6) { T.state = 'turn'; T.t = 1.8; T.openUntil = now() + 1.8; this.release(n); }
+        if (flat(n.pos).distanceTo(T.goal) < 1.2 || T.t <= -6) { T.state = 'turn'; T.t = 2.2 * D.open; T.openUntil = now() + T.t; this.release(n); }
         break;
       }
       case 'turn': {
         T.warn = 'open';
         const side = V(-dir.z, 0, dir.x).multiplyScalar(T.side);
-        go(flat(n.pos).addScaledVector(side, 3).addScaledVector(dir, 1), 2.4);
+        // (he reins in a few steps past the hero and wheels the horse round, slowly: the moment to cut him down)
+        go(flat(n.pos).addScaledVector(side, 3).addScaledVector(dir, 1), 0.8);
         if (T.t <= 0) { T.state = 'ride'; T.cd = rnd(...D.gap) + 1.5; }
         break;
       }
@@ -513,7 +514,7 @@ export class Tactics {
         // round him at 12 to 16 m, at a canter
         T.side = T.side || (Math.random() < 0.5 ? 1 : -1);
         if (T.cd <= 0 && d > 7 && d < 30 && this.turnFree('riders', n)) {
-          T.state = 'charge'; T.passed = false; T.t = 0; T.goal = flat(hero).addScaledVector(dir, 8); this.counts.charges++; this.log.push('charge ' + n.id); this.hint('t_hint_charge');
+          T.state = 'charge'; T.passed = false; T.t = 0; T.goal = flat(hero).addScaledVector(dir, 4.5); this.counts.charges++; this.log.push('charge ' + n.id); this.hint('t_hint_charge');
           break;
         }
         const ring = flat(hero).add(V(Math.sin(Math.atan2(-dir.x, -dir.z) + T.side * 0.5), 0, Math.cos(Math.atan2(-dir.x, -dir.z) + T.side * 0.5)).multiplyScalar(14));
