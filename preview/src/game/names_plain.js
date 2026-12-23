@@ -168,6 +168,8 @@ export const NAMES_PLAIN = {
   npc_x_old_brahmin: { en: 'Old brahmin', hi: 'बूढ़ा ब्राह्मण' },
   npc_x_old_cook: { en: 'Old cook', hi: 'बूढ़ा रसोइया' },
   npc_x_little_cook: { en: "Cook's boy", hi: 'रसोइए का लड़का' },
+  npc_x_sukha_daughter: { en: 'Daughter of Sukha', hi: 'सुखा की बेटी' },
+  npc_x_sukha_wife: { en: 'Wife of Sukha', hi: 'सुखा की पत्नी' },
   npc_x_young_farmer: { en: 'Young farmer', hi: 'युवा किसान' },
   npc_x_matsya_archer: { en: 'Archer of Matsya', hi: 'मत्स्य का धनुर्धर' },
   npc_x_matsya_guard: { en: 'Guard of Matsya', hi: 'मत्स्य का पहरेदार' },

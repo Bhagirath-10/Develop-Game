@@ -87,7 +87,14 @@
       "id": "take_herd",
       "checkpoint": true,
       "on_enter": [
-        { "do": "show_hint", "text": { "key": "hint.side_job_gopa.herd", "en": "Walk with the herd. If you run, the cows stray.", "hi": "झुंड के साथ चलो। दौड़ोगे तो गायें भटकेंगी।" } },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.side_job_gopa.herd",
+            "en": "Walk with the herd. If you run, the cows stray.",
+            "hi": "झुंड के साथ चलो। दौड़ोगे तो गायें भटकेंगी।"
+          }
+        },
         {
           "do": "spawn_npc",
           "id": "chief",
@@ -121,7 +128,8 @@
           "params": {
             "herd_size": 12,
             "lost_counter": "lost",
-            "stray_chance": 0.1
+            "stray_chance": 0.1,
+            "cut_to_m": 180
           }
         }
       ],
@@ -141,7 +149,11 @@
       "objectives": [
         {
           "id": "strays",
-          "type": "collect", "params": {"late_after_s": 90, "late_flag": "job.gopa.strays_late"},
+          "type": "collect",
+          "params": {
+            "late_after_s": 90,
+            "late_flag": "job.gopa.strays_late"
+          },
           "hud": {
             "key": "m.side_job_gopa.o.strays",
             "en": "Two cows have wandered into the barley. Turn them back before the farmer sees.",
@@ -193,8 +205,8 @@
           "type": "defend",
           "hud": {
             "key": "m.side_job_gopa.o.guard",
-            "en": "Wolves at the edge of the grass! Keep them off the herd. Shout, wave the staff, use a torch.",
-            "hi": "घास के किनारे भेड़िए! उन्हें झुंड से दूर रखो। चिल्लाओ, लाठी घुमाओ, मशाल लो।"
+            "en": "Wolves at the edge of the grass! Stay with the herd.",
+            "hi": "घास के किनारे भेड़िए! झुंड के साथ रहो।"
           },
           "target": "obj_kuru_herd",
           "time_limit_s": 45,
@@ -295,7 +307,8 @@
           "radius_m": 25,
           "params": {
             "herd_size": 12,
-            "lost_counter": "lost"
+            "lost_counter": "lost",
+            "cut_to_m": 200
           }
         },
         {
@@ -522,7 +535,16 @@
         "en": "Turn the strays back within 90 seconds.",
         "hi": "90 सेकंड में भटकी गायों को लौटाओ।"
       },
-      "check": {"type": "not", "of": [{"type": "flag", "flag": "job.gopa.strays_late", "equals": true}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.gopa.strays_late",
+            "equals": true
+          }
+        ]
+      }
     },
     {
       "id": "rustler_fast",
@@ -609,7 +631,11 @@
     }
   ],
   "fail_tips": {
-    "herd_lost": { "key": "m.side_job_gopa.tip.herd_lost", "en": "Walk behind the cows. Do not sprint.", "hi": "गायों के पीछे चलो। तेज़ मत दौड़ो।" },
+    "herd_lost": {
+      "key": "m.side_job_gopa.tip.herd_lost",
+      "en": "Walk behind the cows. Do not sprint.",
+      "hi": "गायों के पीछे चलो। तेज़ मत दौड़ो।"
+    },
     "rustled": {
       "key": "m.side_job_gopa.tip.rustled",
       "en": "Run him down before the barley.",

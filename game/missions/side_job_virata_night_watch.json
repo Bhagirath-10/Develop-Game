@@ -295,7 +295,7 @@
             "hi": "रोटी-चोर को पकड़ो।"
           },
           "target": "npc_x_hungry_boy",
-          "location": "loc_virata_east_gate",
+          "location": "loc_virata_gate_yard",
           "radius_m": 4,
           "params": {
             "catch": true,
@@ -380,7 +380,7 @@
             "hi": "उसे पूर्वी द्वार तक ले चलो।"
           },
           "target": "npc_x_hungry_boy",
-          "location": "loc_virata_east_gate",
+          "location": "loc_virata_gate_yard",
           "radius_m": 9
         }
       ],
@@ -394,7 +394,7 @@
           "id": "mare",
           "npc": "npc_x_palace_mare",
           "model": "horse_bay",
-          "location": "loc_virata_east_gate"
+          "location": "loc_virata_gate_yard"
         }
       ],
       "objectives": [
@@ -489,7 +489,7 @@
         {
           "do": "start_timer",
           "timer": "straw",
-          "seconds": 150
+          "seconds": 165
         },
         {
           "do": "play_dialogue",
@@ -997,7 +997,8 @@
             "hi": "पुआल! पानी, जल्दी! रसोई के घड़े भरे हैं!"
           }
         }
-      ]
+      ],
+      "max_distance_m": 400
     },
     {
       "id": "c_groom",

@@ -174,8 +174,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_mare_that_stays.o.go",
-            "en": "Walk to the mare. Slowly.",
-            "hi": "घोड़ी के पास जाओ। धीरे।"
+            "en": "Walk up to the mare.",
+            "hi": "घोड़ी के पास जाओ।"
           },
           "location": "loc_mare_spot",
           "radius_m": 9

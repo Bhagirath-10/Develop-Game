@@ -299,8 +299,30 @@
           "location": "loc_kshetra_grama"
         },
         {
+          "do": "despawn",
+          "id": "potter"
+        },
+        {
+          "do": "despawn",
+          "id": "child"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "potter_r",
+          "npc": "npc_x_village_potter",
+          "model": "potter",
+          "location": "loc_kshetra_rites"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "child_r",
+          "npc": "npc_x_potter_child",
+          "model": "village_girl",
+          "location": "loc_kshetra_rites_side"
+        },
+        {
           "do": "perform",
-          "id": "child",
+          "id": "child_r",
           "act": "weep",
           "seconds": 8
         }
@@ -318,6 +340,20 @@
           "params": {
             "conversation": "c_rites"
           }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "set_npc_task",
+          "id": "potter_r",
+          "task": "walk_to",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "child_r",
+          "task": "walk_to",
+          "location": "loc_potters_field"
         }
       ],
       "next": [
@@ -426,7 +462,7 @@
         },
         {
           "do": "despawn",
-          "id": "potter"
+          "id": "potter_r"
         },
         {
           "do": "play_dialogue",
@@ -521,6 +557,10 @@
       "id": "sower_child",
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "child_r"
+        },
+        {
           "do": "spawn_prop",
           "id": "furrows",
           "model": "ploughed_furrows",
@@ -564,7 +604,7 @@
         },
         {
           "do": "despawn",
-          "id": "potter"
+          "id": "potter_r"
         }
       ],
       "objectives": [
@@ -953,7 +993,8 @@
             "hi": "उसे फ़र्क़ नहीं पता। उसे बस कोई साथ चलने वाला चाहिए।"
           }
         }
-      ]
+      ],
+      "max_distance_m": 250
     },
     {
       "id": "c_wrestler",
