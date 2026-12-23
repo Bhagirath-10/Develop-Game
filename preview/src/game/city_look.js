@@ -106,7 +106,10 @@ export function runDress(r, look, { up, lo, hd, woman, beard, grey }, rgb) {
 }
 const GREY = [0.2, 0.2, 0.21];
 // what a look wears, in the wardrobe's words
-export function wornOf(look, woman) { return { up: DYES[look.upper], lo: DYES[look.lower], hd: look.head ? DYES[look.head] : null, woman, beard: woman ? 'dark' : look.beard, grey: look.beard === 'grey' || (look.cls === 'old' && woman) }; }
+// a woman under a veil wears a blouse of its cloth, a little darker: her arm moves and the wide veil hangs still, and where
+// the sleeve came through it stood in ragged patches of another colour (doc 20, row 31)
+const upperOf = (look, woman) => (woman && look.head ? DYES[look.head].map((v) => v * 0.82) : DYES[look.upper]);
+export function wornOf(look, woman) { return { up: upperOf(look, woman), lo: DYES[look.lower], hd: look.head ? DYES[look.head] : null, woman, beard: woman ? 'dark' : look.beard, grey: look.beard === 'grey' || (look.cls === 'old' && woman) }; }
 function paintRun(col, r, rgb) {
   const a = Math.min(255, Math.round(rgb[0] * 255)), b = Math.min(255, Math.round(rgb[1] * 255)), e = Math.min(255, Math.round(rgb[2] * 255));
   for (let v = r.v0; v < r.v1; v++) { col.array[v * 3] = a; col.array[v * 3 + 1] = b; col.array[v * 3 + 2] = e; }
@@ -172,7 +175,7 @@ export class Wardrobe {
   // dress him: look = city_rules.js randomLook
   wear(look) {
     const P = this.parts, rig = this.rig; this.look = look; const child = look.cls === 'child', woman = P.cloth.some((e) => /choli|blouse/i.test(e.mn));
-    const up = DYES[look.upper], lo = DYES[look.lower], hd = look.head && DYES[look.head];
+    const up = upperOf(look, woman), lo = DYES[look.lower], hd = look.head && DYES[look.head];
     for (const e of P.cloth) this.dye(e.m, e.base, /choli|blouse/i.test(e.mn) ? up : /sash/i.test(e.mn) ? (woman ? lo : up) : lo, /sash/i.test(e.mn) ? 0.8 : 1);
     for (const e of P.turban) { this.show(e, !!hd && !woman); if (hd) this.dye(e.m, e.base, hd); }
     for (const e of P.wrap) { const on = /veil/i.test(e.mn) ? !!hd : woman || look.shawl; this.show(e, on); this.dye(e.m, e.base, /veil/i.test(e.mn) || (woman && hd) ? hd : up); }
