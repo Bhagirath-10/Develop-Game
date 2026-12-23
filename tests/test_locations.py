@@ -150,7 +150,7 @@ print('note  %d places not used by any mission yet%s' % (len(spare), short(spare
 print('-- places that have to look like what they are')
 KINDS = ('hall', 'camp', 'arena', 'stable', 'shop')
 DRESSED = {'school_of_arms': 'preview/src/school.js', 'kampilya': 'preview/src/land/towns.js: streets, stalls, walls',
-           'levy_camp': 'preview/src/land/towns.js: tents'}
+           'levy_camp': 'preview/src/land/towns.js: tents', 'svayamvara_field': 'preview/src/land/towns.js: stands and ropes'}
 src = open(os.path.join(REPO, 'preview', 'src', 'game', 'scene_places.js'), encoding='utf-8').read()
 mid = open(os.path.join(REPO, 'preview', 'src', 'game', 'scene_places_mid.js'), encoding='utf-8').read()      # chapters 4 to 6
 made = set(re.findall(r'^  ([a-z][a-z0-9_]*): \{', src[src.index('export const SETS'):] + mid[mid.index('export const SETS_MID'):], re.M))
@@ -169,10 +169,10 @@ for f in sorted(glob.glob(os.path.join(REPO, 'game', 'missions', 'ch*.json'))):
         l = byid[i]
         if l['kind'] not in KINDS or list(l['at'].values())[0] in DRESSED: continue
         if any(beside(l, q, 90 if q['kind'] == 'arena' else 30) for q in sets) or any(beside(l, q, 25) for q in put): continue
-        if m['chapter'] <= 3: bare.append('%s in %s' % (i, m['id']))
+        if m['chapter'] <= 6: bare.append('%s in %s' % (i, m['id']))
         else: later.add(i)
-check(not bare, 'chapters 1 to 3: every hall, camp, arena, stable and shop of a mission has something standing at it' + short(bare))
-print('note  chapters 4 to 18: %d such places with nothing of their own in the data (the town or camp round them may do)%s' % (len(later), short(sorted(later))))
+check(not bare, 'chapters 1 to 6: every hall, camp, arena, stable and shop of a mission has something standing at it' + short(bare))
+print('note  chapters 7 to 18: %d such places with nothing of their own in the data (the town or camp round them may do)%s' % (len(later), short(sorted(later))))
 
 # ---------------------------------------------------------------- kingdoms
 print('-- kingdoms.json')

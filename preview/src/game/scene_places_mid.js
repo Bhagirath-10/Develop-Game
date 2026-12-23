@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { well, peepal, datePalm } from '../render/kit.js';
 import { part, SHAPES } from './prop_plain.js';
-import { Maker, C } from './scene_places.js';
+import { Maker, C, hip as hipRoof } from './scene_places.js';
 
 const PI = Math.PI, UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const K = { white: 0xeae2d0, red: 0x9c2f22, ochre: 0xb8862f, blue: 0x2f4a6e, green: 0x4f6b3a, plum: 0x6a3550, brick: 0xa0603e };
@@ -115,6 +115,25 @@ const reeds = (T, pts) => { for (const [i, [x, z]] of pts.entries()) for (let k 
 const boat = (T, x, z, ry, k = 1) => { sub(T, x, z, ry, (Q) => { const y = Math.max(Q.y(0, 0) + 0.05, (T.sea ?? -9) - 0.02) + 0.3; part(Q.P, new THREE.SphereGeometry(1, 14, 6, 0, PI * 2, PI / 2, PI / 2).scale(0.74 * k, 0.55, 3 * k), C.wood, 0, y + 0.1, 0); part(Q.P, new THREE.CircleGeometry(1, 16).rotateX(-PI / 2).scale(0.66 * k, 1, 2.85 * k), C.dark, 0, y - 0.05, 0); part(Q.P, new THREE.TorusGeometry(1, 0.05, 4, 20).rotateX(PI / 2).scale(0.72 * k, 1, 2.96 * k), C.pale, 0, y + 0.1, 0); for (const d of [-1.2, 0, 1.2]) Q.box(C.wood, 1.25 * k, 0.05, 0.26, 0, y + 0.06, d * k); }); };
 // the tent the player raises for the king of Kosala (a thing of the mission): beside the place, not over those who stand there
 SHAPES.kingsTent = (P, x, z) => { const Q = new Maker(() => 0); pavilion(Q, x - 8.8, z - 5.8, 0.9, K.white, K.green, 3.1); P.push(...Q.P); };
+// where the water begins near the place: [how far, the unit vector to it]; null when no water is in reach
+function shore(T, far = 60) {
+  let best = null; if (T.sea === undefined) return null;
+  for (let i = 0; i < 32; i++) { const a = (i / 32) * 2 * PI, dx = Math.sin(a), dz = Math.cos(a); for (let d = 2; d < (best ? best[0] : far); d += 1) if (T.y(dx * d, dz * d) < T.sea + 0.08) { best = [d, dx, dz]; break; } }
+  return best;
+}
+// the bank before a place: Q's +z is the way to the water, Q's (0, 0) its edge; fn(Q) builds there
+const bank = (T, fn, far) => { const e = shore(T, far); if (e) sub(T, e[1] * e[0], e[2] * e[0], Math.atan2(e[1], e[2]), fn); return e; };
+// a short stage of planks on posts out over the water, reeds left and right of it
+function jetty(Q, len = 6, w = 1.8) {
+  const y = Math.max((Q.sea ?? 0) + 0.45, Q.y(0, -1.4) + 0.06); for (let i = 0; i * 0.42 < len; i++) Q.box(i % 3 ? C.wood : C.dark, w, 0.07, 0.38, 0, y, -1.6 + i * 0.42, i % 2 ? 0.02 : -0.02);
+  for (let z = -1.2; z < len - 1.4; z += 2.2) for (const k of [-1, 1]) Q.stick(C.dark, [k * w / 2, y - 1.8, z], [k * w / 2, y + (z > len - 4 ? 0.95 : 0.2), z], 0.1, 0.085, 7);
+  Q.thing('rope', w / 2 - 0.4, len - 2.6, 0, y + 0.07);
+}
+const reedBelt = (Q, from, to, step = 1.8) => { const R = []; for (const k of [-1, 1]) for (let a = from; a < to; a += step) for (let z = -5; z < 9; z += 0.8) if (Q.y(k * a, z) < (Q.sea ?? -1) + 0.1) { R.push([k * a, z - 0.4], [k * (a + 0.8), z + 0.9], [k * (a + 0.3), z + 2]); break; } reeds(Q, R); };
+// a rack of poles with a net hung to dry
+const netRack = (T, x, z, ry = 0, w = 4) => sub(T, x, z, ry, (Q) => { const y = Q.y(0, 0); for (const k of [-w / 2, 0, w / 2]) { Q.stick(C.wood, [k, y - 0.2, 0], [k, y + 1.9, 0], 0.05, 0.04, 6); Q.solids.push([k, 0, 0.2]); } Q.stick(C.wood, [-w / 2 - 0.2, y + 1.85, 0], [w / 2 + 0.2, y + 1.85, 0], 0.035, 0.035, 5);
+  for (let i = 0; i <= w * 3; i++) { const a = -w / 2 + i / 3; Q.stick(C.straw, [a, y + 1.85, 0.03], [a + 0.12, y + 0.45 + 0.15 * Math.sin(i * 0.9), 0.1], 0.011, 0.011, 3); } for (let k = 0; k < 5; k++) Q.stick(C.straw, [-w / 2, y + 0.55 + k * 0.28, 0.07], [w / 2, y + 0.55 + k * 0.28, 0.07], 0.011, 0.011, 3); });
+
 const only = (...ids) => (g) => (g.runner && g.runner.state !== 'idle' && g.def && ids.includes(g.def.id) ? 'on' : null);
 const day = (h) => h >= 6 && h < 19;
 
@@ -317,5 +336,97 @@ export const SETS_MID = {
       T.lay(0x6e5236, 44, 3.4, 0, -9, 0, 0.03); T.thing('weapons', 11.4, 2.2, 0.4); T.thing('bundle', -9.4, 4.2, 0.4);
     },
     people(T) { for (const [x, z, tx, tz, k] of [[-7, -3.4, 0, -40, 'afraid'], [-9.6, -3.2, -9, -40, 'point'], [7.4, -3.2, 5, -40, 'point'], [9, -2.6, 9, -40, 'sweep'], [-10.4, 1.2, 0, -10, 'carry_pot'], [12.6, 2.6, 15, 0, 'carry'], [-6.2, 12.6, 0, -40, 'embrace'], [7.4, 13.2, 0, -40, 'cower']]) T.watch(x, z, tx, tz, k); },
+  },
+
+  // ------------------------------------------------------------------ Hastinapura
+  // The assembly hall of the Kurus (ch04, ch05, ch06 and later): rows of painted pillars under a high roof, open to the south and the
+  // sides, the blind king's seat on its steps under a canopy at the north end, mats and cushions of the elders on both hands, the
+  // attendants.  Told: the hall, the king's seat, the elders in it, the gate with a thousand pillars is a later hall (ch10); the look is ours.
+  court_hall: {
+    see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 },
+    make(T) {
+      const H = 5.4, X = [-10.5, -6.6, 6.6, 10.5], Z = [-14.5, -9.6, -4.7, 0.2, 5.1, 10];
+      T.lay(0xa86a48, 23.4, 27, 0, -2.3, 0, 0.02, 1.7); T.lay(C.red, 3.6, 21.5, 0, 0.4, 0, 0.035, 1.7); for (const k of [-1, 1]) T.lay(C.gold, 0.16, 21.5, k * 1.8, 0.4, 0, 0.045, 1.7);
+      for (const z of Z) for (const x of X) T.pillar(x, z, H, 0.24); for (const z of Z) T.box('timber', 22.4, 0.34, 0.34, 0, H - 0.06, z); for (const x of X) T.box('timber', 0.28, 0.28, 25.6, x, H + 0.28, -2.25);
+      T.bins.add('thatch', hipRoof(25, 29, 4.2), new THREE.Matrix4().makeTranslation(0, H + 0.62, -2.25), { scale: [1, 1] }, (x, y, z, c) => { const t = Math.min(1, Math.max(0, (y - H) / 4.4)), k = 0.78 + 0.3 * t; c.setRGB(k, k * 0.99, k * 0.97); });
+      T.wall(-10.8, -15.2, 10.8, -15.2, 4.8); for (const [x, c] of [[-8.4, C.red], [-4.6, C.blue], [4.6, C.blue], [8.4, C.red]]) { T.hang(c, 2.8, 3, x, 4.4, -14.9); T.hang(C.gold, 2.8, 0.24, x, 1.5, -14.88); }
+      // the king's seat: three steps, a broad throne with lion feet of wood and gold, a canopy on four poles, two fans
+      { const z = -11.6, y = T.y(0, z); for (const [w, d, h] of [[7, 5.4, 0], [5.6, 4.2, 0.22], [4.2, 3, 0.44]]) T.box(h ? C.red : 'stone', w, 0.24, d, 0, y + h, z); T.box(C.gold, 2.4, 0.14, 1.3, 0, y + 1.12, z - 0.2); T.box(C.red, 2.2, 0.16, 1.1, 0, y + 1.25, z - 0.2); T.box(C.gold, 2.4, 1.5, 0.14, 0, y + 1.25, z - 0.85); T.box(C.red, 2, 1.2, 0.05, 0, y + 1.38, z - 0.76);
+        for (const a of [-1, 1]) for (const b of [0, 1]) part(T.P, new THREE.CylinderGeometry(0.1, 0.15, 0.5, 7), C.gold, a * 1.05, y + 0.9, z + 0.35 - b * 1.1); for (const a of [-1, 1]) { part(T.P, new THREE.SphereGeometry(0.16, 8, 6), C.gold, a * 1.2, y + 2.85, z - 0.85); for (const b of [-1, 1]) T.stick(C.gold, [a * 1.95, y + 0.6, z + b * 1.35], [a * 1.95, y + 4.1, z + b * 1.35], 0.055, 0.05, 7); }
+        T.box(C.red, 4.4, 0.12, 3.2, 0, y + 4.1, z); for (const b of [-1, 1]) T.hang(C.gold, 4.4, 0.42, 0, y + 4.12, z + b * 1.6, 0, 8); for (let r = -3.2; r <= 3.2; r += 1.1) T.solids.push([r, z + 1.6, 0.8], [r, z - 1.4, 0.8]); T.solids.push([-3, z, 0.8], [3, z, 0.8]); }
+      for (const k of [-1, 1]) { T.lay(C.blue, 2.4, 13, k * 8.5, -3.4, 0, 0.035, 1.7); T.lay(C.gold, 0.14, 13, k * 7.3, -3.4, 0, 0.045, 1.7); for (let i = 0; i < 5; i++) part(T.P, new THREE.CapsuleGeometry(0.19, 0.9, 3, 8), i % 2 ? C.ochre : C.red, k * 9.4, T.y(k * 9.4, -8.6 + i * 2.6) + 0.2, -8.6 + i * 2.6, PI / 2, 0, 0); for (const z of [-7.2, 2.6, 7.6]) T.lamp(k * 5.6, z, 1.5, 'hand'); T.lamp(k * 4.2, -9.2, 1.8); T.flag(k * 12.6, 13, 7.6, k < 0 ? C.red : C.gold, 2.2); }
+      T.thing('chest', -9.6, 4.6, 1.4); T.thing('jar', 9.4, 5.2); T.thing('jar', 9.9, 5.6, 0, null, C.gold); T.box('stone', 8, 0.16, 0.9, 0, T.y(0, 11.4) - 0.06, 11.6);
+    },
+    people(T) {
+      for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch(k * 8.6, -8.4 + i * 2.6, 0, -3 + i * 0.4, 'sit');
+      for (const [x, z] of [[-3.2, -13.6], [3.2, -13.6], [-9.2, 9], [9.2, 9]]) T.watch(x, z, x < 0 ? x + 1 : x - 1, z + 6, 'attend');
+    }, open: (h) => h >= 6.5 && h < 21,
+  },
+
+  // ------------------------------------------------------------------ the banks, the yards and the posts of chapter 4
+  // Where Vidura's boatman waits (ch04): a hidden landing: a short stage, reeds, one boat, his hut and a covered lamp.
+  boat_landing: {
+    see: 130, keep: 190,
+    make(T) {
+      const e = bank(T, (Q) => { jetty(Q, 6.5); reedBelt(Q, 4, 26); boat(Q, 2.7, 3.2, 0.1, 0.9); Q.lamp(-1.6, -2.6, 1.3); Q.thing('rope', 1.8, -2.4); Q.thing('basket', -2.4, -3.6); }); const a = e ? Math.atan2(e[1], e[2]) : 0;
+      sub(T, 0, 0, a, (Q) => { Q.hut(-8.4, -4.6, 1.9, 1.2); netRack(Q, 8.6, -3.4, 0.5); Q.thing('logs', 7.8, 1, 0.4); Q.thing('jar', -6, -3.4); Q.thing('jar', -6.5, -2.8); Q.thing('bench', -5.6, -5.4, 0.8); tree(Q, -11, 2.4, 4.4, 8.6, 61); tree(Q, 12.4, -8, 4.8, 9.2, 62); });
+    },
+  },
+  // The fishers' bank by the reed bed of the Hindon (ch04).
+  fisher_bank: {
+    see: 130, keep: 190, crowd: { bodies: 3, tris: 420 },
+    make(T) {
+      const e = bank(T, (Q) => { reedBelt(Q, 3, 30, 1.5); boat(Q, -2.2, 2.4, 0.5, 0.8); for (const k of [-3.6, 3.2]) Q.stick(C.dark, [k, Q.y(k, -0.6) - 0.4, -0.6], [k, Q.y(k, -0.6) + 1.1, -0.6], 0.09, 0.08, 7); }); const a = e ? Math.atan2(e[1], e[2]) : 0;
+      sub(T, 0, 0, a, (Q) => { Q.hut(-9, -5, 1.9, 1.1); Q.hut(-12.6, -1.2, 1.6, 1.5); netRack(Q, 7.6, -4, 0.35, 5); netRack(Q, 11.6, 0.6, 1.2); Q.thing('basket', -6.4, -3.6, 0, null, 0x9aa8ae); Q.thing('basket', -5.8, -4.2); Q.thing('jar', -7, -2.6); Q.fire(-6.2, -0.6, 0.4); Q.thing('rope', 5.4, -2.6); tree(Q, -4, -12, 4.6, 9, 63); });
+    },
+    people(T) { const e = shore(T); sub(T, 0, 0, e ? Math.atan2(e[1], e[2]) : 0, (Q) => { for (const [x, z, tx, tz, k] of [[-7.4, -0.4, -6.2, -0.6, 'sit'], [7.4, -3.2, 7.6, -4, 'tend'], [10.8, 0.8, 11.6, 0.6, 'tend']]) Q.watch(x, z, tx, tz, k); }); }, open: day,
+  },
+  // The builders' yard behind the house of lac (ch04): bricks, beams, jars of lac, the masons' shed, tools.
+  builders_yard: {
+    see: 120, keep: 170,
+    make(T) {
+      T.shed(0, -9.6, 7, 3.6, 0, { h: 2.5 }); T.shed(-11.4, 1.6, 5, 3.2, PI / 2, { h: 2.4 }); for (const [x, z, n] of [[8.6, -6.6, 4], [10.8, 0.4, 3], [-8.6, -7.4, 3]]) { for (let r = 0; r < n; r++) for (let i = 0; i < 5 - r; i++) for (const k of [0, 1]) T.box(r % 2 ? K.brick : 0xb06a46, 0.62, 0.26, 0.42, x + (i - (4 - r) / 2) * 0.68, T.y(x, z) + r * 0.27, z + k * 0.48); T.solids.push([x - 1, z, 0.8], [x + 1, z, 0.8]); }
+      T.thing('logs', 7.4, 5.6, 0.2); T.thing('logs', 8.6, 7.2, 0.35); T.thing('planks', -7.4, 6.2, 0.3); T.thing('planks', -2.6, -7.8, 0.05); for (let i = 0; i < 5; i++) bigJar(T, -10.6 + 0.3 * (i % 2), -0.4 + i * 1.0, C.red, 0.9); T.thing('heap', 4.6, -7.6); T.thing('basket', 3, -7.2); T.thing('basket', 2.2, -7.6); T.chariot(12.4, 5, 0.7, true); T.lamp(-3.4, -7.4, 1.5);
+      for (const k of [-1, 1]) T.stick('timber', [k * 1.4 + 4, T.y(4, 9) - 0.2, 9], [4 + k * 0.1, T.y(4, 9) + 3.6, 9], 0.08, 0.07, 7); T.stick(C.straw, [4, T.y(4, 9) + 3.5, 9], [4, T.y(4, 9) + 1.1, 9], 0.02, 0.02, 4); T.box('timber', 0.9, 0.5, 0.4, 4, T.y(4, 9) + 0.6, 9); T.solids.push([4, 9, 1.2]);
+    },
+  },
+  // The post of Purochana's guards (ch04): a hut, a rack of spears, benches at the fire, a heap of wood, a flag.
+  guard_post: {
+    see: 120, keep: 170,
+    make(T) {
+      T.shed(0, -8.6, 5.6, 3.4, 0, { h: 2.4, walls: true }); T.thing('weapons', -4.8, -6.8, 0.3); T.arms(5.4, -7.6, 0, 5); T.thing('bench', -3.4, 2.6, 0.7); T.thing('bench', 3.6, 2.2, -0.8); T.thing('logs', 6.6, -4.6, 1.2); T.thing('jar', -3.6, -6.2); T.thing('jar', -4.2, -5.8); T.flag(7.4, -9.4, 6, C.red, 1.9); T.lamp(3.4, -6.4, 1.6); ridge(T, -9.4, -5.2, 0.7, 0xcbb894, C.red); T.beast('horse', 10.2, -5.4, -0.6, 1); T.box('timber', 1.6, 0.4, 0.6, 9.2, T.y(9.2, -3.4) + 0.02, -3.4, 0.5);
+    },
+  },
+
+  // ------------------------------------------------------------------ chapter 5, 6: villages, the range, the moat
+  // The open middle of a village (Ganga ghat village ch05, the settlers' village ch06): a house with a pen of cattle, straw, a woman at
+  // the quern, carts, a great tree with a bench round it.  The land's own well stands 7 m east.
+  hamlet: {
+    see: 130, keep: 180, crowd: { bodies: 5, tris: 420 },
+    make(T) {
+      house(T, -11.6, -5.4, 6.6, 4.6, PI / 2 - 0.3, C.ochre); tree(T, -5.6, 9.6, 4.8, 9, 71); T.disc(0x8a6a48, 1.9, -5.6, 9.6, 0.03); stack(T, 10.6, -7.4, 1); stack(T, 13.2, -5.6, 0.8);
+      for (let i = 0; i < 6; i++) { const x = -1.6 + i * 1.7; T.stick(C.wood, [x, T.y(x, -9.6) - 0.2, -9.6], [x, T.y(x, -9.6) + 1.15, -9.6], 0.06, 0.05, 5); T.solids.push([x, -9.6, 0.5], [x + 0.85, -9.6, 0.5]); } for (const h of [0.5, 0.95]) T.stick(C.wood, [-1.8, T.y(-1.6, -9.6) + h, -9.6], [7.1, T.y(6.9, -9.6) + h, -9.6], 0.04, 0.04, 5); T.beast('cow', 1, -12, 0.6, 0); T.beast('calf', 4, -11.6, -0.4, 1); T.beast('goat', -8.6, 3.4, 0.8, 0); T.beast('goat', -9.6, 4.6, 2.2, 1);
+      T.chariot(9.8, 8.4, 0.9, true); T.thing('jar', -7.6, -6.6); T.thing('jar', -8.1, -7.2); T.thing('basket', -7.4, -3.2); T.thing('sack', 7.6, 8.6); T.thing('sack', 7.2, 9.3); T.thing('logs', -13, 2.6, 0.4); T.lamp(-7.2, -8, 1.4);
+    },
+    people(T) { for (const [x, z, tx, tz, k] of [[-7.2, -4.4, 0, 0, 'tend'], [6, -1.6, 7, 0, 'draw_water'], [-4.4, 7.6, 0, 0, 'sit'], [-6.2, 7.4, 0, 0, 'sit'], [-2.8, -8.4, 1, -12, 'tend'], [8.2, 7.4, 9.8, 8.4, 'carry'], [7.4, 3.2, 0, 0, 'carry_pot'], [-9, 2.4, -9, 4, 'idle']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5 && h < 20.5,
+  },
+  // The archery range of Kampilya (ch05): the butts stand west; ropes along both sides with those who wager, a bank of earth, bow racks, tents.
+  archery_yard: {
+    see: 150, keep: 210, crowd: { bodies: 5, tris: 400 },
+    make(T) {
+      for (const k of [-1, 1]) { T.rope([[4, k * 7.6], [-3, k * 7.6], [-10, k * 7.8], [-17, k * 7.8]]); T.flag(5.4, k * 7.6, 6.2, k < 0 ? C.red : C.ochre, 2); T.flag(-19, k * 8.4, 6.2, k < 0 ? C.blue : C.gold, 2); } { const x = -33, y = T.y(x, 0); part(T.P, new THREE.CylinderGeometry(1.1, 3.2, 2.4, 14).scale(0.8, 1, 5), 0x8a6f4a, x, y + 0.9, 0); for (let i = 0; i < 7; i++) T.thing('bundle', x + 2.8, -9 + i * 3, 0.3 * i); }
+      T.arms(-1.6, -9.8, 0, 6); T.thing('weapons', 1.4, -9.6, 0); T.thing('board', 3.6, 9.4, PI); T.thing('bench', -5, 9.8, PI); T.thing('bench', -9, 9.8, PI); ridge(T, 6.6, -12.4, -0.5, K.white, C.blue); ridge(T, -8, -14, 0.2, K.white, C.red); pavilion(T, 9.4, 12.2, -2.3, K.white, C.ochre, 2.7); stall(T, -14.6, 12.4, PI, C.green ?? K.green, GOODS.fruit); tree(T, -4, 16, 5, 9.6, 72); pennants(T, 5.4, -7.6, -19, -8.4, 4.6);
+    },
+    people(T) { let i = 0; for (const [x, z] of [[-3, -8.8], [-4.4, -9.3], [-6, -8.7], [-8.2, -9], [-11, -8.8], [-13.4, -9.4], [-15.6, -8.9], [-2, 8.8], [-3.8, 8.6], [-7, 8.9], [-10.8, 8.7], [-12.6, 9.2], [-15.4, 8.8], [-17, 9.4]]) T.watch(x, z, x < -9 ? -22 : -6, 0, ['cheer', 'idle', 'talk', 'point', 'idle', 'clap', 'listen'][i++ % 7]); T.watch(-14.4, 11.6, -14, 0, 'sell'); }, open: day,
+  },
+  // The digging of the moat (ch06, only on the day of the measuring): heaps of earth, baskets, planks down into the cut, diggers in a row.
+  moat_works: {
+    see: 150, keep: 210, crowd: { bodies: 5, tris: 420 }, state: only('ch06_measuring_the_city'),
+    make(T) {
+      for (const [x, z, k] of [[-9, -11, 1.5], [-12, -7.4, 1.1], [-9.6, 11, 1.4], [-13, 8, 1], [8.6, 12, 1.2]]) { part(T.P, new THREE.ConeGeometry(2.2 * k, 1.5 * k, 11), 0x7a5a3a, x, T.y(x, z) + 0.55 * k, z, 0, k, 0); T.solids.push([x, z, 1.7 * k]); }
+      for (let i = 0; i < 9; i++) T.thing('basket', -6.6 + (i % 3) * 0.7, -8.6 + Math.floor(i / 3) * 0.7, i, null, 0x6e4c30); T.thing('planks', 6.6, -7.6, 0.3); T.thing('logs', 8.8, -9, 0.2); T.shed(-16, 0.6, 5, 3.2, PI / 2, { h: 2.4 }); T.thing('jar', -13, -2.4); T.thing('jar', -13, -1.8); T.flag(-6.4, 7.6, 6.2, C.red, 2); T.flag(-6.4, -6, 6.2, C.ochre, 2); T.chariot(-14.8, 13.4, 0.8, true);
+      for (const x of [-5.6, 5.6]) for (let z = -9; z <= 9; z += 4.5) if (Math.abs(z) > 4) { const y = T.y(x, z); T.stick(C.red, [x, y - 0.2, z], [x, y + 0.85, z], 0.06, 0.045, 6); }
+    },
+    people(T) { for (const [x, z, tx, tz, k] of [[-7.4, -7.4, -9, -11, 'hammer'], [-8.6, -6.6, -9, -11, 'carry'], [-7.2, 9, -9.6, 11, 'hammer'], [-6.2, 10.6, -9.6, 11, 'hammer'], [7.4, 9.6, 8.6, 12, 'hammer'], [-14, 1.4, 0, 0, 'sit'], [-10.6, 5.4, 0, 0, 'carry'], [6.4, -6, 0, 0, 'point']]) T.watch(x, z, tx, tz, k); }, open: day,
   },
 };

@@ -356,7 +356,7 @@ export const SETS = {
 };
 Object.assign(SETS, SETS_MID);
 // a low hip roof with a thick edge, its eaves at y = 0
-function hip(w, d, h, th = 0.34) {
+export function hip(w, d, h, th = 0.34) {
   const W = w / 2, D = d / 2, r = Math.max(0.3, W - D), p = [], uv = [], k = 1 / 1.6, sl = Math.hypot(D, h);
   const tri = (a, b, c, ua, ub, uc) => { p.push(...a, ...b, ...c); uv.push(...ua, ...ub, ...uc); }, quad = (a, b, c, e, ua, ub, uc, ue) => { tri(a, b, c, ua, ub, uc); tri(a, c, e, ua, uc, ue); };
   quad([-W, 0, D], [W, 0, D], [r, h, 0], [-r, h, 0], [-W * k, 0], [W * k, 0], [r * k, sl * k], [-r * k, sl * k]);

@@ -82,6 +82,8 @@
    "at": {
     "poi": "archery_range_p"
    },
+   "set": "archery_yard",
+   "clear_radius_m": 30,
    "offset_m": [0, 0],
    "kind": "field",
    "chapters": [5, 5]
@@ -512,6 +514,8 @@
    "at": {
     "poi": "lac_house"
    },
+   "set": "builders_yard",
+   "clear_radius_m": 13,
    "offset_m": [-45, 45],
    "kind": "other",
    "chapters": [4, 4],
@@ -1564,6 +1568,8 @@
    "at": {
     "settlement": "ganga_grama_s"
    },
+   "set": "hamlet",
+   "clear_radius_m": 15,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [5, 5]
@@ -2150,6 +2156,7 @@
    "at": {
     "poi": "ip_moat"
    },
+   "set": "moat_works",
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [6, 9],
@@ -3793,6 +3800,8 @@
    "at": {
     "poi": "lac_house"
    },
+   "set": "guard_post",
+   "clear_radius_m": 12,
    "offset_m": [-35, -30],
    "kind": "camp",
    "chapters": [4, 4],
@@ -3904,6 +3913,8 @@
    "at": {
     "poi": "hindon_ford"
    },
+   "set": "fisher_bank",
+   "clear_radius_m": 14,
    "offset_m": [-130, -60],
    "kind": "river",
    "chapters": [4, 11],
@@ -4043,6 +4054,7 @@
    "at": {
     "poi": "sabha_hall"
    },
+   "set": "court_hall",
    "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [4, 18],
@@ -4295,6 +4307,8 @@
    "at": {
     "settlement": "settlers_grama"
    },
+   "set": "hamlet",
+   "clear_radius_m": 15,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 8]
@@ -4690,6 +4704,8 @@
    "at": {
     "poi": "escape_landing"
    },
+   "set": "boat_landing",
+   "clear_radius_m": 12,
    "offset_m": [-560, 450],
    "kind": "ford",
    "chapters": [4, 4],
