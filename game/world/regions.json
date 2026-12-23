@@ -199,6 +199,7 @@
     },
     {
      "id": "arena",
+     "clear_radius_m": 75.0,
      "name": "Arena of the display of arms",
      "kind": "activity",
      "pos_km": [
@@ -251,6 +252,7 @@
     },
     {
      "id": "indra_pole_ground",
+     "clear_radius_m": 45.0,
      "name": "Indra pole festival ground",
      "kind": "activity",
      "pos_km": [

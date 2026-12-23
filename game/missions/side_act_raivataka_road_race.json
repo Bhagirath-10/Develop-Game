@@ -1,0 +1,1005 @@
+{
+  "schema_version": "1.0",
+  "id": "side_act_raivataka_road_race",
+  "kind": "activity",
+  "title": {
+    "key": "m.side_act_raivataka_road_race.title",
+    "en": "The Raivataka Road Race",
+    "hi": "रैवतक मार्ग की दौड़"
+  },
+  "summary": {
+    "key": "m.side_act_raivataka_road_race.summary",
+    "en": "Before the feast on Raivataka hill the drivers of Dwaraka race to the post, and back.",
+    "hi": "रैवतक पर्वत के उत्सव से पहले द्वारका के सारथी खंभे तक दौड़ते हैं, और वापस।"
+  },
+  "kingdom": "vrishni",
+  "tags": [
+    "activity",
+    "dwaraka",
+    "race",
+    "chariot",
+    "choice",
+    "repeatable"
+  ],
+  "giver": {
+    "npc": "npc_x_stablemaster",
+    "office": "suta",
+    "location": "loc_race_road_start",
+    "blip": {
+      "icon": "activity",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 7
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 17
+    },
+    "repeatable": true,
+    "cooldown_hours": 20,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_stablemaster",
+    "location": "loc_race_road_start",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "gate",
+  "stages": [
+    {
+      "id": "gate",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "master",
+          "npc": "npc_x_stablemaster",
+          "model": "stable_master",
+          "location": "loc_race_road_start"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishni",
+          "npc": "npc_x_driver_vrishni",
+          "model": "suta_red",
+          "location": "loc_race_road_start"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "madra",
+          "npc": "npc_x_driver_madra",
+          "model": "suta",
+          "location": "loc_race_road_start"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fan_a",
+          "npc": "npc_a_townsman",
+          "model": "townsman_crowd",
+          "location": "loc_race_road_start"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fan_b",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_race_road_start"
+        },
+        {
+          "do": "set_flag",
+          "flag": "act.roadrace.end",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "act.roadrace.won",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "act.roadrace.lost",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "act.roadrace.first_out",
+          "value": false
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.to_gate",
+            "en": "Go to the start of the race.",
+            "hi": "दौड़ के आरंभ तक जाओ।"
+          },
+          "location": "loc_race_road_start",
+          "radius_m": 9
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.roadrace.known",
+            "equals": true
+          },
+          "goto": "again"
+        },
+        {
+          "goto": "meet"
+        }
+      ]
+    },
+    {
+      "id": "meet",
+      "objectives": [
+        {
+          "id": "master",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.master",
+            "en": "Speak with the stablemaster.",
+            "hi": "अश्वशाला-अध्यक्ष से बात करो।"
+          },
+          "target": "npc_x_stablemaster",
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "out"
+    },
+    {
+      "id": "out",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_go"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_post",
+          "type": "race",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.to_post",
+            "en": "First to the post on the road.",
+            "hi": "मार्ग के खंभे तक सबसे पहले पहुँचो।"
+          },
+          "location": "loc_race_road_post",
+          "radius_m": 16,
+          "params": {
+            "rivals": [
+              "npc_x_driver_vrishni",
+              "npc_x_driver_madra"
+            ],
+            "win_flag": "act.roadrace.first_out",
+            "lost_flag": "act.roadrace.second_out",
+            "vehicle": "chariot_two_horse",
+            "rival_count": 2
+          }
+        }
+      ],
+      "next": "wreck"
+    },
+    {
+      "id": "wreck",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "fallen",
+          "npc": "npc_x_driver_vrishni",
+          "model": "townsman_lying",
+          "location": "loc_race_road_post"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "wreck",
+          "model": "broken_chariot",
+          "location": "loc_race_road_post"
+        },
+        {
+          "do": "despawn",
+          "id": "vrishni"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_wreck"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "stop",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.stop",
+            "en": "The Vrishni chariot lies on its side.",
+            "hi": "वृष्णि का रथ उलटा पड़ा है।"
+          },
+          "target": "npc_x_driver_vrishni",
+          "params": {
+            "conversation": "c_stop"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.roadrace.end",
+            "equals": "race_on"
+          },
+          "goto": "home_race"
+        },
+        {
+          "goto": "lift"
+        }
+      ]
+    },
+    {
+      "id": "lift",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "horses",
+          "seconds": 150
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.wheel",
+            "en": "Lift the wheel off his leg.",
+            "hi": "उसके पैर से पहिया हटाओ।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "rounds": 5,
+            "need_wins": 3,
+            "difficulty": 1,
+            "wins_counter": "good_heaves",
+            "lost_flag": "act.roadrace.slipped"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "horses",
+          "when": {
+            "type": "timer_expired",
+            "timer": "horses"
+          },
+          "reason": {
+            "key": "m.side_act_raivataka_road_race.f.horses",
+            "en": "The horses bolt again and drag the wreck. He will not drive this year.",
+            "hi": "घोड़े फिर भड़के और टूटा रथ घसीट ले गए। इस साल वह रथ नहीं हाँकेगा।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "horses"
+        }
+      ],
+      "next": "home_two"
+    },
+    {
+      "id": "home_two",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "fallen"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_two"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.drive",
+            "en": "Drive him home. Not too fast.",
+            "hi": "उसे घर पहुँचाओ। बहुत तेज़ नहीं।"
+          },
+          "location": "loc_race_road_start",
+          "radius_m": 14,
+          "params": {
+            "vehicle": "chariot_two_horse",
+            "passenger": "npc_x_driver_vrishni"
+          }
+        }
+      ],
+      "next": "end_two"
+    },
+    {
+      "id": "end_two",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vrishni_b",
+          "npc": "npc_x_driver_vrishni",
+          "model": "suta_red",
+          "location": "loc_race_road_start"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gate_two",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.gate_two",
+            "en": "Speak with the stablemaster.",
+            "hi": "अश्वशाला-अध्यक्ष से बात करो।"
+          },
+          "target": "npc_x_stablemaster",
+          "params": {
+            "conversation": "c_end_two"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "home_race",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "back",
+          "type": "race",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.back",
+            "en": "Beat the Madra driver to the gate.",
+            "hi": "मद्र के सारथी से पहले द्वार पहुँचो।"
+          },
+          "location": "loc_race_road_start",
+          "radius_m": 14,
+          "params": {
+            "rivals": [
+              "npc_x_driver_madra"
+            ],
+            "win_flag": "act.roadrace.won",
+            "lost_flag": "act.roadrace.lost",
+            "vehicle": "chariot_two_horse",
+            "rival_count": 1
+          }
+        }
+      ],
+      "next": "end_race"
+    },
+    {
+      "id": "end_race",
+      "objectives": [
+        {
+          "id": "gate_race",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.gate_race",
+            "en": "Speak with the stablemaster.",
+            "hi": "अश्वशाला-अध्यक्ष से बात करो।"
+          },
+          "target": "npc_x_stablemaster",
+          "params": {
+            "conversation": "c_end_race"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "again",
+      "objectives": [
+        {
+          "id": "stake",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.stake",
+            "en": "Speak with the stablemaster.",
+            "hi": "अश्वशाला-अध्यक्ष से बात करो।"
+          },
+          "target": "npc_x_stablemaster",
+          "params": {
+            "conversation": "c_again"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.roadrace.friend",
+            "equals": true
+          },
+          "goto": "again_friend"
+        },
+        {
+          "goto": "again_race"
+        }
+      ]
+    },
+    {
+      "id": "again_friend",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_friend"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wait_f",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.wait_f",
+            "en": "Take the reins.",
+            "hi": "लगाम थामो।"
+          },
+          "params": {
+            "seconds": 2
+          }
+        }
+      ],
+      "next": "again_race"
+    },
+    {
+      "id": "again_race",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "full",
+          "type": "race",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.full",
+            "en": "To the post and back. Win.",
+            "hi": "खंभे तक और वापस। जीतो।"
+          },
+          "location": "loc_race_road_start",
+          "radius_m": 14,
+          "params": {
+            "laps": 1,
+            "turning_post": "loc_race_road_post",
+            "rivals": [
+              "npc_x_driver_vrishni",
+              "npc_x_driver_madra"
+            ],
+            "win_flag": "act.roadrace.won",
+            "lost_flag": "act.roadrace.lost",
+            "lead_flag": {
+              "flag": "act.roadrace.clear",
+              "meters": 30
+            },
+            "vehicle": "chariot_two_horse",
+            "rival_count": 2
+          }
+        }
+      ],
+      "next": "again_end"
+    },
+    {
+      "id": "again_end",
+      "objectives": [
+        {
+          "id": "hear_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_raivataka_road_race.o.hear_end",
+            "en": "Hear who won.",
+            "hi": "सुनो, कौन जीता।"
+          },
+          "target": "npc_x_stablemaster",
+          "params": {
+            "conversation": "c_again_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_v",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_driver_vrishni"
+      },
+      "reason": {
+        "key": "m.side_act_raivataka_road_race.f.hurt_v",
+        "en": "You struck another driver.",
+        "hi": "तुमने दूसरे सारथी को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_meet.1",
+            "en": "A Kuru suta, on our road? Out to the post, round it, and back to me.",
+            "hi": "हमारे मार्ग पर एक कुरु सूत? खंभे तक, उसे घेरो, और मेरे पास वापस।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_meet.2",
+            "en": "And what is at the post?",
+            "hi": "और खंभे पर क्या है?"
+          }
+        },
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_meet.3",
+            "en": "Soft earth. Every year it eats one wheel. We never say whose.",
+            "hi": "नरम मिट्टी। हर साल एक पहिया खा जाती है। किसका, यह हम नहीं बताते।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_go",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_go.1",
+            "en": "Watch my dust, Kuru! It is the last you will see of me!",
+            "hi": "मेरी धूल देखना, कुरु! उसके बाद मैं नहीं दिखूँगा!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wreck",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_wreck.1",
+            "en": "Soft earth. The Vrishni wheel digs in, and the car goes over.",
+            "hi": "नरम मिट्टी। वृष्णि का पहिया धँसता है, और रथ उलट जाता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_stop",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_stop.1",
+            "en": "My leg is under. The horses are still in harness. If they start again ...",
+            "hi": "पैर नीचे है। घोड़े अब भी जुते हैं। फिर भड़के तो ..."
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_stop.2",
+            "en": "(They roll their eyes. The Madra driver has not looked back.)",
+            "hi": "(घोड़े आँखें घुमा रहे हैं। मद्र के सारथी ने मुड़कर नहीं देखा।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_stop.help",
+            "en": "Easy, horses. And you, give me your shoulder.",
+            "hi": "शांत, घोड़ो। और तुम, कंधा दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.roadrace.end",
+              "value": "helped"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "race_on",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_stop.race_on",
+            "en": "I will send somebody from the gate.",
+            "hi": "मैं द्वार से किसी को भेजता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.roadrace.end",
+              "value": "race_on"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_two",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_two.1",
+            "en": "You were winning.",
+            "hi": "तुम जीत रहे थे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_two.2",
+            "en": "I was. Hold on, you are heavier than a win.",
+            "hi": "जीत रहा था। पकड़े रहो, तुम जीत से भारी हो।"
+          }
+        },
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_two.3",
+            "en": "Two pins. When you need a pair of good pins, ask for a Vrishni.",
+            "hi": "दो कीलें। कभी अच्छी कीलें चाहिए हों, तो किसी वृष्णि को पूछना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end_two",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_end_two.1",
+            "en": "Last. By a long way.",
+            "hi": "सबसे पीछे। बहुत पीछे।"
+          }
+        },
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_end_two.2",
+            "en": "Look again, master. He came in with two men. The other one came in with one.",
+            "hi": "फिर देखिए। यह दो आदमी लेकर लौटा। दूसरा एक ही।"
+          }
+        },
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_end_two.3",
+            "en": "Hm. Then the road has two winners today. Drink something.",
+            "hi": "हूँ। तो आज मार्ग के दो विजेता हैं। कुछ पियो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end_race",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_end_race.1",
+            "en": "You are back. And my driver?",
+            "hi": "तुम लौट आए। और मेरा सारथी?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_end_race.2",
+            "en": "At the post. His leg ...",
+            "hi": "खंभे पर। उसका पैर ..."
+          }
+        },
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_end_race.3",
+            "en": "(He is already running.) Your prize is on the bench. Take it and go.",
+            "hi": "(वह दौड़ पड़ा है।) तुम्हारा पुरस्कार चौकी पर है। लो और जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_again",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_again.1",
+            "en": "The road is hard today. Nobody will turn over. What do you race for?",
+            "hi": "आज मार्ग सख़्त है। कोई नहीं उलटेगा। किसके लिए दौड़ोगे?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "prize",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_again.prize",
+            "en": "For the two nishka.",
+            "hi": "दो निष्क के लिए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.roadrace.end",
+              "value": "prize"
+            }
+          ]
+        },
+        {
+          "id": "joy",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_again.joy",
+            "en": "For the wind.",
+            "hi": "हवा के लिए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.roadrace.end",
+              "value": "joy"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_friend",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_friend.1",
+            "en": "My leg is good again! That means I shall not be kind to you.",
+            "hi": "पैर ठीक हो गया! यानी अब मैं दया नहीं करूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_again_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_again_end.1",
+            "en": "The road has seen it. Raivataka does not forget who was fast.",
+            "hi": "मार्ग ने देख लिया। रैवतक नहीं भूलता कि कौन तेज़ था।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_again_end.2",
+            "en": "The carts will wipe out our tracks by noon.",
+            "hi": "दोपहर तक गाड़ियाँ हमारे निशान मिटा देंगी।"
+          }
+        },
+        {
+          "speaker": "npc_x_stablemaster",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_raivataka_road_race.c_again_end.3",
+            "en": "That is why we race again tomorrow.",
+            "hi": "इसीलिए तो कल फिर दौड़ेंगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "two_men",
+      "text": {
+        "key": "m.side_act_raivataka_road_race.medal.two_men",
+        "en": "Come home last, with two men.",
+        "hi": "सबसे पीछे लौटो, पर दो आदमी लेकर।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "act.roadrace.end",
+        "equals": "helped"
+      }
+    },
+    {
+      "id": "to_the_post",
+      "text": {
+        "key": "m.side_act_raivataka_road_race.medal.to_the_post",
+        "en": "Reach the post first.",
+        "hi": "खंभे तक सबसे पहले पहुँचो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "act.roadrace.first_out",
+        "equals": true
+      }
+    },
+    {
+      "id": "clear_road",
+      "text": {
+        "key": "m.side_act_raivataka_road_race.medal.clear_road",
+        "en": "Win the whole race by thirty metres.",
+        "hi": "पूरी दौड़ तीस मीटर से जीतो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "act.roadrace.clear",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "skill_xp": {
+      "ratha": 30
+    }
+  },
+  "outcomes": [
+    {
+      "id": "helped",
+      "when": {
+        "type": "flag",
+        "flag": "act.roadrace.end",
+        "equals": "helped"
+      },
+      "rewards": {
+        "nishka": 1,
+        "standing": {
+          "vrishni": 2
+        },
+        "flags": {
+          "act.roadrace.known": true,
+          "act.roadrace.friend": true
+        }
+      }
+    },
+    {
+      "id": "left_him",
+      "when": {
+        "type": "flag",
+        "flag": "act.roadrace.end",
+        "equals": "race_on"
+      },
+      "rewards": {
+        "nishka": 2,
+        "standing": {
+          "vrishni": -1
+        },
+        "flags": {
+          "act.roadrace.known": true
+        }
+      }
+    },
+    {
+      "id": "won",
+      "when": {
+        "type": "flag",
+        "flag": "act.roadrace.won",
+        "equals": true
+      },
+      "rewards": {
+        "nishka": 2,
+        "standing": {
+          "vrishni": 1
+        },
+        "flags": {
+          "act.roadrace.known": true
+        }
+      }
+    },
+    {
+      "id": "lost",
+      "rewards": {
+        "flags": {
+          "act.roadrace.known": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Adi Parva: the Vrishnis and Andhakas hold a great feast on the hill Raivataka near Dwaraka. Their drivers are known (Daruka, the driver of Krishna). Chariot races with a turning post are Vedic."
+    },
+    {
+      "kind": "design",
+      "note": "The race on the hill road, the stablemaster and the drivers are our invention. Remembered later: act.roadrace.friend = true, and the Vrishni driver comes with two linchpins in side_job_wheels_before_dawn; his people follow Kritavarma in the Kaurava army."
+    }
+  ]
+}

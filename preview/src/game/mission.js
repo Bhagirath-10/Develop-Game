@@ -209,6 +209,7 @@ export class MissionCtx {
     return e ? !(this.hub.npcs.exists(e.entityId) || this.hub.world.position(e.entityId)) : false;
   }
 
+  setMoon(on) { this.moon = on; const k = this.hub.clock; if (k && k.setMoon) k.setMoon(on); }
   // checkpoints (TakeCheckpoint / RestoreCheckpoint)
   itemsUsed() {
     if (!this._items) { const s = new Set(); JSON.stringify(this.def, (k, v) => { if (typeof v === 'string' && v.startsWith('item_')) s.add(v); return v; }); this._items = [...s]; }
@@ -217,7 +218,7 @@ export class MissionCtx {
   takeCheckpoint(stageId) {
     const inv = this.hub.inventory;
     return {
-      stageId, journalMark: this.journal.length, approach: this.approach, crew: new Map(this.crew),
+      stageId, moon: this.moon !== false, journalMark: this.journal.length, approach: this.approach, crew: new Map(this.crew),
       timers: new Map([...this.timers].map(([k, t]) => [k, { ...t }])),
       counters: new Map(this.counters),
       flags: new Map([...this.flagOriginals.keys()].map((f) => [f, this.hub.flags.get(f)])),
@@ -231,6 +232,7 @@ export class MissionCtx {
     this.timers = new Map([...cp.timers].map(([k, t]) => [k, { ...t }]));
     this.counters = new Map(cp.counters);
     for (const [f, orig] of this.flagOriginals) this.hub.flags.set(f, cp.flags.has(f) ? cp.flags.get(f) : orig);
+    this.setMoon(cp.moon !== false);
     this.approach = cp.approach; this.crew = new Map(cp.crew || []);
     this.doneObjectives = new Set(cp.done); this.stagesReached = new Set(cp.reached);
     this.finishedConversations = new Set(cp.heard); this.choices = new Map(cp.choices);
@@ -271,6 +273,13 @@ export const ACTIONS = {
     for (const e of list) { c.hub.npcs.setTask(e.entityId, a.task, args); e.lastTaskAction = a; }
     return DONE;
   },
+  perform: (a, c) => {
+    // scene direction (acting.js): a person does an act (a gesture, kneeling, the bow drawn, weeping ...), at a target
+    const list = c.entitiesFor(a.id); const args = { target: a.target ?? null, loop: a.loop, seconds: a.seconds };
+    if (!list.length) { if (c.hub.npcs.perform) c.hub.npcs.perform(a.id, a.act, args); return DONE; }
+    for (const e of list) if (e.kind === 'npc' && c.hub.npcs.perform) c.hub.npcs.perform(e.entityId, a.act, args);
+    return DONE;
+  },
   set_flag: (a, c) => { c.setFlag(a.flag, a.value ?? true); return DONE; },
   add_counter: (a, c) => { c.addCounter(a.counter, a.amount ?? 1); return DONE; },
   start_timer: (a, c) => { c.startTimer(a.timer, a.seconds ?? 0); return DONE; },
@@ -304,7 +313,11 @@ export const ACTIONS = {
   remove_blip: (a, c) => { const id = 'act:' + a.id; c.hub.hud.clearBlip(id); c.blips.delete(id); return DONE; },
   send_message: (a, c) => { c.hub.bus.emit('MessageSent', { from: a.npc ?? c.def.giver?.npc, text: c.text(a.text) }); return DONE; },
   set_time: (a, c) => { c.hub.clock.setHour(a.hour ?? 0); return DONE; },
-  set_weather: (a, c) => { c.warnOnce('set_weather: the preview has one weather'); return DONE; },
+  // (the preview has one weather; what it shows of it is the moon: a clear_no_moon night has none, whatever the air does after)
+  set_weather: (a, c) => {
+    if (a.value === 'clear_no_moon') c.setMoon(false); else if (a.value === 'clear_night' || a.value === 'clear_full_moon') c.setMoon(true);
+    c.warnOnce('set_weather: the preview has one weather'); return DONE;
+  },
   open_area: (a, c) => { unlock('area:' + a.id, c); return DONE; },
   lock_area: (a, c) => { c.warnOnce('lock_area: not yet'); return DONE; },
   unlock_mission: (a, c) => { unlock('mission:' + a.mission, c); return DONE; },
@@ -375,6 +388,19 @@ class Objective {
     this.onTick(dt); this.checkDone();
   }
   end() { this.subs.forEach((u) => u()); this.subs = []; if (this.unseen) this.unseen.end(); }
+  // PREVIEW: is it this one's turn?  All objectives of a stage begin together, but the files write them in the order
+  // they are played (ride to the palace, say the message, hear the answer).  A small game waits for all that stands
+  // before it, a talk for the small games before it (`games`).  Not where one of them is enough, nor an optional one.
+  myTurn(games) {
+    const t = this.ctx.runner.tracker; if (this.def.optional || !t.stage || t.stage.complete_when === 'any') return true;
+    for (const o of t.active) {
+      if (o === this) return true;
+      if (!o.def.optional && o.state === 'active' && (!games || o instanceof Minigame || o instanceof Recite)) return false;
+    }
+    return true;
+  }
+  // the small game asked for once, when it is its turn (from onStart and onTick)
+  askGame(game) { if (!this.asked && this.myTurn()) { this.asked = true; this.requestMinigame(game); } }
   onStart() {} onTick() {}
   listen(type, fn) { this.subs.push(this.ctx.hub.bus.on(type, (e) => { if (this.state !== 'active') return; fn(e); this.checkDone(); })); }
   met() { this.ruleMet = true; }
@@ -519,12 +545,13 @@ class Collect extends Objective {
 // params.max_shots) must have hit. A round that is over (MinigameResult for it) with fewer hits than count fails the
 // objective (the mission's retry gives a new round).
 class HitTargets extends Objective {
+  onTick() { this.askGame(this.def.minigame); }
   onStart() {
     this.hits = 0; this.roundOver = false;
-    this.requestMinigame(this.def.minigame);
+    this.askGame(this.def.minigame);
     this.listen('TargetHit', (h) => {
       if (this.def.target != null && h.target != null && h.target !== this.def.target && !this.ctx.matches(this.def.target, h.entityId, null, h.target)) return;
-      this.hits++; this.countInto(1, 'count_hits_in'); this.check();
+      this.hits++; this.countInto(PNum(this.def, 'hit_value', 1), 'count_hits_in'); this.check();
     });
     this.listen('MinigameResult', (r) => {
       if (!this.isMine(r, this.def.minigame)) return;
@@ -544,8 +571,9 @@ class HitTargets extends Objective {
 // count_hits_in.
 class Minigame extends Objective {
   get game() { return this.def.minigame ?? P(this.def, 'kind'); }
+  onTick() { this.askGame(this.game); }
   onStart() {
-    this.requestMinigame(this.game);
+    this.askGame(this.game);
     this.listen('MinigameResult', (r) => {
       if (!this.isMine(r, this.game)) return;
       if (r.score > 0) this.countInto(r.score, 'wins_counter', 'count_good_in', 'count_falls_won_in', 'count_hits_in');
@@ -644,6 +672,8 @@ class Defeat extends Objective {
 // player further away than that for params.lost_after_s (default 10 s) sets the lost flag (lost_flag; for escort also
 // fail_flag), or without one the objective fails. Too close (min_distance_m, min_gap_m, min_m, keep_distance_m,
 // keep_between_m[0] or keep_distance_m[0]): each time adds 1 to too_close_counter / slack_counter.
+// params.settle_s: neither counts until the player was once inside the band (or keeps the distance), at most so many
+// seconds (he may start beside the target or behind him).
 // Unseen (follow: params.watchers, else the target watches): see Unseen.
 const LEASH = ['max_distance_m', 'leash_m', 'max_gap_m', 'keep_within_m', 'max_m', 'lose_distance_m'];
 const NEAR_MIN = ['min_distance_m', 'min_gap_m', 'min_m', 'keep_distance_m'];
@@ -683,11 +713,15 @@ class TargetReachesPlace extends Objective {
       if (end) { const t = c.positionOf(d.target), goal = c.resolveLocation(end); if (t && goal && flatM(t, goal) <= this.radius(8)) { this.met(); return; } }
     }
     const dist = c.playerDistanceTo(d.target);
-    const min = PNumFirst(d, NEAR_MIN, between(d, 0));
+    const min = PNumFirst(d, NEAR_MIN, between(d, 0)), limit = PNumFirst(d, LEASH, between(d, 1));
+    if (!this.settled) {
+      this.settleFor = (this.settleFor ?? 0) + dt;
+      if (this.settleFor < PNum(d, 'settle_s', 0) && !(dist !== null && dist >= min && (limit <= 0 || dist <= limit))) return;
+      this.settled = true;
+    }
     if (min > 0 && dist !== null) {
       if (dist < min && !this.close) { this.close = true; this.countInto(1, 'too_close_counter', 'slack_counter'); } else if (dist >= min) this.close = false;
     }
-    const limit = PNumFirst(d, LEASH, between(d, 1));
     if (limit <= 0 || this.lost) return;
     if (dist !== null && dist > limit) this.farFor += dt; else this.farFor = 0;
     if (this.farFor < PNum(d, 'lost_after_s', 10)) return;
@@ -725,8 +759,9 @@ class Race extends Objective {
 // (and count_mistakes_in); a failed round fails the objective.
 class Recite extends Objective {
   get game() { return this.def.minigame ?? P(this.def, 'minigame') ?? 'recite_message'; }
+  onTick() { this.askGame(this.game); }
   onStart() {
-    this.requestMinigame(this.game);
+    this.askGame(this.game);
     this.listen('ReciteMistake', (m) => { if (m.objectiveId != null && m.objectiveId !== this.def.id) return; this.countInto(1, 'mistakes_counter', 'count_mistakes_in'); });
     this.listen('MinigameResult', (r) => { if (!this.isMine(r, this.game)) return; if (r.success) this.met(); else this.fail(); });
   }
@@ -737,13 +772,17 @@ class ConversationObjective extends Objective {
     const c = this.ctx; const d = this.def;
     this.convId = P(d, 'conversation') ?? (c.conversation(d.target) ? d.target : null);
     if (!this.convId) return;
+    this.waits = !this.myTurn(true); if (this.waits) return;
     if (c.finishedConversations.has(this.convId) || c.choices.has(this.convId)) { this.started = true; return; }
     if (c.runner.dialogue.isQueuedOrPlaying(this.convId)) { this.started = true; return; }
     const waitTalk = d.target && d.target !== this.convId && (d.target.startsWith('npc_') || c.findSpawned(d.target));
     if (waitTalk) { this.listen('TalkedTo', (t) => { if (!this.started && c.matches(d.target, t.entityId, t.npcId, null)) this.play(); }); return; }
     if (P(d, 'at') == null) this.play();
   }
-  onTick() { if (!this.started && this.convId && P(this.def, 'at') != null && this.playerNear(P(this.def, 'at'), 5)) this.play(); }
+  onTick() {
+    if (this.waits) { if (this.myTurn(true)) this.startConversation(); return; }
+    if (!this.started && this.convId && P(this.def, 'at') != null && this.playerNear(P(this.def, 'at'), 5)) this.play();
+  }
   play() { this.started = true; runAction({ do: 'play_dialogue', conversation: this.convId }, this.ctx); }
 }
 class WatchCutscene extends ConversationObjective {
@@ -965,6 +1004,7 @@ export class MissionRunner {
     this.state = 'starting'; this.lastResult = null; this.cp = null;
     this.hub.bus.emit('MissionStarted', { missionId: def.id });
     for (const item of def.player?.loadout || []) if (this.hub.inventory.count(item) === 0) this.hub.inventory.give(item, 1);
+    this.ctx.setMoon(true);          // (its own night: a mission that has no moon says so)
     this.startCp = this.ctx.takeCheckpoint(def.start_stage);
     this.enterStage(def.start_stage);
     return true;
@@ -988,7 +1028,7 @@ export class MissionRunner {
   tick(dt) {
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    ctx.elapsed += dt; ctx.tickTimers(dt); this.dialogue.tick(dt);
+    ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld())) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx);
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
@@ -1109,7 +1149,8 @@ export class MissionRunner {
     this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     this.hub.hud.setObjective(null); this.hub.hud.showWarning(null);
     const keep = passed ? (ctx.def.cleanup?.despawn_mission_entities === false ? null : new Set(ctx.def.cleanup?.keep || [])) : new Set();
-    for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) despawnEntity(e, this.hub); }
+    // (a passed mission's people walk off where the player sees them: comings.js; a failed one's go at once, the fail card is up)
+    for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) (passed && e.kind === 'npc' && this.hub.npcs.retire ? this.hub.npcs.retire(e.entityId) : despawnEntity(e, this.hub)); }
     if (!passed && this.startCp) ctx.restoreCheckpoint(this.startCp);
     if (passed && ctx.def.player && !ctx.def.player.keep_loadout_after) for (const i of ctx.def.player.loadout || []) this.hub.inventory.take(i, 1);
     if (!passed && !this.lastResult) this.lastResult = { missionId: ctx.def.id, passed: false, failId: 'quit' };
