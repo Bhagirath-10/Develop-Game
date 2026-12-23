@@ -433,7 +433,7 @@ export class LandTowns {
     // many houses, tents and wall runs instanced)
     const few = [];
     for (const [k, list] of by) {
-      if (list.length <= 40) { for (const it of list) few.push(geo(k).clone().applyMatrix4(at(it))); continue; }
+      if (list.length <= (this.phone ? 120 : 40)) { for (const it of list) few.push(geo(k).clone().applyMatrix4(at(it))); continue; }
       const m = new THREE.InstancedMesh(geo(k), this.mat, list.length);
       list.forEach((it, i) => m.setMatrixAt(i, at(it)));
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;

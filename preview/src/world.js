@@ -80,7 +80,7 @@ function treeGeometries(model, seed, low = false) {
 const TREE_GEOS = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31));
 let TREE_GEOS_LOW = null;
 const treeGeos = () => (RQ.phone ? (TREE_GEOS_LOW || (TREE_GEOS_LOW = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31, true)))) : TREE_GEOS);
-const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 });
+const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x6a5240, roughness: 0.95 });          // (bark brown in the shade too, not black)
 const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
 // the far leaf clumps get a pattern of lighter leaf sprays and dark gaps (a small picture laid on at a slant),
 // and are darker underneath, so from afar they read as foliage
@@ -106,7 +106,8 @@ LEAF_MAT.onBeforeCompile = (sh) => {
       vec3 ln = normalize(vLeafN);
       float lt = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.2).r;
       // sprays lit, the gaps between them dark, the underside in the crown's own shade, the top a little yellower
-      diffuseColor.rgb *= (0.4 + 1.0 * lt) * (0.5 + 0.5 * smoothstep(-0.6, 0.7, ln.y));
+      // (the shade under a crown lit from the sky round it and the ground below: green, not black)
+      diffuseColor.rgb *= (0.55 + 0.85 * lt) * (0.74 + 0.26 * smoothstep(-0.6, 0.7, ln.y));
       diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.04, 0.86), smoothstep(0.3, 0.9, ln.y) * lt);`)
     // a ragged edge: toward the outline of each clump (the surface seen edge-on) the darker gaps of the pattern are cut
     // away, so the crown is not a smooth ball against the sky
@@ -127,7 +128,7 @@ TREE_MAT_PHONE.onBeforeCompile = (sh) => {
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bark;\nvarying float vBark;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = bark;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBark;')
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.042, 0.023, 0.011), vBark);');
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.085, 0.055), vBark);');
 };
 TREE_MAT_PHONE.customProgramCacheKey = () => 'far-trees-phone';
 // dusty dry-season greens: olive, some yellower or browner crowns among them, never a clean bright green

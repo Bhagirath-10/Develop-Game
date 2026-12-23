@@ -178,12 +178,15 @@ export class LandFn {
       }
       // rivers: the bed, a sandy bank, a valley that widens in the hills; shallow at the fords
       let prof = 1e9;
+      // (the banks wind: the width wanders by a fifth over some 80 m and by a few metres over 20 m, so no bank is a
+      // ruler's line; little bays, spits of sand)
+      const wan = c.riv.length ? (vnoise(x * 12, y * 12, 77) - 0.5) * 0.44 : 0, wan2 = c.riv.length ? (vnoise(x * 48, y * 48, 78) - 0.5) * 9 : 0;
       for (const it of c.riv) {
         const dx = it.bx - it.ax, dy = it.by - it.ay, L2 = dx * dx + dy * dy;
         let t = L2 > 0 ? ((x - it.ax) * dx + (y - it.ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
         const qx = it.ax + dx * t - x, qy = it.ay + dy * t - y, d = Math.sqrt(qx * qx + qy * qy) * 1000;     // m
-        const w = (it.wa + (it.wb - it.wa) * t) * 1000;
-        const bed = WATER_Y - clamp(0.6 + w * 0.0205, 0.6, 3.9);
+        const w0 = (it.wa + (it.wb - it.wa) * t) * 1000, w = Math.max(6, w0 * (1 + wan) + wan2);
+        const bed = WATER_Y - clamp(0.6 + w0 * 0.0205, 0.6, 3.9);
         let p;
         if (d < w) { const k = d / w; p = bed + (WATER_Y - 0.35 - bed) * k * k * k; }
         else { const e = d - w; p = WATER_Y - 0.35 + e * 0.045 + Math.pow(e / 260, 2) * 30; }
