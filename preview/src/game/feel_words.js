@@ -24,7 +24,7 @@ export const FW = {
 };
 // the big towns, for the place line of a mission's start (a place near one of them)
 export const TOWNS = {
-  hastinapura: ['Hastinapura', 'हस्तिनापुर'], indraprastha: ['Indraprastha', 'इन्द्रप्रस्थ'], kampilya: ['Kampilya', 'काम्पिल्य'],
+  hastinapura: ['Hastinapura', 'हस्तिनापुर'], indraprastha: ['Indraprastha', 'इंद्रप्रस्थ'], kampilya: ['Kampilya', 'काम्पिल्य'],
   varanavata: ['Varanavata', 'वारणावत'], ekachakra: ['Ekachakra', 'एकचक्रा'], dwaraka: ['Dwaraka', 'द्वारका'], viratanagara: ['Viratanagara', 'विराटनगर'],
   upaplavya: ['Upaplavya', 'उपप्लव्य'], girivraja: ['Girivraja', 'गिरिव्रज'], ahichchhatra: ['Ahichchhatra', 'अहिच्छत्र'], prasthala: ['Prasthala', 'प्रस्थल'],
   kaurava_camp: ['Kurukshetra', 'कुरुक्षेत्र'], pandava_camp: ['Kurukshetra', 'कुरुक्षेत्र'], kshetra_grama: ['Kurukshetra', 'कुरुक्षेत्र'],
