@@ -1,0 +1,60 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "solid-rules-detector-grooms-town-fol",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "rules,detector,grooms,town,follow,labels",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-beasts-brawl-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "beasts,brawl",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-mount-hero-place-cost",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "mount,hero,place,cost"
+   }
+  },
+  {
+   "name": "solid-missions-1-2-60-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_SHARD": "1/2",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-missions-2-2-60-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_SHARD": "2/2",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  }
+ ]
+}
