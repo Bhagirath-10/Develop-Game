@@ -429,7 +429,7 @@ export class Acting {
     let y = a.base + (n.mountObj && a.lift ? a.lift : 0);
     if (def.ground === 'kneel' || def.ground === 'heels') y -= DROP[def.ground] * (a.baseH / 1.75);
     if (def.ground === 'lie') {
-      rig.root.rotation.x = -Math.PI / 2; const on = LIES_ON_ARROWS.test(n.model || ''); if (on) layOn(this.g, n);       // (Bhishma: on the arrows that went through him)
+      rig.root.rotation.x = -Math.PI / 2; const on = LIES_ON_ARROWS.test(n.model || ''); if (on) { layOn(this.g, n); n.yaw = n.bedYaw ?? (n.bedYaw = n.yaw || 0); n.obj.rotation.y = n.yaw; n.faceTarget = null; }       // (Bhishma: on the arrows that went through him)
       rig.root.position.set(0, (on ? BED_Y + 0.08 : 0.13) * scale, -a.base + (a.baseH * 0.5));
     } else {
       if (rig.root.rotation.x === -Math.PI / 2) rig.root.rotation.x = 0;

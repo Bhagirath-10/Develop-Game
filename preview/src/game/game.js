@@ -772,6 +772,8 @@ export class Game {
     // the player's track for walk-and-talk
     const last = this.trail[this.trail.length - 1];
     if (last && flat(hero).distanceTo(flat(last)) > 0.7) { this.trail.push(hero.clone()); if (this.trail.length > 360) this.trimTrail(300); }
+    // (the butts of the archery range: 24 pictures of a few points each, seen as far as 180 m)
+    for (const s of this.straw || []) s.mesh.visible = this.sceneOf(s.pos).distanceTo(this.camera.position) < 180;
     const wanted = this.talkTargets();
     for (const n of this.npcs.values()) {
       n.breath += dt; n.speed = 0;

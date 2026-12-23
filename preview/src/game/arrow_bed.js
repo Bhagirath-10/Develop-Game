@@ -31,7 +31,7 @@ export function arrowBed() {
   const m = new THREE.Mesh(mergeGeometries(P, false), mat); m.castShadow = true; g.add(m); for (const q of P) q.dispose();
   const Q = []; for (const [k, x] of [[0, -0.1], [1, 0], [2, 0.1]]) arrow(Q, V(x * 2.4, -0.03, -0.9 + (k === 1 ? -0.16 : 0.03)), V(x * 0.6, BED_Y + 0.07, -0.78), true, k);
   const pillow = new THREE.Mesh(mergeGeometries(Q, false), mat); pillow.castShadow = true; g.add(pillow); for (const q of Q) q.dispose();
-  const W = [new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-0.85, 0, -0.55), V(-0.55, 2.0, -0.66), V(-0.05, BED_Y + 0.27, -0.72)), 14, 0.022, 6), new THREE.CircleGeometry(0.46, 18).rotateX(-Math.PI / 2).translate(-0.85, 0.025, -0.55), new THREE.CylinderGeometry(0.03, 0.09, 0.28, 8, 1, true).translate(-0.85, 0.14, -0.55)].map((q) => { const n = q.index ? q.toNonIndexed() : q; n.deleteAttribute('uv'); return n; });
+  const W = [new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-0.85, 0, -0.55), V(-0.46, 1.62, -0.68), V(-0.05, BED_Y + 0.27, -0.75)), 18, 0.011, 5), new THREE.CircleGeometry(0.46, 18).rotateX(-Math.PI / 2).translate(-0.85, 0.025, -0.55), new THREE.CylinderGeometry(0.03, 0.09, 0.28, 8, 1, true).translate(-0.85, 0.14, -0.55)].map((q) => { const n = q.index ? q.toNonIndexed() : q; n.deleteAttribute('uv'); return n; });
   const water = new THREE.Mesh(mergeGeometries(W, false), wet); g.add(water); for (const q of W) q.dispose();
   const A = []; arrow(A, V(-0.9, -0.05, -0.42), V(-0.98, 0.72, -0.28), true, 0); const shot = new THREE.Mesh(A.length > 1 ? mergeGeometries(A, false) : A[0], mat); g.add(shot);
   water.visible = shot.visible = false; g.userData = { pillow, water, shot }; return g;
@@ -46,8 +46,25 @@ export function layOn(g, n) {
   if (n.arrowBed) return; const b = n.arrowBed = arrowBed(); n.obj.add(b);
   const conv = (g.def && g.def.dialogue) || [], told = g.pillowOf === (g.runner && g.runner.ctx);
   if (conv.some((c) => c.id === 'c_pillow') && !told) b.userData.pillow.visible = false;
+  round(g, n);
+}
+// those round him: nobody in the arrows; and on the evening he fell nobody with a weapon in his hand (they had laid them down)
+const ROOM = 1.75, HALF = 0.95;
+export function stepBack(p, bed, yaw) {        // where p has to stand: out of the bed's room, on his own side; null = he stands well
+  const s = Math.sin(yaw), c = Math.cos(yaw), dx = p.x - bed.x, dz = p.z - bed.z, along = dx * s + dz * c, k = Math.max(-HALF, Math.min(HALF, along)), ax = bed.x + s * k, az = bed.z + c * k, ex = p.x - ax, ez = p.z - az, d = Math.hypot(ex, ez);
+  if (d >= ROOM) return null; return d > 0.05 ? { x: ax + ex / d * ROOM, z: az + ez / d * ROOM } : { x: ax + c * ROOM, z: az - s * ROOM };
+}
+function round(g, n) {
+  const fell = ((g.def && g.def.dialogue) || []).some((c) => c.id === 'c_pillow'), w = g.c.heroControls && g.c.heroControls.weapons;
+  if (fell && w && w.drawn) w.holster();
+  for (const m of g.npcs.values()) {
+    if (m === n || m.gone || !m.pos || m.mountObj || m.animalObj || Math.hypot(m.pos.x - n.pos.x, m.pos.z - n.pos.z) > 14) continue;
+    if (fell && !m.unarmed) { m.unarmed = true; if (m.act) m.act.id = null; }
+    const q = m.speed > 0.05 ? null : stepBack(m.pos, n.pos, n.yaw || 0); if (q) { const p = g.onGround(new THREE.Vector3(q.x, m.pos.y, q.z)); g.placeNpc(m, p); m.home = p.clone(); }
+  }
 }
 export function bedLine(g, e) {
+  for (const n of g.npcs.values()) if (n.arrowBed && !n.gone) round(g, n);
   const p = givesPillow(e), w = givesWater(e); if (!p && !w) return; if (p) g.pillowOf = g.runner && g.runner.ctx;
   for (const n of g.npcs.values()) if (n.arrowBed) { const u = n.arrowBed.userData; if (p) u.pillow.visible = true; if (w) u.water.visible = u.shot.visible = true; }
 }
