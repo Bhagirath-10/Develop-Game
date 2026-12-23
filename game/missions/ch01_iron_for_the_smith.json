@@ -191,7 +191,7 @@
       ],
       "next": "forge",
       "on_enter": [
-        { "do": "start_timer", "timer": "forge_cools", "seconds": 120 },
+        { "do": "start_timer", "timer": "forge_cools", "seconds": 170 },
         { "do": "start_timer", "timer": "forge_fast", "seconds": 60 },
         { "do": "show_hint", "text": { "key": "hint.ch01i.forge", "en": "The forge is hot now. Hurry.", "hi": "भट्ठी अभी गरम है। जल्दी करें।" } }
       ],
