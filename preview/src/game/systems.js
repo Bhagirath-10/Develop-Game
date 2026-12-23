@@ -956,9 +956,10 @@ export class MissionWorld {
     if (x.task === 'fight_player') x.task = null;
     if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
-  // he watches or answers a scene the stage asks for: he cannot fight then, so nobody hurts him (the slingers of the stage
-  // before killed him while he heard the elders)
-  get watching() { return !!(this.g.cine || (this.g.runner && this.g.runner.inScene)); }
+  // he watches or answers a scene the stage asks for: he cannot fight then, so nobody hurts him, nor does a blow already on
+  // its way (the slingers of the stage before killed him while he heard the elders).  A talk while he walks, drives or flees
+  // is no scene: there he is in danger as before.
+  get watching() { const r = this.g.runner, c = r && r.inScene && (r.dialogue.cur || r.dialogue.queue[0]); return !!(this.g.cine || (c && c.conv.kind !== 'scripted')); }
   hurtHero(amount) {
     if (this.heroHp <= 0 || this.inDark || this.watching) return;
     this.heroHp -= amount;

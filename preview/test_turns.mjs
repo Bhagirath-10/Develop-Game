@@ -8,6 +8,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 const MIS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../game/missions'), files = fs.readdirSync(MIS).filter((f) => f.endsWith('.json'));
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 
+const dialogueOf = (r) => r.dialogue;
 async function look(cut) {
   const M = await code(cut), V = (x = 0, y = 0, z = 0) => new M.THREE.Vector3(x, y, z), HERO = V();
   const world = (stage, where) => {
@@ -34,14 +35,16 @@ async function look(cut) {
   };
   const own = { to_the_first: walk(-3.6), to_the_second: walk(3.6), stays: walk(0), optional: walk(3.6, true), optional_stays: walk(0, true) };
   const { s, g, runner } = world({ objectives: [] }); s.race = { t: 0, next: 0, laps: 1, len: 100, rivals: [], route: [{ km: { x: 0, y: 0 } }], start: { x: 0, y: 0 }, path: [], onFoot: true }; s.raceMark = () => {}; g.c = {}; g.state = { yaw: 0 };
-  const step = () => { try { s.updateRace(0.5); s.hurtHero(3); } catch (e) { return [String(e).slice(0, 160)]; } return [s.race.t, s.heroHp]; }; runner.inScene = true; const held = step(); runner.inScene = false; g.cine = {}; const cine = step(); g.cine = null; const on = step();
-  return { roads, later, early: [...new Set(early)], never, own, held, cine, on };
+  const say1 = (kind) => { dialogueOf(runner).cur = { conv: { id: 'c', kind } }; };
+  const step = () => { try { s.updateRace(0.5); s.hurtHero(3); } catch (e) { return [String(e).slice(0, 160)]; } return [s.race.t, s.heroHp]; }; runner.inScene = true; say1('scripted'); const h0 = s.heroHp; s.hurtHero(1); const talk = h0 - s.heroHp; s.heroHp = 100; say1('cutscene'); const held = step(); runner.inScene = false; g.cine = {}; const cine = step(); g.cine = null; const on = step();
+  return { roads, later, early: [...new Set(early)], never, own, held, cine, on, talk };
 }
 const r = await look();
 say('a road is cut only when the goals before it in its stage are done', !r.early.length && r.later > 40, { roads: r.roads, later_goals: r.later, too_early: r.early });
 say('and then it is cut', !r.never.length, { never: r.never });
 say('who sets out for a later or an optional goal himself has its road cut, who goes to the first or stays has not', r.own.to_the_first === null && r.own.stays === null && r.own.optional_stays === null && r.own.to_the_second > 90 && r.own.to_the_second < 200 && r.own.optional > 90 && r.own.optional < 200, r.own);
 say('while he watches a scene the race and its rivals stand, and nobody hurts him', [r.held, r.cine].every(([t, hp]) => t === 0 && hp === 100), { scene: r.held, picture: r.cine });
+say('a talk while he walks, drives or flees does not make him safe', r.talk === 1, r.talk);
 say('after it both go on', r.on[0] === 0.5 && r.on[1] === 97, r.on);
 if (process.env.PROVE !== '0') { const c = await look([['game/systems.js', 'c.fade != null || this.cutTurn(c.d)', 'true || this.cutTurn(c.d)'], ['game/systems.js', '|| this.inDark || this.watching) return;', '|| this.inDark) return;'], ['game/systems.js', '    if (this.watching) return;\n', '']]);
   say('without the three rules this check fails', c.early.includes('ch11_the_womens_carts/camp/home') && !(c.held[0] === 0 && c.held[1] === 100), { too_early: c.early.length, scene: c.held }); }

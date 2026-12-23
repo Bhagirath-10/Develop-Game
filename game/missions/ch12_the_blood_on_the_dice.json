@@ -72,8 +72,8 @@
   "fail_tips": {
     "blood_fell": {
       "key": "m.ch12_the_blood_on_the_dice.tip.blood_fell",
-      "en": "The kitchen is next to the court. Run.",
-      "hi": "रसोई सभा के पास है। दौड़ो।"
+      "en": "The bowl stands by the court door. Run.",
+      "hi": "कटोरा सभा के द्वार के पास रखा है। दौड़ो।"
     }
   },
   "replay": { "allowed": true},
@@ -220,10 +220,11 @@
       "id": "the_blood",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "water_bowl", "model": "bronze_bowl", "location": "loc_virata_kitchen" },
-        { "do": "start_timer", "timer": "blood", "seconds": 200 },
+        { "do": "spawn_prop", "id": "water_bowl", "model": "bronze_bowl", "location": "loc_virata_sabha_door" },
+        { "do": "spawn_prop", "id": "door_jars", "model": "water_jars_x2", "location": "loc_virata_sabha_door" },
+        { "do": "start_timer", "timer": "blood", "seconds": 60 },
         { "do": "play_dialogue", "conversation": "c_blood" },
-        { "do": "start_timer", "timer": "blood_fast", "seconds": 160 }
+        { "do": "start_timer", "timer": "blood_fast", "seconds": 42 }
       ],
       "objectives": [
         {
@@ -231,11 +232,11 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.fetch_bowl",
-            "en": "Fetch a bowl and water from the kitchen.",
-            "hi": "रसोई से कटोरा और पानी लाओ।"
+            "en": "Fetch the bowl of water by the court door.",
+            "hi": "सभा के द्वार से पानी का कटोरा लाओ।"
           },
           "target": "obj_water_bowl",
-          "location": "loc_virata_kitchen",
+          "location": "loc_virata_sabha_door",
           "count": 1,
           "params": { "carry_to": "loc_virata_sabha" }
         }
@@ -1211,8 +1212,8 @@
       "id": "not_a_drop",
       "text": {
         "key": "m.ch12_the_blood_on_the_dice.medal.not_a_drop",
-        "en": "Bring the bowl in under forty breaths.",
-        "hi": "चालीस साँसों में कटोरा लाओ।"
+        "en": "Bring the bowl in under thirty breaths.",
+        "hi": "तीस साँसों में कटोरा लाओ।"
       },
       "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "blood_fast" }] }
     }

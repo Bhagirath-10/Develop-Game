@@ -5000,6 +5000,20 @@
    "note": "Behind the palace. [DESIGN]"
   },
   {
+   "id": "loc_virata_sabha_door",
+   "name": {
+    "en": "Door of Virata's court",
+    "hi": "विराट की सभा का द्वार"
+   },
+   "at": {
+    "settlement": "viratanagara"
+   },
+   "offset_m": [12, 99],
+   "kind": "palace",
+   "chapters": [12, 12],
+   "note": "Chapter 12: the water jars by the door, about 50 m from the dice board. [DESIGN]"
+  },
+  {
    "id": "loc_virata_sabha",
    "name": {
     "en": "Virata's court hall",
