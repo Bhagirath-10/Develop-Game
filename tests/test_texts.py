@@ -6,10 +6,10 @@
 - everybody who speaks in a mission or stands in it with a label has a name somebody wrote, not one made from his id
   (hud.name: "Soldier mother"); tests/names_to_write.txt keeps the ones still to do, and may only get shorter;
 - every outcome the "Your path" page can show has its line in English and Hindi (game/ui/how_it_went.json), and no line is left over.
-The chapters of LATER still have old lines: there the faults are notes; take a chapter out of the list when it is done."""
+(LATER: chapters whose old lines are only notes.  None is left.)"""
 import json, os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = os.path.join(REPO, 'preview', 'src')
-LATER = {'ch%02d' % n for n in (1, 2, 3, *range(13, 19))}       # chapters 7-12 done (wave 8, missions_b)
+LATER = set()       # (every chapter is done)
 FAULTS = re.compile('पाण्ड|दण्ड|इन्द्र|गान्ध|खाण्डव|कुन्ती|शान्ति|सिन्धु|चेकपॉइंट|डायरी|डाक-चौकी|कवायद|अंधे हो|Activity unlocked|Are you blind|'
                     r'\b(?:item|npc|loc|obj)_[a-z]|\bHUD\b')
 fails = []; notes = []
@@ -98,7 +98,6 @@ for i in sorted(set(nameless) - set(todo)): fails.append('%s (%s) has no name: a
 for i in todo: check(i in nameless, '%s has a name now, or is in no mission: take its line out of %s' % (i, TODO))
 HINDI = re.compile('\'([^\'\\n]*[\u0900-\u097f][^\'\\n]*)\'')          # the Hindi strings of the word tables
 for d, ds, fs in os.walk(SRC):
-    if d == SRC: ds[:] = [x for x in ds if x != 'land']                       # its words are being changed on their own branch
     for f in fs:
         if not f.endswith(('.js', '.mjs')): continue
         t = open(os.path.join(d, f), encoding='utf-8').read()

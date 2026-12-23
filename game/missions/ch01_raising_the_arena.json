@@ -374,7 +374,7 @@
       "id": "c_seats",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches are too close. They are for Pandu's friends.", "hi": "ये बेंचें बहुत पास हैं। ये पाण्डवों के मित्रों की हैं।" } },
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches are too close. They are for Pandu's friends.", "hi": "ये बेंचें बहुत पास हैं। ये पांडवों के मित्रों की हैं।" } },
         { "speaker": "npc_x_kaurava_retainer", "mood": "stern", "text": { "key": "d.ch01a.seats.2", "en": "Move them behind the pillar, boy. A nishka for you.", "hi": "इन्हें खंभे के पीछे करो, लड़के। तुम्हें एक निष्क।" } }
       ],
       "choices": [

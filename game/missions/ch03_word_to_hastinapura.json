@@ -760,7 +760,7 @@
         {
           "speaker": "p_bhanu",
           "mood": "angry",
-          "text": { "key": "d.ch03h.block.2", "en": "The king's road closed by Gandhara? Move.", "hi": "गान्धार राजा की सड़क बंद करेगा? हटो।" }
+          "text": { "key": "d.ch03h.block.2", "en": "The king's road closed by Gandhara? Move.", "hi": "गांधार राजा की सड़क बंद करेगा? हटो।" }
         }
       ]
     }
