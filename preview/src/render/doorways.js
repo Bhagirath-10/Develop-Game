@@ -44,7 +44,7 @@ function cut(o, door, cx, cy) {
   const hits = []; let foot = Infinity;
   for (const [a, b, c, t] of triangles(o)) {
     corner(o, a, _v[0]); if (Math.abs(flat(_v[0]) - at) > NEAR) continue; corner(o, b, _v[1]); corner(o, c, _v[2]); if (_v.some((v) => Math.abs(flat(v) - at) > NEAR)) continue;
-    const s = _v.map(along); if (Math.min(...s) > mid - DOOR.w / 2 || Math.max(...s) < mid + DOOR.w / 2) continue;
+    const s = _v.map(along); if (Math.min(...s) > mid - DOOR.w / 2 - 0.2 || Math.max(...s) < mid + DOOR.w / 2 + 0.2) continue;      // (a lintel built with the tile is just as wide as the door)
     hits.push({ t, poly: [a, b, c].map((i, k) => ({ p: _v[k].clone(), from: [[i, 1]] })) });
   }
   if (!hits.length) return null;
@@ -77,15 +77,19 @@ function boxes(o, list, like) {
 // place: the tile's placements; scene: its town, before anything is made of it.  -> what was done
 export function openPalace(place, scene) {
   const done = { steps: 0, doors: 0 }, homes = ((place && place.buildings) || []).filter((b) => b.kind === 'palace' && b.pos); if (!homes.length) return done;
+  // (the rooms one can walk into, in the tile's metres east and north: main.js freeSpot)
+  place.halls = homes.map(({ pos: [x, y] }) => ({ x, y: y + HALL.y, w: HALL.w, d: HALL.d }));
+  // (the doors: the middle of each, and the way through it; nav.js leads the ways and the gold line along that)
+  place.doors = homes.flatMap(({ pos: [x, y] }) => DOORS.map((d) => (d.side === 'south' ? { x: x + d.at, y: y + HALL.y - HALL.d / 2, dx: 0, dy: 1 } : { x: x + HALL.w / 2, y: y + d.at, dx: 1, dy: 0 })));
   scene.updateMatrixWorld(true); const lime = [], stone = [], timber = [];
   scene.traverse((o) => { if (!o.isMesh || Array.isArray(o.material)) return; const n = o.material.name || ''; if (/^lime/.test(n)) lime.push(o); else if (/^(stone|brick)/.test(n)) stone.push(o); else if (/^timber/.test(n)) timber.push(o); });
   for (const { pos: [cx, cy] } of homes) {
     // the front of the first step: its stone, its height
-    const zf = -(cy + STEP.y); let src = null, lo = Infinity, hi = -Infinity, like = null;
-    for (const o of stone) { for (const [a, b, c] of triangles(o)) { [a, b, c].forEach((i, k) => corner(o, i, _v[k])); if (!_v.every((v) => Math.abs(v.z - zf) < NEAR && Math.abs(v.x - cx) < STEP.w / 2 + NEAR)) continue; src = o; for (const v of _v) { lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
+    const zf = -(cy + STEP.y); let src = null, lo = Infinity, hi = -Infinity, like = null, built = false;      // (built: the tile has its lower step already, pipeline/city.py)
+    for (const o of stone) { for (const [a, b, c] of triangles(o)) { [a, b, c].forEach((i, k) => corner(o, i, _v[k])); if (_v.every((v) => Math.abs(v.z - zf - STEP.deep) < NEAR && Math.abs(v.x - cx) < STEP.w / 2 + NEAR)) built = true; if (!_v.every((v) => Math.abs(v.z - zf) < NEAR && Math.abs(v.x - cx) < STEP.w / 2 + NEAR)) continue; src = o; for (const v of _v) { lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
       const U = o.geometry.attributes.uv, C = o.geometry.attributes.color; if (!like) { const d = _v[0].distanceTo(_v[1]) || 1; like = { uv: U ? [U.getX(a), U.getY(a)] : [0, 0], per: U ? Math.hypot(U.getX(b) - U.getX(a), U.getY(b) - U.getY(a)) / d : 0, c: [0, 1, 2, 3].map((k) => (C ? (k === 3 ? 1 : 0.8) : 1)) }; } } if (src) break; }
     if (!src) continue;
-    const add = []; if (hi - lo > STEP.first) { add.push([cx, lo + (hi - lo) / 4 - 0.1, zf + STEP.deep / 2, STEP.w, (hi - lo) / 2 + 0.2, STEP.deep]); done.steps++; }
+    const add = []; if (!built && hi - lo > STEP.first) { add.push([cx, lo + (hi - lo) / 4 - 0.1, zf + STEP.deep / 2, STEP.w, (hi - lo) / 2 + 0.2, STEP.deep]); done.steps++; }
     for (const door of DOORS) for (const o of lime) {
       const w = cut(o, door, cx, cy); if (!w) continue; done.doors++;
       const post = [DOOR.w / 2 + POST / 2, w.foot + DOOR.h / 2 - 0.1, POST, DOOR.h + 0.2]; for (const s of [-1, 1]) add.push(w.south ? [w.mid + s * post[0], post[1], w.at, post[2], post[3], DEEP] : [w.at, post[1], w.mid + s * post[0], DEEP, post[3], post[2]]);
