@@ -1,0 +1,314 @@
+{
+ "started": "2026-12-23T17:12:26.595Z",
+ "tier": "phone",
+ "checks": [
+  {
+   "what": "west_gate: a faded edge is there, in one draw a tile near him",
+   "ok": true,
+   "d": {
+    "tiles": 7,
+    "n": 6,
+    "tris": 17304,
+    "shown": 3
+   }
+  },
+  {
+   "what": "west_gate_evening: a faded edge is there, in one draw a tile near him",
+   "ok": true,
+   "d": {
+    "tiles": 7,
+    "n": 6,
+    "tris": 17304,
+    "shown": 3
+   }
+  },
+  {
+   "what": "north_gate: a faded edge is there, in one draw a tile near him",
+   "ok": true,
+   "d": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 2
+   }
+  },
+  {
+   "what": "fork: a faded edge is there, in one draw a tile near him",
+   "ok": true,
+   "d": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 3
+   }
+  },
+  {
+   "what": "road_side: a faded edge is there, in one draw a tile near him",
+   "ok": true,
+   "d": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 3
+   }
+  },
+  {
+   "what": "tile_end: the two tiles' roads meet",
+   "ok": true,
+   "d": [
+    [
+     "7.9994",
+     "9.6108",
+     1000000000,
+     "t_08_09"
+    ],
+    [
+     "8.0006",
+     "9.6107",
+     1000000000,
+     "t_07_09"
+    ]
+   ]
+  },
+  {
+   "what": "tile_end: the land's roads near him lie on the drawn ground",
+   "ok": true,
+   "d": {
+    "n": 0,
+    "under": 0
+   }
+  },
+  {
+   "what": "tile_end: a faded edge is there, in one draw a tile near him",
+   "ok": true,
+   "d": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 3
+   }
+  },
+  {
+   "what": "tile_end_2: the land's road meets the tile's road",
+   "ok": true,
+   "d": [
+    [
+     "7.9995",
+     "10.9204",
+     0.04,
+     "t_08_10"
+    ]
+   ]
+  },
+  {
+   "what": "tile_end_2: the land's roads near him lie on the drawn ground",
+   "ok": true,
+   "d": {
+    "n": 748,
+    "under": 0
+   }
+  },
+  {
+   "what": "tile_end_2: a faded edge is there, in one draw a tile near him",
+   "ok": true,
+   "d": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 4
+   }
+  },
+  {
+   "what": "the tiles' roads lie on the ground and end at the water",
+   "ok": true,
+   "d": {
+    "tiles": 8,
+    "points": 130984,
+    "over": [],
+    "wet": [],
+    "nOver": 0,
+    "nWet": 0
+   }
+  },
+  {
+   "what": "no page errors",
+   "ok": true,
+   "d": []
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "west_gate": {
+   "off": {
+    "calls": 64,
+    "tris": 222967,
+    "ms": 924
+   },
+   "on": {
+    "calls": 65,
+    "tris": 225583,
+    "ms": 36
+   },
+   "st": {
+    "tiles": 7,
+    "n": 6,
+    "tris": 17304,
+    "shown": 3
+   }
+  },
+  "west_gate_evening": {
+   "off": {
+    "calls": 64,
+    "tris": 222719,
+    "ms": 29
+   },
+   "on": {
+    "calls": 65,
+    "tris": 225351,
+    "ms": 29
+   },
+   "st": {
+    "tiles": 7,
+    "n": 6,
+    "tris": 17304,
+    "shown": 3
+   }
+  },
+  "north_gate": {
+   "off": {
+    "calls": 79,
+    "tris": 279963,
+    "ms": 17
+   },
+   "on": {
+    "calls": 79,
+    "tris": 282511,
+    "ms": 14
+   },
+   "st": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 2
+   }
+  },
+  "fork": {
+   "off": {
+    "calls": 68,
+    "tris": 287278,
+    "ms": 1480
+   },
+   "on": {
+    "calls": 71,
+    "tris": 294554,
+    "ms": 892
+   },
+   "st": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 3
+   }
+  },
+  "road_side": {
+   "off": {
+    "calls": 50,
+    "tris": 181463,
+    "ms": 270
+   },
+   "on": {
+    "calls": 54,
+    "tris": 207027,
+    "ms": 30
+   },
+   "st": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 3
+   }
+  },
+  "tile_end": {
+   "off": {
+    "calls": 46,
+    "tris": 164348,
+    "ms": 711
+   },
+   "on": {
+    "calls": 48,
+    "tris": 169980,
+    "ms": 30
+   },
+   "st": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 3
+   }
+  },
+  "tile_end_2": {
+   "off": {
+    "calls": 53,
+    "tris": 195821,
+    "ms": 1283
+   },
+   "on": {
+    "calls": 54,
+    "tris": 201671,
+    "ms": 33
+   },
+   "st": {
+    "tiles": 8,
+    "n": 7,
+    "tris": 20656,
+    "shown": 4
+   }
+  },
+  "bank_tile": {
+   "calls": 100,
+   "tris": 361459,
+   "ms": 2242
+  },
+  "bank_tile_down": {
+   "calls": 75,
+   "tris": 342501,
+   "ms": 1656
+  },
+  "bank_kurukshetra": {
+   "calls": 40,
+   "tris": 145638,
+   "ms": 30
+  },
+  "bank_indraprastha": {
+   "calls": 61,
+   "tris": 218255,
+   "ms": 1676
+  },
+  "inside the town": {
+   "tiles": 8,
+   "n": 7,
+   "tris": 20656,
+   "shown": 1
+  },
+  "town_street": {
+   "calls": 99,
+   "tris": 437297,
+   "ms": 32
+  },
+  "town_street_2": {
+   "calls": 106,
+   "tris": 514536,
+   "ms": 29
+  },
+  "town_trees": {
+   "calls": 115,
+   "tris": 478232,
+   "ms": 1983
+  },
+  "town_trees_2": {
+   "calls": 142,
+   "tris": 496665,
+   "ms": 1927
+  }
+ }
+}
