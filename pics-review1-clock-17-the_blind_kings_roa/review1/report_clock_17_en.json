@@ -1,0 +1,909 @@
+{
+ "started": "2026-12-23T23:23:07.605Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch17_the_blind_kings_road_k is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_iron",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch17_the_blind_kings_road_k",
+   "status": "passed",
+   "why": "watching c_iron",
+   "wall_s": 46,
+   "game_s": 688,
+   "from_last_end_m": null,
+   "total": {
+    "still": 151,
+    "move": 352,
+    "cutscene": 110,
+    "move+talk": 22,
+    "minigame": 13,
+    "fight": 12,
+    "still+talk": 30,
+    "answer": 0
+   },
+   "metres": 966,
+   "skippedKm": 0,
+   "spans": {
+    "muster": {
+     "metres": 507,
+     "by": {
+      "still": 14.1,
+      "move": 258.2,
+      "cutscene": 34.5
+     }
+    },
+    "the_road": {
+     "metres": 56,
+     "by": {
+      "move+talk": 8.3,
+      "minigame": 12.9
+     }
+    },
+    "road_bandits": {
+     "metres": 26,
+     "by": {
+      "move+talk": 0.9,
+      "fight": 12,
+      "still+talk": 2.2,
+      "still": 24.9
+     }
+    },
+    "the_three": {
+     "metres": 0,
+     "by": {
+      "still": 64.4,
+      "cutscene": 37.2
+     }
+    },
+    "the_iron": {
+     "metres": 377,
+     "by": {
+      "still+talk": 8.8,
+      "move+talk": 12.6,
+      "move": 93.6,
+      "still": 0.2
+     }
+    },
+    "the_meeting": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 19.3,
+      "answer": 0.1,
+      "still": 48.1,
+      "cutscene": 38.4
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 102,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "secs": 208,
+     "metres": 276,
+     "pic": true
+    },
+    {
+     "t": 346,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "road_bandits",
+     "secs": 89,
+     "metres": 0,
+     "pic": true
+    },
+    {
+     "t": 494,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "secs": 94,
+     "metres": 337,
+     "pic": true
+    },
+    {
+     "t": 607,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "secs": 48,
+     "metres": 0,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 362
+    },
+    {
+     "t": 330,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "metres": 4078
+    },
+    {
+     "t": 494,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "metres": 1370
+    },
+    {
+     "t": 515,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "metres": 651
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_spear: lay_down"
+   ],
+   "log": [
+    {
+     "t": 67.2,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "You came home. Good.",
+     "who": "npc_vidura",
+     "secs": 2.7,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 69.9,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "There are not many Kuru spears left in this city.",
+     "who": "npc_vidura",
+     "secs": 4.5,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 74.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "Lord, I was at the gate last night.",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 78.3,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "I know where you were. Kripa came in at dawn.",
+     "who": "npc_vidura",
+     "secs": 4.5,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 82.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "Say nothing of it to the king today.",
+     "who": "npc_vidura",
+     "secs": 3.9,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 86.7,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "Today he goes to see his sons.",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 90.3,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "Vidura? Who is there?",
+     "who": "npc_dhritarashtra",
+     "secs": 2.7,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 93,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "A soldier of yours, brother. He will lead your carts.",
+     "who": "npc_vidura",
+     "secs": 4.5,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 97.5,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "line",
+     "text": "A soldier of mine. Then I still have one.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.199999999999999,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 111.5,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "muster",
+     "kind": "objective",
+     "text": "Lead the blind king to his chariot."
+    },
+    {
+     "t": 309.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 309.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "line",
+     "text": "I cannot see the field any more, soldier. When the king's son died,",
+     "who": "npc_sanjaya",
+     "secs": 5.4,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 309.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "Weeping citizens crowd the road. Ask them to walk behind, not in front (3)."
+    },
+    {
+     "t": 315.1,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "line",
+     "text": "the sight the sage gave me went with him.",
+     "who": "npc_sanjaya",
+     "secs": 4.199999999999999,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 319.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Then I will tell you what the road looks like, Sanjaya. Grey.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 320.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "Keep the carts together. Lead the procession out by the west gate and along the Kurukshetra road."
+    },
+    {
+     "t": 324.7,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "line",
+     "text": "And full of people.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 327.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "line",
+     "text": "They do not look at me.",
+     "who": "npc_yuyutsu",
+     "secs": 3.3,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 330.1,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Near: Roadside shrine with the old fig"
+    },
+    {
+     "t": 330.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "line",
+     "text": "I am the son of the king who fought for the other side.",
+     "who": "npc_yuyutsu",
+     "secs": 5.4,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 330.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "A cart wheel cracks. Change it before the line stops."
+    },
+    {
+     "t": 330.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "road_bandits",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 330.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "road_bandits",
+     "kind": "objective",
+     "text": "Bandits at the shrine. Shield the carts."
+    },
+    {
+     "t": 330.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "road_bandits",
+     "kind": "timer",
+     "text": "t_road_bandits 85 s"
+    },
+    {
+     "t": 331.2,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "road_bandits",
+     "kind": "toast",
+     "text": "Found: Herders' camp of the Yamuna"
+    },
+    {
+     "t": 335.2,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "road_bandits",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 336.3,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "road_bandits",
+     "kind": "line",
+     "text": "And the only one who is alive to walk beside him, lord.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 341.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "road_bandits",
+     "kind": "line",
+     "text": "They think the old king has no guard. Show them.",
+     "who": "npc_yuyutsu",
+     "secs": 4.5,
+     "conv": "c_road_bandits",
+     "k": "scripted"
+    },
+    {
+     "t": 370.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 370.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "objective",
+     "text": "The three warriors speak to the king."
+    },
+    {
+     "t": 435.2,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "King, your son is dead.",
+     "who": "npc_kripa",
+     "secs": 3,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 438.2,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "Before he died we told him that the Panchalas and",
+     "who": "npc_kripa",
+     "secs": 4.5,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 442.7,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "the sons of Draupadi were dead in their sleep. He died glad.",
+     "who": "npc_kripa",
+     "secs": 5.1,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 447.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "Glad. My son died glad.",
+     "who": "npc_dhritarashtra",
+     "secs": 3,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 450.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "The sons of Pandu will come after us. We cannot stay.",
+     "who": "npc_kritavarma",
+     "secs": 4.8,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 455.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "I go to my own country.",
+     "who": "npc_kritavarma",
+     "secs": 3.3,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 458.9,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "I go to Hastinapura. Drona's son goes to the sage on the Ganga.",
+     "who": "npc_kripa",
+     "secs": 5.4,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 464.3,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "(to the Sainik) You. You were at the gate. Remember it.",
+     "who": "npc_ashvatthama",
+     "secs": 4.8,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 469.1,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_three",
+     "kind": "line",
+     "text": "I will never forget it, lord.",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_three",
+     "k": "cutscene"
+    },
+    {
+     "t": 472.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 472.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "line",
+     "text": "Kuru. Krishna says: the blind king will ask to embrace Bhima.",
+     "who": "npc_satyaki",
+     "secs": 4.8,
+     "conv": "c_satyaki",
+     "k": "scripted"
+    },
+    {
+     "t": 472.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "objective",
+     "text": "Satyaki rides up with a quiet word from Krishna."
+    },
+    {
+     "t": 473.1,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "objective",
+     "text": "Go to Duryodhana's practice yard in the empty Kaurava camp."
+    },
+    {
+     "t": 477.3,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "line",
+     "text": "In the dead prince's practice yard there is an",
+     "who": "npc_satyaki",
+     "secs": 4.199999999999999,
+     "conv": "c_satyaki",
+     "k": "scripted"
+    },
+    {
+     "t": 481.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "line",
+     "text": "iron Bhima he used to beat with his mace. Bring it. Quietly.",
+     "who": "npc_satyaki",
+     "secs": 5.1,
+     "conv": "c_satyaki",
+     "k": "scripted"
+    },
+    {
+     "t": 483.2,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "toast",
+     "text": "Put away"
+    },
+    {
+     "t": 486.5,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "line",
+     "text": "Why?",
+     "who": "p_sainik",
+     "secs": 2,
+     "conv": "c_satyaki",
+     "k": "scripted"
+    },
+    {
+     "t": 488.5,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "line",
+     "text": "Because a father who has lost a hundred sons",
+     "who": "npc_satyaki",
+     "secs": 4.199999999999999,
+     "conv": "c_satyaki",
+     "k": "scripted"
+    },
+    {
+     "t": 492.7,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "line",
+     "text": "has a hundred sons of strength in his arms.",
+     "who": "npc_satyaki",
+     "secs": 4.199999999999999,
+     "conv": "c_satyaki",
+     "k": "scripted"
+    },
+    {
+     "t": 494,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "toast",
+     "text": "Near: Duryodhana's mace yard"
+    },
+    {
+     "t": 495.2,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "toast",
+     "text": "Found: Kaurava camp"
+    },
+    {
+     "t": 511.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "objective",
+     "text": "Load the iron figure of Bhima on an ox cart and bring it to the meeting place."
+    },
+    {
+     "t": 515,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_iron",
+     "kind": "toast",
+     "text": "Near: Meeting ground by Samantapanchaka"
+    },
+    {
+     "t": 587.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 587.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "A Kuru soldier, still armed, at the king's side.",
+     "who": "npc_bhima",
+     "secs": 4.199999999999999,
+     "conv": "c_spear",
+     "k": "choice"
+    },
+    {
+     "t": 587.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "objective",
+     "text": "The sons of Pandu stand in front of you. You hold a Kuru spear."
+    },
+    {
+     "t": 591.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Let him be, brother. The war is over.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_spear",
+     "k": "choice"
+    },
+    {
+     "t": 595.7,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "choice",
+     "text": "Lay the spear at Yudhishthira's feet. || Keep the spear. Step back behind your king."
+    },
+    {
+     "t": 595.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "feed",
+     "text": "+2 Dharma"
+    },
+    {
+     "t": 595.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "feed",
+     "text": "Respect +2: House of Pandu"
+    },
+    {
+     "t": 595.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Pick it up, soldier.",
+     "who": "npc_yudhishthira",
+     "secs": 2.7,
+     "conv": "c_laid",
+     "k": "scripted"
+    },
+    {
+     "t": 595.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "objective",
+     "text": "The blind king asks to embrace Bhima."
+    },
+    {
+     "t": 598.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "A man who walked home after that night and then",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_laid",
+     "k": "scripted"
+    },
+    {
+     "t": 602.9,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "led his king's carts is no enemy of mine.",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_laid",
+     "k": "scripted"
+    },
+    {
+     "t": 655.2,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Where is Bhima? Let me hold him too.",
+     "who": "npc_dhritarashtra",
+     "secs": 3.9,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 659.1,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Krishna took Bhima by the arm and moved him aside,",
+     "who": "npc_o_w_singing_suta",
+     "secs": 4.5,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 663.6,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "and pushed the iron figure forward into the old king's arms.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 4.8,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 668.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "The blind king closed his arms, and the iron broke.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 4.5,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 672.9,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Then he fell down weeping: \"Bhima! What have I done?\"",
+     "who": "npc_o_w_singing_suta",
+     "secs": 4.5,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 677.4,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "King, Bhima lives. That was iron. Your grief had to break something.",
+     "who": "npc_krishna",
+     "secs": 5.1,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 682.5,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Better iron than your brother's son.",
+     "who": "npc_krishna",
+     "secs": 3.3,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 685.8,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Bhima. Come here. Truly, now. I will not hurt you.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 690.3,
+     "m": "ch17_the_blind_kings_road_k",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "(to the Sainik) Good haul, Kuru.",
+     "who": "npc_satyaki",
+     "secs": 3.3,
+     "conv": "c_iron",
+     "k": "cutscene"
+    },
+    {
+     "t": 693.6,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch17_the_blind_kings_road_k passed"
+    },
+    {
+     "t": 693.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 693.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Women on the Field"
+    },
+    {
+     "t": 694.5,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 69
+}
