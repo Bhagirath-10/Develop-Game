@@ -19,6 +19,7 @@ export const HEAD_M = 0.24, HEAD_PART = 1 / 6;       // the height of a head; wh
 export const lensOf = (g, sh) => { const base = g.camera.aspect < 1 ? 68 : 55; return sh && sh.fov ? sh.fov * base / 55 : base; };
 // how much of the picture's height the head of `who` takes
 export const headPart = (g, cam, who) => HEAD_M / (2 * g.face(who).distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360));
+const BEAST = { cow: 1.62, bullock: 1.62, horse: 1.75 };          // how high a beast stands with its hump (m)
 const yawOf = (g, x) => (x === 'hero' ? g.state.yaw : x.yaw);
 
 // what somebody carries or wears stiffly (a spear, a bundle of bows, a shield), not his skinned body
@@ -45,6 +46,8 @@ export function shotFault(g, cam, who, listener, nice) {
   // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
   if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
   for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
+  // a cow or a horse of the streets (life.js): its trunk is three posts in a row (the physician spoke from behind a cow)
+  const herd = g.world.animals && g.world.animals.live; if (herd) for (const { o, id } of herd.values()) { const h = BEAST[id]; if (h && o.visible && o.position.distanceTo(f) < FAR + 2) for (const k of [-0.8, 0, 0.8]) if (covers({ x: o.position.x + Math.sin(o.rotation.y) * k, y: o.position.y + h - 0.17, z: o.position.z + Math.cos(o.rotation.y) * k }, c, f, false, 0.12)) return `a ${id} covers ${name}`; }
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
   for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
   const obj = (x) => (x === 'hero' ? g.c.hero.obj : x && x.obj), near = [...new Set([who, listener])].filter(Boolean);
