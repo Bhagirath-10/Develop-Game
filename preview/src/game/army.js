@@ -289,11 +289,11 @@ export class Army {
     // stand where the file puts them, and going back they go straight back from where they fought
     const latH = THREE.MathUtils.clamp(flat(hero).sub(flat(F.front)).dot(F.lat), -2000, 2000);
     const latWant = FIGHTING.has(st) || st === 'rout' ? latH : st === 'withdraw' ? (this.latS ?? 0) : 0;
-    if (this.snap && Math.abs(latWant - (this.latS ?? 0)) > 120) this.latS = latWant;
+    if (this.snap && Math.abs(latWant - (this.latS ?? 0)) > 40) this.latS = latWant;
     this.latS = (this.latS ?? 0) + THREE.MathUtils.clamp(latWant - (this.latS ?? 0), -3 * dt, 3 * dt);
     own.goal.copy(F.fwd).multiplyScalar(sOwn).addScaledVector(F.lat, this.latS); foe.goal.copy(F.fwd).multiplyScalar(sFoe - F.D).addScaledVector(F.lat, this.latS);
     // a fight that starts far from where the armies stood: they are already there, and charge only the last 40 m
-    if (this.snap) { for (const s of this.sides) { const d = s.goal.clone().sub(s.off); if (d.length() > 120) s.off.copy(s.goal).addScaledVector(d.normalize(), -40); } this.snap = false; }
+    if (this.snap) { for (const s of this.sides) { const d = s.goal.clone().sub(s.off); if (d.length() > 60) s.off.copy(s.goal).addScaledVector(d.normalize(), -40); } this.snap = false; }
     for (const [s, v] of [[own, vOwn], [foe, vFoe]]) {
       const d = s.goal.clone().sub(s.off); const len = d.length();
       const moving = len > 0.4;
