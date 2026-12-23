@@ -1,0 +1,637 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_supper_for_the_wrong_side",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_supper_for_the_wrong_side.title",
+    "en": "Supper for the Wrong Side",
+    "hi": "दूसरी तरफ़ का भोजन"
+  },
+  "summary": {
+    "key": "m.side_re_supper_for_the_wrong_side.summary",
+    "en": "A cook's boy has walked to the wrong army with a full pot.",
+    "hi": "रसोइये का लड़का भरी हाँडी लेकर दूसरी सेना की तरफ़ आ गया है।"
+  },
+  "chapter": 14,
+  "tags": [
+    "random_event",
+    "war",
+    "kurukshetra",
+    "night",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_little_cook",
+    "location": "loc_water_gully",
+    "blip": {
+      "icon": "random",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 14
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 17
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 18.5,
+      "to": 21
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_water_gully",
+    "radius_m": 80,
+    "spawn_chance": 0.35,
+    "ask_to_start": false
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "found",
+  "stages": [
+    {
+      "id": "found",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boy",
+          "npc": "npc_x_little_cook",
+          "model": "village_boy",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "g1",
+          "npc": "npc_x_camp_guard",
+          "model": "sentry_torch",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "g2",
+          "npc": "npc_x_young_guard",
+          "model": "padati_young",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "pot",
+          "model": "cooking_pot",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "set_flag",
+          "flag": "re.supper.end",
+          "value": ""
+        },
+        {
+          "do": "perform",
+          "id": "g1",
+          "act": "angry",
+          "target": "boy"
+        },
+        {
+          "do": "perform",
+          "id": "boy",
+          "act": "afraid"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "near",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_re_supper_for_the_wrong_side.o.near",
+            "en": "Two guards hold a small boy.",
+            "hi": "दो पहरेदारों ने छोटे लड़के को पकड़ा है।"
+          },
+          "location": "loc_water_gully",
+          "radius_m": 7
+        },
+        {
+          "id": "what",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_supper_for_the_wrong_side.o.what",
+            "en": "Speak with the boy.",
+            "hi": "लड़के से बात करो।"
+          },
+          "target": "npc_x_little_cook",
+          "params": {
+            "conversation": "c_boy"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.supper.end",
+            "equals": "eat"
+          },
+          "goto": "eat"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.supper.end",
+            "equals": "carry"
+          },
+          "goto": "carry"
+        },
+        {
+          "goto": "sent"
+        }
+      ]
+    },
+    {
+      "id": "eat",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "g1",
+          "task": "sit"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "g2",
+          "task": "sit"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "sit"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_eat"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sit",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_re_supper_for_the_wrong_side.o.sit",
+            "en": "Sit and eat with them.",
+            "hi": "उनके साथ बैठकर खाओ।"
+          },
+          "params": {
+            "seconds": 14,
+            "stay_in_radius_m": 12
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "set_npc_task",
+          "id": "g1",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "g2",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "idle"
+        }
+      ],
+      "next": "carry"
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "cook",
+          "npc": "npc_x_old_cook",
+          "model": "cook_old",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire",
+          "model": "camp_fire",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dark"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pot",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_re_supper_for_the_wrong_side.o.pot",
+            "en": "Carry the pot home for him.",
+            "hi": "उसकी हाँडी घर तक ले चलो।"
+          },
+          "target": "obj_pot",
+          "location": "loc_grooms_fire",
+          "radius_m": 8,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "next": "cook"
+    },
+    {
+      "id": "cook",
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "cook",
+          "act": "urgent",
+          "target": "boy"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cook",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_re_supper_for_the_wrong_side.o.cook",
+            "en": "Speak with the cook.",
+            "hi": "रसोइये से बात करो।"
+          },
+          "target": "npc_x_old_cook",
+          "params": {
+            "conversation": "c_cook"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "sent",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "walk_to",
+          "location": "loc_grooms_fire"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_re_supper_for_the_wrong_side.o.hear",
+            "en": "Listen to the guard.",
+            "hi": "पहरेदार की बात सुनो।"
+          },
+          "target": "npc_x_young_guard",
+          "params": {
+            "conversation": "c_sent"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_boy",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_little_cook"
+      },
+      "reason": {
+        "key": "m.side_re_supper_for_the_wrong_side.f.hurt_boy",
+        "en": "You struck a child after sunset.",
+        "hi": "तुमने सूर्यास्त के बाद एक बच्चे को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_boy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_camp_guard",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_boy.1",
+            "en": "He says it is lentils. I say he is counting our fires.",
+            "hi": "कहता है दाल है। मैं कहता हूँ हमारी आगें गिन रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_little_cook",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_boy.2",
+            "en": "It is lentils! I turned at the broken elephant. You have a broken elephant too!",
+            "hi": "दाल ही है! मैं टूटे हाथी से मुड़ा था। आपके यहाँ भी टूटा हाथी है!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_boy.eat",
+            "en": "Then it is getting cold. Boy, how many bowls?",
+            "hi": "तो ठंडी हो रही है। बेटा, कितने कटोरे?"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.supper.end",
+              "value": "eat"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_boy.carry",
+            "en": "The sun is down. I will carry it back with him.",
+            "hi": "सूरज डूब चुका। मैं इसके साथ वापस ले जाता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.supper.end",
+              "value": "carry"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "send",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_boy.send",
+            "en": "Leave the pot. Run home.",
+            "hi": "हाँडी छोड़ो। घर भागो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.supper.end",
+              "value": "sent"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_eat",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_young_guard",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_eat.1",
+            "en": "Too much salt.",
+            "hi": "नमक ज़्यादा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_little_cook",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_eat.2",
+            "en": "That is how they like it. They sweat all day.",
+            "hi": "उन्हें ऐसी ही पसंद है। दिन भर पसीना बहाते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_camp_guard",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_eat.3",
+            "en": "So do we, boy. So do we.",
+            "hi": "हम भी, बेटा। हम भी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dark",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_little_cook",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_dark.1",
+            "en": "Are you the enemy?",
+            "hi": "क्या आप दुश्मन हैं?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_dark.2",
+            "en": "In the morning. Mind the hole.",
+            "hi": "सुबह। गड्ढा देखकर।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_cook",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_cook",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_cook.1",
+            "en": "I had the bread knife in my hand. I was coming to get him, alone.",
+            "hi": "मेरे हाथ में छुरी थी। मैं अकेला उसे लाने आ रहा था।"
+          }
+        },
+        {
+          "speaker": "npc_x_little_cook",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_cook.2",
+            "en": "They have a broken elephant too, grandfather!",
+            "hi": "दादा, उनके यहाँ भी टूटा हाथी है!"
+          }
+        },
+        {
+          "speaker": "npc_x_old_cook",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_cook.3",
+            "en": "Take a ladle for the road, soldier. Whoever you are.",
+            "hi": "एक करछी खाते जाओ, सिपाही। जो भी हो तुम।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sent",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_young_guard",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_sent.1",
+            "en": "It is good. It is my mother's way, with the burnt cumin.",
+            "hi": "अच्छी है। मेरी माँ भी ऐसे ही बनाती है, जले ज़ीरे वाली।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_guard",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_supper_for_the_wrong_side.c_sent.2",
+            "en": "Somebody over there is not eating tonight.",
+            "hi": "उधर आज किसी को खाना नहीं मिलेगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "home",
+      "text": {
+        "key": "m.side_re_supper_for_the_wrong_side.medal.home",
+        "en": "Bring the boy and his pot home.",
+        "hi": "लड़के और उसकी हाँडी को घर पहुँचाओ।"
+      },
+      "check": {
+        "type": "stage_reached",
+        "stage": "cook"
+      }
+    },
+    {
+      "id": "bowls",
+      "text": {
+        "key": "m.side_re_supper_for_the_wrong_side.medal.bowls",
+        "en": "Eat one supper with the enemy's boy.",
+        "hi": "दुश्मन के लड़के के साथ एक बार खाओ।"
+      },
+      "check": {
+        "type": "stage_reached",
+        "stage": "eat"
+      }
+    },
+    {
+      "id": "no_theft",
+      "text": {
+        "key": "m.side_re_supper_for_the_wrong_side.medal.no_theft",
+        "en": "Do not keep what was not cooked for you.",
+        "hi": "जो तुम्हारे लिए नहीं पका, उसे मत रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.supper.end",
+            "equals": "sent"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 70
+  },
+  "outcomes": [
+    {
+      "id": "shared",
+      "when": {
+        "type": "flag",
+        "flag": "re.supper.end",
+        "equals": "eat"
+      },
+      "rewards": {
+        "dharma": 1,
+        "flags": {
+          "re.supper.shared": true
+        }
+      }
+    },
+    {
+      "id": "carried",
+      "when": {
+        "type": "flag",
+        "flag": "re.supper.end",
+        "equals": "carry"
+      },
+      "rewards": {
+        "dharma": 1
+      }
+    },
+    {
+      "id": "kept",
+      "rewards": {}
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Bhishma Parva 1: the rules of the war. When the day's fighting ends the two sides may meet as friends again."
+    },
+    {
+      "kind": "design",
+      "note": "The boy, the pot and the cook are our invention. The two camps are never named, so it holds for both sides of the player."
+    }
+  ]
+}
