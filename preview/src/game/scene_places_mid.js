@@ -248,15 +248,16 @@ export const SETS_MID = {
     },
     open: (h) => h >= 6 && h < 20,
   },
-  // The well in the lane (ch05): the kit's well with its fork and rope, a trough, three houses round it, women with jars.
+  // The well in the lane (ch05): the kit's well with its fork and rope, a trough, five houses round it, women with jars.
+  // The lane goes on to the north between two of the houses, wide enough for a team (ch03: out to the gate from here).
   street_well: {
     town: true, see: 120, keep: 170, crowd: { bodies: 4, tris: 420 },
     make(T) {
-      wellAt(T, 0, -4.8); T.box('stone', 2.2, 0.55, 0.8, 3.7, T.y(3.7, -5) - 0.1, -5, 0.2); T.box(0x35505c, 1.9, 0.02, 0.5, 3.7, T.y(3.7, -5) + 0.4, -5, 0.2); T.solids.push([3, -5, 0.6], [4.3, -5, 0.6]);
-      house(T, -8.6, -10.8, 7.6, 5, 0.12, C.red); house(T, 0.6, -13, 7.4, 5, 0, C.ochre); house(T, 9.6, -10.4, 7.6, 5, -0.14, K.blue); house(T, -13.6, 0.6, 7.2, 5, PI / 2, C.ochre); house(T, 13.8, 1.4, 7.2, 5, -PI / 2, C.red); tree(T, 7.4, -5.6, 3.8, 7.6, 12);
-      for (const [x, z] of [[-2, -4], [-2.5, -4.5], [-2.2, -5.2], [1.9, -3.6]]) T.thing('jar', x, z); T.thing('bench', -7.4, -6.4, 0.2); T.lamp(-4.4, -7.4, 1.6); T.lamp(5.2, -7.6, 1.6); T.beast('goat', 8.8, -2.6, -1.6, 0);
+      wellAt(T, -2.6, -5); T.box('stone', 2.2, 0.55, 0.8, -6.8, T.y(-6.8, -5) - 0.1, -5, 0.2); T.box(0x35505c, 1.9, 0.02, 0.5, -6.8, T.y(-6.8, -5) + 0.4, -5, 0.2); T.solids.push([-7.4, -5, 0.6], [-6.2, -5, 0.6]);
+      house(T, -12.2, -10.6, 7.6, 5, 0.12, C.red); house(T, -4.4, -12.4, 7.4, 5, 0, C.ochre); house(T, 10.6, -10.4, 7.6, 5, -0.14, K.blue); house(T, -13.6, 0.6, 7.2, 5, PI / 2, C.ochre); house(T, 13.8, 1.4, 7.2, 5, -PI / 2, C.red); tree(T, 8.6, -5.4, 3.8, 7.6, 12);
+      for (const [x, z] of [[-4.6, -4.2], [-5.1, -4.7], [-4.8, -5.4], [-0.9, -3.6]]) T.thing('jar', x, z); T.thing('bench', -10, -6.6, 0.2); T.lamp(-4.8, -8.6, 1.6); T.lamp(6.4, -7.4, 1.6); T.beast('goat', 8.8, -2.6, -1.6, 0);
     },
-    people(T) { for (const [x, z, tx, tz, k] of [[0.3, -3, 0, -4.8, 'draw_water'], [-3.4, -4.6, 0, -4.8, 'carry_pot'], [-3.7, -3.4, -3.4, -4.6, 'talk'], [-7.2, -6.7, 0, 0, 'sit'], [6.4, -3.8, 5, 0, 'sit'], [10.6, 3.6, 9.8, 4.4, 'talk'], [9.7, 4.4, 10.6, 3.6, 'listen']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5.5 && h < 21,
+    people(T) { for (const [x, z, tx, tz, k] of [[-2.3, -3.2, -2.6, -5, 'draw_water'], [-5.4, -3.6, -2.6, -5, 'carry_pot'], [-6.3, -2.6, -5.4, -3.6, 'talk'], [-9.8, -6.9, 0, 0, 'sit'], [6.4, -3.8, 5, 0, 'sit'], [10.6, 3.6, 9.8, 4.4, 'talk'], [9.7, 4.4, 10.6, 3.6, 'listen']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5.5 && h < 21,
   },
   // The yard of the potter (ch05): the house where the brothers sleep, his wheel, the kiln with its smoke hole, rows of pots that dry.
   potter_yard: {
