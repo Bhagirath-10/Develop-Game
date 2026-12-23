@@ -113,7 +113,7 @@ class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
-  // the ground a person stands on: the terrain, or a floor built on it up to 1.8 m higher (a hall's plinth, a raised
+  // the ground a person stands on: the terrain, or a floor built on it up to 2 m higher (a hall's plinth, a raised
   // court: a person put there by the terrain alone stood in the floor to the waist); off the built tiles the stand-in
   // ground (systems.js).  Cached on a 25 cm grid (people walk every frame); the cache is dropped when the origin moves.
   ground(v) {
@@ -128,7 +128,7 @@ class Game {
       for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) { const e = this.world.tileAt(km.x + dx, km.y + dy); if (e && e.collider && !cols.includes(e.collider)) cols.push(e.collider); }
       if (cols.length) {
         const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
-        rc.set(V(s.x, t + 1.8, s.z), V(0, -1, 0)); rc.far = 1.85;
+        rc.set(V(s.x, t + 2, s.z), V(0, -1, 0)); rc.far = 2.05;
         const h = rc.intersectObjects(cols, false)[0];
         if (h && h.point.y > t + 0.04) up = h.point.y - t;
       }
@@ -775,6 +775,8 @@ class Game {
         const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(Math.sin(n.yaw + Math.PI), 0, Math.cos(n.yaw + Math.PI));
         away.normalize(); n.pos.addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt)); this.onGround(n.pos); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
       }
+      // put here while the building was not loaded yet (its floor came later): up out of the floor, when the hero is near enough to see
+      if (dHero < 60 && !n.vehicle && !n.down && !n.gone && (n.floorT = (n.floorT || 0) - dt) <= 0) { n.floorT = 2; const y = this.ground(n.pos); if (y !== null && y - n.pos.y > 0.3 && y - n.pos.y < 2.1) this.sys.moveThing(n, V(n.pos.x, y, n.pos.z)); }
       // where he looks
       let face = null;
       if (n.faceTarget) face = yawTo(n.pos, n.faceTarget);

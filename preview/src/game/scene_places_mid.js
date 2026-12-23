@@ -302,13 +302,15 @@ export const SETS_MID = {
     make(T) {
       T.shed(9, -7.5, 5, 3.4, 0.3, { h: 2.4 }); T.hut(15.5, -1.5, 1.9, -1.1); T.thing('bench', 8.4, -6.8, 0.3); for (let i = 0; i < 6; i++) T.thing(i % 2 ? 'sack' : 'basket', 5.4 + (i % 3) * 0.7, -5.6 + Math.floor(i / 3) * 0.7, i); T.thing('chest', 4, -6.4, 0.4); T.thing('rolls', 3, -5.8, 0.2);
       T.chariot(12.6, 6, -2, true); T.beast('bullock', 15.6, 7.8, -1.8, 1); T.flag(5.6, -2.2, 6.4, C.ochre, 2.1); T.flag(-6.6, -9.4, 6.4, C.red, 2.1); tree(T, 3, -14, 4.8, 9.4, 51);
+      // on the way down to the raft: two flags, nets that dry, what waits for the next crossing
+      for (const k of [-5.5, 5.5]) T.flag(-0.86 * 17 + 0.5 * k, 0.5 * 17 + 0.86 * k, 5.6, k < 0 ? C.linen : C.blue, 1.9); netRack(T, -21.5, -0.5, 1.05); for (const [d, k, w] of [[13, 7.5, 'jar'], [13.6, 8.1, 'jar'], [14.4, 7.4, 'sack'], [15.4, 8.2, 'basket']]) T.thing(w, -0.86 * d + 0.5 * k, 0.5 * d + 0.86 * k, d);
       // the water lies south-west: posts at its edge, reeds left and right of the way down, two boats
       const R = []; let e = null; for (let d = 8; d < 80; d += 1) { const x = -0.86 * d, z = 0.5 * d; if (T.y(x, z) < T.sea + 0.1) { e = [x, z]; break; } } if (!e) return;
       for (let k = -34; k <= 34; k += 2.1) { if (Math.abs(k) < 11) continue; for (let d = -14; d < 16; d += 1) { const x = e[0] - 0.86 * d + 0.5 * k, z = e[1] + 0.5 * d + 0.86 * k; if (T.y(x, z) < T.sea + 0.12) { R.push([x, z], [x + 1.1, z - 0.9], [x + 0.2, z + 1]); break; } } } reeds(T, R);
       for (const k of [-6.5, 6.5]) { const x = e[0] + 0.5 * k + 1.5, z = e[1] + 0.86 * k - 1; T.stick(C.dark, [x, T.y(x, z) - 0.4, z], [x, T.y(x, z) + 1.3, z], 0.11, 0.09, 7); T.solids.push([x, z, 0.2]); }
       boat(T, e[0] - 3 + 5, e[1] + 2 + 9.5, 0.6); boat(T, e[0] - 3 - 5.4, e[1] + 2 - 10, 0.2, 0.9);
     },
-    people(T) { for (const [x, z, tx, tz, k] of [[7.8, -6.3, 0, 0, 'sit'], [9.2, -6.6, 0, 0, 'sit'], [4.4, -4.2, -8, 6, 'talk'], [3.2, -3.9, 4.4, -4.2, 'listen'], [-3.6, -6.4, -10, 5, 'point'], [-4.8, -7, -10, 5, 'idle'], [-2.6, -7.6, -10, 5, 'sit'], [10.8, 3, 12, 6, 'tend'], [6.6, 3.8, -8, 6, 'carry']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5.5 && h < 20,
+    people(T) { for (const [x, z, tx, tz, k] of [[7.8, -6.3, 0, 0, 'sit'], [9.2, -6.6, 0, 0, 'sit'], [4.4, -4.2, -8, 6, 'talk'], [3.2, -3.9, 4.4, -4.2, 'listen'], [-3.6, -6.4, -10, 5, 'point'], [-4.8, -7, -10, 5, 'idle'], [-2.6, -7.6, -10, 5, 'sit'], [10.8, 3, 12, 6, 'tend'], [6.6, 3.8, -8, 6, 'carry'], [-19.6, 1.4, -21.5, -0.5, 'tend'], [-8.4, 14.6, -14, 10, 'sit']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5.5 && h < 20,
   },
   // The gate in the fence of the field on the east (ch05): tall posts with garlands, flags, the rope that holds the crowd.
   field_gate: {
