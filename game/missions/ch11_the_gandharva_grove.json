@@ -261,14 +261,9 @@
       "id": "p_march",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "give_item",
-          "item": "item_bow_light"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_p_run"
-        }
+        { "do": "give_item", "item": "item_bow_light" },
+        { "do": "set_npc_task", "id": "bhima", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_p_run" }
       ],
       "objectives": [
         {
@@ -342,15 +337,10 @@
       "id": "p_fight",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_npc_task",
-          "id": "gandharvas",
-          "task": "fight_player"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_p_fight"
-        }
+        { "do": "set_npc_task", "id": "gandharvas", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "bhima", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_p_fight" }
       ],
       "objectives": [
         {
@@ -392,6 +382,7 @@
         { "do": "spawn_npc", "id": "tree_archers_2", "npc": "npc_x_gandharva_archer_old", "model": "gandharva", "location": "loc_gandharva_grove_east" },
         { "do": "spawn_npc", "id": "tree_archers_3", "npc": "npc_x_gandharva_archer_young", "model": "gandharva", "location": "loc_gandharva_grove_west" },
         { "do": "set_npc_task", "id": "tree_archers", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_archers" }
       ],
       "objectives": [
@@ -544,21 +535,11 @@
       "id": "p_creep",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_prisoner_bonds",
-          "model": "rope_bonds_x6",
-          "location": "loc_gandharva_grove"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "gandharvas",
-          "task": "stand_guard"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_p_creep"
-        }
+        { "do": "spawn_prop", "id": "obj_prisoner_bonds", "model": "rope_bonds_x6", "location": "loc_gandharva_grove" },
+        { "do": "set_npc_task", "id": "gandharvas", "task": "stand_guard" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "bhima", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_p_creep" }
       ],
       "objectives": [
         {
@@ -671,29 +652,11 @@
       "id": "p_word",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "gandharvas",
-          "npc": "npc_a_gandharva",
-          "model": "gandharva_band_x12",
-          "location": "loc_gandharva_grove"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "captain",
-          "npc": "npc_x_gandharva_captain",
-          "model": "gandharva",
-          "location": "loc_gandharva_grove"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "gandharvas",
-          "task": "stand_guard"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_p_word_go"
-        }
+        { "do": "spawn_npc", "id": "gandharvas", "npc": "npc_a_gandharva", "model": "gandharva_band_x12", "location": "loc_gandharva_grove" },
+        { "do": "spawn_npc", "id": "captain", "npc": "npc_x_gandharva_captain", "model": "gandharva", "location": "loc_gandharva_grove" },
+        { "do": "set_npc_task", "id": "gandharvas", "task": "stand_guard" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_p_word_go" }
       ],
       "objectives": [
         {
@@ -866,16 +829,9 @@
       "id": "k_bound",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_prisoner_bonds",
-          "model": "rope_bonds_x4",
-          "location": "loc_kaurava_cattle_camp"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_k_bound"
-        }
+        { "do": "spawn_prop", "id": "obj_prisoner_bonds", "model": "rope_bonds_x4", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_k_bound" }
       ],
       "objectives": [
         {
@@ -1005,6 +961,7 @@
           "location": "loc_kaurava_cattle_camp_west"
         },
         { "do": "set_npc_task", "id": "tent_looters", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "bahu", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_looters" }
       ],
       "objectives": [

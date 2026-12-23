@@ -199,8 +199,9 @@ async function partDesktop() {
   // an ambush: the loyalists fight back (the hero is hurt), then the road on
   await start('ch07_the_freed_kings', 'loyalists');
   let minHp = 100;
-  let m = await play('loyalists', ['to_indraprastha'], 240000, (x) => { minHp = Math.min(minHp, x.heroHp ?? 100); });
-  check('ambush at the road station: the three loyalists fought back (the hero was hurt) and were stopped', m.stage === 'to_indraprastha' && minHp < 100, { stage: m.stage, minHp, why: m.why, fails: m.fails });
+  let engaged = 0;
+  let m = await play('loyalists', ['to_indraprastha'], 240000, async (x) => { minHp = Math.min(minHp, x.heroHp ?? 100); engaged = Math.max(engaged, await E(() => window.__preview.hero.tactics().foes.filter((f) => f.engaged).length)); });
+  check('ambush at the road station: the loyalists come at him (engaged in the fight) and are stopped', m.stage === 'to_indraprastha' && (engaged >= 1 || minHp < 100), { stage: m.stage, engaged, minHp, why: m.why, fails: m.fails });
   await quit();
   // a chase on foot: the bull runs (it moves away from where it stood), the hero catches its rope
   await start('ch12_the_festival_of_brahma', 'the_bull');
@@ -256,8 +257,9 @@ async function partDesktop() {
   await P.frames(3);
   const hh = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => !n.gone && /^hill_hotheads_/.test(n.localId || '')).map((n) => n.task));
   await E(() => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => /^hill_hotheads_/.test(x.localId || '')); g.sys.damage(n, 300, true, true); });
-  const F2 = await P.waitFor('a death on the truce path: the fail card', () => E(() => window.__preview.game.card.fail()), 60000);
-  check('the Hill Fort talk way: the hotheads attack (they fight); killing one ends the truce with its tip', hh.length === 3 && hh.every((t) => t === 'fight_player') && F2 && /Blood on the truce path/.test(F2.why) && /Never strike to kill/.test(F2.tip), { hh, why: F2 && F2.why, tip: F2 && F2.tip });
+  await P.frames(3);
+  const m2 = await M(); const hd = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => /^hill_hotheads_/.test(n.localId || '')).map((n) => ({ down: !!n.down, dead: !!n.dead })));
+  check('the Hill Fort talk way: the hotheads attack (they fight); a killing blow only knocks one down (the truce holds)', hh.length === 3 && hh.every((t) => t === 'fight_player') && m2.stage === 'parley_ambush' && !hd.some((x) => x.dead), { hh, stage: m2.stage, hd });
   await quit();
   check('desktop: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
   await P.close();

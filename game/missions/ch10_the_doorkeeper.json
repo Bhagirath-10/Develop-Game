@@ -22,13 +22,6 @@
   "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
-  "fail_tips": {
-    "blood_at_door": {
-      "key": "m.ch10_the_doorkeeper.tip.blood_at_door",
-      "en": "Push with the staff. Never strike to kill.",
-      "hi": "दंड से धकेलो। मारने का वार कभी नहीं।"
-    }
-  },
   "replay": { "allowed": false, "reason": "A story-critical choice that can never be skipped or undone (doc 02 B11); it is never replayed." },
   "start_stage": "the_door",
   "stages": [
@@ -156,20 +149,10 @@
           },
           "target": "obj_gawkers",
           "count": 3,
-          "params": { "nonlethal_ok": true, "count_kills_in": "gawkers_killed" }
+          "params": { "nonlethal": true, "count_kills_in": "gawkers_killed" }
         }
       ],
-      "fail": [
-        {
-          "id": "blood_at_door",
-          "when": { "type": "counter_at_least", "counter": "gawkers_killed", "value": 1 },
-          "reason": {
-            "key": "m.ch10_the_doorkeeper.f.blood_at_door",
-            "en": "Blood on the door of the hall. You are taken away.",
-            "hi": "सभा के द्वार पर ख़ून। तुम्हें ले जाया गया।"
-          }
-        }
-      ],
+      "fail": [],
       "next": "the_usher"
     },
     {

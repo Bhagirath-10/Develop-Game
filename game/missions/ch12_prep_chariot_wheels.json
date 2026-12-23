@@ -211,12 +211,7 @@
     {
       "id": "fit",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "play_dialogue",
-          "conversation": "c_fit_start"
-        }
-      ],
+      "on_enter": [{ "do": "set_npc_task", "id": "tvashta", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_fit_start" }],
       "objectives": [
         {
           "id": "four",
@@ -261,17 +256,9 @@
       "id": "test_drive",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "team",
-          "npc": "npc_horse_chariot",
-          "model": "pair_bay",
-          "location": "loc_virata_ratha_shala"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_drive"
-        }
+        { "do": "spawn_npc", "id": "team", "npc": "npc_horse_chariot", "model": "pair_bay", "location": "loc_virata_ratha_shala" },
+        { "do": "set_npc_task", "id": "tvashta", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_drive" }
       ],
       "objectives": [
         {

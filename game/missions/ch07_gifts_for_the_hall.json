@@ -184,6 +184,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 15 },
+        { "do": "set_npc_task", "id": "ruru", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_ruru_news" }
       ],
       "objectives": [

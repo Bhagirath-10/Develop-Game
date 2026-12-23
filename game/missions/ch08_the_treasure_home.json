@@ -111,6 +111,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_broken_cart", "model": "ox_cart_wheel_off", "location": "loc_ip_royal_road" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_wheel" },
         { "do": "start_timer", "timer": "crowd_gold", "seconds": 90 }
       ],

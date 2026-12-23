@@ -466,28 +466,11 @@
       "id": "plain_battle",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 15
-        },
-        {
-          "do": "spawn_npc",
-          "id": "trigartas",
-          "npc": "npc_s_samshaptaka",
-          "model": "trigarta_riders_x30",
-          "location": "loc_matsya_ghosha_1"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "herd",
-          "npc": "npc_cow",
-          "model": "herd_x80",
-          "location": "loc_matsya_ghosha_1"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_plain"
-        }
+        { "do": "set_time", "hour": 15 },
+        { "do": "spawn_npc", "id": "trigartas", "npc": "npc_s_samshaptaka", "model": "trigarta_riders_x30", "location": "loc_matsya_ghosha_1" },
+        { "do": "spawn_npc", "id": "herd", "npc": "npc_cow", "model": "herd_x80", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_plain" }
       ],
       "objectives": [
         {

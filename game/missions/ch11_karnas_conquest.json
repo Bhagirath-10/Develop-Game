@@ -98,6 +98,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 10 },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_road" },
         {
           "do": "show_hint",
@@ -139,6 +140,7 @@
         { "do": "spawn_npc", "id": "ford_men", "npc": "npc_x_ford_spearman", "model": "spearman_village", "location": "loc_hindon_ford" },
         { "do": "set_npc_task", "id": "ford_men", "task": "fight_player" },
         { "do": "spawn_npc", "id": "ford_chief", "npc": "npc_x_ford_chief", "model": "chief_chariot", "location": "loc_hindon_ford" },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_ford" }
       ],
       "objectives": [
@@ -217,6 +219,7 @@
           "location": "loc_reed_bed_hindon_west"
         },
         { "do": "set_npc_task", "id": "chief_sons", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_sons" }
       ],
       "objectives": [

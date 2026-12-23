@@ -37,13 +37,6 @@
 
   "kings_men": { "allowed": false, "max_level": 0, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
-  "fail_tips": {
-    "broke_peace": {
-      "key": "m.ch08_the_elephant_king.tip.broke_peace",
-      "en": "Strike to knock down, never to kill.",
-      "hi": "गिराने के लिए वार करो, मारने के लिए नहीं।"
-    }
-  },
 
   "replay": { "allowed": true},
   "start_stage": "arrival",
@@ -99,6 +92,7 @@
         { "do": "spawn_npc", "id": "hot_riders_1", "npc": "npc_x_pragjyotisha_rider_tall", "model": "mahout", "location": "loc_rhino_grass" },
         { "do": "spawn_npc", "id": "hot_riders_2", "npc": "npc_x_pragjyotisha_rider_old", "model": "mahout", "location": "loc_rhino_grass_east" },
         { "do": "set_npc_task", "id": "hot_riders", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "hot_riders_1", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_hotheads" }
       ],
       "objectives": [
@@ -112,20 +106,10 @@
           },
           "target": "obj_hot_riders",
           "count": 2,
-          "params": { "nonlethal_ok": true, "count_kills_in": "riders_killed" }
+          "params": { "nonlethal": true, "count_kills_in": "riders_killed" }
         }
       ],
-      "fail": [
-        {
-          "id": "broke_peace",
-          "when": { "type": "counter_at_least", "counter": "riders_killed", "value": 1 },
-          "reason": {
-            "key": "m.ch08_the_elephant_king.f.broke_peace",
-            "en": "You killed a man after the kings made peace.",
-            "hi": "राजाओं की संधि के बाद तुमने एक आदमी मार दिया।"
-          }
-        }
-      ],
+      "fail": [],
       "next": "runaway"
     },
     {

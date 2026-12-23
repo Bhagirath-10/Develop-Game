@@ -110,6 +110,7 @@
         { "do": "spawn_npc", "id": "herders", "npc": "npc_a_abhira", "model": "abhira_herder", "location": "loc_abhira_ghosha" },
         { "do": "spawn_npc", "id": "herd", "npc": "npc_cow", "model": "cow_herd_x12", "location": "loc_abhira_ghosha" },
         { "do": "spawn_prop", "id": "obj_silted_well", "model": "well_silted", "location": "loc_abhira_ghosha" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_angry_camp" }
       ],
       "objectives": [

@@ -141,6 +141,7 @@
         { "do": "spawn_npc", "id": "swept_driver", "npc": "npc_x_swept_driver", "model": "carter", "location": "loc_ghosha_1" },
         { "do": "start_timer", "timer": "swept", "seconds": 110 },
         { "do": "start_timer", "timer": "swept_fast", "seconds": 80 },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_swept" }
       ],
       "objectives": [
@@ -203,6 +204,7 @@
         { "do": "spawn_npc", "id": "cart_raiders_3", "npc": "npc_x_cart_raiders_young", "model": "bandit", "location": "loc_ghosha_1_west" },
         { "do": "spawn_npc", "id": "cart_raiders_4", "npc": "npc_x_cart_raiders_bearded", "model": "bandit", "location": "loc_ghosha_1_north" },
         { "do": "set_npc_task", "id": "cart_raiders", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_raid" }
       ],
       "objectives": [

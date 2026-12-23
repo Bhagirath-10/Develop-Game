@@ -88,12 +88,19 @@
         { "do": "set_time", "hour": 18 },
         { "do": "spawn_npc", "id": "robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_ravine_ruts" },
         { "do": "set_npc_task", "id": "robbers", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "bhadra", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_raid" }
       ],
       "objectives": [
         { "id": "defend_carts", "type": "defend", "hud": { "key": "m.ch08_the_nishada_king.o.defend", "en": "Robbers out of the gullies! Defend the carts.", "hi": "खड्डों से लुटेरे! गाड़ियों की रक्षा करो।" }, "target": "obj_south_carts", "time_limit_s": 90, "params": { "enemy_waves": 2, "scripted_loss": "obj_pearl_cart" } }
       ],
-      "on_exit": [ { "do": "despawn", "id": "obj_pearl_cart" }, { "do": "play_dialogue", "conversation": "c_gone" } ],
+      "on_exit": [
+        { "do": "despawn", "id": "obj_pearl_cart" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_gone" }
+      ],
       "next": "the_ruts"
     },
     {
@@ -134,6 +141,8 @@
         { "do": "spawn_npc", "id": "fort_robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_robber_fort" },
         { "do": "set_npc_task", "id": "fort_robbers", "task": "fight_player" },
         { "do": "spawn_npc", "id": "bound_drivers", "npc": "npc_s_cart_driver", "model": "carter_bound", "location": "loc_robber_fort_pens" },
+        { "do": "set_npc_task", "id": "ekalavya", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_loud" }
       ],
       "objectives": [

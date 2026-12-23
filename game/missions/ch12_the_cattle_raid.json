@@ -109,6 +109,7 @@
         { "do": "spawn_npc", "id": "slingers_2", "npc": "npc_x_matsya_slinger_old", "model": "cowherd", "location": "loc_matsya_north_pastures_east" },
         { "do": "spawn_npc", "id": "slingers_3", "npc": "npc_x_matsya_slinger_young", "model": "cowherd", "location": "loc_matsya_north_pastures_west" },
         { "do": "set_npc_task", "id": "slingers", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_slings" }
       ],
       "objectives": [

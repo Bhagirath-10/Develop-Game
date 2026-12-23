@@ -98,7 +98,12 @@
     {
       "id": "the_ford",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 16 }, { "do": "play_dialogue", "conversation": "c_wheel" }, { "do": "start_timer", "timer": "dusk_fast", "seconds": 180 } ],
+      "on_enter": [
+        { "do": "set_time", "hour": 16 },
+        { "do": "set_npc_task", "id": "vidura", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_wheel" },
+        { "do": "start_timer", "timer": "dusk_fast", "seconds": 180 }
+      ],
       "objectives": [
         {
           "id": "fit_wheel",
@@ -153,6 +158,7 @@
         { "do": "spawn_npc", "id": "night_thieves_2", "npc": "npc_x_night_thieves_old", "model": "bandit", "location": "loc_varanavata_east" },
         { "do": "spawn_npc", "id": "night_thieves_3", "npc": "npc_x_night_thieves_young", "model": "bandit", "location": "loc_varanavata_west" },
         { "do": "set_npc_task", "id": "night_thieves", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "vidura", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_thieves" }
       ],
       "objectives": [
@@ -219,7 +225,12 @@
     {
       "id": "ride_ahead",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 13 }, { "do": "play_dialogue", "conversation": "c_ride" }, { "do": "start_timer", "timer": "ride_fast", "seconds": 420 } ],
+      "on_enter": [
+        { "do": "set_time", "hour": 13 },
+        { "do": "set_npc_task", "id": "sudatta", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_ride" },
+        { "do": "start_timer", "timer": "ride_fast", "seconds": 420 }
+      ],
       "objectives": [
         {
           "id": "gallop",
