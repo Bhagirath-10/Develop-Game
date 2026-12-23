@@ -178,13 +178,37 @@ try {
 
   // beaten to 0 in the saddle: he falls and lies on the ground, the horse steps away from him; then he gets up
   step('beaten in the saddle');
-  await place(); await E(() => window.__preview.hero._h.mount.mount()); await sleep(700);
+  await place();
+  // (a carter's cart has stopped right where he sits on his horse: he lay between the oxen, under its pole)
+  const cart = await E(async () => { const h = window.__preview.hero._h; let R = h.rides.list.find((q) => q.kind === 'cart' && !q.taken); if (!R) for (const d of [8, 25, 60, -40]) { R = await h.rides.spawn('cart', h.state.pos.clone().add({ x: Math.sin(h.state.yaw) * d, y: 0, z: Math.cos(h.state.yaw) * d })); if (R) break; }
+    window.__cart = R; return !!R; });
+  await E(() => window.__preview.hero._h.mount.mount()); await sleep(700);
+  await E(() => { const x = window.__preview.hero._h.mount.horse, R = window.__cart; if (!R) return; R.x.yaw = x.yaw + 0.6; R.x.pos.set(x.pos.x - Math.sin(R.x.yaw) * 1.4, x.pos.y, x.pos.z - Math.cos(R.x.yaw) * 1.4); }); await frames(3);
   await E(() => { const g = window.__preview.game._game; g.sys.hurtHero = window.__blow; g.sys.hitBy = null; g.sys.heroHp = 0; }); let low = 0, off = false;
   for (let i = 0; i < 60; i++) { const q = await E(() => { const h = window.__preview.hero._h; return { r: h.mount.riding, x: h.hero.rig.root.rotation.x }; }); if (!q.r) off = true; low = Math.min(low, q.x); if (low < -1.2) break; await frames(1); }
   await shot('6_beaten', 'beaten in the saddle: he lies on the ground, the horse steps away');
+  // from his feet to his head against the line from the cart's tail to its pole's end
+  const under = await E(() => { const s = window.__preview.hero._h.state, R = window.__cart; if (!R) return null; let m = 99; for (let i = 0; i <= 12; i++) for (let k = 0; k <= 16; k++) { const a = 1.75 * i / 12, b = -0.8 + 3.2 * k / 16;
+    m = Math.min(m, Math.hypot(s.pos.x - Math.sin(s.yaw) * a - R.x.pos.x - Math.sin(R.x.yaw) * b, s.pos.z - Math.cos(s.yaw) * a - R.x.pos.z - Math.cos(R.x.yaw) * b)); } return +m.toFixed(2); });
+  check('beaten in the saddle beside a carter\'s cart: he does not lie under it or between its oxen', cart && under > 0.6, { cart, under });
   s = await until('he is up again', (x) => x.hp > 0, 30000); await sleep(2500); await frames(3);
   const gone = await E(() => { const h = window.__preview.hero._h; return { horse: +h.mount.horse.pos.distanceTo(h.state.pos).toFixed(1), up: +h.hero.rig.root.rotation.x.toFixed(2) }; });
   check('beaten to 0 in the saddle: he falls off and lies on the ground, the horse steps away, he gets up', off && low < -1.2 && gone.horse > 2.5 && Math.abs(gone.up) < 0.1, { off, lying: +low.toFixed(2), ...gone });
+
+  // his own horse and a carter's cart, one before him and one behind: the button is the one's he faces, also when the other is a little nearer
+  await place(); const two = await E(() => { const h = window.__preview.hero._h, s = h.state, x = h.mount.horse, R = window.__cart; if (!R) return null; const y0 = s.yaw, f = [Math.sin(y0), Math.cos(y0)], o = {};
+    for (const [n, hd, cd, turn] of [['horse', 1.9, 1.5, 0], ['cart', 1.5, 1.9, Math.PI]]) { s.yaw = y0 + turn; x.pos.set(s.pos.x + f[0] * hd, s.pos.y, s.pos.z + f[1] * hd); R.x.pos.set(s.pos.x - f[0] * cd, s.pos.y, s.pos.z - f[1] * cd); o[n] = h.contextAction(); }
+    s.yaw = y0; return o; });
+  check('his own horse and a cart in reach: the button is the one\'s he faces (it stole the cart behind his back)', two && two.horse === 'mount' && two.cart === 'take_cart', two);
+  await E(() => { const R = window.__cart; if (R) window.__preview.hero._h.rides.despawn(R); });          // (his button is the horse's again, not the cart's)
+  // the ground of a place comes after the horse (a slow phone): the waiting horse is put on it, and he can mount
+  step('the ground comes later');
+  await place(); for (const d of [-3, 3]) { await E((v) => { const h = window.__preview.hero._h, x = h.mount.horse; x.state = 'waiting'; x.shy = null; x.pos.y = h.state.pos.y + v; }, d);
+    await page.waitForFunction(() => { const h = window.__preview.hero._h; return Math.abs(h.mount.horse.pos.y - h.state.pos.y) < 1; }, null, { timeout: 30000, polling: 200 }).catch(() => {});
+    const q = await E(() => { const h = window.__preview.hero._h; return { off: +(h.mount.horse.pos.y - h.state.pos.y).toFixed(2), act: h.contextAction() }; }); check(`his horse ${d} m off the ground is put on it`, Math.abs(q.off) < 1 && q.act === 'mount', q); }
+
+  { const q = await E(async () => { const h = window.__preview.hero._h, x = h.mount.horse, was = h.floorAt, y = x.pos.y; h.floorAt = () => y + 1.5; try { for (let k = 0; k < 4; k++) h.mount.footing(x, 0.6); } finally { h.floorAt = was; } const up = +(x.pos.y - y).toFixed(2); x.pos.y = y; return { up }; });
+    check('in a boat (its deck is the hero\'s floor) a horse left in the water stays where it stands', q.up === 0, q); }
 
   // a mission puts him on a chariot that stands far off: it is brought to him, he does not jump through the world
   step('a chariot parked far off');

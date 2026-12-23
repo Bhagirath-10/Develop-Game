@@ -103,7 +103,7 @@ async function balance(R, check) {
       if (process.env.BALANCE_TRACE) for (const l of await E(() => window.__bot.tr)) console.log('    ' + JSON.stringify(l));
     }
     await ctx.close();
-    const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), med = lows[Math.floor(lows.length / 2)];
+    const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), half = lows.length >> 1, med = lows.length % 2 ? lows[half] : (lows[half - 1] + lows[half]) / 2;
     R.balance[ch] = { mission: mid, stage, diff, wins, tries, lows, median: med };
     console.log(`  BALANCE ch${ch} ${diff}: ${wins}/${tries} wins, lowest prana ${lows.join(' ')} (median ${med})`);
     const [lo, hi] = WANT(ch);
@@ -367,6 +367,11 @@ async function run(name, opts) {
           if (wd === null) continue;
           const stand = from.clone().addScaledVector(dir, wd - 0.5); const gy = h.world.heightAt(stand, false); if (gy === null) continue; stand.y = gy;
           if (!h.wallAhead(stand, dir, 0.4) || h.wallAhead(stand, dir.clone().negate(), 4.5)) continue;      // (open behind him: the bystander check backs off 4 m)
+          // (under the open sky, he and the 8 m behind him: a stand inside a house shows its walls from one side only; the open foe
+          // was behind a wall whichever way, and a rider outside never saw the hero)
+          const back = stand.clone().addScaledVector(dir, -4.5); let roof = h.wallAhead(back, dir, 4.2);
+          for (let m = 0; m <= 8 && !roof; m += 1) { const q = stand.clone().addScaledVector(dir, -m), lo = h.world.heightAt(q, false), hi = h.world.heightAt(q, true); roof = lo === null || (hi !== null && hi - lo > 1); }
+          if (roof) continue;
           h.state.pos.copy(stand); h.state.yaw = h.state.camYaw = a; window.__wallStand = { pos: stand.clone(), yaw: a };
           return { a, wd, r0, ok: true };
         }

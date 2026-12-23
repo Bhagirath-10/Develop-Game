@@ -60,6 +60,8 @@ async function partTitle() {
   const at = () => P.E(() => ({ mode: window.__preview.ui.mode(), panel: (document.querySelector('.ui-panel') || { dataset: {} }).dataset.screen || null }));
   const again = async () => { await P.E(() => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }))); if ((await P.mode()) !== 'title') { await P.page.reload({ waitUntil: 'load' }); await P.ready(); await P.waitMode('title'); } };
   for (const [fx, fy, twice] of [[0.5, 0.5], [0.5, 0.8], [0.2, 0.4], [0.2, 0.6], [0.4, 0.6], [0.2, 0.5, true]]) {
+    // (the shield of the tap before is gone first: it stands two frames and 0.4 s, and with frames of 1.7 s both taps fell on it)
+    await P.page.waitForFunction(() => !document.querySelector('.ui-shield'), null, { polling: 50 });
     await sleep(500); const p = { x: VP.width * fx, y: VP.height * fy };
     // (a double tap is two taps within 0.4 s by the page's own clock, sent in one go; a busy machine may still send the second one later:
     // that is a tap on the menu the player has seen, and it is tried again)
@@ -102,9 +104,10 @@ async function partFight() {
   check('fight: no hint about the sword', !/sword|तलवार/i.test(await P.E(() => window.__preview.game._game.hud.lastHint || '')), await P.E(() => window.__preview.game._game.hud.lastHint));
   const play = async (how) => {
     await P.E((x) => { Object.assign(window.__bot, { how: x, t: 0, tap: 0, hp: [], end: null, fail: false, both: 0, stopped: 0, downs0: window.__preview.hero.fair().downs }); }, how);
-    const till = Date.now() + 200000 * SLOW; let seen = false, B;
+    // (90 s of the game: tapping alone wins in 34 to 57; by the clock on the wall a busy machine was stopped at 37, the men at 5 and 3 health)
+    const till = Date.now() + 600000 * SLOW; let seen = false, B;
     for (;;) { await sleep(250); B = await P.E(() => { const b = window.__bot, f = window.__preview.hero.fair(); return { t: Math.round(b.t), end: b.end, fail: b.fail, both: b.both, armed: b.armed, min: Math.min(...b.hp), downs: f.downs - b.downs0, down: f.down, stopped: b.stopped, st: b.state && b.state.men }; });
-      if (B.down && !seen) { seen = true; await P.frames(1); await P.shot(how + '_down', 'on the ground'); } if (B.end || B.fail || Date.now() > till) break; }
+      if (B.down && !seen) { seen = true; await P.frames(1); await P.shot(how + '_down', 'on the ground'); } if (B.end || B.fail || B.t > 90 || Date.now() > till) break; }
     console.log('FIGHT', how, JSON.stringify(B)); await P.shot(how + '_end', 'the end'); return B;
   };
   const learn = await play('learn');
@@ -121,7 +124,10 @@ async function partBow() {
   const P = await phone('bow', '?title=0&events=0'); await P.ready();
   check('bow: the stage begins', (await start(P, 'ch01_school_of_arms', 'practice')) === 'practice');
   await P.page.waitForFunction(() => !!window.__preview.game._game.arch && document.querySelector('.g-tbtn.draw'));
-  const st = () => P.E(() => { const g = window.__preview.game._game, d = document.querySelector('.g-tbtn.draw'), r = d.getBoundingClientRect(), a = g.arch; return { words: [...document.querySelectorAll('.g-tbtn')].map((b) => b.textContent), glow: d.classList.contains('btn-glow'), hint: g.hud.hintBox.classList.contains('on') ? g.hud.hintBox.textContent : '', left: a && a.left, draw: a && a.draw, talk: !!g.runner.dialogue.current, yaw: g.state.camYaw, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; });
+  // (a hint of the lesson stands 60 s of the clock; a busy machine came to look later than that.  How long each stood is kept: gone
+  // before its time is a fault, gone after it is not)
+  await P.E(() => { const b = window.__preview.game._game.hud.hintBox, H = window.__hint = { text: '', from: 0, stood: 0 }; const see = () => { const on = b.classList.contains('on'), t = performance.now(); if (on && b.textContent !== H.text) Object.assign(H, { text: b.textContent, from: t, stood: 0 }); else if (!on && H.text && !H.stood) H.stood = t - H.from; }; see(); new MutationObserver(see).observe(b, { attributes: true, childList: true, characterData: true, subtree: true }); });
+  const st = () => P.E(() => { const g = window.__preview.game._game, d = document.querySelector('.g-tbtn.draw'), r = d.getBoundingClientRect(), a = g.arch; return { words: [...document.querySelectorAll('.g-tbtn')].map((b) => b.textContent), glow: d.classList.contains('btn-glow'), hint: g.hud.hintBox.classList.contains('on') ? g.hud.hintBox.textContent : window.__hint.stood > 55000 ? window.__hint.text : '', stood: Math.round(window.__hint.stood / 1000), on: g.hud.hintBox.classList.contains('on'), left: a && a.left, draw: a && a.draw, talk: !!g.runner.dialogue.current, yaw: g.state.camYaw, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; });
   // (nobody aims at the player or at the teacher: a prince who turns to the speaker lowers his bow; the view turns to the straw men)
   const bows = () => P.E(() => { const g = window.__preview.game._game, ry = Math.atan2(g.rangeDir.x, g.rangeDir.z), d = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return [...g.npcs.values()].filter((n) => n.model === 'prince' && n.act).map((n) => ({ who: n.localId, off: +d(n.yaw - ry).toFixed(2), act: n.act.id })); });
   // (seen in two looks with frames between them: in the frame in which he turns the bow is still up)
@@ -133,17 +139,17 @@ async function partBow() {
   check('bow: the view has turned to the targets', await P.E(() => { const g = window.__preview.game._game, h = g.heroF0(), T = g.straw[Math.floor(g.straw.length / 2)].pos, a = Math.atan2(T.x - h.x, T.z - h.z) - g.state.camYaw; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.45; }));
   await P.frames(2); let s = await st();
   check('bow: the two buttons are in the language of the game', LANG === 'hi' ? s.words.join() === 'साधें,खींचें' : s.words.join() === 'Aim,Draw', s.words);
-  check('bow: Draw glows; the hint names the button, not a mouse', s.glow && (LANG === 'hi' ? /खींचें/ : /Draw/).test(s.hint) && !/mouse|माउस/i.test(s.hint), s.hint);
+  check('bow: Draw glows; the hint names the button, not a mouse', s.glow && (LANG === 'hi' ? /खींचें/ : /Draw/).test(s.hint) && !/mouse|माउस/i.test(s.hint), [s.hint, s.stood]);
   await P.shot('hold', 'the lesson: the button glows, the hint names it');
   const T = (type, x, y) => P.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 7 }] });
   const x0 = s.x, y0 = s.y, yaw0 = s.yaw;
   await T('touchStart', x0, y0); await P.page.waitForFunction(() => window.__preview.game._game.arch.draw > 0.9, null, { polling: 50 });
   for (let i = 1; i <= 6; i++) { await T('touchMove', x0 - i * 8, y0 - i * 2); await P.frames(1); }
-  s = await st(); check('bow: held down, the thumb slides and the view turns', Math.abs(s.yaw - yaw0) > 0.02 && s.left === 5, { yaw0, yaw: s.yaw }); check('bow: the next word: slide, let go; no glow while he draws', s.hint && !s.glow, s.hint);
+  s = await st(); check('bow: held down, the thumb slides and the view turns', Math.abs(s.yaw - yaw0) > 0.02 && s.left === 5, { yaw0, yaw: s.yaw }); check('bow: the next word: slide, let go; no glow while he draws', s.hint && !s.glow, [s.hint, s.stood]);
   await P.shot('slide', 'drawing: the second word');
   await T('touchEnd'); await P.frames(3); s = await st();
-  check('bow: the finger lifts: the arrow flies, the lesson is over', s.left === 4 && !s.glow && !s.hint, s);
-  await T('touchStart', x0, y0); await P.frames(2); await T('touchEnd'); await P.frames(2); s = await st(); check('bow: it does not come again', !s.glow && !s.hint, s);
+  check('bow: the finger lifts: the arrow flies, the lesson is over', s.left === 4 && !s.glow && !s.on, s);
+  await T('touchStart', x0, y0); await P.frames(2); await T('touchEnd'); await P.frames(2); s = await st(); check('bow: it does not come again', !s.glow && !s.on, s);
   await P.shot('done', 'after the first arrow');
   await P.ctx.close();
 }
@@ -155,9 +161,10 @@ async function partOpening() {
   if ((await P.mode()) === 'who') { await P.page.tap('[data-ui="who_play"]'); await P.waitMode('title'); }
   const plan = await P.E(() => window.__preview.ui.openingPlan()); const sum = (a) => a.reduce((x, y) => x + y, 0);
   const free = sum(plan.cold.slice(2)) + plan.cards + sum(plan.intro) + plan.loading; check('opening: from the battle to the school at most 32 s, untouched', free <= 32, { s: Math.round(free * 10) / 10, plan });
-  await sleep(600); await P.tapAt({ x: 320, y: 180 }, 40); await P.waitMode('menu'); await sleep(1500); await P.page.tap('[data-ui="new_game"]'); await P.waitMode('intro');
+  await sleep(600); await P.tapAt({ x: 320, y: 180 }, 40); await P.waitMode('menu'); await sleep(1500); await P.E(() => window.__preview.ui.holdIntro(true)); await P.page.tap('[data-ui="new_game"]'); await P.waitMode('intro');
   const line = () => P.E(() => ({ i: window.__preview.ui.introLine(), t: performance.now(), mode: window.__preview.ui.mode() }));
-  await P.page.waitForFunction(() => window.__preview.ui.introLine() === 0); await P.E(() => window.__preview.ui.holdIntro(true)); await sleep(700); await P.shot('first_line', 'the first line; "Tap: next"');
+  // (the clock of the lines is held before the game starts: a page that stood still for the 3.8 s of the first line went past it unseen)
+  await P.page.waitForFunction(() => window.__preview.ui.introLine() === 0); await sleep(700); await P.shot('first_line', 'the first line; "Tap: next"');
   await P.quickTap({ x: 320, y: 180 }); await P.page.waitForFunction(() => window.__preview.ui.introLine() === 1, null, { timeout: 30000 }).catch(() => {}); check('opening: a tap goes to the next line, from the first one on', (await line()).i === 1, await line());
   await sleep(900); await P.quickTap({ x: 320, y: 180 }); await P.page.waitForFunction(() => window.__preview.ui.fight().on, null, { timeout: 120000 * SLOW }).catch(() => {}); await P.E(() => window.__preview.ui.holdIntro(false)); check('opening: a second tap: the battle', await P.E(() => window.__preview.ui.fight().on));
   const act = () => P.E(() => [...document.querySelectorAll('.btn-glow')].map((b) => b.dataset.hc));
@@ -185,7 +192,8 @@ async function partAfter() {
   await P.page.waitForFunction(() => { const g = window.__preview.game._game; return g.opening.step === 'horse' && g.hud.hintBox.classList.contains('on'); }, null, { timeout: 200000 * SLOW, polling: 100 }); await P.shot('horse', 'first the horse alone'); console.log('NOW', JSON.stringify(await P.E(() => window.__texts())));
   await P.page.waitForFunction(() => { const o = window.__preview.game.opening().state(); return o.horse && o.horse.dist < 4; }, null, { timeout: 200000 * SLOW, polling: 200 }).catch(() => {});
   await P.E(() => window.__preview.game._game.c.heroControls.mount.mount()); await P.page.waitForFunction(() => window.__preview.game.opening().state().riding, null, { timeout: 120000 * SLOW }); await P.frames(3); await P.shot('mounted', 'in the saddle: the title card alone');
-  const till = Date.now() + 260000 * SLOW; let pic = {}; while (Date.now() < till) { await sleep(300); const t = await P.E(() => window.__texts()); for (const k of ['teaser', 'feed', 'pill']) if (t[k] && !pic[k]) { pic[k] = t[k]; await P.shot(k, t[k].slice(0, 60)); } if (pic.pill) break; }
+  // (150 s of the game: the line comes at about 105, after respect, the next mission, two rumours, trouble and the level; 260 s of a busy machine's clock ended at 64)
+  const till = Date.now() + 900000 * SLOW, gone = () => P.E(() => window.__preview.game._game.oneText.t > 150); let pic = {}; while (Date.now() < till && !(await gone())) { await sleep(300); const t = await P.E(() => window.__texts()); for (const k of ['teaser', 'feed', 'pill']) if (t[k] && !pic[k]) { pic[k] = t[k]; await P.shot(k, t[k].slice(0, 60)); } if (pic.pill) break; }
   const L = await P.E(() => window.__seen); report.after = L; for (const x of L) console.log('TEXT', x.t, x.step, x.k.join('+') || '-', x.next ? '(next)' : '', x.text);
   // (somebody who begins to speak while a line of the feed stands there is no fault: speech does not wait; a new line on top of speech is one)
   const spoke = (x, i) => x.k.join() === 'sub,feed' && i > 0 && L[i - 1].k.includes('feed');

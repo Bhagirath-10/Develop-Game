@@ -377,7 +377,7 @@ export class Economy {
     if (this.tab === 'buy') return s.sells.map((id) => {
       const c = CAT[id]; const ok = this.chapterOk(id); const own = c.kind === 'weapon' && this.owns(id);
       const have = c.kind === 'weapon' ? 0 : c.kind === 'arrows' ? h.weapons.arrows : this.carried(id);
-      const note = !ok ? `${this.t('locked_ch')} ${c.ch}` : own ? this.t('owned') : [this.effect(id), have ? `${this.t('you_have')} ${have}` : ''].filter(Boolean).join(' · ');
+      const note = !ok ? this.t('locked_ch').replace('{n}', c.ch) : own ? this.t('owned') : [this.effect(id), have ? `${this.t('you_have')} ${have}` : ''].filter(Boolean).join(' · ');
       return { id, name: h.itemName(id), note, price: this.money(this.priceK(id, s) / 100), off: !ok || own };
     });
     const out = [];
@@ -406,7 +406,7 @@ export class Economy {
       deal: today ? { text: s.deal < 1 ? `${this.t('deal')} −${Math.round((1 - s.deal) * 100)}%` : `${this.t('dearer')} +${Math.round((s.deal - 1) * 100)}%`, bad: s.deal > 1 } : null,
       tabs: [{ id: 'buy', label: this.t('buy'), sel: this.tab === 'buy' }, { id: 'sell', label: this.t('sell'), sel: this.tab === 'sell' },
         { id: 'haggle', label: this.t('haggle'), off: s.haggleDay === this.day() }],
-      rows, sel: this.sel, empty: this.t('nothing_to_sell'), line: s.lastLine, why: g.memory ? g.memory.priceWhy() : null,
+      rows, sel: this.sel, empty: this.t('nothing_to_sell'), line: s.lastLine, why: g.memory ? g.memory.priceWhy() : null, act: dev === 'touch' ? this.t(this.tab === 'sell' ? 'sell' : 'buy') : null,
       help: this.t(dev === 'touch' ? 'shop_help_touch' : dev === 'pad' ? 'shop_help_pad' : 'shop_help'),
     });
   }

@@ -3,6 +3,8 @@ export const TOWN_WORDS = {
   en: {
     scream: ['Help! Run!', 'He has a weapon! Run!', 'Gods, save us!', 'Run, run!', 'Murder! Murder!'],
     scream_fight: ['A brawl! Keep away!', 'They are fighting! Run!', 'Call the king\'s men!'],
+    scream_shove: ['Hey! He pushes people!', 'Stop shoving, brute!', 'Out of his way!'],
+    cower_shove: ['Easy, friend, easy!', 'I am going, I am going!'],
     scream_brandish: ['He has a weapon drawn!', 'Put that blade away!', 'Keep away from him!'],
     brave: ['Put that weapon down!', 'No fighting here!', 'Back! I will face him!', 'Enough! Drop it!'],
     cower: ['Spare me!', 'Mercy, lord!', 'I have done nothing!'],
@@ -17,6 +19,8 @@ export const TOWN_WORDS = {
   hi: {
     scream: ['बचाओ! भागो!', 'इसके हाथ में शस्त्र है! भागो!', 'हे देव, रक्षा करो!', 'भागो, भागो!', 'हत्या! हत्या!'],
     scream_fight: ['झगड़ा! दूर हटो!', 'वे लड़ रहे हैं! भागो!', 'राजा के सैनिकों को बुलाओ!'],
+    scream_shove: ['अरे! यह लोगों को धक्का देता है!', 'धक्का मत दो!', 'इसके रास्ते से हटो!'],
+    cower_shove: ['धीरे, भाई, धीरे!', 'जाता हूँ, जाता हूँ!'],
     scream_brandish: ['इसने शस्त्र निकाल लिया है!', 'वह शस्त्र म्यान में रखो!', 'इससे दूर रहो!'],
     brave: ['रुको! शस्त्र नीचे रखो!', 'राजा की गली में लड़ाई नहीं!', 'पीछे हटो! मैं सामना करूँगा!', 'बस! नीचे रखो!'],
     cower: ['मुझे छोड़ दो!', 'दया करो, स्वामी!', 'मैंने कुछ नहीं किया!'],

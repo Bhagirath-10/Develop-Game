@@ -91,8 +91,8 @@ def param_names(m, reads, tallies):
 NUM = {w: i for i, w in enumerate('zero one two three four five six seven eight nine ten'.split())}
 HNUM = dict(zip('एक दो तीन चार पाँच छह सात आठ नौ दस'.split(), range(1, 11)))
 def said_seconds(text):
-    """the time a medal's text names, in seconds (in 45 seconds, within two and a half minutes), else None"""
-    m = re.search(r"\b(?:in|within|under)\s+(?:under\s+)?(half a|\d+(?:\.\d+)?|[a-z]+)( and a half)?\s+(second|minute)s?\b", text.lower())
+    """the time a medal's text names, in seconds (in 45 seconds, within two and a half minutes, in 2½ minutes), else None"""
+    m = re.search(r"\b(?:in|within|under)\s+(?:under\s+)?(half a|\d+(?:\.\d+)?|[a-z]+)( and a half)?\s+(second|minute)s?\b", re.sub(r'(\d)½', r'\1.5', text.lower()))
     if not m: return None
     v = 0.5 if m.group(1) == 'half a' else float(m.group(1)) if m.group(1)[0].isdigit() else 1 if m.group(1) == 'a' else NUM.get(m.group(1))
     return None if v is None else (v + (0.5 if m.group(2) else 0)) * (60 if m.group(3) == 'minute' else 1)

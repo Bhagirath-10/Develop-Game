@@ -543,7 +543,7 @@
     },
     {
       "id": "before_light",
-      "text": { "key": "m.ch02d.medal.light", "en": "Return the spear in 2.5 minutes", "hi": "ढाई मिनट में भाला लौटाइए" },
+      "text": { "key": "m.ch02d.medal.light", "en": "Return the spear in 2½ minutes", "hi": "ढाई मिनट में भाला लौटाइए" },
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "count_fast" } ] }
     },
     {

@@ -288,7 +288,7 @@ export class Feel {
     const body = String((L === 'hi' ? v.body.hi || v.body.en : v.body.en) || '').replace(/\s*—\s*[^—]*$/, '');
     const pages = pagesOf(body);
     this.call = { id: e.id, who, pages, i: 0, t: 0 }; this.n.call++; this.note('call ' + e.id);
-    this.callEl.innerHTML = `<i class="fx-ring">${esc(who.slice(0, 1))}</i><div><small>${esc(this.w('call_ride'))}</small><b>${esc(who)}</b><p></p></div>`;
+    this.callEl.innerHTML = `<i class="fx-ring">${esc(who.replace(/^(an?|the|your) /i, '').slice(0, 1).toUpperCase())}</i><div><small>${esc(this.w('call_ride'))}</small><b>${esc(who)}</b><p></p></div>`;
     this.callEl.classList.remove('on'); void this.callEl.offsetWidth; this.callEl.classList.add('on');
     try { audio.play('ghanta', { bus: 'ui', gain: 0.35, rate: 1.4, prio: 2, as: 'fx_call' }); audio.play('hoof_dirt', { bus: 'ui', gain: 0.25, prio: 1, as: 'fx_call_hoof' }); } catch { /* none */ }
     this.showPage();
@@ -302,7 +302,7 @@ export class Feel {
     c.t = 0; c.i++;
     if (c.i < c.pages.length) { this.showPage(); return; }
     // heard: read (a letter that names a place sets its way mark), then the next call
-    try { const p = this.h.patra; p.read(c.id); if (!p.open) p.reading = null; } catch { /* gone */ }
+    try { const p = this.h.patra; p.read(c.id, true); if (!p.open) p.reading = null; } catch { /* gone */ }
     this.callEl.classList.remove('on'); this.call = null;
     setTimeout(() => { if (!this.call) this.nextCall(); }, 600);
   }
@@ -561,8 +561,11 @@ function css() {
   html[lang="hi"] .fx-call small { letter-spacing: 0.02em; font-size: 12px; }
   .fx-call b { display: block; margin-top: 2px; font: 600 17px/1.2 var(--disp, Georgia, serif); color: #fff6df; }
   .fx-call p { margin: 5px 0 0; font-size: 15px; line-height: 1.35; color: #f1e3c4; min-height: 2.7em; }
+  /* the big band is up: the result card and the lines under it wait (one lay on the other) */
+  body:has(.fx-band.on) .g-jobcard, body:has(.fx-band.on) #game-ui .g-top { opacity: 0; }
   body:has(.fx-call.on) #game-ui .g-feed { opacity: 0; transition: opacity 0.3s; }
-  @media (max-height: 500px) { .fx-call { top: 24%; width: min(320px, 46vw); padding: 9px 12px 9px 9px; } .fx-ring { width: 36px; height: 36px; font-size: 16px; } .fx-call b { font-size: 15px; } .fx-call p { font-size: 13px; } }
+  /* (under the score and the objective, which it covered in a race) */
+  @media (max-height: 500px) { .fx-call { top: max(98px, 27%); width: min(320px, 46vw); padding: 9px 12px 9px 9px; } .fx-ring { width: 36px; height: 36px; font-size: 16px; } .fx-call b { font-size: 15px; } .fx-call p { font-size: 13px; } }
   /* the short cut to black */
   .fx-black { position: fixed; inset: 0; background: #000; opacity: 0; transition: opacity 0.35s; }
   .fx-black.on { opacity: 1; }

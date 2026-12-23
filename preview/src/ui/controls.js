@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { inTopBand, underWords } from './labelzone.js';      // speech bubbles stay out of the HUD's top band
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
+import { BAG_OPENS_AT_TAP } from '../game/player/satchel.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
 import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, railPlaces, STICK_R, GAP } from './touch_layout.js';
@@ -168,6 +169,13 @@ const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slowe
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
 // next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
 const LATCH = new Set(['block', 'draw']);
+// where the locked man's head really is (his head's bone as last drawn): a wrestler who stoops had the ring in the air over him
+export function headNow(a, out) {
+  const B = a.ref && a.ref.rig && a.ref.rig.bones && a.ref.rig.bones['DEF-spine.006'];
+  a.head(out); if (!B || a.sitting) return out.setY(out.y + 0.15);
+  const e = B.matrixWorld.elements, dx = e[12] - out.x, dy = e[13] - out.y, dz = e[14] - out.z;
+  return dx * dx + dy * dy + dz * dz < 2.6 ? out.set(e[12], e[13] + 0.12, e[14]) : out.setY(out.y + 0.15);          // (a far one is not posed each frame)
+}
 const DOUBLE = { attack: 'heavy', weapon: 'wheel', whistle: 'chariot' };
 const DOUBLE_MS = 380;
 // the verb of a mission prompt ("Start: The bows" -> "Start"), for the context button's one word
@@ -349,6 +357,8 @@ export class Controls {
     if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.trayN = 0; this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
     if ((name === 'view' || name === 'heroes') && down) { this.trayOpen = false; this.lastKey = ''; }
+    // (BAG_OPENS_AT_TAP, satchel.js: the quick slot has its own button)
+    if (act === 'satchel' && BAG_OPENS_AT_TAP) { if (down) this.h.toggleSatchel(!this.h.satchelOpen); return; }
     if (access.taps && this.tapInstead(b, act, down)) return;
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
@@ -421,6 +431,11 @@ export class Controls {
       const st = this.h.input.stick; const had = this.touches.size || st.on; this.touches.clear();
       st.x = st.y = 0; st.edge = false; st.on = false; this.swipe = null; if (had) this.stickHome();
     };
+    // a tap belongs to the thing the finger came down on: the bag opens at the touch, and on a slow phone the click of the
+    // same tap fell on the first row of the new panel (he ate a cake he only wanted to look at)
+    const downs = new Map();
+    addEventListener('pointerdown', (e) => { if (downs.size > 8) downs.delete(downs.keys().next().value); if (e.pointerType === 'touch') downs.set(e.pointerId, e.target); }, true);
+    addEventListener('click', (e) => { const f = downs.get(e.pointerId); downs.delete(e.pointerId); if (e.isTrusted && f && f.isConnected && !f.contains(e.target) && !e.target.contains(f)) { e.stopPropagation(); e.preventDefault(); } }, true);
     addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') drop(); });
   }
   stickHome() { const st = this.G ? this.G.stick : { x: innerWidth * 0.15, y: innerHeight * 0.72 }; this.stickEl.style.left = st.x + 'px'; this.stickEl.style.top = st.y + 'px'; this.stickEl.firstChild.style.transform = ''; this.stickEl.classList.remove('sprint'); }
@@ -434,12 +449,12 @@ export class Controls {
   // Tap, not hold: true when the press was taken here (a latch, the double tap's second press and its lift)
   tapInstead(b, act, down) {
     const h = this.h, inp = h.input;
+    if (act === 'satchel') { if (down) h.toggleSatchel(!h.satchelOpen); return true; }      // the quick slot has its own button
     if (LATCH.has(act)) {
       if (!down) return true;                                   // the lift: it stays on
       if (b._latch) this.unlatch(b); else { b._latch = act; b.classList.add('lit'); inp.press('t:' + act); if (act === 'draw') inp.press('t:aim'); }
       return true;
     }
-    if (act === 'satchel') { if (down) h.toggleSatchel(!h.satchelOpen); return true; }      // the quick slot has its own button
     const dbl = DOUBLE[act]; if (!dbl) return false;
     const now = this.evT ?? performance.now();
     if (down && now - (b._tapT || -1e9) < DOUBLE_MS) {
@@ -517,7 +532,7 @@ export class Controls {
     if (this.lang !== h.lang()) { this.lang = h.lang(); this.lastKey = ''; }
     // the lock-on ring and the dhyana marks follow their people every frame
     const lock = h.melee.lock;
-    if (lock) { const p = this.screen(lock.head(_v).add(new THREE.Vector3(0, 0.15, 0))); this.ring.classList.toggle('on', !!p); if (p) { this.ring.style.left = p.x + 'px'; this.ring.style.top = underWords(p.x, p.y, 25) + 'px'; } }
+    if (lock) { const p = this.screen(headNow(lock, _v)); this.ring.classList.toggle('on', !!p); if (p) { this.ring.style.left = p.x + 'px'; this.ring.style.top = underWords(p.x, p.y, 25) + 'px'; } }
     else this.ring.classList.remove('on');
     const marks = h.bow.marks;
     while (this.marks.children.length < marks.length) el('i', 'hc-mark', this.marks);
@@ -628,7 +643,8 @@ export class Controls {
     // the context action; the mission's prompt (start, talk, pick up, travel) is this same button, never a second one
     const mp = g && g.hud.lastPrompt;
     // (its sign says what it will do: doc 18 HUD4)
-    if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
+    const telling = g && g.tales && g.tales.telling;            // (the suta tells: the button goes to the next line)
+    if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || (telling ? g.tales.w('go_on') : this.t('interact'))];
     else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
     if (g && g.choice) delete L.context;           // answers are up: no Talk, Trade or Use button beside or under them

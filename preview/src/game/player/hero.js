@@ -209,11 +209,14 @@ export class HeroControl {
     if (this.weapons.bowReady || this.bow.aiming || (this.game && this.game.arch)) return 'bow';
     if (this.weapons.melee && this.weapons.drawn) return 'melee';
     // (a fight: a foe within 6 m who has turned on him; a man who has not seen him leaves him sneaking: tactics.hostile)
-    if (this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 6 && (a.kind !== 'mission' || this.tactics.hostile(a.ref)))) return 'melee';
+    // (a partner in a bout is a foe too: without this the wrestler's bout had no Block and Roll, and a phone never faced him again)
+    if (this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 6 && (a.kind !== 'mission' || this.melee.spars.has(a.id) || this.tactics.hostile(a.ref)))) return 'melee';
     return 'foot';
   }
   // what the context button does here, for the prompt and the button's word
-  contextAction() {
+  // (otherAt: when the button last did something else than a journey or a gesture; game.js travelNow)
+  contextAction() { const a = this.contextNow(); if (a && a !== 'gesture' && a !== 'mission') this.otherAt = performance.now(); return a; }
+  contextNow() {
     const m = this.mount, g = this.game;
     if (m.riding) return 'dismount';
     if (m.driving) return 'leave_chariot';
@@ -427,7 +430,7 @@ export class HeroControl {
     if (P('k:Tab') || inp.holdStart('t:weapon') || inp.holdStart('p:14')) this.openWheel();
     if (!D('t:weapon')) inp.holdDone('t:weapon'); if (!D('p:14')) inp.holdDone('p:14');
     if (P('k:KeyR') || T('t:weapon') || T('p:14')) { if (!this.wheelOpen) { wpn.toggleDraw(); if (!wpn.bowReady) bow.setAim(false); } }
-    // satchel: hold C / d-pad right / the satchel button; tap = the first quick slot (C tap is sneak on keys)
+    // satchel: hold C / d-pad right / the satchel button; tap = the first quick slot (C tap is sneak on keys; the button: BAG_OPENS_AT_TAP)
     if (inp.holdStart('k:KeyC') || inp.holdStart('p:15') || inp.holdStart('t:satchel')) this.toggleSatchel(true);
     for (const n of ['k:KeyC', 'p:15', 't:satchel']) if (!D(n)) inp.holdDone(n);
     if (T('t:satchel') || T('p:15')) this.satchel.quickUse(0);

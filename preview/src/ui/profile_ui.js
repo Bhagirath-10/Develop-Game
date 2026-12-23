@@ -326,6 +326,7 @@ function injectCss() {
   .jy-node.locked > b { opacity: 0.55; }
   .jy-node.sel > b { transform: scale(1.14); outline: 2px solid #fff; outline-offset: 3px; }
   .jy-node.focus > b { outline: 2px solid var(--u-gold2); outline-offset: 3px; }
+  html[lang="hi"] .jy-node small { margin-top: 5px; }
   .jy-node small { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--u-gold2); white-space: nowrap; }
   @keyframes jypulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(224, 173, 79, 0.22), 0 0 14px rgba(224, 173, 79, 0.4); } 50% { box-shadow: 0 0 0 7px rgba(224, 173, 79, 0.12), 0 0 24px rgba(224, 173, 79, 0.7); } }
   .jy-main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr); gap: 14px; align-items: start; }
