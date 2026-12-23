@@ -1,0 +1,31 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "hudmode-places-editor-notch",
+   "file": "test_hudmode.mjs",
+   "env": {
+    "HM_PARTS": "places,editor,notch"
+   }
+  },
+  {
+   "name": "patra",
+   "file": "test_patra.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "moves-phone",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_ONLY": "phone"
+   }
+  }
+ ]
+}
