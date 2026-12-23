@@ -66,7 +66,7 @@ async function open(name, opts) {
 
 // ------------------------------------------------------------------ desktop: the activities
 async function activities(P) {
-  const { E, check, frames, shot, J, jobs, until, start } = P;
+  const { E, page, check, frames, shot, J, jobs, until, start } = P;
   // ---- courier: the ambush on the way
   step('courier: the ambush');
   await jobs('goTo', 'courier'); await frames(3);
