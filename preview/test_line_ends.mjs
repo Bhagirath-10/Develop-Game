@@ -34,4 +34,17 @@ if (tiles) {
     // a gallop: 14 m a second, the search is begun again while he rides, but not for ever
     R = radar(); const k = until(R, at, { x: 9.3, y: 9.6885 }, (n) => { if (n > 5) { const v = w.toLocal(at.x, at.y); v.x += Math.min(500, n * 0.47); g.state.pos.copy(v); } }); say('C: at a gallop the search still ends', k.ended, k); }
 }
+// D: the houses of the town come in round him (walled_in.js): he is set on open ground, on foot and with a team; one in the street stays where he is
+async function walls() {
+  const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y })); const near = M.main.near({ world: w }), all = new Map(w.tiles), mount = { driving: false, riding: false };
+  const g = Object.create(M.Game.prototype), putHero = (at, yaw) => { g.state.pos.copy(at); g.state.yaw = yaw; }; Object.assign(g, { world: w, origin0: { x: 8, y: 9 }, root: new T.Group(), npcs: new Map(), props: new Map(), hub: { log() {} }, c: { freeSpot: near.freeSpot, wallAhead: near.wallAhead, treeAt: () => null, heroControls: { mount } }, state: { pos: V(), yaw: 0 }, heat: null, clearingNear: () => false }); g.ground = (v) => w.heightAt(v, false);
+  const s = Object.create(M.MissionWorld.prototype); Object.assign(s, { g, cuts: [], dark: null, putHero, builtTile: (k) => !!w.tileAt(k.x, k.y), rawPlace: () => null }); g.sys = s; s.ways = new M.Ways(g); const P = s.ways.planner.tiles, run = (it) => { let o; do o = it.next(); while (!o.done); return o.value; }; for (const e of w.tiles.values()) { const q = P.nav.grid(e); while (P.nav.make(q, e)); }
+  const yards = [], streets = []; for (let i = 0; i < 1600 && (yards.length < 3 || streets.length < 3); i++) { const k = { x: 8.62 + (i % 40) * 0.0083, y: 9.2 + Math.floor(i / 40) * 0.0071 }, q = w.toLocal(k.x, k.y); q.y = w.heightAt(q, false) ?? 0; if ([0, 1, 2, 3].some((a) => near.wallAhead(q, V(Math.sin(a * 1.57), 0, Math.cos(a * 1.57)), 1))) continue; const o = run(P.exit(k)) || run(P.exit(k, null, 0.5)); if (o && streets.length < 3 && o.pts.length < 2) streets.push(k); if (!o && yards.length < 3) yards.push(k); }
+  const rows = []; for (const [kind, l] of [['yard', yards], ['street', streets]]) for (const k of l) for (const how of ['foot', 'team']) {
+    mount.driving = how === 'team'; const W = new M.WalledIn(g); s.dark = null; g.state.pos.copy(w.toLocal(k.x, k.y)); g.onGround(g.state.pos); w.tiles = new Map([...all].filter(([id]) => id !== 't_08_09')); for (let i = 0; i < 5; i++) W.update(); w.tiles = new Map(all);
+    let n = 0; for (; n < 3000 && W.key; n++) W.update(); if (W.to) { s.dark.t = 0.35; W.update(); s.dark = null; } const at = g.f0ToKm(g.heroF0()), m = Math.round(Math.hypot(at.x - k.x, at.y - k.y) * 1000), out = !!(run(P.exit(at)) || run(P.exit(at, null, 0.5))); rows.push([kind, how, m, out, n]);
+  }
+  say('D: walls that come in round him: from a yard he is set on open ground, in the street he stays', yards.length === 3 && streets.length === 3 && rows.every(([kind, , m, out]) => out && (kind === 'yard' ? m > 0 && m < 66 : m === 0)), rows);
+}
+if (tiles) await walls();
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
