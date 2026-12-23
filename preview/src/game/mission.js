@@ -1060,7 +1060,7 @@ export class MissionRunner {
     if (this.phase !== 'exiting' && this.checkFails(dt)) return;
     if (this.phase === 'running') {
       const f = this.tracker.firstFailed;
-      if (f) { this.failMission('objective_' + f.def.id, 'You failed: ' + ctx.text(f.def.hud), false); return; }
+      if (f) { this.failMission('objective_' + f.def.id, ctx.text({ key: 'fail.goal', en: 'You failed: ', hi: 'विफल: ' }) + ctx.text(f.def.hud), false); return; }
       if (this.tracker.complete) this.beginExit();
     }
     if (this.phase === 'exiting' && this.queue.idle && this.state === 'stage' && this.ctx === ctx) this.goNext();
