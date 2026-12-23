@@ -98,6 +98,12 @@ export function outerBiome(cx, cy) {
 
 // ---------------------------------------------------------------- the plan
 // regions: game/world/regions.json; locs: game/world/locations.json (optional: its fords)
+// The places missions use are kept clear of crops, thick forest and bushes for 35 m (people fight there and must be
+// seen), save those meant to lie in a field or among trees, named here: a lair, a thicket, a tunnel's mouth, the
+// forest fires, a watch tree, the deer's hollow; fields named for their crop or furrow, the tall terai grass.
+export const CLEAR_KM = 0.035;
+export const greenPlace = (kind, id) => /lair|thicket|tunnel|fire_start|gangadvara_forest|maya_escape|watch_tree|deer_hollow|barley|furrow|potters_field|kitchen_garden|rhino_grass|netline|horse_village/.test(id);
+
 export function makeSpec(regions, locs) {
   const spec = { domain: DOMAIN, heart: HEART, rivers: [], roads: [], settlements: [], pois: [], fords: [], ferries: [], spots: [], biome: new Map() };
   // biomes of the heartland squares
@@ -207,6 +213,13 @@ export function makeSpec(regions, locs) {
     }
     pts.push(pts[0]);
     spec.roads.push({ id: 'ring_' + t.id, name: null, cls: 'village_track', race: true, pts });
+    // and a worn road out of each gate to it (where no road of the plan comes in already)
+    const S = t.size * 0.5 * 0.86;
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+      const gx = t.x + dx * S, gy = t.y + dy * S;
+      if (spec.roads.some((r) => !r.race && r.pts.some((q) => Math.hypot(q[0] - gx, q[1] - gy) < 0.03))) continue;
+      spec.roads.push({ id: 'gate_' + t.id + '_' + dx + '_' + dy, name: null, cls: 'village_track', race: true, pts: [[t.x + dx * (S - 0.06), t.y + dy * (S - 0.06)], [gx, gy], [t.x + dx * (R + 0.01), t.y + dy * (R + 0.01)]] });
+    }
   }
 
   // life along the roads: about every 200 m something by the way (a well under a shade tree, a parked cart, a sacred
@@ -271,7 +284,8 @@ export function makeSpec(regions, locs) {
     };
     // every place of the missions and the world (a town's houses keep off them: towns.js)
     spec.spots = [];
-    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0]); }
+    // (the sixth: the place is meant to lie in crops or among trees, so they are left round it: GREEN_PLACE)
+    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id)]); }
     // the race road of the arena (ch02): a straight track from its start past its turning post, a stand beside it
     const at = (id) => spec.spots.find((q) => q[3] === id);
     const st = at('loc_arena_road_start'), po = at('loc_arena_road_post'), sd = at('loc_arena_road_stand');

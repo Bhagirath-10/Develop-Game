@@ -178,6 +178,11 @@
           "location": "loc_field_middle"
         },
         {
+          "do": "set_npc_task",
+          "id": "lookout",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_horses"
         }
@@ -208,6 +213,11 @@
           "do": "start_timer",
           "timer": "t_the_gap",
           "seconds": 120
+        },
+        {
+          "do": "set_npc_task",
+          "id": "karna",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -298,7 +308,14 @@
           "conversation": "c_satyaki"
         }
       ],
-      "next": "sunset"
+      "next": "sunset",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "lookout",
+          "task": "follow_player"
+        }
+      ]
     },
     {
       "id": "sunset",

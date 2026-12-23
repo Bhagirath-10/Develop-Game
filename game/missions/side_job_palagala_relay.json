@@ -95,7 +95,7 @@
         {
           "do": "set_flag",
           "flag": "relay.message_words",
-          "value": "the|bhagadugha|comes|at|the|full|moon|to|count|the|king's|share|drive|the|herds|to|the|yamuna|ford"
+          "value": "the_bhagadugha_comes|at_the_full_moon|to_count|the_king's_share|drive_the_herds|to_the_yamuna_ford"
         },
         {
           "do": "play_dialogue",
@@ -364,7 +364,7 @@
           "target": "npc_s_courier",
           "minigame": "recite_message",
           "params": {
-            "message_text": "herds|will|be|at|the|ford|the|wells|are|low|send|salt",
+            "message_text": "the_herds|will_be_at_the_ford|the_wells_are_low|send_salt",
             "mistakes_counter": "mistakes",
             "show_words_s": 0
           }

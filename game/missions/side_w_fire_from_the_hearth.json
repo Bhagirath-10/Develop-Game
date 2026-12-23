@@ -1,0 +1,1152 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_fire_from_the_hearth",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_fire_from_the_hearth.title",
+    "en": "The Fire From the Hearth",
+    "hi": "चूल्हे की आग"
+  },
+  "summary": {
+    "key": "m.side_w_fire_from_the_hearth.summary",
+    "en": "Two armies have chosen the potter's fields to fight on. His old mother will not leave her fire.",
+    "hi": "दो सेनाओं ने लड़ने के लिए कुम्हार के खेत चुने हैं। उसकी बूढ़ी माँ अपनी आग छोड़कर नहीं जाएगी।"
+  },
+  "tags": [
+    "wanderer",
+    "before_the_war",
+    "kurukshetra",
+    "village",
+    "cart",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_village_potter",
+    "office": "wanderer",
+    "location": "loc_kshetra_grama",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 13
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 18
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_village_potter",
+    "location": "loc_kshetra_grama",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "village",
+  "stages": [
+    {
+      "id": "village",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "potter",
+          "npc": "npc_x_village_potter",
+          "model": "potter",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "child",
+          "npc": "npc_x_potter_child",
+          "model": "village_girl",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mother",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "hearth",
+          "model": "camp_fire",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cart",
+          "model": "ox_cart",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "pots",
+          "model": "water_jars_x4",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "sit"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.hearth.end",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.hearth.toll",
+          "value": ""
+        }
+      ],
+      "objectives": [
+        {
+          "id": "talk",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.talk",
+            "en": "Speak with the potter.",
+            "hi": "कुम्हार से बात करो।"
+          },
+          "target": "npc_x_village_potter",
+          "params": {
+            "conversation": "c_potter"
+          }
+        }
+      ],
+      "next": "load"
+    },
+    {
+      "id": "load",
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_w_fire_from_the_hearth.hint.pots",
+            "en": "Four pots. They break easily.",
+            "hi": "चार घड़े। जल्दी टूटते हैं।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "jars",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.jars",
+            "en": "Bring his four best pots.",
+            "hi": "उसके चार अच्छे घड़े लाओ।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_kshetra_grain_bin",
+          "count": 4
+        },
+        {
+          "id": "put",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.put",
+            "en": "Load them on the cart.",
+            "hi": "उन्हें गाड़ी पर रखो।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_kshetra_grama",
+          "radius_m": 6,
+          "count": 4
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_water_pot",
+          "amount": 4
+        }
+      ],
+      "next": "hearth"
+    },
+    {
+      "id": "hearth",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "mother",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.mother",
+            "en": "Speak with his mother at the hearth.",
+            "hi": "चूल्हे के पास उसकी माँ से बात करो।"
+          },
+          "target": "npc_x_potter_mother",
+          "params": {
+            "conversation": "c_mother"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.hearth.end",
+            "equals": "fire"
+          },
+          "goto": "embers"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.hearth.end",
+            "equals": "carried"
+          },
+          "goto": "carry_her"
+        },
+        {
+          "goto": "walk_out"
+        }
+      ]
+    },
+    {
+      "id": "embers",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "follow_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "embers",
+          "seconds": 95
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_w_fire_from_the_hearth.hint.embers",
+            "en": "Keep the embers alive. Hurry.",
+            "hi": "अंगारे जीवित रखो। जल्दी।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "dung",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.dung",
+            "en": "Take dry reeds for the fire pot.",
+            "hi": "अंगीठी के लिए सूखे सरकंडे लो।"
+          },
+          "target": "item_mat_reed_bundle",
+          "location": "loc_kshetra_grama",
+          "count": 2
+        },
+        {
+          "id": "blow",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.blow",
+            "en": "Blow. Not too hard.",
+            "hi": "फूँको। बहुत ज़ोर से नहीं।"
+          },
+          "minigame": "forge",
+          "params": {
+            "rounds": 5,
+            "need_wins": 3,
+            "difficulty": 1,
+            "wins_counter": "good_breaths",
+            "lost_flag": "wan.hearth.smoke"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cold",
+          "when": {
+            "type": "timer_expired",
+            "timer": "embers"
+          },
+          "reason": {
+            "key": "m.side_w_fire_from_the_hearth.f.cold",
+            "en": "The embers are grey. She turns her face to the wall.",
+            "hi": "अंगारे राख हो गए। वह दीवार की ओर मुँह फेर लेती है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "embers"
+        },
+        {
+          "do": "take_item",
+          "item": "item_mat_reed_bundle",
+          "amount": 2
+        }
+      ],
+      "next": "road"
+    },
+    {
+      "id": "walk_out",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "hearth"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "out",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.out",
+            "en": "Lead her to the cart.",
+            "hi": "उसे गाड़ी तक ले चलो।"
+          },
+          "target": "npc_x_potter_mother",
+          "location": "loc_kshetra_grama",
+          "radius_m": 7
+        }
+      ],
+      "next": "road"
+    },
+    {
+      "id": "carry_her",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "mother"
+        },
+        {
+          "do": "despawn",
+          "id": "hearth"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "old_mother",
+          "model": "suta_wounded",
+          "location": "loc_kshetra_grain_bin"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.carry",
+            "en": "Carry her to the cart.",
+            "hi": "उसे गोद में गाड़ी तक ले जाओ।"
+          },
+          "target": "obj_old_mother",
+          "location": "loc_kshetra_grama",
+          "radius_m": 7,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "next": "road"
+    },
+    {
+      "id": "road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "cart"
+        },
+        {
+          "do": "despawn",
+          "id": "mother"
+        },
+        {
+          "do": "despawn",
+          "id": "potter"
+        },
+        {
+          "do": "despawn",
+          "id": "child"
+        },
+        {
+          "do": "despawn",
+          "id": "old_mother"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mother2",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_leave"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "soldier",
+          "npc": "npc_x_hungry_soldier",
+          "model": "soldier_padati",
+          "location": "loc_levy_barrier"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guard",
+          "npc": "npc_x_camp_guard",
+          "model": "guard_spear",
+          "location": "loc_levy_barrier"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "bar",
+          "model": "fence_gate",
+          "location": "loc_levy_barrier"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.drive",
+            "en": "Drive the ox cart to the barrier.",
+            "hi": "बैलगाड़ी चौकी तक हाँको।"
+          },
+          "location": "loc_levy_barrier",
+          "radius_m": 14,
+          "params": {
+            "cart": true,
+            "passenger": "npc_x_potter_mother"
+          }
+        }
+      ],
+      "next": "stopped"
+    },
+    {
+      "id": "stopped",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "toll",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.toll",
+            "en": "Soldiers stop the cart.",
+            "hi": "सैनिक गाड़ी रोकते हैं।"
+          },
+          "target": "npc_x_hungry_soldier",
+          "params": {
+            "conversation": "c_toll"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.hearth.toll",
+            "equals": "fight"
+          },
+          "goto": "shove"
+        },
+        {
+          "goto": "onward"
+        }
+      ]
+    },
+    {
+      "id": "shove",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "soldier",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "guard",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "push",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.push",
+            "en": "Push them off the cart. No blood.",
+            "hi": "उन्हें गाड़ी से हटाओ। खून नहीं।"
+          },
+          "target": "npc_x_hungry_soldier",
+          "count": 2,
+          "params": {
+            "group": [
+              "npc_x_hungry_soldier",
+              "npc_x_camp_guard"
+            ],
+            "nonlethal": true
+          }
+        }
+      ],
+      "next": "onward"
+    },
+    {
+      "id": "onward",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "potter2",
+          "npc": "npc_x_village_potter",
+          "model": "potter",
+          "location": "loc_ghosha_2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "child2",
+          "npc": "npc_x_potter_child",
+          "model": "village_girl",
+          "location": "loc_ghosha_2"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pastures",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.pastures",
+            "en": "Drive on to the herders' camp.",
+            "hi": "ग्वालों के घोष तक हाँको।"
+          },
+          "location": "loc_ghosha_2",
+          "radius_m": 16,
+          "params": {
+            "cart": true,
+            "passenger": "npc_x_potter_mother",
+            "cut_to_m": 170
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.hearth.end",
+            "equals": "fire"
+          },
+          "goto": "new_fire"
+        },
+        {
+          "goto": "no_fire"
+        }
+      ]
+    },
+    {
+      "id": "new_fire",
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "mother2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mother3",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_ghosha_2"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "new_hearth",
+          "model": "camp_fire",
+          "location": "loc_ghosha_2"
+        },
+        {
+          "do": "perform",
+          "id": "mother3",
+          "act": "cook"
+        },
+        {
+          "do": "perform",
+          "id": "child2",
+          "act": "cheer",
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lit",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.lit",
+            "en": "See the fire in its new place.",
+            "hi": "नई जगह जलती आग देखो।"
+          },
+          "target": "npc_x_potter_mother",
+          "params": {
+            "conversation": "c_new_fire"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "no_fire",
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "mother2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mother3",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_ghosha_2"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "mother3",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "dark",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_fire_from_the_hearth.o.dark",
+            "en": "Take leave of the old woman.",
+            "hi": "बूढ़ी माँ से विदा लो।"
+          },
+          "target": "npc_x_potter_mother",
+          "params": {
+            "conversation": "c_no_fire"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_potter_mother"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_village_potter"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_potter_child"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_fire_from_the_hearth.f.hurt_family",
+        "en": "You struck one of the family you came to help.",
+        "hi": "जिनकी मदद को आए, उन्हीं को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_potter",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_potter.1",
+            "en": "You are the third soldier today. The first counted my trees. The second counted my wells.",
+            "hi": "आज तुम तीसरे सैनिक हो। पहले ने मेरे पेड़ गिने। दूसरे ने कुएँ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_potter.2",
+            "en": "And I tell you to go. When the armies form, this village is the middle.",
+            "hi": "और मैं कहता हूँ जाओ। सेनाएँ सजेंगी तो यह गाँव बीच में होगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_potter.3",
+            "en": "We are packed. All but my mother. She will not leave the hearth.",
+            "hi": "हमने बाँध लिया। बस माँ को छोड़कर। वह चूल्हा नहीं छोड़ेगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_mother",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_mother.1",
+            "en": "My mother-in-law lit this. It has never gone out. Forty rains.",
+            "hi": "यह मेरी सास ने जलाई थी। कभी नहीं बुझी। चालीस बरसातें।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_mother.2",
+            "en": "They will ride over it, grandmother.",
+            "hi": "वे इस पर घोड़े दौड़ा देंगे, दादी।"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_mother.3",
+            "en": "Let them come and ask me first whose field this is.",
+            "hi": "पहले आकर मुझसे पूछें कि यह खेत किसका है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "fire",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_mother.fire",
+            "en": "Then the fire comes too. Give me a pot for the embers.",
+            "hi": "तो आग भी साथ चलेगी। अंगारों के लिए एक घड़ा दीजिए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.hearth.end",
+              "value": "fire"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ],
+          "remember": {
+            "who": "npc_x_potter_mother",
+            "name": {
+              "key": "d.side_w_fire_from_the_hearth.c_mother.fire.who",
+              "en": "The potter's old mother",
+              "hi": "कुम्हार की बूढ़ी माँ"
+            }
+          },
+          "payoff_ids": [
+            "po_hearth_fire"
+          ]
+        },
+        {
+          "id": "lie",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_mother.lie",
+            "en": "I will watch it for you, every night, until you return.",
+            "hi": "मैं हर रात इसकी रखवाली करूँगा, आपके लौटने तक।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.hearth.end",
+              "value": "lie"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -3
+            }
+          ],
+          "remember": {
+            "who": "npc_x_potter_mother",
+            "name": {
+              "key": "d.side_w_fire_from_the_hearth.c_mother.lie.who",
+              "en": "The potter's old mother",
+              "hi": "कुम्हार की बूढ़ी माँ"
+            }
+          },
+          "payoff_ids": [
+            "po_hearth_lie"
+          ]
+        },
+        {
+          "id": "carry",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_mother.carry",
+            "en": "Forgive me, grandmother. You are not dying for a cooking fire.",
+            "hi": "क्षमा करें, दादी। चूल्हे के लिए मैं आपको मरने नहीं दूँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.hearth.end",
+              "value": "carried"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_leave",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_leave.1",
+            "en": "Slowly. The left ox is older than the war.",
+            "hi": "धीरे। बायाँ बैल इस युद्ध से बूढ़ा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_child",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_leave.2",
+            "en": "Who will sleep in our house, father?",
+            "hi": "हमारे घर में कौन सोएगा, पिताजी?"
+          }
+        },
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_leave.3",
+            "en": "Nobody. Look at the road.",
+            "hi": "कोई नहीं। रास्ता देखो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_toll",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_hungry_soldier",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_toll.1",
+            "en": "Stop. The army needs oxen. Unyoke them.",
+            "hi": "रुको। सेना को बैल चाहिए। इन्हें खोलो।"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_toll.2",
+            "en": "Look at him. Did your mother not feed you?",
+            "hi": "देखो इसे। तुम्हारी माँ ने खिलाया नहीं?"
+          }
+        },
+        {
+          "speaker": "npc_x_hungry_soldier",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_toll.3",
+            "en": "(He looks at the grain.) Not for three days, grandmother.",
+            "hi": "(अनाज की ओर देखता है।) तीन दिन से कुछ नहीं, दादी।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "feed",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_toll.feed",
+            "en": "The oxen stay. But come, eat. She has bread.",
+            "hi": "बैल नहीं मिलेंगे। पर आओ, खाओ। दादी के पास रोटी है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.hearth.toll",
+              "value": "feed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "rank",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_toll.rank",
+            "en": "I know your captain. Shall I ask him who sent you?",
+            "hi": "मैं तुम्हारे नायक को जानता हूँ। पूछूँ किसने भेजा?"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.hearth.toll",
+              "value": "rank"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_toll.fight",
+            "en": "Touch that yoke and you eat dust.",
+            "hi": "जुए को छुआ तो धूल खाओगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.hearth.toll",
+              "value": "fight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_new_fire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_new_fire.1",
+            "en": "Look at it. It does not know it has moved.",
+            "hi": "देखो इसे। इसे पता ही नहीं कि यह जगह बदल चुकी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_new_fire.2",
+            "en": "Nor will it, until you go home.",
+            "hi": "और घर लौटने तक पता भी नहीं चलेगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_new_fire.3",
+            "en": "When those fools have finished, you come for me. You, not a runner.",
+            "hi": "जब उन मूर्खों का हो जाए, तो मुझे लेने तुम आना। तुम, कोई हरकारा नहीं।"
+          },
+          "anim": "bless"
+        }
+      ]
+    },
+    {
+      "id": "c_no_fire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_no_fire.1",
+            "en": "Cold hands tonight. It is the first night since I was a bride.",
+            "hi": "आज रात हाथ ठंडे हैं। दुल्हन बनकर आई थी, तब से पहली बार।"
+          }
+        },
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_no_fire.2",
+            "en": "We will light another, mother.",
+            "hi": "दूसरी जला लेंगे, माँ।"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_fire_from_the_hearth.c_no_fire.3",
+            "en": "You will light another. I will wait for that one.",
+            "hi": "तुम दूसरी जलाना। मैं उसी की राह देखूँगी।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "alive",
+      "text": {
+        "key": "m.side_w_fire_from_the_hearth.medal.alive",
+        "en": "Carry the hearth fire to the new place.",
+        "hi": "चूल्हे की आग नई जगह तक पहुँचाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.hearth.end",
+        "equals": "fire"
+      }
+    },
+    {
+      "id": "steady",
+      "text": {
+        "key": "m.side_w_fire_from_the_hearth.medal.steady",
+        "en": "Three good breaths on the embers.",
+        "hi": "अंगारों पर तीन सही फूँक।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "good_breaths",
+        "value": 3
+      }
+    },
+    {
+      "id": "no_blow",
+      "text": {
+        "key": "m.side_w_fire_from_the_hearth.medal.no_blow",
+        "en": "Pass the barrier without a fight.",
+        "hi": "बिना लड़े चौकी पार करो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.hearth.toll",
+            "equals": "feed"
+          },
+          {
+            "type": "flag",
+            "flag": "wan.hearth.toll",
+            "equals": "rank"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 130,
+    "skill_xp": {
+      "bala": 15,
+      "vak": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "fire",
+      "when": {
+        "type": "flag",
+        "flag": "wan.hearth.end",
+        "equals": "fire"
+      },
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_w_fire_from_the_hearth.done": true
+        }
+      }
+    },
+    {
+      "id": "lied",
+      "when": {
+        "type": "flag",
+        "flag": "wan.hearth.end",
+        "equals": "lie"
+      },
+      "rewards": {
+        "flags": {
+          "side_w_fire_from_the_hearth.done": true
+        }
+      }
+    },
+    {
+      "id": "carried",
+      "rewards": {
+        "flags": {
+          "side_w_fire_from_the_hearth.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Udyoga Parva: both armies march to Kurukshetra and camp there; the ground is chosen for the battle. Fire kept in the house and carried in a pot when a family moves is Vedic custom."
+    },
+    {
+      "kind": "guess",
+      "note": "That a village on the field was emptied before the war is our guess (regions.json: kshetra_grama, emptied field village)."
+    },
+    {
+      "kind": "design",
+      "note": "The potter, his mother and his child are our invention. Their house is the empty house with the grain bin of side_re_deserter (chapter 14). Remembered later: wan.hearth.end decides who sits at the hearth in side_w_first_furrow (chapter 18)."
+    }
+  ]
+}

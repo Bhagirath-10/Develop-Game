@@ -480,8 +480,8 @@
           "mood": "angry",
           "text": {
             "key": "d.ch09_the_first_honour.c_captain.1",
-            "en": "You! The gatekeeper from the east gate. Our king is in there alone. Let us in.",
-            "hi": "तुम! पूर्वी द्वार वाले द्वारपाल। हमारा राजा भीतर अकेला है। हमें जाने दो।"
+            "en": "You! The gatekeeper from the kings' gate. Our king is in there alone. Let us in.",
+            "hi": "तुम! राजद्वार वाले द्वारपाल। हमारा राजा भीतर अकेला है। हमें जाने दो।"
           }
         }
       ],

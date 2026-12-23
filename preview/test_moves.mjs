@@ -131,6 +131,7 @@ async function run(name, opts) {
     await frames(10); await sleep(1500); await frames(4);
     const sm = await S();
     check('meditate (the wheel): he sits cross-legged and dhyana comes back', sm.busy === 'g_meditate' && sm.clip === 'sit_cross' && sm.dhyana > 20, { busy: sm.busy, clip: sm.clip, dhyana: sm.dhyana, context: sm.context });
+    { const off = await E(() => window.__preview.hero.state().shieldOff); check('sitting on the ground: the shield is on his back, not in the air over him', off === null || off < 0.4, off); }
     await shot('meditate', 'meditating (sit_cross, folded hands)');
     await page.keyboard.down('KeyW'); s = await until('up again', (x) => !x.busy); await page.keyboard.up('KeyW');
     check('walking gets him up', !s.busy, s.busy);
@@ -147,6 +148,7 @@ async function run(name, opts) {
     s = await until('sitting', (x) => x.busy === 'sit');
     await frames(4); s = await S();
     check(`${touch ? 'the context button' : 'F'} by a ${seat}: he sits on it (sit_cross, on the seat)`, s.busy === 'sit' && s.clip === 'sit_cross' && s.y > y0 + 0.1 && s.context === 'stand_up', { y0, y: s.y, clip: s.clip, context: s.context, at });
+    { const off = await E(() => window.__preview.hero.state().shieldOff); check('sitting on a seat: the shield is on his back, not in the air over him', off === null || off < 0.4, off); }
     await shot('sit', `sitting on a ${seat}`);
     if (touch) await stick(-60); else await page.keyboard.down('KeyW');
     s = await until('stood up', (x) => !x.busy);
@@ -244,6 +246,9 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 8. the silent kill with a blade
   step('silent kill');
   await home(); await E(() => { window.__crimes.length = 0; });
+  // nobody after him: somebody may have seen the choke, and with a watchman within 12 m the sword comes out by itself; then
+  // the phone's sneak button is Block and the weapon button puts the sword away (0 of 5 tries; without a watchman 11 of 12)
+  await E(() => { const g = window.__preview.game._game, h = window.__preview.hero._h; if (g.heat) g.heat.clear(true); h.weapons.holster(); h.tactics.autoDrawn = null; h.tactics.declined = false; }); await frames(2);
   // sneak, then draw the sword (on the phone the melee layout has no sneak button: sneak first)
   if (touch) { await tapBtn('second'); await tapBtn('weapon'); } else { await key('ControlLeft'); await key('KeyR'); }
   await until('sneaking with the sword drawn', (x) => x.crouch && x.drawn);

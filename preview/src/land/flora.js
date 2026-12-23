@@ -4,6 +4,10 @@
 // crossed pictures (one draw for all of them); past that the forest is the darker ground of the chunks.  The lists are
 // made again when the hero has moved some way, not every frame.  The trunks near him are solid (treeAt).
 import * as THREE from 'three';
+import { hash2 } from './noise.js';
+import { gridHeight } from './build.js';
+import { sightCut } from '../render/sightcut.js';
+import { WATER_Y } from './spec.js';
 import { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_COLOURS } from '../world.js';
 
 // the kinds of build.js buildTrees: 0 big neem, 1 fig, 2 neem, 3 small neem, 4 bush, 5 pine, 6 sal
@@ -92,15 +96,19 @@ function crossGeometry() {
   g.setIndex(idx); return g;
 }
 
+const _zero = new THREE.Matrix4().makeScale(0, 0, 0);
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
 
 export class LandFlora {
   // o: { world, group (the land's), phone, shadows }
   constructor(o) {
-    Object.assign(this, { world: o.world, phone: !!o.phone });
+    Object.assign(this, { world: o.world, phone: !!o.phone, terrain: o.terrain, fn: o.fn });
     this.group = new THREE.Group(); this.group.name = 'land_trees'; o.group.add(this.group);
     this.nearR = this.phone ? 120 : 280; this.farR = this.phone ? 560 : 1250;
-    this.maxNear = this.phone ? 1200 : 4500; this.maxFar = this.phone ? 3500 : 26000; this.realMax = this.phone ? 4 : 90;
+    this.maxNear = this.phone ? 500 : 4500; this.maxFar = this.phone ? 3500 : 26000; this.realMax = this.phone ? 4 : 90;
+    // (the follow camera sees through a crown between it and the hero, as with the tiles' trees: render/sightcut.js)
+    // (the phone's material runs the leaves' own hook first, the cut with it: its key told so, no second cut)
+    sightCut(LEAF_MAT); if (!TREE_MAT_PHONE.userData.sight) { TREE_MAT_PHONE.userData.sight = true; TREE_MAT_PHONE.customProgramCacheKey = () => 'far-trees-phone|sight'; TREE_MAT_PHONE.needsUpdate = true; }
     const geos = shapes(this.phone);
     this.near = geos.map((g) => {
       const parts = [];
@@ -111,6 +119,10 @@ export class LandFlora {
       for (const m of parts) { m.count = 0; m.frustumCulled = false; m.castShadow = !!o.shadows && !this.phone; m.receiveShadow = true; m.name = 'land_tree'; this.group.add(m); }
       return { parts, leaves: l };
     });
+    // fallen trunks on the forest floor (the trees' own bark material): one draw
+    this.logMax = this.phone ? 40 : 160;
+    this.logs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 1, 7, 1).rotateZ(Math.PI / 2), TRUNK_MAT, this.logMax);
+    this.logs.count = 0; this.logs.frustumCulled = false; this.logs.castShadow = !!o.shadows && !this.phone; this.logs.receiveShadow = true; this.logs.name = 'land_logs'; this.group.add(this.logs);
     // the far pictures: one draw
     const mat = new THREE.MeshStandardMaterial({ map: atlas(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 });
     mat.onBeforeCompile = (sh) => {
@@ -124,7 +136,7 @@ export class LandFlora {
     this.farMesh.count = 0; this.farMesh.frustumCulled = false; this.farMesh.name = 'land_far_trees';
     this.group.add(this.farMesh);
     this.chunks = new Map();        // "x,y" -> { x, y, list }
-    this.at = null; this.farAt = null; this.solid = new Map(); this.realList = [];
+    this.at = null; this.farAt = null; this.solid = new Map(); this.crowns = new Map(); this.realList = [];
     this.counts = { near: 0, far: 0 };
   }
   // a chunk's trees came in (or went: list null)
@@ -140,7 +152,7 @@ export class LandFlora {
     const NT = this.world.near, realR = NT && NT.ready ? NT.near + (this.phone ? 8 : 30) : 0, rR2 = realR * realR;
     this.realList = [];
     const lists = this.near.map(() => []); const far = [];
-    this.solid.clear();
+    this.solid.clear(); this.crowns.clear();
     for (const ch of this.chunks.values()) {
       if (this.world.tileAt(ch.x + 0.5, ch.y + 0.5)) continue;
       const ox = (ch.x - O.x) * 1000, oz = -(ch.y - O.y) * 1000;
@@ -152,7 +164,7 @@ export class LandFlora {
         const x = ox + L[i], z = oz + L[i + 2], d2 = (x - p.x) ** 2 + (z - p.z) ** 2;
         if (d2 > fR2) continue;
         const kind = L[i + 5] | 0;
-        if (d2 < 60 * 60) { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(x, z, TRUNK_R[kind] * L[i + 3]); }
+        if (d2 < 60 * 60) { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(x, z, TRUNK_R[kind] * L[i + 3]); this.crown(x, L[i + 1], z, kind, L[i + 3] * SCALE[kind]); }
         if (d2 < rR2 && (this.realList.length < this.realMax || d2 < this.realFar)) {
           const k = 0.62 * L[i + 3] * SCALE[kind] * (kind === 6 ? 1.2 : 1);
           _p.set(x, L[i + 1] - 0.1, z); _q.setFromAxisAngle(_up, L[i + 4]); _s.set(k, k * (kind === 6 ? 1.3 : 1), k);
@@ -161,17 +173,19 @@ export class LandFlora {
         }
         if (d2 < nR2) {
           const s = SHAPE[kind], list = lists[s];
-          if (list.length < this.maxNear) list.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], L[i + 4], kind, i);
+          if (list.length < this.maxNear * 7) list.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], L[i + 4], kind, i);      // (7 numbers a tree)
           // (its trunk is solid: above)
         } else if (doFar && far.length < this.maxFar * 6) far.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], kind, i);
       }
     }
+    this.fill(p, O, lists);
     // the real models are heavy (thousands of triangles a tree): only the nearest ones; the rest as the shapes
     if (this.realList.length > this.realMax) {
       this.realList.sort((a, b) => a.d2 - b.d2);
-      for (const t of this.realList.splice(this.realMax)) { const list = lists[SHAPE[t.kind]]; if (list.length < this.maxNear) list.push(t.x, t.y, t.z, L0scale(t), 0, t.kind, t.i); }
+      for (const t of this.realList.splice(this.realMax)) { const list = lists[SHAPE[t.kind]]; if (list.length < this.maxNear * 7) list.push(t.x, t.y, t.z, L0scale(t), 0, t.kind, t.i); }
     }
     let nn = 0;
+    this.low = [];
     lists.forEach((list, s) => {
       const T = this.near[s]; let n = 0;
       for (let i = 0; i < list.length; i += 7) {
@@ -179,6 +193,13 @@ export class LandFlora {
         _p.set(list[i], list[i + 1] - 0.15, list[i + 2]); _q.setFromAxisAngle(_up, list[i + 4]); _s.set(k, k, k);
         _m.compose(_p, _q, _s);
         for (const m of T.parts) m.setMatrixAt(n, _m);
+        // a bush or a low crown within 40 m: taken away while it stands at his side or between him and the camera
+        const kd = list[i + 5];
+        if ((list[i] - p.x) ** 2 + (list[i + 2] - p.z) ** 2 < 40 * 40) {
+          const hgt = (kd === 5 ? 17 : kd === 6 ? 16 : kd === 4 ? 4 : 14) * k, w = (kd === 5 ? 8 : kd === 6 ? 8 : kd === 4 ? 6 : kd === 1 ? 17 : 15) * k;
+          const bottom = kd === 4 ? 0 : hgt * 0.66 - hgt * 0.3;
+          if (bottom < 3.2) this.low.push({ s, n, x: list[i], y: list[i + 1], z: list[i + 2], r: w * 0.42, top: list[i + 1] + hgt, m: _m.clone(), hidden: false, bush: kd === 4 });
+        }
         const cols = COLS[list[i + 5]]; _c.setHex(cols[(list[i + 6] / 6) % cols.length | 0]).multiplyScalar(0.85 + ((list[i + 6] * 7) % 10) / 30);
         T.leaves.setColorAt(n, _c); n++;
       }
@@ -201,6 +222,87 @@ export class LandFlora {
     }
     this.counts.real = this.realList.length;
     this.world.nearAt = null;          // the real models are placed again (world.updateTrees)
+  }
+  // The deep forests close round him: the chunks' trees (11 m apart) and, near him, many more between them (5 m apart
+  // on a desktop, 6.5 on a phone): young trees, sal and neem poles, bushes, so that one sees 40 to 60 m among the trunks.
+  // Only where the forest is deep (the chunk's forest weight), never on a road or track, in a town, in water, on a built
+  // tile or within 35 m of a mission's place (its glade).  The same shapes and materials as the other trees.
+  fill(p, O, lists) {
+    const T = this.terrain; if (!T || !this.fn) return;
+    const R = this.phone ? 70 : 115, cell = this.phone ? 6.5 : 5, km = this.world.toWorldKm(p), PX = km.x * 1000, PY = km.y * 1000;
+    let added = 0, logs = 0;
+    for (let gy = Math.floor((PY - R) / cell); gy <= Math.ceil((PY + R) / cell); gy++) for (let gx = Math.floor((PX - R) / cell); gx <= Math.ceil((PX + R) / cell); gx++) {
+      const x = (gx + 0.15 + hash2(gx, gy, 81) * 0.7) * cell, y = (gy + 0.15 + hash2(gx, gy, 82) * 0.7) * cell, d2 = (x - PX) ** 2 + (y - PY) ** 2;
+      if (d2 > R * R) continue;
+      const c = T.chunks.get(Math.floor(x / 1000) + ',' + Math.floor(y / 1000)); if (!c || !c.data || !c.data.aux) continue;
+      const D = c.data, N = D.segs + 1, st = D.size / D.segs, i = Math.min(D.segs, Math.round((x / 1000 - D.x0) / st)), j = Math.min(D.segs, Math.round((y / 1000 - D.y0) / st)), k = (j * N + i) * 4;
+      const forest = D.aux[k + 1] / 255; if (forest < 0.6 || D.aux[k + 2] > 40 || D.aux[k + 3] > 60) continue;
+      const r = hash2(gx, gy, 83);
+      // (now and then a fallen trunk instead, 3 to 8 m long, lying where it fell)
+      if (r > 0.97 && logs < this.logMax && this.fn.clearDist(x / 1000, y / 1000) > 0.035 && !this.world.tileAt(x / 1000, y / 1000)) {
+        const h0 = gridHeight(D, x / 1000, y / 1000); if (h0 < WATER_Y + 0.4) continue;
+        const len = 3 + hash2(gx, gy, 86) * 5, yaw = hash2(gx, gy, 87) * 6.283, th = 0.7 + hash2(gx, gy, 88) * 0.6, sx = x - O.x * 1000, sz = -(y - O.y * 1000);
+        _p.set(sx, h0 + 0.18 * th, sz); _q.setFromAxisAngle(_up, yaw); _s.set(len, th, th); this.logs.setMatrixAt(logs++, _m.compose(_p, _q, _s));
+        if (d2 < 60 * 60) for (let u = -len / 2 + 0.4; u < len / 2; u += 0.7) { const lx = sx + Math.cos(yaw) * u, lz = sz - Math.sin(yaw) * u, key = Math.floor(lx / 4) + ',' + Math.floor(lz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(lx, lz, 0.3 * th); }
+        continue;
+      }
+      if (r > (forest - 0.55) * 2.4) continue;
+      const h = gridHeight(D, x / 1000, y / 1000); if (h < WATER_Y + 0.4) continue;
+      if (this.world.tileAt(x / 1000, y / 1000) || this.fn.clearDist(x / 1000, y / 1000) < 0.035 || this.fn.spotDist(x / 1000, y / 1000) < 0.006) continue;
+      const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.65 ? 6 : q < 0.85 ? 3 : 2, sc = kind === 4 ? 0.35 + r * 0.3 : 0.55 + hash2(gx, gy, 85) * 0.5;
+      const sx = x - O.x * 1000, sz = -(y - O.y * 1000), list = lists[SHAPE[kind]]; if (list.length >= this.maxNear * 7) continue;
+      list.push(sx, h, sz, sc * SCALE[kind], q * 40, kind, gx * 7 + gy);
+      if (d2 < 60 * 60) { if (kind !== 4) { const key = Math.floor(sx / 4) + ',' + Math.floor(sz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(sx, sz, TRUNK_R[kind] * sc); } this.crown(sx, h, sz, kind, sc * SCALE[kind]); }
+      added++;
+    }
+    this.counts.fill = added; this.counts.logs = logs;
+    this.logs.count = logs; this.logs.visible = logs > 0; this.logs.instanceMatrix.needsUpdate = true;
+  }
+  // a tree's crown for the camera (an ellipsoid: middle, across, up), kept in 8 m cells
+  crown(x, y, z, kind, sc) {
+    const k = 0.62 * sc, h = (kind === 5 ? 17 : kind === 6 ? 16 : kind === 4 ? 4 : 14) * k, w = (kind === 5 ? 8 : kind === 6 ? 8 : kind === 4 ? 6 : kind === 1 ? 17 : 15) * k;
+    const c = { x, z, y: y + (kind === 4 ? h * 0.5 : h * 0.66), rh: w * 0.42, rv: kind === 4 ? h * 0.55 : h * 0.3 };
+    const key = Math.floor(x / 8) * 4096 + Math.floor(z / 8); let a = this.crowns.get(key); if (!a) this.crowns.set(key, (a = [])); a.push(c);
+  }
+  // the camera's distance along back from pivot (scene) kept out of the land's tree crowns (as mountcollide.js does
+  // on the built tiles): the nearest crown it would enter, less 0.3 m, else d
+  crownLimit(pivot, back, d) {
+    if (!this.crowns.size) return d;
+    let best = d; const seen = new Set();
+    for (const t of [0, d * 0.5, d]) {
+      const qx = pivot.x + back.x * t, qz = pivot.z + back.z * t;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const a = this.crowns.get((Math.floor(qx / 8) + dx) * 4096 + Math.floor(qz / 8) + dy); if (!a) continue;
+        for (const c of a) {
+          if (seen.has(c)) continue; seen.add(c);
+          const px = (pivot.x - c.x) / c.rh, py = (pivot.y - c.y) / c.rv, pz = (pivot.z - c.z) / c.rh, vx = back.x / c.rh, vy = back.y / c.rv, vz = back.z / c.rh;
+          const A = vx * vx + vy * vy + vz * vz, B = 2 * (px * vx + py * vy + pz * vz), C = px * px + py * py + pz * pz - 1;
+          if (C < 0) continue; const disc = B * B - 4 * A * C; if (disc < 0) continue;
+          const tt = (-B - Math.sqrt(disc)) / (2 * A); if (tt > 0 && tt < best) best = tt;
+        }
+      }
+    }
+    return best < d ? Math.max(0.6, best - 0.3) : d;
+  }
+  // every frame: the bushes and low crowns near him that stand within 4 m of him or across the line from the camera to
+  // him are hidden (scaled to nothing), the others shown; only the few within 40 m are looked at
+  hideNear(hero, cam) {
+    if (!this.low || !this.low.length) return;
+    const ax = cam.x, az = cam.z, bx = hero.x, bz = hero.z, dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+    const dirty = new Set();
+    for (const t of this.low) {
+      const hx = t.x - bx, hz = t.z - bz; let hide = hx * hx + hz * hz < (t.r + 3) ** 2;          // (its edge within 3 m of him)
+      if (!hide) {
+        const u = Math.max(0, Math.min(1, ((t.x - ax) * dx + (t.z - az) * dz) / L2)), qx = ax + dx * u - t.x, qz = az + dz * u - t.z;
+        hide = qx * qx + qz * qz < (t.r + 0.6) ** 2 && Math.min(cam.y, hero.y + 1.6) < t.top;
+      }
+      if (hide === t.hidden) continue;
+      t.hidden = hide; const T = this.near[t.s];
+      // (a tree keeps its trunk, only the low crown goes; a bush, or the phone's one-piece tree, goes whole)
+      for (const m of T.parts) if (m === T.leaves || t.bush || T.parts.length === 1) m.setMatrixAt(t.n, hide ? _zero : t.m);
+      dirty.add(t.s);
+    }
+    for (const s of dirty) for (const m of this.near[s].parts) m.instanceMatrix.needsUpdate = true;
   }
   // a trunk at a scene point (widened by pad m), or null
   treeAt(p, pad = 0) {

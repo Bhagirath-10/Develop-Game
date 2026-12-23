@@ -55,7 +55,7 @@ export class Land {
     if (!document.getElementById('land-css')) { const st = document.createElement('style'); st.id = 'land-css'; st.textContent = CSS; document.head.appendChild(st); }
     this.terrain = new LandTerrain({ world: o.world, scene: o.scene, fn, worker, phone: this.phone, onTrees: (c) => this.flora.setChunk(c) });
     const group = this.terrain.group;
-    this.flora = new LandFlora({ world: o.world, group, phone: this.phone, shadows: o.shadows });
+    this.flora = new LandFlora({ world: o.world, group, phone: this.phone, shadows: o.shadows, terrain: this.terrain, fn });
     this.cover = new LandCover({ world: o.world, group, terrain: this.terrain, fn, phone: this.phone });
     this.towns = new LandTowns({ world: o.world, group, fn, spec, phone: this.phone, chapter: o.chapter });
     this.roads = new LandRoads({ world: o.world, group, fn, spec, phone: this.phone, heightKm: (x, y) => this.terrain.heightKm(x, y) });
@@ -102,6 +102,7 @@ export class Land {
     const km = this.world.toWorldKm(focus);
     this.terrain.update(km, cam.position, viewDist);
     this.flora.update(focus);
+    if (cam && !this.o.state.fast) this.flora.hideNear(this.o.state.pos, cam.position);
     this.cover.update(this.o.state.pos);
     this.townT -= dt; if (this.townT <= 0) { this.townT = 0.25; this.towns.update(km); }
     this.roads.update(km);

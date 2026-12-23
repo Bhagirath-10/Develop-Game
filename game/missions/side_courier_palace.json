@@ -120,7 +120,7 @@
         {
           "do": "set_flag",
           "flag": "courier.message_words",
-          "value": "chamberlain|asks|head_boatman|twenty|boats|at|eastern_steps|before|dawn|king's_herds|cross"
+          "value": "the_chamberlain_asks|twenty_boats|at_the_eastern_steps|before_dawn|the_king's_herds_cross"
         }
       ],
       "objectives": [
@@ -410,7 +410,7 @@
           "target": "npc_s_old_chamberlain",
           "minigame": "recite_message",
           "params": {
-            "message_text": "boats|ready|but|river|high|send|herds|at|second|watch",
+            "message_text": "the_boats_are_ready|but_the_river_is_high|send_the_herds|at_the_second_watch",
             "mistakes_counter": "mistakes",
             "show_words_s": 0
           }
@@ -570,7 +570,7 @@
             {
               "do": "set_flag",
               "flag": "courier.message_altered",
-              "value": "chamberlain|asks|head_boatman|ten|boats|at|eastern_steps|before|dawn|king's_herds|cross"
+              "value": "the_chamberlain_asks|ten_boats|at_the_eastern_steps|before_dawn|the_king's_herds_cross"
             },
             {
               "do": "set_flag",

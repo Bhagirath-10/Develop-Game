@@ -47,7 +47,7 @@ export function applyPose(rig, obj, p, opts = {}) {
   if (p.spine) {
     const [tw, bend, side] = p.spine;
     for (const [n, k] of [['DEF-spine.001', 0.3], ['DEF-spine.002', 0.35], ['DEF-spine.003', 0.35]]) {
-      hold(n); turnAbout(B[n], AX.up, (tw || 0) * k); turnAbout(B[n], AX.right, (bend || 0) * k); turnAbout(B[n], AX.fwd, (side || 0) * k);
+      hold(n); turnAbout(B[n], AX.up, (tw || 0) * k); turnAbout(B[n], AX.right, -(bend || 0) * k); turnAbout(B[n], AX.fwd, (side || 0) * k);
     }
   }
   for (const s of ['R', 'L']) {

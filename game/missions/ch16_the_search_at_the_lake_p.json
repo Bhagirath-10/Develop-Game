@@ -248,6 +248,11 @@
           "location": "loc_hunters_hut"
         },
         {
+          "do": "set_npc_task",
+          "id": "hunter_chief",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_hunters"
         }
@@ -533,6 +538,16 @@
       "id": "dusk",
       "checkpoint": false,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_kshema"
