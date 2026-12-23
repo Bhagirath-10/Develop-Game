@@ -3490,10 +3490,10 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [0, -230],
+   "offset_m": [4, -230],
    "kind": "house",
    "chapters": [2, 12],
-   "note": "Where the main street (x 9.00) meets the street south of the palace: 8 m free to every side, a team can stop and turn there. His house stands at the corner. [DESIGN]"
+   "note": "Where the main street (x 9.00) meets the street south of the palace: 8 m free to every side, a team can stop and turn there (4 m beside the seam of two map tiles). His house stands at the corner. [DESIGN]"
   },
   {
    "id": "loc_naga_horse_p",
