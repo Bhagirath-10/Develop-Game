@@ -197,8 +197,8 @@
     {
       "id": "seven_arrows",
       "on_enter": [
-        { "do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "forest", "location": "loc_ekalavya_ground" },
-        { "do": "spawn_prop", "id": "obj_clay_teacher", "model": "clay_figure_drona", "location": "loc_ekalavya_ground" },
+        { "do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "forest", "location": "loc_ekalavya_seat" },
+        { "do": "spawn_prop", "id": "obj_clay_teacher", "model": "clay_figure_drona", "location": "loc_ekalavya_shrine" },
         { "do": "play_cutscene", "conversation": "c_seven_arrows" }
       ],
       "objectives": [

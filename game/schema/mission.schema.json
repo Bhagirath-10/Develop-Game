@@ -525,6 +525,7 @@
           "default": "restart_line"
         },
         "max_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Pause the talk when the speakers are further apart than this." },
+        "hero_at": { "$ref": "#/$defs/location_id", "description": "cutscene: where the player stands while it is played (else where he is)." },
         "lines": {
           "type": "array", "minItems": 1,
           "items": {
@@ -533,6 +534,7 @@
             "additionalProperties": false,
             "properties": {
               "speaker": { "type": "string", "description": "npc_ id, 'hero', or 'narrator'." },
+              "to": { "type": "string", "description": "Who the line is said to (npc_ or p_ id), when it is not the next other speaker: the camera looks over his shoulder." },
               "text": { "$ref": "#/$defs/text" },
               "audio": { "type": "string", "description": "Audio file id. Left out until the line is recorded." },
               "mood": { "enum": ["neutral", "calm", "angry", "afraid", "proud", "sad", "amused", "stern", "urgent"] },

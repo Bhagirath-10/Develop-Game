@@ -65,13 +65,22 @@
     {
       "id": "go_hall",
       "on_enter": [
-        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "minister", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_table" },
-        { "do": "spawn_npc", "id": "players", "npc": "npc_a_dice_player", "model": "townsman", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_hall_back" },
+        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_keeper" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_loser_seat" },
+        { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_cheat_seat" },
+        { "do": "spawn_npc", "id": "player_1", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_1" },
+        { "do": "spawn_npc", "id": "player_2", "npc": "npc_a_dice_player", "model": "gambler_old", "location": "loc_dice_player_2" },
+        { "do": "spawn_npc", "id": "player_3", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_3" },
+        { "do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table" },
+        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_guest_seat" },
         { "do": "set_npc_task", "id": "kshema", "task": "sit" },
-        { "do": "set_npc_task", "id": "shakuni", "task": "sit" }
+        { "do": "set_npc_task", "id": "shakuni", "task": "sit" },
+        { "do": "perform", "id": "cheat", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "krita", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "player_1", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "player_2", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "player_3", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "shakuni", "act": "sit", "target": "loc_dice_table", "loop": true }
       ],
       "objectives": [
         {
@@ -92,7 +101,6 @@
       "id": "play",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table" },
         { "do": "show_hint", "text": { "key": "hint.ch02d.dice", "en": "Watch the hands, not the heap", "hi": "ढेर नहीं, हाथ देखिए" } }
       ],
       "objectives": [
@@ -146,7 +154,7 @@
           "params": { "head_start_m": 8, "catch_m": 3, "lost_flag": "ch02_dice.cheat_ran" }
         }
       ],
-      "on_exit": [ { "do": "set_npc_task", "id": "cheat", "task": "idle" } ],
+      "on_exit": [ { "do": "set_npc_task", "id": "cheat", "task": "idle" }, { "do": "perform", "id": "cheat", "act": "afraid", "loop": true } ],
       "next": "outside"
     },
     {
@@ -389,13 +397,14 @@
     {
       "id": "c_shakuni",
       "kind": "cutscene",
+      "hero_at": "loc_dice_before_guest",
       "lines": [
-        { "speaker": "npc_shakuni", "mood": "amused", "text": { "key": "d.ch02d.sha.1", "en": "Boy. Come here. Do not bow so low. I am only a guest.", "hi": "लड़के। इधर आओ। इतना मत झुको। मैं बस अतिथि हूँ।" } },
-        { "speaker": "npc_o_krita", "mood": "afraid", "text": { "key": "d.ch02d.sha.2", "en": "The prince of Gandhara, boy. The queen's brother.", "hi": "गांधार के राजकुमार, लड़के। रानी के भाई।" } },
-        { "speaker": "npc_shakuni", "mood": "calm", "text": { "key": "d.ch02d.sha.3", "en": "Most men watch the heap. You watched the hands. Rare.", "hi": "ज़्यादातर लोग ढेर देखते हैं। तुमने हाथ देखे। दुर्लभ।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "amused", "text": { "key": "d.ch02d.sha.1", "en": "Boy. Come here. Do not bow so low. I am only a guest.", "hi": "लड़के। इधर आओ। इतना मत झुको। मैं बस अतिथि हूँ।" } },
+        { "speaker": "npc_o_krita", "to": "p_sainik", "mood": "afraid", "text": { "key": "d.ch02d.sha.2", "en": "The prince of Gandhara, boy. The queen's brother.", "hi": "गांधार के राजकुमार, लड़के। रानी के भाई।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "calm", "text": { "key": "d.ch02d.sha.3", "en": "Most men watch the heap. You watched the hands. Rare.", "hi": "ज़्यादातर लोग ढेर देखते हैं। तुमने हाथ देखे। दुर्लभ।" } },
         { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch02d.sha.4", "en": "I only wanted my friend's spear back, lord.", "hi": "मुझे बस अपने दोस्त का भाला वापस चाहिए था, स्वामी।" } },
-        { "speaker": "npc_shakuni", "mood": "amused", "text": { "key": "d.ch02d.sha.5", "en": "Everyone here wants one thing back. That keeps the hall full.", "hi": "यहाँ हर कोई कुछ वापस चाहता है। इसीलिए शाला भरी रहती है।" } },
-        { "speaker": "npc_shakuni", "mood": "calm", "text": { "key": "d.ch02d.sha.6", "en": "One day the stakes will be higher than a spear. Remember me.", "hi": "एक दिन दाँव भाले से बड़ा होगा। मुझे याद रखना।" } }
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "amused", "text": { "key": "d.ch02d.sha.5", "en": "Everyone here wants one thing back. That keeps the hall full.", "hi": "यहाँ हर कोई कुछ वापस चाहता है। इसीलिए शाला भरी रहती है।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "calm", "text": { "key": "d.ch02d.sha.6", "en": "One day the stakes will be higher than a spear. Remember me.", "hi": "एक दिन दाँव भाले से बड़ा होगा। मुझे याद रखना।" } }
       ]
     },
     {

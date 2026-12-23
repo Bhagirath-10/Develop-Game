@@ -234,7 +234,7 @@
       "id": "the_trade",
       "on_enter": [
         { "do": "despawn", "id": "ashu" },
-        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_doab_relay" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_doab_relay_ashu" },
         {
           "do": "play_dialogue",
           "conversation": "c_trade"

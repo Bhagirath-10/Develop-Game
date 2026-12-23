@@ -37,6 +37,7 @@ import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
+import { ScenePlaces } from './scene_places.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock } from './comings.js';
 import { BowLesson } from './bow_lesson.js';
@@ -191,6 +192,7 @@ class Game {
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
     this.army = new Army(this);          // a mission's armies on the field (army.js)
     openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
+    this.places = new ScenePlaces(this); // the halls, stands and yards of the story, where the hero is near (scene_places.js)
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
     this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
@@ -368,6 +370,7 @@ class Game {
       if (req.model === 'prince') p = base.clone().addScaledVector(this.rangePerp, 1.2 + 1.8 * k.prince++);
       else p = base.clone().addScaledVector(this.rangeDir, -3.2).addScaledVector(this.rangePerp, 2 + 2.4 * k.other++);
     } else {
+      const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.free(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
     return this.onGround(this.free(p, 4, 0.5));
@@ -640,7 +643,7 @@ class Game {
   }
   // the side of the hero's face the camera of a great choice takes: the first with no one between it and his face
   bigChoiceAngle() {
-    const head = this.heroHead().sub(this.root.position);
+    const head = this.face('hero').sub(this.root.position);
     for (const a of [0.45, -0.45, 0.9, -0.9, 0, 1.3, -1.3]) {
       const y = this.state.yaw + a; const cam = head.clone().addScaledVector(V(Math.sin(y), 0, Math.cos(y)), 1.75);
       const seg = cam.clone().sub(head); const len = seg.length(); seg.normalize();
@@ -1029,6 +1032,9 @@ class Game {
     this.cine = { conv, shot: null };
     this.hud.letterboxOn(true);
     if (conv === 'c_the_test') { this.flash(); this.stageTest(); }
+    // a scene that says where the player stands (hero_at): there, facing the first who speaks, behind a short dark
+    const def = (this.def.dialogue || []).find((d) => d.id === conv), at = def && def.hero_at && this.locF0(def.hero_at);
+    if (at) { this.flash(); const n = this.npcByMission(def.lines[0].speaker); this.placeHero(at, n ? yawTo(at, n.pos) : undefined); }
   }
   endCine(silent) {
     if (!this.cine) return;
@@ -1104,10 +1110,12 @@ class Game {
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
     const lines = conv.lines;
-    const ent = (sp) => (sp === 'hero' ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp));
+    // (the files name the hero who is played: p_sainik, p_bhanu, p_vasanti - he was nobody here, so the camera never looked at
+    // the player and never past him, and a man spoken to by a prince was seen over a third one's shoulder)
+    const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp));
     const speaker = ent(e.speaker);
     // who listens: the next other speaker of the conversation, else the one before, else the player
-    let listener = null;
+    let listener = lines[e.index] && lines[e.index].to ? ent(lines[e.index].to) : null;       // (the line may say it itself: "to")
     for (let i = e.index + 1; i < lines.length && !listener; i++) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     for (let i = e.index - 1; i >= 0 && !listener; i--) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     if (!listener && speaker !== 'hero') listener = 'hero';
@@ -1149,7 +1157,11 @@ class Game {
     if (S && L) {
       const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
       const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));       // he sits at the listener's feet: further out and higher, past the shoulder and the shield
-      return { pos: L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, 0.55 + 0.3 * low).add(V(0, 0.12 + 0.25 * low, 0)), look: S.clone().add(V(0, -0.08, 0)) };
+      const look = S.clone().add(V(0, -0.08, 0)), at = ([back, across, up]) => L.clone().addScaledVector(d, -back).addScaledVector(right, across).add(V(0, up, 0));
+      const over = [[0.95 + 0.15 * low, 0.55 + 0.3 * low, 0.12 + 0.25 * low], [0.95 + 0.15 * low, -0.55 - 0.3 * low, 0.12 + 0.25 * low], [0.1, 0.6, 0.15], [0.1, -0.6, 0.15], [-0.45, 0.35, 0.1]];
+      // the shoulder with a free view (a wall or a post was in the picture); looked for at each line, and again now and then
+      const now = performance.now(); if (!w.over || now > w.overT) { w.overT = now + 700; w.over = over.findIndex((o) => { const p = at(o); return this.lineOfSight(p, look) && !(this.c.treeAt && this.c.treeAt(p, 0.12)); }) + 1 || 1; }
+      return { pos: at(over[w.over - 1]), look };
     }
     if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S };
     return null;
@@ -1174,7 +1186,7 @@ class Game {
     const q = p.clone().sub(this.root.position);
     for (const n of this.npcs.values()) if (!n.gone && (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2 < 0.55 ** 2) return this.hud.name(n.npcId);
     if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2) return 'tree';
-    return null;
+    return this.places ? this.places.bump(q, 0.2) : null;
   }
   update(dt) {
     // the floating origin moved: keep the mission's things where they are in the world
@@ -1205,7 +1217,7 @@ class Game {
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
     this.updateNpcs(gdt); this.swap.update(gdt);
-    this.acting.update(gdt); this.leavers.update(gdt); this.offers.tick(gdt);
+    this.places.tick(gdt); this.acting.update(gdt); this.leavers.update(gdt); this.offers.tick(gdt);
     this.updateStealth(gdt);
     this.flight.update(gdt);
     this.updateFalling(gdt);
@@ -1324,7 +1336,7 @@ class Game {
     if (this.bigChoice && this.bigChoice.ang != null) {
       // close on the hero's face, slowly in: the moment is his (the face in the upper half, over the answers)
       const k = Math.min(1, this.bigChoice.t / 7); const e = k * k * (3 - 2 * k);
-      const head = this.heroHead(); const a = this.state.yaw + this.bigChoice.ang; const dir = V(Math.sin(a), 0, Math.cos(a));
+      const head = this.face('hero'); const a = this.state.yaw + this.bigChoice.ang; const dir = V(Math.sin(a), 0, Math.cos(a));
       const pos = head.clone().addScaledVector(dir, 1.75 - 0.6 * e).add(V(0, 0.02, 0));
       const top = this.world.heightAt(pos, true);
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }

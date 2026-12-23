@@ -94,10 +94,11 @@
    "at": {
     "poi": "arena"
    },
+   "set": "arena",
    "offset_m": [0, 0],
    "kind": "arena",
    "chapters": [1, 13],
-   "note": "[EPIC]"
+   "note": "[EPIC] Stands, viewing hall and gate as in the Adi Parva; their shape is ours."
   },
   {
    "id": "loc_arena_boundary",
@@ -208,11 +209,12 @@
    "at": {
     "poi": "arena_road"
    },
+   "set": "race_stand",
    "offset_m": [-45, 250],
    "clear_radius_m": 30,
    "kind": "arena",
    "chapters": [2, 18],
-   "note": "[DESIGN]"
+   "note": "[DESIGN] Benches under a cloth. [DESIGN]"
   },
   {
    "id": "loc_arena_road_track_n195",
@@ -716,10 +718,11 @@
    "at": {
     "poi": "deer_meadow"
    },
+   "set": "hunt_camp",
    "offset_m": [120, 60],
    "kind": "field",
    "chapters": [1, 1],
-   "note": "[DESIGN]"
+   "note": "[DESIGN] Posts of the nets."
   },
   {
    "id": "loc_dhanaka_pen",
@@ -772,10 +775,12 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "clear_radius_m": 16,
+   "set": "dice_hall",
    "offset_m": [-130, -90],
    "kind": "hall",
    "chapters": [2, 9],
-   "note": "The gaming hall by the palace (ch02, ch09); not the new assembly hall of ch10. [DESIGN]"
+   "note": "The gaming hall by the palace (ch02, ch09); not the new assembly hall of ch10. [DESIGN] A pillared hall of thatch open to the lane, its dice mat, lamps and seats are ours."
   },
   {
    "id": "loc_dice_hall_back",
@@ -869,10 +874,11 @@
    "at": {
     "poi": "doab_relay"
    },
+   "set": "relay",
    "offset_m": [0, 0],
    "kind": "stable",
    "chapters": [3, 13],
-   "note": "[DESIGN]"
+   "note": "[DESIGN] Fresh horses in an open stall. [DESIGN]"
   },
   {
    "id": "loc_doab_road_bend",
@@ -924,9 +930,11 @@
    "at": {
     "settlement": "doab_waystation"
    },
+   "set": "waystation",
    "offset_m": [0, 0],
    "kind": "camp",
-   "chapters": [2, 18]
+   "chapters": [2, 18],
+   "note": "A roofed halt with its fires. [DESIGN]"
   },
   {
    "id": "loc_draupadeya_tents",
@@ -1200,10 +1208,11 @@
    "at": {
     "poi": "ekalavya_ground"
    },
+   "set": "clay_teacher",
    "offset_m": [0, 0],
    "kind": "forest",
    "chapters": [1, 1],
-   "note": "[EPIC] place unknown; placed by design."
+   "note": "[EPIC] place unknown; placed by design. The clay figure is in the epic; the leaf roof and hut are ours."
   },
   {
    "id": "loc_elders_hermitage",
@@ -1451,10 +1460,12 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "clear_radius_m": 12,
+   "set": "gandhara_stable",
    "offset_m": [-270, -50],
    "kind": "stable",
    "chapters": [2, 6],
-   "note": "Stables of Shakuni's horsemen in the Gandhara lane. [DESIGN]"
+   "note": "Stables of Shakuni's horsemen in the Gandhara lane. [DESIGN] An open stall under blue cloths."
   },
   {
    "id": "loc_gandhara_stable_yard",
@@ -1879,10 +1890,11 @@
    "at": {
     "settlement": "hastina_ghat"
    },
+   "set": "landing",
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [1, 18],
-   "note": "Settlement hastina_ghat."
+   "note": "Settlement hastina_ghat. Goods of the boats on the bank. [DESIGN]"
   },
   {
    "id": "loc_hastina_royal_road",
@@ -3018,10 +3030,11 @@
    "at": {
     "settlement": "levy_camp"
    },
+   "set": "levy_camp",
    "offset_m": [0, 0],
    "kind": "camp",
    "chapters": [3, 3],
-   "note": "ch03."
+   "note": "ch03. The open tent of the princes, fires, arms and horses in its middle are ours. [DESIGN]"
   },
   {
    "id": "loc_lodging_lane_well",
@@ -3379,10 +3392,12 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "clear_radius_m": 12,
+   "set": "palace_store",
    "offset_m": [70, 40],
    "kind": "other",
    "chapters": [2, 2],
-   "note": "Store yard a chariot can reach, beside the palace kitchens. [DESIGN]"
+   "note": "Store yard a chariot can reach, beside the palace kitchens. [DESIGN] A roofed store with jars, grain and chests."
   },
   {
    "id": "loc_palace_store_room",
@@ -3863,10 +3878,12 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "clear_radius_m": 12,
+   "set": "royal_stables",
    "offset_m": [250, -150],
    "kind": "stable",
    "chapters": [2, 17],
-   "note": "East of the palace, on the way to the arena and the arena road. [DESIGN]"
+   "note": "East of the palace, on the way to the arena and the arena road. [DESIGN] An open stall, harness, hay and a car. [DESIGN]"
   },
   {
    "id": "loc_royal_storehouse",
@@ -4254,10 +4271,12 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "clear_radius_m": 11,
+   "set": "smithy",
    "offset_m": [-220, -320],
    "kind": "shop",
    "chapters": [1, 1],
-   "note": "South-west quarter, downwind of the palace. [DESIGN]"
+   "note": "South-west quarter, downwind of the palace. [DESIGN] A smith's yard: hearth, bellows, block, charcoal."
   },
   {
    "id": "loc_sudeshna_quarters",
@@ -4296,10 +4315,12 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "clear_radius_m": 12,
+   "set": "wheel_yard",
    "offset_m": [310, -320],
    "kind": "house",
    "chapters": [1, 18],
-   "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN]"
+   "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN] The chariot-maker's yard stands here."
   },
   {
    "id": "loc_svayamvara_field",
@@ -5977,6 +5998,171 @@
   "kind": "road",
   "chapters": [7, 9],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_keeper",
+  "name": {
+   "en": "Seat of the dice keeper",
+   "hi": "पासा-रक्षक का आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-131.1, -83.7],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_cheat_seat",
+  "name": {
+   "en": "Seat at the dice mat",
+   "hi": "पासे की चटाई पर आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-128.3, -85.7],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_player_1",
+  "name": {
+   "en": "Seat at the dice mat",
+   "hi": "पासे की चटाई पर आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-131.9, -86.1],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_player_2",
+  "name": {
+   "en": "Seat at the dice mat",
+   "hi": "पासे की चटाई पर आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-128.7, -84.1],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_player_3",
+  "name": {
+   "en": "Seat by the dice mat",
+   "hi": "चटाई के पास आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-132.0, -84.7],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_loser_seat",
+  "name": {
+   "en": "Edge of the dice mat",
+   "hi": "चटाई का किनारा"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-127.8, -87.5],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_guest_seat",
+  "name": {
+   "en": "Seat of the guests",
+   "hi": "अतिथियों का आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-130, -80.7],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_before_guest",
+  "name": {
+   "en": "Before the guests' seat",
+   "hi": "अतिथि-आसन के सामने"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-129.65, -83.05],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "Where one called by a guest of the hall stands. [DESIGN]"
+ },
+ {
+  "id": "loc_ekalavya_shrine",
+  "name": {
+   "en": "The teacher of clay",
+   "hi": "मिट्टी के गुरु"
+  },
+  "at": {
+   "poi": "ekalavya_ground"
+  },
+  "spot": true,
+  "offset_m": [0, 5.2],
+  "kind": "forest",
+  "chapters": [1, 1],
+  "note": "The figure of Drona under its leaf roof. [EPIC] place [DESIGN]"
+ },
+ {
+  "id": "loc_ekalavya_seat",
+  "name": {
+   "en": "Before the clay teacher",
+   "hi": "मिट्टी के गुरु के सामने"
+  },
+  "at": {
+   "poi": "ekalavya_ground"
+  },
+  "spot": true,
+  "offset_m": [-1.6, 1.6],
+  "kind": "forest",
+  "chapters": [1, 1],
+  "note": "Where Ekalavya practises. [DESIGN]"
+ },
+ {
+  "id": "loc_doab_relay_ashu",
+  "name": {
+   "en": "By the relay's horses",
+   "hi": "पड़ाव के घोड़ों के पास"
+  },
+  "at": {
+   "poi": "doab_relay"
+  },
+  "spot": true,
+  "offset_m": [-3.4, 1.2],
+  "kind": "stable",
+  "chapters": [3, 3],
+  "note": "Where Ashu waits with his offer, clear of the car that comes in. [DESIGN]"
  }
 ]
 }
