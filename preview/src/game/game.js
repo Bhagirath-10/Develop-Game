@@ -125,18 +125,18 @@ export class Game {
     if (t === null) return this.sys ? STAND_Y : null;
     const o = this.world.origin; if (!this.floors || this.floorsAt !== o.x + ',' + o.y || this.floors.size > 6000) { this.floors = new Map(); this.floorsAt = o.x + ',' + o.y; }
     // (a cell with no floor is looked at again after 15 s: a tile's floors may come in after its ground)
-    const k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4); const now = performance.now(); const c = this.floors.get(k); let up = c && (c.up > 0 || now - c.t < 15000) ? c.up : undefined;
-    if (up === undefined) {
+    const cx = Math.round(s.x * 4), cz = Math.round(s.z * 4), k = cx + ',' + cz, now = performance.now(), c = this.floors.get(k); let up = c && (c.up > 0 || c.edge || now - c.t < 15000) ? c.up : undefined;
+    if (up === undefined || c.edge) {
       // the colliders of the tiles within 60 m: a building near a tile's edge belongs to the tile next door
-      up = 0; const km = this.world.toWorldKm(s); const cols = [];
+      const km = this.world.toWorldKm(s); const cols = [];
       for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) { const e = this.world.tileAt(km.x + dx, km.y + dy); if (e && e.collider && !cols.includes(e.collider)) cols.push(e.collider); }
-      if (cols.length) {
-        const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
-        rc.set(V(s.x, t + 2, s.z), V(0, -1, 0)); rc.far = 2.05;
-        const h = rc.intersectObjects(cols, false)[0];
-        if (h && h.point.y > t + 0.04) up = h.point.y - t;
-      }
-      this.floors.set(k, { up, t: this.world.tileAt(km.x, km.y) ? now : now - 14000 });          // (no building loaded here yet: look again in a second)
+      const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
+      const at = (x, z) => { rc.set(V(x, t + 2, z), V(0, -1, 0)); rc.far = 2.05; for (const h of cols.length ? rc.intersectObjects(cols, false) : []) { const r = h.point.y - t; if (r > 0.9 && h.face.normal.y < 0.9) continue; return r > 0.04 ? r : 0; } return 0; };          // (a slope that high is a low eave over him)
+      up = at(s.x, s.z);
+      // a cell with the edge of a floor in it is asked anew at every spot: beside a plinth or a low wall he was lifted
+      // onto its height for a step (doc 21 A5)
+      if (!c || !c.edge) { const edge = cols.length > 0 && [[-1, -1], [1, -1], [-1, 1], [1, 1]].some(([a, b]) => Math.abs(at(cx / 4 + a * 0.125, cz / 4 + b * 0.125) - up) > 0.06);
+        this.floors.set(k, { up, edge, t: this.world.tileAt(km.x, km.y) ? now : now - 14000 }); }          // (no building loaded here yet: look again in a second)
     }
     return t + up;
   }

@@ -24,6 +24,27 @@ export function camClear(g, from, to, near = 0.3) {
   return to;
 }
 
+// A wall close behind the camera's way (he is pressed against a wall at his side, or stands with his back to one): the
+// camera was pushed up to his head and he was not drawn, an empty lane was the picture.  Under NEAR_M of room it comes
+// round to the side where there is room, at most 80 degrees, no further than it must, and back when the way is open.
+// room(back): how far the camera can go that way; back (level turn) is changed; returns the room it has.
+const NEAR_M = 1.5, ENOUGH_M = 1.9, UP = new THREE.Vector3(0, 1, 0);
+export class WallSwing {
+  constructor() { this.a = 0; }
+  update(room, back, dist, dt) {
+    const straight = room(back); let to = 0;
+    if (straight < Math.min(NEAR_M, dist)) {
+      let best = straight; const enough = Math.min(ENOUGH_M, dist), first = this.a < 0 ? -1 : 1;
+      scan: for (const k of [0.2, 0.4, 0.6, 0.85, 1.1, 1.4]) for (const s of [first, -first]) {
+        const r = room(_d.copy(back).applyAxisAngle(UP, k * s)); if (r > best + 0.2) { best = r; to = k * s; if (r >= enough) break scan; }
+      }
+    }
+    this.a += (to - this.a) * Math.min(1, dt * 7); if (!to && Math.abs(this.a) < 0.01) this.a = 0;
+    if (!this.a) return straight;
+    back.applyAxisAngle(UP, this.a); return room(back);
+  }
+}
+
 // In a narrow place the camera is pushed up to his head and his back filled the picture: under 0.85 m he is not drawn,
 // from 1 m he is again.  Asked once a frame after every camera (main.js); the view through his own eyes hides him itself.
 export class NearHide {
