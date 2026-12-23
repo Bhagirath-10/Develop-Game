@@ -121,7 +121,7 @@ export class MissionCtx {
     this.stageId = null; this.checkpointStage = null;
     this.stagesReached = new Set(); this.doneObjectives = new Set();
     this.timers = new Map(); this.counters = new Map();
-    this.finishedConversations = new Set(); this.choices = new Map();
+    this.finishedConversations = new Set(); this.choices = new Map(); this.heldTalks = new Set();      // (leftToGoal)
     this.approach = null; this.playerDead = false; this.destroyed = new Set();
     this.elapsed = 0; this.cleanup = []; this.blips = new Set();
     this.flagOriginals = new Map(); this.journal = []; this.warned = new Set();
@@ -346,7 +346,7 @@ function playConversation(a, c) {
   const conv = c.conversation(a.conversation);
   if (!conv) { c.info('no conversation ' + a.conversation); return DONE; }
   // a conversation plays once per mission run (Retry puts back the list of heard ones)
-  if (c.finishedConversations.has(conv.id)) return DONE;
+  if (c.finishedConversations.has(conv.id) || leftToGoal(conv.id, c)) return DONE;
   return c.runner.dialogue.play(conv, c);
 }
 export function unlock(u, c) {
@@ -373,6 +373,16 @@ class ActionQueue {
 }
 
 // ---------------------------------------------------------------- objectives (ObjectiveTracker, Objectives/*)
+export const BEFORE_TALK = new Set(['go_to', 'drive_chariot', 'escort', 'follow', 'race', 'reach_unseen', 'talk_to', 'deliver', 'collect', 'defeat', 'wait', 'defend', 'survive', 'hit_targets', 'minigame', 'recite']);          // (myTurn)
+const isTalkOf = (o, conv) => (o.type === 'watch_cutscene' || o.type === 'choose') && (P(o, 'conversation') ?? o.target) === conv;
+// a talk that is a goal of the stage has its turn (ConversationObjective below) also where on_enter names it: most files do
+// both, and the scene at the end of the way ran in the stage's first second.  True: leave it to the goal.
+function leftToGoal(conv, c) {
+  const s = c.stage; if (!s || c.runner.phase !== 'entering' || s.complete_when === 'any') return false;
+  const i = (s.objectives || []).findIndex((o) => isTalkOf(o, conv)); if (i < 0 || s.objectives[i].optional || c.doneObjectives.has(s.objectives[i].id)) return false;
+  if (!s.objectives.slice(0, i).some((o) => !o.optional && BEFORE_TALK.has(o.type) && !c.doneObjectives.has(o.id))) return false;
+  c.heldTalks.add(conv); return true;
+}
 class Objective {
   constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; }
   begin() {
@@ -393,12 +403,14 @@ class Objective {
   end() { this.subs.forEach((u) => u()); this.subs = []; if (this.unseen) this.unseen.end(); }
   // PREVIEW: is it this one's turn?  All objectives of a stage begin together, but the files write them in the order
   // they are played (ride to the palace, say the message, hear the answer).  A small game waits for all that stands
-  // before it, a talk for the small games before it (`games`).  Not where one of them is enough, nor an optional one.
+  // before it; a talk (`games`) for the small games, the way, the work and the time before it: the elders quarrelled "in
+  // front of the line" while he was still half a kilometre off, the grandsire fell in the first second of the 150 he is
+  // held.  Not where one of them is enough, nor an optional one; a talk on the way itself has params.during (below).
   myTurn(games) {
     const t = this.ctx.runner.tracker; if (this.def.optional || !t.stage || t.stage.complete_when === 'any') return true;
     for (const o of t.active) {
       if (o === this) return true;
-      if (!o.def.optional && o.state === 'active' && (!games || o instanceof Minigame || o instanceof Recite)) return false;
+      if (!o.def.optional && (o.state === 'active' || o.state === 'waiting') && (!games || o instanceof Minigame || o instanceof Recite || BEFORE_TALK.has(o.def.type))) return false;
     }
     return true;
   }
@@ -777,20 +789,38 @@ class Recite extends Objective {
   }
 }
 // watch_cutscene and choose: find the conversation (params.conversation, else the target) and start it
+// Its turn (myTurn) comes when what stands before it is done.  Two do not wait for that: params.at, a talk with a place of
+// its own on the way, and params.during, one that is spoken on the way or while he stands guard ("Shall I tell you a story
+// while we drive").  It begins some way into it, never in its first second: 25 m on, or 20 s; standing still 4 s; a
+// number: so many seconds.  With a person as its target it begins when he comes by him (10 m) or taps him; a road that is
+// cut sets that person down on the rest of it (systems.js cutRoad).
+const WAYS = new Set(['go_to', 'drive_chariot', 'escort', 'follow', 'race', 'reach_unseen']), RIDE_M = 25, RIDE_S = 20, STAND_S = 4;
 class ConversationObjective extends Objective {
+  hasTurn(dt) {
+    if (P(this.def, 'at') != null || this.myTurn(true)) return true;
+    const during = P(this.def, 'during'), c = this.ctx; if (!during) return false;
+    if (c.runner.dialogue.cur || c.runner.dialogue.queue.length) { this.from = null; return false; }      // (what is said at the start is said first)
+    if (!this.from) { this.from = { ...c.playerPosition() }; this.into = 0; } this.into += dt || 0;
+    if (typeof during === 'number') return this.into >= during;
+    const way = c.runner.tracker.active.some((o) => o !== this && o.state === 'active' && !o.def.optional && WAYS.has(o.def.type));
+    return way && !this.person ? this.into >= RIDE_S || flatM(this.from, c.playerPosition()) >= RIDE_M : this.into >= STAND_S;
+  }
   startConversation() {
     const c = this.ctx; const d = this.def;
     this.convId = P(d, 'conversation') ?? (c.conversation(d.target) ? d.target : null);
     if (!this.convId) return;
-    this.waits = !this.myTurn(true); if (this.waits) return;
+    const waitTalk = d.target && d.target !== this.convId && (d.target.startsWith('npc_') || c.findSpawned(d.target)) && !c.heldTalks.has(this.convId);
+    this.person = !!waitTalk; this.waits = !this.hasTurn(0);
+    // ("talk to him", then "answer him": one tap is both, so the tap is remembered until its turn comes)
+    if (this.waits) { if (waitTalk && !this.hears) { this.hears = true; this.listen('TalkedTo', (t) => { if (c.matches(d.target, t.entityId, t.npcId, null)) this.tappedAt = this.elapsed; }); } return; }
     if (c.finishedConversations.has(this.convId) || c.choices.has(this.convId)) { this.started = true; return; }
     if (c.runner.dialogue.isQueuedOrPlaying(this.convId)) { this.started = true; return; }
-    const waitTalk = d.target && d.target !== this.convId && (d.target.startsWith('npc_') || c.findSpawned(d.target));
-    if (waitTalk) { this.listen('TalkedTo', (t) => { if (!this.started && c.matches(d.target, t.entityId, t.npcId, null)) this.play(); }); return; }
+    if (waitTalk && !(this.elapsed - this.tappedAt < 1.5)) { this.listen('TalkedTo', (t) => { if (!this.started && c.matches(d.target, t.entityId, t.npcId, null)) this.play(); }); return; }
     if (P(d, 'at') == null) this.play();
   }
-  onTick() {
-    if (this.waits) { if (this.myTurn(true)) this.startConversation(); return; }
+  onTick(dt) {
+    if (this.waits) { if (this.hasTurn(dt)) this.startConversation(); return; }
+    if (!this.started && this.person && P(this.def, 'during') && this.playerNear(this.def.target, 10)) this.play();
     if (!this.started && this.convId && P(this.def, 'at') != null && this.playerNear(P(this.def, 'at'), 5)) this.play();
   }
   play() { this.started = true; runAction({ do: 'play_dialogue', conversation: this.convId }, this.ctx); }
@@ -1050,11 +1080,17 @@ export class MissionRunner {
     if (this.ctx === ctx && this.state === 'stage' && this.phase === 'entering' && this.queue.idle) this.beginObjectives();
     if (this.ctx === ctx && this.state === 'stage') this.updateHudTimers();
   }
+  // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
+  // 100 s let him leave before he had said goodbye.  Not for a talk on the way (params.during, params.at).
+  get inScene() {
+    const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false;
+    return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
+  }
   beginObjectives() { this.phase = 'running'; this.tracker.startStage(this.ctx.stage, this.ctx); }
   tick(dt) {
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld())) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
+    ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx);
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();

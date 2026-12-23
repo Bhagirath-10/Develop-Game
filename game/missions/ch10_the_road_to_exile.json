@@ -115,7 +115,7 @@
             "hi": "एक कुम्हार के हाथ में पत्थर है।"
           },
           "target": "npc_x_angry_potter",
-          "params": {"conversation": "c_stone"}
+          "params": {"conversation": "c_stone", "during": true}
         }
       ],
       "next": [{"if": {"type": "flag", "flag": "ch10.stone_riot", "equals": true}, "goto": "the_riot"}, {"goto": "the_gate"}]

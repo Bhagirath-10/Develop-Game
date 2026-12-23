@@ -347,11 +347,15 @@ export class Mount {
     const A = this.again; this.again = null; if (!A || this.horse !== A.x || this.riding || this.driving || x.state !== 'waiting' || (h.game.sys && h.game.sys.vehicle) || x.pos.distanceTo(s.pos) > 7) return;
     x.pos.copy(s.pos); x.yaw = s.yaw; if (this.mount()) this.log.push('on again after the scene');
   }
-  // a scene, and his chariot stands among those who talk: it stands back from them, he on it (ridepath.js talkRoom)
+  // a scene, and his chariot stands among those who talk: it stands off from them, he on it (ridepath.js talkRoom).  The
+  // picture changes with the scene, so it may pass the people who stand round it, but no wall, tree or water
   backFromTalk() {
-    const h = this.h, g = h.game, x = this.chariot, all = [...g.npcs.values()].filter((n) => !n.gone && n.pos).map((n) => g.sceneOf(n.pos)).filter((p) => p.distanceTo(x.pos) < 16);
-    let m = talkRoom(x.pos, x.yaw, all), done = 0; for (; m > 0 && done < m && backFree(h, x, false, 0.5); done += 0.5) x.pos.addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.5);
-    if (!done) return; const y = h.floorAt(x.pos, x.pos.y + 0.8); if (y !== null) x.pos.y = y; h.state.pos.copy(x.pos); this.log.push('back from the talk ' + done);
+    const h = this.h, g = h.game, x = this.chariot, f = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), all = [...g.npcs.values()].filter((n) => !n.gone && n.pos).map((n) => g.sceneOf(n.pos)).filter((p) => p.distanceTo(x.pos) < 24);
+    const T = talkRoom(x.pos, x.yaw, all, (dx, dz, m) => {
+      const d = V(dx, 0, dz); for (const along of [-0.8, 1.2, 3.2]) { const a = x.pos.clone().addScaledVector(f, along), p = a.clone().addScaledVector(d, m); if (h.wallAhead(a, d, m + 0.8) || solidAt(h.world, p, 0.6) || h.moves.waterDepth(p) > 0.6) return false; const y = h.floorAt(p, x.pos.y + 0.8); if (y === null || Math.abs(y - x.pos.y) > 0.8) return false; }
+      return true;
+    });
+    if (!T) return; x.pos.addScaledVector(V(T[1], 0, T[2]), T[0]); const y = h.floorAt(x.pos, x.pos.y + 0.8); if (y !== null) x.pos.y = y; h.state.pos.copy(x.pos); this.log.push('off from the talk ' + T[0]);
   }
   update(dt) {
     const h = this.h, s = h.state;
