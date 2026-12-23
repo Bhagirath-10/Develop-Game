@@ -54,9 +54,11 @@ export function stuckRetry(g) {
 }
 // side work and a chance meeting can be left (only the card of a failed part had a way out: who had said yes was held)
 const LEAVE = new Set(['job', 'activity', 'wanderer', 'random_event']);
-export function canLeave(g) { const r = g && g.runner; return !!(r && r.state === 'stage' && r.ctx && g.campaign && LEAVE.has(g.campaign.kindOf(r.ctx.def.id))); }
+// (the town's own work, activities.js, runs beside the missions: Esc twice left it, and a phone has no Esc)
+export function canLeave(g) { if (g && g.jobs && g.jobs.run) return true; const r = g && g.runner; return !!(r && r.state === 'stage' && r.ctx && g.campaign && LEAVE.has(g.campaign.kindOf(r.ctx.def.id))); }
 export function leaveWork(g) {
   if (!canLeave(g)) return false;
+  if (g.jobs && g.jobs.run) { g.jobs.abandon('abandoned'); return true; }
   g.endCine(true); g.runner.dialogue.stopAll(); g.choice = null; g.hud.choices(null);
   return g.runner.quit();
 }
