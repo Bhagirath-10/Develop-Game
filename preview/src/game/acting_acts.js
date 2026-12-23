@@ -112,8 +112,8 @@ export const ACTS = {
   held: { pose: k(1.1, [0, HELD], [0.5, { ...HELD, spine: [0.12, -0.02, -0.3] }], [1, HELD]), head: 0.05 },
   grip: { pose: { armR: A([0.18, -0.42, 0.9], [-0.05, -0.02, 1]), spine: [0.18, 0.1, 0] } },
   // at the dice: his fist on the board; the fist opened, and a nut lies in it
-  fist: { clip: 'sit_cross', ground: 'sit', pose: { armR: A([0.16, -0.72, 0.62], [-0.12, -0.2, 0.97]), spine: [0, 0.2, 0] }, hands: { R: { curl: 1, palm: -1 } } },
-  palm: { clip: 'sit_cross', ground: 'sit', pose: { armR: A([0.16, -0.72, 0.62], [-0.12, -0.14, 0.98]), spine: [0, 0.12, 0] }, hands: { R: { curl: 0, palm: 1 } }, props: { R: 'nut' }, lies: 'R' },
+  fist: { clip: 'sit_cross', ground: 'sit', pose: { armL: mir(A([0.16, -0.72, 0.62], [-0.12, -0.2, 0.97])), spine: [0, 0.2, 0] }, hands: { L: { curl: 1, palm: -1 } } },
+  palm: { clip: 'sit_cross', ground: 'sit', pose: { armL: mir(A([0.16, -0.72, 0.62], [-0.12, -0.14, 0.98])), spine: [0, 0.12, 0] }, hands: { L: { curl: 0, palm: 1 } }, props: { L: 'nut' }, lies: 'L' },
 };
 // how far each ground act drops the body (m for a body of 1.75 m)
 export const DROP = { kneel: 0.45, heels: 0.62, sit: 0 };

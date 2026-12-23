@@ -1094,6 +1094,7 @@ export class Game {
   endCine(silent) {
     if (!this.cine) return;
     const conv = this.cine.conv; this.cine = null; this.hud.letterboxOn(false);
+    const hero = this.c.heroControls; if (hero && hero.gesture) hero.gesture.t = Math.max(hero.gesture.t, hero.gesture.dur * 0.96);       // what he did with his arms in the scene ends with it
     for (const n of this.npcs.values()) n.faceTarget = null;
     if (conv === 'c_the_test' && !silent) {
       if (!this.headOff) this.knockHead(true);
