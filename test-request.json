@@ -1,0 +1,77 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "solid-rules-detector-grooms-town-fol",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "rules,detector,grooms,town,follow,labels",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-beasts-brawl-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "beasts,brawl",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-mount-hero-place-cost",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "mount,hero,place,cost"
+   }
+  },
+  {
+   "name": "solid-missions-all-1-4-60-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "all",
+    "SOLID_SHARD": "1/4",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-missions-all-2-4-60-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "all",
+    "SOLID_SHARD": "2/4",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-missions-all-3-4-60-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "all",
+    "SOLID_SHARD": "3/4",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-missions-all-4-4-60-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "all",
+    "SOLID_SHARD": "4/4",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  }
+ ]
+}
