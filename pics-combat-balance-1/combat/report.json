@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T07:58:35.615Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch1 (ch01_iron_for_the_smith ambush), Normal: 0 of 5 won (4-5 wanted), lowest prana median 96 (70-85 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch01_iron_for_the_smith",
+      "stage": "ambush",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 5,
+      "lows": [
+       90,
+       96,
+       96,
+       100,
+       100
+      ],
+      "median": 96
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "1": {
+     "mission": "ch01_iron_for_the_smith",
+     "stage": "ambush",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 5,
+     "lows": [
+      90,
+      96,
+      96,
+      100,
+      100
+     ],
+     "median": 96
+    }
+   }
+  }
+ },
+ "passed": false
+}

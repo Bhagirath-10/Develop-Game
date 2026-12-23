@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T09:20:40.293Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch17 (ch17_the_blind_kings_road_k road_bandits), Normal: 5 of 5 won (4-5 wanted), lowest prana median 88 (30-55 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch17_the_blind_kings_road_k",
+      "stage": "road_bandits",
+      "diff": "normal",
+      "wins": 5,
+      "tries": 5,
+      "lows": [
+       70,
+       81,
+       88,
+       94,
+       96
+      ],
+      "median": 88
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "17": {
+     "mission": "ch17_the_blind_kings_road_k",
+     "stage": "road_bandits",
+     "diff": "normal",
+     "wins": 5,
+     "tries": 5,
+     "lows": [
+      70,
+      81,
+      88,
+      94,
+      96
+     ],
+     "median": 88
+    }
+   }
+  }
+ },
+ "passed": false
+}

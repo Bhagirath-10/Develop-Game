@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T08:53:47.499Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch15 (ch15_outside_the_wheel_k mace), Normal: 5 of 5 won (4-5 wanted), lowest prana median 72 (30-55 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch15_outside_the_wheel_k",
+      "stage": "mace",
+      "diff": "normal",
+      "wins": 5,
+      "tries": 5,
+      "lows": [
+       45,
+       67,
+       72,
+       83,
+       83
+      ],
+      "median": 72
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "15": {
+     "mission": "ch15_outside_the_wheel_k",
+     "stage": "mace",
+     "diff": "normal",
+     "wins": 5,
+     "tries": 5,
+     "lows": [
+      45,
+      67,
+      72,
+      83,
+      83
+     ],
+     "median": 72
+    }
+   }
+  }
+ },
+ "passed": false
+}

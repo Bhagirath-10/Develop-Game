@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T08:11:42.661Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch14 Easy: 5 of 5 won (all wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch14_the_first_morning_p",
+      "stage": "breach",
+      "diff": "easy",
+      "wins": 5,
+      "tries": 5,
+      "lows": [
+       91,
+       94,
+       94,
+       94,
+       94
+      ],
+      "median": 94
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "14": {
+     "mission": "ch14_the_first_morning_p",
+     "stage": "breach",
+     "diff": "easy",
+     "wins": 5,
+     "tries": 5,
+     "lows": [
+      91,
+      94,
+      94,
+      94,
+      94
+     ],
+     "median": 94
+    }
+   }
+  }
+ },
+ "passed": true
+}

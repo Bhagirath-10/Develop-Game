@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T09:05:25.353Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch4 (ch04_purochanas_mule_car closed_mouths), Normal: 5 of 5 won (4-5 wanted), lowest prana median 87 (50-70 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch04_purochanas_mule_car",
+      "stage": "closed_mouths",
+      "diff": "normal",
+      "wins": 5,
+      "tries": 5,
+      "lows": [
+       85,
+       87,
+       87,
+       93,
+       93
+      ],
+      "median": 87
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "4": {
+     "mission": "ch04_purochanas_mule_car",
+     "stage": "closed_mouths",
+     "diff": "normal",
+     "wins": 5,
+     "tries": 5,
+     "lows": [
+      85,
+      87,
+      87,
+      93,
+      93
+     ],
+     "median": 87
+    }
+   }
+  }
+ },
+ "passed": false
+}

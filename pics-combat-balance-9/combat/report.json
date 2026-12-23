@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T08:44:01.831Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch9 (ch09_gates_of_the_rajasuya brawl), Normal: 5 of 5 won (4-5 wanted), lowest prana median 30 (50-70 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch09_gates_of_the_rajasuya",
+      "stage": "brawl",
+      "diff": "normal",
+      "wins": 5,
+      "tries": 5,
+      "lows": [
+       20,
+       26,
+       30,
+       37,
+       44
+      ],
+      "median": 30
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "9": {
+     "mission": "ch09_gates_of_the_rajasuya",
+     "stage": "brawl",
+     "diff": "normal",
+     "wins": 5,
+     "tries": 5,
+     "lows": [
+      20,
+      26,
+      30,
+      37,
+      44
+     ],
+     "median": 30
+    }
+   }
+  }
+ },
+ "passed": false
+}

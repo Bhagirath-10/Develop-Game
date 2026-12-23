@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T08:50:00.670Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch14 Hard: 0 of 5 won (2-3 of 5 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch14_the_first_morning_p",
+      "stage": "breach",
+      "diff": "hard",
+      "wins": 0,
+      "tries": 5,
+      "lows": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "14": {
+     "mission": "ch14_the_first_morning_p",
+     "stage": "breach",
+     "diff": "hard",
+     "wins": 0,
+     "tries": 5,
+     "lows": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "median": 0
+    }
+   }
+  }
+ },
+ "passed": false
+}

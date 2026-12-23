@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T09:24:20.836Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch4 Easy: 5 of 5 won (all wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch04_purochanas_mule_car",
+      "stage": "closed_mouths",
+      "diff": "easy",
+      "wins": 5,
+      "tries": 5,
+      "lows": [
+       91,
+       96,
+       96,
+       96,
+       100
+      ],
+      "median": 96
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "4": {
+     "mission": "ch04_purochanas_mule_car",
+     "stage": "closed_mouths",
+     "diff": "easy",
+     "wins": 5,
+     "tries": 5,
+     "lows": [
+      91,
+      96,
+      96,
+      96,
+      100
+     ],
+     "median": 96
+    }
+   }
+  }
+ },
+ "passed": true
+}

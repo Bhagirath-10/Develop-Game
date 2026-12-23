@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-23T08:39:25.018Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch12 (ch12_deed_herds_of_matsya plain_battle), Normal: 0 of 5 won (4-5 wanted), lowest prana median 82 (30-55 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch12_deed_herds_of_matsya",
+      "stage": "plain_battle",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 5,
+      "lows": [
+       79,
+       79,
+       82,
+       82,
+       90
+      ],
+      "median": 82
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "12": {
+     "mission": "ch12_deed_herds_of_matsya",
+     "stage": "plain_battle",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 5,
+     "lows": [
+      79,
+      79,
+      82,
+      82,
+      90
+     ],
+     "median": 82
+    }
+   }
+  }
+ },
+ "passed": false
+}
