@@ -187,8 +187,11 @@ async function run(name, opts) {
     if (riv) {
       await E((w) => { window.__preview.placeKm(w.x, w.y); window.__preview.setView('follow'); }, riv); await frames(3);
       s = await until('the context is "drink" at the river', (x) => x.context === 'drink' && x.spot === 'water', 30000);
+      const pr = () => E(() => { const g = window.__preview.game._game; g.updatePrompt(); g.tvT = -1; g.tvCache = undefined; return { prompt: g.hud.lastPrompt, go: !!g.travelNow(), far: !!(g.campaign && g.campaign.travelOffer()) }; });
+      const p1 = await pr(); check('at the river the journey waits: Drink, not "Go there"', p1.go === false && !/^(Go there|वहाँ)/.test(p1.prompt || ''), p1);
       await key('KeyF');
       s = await until('drinking from the river', (x) => x.busy === 'drink' && x.clip === 'crouch_walk', 30000);
+      const p2 = await pr(); check('nor is it offered while he drinks', p2.go === false && !/^(Go there|वहाँ)/.test(p2.prompt || ''), p2);
       await frames(4); await shot('drink_river', 'drinking from the river (crouched, a hand to the mouth)');
       s = await until('drunk', (x) => !x.busy, 60000);
       check('F at the river\'s edge: he kneels and drinks', s.acts.drink >= 2, s.acts);
