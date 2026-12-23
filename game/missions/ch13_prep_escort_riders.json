@@ -157,6 +157,7 @@
           "location": "loc_upaplavya_parade_ground",
           "radius_m": 10,
           "params": {
+            "turning_post": "loc_parade_ground_far",
             "mount": "obj_riding_horse",
             "laps": 2,
             "rivals": [

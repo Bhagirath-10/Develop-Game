@@ -9,10 +9,10 @@ import { build } from 'esbuild';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'aboard_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export { Aboard, PLACES, notYet } from ${JSON.stringify(path.join(HERE, 'src/game/aboard.js'))}; export { talkRoom } from ${JSON.stringify(path.join(HERE, 'src/game/player/ridepath.js'))}; export { hintFits, TW } from ${JSON.stringify(path.join(HERE, 'src/game/player/tactics_words.js'))}; export { CHARIOT } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export * as THREE from 'three';`);
+fs.writeFileSync(entry, `export { Aboard, PLACES, notYet } from ${JSON.stringify(path.join(HERE, 'src/game/aboard.js'))}; export { ridden } from ${JSON.stringify(path.join(HERE, 'src/game/systems.js'))}; export { Mount } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export { talkRoom } from ${JSON.stringify(path.join(HERE, 'src/game/player/ridepath.js'))}; export { hintFits, TW } from ${JSON.stringify(path.join(HERE, 'src/game/player/tactics_words.js'))}; export { CHARIOT } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export * as THREE from 'three';`);
 globalThis.self = globalThis;
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], loader: { '.glsl': 'text' } });
-const { Aboard, PLACES, notYet, CHARIOT, THREE, talkRoom, hintFits, TW } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Aboard, PLACES, notYet, CHARIOT, THREE, talkRoom, hintFits, TW, ridden, Mount } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 let n = 0, bad = 0;
 const ok = (yes, text) => { n++; if (!yes) bad++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${text}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -55,15 +55,24 @@ void PLACES;
 { const button = /block|roll|strike|shield/i, driver = Object.keys(TW.en).filter((k) => /^t_hint_/.test(k) && hintFits(k, 'chariot'));
   ok(driver.every((k) => !button.test(TW.en[k])), `on the chariot: only ${driver.join(', ')}`); ok(Object.keys(TW.en).filter((k) => /^t_hint_/.test(k)).every((k) => hintFits(k, 'melee')), 'in a fight on foot all of them'); }
 
+// a race on horseback (systems.js ridden, mount.js missionHorse): the four goals that say so, and no other race
+{ const M = (o) => Object.assign(Object.create(Mount.prototype), { log: [], riding: false, driving: false, h: { game: { cine: null, sys: {} }, moves: { swim: false }, state: { pos: V(10, 0, 10), yaw: 1, speed: 0 }, weapons: { refresh() {} }, melee: { unlock() {} }, sound() {} }, footSpot: (x) => x.pos.clone().add(V(2.6, 0, 0)) }, o), horse = () => ({ pos: V(300, 0, 0), yaw: 0, speed: 0, state: 'waiting' });
+  let m = M({ horse: horse() }); m.missionHorse(); m.h.game.cine = {}; m.takeSaddle(); ok(!m.riding, 'a scene runs: he mounts when it is over'); m.h.game.cine = null; m.takeSaddle(); ok(m.riding && m.horse.pos.distanceTo(V(10, 0, 10)) < 0.01 && !m.saddleUp, 'his horse is brought to him and he is in the saddle, once');
+  m.missionHorse(); m.takeSaddle(); ok(m.riding && !m.saddleUp, 'already in the saddle: nothing changes');
+  const car = { pos: V(10, 0, 10), yaw: 0.5, state: 'driven', speed: 5 }; m = M({ horse: horse(), driving: true, chariot: car }); m.missionHorse(); m.takeSaddle(); ok(m.riding && !m.driving && car.state === 'waiting' && car.speed === 0 && car.pos.x === 10 && m.horse.pos.distanceTo(car.pos) > 2, 'he drives: the chariot stays where it stands, the horse is beside it, not in it');
+  let asked = 0; m = M({ spawnHorse: () => { asked++; m.horseP = Promise.resolve(); return m.horseP; } }); m.missionHorse(); m.takeSaddle(); m.takeSaddle(); ok(asked === 1 && m.saddleUp, 'he has no horse yet: one is asked for, once'); m.missionHorse(false); ok(!m.saddleUp, 'the race is over before it came: he stays on foot'); }
+
 // the missions: "Drive <someone> ..." and he is the passenger
-const D = path.join(HERE, '../game/missions'); let seen = 0;
+const D = path.join(HERE, '../game/missions'); let seen = 0; const races = [], rides = [];
 for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), ids = new Map();
   for (const s of m.stages) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (a.do === 'spawn_npc') ids.set(a.id, a.npc);
+  for (const s of m.stages) for (const o of s.objectives) if (o.type === 'race') { races.push(m.id + ' ' + o.id); if (ridden(o)) rides.push(m.id + ' ' + o.id); else ok(!/^Ride |charge!/.test(o.hud.en), `${m.id} ${o.id}: not on horseback, and its line does not say so`); }
   for (const s of m.stages) for (const o of s.objectives) {
     const p = (o.params || {}).passenger; if (!p && o.type !== 'drive_chariot') continue; const w = /^(?:Drive|Get) (Karna|the prince|the old king|the king)\b(?!')/.exec(o.hud.en); if (!p && !w) continue; seen++;
     if (p) for (const x of [].concat(p)) ok(ids.has(x) || [...ids.values()].includes(x), `${m.id} ${s.id}: the passenger ${x} is somebody of the mission`); else ok(false, `${m.id} ${s.id}: "${o.hud.en}" has no passenger`);
   }
 }
+ok(rides.length === 4 && races.length > 15, `${races.length} races, on horseback: ${rides.join(', ')}`);
 ok(seen > 10, `${seen} drives with somebody on the chariot`);
 console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks`); process.exit(bad ? 1 : 0);
