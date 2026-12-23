@@ -31,14 +31,16 @@ for (const tier of (process.env.MARK_Q || 'phone').split(',')) {
       const d = P.drawn; while (P.drawn < d + 8) await new Promise((q) => requestAnimationFrame(q));
       if (hide) W.far.mesh.visible = false;
       const cv = T.renderer.domElement, two = document.createElement('canvas'); two.width = cv.width; two.height = cv.height; const g = two.getContext('2d');
-      const at = (z) => { const v = W.toLocal(kx, ky, z).project(T.camera); return [Math.round((v.x + 1) / 2 * cv.width), Math.round((1 - v.y) / 2 * cv.height)]; };
+      const at = (z, dx = 0) => { const v = W.toLocal(kx + dx, ky, z).project(T.camera); return [Math.round((v.x + 1) / 2 * cv.width), Math.round((1 - v.y) / 2 * cv.height)]; };
       const shoot = async () => { T.renderer.autoClear = true; const f = P.drawn; await new Promise((q) => { const t = () => (P.drawn > f + 1 ? q() : requestAnimationFrame(t)); t(); }); g.drawImage(cv, 0, 0); T.renderer.autoClear = false; };
       const F = W.far, was = F.mesh.visible; await shoot();
       // (the middle one of the brightnesses of a small field: a bird or a leaf does not count)
       const lum = ([px, py]) => { const D = g.getImageData(px - 4, py - 3, 9, 6).data, l = []; for (let i = 0; i < D.length; i += 4) l.push(0.2126 * D[i] + 0.7152 * D[i + 1] + 0.0722 * D[i + 2]); return l.sort((p, q) => p - q)[l.length >> 1]; };
-      kind = kind.split(' ')[0]; const near = (e) => (e.pieces || []).some((c) => c.userData.boxes.some((B, i) => B[5] && c.getVisibleAt(i)));
+      kind = kind.split(' ')[0];
+      // (a wall is long: the middle one of seven places along it, 60 m; at one place a little tree stood before it)
+      const bright = () => (kind === 'wall' ? [-30, -20, -10, 0, 10, 20, 30].map((d) => lum(at(h, d / 1000))).sort((p, q) => p - q)[3] : lum(at(h))); const near = (e) => (e.pieces || []).some((c) => c.userData.boxes.some((B, i) => B[5] && c.getVisibleAt(i)));
       const L = F.list.filter((l) => l.kind === kind).map((l) => l.shown), t = [...W.tiles.values()].filter((e) => e.marks.some((k) => k.kind === kind) && e.group.visible);
-      const wall = lum(at(h)); F.mesh.visible = false; await shoot(); const without = lum(at(h)); F.mesh.visible = was;
+      const wall = bright(); F.mesh.visible = false; await shoot(); const without = bright(); F.mesh.visible = was;
       return { wall, without, shells: L, near: t.map(near), meshes: W.root.children.filter((o) => o.name === 'landmarks_far').length, at: at(h) };
     }, [x, y, mx, my, wall, name, !!process.env.MARK_HIDE]);
     fs.writeFileSync(path.join(OUT, `${tier}_${name}_${m}.png`), await page.screenshot());
