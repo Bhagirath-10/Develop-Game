@@ -1,0 +1,1459 @@
+{
+ "started": "2026-12-23T23:42:59.184Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch17_the_guest_by_night is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "tell: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch17_deed_night_raid_scout is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "report: talking to npc_o_suketu",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch17_the_guest_by_night",
+   "status": "passed",
+   "why": "tell: waiting for the choice",
+   "wall_s": 30,
+   "game_s": 435,
+   "from_last_end_m": null,
+   "total": {
+    "still": 14,
+    "move": 259,
+    "cutscene": 110,
+    "move+talk": 17,
+    "still+talk": 50,
+    "answer": 0
+   },
+   "metres": 929,
+   "skippedKm": 0,
+   "spans": {
+    "lamps": {
+     "metres": 259,
+     "by": {
+      "still": 6.7,
+      "move": 72.7
+     }
+    },
+    "the_guest": {
+     "metres": 26,
+     "by": {
+      "still": 0.3,
+      "move": 7,
+      "cutscene": 42.6
+     }
+    },
+    "the_corridor": {
+     "metres": 38,
+     "by": {
+      "move+talk": 9.8,
+      "still+talk": 11,
+      "move": 18,
+      "still": 3.2
+     }
+    },
+    "curtain": {
+     "metres": 0,
+     "by": {
+      "still": 0.1
+     }
+    },
+    "the_door": {
+     "metres": 0,
+     "by": {
+      "still": 4,
+      "cutscene": 66.9
+     }
+    },
+    "the_stables": {
+     "metres": 244,
+     "by": {
+      "still": 0.1,
+      "move": 61.3,
+      "move+talk": 6.6,
+      "still+talk": 9.3
+     }
+    },
+    "the_streets": {
+     "metres": 185,
+     "by": {
+      "still": 0.3,
+      "move": 51.4,
+      "still+talk": 11.7,
+      "answer": 0.1
+     }
+    },
+    "report": {
+     "metres": 177,
+     "by": {
+      "still": 0.2,
+      "move": 49,
+      "move+talk": 0.1,
+      "still+talk": 18.3,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 141,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "secs": 21,
+     "metres": 24,
+     "pic": true
+    },
+    {
+     "t": 246,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "secs": 61,
+     "metres": 220,
+     "pic": true
+    },
+    {
+     "t": 323,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "secs": 52,
+     "metres": 185,
+     "pic": true
+    },
+    {
+     "t": 387,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "secs": 49,
+     "metres": 176,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 473
+    },
+    {
+     "t": 127,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "metres": 178
+    },
+    {
+     "t": 141,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "metres": 220
+    },
+    {
+     "t": 246,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "metres": 316
+    },
+    {
+     "t": 326,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "metres": 701
+    },
+    {
+     "t": 390,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "metres": 317
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_gate: vidura",
+    "c_vidura: all"
+   ],
+   "log": [
+    {
+     "t": 34.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 34.8,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 34.9,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 35,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 35.2,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 41.5,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 41.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "objective",
+     "text": "Quiet the wailing women in the corridor so the guest can pass (3)."
+    },
+    {
+     "t": 80.5,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "Talk: Widow"
+    },
+    {
+     "t": 81.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "Talk: Widow"
+    },
+    {
+     "t": 82.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "lamps",
+     "kind": "toast",
+     "text": "Talk: Widow"
+    },
+    {
+     "t": 82.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 82.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "objective",
+     "text": "Go down to the palace gate with Vidura."
+    },
+    {
+     "t": 83.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "Sanjaya has come back from the field. The king has heard it all.",
+     "who": "npc_o_sharada",
+     "secs": 5.4,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.2,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "His last son lies on a lake bank with his thighs broken.",
+     "who": "npc_o_sharada",
+     "secs": 5.1,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 94.3,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "And the queen?",
+     "who": "p_vasanti",
+     "secs": 2.4,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 96.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "She has not said a word since noon. A hundred sons, Vasanti.",
+     "who": "npc_o_sharada",
+     "secs": 5.1,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 101.8,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "The corridors are full of their wives.",
+     "who": "npc_o_sharada",
+     "secs": 3.6,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 105.4,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "A runner came from Vidura.",
+     "who": "npc_o_sharada",
+     "secs": 3,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 108.3,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "Krishna is on the road from Kurukshetra, tonight, to speak to Gandhari.",
+     "who": "npc_o_sharada",
+     "secs": 5.1,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 113.5,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "Krishna? Here? After all of this?",
+     "who": "p_vasanti",
+     "secs": 3.3,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 116.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "After all of this. Light her rooms. Bring water to the king.",
+     "who": "npc_o_sharada",
+     "secs": 5.1,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 121.8,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "line",
+     "text": "And make the women let him pass. Whatever they feel.",
+     "who": "npc_o_sharada",
+     "secs": 4.5,
+     "conv": "c_sharada",
+     "k": "cutscene"
+    },
+    {
+     "t": 126.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_guest",
+     "kind": "toast",
+     "text": "Near: Palace gate"
+    },
+    {
+     "t": 132.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "kind": "line",
+     "text": "Vasanti, walk in front.",
+     "who": "npc_vidura",
+     "secs": 2.7,
+     "conv": "c_corridor",
+     "k": "scripted"
+    },
+    {
+     "t": 132.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "kind": "objective",
+     "text": "Lead Krishna to the queen. Keep the lamp high."
+    },
+    {
+     "t": 135.3,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "kind": "line",
+     "text": "Keep the lamp low on the faces and high on the floor.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_corridor",
+     "k": "scripted"
+    },
+    {
+     "t": 140.8,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "kind": "toast",
+     "text": "Near: Gandhari's quarters"
+    },
+    {
+     "t": 161.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "kind": "line",
+     "text": "That is him. The cowherd who drove Arjuna's chariot.",
+     "who": "npc_a_widow",
+     "secs": 4.199999999999999,
+     "conv": "c_corridor",
+     "k": "scripted"
+    },
+    {
+     "t": 165.9,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "kind": "line",
+     "text": "Let them speak, Vidura. They have the right tonight.",
+     "who": "npc_krishna",
+     "secs": 4.199999999999999,
+     "conv": "c_corridor",
+     "k": "scripted"
+    },
+    {
+     "t": 170.1,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_corridor",
+     "kind": "line",
+     "text": "This way, lord. Mind the step. The queen is waiting.",
+     "who": "p_vasanti",
+     "secs": 4.5,
+     "conv": "c_corridor",
+     "k": "scripted"
+    },
+    {
+     "t": 174.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "curtain",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 174.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "curtain",
+     "kind": "objective",
+     "text": "Reach the curtain without the doorkeeper seeing."
+    },
+    {
+     "t": 174.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 174.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "objective",
+     "text": "Stand by the curtain. Hear, and be not seen."
+    },
+    {
+     "t": 178.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "Mother, the sons of Pandu bow to you.",
+     "who": "npc_krishna",
+     "secs": 3.9,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 182.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "You know how hard I tried,",
+     "who": "npc_krishna",
+     "secs": 3.3,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 185.9,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "in this very city, to stop this war.",
+     "who": "npc_krishna",
+     "secs": 3.9,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 189.8,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "I know, Keshava. I told my son myself: where dharma is, there is victory.",
+     "who": "npc_gandhari",
+     "secs": 5.7,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 195.5,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "He did not listen.",
+     "who": "npc_gandhari",
+     "secs": 2.7,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 198.2,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "A hundred sons, Vasudeva.",
+     "who": "npc_dhritarashtra",
+     "secs": 2.7,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 200.9,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "And the last of them lies on a lake bank in the dark.",
+     "who": "npc_dhritarashtra",
+     "secs": 5.4,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 206.3,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "Grief is a fire, daughter. Do not feed it with anger.",
+     "who": "npc_vyasa",
+     "secs": 4.8,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 211.1,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "What was to be has been.",
+     "who": "npc_vyasa",
+     "secs": 3.3,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 214.4,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "Then, in the middle of a word, Krishna stopped, and rose.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 4.8,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 214.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "objective",
+     "text": "Krishna speaks with the queen."
+    },
+    {
+     "t": 219.2,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "Forgive me, mother. Drona's son has made an evil plan.",
+     "who": "npc_krishna",
+     "secs": 4.5,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 223.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "He means to strike the sons of Pandu in the night.",
+     "who": "npc_krishna",
+     "secs": 4.8,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 228.5,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "I must go back now.",
+     "who": "npc_krishna",
+     "secs": 3,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 231.5,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "Go, Keshava. Protect them. They are the only sons I have left.",
+     "who": "npc_gandhari",
+     "secs": 5.1,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 236.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "(at the curtain) Vasanti. You heard.",
+     "who": "npc_vidura",
+     "secs": 3.3,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 239.9,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_door",
+     "kind": "line",
+     "text": "The grooms have run off to the wine shops. Get his chariot ready. Go!",
+     "who": "npc_vidura",
+     "secs": 5.7,
+     "conv": "c_gandhari",
+     "k": "cutscene"
+    },
+    {
+     "t": 245.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 245.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "Near: Royal stables of Hastinapura"
+    },
+    {
+     "t": 245.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "objective",
+     "text": "Run down the servants' stair to the royal stables."
+    },
+    {
+     "t": 245.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "Go! Follow the marks"
+    },
+    {
+     "t": 305.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "Too late for the medal."
+    },
+    {
+     "t": 307,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "Who is it? The lord? Now?",
+     "who": "npc_daruka",
+     "secs": 3.3,
+     "conv": "c_daruka",
+     "k": "scripted"
+    },
+    {
+     "t": 310.2,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "objective",
+     "text": "Wake Daruka, asleep beside the horses."
+    },
+    {
+     "t": 310.3,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "Now. He is coming down. Where is your harness?",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_daruka",
+     "k": "scripted"
+    },
+    {
+     "t": 313.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "Talk: Daruka"
+    },
+    {
+     "t": 314.5,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "Under the straw, where the Kuru grooms kicked it.",
+     "who": "npc_daruka",
+     "secs": 4.199999999999999,
+     "conv": "c_daruka",
+     "k": "scripted"
+    },
+    {
+     "t": 318.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "Shaibya and Sugriva first, they are the calmer pair.",
+     "who": "npc_daruka",
+     "secs": 4.199999999999999,
+     "conv": "c_daruka",
+     "k": "scripted"
+    },
+    {
+     "t": 322.9,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 322.9,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "objective",
+     "text": "Run ahead of the chariot with the torch to the west gate."
+    },
+    {
+     "t": 326.1,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "toast",
+     "text": "Near: West gate of Hastinapura"
+    },
+    {
+     "t": 373.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "objective",
+     "text": "A funeral procession blocks the street. Ask them to open a way."
+    },
+    {
+     "t": 374.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "toast",
+     "text": "Talk: Priest"
+    },
+    {
+     "t": 374.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "No one goes out.",
+     "who": "npc_x_west_gatekeeper",
+     "secs": 2.7,
+     "conv": "c_gate",
+     "k": "choice"
+    },
+    {
+     "t": 374.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "objective",
+     "text": "The gate is barred for the night."
+    },
+    {
+     "t": 377.3,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "The prince's orders were to bar the gates when the sun went down,",
+     "who": "npc_x_west_gatekeeper",
+     "secs": 5.4,
+     "conv": "c_gate",
+     "k": "choice"
+    },
+    {
+     "t": 382.8,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "and the prince is dead or dying.",
+     "who": "npc_x_west_gatekeeper",
+     "secs": 3.6,
+     "conv": "c_gate",
+     "k": "choice"
+    },
+    {
+     "t": 386.3,
+     "m": "ch17_the_guest_by_night",
+     "s": "the_streets",
+     "kind": "choice",
+     "text": "Vidura, the king's minister, orders the gate open for his guest. || Look who sits in the chariot. Do you want to be the man who kept him in?"
+    },
+    {
+     "t": 386.4,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 386.4,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "objective",
+     "text": "Go to Vidura's house."
+    },
+    {
+     "t": 389.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "toast",
+     "text": "Near: Vidura's house"
+    },
+    {
+     "t": 435.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "line",
+     "text": "He is gone, and fast.",
+     "who": "npc_vidura",
+     "secs": 3,
+     "conv": "c_vidura",
+     "k": "choice"
+    },
+    {
+     "t": 435.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "objective",
+     "text": "Vidura asks what the king should be told."
+    },
+    {
+     "t": 438.6,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "line",
+     "text": "If he is right, there will be fire at Kurukshetra before morning.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_vidura",
+     "k": "choice"
+    },
+    {
+     "t": 443.7,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "line",
+     "text": "The king will ask you what Krishna said at the door.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_vidura",
+     "k": "choice"
+    },
+    {
+     "t": 448.5,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "line",
+     "text": "You were the only one at the curtain. What will you tell him?",
+     "who": "npc_vidura",
+     "secs": 5.4,
+     "conv": "c_vidura",
+     "k": "choice"
+    },
+    {
+     "t": 454,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "choice",
+     "text": "All of it. He is the king, and it is his nephews and his teacher's son. || Let him have one night without a new grief. Tell him in the morning."
+    },
+    {
+     "t": 454.1,
+     "m": "ch17_the_guest_by_night",
+     "s": "report",
+     "kind": "feed",
+     "text": "+2 Dharma"
+    },
+    {
+     "t": 454.1,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch17_the_guest_by_night passed"
+    },
+    {
+     "t": 454.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 454.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Vrishni league"
+    },
+    {
+     "t": 454.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    }
+   ]
+  },
+  {
+   "id": "ch17_deed_night_raid_scout",
+   "status": "passed",
+   "why": "report: talking to npc_o_suketu",
+   "wall_s": 28,
+   "game_s": 315,
+   "from_last_end_m": 5444,
+   "total": {
+    "still": 0,
+    "move": 239,
+    "cutscene": 74,
+    "move+talk": 10,
+    "still+talk": 0
+   },
+   "metres": 858,
+   "skippedKm": 0,
+   "spans": {
+    "sunset": {
+     "metres": 1,
+     "by": {
+      "still": 0.1,
+      "move": 0.2
+     }
+    },
+    "p_ride_out": {
+     "metres": 270,
+     "by": {
+      "still": 0.3,
+      "move": 74.8,
+      "cutscene": 73.6
+     }
+    },
+    "p_rounds": {
+     "metres": 526,
+     "by": {
+      "still": 0.4,
+      "move": 147.4,
+      "move+talk": 10,
+      "still+talk": 0.1
+     }
+    },
+    "p_report": {
+     "metres": 61,
+     "by": {
+      "still": 0.1,
+      "move": 16.9
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 546,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "secs": 26,
+     "metres": 92,
+     "pic": true
+    },
+    {
+     "t": 626,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "secs": 156,
+     "metres": 520,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 456,
+     "m": null,
+     "s": null,
+     "metres": 5444
+    },
+    {
+     "t": 500,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "metres": 910
+    },
+    {
+     "t": 610,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "metres": 236
+    },
+    {
+     "t": 628,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "metres": 201
+    },
+    {
+     "t": 634,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "metres": 459
+    }
+   ],
+   "fails": [],
+   "choices": [],
+   "log": [
+    {
+     "t": 500,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "toast",
+     "text": "Near: Main gate of the Pandava camp"
+    },
+    {
+     "t": 503.5,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "toast",
+     "text": "Found: Pandava camp by the Hiranvati"
+    },
+    {
+     "t": 507.5,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "They say the war is over.",
+     "who": "npc_o_nila",
+     "secs": 3.3,
+     "conv": "c_nila",
+     "k": "cutscene"
+    },
+    {
+     "t": 510.8,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "My people say a war is over when the last fire is cold.",
+     "who": "npc_o_nila",
+     "secs": 5.4,
+     "conv": "c_nila",
+     "k": "cutscene"
+    },
+    {
+     "t": 516.3,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Eighteen days, Nila. I have forgotten what sleep is.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_nila",
+     "k": "cutscene"
+    },
+    {
+     "t": 520.4,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Then do not learn it tonight. The jackals are quiet on the field.",
+     "who": "npc_o_nila",
+     "secs": 5.4,
+     "conv": "c_nila",
+     "k": "cutscene"
+    },
+    {
+     "t": 525.9,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Jackals are never quiet unless something bigger is walking.",
+     "who": "npc_o_nila",
+     "secs": 4.199999999999999,
+     "conv": "c_nila",
+     "k": "cutscene"
+    },
+    {
+     "t": 530,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Something bigger. Three men are left on the other side. Three.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_nila",
+     "k": "cutscene"
+    },
+    {
+     "t": 534.8,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "One tiger is enough for a whole village, if the village is asleep.",
+     "who": "npc_o_nila",
+     "secs": 5.4,
+     "conv": "c_nila",
+     "k": "cutscene"
+    },
+    {
+     "t": 540.3,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Go to your post. I will be where I can see you.",
+     "who": "npc_o_nila",
+     "secs": 5.1,
+     "conv": "c_nila",
+     "k": "cutscene"
+    },
+    {
+     "t": 571,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Krishna asked them to spend this night outside the camp, by the Oghavati.",
+     "who": "npc_o_suketu",
+     "secs": 5.4,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 571,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "objective",
+     "text": "The five brothers and Satyaki leave the camp."
+    },
+    {
+     "t": 576.5,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "For good fortune, he said.",
+     "who": "npc_o_suketu",
+     "secs": 3,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 579.5,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Soldier. Tonight there is no enemy left to fear. Let the men sleep.",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 584.9,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Let them sleep a week. They have earned it.",
+     "who": "npc_bhima",
+     "secs": 4.199999999999999,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 589.1,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Dhrishtadyumna commands the camp tonight. Keep his gate.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 592.9,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Yes, lord.",
+     "who": "p_sainik",
+     "secs": 2.1,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 595,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "Now walk the rounds. All of it.",
+     "who": "npc_o_suketu",
+     "secs": 3.6,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 598.6,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "I want to know this camp as well as",
+     "who": "npc_o_suketu",
+     "secs": 4.199999999999999,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 602.8,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_ride_out",
+     "kind": "line",
+     "text": "I know my own hand before I sleep.",
+     "who": "npc_o_suketu",
+     "secs": 3.9,
+     "conv": "c_ride_out",
+     "k": "cutscene"
+    },
+    {
+     "t": 606.7,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 606.7,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "objective",
+     "text": "Look in at Dhrishtadyumna's tent."
+    },
+    {
+     "t": 609.9,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "toast",
+     "text": "Near: Dhrishtadyumna's tent"
+    },
+    {
+     "t": 614.9,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "line",
+     "text": "Who is that? Ah. Suketu's man. Sleep, soldier. Tonight even I will sleep.",
+     "who": "npc_dhrishtadyumna",
+     "secs": 5.4,
+     "conv": "c_dd",
+     "k": "scripted"
+    },
+    {
+     "t": 617.2,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "objective",
+     "text": "Walk past the tents of the five sons of Draupadi."
+    },
+    {
+     "t": 621,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "line",
+     "text": "Your armour, lord. Shall I bring it to the bed?",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_dd",
+     "k": "scripted"
+    },
+    {
+     "t": 624.2,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "objective",
+     "text": "Check the horse lines. The grooms sleep on their feet."
+    },
+    {
+     "t": 625.5,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "line",
+     "text": "Armour? For eighteen days I have slept in it.",
+     "who": "npc_dhrishtadyumna",
+     "secs": 4.199999999999999,
+     "conv": "c_dd",
+     "k": "scripted"
+    },
+    {
+     "t": 627.4,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "toast",
+     "text": "Near: Horse lines of the Pandava camp"
+    },
+    {
+     "t": 630.2,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "objective",
+     "text": "Look at the cook lines: dry thatch, banked fires."
+    },
+    {
+     "t": 633.4,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "toast",
+     "text": "Near: Cook fires of the Pandava camp"
+    },
+    {
+     "t": 637.6,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "objective",
+     "text": "Find the old drain under the ditch you dug in the spring."
+    },
+    {
+     "t": 764.5,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_rounds",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 764.6,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_report",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 764.6,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_report",
+     "kind": "objective",
+     "text": "Report to Suketu at the gate."
+    },
+    {
+     "t": 781.6,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_report",
+     "kind": "toast",
+     "text": "Talk: Suketu"
+    },
+    {
+     "t": 781.6,
+     "m": "ch17_deed_night_raid_scout",
+     "s": "p_report",
+     "kind": "line",
+     "text": "The whole camp is asleep, captain. The gate has four men awake, maybe.",
+     "who": "p_sainik",
+     "secs": 5.4,
+     "conv": "c_p_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 781.6,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch17_deed_night_raid_scout passed"
+    },
+    {
+     "t": 781.8,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 4"
+    },
+    {
+     "t": 782.1,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Gap in the Ditch"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 76
+}
