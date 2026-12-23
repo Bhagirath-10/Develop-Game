@@ -358,10 +358,11 @@ export class Mount {
     if (!T) return; x.pos.addScaledVector(V(T[1], 0, T[2]), T[0]); const y = h.floorAt(x.pos, x.pos.y + 0.8); if (y !== null) x.pos.y = y; h.state.pos.copy(x.pos); this.log.push('off from the talk ' + T[0]);
   }
   // what waits stands on the ground, asked twice a second: set down before the place had come to a slow phone, it stood 3 m
-  // under the real ground (or over it) for good, and the button never said Mount
+  // under the real ground (or over it) for good, and the button never said Mount.  The world's own floor (c.floorAt): in a
+  // boat the hero's floorAt says deck wherever the water is deep (boat.js), and a horse left in the river rose to it
   footing(x, dt) {
     if ((x.footT = (x.footT || 0) - dt) > 0 || (this.h.game && this.h.game.cine)) return; x.footT = 0.5;
-    const y = this.h.floorAt(x.pos, x.pos.y + 0.6); if (y !== null && Math.abs(y - x.pos.y) > 0.6) x.pos.y = y;
+    const y = this.h.c.floorAt(x.pos, x.pos.y + 0.6); if (y !== null && Math.abs(y - x.pos.y) > 0.6) x.pos.y = y;
   }
   update(dt) {
     const h = this.h, s = h.state;

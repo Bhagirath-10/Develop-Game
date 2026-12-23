@@ -201,6 +201,9 @@ try {
     await page.waitForFunction(() => { const h = window.__preview.hero._h; return Math.abs(h.mount.horse.pos.y - h.state.pos.y) < 1; }, null, { timeout: 30000, polling: 200 }).catch(() => {});
     const q = await E(() => { const h = window.__preview.hero._h; return { off: +(h.mount.horse.pos.y - h.state.pos.y).toFixed(2), act: h.contextAction() }; }); check(`his horse ${d} m off the ground is put on it`, Math.abs(q.off) < 1 && q.act === 'mount', q); }
 
+  { const q = await E(async () => { const h = window.__preview.hero._h, x = h.mount.horse, was = h.floorAt, y = x.pos.y; h.floorAt = () => y + 1.5; try { for (let k = 0; k < 4; k++) h.mount.footing(x, 0.6); } finally { h.floorAt = was; } const up = +(x.pos.y - y).toFixed(2); x.pos.y = y; return { up }; });
+    check('in a boat (its deck is the hero\'s floor) a horse left in the water stays where it stands', q.up === 0, q); }
+
   // a mission puts him on a chariot that stands far off: it is brought to him, he does not jump through the world
   step('a chariot parked far off');
   await place();
