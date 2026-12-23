@@ -1,0 +1,690 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_first_morning_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_k clash: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_k",
+    "s": "clash",
+    "state": "clash",
+    "men": 106,
+    "nearest": 12.2,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_k pressure: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_k",
+    "s": "pressure",
+    "state": "clash",
+    "men": 105,
+    "nearest": 12.2,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_k the_line: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_k",
+    "s": "the_line",
+    "state": "fall_back",
+    "men": 17,
+    "nearest": 17.7,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_k the_banner: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_k",
+    "s": "the_banner",
+    "state": "fall_back",
+    "men": 15,
+    "nearest": 17.5,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_k the_turn: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_k",
+    "s": "the_turn",
+    "state": "hold",
+    "men": 81,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_kalinga_day)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_kalinga_day clash: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch14_the_kalinga_day",
+    "s": "clash",
+    "state": "clash",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_kalinga_day bhima: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch14_the_kalinga_day",
+    "s": "bhima",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_kalinga_day cut_off: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch14_the_kalinga_day",
+    "s": "cut_off",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_kalinga_day to_healers: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch14_the_kalinga_day",
+    "s": "to_healers",
+    "state": "hold",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_kalinga_day: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_outside_the_wheel_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_k breach: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch15_outside_the_wheel_k",
+    "s": "breach",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_k hold_door: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_outside_the_wheel_k",
+    "s": "hold_door",
+    "state": "hold",
+    "men": 45,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_k mace: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch15_outside_the_wheel_k",
+    "s": "mace",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_k inner: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_outside_the_wheel_k",
+    "s": "inner",
+    "state": "hold",
+    "men": 57,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_the_needles_eye)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_the_needles_eye horses: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_needles_eye",
+    "s": "horses",
+    "state": "clash",
+    "men": 131,
+    "nearest": 12.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_needles_eye the_gap: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_needles_eye",
+    "s": "the_gap",
+    "state": "fall_back",
+    "men": 77,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_needles_eye the_news: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_needles_eye",
+    "s": "the_news",
+    "state": "clash",
+    "men": 122,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_needles_eye sunset: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_needles_eye",
+    "s": "sunset",
+    "state": "fall_back",
+    "men": 80,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_needles_eye: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch16_the_arrow_carrier_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_p carry: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_p",
+    "s": "carry",
+    "state": "clash",
+    "men": 99,
+    "nearest": 14.7,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_p spare: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_p",
+    "s": "spare",
+    "state": "fall_back",
+    "men": 58,
+    "nearest": 12.7,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_p driver_down: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_p",
+    "s": "driver_down",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_p wounded_king: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_p",
+    "s": "wounded_king",
+    "state": "fall_back",
+    "men": 64,
+    "nearest": 12.6,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch18_the_son_at_manipura)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch18_the_son_at_manipura cut_off: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch18_the_son_at_manipura",
+    "s": "cut_off",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch18_the_son_at_manipura the_battle: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch18_the_son_at_manipura",
+    "s": "the_battle",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch18_the_son_at_manipura the_horses: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch18_the_son_at_manipura",
+    "s": "the_horses",
+    "state": "hold",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch18_the_son_at_manipura bring_back: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch18_the_son_at_manipura",
+    "s": "bring_back",
+    "state": "hold",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch18_the_son_at_manipura the_gem: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch18_the_son_at_manipura",
+    "s": "the_gem",
+    "state": "hold",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch18_the_son_at_manipura: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "sheet": [
+  {
+   "m": "ch14_the_first_morning_k",
+   "s": "clash",
+   "state": "clash",
+   "men": 106,
+   "nearest": 12.2,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_k",
+   "s": "pressure",
+   "state": "clash",
+   "men": 105,
+   "nearest": 12.2,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_k",
+   "s": "the_line",
+   "state": "fall_back",
+   "men": 17,
+   "nearest": 17.7,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_k",
+   "s": "the_banner",
+   "state": "fall_back",
+   "men": 15,
+   "nearest": 17.5,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_k",
+   "s": "the_turn",
+   "state": "hold",
+   "men": 81,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_kalinga_day",
+   "s": "clash",
+   "state": "clash",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_kalinga_day",
+   "s": "bhima",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_kalinga_day",
+   "s": "cut_off",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_kalinga_day",
+   "s": "to_healers",
+   "state": "hold",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_outside_the_wheel_k",
+   "s": "breach",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_outside_the_wheel_k",
+   "s": "hold_door",
+   "state": "hold",
+   "men": 45,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_outside_the_wheel_k",
+   "s": "mace",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_outside_the_wheel_k",
+   "s": "inner",
+   "state": "hold",
+   "men": 57,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_needles_eye",
+   "s": "horses",
+   "state": "clash",
+   "men": 131,
+   "nearest": 12.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_needles_eye",
+   "s": "the_gap",
+   "state": "fall_back",
+   "men": 77,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_needles_eye",
+   "s": "the_news",
+   "state": "clash",
+   "men": 122,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_needles_eye",
+   "s": "sunset",
+   "state": "fall_back",
+   "men": 80,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_p",
+   "s": "carry",
+   "state": "clash",
+   "men": 99,
+   "nearest": 14.7,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_p",
+   "s": "spare",
+   "state": "fall_back",
+   "men": 58,
+   "nearest": 12.7,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_p",
+   "s": "driver_down",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_p",
+   "s": "wounded_king",
+   "state": "fall_back",
+   "men": 64,
+   "nearest": 12.6,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch18_the_son_at_manipura",
+   "s": "cut_off",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch18_the_son_at_manipura",
+   "s": "the_battle",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch18_the_son_at_manipura",
+   "s": "the_horses",
+   "state": "hold",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch18_the_son_at_manipura",
+   "s": "bring_back",
+   "state": "hold",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch18_the_son_at_manipura",
+   "s": "the_gem",
+   "state": "hold",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  }
+ ]
+}

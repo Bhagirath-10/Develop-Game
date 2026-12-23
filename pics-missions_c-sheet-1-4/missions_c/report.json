@@ -1,0 +1,570 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_eighth_day_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_p break_horse: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_eighth_day_p",
+    "s": "break_horse",
+    "state": "clash",
+    "men": 24,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_p cut_off: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_eighth_day_p",
+    "s": "cut_off",
+    "state": "fall_back",
+    "men": 118,
+    "nearest": 12.9,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_p the_turn: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch14_the_eighth_day_p",
+    "s": "the_turn",
+    "state": "fall_back",
+    "men": 5,
+    "nearest": 12.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_grandsires_secret_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_p day9: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch14_the_grandsires_secret_p",
+    "s": "day9",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_p day10: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_grandsires_secret_p",
+    "s": "day10",
+    "state": "push",
+    "men": 119,
+    "nearest": 13.2,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_karna_takes_the_field)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field first_charge: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "first_charge",
+    "state": "clash",
+    "men": 138,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field resupply: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "resupply",
+    "state": "clash",
+    "men": 134,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field driver_down: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "driver_down",
+    "state": "hold",
+    "men": 26,
+    "nearest": 12.8,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field bolted: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "bolted",
+    "state": "clash",
+    "men": 24,
+    "nearest": 12.7,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field yudhishthira_push: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch15_karna_takes_the_field",
+    "s": "yudhishthira_push",
+    "state": "push",
+    "men": 0,
+    "nearest": null,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_karna_takes_the_field: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_the_elephant_screen_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p hold_gap: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "hold_gap",
+    "state": "hold",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p elephant: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "elephant",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p guard_captain: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "guard_captain",
+    "state": "clash",
+    "men": 27,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p mercy: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "mercy",
+    "state": "hold",
+    "men": 64,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p arjuna: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_p",
+    "s": "arjuna",
+    "state": "push",
+    "men": 41,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch16_the_arrow_carrier_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_k carry: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_k",
+    "s": "carry",
+    "state": "clash",
+    "men": 143,
+    "nearest": 14.9,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_k cart_fire: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_k",
+    "s": "cart_fire",
+    "state": "hold",
+    "men": 135,
+    "nearest": 28.2,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_k spare: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch16_the_arrow_carrier_k",
+    "s": "spare",
+    "state": "withdraw",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_arrow_carrier_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch16_the_sunken_wheel)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch16_the_sunken_wheel duel_ground: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch16_the_sunken_wheel",
+    "s": "duel_ground",
+    "state": "hold",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_sunken_wheel crown: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_sunken_wheel",
+    "s": "crown",
+    "state": "hold",
+    "men": 100,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_sunken_wheel wheel: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_sunken_wheel",
+    "s": "wheel",
+    "state": "hold",
+    "men": 97,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_sunken_wheel: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "sheet": [
+  {
+   "m": "ch14_the_eighth_day_p",
+   "s": "break_horse",
+   "state": "clash",
+   "men": 24,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_eighth_day_p",
+   "s": "cut_off",
+   "state": "fall_back",
+   "men": 118,
+   "nearest": 12.9,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_eighth_day_p",
+   "s": "the_turn",
+   "state": "fall_back",
+   "men": 5,
+   "nearest": 12.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_grandsires_secret_p",
+   "s": "day9",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_grandsires_secret_p",
+   "s": "day10",
+   "state": "push",
+   "men": 119,
+   "nearest": 13.2,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "first_charge",
+   "state": "clash",
+   "men": 138,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "resupply",
+   "state": "clash",
+   "men": 134,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "driver_down",
+   "state": "hold",
+   "men": 26,
+   "nearest": 12.8,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "bolted",
+   "state": "clash",
+   "men": 24,
+   "nearest": 12.7,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_karna_takes_the_field",
+   "s": "yudhishthira_push",
+   "state": "push",
+   "men": 0,
+   "nearest": null,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "hold_gap",
+   "state": "hold",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "elephant",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "guard_captain",
+   "state": "clash",
+   "men": 27,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "mercy",
+   "state": "hold",
+   "men": 64,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_p",
+   "s": "arjuna",
+   "state": "push",
+   "men": 41,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_k",
+   "s": "carry",
+   "state": "clash",
+   "men": 143,
+   "nearest": 14.9,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_k",
+   "s": "cart_fire",
+   "state": "hold",
+   "men": 135,
+   "nearest": 28.2,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_arrow_carrier_k",
+   "s": "spare",
+   "state": "withdraw",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_sunken_wheel",
+   "s": "duel_ground",
+   "state": "hold",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_sunken_wheel",
+   "s": "crown",
+   "state": "hold",
+   "men": 100,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_sunken_wheel",
+   "s": "wheel",
+   "state": "hold",
+   "men": 97,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  }
+ ]
+}

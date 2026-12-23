@@ -1,0 +1,238 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_first_morning_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "phone: the phone draws a smaller army (at most 420 soldiers)",
+   "ok": true,
+   "detail": {
+    "foot": 320,
+    "meshes": [
+     {
+      "kind": "foot",
+      "count": 320,
+      "visible": true,
+      "tris": 40960
+     },
+     {
+      "kind": "chariot",
+      "count": 29,
+      "visible": true,
+      "tris": 9628
+     },
+     {
+      "kind": "horse",
+      "count": 43,
+      "visible": true,
+      "tris": 5676
+     },
+     {
+      "kind": "elephant",
+      "count": 3,
+      "visible": true,
+      "tris": 14922
+     },
+     {
+      "kind": "banner",
+      "count": 24,
+      "visible": true,
+      "tris": 864
+     },
+     {
+      "kind": "near",
+      "count": 28,
+      "visible": true,
+      "tris": 20132
+     }
+    ]
+   }
+  },
+  {
+   "name": "phone: in the first clash men of the ranks are in the picture (not an empty meadow), none within 12 m of the hero, nothing between the camera and him",
+   "ok": true,
+   "detail": {
+    "inPic": {
+     "foot": 92,
+     "near": 12,
+     "banner": 7
+    },
+    "men": 104,
+    "nearest": 12.2,
+    "close": [],
+    "between": [],
+    "offs": [
+     [
+      2,
+      -2
+     ],
+     [
+      243,
+      -209
+     ]
+    ],
+    "front": [
+     -6,
+     5
+    ]
+   }
+  },
+  {
+   "name": "phone: no two names on each other, none for the rank and file",
+   "ok": true,
+   "detail": {
+    "shown": [],
+    "lap": [],
+    "file": []
+   }
+  },
+  {
+   "name": "phone: the card about the hero does not come into the battle",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: the armies add at most 10 draw calls (8 with the near men, and 2 for the near war elephant)",
+   "ok": true,
+   "detail": {
+    "own": 8,
+    "with": {
+     "calls": 111,
+     "tris": 953475
+    },
+    "without": {
+     "calls": 102,
+     "tris": 846693
+    }
+   }
+  },
+  {
+   "name": "phone: a battle stays inside the phone budget (under 220 draws a frame)",
+   "ok": true,
+   "detail": {
+    "calls": 111,
+    "tris": 953475
+   }
+  },
+  {
+   "name": "phone: the army is under 100 k triangles",
+   "ok": true,
+   "detail": {
+    "armyTris": 92182
+   }
+  },
+  {
+   "name": "phone: the tug bar covers nothing of the touch HUD",
+   "ok": true,
+   "detail": {
+    "bar": true,
+    "rect": [
+     357,
+     6,
+     150,
+     5
+    ],
+    "hits": []
+   }
+  },
+  {
+   "name": "phone: the banner twist starts with its timer",
+   "ok": true,
+   "detail": {
+    "stage": "the_banner",
+    "timers": {
+     "t_the_banner": 158.9
+    }
+   }
+  },
+  {
+   "name": "phone: reaching the banner, it goes with the hero",
+   "ok": false,
+   "detail": {
+    "stage": "the_banner_out",
+    "objective": "Abhimanyu cut down the palm banner! Carry it back.",
+    "army": {
+     "state": "fall_back",
+     "sides": [
+      {
+       "side": "kuru",
+       "form": "line",
+       "foot": 196,
+       "fallen": 55,
+       "morale": 62,
+       "mode": 3,
+       "turn": 0,
+       "off": [
+        -100,
+        44
+       ]
+      },
+      {
+       "side": "pandava",
+       "form": "vajra",
+       "foot": 124,
+       "fallen": 7,
+       "morale": 60,
+       "mode": 3,
+       "turn": 0,
+       "off": [
+        135,
+        -158
+       ]
+      }
+     ],
+     "ring": true,
+     "twists": {
+      "carrying": [
+       {
+        "objective": "the_banner_carry",
+        "on": false
+       }
+      ],
+      "champions": []
+     }
+    }
+   }
+  },
+  {
+   "name": "phone: the fail card gives the twist's tip",
+   "ok": true,
+   "detail": {
+    "card": "Mission failedThe line broke.TipFight at the line. Do not chase.RetryFrom checkpointRestartFrom startQuit",
+    "fail": {
+     "reason": "The line broke.",
+     "why": "The line broke.",
+     "tip": "Fight at the line. Do not chase.",
+     "checkpoint": "the_line",
+     "failId": "the_line_broke",
+     "canSkip": false,
+     "restart": true,
+     "fails": 1
+    }
+   }
+  },
+  {
+   "name": "phone: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "phone": {
+  "with": {
+   "calls": 111,
+   "tris": 953475
+  },
+  "without": {
+   "calls": 102,
+   "tris": 846693
+  },
+  "armyTris": 92182,
+  "foot": 320
+ }
+}

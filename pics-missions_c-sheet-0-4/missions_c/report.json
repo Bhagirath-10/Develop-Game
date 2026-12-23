@@ -1,0 +1,618 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_eighth_day_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_k charge: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_eighth_day_k",
+    "s": "charge",
+    "state": "clash",
+    "men": 111,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_k gap: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_eighth_day_k",
+    "s": "gap",
+    "state": "fall_back",
+    "men": 55,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_k the_turn: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_eighth_day_k",
+    "s": "the_turn",
+    "state": "withdraw",
+    "men": 285,
+    "nearest": 18.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_eighth_day_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_grandsires_secret_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_k day9: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_grandsires_secret_k",
+    "s": "day9",
+    "state": "clash",
+    "men": 103,
+    "nearest": 13,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_k wheel_guard: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_grandsires_secret_k",
+    "s": "wheel_guard",
+    "state": "clash",
+    "men": 99,
+    "nearest": 13.9,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_k day10: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_grandsires_secret_k",
+    "s": "day10",
+    "state": "fall_back",
+    "men": 65,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_grandsires_secret_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_ashvatthama_is_dead_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_p dawn: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_p",
+    "s": "dawn",
+    "state": "fall_back",
+    "men": 5,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_p elephant: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_p",
+    "s": "elephant",
+    "state": "clash",
+    "men": 76,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_p arrow_rain: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_p",
+    "s": "arrow_rain",
+    "state": "hold",
+    "men": 284,
+    "nearest": 65.7,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_p cry: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_p",
+    "s": "cry",
+    "state": "hold",
+    "men": 101,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_p narayana: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_p",
+    "s": "narayana",
+    "state": "hold",
+    "men": 40,
+    "nearest": 12.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_the_elephant_screen_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_k the_axes: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_k",
+    "s": "the_axes",
+    "state": "clash",
+    "men": 126,
+    "nearest": 12.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_k bhima: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_k",
+    "s": "bhima",
+    "state": "push",
+    "men": 156,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_k the_boy: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch15_the_elephant_screen_k",
+    "s": "the_boy",
+    "state": "hold",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_k mercy: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_k",
+    "s": "mercy",
+    "state": "hold",
+    "men": 32,
+    "nearest": 12.3,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_k arjuna: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_elephant_screen_k",
+    "s": "arjuna",
+    "state": "fall_back",
+    "men": 117,
+    "nearest": 13.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_elephant_screen_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch16_shalya_takes_the_reins)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch16_shalya_takes_the_reins duhshasana: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch16_shalya_takes_the_reins",
+    "s": "duhshasana",
+    "state": "fall_back",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_shalya_takes_the_reins vrishasena: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch16_shalya_takes_the_reins",
+    "s": "vrishasena",
+    "state": "clash",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_shalya_takes_the_reins cut_off: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch16_shalya_takes_the_reins",
+    "s": "cut_off",
+    "state": "clash",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_shalya_takes_the_reins bring_home: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch16_shalya_takes_the_reins",
+    "s": "bring_home",
+    "state": "hold",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_shalya_takes_the_reins charge: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": false,
+   "detail": {
+    "m": "ch16_shalya_takes_the_reins",
+    "s": "charge",
+    "state": "clash",
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_shalya_takes_the_reins: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch16_the_search_at_the_lake_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch16_the_search_at_the_lake_p shalya: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_search_at_the_lake_p",
+    "s": "shalya",
+    "state": "clash",
+    "men": 66,
+    "nearest": 12.2,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_search_at_the_lake_p shalya_duel: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_search_at_the_lake_p",
+    "s": "shalya_duel",
+    "state": "clash",
+    "men": 56,
+    "nearest": 12.3,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_search_at_the_lake_p: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "sheet": [
+  {
+   "m": "ch14_the_eighth_day_k",
+   "s": "charge",
+   "state": "clash",
+   "men": 111,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_eighth_day_k",
+   "s": "gap",
+   "state": "fall_back",
+   "men": 55,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_eighth_day_k",
+   "s": "the_turn",
+   "state": "withdraw",
+   "men": 285,
+   "nearest": 18.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_grandsires_secret_k",
+   "s": "day9",
+   "state": "clash",
+   "men": 103,
+   "nearest": 13,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_grandsires_secret_k",
+   "s": "wheel_guard",
+   "state": "clash",
+   "men": 99,
+   "nearest": 13.9,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_grandsires_secret_k",
+   "s": "day10",
+   "state": "fall_back",
+   "men": 65,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_p",
+   "s": "dawn",
+   "state": "fall_back",
+   "men": 5,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_p",
+   "s": "elephant",
+   "state": "clash",
+   "men": 76,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_p",
+   "s": "arrow_rain",
+   "state": "hold",
+   "men": 284,
+   "nearest": 65.7,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_p",
+   "s": "cry",
+   "state": "hold",
+   "men": 101,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_p",
+   "s": "narayana",
+   "state": "hold",
+   "men": 40,
+   "nearest": 12.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_k",
+   "s": "the_axes",
+   "state": "clash",
+   "men": 126,
+   "nearest": 12.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_k",
+   "s": "bhima",
+   "state": "push",
+   "men": 156,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_k",
+   "s": "the_boy",
+   "state": "hold",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_k",
+   "s": "mercy",
+   "state": "hold",
+   "men": 32,
+   "nearest": 12.3,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_elephant_screen_k",
+   "s": "arjuna",
+   "state": "fall_back",
+   "men": 117,
+   "nearest": 13.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_shalya_takes_the_reins",
+   "s": "duhshasana",
+   "state": "fall_back",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_shalya_takes_the_reins",
+   "s": "vrishasena",
+   "state": "clash",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_shalya_takes_the_reins",
+   "s": "cut_off",
+   "state": "clash",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_shalya_takes_the_reins",
+   "s": "bring_home",
+   "state": "hold",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_shalya_takes_the_reins",
+   "s": "charge",
+   "state": "clash",
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_search_at_the_lake_p",
+   "s": "shalya",
+   "state": "clash",
+   "men": 66,
+   "nearest": 12.2,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_search_at_the_lake_p",
+   "s": "shalya_duel",
+   "state": "clash",
+   "men": 56,
+   "nearest": 12.3,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  }
+ ]
+}
