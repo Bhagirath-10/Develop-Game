@@ -1,0 +1,342 @@
+{
+ "checks": [
+  {
+   "name": "data: every story mission of ch13-18 has a twist stage (59 of 59)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: the battle missions have armies (31), and an army names only stages of its mission",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: every new fail has its fail tip",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: chases and rescues are paced for a phone player",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: no follow or escort leg of ch13-18 takes much more than a minute (long roads cut)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=low&mission=ch14_the_first_morning_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "desktop: two armies stand in their arrays",
+   "ok": true,
+   "detail": {
+    "state": "form",
+    "instances": 841,
+    "sides": [
+     {
+      "side": "pandava",
+      "form": "vajra",
+      "foot": 272,
+      "fallen": 0,
+      "morale": 60,
+      "mode": 0,
+      "turn": 0,
+      "off": [
+       0,
+       0
+      ]
+     },
+     {
+      "side": "kuru",
+      "form": "line",
+      "foot": 428,
+      "fallen": 0,
+      "morale": 62,
+      "mode": 0,
+      "turn": 0,
+      "off": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "desktop: the armies are a handful of meshes (one draw each)",
+   "ok": true,
+   "detail": [
+    {
+     "kind": "foot",
+     "count": 700,
+     "visible": true,
+     "tris": 130200
+    },
+    {
+     "kind": "chariot",
+     "count": 43,
+     "visible": true,
+     "tris": 14276
+    },
+    {
+     "kind": "horse",
+     "count": 53,
+     "visible": true,
+     "tris": 6996
+    },
+    {
+     "kind": "elephant",
+     "count": 15,
+     "visible": true,
+     "tris": 74610
+    },
+    {
+     "kind": "banner",
+     "count": 30,
+     "visible": true,
+     "tris": 1080
+    }
+   ]
+  },
+  {
+   "name": "desktop: the battle goal has its men there (several real foes near the hero)",
+   "ok": false,
+   "detail": [
+    {
+     "id": "npc8",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "b_padati_3",
+     "char": "b_padati_3",
+     "standIn": false,
+     "loaded": true,
+     "task": null,
+     "dist": 20
+    },
+    {
+     "id": "obj_enemy_foot_more1",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "b_padati_2",
+     "char": "b_padati_2",
+     "standIn": false,
+     "loaded": true,
+     "task": "fight_player",
+     "dist": 1.7
+    },
+    {
+     "id": "obj_enemy_foot_more2",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "b_padati_1",
+     "char": "b_padati_1",
+     "standIn": false,
+     "loaded": true,
+     "task": "fight_player",
+     "dist": 1.6
+    }
+   ]
+  },
+  {
+   "name": "desktop: the fight is where the hero is (the line a few metres ahead of him)",
+   "ok": true,
+   "detail": {
+    "line": -2,
+    "hero": -8
+   }
+  },
+  {
+   "name": "desktop: the armies add at most 7 draw calls (their own visible meshes; the page before and after for the record)",
+   "ok": false,
+   "detail": {
+    "own": 10,
+    "with": {
+     "calls": 518,
+     "tris": 7859394
+    },
+    "without": {
+     "calls": 513,
+     "tris": 7617753
+    },
+    "again": {
+     "calls": 521,
+     "tris": 7859551
+    }
+   }
+  },
+  {
+   "name": "desktop: the morale bar moves with the hero's blows (foe heart lower, or unchanged if no foe was in reach)",
+   "ok": true,
+   "detail": {
+    "before": [
+     60,
+     62
+    ],
+    "after": [
+     60,
+     62
+    ]
+   }
+  },
+  {
+   "name": "desktop: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_first_morning_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "phone: the phone draws a smaller army (at most 420 soldiers)",
+   "ok": true,
+   "detail": {
+    "foot": 320,
+    "meshes": [
+     {
+      "kind": "foot",
+      "count": 320,
+      "visible": true,
+      "tris": 59520
+     },
+     {
+      "kind": "chariot",
+      "count": 29,
+      "visible": true,
+      "tris": 9628
+     },
+     {
+      "kind": "horse",
+      "count": 43,
+      "visible": true,
+      "tris": 5676
+     },
+     {
+      "kind": "elephant",
+      "count": 6,
+      "visible": true,
+      "tris": 29844
+     },
+     {
+      "kind": "banner",
+      "count": 24,
+      "visible": true,
+      "tris": 864
+     }
+    ]
+   }
+  },
+  {
+   "name": "phone: the armies add at most 7 draw calls",
+   "ok": true,
+   "detail": {
+    "own": 6,
+    "with": {
+     "calls": 71,
+     "tris": 484567
+    },
+    "without": {
+     "calls": 64,
+     "tris": 378998
+    }
+   }
+  },
+  {
+   "name": "phone: a battle stays inside the phone budget (under 220 draws a frame)",
+   "ok": true,
+   "detail": {
+    "calls": 71,
+    "tris": 484567
+   }
+  },
+  {
+   "name": "phone: the army is under 100 k triangles",
+   "ok": false,
+   "detail": {
+    "armyTris": 105532
+   }
+  },
+  {
+   "name": "phone: the tug bar covers nothing of the touch HUD",
+   "ok": true,
+   "detail": {
+    "bar": true,
+    "rect": [
+     357,
+     6,
+     150,
+     5
+    ],
+    "hits": []
+   }
+  },
+  {
+   "name": "phone: the banner twist starts with its timer",
+   "ok": true,
+   "detail": {
+    "stage": "the_banner",
+    "timers": {
+     "t_the_banner": 158.9
+    }
+   }
+  },
+  {
+   "name": "phone: the fail card gives the twist's tip",
+   "ok": true,
+   "detail": {
+    "card": "Mission failedThe line broke.TipFight at the line. Do not chase.RetryFrom checkpointRestartFrom startQuit",
+    "fail": {
+     "reason": "The line broke.",
+     "why": "The line broke.",
+     "tip": "Fight at the line. Do not chase.",
+     "checkpoint": "the_line",
+     "failId": "the_line_broke",
+     "canSkip": false,
+     "restart": true,
+     "fails": 1
+    }
+   }
+  },
+  {
+   "name": "phone: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "desktop": {
+  "with": {
+   "calls": 518,
+   "tris": 7859394
+  },
+  "without": {
+   "calls": 513,
+   "tris": 7617753
+  },
+  "instances": 841
+ },
+ "phone": {
+  "with": {
+   "calls": 71,
+   "tris": 484567
+  },
+  "without": {
+   "calls": 64,
+   "tris": 378998
+  },
+  "armyTris": 105532,
+  "foot": 320
+ }
+}
