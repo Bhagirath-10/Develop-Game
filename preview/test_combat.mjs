@@ -269,7 +269,8 @@ async function run(name, opts) {
     const r = await E(async () => {
       const W = window.__preview, g = W.game._game, h = W.hero._h;
       if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit(); g.sys.heroHp = 100; h.moves.crouch = false;
-      await W.game.army().start('ch17_the_blind_kings_road_k'); W.game.teleport('loc_kurujangala_road_shrine'); W.game.army().jump('road_bandits');
+      const mid = 'ch17_the_blind_kings_road_k'; await g.campaign.load(mid); if (!W.game.army().start(mid)) return { error: 'not started', state: g.runner.state };
+      W.game.teleport('loc_kurujangala_road_shrine'); W.game.army().jump('road_bandits');
       for (let k = 0; k < 400; k++) { if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); const f = g.sys.foes().filter((n) => n.task === 'fight_player'); if (f.length && f.every((n) => n.loaded)) break; await new Promise((x) => setTimeout(x, 50)); }
       const foes = g.sys.foes().filter((n) => n.task === 'fight_player'); if (!foes.length) return { error: 'no foes' };
       // the hero goes 100 m away from them
