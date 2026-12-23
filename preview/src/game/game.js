@@ -655,7 +655,7 @@ export class Game {
   }
   showChoices() {
     const ctx = this.runner.ctx; if (!this.choice || !ctx) return;
-    this.hud.choices(this.choice.choices.map((c) => ({ id: c.id, label: ctx.text(c.text) })), (id) => this.choose(id), this.bigChoice ? { big: true } : null);
+    this.hud.choices(this.choice.choices.map((c) => ({ id: c.id, label: ctx.text(c.text) })), (id) => this.choose(id), this.bigChoice ? { big: true } : { ask: true });
   }
   // A great choice (doc 02 B7: the side in ch10, the night in ch17, the chapter's lasting Dharma choice, or an answer
   // worth 8 Dharma or more either way) is staged: letterbox, the camera close on the hero, the world slowed, the
@@ -1094,6 +1094,7 @@ export class Game {
   endCine(silent) {
     if (!this.cine) return;
     const conv = this.cine.conv; this.cine = null; this.hud.letterboxOn(false);
+    const hero = this.c.heroControls; if (hero && hero.gesture) hero.gesture.t = Math.max(hero.gesture.t, hero.gesture.dur * 0.96);       // what he did with his arms in the scene ends with it
     for (const n of this.npcs.values()) n.faceTarget = null;
     if (conv === 'c_the_test' && !silent) {
       if (!this.headOff) this.knockHead(true);
@@ -1589,9 +1590,9 @@ export class Game {
     // epic's own, the hero's friends, and whom the goal is about (plates on each other: ui/label_declutter.js)
     const battle = this.army && this.army.on && this.army.state !== 'none';
     const goal = new Set(); if (battle) for (const o of (this.runner.ctx && this.runner.ctx.stage && this.runner.ctx.stage.objectives) || []) if (o.target && o.type !== 'defeat') goal.add(o.target);
-    // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2"
+    // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2" (not three jackals)
     const same = new Map();
-    for (const n of this.npcs.values()) { if (n.down || n.dead || n.gone) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
+    for (const n of this.npcs.values()) { n.nameNo = 0; if (n.down || n.dead || n.gone || n.animal) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
     for (const a of same.values()) { const many = a.length > 1 && a.some((n) => a.some((m) => m !== n && flat(m.pos).distanceTo(flat(n.pos)) < 25)); a.forEach((n, i) => { n.nameNo = many ? i + 1 : 0; }); }
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);

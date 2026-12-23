@@ -77,6 +77,14 @@ const CHECKS = {
         say(name, name.includes('nothing') ? kind === 'vault' && over && clear : !kind || (clear && held), { kind, end: end.toArray().map((v) => +v.toFixed(2)), clear, held });
       }
     } },
+  // ---- who runs already and taps twice sprints (the oldest tap was kept, not the newest: he went on at a run)
+  SPRINT: { what: 'Shift tapped twice and held sprints, also just after a run',
+    cut: [['game/player/moves.js', 'this.sprintTaps = this.sprintTaps.slice(-1);', 'this.sprintTaps.length = 1;']],
+    async run(M, say) {
+      const V = vec(M), h = hero(M, made(M), []), s = h.state; s.pos.set(300, 4, -700); s.yaw = s.camYaw = 0; const go = (held, tap, n = 1) => { for (let i = 0; i < n; i++) { clock += 100; h.moves.update(0.05, { f: 1, r: 0, run: held, sprintHeld: held, sprintTap: tap && i === 0 }); } };
+      go(true, true, 6); go(false, false, 3); const run = h.moves.mode; go(true, true); go(false, false, 2); go(true, true); go(true, false, 3); say('run, then two quick taps, the second held', h.moves.mode === 'sprint', { before: run, after: h.moves.mode });
+      const k = hero(M, made(M), []); k.state.pos.set(300, 4, -700); k.moves.update(0.05, { f: 1, r: 0, run: true, sprintHeld: true, sprintTap: true }); for (let i = 0; i < 20; i++) { clock += 100; k.moves.update(0.05, { f: 1, r: 0, run: true, sprintHeld: true }); } say('one tap held only runs', k.moves.mode === 'run', k.moves.mode);
+    } },
   // ---- the walls of the next map piece
   A16: { what: 'walls count over the edge of a map piece, from both sides',
     cut: [['game/near_walls.js', 'if (x > b.min.x - reach && x < b.max.x + reach && z > b.min.z - reach && z < b.max.z + reach) out.push(c);', 'if (x >= 0 && x < 1000 && z <= 0 && z > -1000) out.push(c);']],

@@ -40,7 +40,7 @@ const SCENES = {
 
 function server(dir) {
   return new Promise((ok, no) => {
-    const env = { ...process.env }; if (dir) env.SITE_DIR = dir; else delete env.SITE_DIR;
+    const env = { ...process.env }; if (dir) env.SITE_DIR = dir;       // (else the page the caller gave in SITE_DIR, or this folder's own)
     const port = 20000 + Math.floor(Math.random() * 20000);
     const q = spawn(process.execPath, [path.join(HERE, 'serve.mjs'), String(port)], { env, stdio: ['ignore', 'pipe', 'inherit'] });
     q.stdout.once('data', () => ok({ port, stop: () => q.kill() }));
