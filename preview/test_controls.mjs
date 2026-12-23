@@ -94,6 +94,8 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 1. sprint and bala
   step('sprint');
   let sprintBala = 100;
+  // (who runs into somebody shoves him aside, and that costs breath, not the running: three people in the way were 24 of it)
+  await E(() => { const c = window.__preview.hero._h.acts; window.__shoved = 0; const f = c.shove; c.shove = function (...q) { const b = this.h.moves.bala, r = f.apply(this, q); window.__shoved += Math.max(0, b - this.h.moves.bala); return r; }; });
   if (touch) {
     const st = { x: vp.width * 0.18, y: vp.height * 0.7, id: 0 };
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
@@ -101,8 +103,8 @@ async function run(name, opts) {
     const walk = await S();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 100 }] });
     const s1 = await until('sprint with the stick past its ring', (s) => s.mode === 'sprint' && s.speed > 4);
-    await frames(6); const s2 = await S(); sprintBala = s2.bala;
-    check('phone: the stick walks, past its ring it sprints; running costs no bala (as in GTA)', walk.mode !== 'stand' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { walk: walk.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
+    await frames(6); const s2 = await S(); sprintBala = s2.bala; const shoved = await E(() => window.__shoved);
+    check('phone: the stick walks, past its ring it sprints; running costs no bala (as in GTA)', walk.mode !== 'stand' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala + shoved >= 99, { shoved, walk: walk.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
     await page.keyboard.down('KeyW'); await frames(2);
@@ -113,8 +115,8 @@ async function run(name, opts) {
     // the 0.6 s two taps may be apart, on a busy machine.)
     await Promise.all([page.keyboard.down('ShiftLeft'), page.keyboard.up('ShiftLeft')]); await frames(1); await page.keyboard.down('ShiftLeft');
     const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.speed > 4);
-    await frames(6); const s2 = await S(); sprintBala = s2.bala;
-    check('Shift held jogs, a second tap held sprints; running costs no bala (as in GTA)', run.mode === 'run' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { run: run.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
+    await frames(6); const s2 = await S(); sprintBala = s2.bala; const shoved = await E(() => window.__shoved);
+    check('Shift held jogs, a second tap held sprints; running costs no bala (as in GTA)', run.mode === 'run' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala + shoved >= 99, { shoved, run: run.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
     await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW');
   }
   // (the breath waits 1 s of game time, then fills: wait for it frame by frame, up to a minute, rather than a fixed

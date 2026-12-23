@@ -195,6 +195,7 @@ try {
   const gone = await E(() => { const h = window.__preview.hero._h; return { horse: +h.mount.horse.pos.distanceTo(h.state.pos).toFixed(1), up: +h.hero.rig.root.rotation.x.toFixed(2) }; });
   check('beaten to 0 in the saddle: he falls off and lies on the ground, the horse steps away, he gets up', off && low < -1.2 && gone.horse > 2.5 && Math.abs(gone.up) < 0.1, { off, lying: +low.toFixed(2), ...gone });
 
+  await E(() => { const R = window.__cart; if (R) window.__preview.hero._h.rides.despawn(R); });          // (his button is the horse's again, not the cart's)
   // the ground of a place comes after the horse (a slow phone): the waiting horse is put on it, and he can mount
   step('the ground comes later');
   await place(); for (const d of [-3, 3]) { await E((v) => { const h = window.__preview.hero._h, x = h.mount.horse; x.state = 'waiting'; x.shy = null; x.pos.y = h.state.pos.y + v; }, d);
