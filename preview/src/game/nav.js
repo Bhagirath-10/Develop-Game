@@ -120,6 +120,7 @@ function* buildTile(e, out, tiles) {
     if (i >= 0 && j >= 0 && i < N && j < N) blk[j * N + i] = 0; else over.delete(cellKey(e.tile.x * N + i, e.tile.y * N + j));
   }
 }
+const GRIDS = new WeakMap();
 const _c = new THREE.Vector3(), _d = new THREE.Vector3();
 const cellKey = (gx, gy) => gx * 1048576 + gy, cellOf = (k) => [Math.floor(k / 1048576), k % 1048576];
 
@@ -144,7 +145,9 @@ class Heap {
 export class Nav {
   constructor(world) {
     this.world = world;
-    this.grids = new Map();           // tile id -> { blk, done, job, entry }
+    // tile id -> { blk, done, job, entry }: one set for all who plan in this world (the radar and the people each made
+    // every tile's grid for themselves, half a second's work a tile)
+    this.grids = GRIDS.get(world) || new Map(); GRIDS.set(world, this.grids);
     this.heap = new Heap();
     this.stats = { plans: 0, expanded: 0, lastMs: 0, built: 0, buildMs: 0, fails: 0 };
   }
@@ -193,9 +196,8 @@ export class Nav {
     // the grids of the tiles under the window, made first (sliced)
     for (let gy = Math.floor(y0 / TILE_CELLS); gy <= Math.floor((y0 + H) / TILE_CELLS); gy++) for (let gx = Math.floor(x0 / TILE_CELLS); gx <= Math.floor((x0 + W) / TILE_CELLS); gx++) {
       const e = this.world.tiles.get(tileId(gx, gy)); if (!e) continue;
-      const g = this.grid(e); if (g.done) continue;
-      for (;;) { const tb = performance.now(); const r = g.job.next(); this.stats.buildMs += performance.now() - tb; if (r.done) break; pause(); yield; resume(); }
-      g.done = true; g.job = null; this.stats.built++;
+      const g = this.grid(e);
+      while (!g.done) { const tb = performance.now(), r = g.job.next(); this.stats.buildMs += performance.now() - tb; if (r.done) { g.done = true; g.job = null; this.stats.built++; } else { pause(); yield; resume(); } }      // (somebody else's plan may finish it between two slices)
     }
     // the window's own copy of the blocked cells
     const n = W * H;
