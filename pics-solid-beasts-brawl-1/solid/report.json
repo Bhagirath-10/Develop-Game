@@ -1,0 +1,514 @@
+{
+ "started": "2026-12-23T05:41:16.498Z",
+ "fix": true,
+ "parts": {
+  "beasts": {
+   "total": 0,
+   "seconds": 30.5,
+   "samples": 1004,
+   "by": {},
+   "exempt": {
+    "riding": 603
+   },
+   "events": []
+  },
+  "brawl_wall": {
+   "total": 0,
+   "seconds": 15.9,
+   "samples": 433,
+   "by": {},
+   "exempt": {},
+   "events": [],
+   "down": 6,
+   "lies": {
+    "counts": {
+     "eased": 66,
+     "placed": 0,
+     "laid": 6,
+     "wall": 5
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_3",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.13,
+      "boneLen": 1.64,
+      "len": 1.82
+     },
+     {
+      "id": "mission:solid_4",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.13,
+      "boneLen": 1.62,
+      "len": 1.81
+     },
+     {
+      "id": "mission:solid_5",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.11,
+      "boneLen": 1.53,
+      "len": 1.7
+     },
+     {
+      "id": "mission:solid_6",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.11,
+      "boneLen": 1.6,
+      "len": 1.76
+     }
+    ]
+   }
+  },
+  "brawl_lane": {
+   "total": 7,
+   "seconds": 15.8,
+   "samples": 493,
+   "by": {
+    "person/wall": {
+     "count": 2,
+     "seconds": 0.42,
+     "worstCm": 124,
+     "worst": {
+      "type": "person/wall",
+      "a": "mission:solid_4",
+      "b": "wall",
+      "cm": 124,
+      "s": 0.2,
+      "from": 10.13,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7226,
+       "y_km": 9.1588,
+       "y": 5.23
+      },
+      "names": [
+       "solid_bandit",
+       "wall"
+      ]
+     }
+    },
+    "mount/mount": {
+     "count": 1,
+     "seconds": 15.8,
+     "worstCm": 13.2,
+     "worst": {
+      "type": "mount/mount",
+      "a": "ride:ride1",
+      "b": "animal:t_08_09:3893",
+      "cm": 13.2,
+      "s": 15.8,
+      "from": 0.07,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6926,
+       "y_km": 9.1593,
+       "y": 5.58
+      },
+      "names": [
+       "a townsman's horse",
+       "cow"
+      ]
+     }
+    },
+    "fallen/wall": {
+     "count": 2,
+     "seconds": 3.35,
+     "worstCm": 88.5,
+     "worst": {
+      "type": "fallen/wall",
+      "a": "mission:solid_5",
+      "b": "wall",
+      "cm": 88.5,
+      "s": 1.72,
+      "from": 14.1,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7173,
+       "y_km": 9.1315,
+       "y": 4.95
+      },
+      "names": [
+       "solid_bandit",
+       "wall"
+      ]
+     }
+    },
+    "fallen/under ground": {
+     "count": 2,
+     "seconds": 3.35,
+     "worstCm": 37.6,
+     "worst": {
+      "type": "fallen/under ground",
+      "a": "mission:solid_5",
+      "b": "ground",
+      "cm": 37.6,
+      "s": 1.72,
+      "from": 14.1,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7175,
+       "y_km": 9.1307,
+       "y": 5.14
+      },
+      "names": [
+       "solid_bandit",
+       "ground"
+      ]
+     }
+    }
+   },
+   "exempt": {},
+   "events": [
+    {
+     "type": "person/wall",
+     "a": "mission:solid_4",
+     "b": "wall",
+     "cm": 124,
+     "s": 0.2,
+     "from": 10.13,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7226,
+      "y_km": 9.1588,
+      "y": 5.23
+     },
+     "names": [
+      "solid_bandit",
+      "wall"
+     ]
+    },
+    {
+     "type": "person/wall",
+     "a": "mission:solid_4",
+     "b": "wall",
+     "cm": 90.3,
+     "s": 0.22,
+     "from": 11.03,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7246,
+      "y_km": 9.1569,
+      "y": 5.23
+     },
+     "names": [
+      "solid_bandit",
+      "wall"
+     ]
+    },
+    {
+     "type": "fallen/wall",
+     "a": "mission:solid_5",
+     "b": "wall",
+     "cm": 88.5,
+     "s": 1.72,
+     "from": 14.1,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7173,
+      "y_km": 9.1315,
+      "y": 4.95
+     },
+     "names": [
+      "solid_bandit",
+      "wall"
+     ]
+    },
+    {
+     "type": "fallen/wall",
+     "a": "mission:solid_4",
+     "b": "wall",
+     "cm": 45.1,
+     "s": 1.63,
+     "from": 14.42,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7308,
+      "y_km": 9.1488,
+      "y": 5.47
+     },
+     "names": [
+      "solid_bandit",
+      "wall"
+     ]
+    },
+    {
+     "type": "fallen/under ground",
+     "a": "mission:solid_5",
+     "b": "ground",
+     "cm": 37.6,
+     "s": 1.72,
+     "from": 14.1,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7175,
+      "y_km": 9.1307,
+      "y": 5.14
+     },
+     "names": [
+      "solid_bandit",
+      "ground"
+     ]
+    },
+    {
+     "type": "fallen/under ground",
+     "a": "mission:solid_4",
+     "b": "ground",
+     "cm": 27.1,
+     "s": 1.63,
+     "from": 14.42,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7306,
+      "y_km": 9.1496,
+      "y": 5.33
+     },
+     "names": [
+      "solid_bandit",
+      "ground"
+     ]
+    },
+    {
+     "type": "mount/mount",
+     "a": "ride:ride1",
+     "b": "animal:t_08_09:3893",
+     "cm": 13.2,
+     "s": 15.8,
+     "from": 0.07,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6926,
+      "y_km": 9.1593,
+      "y": 5.58
+     },
+     "names": [
+      "a townsman's horse",
+      "cow"
+     ]
+    }
+   ],
+   "down": 2,
+   "lies": {
+    "counts": {
+     "eased": 34,
+     "placed": 8,
+     "laid": 5,
+     "wall": 10
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_4",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.14,
+      "boneLen": 1.61,
+      "len": 1.81
+     },
+     {
+      "id": "mission:solid_5",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.15,
+      "boneLen": 1.5,
+      "len": 1.7
+     },
+     {
+      "id": "mission:solid_6",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.59,
+      "len": 1.76
+     }
+    ]
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "beasts: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "beasts: no body in a body, a wall, a tree or a prop (a herd, the elephant)",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 30.5,
+    "by": {},
+    "exempt": {
+     "riding": 603
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: men went down in the fight",
+   "ok": true,
+   "detail": 6,
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 15.9,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: men went down in the fight",
+   "ok": true,
+   "detail": 2,
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "total": 7,
+    "seconds": 15.8,
+    "by": {
+     "person/wall": "2 (0.42 s, worst 124 cm)",
+     "mount/mount": "1 (15.8 s, worst 13.2 cm)",
+     "fallen/wall": "2 (3.35 s, worst 88.5 cm)",
+     "fallen/under ground": "2 (3.35 s, worst 37.6 cm)"
+    },
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no fallen body in the ground or over it",
+   "ok": false,
+   "detail": {
+    "person/wall": "2 (0.42 s, worst 124 cm)",
+    "mount/mount": "1 (15.8 s, worst 13.2 cm)",
+    "fallen/wall": "2 (3.35 s, worst 88.5 cm)",
+    "fallen/under ground": "2 (3.35 s, worst 37.6 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_beasts_herd.png",
+   "note": "the hero walks into a herd of cattle"
+  },
+  {
+   "file": "out/solid/after_beasts_elephant.png",
+   "note": "the hero on the elephant"
+  },
+  {
+   "file": "out/solid/after_brawl_wall.png",
+   "note": "six foes, the hero's back to a wall"
+  },
+  {
+   "file": "out/solid/after_brawl_lane.png",
+   "note": "six foes in a narrow lane"
+  }
+ ],
+ "errors": [],
+ "beasts": {
+  "herd": {
+   "ok": true,
+   "herds": 1
+  },
+  "ele": {
+   "ok": true,
+   "state": true
+  },
+  "seenHerd": 4,
+  "seenEle": 1,
+  "riding": true
+ },
+ "seconds": 334,
+ "passes": 9,
+ "failed": true
+}

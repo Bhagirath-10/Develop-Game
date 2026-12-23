@@ -1,0 +1,421 @@
+{
+ "started": "2026-12-23T05:41:40.519Z",
+ "fix": true,
+ "parts": {
+  "rules": "OK: 57 passed, 0 failed",
+  "detector": {
+   "clean": [],
+   "personPerson": 10,
+   "personApart": 0,
+   "feetOver": 30,
+   "feetUnder": 20,
+   "fallenUnderGround": 19.7,
+   "fallenState": "down",
+   "fallenLen": 1.36,
+   "fallenLevel": 0.07,
+   "heroOnFallen": 20.9,
+   "heroByFallen": 0,
+   "wall": true,
+   "inWall12": 12,
+   "insideWall": 26.7,
+   "offWall": 0,
+   "fallenInWall": 120,
+   "fallenFromWall": 0,
+   "camInWall": 1,
+   "camFree": 0,
+   "camInHead": 1,
+   "camByHead": 0,
+   "tree": true,
+   "inTree": 10,
+   "offTree": 0,
+   "inHorse": 36,
+   "byHorse": 0,
+   "heroInHorse": 46,
+   "ridingExempt": 1,
+   "ridingFaults": 0,
+   "fallenAsDropped": "a body dropped the game's way (a quarter turn about its feet) lies 19.7 cm in the ground"
+  },
+  "grooms": {
+   "total": 0,
+   "seconds": 9.1,
+   "samples": 128,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "town": {
+   "total": 0,
+   "seconds": 30,
+   "samples": 960,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "follow": {
+   "total": 0,
+   "seconds": 21.6,
+   "samples": 592,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "labels": {
+   "tags": [
+    {
+     "text": "Wrestling bout",
+     "l": 655.1484375,
+     "r": 751.1953125,
+     "t": 127.578125,
+     "b": 148.421875
+    },
+    {
+     "text": "Bahu",
+     "l": 603.0390625,
+     "r": 649.8359375,
+     "t": 186.671875,
+     "b": 208.859375
+    },
+    {
+     "text": "Shona",
+     "l": 587.609375,
+     "r": 641.140625,
+     "t": 164.625,
+     "b": 186.8125
+    },
+    {
+     "text": "Groom",
+     "l": 575.15625,
+     "r": 631.5,
+     "t": 142.34375,
+     "b": 164.53125
+    }
+   ],
+   "over": 0
+  }
+ },
+ "checks": [
+  {
+   "name": "rules: the detector and the separation on a small world (node)",
+   "ok": true,
+   "detail": "OK: 57 passed, 0 failed",
+   "counted": true
+  },
+  {
+   "name": "detector: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "detector: an open spot reports nothing",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "detector: two people 10 cm in each other: 10 cm",
+   "ok": true,
+   "detail": 10,
+   "counted": true
+  },
+  {
+   "name": "detector: two people 10 cm apart: nothing",
+   "ok": true,
+   "detail": 0,
+   "counted": true
+  },
+  {
+   "name": "detector: feet 30 cm over the ground, 20 cm under it",
+   "ok": true,
+   "detail": [
+    30,
+    20
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a fallen body is measured from its bones (lying level, 1.3 m or more from foot to head)",
+   "ok": true,
+   "detail": [
+    "down",
+    1.36,
+    0.07
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: the hero standing on a fallen man: 15 cm or more; 1.5 m beside him: nothing",
+   "ok": true,
+   "detail": [
+    20.9,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a real wall was found",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "detector: a man 12 cm in a wall: 12 cm; 12 cm off it: nothing",
+   "ok": true,
+   "detail": [
+    12,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a man inside a wall: his radius and more",
+   "ok": true,
+   "detail": 26.7,
+   "counted": true
+  },
+  {
+   "name": "detector: a fallen man with his head through a wall: 40 cm or more; lying away from it: nothing",
+   "ok": true,
+   "detail": [
+    120,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: the camera in a wall is found, before the wall not",
+   "ok": true,
+   "detail": [
+    1,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: the camera in a head is found, 60 cm beside it not",
+   "ok": true,
+   "detail": [
+    1,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a man 10 cm in a tree trunk: 10 cm; 15 cm off it: nothing",
+   "ok": true,
+   "detail": [
+    true,
+    10,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a man in the horse: 20 cm or more; beside it: nothing; the hero in it too",
+   "ok": true,
+   "detail": [
+    36,
+    0,
+    46
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: the hero in the saddle is deliberate contact (exempt: riding), no fault",
+   "ok": true,
+   "detail": [
+    1,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "grooms: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "grooms: a wall for the scene",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "grooms: after 4 s no body is in a body, a wall or the ground",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "grooms: the hero and the groom on his spot stand apart, at a blow's distance (0.9 m or more)",
+   "ok": true,
+   "detail": 8.19,
+   "counted": true
+  },
+  {
+   "name": "grooms: no \"Talk\" on a man who fights or lies there",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "grooms: at most one name tag (the fallen man has none; the one who fights may stand out of sight), not two of one name",
+   "ok": true,
+   "detail": [
+    {
+     "text": "Groom",
+     "x": 44,
+     "y": 207,
+     "w": 56,
+     "h": 22
+    }
+   ],
+   "counted": true
+  },
+  {
+   "name": "grooms: two standing men of one name are told apart (a number on each tag that is shown)",
+   "ok": true,
+   "detail": [
+    "Groom 1",
+    "Groom 2"
+   ],
+   "counted": true
+  },
+  {
+   "name": "town: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "town: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 30,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "follow: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 21.6,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: no companion stays between the camera and the hero",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "labels: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "labels: no name lies on another",
+   "ok": true,
+   "detail": [
+    [
+     "Wrestling bout",
+     655,
+     128
+    ],
+    [
+     "Bahu",
+     603,
+     187
+    ],
+    [
+     "Shona",
+     588,
+     165
+    ],
+    [
+     "Groom",
+     575,
+     142
+    ]
+   ],
+   "counted": true
+  },
+  {
+   "name": "labels: a fallen man has no name over him",
+   "ok": true,
+   "detail": [
+    "Bahu",
+    [
+     "Wrestling bout",
+     "Shona",
+     "Groom"
+    ]
+   ],
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_grooms.png",
+   "note": "the two grooms by the wall: one fights, one lies there"
+  },
+  {
+   "file": "out/solid/after_grooms_along.png",
+   "note": "the same, seen along the wall"
+  },
+  {
+   "file": "out/solid/after_town_crowd.png",
+   "note": "walking through the people of the first town"
+  },
+  {
+   "file": "out/solid/after_town_wall.png",
+   "note": "walking along a wall"
+  },
+  {
+   "file": "out/solid/after_town_beast.png",
+   "note": "the hero walks into an animal of the town"
+  },
+  {
+   "file": "out/solid/after_follow_wall.png",
+   "note": "two followers, along a wall"
+  },
+  {
+   "file": "out/solid/after_follow_back.png",
+   "note": "two followers, turned round and walked back through them"
+  },
+  {
+   "file": "out/solid/after_labels.png",
+   "note": "three people close together: their names"
+  }
+ ],
+ "errors": [],
+ "townMounts": [],
+ "beast": {
+  "id": "dog",
+  "d": 11
+ },
+ "seconds": 440,
+ "passes": 33,
+ "failed": false
+}
