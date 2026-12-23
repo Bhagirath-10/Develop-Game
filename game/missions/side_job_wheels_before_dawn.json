@@ -1,0 +1,1394 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_wheels_before_dawn",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_wheels_before_dawn.title",
+    "en": "Wheels Before Dawn",
+    "hi": "भोर से पहले पहिये"
+  },
+  "summary": {
+    "key": "m.side_job_wheels_before_dawn.summary",
+    "en": "Broken chariots must roll before the first conch. Tonight every linchpin in the shed is gone.",
+    "hi": "पहले शंख से पहले टूटे रथ चलने चाहिए। आज रात छप्पर की हर धुरी-कील ग़ायब है।"
+  },
+  "tags": [
+    "job",
+    "war",
+    "kurukshetra",
+    "night",
+    "chariot",
+    "choice",
+    "repeatable"
+  ],
+  "giver": {
+    "npc": "npc_x_camp_wheelwright",
+    "office": "suta",
+    "location": "loc_kaurava_stores",
+    "blip": {
+      "icon": "job",
+      "letter": "P",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 14
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 17
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 2,
+      "to": 5
+    },
+    "repeatable": true,
+    "cooldown_hours": 20,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_camp_wheelwright",
+    "location": "loc_kaurava_stores",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "shed",
+  "stages": [
+    {
+      "id": "shed",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "roof",
+          "model": "wheel_shed",
+          "location": "loc_wheel_shed"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "tents",
+          "model": "camp_tent_x4",
+          "location": "loc_wheel_tents"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "wright",
+          "npc": "npc_x_camp_wheelwright",
+          "model": "wheelwright",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "car",
+          "model": "broken_chariot",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "car2",
+          "model": "broken_chariot",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp",
+          "model": "lamp_post",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "wheels",
+          "model": "spare_wheel_x3",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.pin.choice",
+          "value": ""
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_shed",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.to_shed",
+            "en": "Go to the wheelwright's lamp.",
+            "hi": "पहिया-मिस्त्री के दीये तक जाओ।"
+          },
+          "location": "loc_kaurava_stores",
+          "radius_m": 8
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.pin.known",
+            "equals": true
+          },
+          "goto": "again"
+        },
+        {
+          "goto": "meet"
+        }
+      ]
+    },
+    {
+      "id": "meet",
+      "objectives": [
+        {
+          "id": "talk",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.talk",
+            "en": "Speak with the wheelwright.",
+            "hi": "पहिया-मिस्त्री से बात करो।"
+          },
+          "target": "npc_x_camp_wheelwright",
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "wheel"
+    },
+    {
+      "id": "wheel",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "dawn",
+          "seconds": 420
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_wheels_before_dawn.hint.fit",
+            "en": "Stop it in the green.",
+            "hi": "हरे में रोको।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "spare",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.spare",
+            "en": "Take a sound wheel from the stack.",
+            "hi": "ढेर से एक अच्छा पहिया लो।"
+          },
+          "target": "item_spare_wheel",
+          "location": "loc_kaurava_stores",
+          "count": 1
+        },
+        {
+          "id": "fit",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.fit",
+            "en": "Set the new wheel on the axle.",
+            "hi": "धुरी पर नया पहिया चढ़ाओ।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "rounds": 5,
+            "need_wins": 3,
+            "difficulty": 1,
+            "count_good_in": "true_blows",
+            "lost_flag": "job.pin.wobbles"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dawn",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dawn"
+          },
+          "reason": {
+            "key": "m.side_job_wheels_before_dawn.f.dawn",
+            "en": "The first conch. A chariot stands in the shed with three men waiting for it.",
+            "hi": "पहला शंख। छप्पर में रथ खड़ा है और तीन आदमी उसकी राह देख रहे हैं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_spare_wheel",
+          "amount": 1
+        }
+      ],
+      "next": "no_pins"
+    },
+    {
+      "id": "no_pins",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_no_pins"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tracks",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.tracks",
+            "en": "Read the small footprints.",
+            "hi": "छोटे पैरों के निशान पढ़ो।"
+          },
+          "minigame": "tracking",
+          "params": {
+            "rounds": 3,
+            "need_wins": 2,
+            "difficulty": 1,
+            "lost_flag": "job.pin.lost_track"
+          }
+        },
+        {
+          "id": "stacks",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.stacks",
+            "en": "Follow them to the fodder stacks.",
+            "hi": "निशानों के पीछे चारे के ढेर तक जाओ।"
+          },
+          "location": "loc_fodder_stacks_k",
+          "radius_m": 5
+        }
+      ],
+      "fail": [
+        {
+          "id": "dawn",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dawn"
+          },
+          "reason": {
+            "key": "m.side_job_wheels_before_dawn.f.dawn",
+            "en": "The first conch. A chariot stands in the shed with three men waiting for it.",
+            "hi": "पहला शंख। छप्पर में रथ खड़ा है और तीन आदमी उसकी राह देख रहे हैं।"
+          }
+        }
+      ],
+      "next": "boy"
+    },
+    {
+      "id": "boy",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boy",
+          "npc": "npc_x_young_wheelwright",
+          "model": "village_boy",
+          "location": "loc_fodder_stacks_k"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "stack",
+          "model": "fodder_bundle_x6",
+          "location": "loc_fodder_stacks_k"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "dawn"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "talk_boy",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.talk_boy",
+            "en": "Speak with the boy.",
+            "hi": "लड़के से बात करो।"
+          },
+          "target": "npc_x_young_wheelwright",
+          "params": {
+            "conversation": "c_boy"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.pin.choice",
+            "equals": "father"
+          },
+          "goto": "bring"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.pin.choice",
+            "equals": "crack"
+          },
+          "goto": "lie"
+        },
+        {
+          "goto": "pin_in"
+        }
+      ]
+    },
+    {
+      "id": "bring",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "father",
+          "npc": "npc_x_chariot_driver",
+          "model": "townsman_suta",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.walk",
+            "en": "Walk the boy to his father.",
+            "hi": "लड़के को उसके पिता तक ले चलो।"
+          },
+          "target": "npc_x_young_wheelwright",
+          "location": "loc_kaurava_stores",
+          "radius_m": 8
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.hear",
+            "en": "Let them talk.",
+            "hi": "उन्हें बात करने दो।"
+          },
+          "target": "npc_x_chariot_driver",
+          "params": {
+            "conversation": "c_father"
+          }
+        }
+      ],
+      "next": "pin_in"
+    },
+    {
+      "id": "lie",
+      "objectives": [
+        {
+          "id": "tell",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.tell",
+            "en": "Tell the wheelwright the axle is cracked.",
+            "hi": "मिस्त्री से कहो कि धुरी चटकी है।"
+          },
+          "target": "npc_x_camp_wheelwright",
+          "params": {
+            "conversation": "c_crack"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "pin_in",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "dawn2",
+          "seconds": 300
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pin",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.pin",
+            "en": "Drive the linchpins in.",
+            "hi": "धुरी की कीलें ठोको।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "rounds": 3,
+            "need_wins": 2,
+            "difficulty": 2,
+            "count_good_in": "true_blows",
+            "lost_flag": "job.pin.loose"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dawn2"
+          },
+          "reason": {
+            "key": "m.side_job_wheels_before_dawn.f.late",
+            "en": "The first conch, and the pins are not in.",
+            "hi": "पहला शंख बज गया, और कीलें नहीं लगीं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "dawn2"
+        }
+      ],
+      "next": "drive"
+    },
+    {
+      "id": "drive",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_wheels_before_dawn.hint.drive",
+            "en": "Drive to the west gate.",
+            "hi": "पश्चिमी द्वार तक हाँको।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gate",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.gate",
+            "en": "Test the wheel to the west gate.",
+            "hi": "पश्चिमी द्वार तक पहिया परखो।"
+          },
+          "location": "loc_kaurava_camp_ditch",
+          "radius_m": 14,
+          "params": {
+            "vehicle": "chariot_two_horse",
+            "cut_to_m": 220
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.pin.choice",
+            "equals": "again"
+          },
+          "goto": "done_again"
+        },
+        {
+          "goto": "done"
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "father2",
+          "npc": "npc_x_chariot_driver",
+          "model": "townsman_suta",
+          "location": "loc_kaurava_camp_ditch"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hand",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.hand",
+            "en": "Give him the reins.",
+            "hi": "उसे लगाम सौंपो।"
+          },
+          "target": "npc_x_chariot_driver",
+          "params": {
+            "conversation": "c_reins"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "again",
+      "on_enter": [
+        {
+          "do": "set_flag",
+          "flag": "job.pin.choice",
+          "value": "again"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "talk2",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.talk2",
+            "en": "Speak with the wheelwright.",
+            "hi": "पहिया-मिस्त्री से बात करो।"
+          },
+          "target": "npc_x_camp_wheelwright",
+          "params": {
+            "conversation": "c_again"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "act.roadrace.friend",
+                "equals": true
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "job.pin.vrishni",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "goto": "vrishni"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.pin.dry",
+            "equals": true
+          },
+          "goto": "grease"
+        },
+        {
+          "goto": "two_wheels"
+        }
+      ]
+    },
+    {
+      "id": "vrishni",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vrishni",
+          "npc": "npc_x_driver_vrishni",
+          "model": "suta_red",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.pin.vrishni",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "friend",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.friend",
+            "en": "A Vrishni driver asks for you.",
+            "hi": "एक वृष्णि सारथी तुम्हें पूछता है।"
+          },
+          "target": "npc_x_driver_vrishni",
+          "params": {
+            "conversation": "c_vrishni"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.pin.dry",
+            "equals": true
+          },
+          "goto": "grease"
+        },
+        {
+          "goto": "two_wheels"
+        }
+      ]
+    },
+    {
+      "id": "grease",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "dawn3",
+          "seconds": 330
+        },
+        {
+          "do": "spawn_prop",
+          "id": "oil",
+          "model": "oil_jars_x3",
+          "location": "loc_fodder_stacks_k"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "oil",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.oil",
+            "en": "Fetch oil from the fodder stacks.",
+            "hi": "चारे के ढेर के पास से तेल लाओ।"
+          },
+          "target": "item_oil_flask",
+          "location": "loc_fodder_stacks_k",
+          "count": 1
+        },
+        {
+          "id": "back",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.back",
+            "en": "Bring the oil to the shed.",
+            "hi": "तेल छप्पर तक लाओ।"
+          },
+          "target": "item_oil_flask",
+          "location": "loc_kaurava_stores",
+          "radius_m": 6
+        },
+        {
+          "id": "rub",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.rub",
+            "en": "Oil the axle while it turns.",
+            "hi": "घूमती धुरी में तेल डालो।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "rounds": 5,
+            "need_wins": 3,
+            "difficulty": 2,
+            "count_good_in": "true_blows",
+            "lost_flag": "job.pin.loose"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "late3",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dawn3"
+          },
+          "reason": {
+            "key": "m.side_job_wheels_before_dawn.f.late3",
+            "en": "The first conch, and the axle still screams.",
+            "hi": "पहला शंख बज गया, और धुरी अब भी चीख रही है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_oil_flask",
+          "amount": 1
+        },
+        {
+          "do": "stop_timer",
+          "timer": "dawn3"
+        }
+      ],
+      "next": "drive"
+    },
+    {
+      "id": "two_wheels",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "dawn4",
+          "seconds": 330
+        }
+      ],
+      "objectives": [
+        {
+          "id": "spares",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.spares",
+            "en": "Take two sound wheels.",
+            "hi": "दो अच्छे पहिये लो।"
+          },
+          "target": "item_spare_wheel",
+          "location": "loc_kaurava_stores",
+          "count": 2
+        },
+        {
+          "id": "left",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.left",
+            "en": "Set both wheels before the conch.",
+            "hi": "शंख से पहले दोनों पहिये चढ़ाओ।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "rounds": 7,
+            "need_wins": 4,
+            "difficulty": 2,
+            "count_good_in": "true_blows",
+            "lost_flag": "job.pin.loose"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "late4",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dawn4"
+          },
+          "reason": {
+            "key": "m.side_job_wheels_before_dawn.f.late4",
+            "en": "The first conch. One wheel lies on the ground.",
+            "hi": "पहला शंख। एक पहिया ज़मीन पर पड़ा है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_spare_wheel",
+          "amount": 2
+        },
+        {
+          "do": "stop_timer",
+          "timer": "dawn4"
+        }
+      ],
+      "next": "drive"
+    },
+    {
+      "id": "done_again",
+      "objectives": [
+        {
+          "id": "hear2",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.hear2",
+            "en": "Listen for the conch.",
+            "hi": "शंख सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dawn"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_boy",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_young_wheelwright"
+      },
+      "reason": {
+        "key": "m.side_job_wheels_before_dawn.f.hurt_boy",
+        "en": "You struck a child.",
+        "hi": "तुमने एक बच्चे को मारा।"
+      }
+    },
+    {
+      "id": "hurt_wright",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_camp_wheelwright"
+      },
+      "reason": {
+        "key": "m.side_job_wheels_before_dawn.f.hurt_wright",
+        "en": "You struck the wheelwright.",
+        "hi": "तुमने पहिया-मिस्त्री को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_camp_wheelwright",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_meet.1",
+            "en": "Karna's suta! Good hands walk past my shed at last. Hold this lamp. No, hold a hammer.",
+            "hi": "कर्ण के सूत! आख़िर मेरे छप्पर से अच्छे हाथ गुज़रे। दीया पकड़ो। नहीं, हथौड़ा पकड़ो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_meet.2",
+            "en": "How many cars?",
+            "hi": "कितने रथ?"
+          }
+        },
+        {
+          "speaker": "npc_x_camp_wheelwright",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_meet.3",
+            "en": "Forty broke today. I have mended thirty nine. This one drives at the first conch.",
+            "hi": "आज चालीस टूटे। उनतालीस जोड़ चुका। यह पहले शंख पर निकलेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_no_pins",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_camp_wheelwright",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_no_pins.1",
+            "en": "Now the pins ... Who took my pins? The whole box!",
+            "hi": "अब कीलें ... मेरी कीलें कौन ले गया? पूरा डिब्बा!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_no_pins.2",
+            "en": "No thief takes iron and leaves gold rings on the bench.",
+            "hi": "लोहा ले और चौकी पर सोने के छल्ले छोड़ दे, ऐसा चोर नहीं होता।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_no_pins.3",
+            "en": "Look. Bare feet. Small ones.",
+            "hi": "देखो। नंगे पैर। छोटे-छोटे।"
+          },
+          "anim": "point"
+        }
+      ]
+    },
+    {
+      "id": "c_boy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_boy.1",
+            "en": "Go away! They are in the straw and I will not say where.",
+            "hi": "चले जाओ! कीलें पुआल में हैं और मैं नहीं बताऊँगा कहाँ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_boy.2",
+            "en": "(He sits down.) It is a heavy box. You carried it alone?",
+            "hi": "(बैठ जाता है।) डिब्बा भारी है। अकेले उठाया?"
+          }
+        },
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_boy.3",
+            "en": "That car is my father's. No pin, no wheel. No wheel, no war for him today.",
+            "hi": "वह रथ मेरे पिता का है। कील नहीं तो पहिया नहीं। पहिया नहीं तो आज उनका युद्ध नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_boy.4",
+            "en": "Yesterday his friend's car came back. Only the car.",
+            "hi": "कल उनके मित्र का रथ लौटा। सिर्फ़ रथ।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "father",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_boy.father",
+            "en": "Tell him that yourself. Bring the box. I will walk beside you.",
+            "hi": "यह उनसे खुद कहो। डिब्बा लाओ। मैं साथ चलता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.pin.choice",
+              "value": "father"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "take",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_boy.take",
+            "en": "Without pins the wheel kills him sooner. Give them to me.",
+            "hi": "कील बिना पहिया उन्हें और जल्दी मारेगा। मुझे दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.pin.choice",
+              "value": "take"
+            }
+          ]
+        },
+        {
+          "id": "crack",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_boy.crack",
+            "en": "I am a suta. If I say an axle is cracked, it is cracked.",
+            "hi": "मैं सूत हूँ। मैं कहूँ कि धुरी चटकी है, तो चटकी है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.pin.choice",
+              "value": "crack"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_father",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_chariot_driver",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_father.1",
+            "en": "You took the pins? Men will die waiting for this car.",
+            "hi": "तुमने कीलें लीं? इस रथ की राह देखते लोग मर जाएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_father.2",
+            "en": "I know. I counted them. I counted you too.",
+            "hi": "पता है। मैंने उन्हें गिना। आपको भी गिना।"
+          }
+        },
+        {
+          "speaker": "npc_x_chariot_driver",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_father.3",
+            "en": "(He kneels.) Then put this one in yourself. A pin set by you will not fall out.",
+            "hi": "(घुटनों पर बैठता है।) तो यह कील तुम खुद लगाओ। तुम्हारी लगाई कील नहीं गिरेगी।"
+          },
+          "anim": "kneel"
+        }
+      ]
+    },
+    {
+      "id": "c_crack",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_crack.1",
+            "en": "The axle is cracked, near the hub. It will not last one turn.",
+            "hi": "धुरी चटकी है, नाभि के पास। एक मोड़ भी नहीं टिकेगी।"
+          }
+        },
+        {
+          "speaker": "npc_x_camp_wheelwright",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_crack.2",
+            "en": "(He runs his thumb over good wood.) Cracked. Yes. I see it now.",
+            "hi": "(अच्छी लकड़ी पर अँगूठा फेरता है।) चटकी है। हाँ। अब दिखता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_camp_wheelwright",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_crack.3",
+            "en": "You know they will call another car in its place. With another man in it.",
+            "hi": "जानते हो, इसकी जगह दूसरा रथ बुलाएँगे। दूसरे आदमी के साथ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_crack.4",
+            "en": "I know.",
+            "hi": "जानता हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_reins",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_chariot_driver",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_reins.1",
+            "en": "She runs straight. I felt it from here.",
+            "hi": "सीधा चलता है। यहीं से दिख गया।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_reins.2",
+            "en": "Turn left when you can. The right pin is the newer one.",
+            "hi": "हो सके तो बाएँ मुड़ना। दाहिनी कील नई है।"
+          }
+        },
+        {
+          "speaker": "npc_x_chariot_driver",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_reins.3",
+            "en": "If the car comes back without me, tell the boy it was not the wheel.",
+            "hi": "रथ मेरे बिना लौटे तो लड़के से कहना, पहिये की ग़लती नहीं थी।"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_reins.4",
+            "en": "Far off, the first conch.",
+            "hi": "दूर कहीं, पहला शंख।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_again",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_camp_wheelwright",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_again.1",
+            "en": "You again. Good. The day breaks them, the night mends them.",
+            "hi": "फिर तुम। अच्छा। दिन तोड़ता है, रात जोड़ती है।"
+          }
+        },
+        {
+          "speaker": "npc_x_camp_wheelwright",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_again.2",
+            "en": "And nobody touches my pins now. I sleep on the box.",
+            "hi": "और अब मेरी कीलें कोई नहीं छूता। मैं डिब्बे पर सोता हूँ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_again.3",
+            "en": "Show me the worst one.",
+            "hi": "सबसे बुरा वाला दिखाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vrishni",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_vrishni.1",
+            "en": "Two pins, I said. When you need them. Good bronze, from Dwaraka.",
+            "hi": "कहा था न, दो कीलें। जब ज़रूरत हो। अच्छा काँसा, द्वारका का।"
+          },
+          "anim": "give"
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_vrishni.2",
+            "en": "The Raivataka road. You laughed at me there.",
+            "hi": "रैवतक का मार्ग। वहाँ तुम मुझ पर हँसे थे।"
+          }
+        },
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_vrishni.3",
+            "en": "Here nobody races. We only go out, and count who comes back.",
+            "hi": "यहाँ कोई दौड़ नहीं। बस जाते हैं, और गिनते हैं कौन लौटा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_dawn.1",
+            "en": "Bhanu stands at the ditch with grease to his elbows. The sky turns grey.",
+            "hi": "भानु कोहनियों तक तेल में सना खाई पर खड़ा है। आकाश सलेटी होता है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_dawn.2",
+            "en": "Go well, wheel. Come back with someone on you.",
+            "hi": "अच्छे से जाना, पहिये। किसी को साथ लेकर लौटना।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "true",
+      "text": {
+        "key": "m.side_job_wheels_before_dawn.medal.true",
+        "en": "Four clean blows in one night.",
+        "hi": "एक रात में चार साफ़ चोटें।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "true_blows",
+        "value": 4
+      }
+    },
+    {
+      "id": "no_wobble",
+      "text": {
+        "key": "m.side_job_wheels_before_dawn.medal.no_wobble",
+        "en": "Win the first try at the wheel.",
+        "hi": "पहली ही कोशिश में पहिया सही चढ़ाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "job.pin.wobbles",
+                "equals": true
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "job.pin.loose",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "father",
+      "text": {
+        "key": "m.side_job_wheels_before_dawn.medal.father",
+        "en": "Let the boy set the pin himself.",
+        "hi": "लड़के को खुद कील लगाने दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "job.pin.choice",
+        "equals": "father"
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "skill_xp": {
+      "ratha": 20
+    },
+    "krishnala": 80
+  },
+  "outcomes": [
+    {
+      "id": "father",
+      "when": {
+        "type": "flag",
+        "flag": "job.pin.choice",
+        "equals": "father"
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "job.pin.known": true,
+          "wan.pin.end": "father",
+          "job.pin.dry": true
+        }
+      }
+    },
+    {
+      "id": "pins_taken",
+      "when": {
+        "type": "flag",
+        "flag": "job.pin.choice",
+        "equals": "take"
+      },
+      "rewards": {
+        "nishka": 1,
+        "flags": {
+          "job.pin.known": true,
+          "wan.pin.end": "taken",
+          "job.pin.dry": true
+        }
+      }
+    },
+    {
+      "id": "cracked",
+      "when": {
+        "type": "flag",
+        "flag": "job.pin.choice",
+        "equals": "crack"
+      },
+      "rewards": {
+        "flags": {
+          "job.pin.known": true,
+          "wan.pin.end": "cracked",
+          "job.pin.dry": true
+        }
+      }
+    },
+    {
+      "id": "dry_night",
+      "when": {
+        "type": "flag",
+        "flag": "job.pin.dry",
+        "equals": true
+      },
+      "rewards": {
+        "nishka": 1,
+        "flags": {
+          "job.pin.dry": false
+        }
+      }
+    },
+    {
+      "id": "two_wheels",
+      "rewards": {
+        "nishka": 1,
+        "flags": {
+          "job.pin.dry": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Chariots break by hundreds in the war books and are ready again next day; the linchpin (ani) keeps the wheel on the axle. Drivers (sutas) are often fathers and sons in one trade."
+    },
+    {
+      "kind": "design",
+      "note": "The wheelwright, the driver and his son are our invention, as is the test drive. The first night is the story of the boy (once); later nights turn between the dry axle and the two wheels (flag job.pin.dry)."
+    },
+    {
+      "kind": "design",
+      "note": "Remembered later: wan.pin.end decides what stands on the third doorstep of side_w_dead_mans_bundle (chapter 18)."
+    }
+  ]
+}

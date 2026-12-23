@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-side_w_nishada_boy-0-side_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_w_nishada_boy:0/side_w_ascetic:0/side_tale_half_cloth:0/side_w_horse_trader:0/side_job_palagala_relay:0/side_w_gambler:0/side_w_old_charioteer:0/side_job_gopa:0/side_re_deserter:0/side_w_midwife:0/side_job_navika:0/side_job_virata_night_watch:0/side_job_wheels_before_dawn:0/side_act_raivataka_road_race:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "560"
+   }
+  }
+ ]
+}

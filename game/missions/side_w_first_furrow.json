@@ -1,0 +1,1394 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_first_furrow",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_first_furrow.title",
+    "en": "The First Furrow",
+    "hi": "पहली हराई"
+  },
+  "summary": {
+    "key": "m.side_w_first_furrow.summary",
+    "en": "The potter's family is home on Kurukshetra. They want to plough, and the field is full of iron.",
+    "hi": "कुम्हार का परिवार कुरुक्षेत्र लौट आया है। वे हल चलाना चाहते हैं, और खेत लोहे से भरा है।"
+  },
+  "tags": [
+    "wanderer",
+    "after_the_war",
+    "kurukshetra",
+    "village",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_village_potter",
+    "office": "wanderer",
+    "location": "loc_kshetra_grama",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 18
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 17
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_village_potter",
+    "location": "loc_kshetra_grama",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "farmer"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "village",
+  "stages": [
+    {
+      "id": "village",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "potter",
+          "npc": "npc_x_village_potter",
+          "model": "potter",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "child",
+          "npc": "npc_x_potter_child",
+          "model": "village_girl",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "plough",
+          "model": "plough_wood",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.furrow.iron",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.furrow.lost",
+          "value": false
+        }
+      ],
+      "objectives": [
+        {
+          "id": "come",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.come",
+            "en": "Go to the potter's house.",
+            "hi": "कुम्हार के घर तक जाओ।"
+          },
+          "location": "loc_kshetra_grama",
+          "radius_m": 9
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "wan.hearth.end",
+                "equals": "fire"
+              },
+              {
+                "type": "flag",
+                "flag": "wan.hearth.end",
+                "equals": "lie"
+              },
+              {
+                "type": "flag",
+                "flag": "wan.hearth.end",
+                "equals": "carried"
+              }
+            ]
+          },
+          "goto": "met_again"
+        },
+        {
+          "goto": "met_new"
+        }
+      ]
+    },
+    {
+      "id": "met_again",
+      "objectives": [
+        {
+          "id": "again",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.again",
+            "en": "Speak with the potter.",
+            "hi": "कुम्हार से बात करो।"
+          },
+          "target": "npc_x_village_potter",
+          "params": {
+            "conversation": "c_again"
+          }
+        }
+      ],
+      "next": "iron"
+    },
+    {
+      "id": "met_new",
+      "objectives": [
+        {
+          "id": "new",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.new",
+            "en": "Speak with the potter.",
+            "hi": "कुम्हार से बात करो।"
+          },
+          "target": "npc_x_village_potter",
+          "params": {
+            "conversation": "c_new"
+          }
+        }
+      ],
+      "next": "iron"
+    },
+    {
+      "id": "iron",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "iron",
+          "model": "broken_weapons_x6",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "iron_b",
+          "model": "broken_weapons_x6",
+          "location": "loc_potters_field_end"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "potter",
+          "task": "walk_to",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "child",
+          "task": "walk_to",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_w_first_furrow.hint.iron",
+            "en": "Watch your feet. It is sharp.",
+            "hi": "पैर देखकर। यह धारदार है।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pick",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.pick",
+            "en": "Clear the iron from the field.",
+            "hi": "खेत से लोहा हटाओ।"
+          },
+          "target": "obj_iron",
+          "count": 4,
+          "params": {
+            "count_in": "iron_picked"
+          }
+        },
+        {
+          "id": "pick_b",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.pick_b",
+            "en": "Clear the far end too.",
+            "hi": "दूसरा छोर भी साफ़ करो।"
+          },
+          "target": "obj_iron_b",
+          "count": 3,
+          "params": {
+            "count_in": "iron_picked"
+          }
+        }
+      ],
+      "next": "under"
+    },
+    {
+      "id": "under",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "buried",
+          "model": "dead_covered",
+          "location": "loc_potters_field_end"
+        },
+        {
+          "do": "despawn",
+          "id": "iron_b"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_under"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.carry",
+            "en": "Carry him to the edge of the village.",
+            "hi": "उसे गाँव के किनारे तक ले जाओ।"
+          },
+          "target": "obj_buried",
+          "location": "loc_kshetra_grama",
+          "radius_m": 9,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "next": "rites"
+    },
+    {
+      "id": "rites",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "pyre",
+          "model": "pyre_logs",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "perform",
+          "id": "child",
+          "act": "weep",
+          "seconds": 8
+        }
+      ],
+      "objectives": [
+        {
+          "id": "rites",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.rites",
+            "en": "Stand with the potter at the fire.",
+            "hi": "कुम्हार के साथ आग के पास खड़े रहो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_rites"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.mare.end",
+            "equals": "stayed"
+          },
+          "goto": "mare"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.river.friend",
+            "equals": "alive"
+          },
+          "goto": "wrestler"
+        },
+        {
+          "goto": "shoulders"
+        }
+      ]
+    },
+    {
+      "id": "mare",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "rider",
+          "npc": "npc_x_wounded_rider",
+          "model": "townsman_seated",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mare",
+          "npc": "npc_x_war_mare",
+          "model": "horse_bay",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_mare"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "furrow",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.furrow_mare",
+            "en": "Walk the furrow beside the mare.",
+            "hi": "घोड़ी के साथ हराई पर चलो।"
+          },
+          "target": "npc_x_war_mare",
+          "location": "loc_potters_field_end",
+          "radius_m": 9
+        }
+      ],
+      "next": "seed"
+    },
+    {
+      "id": "wrestler",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "friend",
+          "npc": "npc_x_enemy_wrestler",
+          "model": "farmer_young",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_wrestler"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "furrow_wrestler",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.furrow_wrestler",
+            "en": "Pull the plough beside the wrestler.",
+            "hi": "पहलवान के साथ हल खींचो।"
+          },
+          "target": "npc_x_enemy_wrestler",
+          "location": "loc_potters_field_end",
+          "radius_m": 9
+        }
+      ],
+      "next": "seed"
+    },
+    {
+      "id": "shoulders",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "puller",
+          "npc": "npc_x_village_potter",
+          "model": "potter",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "despawn",
+          "id": "potter"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shoulders"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "furrow_shoulders",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.furrow_shoulders",
+            "en": "Pull the plough beside the potter.",
+            "hi": "कुम्हार के साथ हल खींचो।"
+          },
+          "target": "npc_x_village_potter",
+          "location": "loc_potters_field_end",
+          "radius_m": 9
+        }
+      ],
+      "next": "seed"
+    },
+    {
+      "id": "seed",
+      "objectives": [
+        {
+          "id": "field",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.field",
+            "en": "Walk back along the furrow.",
+            "hi": "हराई के साथ-साथ लौटो।"
+          },
+          "location": "loc_potters_field",
+          "radius_m": 8
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.bowls.son_home",
+            "equals": true
+          },
+          "goto": "sower_son"
+        },
+        {
+          "goto": "sower_child"
+        }
+      ]
+    },
+    {
+      "id": "sower_son",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "furrows",
+          "model": "ploughed_furrows",
+          "location": "loc_furrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sower",
+          "npc": "npc_x_young_deserter",
+          "model": "farmer_young",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "perform",
+          "id": "sower",
+          "act": "give"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sow_son",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.sow_son",
+            "en": "Someone sows behind you.",
+            "hi": "कोई तुम्हारे पीछे बीज डालता है।"
+          },
+          "target": "npc_x_young_deserter",
+          "params": {
+            "conversation": "c_sow_son"
+          }
+        }
+      ],
+      "next": "heap"
+    },
+    {
+      "id": "sower_child",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "furrows",
+          "model": "ploughed_furrows",
+          "location": "loc_furrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sower_c",
+          "npc": "npc_x_potter_child",
+          "model": "village_girl",
+          "location": "loc_potters_field"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sow_child",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.sow_child",
+            "en": "The child sows behind you.",
+            "hi": "बच्ची तुम्हारे पीछे बीज डालती है।"
+          },
+          "target": "npc_x_potter_child",
+          "params": {
+            "conversation": "c_sow_child"
+          }
+        }
+      ],
+      "next": "heap"
+    },
+    {
+      "id": "heap",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "potter_c",
+          "npc": "npc_x_village_potter",
+          "model": "potter",
+          "location": "loc_potters_field"
+        },
+        {
+          "do": "despawn",
+          "id": "potter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.decide",
+            "en": "What becomes of the iron?",
+            "hi": "इस लोहे का क्या हो?"
+          },
+          "target": "npc_x_village_potter",
+          "params": {
+            "conversation": "c_iron"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.hearth.end",
+            "equals": "fire"
+          },
+          "goto": "hearth_fire"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.hearth.end",
+            "equals": "lie"
+          },
+          "goto": "hearth_lie"
+        },
+        {
+          "goto": "hearth_new"
+        }
+      ]
+    },
+    {
+      "id": "hearth_fire",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "mother",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "hearth",
+          "model": "camp_fire",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "perform",
+          "id": "mother",
+          "act": "cook"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sit",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.sit_fire",
+            "en": "Go to the old woman's hearth.",
+            "hi": "बूढ़ी माँ के चूल्हे के पास जाओ।"
+          },
+          "target": "npc_x_potter_mother",
+          "params": {
+            "conversation": "c_hearth_fire"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "hearth_lie",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "mother",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "stones",
+          "model": "hearth_stones_x4",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sit_hearth_lie",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.sit_lie",
+            "en": "Go to the old woman's house.",
+            "hi": "बूढ़ी माँ के घर जाओ।"
+          },
+          "target": "npc_x_potter_mother",
+          "params": {
+            "conversation": "c_hearth_lie"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "hearth_new",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "mother",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "hearth",
+          "model": "camp_fire",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "perform",
+          "id": "mother",
+          "act": "cook"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sit_hearth_new",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_first_furrow.o.sit_new",
+            "en": "Go in and eat with them.",
+            "hi": "भीतर जाकर उनके साथ खाओ।"
+          },
+          "target": "npc_x_potter_mother",
+          "params": {
+            "conversation": "c_hearth_new"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_potter_mother"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_village_potter"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_potter_child"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_first_furrow.f.hurt_family",
+        "en": "You struck someone in the one field that has peace.",
+        "hi": "जिस खेत में अब शांति है, वहीं तुमने किसी को मारा।"
+      }
+    }
+  ],
+  "payoffs": [
+    {
+      "id": "po_hearth_fire",
+      "stage": "hearth_fire",
+      "speaker": "npc_x_potter_mother",
+      "name": {
+        "key": "m.side_w_first_furrow.po.po_hearth_fire.name",
+        "en": "The potter's old mother",
+        "hi": "कुम्हार की बूढ़ी माँ"
+      },
+      "text": {
+        "key": "m.side_w_first_furrow.po.po_hearth_fire",
+        "en": "You brought my fire out in a pot. Look, it is the same one.",
+        "hi": "तुम मेरी आग घड़े में ले गए थे। देखो, यह वही है।"
+      },
+      "effects": [
+        {
+          "do": "give_item",
+          "item": "item_clay_lamp",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "po_hearth_lie",
+      "stage": "hearth_lie",
+      "speaker": "npc_x_potter_mother",
+      "name": {
+        "key": "m.side_w_first_furrow.po.po_hearth_lie.name",
+        "en": "The potter's old mother",
+        "hi": "कुम्हार की बूढ़ी माँ"
+      },
+      "text": {
+        "key": "m.side_w_first_furrow.po.po_hearth_lie",
+        "en": "You said you would watch it every night. I believed you until the first frost.",
+        "hi": "तुमने कहा था हर रात रखवाली करोगे। पहली ठंड तक मैंने तुम पर भरोसा किया।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_again",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_again.1",
+            "en": "You came. She said you would. She said it every day until we stopped listening.",
+            "hi": "तुम आ गए। माँ कहती थी तुम आओगे। रोज़ कहती थी, जब तक हमने सुनना बंद नहीं कर दिया।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_again.2",
+            "en": "The house still stands.",
+            "hi": "घर अब भी खड़ा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_first_furrow.c_again.3",
+            "en": "The house, yes. Come and see the field.",
+            "hi": "घर, हाँ। चलो, खेत देखो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_new",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_first_furrow.c_new.1",
+            "en": "Another soldier. If you want grain, there is none. If you want land, this is the land.",
+            "hi": "एक और सैनिक। अनाज चाहिए तो नहीं है। भूमि चाहिए तो यही है वह भूमि।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_first_furrow.c_new.2",
+            "en": "I fought on it. I did not know it was a field.",
+            "hi": "मैं इसी पर लड़ा। पता नहीं था कि यह खेत है।"
+          }
+        },
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_first_furrow.c_new.3",
+            "en": "It is a field again when somebody helps me clear it.",
+            "hi": "कोई साफ़ करने में मदद करे तो फिर खेत हो जाएगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_under",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_child",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_first_furrow.c_under.1",
+            "en": "Father! There is a man under here.",
+            "hi": "पिताजी! यहाँ नीचे एक आदमी है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_first_furrow.c_under.2",
+            "en": "No banner. No armour left. I cannot tell whose he was.",
+            "hi": "कोई ध्वज नहीं। कवच भी नहीं बचा। पता नहीं किसका था।"
+          }
+        },
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_under.3",
+            "en": "He was in my field. So he is mine. Bring him.",
+            "hi": "मेरे खेत में था। तो मेरा है। ले आओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rites",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_rites.1",
+            "en": "I do not know your name. Agni knows it. Go home.",
+            "hi": "मुझे तुम्हारा नाम नहीं पता। अग्नि को पता है। घर जाओ।"
+          },
+          "anim": "pray"
+        },
+        {
+          "speaker": "npc_x_potter_child",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_first_furrow.c_rites.2",
+            "en": "Is he the last one?",
+            "hi": "क्या यह आख़िरी है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_first_furrow.c_rites.3",
+            "en": "No. But he is not under the plough any more.",
+            "hi": "नहीं। पर अब वह हल के नीचे नहीं है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_mare",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_rider",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_mare.1",
+            "en": "A driver told me she could pull a plough. We came to see if he lied.",
+            "hi": "एक सारथी ने कहा था, यह हल खींच लेगी। देखने आए हैं कि झूठ तो नहीं बोला।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_first_furrow.c_mare.2",
+            "en": "A war mare, in front of a plough!",
+            "hi": "युद्ध की घोड़ी, हल के आगे!"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_rider",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_mare.3",
+            "en": "She does not know the difference. She only wants someone to walk beside.",
+            "hi": "उसे फ़र्क़ नहीं पता। उसे बस कोई साथ चलने वाला चाहिए।"
+          }
+        }
+      ],
+      "max_distance_m": 250
+    },
+    {
+      "id": "c_wrestler",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_enemy_wrestler",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_first_furrow.c_wrestler.1",
+            "en": "You look at my feet again! Yes, it is me. Move over, take the other side.",
+            "hi": "फिर मेरे पैर देख रहे हो! हाँ, मैं ही हूँ। खिसको, दूसरी ओर पकड़ो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_wrestler.2",
+            "en": "You have your own field.",
+            "hi": "तुम्हारा अपना खेत है।"
+          }
+        },
+        {
+          "speaker": "npc_x_enemy_wrestler",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_wrestler.3",
+            "en": "Mine is done. This one needs two bad wrestlers.",
+            "hi": "मेरा हो गया। इसे दो बुरे पहलवान चाहिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_shoulders",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_first_furrow.c_shoulders.1",
+            "en": "The left ox died on the road. The right one will not pull alone.",
+            "hi": "बायाँ बैल रास्ते में मर गया। दायाँ अकेला नहीं खींचता।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_shoulders.2",
+            "en": "Then give me the left side.",
+            "hi": "तो बाईं ओर मुझे दो।"
+          }
+        },
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_first_furrow.c_shoulders.3",
+            "en": "You pull worse than the ox. But you complain less.",
+            "hi": "तुम बैल से बुरा खींचते हो। पर शिकायत कम करते हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sow_son",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_sow_son.1",
+            "en": "Mother sent me. She said, go where that man is digging.",
+            "hi": "माँ ने भेजा है। कहा, जहाँ वह आदमी खोद रहा है वहाँ जाओ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_sow_son.2",
+            "en": "You sow well.",
+            "hi": "तुम अच्छा बोते हो।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_first_furrow.c_sow_son.3",
+            "en": "My brother taught me. Every third step, open the hand.",
+            "hi": "भाई ने सिखाया। हर तीसरे क़दम पर मुट्ठी खोलो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sow_child",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_child",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_first_furrow.c_sow_child.1",
+            "en": "One for the birds, one for the earth, one for us.",
+            "hi": "एक चिड़ियों का, एक धरती का, एक हमारा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_sow_child.2",
+            "en": "Who taught you that?",
+            "hi": "यह किसने सिखाया?"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_child",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_sow_child.3",
+            "en": "Grandmother. She says the earth is hungry from eating soldiers.",
+            "hi": "दादी ने। कहती हैं, सैनिक खा-खाकर भी धरती भूखी है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_iron",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_village_potter",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_first_furrow.c_iron.1",
+            "en": "Seven heads, and more under the hedge. A trader pays two nishka for this.",
+            "hi": "सात नोकें, और मेड़ के नीचे और भी। व्यापारी इसके दो निष्क देता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_child",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_first_furrow.c_iron.2",
+            "en": "What is it for, now?",
+            "hi": "अब यह किस काम का है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "text": {
+            "key": "d.side_w_first_furrow.c_iron.share",
+            "en": "Bring it to a smith. He owes this field a ploughshare.",
+            "hi": "इसे लोहार को दो। उस पर इस खेत का एक फाल उधार है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.furrow.iron",
+              "value": "share"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "bury",
+          "text": {
+            "key": "d.side_w_first_furrow.c_iron.bury",
+            "en": "Dig deep. Nobody should pick it up again.",
+            "hi": "गहरा गाड़ दो। इसे फिर कोई न उठाए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.furrow.iron",
+              "value": "bury"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "sell",
+          "text": {
+            "key": "d.side_w_first_furrow.c_iron.sell",
+            "en": "Two nishka is two nishka. Sell it.",
+            "hi": "दो निष्क दो निष्क होते हैं। बेच दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.furrow.iron",
+              "value": "sell"
+            },
+            {
+              "do": "add_nishka",
+              "amount": 2
+            },
+            {
+              "do": "add_dharma",
+              "amount": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_hearth_fire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_fire.1",
+            "en": "Sit. No, not there, that is where my son sits. There. That place is new.",
+            "hi": "बैठो। नहीं, वहाँ नहीं, वहाँ मेरा बेटा बैठता है। उधर। वह जगह नई है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_fire.2",
+            "en": "For whom?",
+            "hi": "किसके लिए?"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_fire.3",
+            "en": "For whoever ploughs. Eat, fool.",
+            "hi": "जो हल चलाए, उसके लिए। खाओ, पगले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hearth_lie",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_lie.1",
+            "en": "Cold stones. I put my hand on them every morning, to be sure.",
+            "hi": "ठंडे पत्थर। रोज़ सुबह हाथ रखकर देखती हूँ, पक्का करने को।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_lie.2",
+            "en": "I am sorry, grandmother.",
+            "hi": "क्षमा कीजिए, दादी।"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_lie.3",
+            "en": "I know. Take that flint. You light it. Then you sit until it stays.",
+            "hi": "जानती हूँ। वह चकमक लो। तुम जलाओ। और टिकने तक बैठो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hearth_new",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_new.1",
+            "en": "You smell of earth, not of iron. Come in, then.",
+            "hi": "तुमसे मिट्टी की गंध आती है, लोहे की नहीं। तो आओ भीतर।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_new.2",
+            "en": "I have nothing to bring to your fire.",
+            "hi": "आपकी आग के लिए मेरे पास कुछ नहीं है।"
+          }
+        },
+        {
+          "speaker": "npc_x_potter_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_first_furrow.c_hearth_new.3",
+            "en": "You brought a furrow. Sit.",
+            "hi": "तुम एक हराई लाए हो। बैठो।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ploughshare",
+      "text": {
+        "key": "m.side_w_first_furrow.medal.ploughshare",
+        "en": "Turn the iron of the war into a plough.",
+        "hi": "युद्ध के लोहे से हल का फाल बनवाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.furrow.iron",
+        "equals": "share"
+      }
+    },
+    {
+      "id": "clean_field",
+      "text": {
+        "key": "m.side_w_first_furrow.medal.clean_field",
+        "en": "Pick up all seven pieces of iron.",
+        "hi": "लोहे के सातों टुकड़े उठाओ।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "iron_picked",
+        "value": 7
+      }
+    },
+    {
+      "id": "old_friend",
+      "text": {
+        "key": "m.side_w_first_furrow.medal.old_friend",
+        "en": "Plough with someone you once helped.",
+        "hi": "उसके साथ हल चलाओ जिसकी कभी मदद की थी।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.mare.end",
+            "equals": "stayed"
+          },
+          {
+            "type": "flag",
+            "flag": "act.river.friend",
+            "equals": "alive"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 140,
+    "skill_xp": {
+      "bala": 20
+    },
+    "grain_measures": 2
+  },
+  "outcomes": [
+    {
+      "id": "ploughshare",
+      "when": {
+        "type": "flag",
+        "flag": "wan.furrow.iron",
+        "equals": "share"
+      },
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "city": 2
+        },
+        "flags": {
+          "side_w_first_furrow.done": true
+        }
+      }
+    },
+    {
+      "id": "buried",
+      "when": {
+        "type": "flag",
+        "flag": "wan.furrow.iron",
+        "equals": "bury"
+      },
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_w_first_furrow.done": true
+        }
+      }
+    },
+    {
+      "id": "sold",
+      "rewards": {
+        "flags": {
+          "side_w_first_furrow.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Stri Parva and Shanti Parva: after the war the dead are burned with rites, those without kin too; Yudhishthira grieves over the emptied earth."
+    },
+    {
+      "kind": "design",
+      "note": "The potter's family is our invention and comes from side_w_fire_from_the_hearth (chapter 13). Who helps with the plough and who sows depends on side_w_mare_that_stays, side_act_wrestling_by_the_river and side_w_two_bowls. A horse before a plough is rare in the texts; it is a kindness here, not a custom."
+    }
+  ]
+}
