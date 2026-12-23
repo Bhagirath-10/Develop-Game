@@ -179,6 +179,7 @@ class Game {
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
         exists: (id) => { const n = this.npcs.get(id); return !!n && !n.gone; },
         despawn: (id) => this.despawnNpc(id),
+        bodyThere: (id) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded; },      // (a scene waits for the bodies of its speakers)
         perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
         retire: (id) => this.leavers.retire(id),          // an ended mission's people walk off out of sight (comings.js)
       },
@@ -1117,11 +1118,21 @@ class Game {
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
     this.cine.who = { speaker, listener, e };
   }
+  // where the face of one in a scene really is: by the head bone, so one who sits, kneels, lies or stands on a chariot is
+  // looked at, not the air above him; it glides after him, so the camera does not nod with every gesture
+  face(x) {
+    const at = x === 'hero' ? this.heroHead() : this.headOf(x), rig = x === 'hero' ? this.c.hero.rig : x.animalObj ? null : x.rig, b = rig && rig.bones && rig.bones['DEF-spine.006'], o = x === 'hero' ? this : x;
+    if (!b) return at;
+    const p = b.getWorldPosition(V()).add(V(0, 0.09, 0)); if (p.distanceTo(at) > 2.2) return at;
+    if (flat(p).distanceTo(flat(at)) < 0.35) { p.x = at.x; p.z = at.z; }
+    const was = o.faceAt, now = performance.now(), k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
+    const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now }; return q.clone();
+  }
   // the camera of a cutscene line: over the listener's shoulder at the speaker; wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
     const { speaker, listener, e } = w;
-    const pos = (x) => (x === 'hero' ? this.heroHead() : x ? this.headOf(x) : null);
+    const pos = (x) => (x ? this.face(x) : null);
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
       if (e.speaker === 'narrator' && e.key !== 'd.ch01.test.10') return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, -1.5), look: bird.clone().add(V(0, -2.2, 0)) };
@@ -1137,7 +1148,8 @@ class Game {
     const S = pos(speaker), L = pos(listener);
     if (S && L) {
       const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
-      return { pos: L.clone().addScaledVector(d, -0.95).addScaledVector(right, 0.55).add(V(0, 0.12, 0)), look: S.clone().add(V(0, -0.08, 0)) };
+      const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));       // he sits at the listener's feet: further out and higher, past the shoulder and the shield
+      return { pos: L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, 0.55 + 0.3 * low).add(V(0, 0.12 + 0.25 * low, 0)), look: S.clone().add(V(0, -0.08, 0)) };
     }
     if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S };
     return null;
@@ -1179,7 +1191,7 @@ class Game {
     const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
-    if (this.passResult && !this.passShown && !this.runner.dialogue.current) {
+    if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
       const end = this.campaign && this.campaign.takeEnding();
       if (end && this.onEnding) { this.passShown = true; this.endingRunning = true; this.onEnding(end); return; }
@@ -1489,6 +1501,7 @@ class Game {
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
+    const put = [];          // the plates of this frame: two people close together do not cover each other's name, the later one goes above
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
@@ -1497,9 +1510,13 @@ class Game {
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
-      if (el.innerHTML !== html) el.innerHTML = html;
+      if (el.innerHTML !== html) { el.innerHTML = html; n.tagW = 0; }
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
-      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      const x = (p.x * 0.5 + 0.5) * w; let y = (-p.y * 0.5 + 0.5) * h; n.tagW = n.tagW || el.offsetWidth; n.tagH = n.tagH || el.offsetHeight || 18;
+      for (let k = 0; k < 4; k++) { const o = put.find((q) => Math.abs(q.x - x) < (q.w + n.tagW) / 2 && Math.abs(q.y - y) < n.tagH + 1); if (!o) break; y = o.y - n.tagH - 2; }
+      if (inTopBand(y)) { el.style.display = 'none'; continue; }       // pushed up into the line of what to do
+      put.push({ x, y, w: n.tagW });
+      el.style.left = `${x}px`; el.style.top = `${y}px`;
     }
   }
 

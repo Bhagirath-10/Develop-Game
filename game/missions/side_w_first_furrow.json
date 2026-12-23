@@ -87,7 +87,7 @@
         {
           "do": "spawn_prop",
           "id": "plough",
-          "model": "plough_logs",
+          "model": "plough_wood",
           "location": "loc_kshetra_grama"
         },
         {
@@ -644,7 +644,7 @@
         {
           "do": "spawn_prop",
           "id": "stones",
-          "model": "stone_pile",
+          "model": "hearth_stones_x4",
           "location": "loc_kshetra_grain_bin"
         },
         {

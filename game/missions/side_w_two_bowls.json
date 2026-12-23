@@ -78,6 +78,12 @@
           "location": "loc_kshetra_river_path"
         },
         {
+          "do": "spawn_prop",
+          "id": "pots",
+          "model": "rice_pot_x2",
+          "location": "loc_mothers_basket"
+        },
+        {
           "do": "set_flag",
           "flag": "wan.bowls.end",
           "value": ""
@@ -234,6 +240,12 @@
           "task": "sit"
         },
         {
+          "do": "spawn_prop",
+          "id": "hut",
+          "model": "reed_hut",
+          "location": "loc_reed_hut_back"
+        },
+        {
           "do": "spawn_npc",
           "id": "son",
           "npc": "npc_x_young_deserter",
@@ -299,6 +311,12 @@
       "id": "hut_strange",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "hut",
+          "model": "reed_hut",
+          "location": "loc_reed_hut_back"
+        },
         {
           "do": "spawn_npc",
           "id": "son",

@@ -80,6 +80,12 @@
       "id": "hut",
       "on_enter": [
         {
+          "do": "spawn_prop",
+          "id": "huts",
+          "model": "leaf_hut_x2",
+          "location": "loc_dvaita_huts"
+        },
+        {
           "do": "spawn_npc",
           "id": "hunter",
           "npc": "npc_x_old_hunter",
@@ -375,6 +381,18 @@
           "do": "spawn_prop",
           "id": "nets",
           "model": "hunting_nets_x3",
+          "location": "loc_beaters_camp"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "tent",
+          "model": "hunters_tent",
+          "location": "loc_beaters_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "camp",
+          "model": "camp_fire",
           "location": "loc_beaters_camp"
         },
         {
