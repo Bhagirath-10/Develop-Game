@@ -91,7 +91,7 @@ export class Radar {
       const open = land && !this.o.world.tileAt(me.x, me.y) && !this.o.world.tileAt(tg.x, tg.y);      // both on the open land: straight over it
       const people = this.game() && this.game().sys && this.game().sys.ways, feel = people && people.planner.tiles && people.planner.tiles.open;
       if (feel && (!this.felt || this.felt.open !== feel)) this.felt = new TileWays(this.nav, feel, people.planner.tiles.wall);
-      P.far = !!(lr || open);
+      P.far = !!(lr || open || (land && Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2));          // (no road helps: straight over the land and through the streets; the town's planner alone looks 1.3 km far and said "No road")
       if (P.far) { this.job = this.overLand(lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }], { x: me.x, y: me.y }, feel ? this.felt : null); this.jobT = now; } else {       // (through the gates and streets of the places on the way: nav_land.js)
         // (as the people go, ways_tile.js: out of a yard, a lane or a house whose cells are shut the way is felt; the plan
         // alone failed there and the line was drawn straight through the houses)
@@ -109,7 +109,7 @@ export class Radar {
   }
   // a far way: by the land's roads, and what of it lies on built tiles through their streets (the road's line ran through the
   // houses of a town until he was 1.2 km from the goal)
-  *overLand(line, me, tiles) { const p = yield* this.landNav.plan(line, me); return p && tiles ? yield* overTiles(this.o.world, tiles, p) : p; }
+  *overLand(line, me, tiles) { const p = yield* this.landNav.plan(line, me), o = {}; if (!p || !tiles) return p; const q = yield* overTiles(this.o.world, tiles, p, o); return o.shut ? null : q; }          // (shut in where he stands: no road)
   // the search goes on for so many ms.  It always ends: with a way, or (none found, or MOST_MS of work without the grids) with none
   search(ms, me = this.heroKm(), tg = this.target) {
     if (!this.job || !tg) return; const t0 = performance.now(), S = this.nav.stats, b0 = S.buildMs; if (this.jobOf !== this.job) { this.jobOf = this.job; this.jobMs = 0; }
