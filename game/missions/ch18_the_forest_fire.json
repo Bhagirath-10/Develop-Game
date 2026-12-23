@@ -207,6 +207,16 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "idle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kunti",
+          "task": "idle"
+        },
+        {
           "do": "fade_out",
           "seconds": 1.5
         },

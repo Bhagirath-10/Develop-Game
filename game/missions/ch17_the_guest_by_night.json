@@ -249,6 +249,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "vidura",
+          "task": "idle"
+        },
+        {
           "do": "spawn_npc",
           "id": "obj_door_keeper",
           "npc": "npc_x_queen_doorkeeper",

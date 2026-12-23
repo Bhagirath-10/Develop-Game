@@ -425,18 +425,6 @@
           "location": "loc_vrikasthala_pavilions"
         },
         {
-          "do": "spawn_npc",
-          "id": "dridha2",
-          "npc": "npc_o_dridha",
-          "model": "captain",
-          "location": "loc_vrikasthala"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "dridha2",
-          "task": "follow_player"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_headman"
         },

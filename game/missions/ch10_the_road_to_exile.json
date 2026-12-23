@@ -283,7 +283,6 @@
         {"do": "set_time", "hour": 18},
         {"do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_great_banyan_kuru"},
         {"do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "builder", "location": "loc_great_banyan_kuru"},
-        {"do": "spawn_npc", "id": "kshema_b", "npc": "npc_o_kshema", "model": "traveller", "location": "loc_great_banyan_kuru"},
         {"do": "spawn_npc", "id": "followers", "npc": "npc_a_brahmin_student", "model": "pilgrims_following", "location": "loc_great_banyan_kuru"}
       ],
       "objectives": [
@@ -328,7 +327,7 @@
           },
           "location": "loc_pramana_banyan",
           "radius_m": 20,
-          "params": { "with": ["kshema_b", "vishvaka", "followers"], "cut_to_m": 150 }
+          "params": { "with": ["kshema", "vishvaka", "followers"], "cut_to_m": 150 }
         },
         {
           "id": "watch_first_night",
