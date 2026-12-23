@@ -185,7 +185,7 @@ const SKIN = async (list) => {
     const TY = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
     const acc = (i) => { const c = j.accessors[i], v = j.bufferViews[c.bufferView], T = TY[c.componentType], k = N[c.type], st = (v.byteStride || k * T.BYTES_PER_ELEMENT), o = base + (v.byteOffset || 0) + (c.byteOffset || 0), A = new Float64Array(c.count * k), d = c.normalized ? 2 ** (8 * T.BYTES_PER_ELEMENT) - 1 : 1;
       for (let q = 0; q < c.count; q++) { const w = new T(buf.slice(o + q * st, o + q * st + k * T.BYTES_PER_ELEMENT)); for (let e = 0; e < k; e++) A[q * k + e] = w[e] / d; } return A; };
-    let body = null; const sash = [], skin = [];
+    r.blouse = j.materials.some((m) => /^Choli/.test(m.name)); let body = null; const sash = [], skin = [];
     for (const nd of j.nodes) { if (nd.mesh === undefined || nd.skin === undefined) continue; for (const p of j.meshes[nd.mesh].primitives) { const m = j.materials[p.material] || {}; if (/^Human\.body/.test(m.name)) body = { p, m, joints: j.skins[nd.skin].joints.map((q) => j.nodes[q].name) }; else if (/^Sash/.test(m.name)) sash.push(acc(p.attributes.POSITION)); } }
     if (!body || !body.m.pbrMetallicRoughness.baseColorTexture) { r.noSkin = true; continue; }
     const A = body.p.attributes, P = acc(A.POSITION), W = acc(A.WEIGHTS_0), J = acc(A.JOINTS_0), U = acc(A.TEXCOORD_0);
@@ -236,6 +236,8 @@ if (PARTS.includes('page')) {
   check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
   report.skins = skins; const jump = (v, a) => !v || Math.abs(Math.log(v)) > a;
   check('one skin from the shoulder to the hand and from the chest to the face', skins.length === rows.length && skins.every((x) => !x.none && !x.noSkin && !jump(x.elbow, 0.12) && !jump(x.wrist, 0.2) && !jump(x.neck, 0.15) && !jump(x.chin, 0.3)), skins.filter((x) => x.none || x.noSkin || jump(x.elbow, 0.12) || jump(x.wrist, 0.2) || jump(x.neck, 0.15) || jump(x.chin, 0.3)));
+  const left = (id) => (manifest.characters.find((c) => c.id === id) || {}).skin_left_out || 0, bl = skins.filter((x) => x.blouse);
+  check(`no skin comes through a blouse: what it covers is left out of the body (${bl.length} blouses)`, bl.every((x) => left(x.who) > 300), bl.filter((x) => left(x.who) <= 300).map((x) => [x.who, left(x.who)]));
   check('the cloth round the waist lies on the skin all round (its upper edge within 19 mm of the nearest corner of the skin; it was 21 to 34)', skins.filter((x) => x.waist !== undefined).length > skins.length * 0.8 && skins.every((x) => !(x.waist > 19)), { over: skins.filter((x) => x.waist > 19).map((x) => [x.who, x.waist]), none: skins.filter((x) => x.waist === undefined).map((x) => x.who) });
   if (k === 1) {
     // a market crowd, a guard of eight
