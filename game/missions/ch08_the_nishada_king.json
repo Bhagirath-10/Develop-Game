@@ -132,7 +132,7 @@
       ],
       "objectives": [
         { "id": "watch_hunters", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_nishada_king.o.hunters", "en": "Arrows from the dark.", "hi": "अँधेरे से बाण।" }, "show_blip": false, "params": { "conversation": "c_ekalavya" } },
-        { "id": "choose_plan", "type": "choose", "hud": { "key": "m.ch08_the_nishada_king.o.plan", "en": "Ekalavya asks how you want to go in.", "hi": "एकलव्य पूछते हैं कि तुम भीतर कैसे जाना चाहते हो।" }, "target": "npc_ekalavya", "params": { "conversation": "c_plan" } }
+        { "id": "choose_plan", "type": "choose", "hud": { "key": "m.ch08_the_nishada_king.o.plan", "en": "Go to Ekalavya at his fire and plan the way in.", "hi": "एकलव्य की आग के पास जाकर योजना बनाओ।" }, "target": "npc_ekalavya", "location": "loc_nishada_fire", "params": { "conversation": "c_plan" } }
       ],
       "next": [
         { "if": { "type": "flag", "flag": "ch08.south_plan", "equals": "quiet" }, "goto": "quiet_way" },
@@ -264,7 +264,7 @@
         { "do": "spawn_prop", "id": "obj_pearl_cart_found", "model": "ox_cart_chests_covered", "location": "loc_robber_fort" }
       ],
       "objectives": [
-        { "id": "judge_chief", "type": "choose", "hud": { "key": "m.ch08_the_nishada_king.o.judge", "en": "The robber chief kneels in the dust. Whose justice will he get?", "hi": "लुटेरों का सरदार धूल में घुटनों पर है। उसे किसका न्याय मिलेगा?" }, "target": "npc_x_robber_chief", "params": { "conversation": "c_chief" } }
+        { "id": "judge_chief", "type": "choose", "hud": { "key": "m.ch08_the_nishada_king.o.judge", "en": "The robber chief kneels in the dust. Whose justice will he get?", "hi": "लुटेरों का सरदार धूल में घुटनों पर है। उसे किसका न्याय मिलेगा?" }, "target": "npc_x_robber_chief", "location": "loc_robber_fort", "params": { "conversation": "c_chief" } }
       ],
       "next": "the_contest"
     },

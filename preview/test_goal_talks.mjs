@@ -28,7 +28,7 @@ function world(def) {
   const fail = W.runner.failMission.bind(W.runner); W.runner.failMission = () => {}; W.fail = () => fail('t', 't', false);          // (who has to be led stands still here: no goal fails by that)
   // who follows him or rides with him is with him; the page's rule for a talk left far behind (systems.js dropFarTalk)
   // by the end of a stage whoever walks somewhere is there, and whoever was led or followed stands at the end of that way
-  W.settle = (st) => { for (const e of W.runner.ctx.cleanup) { const n = W.npcs.get(e.entityId), a = e.lastTaskAction, p = a && a.task === 'walk_to' && place(a.location); if (n && p) n.pos = { ...p }; } for (const o of st.objectives) if (/^(escort|follow)$/.test(o.type) && !o.optional && o.location) for (const n of W.npcs.values()) if (n.localId === o.target || n.npcId === o.target) n.pos = { ...place(o.location) }; };
+  W.settle = (st) => { for (const e of W.runner.ctx.cleanup) { const n = W.npcs.get(e.entityId), a = e.lastTaskAction, p = a && a.task === 'walk_to' && place(a.location); if (n && p) n.pos = { ...p }; } for (const o of st.objectives) if (!o.optional && o.location && place(o.location)) for (const id of [(o.params || {}).passenger].flat()) for (const n of W.npcs.values()) if (id && (n.localId === id || n.npcId === id)) n.pos = { ...place(o.location) }; for (const o of st.objectives) if (/^(escort|follow)$/.test(o.type) && !o.optional && o.location) for (const n of W.npcs.values()) if (n.localId === o.target || n.npcId === o.target) n.pos = { ...place(o.location) }; };
   W.led = new Set();
   W.tick = (s) => { for (let t = 0; t < s - 1e-9; t += DT) { const rides = new Set(); for (const o of W.runner.tracker.active) if (o.state === 'active') for (const p of [(o.def.params || {}).passenger].flat()) rides.add(p); for (const n of W.npcs.values()) if (n.task === 'follow_player' || rides.has(n.localId) || rides.has(n.npcId) || W.led.has(n.id)) n.pos = { x: W.hero.x + 0.002, y: W.hero.y }; const D = W.runner.dialogue, c = D.cur; W.runner.tick(DT); let far = false; if (c && D.cur === c && D.paused && c.conv.kind === 'scripted') { const l = c.conv.lines[Math.min(D.line, c.conv.lines.length - 1)], d = l && c.ctx.playerDistanceTo(l.speaker); far = d != null && d > 150; } W.farT = far ? (W.farT || 0) + DT : 0; if (W.farT > 6) { W.farT = 0; W.bus.emit('SkipConversation', {}); } } };
   return W;
@@ -44,7 +44,7 @@ function enter(m, st) {
   const W = world(def), R = W.runner; W.hero = { ...(place((m.trigger || {}).location) || place((m.giver || {}).location) || { x: 0, y: 0 }) }; R.start(m.id); if (way.length === 1) return { W, R };
   let prev = def.stages.find((s) => s.id === m.start_stage); const D = R.dialogue;
   for (const id of way.slice(1)) {
-    R.tracker.stop(); D.stopAll(); R.queue.start(prev.on_exit, R.ctx); W.settle(prev); for (const o of [...prev.objectives].reverse()) { const p = !o.optional && o.location && place(o.location); if (p) { W.hero = { ...p }; break; } }
+    R.tracker.stop(); D.stopAll(); R.queue.start(prev.on_exit, R.ctx); W.settle(prev); for (const o of [...prev.objectives].reverse()) { const as = (o.params || {}).switch_to, who = as && [...W.npcs.values()].find((n) => n.npcId === 'npc_' + as || n.npcId === 'npc_o_' + as.replace(/^p_/, '')), p = (who && who.pos) || (!o.optional && o.location && place(o.location)); if (p) { W.hero = { ...p }; break; } }
     prev = def.stages.find((s) => s.id === id); for (const n of W.npcs.values()) if (n.task === 'follow_player') n.pos = { ...W.hero }; W.said.length = 0; W.starts = 0; R.enterStage(id);
   }
   return { W, R };
@@ -111,14 +111,53 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const look = () => { W.tick(0.3); const [k, b] = [...B][0] || []; seen.push(`${k}${b && b.follow ? '@' + (b.follow === one.id ? 'one' : b.follow === two.id ? 'two' : b.follow) : ''}/${B.size}`); };
   look(); W.hero = { ...G }; look(); W.bus.emit('TalkedTo', { entityId: one.id, npcId: one.npcId }); look(); W.bus.emit('TalkedTo', { entityId: two.id, npcId: two.npcId }); look();
   const want = 'obj:go/2 obj:ask@one/2 obj:ask@two/2 obj:on/1'; say('the marker goes to the one to talk to, then to the next', seen.join(' ') === want, seen.join(' '));
-  // whoever is met at the end of a way stands there: the cut of the road does not jump over him
-  const past = []; let n = 0;
-  for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')); for (const st of m.stages) st.objectives.forEach((o, i) => {
-    if (o.type !== 'talk_to' || o.optional || o.location || !st.objectives.some((x) => x.location && (x.params || {}).cut_to_m)) return; const before = st.objectives.slice(0, i).reverse().find((x) => x.location && !x.optional); if (!before || !(before.params || {}).cut_to_m) return;
-    const S = enter(m, st); if (!S) return; const E = S.R.ctx.cleanup.filter((e) => S.R.ctx.matches(o.target, e.entityId, e.npcId, null)).map((e) => S.W.npcs.get(e.entityId)).filter(Boolean), P = place(before.location), rides = JSON.stringify((before.params || {}).passenger || '');
-    if (!E.length || E.some((e) => e.task === 'follow_player' || before.target === e.npcId || rides.includes(`"${e.localId}"`))) return; n++; const d = Math.min(...E.map((e) => metres(e.pos, P))); if (d > 120) past.push(`${m.id}/${st.id}/${o.id} ${Math.round(d)} m`);
-  }); }
-  say('nobody he has to talk to at the end of a cut road was left behind on it', !past.length && n > 0, past.length ? past : { n });
+  // in every mission: whom a goal waits for (to talk, to hear, to answer, to bring something) stands within 80 m of where the goal
+  // before ended (or walks from there, or is with the player), else the goal names the place he is at; and no goal lies where
+  // the mission's own rule about the distance ends it
+  const FAR = 80, lost = [], fails = []; let n = 0, k = 0;
+  const seek = (m) => { for (const st of m.stages) {
+    const goes = (o) => !o.optional && /^npc_/.test(o.target || '') && (o.type === 'talk_to' || (/^(watch_cutscene|choose)$/.test(o.type) && (o.params || {}).at == null && !(o.params || {}).during) || (o.type === 'deliver' && !o.location && !(o.params || {}).deliver_to));
+    const tie = [...(st.fail || []), ...(m.global_fail || [])].map((x) => x.when).filter((w) => w && w.type === 'distance_greater' && !w.entity && w.location && place(w.location)); const near = (o) => o.type === 'escort' || (o.type === 'follow' && !['catch', 'chase', 'catch_m'].some((k) => (o.params || {})[k])) ? Math.min(...['max_distance_m', 'leash_m', 'max_gap_m', 'keep_within_m', 'max_m', 'lose_distance_m'].map((k) => (o.params || {})[k] || Infinity)) : Infinity;
+    if (!st.objectives.some(goes) && !tie.length) continue; const S = enter(m, st); if (!S) continue;
+    const C = S.R.ctx, of = (id) => C.cleanup.filter((e) => C.matches(id, e.entityId, e.npcId, null)), pos = (e) => (S.W.npcs.get(e.entityId) || {}).pos; let here = { ...S.W.hero };
+    const isIn = (e, L) => L.flat().some((t) => t && C.matches(t, e.entityId, e.npcId, null)), along = (e) => (S.W.npcs.get(e.entityId) || {}).task === 'follow_player' || st.objectives.some((q) => { const P = q.params || {}; return isIn(e, [P.passenger, P.chain, q.type === 'escort' ? q.target : null]); });
+    const walked = (e) => { const a = (st.on_enter || []).filter((x) => x.do === 'set_npc_task' && (x.id === e.localId || x.id === e.npcId)).pop(); return a && a.task === 'walk_to' && place(a.location); };
+    for (const o of st.objectives) {
+      if (o.optional) continue; let to = o.location && place(o.location); if (JSON.stringify(st.on_enter || '').includes('teleport') || st.objectives.some((q) => (q.params || {}).switch_to)) break;          // (he is put somewhere: not known here)
+      if (goes(o)) { const E = of(o.target).filter(pos); if (E.length) { n++; if (!E.some(along)) { const ways = E.map((e) => { const w = walked(e); return { d: Math.min(metres(pos(e), here), w ? metres(w, here) : 1e9), at: w || pos(e) }; }), b = ways.reduce((x, y) => (y.d < x.d ? y : x)); if (b.d > FAR && !(to && metres(b.at, to) <= FAR)) lost.push(`${m.id}/${st.id}/${o.id} ${Math.round(b.d)} m`); to = b.at; } } }
+      // (one he must stay by is lost when a goal before that one takes him too far from him)
+      for (const q of st.objectives.slice(st.objectives.indexOf(o) + 1)) if (to && !q.optional && !(q.params || {}).after && near(q) < Infinity) { const E = of(q.target).filter(pos); if (!E.length || E.some((e) => S.W.npcs.get(e.entityId).task === 'follow_player')) continue; k++; const d = Math.min(...E.map((e) => metres(pos(e), to))); if (d > near(q)) fails.push(`${m.id}/${st.id}/${o.id} ${Math.round(d)} m from ${q.target} (${near(q)})`); }
+      if (!to) continue; for (const w of tie) { k++; const d = metres(place(w.location), to); if (d > w.meters) fails.push(`${m.id}/${st.id}/${o.id} ${Math.round(d)} m from ${w.location} (${w.meters})`); }
+      here = { ...to };
+    }
+  } };
+  for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) seek(JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')));
+  say('who is to be talked to is near, or the goal names his place', !lost.length && n > 100, lost.length ? lost : { n });
+  say('no goal lies so far off that going there fails the mission', !fails.length && k > 0, fails.length ? fails : { k });
+  {
+  // (and it sees one: a man who must be talked to 600 m from the one he may not leave, a place 5 km off with a rule of 300 m)
+  const had = lost.length + fails.length, G = 'loc_hastinapura_west_gate', B = 'loc_kshetra_grama', A = 'loc_hastinapura_palace_gate', talk = { id: 't', type: 'talk_to', target: 'npc_o_kshema', hud: 'x' }, made = (stage, more) => ({ id: 'made', chapter: 1, trigger: { location: A }, start_stage: 'a', dialogue: [], stages: [{ id: 'a', next: 'pass', ...stage }], ...more });
+  seek(made({ on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: G }, { do: 'spawn_npc', id: 'v', npc: 'npc_vidura', location: A }], objectives: [{ ...talk, location: G }, { id: 'e', type: 'escort', target: 'npc_vidura', location: A, hud: 'x', params: { max_gap_m: 30 } }] })); const one = fails.length + lost.length - had;
+  seek(made({ objectives: [{ id: 'g', type: 'go_to', location: B, hud: 'x' }] }, { global_fail: [{ id: 'far', when: { type: 'distance_greater', location: A, meters: 300 } }] })); const two = fails.length + lost.length - had;
+  seek(made({ on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: G }], objectives: [talk] })); say('and such goals are found', one === 1 && two === 2 && fails.length + lost.length - had === 3, [one, two, fails.length + lost.length - had]);
+  }
+}
+// one whom he walks away from in the middle of a talk: the marker of the goal is at him until he is heard again
+{
+  const at = 'loc_hastinapura_west_gate', goal = 'loc_hastinapura_palace_gate', P = place(at), line = (speaker) => ({ speaker, text: { en: 'One two three four five six seven eight nine ten.', hi: 'एक दो तीन चार पाँच छह सात आठ नौ दस।' } });
+  const run = (speaker, walk, { task = null, type = 'go_to', gone = false, more = {} } = {}) => {
+    const W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [{ id: 'c', kind: 'scripted', max_distance_m: 25, lines: [line(speaker), line(speaker), line(speaker)] }],
+      stages: [{ id: 'a', on_enter: [...(gone ? [] : [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: at, ...(task ? { task } : {}) }]), { do: 'play_dialogue', conversation: 'c' }], objectives: [{ id: 'g', type, location: goal, radius_m: 8, hud: 'x', ...more }], next: 'pass' }] });
+    const blips = new Map(), hub = W.runner.hub; hub.hud = new Proxy({ blips, setBlip: (i, b) => blips.set(i, b), clearBlip: (i) => blips.delete(i) }, { get: (t, k) => t[k] || none }); W.hero = { x: P.x, y: P.y }; W.runner.start('made'); const seen = [];
+    for (const [m, secs] of walk) { W.hero = { x: P.x, y: P.y + m / 1000 }; for (let t = 0; t < secs; t += DT) { const n = [...W.npcs.values()][0]; if (n && task) n.pos = { ...P }; W.runner.tick(DT); const b = blips.get('obj:g'), w = b ? (b.follow ? 'him' : b.location === goal ? 'goal' : '?') : 'none'; if (seen[seen.length - 1] !== w) seen.push(w); } }
+    return seen.join(' ');
+  };
+  const K = 'npc_o_kshema', R = {
+    'he walks off and comes back': [run(K, [[2, 1], [40, 4], [10, 3]]), 'goal him goal'], 'a step over the edge for a moment changes nothing': [run(K, [[2, 1], [26, 0.6], [20, 1]]), 'goal'],
+    'to and fro over the edge: one change': [run(K, [[2, 1], [27, 2], [24, 0.3], [26, 0.3], [24, 0.3], [26, 0.3], [24, 0.3], [27, 1.5]]), 'goal him'], 'his own words and the storyteller': [run('hero', [[2, 1], [60, 4]]) + '/' + run('narrator', [[2, 1], [60, 4]]) + '/' + run('p_sainik', [[2, 1], [60, 4]]), 'goal/goal/goal'],
+    'nobody there': [run(K, [[2, 1], [60, 4]], { gone: true }), 'goal'], 'one who comes after him': [run(K, [[2, 1], [60, 4]], { task: 'follow_player' }), 'goal'], 'a race, one to follow, a fight and a goal against the time keep their marks': [['race', 'follow', 'defeat'].map((type) => run(K, [[2, 1], [60, 4]], { type })).join() + run(K, [[2, 1], [60, 4]], { more: { time_limit_s: 90 } }), 'goal,goal,goalgoal'],
+  }, bad = Object.entries(R).filter(([, [is, want]]) => is !== want);
+  say('the marker is at whoever waits to be heard, then at the goal again', !bad.length, bad.length ? bad : Object.keys(R).length);
 }
 if (process.env.LOG) fs.writeFileSync(process.env.LOG, JSON.stringify({ log, kept }, null, 1));
 say('talks kept for the goal', kept.length > 25, { talks, kept: kept.length, missions: new Set(kept.map((k) => k.split('/')[0])).size }); console.log('   ' + kept.join(' '));

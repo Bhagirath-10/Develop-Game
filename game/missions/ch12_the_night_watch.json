@@ -354,6 +354,7 @@
       "id": "procession",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_virata_shmashana" },
         {
           "do": "spawn_prop",
           "id": "obj_bier",

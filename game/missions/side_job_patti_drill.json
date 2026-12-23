@@ -401,6 +401,7 @@
             "hi": "सुकेतु को बताओ।"
           },
           "target": "npc_o_suketu",
+          "location": "loc_drill_drum",
           "params": {
             "conversation": "c_after"
           }

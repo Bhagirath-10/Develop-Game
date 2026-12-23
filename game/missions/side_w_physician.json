@@ -517,9 +517,10 @@
             "hi": "भिषक के पास लौटो।"
           },
           "target": "npc_o_w_physician",
+          "location": "loc_physician_lane",
           "radius_m": 3,
           "params": {
-            "conversation": "c_end"
+            "cut_to_m": 160, "conversation": "c_end"
           }
         }
       ],

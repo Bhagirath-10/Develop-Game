@@ -469,7 +469,8 @@
             "en": "Speak to the headman of Vrikasthala.",
             "hi": "वृकस्थल के मुखिया से बात करो।"
           },
-          "target": "npc_x_vrikasthala_headman"
+          "target": "npc_x_vrikasthala_headman",
+          "location": "loc_vrikasthala"
         },
         {
           "id": "plan",

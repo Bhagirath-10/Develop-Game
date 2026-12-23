@@ -156,6 +156,7 @@
             "hi": "पानी छिड़को, समझाओ, लज्जित करो या कुछ दो। ऐसे आदमी खोजो जो अब भी जाग सकें (4)।"
           },
           "target": "npc_s_padati",
+          "location": "loc_pandava_camp",
           "count": 4,
           "params": {
             "late_after_s": 150,

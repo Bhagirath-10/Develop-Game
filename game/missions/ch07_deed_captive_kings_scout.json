@@ -122,7 +122,11 @@
     {
       "id": "choose_way",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 22 } ],
+      "on_enter": [
+        {"do": "despawn", "id": "shona"},
+        {"do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_magadha_grama"},
+        { "do": "set_time", "hour": 22 }
+      ],
       "objectives": [
         { "id": "back_house", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.back", "en": "Get back to the house in the valley village.", "hi": "घाटी के गाँव वाले घर लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_magadha_grama", "radius_m": 6 },
         { "id": "choose_plan", "type": "choose", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.plan", "en": "Choose how the crew gets in.", "hi": "तय करो कि टोली भीतर कैसे जाएगी।" }, "target": "npc_o_shona", "params": { "conversation": "c_plan" } }

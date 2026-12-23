@@ -260,6 +260,7 @@
             "hi": "भालाधारी को पानी पिलाओ।"
           },
           "target": "npc_x_wounded_spearman",
+          "location": "loc_water_row_far",
           "params": {
             "conversation": "c_spearman"
           }
@@ -512,6 +513,7 @@
             "hi": "बूढ़ी स्त्री के पास लौटो।"
           },
           "target": "npc_x_water_mother",
+          "location": "loc_field_middle",
           "params": {
             "conversation": "c_end"
           }

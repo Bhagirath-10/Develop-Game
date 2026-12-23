@@ -526,6 +526,7 @@
             "hi": "अश्व-पंक्तियों और रसोई-पंक्तियों के सोने वालों को जगाओ (12)।"
           },
           "target": "npc_s_camp_follower",
+          "location": "loc_pandava_cook_lines",
           "count": 12,
           "params": {
             "shake": true,
@@ -1470,7 +1471,7 @@
           }
         },
         {
-          "speaker": "npc_s_ashvapala",
+          "speaker": "npc_s_camp_follower",
           "mood": "afraid",
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_fire.4",

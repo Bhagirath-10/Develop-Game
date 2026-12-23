@@ -160,6 +160,7 @@
             "hi": "अधिकतर साईस भाग गए हैं। गाड़ियों के लिए चालक खोजो (4)।"
           },
           "target": "npc_s_cart_driver",
+          "location": "loc_market_lane",
           "count": 4
         },
         {

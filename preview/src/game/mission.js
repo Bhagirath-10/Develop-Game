@@ -413,7 +413,7 @@ function waitsAtGoal(conv, c) {
   return -1;
 }
 class Objective {
-  constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; }
+  constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; this.heard = new Set(); }
   begin() {
     if (this.ctx.doneObjectives.has(this.def.id)) { this.state = 'done'; return; }
     // what world systems report about this objective (a jolt, a spill, a clean kill): the flag or counter its param names
@@ -455,6 +455,14 @@ class Objective {
     this.state = 'done'; this.ctx.doneObjectives.add(this.def.id);
     for (const p of DONE_FLAGS) this.setFlagParam(p, true);
     this.ctx.hub.bus.emit('ObjectiveCompleted', { missionId: this.ctx.def.id, objectiveId: this.def.id });
+  }
+  // PREVIEW: the person this goal waits for him to go to (the marker is at him: Tracker.toWhom), or null; of several the nearest
+  // he has not talked to, then the nearest: an entity id
+  whom() { return null; }
+  nextOf(target) {
+    const c = this.ctx, all = [...new Set([c.entityIdOf(target), ...c.cleanup.filter((e) => c.matches(target, e.entityId, e.npcId, null)).map((e) => e.entityId)])]
+      .map((id) => ({ id, d: c.isOut(id) ? null : c.playerDistanceTo(id), old: this.heard.has(id) })).filter((x) => x.d !== null);
+    const fresh = all.filter((x) => !x.old), L = fresh.length ? fresh : all; return L.length ? L.reduce((a, b) => (b.d < a.d ? b : a)).id : null;
   }
   get placeId() { const d = this.def; return d.location ?? (d.target && d.target.startsWith('loc_') ? d.target : null); }
   playerNear(id, r) { const d = id ? this.ctx.playerDistanceTo(id) : null; return d !== null && d <= r; }
@@ -499,6 +507,7 @@ class GoTo extends Objective {
   onTick() { if (this.playerNear(this.placeId ?? this.def.target, this.radius(5))) this.met(); }
 }
 class Deliver extends Objective {
+  whom() { const d = this.def; return !this.placeId && P(d, 'deliver_to') == null && String(d.target).startsWith('npc_') ? this.nextOf(d.target) : null; }
   onTick() {
     const d = this.def; const isItem = (id) => id && id.startsWith('item_');
     let place = this.placeId ?? P(d, 'deliver_to');
@@ -572,13 +581,8 @@ function stageFail(stage, kind) {
   return null;
 }
 class TalkTo extends Objective {
-  onStart() { this.n = 0; this.heard = new Set(); this.listen('TalkedTo', (t) => { if (!this.ctx.matches(this.def.target, t.entityId, t.npcId, null)) return; this.n++; this.heard.add(t.entityId); this.countInto(1, 'count_in'); if (this.n >= this.count()) this.met(); }); }
-  // whom to go to when the goal names no place: the nearest of them he has not talked to (then the nearest); an entity id
-  whom() {
-    const c = this.ctx, all = [...new Set([c.entityIdOf(this.def.target), ...c.cleanup.filter((e) => c.matches(this.def.target, e.entityId, e.npcId, null)).map((e) => e.entityId)])]
-      .map((id) => ({ id, d: c.isOut(id) ? null : c.playerDistanceTo(id), old: this.heard.has(id) })).filter((x) => x.d !== null);
-    const fresh = all.filter((x) => !x.old), L = fresh.length ? fresh : all; return L.length ? L.reduce((a, b) => (b.d < a.d ? b : a)).id : null;
-  }
+  onStart() { this.n = 0; this.listen('TalkedTo', (t) => { if (!this.ctx.matches(this.def.target, t.entityId, t.npcId, null)) return; this.n++; this.heard.add(t.entityId); this.countInto(1, 'count_in'); if (this.n >= this.count()) this.met(); }); }
+  whom() { return this.nextOf(this.def.target); }
 }
 class Collect extends Objective {
   onStart() {
@@ -858,6 +862,7 @@ class ConversationObjective extends Objective {
     if (!this.started && this.person && P(this.def, 'during') && this.playerNear(this.def.target, 10)) this.play();
     if (!this.started && this.convId && P(this.def, 'at') != null && this.playerNear(P(this.def, 'at'), 5)) this.play();
   }
+  whom() { return this.person && !this.waits && !this.started && P(this.def, 'at') == null ? this.nextOf(this.def.target) : null; }
   play() { this.started = true; runAction({ do: 'play_dialogue', conversation: this.convId }, this.ctx); }
 }
 class WatchCutscene extends ConversationObjective {
@@ -905,6 +910,7 @@ export const OBJECTIVES = { go_to: GoTo, deliver: Deliver, reach_unseen: ReachUn
   minigame: Minigame, wait: Wait, watch_cutscene: WatchCutscene, choose: Choose, defeat: Defeat, defend: Defend, survive: Survive,
   follow: Follow, escort: Escort, drive_chariot: DriveChariot, race: Race, recite: Recite };
 
+const KEEPS_MARK = /^(race|follow|escort|defeat|defend|survive)$/;
 class Tracker {
   constructor(runner) { this.runner = runner; this.active = []; this.hudText = null; this.blips = new Set(); }
   startStage(stage, ctx) {
@@ -954,22 +960,37 @@ class Tracker {
       const want = o.state === 'active' && o.def.show_blip !== false;
       const place = o.placeId;
       if (want && place && !this.blips.has(id)) {
-        const p = this.ctx.resolveLocation(place);
-        if (p) { this.ctx.hub.hud.setBlip(id, { pos: p, kind: 'objective', radius: isChase(o.def) && o.def.target ? 2 : o.def.radius_m || 0, ...(isChase(o.def) && o.def.target ? { follow: o.def.target } : { location: place }) }); this.blips.add(id); }
+        const b = this.blipOf(o); if (b) { this.ctx.hub.hud.setBlip(id, b); this.blips.add(id); }
       } else if (!want && this.blips.has(id)) { this.ctx.hub.hud.clearBlip(id); this.blips.delete(id); }
     }
     this.toWhom(show);
   }
-  // PREVIEW: somebody to talk to, in a goal without a place: while that goal is the one shown, the marker and the metres are his
-  toWhom(show) {
-    const hud = this.ctx.hub.hud, o = show && show.whom && !show.placeId && show.def.show_blip !== false ? show : null, id = o && 'obj:' + o.def.id, t = this.talk;
-    if (t && (!o || t.id !== id)) { hud.clearBlip(t.id); this.blips.delete(t.id); this.talk = null; }
-    if (!o || (t && t.id === id && t.n === o.n && !this.ctx.isOut(t.who) && this.ctx.positionOf(t.who))) return;
-    const who = o.whom(), pos = who && this.ctx.positionOf(who); if (!pos) return;
-    const rest = [...(hud.blips instanceof Map ? hud.blips : [])].filter(([k, b]) => k !== id && b.kind === 'objective'); for (const [k] of rest) hud.clearBlip(k);          // (the first of them is the one whose metres are read: game.js)
-    this.talk = { id, who, n: o.n }; hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 }); this.blips.add(id); for (const [k, b] of rest) hud.setBlip(k, b);
+  blipOf(o) {
+    const t = this.talk; if (t && t.id === 'obj:' + o.def.id) return { pos: this.ctx.positionOf(t.who), follow: t.who, kind: 'objective', radius: 2 };
+    const chase = isChase(o.def) && o.def.target, pos = this.ctx.resolveLocation(o.placeId);
+    return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: o.def.target } : { location: o.placeId }) };
   }
-  clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); this.talk = null; }
+  // PREVIEW: somebody to talk to: while that goal is the one shown, the marker and the metres are his, wherever he stands or
+  // walks (with several: the nearest not talked to yet).  A goal with a place keeps that for one who comes along anyway.
+  toWhom(show) {
+    const hud = this.ctx.hub.hud, o = show && show.def.show_blip !== false ? show : null, id = o && 'obj:' + o.def.id, t = this.talk;
+    if (t && (!o || t.id !== id)) { hud.clearBlip(t.id); this.blips.delete(t.id); this.talk = null; }
+    if (!o || (this.turned && this.turned.id === id) || (t && t.id === id && t.n === o.n && !o.started && !this.ctx.isOut(t.who) && this.ctx.positionOf(t.who))) return;
+    const who = o.whom(), pos = who && this.ctx.positionOf(who); if (!who && t && t.id === id) { hud.clearBlip(id); this.blips.delete(id); this.talk = null; } if (!pos || (o.placeId && follows(this.ctx.cleanup.find((e) => e.entityId === who), o.def.target, this.ctx))) return;
+    const rest = [...(hud.blips instanceof Map ? hud.blips : [])].filter(([k, b]) => k !== id && b.kind === 'objective'); for (const [k] of rest) hud.clearBlip(k);          // (the first of them is the one whose metres are read: game.js)
+    this.talk = { id, who, n: o.n }; hud.clearBlip(id); hud.setBlip(id, this.blipOf(o)); this.blips.add(id); for (const [k, b] of rest) hud.setBlip(k, b);
+  }
+  clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); this.talk = this.turned = null; }
+  // one who stopped speaking because the player walked off (DialoguePlayer.waitsFor): the marker of the open goal is at him
+  // until the player is back, then at the goal again.  A goal that moves on, a fight and one against the time keep their own.
+  turnTo(who) {
+    const hud = this.ctx && this.ctx.hub.hud, t = this.turned; if (!hud || (t && t.who === who && this.blips.has(t.id)) || (!t && !who)) return;
+    if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); }
+    const o = who && (this.active.find((x) => x.state === 'active' && !x.def.optional) || this.active.find((x) => x.state === 'active')), id = o && 'obj:' + o.def.id;
+    if (!o || !this.blips.has(id) || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
+    const pos = this.ctx.positionOf(who); if (!pos) return;
+    this.turned = { id, who, o }; hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 });
+  }
 }
 
 // ---------------------------------------------------------------- dialogue (SubtitleDialoguePlayer)
@@ -1040,6 +1061,15 @@ export class DialoguePlayer {
     // one role spawned at two places (the farmers at the banyan, the farmers at the forest): the nearest one speaks
     for (const e of c.ctx.cleanup) if (e.npcId === sp) { const m = c.ctx.playerDistanceTo(e.entityId); if (m !== null && m < d) d = m; }
     return d > (c.reach ?? c.conv.max_distance_m ?? 25);
+  }
+  // who waits for the player to come back and hear him out (an entity id), or null: his line has stood still for a second; it is
+  // over when the player is 2.5 m inside his reach (no flicker at the edge).  Not one who comes after the player himself.
+  waitsFor(dt) {
+    const c = this.cur, l = c && c.conv.kind !== 'cutscene' && c.conv.lines[Math.min(this.line, c.conv.lines.length - 1)], sp = l && l.speaker;
+    const n = !nobody(sp) && sp !== c.ctx.heroId && (this.paused || this.waiter) ? c.ctx.nearest(sp, true) : null, e = n && (c.ctx.cleanup.find((x) => x.entityId === n.id) || c.ctx.findSpawned(sp));
+    if (!n || n.id == null || follows(e, sp, c.ctx) || (!this.paused && n.d < (c.reach ?? c.conv.max_distance_m ?? 25) - 2.5)) { this.waitS = 0; this.waiter = null; return null; }
+    if (this.waiter !== n.id) { this.waitS = this.paused ? (this.waitS || 0) + dt : 0; this.waiter = this.waiter || this.waitS >= 1 ? n.id : null; }
+    return this.waiter;
   }
   nextLine() { if (this.cur && !this.waitingChoice && !this.paused) this.lineLeft = 0; }
   stopAll() { this.queue = []; this.kept = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }
@@ -1161,7 +1191,7 @@ export class MissionRunner {
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx);
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
-    if (this.phase === 'running') { this.dialogue.atGoal(ctx); this.tracker.tick(dt); if (this.state !== 'stage' || this.ctx !== ctx) return; this.dialogue.atGoal(ctx); }
+    if (this.phase === 'running') { this.dialogue.atGoal(ctx); this.tracker.turnTo(this.dialogue.waitsFor(dt)); this.tracker.tick(dt); if (this.state !== 'stage' || this.ctx !== ctx) return; this.dialogue.atGoal(ctx); }
     this.updateHudTimers();
     if (this.phase !== 'exiting' && this.checkFails(dt)) return;
     if (this.phase === 'running') {

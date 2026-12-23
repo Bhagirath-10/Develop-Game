@@ -359,6 +359,7 @@
             "hi": "मुख्य नाविक से बात करो।"
           },
           "target": "npc_x_head_boatman",
+          "location": "loc_hastina_ferry",
           "radius_m": 4,
           "params": {
             "conversation": "c_landing"

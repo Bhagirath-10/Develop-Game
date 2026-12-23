@@ -298,6 +298,7 @@
       "id": "shot",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "hunter", "task": "walk_to", "location": "loc_dvaita_ashrama"},
         {
           "do": "despawn",
           "id": "fawn"
