@@ -8,7 +8,9 @@
 //
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
+import { lapCloth } from './render/lap.js';
 import * as THREE from 'three';
+import { rimLight } from './render/feel_look.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
@@ -149,7 +151,7 @@ function mergeSkinned(root) {
 // them, so the skin weights stay right) and the colour of its material and picture as a vertex colour; hair cards,
 // lashes, brows, eyes and other bits under 16 cm are left out (a pixel or two at that size).
 const _avg = new Map();
-function averageColour(m) {
+export function averageColour(m) {
   const c = (m.color ? m.color.clone() : new THREE.Color(1, 1, 1));
   const t = m.map; if (!t || !t.image) return c;
   let a = _avg.get(t.uuid);
@@ -207,6 +209,24 @@ function keepCorners(g, idx) {
   g.setIndex(new THREE.BufferAttribute(from.length > 65535 ? out : new Uint16Array(out), 1));
 }
 const FAR_MOST = 7000;
+// The clothes are made with a thickness: an outside and a lining a few millimetres under it.  Thinned each by itself, the
+// two came through each other (a blouse in patches of light and dark, a shawl in shreds).  The far body has the outside
+// only: a triangle that looks toward the bone it hangs on is lining.
+const LINED = /^(choli|kavacha|uttariya|dhoti|sari|sash|antariya|lungi)/i;
+function noLining(o, idx) {
+  const g = o.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, B = o.skeleton.bones, inv = o.skeleton.boneInverses, m = new THREE.Matrix4();
+  const at = inv.map((q) => new THREE.Vector3().setFromMatrixPosition(m.copy(q).invert())), nameOf = (b) => (b.userData && b.userData.name) || b.name;
+  const pair = (n) => B.findIndex((b) => nameOf(b) === n), hips = pair('DEF-spine'), low = hips < 0 ? null : at[hips].clone().setY(at[hips].y - 1.2);
+  const to = B.map((b, i) => { if (/^skirt|^DEF-(thigh|shin|pelvis)/.test(nameOf(b)) && low) return low; const c = b.children.map((x) => B.indexOf(x)).find((k) => k >= 0); return c === undefined ? at[i] : at[c]; });
+  const from = B.map((b, i) => (to[i] === low && low ? at[hips] : at[i])), seg = new THREE.Line3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), mid = new THREE.Vector3(), q = new THREE.Vector3();
+  const out = []; let bi = 0;
+  for (let t = 0; t < idx.length; t += 3) {
+    const i = idx[t]; a.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); b.fromBufferAttribute(P, idx[t + 1]).applyMatrix4(o.bindMatrix); c.fromBufferAttribute(P, idx[t + 2]).applyMatrix4(o.bindMatrix);
+    mid.copy(a).add(b).add(c).divideScalar(3); n.copy(b).sub(a).cross(c.sub(a)).normalize(); let w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); bi = I.getComponent(i, k); }
+    seg.set(from[bi], to[bi]).closestPointToPoint(mid, true, q); if (n.dot(mid.sub(q).normalize()) > -0.15) out.push(i, idx[t + 1], idx[t + 2]);
+  }
+  return out.length > idx.length * 0.35 && out.length < idx.length * 0.8 ? new Uint32Array(out) : idx;           // (a garment of one layer keeps all)
+}
 export async function farBody(root) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
@@ -224,7 +244,7 @@ export async function farBody(root) {
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
   if (!parts.length) return null;
-  const P = [], N = [], SI = [], SW = [], C = [], I = [];
+  const P = [], N = [], SI = [], SW = [], C = [], I = [], runs = [];
   let base = 0;
   // about a quarter of the triangles (the phone tier's low step, RQ.low: an eighth), and never more than FAR_MOST in all:
   // the unpacked models of a computer have ten times those of a phone, and nine people far off were 249 000 triangles
@@ -233,7 +253,7 @@ export async function farBody(root) {
     const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
     if (!nor || !si || !sw) continue;
     const n = g.index.count;
-    let idx = new Uint32Array(g.index.array);
+    let idx = new Uint32Array(g.index.array); if (LINED.test(o.material.name || '')) idx = noLining(o, idx);
     if (n / 3 > 400) {
       const F = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
@@ -245,6 +265,7 @@ export async function farBody(root) {
       } catch { /* keep all */ }
     }
     const remap = new Map(); const col = averageColour(o.material);
+    const v0 = base;
     for (const v of idx) {
       if (!remap.has(v)) {
         remap.set(v, base + remap.size);
@@ -255,9 +276,10 @@ export async function farBody(root) {
       I.push(remap.get(v));
     }
     base += remap.size;
+    if (base > v0) runs.push({ v0, v1: base, mat: baseName(o.material), name: (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b] });          // (which corners are the skirt's, the skin's: dye.js)
   }
   if (!I.length) return null;
-  const geo = new THREE.BufferGeometry();
+  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
@@ -281,7 +303,7 @@ function contactShadow(rig) {
     g.fillStyle = r; g.fillRect(0, 0, S, S); blobTex = new THREE.CanvasTexture(cv);
   }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
-    map: blobTex, transparent: true, depthWrite: false, opacity: 0.62, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+    map: blobTex, transparent: true, depthWrite: false, opacity: RQ.light ? 0.85 : 0.62, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
   }));
   m.scale.set(0.75, 1, 0.62); m.position.y = rig.footY + 0.02; m.name = 'contact_shadow'; m.renderOrder = 1;
   rig.root.add(m); rig.contact = m;
@@ -411,7 +433,7 @@ function tidy() {
 async function readBody(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
-  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); });
+  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
   if (RQ.light) await lighterParts(root);
   const tf = performance.now();
   const far = RQ.light ? await farBody(root) : null;
@@ -419,7 +441,8 @@ async function readBody(url, colours) {
   if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
   if (RQ.light) joinParts(root);
   root.updateMatrixWorld(true);
-  return { root, clips: (g.animations || []).filter((c) => c.tracks.length), far: !!far };
+  const clips = (g.animations || []).filter((c) => c.tracks.length); lapCloth(root, clips);          // (seated on the ground: the cloth falls over the knees)
+  return { root, clips, far: !!far };
 }
 // a copy: its own nodes, bones (one skeleton for the parts that shared one) and materials; the same meshes and pictures
 function copyBody(src) {
@@ -467,6 +490,7 @@ export async function loadCharacter(url, colours) {
   const e = entryOf(url, colours);
   const src = await e.ready; e.used = performance.now(); bodies.copies++;
   const { root, far } = copyBody(src); const clips = src.clips;
+  rimLight(root);                 // (a material's copy loses its defines: the rim again, render/feel_look.js)
   const rig = dressRig(root, far, clips); e.copies.add(new WeakRef(rig)); tidy();
   return rig;
 }

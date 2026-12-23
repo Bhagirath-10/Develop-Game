@@ -151,8 +151,16 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "jarasandha", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_waiting" },
-        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.days", "en": "The duel goes on day and night. Each night, check the prison from your hiding place and sleep a little. Time passes faster while you rest.", "hi": "द्वंद्व दिन-रात चलता है। हर रात अपनी छिपने की जगह से कारागार देखो और थोड़ा सो लो। आराम करते समय समय तेज़ी से बीतता है।" } }
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch07_deed_captive_kings.days",
+            "en": "The duel goes on day and night. Each night, check the prison from your hiding place and sleep a little. Time passes faster while you rest.",
+            "hi": "द्वंद्व दिन-रात चलता है। हर रात अपनी छिपने की जगह से कारागार देखो और थोड़ा सो लो। आराम करते समय समय तेज़ी से बीतता है।"
+          }
+        }
       ],
       "objectives": [
         { "id": "hide", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings.o.hide", "en": "Go to the crew's hiding place in the woodpile by the pit wall.", "hi": "अखाड़े की दीवार के पास लकड़ियों के ढेर में टोली की छिपने की जगह पर जाओ।" }, "location": "loc_prison_grate", "radius_m": 8 },
@@ -222,7 +230,15 @@
       "on_enter": [
         { "do": "set_time", "hour": 4 },
         { "do": "spawn_prop", "id": "obj_kings_cart", "model": "covered_cart_two_horse", "location": "loc_girivraja_stable_yard" },
-        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.switch", "en": "Switch to Bhanu. He is waiting with the cart in the stable yard.", "hi": "भानु पर जाओ। वह अस्तबल के आँगन में गाड़ी लिए प्रतीक्षा कर रहा है।" } },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch07_deed_captive_kings.switch",
+            "en": "Switch to Bhanu. He is waiting with the cart in the stable yard.",
+            "hi": "भानु पर जाओ। वह अस्तबल के आँगन में गाड़ी लिए प्रतीक्षा कर रहा है।"
+          }
+        },
+        { "do": "set_npc_task", "id": "shona", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_drive" }
       ],
       "objectives": [

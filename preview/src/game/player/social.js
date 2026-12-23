@@ -120,7 +120,7 @@ export class Social {
     if (this.menu) { if (g.hud.lastPrompt) g.hud.prompt(null); return; }
     if (this.promptAct !== 'talk' || !this.promptWho) return;
     if (h.ui.isTouch) { if (g.hud.lastPrompt) g.hud.prompt(null); return; }
-    const text = `${this.label('m_talk')}: ${this.promptWho.name()}`;
+    const text = g.hud.named(this.label('m_talk'), this.promptWho.name());
     if (g.hud.lastPrompt !== text) g.hud.prompt('E', text);
   }
   // who the person is: a market keeper, a watchman, an elder or a priest, a man at arms

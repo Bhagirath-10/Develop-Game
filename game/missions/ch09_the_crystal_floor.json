@@ -191,6 +191,8 @@
       "on_enter": [
         { "do": "start_timer", "timer": "yoke", "seconds": 90 },
         { "do": "start_timer", "timer": "yoke_fast", "seconds": 45 },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "shakuni", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_yoke" }
       ],
       "objectives": [
@@ -200,7 +202,7 @@
           "hud": { "key": "m.ch09_the_crystal_floor.o.fix_yoke", "en": "The yoke pin snapped. Fit a new one.", "hi": "जुए की कील टूटी। नई लगाओ।" },
           "target": "obj_kuru_chariot",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 3, "variant": "yoke_pin" }
+          "params": { "difficulty": 3, "variant": "yoke_pin", "lost_flag": "ch09.the_crystal_floor_fix_yoke_lost" }
         }
       ],
       "fail": [
@@ -223,9 +225,10 @@
       "id": "the_dice_keeper",
       "checkpoint": true,
       "on_enter": [
-        {"do": "set_time", "hour": 23},
-        {"do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_hall"},
-        {"do": "play_dialogue", "conversation": "c_errand"}
+        { "do": "set_time", "hour": 23 },
+        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_hall" },
+        { "do": "set_npc_task", "id": "shakuni", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_errand" }
       ],
       "objectives": [
         {

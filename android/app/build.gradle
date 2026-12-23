@@ -69,10 +69,19 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    // the app's own classes tested on a computer: gradle testDebugUnitTest (android.yml runs it before the APK)
+    sourceSets { test { java.srcDirs = ['../test/unit'] } }
+    testOptions { unitTests { includeAndroidResources = false; all { systemProperty 'robolectric.logging.enabled', 'true' } } }
     androidResources {
         // The page's files are read as streams. Images, fonts and sound are compressed formats already: stored as they
         // are (zip would gain nothing). The .glb models (meshopt, preview/mobile_pack.mjs) are left to the APK's zip,
         // which makes them about a third smaller still; JSON and JS are zipped too.
         noCompress += ['ktx2', 'jpg', 'jpeg', 'png', 'webp', 'woff2', 'ogg', 'mp3']
     }
+}
+
+// only for the tests above: nothing of it goes into the app
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 }

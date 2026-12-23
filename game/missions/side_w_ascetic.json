@@ -85,6 +85,12 @@
           "do": "set_npc_task",
           "id": "ascetic",
           "task": "sit"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_well",
+          "model": "stone_well",
+          "location": "loc_ascetics_dry_well"
         }
       ],
       "objectives": [

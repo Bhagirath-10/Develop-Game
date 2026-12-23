@@ -19,7 +19,7 @@ import { GreenPlace, F_IN } from './green_place.js';
 // r: how far the small things go (m), n: tried on 8 x 8 m; big: how far bushes and clumps go, m: tried on 25 x 25 m;
 // flat, stone: leaves and stones tried on 8 x 8 m; ms: the time a frame may spend on new ground
 const LEVELS = {
-  phone: { r: 62, n: 120, big: 150, m: 25, flat: 26, stone: 5, ms: 0.9 },
+  phone: { r: 62, n: 120, big: 150, m: 27, flat: 34, stone: 5, ms: 0.9 },
   low1: { r: 44, n: 100, big: 115, m: 21, flat: 18, stone: 4, ms: 0.7 },        // balanced, weak phones
   battery: { r: 38, n: 85, big: 95, m: 18, flat: 12, stone: 3, ms: 0.6 },
   lite: { r: 0, n: 0, big: 80, m: 14, flat: 0, stone: 0, ms: 0.5 },               // 3 GB phones: no grass (as in the towns)
@@ -88,8 +88,8 @@ export class Green {
     this.level = name; const L = (this.L = LEVELS[name]); if (!this.place) return;
     this.place.setLevel(L); this.hers = null;
     const see = 0.5, a = Math.PI * L.r * L.r / 64, b = Math.PI * L.big * L.big / 625;
-    this.want = L.r ? [a * L.n * 0.42 * see + b * L.m * 0.2 * see + 300, a * L.n * 0.03 * see + 100, a * L.flat * 0.4 * see + 200, (a * L.stone * 0.5 + b * L.m * 0.2) * see + 100, 0].map((n) => Math.ceil(n)) : null;
-    this.caps = [0, 0, 0, 0, Math.ceil(a * L.n * 0.12 * see + b * L.m * 0.8 * see) + 300];
+    this.want = L.r ? [a * L.n * 0.5 * see + b * L.m * 0.2 * see + 300, a * L.n * 0.03 * see + 100, a * L.flat * 0.4 * see + 200, (a * L.stone * 0.5 + b * L.m * 0.2) * see + 100, 0].map((n) => Math.ceil(n)) : null;
+    this.caps = [0, 0, 0, 0, Math.ceil(a * L.n * 0.2 * see + b * L.m * 0.8 * see) + 300];
     if (this.meshes[BIG]) { this.group.remove(this.meshes[BIG]); this.meshes[BIG].dispose(); } this.room(BIG, this.big, this.mat, this.caps[BIG], this.group);
     for (let k = 0; k < 5; k++) this.nearRoom(k, 0);
     this.dirty = true;

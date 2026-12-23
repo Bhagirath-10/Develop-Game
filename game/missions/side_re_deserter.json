@@ -89,6 +89,12 @@
           "do": "set_npc_task",
           "id": "boy",
           "task": "sit"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_bins",
+          "model": "grain_bin_x4",
+          "location": "loc_grain_bins"
         }
       ],
       "objectives": [

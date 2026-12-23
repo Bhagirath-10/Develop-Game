@@ -9,7 +9,7 @@
 //            with taps on the touch attack button, the objective line shows the new stage, and the mission passes.
 //   cd preview && npm run build && node test_missions_a.mjs
 // Env: PART=desktop,branches,phone (default all), MISSIONS=a,b (desktop: only these), CI=1 (slow runner: longer waits),
-// MISSION_TIME_S (wall time per mission, default 420; with CI 900).  Pictures: preview/out/missions_a/*.jpg.
+// BRANCH=a,b (branches: only these missions), MISSION_TIME_S (wall time per mission, default 420; with CI 900).  Pictures: preview/out/missions_a/*.jpg.
 // Exits with 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,7 +105,7 @@ async function open(id, ctxOpts) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(CI ? 600000 : 240000);
   const errs = [];
-  page.on('pageerror', (e) => errs.push('page: ' + String(e).slice(0, 300)));
+  page.on('pageerror', (e) => errs.push('page: ' + String((e && e.stack) || e).slice(0, 500)));
   page.on('crash', () => errs.push('page crashed'));
   await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${id}&autopilot=1&apchoice=0`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: CI ? 600000 : 300000 });
@@ -140,7 +140,7 @@ async function drive(P, until, limitS = LIMIT_S, pics = [], tag = '') {
     if (Date.now() > end) { st.status = 'timeout'; return st; }
   }
 }
-const brief = (st) => ({ status: st.status, stage: st.stage, why: st.why, fails: (st.fails || []).slice(0, 2), stages: st.stages, sim_s: st.simSeconds });
+const brief = (st) => ({ status: st.status, stage: st.stage, why: st.why, held: st.status === 'passed' ? undefined : st.held, fails: (st.fails || []).slice(0, 2), stages: st.stages, sim_s: st.simSeconds });
 
 try {
   // ---------------------------------------------------------------- desktop: every mission to the end
@@ -169,7 +169,7 @@ try {
 
   // ---------------------------------------------------------------- branches: seen / lost changes the stage
   if (PARTS.has('branches')) {
-    for (const b of BRANCHES) {
+    for (const b of BRANCHES) { if (process.env.BRANCH && !process.env.BRANCH.split(',').includes(b.id)) continue;
       if (process.env.MISSIONS && !process.env.MISSIONS.split(',').includes(b.id)) continue;
       const P = await open(b.id);
       try {

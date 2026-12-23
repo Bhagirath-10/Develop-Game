@@ -1,12 +1,14 @@
 package com.rathayuga.preview;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.net.Uri;
 import android.os.Build;
@@ -42,6 +44,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    private SaveFiles files;          // the player's saves in a file of his own, and back (doc 21 M6)
     private ContentPacks packs;       // the rest of the files (null: all inside the APK)
 
     @Override
@@ -108,7 +111,17 @@ public class MainActivity extends Activity {
                 Log.i("RathayugaWeb", m.messageLevel() + " " + m.message() + " [" + m.sourceId() + ":" + m.lineNumber() + "]");
                 return true;
             }
+
+            @Override   // the page's file input ("From a file" on the Load screen)
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                files.open(callback);
+                return true;
+            }
         });
+        files = new SaveFiles(this, result -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.__rathayugaFile && window.__rathayugaFile('" + result + "')", null);
+        }));
+        web.addJavascriptInterface(files, "RathayugaFiles");
         // the phone's heat and battery for the page's quality (window.RathayugaDevice.state(), DeviceBridge; doc 18 MO3);
         // only the game's own page is ever loaded (other hosts are blocked above)
         web.addJavascriptInterface(new DeviceBridge(this), "RathayugaDevice");
@@ -299,6 +312,13 @@ public class MainActivity extends Activity {
         });
     }
 
+    // back from one of Android's file pickers (SaveFiles)
+    @SuppressWarnings("deprecation")
+    @Override
+    protected void onActivityResult(int request, int code, Intent data) {
+        if (!files.result(request, code, data)) super.onActivityResult(request, code, data);
+    }
+
     @Override
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
@@ -325,5 +345,5 @@ public class MainActivity extends Activity {
     protected void onResume() { super.onResume(); web.onResume(); }
 
     @Override
-    protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    protected void onDestroy() { WebView w = web; web = null; w.destroy(); super.onDestroy(); }
 }

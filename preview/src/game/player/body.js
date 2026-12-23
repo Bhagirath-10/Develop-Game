@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { crowd, holdBone } from '../../render/crowd.js';
 
 const _pq = new THREE.Quaternion(), _q = new THREE.Quaternion(), _oq = new THREE.Quaternion(), _wq = new THREE.Quaternion();
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _t = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _t = new THREE.Vector3(), _c = new THREE.Vector3();
 const AX = { right: new THREE.Vector3(), up: new THREE.Vector3(), fwd: new THREE.Vector3() };
 const ID = new THREE.Quaternion();
 
@@ -35,6 +35,28 @@ export function turnAbout(b, axis, angle) {
   if (!b || !b.parent || !angle) return;
   b.parent.getWorldQuaternion(_pq); _wq.setFromAxisAngle(axis, angle);
   b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq)); b.updateMatrixWorld(true);
+}
+// The dhoti or skirt goes with the legs, as in the clips (pipeline/anim.py skirt_helpers): the front of it lies over the
+// thigh that is furthest forward and falls from the knee, the back hangs or swings back with a leg, the sides go half
+// with their thigh.  Without it a kneeling man's thighs came through his dhoti.
+function cloth(rig, B, l, hold) {
+  if (!B.skirt_front) return;
+  const f = Math.max(0, l[2]), d = Math.min(-0.02, l[1]), n = Math.hypot(l[0], l[1], l[2]) || 1, fwd = f / n, dn = d / n, side = Math.max(0, l[0]) / n, back = Math.min(0, l[2]) / n;
+  const seat = fwd > 0.85;                                                          // the thighs level: the cloth lies on the lap
+  const set = (k, x, y, z, x2, y2, z2) => {
+    const u = B['skirt_' + k], v = B['skirt_' + k + '.001']; if (!u || !v) return; hold('skirt_' + k); hold('skirt_' + k + '.001');
+    const e = v.children.find((c) => c.isBone) || null;
+    aim(u, v, toWorld(_t, x, y, z), l[6]);
+    if (e) { aim(v, e, toWorld(_t, x2, y2, z2), l[6]); return; }
+    // (the hem bone has no child to aim at: it goes on in the upper one's line, turned by the angle between the two)
+    toWorld(_c, x, y, z); toWorld(_t, x2, y2, z2); _wq.setFromUnitVectors(_c, _t); if (l[6] < 1) _wq.slerp(ID, 1 - l[6]);
+    v.parent.getWorldQuaternion(_pq); v.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq)); v.updateMatrixWorld(true);
+  };
+  const shinF = l[5] > 0 ? l[5] : 0, shinB = l[5] < 0 ? l[5] : 0;
+  const lap = Math.min(1, Math.max(0, (fwd - 0.5) / 0.4));                            // (level thighs lift the cloth: a hand's width of thigh lies over the bone's line)
+  set('front', 0, dn + 0.10 + 0.26 * lap, fwd + 0.06, 0, -1, Math.max(seat ? 0.12 : fwd * 0.35, shinF));
+  set('back', 0, back ? dn : -1, back || -0.04, 0, -1, back ? back * 0.6 + shinB * 0.5 : Math.max(-0.5, shinB * 0.35));
+  for (const [k, m] of [['R', 1], ['L', -1]]) set(k, m * (side + 0.10), (dn * 0.6 - 0.4) * (1 - 0.75 * lap), fwd * (0.55 + 0.45 * lap) + back * 0.5, m * (side * 0.5 + 0.05), -1, fwd * 0.25 + shinB * 0.2);
 }
 // a person not posed this frame (the phone tier's crowd skips far and unseen ones): leave him as he is
 export function skipped(rig) { return crowd.on && rig.lod && rig.lod.frame === crowd.frame && rig.lod.skipped; }
@@ -62,6 +84,7 @@ export function applyPose(rig, obj, p, opts = {}) {
     aim(B[`DEF-thigh.${s}`], B[`DEF-shin.${s}`], toWorld(_t, l[0] * m, l[1], l[2]), l[6]);
     aim(B[`DEF-shin.${s}`], B[`DEF-foot.${s}`], toWorld(_t, l[3] * m, l[4], l[5]), l[6]);
   }
+  if (l && l[6] > 0 && !rig.worn && !opts.bare) cloth(rig, B, l, hold);      // (in the saddle his clothes are laid over the horse: riding.js)
   const bl = p.blade, mesh = opts.blade;
   if (bl && mesh && mesh.parent && bl[3] > 0.001) {
     toWorld(_t, bl[0], bl[1], bl[2]);

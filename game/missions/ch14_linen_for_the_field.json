@@ -314,7 +314,8 @@
           "location": "loc_maids_hall",
           "radius_m": 30,
           "params": {
-            "seconds": 30
+            "seconds": 30,
+            "cut_to_m": 30
           }
         },
         {

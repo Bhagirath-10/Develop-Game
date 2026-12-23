@@ -38,6 +38,8 @@ import numpy as np
 # city.py imports bpy and bmesh at the top, but the builders we call only do maths.  Give it empty stand-ins.
 for _name in ('bpy', 'bmesh'):
     if _name not in sys.modules: sys.modules[_name] = types.ModuleType(_name)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hide_skin             # the skin under a blouse is left out of the page's copy
 import tile_build as TB      # pure-Python parts only (Blender is imported inside its build())
 import tile_export as TX
 import city
@@ -454,12 +456,13 @@ def main():
     for cid in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:
         glb = os.path.join(cdir, cid, cid + '.glb')
         if not os.path.exists(glb): continue
-        dst = os.path.join(ASSETS, 'chars', cid); os.makedirs(dst, exist_ok=True); shutil.copy(glb, dst)
+        dst = os.path.join(ASSETS, 'chars', cid); os.makedirs(dst, exist_ok=True)
+        cut, gone, _ = hide_skin.hide(open(glb, 'rb').read()); open(os.path.join(dst, cid + '.glb'), 'wb').write(cut)
         c = roster.get(cid, {}); por = os.path.join(cdir, cid, cid + '_portrait.jpg')
         if os.path.exists(por): shutil.copy(por, dst)
         chars.append(dict(id=cid, name=c.get('name', cid), short=short_name(c.get('name', cid)), sex=c.get('sex'), height_cm=c.get('height_cm'),
                           glb='chars/%s/%s.glb' % (cid, cid), colours=char_colours(c) if c else {}, portrait=('chars/%s/%s_portrait.jpg' % (cid, cid)) if os.path.exists(por) else None,
-                          mb=round(os.path.getsize(glb) / 1e6, 1)))
+                          skin_left_out=gone, mb=round(os.path.getsize(glb) / 1e6, 1)))
     # start: the school of arms (doc 14 C1) if its tile is built, else the middle of the first tile
     start = None
     for r in W.get('regions', []):

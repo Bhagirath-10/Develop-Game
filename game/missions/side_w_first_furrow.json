@@ -87,7 +87,7 @@
         {
           "do": "spawn_prop",
           "id": "plough",
-          "model": "plough_logs",
+          "model": "plough_wood",
           "location": "loc_kshetra_grama"
         },
         {
@@ -482,6 +482,12 @@
       "id": "sower_son",
       "on_enter": [
         {
+          "do": "spawn_prop",
+          "id": "furrows",
+          "model": "ploughed_furrows",
+          "location": "loc_furrows"
+        },
+        {
           "do": "spawn_npc",
           "id": "sower",
           "npc": "npc_x_young_deserter",
@@ -514,6 +520,12 @@
     {
       "id": "sower_child",
       "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "furrows",
+          "model": "ploughed_furrows",
+          "location": "loc_furrows"
+        },
         {
           "do": "spawn_npc",
           "id": "sower_c",
@@ -644,7 +656,7 @@
         {
           "do": "spawn_prop",
           "id": "stones",
-          "model": "stone_pile",
+          "model": "hearth_stones_x4",
           "location": "loc_kshetra_grain_bin"
         },
         {

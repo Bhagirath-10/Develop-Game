@@ -11,7 +11,7 @@ broken, C small. Pictures are the tester's and are not in the repository.
 | 3 | B | Pause and main menu rows 24 to 31 px high, Back and the setting arrows 30 px | 640x360, pause | q1, b5 | repaired, 636158d: 44 px rows, the list scrolls and says so |
 | 4 | B | Chapters: text runs into the list, "Start the story" cut by the edge | 640x360, Chapters | c1, hk4 | repaired, 636158d: side by side, the button under the text |
 | 5 | B | The goal and its metres cannot be read on a white sky or in its own beam of light | any walk by day | o1, K1 | repaired, 636158d: a dark plate |
-| 6 | B | Name tags on each other, cut at the screen's edge, on the bars and the map | the school range | w1, z0, p1 | repaired, 8e876f0, fffed66: the common rule (label_declutter.js), and a tag stays whole inside the screen, off the bars and the map |
+| 6 | B | Name tags on each other, cut at the screen's edge, on the bars and the map | the school range | w1, z0, p1 | names on each other: repaired by the common rule (label_declutter.js). Tags cut at the edge or on the bars, the map and the buttons: OPEN again, the additions for it (fffed66) are left out of the join |
 | 7 | B | The last night of the war: townspeople walk through the fight, "The sun is up. So are you!" | New game | n16, hn6 | repaired, 636158d: no townspeople there; at night nobody speaks of the day |
 | 8 | B | The lock ring covers the first lesson's words | the opening's fight | hn4, hn8 | repaired, 636158d: the ring goes under the words |
 | 9 | B | A speech bubble reads through the shop panel | shop while people talk | hj6 | repaired, 636158d |

@@ -10,6 +10,7 @@
 //   O7  a loading screen that hangs: after 40 s a way back to the title.
 // Hooks: ui.js loadSlot / continueGame / saveTo / autosave / enterPlay call the functions here.
 import * as SV from './saves.js';
+import { ENDING_IDS, addEnding, foundEndings, noteReached, reachedChapter } from '../game/campaign.js';
 
 const W = {
   en: { opened_copy: 'Broken save: its copy opened', opened_older: 'Broken save: older one opened', load_failed: 'This save could not be opened. Your saves are kept.',
@@ -151,7 +152,7 @@ export function savesTestApi(u) {
     setQuiet: (t) => { u.quietT = t; },
     autosave: () => u.autosave(),
     file: () => savesFile(),
-    readFile: async (text) => { const r = await readSavesFile(text); return r ? Object.keys(r) : null; },
+    readFile: async (text) => { const r = await readSavesFile(text); return r.saves ? { slots: Object.keys(r.saves), left: r.left, headers: Object.values(r.saves).map((x) => x.header), story: r.story } : r; },
     hold: () => { u.noAutosave = true; },                     // no autosave or suspend save meanwhile (a test step)
     stuckAfter: (s) => { u.loadStuckS = s; },
     hangNextLoad: () => { const s = u.session; const orig = s.restore.bind(s); s.restore = () => { s.restore = orig; return new Promise(() => {}); }; return true; },
@@ -162,40 +163,93 @@ export function savesTestApi(u) {
 }
 
 // ---------------------------------------------------------------- a copy in a file (doc 21 M6)
-// The saves live in this browser only: clearing it, or removing the app, lost everything.  The Load screen can now
-// write all the player's saves to one file and read them back (each one checked; broken ones are left out).
-const FW = { en: { to_file: 'To a file', from_file: 'From a file', file_q: 'Replace saves with the file?', file_bad: 'No good save in this file.', file_ok: 'Saves read from the file.' },
-  hi: { to_file: 'फ़ाइल में रखें', from_file: 'फ़ाइल से लाएँ', file_q: 'अपने सेव हटाकर फ़ाइल वाले रखें?', file_bad: 'इस फ़ाइल में कोई सही सेव नहीं।', file_ok: 'फ़ाइल के सेव आ गए।' } };
+// The saves live in this browser only: clearing it, or removing the app, lost everything.  The Load screen can write
+// all the player's saves to one file and read them back.  In a browser the file is a download; in the Android app the
+// system's own pickers ask where it goes (window.RathayugaFiles, android/.../SaveFiles.java).
+// What is read is somebody's file, not ours: its size is looked at first, each save must have its checksum and only
+// plain values in its header, and nothing is written before all of that is done.  Then all of it goes in or nothing.
+const FW = { en: { to_file: 'To a file', from_file: 'From a file', file_q: 'Replace saves with the file?', file_bad: 'No good save in this file.', file_ok: 'Saves read from the file.', file_part: 'Good saves read. Some were broken.',
+    file_big: 'This file is too big.', file_full: 'No space. Your saves are as before.', file_saved: 'Your saves are in the file.', file_failed: 'The file was not written.', file_none: 'There is no save yet.' },
+  hi: { to_file: 'फ़ाइल में रखें', from_file: 'फ़ाइल से लाएँ', file_q: 'अपने सेव हटाकर फ़ाइल वाले रखें?', file_bad: 'इस फ़ाइल में कोई सही सेव नहीं।', file_ok: 'फ़ाइल के सेव आ गए।', file_part: 'सही सेव आ गए। कुछ ख़राब थे।',
+    file_big: 'यह फ़ाइल बहुत बड़ी है।', file_full: 'जगह नहीं है। आपके सेव वैसे ही हैं।', file_saved: 'आपके सेव फ़ाइल में हैं।', file_failed: 'फ़ाइल नहीं लिखी गई।', file_none: 'अभी कोई सेव नहीं है।' } };
 const fw = (lang, k) => (FW[lang] || FW.en)[k] || FW.en[k];
-export function savesFile() {
+export const FILE_MAX = 16 * 1024 * 1024;                  // bytes (SaveFiles.java has the same); the browser's storage holds about 5 million characters
+const SLOT = /^(manual_(0[1-9]|1[0-6])|auto_[1-3]|suspend|chapter_\d{2}|eve)$/;
+const fileSlots = () => [...SV.autoSlots(), ...SV.manualSlots(), SV.SUSPEND, 'eve', ...Array.from({ length: 99 }, (_, i) => `chapter_${String(i + 1).padStart(2, '0')}`)];
+export async function savesFile() {
   const saves = {};
-  for (const s of [...SV.listSaves(), { slot: SV.SUSPEND, save: SV.readSlot(SV.SUSPEND) }]) if (s.save) saves[s.slot] = s.save;
-  return { format: 'rathayuga.saves', format_version: 1, written_at: new Date().toISOString(), saves };
+  for (const slot of fileSlots()) {
+    const r = await readWhole(slot); if (!r.save) continue;          // (a broken save: its copy goes into the file)
+    saves[slot] = r.save.checksum ? r.save : { ...r.save, checksum: SV.fnv1a(SV.canonical(r.save.body)) };
+  }
+  return { format: 'rathayuga.saves', format_version: 1, written_at: new Date().toISOString(), story: { reached: reachedChapter(), endings: foundEndings() }, saves };
 }
-// the file's whole saves, ready to write: { slot: save } (null for a file that is not ours)
-export async function readSavesFile(text) {
-  let j; try { j = JSON.parse(text); } catch { return null; }
-  if (!j || j.format !== 'rathayuga.saves' || !j.saves || typeof j.saves !== 'object') return null;
+// a header with plain values only: the Load screen builds its cards from it (the picture goes into the page as it is)
+const PICTURE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const plain = (v) => v === null || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 200 && !/[<>"]/.test(v));
+export function cleanHeader(h, slot) {
   const out = {};
-  const okSlot = (s) => /^(manual_\d{2}|auto_\d|suspend|chapter_\d{2}|eve)$/.test(s);
-  for (const [slot, save] of Object.entries(j.saves)) if (okSlot(slot) && (await SV.verify(save)) && SV.migrate(save)) out[slot] = save;
-  return Object.keys(out).length ? out : null;
+  for (const [k, v] of Object.entries(h)) if (/^[a-z_]{1,40}$/.test(k) && k !== 'thumbnail' && plain(v)) out[k] = v;
+  const n = h.place_name; out.place_name = n && typeof n === 'object' && plain(n.en ?? null) && plain(n.hi ?? null) ? { en: n.en ?? null, hi: n.hi ?? null } : null;
+  out.thumbnail = typeof h.thumbnail === 'string' && h.thumbnail.length < 400000 && PICTURE.test(h.thumbnail) ? h.thumbnail : null;
+  out.slot = slot;
+  for (const k of ['play_time_s', 'percent', 'chapter']) if (k in out && typeof out[k] !== 'number') delete out[k];
+  if (!(Number.isSafeInteger(out.seq) && out.seq >= 0 && out.seq < 1e9)) delete out.seq;
+  if (typeof out.saved_at !== 'string' || Number.isNaN(Date.parse(out.saved_at))) out.saved_at = new Date(0).toISOString();
+  return out;
+}
+// the file's whole saves, ready to write: { saves: { slot: save }, left (how many were not good), story } or
+// { why: 'bad' | 'big' | 'newer' } (nothing in it that can be used)
+export async function readSavesFile(text) {
+  if (typeof text !== 'string' || text.length > FILE_MAX) return { why: 'big' };
+  let j; try { j = JSON.parse(text, (k, v) => { if (k === '__proto__') throw new Error('not a save'); return v; }); } catch { return { why: 'bad' }; }
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  if (!isObj(j) || j.format !== 'rathayuga.saves') return { why: 'bad' };
+  if (j.format_version > 1) return { why: 'newer' };
+  if (!isObj(j.saves)) return { why: 'bad' };
+  const saves = {}; let left = 0, newer = 0;
+  for (const [slot, save] of Object.entries(j.saves).slice(0, 200)) {
+    let ok = null;
+    try {
+      if (SLOT.test(slot) && isObj(save) && isObj(save.header) && isObj(save.body) && isObj(save.checksum) && Object.keys(save.checksum).length) {
+        if (save.format === SV.FORMAT && save.format_version > SV.FORMAT_VERSION) newer++;
+        else if (!SV.canonical(save.body).includes('<') && (await SV.verify(save))) ok = SV.migrate(save);   // (no save of the game holds page code)
+      }
+    } catch { ok = null; }                                          // (a body nested too deep, say)
+    if (ok) saves[slot] = { ...ok, header: cleanHeader(ok.header, slot) }; else left++;
+  }
+  if (!Object.keys(saves).length) return { why: newer ? 'newer' : 'bad' };
+  const st = isObj(j.story) ? j.story : {};
+  return { saves, left, story: { reached: Number.isInteger(st.reached) && st.reached > 0 && st.reached < 100 ? st.reached : 1, endings: Array.isArray(st.endings) ? st.endings.filter((x) => ENDING_IDS.includes(x)) : [] } };
 }
 export function fileRow(u, body) {
   savesCss();
   const row = document.createElement('div'); row.className = 'sv-file'; body.appendChild(row);
   const mk = (id, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ui-btn'; b.dataset.f = 'p'; b.dataset.ui = id; b.textContent = label; b.addEventListener('click', fn); row.appendChild(b); return b; };
-  mk('saves_to_file', fw(u.lang, 'to_file'), () => {
-    const blob = new Blob([JSON.stringify(savesFile())], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rathayuga-saves.json'; document.body.appendChild(a); a.click();
+  const say = (k) => u.confirm(k === 'newer' ? sw(u.lang, 'newer_game') : fw(u.lang, k), null);
+  // the app's word on a file: written, not written, too big (nothing to say when the player closed the picker)
+  window.__rathayugaFile = (r) => { u.lastFile = r; const k = { saved: 'file_saved', failed: 'file_failed', too_big: 'file_big' }[r]; if (k) say(k); };
+  mk('saves_to_file', fw(u.lang, 'to_file'), async () => {
+    const f = await savesFile(); if (!Object.keys(f.saves).length) { say('file_none'); return; }
+    const text = JSON.stringify(f), name = `rathayuga-saves-${f.written_at.slice(0, 10)}.json`;
+    const app = window.RathayugaFiles;
+    if (app) { const r = app.save(name, text); if (r !== 'asked' && r !== 'busy') window.__rathayugaFile(r); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
   const input = document.createElement('input'); input.type = 'file'; input.accept = '.json,application/json'; input.style.display = 'none'; row.appendChild(input);
   input.addEventListener('change', async () => {
-    const f = input.files && input.files[0]; input.value = ''; if (!f) return;
-    const saves = await readSavesFile(await f.text());
-    if (!saves) { u.confirm(fw(u.lang, 'file_bad'), null); return; }
-    u.confirm(fw(u.lang, 'file_q'), () => { for (const [slot, save] of Object.entries(saves)) SV.writeSlotSync(slot, save); u.lastFileRead = Object.keys(saves); if (u.render) u.render(); });
+    const f = input.files && input.files[0]; if (!f) return;
+    if (f.size > FILE_MAX) { input.value = ''; say('file_big'); return; }
+    let text = null; try { text = await f.text(); } catch { /* gone, or in a cloud that does not answer */ }
+    input.value = '';
+    const r = await readSavesFile(text ?? '');
+    if (!r.saves) { say(r.why === 'newer' ? 'newer' : 'file_' + r.why); return; }
+    u.confirm(fw(u.lang, 'file_q'), () => {
+      const ok = SV.replaceSlots(r.saves);
+      if (ok) { noteReached(r.story.reached); r.story.endings.forEach(addEnding); u.lastFileRead = Object.keys(r.saves); if (u.render) u.render(); }
+      say(!ok ? 'file_full' : r.left ? 'file_part' : 'file_ok');
+    });
   });
   mk('saves_from_file', fw(u.lang, 'from_file'), () => input.click());
   return row;
