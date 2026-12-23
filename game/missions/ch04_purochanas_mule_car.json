@@ -127,7 +127,7 @@
         { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "gandhara_townsman", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_mule_car", "model": "mule_car_closed", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_sealed_jars", "model": "jar_sealed_x6", "location": "loc_royal_storehouse" },
-        { "do": "start_timer", "timer": "load_fast", "seconds": 300 },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 70 },
         { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "Take one jar at a time to the car. If you run, it slips.", "hi": "एक-एक घड़ा गाड़ी तक ले जाओ। दौड़ोगे तो फिसलेगा।" } }
       ],
       "objectives": [
@@ -693,8 +693,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_purochanas_mule_car.medal.load",
-        "en": "Load the car within five minutes.",
-        "hi": "पाँच मिनट में गाड़ी लादो।"
+        "en": "Load the car in under 70 seconds.",
+        "hi": "70 सेकंड से कम में गाड़ी लादो।"
       },
       "check": {
         "type": "not",
