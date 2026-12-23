@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_w_old_charioteer.summary",
-    "en": "Old Dhruvaka drove a Kuru lord for twenty years, and tomorrow his master's two old horses go to the Gandhara yard for a barley debt. He wants one last race on the arena road, against Bhanu. Race him, deal with the men who come for the horses, and walk him home. On the way he tells you why the city is wrong about him, and at the fire you must choose what song to sing.",
-    "hi": "बूढ़े ध्रुवक ने बीस बरस एक कुरु सामंत का रथ हाँका, और कल उसके स्वामी के दोनों बूढ़े घोड़े जौ के कर्ज़ में गांधार के अस्तबल चले जाएँगे। वह रंगभूमि मार्ग पर भानु से एक आख़िरी दौड़ चाहता है। उससे दौड़ो, घोड़े लेने आए लोगों से निपटो, और उसे घर तक पहुँचाओ। रास्ते में वह बताता है कि नगर उसके बारे में ग़लत क्यों है, और आग के पास तुम्हें चुनना है कि कौन-सा गीत गाओ।"
+    "en": "Old Dhruvaka loses his two horses to a debt. He wants one last race.",
+    "hi": "बूढ़े ध्रुवक के दोनों घोड़े ऋण में जाने वाले हैं। वह तुमसे एक आख़िरी दौड़ चाहता है।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -142,11 +142,12 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_old_charioteer.o.fit_harness",
-            "en": "Dhruvaka's spare car has rotten reins. Fetch new reins, a yoke pin and a breast strap from the stable racks (3).",
-            "hi": "ध्रुवक के दूसरे रथ की रासें सड़ी हैं। अस्तबल की खूँटियों से नई रासें, जुए का कीला और छाती का पट्टा लाओ (3)।"
+            "en": "Optional: fetch reins, yoke pin and strap.",
+            "hi": "चाहो तो: नई लगाम, जुए की कील और पट्टा लाओ।"
           },
           "target": "obj_old_harness",
-          "count": 3
+          "count": 3,
+          "optional": true
         }
       ],
       "next": "to_line"
@@ -248,8 +249,8 @@
           "type": "choose",
           "hud": {
             "key": "m.side_w_old_charioteer.o.answer_ashu",
-            "en": "Ashu of the Gandhara stable has come with two grooms and halters.",
-            "hi": "गांधार अस्तबल का आशु दो साईसों और लगामों के साथ आया है।"
+            "en": "Ashu has come to take the horses.",
+            "hi": "आशु घोड़े ले जाने आया है।"
           },
           "params": {
             "conversation": "c_ashu"
@@ -266,7 +267,75 @@
           "goto": "brawl"
         },
         {
-          "goto": "home"
+          "goto": "halter_thief"
+        }
+      ]
+    },
+    {
+      "id": "halter_thief",
+      "checkpoint": true,
+      "next": "home",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "halter_thief",
+          "npc": "npc_x_halter_thief",
+          "model": "groom",
+          "location": "loc_arena_road_start"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "halter_thief",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "thief_fast",
+          "seconds": 35
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_halter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_thief",
+          "type": "follow",
+          "target": "npc_x_halter_thief",
+          "location": "loc_arena_road_post",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_w_old_charioteer.o.catch_thief",
+            "en": "A groom runs off with the old mare's halter. Catch him!",
+            "hi": "एक साईस बूढ़ी घोड़ी की रस्सी लेकर भागा। पकड़ो!"
+          },
+          "params": {
+            "catch": true,
+            "lose_distance_m": 140,
+            "lost_flag": "wan.dhruvaka.mare_taken"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "mare_taken",
+          "when": {
+            "type": "flag",
+            "flag": "wan.dhruvaka.mare_taken",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_old_charioteer.f.mare_taken",
+            "en": "The old mare is in the Gandhara yard tonight.",
+            "hi": "बूढ़ी घोड़ी आज रात गांधार के बाड़े में है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "thief_fast"
         }
       ]
     },
@@ -319,8 +388,8 @@
           },
           "reason": {
             "key": "m.side_w_old_charioteer.f.groom_dead",
-            "en": "A groom is dead over two old horses and a barley debt. The king's men will want you, not Ashu.",
-            "hi": "दो बूढ़े घोड़ों और जौ के कर्ज़ के लिए एक साईस मर गया। राजा के सिपाही आशु को नहीं, तुम्हें खोजेंगे।"
+            "en": "A groom is dead over two old horses.",
+            "hi": "दो बूढ़े घोड़ों के लिए एक साईस मारा गया।"
           }
         }
       ],
@@ -354,7 +423,8 @@
           "location": "loc_suta_quarter",
           "radius_m": 10,
           "params": {
-            "max_gap_m": 40
+            "max_gap_m": 40,
+            "cut_to_m": 180
           }
         }
       ],
@@ -449,8 +519,8 @@
       },
       "reason": {
         "key": "m.side_w_old_charioteer.f.hurt_dhruvaka",
-        "en": "You struck an old suta who only wanted a race. Nobody in the sutas' quarter will drink with you now.",
-        "hi": "तुमने उस बूढ़े सूत पर वार किया जो केवल एक दौड़ चाहता था। अब सूतों की बस्ती में कोई तुम्हारे साथ नहीं बैठेगा।"
+        "en": "You struck an old man. No driver forgives.",
+        "hi": "तुमने एक बूढ़े पर हाथ उठाया। कोई सारथी क्षमा नहीं करेगा।"
       }
     }
   ],
@@ -472,8 +542,8 @@
           "speaker": "p_bhanu",
           "text": {
             "key": "d.side_w_old_charioteer.c_meet.2",
-            "en": "You are Dhruvaka. My father says you drove for the old lord of the north gate before I was born.",
-            "hi": "तुम ध्रुवक हो। पिताजी कहते हैं कि मेरे जन्म से पहले तुम उत्तर-द्वार के बूढ़े स्वामी का रथ हाँकते थे।"
+            "en": "You are Dhruvaka. You drove for the old lord, my father says.",
+            "hi": "आप ध्रुवक हैं। पिताजी कहते हैं, आप उत्तर-द्वार के बूढ़े स्वामी का रथ हाँकते थे।"
           },
           "mood": "calm"
         },
@@ -481,8 +551,8 @@
           "speaker": "npc_x_dhruvaka",
           "text": {
             "key": "d.side_w_old_charioteer.c_meet.3",
-            "en": "Drove him, burned him, and kept his horses eating on an old man's pay. Tomorrow the stable steward gives them to the Gandhara yard for their winter barley.",
-            "hi": "उसका रथ हाँका, उसे अग्नि दी, और एक बूढ़े की तनख़्वाह पर उसके घोड़ों को खिलाता रहा। कल अस्तबल का प्रबंधक उन्हें सर्दियों के जौ के बदले गांधार के अस्तबल को दे देगा।"
+            "en": "I drove him, lit his pyre, fed his horses. Tomorrow a debt takes them.",
+            "hi": "उनका रथ हाँका, उन्हें अग्नि दी, उनके घोड़े पाले। कल ये जौ के ऋण में गांधार वालों के हो जाएँगे।"
           },
           "mood": "sad"
         },
@@ -555,8 +625,8 @@
           "speaker": "npc_o_ashu",
           "text": {
             "key": "d.side_w_old_charioteer.c_ashu.1",
-            "en": "A pretty race, old man. Now the horses. The steward sold your barley debt to my master's yard this morning, and the prince of Gandhara does not wait for tomorrow.",
-            "hi": "सुंदर दौड़ थी, बूढ़े। अब घोड़े। प्रबंधक ने आज सुबह तुम्हारा जौ का कर्ज़ मेरे स्वामी के अस्तबल को बेच दिया, और गांधार के राजकुमार कल तक नहीं रुकते।"
+            "en": "A pretty race, old man. The horses. Your debt is my master's now.",
+            "hi": "सुंदर दौड़ थी, बूढ़े बाबा। अब घोड़े दो। तुम्हारा ऋण अब मेरे स्वामी का है।"
           },
           "mood": "amused"
         },
@@ -584,8 +654,8 @@
           "id": "pay",
           "text": {
             "key": "d.side_w_old_charioteer.c_ashu.choice.pay",
-            "en": "(Count out two nishka of your own.) The debt is paid. Tell your prince these horses are not for sale.",
-            "hi": "(अपने दो निष्क गिनकर दो।) कर्ज़ चुक गया। अपने राजकुमार से कहना कि ये घोड़े बिकाऊ नहीं।"
+            "en": "(Pay two nishka.) The debt is paid. These horses are not for sale.",
+            "hi": "(दो निष्क दो।) ऋण चुक गया। ये घोड़े बिकाऊ नहीं।"
           },
           "effects": [
             {
@@ -611,8 +681,8 @@
           "id": "fight",
           "text": {
             "key": "d.side_w_old_charioteer.c_ashu.choice.fight",
-            "en": "Touch those halters and your grooms will carry their teeth home in them.",
-            "hi": "उन लगामों को छुआ, तो तुम्हारे साईस अपने दाँत उन्हीं में भरकर घर ले जाएँगे।"
+            "en": "Touch those halters, and your grooms will carry their teeth home in them.",
+            "hi": "लगाम को हाथ लगाया, तो तुम्हारे साईस अपने दाँत बटोरते घर जाएँगे।"
           },
           "effects": [
             {
@@ -647,8 +717,8 @@
           "speaker": "npc_x_dhruvaka",
           "text": {
             "key": "d.side_w_old_charioteer.c_walk.2",
-            "en": "My lord did not fall with me at his side. The Trigartas came down the pass, and he told me: drive into them. I turned the horses.",
-            "hi": "मेरे स्वामी मेरे साथ रहते नहीं गिरे। त्रिगर्त दर्रे से उतरे, और उन्होंने कहा: उनमें घुसा दो। मैंने घोड़े मोड़ दिए।"
+            "en": "The Trigartas came. My lord said: drive into them. I turned the horses.",
+            "hi": "त्रिगर्त उतरे। स्वामी ने कहा: रथ उनमें घुसा दो। मैंने घोड़े मोड़ दिए।"
           },
           "mood": "sad"
         },
@@ -656,8 +726,8 @@
           "speaker": "npc_x_dhruvaka",
           "text": {
             "key": "d.side_w_old_charioteer.c_walk.3",
-            "en": "I brought him home with an arrow in his back, and the city called me the loyal driver. These two know. They were there.",
-            "hi": "मैं उन्हें पीठ में बाण लिए घर लाया, और नगर ने मुझे स्वामिभक्त सारथी कहा। ये दोनों जानते हैं। ये वहाँ थे।"
+            "en": "An arrow in his back. The city called me loyal. These two know.",
+            "hi": "उनकी पीठ में बाण लगा। नगर ने मुझे स्वामिभक्त कहा। ये दोनों सब जानते हैं।"
           },
           "mood": "sad"
         },
@@ -666,7 +736,7 @@
           "text": {
             "key": "d.side_w_old_charioteer.c_walk.4",
             "en": "Why tell me?",
-            "hi": "मुझे क्यों बता रहे हो?"
+            "hi": "मुझे क्यों बता रहे हैं?"
           },
           "mood": "calm"
         },
@@ -770,8 +840,8 @@
           "speaker": "npc_x_dhruvaka",
           "text": {
             "key": "d.side_w_old_charioteer.c_truth.2",
-            "en": "Twenty years I waited for someone to say it aloud. Come and drive these two when you like. They should run for someone who does not turn.",
-            "hi": "बीस बरस मैंने राह देखी कि कोई इसे ज़ोर से कहे। जब चाहो, इन दोनों को हाँकने आ जाना। इन्हें ऐसे किसी के लिए दौड़ना चाहिए जो मुड़ता नहीं।"
+            "en": "Twenty years I waited for someone to say it. Drive these two, always.",
+            "hi": "बीस बरस राह देखी कि कोई यह कह दे। जब मन हो, इन दोनों को हाँकने आना।"
           },
           "mood": "calm"
         }
@@ -794,10 +864,26 @@
           "speaker": "npc_x_dhruvaka",
           "text": {
             "key": "d.side_w_old_charioteer.c_legend.2",
-            "en": "A good song. They will drive braver for it, and I will sleep no better. Here, for the singer.",
-            "hi": "अच्छा गीत। वे इससे और साहस से हाँकेंगे, और मुझे नींद फिर भी नहीं आएगी। ये लो, गायक के लिए।"
+            "en": "A good song. They will drive braver. I still will not sleep. Here.",
+            "hi": "अच्छा गीत। ये बच्चे निडर होकर हाँकेंगे। मुझे नींद फिर भी नहीं आएगी। लो।"
           },
           "mood": "sad"
+        }
+      ]
+    },
+    {
+      "id": "c_halter",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_dhruvaka",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_old_charioteer.c_halter.1",
+            "en": "Ashu smiles, and his boy takes my mare! Stop him!",
+            "hi": "आशु हँसता रहा, और उसका लड़का मेरी घोड़ी ले चला! रोको!"
+          }
         }
       ]
     }
@@ -833,15 +919,64 @@
           }
         ]
       }
+    },
+    {
+      "id": "new_harness",
+      "text": {
+        "key": "m.side_w_old_charioteer.medal.new_harness",
+        "en": "Fit the old car with a new harness first.",
+        "hi": "पहले पुराने रथ में नया साज़ लगाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "fit_harness"
+      }
+    },
+    {
+      "id": "thief_fast",
+      "text": {
+        "key": "m.side_w_old_charioteer.medal.thief_fast",
+        "en": "Catch the halter thief within 35 seconds.",
+        "hi": "रस्सी-चोर को 35 सेकंड में पकड़ो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.dhruvaka.way",
+            "equals": "fought"
+          },
+          {
+            "type": "all",
+            "of": [
+              {
+                "type": "objective_done",
+                "objective": "catch_thief"
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "timer_expired",
+                    "timer": "thief_fast"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 120,
+    "xp": 140,
     "skill_xp": {
       "ratha": 30,
       "ashva": 10,
       "vak": 10
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -890,6 +1025,17 @@
     {
       "kind": "design",
       "note": "Objectives: talk, collect, drive, race, a choice (pay the debt or fight the grooms, needing 2 nishka to pay), a fist fight, an escort, and the choice of the song: truth (Dharma, vak, Dhruvaka's horses open later) or legend (city standing, a nishka). Places: loc_royal_stables, loc_arena_road_start / _post, loc_suta_quarter."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: answered with words, Ashu lets his boy run off with the old mare anyway (fought: the brawl)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "mare_taken": {
+      "key": "m.side_w_old_charioteer.tip.mare_taken",
+      "en": "Cut him off before the hitching post.",
+      "hi": "उसे खंभे से पहले सामने से घेरो।"
+    }
+  }
 }

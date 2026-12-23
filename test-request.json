@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_re_pot_thief-0-side_w",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_re_pot_thief:0/side_w_dead_mans_bundle:0/side_tale_half_cloth:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640"
+   }
+  }
+ ]
+}
