@@ -40,7 +40,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { sceneShot, standAt, stepApart, toldOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
+import { sceneShot, cameraAt, stepApart, toldOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
@@ -1427,7 +1427,7 @@ export class Game {
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
     const sh = this.cine && this.shot(); this.setLens(sh);
-    if (sh) { this.camera.position.copy(standAt(this, sh, this.cine.who)); this.camera.lookAt(sh.look); return true; }
+    if (sh) { this.camera.position.copy(cameraAt(this, sh, this.cine.who)); this.camera.lookAt(sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();

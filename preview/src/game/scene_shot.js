@@ -164,7 +164,7 @@ export function sceneShot(g, w) {
 // where the camera of a line stands in the end: drawn in when a wall comes between (camclear.js), but never into a face.
 // (A dead man lay close under something: the camera was drawn in to 0.3 m and showed his teeth from within.)  With less room
 // than that it takes the nearest other side of him, higher if it must, and keeps it while it is good
-export function standAt(g, sh, w) {
+export function cameraAt(g, sh, w) {
   if (!sh.over) return sh.pos; const who = w.speaker || w.told, S = g.face(who), far = sh.pos.clone(), p = camClear(g, sh.over, sh.pos.clone()), bad = (c) => headAt(g, c, who) || S.distanceTo(c) < NEAR_FACE - 0.01;
   if (!bad(p) && !w.fault) { w.aside = null; return p; }
   const d = far.clone().sub(S), a0 = Math.atan2(d.x, d.z), from = ([a, e, r]) => camClear(g, S, S.clone().add(V(Math.sin(a0 + a) * Math.cos(e), Math.sin(e), Math.cos(a0 + a) * Math.cos(e)).multiplyScalar(r))), good = (c) => !bad(c) && g.lineOfSight(S, c) && g.lineOfSight(c, S);
