@@ -8,6 +8,7 @@
 //
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
+import { lapCloth } from './render/lap.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
@@ -421,7 +422,8 @@ async function readBody(url, colours) {
   if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
   if (RQ.light) joinParts(root);
   root.updateMatrixWorld(true);
-  return { root, clips: (g.animations || []).filter((c) => c.tracks.length), far: !!far };
+  const clips = (g.animations || []).filter((c) => c.tracks.length); lapCloth(root, clips);          // (seated on the ground: the cloth falls over the knees)
+  return { root, clips, far: !!far };
 }
 // a copy: its own nodes, bones (one skeleton for the parts that shared one) and materials; the same meshes and pictures
 function copyBody(src) {

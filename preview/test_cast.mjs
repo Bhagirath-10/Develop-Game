@@ -171,7 +171,7 @@ const LINE = async (list) => {
   });
   for (let k = 0; k < 3000 && !ids.every((i) => g.npcs.get(i).loaded); k++) await new Promise((ok) => setTimeout(ok, 100));
   if (h && h.pad) h.pad();
-  return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
+  return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), lap: n.rig && n.rig.anim && n.rig.anim.by.sit_cross ? n.rig.anim.by.sit_cross.lap || 0 : null, height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
 };
 
 // one body looked at closely, as its file has it (read here, not as the game joins it): is its skin one colour from the
@@ -221,6 +221,16 @@ if (PARTS.includes('page')) {
     const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r); skins.push(...await E(SKIN, ids.map((id) => ({ id, url: '/assets/' + manifest.characters.find((c) => c.id === id).glb }))));
     await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
   }
+  // seated on the ground, and the hair from behind two steps away (pictures; the cloth over the knees is measured below)
+  const special = async (file, ids, how) => {
+    await E(LINE, ids.map((char) => ({ char, close: true })));
+    await E((sit) => { const P = window.__preview, g = P.game._game; let i = 0; for (const n of g.npcs.values()) if (/^line_/.test(n.id)) { if (sit) g.acting.perform(n.id, 'sit'); else { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = null; } i++; } return i; }, how === 'seated');
+    await P.drawn(14); await shot(file, `${how}: ${ids.join(', ')}`);
+  };
+  await special(`seated_${k}.png`, all.slice(0, 4), 'seated');
+  const behind = ['draupadi', 'bhanumati', 'subhadra', 'uttara', 'rukmini', 'satyabhama', 'kunti', 'gandhari', 'b_townswoman_1', 'b_townswoman_2', 'b_village_woman', 'b_townsgirl'].filter((id) => manifest.characters.some((c) => c.id === id)).filter((_, i) => i % of === k - 1);
+  if (behind.length) await special(`behind_${k}.png`, behind, 'from behind');
+  check('seated on the ground everybody\'s cloth is laid over his knees (the eight cloth bones of the clip)', rows.every((x) => x.lap === null || x.lap === 8), rows.filter((x) => x.lap !== null && x.lap !== 8).map((x) => [x.want, x.lap]));
   const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
   const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
   check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
