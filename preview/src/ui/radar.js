@@ -6,9 +6,12 @@
 // It looks out farther when the hero rides fast.  The pause map draws the same route (map.js gpsRoute()).
 import * as THREE from 'three';
 import { Nav } from '../game/nav.js';
+import { TileWays } from '../game/ways_tile.js';
+import { LandNav } from '../game/nav_land.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { access } from './access.js';
 import { TileMapPainter } from './mappaint.js';
+import { mapLand } from './mapland.js';
 import { showsRoute, clueArea, drawClueArea } from './guidance.js';
 
 const GOLD = '#f2c14e', DARK = '#1b140d';
@@ -18,6 +21,8 @@ const ARRIVED_M = 8;
 let current = null;                         // the one radar (the pause map asks it for the route)
 
 export function gpsRoute() { return current ? current.route : null; }
+// was a way found (false: the line is only the direction, drawn dashed)
+export function gpsRouteOk() { return current ? !!current.routeOk : true; }
 // where the GPS goes now ({ x, y } km or null): the HUD's compass strip (hudmode.js)
 export function gpsTarget() { return current ? current.target : null; }
 export function heatCircle() { return current ? current.heatKm() : null; }
@@ -31,7 +36,7 @@ export class Radar {
     this.cv.style.borderRadius = '50%';
     // the painted map of each built tile (src/ui/mappaint.js), made a few ms at a time after the tile has loaded
     this.painter = new TileMapPainter(o.world, o.manifest);
-    this.nav = new Nav(o.world);
+    this.nav = new Nav(o.world); this.landNav = new LandNav(o.world); this.felt = null;
     this.route = null; this.job = null; this.target = null;
     this.planAt = { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN };
     this.R = R_WALK; this.speed = 0; this.last = null;
@@ -70,10 +75,21 @@ export class Radar {
     const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
     // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
     const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= REPLAN_M || (now - P.t >= REPLAN_MS && moved > 1.5) || !this.route);
+    // a town's walls came in: the line made without them ran straight at the wall, planned again at once
+    let built = 0; for (const e of this.o.world.tiles.values()) if (e.collider) built++; const fresh = built !== P.built && this.route; if (built !== P.built) { P.built = built; if (fresh) this.job = null; }
     // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
     if (this.job && moved > 50) this.job = null;
-    if (!this.job && want && (now - P.t > 400 || !(tMoved < 6) || force)) {
-      this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now;
+    if (!this.job && (want || fresh) && (now - P.t > 400 || !(tMoved < 6) || force || fresh)) {
+      // far, or off the built tiles: along the land's roads (src/land/roads.js); near in the town: the walk grid
+      const land = o_land(this), far = land && (Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2 || !this.o.world.tileAt(me.x, me.y) || !this.o.world.tileAt(tg.x, tg.y));
+      const lr = far ? land.route(me, tg) : null;
+      const open = land && !this.o.world.tileAt(me.x, me.y) && !this.o.world.tileAt(tg.x, tg.y);      // both on the open land: straight over it
+      if (lr || open) { this.job = this.landNav.plan(lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }], { x: me.x, y: me.y }); this.jobT = now; } else {       // (through the gates and streets of the places on the way: nav_land.js)
+        // (as the people go, ways_tile.js: out of a yard, a lane or a house whose cells are shut the way is felt; the plan
+        // alone failed there and the line was drawn straight through the houses)
+        const people = this.game() && this.game().sys && this.game().sys.ways, open = people && people.planner.tiles && people.planner.tiles.open;
+        if (open && (!this.felt || this.felt.open !== open)) this.felt = new TileWays(this.nav, open);
+        this.job = (open ? this.felt : this.nav).plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
       P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
     }
     if (this.job) {
@@ -144,6 +160,7 @@ export class Radar {
     ctx.save(); ctx.translate(c, c); ctx.rotate(-th); ctx.scale(k, k);
     ctx.imageSmoothingEnabled = true;
     const reach = this.R * 1.5;
+    const ml = mapLand(); if (ml) ml.drawRadar(ctx, mx, my, reach);          // the land round the tiles (src/ui/mapland.js)
     for (const e of o.world.tiles.values()) {
       const t = e.tile; const x = t.x * 1000 - mx, y = -((t.y + 1) * 1000 - my);
       if (x > reach || y > reach || x + 1000 < -reach || y + 1000 < -reach) continue;
@@ -187,8 +204,11 @@ export class Radar {
     if (rt && rt.length >= 2 && showsRoute()) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); for (let i = 0; i < rt.length; i++) { S(rt[i].x, rt[i].y, q); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+      // no way found (doc 21 N2): a dashed line, not a road through the walls
+      ctx.setLineDash(this.routeOk ? [] : [16, 12]);
       ctx.strokeStyle = 'rgba(27,20,13,0.75)'; ctx.lineWidth = 11; ctx.stroke();
       ctx.strokeStyle = GOLD; ctx.lineWidth = 6.5; ctx.stroke();
+      ctx.setLineDash([]);
     }
     // foes and the watch: red dots (only those in view)
     for (const f of this.foes) { S(f.x, f.y, q); if (Math.hypot(q[0] - c, q[1] - c) < rim - 4) drawBlip(ctx, f.kind, q[0], q[1], 1, f, now); }
@@ -226,10 +246,17 @@ export class Radar {
         dx *= edge / d; dy *= edge / d;
         const a = Math.atan2(dy, dx);
         ctx.save(); ctx.translate(c + dx, c + dy); ctx.rotate(a);
-        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : spec.color; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5;
+        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : b.shape ? b.color : spec.color; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(spec.size + 11, 0); ctx.lineTo(spec.size + 2, -6.5); ctx.lineTo(spec.size + 2, 6.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
         drawBlip(ctx, b.kind, c + dx, c + dy, 0.85, b, now);
       } else drawBlip(ctx, b.kind, q[0], q[1], 1, b, now);
+    }
+    // "No road": the GPS found no way there (the dashed line is only the direction)
+    if (rt && rt.length >= 2 && showsRoute() && !this.routeOk && !this.job) {
+      const L = (document.documentElement.lang || '').startsWith('hi') ? 'कोई मार्ग नहीं' : 'No road';
+      ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5; ctx.strokeStyle = DARK; ctx.strokeText(L, c, W - 34); ctx.fillStyle = GOLD; ctx.fillText(L, c, W - 34);
+      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
     }
     // the hero: the arrow turned by where he faces against the camera
     const face = Math.PI - o.state.yaw;
@@ -275,3 +302,4 @@ export class Radar {
     };
   }
 }
+const o_land = (r) => r.o.world && r.o.world.land;
