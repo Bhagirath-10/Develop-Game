@@ -215,7 +215,7 @@
           "reason": {
             "key": "m.ch04_prep_digging_tools.f.seen_waiting",
             "en": "The watchman saw you behind the woodpile.",
-            "hi": "पहरेदार ने तुम्हें लकड़ी के ढेर के पीछे देख लिया।"
+            "hi": "चौकीदार ने तुम्हें लकड़ी के ढेर के पीछे देख लिया।"
           }
         }
       ],
@@ -266,8 +266,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.broken_spade",
-            "en": "Optional: leave a broken spade in the ditch so nothing seems missing.",
-            "hi": "वैकल्पिक: खाई में एक टूटा फावड़ा छोड़ दो ताकि कुछ गायब न लगे।"
+            "en": "Optional: leave a broken spade in the ditch.",
+            "hi": "चाहो तो: खाई में टूटा फावड़ा छोड़ दो।"
           },
           "target": "item_broken_spade",
           "location": "loc_earth_ditch",
@@ -469,7 +469,7 @@
           "text": {
             "key": "d.ch04_prep_digging_tools.c_watchman.choice.knock_out",
             "en": "(Knock him out with the butt of your spear.)",
-            "hi": "(भाले के कुंदे से उसे बेहोश कर दो।)"
+            "hi": "(भाले के कुंदे से उसे अचेत कर दो।)"
           },
           "effects": [
             {
@@ -510,7 +510,7 @@
       "text": {
         "key": "m.ch04_prep_digging_tools.medal.cover",
         "en": "Leave the broken spade in the ditch.",
-        "hi": "टूटी कुदाल खाई में छोड़ दो।"
+        "hi": "टूटा फावड़ा खाई में छोड़ दो।"
       },
       "check": {
         "type": "objective_done",

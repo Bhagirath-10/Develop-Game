@@ -140,7 +140,10 @@
           },
           "target": "npc_s_ashvapala",
           "location": "loc_hiranvati",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "wash",
@@ -156,6 +159,70 @@
             "seconds": 25,
             "activity": "wash_horse"
           }
+        }
+      ],
+      "next": "loose"
+    },
+    {
+      "id": "loose",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_loose_stallion",
+          "npc": "npc_x_loose_stallion",
+          "model": "riding_horse",
+          "location": "loc_hiranvati"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_loose_stallion",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_loose",
+          "seconds": 60
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_loose"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "loose_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch15_the_horse_lines_at_night.o.loose_catch",
+            "en": "A stallion breaks its rope. Catch it!",
+            "hi": "एक घोड़ा रस्सी तोड़कर भागा। उसे पकड़ो!"
+          },
+          "target": "npc_x_loose_stallion",
+          "params": {
+            "catch_m": 3,
+            "chase": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "loose_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_loose"
+          },
+          "reason": {
+            "key": "m.ch15_the_horse_lines_at_night.f.loose_escaped_late",
+            "en": "The stallion ran onto the dark field.",
+            "hi": "घोड़ा अँधेरे मैदान में भाग गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_loose"
         }
       ],
       "next": "salve"
@@ -201,7 +268,10 @@
           },
           "target": "npc_x_horse_vaidya",
           "location": "loc_kaurava_camp",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "take_salve",
@@ -233,7 +303,10 @@
           },
           "target": "obj_salve",
           "location": "loc_karna_tent",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "the_stray",
@@ -462,6 +535,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_loose",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_s_ashvapala",
+          "text": {
+            "en": "The grey! He has slipped the rope!",
+            "hi": "वह भूरा! रस्सी छुड़ाकर भागा!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -543,5 +631,16 @@
       "kind": "design",
       "note": "The wounded horses, the horse doctor and the stray Pandava horse are our invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "loose_escaped_late": {
+      "en": "Run at its head, not its tail.",
+      "hi": "उसके सिर की ओर दौड़ो, पूँछ की ओर नहीं।"
+    },
+    "hurt_friend": {
+      "en": "Calm the horses, do not strike.",
+      "hi": "घोड़ों को शांत करो, वार मत करो।"
+    }
+  },
+  "est_minutes": 7
 }
