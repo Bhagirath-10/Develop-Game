@@ -94,7 +94,7 @@ export class ArmyElephants {
     const max = 1, hero = this.g.heroF0(), arr = m.instanceMatrix.array, A = m.geometry.attributes.aA.array, B = m.geometry.attributes.aB.array;
     const best = [];
     for (let i = 0; i < m.count; i++) {
-      if (B[i * 4] > 0.5) continue;
+      if (B[i * 4] > 0.5 || B[i * 4 + 2] > 0.5) continue;
       const off = a.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off;
       const x = arr[i * 16 + 12] + off.x, z = arr[i * 16 + 14] + off.z, d = Math.hypot(x - hero.x, z - hero.z);
       if (d < NEAR) best.push([d, i, x, arr[i * 16 + 13], z]);

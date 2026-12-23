@@ -11,9 +11,9 @@ import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f)));
 globalThis.self = globalThis;
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'places_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export { layout } from ${JSON.stringify(path.join(HERE, 'src/land/towns.js'))}; export { makeSpec } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))}; export { LandFn } from ${JSON.stringify(path.join(HERE, 'src/land/height.js'))}; export { buildTrees } from ${JSON.stringify(path.join(HERE, 'src/land/build.js'))}; export { cropPlot } from ${JSON.stringify(path.join(HERE, 'src/land/cover.js'))}; export { CLEAR_KM, WATER_Y } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))};`);
+fs.writeFileSync(entry, `export { layout } from ${JSON.stringify(path.join(HERE, 'src/land/towns.js'))}; export { LandExplore } from ${JSON.stringify(path.join(HERE, 'src/land/explore.js'))}; export { LandRoads } from ${JSON.stringify(path.join(HERE, 'src/land/roads.js'))}; export { Group } from 'three'; export { makeSpec } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))}; export { LandFn } from ${JSON.stringify(path.join(HERE, 'src/land/height.js'))}; export { buildTrees } from ${JSON.stringify(path.join(HERE, 'src/land/build.js'))}; export { cropPlot } from ${JSON.stringify(path.join(HERE, 'src/land/cover.js'))}; export { CLEAR_KM, WATER_Y } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))};`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text' } });
-const { layout, makeSpec, LandFn, buildTrees, cropPlot, CLEAR_KM, WATER_Y } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { layout, LandExplore, LandRoads, Group, makeSpec, LandFn, buildTrees, cropPlot, CLEAR_KM, WATER_Y } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 
 const spec = makeSpec(json('world/regions.json'), json('world/locations.json'));
 const land = new LandFn(spec);          // (it says which places have a wall, and where: spec.settlements[].walled, .wallS)
@@ -27,7 +27,7 @@ const inside = (b, x, y, pad) => { const c = Math.cos(b.rot), s = Math.sin(b.rot
 let failed = 0, seen = 0; const bad = [];
 for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? [1, 13] : [1]) {
   const reach = s.size * 0.5 + 0.1, here = spec.spots.filter((p) => p[3] && Math.abs(p[0] - s.x) < reach && Math.abs(p[1] - s.y) < reach && !built(p[0], p[1])); if (!here.length || built(s.x, s.y)) continue;
-  const L = layout(s, chapter, spec.spots), H = Math.ceil(L.R + 40), N = 2 * H + 1, free = new Uint8Array(N * N).fill(1);
+  const L = layout(s, chapter, spec.spots, (x, y) => land.height(x, y)), H = Math.ceil(L.R + 40), N = 2 * H + 1, free = new Uint8Array(N * N).fill(1);
   for (const b of L.solids) { if (b.ring) continue; const r = Math.hypot(b.hw, b.hd) + 1; for (let j = Math.max(0, Math.floor(b.y - r + H)); j <= Math.min(N - 1, Math.ceil(b.y + r + H)); j++) for (let i = Math.max(0, Math.floor(b.x - r + H)); i <= Math.min(N - 1, Math.ceil(b.x + r + H)); i++) if (free[j * N + i] && inside(b, i - H, j - H, R)) free[j * N + i] = 0; }
   // from the edge of the place inwards, metre by metre
   const way = new Uint8Array(N * N), q = [0]; way[0] = 1;
@@ -45,6 +45,25 @@ for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? 
     const u = used.get(id) || []; if (why) bad.push({ id, town: s.id, chapter, why, at: [Math.round(x), Math.round(y)], wall: S || null, missions: u });
     if (process.env.PLACES_ALL) console.log(`${why ? 'FAIL' : 'ok  '} ${id} ${s.id} ${Math.round(x)},${Math.round(y)} ${inTown ? 'inside' : 'outside'} ${why || ''}`);
   }
+}
+// no tent, hut, fire or stake of a camp or a village stands in a river: the lowest corner of each piece is at least half
+// a metre over the water line (PLACES_DRY=0: the layout without the ground's heights, to see what this finds)
+{
+  let wet = 0, pieces = 0; const some = [];
+  for (const s of spec.settlements) { if (built(s.x, s.y)) continue; const L = layout(s, 13, spec.spots, process.env.PLACES_DRY === '0' ? null : (x, y) => land.height(x, y)); let n = 0;
+    for (const t of L.items) { pieces++; const c = Math.cos(t.rot), q = Math.sin(t.rot); if ([[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].some(([u, v]) => { const a = (u * t.w) / 2, b = (v * t.d) / 2; return land.height(s.x + (t.x + a * c - b * q) / 1000, s.y + (t.y + a * q + b * c) / 1000) < WATER_Y + 0.5; })) n++; }
+    if (n) { wet += n; some.push(`${s.id} ${n} of ${L.items.length}`); }
+    if (!L.items.length) { wet++; some.push(`${s.id} has nothing left`); } }
+  if (wet) failed++; console.log(`${wet ? 'FAIL' : 'PASS'} no piece of a camp or a village stands in water: ${wet} of ${pieces} do${some.length ? ' (' + some.join(', ') + ')' : ''}`);
+}
+// the fast ride sets him down at a place on dry ground, not in a tent or a hut
+{
+  const h = (x, y) => land.height(x, y), roads = new LandRoads({ world: { origin: { x: 0, y: 0 }, tiles: new Map(), tileAt: () => null }, group: new Group(), fn: land, spec, phone: true, heightKm: h }); roads.buildGraph();
+  const lays = new Map(), towns = { lay: (s) => { if (!lays.has(s)) lays.set(s, layout(s, 13, spec.spots, h)); return lays.get(s); } }, me = Object.assign(Object.create(LandExplore.prototype), { land: { fn: land, roads, spec, towns } });
+  const wrong = []; let n = 0;
+  for (const s of spec.settlements) { if (!s.name || built(s.x, s.y)) continue; n++; const p = me.gateOf(s), at = h(p.x, p.y);
+    if (at < WATER_Y + 0.3) wrong.push(`${s.id} ${at.toFixed(1)} m`); else if (towns.lay(s).solids.some((b) => !b.ring && inside(b, (p.x - s.x) * 1000, (p.y - s.y) * 1000, R))) wrong.push(s.id + ' in a solid thing'); }
+  if (wrong.length) failed++; console.log(`${wrong.length ? 'FAIL' : 'PASS'} the fast ride ends on dry, free ground: ${n} places${wrong.length ? ', wrong: ' + wrong.join(', ') : ''}`);
 }
 // a place on the land in deep water (a ford, a ferry, a boat or a landing may be)
 for (const [x, y, kind, id] of spec.spots) { if (!id || built(x, y)) continue; const h = land.height(x, y); if (h < 0.65 - 1.1) { const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)); bad.push({ id, town: t.id, chapter: 1, why: `lies in water ${(0.65 - h).toFixed(1)} m deep (${kind})`, at: [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)], wall: null, missions: used.get(id) || [] }); } }
