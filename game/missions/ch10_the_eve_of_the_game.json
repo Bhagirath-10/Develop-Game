@@ -143,8 +143,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch10_the_eve_of_the_game.lamp",
-            "en": "The shuttered lamp shows you the floor and nothing else. Open it and every guard in the court sees a star.",
-            "hi": "ढका दीपक तुम्हें केवल फ़र्श दिखाता है। उसे खोलो तो आँगन का हर पहरेदार एक तारा देखेगा।"
+            "en": "Keep out of the guards' sight. Walls hide you.",
+            "hi": "पहरेदारों की नज़र से दूर रहो। दीवारें तुम्हें छिपाती हैं।"
           }
         }
       ],

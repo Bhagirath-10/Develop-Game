@@ -65,7 +65,7 @@
         { "do": "spawn_npc", "id": "obj_elephant_wave", "npc": "npc_s_elephant_crew", "model": "war_elephant_group", "location": "loc_rhino_grass" },
         { "do": "set_npc_task", "id": "obj_elephant_wave", "task": "fight_player" },
         { "do": "spawn_npc", "id": "drummers", "npc": "npc_s_drummer", "model": "drummer", "location": "loc_rhino_grass" },
-        { "do": "show_hint", "text": { "key": "hint.ch08_the_elephant_king.torch", "en": "Light your torch. Elephants fear fire and the drums. Wave the torch to turn a charge; strike only the riders who strike at you, never the beasts.", "hi": "मशाल जलाओ। हाथी आग और ढोल से डरते हैं। धावा मोड़ने के लिए मशाल लहराओ; केवल उन सवारों पर वार करो जो तुम पर वार करें, पशुओं पर कभी नहीं।" } },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_elephant_king.torch", "en": "Stay in the line and dodge. Do not wound the elephants.", "hi": "पंक्ति में रहो और बचते रहो। हाथियों को घायल मत करो।" } },
         { "do": "play_dialogue", "conversation": "c_line" }
       ],
       "objectives": [
@@ -176,8 +176,8 @@
           "id": "turn_elephant", "type": "follow",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.turn",
-            "en": "Turn the elephant to the stockade.",
-            "hi": "हाथी को बाड़े की ओर मोड़ो।"
+            "en": "Stay close to the mahout. He takes the elephant to the stockade.",
+            "hi": "महावत के पास रहो। वह हाथी को बाड़े तक ले जाता है।"
           },
           "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12,
           "params": { "herd_target": "young_elephant", "torch_steers": true, "cut_to_m": 150 }

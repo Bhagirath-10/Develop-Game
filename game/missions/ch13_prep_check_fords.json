@@ -203,8 +203,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_prep_check_fords.o.scare",
-            "en": "The mugger of the deep bend comes for the boatman. Drive it off with fire.",
-            "hi": "गहरे मोड़ का मगर नाविक की ओर आता है। उसे आग से भगाओ।"
+            "en": "Keep the crocodile from the boatman (40 s). Do not kill it.",
+            "hi": "मगर को नाविक से दूर रखो (40 सेकंड)। उसे मारना मत।"
           },
           "target": "npc_x_nishada_boatman",
           "params": {
@@ -480,8 +480,8 @@
           "mood": "urgent",
           "text": {
             "key": "d.ch13_prep_check_fords.c_mugger.1",
-            "en": "Fire! Fire in its face, not a spear!",
-            "hi": "आग! उसके मुँह पर आग, भाला नहीं!"
+            "en": "Keep it off me! But do not kill it!",
+            "hi": "इसे मुझसे दूर रखो! पर इसे मारना मत!"
           }
         },
         {
