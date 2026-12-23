@@ -57,7 +57,9 @@ for key, path, spec in (('props', os.path.join(P, 'out', 'props', 'catalogue.jso
         check(abs((b[2] - b[0]) - w) < 0.06 and abs((b[3] - b[1]) - d) < 0.06, '%s %s: library footprint %.2f x %.2f = catalogue %.2f x %.2f' % (key, k, b[2] - b[0], b[3] - b[1], w, d))
         check(os.path.exists(os.path.join(REPO, e['file'])), '%s %s: %s exists' % (key, k, e['file']))
     if key == 'animals':
-        for k, e in cat.items(): check(set(e['clips']) == set(AN.SPEC[k]['clips']) and all(c['frames'] > 1 and c['loop'] for c in e['clips'].values()), 'animal %s: clips %s built' % (k, ', '.join(e['clips'])))
+        for k, e in cat.items(): check(set(e['clips']) == set(AN.SPEC[k]['clips']) and all(c['frames'] > 1 and c['loop'] == (n not in AN.ONCE) for n, c in e['clips'].items()), 'animal %s: clips %s built' % (k, ', '.join(e['clips'])))
+        bad = ['%s %s %.0f mm' % (k, n, c['slip_mm']) for k, e in cat.items() for n, c in e['clips'].items() if c.get('slip_mm', 0) > 15]
+        check(not bad, 'animals: feet on the ground stay in place at the clip speed' + ('' if not bad else ': %s' % bad))
 
 # ---- sets and zones
 lib = {**lp, **la}; zones = L['zones']; sets = L['sets']
