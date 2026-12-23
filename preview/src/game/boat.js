@@ -8,7 +8,7 @@ import { WATER_Y } from './player/moves.js';
 import { audio } from '../audio/audio.js';
 import { makeFire } from './big_scenes.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z), DEEP = 0.3, DECK = WATER_Y + 0.12;
-const WORDS = { go: { en: 'You row. Keep to the open water.', hi: 'तुम नाव खे रहे हो। खुले पानी में रहो।' }, logs: { en: 'Tree trunks in the river! Steer round them.', hi: 'नदी में पेड़ के तने! उनसे बचकर निकलो।' }, fire: { en: 'Burning trunks! Steer round them.', hi: 'जलते हुए तने! उनसे बचकर निकलो।' }, hit: { en: 'A trunk hit the boat!', hi: 'तना नाव से टकराया!' } };
+const WORDS = { land: { en: 'Step ashore. Go on along the bank.', hi: 'किनारे उतरो। किनारे-किनारे आगे चलो।' }, go: { en: 'You row. Keep to the open water.', hi: 'तुम नाव खे रहे हो। खुले पानी में रहो।' }, logs: { en: 'Tree trunks in the river! Steer round them.', hi: 'नदी में पेड़ के तने! उनसे बचकर निकलो।' }, fire: { en: 'Burning trunks! Steer round them.', hi: 'जलते हुए तने! उनसे बचकर निकलो।' }, hit: { en: 'A trunk hit the boat!', hi: 'तना नाव से टकराया!' } };
 export class BoatRide {
   constructor(sys) {
     this.sys = sys; this.g = sys.g; this.on = null; const b = this.g.bus;
@@ -43,8 +43,13 @@ export class BoatRide {
     const side = V(dir.z, 0, -dir.x); for (let k = 0; k < 6; k++) { const p = flat(hero).addScaledVector(dir, (first ? 26 : 44) + Math.random() * 26).addScaledVector(side, (Math.random() * 2 - 1) * (k < 3 ? 6 : 14)); if (this.wet(p)) { l.pos.copy(p); l.pos.y = WATER_Y; l.o.visible = true; l.hit = false; l.turn = Math.random() * 3; return; } } l.o.visible = false; l.pos.copy(hero).addScaledVector(dir, -60);
   }
   update(dt) {
-    const O = this.on; if (!O) return; const g = this.g; if (!O.aboard) { if (!this.sys.dark) this.board(); return; } const S = g.state, hero = g.heroF0(), goal = this.goalAt();
+    const O = this.on; if (!O || O.landed) return; const g = this.g; if (!O.aboard) { if (!this.sys.dark) this.board(); return; } const S = g.state, hero = g.heroF0(), goal = this.goalAt();
     if (!this.wet(hero)) { O.dry = (O.dry || 0) + dt; if (O.dry > 1) { O.undo(); O.aboard = false; O.dry = 0; this.board(); return; } } else O.dry = 0;      // brought to another place: again to the water
+    // the bank before the goal: he steps ashore there and walks the rest
+    if (goal) { const to = flat(goal).sub(flat(hero)), m = to.length(); to.normalize(); if (m < 60 && !this.wet(hero.clone().addScaledVector(to, 3)) && !this.wet(hero.clone().addScaledVector(to, 7))) {
+      O.undo(); O.aboard = false; O.landed = true; for (const n of O.crew) n.ai = null; for (const l of O.logs) l.o.visible = false; let at = null; for (let r = 3; r < 22 && !at; r += 1.5) { const p = g.onGround(hero.clone().addScaledVector(to, r)); if (p.y > WATER_Y - 0.1) at = p; }
+      if (at) g.placeHero(at, Math.atan2(to.x, to.z)); this.say('land', 2.2); return; } }
+    if (S.pos.y < DECK - 0.02) S.pos.y = DECK;      // placed or thrown aside: never on the river's bed
     O.t += dt; let d = S.yaw - O.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); O.yaw += d * Math.min(1, dt * 2.4);
     const at = hero.clone(); at.y = WATER_Y - 0.1 + Math.sin(O.t * 1.7) * 0.03; this.sys.moveThing(O.boat, at); if (O.boat.look) O.boat.look.rotation.y = O.yaw; else O.boat.obj.rotation.y = O.yaw;
     if (S.speed > 0.4 && g.c.heroControls.heroGesture) { O.oar = (O.oar || 0) - dt; if (O.oar <= 0) { O.oar = 1.1; g.c.heroControls.heroGesture('work_row', 1.05); } }
