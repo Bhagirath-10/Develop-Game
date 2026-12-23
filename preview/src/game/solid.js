@@ -161,7 +161,13 @@ export class Solid {
     if (B.state === 'down') return 0;                  // (a man who cannot get round him has him laid anew: step 2)
     if (B.kind === 'hero') return g && g.cine ? 0 : B.held || B.air ? 0 : 0.35;
     if (B.heldDown || B.state === 'sit') return 0;
-    if (B.kind === 'walker') return B.ref.busy || B.atStall ? 0.3 : 1;
+    if (B.kind === 'walker') {
+      // the last step to where he is going is his (townlife.js arrives within 0.2 m: eased off it he never arrived,
+      // and stood for ever "stepping aside" or "fleeing"); the others give way
+      const t = B.ref.tl, q = t && t.walking && t.path && t.path[0], o = B.ref.obj && B.ref.obj.position;
+      if (q && o && Math.abs(q.x - o.x) < 0.7 && Math.abs(q.z - o.z) < 0.7) return 0;
+      return B.ref.busy || B.atStall ? 0.3 : 1;
+    }
     return 1;
   }
 
