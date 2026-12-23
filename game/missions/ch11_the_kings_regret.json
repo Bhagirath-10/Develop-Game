@@ -128,8 +128,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch11_the_kings_regret.o.tail",
-            "en": "Kanaka leaves the palace in a hurry. Follow him through the market, not too close.",
-            "hi": "कनक जल्दी में महल से निकला है। बाज़ार से होकर उसके पीछे चलो, बहुत पास नहीं।"
+            "en": "Follow Kanaka, not too close.",
+            "hi": "कनक के पीछे चलो, बहुत पास नहीं।"
           },
           "target": "npc_o_kanaka",
           "location": "loc_shakuni_house",
@@ -137,10 +137,12 @@
           "params": {
             "min_gap_m": 12,
             "max_gap_m": 60,
+            "settle_s": 60,
             "detect_meter_s": 2.0,
             "blend_with": "crowd",
             "seen_flag": "ch11.v_seen_by_kanaka",
-            "half_seen_flag": "ch11.v_kanaka_glanced"
+            "half_seen_flag": "ch11.v_kanaka_glanced",
+            "cut_to_m": 60
           }
         }
       ],
@@ -215,6 +217,44 @@
         {
           "do": "play_cutscene",
           "conversation": "c_plot"
+        }
+      ],
+      "next": "the_roof"
+    },
+    {
+      "id": "the_roof",
+      "checkpoint": true,
+      "on_enter": [{ "do": "play_dialogue", "conversation": "c_creak" }],
+      "objectives": [
+        {
+          "id": "off_roof",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch11_the_kings_regret.o.off_roof",
+            "en": "The lattice creaked. Get off the roof unseen.",
+            "hi": "जाली चरमराई। छिपकर छत से उतरो।"
+          },
+          "location": "loc_dice_hall_lane",
+          "radius_m": 6,
+          "params": { "watchers": ["gandhara_guards"], "detect_meter_s": 1.8, "seen_flag": "ch11.v_seen_on_roof", "half_seen_flag": "ch11.v_roof_half" }
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch11.v_seen_on_roof", "equals": true }, "goto": "roof_chase" }, { "goto": "tell_vidura" }]
+    },
+    {
+      "id": "roof_chase",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "roof_guard", "npc": "npc_x_gandhara_guard", "model": "gandhara", "location": "loc_shakuni_house" },
+        { "do": "set_npc_task", "id": "roof_guard", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_roof_chase" }
+      ],
+      "objectives": [
+        {
+          "id": "lose_guard",
+          "type": "survive",
+          "hud": { "key": "m.ch11_the_kings_regret.o.lose_guard", "en": "A Gandhara guard is after you. Run!", "hi": "एक गांधार पहरेदार पीछे है। भागो!" },
+          "params": { "seconds": 30 }
         }
       ],
       "next": "tell_vidura"
@@ -304,21 +344,14 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_kings_regret.o.goads",
-            "en": "Before dawn, slip into the royal stables and hide the drivers' goads (3).",
-            "hi": "भोर से पहले राजकीय अस्तबल में घुसकर सारथियों के अंकुश छिपा दो (3)।"
+            "en": "Hide the drivers' goads (3).",
+            "hi": "सारथियों के अंकुश छिपाओ (3)।"
           },
           "target": "obj_drivers_goad",
           "count": 3,
           "location": "loc_royal_stables",
           "radius_m": 40,
-          "params": {
-            "unseen": true,
-            "watchers": [
-              "grooms"
-            ],
-            "detect_meter_s": 2.0,
-            "seen_flag": "ch11.v_seen_in_stables"
-          }
+          "params": { "unseen": true, "watchers": ["grooms"], "detect_meter_s": 2.0, "seen_flag": "ch11.v_seen_in_stables", "cut_to_m": 150 }
         },
         {
           "id": "bhanu",
@@ -423,7 +456,7 @@
           "text": {
             "key": "d.ch11_the_kings_regret.c_return.1",
             "en": "He held me as if I had come back from the dead. We are both old men, Vasanti.",
-            "hi": "उन्होंने मुझे ऐसे गले लगाया जैसे मैं मृत्यु से लौटा हूँ। हम दोनों बूढ़े हो गए हैं, वासंती।"
+            "hi": "उन्होंने मुझे ऐसे गले लगाया जैसे मैं मृत्यु से लौटा हूँ। हम दोनों बूढ़े हो गए हैं, वसंती।"
           }
         },
         {
@@ -551,7 +584,7 @@
           "text": {
             "key": "d.ch11_the_kings_regret.c_bhanu.1",
             "en": "Vasanti. In the stables, before dawn, with three goads under your shawl. Is this a new style of hair?",
-            "hi": "वासंती। भोर से पहले अस्तबल में, शॉल के नीचे तीन अंकुश लिए। यह बालों की कोई नई सज्जा है?"
+            "hi": "वसंती। भोर से पहले अस्तबल में, शॉल के नीचे तीन अंकुश लिए। यह बालों की कोई नई सज्जा है?"
           }
         },
         {
@@ -745,7 +778,7 @@
           "text": {
             "key": "d.ch11_the_kings_regret.c_after.4",
             "en": "This was one morning, Vasanti. They have twelve years to try again.",
-            "hi": "यह एक सुबह थी, वासंती। उनके पास फिर कोशिश करने को बारह वर्ष हैं।"
+            "hi": "यह एक सुबह थी, वसंती। उनके पास फिर कोशिश करने को बारह वर्ष हैं।"
           }
         },
         {
@@ -756,6 +789,30 @@
             "en": "Then I have twelve years of mornings.",
             "hi": "तो मेरे पास बारह वर्ष की सुबहें हैं।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_creak",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "stern",
+          "text": { "key": "d.ch11_the_kings_regret.c_creak.1", "en": "What was that? Look on the roof.", "hi": "वह क्या था? छत पर देखो।" }
+        }
+      ]
+    },
+    {
+      "id": "c_roof_chase",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_gandhara_guard",
+          "mood": "angry",
+          "text": { "key": "d.ch11_the_kings_regret.c_roof_chase.1", "en": "A woman on the roof! Stop!", "hi": "छत पर एक स्त्री! रुको!" }
         }
       ]
     }
@@ -787,6 +844,11 @@
         "hi": "बिना सोने या धमकी के भानु को मना लो।"
       },
       "check": { "type": "flag", "flag": "ch11.bhanu_kept_silent", "equals": true }
+    },
+    {
+      "id": "roof_ghost",
+      "text": { "key": "m.ch11_the_kings_regret.medal.roof_ghost", "en": "Get off the roof without a glance.", "hi": "बिना किसी नज़र के छत से उतरो।" },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch11.v_roof_half", "equals": true }] }
     }
   ],
   "rewards": {
@@ -878,6 +940,7 @@
     {
       "kind": "design",
       "note": "Places: loc_gandhari_quarters = women's quarters of the palace (poi raja_nivesana, Hastinapura); loc_kings_chamber = the king's night chamber in raja_nivesana; loc_shakuni_house = Shakuni's house in the Gandhara lane west of the palace (Hastinapura); loc_royal_stables = royal stables of Hastinapura (used since ch02); loc_sabha_hall = poi sabha_hall; loc_vidura_house = Vidura's house (used since ch04)."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the creak of the lattice and the guard on the roof are our invention." }
   ]
 }
