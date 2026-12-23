@@ -87,35 +87,35 @@
           "id": "drona",
           "npc": "npc_drona",
           "model": "guru",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_lord"
         },
         {
           "do": "spawn_npc",
           "id": "drupada",
           "npc": "npc_drupada",
           "model": "king_captive",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_middle"
         },
         {
           "do": "spawn_npc",
           "id": "arjuna",
           "npc": "npc_arjuna",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_right"
         },
         {
           "do": "spawn_npc",
           "id": "karna",
           "npc": "npc_karna",
           "model": "karna_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_near_left"
         },
         {
           "do": "spawn_npc",
           "id": "kripa",
           "npc": "npc_kripa",
           "model": "guru",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_far_left"
         },
         {
           "do": "play_cutscene",
@@ -234,7 +234,7 @@
       "id": "the_trade",
       "on_enter": [
         { "do": "despawn", "id": "ashu" },
-        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_doab_relay" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_doab_relay_ashu" },
         {
           "do": "play_dialogue",
           "conversation": "c_trade"
@@ -392,6 +392,7 @@
     {
       "id": "c_fee_paid",
       "kind": "cutscene",
+      "hero_at": "loc_levy_camp_hero",
       "lines": [
         {
           "speaker": "npc_drona",
@@ -759,7 +760,7 @@
         {
           "speaker": "p_bhanu",
           "mood": "angry",
-          "text": { "key": "d.ch03h.block.2", "en": "The king's road closed by Gandhara? Move.", "hi": "गान्धार राजा की सड़क बंद करेगा? हटो।" }
+          "text": { "key": "d.ch03h.block.2", "en": "The king's road closed by Gandhara? Move.", "hi": "गांधार राजा की सड़क बंद करेगा? हटो।" }
         }
       ]
     }
@@ -882,6 +883,7 @@
     {
       "kind": "design",
       "note": "Kripa as sender, the herald, Ashu's rival story and the bribe are our own invention. Karna's words to Bhanu are our invention."
-    }
+    },
+    { "kind": "design", "note": "The command tent and the relay stable are our invention." }
   ]
 }

@@ -96,28 +96,28 @@
           "id": "bhadra",
           "npc": "npc_o_bhadra",
           "model": "guard",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_lord"
         },
         {
           "do": "spawn_npc",
           "id": "kshema",
           "npc": "npc_o_kshema",
           "model": "guard",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_left"
         },
         {
           "do": "spawn_npc",
           "id": "ashvatthama",
           "npc": "npc_ashvatthama",
           "model": "warrior_young",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_right"
         },
         {
           "do": "spawn_npc",
           "id": "kripi",
           "npc": "npc_kripi",
           "model": "brahmin_woman",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_far_right"
         },
         {
           "do": "play_cutscene",
@@ -164,7 +164,7 @@
         },
         {
           "do": "set_blip",
-          "id": "loc_kampilya_ferry"
+          "id": "loc_kampilya_landing"
         }
       ],
       "objectives": [
@@ -177,7 +177,7 @@
             "hi": "गुरु की गाड़ियाँ घाट तक ले चलिए"
           },
           "target": "obj_drona_carts",
-          "location": "loc_kampilya_ferry",
+          "location": "loc_kampilya_landing",
           "radius_m": 20,
           "params": {
             "cut_to_m": 150,
@@ -217,7 +217,7 @@
           "id": "ferrymen",
           "npc": "npc_s_navika",
           "model": "ferryman",
-          "location": "loc_kampilya_ferry"
+          "location": "loc_kampilya_landing"
         },
         {
           "do": "play_dialogue",
@@ -316,6 +316,10 @@
       "id": "ambush",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "obj_drona_carts" },
+        { "do": "spawn_prop", "id": "obj_drona_carts", "model": "ox_cart_household_x2", "location": "loc_ahi_road_grove" },
+        { "do": "despawn", "id": "kripi" },
+        { "do": "spawn_npc", "id": "kripi", "npc": "npc_kripi", "model": "brahmin_woman", "location": "loc_ahi_road_grove" },
         {
           "do": "spawn_npc",
           "id": "loyalists",
@@ -352,7 +356,8 @@
             "hi": "हमलावरों को खदेड़िए (5)"
           },
           "target": "obj_panchala_loyalists",
-          "count": 5
+          "count": 5,
+          "params": { "start_at": "loc_ahi_road_grove" }
         },
         {
           "id": "guard_carts",
@@ -478,14 +483,14 @@
           "id": "drona",
           "npc": "npc_drona",
           "model": "guru",
-          "location": "loc_ahi_rampart"
+          "location": "loc_ahi_rampart_teacher"
         },
         {
           "do": "spawn_npc",
           "id": "elder",
           "npc": "npc_a_elder",
           "model": "townsman_old",
-          "location": "loc_ahi_rampart"
+          "location": "loc_ahi_rampart_elder"
         },
         {
           "do": "play_cutscene",
@@ -593,6 +598,7 @@
     {
       "id": "c_border",
       "kind": "cutscene",
+      "hero_at": "loc_levy_camp_hero",
       "lines": [
         {
           "speaker": "npc_o_bhadra",
@@ -800,6 +806,7 @@
     {
       "id": "c_handover",
       "kind": "cutscene",
+      "hero_at": "loc_ahi_rampart_hero",
       "lines": [
         {
           "speaker": "npc_drona",
@@ -1078,6 +1085,7 @@
     {
       "kind": "design",
       "note": "The escort, the ferrymen, the loyalist ambush, the standard and all dialogue are our own invention. Drona's words to the people of Ahichchhatra are our invention."
-    }
+    },
+    { "kind": "design", "note": "The ferry landing with its raft, and the townspeople with the first grain under the rampart, are our invention." }
   ]
 }

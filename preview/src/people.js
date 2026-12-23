@@ -227,10 +227,11 @@ function noLining(o, idx) {
   }
   return out.length > idx.length * 0.35 && out.length < idx.length * 0.8 ? new Uint32Array(out) : idx;           // (a garment of one layer keeps all)
 }
-export async function farBody(root) {
+// fine: the same body for a figure that is looked at from a few metres (game/onlookers.js), on every quality step
+export async function farBody(root, fine = false) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
-  const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
+  const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.name !== 'far_body' && !o.userData.joined && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
   if (skinned.length < 2) return null;
   const keyOf = (o) => o.skeleton.uuid + '#' + o.bindMatrix.elements.map((v) => v.toFixed(4)).join(',') + '#' + o.matrixWorld.elements.map((v) => v.toFixed(4)).join(',');
   const tally = new Map(); for (const o of skinned) tally.set(keyOf(o), (tally.get(keyOf(o)) || 0) + 1);
@@ -248,7 +249,7 @@ export async function farBody(root) {
   let base = 0;
   // about a quarter of the triangles (the phone tier's low step, RQ.low: an eighth), and never more than FAR_MOST in all:
   // the unpacked models of a computer have ten times those of a phone, and nine people far off were 249 000 triangles
-  const all = parts.reduce((n, o) => n + o.geometry.index.count / 3, 0), share = Math.min(RQ.low ? 0.12 : 0.25, FAR_MOST / all);
+  const all = parts.reduce((n, o) => n + o.geometry.index.count / 3, 0), rough = RQ.low && !fine, share = Math.min(rough ? 0.12 : 0.25, FAR_MOST / all);
   for (const o of parts) {
     const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
     if (!nor || !si || !sw) continue;
@@ -257,9 +258,9 @@ export async function farBody(root) {
     if (n / 3 > 400) {
       const F = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
-      const want = Math.max(RQ.low ? 150 : 300, Math.floor((n * share) / 3)) * 3;
+      const want = Math.max(rough ? 150 : 300, Math.floor((n * share) / 3)) * 3;
       try {
-        let [lod] = MeshoptSimplifier.simplify(idx, F, 3, want, RQ.low ? 0.04 : 0.02, []);
+        let [lod] = MeshoptSimplifier.simplify(idx, F, 3, want, rough ? 0.04 : 0.02, []);
         if (lod.length > want * 2) { const [b] = MeshoptSimplifier.simplifySloppy(idx, F, 3, null, want, 0.05); if (b && b.length >= 3 && b.length < lod.length) lod = b; }      // (many loose pieces: the careful way cannot join them)
         if (lod && lod.length >= 3) idx = lod;
       } catch { /* keep all */ }

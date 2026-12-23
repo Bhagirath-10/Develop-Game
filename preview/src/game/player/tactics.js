@@ -18,6 +18,7 @@
 //     guard and dodge, help radius, how far foes see, how archers lead the hero; health only a little.
 // The cold open's fight (ui/coldfight.js) keeps its own simple model.  The mission robot (autopilot.js) strikes
 // through systems.strike and takes a third of the damage.  ?diff=easy|normal|hard sets the difficulty for a test page.
+import { inTopBand } from '../../ui/labelzone.js';
 import * as THREE from 'three';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
 import { makeWeaponMesh, WEAPONS } from './weapons.js';
@@ -898,7 +899,7 @@ export class Tactics {
       const T = n.tac;
       const head = g.sceneOf(n.pos).add(V(0, (n.height || 1.75) + (T.mounted ? (T.lift || 0) + 0.4 : 0) + 0.35, 0));
       const p = head.clone().project(cam); const on = p.z < 1 && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95;
-      const sx = (p.x * 0.5 + 0.5) * W, sy = (-p.y * 0.5 + 0.5) * H;
+      const sx = (p.x * 0.5 + 0.5) * W; let sy = (-p.y * 0.5 + 0.5) * H; if (on) for (let k = 0; k < 20 && inTopBand(sy); k++) sy += 6;      // (never on the goal line: ui/labelzone.js)
       const kind = T.warn || (T.leader && on ? 'lead' : null);
       if (kind && on) {
         const e = this.take('fw', iw++); e.className = 'fw ' + kind; e.style.display = 'block';

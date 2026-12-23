@@ -129,6 +129,7 @@ const S = {
 
 // the name read word by word: the first line that fits.  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
+  [/^clay_figure_drona/, 'clayTeacher'],
   [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],
   [/(^|_)well(_|$)/, 'well', 4], [/gully/, 'gully', 12], [/shed(_|$)/, 'shed', 7], [/rice_bowls|meal_mat/, 'meal', 1.8], [/sand_ring/, 'sandRing', 10], [/furrows/, 'furrows', 5], [/grain_bin/, 'bin', 1.9], [/rope_coil/, 'coil', 1.9],
   [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
@@ -186,3 +187,19 @@ export function plainProp(model, hc) {
   for (const [x, y, z, h] of P.flames) { const f = makeFlame(h); f.position.set(x, y, z); g.add(burns(f, h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand')); }
   return g;
 }
+
+// ---- chapters 1 to 3
+// the teacher of clay: a seated man of dark river clay with a beard and a knot of hair, a bow of wood laid over his knees
+S.clayTeacher = (Q, x, z) => {
+  part(Q, new THREE.BoxGeometry(2.6, 0.34, 2.2), CLAY, x, 0.13, z); part(Q, new THREE.BoxGeometry(1.7, 0.26, 1.4), 0xa8684a, x, 0.43, z); const y = 0.56;
+  const K = 0x8a5a3c, D = 0x7a4e34, P = (g, c, a, b, d, rx = 0, ry = 0, rz = 0) => part(Q, g, c, x + a, y + b, z + d, rx, ry, rz);
+  P(new THREE.SphereGeometry(0.42, 14, 8).scale(1.15, 0.42, 0.9), D, 0, 0.16, 0.08); for (const s of [-1, 1]) { P(new THREE.CapsuleGeometry(0.12, 0.5, 4, 9), D, s * 0.3, 0.16, 0.26, 0, s * 0.5, Math.PI / 2); P(new THREE.SphereGeometry(0.14, 9, 7), K, s * 0.56, 0.17, 0.12); }
+  P(new THREE.CylinderGeometry(0.26, 0.21, 0.62, 14).scale(1, 1, 0.8), K, 0, 0.55, -0.02); P(new THREE.SphereGeometry(0.3, 14, 9).scale(1.15, 0.5, 0.72), K, 0, 0.84, -0.02);
+  for (const s of [-1, 1]) { P(new THREE.SphereGeometry(0.105, 10, 7), K, s * 0.3, 0.85, -0.02); P(new THREE.CapsuleGeometry(0.075, 0.34, 3, 8), K, s * 0.345, 0.66, 0.03, 0.2, 0, s * 0.14); P(new THREE.CapsuleGeometry(0.058, 0.32, 3, 8), K, s * 0.3, 0.42, 0.24, 1.15, 0, -s * 0.35); }
+  P(new THREE.CylinderGeometry(0.08, 0.09, 0.14, 9), K, 0, 1.0, 0); P(new THREE.SphereGeometry(0.155, 14, 10).scale(0.92, 1.15, 1), K, 0, 1.17, 0.02); P(new THREE.SphereGeometry(0.07, 8, 6), D, 0, 1.38, -0.05);
+  P(new THREE.ConeGeometry(0.1, 0.3, 9).rotateX(Math.PI), D, 0, 0.98, 0.12, -0.2); P(new THREE.ConeGeometry(0.028, 0.08, 5), K, 0, 1.17, 0.18, -0.35); for (const s of [-1, 1]) { P(new THREE.SphereGeometry(0.03, 8, 6).scale(1.2, 0.55, 0.5), 0x9a6848, s * 0.056, 1.185, 0.15); P(new THREE.BoxGeometry(0.066, 0.008, 0.012), 0x4a2e1e, s * 0.056, 1.183, 0.166); P(new THREE.BoxGeometry(0.07, 0.014, 0.02), D, s * 0.055, 1.235, 0.155, 0, 0, -s * 0.15); }
+  for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283; P(new THREE.IcosahedronGeometry(0.04, 0), i % 3 ? 0xb8862f : LINEN, Math.sin(a) * 0.2, 0.86 - 0.12 * Math.cos(a) - 0.05, 0.2 - 0.04 * Math.cos(a)); }
+  P(new THREE.TorusGeometry(0.75, 0.018, 5, 18, 1.9), WOOD, 0, -0.3, 0.36, -0.15, 0, 0.62);
+};
+// the same shapes for the bigger places of the story (scene_places.js)
+export { S as SHAPES, part, mat as plainMat };

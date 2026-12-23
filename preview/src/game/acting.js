@@ -22,6 +22,7 @@ import { applyPose, track, skipped, MOVES } from './player/body.js';
 import { ACTS, DROP } from './acting_acts.js';
 import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js';
 import { makeProp } from './acting_props.js';
+import { poseHands } from './acting_hands.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
 import { bolt, falling, rightOf } from './player/loose.js';
@@ -43,8 +44,8 @@ const UPRIGHT = [[0, 1, 0], [0, 0, 1]];
 // thing handed over at a reach; the acts of touch (an embrace, touching the feet, a hold) are marked n.contact so
 // the separation of bodies (ui10/solid) leaves them be.  near: closer than this they step apart
 export const SPACING = { talk: [1.2, 0.95], listen: [1.2, 0.95], give: [0.8, 0.62], receive: [0.8, 0.62], bless: [0.9, 0.7], namaste: [1.3, 1.0], bow_head: [1.2, 0.9],
-  point: [1.2, 0.95], stern: [1.2, 0.95], angry: [1.1, 0.9], embrace: [0.42, 0], touch_feet: [0.6, 0] };
-export const CONTACT = new Set(['embrace', 'touch_feet']);
+  point: [1.2, 0.95], stern: [1.2, 0.95], angry: [1.1, 0.9], embrace: [0.42, 0], touch_feet: [0.6, 0], held: [1.12, 0] };
+export const CONTACT = new Set(['embrace', 'touch_feet', 'held']);
 // what a man on a horse or in a chariot can do there (else he rides or drives)
 const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim']);                          // those this near the speaker turn to him
 
@@ -330,6 +331,12 @@ export class Acting {
     n.contact = null; a.id = null;
   }
 
+  // a fist, or an open palm with what lies in it (acting_hands.js)
+  fingers(n, rig, a, def) {
+    poseHands(rig, def.hands); const m = def.lies && a.props[def.lies] && a.props[def.lies].mesh, b = rig.bones['DEF-f_middle.01.' + def.lies], h = rig.bones['DEF-hand.' + def.lies]; if (!m || !b || !h || !m.parent) return;
+    h.getWorldPosition(_a).lerp(b.getWorldPosition(new THREE.Vector3()), 0.72); _a.y += 0.034; m.parent.worldToLocal(_a); m.position.copy(_a);
+  }
+
   // ---------------------------------------------------------------- how far from the one he acts with
   // The one he acts with: a perform's target, else in a talk the speaker (for those who hear him) or the one he speaks
   // to.  Too close (bodies in bodies): he steps back to the act's distance; a perform of touch or of handing over
@@ -441,6 +448,7 @@ export class Acting {
     const blade = def.blade && a.props.R ? a.props.R.mesh : null;
     if (n.horse) wearRiding(rig, n.saddle, p.legs);
     if (p) applyPose(rig, n.obj, p, { blade });
+    if (def.hands) this.fingers(n, rig, a, def);
     if (n.horse) swayRiding(rig, n.speed || 0, a.t);
     if (a.over) { const o = ACTS[a.over].pose; const q = o.keys ? track(o.keys, (a.t / o.period) % 1) : o; applyPose(rig, n.obj, { armR: q.armR, armL: q.armL }); }
     // things held upright: their up and forward in his frame
