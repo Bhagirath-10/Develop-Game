@@ -52,6 +52,9 @@ const CSS = `
 .sg-b button.down, .sg-b button:active { background: linear-gradient(#d9a441, #a87424); color: #1b120a; } .sg-b svg { width: 24px; height: 16px; fill: #f3d08a; flex: none; } .sg-b button.glow { border-color: #ffd873; box-shadow: 0 0 0 3px rgba(255, 216, 115, 0.4), 0 0 18px rgba(255, 216, 115, 0.6); }
 .sg-b.off button { opacity: 0.4; } .sg-b.none { display: none; }
 .sg-spot { position: absolute; transform: translate(-50%, -50%); background: transparent; border: 1.5px solid rgba(217, 164, 65, 0.45); border-radius: 12px; padding: 0; } .sg-spot kbd { position: absolute; left: 5px; top: 5px; line-height: 18px !important; } .sg-spot:active { background: rgba(255, 216, 115, 0.16); }
+body.sg-on .g-card.mc { visibility: hidden !important; }
+/* the pause button's corner stays free on a phone */
+@media (max-width: 760px) { .sg-p { width: min(100vw - 134px, (100vh - 166px) * 2.75); } }
 body.calm .sg-p { animation: none; }
 /* his hands are busy: the buttons of walking and fighting wait below the window (the pause button stays) */
 body.sg-on #hero-ui .hc-touch, body.sg-on #hero-ui .hc-stick, body.sg-on #game-ui .g-touch, body.sg-on #game-ui .g-prompt, body.sg-on #hero-ui .hc-prompt { visibility: hidden !important; pointer-events: none !important; } body.sg-on #hero-ui .hc-touch * { visibility: hidden !important; pointer-events: none !important; }

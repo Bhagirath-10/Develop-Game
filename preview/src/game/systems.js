@@ -386,7 +386,7 @@ export class MissionWorld {
     }
     if (this.cuts.some((k) => k.d.id === e.objectiveId)) { this.cuts = this.cuts.filter((k) => k.d.id !== e.objectiveId); if (!this.dark) this.light(); }
     if (this.race && this.race.objectiveId === e.objectiveId) this.endRace();
-    if (this.mgWait.length) this.mgWait = this.mgWait.filter((w) => w.objectiveId !== e.objectiveId);
+    if (this.mgWait.length) this.mgWait = this.mgWait.filter((w) => w.objectiveId !== e.objectiveId || this.unmark(w));
     if (this.mg && this.mg.objectiveId === e.objectiveId) this.closeMinigame();
     const nb = this.boards.length; this.boards = this.boards.filter((b) => b.objectiveId !== e.objectiveId);
     if (nb !== this.boards.length) { if (!this.g.choice) this.g.hud.choices(null); if (this.plan.open && !this.boards.some((b) => b.objectiveId === this.plan.objectiveId)) this.plan.close(); this.drawBoard(); }
@@ -395,7 +395,7 @@ export class MissionWorld {
   reset(keepVehicle) {
     for (const p of this.pickups) this.g.root.remove(p.mesh);
     if (this.dark || this.cuts.some((k) => k.fade != null)) this.light(); this.cuts = [];
-    this.pickups = []; this.endRace(); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
+    this.pickups = []; this.endRace(); this.mgWait.forEach((w) => this.unmark(w)); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
     for (const x of [...this.g.npcs.values()]) if (x.group) this.g.despawnNpc(x.id);   // world groups come again with their objective
     if (!keepVehicle && this.vehicle) { this.vehicle = null; this.g.bus.emit('PlayerVehicleChanged', { vehicle: null }); }
     this.g.c.heroControls?.tactics?.reset();          // arrows in flight, loose horses (player/tactics.js)
@@ -670,25 +670,31 @@ export class MissionWorld {
   // recite (choose the right next word of the message) and the small games of smallgames/ for the others (wheel_fitting,
   // tracking, wrestling, dice, forge, chariot_race ...): the same MinigameResult as the engine's.
   //
-  // One opens when its turn has come.  A stage's objectives all start at once, but the wheel is fitted after it was fetched,
-  // the thief thrown after he was caught: it waits for the required objectives named before it in the stage, for the one
-  // before it (the dice hall has two), and for a scene or a talk of the mission to end.  A talk that begins while it is open
-  // hides it and its clock stands.  (A line of a passer-by is no talk of the mission.)  A race is driven, not played here.
+  // mission.js asks for one when it is its turn in the stage (myTurn).  Here it waits for a scene or a talk of the mission to
+  // end, for the one before it (the dice hall has two), and until he stands at the wheel, the horse or the man it is about;
+  // a marker shows him where.  A talk that begins while it is open hides it and its clock stands.  (A line of a passer-by is
+  // no talk of the mission.)  A race is driven, not played here.
   startMinigame(e) {
     const c = this.ctx; if (!c) return;
-    const st = c.stage, L = (st && st.objectives) || [], i = L.findIndex((o) => o.id === e.objectiveId), d = L[i];
+    const st = c.stage, d = ((st && st.objectives) || []).find((o) => o.id === e.objectiveId), p = e.params || {};
     if (d && d.type === 'race') return;
-    this.mgWait.push({ ...e, optional: !!(d && d.optional), first: d && !d.optional && st.complete_when !== 'any' ? L.slice(0, i).filter((o) => !o.optional).map((o) => o.id) : [] });
+    if (p.only_if_flag && !c.getFlag(p.only_if_flag)) this.g.hub.log(`minigame ${e.objectiveId}: waits for ${p.only_if_flag}`);        // (a cart that never went into the ditch is not lifted out)
+    this.mgWait.push({ ...e, optional: !!(d && d.optional), at: d && d.target && d.show_blip !== false && !/tracking|archery/.test(e.minigame) ? d.target : null });
     this.nextMinigame(!st);
   }
   // a scene, an answer to give, or a talk of the mission that is being heard now (not one left behind: its speaker is too far)
   get talking() { const D = this.g.runner.dialogue; return !!(this.g.cine || this.g.choice || (D && !D.paused && (D.current || D.queue.length))); }
+  // near enough to put a hand to it (6 m); while he is not, a marker stands there
+  atHand(w) {
+    const d = w.at ? this.ctx.playerDistanceTo(w.at) : null; if (d === null || d <= 6) return true;
+    if (!w.blip) { w.blip = 'small:' + w.objectiveId; this.g.hud.setBlip(w.blip, { pos: this.ctx.positionOf(w.at), follow: w.at, kind: 'objective', radius: 0 }); }
+    return false;
+  }
+  unmark(w) { if (w.blip) { this.g.hud.clearBlip(w.blip); w.blip = null; } }
   nextMinigame(now) {
     if (this.mg || (!now && this.talking)) return;
-    const T = this.g.runner.tracker, open = new Set(((T && T.active) || []).filter((o) => o.state === 'active' && !o.ruleMet).map((o) => o.def.id));
-    const flag = (w) => { const f = (w.params || {}).only_if_flag; return !f || !!this.ctx.getFlag(f); };       // (a cart that never went into the ditch is not lifted out)
-    const k = this.mgWait.findIndex((w) => flag(w) && !w.first.some((id) => open.has(id))); if (k < 0) return;
-    const [w] = this.mgWait.splice(k, 1); smallCss(); this.hideMinigame(false);
+    const c = this.ctx, k = this.mgWait.findIndex((w) => { const f = (w.params || {}).only_if_flag; return (!f || c.getFlag(f)) && this.atHand(w); }); if (k < 0) return;
+    const [w] = this.mgWait.splice(k, 1); this.unmark(w); smallCss(); this.hideMinigame(false);
     // his hands are needed here: the horse stands, the stick is let go
     const h = this.g.c.heroControls; if (h) { if (h.mount.riding || h.mount.driving) h.mount.gait = 0; h.input.stick.x = h.input.stick.y = 0; }
     if (/recite/.test(w.minigame) && (w.params || {}).mode !== 'conch_breath') this.openRecite(w); else this.openSmall(w);      // (the conch: breath, not words)

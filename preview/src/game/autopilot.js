@@ -576,9 +576,11 @@ export class Autopilot {
   do_minigame(o) {
     const g = this.g;
     if (g.arch && g.arch.objectiveId === o.def.id) { this.do_hit_targets(o); return; }
-    this.why = `${o.def.id}: waiting for the minigame ${o.def.minigame ?? P(o.def, 'kind')}`;
+    this.toSmall(o); this.why = `${o.def.id}: waiting for the minigame ${o.def.minigame ?? P(o.def, 'kind')}`;
   }
-  do_recite(o) { if (o.def.target && this.g.npcByMission(o.def.target)) this.near(o.def.target, 2.5, o.def.id); this.why = `${o.def.id}: reciting`; }
+  // a small game opens beside the wheel, the horse or the man it is about (systems.js atHand)
+  toSmall(o) { const w = this.g.sys.mgWait.find((x) => x.objectiveId === o.def.id); if (w && w.at) this.near(w.at, 3, o.def.id); }
+  do_recite(o) { this.toSmall(o); if (o.def.target && this.g.npcByMission(o.def.target)) this.near(o.def.target, 2.5, o.def.id); this.why = `${o.def.id}: reciting`; }
   do_wait(o) {
     const d = o.def; const sys = this.g.sys;
     const hero = P(d, 'switch_to'); if (hero && this.g.hub.world.heroId !== hero) sys.switchHero(hero);

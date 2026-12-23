@@ -4,8 +4,9 @@ import { W, H, GOLD, CREAM, clamp, lerp, ease, lg, rg, disc, oval, line, shape, 
 
 export class Hush {
   constructor(G, part) {
-    this.G = G; this.s = part.scene; const D = clamp(Math.round(G.D), 0, 4); this.warnS = [0.95, 0.9, 0.72, 0.6, 0.5][D]; this.work = G.mg.need >= 3 ? 1.9 : 2.7;
-    this.q = 0; this.t = 0; this.held = false; this.end = null; this.state = 'calm'; this.left = 1.1 + G.rnd() * 0.9; this.a = 0; this.first = true; this.snd = 0;
+    this.G = G; this.s = part.scene; const D = clamp(Math.round(G.D), 0, 4); this.warnS = [0.95, 0.9, 0.72, 0.6, 0.5][D]; this.work = G.mg.need >= 3 ? 2.35 : 2.8;
+    this.q = 0; this.t = 0; this.held = false; this.end = null; this.state = 'calm'; this.left = 0.6 + G.rnd() * 0.45;      // (it looks up once at least before the work can be done: just holding never wins)
+    this.a = 0; this.first = true; this.snd = 0;
   }
   get hint() { return 'h_hush_' + this.s; }
   buttons() { return [{ k: 'hold', label: 'hold', hold: true }]; }
