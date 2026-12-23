@@ -56,7 +56,7 @@ const inspect = (r) => {
   const p = st.pos.clone();
   for (const [id, x, z, y, w, h] of list) {
     const xk = x / 1000, yk = -z / 1000, tile = W.tileAt(xk, yk); kinds[id] = (kinds[id] || 0) + 1; if (h > 1) tall++;
-    p.set(x - O.x * 1000, 0, z + O.y * 1000); const g = W.heightAt(p, false), lotus = id === 'lotus', stands = id === 'grass' || id === 'tall'; if (g === null) continue; const say = (why) => bad.push([why, id, +xk.toFixed(4), +yk.toFixed(4), +(y - g).toFixed(2)]);
+    p.set(x - O.x * 1000, 0, z + O.y * 1000); const at = W.heightAt(p, false), g = tile || at === null || !L.terrain.drawnHeightKm ? at : L.terrain.drawnHeightKm(xk, yk) ?? at, lotus = id === 'lotus', stands = id === 'grass' || id === 'tall'; if (g === null) continue; const say = (why) => bad.push([why, id, +xk.toFixed(4), +yk.toFixed(4), +(y - g).toFixed(2)]);
     if (lotus) { if (g > W_Y - 0.05) say('lotus on dry ground'); if (Math.abs(y - W_Y) > 0.1) say('lotus off the water'); continue; }
     worst = Math.max(worst, Math.abs(y - g)); if (Math.abs(y - g) > (tile ? 0.35 : 0.12)) say('off the ground'); if (g < W_Y - 0.5) say('in deep water'); if (g < W_Y - 0.1 && !stands) say('in the water');
     if (tile) continue; L.fn.sample(xk, yk, o); if (o.road > 0.6) say('on a road');

@@ -263,9 +263,11 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
         else this.tint(0.27 + 0.1 * r3, 0.29 + 0.05 * r3, 0.1, 0.25), this.put(G_, x, z, y, 0.66 * s, (0.4 + 0.3 * n2) * s, fade);
       } else if (r1 < grazed) {                  // cropped short by the herds, with a few flowers they leave
         if (r2 > (n2 > 0.58 ? 0.86 : 0.985)) this.tint(1, 1, 1, 0), this.put(F_, x, z, y, 0.36 * s, 0.3 * s, fade);
-        else this.grass(lush + 0.18, r2, 0.5), this.put(G_, x, z, y, 0.46 * s, (0.16 + 0.12 * r3) * (0.8 + 0.6 * patch), fade);
+        // what they leave standing: a coarse tuft here and there, in loose groups
+        else if (!low && r3 > 0.93 - 0.28 * smooth(0.45, 0.68, n2)) this.grass(lush * 0.8, r2, 0.2), this.put(G_, x, z, y, 0.72 * s, (0.5 + 0.3 * r2) * s, fade);
+        else this.grass(lush + 0.18, r2, 0.5), this.put(G_, x, z, y, 0.54 * s, (0.19 + 0.15 * r3) * (0.8 + 0.6 * patch), fade);
       } else {
-        const tall = Math.max(smooth(0.44, 0.64, patch) * (1 - smooth(0.46, 0.6, big)), 0.75 * verge), t = r2 * 0.6 + n2 * 0.4;
+        const tall = Math.max(smooth(0.44, 0.64, patch) * (1 - smooth(0.46, 0.6, big)), 0.75 * verge, this.bund ? 0.6 : 0), t = r2 * 0.6 + n2 * 0.4;
         if (!low && r3 < tall * 0.7) {
           if (lush > 0.55 && r1 > 0.2) this.grass(lush, r2, 0.15), this.put(G_, x, z, y, 0.66 * s, (0.65 + 0.65 * tall * lush) * (0.75 + 0.5 * r2), fade);
           else this.tint(0.47 + 0.08 * r2, 0.38 + 0.06 * r2, 0.18, 0.18), this.put(G_, x, z, y, 0.6 * s, (0.65 + 0.35 * tall) * (0.8 + 0.4 * r1), fade);
@@ -309,7 +311,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
         if (r0 > 1.35 * smooth(0.44, 0.62, clump)) continue; const kasa = vnoise(x / 60, z / 60, 233) > 0.5;
         if (kasa) this.tint(0.42, 0.45, 0.28, 0.05); else this.tint(0.42 + 0.05 * r2, 0.4, 0.2, 0.1); this.put(B_, x, z, y, 1.35 * s, 1.7 + 0.7 * r2, fade); continue;
       }
-      let p = 0.1 + 0.75 * smooth(0.5, 0.68, clump); p *= (1 - 0.7 * this.graze) * (1 - 0.5 * smooth(0.52, 0.64, e[N90])) * free; if (dune > 0.3) p = 0.07 + 0.5 * smooth(0.52, 0.7, clump); if (this.bund) p = 0.55; if (wood > 0.4) p = 0.42 + 0.55 * smooth(0.36, 0.58, clump); else if (this.rd < 7 && dune < 0.3) p += 0.22 * free; if (r0 > p) continue;
+      let p = 0.1 + 0.75 * smooth(0.5, 0.68, clump); p *= (1 - 0.7 * this.graze) * (1 - 0.35 * smooth(0.52, 0.64, e[N90])) * free; if (dune > 0.3) p = 0.07 + 0.5 * smooth(0.52, 0.7, clump); if (this.bund) p = 0.55; if (wood > 0.4) p = 0.42 + 0.55 * smooth(0.36, 0.58, clump); else if (this.rd < 7 && dune < 0.3) p += 0.22 * free; if (r0 > p) continue;
       if (dune > 0.3 || (lush < 0.12 && r2 < 0.55)) {          // thorn scrub: karira, ber, dry twigs
         const w = (0.95 + 0.9 * r1) * s; if (r2 < 0.42) this.tint(0.2, 0.25, 0.09, 0.1), this.put(B_, x, z, y, w * 1.25, -(w * 1.05), fade); else if (r2 < 0.7) this.tint(0.22, 0.24, 0.11, 0.15), this.put(B_, x, z, y, w * 1.35, -(w * 0.9), fade); else if (r2 < 0.86) this.tint(0.34, 0.28, 0.19, 0.15), this.put(B_, x, z, y, w, -(w * 0.8), fade * 0.8); else this.tint(0.48, 0.38, 0.18, 0.2), this.put(G_, x, z, y, 1.2 * s, 0.75 * s, fade * 0.8);
       } else if (wood > 0.4) {                    // under the trees: vasa bushes, saplings
