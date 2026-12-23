@@ -149,6 +149,32 @@ function device(mode) {
   g.add(done(P, mat), wheel, crowd(hit)); return g;
 }
 
+// Baka's lair: a heap of rock with a black cave mouth north of its place, dead trees round a trampled yard, skulls on poles, ribs
+// and bones, a broken cart wheel, trees torn out by the root.  Our invention (the books only say: in the wood).  1 draw, 3,900 triangles.
+function lair() {
+  const g = new THREE.Group(), P = [], R = rnd(19), rock = [0x6d6257, 0x5b5148, 0x7a6d5e], bone = 0xe4dac0, wood = 0x3b2c20;
+  const stone = (x, y, z, s) => { const o = new THREE.IcosahedronGeometry(s, 1), p = o.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.86 + 0.22 * Math.abs(Math.sin(p.getX(i) * 5.1 / s + p.getY(i) * 3.7 / s + p.getZ(i) * 4.3 / s + x)); p.setXYZ(i, p.getX(i) * k * 1.15, p.getY(i) * k * 0.85, p.getZ(i) * k); } o.computeVertexNormals(); part(P, o, rock[Math.floor(R() * 3)], x, y, z, 0, R() * 6); };
+  for (const q of [[-4.6, 1.2, -11, 2.5], [4.7, 1.3, -11.2, 2.7], [-2.7, 3.6, -12.4, 2.3], [2.6, 3.8, -12.6, 2.4], [0, 4.9, -12.8, 2.3], [-7.6, 0.8, -10, 1.8], [8, 0.8, -9.6, 1.9], [0, 2.2, -15.5, 4], [-10.2, 0.4, -8, 1.1], [10.6, 0.4, -7.4, 1.2]]) stone(...q);
+  part(P, new THREE.SphereGeometry(2.1, 14, 8).scale(1, 1.15, 0.5), 0x060504, 0, 1.2, -11.3);                                        // the cave's mouth
+  const tree = (x, z, h, ry, rx, y = 0) => { const t = [[new THREE.CylinderGeometry(0.1, 0.27, h, 6), 0, h / 2, 0, 0, 0]]; for (let b = 0; b < 5; b++) { const a = R() * 6.3, l = h * (0.2 + R() * 0.18), at = h * (0.5 + b * 0.1); t.push([new THREE.CylinderGeometry(0.02, 0.075, l, 4).translate(0, l / 2, 0), 0, at, 0, a, 0.75 + R() * 0.4]); }
+    for (let r = 0; y && r < 6; r++) t.push([new THREE.CylinderGeometry(0.02, 0.09, 1, 4).translate(0, 0.5, 0), 0, 0.05, 0, r * 1.05, 1.9]);
+    const M = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')), new THREE.Vector3(1, 1, 1)); for (const [o, a, b, c, yy, zz] of t) { o.applyMatrix4(new THREE.Matrix4().makeRotationZ(zz)).applyMatrix4(new THREE.Matrix4().makeRotationY(yy)).translate(a, b, c); o.applyMatrix4(M); part(P, o, wood, 0, 0, 0); } };
+  for (const [x, z, h] of [[-9, -4, 7], [9.5, -3, 8], [-12, 2, 6.5], [12.5, 3, 7], [-7, -13, 8], [7.5, -14, 9], [-14, -7, 7.5], [15, -8, 8]]) tree(x, z, h, R() * 6, (R() - 0.5) * 0.16);
+  tree(-5.2, -2.6, 5.5, 1.1, Math.PI / 2 - 0.06, 0.4); tree(6.2, -5, 5, -0.7, Math.PI / 2 - 0.08, 0.4);                              // torn out, roots and all
+  const skull = (x, y, z) => { part(P, new THREE.IcosahedronGeometry(0.15, 1).scale(0.85, 1, 1.05), bone, x, y, z); for (const s of [-1, 1]) part(P, box(0.055, 0.055, 0.04), 0x0a0806, x + s * 0.05, y, z + 0.145); part(P, box(0.13, 0.08, 0.1), bone, x, y - 0.13, z + 0.07); };
+  for (const [x, z, h] of [[-3.1, -8.3, 2.1], [3.2, -8.4, 2.3], [-5.4, -7, 1.8], [5.6, -7.2, 1.9]]) { part(P, new THREE.CylinderGeometry(0.035, 0.05, h, 5), wood, x, h / 2, z); skull(x, h + 0.08, z); }
+  for (let i = 0; i < 6; i++) part(P, new THREE.TorusGeometry(0.42 - Math.abs(i - 2.5) * 0.04, 0.03, 4, 9, Math.PI), bone, 3.4 + i * 0.2, 0.02, -4.4, 0, Math.PI / 2 + 0.2);      // a buffalo's ribs
+  for (let i = 0; i < 16; i++) { const x = (R() - 0.5) * 13, z = -8.5 + R() * 6; part(P, new THREE.CylinderGeometry(0.03, 0.03, 0.3 + R() * 0.3, 4), bone, x, 0.05, z, Math.PI / 2, 0, R() * 6); } skull(-1.9, 0.16, -6.9); skull(2, 0.16, -7.4);
+  part(P, new THREE.TorusGeometry(0.75, 0.07, 5, 18), wood, -3.6, 0.5, -5.8, -1.1, 0.4); for (let i = 0; i < 4; i++) part(P, box(1.4, 0.06, 0.06).rotateZ(i * Math.PI / 4), wood, -3.6, 0.5, -5.8, -1.1, 0.4);
+  g.add(done(P, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, name: 'lair' }))); return g;
+}
+// a young tree in a man's fist (line.acts hold: 'tree')
+let torn = null;
+function tornTree() {
+  if (!torn) { const P = [], R = rnd(5); part(P, new THREE.CylinderGeometry(0.045, 0.085, 3, 6), 0x4a3524, 0, 0.7, 0); for (let i = 0; i < 7; i++) { const a = i * 0.9; part(P, new THREE.IcosahedronGeometry(0.3 + R() * 0.16, 0), i % 2 ? 0x4c6a2a : 0x3e5824, Math.sin(a) * 0.32, 1.75 + i * 0.13, Math.cos(a) * 0.32); part(P, new THREE.CylinderGeometry(0.01, 0.035, 0.45, 4), 0x4a3524, Math.sin(a) * 0.14, -0.9, Math.cos(a) * 0.14, Math.cos(a) * 0.7, 0, -Math.sin(a) * 0.7); } torn = done(P, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); }
+  const o = torn.clone(); o.position.set(-0.34, 1.35, 0.42); o.rotation.set(0.5, 0, 0.35); return o;
+}
+
 // The people in the stands of a contest field (land/towns.js, kind contest: four stands 50 m out, 46 m long, three rows):
 // about 390 seated people, 1 draw call, 22,700 triangles; the vertex shader moves them.  glad: they all throw up their arms.
 // around: instead, 170 people standing in a ring of 11 to 15 m round the place (a street full of people): 1 draw, 13,600 triangles.
@@ -183,21 +209,31 @@ function crowd(glad, around) {
   const m = new THREE.InstancedMesh(geo, mat, at.length); at.forEach((x, i) => m.setMatrixAt(i, x)); m.name = 'stand_crowd'; m.frustumCulled = false; m.raycast = () => {}; m.onBeforeRender = () => { t.value = (performance.now() / 1000) % 5000; }; for (const g of P) g.dispose(); return m;
 }
 
-export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$/;
+export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$|^baka_lair$/;
 export function bigProp(model) {
   if (!BIG.test(model)) return null;
+  if (model === 'baka_lair') { const g = lair(); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = [0, 0, -1.5]; return g; }
   if (model === 'street_crowd') { const g = new THREE.Group(); g.add(crowd(true, true)); g.name = 'big:' + model; g.userData.big = true; return g; }
   const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
   g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev ? [0, 0, -9] : [0, 0, 0]; return g;
 }
 // how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at]
-export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
+export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
 
 // ---------------------------------------------------------------- a cutscene's line that shows a thing, not a face
 // line.view: the id of a prop, a person or a place; the camera stands back from it on the hero's side (view_m metres),
 // and comes slowly closer.  line.acts: [{ id, act, target }]: what others do while the line is said.
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export function lineActs(g, line) { for (const a of (line && line.acts) || []) { const n = g.npcByMission(a.id); if (n) g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 }); } }
+//   near: metres; he stands that close to the target from now on (two who wrestle).  hold: 'tree': a torn-out tree in his fist while the line is said.
+export function lineActs(g, line) {
+  if (g.held) { for (const o of g.held) if (o.parent) o.parent.remove(o); g.held = null; }
+  for (const a of (line && line.acts) || []) {
+    const n = g.npcByMission(a.id); if (!n) continue; const to = a.near && a.target && g.npcByMission(a.target);
+    if (to && to !== n) { const d = n.pos.clone().sub(to.pos).setY(0); if (d.length() < 0.1) d.set(1, 0, 0); g.sys.moveThing(n, g.onGround(to.pos.clone().addScaledVector(d.normalize(), a.near))); n.yaw = Math.atan2(-d.x, -d.z); if (n.obj) n.obj.rotation.y = n.yaw; }
+    if (a.hold === 'tree' && n.obj) { const o = tornTree(); o.scale.setScalar(tallness(n.npcId)); o.position.multiplyScalar(tallness(n.npcId)); n.obj.add(o); (g.held = g.held || []).push(o); }
+    g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 });
+  }
+}
 export function viewShot(g, w) {
   const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (!line || !line.view) return null;
   if (!w.view) {
@@ -206,8 +242,10 @@ export function viewShot(g, w) {
     const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const cam = c.clone().addScaledVector(d, m); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5);
     w.view = { cam, look: c.clone().add(V(0, look, 0)), t: performance.now() };
   }
-  const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); return { pos: g.sceneOf(w.view.look.clone().lerp(w.view.cam, k)), look: g.sceneOf(w.view.look) };
+  const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
+  if (line.shake) { const t = performance.now() / 1000, b = Math.max(0, Math.sin(t * 2.6)) ** 6 * 0.13; pos.y += Math.sin(t * 47) * b; pos.x += Math.sin(t * 39) * b; }      // line.shake: the earth shakes
+  return { pos, look: g.sceneOf(w.view.look) };
 }
 // people of the epic who are bigger than others: Baka, the forest chief who eats a cart of rice
-const TALL = { npc_baka: 1.3 };
+const TALL = { npc_baka: 1.42 };
 export const tallness = (npcId) => TALL[npcId] || 1;

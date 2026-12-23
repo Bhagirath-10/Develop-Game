@@ -350,6 +350,7 @@
     {
       "id": "the_fight",
       "on_enter": [
+        {"do": "spawn_prop", "id": "lair", "model": "baka_lair", "location": "loc_baka_lair"},
         {"do": "despawn", "id": "bhima"},
         {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "brahmin_disguise_big", "location": "loc_baka_lair"},
         {
@@ -724,8 +725,8 @@
             "en": "Who eats my rice? Who sits in my cart and eats my rice?",
             "hi": "मेरा चावल कौन खा रहा है? मेरी गाड़ी में बैठकर मेरा चावल कौन खा रहा है?"
           },
-          "view": "baka",
-          "view_m": 6
+          "view": "lair",
+          "view_m": 11
         },
         {
           "speaker": "npc_bhima",
@@ -754,8 +755,8 @@
             "hi": "उसने एक नया पेड़ उखाड़ लिया। और भीम पीठ फेरे खाते जा रहे हैं।"
           },
           "view": "baka",
-          "view_m": 8,
-          "acts": [{"id": "bhima", "act": "sit"}, {"id": "baka", "act": "angry", "target": "bhima"}]
+          "view_m": 6.5,
+          "acts": [{"id": "bhima", "act": "sit"}, {"id": "baka", "act": "angry", "target": "bhima", "hold": "tree"}]
         },
         {
           "speaker": "npc_bhima",
@@ -774,9 +775,10 @@
             "en": "They wrestled until the earth shook. Then, silence.",
             "hi": "दोनों ऐसे भिड़े कि धरती काँप उठी। फिर सन्नाटा।"
           },
-          "view": "baka",
-          "view_m": 7,
-          "acts": [{"id": "bhima", "act": "wrestle", "target": "baka"}, {"id": "baka", "act": "wrestle", "target": "bhima"}]
+          "view": "lair",
+          "view_m": 7.5,
+          "shake": true,
+          "acts": [{"id": "bhima", "act": "wrestle", "target": "baka", "near": 1.05}, {"id": "baka", "act": "wrestle", "target": "bhima"}]
         },
         {
           "speaker": "npc_bhima",
@@ -786,7 +788,7 @@
             "en": "People of Baka's clan! Your chief is dead. Swear that you will never again take a man from the villages, and you will live.",
             "hi": "बक के कबीले वालो! तुम्हारा मुखिया मारा गया। शपथ लो कि अब कभी गाँवों से कोई आदमी नहीं लोगे, और तुम जीवित रहोगे।"
           },
-          "view": "bhima",
+          "view": "lair",
           "view_m": 9,
           "acts": [{"id": "baka", "act": "dead"}, {"id": "bhima", "act": "proud"}]
         },
