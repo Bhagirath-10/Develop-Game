@@ -51,7 +51,7 @@ export class BoatRide {
     const O = this.on; if (!O || O.landed) return; const g = this.g; if (!O.aboard) { O.look = (O.look || 0) - dt; if (!this.sys.dark && O.look <= 0) { O.look = 0.4; this.board(); } return; } const S = g.state, hero = g.heroF0(), goal = this.goalAt();
     if (!this.wet(hero)) { O.dry = (O.dry || 0) + dt; if (O.dry > 1) { O.undo(); O.aboard = false; O.dry = 0; this.board(); return; } } else O.dry = 0;      // brought to another place: again to the water
     // the bank before the goal: he steps ashore there and walks the rest
-    if (goal) { const to = flat(goal).sub(flat(hero)), m = to.length(); to.normalize(); if (m < 60 && !this.wet(hero.clone().addScaledVector(to, 3)) && !this.wet(hero.clone().addScaledVector(to, 7))) {
+    if (goal) { const to = flat(goal).sub(flat(hero)), m = to.length(); to.normalize(); if (m < 100 && !this.wet(hero.clone().addScaledVector(to, 3)) && !this.wet(hero.clone().addScaledVector(to, 7))) {
       O.undo(); O.aboard = false; O.landed = true; for (const n of O.crew) n.ai = null; for (const l of O.logs) l.o.visible = false; let at = null; for (let r = 3; r < 22 && !at; r += 1.5) { const p = g.onGround(hero.clone().addScaledVector(to, r)); if (p.y > WATER_Y - 0.1) at = p; }
       if (at) g.placeHero(at, Math.atan2(to.x, to.z)); this.say('land', 2.2); return; } }
     if (S.pos.y < DECK - 0.02) S.pos.y = DECK;      // placed or thrown aside: never on the river's bed

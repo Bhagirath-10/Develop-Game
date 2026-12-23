@@ -129,12 +129,12 @@
         {
           "do": "start_timer",
           "timer": "birth",
-          "seconds": 480
+          "seconds": 620
         },
         {
           "do": "start_timer",
           "timer": "birth_half",
-          "seconds": 240
+          "seconds": 310
         },
         {
           "do": "set_npc_task",

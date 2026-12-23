@@ -353,7 +353,7 @@ export class MissionWorld {
   }
   cutRoad(k) {
     const g = this.g, was = g.heroF0(); const back = flat(this.farthest(k)).sub(flat(k.goal)).normalize(), side = V(-back.z, 0, back.x);
-    const onWay = this.ways.before(k.goal, this.farthest(k), k.m);          // on the way there, not straight behind it: never in a house or behind a wall
+    const onWay = !P(k.d, 'boat_ride') && this.ways.before(k.goal, this.farthest(k), k.m);          // on the way there, not straight behind it: never in a house or behind a wall (who rows: on the straight line, the water; the walker's way set him down on the bank, his bow to the land)
     let at = g.onGround(onWay || k.goal.clone().addScaledVector(back, k.m)); const km = g.f0ToKm(at), built = !!this.builtTile(km);
     if (built && g.world.tileAt(km.x, km.y)) at = g.onGround(g.free(at, 30, 1));
     const yaw = Math.atan2(-back.x, -back.z);
