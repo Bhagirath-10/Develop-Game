@@ -4,7 +4,7 @@
 // as the others (generators); a yard is a few hundred looks.  Nothing found: nobody can walk there.
 import { CELL } from './nav.js';
 
-const STEP = 1.0, MOST = 2600, REACH = 48, OPEN_CELLS = 1200, LOOKS = 10;
+const STEP = 1.0, FINE = 0.5, MOST = 2600, REACH = 48, OPEN_CELLS = 1200, LOOKS = 10;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const hyp = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -16,23 +16,23 @@ export class TileWays {
     const N = this.nav, shut = (p) => { const i = Math.floor(p.x * 1000 / CELL), j = Math.floor(p.y * 1000 / CELL); return N.knows(i, j) && !N.blockedGlobal(i, j) && !this.wide(i, j, new Map()); };
     let r = shut(a) || shut(b) ? null : yield* N.plan(a, b);
     if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], r[r.length - 1])) return r;
-    const out = yield* this.exit(a); if (!out) { this.stats.shut++; return null; }
-    const inn = yield* this.exit(b, a); if (!inn) { this.stats.shut++; return null; }
+    const out = (yield* this.exit(a)) || (yield* this.exit(a, null, FINE)); if (!out) { this.stats.shut++; return null; }
+    const inn = (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE)); if (!inn) { this.stats.shut++; return null; }
     if (inn.met) return [a, ...inn.pts.slice().reverse()].filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
     r = yield* N.plan(out.end, inn.end); if (!r) return null;
     const line = [...out.pts, ...r.slice(1, -1), ...inn.pts.slice().reverse()]; return line.filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
   }
   // from p to ground that is open on the coarse grid (or straight to `to`, when that is met on the way)
-  *exit(p, to = null) {
-    const N = this.nav, known = new Map(), key = (i, j) => (i + 512) * 1024 + j + 512, at = (i, j) => ({ x: p.x + i * STEP / 1000, y: p.y + j * STEP / 1000 }), from = new Map([[key(0, 0), -1]]), Q = [[0, 0]]; this.stats.felt++;
+  *exit(p, to = null, step = STEP) {
+    const N = this.nav, known = new Map(), key = (i, j) => (i + 512) * 1024 + j + 512, at = (i, j) => ({ x: p.x + i * step / 1000, y: p.y + j * step / 1000 }), from = new Map([[key(0, 0), -1]]), Q = [[0, 0]]; this.stats.felt++;
     const back = (i, j, met) => { const pts = []; let k = key(i, j); while (k !== -1) { const u = Math.floor(k / 1024) - 512, v = (k % 1024) - 512; pts.push(u || v ? at(u, v) : p); k = from.get(k); } pts.reverse(); if (met) pts.push(to); const s = this.pull(pts); return { pts: s, end: s[s.length - 1], met: !!met }; };
     let looks = 0;
-    for (let n = 0; n < Q.length && n < MOST; n++) {
+    for (let n = 0; n < Q.length && n < MOST / step / step; n++) {
       const [i, j] = Q[n], a = at(i, j);
       if (to && hyp(a, to) < 0.02 && this.open(a, to)) return back(i, j, true);
       if (this.wide(Math.floor(a.x * 1000 / CELL), Math.floor(a.y * 1000 / CELL), known)) return back(i, j);
       for (const [dx, dy] of DIRS) {
-        const u = i + dx, v = j + dy, k = key(u, v); if (from.has(k) || Math.hypot(u, v) * STEP > REACH) continue; looks++; this.stats.looks++;
+        const u = i + dx, v = j + dy, k = key(u, v); if (from.has(k) || Math.hypot(u, v) * step > REACH) continue; looks++; this.stats.looks++;
         if (this.open(a, at(u, v))) { from.set(k, key(i, j)); Q.push([u, v]); } if (looks % LOOKS === 0) yield;
       }
     }

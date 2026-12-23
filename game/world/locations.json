@@ -459,10 +459,10 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-62, 62],
+   "offset_m": [-79, 56],
    "kind": "palace",
    "chapters": [10, 15],
-   "note": "[DESIGN]"
+   "note": "Moved out of a yard without a gate, to the open ground beside it. [DESIGN]"
   },
   {
    "id": "loc_bed_of_arrows",
@@ -1585,10 +1585,10 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-58, 50],
+   "offset_m": [-49, 52],
    "kind": "palace",
    "chapters": [17, 17],
-   "note": "[DESIGN]"
+   "note": "Moved out of a yard without a gate, to the open ground beside it. [DESIGN]"
   },
   {
    "id": "loc_gandhari_quarters",

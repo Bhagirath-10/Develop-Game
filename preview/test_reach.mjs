@@ -10,7 +10,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { code, worldOf, realTiles, clearGround } from './doc21_world.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
-const S = 0.5, DEEP = 0.65 - 1.1, CELLS = 400000, DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const S = 0.5, BODY = 0.25, DEEP = 0.65 - 1.1, CELLS = 400000, DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // who names which place
 const used = new Map(); const walk = (o, f) => { if (typeof o === 'string') { if (o.startsWith('loc_')) used.set(o, (used.get(o) || new Set()).add(f)); } else if (o && typeof o === 'object') for (const v of Object.values(o)) walk(v, f); };
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : e.name.endsWith('.json') ? [path.join(d, e.name)] : []));
@@ -25,7 +25,8 @@ async function look(cut, quiet) {
   // a point's floor when one comes to it with the feet at y; null: a wall, deep water, a step too high or a fall
   const go = (p, a, b, swim) => {
     const q = V(p.x + a * S, 0, p.z + b * S), y = near.floorAt(q, p.y); if (y === null || Math.abs(y - p.y) > 0.65) return null; q.y = y; if (!swim && y < DEEP) return null;
-    const d = V(a, 0, b); if (near.wallAhead(p, d, S) || near.wallAhead(q, d.negate(), S)) return null; return q;
+    // (from the middle and both shoulders: a crack between two houses is no way)
+    const d = V(a, 0, b), n = d.clone().negate(); for (const k of [0, BODY, -BODY]) if (near.wallAhead(V(p.x + b * k, p.y, p.z + a * k), d, S) || near.wallAhead(V(q.x + b * k, q.y, q.z + a * k), n, S)) return null; return q;
   };
   const key = (p) => `${Math.round(p.x / S)},${Math.round(p.z / S)},${Math.round(p.y)}`, start = near.freeSpot(V(680, 0, -280), 80, 7), home = start, snap = (p) => { const q = V(Math.round(p.x / S) * S, 0, Math.round(p.z / S) * S); q.y = g.ground(q); return q; };
   // best first towards the start; `known`: what hangs together with it
