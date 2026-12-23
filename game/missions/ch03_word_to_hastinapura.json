@@ -149,7 +149,7 @@
         {
           "do": "set_flag",
           "flag": "ch03.kripa_message_words",
-          "value": "drupada|taken|alive|teachers_fee|paid|land|north|of|ganga|is|drona_s|princes|home|in|ten|days"
+          "value": "drupada_is_taken_alive|the_teacher's_fee_is_paid|the_land_north_of_ganga|is_drona's|the_princes_come_home|in_ten_days"
         }
       ],
       "objectives": [
@@ -680,7 +680,7 @@
             {
               "do": "set_flag",
               "flag": "ch03.message_altered",
-              "value": "sons|of|dhritarashtra|broke|the|gate|drupada|taken|teachers_fee|paid|princes|home|in|ten|days"
+              "value": "the_sons_of_dhritarashtra|broke_the_gate|drupada_is_taken|the_teacher's_fee_is_paid|the_princes_come_home|in_ten_days"
             },
             {
               "do": "set_flag",

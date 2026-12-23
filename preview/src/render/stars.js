@@ -80,7 +80,7 @@ export function makeStars() {
     M.makeRotationZ(-lst).premultiply(X); U.turn.value.setFromMatrix4(M);
   };
   turnTo(21);
-  o.userData.set = (t, moonDir) => { const a = Math.max(0, (t.night - 0.45) / 0.55); o.visible = a > 0.01; U.amount.value = a * (0.3 + 0.7 * Math.min(1, t.moon * 1.2)); U.moon.value.copy(moonDir); };
+  o.userData.set = (t, moonDir) => { const a = Math.max(0, (t.night - 0.45) / 0.55); o.visible = a > 0.01; U.amount.value = a * t.stars; if (t.moon > 0) U.moon.value.copy(moonDir); else U.moon.value.set(0, -1, 0); };
   o.userData.tick = (cam, time, hour, pr) => { U.time.value = time % 1000; U.px.value = Math.max(1, pr); turnTo(hour ?? 21); };
   return o;
 }

@@ -207,7 +207,7 @@ function keepCorners(g, idx) {
   g.setIndex(new THREE.BufferAttribute(from.length > 65535 ? out : new Uint16Array(out), 1));
 }
 const FAR_MOST = 7000;
-async function farBody(root) {
+export async function farBody(root) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
   const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });

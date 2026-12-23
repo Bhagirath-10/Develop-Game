@@ -1,0 +1,657 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_eyes_of_the_road",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_eyes_of_the_road.title",
+    "en": "The Eyes of the Road",
+    "hi": "राह की आँखें"
+  },
+  "summary": {
+    "key": "m.side_re_eyes_of_the_road.summary",
+    "en": "A soldier who lost his sight asks you to tell him what his city looks like.",
+    "hi": "आँखें खो चुका एक सैनिक पूछता है, उसका नगर कैसा दिखता है।"
+  },
+  "chapter": 18,
+  "tags": [
+    "random_event",
+    "after_the_war",
+    "hastinapura",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_blind_soldier",
+    "location": "loc_hastina_steps",
+    "blip": {
+      "icon": "random",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 17
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 18
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_hastina_steps",
+    "radius_m": 80,
+    "spawn_chance": 0.35,
+    "ask_to_start": false
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "steps",
+  "stages": [
+    {
+      "id": "steps",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "blind",
+          "npc": "npc_x_blind_soldier",
+          "model": "soldier_blind_bandaged",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "set_flag",
+          "flag": "re.eyes.river",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "re.eyes.arena",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "re.eyes.door",
+          "value": ""
+        }
+      ],
+      "objectives": [
+        {
+          "id": "near",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_re_eyes_of_the_road.o.near",
+            "en": "A soldier counts the steps aloud.",
+            "hi": "एक सैनिक ज़ोर से सीढ़ियाँ गिनता है।"
+          },
+          "location": "loc_hastina_steps",
+          "radius_m": 6
+        },
+        {
+          "id": "ask",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_eyes_of_the_road.o.ask",
+            "en": "Speak with him.",
+            "hi": "उससे बात करो।"
+          },
+          "target": "npc_x_blind_soldier",
+          "params": {
+            "conversation": "c_river"
+          }
+        }
+      ],
+      "next": "walk"
+    },
+    {
+      "id": "walk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "blind",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_walk"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_re_eyes_of_the_road.hint.slow",
+            "en": "Slowly. He holds your shoulder.",
+            "hi": "धीरे। उसका हाथ तुम्हारे कंधे पर है।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arena",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_eyes_of_the_road.o.arena",
+            "en": "Lead him to the arena gate.",
+            "hi": "उसे रंगभूमि के द्वार तक ले चलो।"
+          },
+          "target": "npc_x_blind_soldier",
+          "location": "loc_arena_gate",
+          "radius_m": 9,
+          "params": {
+            "cut_to_m": 130
+          }
+        }
+      ],
+      "next": "arena"
+    },
+    {
+      "id": "arena",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_eyes_of_the_road.o.tell",
+            "en": "Tell him what you see.",
+            "hi": "उसे बताओ क्या दिखता है।"
+          },
+          "target": "npc_x_blind_soldier",
+          "params": {
+            "conversation": "c_arena"
+          }
+        }
+      ],
+      "next": "lane"
+    },
+    {
+      "id": "lane",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "wife",
+          "npc": "npc_x_young_wife",
+          "model": "townswoman",
+          "location": "loc_suta_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "door",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_eyes_of_the_road.o.door",
+            "en": "Lead him to his own lane.",
+            "hi": "उसे उसकी गली तक ले चलो।"
+          },
+          "target": "npc_x_blind_soldier",
+          "location": "loc_suta_quarter",
+          "radius_m": 8
+        }
+      ],
+      "next": "door"
+    },
+    {
+      "id": "door",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "wife",
+          "act": "afraid"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "she",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_eyes_of_the_road.o.she",
+            "en": "A woman stands at the door.",
+            "hi": "द्वार पर एक स्त्री खड़ी है।"
+          },
+          "target": "npc_x_blind_soldier",
+          "params": {
+            "conversation": "c_door"
+          }
+        }
+      ],
+      "next": "inside"
+    },
+    {
+      "id": "inside",
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "wife",
+          "act": "talk"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "see",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_re_eyes_of_the_road.o.see",
+            "en": "Let her speak.",
+            "hi": "उसे बोलने दो।"
+          },
+          "target": "npc_x_young_wife",
+          "params": {
+            "conversation": "c_wife"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_blind",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_blind_soldier"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_young_wife"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_re_eyes_of_the_road.f.hurt_blind",
+        "en": "You struck a man who cannot see you.",
+        "hi": "तुमने उसे मारा जो तुम्हें देख नहीं सकता।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_river",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_blind_soldier",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_river.1",
+            "en": "Thirty-one steps. There were always thirty-one. Friend, is the river high?",
+            "hi": "इकतीस सीढ़ियाँ। हमेशा इकतीस थीं। भाई, नदी चढ़ी है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_river.2",
+            "en": "(The bank is full of white cloth, drying. Widows' cloth.)",
+            "hi": "(किनारे पर सफ़ेद कपड़े सूख रहे हैं। विधवाओं के।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_river.truth",
+            "en": "High and brown. And there is white cloth on every stone.",
+            "hi": "चढ़ी हुई, मटमैली। और हर पत्थर पर सफ़ेद कपड़ा है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.eyes.river",
+              "value": "truth"
+            }
+          ]
+        },
+        {
+          "id": "soft",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_river.soft",
+            "en": "High. Boys are jumping from the wall.",
+            "hi": "चढ़ी है। लड़के दीवार से कूद रहे हैं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.eyes.river",
+              "value": "soft"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_walk",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_blind_soldier",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_walk.1",
+            "en": "An arrow's splinter. I saw a bright thing, and since then nothing. Tell me when we turn.",
+            "hi": "बाण की किरच थी। कुछ चमका, और फिर कुछ नहीं। मुड़ें तो बता देना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_walk.2",
+            "en": "Now. Left.",
+            "hi": "अब। बाएँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_arena",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_blind_soldier",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_arena.1",
+            "en": "I can smell it, the sand. I watched the princes here from my father's neck. Is it full today?",
+            "hi": "गंध आ रही है, रेत की। यहाँ पिता के कंधे से राजकुमारों को देखा था। आज भरी है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_arena.2",
+            "en": "(One old man is sweeping an empty ring.)",
+            "hi": "(एक बूढ़ा ख़ाली अखाड़े को बुहार रहा है।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_arena.truth",
+            "en": "Empty. But somebody still sweeps it.",
+            "hi": "ख़ाली। पर कोई अब भी इसे बुहारता है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.eyes.arena",
+              "value": "truth"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "soft",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_arena.soft",
+            "en": "Full. They are waiting for the princes.",
+            "hi": "भरी है। सब राजकुमारों की राह देख रहे हैं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.eyes.arena",
+              "value": "soft"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_door",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_blind_soldier",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_door.1",
+            "en": "This is my lane. I know the dog. Is there somebody at the third door?",
+            "hi": "यह मेरी गली है। यह कुत्ता पहचानता हूँ। तीसरे द्वार पर कोई है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_door.2",
+            "en": "(She has both hands on her mouth. She shakes her head at you: not yet.)",
+            "hi": "(उसके दोनों हाथ मुँह पर हैं। वह सिर हिलाती है: अभी नहीं।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_door.tell",
+            "en": "A woman. She is crying, and she is not sad.",
+            "hi": "एक स्त्री। रो रही है, पर दुखी नहीं है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.eyes.door",
+              "value": "told"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_door.hand",
+            "en": "(Say nothing. Put his hand on the door post.)",
+            "hi": "(कुछ मत कहो। उसका हाथ चौखट पर रख दो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.eyes.door",
+              "value": "hand"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_wife",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_young_wife",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_wife.1",
+            "en": "You are late. The rice is cold.",
+            "hi": "देर कर दी। भात ठंडा हो गया।"
+          }
+        },
+        {
+          "speaker": "npc_x_blind_soldier",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_wife.2",
+            "en": "Forty days late. Is it the same rice?",
+            "hi": "चालीस दिन की देर। क्या भात वही है?"
+          }
+        },
+        {
+          "speaker": "npc_x_young_wife",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_wife.3",
+            "en": "Sit down, fool. Three steps, then the mat. I will count them for you.",
+            "hi": "बैठो, पगले। तीन क़दम, फिर चटाई। मैं गिनकर बताऊँगी।"
+          }
+        },
+        {
+          "speaker": "npc_x_blind_soldier",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_eyes_of_the_road.c_wife.4",
+            "en": "Friend. What you told me on the road, I will tell the others who cannot see.",
+            "hi": "भाई। राह में जो बताया, वह मैं औरों को भी बताऊँगा जो देख नहीं सकते।"
+          },
+          "anim": "bless"
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "true_eyes",
+      "text": {
+        "key": "m.side_re_eyes_of_the_road.medal.true_eyes",
+        "en": "Tell him the truth about river and arena.",
+        "hi": "नदी और रंगभूमि का सच बताओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.eyes.river",
+            "equals": "truth"
+          },
+          {
+            "type": "flag",
+            "flag": "re.eyes.arena",
+            "equals": "truth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "soft_eyes",
+      "text": {
+        "key": "m.side_re_eyes_of_the_road.medal.soft_eyes",
+        "en": "Give him the city as it was.",
+        "hi": "उसे वैसा नगर दो जैसा था।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.eyes.river",
+            "equals": "soft"
+          },
+          {
+            "type": "flag",
+            "flag": "re.eyes.arena",
+            "equals": "soft"
+          }
+        ]
+      }
+    },
+    {
+      "id": "own_door",
+      "text": {
+        "key": "m.side_re_eyes_of_the_road.medal.own_door",
+        "en": "Let his own hand find the door.",
+        "hi": "उसका अपना हाथ द्वार ढूँढे।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.eyes.door",
+        "equals": "hand"
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 80
+  },
+  "outcomes": [
+    {
+      "id": "truth",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.eyes.river",
+            "equals": "truth"
+          },
+          {
+            "type": "flag",
+            "flag": "re.eyes.arena",
+            "equals": "truth"
+          }
+        ]
+      },
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "re.eyes.told": "truth"
+        }
+      }
+    },
+    {
+      "id": "soft",
+      "rewards": {
+        "dharma": 1,
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "re.eyes.told": "soft"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Stri Parva and Shanti Parva: after the war the city is full of widows, and the rites for the dead are done at the Ganga."
+    },
+    {
+      "kind": "design",
+      "note": "The blind soldier and his wife are our invention. He is not the blind king and is not compared with him. Nobody may say that his blindness is a punishment."
+    }
+  ]
+}
