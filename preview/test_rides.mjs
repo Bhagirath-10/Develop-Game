@@ -47,7 +47,7 @@ try {
   const hold = async (k, n = 4) => { await page.keyboard.down(k); await frames(n); await sleep(400); await frames(1); await page.keyboard.up(k); await frames(2); };
 
   let s;
-  all: { if (process.env.RIDES_ONLY === 'fight') break all;          // RIDES_ONLY=fight: only part 7
+  all: { if (process.env.RIDES_ONLY) break all;          // RIDES_ONLY=fight: only part 7, RIDES_ONLY=ways: only part 8
   // ---------------------------------------------------------------- 1. a world horse with its keeper near the start
   step('a world horse near the start');
   s = await until('a horse at a tie post near the start, its keeper there', (x) => x.rides.list.some((r) => r.role === 'tether' && r.dist < 45 && r.owner && r.owner.loaded), 120000);
@@ -148,6 +148,7 @@ try {
   }
 
   // ---------------------------------------------------------------- 7. in a fight, in a crowd, beaten in the saddle, a mission's chariot
+  fight: { if (process.env.RIDES_ONLY === 'ways') break fight;
   step('a fight beside his horse');
   // an open place, no watch after him, nobody hurts him, his own horse at his side
   const place = async () => {
@@ -190,6 +191,47 @@ try {
     const p = h.state.pos.clone(), far = c.pos.distanceTo(p); await m.missionVehicle('test_far'); return { far: +far.toFixed(1), moved: +h.state.pos.distanceTo(p).toFixed(1), driving: m.driving }; });
   check('a mission\'s chariot that stands far off is brought to him (he was put where it stood)', jump.driving && jump.far > 30 && jump.moved < 5, jump);
   await E(() => { const m = window.__preview.hero._h.mount; m.leaveChariot(); });
+
+  }
+  // ---------------------------------------------------------------- 8. the ways of a horse and a chariot (src/game/player/ridepath.js), stepped with a fixed time
+  ways: { if (process.env.RIDES_ONLY === 'fight') break ways;
+  step('lanes, walls, trees, the whistle, a scene');
+  await E(async () => { const P = window.__preview, h = P.hero._h, m = h.mount, w = h.world, V = h.state.pos.constructor, g = P.game._game; g.sys.hurtHero = () => {}; g.heat.clear(true);
+    if (m.riding) m.dismount(true); if (m.driving) m.leaveChariot(); if (!m.horse) await m.spawnHorse(); if (!m.chariot) await m.spawnChariot('test_far', 0);
+    const f = (x) => new V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), wall = (p, d, l) => !!h.wallAhead(p, d, l - 0.3);
+    window.__W = {
+      at: (x, y, yaw) => { if (m.riding) m.dismount(true); if (m.driving) m.leaveChariot(); const p = h.freeSpot(w.toLocal(x, y), 20, 1.4); h.state.pos.copy(p); h.state.yaw = h.state.camYaw = yaw; g.sys.vehicle = null; return p; },
+      on: (car, yaw) => { const x = car ? m.chariot : m.horse; x.state = 'waiting'; x.shy = null; x.speed = 0; x.pos.copy(h.state.pos); x.yaw = yaw; if (car) m.board(true); else m.mount(); x.pos.copy(h.state.pos); x.yaw = yaw; return x; },
+      // so many seconds on the reins; how often the nose was in a wall, or a wall was driven through
+      drive: (x, sec, st) => { const len = m.riding ? 1.2 : 3.7, r = { nose: 0, through: 0, p0: x.pos.clone() }; for (let t = 0; t < sec; t += 0.05) { const a = x.pos.clone(); m.drive(0.05, typeof st === 'function' ? st(t) : st); const v = x.pos.clone().sub(a).setY(0), l = v.length(); if (l > 0.01 && wall(a, v.normalize(), l)) r.through++; if (wall(x.pos, f(x), len - 0.15)) r.nose++; } r.went = +x.pos.distanceTo(r.p0).toFixed(1); return r; } }; });
+  const lane = [8.8099, 9.64];
+  let w1 = await E(([a, b]) => { const W = window.__W, h = window.__preview.hero._h, m = h.mount; W.at(a, b, 1.57); const x = W.on(true, 1.57), d = { x: 0, z: 0 }, turn = (k) => { d.x = Math.sin(x.yaw + k); d.z = Math.cos(x.yaw + k); return { dir: d, mag: 1, hold: true }; };
+    m.gait = 2; const go = W.drive(x, 5, {}), tries = [1.4, -1.4, 2.2, -2.2].map((k) => W.drive(x, 4, () => turn(k))); return { go, nose: tries.reduce((n, r) => n + r.nose, 0), through: tries.reduce((n, r) => n + r.through, go.through) }; }, lane);
+  check('a chariot turned in a narrow lane: its horses never stand in a wall, and it never drives through a house', !w1.nose && !w1.through, w1);
+  let w2 = await E(([a, b]) => { const W = window.__W, m = window.__preview.hero._h.mount; W.at(a, b, 1.57); const x = W.on(true, 1.57); m.gait = 2; W.drive(x, 8, {}); const p = x.pos.clone(), y = x.yaw; const r = W.drive(x, 5, () => ({ dir: { x: -Math.sin(x.yaw), z: -Math.cos(x.yaw) }, mag: 1, hold: true }));
+    const back = +((p.x - x.pos.x) * Math.sin(y) + (p.z - x.pos.z) * Math.cos(y)).toFixed(1); m.gait = 0; x.speed = 0; const q = x.pos.clone(); W.drive(x, 2, (t) => (t === 0 ? { slower: true } : {})); return { back, tap: +x.pos.distanceTo(q).toFixed(2), ...r }; }, lane);
+  check('at the end of a lane the stick pulled back drives the chariot back; one tap on Slower at a halt is a step back', w2.back > 1.5 && w2.tap > 0.6 && !w2.through, w2);
+  let w3 = await E(() => { const W = window.__W, h = window.__preview.hero._h, w = h.world, m = h.mount, V = h.state.pos.constructor, T = w.tiles.get('t_08_09').place.trees.filter((t) => (t.model ?? 0) !== 7), out = []; W.at(8.69, 9.28, 0);
+    for (let i = 0; i < T.length && out.length < 8; i += 5) for (let k = 0; k < 8; k++) { const a = k * 0.8, t = w.toLocal(8 + T[i].pos[0] / 1000, 9 + T[i].pos[1] / 1000), d = new V(Math.sin(a), 0, Math.cos(a)), s = new V(d.z, 0, -d.x), p = t.clone().addScaledVector(d, -14); p.y = w.heightAt(p, false) ?? 0;
+      if ([0, 3, -3].some((e) => { const q = p.clone().addScaledVector(s, e); return h.bumpInto(q) || h.wallAhead(q, d, 26); })) continue; let only = true; for (let r = 2; r < 22; r += 0.7) for (const e of [-1.6, 0, 1.6]) if (Math.abs(r - 14) > 1.6 && h.bumpInto(p.clone().addScaledVector(d, r).addScaledVector(s, e))) only = false; if (!only) continue;
+      // (one that was held long before the tree met something else: that run says nothing about trees)
+      if (m.riding) m.dismount(true); h.state.pos.copy(p); const x = W.on(false, a); m.gait = 3; x.speed = 7; W.drive(x, 2.9, {}); const far = +((x.pos.x - t.x) * d.x + (x.pos.z - t.z) * d.z).toFixed(1); if (far < -4) break; out.push(far > 1 ? far : [far, h.state.blocked, m.gait, i, k]); break; } return out; });
+  check('a canter straight at a lone tree: the horse goes round it by itself (it stopped dead at the trunk)', w3.length >= 4 && w3.filter((d) => !Array.isArray(d)).length >= w3.length - 1, w3);
+  let w4 = await E(([a, b]) => { const W = window.__W, h = window.__preview.hero._h, m = h.mount, V = h.state.pos.constructor, r = []; for (const s of [1, -1]) { W.at(a, b, 1.57); const x = W.on(false, 1.57), l = new V(Math.cos(x.yaw) * s, 0, -Math.sin(x.yaw) * s); for (let k = 0; k < 80 && !h.wallAhead(x.pos, l, 0.2); k++) x.pos.addScaledVector(l, 0.1); h.state.pos.copy(x.pos); m.dismount(); const d = h.state.pos.clone().sub(x.pos).setY(0), n = d.length(); r.push([+n.toFixed(1), !!h.wallAhead(x.pos, d.normalize(), n - 0.3)]); } return r; }, lane);
+  check('he gets off beside a wall on the free side, never behind the wall', w4.every(([d, wall]) => d < 2.2 && !wall), w4);
+  let w5 = await E(([a, b]) => { const W = window.__W, h = window.__preview.hero._h, m = h.mount, w = h.world, V = h.state.pos.constructor, r = { seen: 0, through: 0, came: 0, n: 0, pops: [] }; h.camera.updateMatrixWorld();
+    for (const [dx, dz] of [[45, 20], [-40, 25], [10, -50], [-20, -45]]) { W.at(a, b, 1.57); const s = h.state, x = m.horse, f = new V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw)); x.pos.copy(h.freeSpot(s.pos.clone().add(new V(dx, 0, dz)), 20, 1)); m.comeTo(x); r.n++;
+      for (let t = 0; t < 60 && x.state === 'coming'; t += 0.05) { const p = x.pos.clone(); m.come(x, 0.05); const v = x.pos.clone().sub(p).setY(0), l = v.length(); if (l > 2) { const q = x.pos.clone().sub(s.pos).setY(0); r.pops.push([+l.toFixed(0), +q.length().toFixed(1)]); if (q.normalize().dot(f) > 0.3) r.seen++; } else if (l > 0.01 && wallHit(h, p, v, l)) r.through++; }
+      if (x.state === 'waiting' && x.pos.distanceTo(s.pos) < 5) r.came++; } return r; function wallHit(h, p, v, l) { return !!h.wallAhead(p, v.normalize(), l - 0.3); } }, lane);
+  check('called into a lane from behind the houses the horse comes, through no wall, and is never put down before his eyes', w5.came === w5.n && !w5.seen && !w5.through, w5);
+  let w6 = await E(() => { const W = window.__W, h = window.__preview.hero._h, m = h.mount, g = window.__preview.game._game; W.at(8.69, 9.28, 0); W.on(false, 0); const p = h.freeSpot(h.state.pos.clone().add({ x: 60, y: 0, z: 0 }), 10, 1); g.placeHero(p.clone().sub(g.root.position), 1); m.drive(0.05, {}); const r = { off: +h.state.pos.distanceTo(p).toFixed(1), horse: +m.horse.pos.distanceTo(p).toFixed(1) };
+    W.at(8.69, 9.28, 0); const x = W.on(false, 0); m.gait = 2; x.speed = 3.6; m.update(0.05); g.startCine('test'); m.update(0.05); r.scene = [m.riding, +x.pos.distanceTo(h.state.pos).toFixed(1)]; g.endCine(); m.update(0.05); r.after = m.riding; if (m.riding) m.dismount(true); return r; });
+  check('put somewhere else by the story while he rides, he is there and his horse beside him (he was drawn back to it)', w6.off < 1 && w6.horse < 8, w6);
+  check('a scene that begins while he rides: he stands, the horse behind him; then he is in the saddle again (it trotted on through the scene)', w6.scene[0] === false && w6.scene[1] > 2 && w6.after === true, w6);
+  await E(() => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount; if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); const x = m.horse; x.state = 'waiting'; x.pos.copy(h.state.pos); m.mount(); x.pos.copy(h.state.pos); m.dismount(true); }); await frames(4);
+  let w7 = await E(() => { const h = window.__preview.hero._h, x = h.mount.horse, a = h.contextAction(); h.state.yaw = Math.atan2(x.pos.x - h.state.pos.x, x.pos.z - h.state.pos.z); return { off: a, turned: h.contextAction(), offered: !!window.__preview.game._game.triggers.offered }; });
+  check('off the horse beside the one who gives the mission: the button starts it; turned to the horse it mounts (it only mounted)', w7.off === 'mission' && w7.turned === 'mount', w7);
+  }
 
   const q1 = await E(() => window.__preview.quality());
   (R.perf || (R.perf = {})).end = { tier: q1.tier, calls: q1.calls };

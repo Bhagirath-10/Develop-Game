@@ -35,12 +35,14 @@ export function stepBack(h, x, dt, isHorse) {
   x.pos.addScaledVector(b, m); return true;
 }
 // a wall beside it: the body is eased off it (not into the wall on the other side)
-export function offWalls(h, x, dt, isHorse) {
+export function offWalls(h, x, dt, isHorse, len) {
   const f = dirOf(x.yaw, V()), W = isHorse ? HALF.horse : HALF.chariot, side = (s) => _s.set(f.z * s, 0, -f.x * s); let push = 0;
   for (const along of isHorse ? [0] : [0, 2.2]) for (const s of [1, -1]) { _p.copy(x.pos).addScaledVector(f, along); if (h.wallAhead(_p, side(s), W - 0.3)) push -= s; }
   if (!push) return 0; const s = Math.sign(push), m = Math.min(1.1 * dt, 0.1);
   if (h.wallAhead(x.pos, side(s), W - 0.3 + m)) return 0;
-  x.pos.addScaledVector(side(s), m); return s;
+  const was = wallIn(h, x, x.yaw, len, isHorse); x.pos.addScaledVector(side(s), m);
+  if (!was && wallIn(h, x, x.yaw, len, isHorse)) { x.pos.addScaledVector(side(s), -m); return 0; }        // (standing aslant: not with the nose into the other wall)
+  return s;
 }
 // a wall ahead (its normal n) met at a slant: the way along it, or null (straight at it, or a corner)
 export function alongWall(h, x, fwd, n, len) {

@@ -816,7 +816,7 @@ function updateCamera(dt) {
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
   if (land && !state.fast) { const t = land.towns.rayDist(pivot, back, d + 0.3); if (t < Infinity) d = Math.min(d, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }      // the land's walls and houses (src/land/towns.js)
   // on a horse or a chariot in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
-  if (objs.length && !state.fast && ctl && (ctl.mount.riding || ctl.mount.driving)) {
+  if (objs.length && !state.fast && ctl && (ctl.mount.riding || ctl.mount.driving) && !(ctl.elephants && ctl.elephants.on)) {
     const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), eye = _ce.copy(pivot).addScaledVector(back, d).sub(low), far = eye.length();
     ray.set(low, eye.divideScalar(far)); ray.far = far; const hit = ray.intersectObjects(objs, false)[0]; if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));
   }

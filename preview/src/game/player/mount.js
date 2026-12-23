@@ -285,7 +285,7 @@ export class Mount {
       else x.pos.addScaledVector(slide || fwd, step);
       if (blocked && h.moves.waterDepth(ahead) > 0.9 && !(this.deepT > performance.now())) { this.deepT = performance.now() + 9000; h.say('too_deep', 1.6); }
     }
-    if (step > 1e-4 || turn || x.backV) offWalls(h, x, dt, isHorse);
+    if (step > 1e-4 || turn || x.backV) offWalls(h, x, dt, isHorse, len);
     const gy = h.floorAt(x.pos, x.pos.y + 0.5); if (gy !== null) x.pos.y = gy;
     s.pos.copy(x.pos); s.yaw = x.yaw; s.speed = x.speed || x.backV;
     // the body where it is now (update() placed it before this step): the rider is not a step ahead of his horse
