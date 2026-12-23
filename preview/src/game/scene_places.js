@@ -95,7 +95,8 @@ export class Maker {
   }
   // a sun cloth on four poles, a little slack in the middle
   awning(x, z, w, d, h, colour, edge = C.red) {
-    const y = this.y(x, z); for (const a of [-1, 1]) for (const b of [-1, 1]) { this.stick('timber', [x + a * w / 2, this.y(x + a * w / 2, z + b * d / 2) - 0.1, z + b * d / 2], [x + a * w / 2, y + h, z + b * d / 2], 0.075, 0.06, 7); this.solids.push([x + a * w / 2, z + b * d / 2, 0.2]); }
+    const y = this.y(x, z); for (const b of [0, 1]) part(this.caps || (this.caps = []), new THREE.PlaneGeometry(w + 0.5, d + 0.5).rotateX(b ? Math.PI / 2 : -Math.PI / 2), colour, x, y + h - 0.12, z);   // (never drawn: the follow camera stays under the cloth)
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { this.stick('timber', [x + a * w / 2, this.y(x + a * w / 2, z + b * d / 2) - 0.1, z + b * d / 2], [x + a * w / 2, y + h, z + b * d / 2], 0.075, 0.06, 7); this.solids.push([x + a * w / 2, z + b * d / 2, 0.2]); }
     for (const back of [0, 1]) { const g = new THREE.PlaneGeometry(w + 0.5, d + 0.5, 8, 4).rotateX(back ? Math.PI / 2 : -Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / (w + 0.5) * 2, v = p.getZ(i) / (d + 0.5) * 2; p.setY(i, -0.32 * (1 - u * u) * (1 - v * v)); } g.computeVertexNormals(); part(this.P, g, colour, x, y + h + (back ? -0.01 : 0.01), z); }
     for (const [a, b, l, r] of [[0, 1, w, 0], [0, -1, w, 0], [1, 0, d, 1], [-1, 0, d, 1]]) this.hang(edge, l + 0.5, 0.34, x + a * (w / 2 + 0.25), y + h, z + b * (d / 2 + 0.25), r * Math.PI / 2, Math.round(l * 1.2));
   }
@@ -387,7 +388,9 @@ export function nuts(T, x, z, n, y) { for (let i = 0; i < n; i++) { const a = i 
 export class ScenePlaces {
   constructor(g) { this.g = g; this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; }
   tick(dt) {
-    this.t -= dt; if (this.t > 0) return; this.t = 0.5; const g = this.g;
+    // twice a second, also while the story stands still; at once when he was set down somewhere else (a checkpoint, a ride)
+    const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20; this.t -= dt; if (this.t > 0 && now - this.real < 500 && !far) return;
+    this.t = 0.5; this.real = now; this.at = p.clone();
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
     const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z);
     for (const l of this.list) {
@@ -399,17 +402,17 @@ export class ScenePlaces {
     }
   }
   build(l, S, at, state) {
-    const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) return;       // (its ground is still coming)
+    const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) { this.t = 0.05; return; }       // (its ground is still coming)
     o.y = gy; const tc = Math.cos(S.turn || 0), ts = Math.sin(S.turn || 0), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
     const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy;          // (the river's level, land/height.js)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = S.turn || 0;
-    group.add(...setMeshes(T, g)); g.root.add(group);
+    group.add(...setMeshes(T, g)); if (T.caps) { const m = new THREE.Mesh(mergeGeometries(T.caps, false), plainMat); m.name = 'set_cap'; m.visible = false; group.add(m); } g.root.add(group);
     const L = { group, state, tile: e, solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;
     for (const [x, z, r] of T.solids) { const [a, b] = at2(x, z), s = e ? { x: ex + a, y: ey - b, r } : { x: o.x + a, z: o.z + b, r }; if (D) D.push(s); L.solids.push(s); }
-    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null;
+    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.caps = null;
   }
   // those who watch: only while the place is open and he is near
   life(L, S, d, hour) {
@@ -426,7 +429,7 @@ export class ScenePlaces {
   // the town's cattle and dogs stay out of a set (x, z in the scene)
   grazing(x, z) { for (const L of this.live.values()) if (L.state !== 'old') { const c = this.g.sceneOf(L.group.position); if ((c.x - x) ** 2 + (c.z - z) ** 2 < L.r * L.r) return true; } return false; }
   // walls and roofs the follow camera keeps on the hero's side of (main.js)
-  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^dress_(mud|thatch)$/.test(m.name)) this.blockers.push(m); }
+  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|set_cap)$/.test(m.name)) this.blockers.push(m); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
 }
 // the meshes of a set: one a material, one for the painted things, one for the flames
