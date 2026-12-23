@@ -1,0 +1,1235 @@
+{
+ "started": "2026-12-23T23:39:25.610Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch16_the_arrow_carrier_p is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "gossip: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch16_the_arrow_carrier_p",
+   "status": "passed",
+   "why": "gossip: waiting for the choice",
+   "wall_s": 22,
+   "game_s": 974,
+   "from_last_end_m": null,
+   "total": {
+    "still": 39,
+    "move": 786,
+    "cutscene": 137,
+    "move+talk": 3,
+    "fight": 11,
+    "still+talk": 8,
+    "answer": 0
+   },
+   "metres": 2562,
+   "skippedKm": 0,
+   "spans": {
+    "orders": {
+     "metres": 179,
+     "by": {
+      "still": 19.6,
+      "move": 49.8,
+      "cutscene": 51.3
+     }
+    },
+    "carry": {
+     "metres": 1780,
+     "by": {
+      "still": 2.9,
+      "move": 494.7
+     }
+    },
+    "spare": {
+     "metres": 177,
+     "by": {
+      "move": 129.9,
+      "still": 2.8,
+      "cutscene": 39.1
+     }
+    },
+    "driver_down": {
+     "metres": 85,
+     "by": {
+      "move+talk": 3,
+      "move": 20.8,
+      "still": 0.1
+     }
+    },
+    "driver_down_out": {
+     "metres": 125,
+     "by": {
+      "move": 34.8,
+      "still": 0.1
+     }
+    },
+    "wounded_king": {
+     "metres": 179,
+     "by": {
+      "move": 44.9,
+      "fight": 10.5,
+      "still": 2.9
+     }
+    },
+    "tent": {
+     "metres": 37,
+     "by": {
+      "move": 10.2,
+      "still": 10.1,
+      "cutscene": 47.4,
+      "still+talk": 8.4,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 124,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "secs": 501,
+     "metres": 1782,
+     "pic": true
+    },
+    {
+     "t": 664,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "secs": 130,
+     "metres": 175,
+     "pic": true
+    },
+    {
+     "t": 797,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down",
+     "secs": 56,
+     "metres": 202,
+     "pic": true
+    },
+    {
+     "t": 863,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "wounded_king",
+     "secs": 66,
+     "metres": 197,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 6818
+    },
+    {
+     "t": 7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "metres": 429
+    },
+    {
+     "t": 131,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "metres": 798
+    },
+    {
+     "t": 667,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "metres": 787
+    },
+    {
+     "t": 797,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down",
+     "metres": 1099
+    },
+    {
+     "t": 821,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "metres": 80
+    },
+    {
+     "t": 866,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "wounded_king",
+     "metres": 1428
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_gossip: deny"
+   ],
+   "log": [
+    {
+     "t": 53.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "objective",
+     "text": "Suketu's orders."
+    },
+    {
+     "t": 72.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "No more patti in the line for you today.",
+     "who": "npc_o_suketu",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 76.9,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "The twins' division is shooting faster than the carts can follow.",
+     "who": "npc_o_suketu",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 81.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "You and your men carry arrows.",
+     "who": "npc_o_suketu",
+     "secs": 3.3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 85,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "Arrow carriers. I started this war as a bow-carrier for the princes,",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 90.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "before there was a war.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 93.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "Then you know it matters.",
+     "who": "npc_o_suketu",
+     "secs": 3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 96.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "A warrior with an empty quiver is a man standing in a field.",
+     "who": "npc_o_suketu",
+     "secs": 5.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 101.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "And by the rules of war, nobody shoots at a weapon carrier. They will anyway.",
+     "who": "npc_o_suketu",
+     "secs": 6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 107.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "Keep your shield up.",
+     "who": "npc_o_suketu",
+     "secs": 2.7,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 110.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "Karna leads them now.",
+     "who": "npc_o_kshema",
+     "secs": 2.7,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 112.9,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "The man they would not let shoot at the arena.",
+     "who": "npc_o_kshema",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 117.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "He is shooting now. Go.",
+     "who": "npc_o_suketu",
+     "secs": 3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 120.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "orders",
+     "kind": "line",
+     "text": "Patti! Two bundles each, and run low.",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 124,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 124,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "objective",
+     "text": "Take arrow bundles from the cart (2)."
+    },
+    {
+     "t": 126.9,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "hint",
+     "text": "Arrows! See the red ring. Keep moving."
+    },
+    {
+     "t": 127.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 127.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "2 / 4"
+    },
+    {
+     "t": 127.9,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "objective",
+     "text": "Run the bundles to Nakula's chariot under the arrow-fall (4 runs)."
+    },
+    {
+     "t": 128.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "3 / 4"
+    },
+    {
+     "t": 128.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 131.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Near: Middle of the battlefield"
+    },
+    {
+     "t": 153.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 161.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 168.9,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 176.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 185.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 193.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 201.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 209.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 217.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 224.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 244.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Too late for the medal."
+    },
+    {
+     "t": 250.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 258.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 274,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 290,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 306,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 315.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 324,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 340.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 352,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "4 / 4"
+    },
+    {
+     "t": 356,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 364.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 379.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 388.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 397,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 414.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 422.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 430,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 446.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 454.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 461.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 479,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 496.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 503.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 520.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 528.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 537.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 553.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 561.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 569.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 578.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 587.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 595.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 603.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "carry",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 621.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 621.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "objective",
+     "text": "Nakula's driver is down. Get the last bundle to him."
+    },
+    {
+     "t": 622.1,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "objective",
+     "text": "Karna stands over Nakula."
+    },
+    {
+     "t": 624.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "Son of Madri. Your bow is in pieces and your driver is gone.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 630.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "Then finish it, suta's son.",
+     "who": "npc_nakula",
+     "secs": 3,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 633.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "(He touches Nakula's shoulder with the end of his bow,",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 637.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "the way a teacher touches a pupil.) Go back to your brothers.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 642.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "Fight with your equals.",
+     "who": "npc_karna",
+     "secs": 2.7,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 645.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "He let him go. Why did he let him go? He had him.",
+     "who": "npc_o_kshema",
+     "secs": 5.4,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 650.9,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "I do not know. Get the prince to the rear.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 655.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "Now, while Karna looks away.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 658.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "line",
+     "text": "He laughed at me. He let me live and he laughed at me.",
+     "who": "npc_nakula",
+     "secs": 5.4,
+     "conv": "c_spare",
+     "k": "cutscene"
+    },
+    {
+     "t": 663.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "objective",
+     "text": "Bring Nakula to the rear on foot."
+    },
+    {
+     "t": 667,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "spare",
+     "kind": "toast",
+     "text": "Near: Pandava arrow carts"
+    },
+    {
+     "t": 793.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 793.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down",
+     "kind": "line",
+     "text": "The driver! Get him out!",
+     "who": "npc_o_suketu",
+     "secs": 3,
+     "conv": "c_driver_down",
+     "k": "scripted"
+    },
+    {
+     "t": 793.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down",
+     "kind": "objective",
+     "text": "Get to him, fast!"
+    },
+    {
+     "t": 793.4,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down",
+     "kind": "timer",
+     "text": "t_driver_down 160 s"
+    },
+    {
+     "t": 796.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down",
+     "kind": "toast",
+     "text": "Near: Open ground between the armies"
+    },
+    {
+     "t": 817.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "kind": "objective",
+     "text": "Nakula's driver lies in the open. Carry him back."
+    },
+    {
+     "t": 817.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "kind": "timer",
+     "text": "t_driver_down 136 s"
+    },
+    {
+     "t": 817.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "kind": "toast",
+     "text": "✓"
+    },
+    {
+     "t": 817.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 820.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "kind": "toast",
+     "text": "Near: Middle of the battlefield"
+    },
+    {
+     "t": 833.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 841.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 850.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "driver_down_out",
+     "kind": "toast",
+     "text": "Arrows hit you"
+    },
+    {
+     "t": 852.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "wounded_king",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 852.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "wounded_king",
+     "kind": "objective",
+     "text": "Turn back the Kaurava horsemen chasing the king's chariot (6)."
+    },
+    {
+     "t": 856.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "wounded_king",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 857.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "wounded_king",
+     "kind": "hint",
+     "text": "A rider charges. Roll aside as he comes."
+    },
+    {
+     "t": 862.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "wounded_king",
+     "kind": "objective",
+     "text": "Day 17. Yudhishthira is wounded by Karna. Escort his chariot back to the camp."
+    },
+    {
+     "t": 866,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "wounded_king",
+     "kind": "toast",
+     "text": "Near: Pandava camp"
+    },
+    {
+     "t": 910.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 910.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "objective",
+     "text": "Stand guard at the king's tent. Keep everyone back."
+    },
+    {
+     "t": 928.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "You come back to me and Karna is still alive?",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 933.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "Then give your Gandiva to someone else, Arjuna, someone who can use it!",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 938.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "I swore to kill any man who",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 942.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "told me to give up the Gandiva.",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 945.8,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "Then keep your vow the way the wise keep such vows.",
+     "who": "npc_krishna",
+     "secs": 4.8,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 950.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "objective",
+     "text": "Send away the soldiers who gather to listen (3)."
+    },
+    {
+     "t": 950.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "Speak harsh words to your elder brother;",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 954.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "for an elder, that is death enough. Then touch his feet.",
+     "who": "npc_krishna",
+     "secs": 4.8,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 959,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "(After a long silence:) I was wounded and ashamed,",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 963.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "and I spoke from the wound. Go, brother. Go and finish it.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 968.3,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "(outside, low) Did you hear that? Brothers. With swords.",
+     "who": "npc_o_kshema",
+     "secs": 4.199999999999999,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 972.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "I heard nothing, and neither did you.",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_tent",
+     "k": "cutscene"
+    },
+    {
+     "t": 976.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "toast",
+     "text": "Talk: Foot soldier"
+    },
+    {
+     "t": 977.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "toast",
+     "text": "Talk: Foot soldier"
+    },
+    {
+     "t": 978.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "toast",
+     "text": "Talk: Foot soldier"
+    },
+    {
+     "t": 978.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "You were at the king's tent.",
+     "who": "npc_x_curious_soldier",
+     "secs": 3.3,
+     "conv": "c_gossip",
+     "k": "choice"
+    },
+    {
+     "t": 978.2,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "objective",
+     "text": "A soldier asks what you heard."
+    },
+    {
+     "t": 981.5,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "line",
+     "text": "They say Arjuna drew a sword on the king. Is it true?",
+     "who": "npc_x_curious_soldier",
+     "secs": 5.1,
+     "conv": "c_gossip",
+     "k": "choice"
+    },
+    {
+     "t": 986.6,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "choice",
+     "text": "The king and his brother made a plan. That is all anyone saw. || (Walk past him.) || True. I heard it all. Swords and shouting."
+    },
+    {
+     "t": 986.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 986.7,
+     "m": "ch16_the_arrow_carrier_p",
+     "s": "tent",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 986.7,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch16_the_arrow_carrier_p passed"
+    },
+    {
+     "t": 986.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: House of Pandu"
+    },
+    {
+     "t": 986.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: Shalya Takes the Reins"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 42
+}
