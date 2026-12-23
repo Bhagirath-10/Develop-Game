@@ -2034,10 +2034,10 @@
    "at": {
     "settlement": "hastinapura"
    },
-   "offset_m": [-300, 120],
+   "offset_m": [-286, 97],
    "kind": "road",
    "chapters": [1, 18],
-   "note": "Middle of the royal road from the west gate to the palace. [DESIGN]"
+   "note": "On the royal road from the west gate to the palace, where a wide street crosses it: 7 m free to every side, room for a loose horse and for a crowd. [DESIGN]"
   },
   {
    "id": "loc_hastina_steps",

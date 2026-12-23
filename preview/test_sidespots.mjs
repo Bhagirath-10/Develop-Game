@@ -36,8 +36,12 @@ if (process.env.SPOTS) { const w = process.env.SPOTS.split(','); ids = ids.filte
 const JOBS = process.env.SPOTS ? [] : ['courier', 'malla', 'archery', 'race', 'bounty'];
 if (process.env.SPOTS_PART) { const [k, n] = process.env.SPOTS_PART.split('/').map(Number); ids = ids.filter((_, i) => i % n === k - 1); if (k !== 1) JOBS.length = 0; }
 
-// under a roof on purpose: the people of these places stand in the open before it (looked at in played pictures)
-const ROOF_OK = { loc_royal_stables: 'the middle of the open stall; the people of the half cloth are set down in front of it, 6 m from the player' };
+// tight or under a roof on purpose (looked at in pictures)
+const TIGHT_OK = {
+  loc_royal_stables: 'the middle of the open stall; the people of the half cloth are set down in front of it, 6 m from the player',
+  loc_dice_hall: 'a room: he stands before the dice mat between the pillars, and the camera sees the hall',
+  loc_gandhara_stable: 'the open stall of the stables: the mare is led into it, the camera looks out on the wide yard',
+};
 
 const server = await serve(Number(process.env.PORT || 0));
 const port = server.address().port;
@@ -82,7 +86,7 @@ try {
     const m = await measure();
     await page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: 'jpeg', quality: 60 });
     report.places.push({ name, used: use.get(name) ? [...use.get(name)] : ['job'], ...m });
-    if (ROOF_OK[name] && m.water <= 0.3 && !m.ok) { console.log(`  note ${name}: under a roof, as meant: ${ROOF_OK[name]}`); return; }
+    if (TIGHT_OK[name] && m.water <= 0.3 && !m.ok) { console.log(`  note ${name}: tight or under a roof, as meant: ${TIGHT_OK[name]}`); return; }
     check(`${name} (${use.get(name) ? [...use.get(name)].slice(0, 3).join(', ') : 'side job'}): dry, not under a roof, room to stand and for the camera`, m.ok, { water: m.water, roof: m.roof, moved: m.moved, open: m.open, fix: m.fix });
   };
   for (const id of ids) await place(id, 'loc', id);
