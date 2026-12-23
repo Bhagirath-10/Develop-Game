@@ -1,0 +1,298 @@
+# People of the missions whose name is still made from the roster id.  Write the name in preview/src/game/names_plain.js and
+# take the line out here (tests/test_texts.py keeps both together; nobody new may come onto this list).
+# id, the English name shown now | the Hindi name shown now | speaks, or only a label | missions
+#
+# 113 WITHOUT A HINDI NAME (the English words stand in the Hindi game): these first
+npc_x_angry_follower_tall              Angry follower tall | - | speaks | ch10_the_second_summons
+npc_x_arena_tough                      Arena tough | - | speaks | side_act_wrestling_bout
+npc_x_bolting_elephant                 Bolting elephant | - | label | ch13_the_camp_ditches_k
+npc_x_calf_thief                       Calf thief | - | label | ch08_the_abhira_wells
+npc_x_camp_gossip                      Camp gossip | - | label | ch11_the_womens_carts
+npc_x_camp_looter_tall                 Camp looter tall | - | label | ch11_the_gandharva_grove
+npc_x_carpet_thief                     Carpet thief | - | label | ch10_cushions_for_the_new_hall
+npc_x_cart_pickpocket_old              Cart pickpocket old | - | label | ch08_the_treasure_home
+npc_x_cart_pickpocket_tall             Cart pickpocket tall | - | label | ch08_the_treasure_home
+npc_x_cart_raiders_bearded             Cart raiders bearded | - | label | ch08_the_tribute_column
+npc_x_cart_raiders_old                 Cart raiders old | - | label | ch08_the_tribute_column
+npc_x_cart_raiders_tall                Cart raiders tall | - | label | ch08_the_tribute_column
+npc_x_cart_raiders_young               Cart raiders young | - | label | ch08_the_tribute_column
+npc_x_cattle_rustler                   Cattle rustler | - | label | side_job_gopa
+npc_x_chedi_arsonist                   Chedi arsonist | - | speaks | ch09_the_first_honour
+npc_x_council_guard                    Council guard | - | label | ch16_kripas_counsel
+npc_x_court_bard                       Court bard | - | speaks | ch07_the_old_singer
+npc_x_cutpurse_partner                 Cutpurse partner | - | label | ch09_gates_of_the_rajasuya
+npc_x_desperate_soldier                Desperate soldier | - | label | ch14_the_healers_for_the_grandsire
+npc_x_dhanaka_man                      Dhanaka man | - | speaks | side_w_gambler
+npc_x_drunk_veteran                    Drunk veteran | - | speaks | ch18_the_song_for_karna
+npc_x_envoy_servant                    Envoy servant | - | label | ch13_sanjayas_embassy_p
+npc_x_festival_bull                    Festival bull | - | label | ch12_the_festival_of_brahma
+npc_x_follower_old_old_man             Follower old old man | - | label | ch10_the_road_to_exile
+npc_x_ford_chief_son_tall              Ford chief son tall | - | label | ch11_karnas_conquest
+npc_x_gandhara_thug                    Gandhara thug | - | label | side_job_gudhapurusha
+npc_x_gandharva_archer_tall            Gandharva archer tall | - | label | ch11_the_gandharva_grove
+npc_x_ghat_tough                       Ghat tough | - | label | ch13_the_envoys_road_k
+npc_x_gift_grabber                     Gift grabber | - | label | ch18_the_old_kings_gifts
+npc_x_gift_thieves_old                 Gift thieves old | - | label | ch07_gifts_for_the_hall
+npc_x_gift_thieves_tall                Gift thieves tall | - | speaks | ch07_gifts_for_the_hall
+npc_x_grain_tout                       Grain tout | - | label | side_courier_palace
+npc_x_hall_retainer_tall               Hall retainer tall | - | speaks | ch10_the_doorkeeper
+npc_x_halter_thief                     Halter thief | - | label | ch18_the_white_horse, side_w_old_charioteer
+npc_x_horse_raider                     Horse raider | - | label | side_w_horse_trader
+npc_x_horse_thief_tall                 Horse thief tall | - | label | ch08_the_lame_relay_horse
+npc_x_hunt_dog                         Hunt dog | - | label | side_w_nishada_boy
+npc_x_hunters_old                      Hunters old | - | label | ch11_shadow_on_the_forest_road_k
+npc_x_hunters_tall                     Hunters tall | - | speaks | ch11_shadow_on_the_forest_road_k
+npc_x_hunters_young                    Hunters young | - | label | ch11_shadow_on_the_forest_road_k
+npc_x_kamboja_stallion                 Kamboja stallion | - | label | ch08_the_kamboja_horses
+npc_x_kanaka_hireling_old              Kanaka hireling old | - | label | ch10_the_doorkeeper
+npc_x_kanaka_hireling_tall             Kanaka hireling tall | - | label | ch10_the_doorkeeper
+npc_x_kichaka_retainer_tall            Kichaka retainer tall | - | speaks | ch12_the_queens_brother
+npc_x_kings_servant                    Kings servant | - | label | ch18_the_old_kings_vow
+npc_x_knife_drinker                    Knife drinker | - | label | side_re_sura_brawl
+npc_x_kuru_sentry                      Kuru sentry | - | label | ch14_the_grandsires_secret_p
+npc_x_kuru_standard_bearer             Kuru standard bearer | - | label | ch14_the_first_morning_p
+npc_x_lane_tough                       Lane tough | - | speaks | side_re_pot_thief
+npc_x_loose_stallion                   Loose stallion | - | label | ch15_the_horse_lines_at_night
+npc_x_madra_champion                   Madra champion | - | speaks | ch16_the_search_at_the_lake_p
+npc_x_magadha_loyalist_old             Magadha loyalist old | - | label | ch07_the_freed_kings
+npc_x_magadha_loyalist_tall            Magadha loyalist tall | - | speaks | ch07_the_freed_kings
+npc_x_magadha_scout_old                Magadha scout old | - | label | ch07_the_road_to_girivraja
+npc_x_magadha_scout_tall               Magadha scout tall | - | speaks | ch07_the_road_to_girivraja
+npc_x_magadha_scout_young              Magadha scout young | - | label | ch07_the_road_to_girivraja
+npc_x_malava_mahout                    Malava mahout | - | label | ch15_ashvatthama_is_dead_p
+npc_x_matsya_slinger_old               Matsya slinger old | - | label | ch12_the_cattle_raid
+npc_x_matsya_slinger_tall              Matsya slinger tall | - | label | ch12_the_cattle_raid
+npc_x_matsya_slinger_young             Matsya slinger young | - | label | ch12_the_cattle_raid
+npc_x_night_thieves_old                Night thieves old | - | label | ch10_the_invitation
+npc_x_night_thieves_tall               Night thieves tall | - | speaks | ch10_the_invitation
+npc_x_night_thieves_young              Night thieves young | - | label | ch10_the_invitation
+npc_x_paid_groom                       Paid groom | - | label | ch12_the_new_sairandhri
+npc_x_paktha_groom_old                 Paktha groom old | - | label | ch08_the_kamboja_horses
+npc_x_paktha_groom_tall                Paktha groom tall | - | speaks | ch08_the_kamboja_horses
+npc_x_palace_listener                  Palace listener | - | label | ch14_the_news_at_night
+npc_x_panchala_footman                 Panchala footman | - | label | ch15_ashvatthama_is_dead_k
+npc_x_pandava_axe_captain              Pandava axe captain | - | label | ch15_the_elephant_screen_k
+npc_x_pandava_footman                  Pandava footman | - | label | ch14_the_first_morning_k, ch14_the_grandsires_secret_k
+npc_x_pandava_horseman                 Pandava horseman | - | label | ch16_the_search_at_the_lake_k
+npc_x_pandava_maceman                  Pandava maceman | - | label | ch15_outside_the_wheel_k
+npc_x_pandava_picket                   Pandava picket | - | label | ch17_the_owl_and_the_crows
+npc_x_pandava_skirmisher               Pandava skirmisher | - | label | ch16_the_arrow_carrier_k
+npc_x_panicked_digger                  Panicked digger | - | label | ch13_the_camp_ditches_p
+npc_x_pearl_runner                     Pearl runner | - | label | ch09_the_tribute_count
+npc_x_pragjyotisha_rider_tall          Pragjyotisha rider tall | - | speaks | ch08_the_elephant_king
+npc_x_pursuers_old                     Pursuers old | - | label | ch11_the_cattle_expedition
+npc_x_pursuers_tall                    Pursuers tall | - | speaks | ch11_the_cattle_expedition
+npc_x_relay_horses                     Relay horses | - | label | ch13_the_two_guests_at_dwaraka
+npc_x_retainer_thug                    Retainer thug | - | speaks | side_w_physician
+npc_x_riderless_horse                  Riderless horse | - | label | ch17_the_women_on_the_field
+npc_x_river_child                      River child | - | label | ch11_the_armour_and_the_earrings
+npc_x_road_robbers_old                 Road robbers old | - | label | ch12_the_new_sairandhri
+npc_x_road_robbers_tall                Road robbers tall | - | speaks | ch12_the_new_sairandhri
+npc_x_rope_thief                       Rope thief | - | label | side_tale_churning_rope
+npc_x_rustler_old                      Rustler old | - | label | ch08_the_abhira_wells
+npc_x_rustler_tall                     Rustler tall | - | speaks | ch08_the_abhira_wells
+npc_x_rustler_young                    Rustler young | - | label | ch08_the_abhira_wells
+npc_x_sindhu_straggler_old             Sindhu straggler old | - | label | ch11_the_sindhu_kings_raid
+npc_x_sindhu_straggler_tall            Sindhu straggler tall | - | label | ch11_the_sindhu_kings_raid
+npc_x_slave_catcher                    Slave catcher | - | speaks | side_re_atithi_guest
+npc_x_slipping_boy                     Slipping boy | - | label | side_act_prayaschitta
+npc_x_smiling_pilgrim                  Smiling pilgrim | - | speaks | side_w_ascetic
+npc_x_spare_team                       Spare team | - | label | ch15_karna_takes_the_field
+npc_x_store_skimmer                    Store skimmer | - | speaks | ch09_the_steward_of_the_sacrifice
+npc_x_swept_boatman                    Swept boatman | - | label | ch01_teacher_in_the_river
+npc_x_swept_boy                        Swept boy | - | label | side_re_flood_at_the_ferry
+npc_x_swept_driver                     Swept driver | - | label | ch08_the_tribute_column
+npc_x_temple_monkey                    Temple monkey | - | label | ch13_the_wedding_at_upaplavya
+npc_x_thirsty_deserter                 Thirsty deserter | - | label | ch16_water_for_the_womens_tents
+npc_x_timber_hireling_old              Timber hireling old | - | label | ch07_timber_for_the_hall
+npc_x_timber_hireling_tall             Timber hireling tall | - | speaks | ch07_timber_for_the_hall
+npc_x_timber_hireling_young            Timber hireling young | - | label | ch07_timber_for_the_hall
+npc_x_trigarta_archer_tall             Trigarta archer tall | - | label | ch08_the_western_march
+npc_x_trigarta_hothead_tall            Trigarta hothead tall | - | speaks | ch08_the_western_march
+npc_x_trigarta_rider_tall              Trigarta rider tall | - | label | ch12_the_spies_return
+npc_x_trigarta_wallman_old             Trigarta wallman old | - | label | ch08_the_western_march
+npc_x_trigarta_wallman_tall            Trigarta wallman tall | - | speaks | ch08_the_western_march
+npc_x_trigarta_wallman_young           Trigarta wallman young | - | label | ch08_the_western_march
+npc_x_vrishni_outrider                 Vrishni outrider | - | label | ch15_outside_the_wheel_k
+npc_x_woodseller                       Woodseller | - | speaks | side_re_funeral_wood
+npc_x_woodseller_tough                 Woodseller tough | - | label | side_re_funeral_wood
+#
+# 179 put together word by word in Hindi (some read badly: "Barley headman", "Old cow" as a man)
+npc_a_brahmin_student                  Brahmin student | ब्राह्मण विद्यार्थी | speaks | ch05_the_bow_contest, ch10_the_road_to_exile, ch11_kirmiras_road_p +1
+npc_a_dice_player                      Dice player | पासे खिलाड़ी | label | ch02_the_dice_hall
+npc_a_garland_seller                   Garland seller | माला विक्रेता | speaks | ch05_the_potters_guests, ch07_deed_captive_kings_scout, ch07_prep_snataka_garb +1
+npc_a_water_carrier                    Water carrier | पानी वाहक | speaks | side_job_gudhapurusha
+npc_o_arena_master                     Arena master | रंगभूमि अध्यक्ष | speaks | ch02_crowd_guard, ch02_race_for_anga, ch06_colts_for_the_race +3
+npc_o_w_ascetic                        Ascetic | तपस्वी | speaks | side_w_ascetic
+npc_o_w_gambler                        Gambler | जुआरी | speaks | side_w_gambler
+npc_o_w_horse_trader                   Horse trader | घोड़ा व्यापारी | speaks | ch08_the_kamboja_horses, side_w_horse_trader
+npc_o_w_nishada_boy                    Nishada boy | निषाद लड़का | speaks | side_w_nishada_boy
+npc_o_w_physician                      Physician | वैद्य | speaks | ch07_deed_captive_kings, ch07_the_freed_kings, ch08_the_lame_relay_horse +2
+npc_o_w_singing_suta                   Singing suta | गाता सूत | speaks | ch07_gifts_for_the_hall, ch07_the_old_singer, ch17_deed_night_raid +13
+npc_s_camp_follower                    Camp follower | शिविर अनुचर | speaks | ch16_the_road_of_the_women, ch16_the_search_at_the_lake_k, ch17_deed_night_raid
+npc_s_old_chamberlain                  Old chamberlain | बूढ़ा कंचुकी | speaks | ch12_prep_the_stable_gate, ch12_wine_from_kichakas_house, ch14_the_healers_for_the_grandsire +5
+npc_s_palace_guard                     Palace guard | महल पहरेदार | speaks | ch04_deed_the_tunnel, ch04_deed_tunnel_scout, ch04_prep_guard_watches +20
+npc_s_tax_collector                    Tax collector | कर संग्राहक | label | ch09_the_tribute_count
+npc_s_vassal_king                      Vassal king | सामंत राजा | speaks | ch05_the_bow_contest, ch05_the_kings_camp, ch09_the_first_honour +2
+npc_vasudeva_elder                     Vasudeva elder | वसुदेव वृद्ध | speaks | ch18_the_caravan_from_dwaraka
+npc_x_abhira_chief                     Abhira chief | आभीर मुखिया | speaks | ch18_the_caravan_from_dwaraka
+npc_x_abhira_elder                     Abhira elder | आभीर वृद्ध | speaks | ch08_prep_salt_for_the_hill_lord, ch08_the_abhira_wells, ch08_the_western_march
+npc_x_abhira_leader                    Abhira leader | आभीर अगुवा | label | ch18_the_caravan_from_dwaraka
+npc_x_angry_follower_old               Angry follower old | क्रोधित अनुचर बूढ़ा | label | ch10_the_second_summons
+npc_x_angry_follower_young             Angry follower young | क्रोधित अनुचर युवा | label | ch10_the_second_summons
+npc_x_angry_potter                     Angry potter | क्रोधित कुम्हार | speaks | ch10_the_road_to_exile
+npc_x_angry_soldier                    Angry soldier | क्रोधित सैनिक | speaks | ch13_sanjayas_embassy_p
+npc_x_arrow_surgeon                    Arrow surgeon | बाण शल्य-वैद्य | speaks | ch14_the_healers_for_the_grandsire
+npc_x_barley_headman                   Barley headman | जौ मुखिया | speaks | ch18_the_white_horse
+npc_x_bathing_mother                   Bathing mother | नहाती माता | speaks | side_re_lost_child
+npc_x_bay_mare                         Bay mare | कुम्मैत घोड़ी | label | side_re_loose_horse
+npc_x_camp_groom                       Camp groom | शिविर साईस | speaks | ch15_the_horse_lines_at_night
+npc_x_camp_looter_old                  Camp looter old | शिविर लुटेरा बूढ़ा | label | ch11_the_gandharva_grove
+npc_x_camp_looter_young                Camp looter young | शिविर लुटेरा युवा | label | ch11_the_gandharva_grove
+npc_x_captive_king                     Captive king | बंदी राजा | speaks | ch07_deed_captive_kings, ch07_deed_captive_kings_scout, ch07_the_freed_kings
+npc_x_cart_master                      Cart master | गाड़ी अध्यक्ष | speaks | ch14_linen_for_the_field
+npc_x_cart_thief                       Cart thief | गाड़ी चोर | label | ch14_linen_for_the_field
+npc_x_cattle_thief                     Cattle thief | पशु चोर | speaks | side_re_cattle_thief
+npc_x_chedi_boy                        Chedi boy | चेदि लड़का | label | ch09_the_ladies_of_chedi
+npc_x_chedi_captain                    Chedi captain | चेदि नायक | speaks | ch09_gates_of_the_rajasuya, ch09_the_first_honour, ch09_whispers_in_the_camps
+npc_x_chedi_groom                      Chedi groom | चेदि साईस | speaks | ch09_the_first_honour
+npc_x_chedi_lady                       Chedi lady | चेदि महिला | speaks | ch09_the_ladies_of_chedi, ch09_whispers_in_the_camps
+npc_x_city_woman                       City woman | नगर स्त्री | speaks | ch10_the_doorkeeper, ch10_the_road_to_exile
+npc_x_cloth_snatcher                   Cloth snatcher | कपड़ा छीनने वाला | speaks | ch14_linen_for_the_field
+npc_x_conch_blower                     Conch blower | शंख वादक | speaks | ch17_prep_the_sleeping_watch
+npc_x_curious_soldier                  Curious soldier | जिज्ञासु सैनिक | speaks | ch16_the_arrow_carrier_p
+npc_x_dasyu_boy                        Dasyu boy | दस्यु लड़का | label | ch13_sanjayas_embassy_k
+npc_x_drunk_carter                     Drunk carter | नशे में गाड़ीवान | speaks | side_re_sura_brawl
+npc_x_drunk_guard                      Drunk guard | नशे में पहरेदार | label | ch15_a_draught_for_the_king
+npc_x_drunk_porter                     Drunk porter | नशे में भारवाहक | speaks | side_re_sura_brawl
+npc_x_ferry_boy                        Ferry boy | घाट लड़का | speaks | side_w_midwife
+npc_x_field_looter_chief               Field looter chief | रण लुटेरा मुखिया | speaks | ch14_the_idle_chariot
+npc_x_fire_priest                      Fire priest | अग्नि पुरोहित | speaks | ch10_the_jackal_in_the_fire_house
+npc_x_fleeing_clansman                 Fleeing clansman | भागता कुटुम्बी | speaks | ch11_shadow_on_the_forest_road_k
+npc_x_flower_girl                      Flower girl | फूल लड़की | speaks | ch05_a_stall_in_the_market
+npc_x_fodder_seller                    Fodder seller | चारा विक्रेता | speaks | ch05_fodder_at_kampilya
+npc_x_follower_old_child               Follower old child | अनुचर बूढ़ा बच्चा | label | ch10_the_road_to_exile
+npc_x_follower_old_old_woman           Follower old old woman | अनुचर बूढ़ा बूढ़ा स्त्री | label | ch10_the_road_to_exile
+npc_x_ford_chief                       Ford chief | घाट मुखिया | speaks | ch11_karnas_conquest
+npc_x_ford_chief_son_old               Ford chief son old | घाट मुखिया पुत्र बूढ़ा | label | ch11_karnas_conquest
+npc_x_ford_chief_son_young             Ford chief son young | घाट मुखिया पुत्र युवा | label | ch11_karnas_conquest
+npc_x_ford_headman                     Ford headman | घाट मुखिया | label | ch17_the_jewel_p
+npc_x_ford_spearman                    Ford spearman | घाट भालाधारी | label | ch11_karnas_conquest
+npc_x_gandhara_captain                 Gandhara captain | गांधार नायक | label | ch14_the_eighth_day_p
+npc_x_gandhara_groom                   Gandhara groom | गांधार साईस | speaks | ch06_colts_for_the_race, side_act_chariot_race, side_w_old_charioteer
+npc_x_gandhara_guard                   Gandhara guard | गांधार पहरेदार | speaks | ch11_the_kings_regret
+npc_x_gandharva_archer_old             Gandharva archer old | गंधर्व धनुर्धर बूढ़ा | label | ch11_the_gandharva_grove
+npc_x_gandharva_archer_young           Gandharva archer young | गंधर्व धनुर्धर युवा | label | ch11_the_gandharva_grove
+npc_x_gandharva_captain                Gandharva captain | गंधर्व नायक | speaks | ch11_the_cattle_expedition, ch11_the_gandharva_grove
+npc_x_gate_cutpurse                    Gate cutpurse | द्वार गँठकटा | label | ch09_gates_of_the_rajasuya
+npc_x_gate_servant                     Gate servant | द्वार सेवक | speaks | ch07_deed_captive_kings, ch07_prep_gate_servant
+npc_x_gate_watchman                    Gate watchman | द्वार पहरेदार | speaks | ch17_deed_night_raid, ch17_prep_the_sleeping_watch
+npc_x_gift_steward                     Gift steward | भेंट प्रबंधक | speaks | ch18_the_old_kings_gifts
+npc_x_gold_buyer                       Gold buyer | सोना ख़रीदार | label | ch11_the_golden_plough
+npc_x_goldsmith_boy                    Goldsmith boy | सुनार लड़का | speaks | ch11_the_golden_plough
+npc_x_gopala_wrestler                  Gopala wrestler | गोपाल पहलवान | speaks | ch12_deed_herds_of_matsya, ch12_prep_drums_and_torches
+npc_x_hall_bard                        Hall bard | सभा चारण | label | ch18_the_song_for_karna
+npc_x_hall_retainer_old                Hall retainer old | सभा अनुचर बूढ़ा | label | ch10_the_doorkeeper
+npc_x_hall_retainer_young              Hall retainer young | सभा अनुचर युवा | label | ch10_the_doorkeeper
+npc_x_hall_steward                     Hall steward | सभा प्रबंधक | speaks | ch10_cushions_for_the_new_hall, ch10_the_eve_of_the_game
+npc_x_head_boatman                     Head boatman | मुख्य नाविक | speaks | side_courier_palace, side_job_navika, side_re_flood_at_the_ferry
+npc_x_head_cook                        Head cook | मुख्य रसोइया | speaks | ch09_the_steward_of_the_sacrifice
+npc_x_horse_boy                        Horse boy | घोड़ा लड़का | speaks | ch08_the_kamboja_horses
+npc_x_horse_thief                      Horse thief | घोड़ा चोर | label | side_re_loose_horse
+npc_x_horse_thief_old                  Horse thief old | घोड़ा चोर बूढ़ा | label | ch08_the_lame_relay_horse
+npc_x_hungry_brahmin_boy               Hungry brahmin boy | भूखा ब्राह्मण लड़का | speaks | ch11_shadow_on_the_forest_road_k
+npc_x_hunter_chief                     Hunter chief | शिकारी मुखिया | speaks | ch16_the_search_at_the_lake_p
+npc_x_iron_runner                      Iron runner | लोहा धावक | label | ch01_iron_for_the_smith
+npc_x_iron_thief                       Iron thief | लोहा चोर | speaks | ch01_iron_for_the_smith
+npc_x_kalinga_driver                   Kalinga driver | कलिंग चालक | label | ch14_the_kalinga_day
+npc_x_kalinga_rathin                   Kalinga rathin | कलिंग रथी | speaks | ch14_the_kalinga_day
+npc_x_kamboja_groom                    Kamboja groom | कम्बोज साईस | speaks | ch09_gates_of_the_rajasuya, ch09_the_tribute_count
+npc_x_kanaka_groom                     Kanaka groom | कनक साईस | label | ch08_word_from_anga
+npc_x_kanaka_runner                    Kanaka runner | कनक धावक | label | ch13_kuntis_message
+npc_x_kaurava_lookout                  Kaurava lookout | कौरव चौकीदार | speaks | ch15_the_needles_eye
+npc_x_kaurava_prisoner                 Kaurava prisoner | कौरव बंदी | speaks | ch17_deed_night_raid
+npc_x_kichaka_retainer_old             Kichaka retainer old | कीचक अनुचर बूढ़ा | label | ch12_the_queens_brother
+npc_x_kiln_herdsman                    Kiln herdsman | भट्ठा चरवाहा | speaks | ch03_march_of_the_levy, ch05_the_bow_contest
+npc_x_kosala_groom                     Kosala groom | कोसल साईस | speaks | ch05_fodder_at_kampilya
+npc_x_kumbhaka_porter                  Kumbhaka porter | कुम्भक भारवाहक | label | side_w_snake_catcher
+npc_x_kuru_horse_trader                Kuru horse trader | कुरु घोड़ा व्यापारी | speaks | ch12_the_festival_of_brahma
+npc_x_kuru_runner                      Kuru runner | कुरु धावक | speaks | ch11_the_cattle_expedition
+npc_x_kuru_stranger                    Kuru stranger | कुरु परदेसी | speaks | ch12_thirteen_days
+npc_x_kuru_stranger_friend             Kuru stranger friend | कुरु परदेसी मित्र | label | ch12_thirteen_days
+npc_x_lac_buyer                        Lac buyer | लाख ख़रीदार | label | ch04_the_buyers_of_lac
+npc_x_lac_seller                       Lac seller | लाख विक्रेता | speaks | ch04_the_buyers_of_lac
+npc_x_lake_runner                      Lake runner | झील धावक | speaks | ch11_the_gandharva_grove
+npc_x_lost_boy                         Lost boy | खोया लड़का | speaks | side_re_lost_child
+npc_x_lute_mender                      Lute mender | वीणा मरम्मत वाला | label | ch07_the_old_singer
+npc_x_lute_snatcher                    Lute snatcher | वीणा छीनने वाला | label | side_w_singing_suta
+npc_x_lute_thief                       Lute thief | वीणा चोर | label | ch07_the_old_singer
+npc_x_madra_guard                      Madra guard | मद्र पहरेदार | speaks | ch16_the_arrow_carrier_k
+npc_x_madra_spearman                   Madra spearman | मद्र भालाधारी | label | ch14_the_first_morning_p
+npc_x_market_headman                   Market headman | हाट मुखिया | speaks | ch05_a_stall_in_the_market
+npc_x_master_carpenter                 Master carpenter | अध्यक्ष बढ़ई | speaks | ch10_the_pale_prince
+npc_x_master_goldsmith                 Master goldsmith | अध्यक्ष सुनार | speaks | ch11_the_golden_plough
+npc_x_matsya_cowherd                   Matsya cowherd | मत्स्य ग्वाला | speaks | ch12_the_spies_return
+npc_x_matsya_water_carrier             Matsya water carrier | मत्स्य पानी वाहक | speaks | ch13_the_camp_ditches_p
+npc_x_merchant_guard                   Merchant guard | व्यापारी पहरेदार | speaks | side_tale_garland_witness
+npc_x_mourning_son                     Mourning son | शोकाकुल पुत्र | speaks | side_re_funeral_wood
+npc_x_naga_rider                       Naga rider | नाग सवार | label | ch14_the_eighth_day_k
+npc_x_nishada_boatman                  Nishada boatman | निषाद नाविक | speaks | ch13_deed_envoys_road, ch13_prep_check_fords
+npc_x_old_cow                          Old cow | बूढ़ा गाय | label | side_act_prayaschitta
+npc_x_old_jailer                       Old jailer | बूढ़ा कारापाल | speaks | ch07_deed_captive_kings
+npc_x_old_treasurer                    Old treasurer | बूढ़ा कोषाध्यक्ष | speaks | ch18_the_old_kings_gifts
+npc_x_panchala_charioteer              Panchala charioteer | पांचाल सारथी | speaks | side_w_horse_trader
+npc_x_panchala_driver                  Panchala driver | पांचाल चालक | speaks | ch15_karna_takes_the_field, ch18_the_song_for_karna
+npc_x_panchala_groom                   Panchala groom | पांचाल साईस | speaks | ch17_the_owl_and_the_crows
+npc_x_panchala_rathin                  Panchala rathin | पांचाल रथी | label | ch14_the_grandsires_secret_k, ch16_shalya_takes_the_reins
+npc_x_panchala_rider                   Panchala rider | पांचाल सवार | label | ch15_ashvatthama_is_dead_k
+npc_x_panchala_water_carrier           Panchala water carrier | पांचाल पानी वाहक | speaks | ch13_the_camp_ditches_p
+npc_x_pandava_driver                   Pandava driver | पांडव चालक | speaks | ch13_the_two_guests_at_dwaraka
+npc_x_pandava_looter                   Pandava looter | पांडव लुटेरा | speaks | ch16_the_sunken_wheel
+npc_x_pandava_rear_guard               Pandava rear guard | पांडव पिछला पहरेदार | label | ch11_shadow_on_the_forest_road_k
+npc_x_pandava_rider                    Pandava rider | पांडव सवार | label | ch13_the_camp_ditches_k
+npc_x_pandava_soldier                  Pandava soldier | पांडव सैनिक | speaks | ch09_the_first_honour, ch13_the_camp_ditches_k, ch13_the_envoys_road_k
+npc_x_pot_thief                        Pot thief | घड़ा चोर | speaks | side_re_pot_thief
+npc_x_pragjyotisha_boy                 Pragjyotisha boy | प्राग्ज्योतिष लड़का | speaks | ch15_the_elephant_screen_p
+npc_x_pragjyotisha_captain             Pragjyotisha captain | प्राग्ज्योतिष नायक | label | ch15_the_elephant_screen_p
+npc_x_pragjyotisha_rider_old           Pragjyotisha rider old | प्राग्ज्योतिष सवार बूढ़ा | label | ch08_the_elephant_king
+npc_x_pyre_robber                      Pyre robber | चिता लुटेरा | speaks | side_w_midwife
+npc_x_queen_doorkeeper                 Queen doorkeeper | रानी द्वारपाल | label | ch17_the_guest_by_night
+npc_x_reed_fisher                      Reed fisher | सरकंडे मछुआरा | speaks | ch04_prep_hide_the_boat
+npc_x_relay_keeper                     Relay keeper | चौकी रखवाला | speaks | ch13_prep_fresh_horses, side_job_palagala_relay
+npc_x_relay_master                     Relay master | चौकी अध्यक्ष | speaks | ch08_the_lame_relay_horse
+npc_x_road_rider                       Road rider | मार्ग सवार | label | side_job_palagala_relay
+npc_x_road_widow                       Road widow | मार्ग विधवा | speaks | ch18_the_turning_of_the_sun
+npc_x_robber_chief                     Robber chief | लुटेरा मुखिया | speaks | ch08_the_nishada_king
+npc_x_shakuni_spy                      Shakuni spy | शकुनि गुप्तचर | label | ch15_word_for_the_house_of_vidura
+npc_x_sindhu_rider                     Sindhu rider | सिंधु सवार | speaks | ch18_the_white_horse
+npc_x_stable_boy                       Stable boy | अश्वशाला लड़का | speaks | side_re_loose_horse
+npc_x_stable_master                    Stable master | अश्वशाला अध्यक्ष | speaks | ch04_horses_for_varanavata
+npc_x_station_keeper                   Station keeper | पड़ाव रखवाला | speaks | side_re_wounded_traveller
+npc_x_store_keeper                     Store keeper | भंडार रखवाला | speaks | ch04_the_buyers_of_lac
+npc_x_sura_keeper                      Sura keeper | सुरा रखवाला | speaks | side_w_singing_suta
+npc_x_sura_seller                      Sura seller | सुरा विक्रेता | speaks | side_re_sura_brawl
+npc_x_thief_brother                    Thief brother | चोर भाई | speaks | side_re_cattle_thief
+npc_x_tribute_bearer                   Tribute bearer | भेंट वाहक | speaks | ch09_gates_of_the_rajasuya
+npc_x_trigarta_archer_old              Trigarta archer old | त्रिगर्त धनुर्धर बूढ़ा | label | ch08_the_western_march
+npc_x_trigarta_captain                 Trigarta captain | त्रिगर्त नायक | speaks | ch12_deed_herds_scout
+npc_x_trigarta_guard                   Trigarta guard | त्रिगर्त पहरेदार | label | ch08_the_western_march
+npc_x_trigarta_hothead_old             Trigarta hothead old | त्रिगर्त उग्र युवक बूढ़ा | label | ch08_the_western_march
+npc_x_trigarta_lord                    Trigarta lord | त्रिगर्त स्वामी | speaks | ch08_the_western_march
+npc_x_trigarta_prince                  Trigarta prince | त्रिगर्त राजकुमार | speaks | ch18_the_white_horse
+npc_x_trigarta_rider                   Trigarta rider | त्रिगर्त सवार | speaks | ch12_deed_herds_scout
+npc_x_trigarta_rider_old               Trigarta rider old | त्रिगर्त सवार बूढ़ा | label | ch12_the_spies_return
+npc_x_trigarta_rider_young             Trigarta rider young | त्रिगर्त सवार युवा | label | ch12_the_spies_return
+npc_x_trigarta_youth                   Trigarta youth | त्रिगर्त युवक | speaks | ch08_the_western_march
+npc_x_unknown_widow                    Unknown widow | अनजान विधवा | speaks | ch17_fuel_for_the_pyres
+npc_x_vrikasthala_headman              Vrikasthala headman | वृकस्थल मुखिया | speaks | ch13_deed_envoys_road, ch13_deed_envoys_road_scout
+npc_x_weaver_woman                     Weaver woman | जुलाहा स्त्री | speaks | ch14_linen_for_the_field
+npc_x_well_woman                       Well woman | कुएँ की स्त्री | speaks | side_re_pot_thief
+npc_x_west_gatekeeper                  West gatekeeper | पश्चिमी द्वारपाल | speaks | ch17_the_guest_by_night
+npc_x_wounded_clansman                 Wounded clansman | घायल कुटुम्बी | speaks | ch11_kirmiras_road_p
+npc_x_wounded_courier                  Wounded courier | घायल दूत | speaks | side_re_wounded_traveller
+npc_x_wounded_mahout                   Wounded mahout | घायल महावत | speaks | ch08_the_elephant_king
+npc_x_wounded_runner                   Wounded runner | घायल धावक | speaks | ch16_the_road_of_the_women
+npc_x_young_courier                    Young courier | युवा दूत | speaks | ch10_the_doorkeeper
+npc_x_young_elephant                   Young elephant | युवा हाथी | label | ch08_the_elephant_king
+npc_x_young_suta                       Young suta | युवा सूत | speaks | side_re_stuck_wheel, side_w_old_charioteer
+npc_x_young_trader                     Young trader | युवा व्यापारी | speaks | side_re_dice_cheat

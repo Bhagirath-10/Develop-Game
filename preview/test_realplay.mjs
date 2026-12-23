@@ -158,14 +158,14 @@ async function openPhone(name, vp, query, opts = {}) {
 }
 
 // the hero walks with the stick toward a point (F0 metres) for a while, steering by the camera
-async function walkTo(P, getTarget, maxFrames = 40) {
+async function walkTo(P, getTarget, maxFrames = 40, near = 3) {
   const { E, cdp, frames, vp } = P;
   const st = { x: vp.width * 0.16, y: vp.height * 0.72, id: 1 };
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
   let d0 = null, d = null;
   for (let i = 0; i < maxFrames; i++) {
     const s = await E(getTarget);
-    if (!s) break; d = s.d; if (d0 === null) d0 = d; if (d < 3) break;
+    if (!s) break; d = s.d; if (d0 === null) d0 = d; if (d < near) break;
     // the target's bearing against the camera's yaw: the stick's x, y
     const a = s.bearing - s.camYaw; const sx = -Math.sin(a), sy = -Math.cos(a);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, x: st.x + sx * 48, y: st.y + sy * 48 }] });
@@ -427,8 +427,11 @@ async function roam(P, name) {
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 100 }] });
   const sEnd = Date.now() + 90000 * SLOW; let hs = await H();
-  while (Date.now() < sEnd && !(hs.mode === 'sprint' && hs.bala < 95)) { await frames(1); hs = await H(); }
+  while (Date.now() < sEnd && !(hs.mode === 'sprint' && hs.speed > 4)) { await frames(1); hs = await H(); }
+  await frames(4); const hs2 = await H();
+  check(`${name}: a sprint on the stick costs no bala (running is free)`, hs2.mode === 'sprint' && hs2.bala >= 99, { mode: hs2.mode, bala: hs2.bala, speed: hs2.speed });
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await E(() => window.__preview.hero.setBala(40));       // (spent by the special moves)
   const b0 = (await H()).bala; const bEnd = Date.now() + 60000 * SLOW; let b1 = b0;
   while (Date.now() < bEnd && b1 <= b0) { await frames(2); b1 = (await H()).bala; }
   check(`${name}: bala fills again at rest after a sprint on the stick`, b1 > b0, { sprint: hs.mode, b0, b1 });
@@ -608,11 +611,18 @@ async function playLater(P, n, id, look) {
     const driveOn = look.drive && drove < 1 && (ap.objectives || []).some((o) => o.state === 'active' && ['drive_chariot', 'race'].includes(o.type));
     if (driveOn) { drove++; res.drive = await handDrive(P, tag); continue; }
     if (s.stage && s.stage !== last) { last = s.stage; seen.push(s.stage); await shot(`${tag}_${s.stage}`.slice(0, 50), `stage ${s.stage}: ${s.objective || ''}`); }
+    // (he fell or lost it, here or in the fight by hand: the card's Try again is taken, as a player does; the autopilot counts
+    // its tries and gives up by itself)
+    if (s.mission === 'failed' && ap.status === 'running' && Date.now() < end) {
+      const why = await E(() => { const g = window.__preview.game._game, f = g.failInfo; return f && { reason: f.reason, failId: f.failId, stage: g.runner.ctx && g.runner.ctx.stageId, hp: Math.round(g.sys.heroHp) }; });
+      const was = res.lost && res.lost[res.lost.length - 1]; if (why && (!was || was.reason !== why.reason || was.stage !== why.stage)) { (res.lost = res.lost || []).push(why); step(`lost and tried again: ${JSON.stringify(why)}`); await shot(`${tag}_lost${res.lost.length}`, `the mission lost: ${why.reason}`); }
+      await frames(1); continue;
+    }
     if (['passed', 'failed', 'softlock'].includes(ap.status) || s.mission !== 'stage' || Date.now() > end) break;
   }
   res.seconds = Math.round((Date.now() - t0) / 1000);
   res.status = ap.status; res.why = ap.why; res.fails = ap.fails; res.stages = seen; res.choices = choices; res.simSeconds = ap.simSeconds; res.notes = ap.notes;
-  check(`later ${tag}: ${id} is played to its end`, ap.status === 'passed' || (s.mission !== 'stage' && s.lastResult && s.lastResult.passed), { status: ap.status, why: ap.why, stage: ap.stage, seen, fails: ap.fails });
+  check(`later ${tag}: ${id} is played to its end`, ap.status === 'passed' || (s.mission !== 'stage' && s.lastResult && s.lastResult.passed), { status: ap.status, mission: s.mission, lost: res.lost, why: ap.why, stage: ap.stage, seen, fails: ap.fails });
   check(`later ${tag}: the Start at the story marker starts the story mission (not a side job on the same spot)`, (s.lastResult && s.lastResult.missionId ? s.lastResult.missionId === id : true) && ap.def === id, { def: ap.def, last: s.lastResult && s.lastResult.missionId });
   if (look.big) check(`later ${tag}: the great choice is staged ("This choice is remembered")`, choices.some((c) => c.big && /remembered/i.test(c.title || '')), choices.map((c) => ({ big: c.big, title: c.title, rows: c.rows })));
   for (const c of choices) check(`later ${tag}: an answer list fits (no cut, no overlap, short lines)`, c.audit.cut.length === 0 && c.audit.overlap.length === 0 && c.audit.off.length === 0, c);
@@ -645,12 +655,20 @@ async function handFight(P, tag) {
   const target = () => { const g = window.__preview.game._game; const me = g.heroF0(); const f = g.sys.foes().sort((x, y) => Math.hypot(x.pos.x - me.x, x.pos.z - me.z) - Math.hypot(y.pos.x - me.x, y.pos.z - me.z))[0]; if (!f) return null;
     return { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw }; };
   let pic = false;
-  for (const end = Date.now() + 240000 * SLOW; Date.now() < end;) {
+  // (counted in frames, at least 300 of them: a slow runner draws one in 4 to 12 s and he walked 20 m for ten minutes)
+  const f00 = await E(() => window.__preview.frames), drawn = async () => (await E(() => window.__preview.frames)) - f00;
+  for (const end = Date.now() + 240000, last = Date.now() + 2400000; (Date.now() < end || (await drawn()) < 300) && Date.now() < last;) {
     const fs = await foes(); if (!fs.length) break;
-    if (fs[0].d > 2.2) { await walkTo(P, target, 12); continue; }
+    // (to a blow's reach: the walk stopped at 3 m, and between 3 and 2.2 m he neither walked nor struck)
+    if (fs[0].d > 2) { await walkTo(P, target, 12, 1.9); continue; }
     const hp0 = fs[0].hp; const id0 = fs[0].id;
     await tapBtn('attack', 0, 5000); out.taps++; await frames(3);
-    const after = await E((i) => { const g = window.__preview.game._game; const n = g.npcs.get(i); return n ? { hp: Math.round(n.hp ?? 100), down: !!n.down } : null; }, id0);
+    const after = await E((i) => { const g = window.__preview.game._game; const n = g.npcs.get(i); if (!n) return null;
+      // how far his head is from over his feet (a struck man bent over like a hinge, more with each blow)
+      const H = n.rig && n.rig.bones && n.rig.bones['DEF-spine.006']; let lean = null;
+      if (H && !n.down) { const v = H.getWorldPosition(n.obj.position.clone()), o = n.obj.getWorldPosition(n.obj.position.clone()); lean = Math.round(Math.hypot(v.x - o.x, v.z - o.z) * 100) / 100; }
+      return { hp: Math.round(n.hp ?? 100), down: !!n.down, lean }; }, id0);
+    if (after && after.lean != null) out.lean = Math.max(out.lean || 0, after.lean);
     if (after && (after.hp < hp0 || after.down)) out.hits++;
     if (after && after.down) out.downs++;
     if (!pic && out.taps >= 3) { pic = true; await shot(`${tag}_fight_hit`, 'in the fight: Strike tapped'); }
@@ -660,6 +678,7 @@ async function handFight(P, tag) {
   out.hero = await E(() => { const s = window.__preview.hero.state(); return { weapon: s.weapon, drawn: s.drawn, melee: s.melee.slice(-6), lock: s.lock }; });
   await shot(`${tag}_fight_end`, `after the fight: ${out.downs} down`);
   check(`later ${tag}: taps on Strike land in a mission fight`, out.taps > 0 && out.hits > 0, out);
+  if (out.lean != null) check(`later ${tag}: a struck man stays upright (his head within 0.45 m of over his feet)`, out.lean < 0.45, out.lean);
   await E(() => window.__preview.game.autopilot().configure({ on: true, leave: [] }));
   return out;
 }

@@ -3,9 +3,14 @@
 // Layout after doc 11 C1 (objective and subtitles bottom centre, prompts bottom right) in our own look.
 import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
+import { NAMES_PLAIN } from './names_plain.js';      // names for ids that read badly
 import { nameHi } from './names_hi.js';
+import { ITEM_NAMES } from './item_names.js';      // what missions give and have carried
+import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
 import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
+// (a townsman stands in the world as npc_town_smith_bhola: his name is the one of town_smith_bhola)
+const plain = (id, lang) => { const n = NAMES_PLAIN[id] || NAMES_PLAIN[(id || '').replace(/^npc_/, '')]; return n && n[lang]; };
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -53,8 +58,8 @@ export class Hud {
   t(k) { return (UI[this.lang] && UI[this.lang][k]) || UI.en[k] || k; }
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
-  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
-  item(id) { const n = ITEMS[id]; return n ? (n[this.lang] ?? n.en) : id; }
+  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : plain(id, this.lang) || (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
+  item(id) { const n = ITEMS[id] || ITEM_NAMES[id] || ITEM[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
     if (l === 'hi') loadDevanagari();
@@ -70,7 +75,7 @@ export class Hud {
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null ? '' : ` · ${Math.round(m)} ${this.t('m')}`; }
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null || m < 5 ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; }      // (no "· 0 m" where he stands: under 5 m the place is here)
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
@@ -103,6 +108,8 @@ export class Hud {
     this.warnBox.innerHTML = text ? `${esc(text)}${left > 0 ? ` <b>${Math.ceil(left)}</b>` : ''}` : '';
     this.lastWarning = text || null;
   }
+  // the one he follows or walks with is getting away (mission.js TargetReachesPlace): the seconds left, or null: close again
+  farWarning(left) { this.showWarning(left === null ? null : this.lang === 'hi' ? 'दूर हो रहे हैं! पास जाएँ' : 'Too far! Get closer', left || 0); }
   // one toast at a time, short: a new one takes the old one's place (they never stack)
   holdFeed(item) {
     (this._held = this._held || []).push(item);
@@ -111,6 +118,7 @@ export class Hud {
   }
   toast(text, secs = 2) {
     if (!text) return;
+    text = String(text).replace(/\s*[:：]\s*$/, '');
     if (typeof document !== 'undefined' && document.getElementById('title2')) { this.holdFeed([esc(text), 'info', Math.max(2, secs), null]); return; }      // (a toast too, as a feed line after the card)
     clearTimeout(this._toastT);
     this.toastBox.textContent = '';
@@ -126,7 +134,10 @@ export class Hud {
   clearBlip(id) { this.blips.delete(id); }
 
   // ---- screens of the glue
+  // "Talk: Champa"; a person with no name of his own: only "Talk"
+  named(word, name) { return name ? `${word}: ${name}` : word; }
   prompt(keyLabel, text) {
+    if (text) text = text.replace(/\s*[:：]\s*$/, '');
     // touch: no key sign (the hero's context button does it there, src/ui/controls.js)
     // a controller: the pad's Y does the mission's prompt (the hero's context button, src/game/player/hero.js)
     this.promptBox.innerHTML = text ? `${keyCap(keyLabel, 'Y')}${inputMode() === 'kb' ? ' ' : ''}${esc(text)}` : '';
@@ -154,8 +165,9 @@ export class Hud {
   tickCard(dt) { if (this.cardLeft > 0 && (this.cardLeft -= dt) <= 0) this.card.classList.remove('on'); }
   letterboxOn(on) { this.letterbox.classList.toggle('on', on); this.root.classList.toggle('cine', on); }
   startCard(def, text, chapterName) {
-    const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : this.t('school'));
-    startCard(this.card, def, text, this.lang, `${def.chapter != null ? `${this.t('chapter')} ${def.chapter} · ` : ''}${where}`);
+    // (a chapter's own name, never chapter 1's for another chapter: "CHAPTER 14 · SCHOOL OF ARMS" when the names were not read)
+    const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : '');
+    startCard(this.card, def, text, this.lang, [def.chapter != null ? `${this.t('chapter')} ${def.chapter}` : '', where].filter(Boolean).join(' · '));
     this.cardLeft = 5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
   }
   choices(list, pick, opts) {
@@ -186,14 +198,11 @@ export class Hud {
       st ? `<div><span>${esc(this.t('standing'))}</span><b>${st}</b></div>` : '',
       (r.items || []).length ? `<div><span>${esc(this.t('items'))}</span><b>${r.items.map((i) => esc(this.item(i))).join(', ')}</b></div>` : '',
       `<div><span>${esc(this.t('time'))}</span><b>${fmtTime(result.seconds)}</b></div>`,
-      result.outcome ? `<div><span>${esc(this.t('outcome'))}</span><b>${esc(result.outcome.replace(/_/g, ' '))}</b></div>` : '',
     ].join('');
-    const unl = (r.unlocks || []).map((u) => `<span>${esc(u.replace(':', ': ').replace(/_/g, ' '))}</span>`).join('');
     this.screen.className = 'g-screen on pass';
     this.screen.innerHTML = `<div class="box"><h1>${esc(this.t('mission_passed'))}</h1><h2>${esc(text(def.title))}</h2>` +
       `<h3>${esc(this.t('medals'))} ${result.medals.length} / ${(def.medals || []).length}</h3><ul class="medals">${medals}</ul>` +
       `<h3>${esc(this.t('rewards'))}</h3><div class="rewards">${rows}</div>` +
-      (unl ? `<h3>${esc(this.t('unlocked'))}</h3><div class="unlocks">${unl}</div>` : '') +
       `<div class="btns"></div></div>`;
     const b = el('button', 'g-btn continue', this.screen.querySelector('.btns'), esc(this.t('cont'))); b.type = 'button'; b.dataset.action = 'continue';
     b.addEventListener('click', onContinue);
@@ -239,27 +248,31 @@ export class Hud {
     const tick = () => { if (!d.isConnected) return; if (!this.screen.classList.contains('on')) d._left -= 250; if (d._left > 0) { d._t = setTimeout(tick, 250); return; } d.classList.add('out'); setTimeout(() => d.remove(), 600); };
     d._t = setTimeout(tick, 250);
   }
-  // "Next: <mission> · go to the gold A · 230 m" while no mission runs
+  // "A  Next: <mission>  230 m" while no mission runs: one line.  On a phone the name goes after some seconds and the
+  // letter and the distance stay (index.html .g-next); it comes again with a new goal and when the line comes back
   setNext(text, letter) {
     if (text === this._next && letter === this._nextL) return;
-    this._next = text; this._nextL = letter;
-    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${esc(text)}</span><span class="d"></span>` : '';
+    this._next = text; this._nextL = letter; const pre = `${this.t('next')}: `;
+    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${text.startsWith(pre) ? `<em>${esc(pre)}</em>${esc(text.slice(pre.length))}` : esc(text)}</span><span class="d"></span>` : '';
     this.nextBox.classList.toggle('on', !!text);
   }
-  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? ` · ${(m / 1000).toFixed(1)} km` : ` · ${Math.round(m)} ${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${this.t('km')}` : `${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);
+    // (the new chapter's title first, then the new mission's card: both lay on the middle of the screen)
+    if (this.chapterBox.classList.contains('on')) { this._teaserT = setTimeout(() => { if (!this.render.objective) this.teaser(info); }, 400); return; }
     this.teaserBox.innerHTML = `<small>${esc(info.head)}</small><b>${esc(info.title)}</b><p>${esc(info.line)}</p><em><i>${esc(info.letter || '!')}</i>${esc(info.where)}</em>`;
     this.teaserBox.classList.remove('on'); void this.teaserBox.offsetWidth; this.teaserBox.classList.add('on');
     this._teaserT = setTimeout(() => this.teaserBox.classList.remove('on'), (info.secs || 9) * 1000);
-    this.lastTeaser = info.title;
+    this.lastTeaser = info.title; this._teaserInfo = info;
   }
   // a new chapter: its number, name, book of the epic and what happens in it
   chapterCard(info) {
     clearTimeout(this._chapT);
     this.chapterBox.innerHTML = `<small>${esc(this.t('chapter'))} ${info.n}</small><h1>${esc(info.title)}</h1><p>${esc(info.parva)}</p><em>${esc(info.event)}</em>`;
     this.chapterBox.classList.remove('on'); void this.chapterBox.offsetWidth; this.chapterBox.classList.add('on');
+    if (this.teaserBox.classList.contains('on')) { this.teaserBox.classList.remove('on'); this.teaser(this._teaserInfo); }       // one up already: again after the title
     this._chapT = setTimeout(() => this.chapterBox.classList.remove('on'), (info.secs || 7) * 1000);
   }
 }
