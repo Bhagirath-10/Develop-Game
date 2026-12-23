@@ -8,7 +8,7 @@
 //          one fight a chapter and one drive are done by touch.
 //   open   New game by touch to the first freedom, nothing skipped: every card of the opening, the fight, chapter 1's
 //          first walk on the stick, a straight walk to the tree without sneaking, the horse, the town.
-// Env: REVIEW_PARTS=clock,pics,open  REVIEW_CH=1,2,3  REVIEW_LANG=en|hi  REVIEW_VP=800|640  REVIEW_MIN=130 (stop after)  REVIEW_ONLY=ekalavya,arena (parts of mission ids)  REVIEW_SHOTS=one_arrow:1,panic:20 (clock: a picture so many game seconds into a stage; one_arrow:4h holds the autopilot's shot or minigame until then)
+// Env: REVIEW_PARTS=clock,pics,open  REVIEW_CH=1,2,3  REVIEW_LANG=en|hi  REVIEW_VP=800|640  REVIEW_MIN=130 (stop after)  REVIEW_ONLY=ekalavya,arena (parts of mission ids)  REVIEW_SHOTS=one_arrow:1,panic:20 or *:1.2 for every stage (clock: a picture so many game seconds into a stage; one_arrow:4h holds the autopilot's shot or minigame until then)
 //   node preview/test_review1.mjs     (after: npm run build)      Pictures, report.json: preview/out/review1/
 // It only fails when a mission cannot be played to its end or the page throws: what it finds is judged by a person.
 import fs from 'node:fs';
@@ -88,6 +88,9 @@ function recorder() {
     else if (run) { if (run.secs >= 10) R.quiet.push({ ...run, secs: Math.round(run.secs), metres: Math.round(run.metres) }); run = null; }
     // a picture so many seconds into a stage (REVIEW_SHOTS)
     if (R.shots && sid()) { const was = R.stageKey; R.stageKey = mid() + '|' + sid(); if (R.stageKey !== was) R.stageT = 0; const t0 = R.stageT; R.stageT += dt; if (g.autopilot) g.autopilot.opts.leave = R.shots.some(([st, at, h]) => h && st === sid() && t0 <= at) ? ['minigame', 'hit_targets'] : []; for (const [st, at] of R.shots) if (st === sid() && t0 <= at && R.stageT > at) R.want.push({ at: R.T, name: `at_${st}_${at}` }); }
+    // '*': a picture of every stage: so many seconds of free play into it, and (when it has a scene) so many into the scene
+    if (R.shots && sid() && R.shots.some(([st]) => st === '*')) { const at = R.shots.find(([st]) => st === '*')[1], K = mid() + '|' + sid(); if (R.allKey !== K) { R.allKey = K; R.freeT = 0; R.cineT = 0; }
+      const free = !g.cine && !g.choice; const x = free ? 'freeT' : 'cineT'; const o = R[x]; R[x] += dt; if (o <= at && R[x] > at) R.want.push({ at: R.T, name: `${String(g.def.stages.findIndex((q) => q.id === sid())).padStart(2, '0')}_${sid()}_${free ? 'play' : 'scene'}` }); }
     // pictures asked for
     const ap = g.autopilot;
     if (R.want.length && ap && ap.on && !ap.paused) { const i = R.want.findIndex((w) => w.at <= R.T); if (i >= 0) { const w = R.want.splice(i, 1)[0]; R.ask = { name: w.name, t: Math.round(R.T), m: mid(), s: sid() }; ap.paused = true; ap.shot = 'rev'; ap.renderLeft = 4; } }

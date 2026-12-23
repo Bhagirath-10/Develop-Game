@@ -40,7 +40,7 @@ export class Dangers {
     if (w && typeof w === 'object' && at) this.startFront(d, w, at);
   }
   end(id) {
-    const r = this.rounds.get(id); if (r) { r.n.round = null; r.n.faceTarget = null; this.rounds.delete(id); }
+    const r = this.rounds.get(id); if (r) { r.n.round = null; r.n.faceTarget = null; r.n.leftPost = { at: r.n.pos.clone(), post: r.post.clone() }; this.rounds.delete(id); }
     if (this.falls && (id === null || this.falls.id === id)) { this.falls = null; if (this.ring) { this.ring.visible = this.beam.visible = false; this.drop = null; } }
     if (this.front && (id === null || this.front.id === id)) { this.g.root.remove(this.front.o); this.front = null; }
   }
