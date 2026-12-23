@@ -204,6 +204,11 @@ export class MissionCtx {
     return this.hub.npcs.position(ent) || this.hub.world.position(ent);
   }
   playerPosition() { return this.hub.world.playerPosition(); }
+  // the nearest of those who are this speaker (one role may stand at two places): how far, where, who; or null
+  nearest(sp) {
+    let best = null; for (const id of [sp, ...this.cleanup.filter((e) => e.npcId === sp || e.localId === sp).map((e) => e.entityId)]) { const pos = this.positionOf(id), d = pos ? flatM(this.playerPosition(), pos) : null; if (d !== null && (!best || d < best.d)) best = { id, pos, d }; }
+    return best;
+  }
   playerDistanceTo(id) { const p = this.positionOf(id); return p ? flatM(this.playerPosition(), p) : null; }
   isGoneOrDead(id) {
     const ent = this.entityIdOf(id); if (!ent) return false;
@@ -347,7 +352,8 @@ function playConversation(a, c) {
   if (!conv) { c.info('no conversation ' + a.conversation); return DONE; }
   // a conversation plays once per mission run (Retry puts back the list of heard ones)
   if (c.finishedConversations.has(conv.id) || leftToGoal(conv.id, c)) return DONE;
-  return c.runner.dialogue.play(conv, c);
+  const D = c.runner.dialogue, i = c.runner.phase === 'entering' ? waitsAtGoal(conv, c) : -1; if (i === 0 && !D.isQueuedOrPlaying(conv.id)) { D.keep(conv, c, 0); return DONE; }
+  const h = D.play(conv, c); if (i > 0) D.part(conv.id, i); return h;
 }
 export function unlock(u, c) {
   if (!u) return;
@@ -382,6 +388,28 @@ function leftToGoal(conv, c) {
   const i = (s.objectives || []).findIndex((o) => isTalkOf(o, conv)); if (i < 0 || s.objectives[i].optional || c.doneObjectives.has(s.objectives[i].id)) return false;
   if (!s.objectives.slice(0, i).some((o) => !o.optional && BEFORE_TALK.has(o.type) && !c.doneObjectives.has(o.id))) return false;
   c.heldTalks.add(conv); return true;
+}
+// A talk of the stage's start whose speaker stands at its goal, far ahead of him ("Look at it! Forty horses in our well"): it
+// was paused, and dropped when the road was cut.  It is kept until he is there (DialoguePlayer.atGoal).
+const FAR_AHEAD_M = 150, AT_GOAL_M = 60, CALL_M = 40, HOLD_S = 20;
+const nobody = (sp) => !sp || sp === 'hero' || sp === 'narrator';
+const openGoal = (c) => c.stage && (c.stage.objectives || []).find((o) => !o.optional && !c.doneObjectives.has(o.id));
+// who comes to his side in a moment (follow_player), who rides with him
+const follows = (e, sp, c) => (e && (e.lastTaskAction || e.spawnAction).task === 'follow_player') || (c.stage.on_enter || []).some((a) => a.do === 'set_npc_task' && a.task === 'follow_player' && (a.id === sp || (e && a.id === e.localId)));
+const rides = (e, sp, c) => (c.stage.objectives || []).some((o) => [P(o, 'passenger')].flat().some((p) => p && (p === sp || (e && p === e.localId))));
+// one whom the same list of actions brings after the talk (the doorkeeper of the west gate)
+function comes(sp, c) { const a = (c.stage.on_enter || []).find((x) => x.do === 'spawn_npc' && x.npc === sp && x.location), pos = a && c.resolveLocation(a.location); return pos ? { id: null, pos, d: flatM(c.playerPosition(), pos) } : null; }
+// from which line on the talk belongs to the goal, or -1: to nobody there (then it plays at once, as ever)
+function waitsAtGoal(conv, c) {
+  const o = openGoal(c); if (!o || conv.kind !== 'scripted' || (c.stage.objectives || []).some((x) => isTalkOf(x, conv.id))) return -1;
+  const goal = o.location ? c.resolveLocation(o.location) : null; let first = true;          // (the hero's own words before the first of them belong to the place too: "Pillars like a forest of white trees")
+  for (let i = 0; i < conv.lines.length; i++) {
+    const sp = conv.lines[i].speaker; if (nobody(sp) || sp === c.heroId) continue; const n = c.nearest(sp) || comes(sp, c); if (!n) continue;
+    const e = c.cleanup.find((x) => x.entityId === n.id) || c.findSpawned(sp); if (n.d <= Math.max(FAR_AHEAD_M, conv.max_distance_m ?? 25) || rides(e, sp, c) || follows(e, sp, c)) { first = false; continue; }
+    if ((goal && flatM(n.pos, goal) <= AT_GOAL_M) || (o.target && c.matches(o.target, n.id, sp, null))) return first ? 0 : i;
+    return -1;
+  }
+  return -1;
 }
 class Objective {
   constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; }
@@ -934,7 +962,7 @@ class Tracker {
 // conversation waits while its speaker is farther than max_distance_m (default 25 m) from the player.
 export class DialoguePlayer {
   constructor(hub) {
-    this.hub = hub; this.queue = []; this.cur = null; this.waitingChoice = false; this.lineLeft = 0; this.line = 0; this.paused = false;
+    this.hub = hub; this.queue = []; this.kept = []; this.cur = null; this.waitingChoice = false; this.lineLeft = 0; this.line = 0; this.paused = false;
     hub.bus.on('PlayerChoseOption', (e) => this.onChoice(e));
     hub.bus.on('SkipConversation', (e) => this.onSkip(e));
   }
@@ -947,11 +975,31 @@ export class DialoguePlayer {
     if (!this.cur) this.startNext();
     return entry.handle;
   }
+  // ---- a talk whose speaker waits at the goal (waitsAtGoal): kept from line `from` on, and said when he is there
+  keep(conv, ctx, from) { if (!this.kept.some((k) => k.conv.id === conv.id)) this.kept.push({ conv, ctx, from, goal: openGoal(ctx) }); }
+  part(id, from) { const e = [this.cur, ...this.queue].find((x) => x && x.conv.id === id); if (e) e.rest = from; }
+  // the first lines are said here, the rest is for the goal: true when it was put by
+  restForGoal() {
+    const c = this.cur; if (!c || !c.rest) return false; this.keep(c.conv, c.ctx, Math.max(c.rest, this.line));
+    this.cur = null; this.lineLeft = 0; this.unpause(); this.hub.hud.showSubtitle(null); return true;
+  }
+  atGoal(ctx) {
+    if (!this.kept.length) return; const on = [this.cur, ...this.queue].filter(Boolean);
+    if (on.length) { if (on.some((e) => (ctx.stage.objectives || []).some((o) => isTalkOf(o, e.conv.id)))) this.kept = []; return; }          // (the scene he came for has begun: nothing more is said over it)
+    for (const k of this.kept) {
+      const sp = k.conv.lines.slice(k.from).map((l) => l.speaker).find((x) => !nobody(x) && x !== ctx.heroId && ctx.nearest(x)), n = sp && ctx.nearest(sp); if (!n) { this.kept = this.kept.filter((x) => x !== k); return; }
+      const max = k.conv.max_distance_m ?? 25, g = k.goal, at = g.location ? ctx.playerDistanceTo(g.location) : null, reach = ctx.doneObjectives.has(g.id) || (at !== null && at <= (g.radius_m || 8)) ? Math.max(max, CALL_M) : max; if (n.d > reach) continue;          // (he is there: one who stands at the edge of the place calls out to him)
+      this.kept = this.kept.filter((x) => x !== k); this.queue.push({ conv: k.conv, ctx, from: k.from, reach, held: 0, handle: { done: false, blocking: false } }); this.startNext(); return;
+    }
+  }
+  // the stage does not go on while he is told what waited for him there (at most HOLD_S)
+  holds(dt) { const c = this.cur; return !!(c && c.held != null && !this.paused && (c.held += dt) < HOLD_S); }
   isQueuedOrPlaying(id) { return (this.cur && this.cur.conv.id === id) || this.queue.some((e) => e.conv.id === id); }
   tick(dt) {
     if (!this.cur) { if (this.queue.length) this.startNext(); return; }
     if (this.waitingChoice) return;
     const far = this.speakerTooFar();
+    if (far && this.cur.rest) { this.away = (this.away || 0) + dt; if (this.line >= this.cur.rest || this.queue.length || this.away > 3) { this.away = 0; this.restForGoal(); return; } } else this.away = 0;
     if (far !== this.paused) { this.paused = far; this.hub.hud.dialoguePaused(far, this.cur && this.cur.conv.id); if (!far) this.showLine(true); }
     // PREVIEW: talk left behind (the speaker stayed back) gives way to the next conversation, as if it had ended
     // (never a conversation with choices: its choice would never be offered)
@@ -961,7 +1009,7 @@ export class DialoguePlayer {
     while (this.cur && !this.waitingChoice && this.lineLeft <= 0) {
       // PREVIEW: a long line is shown in pages (subpages.js); its next page before the next line
       if (this.pages && this.page < this.pages.length - 1) { this.page++; this.showPage(); continue; }
-      this.line++;
+      this.line++; if (this.line === this.cur.rest && this.speakerTooFar() && this.restForGoal()) return;
       if (this.line < this.cur.conv.lines.length) this.showLine(); else this.endLines();
     }
   }
@@ -972,10 +1020,10 @@ export class DialoguePlayer {
     let d = c.ctx.playerDistanceTo(sp); if (d === null) return false;
     // one role spawned at two places (the farmers at the banyan, the farmers at the forest): the nearest one speaks
     for (const e of c.ctx.cleanup) if (e.npcId === sp) { const m = c.ctx.playerDistanceTo(e.entityId); if (m !== null && m < d) d = m; }
-    return d > (c.conv.max_distance_m ?? 25);
+    return d > (c.reach ?? c.conv.max_distance_m ?? 25);
   }
   nextLine() { if (this.cur && !this.waitingChoice && !this.paused) this.lineLeft = 0; }
-  stopAll() { this.queue = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }
+  stopAll() { this.queue = []; this.kept = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }
   unpause() { if (this.paused) { this.paused = false; this.hub.hud.dialoguePaused(false, null); } }
   // a scene waits until the body of everyone who speaks in it is there, 8 s of the clock at most: a phone reads a new body
   // in for a moment, and the camera looked at an empty place while he spoke
@@ -987,7 +1035,7 @@ export class DialoguePlayer {
   startNext() {
     if (!this.queue.length || this.waits()) return;
     this.unpause();
-    this.cur = this.queue.shift(); this.line = 0; this.waitingChoice = false; this.lineLeft = 0;
+    this.cur = this.queue.shift(); this.line = this.cur.from || 0; this.waitingChoice = false; this.lineLeft = 0;
     this.hub.bus.emit('DialogueStarted', { conversation: this.cur.conv.id, kind: this.cur.conv.kind });
     if (!this.cur) return;
     if (!this.cur.conv.lines.length) this.endLines(); else this.showLine();
@@ -1069,7 +1117,7 @@ export class MissionRunner {
     const ctx = this.ctx; const stage = ctx.def.stages.find((s) => s.id === stageId);
     if (!stage) { this.failMission('bad_stage', 'Mission error: no stage ' + stageId, false); return; }
     this.state = 'stage'; ctx.stageId = stageId; ctx.stagesReached.add(stageId);
-    this.warnLeft.clear(); this.hideHudTimers();
+    this.warnLeft.clear(); this.hideHudTimers(); this.dialogue.kept = []; this.held = false;          // (what was kept for a goal goes with its stage)
     if (stage.checkpoint || ctx.checkpointStage == null) {
       ctx.checkpointStage = stageId;            // the first stage is always a retry point
       if (stage.checkpoint) this.cp = ctx.takeCheckpoint(stageId);
@@ -1083,7 +1131,7 @@ export class MissionRunner {
   // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
   // 100 s let him leave before he had said goodbye.  Not for a talk on the way (params.during, params.at).
   get inScene() {
-    const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false;
+    const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
     return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
   }
   beginObjectives() { this.phase = 'running'; this.tracker.startStage(this.ctx.stage, this.ctx); }
@@ -1094,13 +1142,13 @@ export class MissionRunner {
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx);
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
-    if (this.phase === 'running') this.tracker.tick(dt);
+    if (this.phase === 'running') { this.dialogue.atGoal(ctx); this.tracker.tick(dt); if (this.state !== 'stage' || this.ctx !== ctx) return; this.dialogue.atGoal(ctx); }
     this.updateHudTimers();
     if (this.phase !== 'exiting' && this.checkFails(dt)) return;
     if (this.phase === 'running') {
       const f = this.tracker.firstFailed;
       if (f) { this.failMission('objective_' + f.def.id, ctx.text({ key: 'fail.goal', en: 'You failed: ', hi: 'विफल: ' }) + ctx.text(f.def.hud), false); return; }
-      if (this.tracker.complete) this.beginExit();
+      if (this.tracker.complete && !(this.held = this.dialogue.holds(dt))) this.beginExit();
     }
     if (this.phase === 'exiting' && this.queue.idle && this.state === 'stage' && this.ctx === ctx) this.goNext();
   }
