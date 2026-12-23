@@ -1,0 +1,110 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T22:43:05.974Z",
+ "seconds": 124,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch10_the_road_to_exile",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Road to Exile",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_road_to_exile_1_start.jpg",
+     "note": "started (start blip (E)), stage the_farewell"
+    },
+    {
+     "file": "shots/ch10_the_road_to_exile_2_mid.jpg",
+     "note": "stage jeerer_run: jeerer_go: waiting"
+    },
+    {
+     "file": "shots/ch10_the_road_to_exile_4_end.jpg",
+     "note": "passed: stage into_the_forest - skipping c_first_night"
+    }
+   ],
+   "load_s": 23,
+   "stage": "into_the_forest",
+   "stages_reached": [
+    "the_farewell",
+    "the_walk",
+    "the_gate",
+    "the_followers",
+    "jeerer",
+    "jeerer_run",
+    "the_mother",
+    "the_choice",
+    "into_the_forest"
+   ],
+   "objectives": [],
+   "why": "skipping c_first_night",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch10_the_road_to_exile",
+    "passed": true,
+    "medals": [
+     "open_lane",
+     "no_stone",
+     "gentle"
+    ],
+    "outcome": "pandava_side",
+    "seconds": 52
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_townsman": "not built: stand-in body b_merchant",
+     "x_kaurava_retainer_balcony": "not in the roster: stand-in body ekachakra_brahmin",
+     "x_angry_potter": "not in the roster: stand-in body o_dridha",
+     "x_follower_old_old_man": "not in the roster: stand-in body satyaki",
+     "x_follower_old_old_woman": "not in the roster: stand-in body town_sweeper_kamla",
+     "x_follower_old_child": "not in the roster: stand-in body dhrishtadyumna",
+     "x_follower_old": "not in the roster: stand-in body b_padati_old",
+     "x_kaurava_jeerer": "not in the roster: stand-in body b_groom",
+     "a_brahmin_student": "not built: stand-in body b_guard_palace"
+    },
+    "props": {},
+    "systems": {
+     "world:npc_x_follower_old": "world person npc_x_follower_old (talk_to) placed by the preview at loc_hastinapura_west_gate"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_stone: stop_him",
+    "c_choice: pandava"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_second_summons.done = true"
+   ],
+   "sim_s": 53,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "[gap] characters x_kaurava_retainer_balcony: not in the roster: stand-in body ekachakra_brahmin",
+    "[gap] characters x_angry_potter: not in the roster: stand-in body o_dridha",
+    "road of keep_lane cut: 480 m, on to loc_hastinapura_west_gate from 150 m",
+    "talked to npc13",
+    "[gap] characters x_follower_old_old_man: not in the roster: stand-in body satyaki",
+    "[gap] characters x_follower_old_old_woman: not in the roster: stand-in body town_sweeper_kamla",
+    "[gap] characters x_follower_old_child: not in the roster: stand-in body dhrishtadyumna",
+    "[gap] characters x_follower_old: not in the roster: stand-in body b_padati_old",
+    "[gap] systems world:npc_x_follower_old: world person npc_x_follower_old (talk_to) placed by the preview at loc_hastinapura_west_gate",
+    "[gap] characters x_kaurava_jeerer: not in the roster: stand-in body b_groom",
+    "[gap] characters a_brahmin_student: not built: stand-in body b_guard_palace",
+    "talked to npc19"
+   ],
+   "seconds": 122
+  }
+ ]
+}
