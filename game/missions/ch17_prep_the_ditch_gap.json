@@ -64,7 +64,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "start",
   "stages": [
     {
@@ -259,7 +261,10 @@
           "target": "npc_s_ashvapala",
           "count": 3,
           "location": "loc_hiranvati",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 30
+          }
         }
       ],
       "on_exit": [
@@ -308,7 +313,8 @@
           "params": {
             "noise_counter": "noise_full",
             "crawl": true,
-            "noise_meter": true
+            "noise_meter": true,
+            "cut_to_m": 129
           }
         },
         {
@@ -376,7 +382,10 @@
             "hi": "बरगद तक लौटो।"
           },
           "location": "loc_raiders_banyan",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "word",

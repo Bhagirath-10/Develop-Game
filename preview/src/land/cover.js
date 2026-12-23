@@ -5,29 +5,10 @@
 import * as THREE from 'three';
 import { gridHeight } from './build.js';
 import { hash2 } from './noise.js';
+import { landPlot } from './plots.js';
+export { landPlot };
 
 // ---------------------------------------------------------------- the plots (the same numbers as terrain.js landPlot)
-function iH(px, py, s) {
-  let x = (Math.imul(px | 0, 1597334677) ^ Math.imul(py | 0, 3812015801 | 0) ^ Math.imul(s | 0, 2798796415 | 0)) >>> 0;
-  x = Math.imul(x ^ (x >>> 16), 2246822519 | 0) >>> 0;
-  x = (x ^ (x >>> 13)) >>> 0;
-  return (x & 16777215) / 16777216;
-}
-// P: absolute metres (east, north) -> { kind (0 barley, 1 wheat, 2 ploughed, 3 fallow, 4 mustard), edge (m to its bund), along (row direction angle) }
-export function landPlot(Px, Py) {
-  const bx = Math.floor(Px / 240), by = Math.floor(Py / 240);
-  const a = (iH(bx, by, 1) - 0.5) * 0.9, c = Math.cos(a), sn = Math.sin(a);
-  const dx = Px - bx * 240, dy = Py - by * 240;
-  const qx = c * dx + sn * dy, qy = -sn * dx + c * dy;
-  const sx = 46 + iH(bx, by, 2) * 44, sy = 30 + iH(bx, by, 3) * 30;
-  const ix = Math.floor(qx / sx), iy = Math.floor(qy / sy);
-  const hs = iH(ix + Math.imul(bx, 7919), iy + Math.imul(by, 104729), 4);
-  const kind = hs < 0.3 ? 0 : hs < 0.52 ? (Px > 10000 && hs < 0.42 ? 4 : 1) : hs < 0.76 ? 2 : 3;
-  const fx = qx / sx - ix, fy = qy / sy - iy;
-  const edge = Math.min(fx * sx, (1 - fx) * sx, fy * sy, (1 - fy) * sy);
-  return { kind, edge, angle: a, hs };
-}
-
 // ---------------------------------------------------------------- the shapes (1 m units)
 function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0) {
   const pos = [], col = [], nrm = []; let s = seed;
@@ -97,11 +78,17 @@ export class LandCover {
     for (let gy = Math.floor((PY - Rc) / cc); gy <= Math.ceil((PY + Rc) / cc); gy++) for (let gx = Math.floor((PX - Rc) / cc); gx <= Math.ceil((PX + Rc) / cc); gx++) {
       const x = (gx + 0.2 + hash2(gx, gy, 31) * 0.6) * cc, y = (gy + 0.2 + hash2(gx, gy, 32) * 0.6) * cc;
       if ((x - PX) ** 2 + (y - PY) ** 2 > Rc * Rc) continue;
-      const L = this.look(x / 1000, y / 1000); if (!L || L.farm < 0.45 || L.road > 0.3 || L.h < 1 || onTile(x, y)) continue;
+      const L = this.look(x / 1000, y / 1000); if (!L || L.farm < 0.45 || L.forest > 0.35 || L.road > 0.3 || L.h < 1 || onTile(x, y)) continue;          // (no crop under the forest)
       const pl = landPlot(x, y); if (pl.edge < 0.7) continue;
       const t = CROP[pl.kind];
       if (!t) {          // fallow: short dry stubble in tufts; ploughed: bare
-        if (pl.kind === 3 && hash2(gx, gy, 33) < 0.3) put('crop', x, y, L.h, hash2(gx, gy, 34) * 6.3, 0.9 + hash2(gx, gy, 35) * 0.4, 1.5, 1.2, 0.75, 0.22);
+        // (in the rows of the reaped crop, 0.6 m apart across the plot; thicker near him, low, a little varied)
+        if (pl.kind === 3) {
+          const d = Math.sqrt((x - PX) ** 2 + (y - PY) ** 2); if (hash2(gx, gy, 33) > (d < 12 ? 0.85 : 0.4)) continue;
+          const c = Math.cos(pl.angle), sn = Math.sin(pl.angle), across = -sn * x + c * y, snap = Math.round(across / 0.6) * 0.6 - across;
+          const sx = x - sn * snap, sy = y + c * snap, v = 0.8 + hash2(gx, gy, 36) * 0.4, L2 = this.look(sx / 1000, sy / 1000) || L;
+          put('crop', sx, sy, L2.h - 0.04, hash2(gx, gy, 34) * 6.3, 0.45 + hash2(gx, gy, 35) * 0.35, 1.45 * v, 1.2 * v, 0.72 * v, 0.12 + hash2(gx, gy, 37) * 0.08);
+        }
         continue;
       }
       const v = 0.85 + hash2(gx, gy, 38) * 0.3, tall = 0.8 + hash2(gx, gy, 39) * 0.35;

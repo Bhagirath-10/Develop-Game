@@ -205,7 +205,10 @@
         },
         {
           "id": "drivers",
-          "type": "defeat", "params": {"hit_counter": "rathin_blows"},
+          "type": "defeat",
+          "params": {
+            "hit_counter": "rathin_blows"
+          },
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.drivers",
             "en": "Shoot the Kaurava archers on the chariots, not their drivers (4).",
@@ -234,6 +237,11 @@
         {
           "do": "set_weather",
           "value": "dust_heavy"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -361,6 +369,11 @@
           "task": "fight_player"
         },
         {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_guard_captain"
         }
@@ -393,6 +406,11 @@
           "npc": "npc_x_pragjyotisha_boy",
           "model": "water_carrier_young",
           "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -965,7 +983,16 @@
         "en": "Stop the four chariots; take at most four blows.",
         "hi": "चारों रथ रोको; चार से ज़्यादा वार न खाओ।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "rathin_blows", "value": 5}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "rathin_blows",
+            "value": 5
+          }
+        ]
+      }
     },
     {
       "id": "mercy",
@@ -987,7 +1014,16 @@
         "en": "Rally the three groups within 80 seconds.",
         "hi": "80 सेकंड में तीनों टोलियों को लौटाओ।"
       },
-      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch15.es_rally_late", "equals": true}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15.es_rally_late",
+            "equals": true
+          }
+        ]
+      }
     }
   ],
   "army": {

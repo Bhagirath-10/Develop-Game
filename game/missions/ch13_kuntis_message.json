@@ -400,6 +400,11 @@
         {
           "do": "stop_timer",
           "timer": "t_the_spy"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_kanaka_runner",
+          "task": "idle"
         }
       ],
       "next": "the_steps"
@@ -423,6 +428,11 @@
           "do": "set_npc_task",
           "id": "karna",
           "task": "pray_at_fire"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "karna",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
