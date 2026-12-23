@@ -34,9 +34,17 @@ function covers(at, cam, f, seated, wide = 0) {
   if (y > at.y + 0.17 + 0.05 * t || y < at.y - (seated ? 1.1 : 1.75)) return false;
   return off < (y > at.y - 0.2 ? 0.12 : 0.27) + wide + 0.08 * t;
 }
+// a cow, a bullock or a horse of the streets (life.js) between the camera and a face: its trunk is three posts in a row
+// (the physician spoke from behind a cow).  Its name, or null
+function beastBefore(g, c, f) {
+  const herd = g.world.animals && g.world.animals.live; if (!herd) return null;
+  for (const { o, id } of herd.values()) { const h = BEAST[id]; if (h && o.visible && o.position.distanceTo(f) < FAR + 2) for (const k of [-0.8, 0, 0.8]) if (covers({ x: o.position.x + Math.sin(o.rotation.y) * k, y: o.position.y + h - 0.17, z: o.position.z + Math.cos(o.rotation.y) * k }, c, f, false, 0.12)) return id; }
+  return null;
+}
 // null: the face of `who` is well seen by this camera (a THREE camera, in place); else the reason, in words
 // `nice`: also when a second head looks out behind his (the camera then takes another side, if there is one)
-export function shotFault(g, cam, who, listener, nice) {
+// `beasts`: false leaves the beasts of the streets out of it
+export function shotFault(g, cam, who, listener, nice, beasts = true) {
   const name = who === 'hero' ? 'the hero' : who.npcId || who.id;
   if (who !== 'hero' && !who.loaded) return `${name} has no body yet`;
   const f = g.face(who), c = cam.position, p = f.clone().project(cam);
@@ -46,8 +54,7 @@ export function shotFault(g, cam, who, listener, nice) {
   // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
   if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
   for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
-  // a cow or a horse of the streets (life.js): its trunk is three posts in a row (the physician spoke from behind a cow)
-  const herd = g.world.animals && g.world.animals.live; if (herd) for (const { o, id } of herd.values()) { const h = BEAST[id]; if (h && o.visible && o.position.distanceTo(f) < FAR + 2) for (const k of [-0.8, 0, 0.8]) if (covers({ x: o.position.x + Math.sin(o.rotation.y) * k, y: o.position.y + h - 0.17, z: o.position.z + Math.cos(o.rotation.y) * k }, c, f, false, 0.12)) return `a ${id} covers ${name}`; }
+  if (beasts) { const b = beastBefore(g, c, f); if (b) return `a ${b} covers ${name}`; }
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
   for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
   const obj = (x) => (x === 'hero' ? g.c.hero.obj : x && x.obj), near = [...new Set([who, listener])].filter(Boolean);
@@ -123,20 +130,28 @@ function kindOf(g, w) {
 }
 const see = (g, cam, sh) => { cam.fov = lensOf(g, sh); cam.updateProjectionMatrix(); cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); return cam; };
 let eye = null;
+const beastNear = (g, who) => { const L = g.world.animals && g.world.animals.live, f = L && L.size && g.face(who); return !!f && [...L.values()].some((a) => BEAST[a.id] && a.o.position.distanceTo(f) < FAR + 2); };
+// the best way to show a line: { way, fault }
+function choose(g, w, speaker, listener, beasts) {
+  let first = null, plain = null, kind;
+  for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
+    const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
+    way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
+    if (!first) first = { way, fault }; if (fault) continue;
+    if (!plain) plain = { way, fault }; if (!shotFault(g, eye, speaker, listener, true, beasts)) { plain = { way, fault }; break; }
+  }
+  return plain || first;
+}
 // the picture for a line (w: speaker, listener); chosen once for a line, so it stands still, and once more a moment later
 // when people had still to come or to turn
 export function sceneShot(g, w) {
   const speaker = w.speaker || w.told, { listener } = w, now = performance.now();
   if (!w.way || (w.fault && !w.again && now - w.since > 700)) {
     eye = eye || g.camera.clone(); eye.aspect = g.camera.aspect;
-    w.again = !!w.way; w.since = now; g.shotPlans = (g.shotPlans || 0) + 1; let first = null, plain = null, kind;
-    for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
-      const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
-      way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener);
-      if (!first) first = { way, fault }; if (fault) continue;
-      if (!plain) plain = { way, fault }; if (!shotFault(g, eye, speaker, listener, true)) { plain = { way, fault }; break; }
-    }
-    first = plain || first;
+    w.again = !!w.way; w.since = now; g.shotPlans = (g.shotPlans || 0) + 1;
+    // the beasts of the streets are asked too, once, as the picture is chosen (they walk on: it does not jump); do they stand
+    // on every side, then the picture is the one it would be without them
+    let first = choose(g, w, speaker, listener, true); if (first.fault && beastNear(g, speaker)) first = choose(g, w, speaker, listener, false);
     if (!w.way || !first.fault) { w.way = first.way; w.fault = first.fault; }
   }
   return place(g, w.way, speaker, listener, !w.speaker);
