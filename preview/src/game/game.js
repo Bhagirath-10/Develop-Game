@@ -1082,6 +1082,7 @@ export class Game {
 
   // ------------------------------------------------------------ cutscenes: camera shots, staging Drona's test
   startCine(conv) {
+    this.sys.aboard.leave();          // who rides with him steps down: the camera needs people who stand apart
     this.cine = { conv, shot: null };
     this.hud.letterboxOn(true);
     if (conv === 'c_the_test') { this.flash(); this.stageTest(); }

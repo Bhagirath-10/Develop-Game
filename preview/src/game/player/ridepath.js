@@ -42,6 +42,15 @@ export function backFree(h, x, isHorse, m) {
   const y = h.floorAt(end, x.pos.y + 0.5); return y !== null && Math.abs(y - x.pos.y) < 0.8;
 }
 export function stepBack(h, x, dt, isHorse) { const m = BACK_MPS * dt; if (!backFree(h, x, isHorse, m)) return false; x.pos.addScaledVector(dirOf(x.yaw), -m); return true; }
+// How many metres a chariot has to stand back so that neither its horses nor its wheels are among `people` (a scene of the
+// story: he drove into the ring of those who talk, and a horse's neck hid the one who spoke).  0: it is in nobody's way
+export const TALK = { front: 3.3, back: -0.8, off: 1.6, max: 10 };          // the length of car and team; metres to keep from its middle line; no further back
+export function talkRoom(pos, yaw, people) {
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  const near = (b) => people.some((p) => { const x = p.x - pos.x + fx * b, z = p.z - pos.z + fz * b, k = Math.max(TALK.back, Math.min(TALK.front, x * fx + z * fz)); return Math.hypot(x - fx * k, z - fz * k) < TALK.off; });
+  for (let b = 0; b <= TALK.max; b += 0.5) if (!near(b)) return b;
+  return 0;
+}
 // a wall beside it: the body is eased off it (not into the wall on the other side)
 export function offWalls(h, x, dt, isHorse, len) {
   const f = dirOf(x.yaw, V()), W = isHorse ? HALF.horse : HALF.chariot, side = (s) => _s.set(f.z * s, 0, -f.x * s); let push = 0;

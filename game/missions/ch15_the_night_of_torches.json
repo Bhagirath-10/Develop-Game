@@ -391,6 +391,7 @@
           "location": "loc_karna_tent",
           "radius_m": 15,
           "params": {
+            "passenger": "karna",
             "cut_to_m": 265
           }
         },

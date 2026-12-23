@@ -1330,10 +1330,10 @@
    "at": {
     "poi": "rajasuya_ground"
    },
-   "offset_m": [170, 450],
+   "offset_m": [30, 500],
    "kind": "stable",
    "chapters": [9, 9],
-   "note": "North of the ground. [DESIGN]"
+   "note": "North of the ground, on the near side of the water: people walk there from the gate and from the Chedi tent. [DESIGN]"
   },
   {
    "id": "loc_envoy_road_thicket",

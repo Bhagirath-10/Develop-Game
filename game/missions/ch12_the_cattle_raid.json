@@ -68,7 +68,9 @@
         { "do": "set_time", "hour": 8 },
         { "do": "spawn_prop", "id": "obj_herd_group", "model": "herd_group_x4", "location": "loc_matsya_north_pastures" },
         { "do": "spawn_npc", "id": "gopas", "npc": "npc_s_gopa", "model": "cowherds_x8", "location": "loc_matsya_north_pastures" },
-        { "do": "play_dialogue", "conversation": "c_round_up" }
+        { "do": "play_dialogue", "conversation": "c_round_up" },
+        { "do": "set_npc_task", "id": "vrishasena", "task": "walk_to", "location": "loc_matsya_north_pastures" },
+        { "do": "set_npc_task", "id": "kuru_host", "task": "walk_to", "location": "loc_matsya_north_pastures" }
       ],
       "objectives": [
         {
@@ -79,7 +81,7 @@
             "hi": "कुरु पंक्ति के साथ कर्ण का रथ उत्तरी चरागाहों में उतारो।"
           },
           "location": "loc_matsya_north_pastures", "radius_m": 60,
-          "params": { "formation": "line", "keep_within_m": 50, "cut_to_m": 300 }
+          "params": { "passenger": "karna", "formation": "line", "keep_within_m": 50, "cut_to_m": 300 }
         },
         {
           "id": "herd", "type": "collect",
@@ -118,10 +120,10 @@
           "type": "survive",
           "hud": {
             "key": "m.ch12_the_cattle_raid.o.weather_slings",
-            "en": "The cowherds fight back with slings. Hold on.",
-            "hi": "ग्वाले गोफन से लड़ते हैं। टिके रहो।"
+            "en": "The cowherds throw stones with slings. Keep moving.",
+            "hi": "ग्वाले गोफन से पत्थर मारते हैं। चलते रहो।"
           },
-          "params": { "seconds": 40 }
+          "params": { "passenger": "karna", "seconds": 40 }
         }
       ],
       "next": "the_prince"

@@ -364,6 +364,20 @@ for f in sorted(os.listdir(mdir)):
             if o.get('type') != 'minigame' or o.get('optional') or not c or not isinstance(st.get('next'), list): continue
             asks = any((n.get('if') or {}).get('type') == 'counter_at_least' and (n.get('if') or {}).get('counter') == c for n in st['next'])
             check(not asks or p.get('lost_flag') or p.get('lose_flag'), '%s %s: the way after a lost game can be reached (lost_flag)' % (f[:-5], o['id']))
+# a countdown that runs on over a checkpoint: Retry gives back what was left there, at least half of it (mission.js keptTimer); listed,
+# so that whoever writes a stage sees it
+over = []
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+    starts = lambda st: {a.get('timer') for a in st.get('on_enter', []) if a.get('do') == 'start_timer'}
+    known = {a.get('timer') for st in m.get('stages', []) for a in st.get('on_enter', []) + st.get('on_exit', []) if a.get('do') == 'start_timer'}
+    for st in m.get('stages', []):
+        watched = set(re.findall(r'"type": "timer_expired", "timer": "([^"]+)"', json.dumps(st.get('fail') or [])))
+        check(watched <= known, '%s %s: every countdown it can fail by is started somewhere' % (f[:-5], st['id']))
+        if st.get('checkpoint'): over += ['%s %s (%s)' % (f[:-5], st['id'], t) for t in sorted(watched - starts(st))]
+for o in over: warn('countdown runs on over a checkpoint: ' + o)
 # medals and outcomes that tell the truth
 sys.path.insert(0, os.path.join(REPO, 'tests'))
 import test_medals_true
