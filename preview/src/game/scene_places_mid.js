@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { well, peepal, datePalm } from '../render/kit.js';
 import { part, SHAPES } from './prop_plain.js';
-import { Maker, C, hip as hipRoof } from './scene_places.js';
+import { Maker, C } from './scene_places.js';
 
 const PI = Math.PI, UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const K = { white: 0xeae2d0, red: 0x9c2f22, ochre: 0xb8862f, blue: 0x2f4a6e, green: 0x4f6b3a, plum: 0x6a3550, brick: 0xa0603e };
@@ -342,27 +342,25 @@ export const SETS_MID = {
   },
 
   // ------------------------------------------------------------------ Hastinapura
-  // The assembly hall of the Kurus (ch04, ch05, ch06 and later): rows of painted pillars under a high roof, open to the south and the
-  // sides, the blind king's seat on its steps under a canopy at the north end, mats and cushions of the elders on both hands, the
-  // attendants.  Told: the hall, the king's seat, the elders in it, the gate with a thousand pillars is a later hall (ch10); the look is ours.
+  // The assembly hall of the Kurus (ch04, ch05, ch06 and later).  The town's own model (assets, tile of the palace) has the raised floor, the
+  // walls and the ceiling, all bare; this puts in what makes it a court: rows of painted pillars, the blind king's seat on its steps under a
+  // canopy, cloths on the wall, mats and cushions of the elders on both hands, lamps, attendants.  Told: the hall, the seat, the elders; the look is ours.
   court_hall: {
     see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 },
     make(T) {
-      const H = 5.4, X = [-10.5, -6.6, 6.6, 10.5], Z = [-14.5, -9.6, -4.7, 0.2, 5.1, 10];
-      T.lay(0xa86a48, 23.4, 27, 0, -2.3, 0, 0.02, 1.7); T.lay(C.red, 3.6, 21.5, 0, 0.4, 0, 0.035, 1.7); for (const k of [-1, 1]) T.lay(C.gold, 0.16, 21.5, k * 1.8, 0.4, 0, 0.045, 1.7);
-      for (const z of Z) for (const x of X) T.pillar(x, z, H, 0.24); for (const z of Z) T.box('timber', 22.4, 0.34, 0.34, 0, H - 0.06, z); for (const x of X) T.box('timber', 0.28, 0.28, 25.6, x, H + 0.28, -2.25);
-      T.bins.add('thatch', hipRoof(25, 29, 4.2), new THREE.Matrix4().makeTranslation(0, H + 0.62, -2.25), { scale: [1, 1] }, (x, y, z, c) => { const t = Math.min(1, Math.max(0, (y - H) / 4.4)), k = 0.78 + 0.3 * t; c.setRGB(k, k * 0.99, k * 0.97); });
-      T.wall(-10.8, -15.2, 10.8, -15.2, 4.8); for (const [x, c] of [[-8.4, C.red], [-4.6, C.blue], [4.6, C.blue], [8.4, C.red]]) { T.hang(c, 2.8, 3, x, 4.4, -14.9); T.hang(C.gold, 2.8, 0.24, x, 1.5, -14.88); }
-      // the king's seat: three steps, a broad throne with lion feet of wood and gold, a canopy on four poles, two fans
-      { const z = -11.6, y = T.y(0, z); for (const [w, d, h] of [[7, 5.4, 0], [5.6, 4.2, 0.22], [4.2, 3, 0.44]]) T.box(h ? C.red : 'stone', w, 0.24, d, 0, y + h, z); T.box(C.gold, 2.4, 0.14, 1.3, 0, y + 1.12, z - 0.2); T.box(C.red, 2.2, 0.16, 1.1, 0, y + 1.25, z - 0.2); T.box(C.gold, 2.4, 1.5, 0.14, 0, y + 1.25, z - 0.85); T.box(C.red, 2, 1.2, 0.05, 0, y + 1.38, z - 0.76);
+      T.y = () => 0;                       // the floor of the hall is level (the ground under it is not)
+      const H = 5.45, Z = [-9.6, -4.7, 0.2, 5.1, 10];
+      T.lay(0xa86a48, 23.4, 24, 0, -1.4, 0, 0.015, 8); T.lay(C.red, 3.6, 20.5, 0, 1.4, 0, 0.03, 8); for (const k of [-1, 1]) T.lay(C.gold, 0.16, 20.5, k * 1.8, 1.4, 0, 0.04, 8);
+      for (const z of Z) for (const x of [-10.5, -6.6, 6.6, 10.5]) T.pillar(x, z, H, 0.24); for (const [x, c] of [[-9, C.red], [-5.6, C.blue], [5.6, C.blue], [9, C.red]]) { T.hang(c, 2.8, 3.2, x, 4.2, -13.2); T.hang(C.gold, 2.8, 0.24, x, 1.15, -13.18); }
+      { const z = -10.4, y = 0; for (const [w, d, h] of [[7, 5.4, 0], [5.6, 4.2, 0.22], [4.2, 3, 0.44]]) T.box(h ? C.red : 'stone', w, 0.24, d, 0, y + h, z); T.box(C.gold, 2.4, 0.14, 1.3, 0, y + 1.12, z - 0.2); T.box(C.red, 2.2, 0.16, 1.1, 0, y + 1.25, z - 0.2); T.box(C.gold, 2.4, 1.5, 0.14, 0, y + 1.25, z - 0.85); T.box(C.red, 2, 1.2, 0.05, 0, y + 1.38, z - 0.76);
         for (const a of [-1, 1]) for (const b of [0, 1]) part(T.P, new THREE.CylinderGeometry(0.1, 0.15, 0.5, 7), C.gold, a * 1.05, y + 0.9, z + 0.35 - b * 1.1); for (const a of [-1, 1]) { part(T.P, new THREE.SphereGeometry(0.16, 8, 6), C.gold, a * 1.2, y + 2.85, z - 0.85); for (const b of [-1, 1]) T.stick(C.gold, [a * 1.95, y + 0.6, z + b * 1.35], [a * 1.95, y + 4.1, z + b * 1.35], 0.055, 0.05, 7); }
         T.box(C.red, 4.4, 0.12, 3.2, 0, y + 4.1, z); for (const b of [-1, 1]) T.hang(C.gold, 4.4, 0.42, 0, y + 4.12, z + b * 1.6, 0, 8); for (let r = -3.2; r <= 3.2; r += 1.1) T.solids.push([r, z + 1.6, 0.8], [r, z - 1.4, 0.8]); T.solids.push([-3, z, 0.8], [3, z, 0.8]); }
-      for (const k of [-1, 1]) { T.lay(C.blue, 2.4, 13, k * 8.5, -3.4, 0, 0.035, 1.7); T.lay(C.gold, 0.14, 13, k * 7.3, -3.4, 0, 0.045, 1.7); for (let i = 0; i < 5; i++) part(T.P, new THREE.CapsuleGeometry(0.19, 0.9, 3, 8), i % 2 ? C.ochre : C.red, k * 9.4, T.y(k * 9.4, -8.6 + i * 2.6) + 0.2, -8.6 + i * 2.6, PI / 2, 0, 0); for (const z of [-7.2, 2.6, 7.6]) T.lamp(k * 5.6, z, 1.5, 'hand'); T.lamp(k * 4.2, -9.2, 1.8); T.flag(k * 12.6, 13, 7.6, k < 0 ? C.red : C.gold, 2.2); }
-      T.thing('chest', -9.6, 4.6, 1.4); T.thing('jar', 9.4, 5.2); T.thing('jar', 9.9, 5.6, 0, null, C.gold); T.box('stone', 8, 0.16, 0.9, 0, T.y(0, 11.4) - 0.06, 11.6);
+      for (const k of [-1, 1]) { T.lay(C.blue, 2.4, 13, k * 8.5, -1.6, 0, 0.03, 8); T.lay(C.gold, 0.14, 13, k * 7.3, -1.6, 0, 0.04, 8); for (let i = 0; i < 5; i++) part(T.P, new THREE.CapsuleGeometry(0.19, 0.9, 3, 8), i % 2 ? C.ochre : C.red, k * 9.4, 0.2, -6.8 + i * 2.6, PI / 2, 0, 0); for (const z of [-5.6, 2.6, 7.6]) T.lamp(k * 5.6, z, 1.5, 'hand'); T.lamp(k * 4.4, -8.4, 1.8); }
+      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold);
     },
     people(T) {
-      for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch(k * 8.6, -8.4 + i * 2.6, 0, -3 + i * 0.4, 'sit');
-      for (const [x, z] of [[-3.2, -13.6], [3.2, -13.6], [-9.2, 9], [9.2, 9]]) T.watch(x, z, x < 0 ? x + 1 : x - 1, z + 6, 'attend');
+      T.y = () => 0; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch(k * 8.6, -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');
+      for (const [x, z] of [[-3.4, -12.4], [3.4, -12.4], [-9.2, 9], [9.2, 9]]) T.watch(x, z, x < 0 ? x + 1 : x - 1, z + 6, 'attend');
     }, open: (h) => h >= 6.5 && h < 21,
   },
 
