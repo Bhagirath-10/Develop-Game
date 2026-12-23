@@ -248,7 +248,7 @@
       "fail": [
         {
           "id": "herd_left",
-          "when": { "type": "distance_greater", "location": "loc_abhira_ghosha", "meters": 200 },
+          "when": { "type": "distance_greater", "location": "loc_abhira_ghosha", "meters": 300 },
           "reason": { "key": "m.ch08_the_abhira_wells.f.herd_left", "en": "You left the herd to the rustlers.", "hi": "तुमने झुंड चोरों पर छोड़ दिया।" },
           "warn_first": { "key": "m.ch08_the_abhira_wells.w.herd_left", "en": "Back to the herd!", "hi": "झुंड के पास लौटो!" },
           "warn_seconds": 10

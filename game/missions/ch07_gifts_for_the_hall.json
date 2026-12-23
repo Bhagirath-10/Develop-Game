@@ -120,7 +120,7 @@
       "fail": [
         {
           "id": "gifts_left",
-          "when": { "type": "distance_greater", "location": "loc_indraprastha", "meters": 120 },
+          "when": { "type": "distance_greater", "location": "loc_indraprastha", "meters": 300 },
           "reason": { "key": "m.ch07_gifts_for_the_hall.f.gifts_left", "en": "You left the gifts to the thieves.", "hi": "तुमने उपहार चोरों पर छोड़ दिए।" },
           "warn_first": { "key": "m.ch07_gifts_for_the_hall.w.gifts_left", "en": "Back to the chariot!", "hi": "रथ के पास लौटो!" },
           "warn_seconds": 12

@@ -178,7 +178,7 @@
       "fail": [
         {
           "id": "horses_gone",
-          "when": { "type": "distance_greater", "location": "loc_varanavata", "meters": 150 },
+          "when": { "type": "distance_greater", "location": "loc_varanavata", "meters": 300 },
           "reason": {
             "key": "m.ch10_the_invitation.f.horses_gone",
             "en": "You left the horses. Vidura walks to Indraprastha.",

@@ -503,7 +503,7 @@
       "fail": [
         {
           "id": "left_carts",
-          "when": { "type": "distance_greater", "location": "loc_kamyaka_forest_road", "meters": 120 },
+          "when": { "type": "distance_greater", "location": "loc_kamyaka_forest_road", "meters": 300 },
           "reason": {
             "key": "m.ch11_kirmiras_road_p.f.left_carts",
             "en": "You left the brahmins' carts to the clan.",

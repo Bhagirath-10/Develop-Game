@@ -224,7 +224,7 @@
       "fail": [
         {
           "id": "left_carts",
-          "when": { "type": "distance_greater", "location": "loc_ghosha_1", "meters": 150 },
+          "when": { "type": "distance_greater", "location": "loc_ghosha_1", "meters": 300 },
           "reason": {
             "key": "m.ch08_the_tribute_column.f.left_carts",
             "en": "You left the carts to the raiders.",
