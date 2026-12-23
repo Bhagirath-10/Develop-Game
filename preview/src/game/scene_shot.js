@@ -13,7 +13,7 @@ const flat = (v) => V(v.x, 0, v.z), wrap = (a) => Math.atan2(Math.sin(a), Math.c
 const FAR = 6.5;          // a face further from the camera than this (m) is not to be read on a phone
 const mount = (g) => (g.c.heroControls && g.c.heroControls.mount) || {};
 export const heroSits = (g) => !!(g.sys.vehicle || mount(g).riding || mount(g).driving);
-const LENS = 36, CLOSE_M = 2.0, LOW_LENS = 42, LOW_M = 2.7;     // degrees of the picture's height at 800x360, metres from the face
+const LENS = 36, CLOSE_M = 2.0, LOW_LENS = 42, LOW_M = 2.35;     // degrees of the picture's height at 800x360, metres from the face
 export const HEAD_M = 0.24, HEAD_PART = 1 / 6;       // the height of a head; what a close picture shows of it at least
 // the picture angle of a shot (a phone held upright sees wider: main.js fitCamera)
 export const lensOf = (g, sh) => { const base = g.lens ? g.lensBase : g.camera.fov; return sh && sh.fov ? sh.fov * base / 55 : base; };
@@ -68,7 +68,7 @@ function place(g, way, speaker, listener) {
   }
   if (way.a !== undefined) {
     const y = way.yaw + way.a;
-    if (way.low) return { pos: S.clone().add(V(Math.sin(y) * way.r, -1.22, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.36, 0)), fov: LOW_LENS };
+    if (way.low) return { pos: S.clone().add(V(Math.sin(y) * way.r, -1.1, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.3, 0)), fov: LOW_LENS };
     if (way.close) return { pos: S.clone().add(V(Math.sin(y) * way.r, 0.03, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.13, 0)), fov: LENS };
     return { pos: S.clone().add(V(Math.sin(y) * way.r, 0.04, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)) };
   }

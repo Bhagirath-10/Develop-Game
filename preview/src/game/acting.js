@@ -43,7 +43,7 @@ const UPRIGHT = [[0, 1, 0], [0, 0, 1]];
 // thing handed over at a reach; the acts of touch (an embrace, touching the feet, a hold) are marked n.contact so
 // the separation of bodies (ui10/solid) leaves them be.  near: closer than this they step apart
 export const SPACING = { talk: [1.2, 0.95], listen: [1.2, 0.95], give: [0.8, 0.62], receive: [0.8, 0.62], bless: [0.9, 0.7], namaste: [1.3, 1.0], bow_head: [1.2, 0.9],
-  point: [1.2, 0.95], stern: [1.2, 0.95], angry: [1.1, 0.9], embrace: [0.42, 0], touch_feet: [0.6, 0], held: [0.95, 0] };
+  point: [1.2, 0.95], stern: [1.2, 0.95], angry: [1.1, 0.9], embrace: [0.42, 0], touch_feet: [0.6, 0], held: [1.12, 0] };
 export const CONTACT = new Set(['embrace', 'touch_feet', 'held']);
 // what a man on a horse or in a chariot can do there (else he rides or drives)
 const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim']);                          // those this near the speaker turn to him

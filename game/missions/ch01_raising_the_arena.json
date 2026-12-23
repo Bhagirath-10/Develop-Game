@@ -461,7 +461,7 @@
         {
           "speaker": "npc_x_rope_cutter",
           "mood": "afraid", "to": "hero", "shot": "two", "anim": "held",
-          "acts": [ { "id": "cutter", "act": "held", "target": "hero", "near": 0.95, "side": true, "seconds": 24 }, { "id": "hero", "act": "grip", "seconds": 24 } ],
+          "acts": [ { "id": "cutter", "act": "held", "target": "hero", "near": 1.12, "side": true, "seconds": 24 }, { "id": "hero", "act": "grip", "seconds": 24 } ],
           "text": {
             "key": "d.ch01a.confess.1",
             "en": "Let go! A man in the prince's colours paid me.",

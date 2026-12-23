@@ -488,7 +488,7 @@
         {
           "speaker": "npc_x_dice_cheat", "to": "hero", "mood": "afraid", "shot": "two", "anim": "held",
           "text": { "key": "d.ch02d.caught.1", "en": "Let go! My arm! Let go!", "hi": "छोड़ो! मेरी बाँह! छोड़ो!" },
-          "acts": [ { "id": "cheat", "act": "held", "target": "hero", "near": 0.95, "side": true, "seconds": 20 }, { "id": "hero", "act": "grip", "seconds": 20 } ]
+          "acts": [ { "id": "cheat", "act": "held", "target": "hero", "near": 1.12, "side": true, "seconds": 20 }, { "id": "hero", "act": "grip", "seconds": 20 } ]
         },
         { "speaker": "p_sainik", "to": "npc_x_dice_cheat", "mood": "angry", "anim": "grip", "text": { "key": "d.ch02d.caught.2", "en": "How many boys have you robbed with that nut?", "hi": "उस गुठली से कितने लड़कों को लूटा है?" } },
         { "speaker": "npc_x_dice_cheat", "to": "hero", "mood": "angry", "anim": "held", "text": { "key": "d.ch02d.caught.3", "en": "Ask my friends. They stand behind you.", "hi": "मेरे दोस्तों से पूछो। वे तुम्हारे पीछे खड़े हैं।" } }
