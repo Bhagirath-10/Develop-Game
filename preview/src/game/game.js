@@ -40,6 +40,7 @@ import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { sceneShot, stepApart, toldOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
+import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { ScenePlaces } from './scene_places.js';
@@ -773,6 +774,7 @@ export class Game {
     const wanted = this.talkTargets();
     for (const n of this.npcs.values()) {
       n.breath += dt; n.speed = 0;
+      if (n.lent) giveBack(this, n, hero);
       const dHero = flat(n.pos).distanceTo(flat(hero));
       // someone the player has to talk to stops walking when the player comes up to him
       const waits = dHero < 5 && (wanted.has(n.npcId) || wanted.has(n.localId));
@@ -1162,7 +1164,7 @@ export class Game {
     }
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
-    const lines = conv.lines;
+    const lines = conv.lines; gather(this, lines);
     // the hero speaks as 'hero' or under his own name (p_sainik): one of the three who is not here as another person is the player
     const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp) || (/^p_/.test(sp) ? 'hero' : null));
     const speaker = ent(e.speaker) || findPerson(this, e.speaker, this.heroF0());        // (the mission's lookup found nobody: the person standing there)
