@@ -108,7 +108,7 @@
       "on_enter": [ { "do": "set_time", "hour": 16 } ],
       "objectives": [
         { "id": "ride_back", "type": "go_to", "hud": { "key": "m.ch07_prep_gate_servant.o.back", "en": "Ride back to Shona at the valley village.", "hi": "घाटी के गाँव में शोण के पास लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_magadha_grama", "radius_m": 6 },
-        { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोण को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three", "jailers", "first", "watch", "keys", "with", "the", "old", "one", "who", "sleeps", "after", "the", "drums"], "mistakes_counter": "watch_mistakes" } }
+        { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोण को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three jailers", "at first watch", "the keys", "are with the old one", "who sleeps", "after the drums"], "mistakes_counter": "watch_mistakes" } }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_paid" } ],
       "next": "pass"

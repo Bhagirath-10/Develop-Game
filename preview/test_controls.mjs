@@ -386,7 +386,9 @@ async function run(name, opts) {
   await talkPick('m_directions');
   await frames(3);
   s = await S();
-  check('ask the way: how many paces and a direction', /\d+ (paces|कदम|क़दम) ?\S+/.test(s.line || ''), s.line);
+  // (what was said, from the log: somebody else nearby may say a word right after the answer)
+  const told = (s.talkLog || []).filter((l) => l.startsWith('says: ')).map((l) => l.slice(6)).join(' ');
+  check('ask the way: how many paces and a direction', /\d+ (paces|कदम|क़दम) ?\S+/.test(told), told);
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('the menu again', (x) => !!x.menu, 90000);
   const d1 = (await S()).dharma;
