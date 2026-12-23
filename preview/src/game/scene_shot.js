@@ -15,8 +15,8 @@ const mount = (g) => (g.c.heroControls && g.c.heroControls.mount) || {};
 export const heroSits = (g) => !!(g.sys.vehicle || mount(g).riding || mount(g).driving);
 const LENS = 36, CLOSE_M = 2.0, LOW_LENS = 42, LOW_M = 2.35;     // degrees of the picture's height at 800x360, metres from the face
 export const HEAD_M = 0.24, HEAD_PART = 1 / 6;       // the height of a head; what a close picture shows of it at least
-// the picture angle of a shot (a phone held upright sees wider: main.js fitCamera)
-export const lensOf = (g, sh) => { const base = g.lens ? g.lensBase : g.camera.fov; return sh && sh.fov ? sh.fov * base / 55 : base; };
+// the picture angle of a shot (a phone held upright sees wider: main.js cam.baseFov; never the wider picture of one who ran a moment ago)
+export const lensOf = (g, sh) => { const base = g.camera.aspect < 1 ? 68 : 55; return sh && sh.fov ? sh.fov * base / 55 : base; };
 // how much of the picture's height the head of `who` takes
 export const headPart = (g, cam, who) => HEAD_M / (2 * g.face(who).distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360));
 const yawOf = (g, x) => (x === 'hero' ? g.state.yaw : x.yaw);

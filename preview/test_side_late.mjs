@@ -34,11 +34,12 @@ for (const [n, p] of plays.entries()) {
   const shot = async (tag) => {
     if (!PICS) return;
     try {
+      // (in a scene nobody is turned: its people and its camera stay as the player sees them)
       // a wide look at the people of the scene, without the title card over them; a moment for bodies still loading
       await page.evaluate(() => window.__preview.game.autopilot().peek((g, ap) => {
         ap.paused = true; const s = g.state, near = [...g.npcs.values()].filter((n) => n.pos && !n.gone && Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) < 25);
         const far = near.filter((n) => Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) > 0.7), m = far.length ? far : near;
-        if (m.length) { const x = m.reduce((a, n) => a + n.pos.x, 0) / m.length - s.pos.x, z = m.reduce((a, n) => a + n.pos.z, 0) / m.length - s.pos.z; if (Math.hypot(x, z) > 0.3) s.camYaw = s.yaw = Math.atan2(x, z) + 0.35; }
+        if (m.length && !g.cine) { const x = m.reduce((a, n) => a + n.pos.x, 0) / m.length - s.pos.x, z = m.reduce((a, n) => a + n.pos.z, 0) / m.length - s.pos.z; if (Math.hypot(x, z) > 0.3) s.camYaw = s.yaw = Math.atan2(x, z) + 0.35; }
         s.camDist = 7; s.camPitch = -0.3; ap.renderLeft = 3;
         if (!document.getElementById('late-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'late-css', textContent: '.mc{display:none!important}' }));
       }));
