@@ -157,23 +157,26 @@ export class ColdOpen {
     return true;
   }
 }
-// a flame: tongues that taper to a point, hot at the foot (a small canvas, made once; it was four soft ellipses, and five
-// of them in the field looked like paper lanterns hanging in the air)
+// a fire of cloth and wood: tongues that narrow upwards and lean on each other, pale at the heart, dark red at the edges
+// (painted dot by dot, once; the shapes drawn before were wider than their picture, so the fire was a glowing box)
 let flameTex = null;
 function flameTexture() {
   if (flameTex) return flameTex;
-  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
-  x.globalCompositeOperation = 'lighter';
-  // [foot x, half width, tip x, height, alpha]
-  for (const [fx, w, tx, h, a] of [[32, 23, 35, 118, 0.42], [21, 12, 12, 74, 0.42], [44, 12, 53, 86, 0.42], [31, 13, 27, 82, 0.6], [35, 8, 38, 50, 0.7]]) {
-    const top = 126 - h, gr = x.createLinearGradient(0, 126, 0, top);
-    gr.addColorStop(0, `rgba(255,214,130,${a})`); gr.addColorStop(0.3, `rgba(255,140,36,${a * 0.9})`); gr.addColorStop(0.75, `rgba(214,56,10,${a * 0.5})`); gr.addColorStop(1, 'rgba(150,26,0,0)');
-    x.fillStyle = gr; x.filter = 'blur(1.5px)';
-    x.beginPath(); x.moveTo(fx - w * 0.6, 125); x.bezierCurveTo(fx - w * 1.35, 126 - h * 0.35, tx - w * 0.2, 126 - h * 0.55, tx, top);
-    x.bezierCurveTo(tx + w * 0.15, 126 - h * 0.6, fx + w * 1.35, 126 - h * 0.35, fx + w * 0.6, 125); x.closePath(); x.fill();
+  const W = 64, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data;
+  // [foot x (-1..1), half width at the foot, how high (0..1), lean, strength, phase]
+  const T = [[0, 0.3, 0.97, 0.1, 1, 0], [-0.3, 0.2, 0.66, -0.14, 0.85, 1.7], [0.3, 0.2, 0.74, 0.16, 0.85, 3.1], [-0.52, 0.13, 0.36, -0.06, 0.7, 4.4], [0.52, 0.13, 0.42, 0.05, 0.7, 5.2], [0.1, 0.17, 0.5, -0.05, 0.9, 2.3]];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const u = (i + 0.5) / W * 2 - 1, v = 1 - (j + 0.5) / H; let a = 0;
+    for (const [fx, w, h, lean, k, ph] of T) {
+      const t = v / h; if (t >= 1) continue;
+      const cx = fx * (1 - t * 0.55) + lean * t * t + 0.05 * Math.sin(t * 7 + ph) * t, wt = w * Math.pow(1 - t, 0.75) * (1 + 0.35 * Math.sin(Math.min(1, t * 3) * Math.PI)) + 0.006;
+      const q = (u - cx) / wt; a += k * Math.exp(-q * q * 1.4) * Math.pow(1 - t, 0.45);
+    }
+    a *= Math.min(1, v / (0.05 + 0.22 * u * u)) * Math.min(1, (1 - Math.abs(u)) / 0.12);           // the foot and the sides fade out
+    const g = Math.min(1, a * 0.72), o = (j * W + i) * 4;
+    d[o] = 255 * Math.min(1, g * 2.1); d[o + 1] = 255 * Math.pow(g, 1.45) * 0.86; d[o + 2] = 255 * Math.pow(g, 3.4) * 0.5; d[o + 3] = 255 * Math.min(1, g * 1.5);
   }
-  x.filter = 'none'; x.globalCompositeOperation = 'source-over';
-  flameTex = new THREE.CanvasTexture(c); flameTex.colorSpace = THREE.SRGBColorSpace; return flameTex;
+  x.putImageData(im, 0, 0); flameTex = new THREE.CanvasTexture(c); flameTex.colorSpace = THREE.SRGBColorSpace; return flameTex;
 }
 let glowTex = null;
 function glowTexture() {

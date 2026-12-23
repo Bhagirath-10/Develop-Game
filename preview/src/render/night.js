@@ -13,13 +13,21 @@ import * as THREE from 'three';
 //   sunEl, sunAz: where the sun is, when the light is the moon's (el and az are always the light's)
 //   lit: how much the day lights the air and the clouds (sin(el) when it is not given); bounce: the ground's bounced light;
 //   cloud: the clouds' brightness; night: how much of the sky is the night's; top, low: the night sky overhead and at the
-//   horizon; band: the last or first light at the horizon where the sun is; moon: the moon's disc; lamps: how much burns
+//   horizon; band: the last or first light at the horizon where the sun is; moon: the moon's disc; lamps: how much burns;
+//   stars: how bright they are; shade: how deep the shadows are; desk: how much of the
+//   light and the sky the desktop's picture takes (its night takes more sky than the phone's)
 export const NIGHT = {
   name: 'night', el: 33, az: 138, exposure: 1.18, sunEl: -14, sunAz: 290,
   sun: [0.38, 0.59, 1.0], sunI: 1.75, env: 0.95, turbidity: 2, rayleigh: 1, mie: 0.004, mieG: 0.8,
   fog: [0.040, 0.082, 0.165], fogD: 0.0011, glow: 0.035, skyHaze: 0.75, motes: 0.05,
   lit: 0.25, bounce: 0.2, cloud: 0.11, night: 1, top: [0.016, 0.042, 0.125], low: [0.047, 0.100, 0.208], band: [0, 0, 0], moon: 1, lamps: 1,
   grade: { sat: 0.98, vib: 0.1, contrast: 1.05, warm: [0.022, 0.008, -0.018], cool: [-0.012, 0.004, 0.034], gain: [0.98, 1.0, 1.06] },
+};
+// the same without a moon (a mission's weather clear_no_moon: amavasya, or the moon is not up yet): a black-blue sky full of
+// stars; the light has no side, it comes from nearly overhead and throws hardly a shadow
+export const DARK = {
+  ...NIGHT, el: 76, az: 20, exposure: 1.22, sun: [0.36, 0.58, 1.0], sunI: 1.75, env: 1.9,
+  fog: [0.029, 0.060, 0.124], glow: 0, bounce: 0.24, cloud: 0.05, top: [0.005, 0.015, 0.054], low: [0.034, 0.074, 0.158], moon: 0, stars: 3, shade: 0.3, desk: 0.7,
 };
 // the sun on the horizon, red; the first lamps
 const DUSK = {
@@ -45,19 +53,22 @@ const DAWN = {
   grade: { sat: 1.02, vib: 0.22, contrast: 1.1, warm: [0.045, 0.018, -0.03], cool: [-0.022, 0.0, 0.044], gain: [1.03, 0.99, 0.93] },
 };
 
+// the same two on a night without a moon
+const DARK_OF = new Map([[NIGHT, DARK], [BLUE, { ...BLUE, moon: 0, stars: 0.9 }], [FIRST, { ...FIRST, moon: 0, stars: 0.75 }]]);
+
 export const nameAt = (h) => (h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 13 ? 'noon' : h >= 13 && h < 17 ? 'afternoon' : h >= 17 && h < 19 ? 'evening' : 'night');
 
 const lerp = (a, b, k) => a + (b - a) * k, mixA = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 const RAD = Math.PI / 180;
-const DEF = { night: 0, moon: 0, lamps: 0, cloud: null, bounce: null, lit: null };
+const DEF = { desk: 1, night: 0, moon: 0, lamps: 0, cloud: null, bounce: null, lit: null };
 const field = (t, f) => {
   if (t[f] !== undefined) return t[f];
   if (f === 'sunEl') return t.el; if (f === 'sunAz') return t.az;
   const s = Math.sin(t.el * RAD);
-  return f === 'lit' ? s : f === 'cloud' ? 0.45 + 0.55 * s : f === 'bounce' ? 0.45 + 0.35 * s : f === 'top' ? [0.05, 0.075, 0.17] : f === 'low' ? [0.24, 0.17, 0.22] : f === 'band' ? [0, 0, 0] : DEF[f] ?? 0;
+  return f === 'lit' ? s : f === 'cloud' ? 0.45 + 0.55 * s : f === 'bounce' ? 0.45 + 0.35 * s : f === 'top' ? [0.05, 0.075, 0.17] : f === 'low' ? [0.24, 0.17, 0.22] : f === 'band' ? [0, 0, 0] : f === 'stars' ? 0.3 + 0.7 * Math.min(1, (t.moon || 0) * 1.2) : f === 'shade' ? 1 - 0.35 * (t.night || 0) : DEF[f] ?? 0;
 };
-export const whole = (t) => { const o = { ...t }; for (const f of ['sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'top', 'low', 'band', 'night', 'moon', 'lamps']) o[f] = field(t, f); return o; };
-const NUM = ['exposure', 'sunI', 'env', 'turbidity', 'rayleigh', 'mie', 'mieG', 'fogD', 'glow', 'skyHaze', 'motes', 'sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'night', 'moon', 'lamps'], ARR = ['sun', 'fog', 'top', 'low', 'band'];
+export const whole = (t) => { const o = { ...t }; for (const f of ['sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'top', 'low', 'band', 'night', 'moon', 'lamps', 'stars', 'shade', 'desk']) o[f] = field(t, f); return o; };
+const NUM = ['exposure', 'sunI', 'env', 'turbidity', 'rayleigh', 'mie', 'mieG', 'fogD', 'glow', 'skyHaze', 'motes', 'sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'night', 'moon', 'lamps', 'stars', 'shade', 'desk'], ARR = ['sun', 'fog', 'top', 'low', 'band'];
 // between two times, k 0..1.  The light's place is never moved across the sky: where one side has no light it is the
 // other's; between two times of the day (the clock runs over 9, 13 or 17 o'clock) it changes in the middle, while the
 // light is dimmed as by a passing cloud, so no shadow swings round.
@@ -68,16 +79,16 @@ export function mixTimes(a0, b0, k) {
   for (const f of ['sat', 'vib', 'contrast']) o.grade[f] = lerp(a.grade[f] || 0, b.grade[f] || 0, k);
   for (const f of ['warm', 'cool', 'gain']) o.grade[f] = mixA(a.grade[f], b.grade[f], k);
   const near = Math.abs(a.az - b.az) < 8, from = near ? null : a.sunI === 0 ? b : b.sunI === 0 ? a : k < 0.5 ? a : b;
-  if (from) { o.el = from.el; o.az = from.az; if (a.sunI && b.sunI) o.sunI *= Math.min(1, 0.06 + Math.abs(k - 0.5) * 2); } else { o.el = lerp(a.el, b.el, k); o.az = lerp(a.az, b.az, k); }
+  if (from) { o.el = from.el; o.az = from.az; if (a.sunI && b.sunI) o.sunI *= Math.min(1, Math.max(a.night && b.night ? 0.6 : 0, 0.06 + Math.abs(k - 0.5) * 2)); } else { o.el = lerp(a.el, b.el, k); o.az = lerp(a.az, b.az, k); }
   return o;
 }
 
 const EVE = [[18, 'evening'], [18.6, DUSK], [19.2, BLUE], [19.92, NIGHT]], MORN = [[4, NIGHT], [4.42, FIRST], [4.76, DAWN], [5, 'morning']];
 const smooth = (k) => k * k * (3 - 2 * k);
 // what an hour looks like: { time, a, b, k }: the time's numbers, and the two times whose sky light (environment map) it
-// mixes.  times: look.js TIMES
-export function timeAt(h, times) {
-  const T = (x) => (typeof x === 'string' ? times.find((t) => t.name === x) : x);
+// mixes.  times: look.js TIMES; dark: there is no moon tonight
+export function timeAt(h, times, dark = false) {
+  const T = (x) => { const t = typeof x === 'string' ? times.find((q) => q.name === x) : x; return (dark && DARK_OF.get(t)) || t; };
   for (const S of [EVE, MORN]) {
     if (h <= S[0][0] || h >= S[3][0]) continue;
     let i = 0; while (h > S[i + 1][0]) i++;
@@ -94,31 +105,42 @@ export function timeAt(h, times) {
 // o: { looks, times: look.js TIMES, hour(): the game's clock or null, shown(i, time): told when the light has changed }
 const EASE = 10, hourStep = (h) => Math.round(h * 270) / 270;        // (a step of the light: a third of a second of the running clock, too small to be seen)
 export class DayClock {
-  constructor(o) { Object.assign(this, o); this.i = 0; this.at = null; }        // at: { h, q, T, ease } or null: a time by its name
+  constructor(o) { Object.assign(this, o); this.i = 0; this.at = null; this.dark = false; this.age = 0; }        // at: { h, q, T, ease } or null: a time by its name; dark: a night without a moon
   show(t, m) { this.looks.setTime(t, m); this.shown(this.i, this.looks.time); }
   name(i) {
-    const n = this.times.length; this.i = (i + n) % n; this.at = null; const t = this.times[this.i];
+    const n = this.times.length; this.i = (i + n) % n; this.at = null; this.dark = false; const t = this.times[this.i];
     this.looks.hour = { morning: 7, noon: 12, afternoon: 15, evening: 18, night: 21.5 }[t.name]; this.show(t, null);
+  }
+  // the moon of this night (on) or none, until the next day or until a time is shown by its name: with the clock's jump
+  // that came just before, else the light goes over softly
+  setMoon(on) {
+    if (this.dark === !on) return; this.dark = !on;
+    if (!this.at) { const t = this.times[this.i]; if (t === NIGHT) this.show(on ? NIGHT : DARK, null); return; }
+    const was = this.at.T, T = timeAt(this.at.q, this.times, this.dark); if (T.time === was.time) return;
+    this.at.T = T; this.at.ease = this.age > 1.5 && !was.k && !T.k ? { a: was.a, b: T.a, k: 0 } : null;
+    if (!this.at.ease) this.show(T.time, T.k ? T : null);
   }
   // the clock stands at h now: at once when somebody set it, softly when it only ran on
   set(h) {
     const was = this.at, q = hourStep(h), ran = !!was && h >= was.h && h - was.h < 0.04;
     this.i = Math.max(0, this.times.findIndex((t) => t.name === nameAt(h))); this.looks.hour = h;
     if (ran && was.q === q) { was.h = h; return; }
-    const T = timeAt(q, this.times);
+    if (h >= 5 && h < 17) this.dark = false;
+    if (!ran) this.age = 0;
+    const T = timeAt(q, this.times, this.dark);
     if (ran && was.T.time === T.time) { was.h = h; was.q = q; return; }           // (the same light; what goes over now goes on)
     const ease = ran && !was.ease && !was.T.k && !T.k && !was.T.a.night && !T.a.night ? { a: was.T.a, b: T.a, k: 0 } : null;
     this.at = { h, q, T, ease }; if (!ease) this.show(T.time, T.k ? T : null);
   }
   // every frame
   follow(dt) {
-    const h = this.hour(); if (!this.at || h === null) return;
+    this.age += dt; const h = this.hour(); if (!this.at || h === null) return;
     if (h !== this.at.h) this.set(h);
     const e = this.at.ease; if (!e || !dt) return;
     e.k = Math.min(1, e.k + Math.min(dt, 0.1) / EASE);
     if (e.k >= 1) { this.at.ease = null; this.show(e.b, null); } else this.show(mixTimes(e.a, e.b, e.k), { a: e.a, b: e.b, k: e.k });
   }
-  state() { const t = whole(this.looks.time); return { name: this.times[this.i].name, hour: this.looks.hour, byClock: !!this.at, easing: !!(this.at && this.at.ease), lamps: t.lamps, exposure: t.exposure, sunI: t.sunI, night: t.night }; }
+  state() { const t = whole(this.looks.time); return { name: this.times[this.i].name, hour: this.looks.hour, byClock: !!this.at, easing: !!(this.at && this.at.ease), moon: t.moon, lamps: t.lamps, exposure: t.exposure, sunI: t.sunI, night: t.night }; }
 }
 
 // ---------------------------------------------------------------- the night in the sky's shader (look.js dimSky)

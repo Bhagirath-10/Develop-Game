@@ -171,7 +171,7 @@ export class SabhaPlay {
         if (m.st === 'yielded') this.toast(this.w('yielded'));
         break;
       case 'hurt':
-        if (m.to === me) { this.me.hp = m.hp; this.me.st = m.st; this.flinch(); if (m.st === 'down') this.banner(this.w('down')); }
+        if (m.to === me) { this.me.hp = m.hp; this.me.st = m.st; this.flinch(); if (m.st === 'down') { this.banner(this.w('down')); this.h.mount.fallOff(); } }
         break;
       case 'hurt_thing': break;
       case 'parry':

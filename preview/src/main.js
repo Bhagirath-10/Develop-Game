@@ -6,7 +6,7 @@ import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { Land } from './land/land.js';
 import { Green } from './render/green.js';
-import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept } from './people.js';
+import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept, farBody } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
@@ -225,7 +225,7 @@ const day = new DayClock({ looks, times: TIMES, hour: () => (game ? game.hour : 
   timeIdx = i; setDull(1 - 0.84 * (t.night || 0)); const lit = Math.sin(THREE.MathUtils.degToRad(t.el));
   if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(t.night ? (0.5 + 0.5 * t.lit) * (1 - 0.72 * t.night) : 0.5 + 0.5 * lit));
 } });
-const setTime = (i) => day.name(i), setHour = (h) => day.set(h);
+const setTime = (i) => day.name(i), setHour = (h) => day.set(h), setMoon = (on) => day.setMoon(on);
 
 // ---------------------------------------------------------------- loading
 const loadText = document.getElementById('loadtext'), loadBar = document.getElementById('loadbar');
@@ -256,7 +256,7 @@ const ui = createUi({
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
   setView: (v) => setView(v), setQuality, setQualityMode, quality: () => api.quality(),
   heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()) || !!(game && game.encounters && game.encounters.back()) || !!(game && game.tales && (game.tales.back() || game.jobpost.back())),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
-  timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
+  timeName: () => TIMES[timeIdx].name, setMoon, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
   placeKm: (x, y, z, deg) => placeKm(x, y, z, deg),
   // play waits for the streamed rest (under the loading screen); the performance readout (Settings)
   whenLoaded: () => loaded, showPerf: (on) => perfOverlay.show(on),
@@ -268,7 +268,7 @@ const ui = createUi({
 api.ui = ui.testApi();
 contentChip(ui, content);          // how far the phone app's download is: a small chip on the title and the menus
 // sound (src/audio): starts at the first key press, click or touch; the camera is the listener
-audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => npcs });
+audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => (game && game.city ? game.city.heard(npcs) : npcs), market: () => !(game && game.city) || game.city.folk.open() });
 api.audio = audio.testApi();
 
 // The start area first: the tile the start is on (the school of arms), the hero and the mission; then the title (or
@@ -357,7 +357,7 @@ async function boot() {
   const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
     progress(0.95, loadW('story'));
-    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, setHour, TIMES, looks,
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, setHour, setMoon, TIMES, looks,
       walkers: () => npcs, prepareCharacter, bodiesKept, bodyHere: (id) => content.bodyHere(id, manifest, BASE), wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
@@ -379,7 +379,7 @@ async function boot() {
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
   if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
   if (game && ctl) api.wild = attachWild(game, ctl, { world, state, camera }).testApi();     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
-  if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
+  if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, farBody, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();
@@ -1070,7 +1070,7 @@ Object.assign(api, {
   qualityMode: (m) => setQualityMode(m),
   look,
   three: { scene, camera, renderer, look: looks, dynres },
-  setTime, setHour,
+  setTime, setHour, setMoon,
   // the time of day as it is shown now (test_night.mjs)
   light: () => ({ ...day.state(), field: lamps && lamps.state() }),
   state: () => {

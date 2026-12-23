@@ -551,8 +551,9 @@ export class Controls {
     // he was talking, once this box had moved into the mission's own column, where the rule for cutscenes did not reach it)
     const shut = !!(g && g.inputLocked && g.inputLocked());
     let ptxt = '';
+    const inFight = h.kicks();                                  // F and Y are the kick now: E does it (none for a pad)
     if (ob && !shut) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
-    else if (!shut && ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    else if (!shut && ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu && !(inFight && h.input.device === 'pad')) ptxt = `${inFight ? keyCap('E') : keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
@@ -609,7 +610,8 @@ export class Controls {
     if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
     else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
-    if (g && (g.choice || (g.sys && g.sys.mg))) delete L.context;           // answers (or "Say it back") are up: no Talk, Trade or Use button beside or under them
+    if (g && g.choice) delete L.context;           // answers are up: no Talk, Trade or Use button beside or under them
+    const small = !!(g && g.sys && g.sys.mg && !g.sys.mgHidden);           // a small game ("Say it back" too) has its own buttons: nothing else but Pause
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
@@ -628,6 +630,7 @@ export class Controls {
     const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
     const key = JSON.stringify(L) + this.set + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '') +
       (pt && pt.classList.contains('on') !== !!L.patra ? '?' + performance.now() : '');      // the Patra's own update turned its leaf on (patra.js)
+    if (small) for (const k of Object.keys(L)) delete L[k];
     this.meaning = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
     if (key === this.lastKey) return; this.lastKey = key;
     this.placeButtons(L);

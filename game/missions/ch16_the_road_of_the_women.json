@@ -435,6 +435,11 @@
           "seconds": 85
         },
         {
+          "do": "set_npc_task",
+          "id": "yuyutsu",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_raid"
         }
@@ -501,6 +506,16 @@
         {
           "do": "set_weather",
           "value": "red_dusk"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "doorkeeper",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "yuyutsu",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -595,6 +610,11 @@
       "id": "palace",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "bhanumati",
+          "task": "idle"
+        },
         {
           "do": "set_time",
           "hour": 20
@@ -1242,7 +1262,16 @@
         "en": "Stay by the women's carts through the whole raid.",
         "hi": "पूरे हमले में स्त्रियों की गाड़ियों के पास रहो।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "women_left", "value": 1}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "women_left",
+            "value": 1
+          }
+        ]
+      }
     }
   ],
   "rewards": {

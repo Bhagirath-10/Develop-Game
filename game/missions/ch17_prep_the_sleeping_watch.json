@@ -180,7 +180,10 @@
           "target": "obj_conch",
           "count": 1,
           "location": "loc_pandava_camp",
-          "radius_m": 40
+          "radius_m": 40,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "post",
@@ -195,7 +198,8 @@
           "params": {
             "noise_counter": "noise_full",
             "item": "item_conch",
-            "escort_count": 4
+            "escort_count": 4,
+            "cut_to_m": 30
           }
         }
       ],
@@ -354,7 +358,10 @@
             "hi": "बरगद तक लौटो।"
           },
           "location": "loc_raiders_banyan",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 129
+          }
         }
       ],
       "next": "pass"
@@ -794,7 +801,25 @@
         "en": "Rouse four men within two and a half minutes.",
         "hi": "ढाई मिनट में चारों आदमियों को जगाओ।"
       },
-      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "men"}, {"type": "not", "of": [{"type": "flag", "flag": "ch17.watch_late", "equals": true}]}]}
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "men"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch17.watch_late",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "no_noise",

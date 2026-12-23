@@ -68,14 +68,16 @@ export function bodyFor(i, here, { hero = null, kinds = 2 } = {}) {
 
 // ---------------------------------------------------------------- how they look
 // dyes of the time (linear rgb): unbleached cotton, white, ochre, turmeric, madder, brick, indigo, faded indigo, leaf,
-// moss, earth, charcoal, saffron, plum
+// moss, earth, charcoal, saffron, plum.  Duller than a dyer's sample card: the sun, the filmic curve and the grade of the
+// picture (render/look.js) make every strong colour stronger, and these stand on a grey brown ground
 export const DYES = {
-  cotton: [0.5, 0.43, 0.31], white: [0.68, 0.65, 0.57], ochre: [0.46, 0.25, 0.07], turmeric: [0.62, 0.38, 0.03], madder: [0.4, 0.05, 0.03], brick: [0.36, 0.13, 0.06],
-  indigo: [0.03, 0.06, 0.2], faded: [0.16, 0.24, 0.36], leaf: [0.09, 0.2, 0.06], moss: [0.2, 0.21, 0.08], earth: [0.2, 0.12, 0.06], charcoal: [0.06, 0.055, 0.05], saffron: [0.66, 0.22, 0.02], plum: [0.17, 0.04, 0.1],
+  cotton: [0.38, 0.32, 0.225], white: [0.47, 0.44, 0.37], ochre: [0.31, 0.185, 0.075], turmeric: [0.36, 0.24, 0.075], madder: [0.215, 0.062, 0.042], brick: [0.235, 0.11, 0.066],
+  indigo: [0.054, 0.066, 0.092], faded: [0.133, 0.153, 0.178], leaf: [0.088, 0.115, 0.058], moss: [0.14, 0.14, 0.075], earth: [0.145, 0.098, 0.06], charcoal: [0.06, 0.055, 0.05], saffron: [0.36, 0.165, 0.055], plum: [0.115, 0.052, 0.07],
 };
 const FOR = {
   man: { lower: ['cotton', 'white', 'ochre', 'faded', 'earth', 'moss', 'brick', 'cotton'], upper: ['madder', 'indigo', 'turmeric', 'leaf', 'cotton', 'saffron', 'earth', 'plum'], head: ['madder', 'white', 'saffron', 'indigo', 'moss', 'turmeric', 'cotton', 'faded'] },
-  woman: { lower: ['madder', 'indigo', 'turmeric', 'leaf', 'plum', 'brick', 'saffron', 'faded', 'cotton'], upper: ['turmeric', 'indigo', 'madder', 'leaf', 'white', 'plum', 'ochre'], head: ['madder', 'turmeric', 'white', 'leaf', 'saffron', 'faded', 'brick', 'plum', 'indigo'] },
+  // (no brick for women: beside the skin it reads as skin, and a covered back looked bare)
+  woman: { lower: ['madder', 'indigo', 'turmeric', 'leaf', 'plum', 'moss', 'saffron', 'faded', 'cotton'], upper: ['turmeric', 'indigo', 'madder', 'leaf', 'white', 'plum', 'ochre'], head: ['madder', 'turmeric', 'white', 'leaf', 'saffron', 'faded', 'moss', 'plum', 'indigo'] },
   guard: { lower: ['cotton', 'white'], upper: ['madder'], head: ['madder', 'brick'] },
 };
 FOR.old = { ...FOR.man, lower: ['white', 'cotton', 'white', 'ochre'], head: ['white', 'cotton', 'saffron'] };

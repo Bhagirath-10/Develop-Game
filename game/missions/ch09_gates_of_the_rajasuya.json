@@ -5,8 +5,8 @@
   "title": {"key": "m.ch09_gates_of_the_rajasuya.title", "en": "The Gates of the Rajasuya", "hi": "राजसूय के द्वार"},
   "summary": {
     "key": "m.ch09_gates_of_the_rajasuya.summary",
-    "en": "Kings from every quarter are coming to Indraprastha for Yudhishthira's rajasuya. Sudatta the gate steward puts the Sainik on the east gate of the sacrifice ground: receive the kings, walk Bhagadatta's elephants through the crowd, keep two proud retinues from coming to blows, decide by which gate the Nishada king Ekalavya comes in, and run down a thief who robbed a tribute bearer.",
-    "hi": "हर दिशा से राजा युधिष्ठिर के राजसूय के लिए इंद्रप्रस्थ आ रहे हैं। द्वार-प्रमुख सुदत्त सैनिक को यज्ञभूमि के पूर्वी द्वार पर लगाता है: राजाओं का स्वागत करो, भीड़ के बीच से भगदत्त के हाथियों को ले चलो, दो अभिमानी दलों को आपस में भिड़ने से रोको, तय करो कि निषादराज एकलव्य किस द्वार से भीतर आए, और कर लाने वाले को लूटने वाले चोर को पकड़ो।"
+    "en": "Kings from every quarter are coming to Indraprastha for Yudhishthira's rajasuya. Sudatta the gate steward puts the Sainik on the kings' gate of the sacrifice ground: receive the kings, walk Bhagadatta's elephants through the crowd, keep two proud retinues from coming to blows, decide by which gate the Nishada king Ekalavya comes in, and run down a thief who robbed a tribute bearer.",
+    "hi": "हर दिशा से राजा युधिष्ठिर के राजसूय के लिए इंद्रप्रस्थ आ रहे हैं। द्वार-प्रमुख सुदत्त सैनिक को यज्ञभूमि के राजद्वार पर लगाता है: राजाओं का स्वागत करो, भीड़ के बीच से भगदत्त के हाथियों को ले चलो, दो अभिमानी दलों को आपस में भिड़ने से रोको, तय करो कि निषादराज एकलव्य किस द्वार से भीतर आए, और कर लाने वाले को लूटने वाले चोर को पकड़ो।"
   },
   "chapter": 9,
   "kingdom": "pandava",
@@ -920,7 +920,7 @@
     },
     {
       "kind": "design",
-      "note": "Sudatta, the gate, the elephant walk, the Chedi-Kamboja quarrel, the gate guard, the thief and every choice are our own design. New places: loc_rajasuya_gate (east gate of poi rajasuya_ground, Indraprastha), loc_rajasuya_ground (poi rajasuya_ground), loc_elephant_lines (elephant lines on the Yamuna bank north of poi rajasuya_ground), loc_kings_camps_ip (tent camps of the visiting kings between poi rajasuya_ground and poi ip_ghat). Extras: npc_x_chedi_captain (s_swordsman), npc_x_kamboja_groom (s_ashvapala), npc_x_ip_gate_guard (s_doorkeeper), npc_x_tribute_bearer (a_porter), npc_x_gate_cutpurse (a_townsman)."
+      "note": "Sudatta, the gate, the elephant walk, the Chedi-Kamboja quarrel, the gate guard, the thief and every choice are our own design. New places: loc_rajasuya_gate (west gate of poi rajasuya_ground, Indraprastha), loc_rajasuya_ground (poi rajasuya_ground), loc_elephant_lines (elephant lines on the Yamuna bank north of poi rajasuya_ground), loc_kings_camps_ip (tent camps of the visiting kings between poi rajasuya_ground and poi ip_ghat). Extras: npc_x_chedi_captain (s_swordsman), npc_x_kamboja_groom (s_ashvapala), npc_x_ip_gate_guard (s_doorkeeper), npc_x_tribute_bearer (a_porter), npc_x_gate_cutpurse (a_townsman)."
     },
     { "kind": "design", "note": "Wave 8: the cutpurse's partner and the fence in the kings' camps are our invention." }
   ]
