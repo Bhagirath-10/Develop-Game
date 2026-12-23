@@ -201,7 +201,9 @@ export class Acts {
       const move = Math.hypot(f, r) > 0.35;
       const jump = P('k:Space') || P('p:2') || P('t:jump'), crouch = P('k:ControlLeft') || P('k:ControlRight') || P('p:10') || P('t:crouch');
       const ctxKey = P('k:KeyF') || P('k:KeyE') || P('p:3') || P('t:context');
+      const on = ctxKey && h.getsOn();                          // the button says Mount: one press ends the gesture and gets on
       if (move || jump || crouch || ctxKey) this.stop();
+      if (on) h.doContext();
       return true;
     }
     // shove: G / B on foot with nothing in the hand
