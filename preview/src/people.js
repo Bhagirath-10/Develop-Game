@@ -175,7 +175,7 @@ function averageColour(m) {
 export async function farBody(root, fine = false) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
-  const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
+  const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.name !== 'far_body' && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
   if (skinned.length < 2) return null;
   const keyOf = (o) => o.skeleton.uuid + '#' + o.bindMatrix.elements.map((v) => v.toFixed(4)).join(',') + '#' + o.matrixWorld.elements.map((v) => v.toFixed(4)).join(',');
   const tally = new Map(); for (const o of skinned) tally.set(keyOf(o), (tally.get(keyOf(o)) || 0) + 1);
