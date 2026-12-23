@@ -69,7 +69,9 @@ export class Ways {
     const w = q.w; w.asked = false; if (q.n.way !== w) return;
     if (r && !r.ok && !q.swim && !this.dry(q.n)) { w.swim = true; this.counts.swam++; this.ask(q.n, q.n.pos, q.goal, true); return; }       // no dry way: he swims it, as the player does
     w.fails = r && r.ok ? 0 : (w.fails || 0) + 1; w.none = !(r && r.ok); w.failAt = this.t; if (w.none) { this.counts.none++; if (this.noWay.length < 40) this.noWay.push({ id: q.n.npcId || q.n.localId || q.n.id, why: r ? r.why : 'error', from: q.from, to: q.to }); }
-    w.path = r ? r.path.slice(1).map((k) => this.f0(k)) : null; if (w.none && w.path && !w.path.some((p) => d2(p, q.n.pos) > 1)) w.path = null; w.goal = q.goal;          // (no way and not a step nearer: he waits, and looks again after a while) w.more = !!(r && r.more); w.short = r && r.ok && !r.more ? Math.hypot(r.end.x - q.to.x, r.end.y - q.to.y) * 1000 : 0; w.at = false; w.look = 0.2;
+    // (no way and not a step nearer: he waits, and looks again after a while)
+    w.path = r ? r.path.slice(1).map((k) => this.f0(k)) : null; if (w.none && w.path && !w.path.some((p) => d2(p, q.n.pos) > 1)) w.path = null; w.goal = q.goal;
+    w.more = !!(r && r.more); w.short = r && r.ok && !r.more ? Math.hypot(r.end.x - q.to.x, r.end.y - q.to.y) * 1000 : 0; w.at = false; w.look = 0.2;
   }
   // foes and the watch do not swim after him: he may be lost
   dry(n) { return !!(n.watch || n.task === 'fight_player' || (this.g.sys.isFoe && !this.g.sys.isProp(n) && this.g.sys.isFoe(n))); }
@@ -104,7 +106,7 @@ export class Ways {
   // ------------------------------------------------------------------ one step.  true: moved (or he waits) here
   walk(n, goal, dt, speed, stopAt = 0) {
     const g = this.g, sys = g.sys, prop = sys.isProp(n); if (!this.on || !(dt > 0) || (prop && AFLOAT.test(`${n.localId || ''} ${n.id || ''} ${n.model || ''}`))) return false;
-    const c = this.turn(n, n.pos, goal, dt), w = n.way; if (!c) { n.speed = 0; if (!w.at) this.headway(n, dt, w.none || w.asked ? 0 : speed, goal); return true; }
+    const c = this.turn(n, n.pos, goal, dt), w = n.way; if (!c) { n.speed = 0; if (w.asked && !w.none && !prop && !w.swim) this.lean(n, goal, dt, speed); if (!w.at) this.headway(n, dt, w.none || w.asked ? 0 : speed, goal); return true; }
     let dx = c.x - n.pos.x, dz = c.z - n.pos.z, len = Math.hypot(dx, dz); const go = len - (c === goal ? stopAt : 0); if (go <= 1e-3) return true;
     let s = Math.min(go, speed * dt); if (!(s > 0)) return true; dx /= len; dz /= len;
     if (w.aside > 0) { w.aside -= dt; dx = w.ax; dz = w.az; s = speed * dt; }
@@ -119,6 +121,13 @@ export class Ways {
       if (px !== x || pz !== z) this.put(n, new THREE.Vector3(px, y, pz), swims, speed, dx, dz); else n.speed = 0;
     }
     w.px = n.pos.x; w.pz = n.pos.z; this.headway(n, dt, speed, goal); return true;
+  }
+  // his way is still being looked for (a slow phone: seconds): he turns to where he will go and walks on that way while it
+  // is open.  (He stood and stared at the player beside him: Kanaka, who is followed unseen, had seen him in 1.5 s)
+  lean(n, goal, dt, speed) {
+    const g = this.g, dx = goal.x - n.pos.x, dz = goal.z - n.pos.z, l = Math.hypot(dx, dz); if (l < 1) return; const x = n.pos.x, y = n.pos.y, z = n.pos.z, at = (m) => new THREE.Vector3(x + dx / l * m, y, z + dz / l * m);
+    if (speed * dt < 1 && this.clear(n.pos, at(1.2), 0.3)) { g.moveToward(n, at(speed * dt), dt, speed); if (this.bars({ x, y, z }, n.pos)) n.pos.set(x, y, z); n.way.px = n.pos.x; n.way.pz = n.pos.z; }
+    n.speed = Math.max(n.speed || 0, 0.06); n.walkDir = new THREE.Vector3(dx / l, 0, dz / l);
   }
   put(n, to, swims, speed, dx, dz) { const g = this.g, sys = g.sys, at = g.onGround(to); sys.moveThing(n, (swims || n.escort) && !sys.isProp(n) && sys.afloat ? sys.afloat(at) : at); n.speed = speed; n.walkDir = new THREE.Vector3(dx, 0, dz); }
   inWater(p) { const k = this.km(p); if (p.y < DEEP_Y) return true; return this.walls.wet(k.x, k.y); }
@@ -137,6 +146,16 @@ export class Ways {
     const w = n.way; if (this.seen(n.pos)) return false; let at = { x: n.pos.x, y: n.pos.y, z: n.pos.z }, left = 5; const pts = w.straight ? [goal] : w.path || []; if (!pts.length || w.none) return false;
     for (const p of pts) { const d = d2(at, p), s = Math.min(left, d), q = { x: at.x + (p.x - at.x) * (d ? s / d : 0), y: at.y, z: at.z + (p.z - at.z) * (d ? s / d : 0) }; if (!this.clear(at, q, 0.1, w.swim)) break; at = q; left -= s; if (left <= 0.01) break; }
     if (d2(at, n.pos) < 1 || this.seen(at)) return false; this.put(n, new THREE.Vector3(at.x, at.y, at.z), !!w.swim, 0, 0, 1); n.way = null; this.counts.moved++; return true;
+  }
+
+  // the first free spot 3 to 25 m on along his own way (headway.js sets one who is stuck there), or null
+  past(n, goal, stopAt, free) {
+    const w = n.way; if (!w || w.none) return null; const pts = w.straight ? [goal] : w.path || []; let at = { x: n.pos.x, y: n.pos.y, z: n.pos.z }, gone = 0;
+    for (const p of pts) for (;;) {
+      const d = d2(at, p) - (p === goal ? Math.max(stopAt || 0, 0.9) : 0); if (d < 0.05) break; const l = d2(at, p), s = Math.min(1, d), q = { x: at.x + (p.x - at.x) * s / l, y: at.y, z: at.z + (p.z - at.z) * s / l };
+      if (!this.clear(at, q, 0.1, w.swim)) return null; at = q; gone += s; const v = new THREE.Vector3(q.x, q.y, q.z); if (gone >= 3 && free(v)) return v; if (gone > 25) return null;
+    }
+    return null;
   }
 
   // ------------------------------------------------------------------ one who goes with the player and is far behind

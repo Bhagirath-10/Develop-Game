@@ -662,7 +662,7 @@ export class Autopilot {
     if (!r) { this.why = `${o.def.id}: no race running`; return; }
     const mark = r.route[r.next]; if (!mark) { this.why = `${o.def.id}: finished, waiting`; return; }
     const p = g.onGround(g.kmToF0(mark.km));
-    this.travel(p, SPEED.chariot, dt, 6, `${o.def.id} mark ${r.next + 1}/${r.route.length}`);
+    this.travel(p, SPEED.chariot, dt, 11, `${o.def.id} mark ${r.next + 1}/${r.route.length}`);
   }
   // done_when helpers: move away for distance_greater, closer for distance_less
   helpCondition(c, o, dt) {

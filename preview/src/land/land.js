@@ -16,6 +16,8 @@ import { LandRoads } from './roads.js';
 import { LandExplore } from './explore.js';
 import { LandCover } from './cover.js';
 import { setMapLand, mapLand } from '../ui/mapland.js';
+import { buildBvh, positions } from '../render/bvh.js';
+import { nextFrame, span } from '../render/perf.js';
 
 const CSS = `
 .land-ride{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(14,10,6,0.0);pointer-events:none;transition:background .35s}
@@ -102,6 +104,7 @@ export class Land {
     const km = this.world.toWorldKm(focus);
     this.terrain.update(km, cam.position, viewDist);
     this.flora.update(focus);
+    if (cam && !this.o.state.fast) this.flora.hideNear(this.o.state.pos, cam.position);
     this.cover.update(this.o.state.pos);
     this.townT -= dt; if (this.townT <= 0) { this.townT = 0.25; this.towns.update(km); }
     this.roads.update(km);
@@ -116,7 +119,7 @@ export class Land {
     const list = [];
     for (const [id, e] of this.world.tiles) {
       if (had.has(id)) { had.delete(id); continue; }
-      this.clearTile(e);
+      this.clearing = Promise.all([this.clearing, this.clearTile(e)]).catch((x) => console.warn('land clear', x));
       const edges = this.edgesOf(e); if (!edges) continue;
       this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, null);
       list.push({ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: null });
@@ -136,7 +139,9 @@ export class Land {
   // A built tile's houses, yards and trees taken off the ground a story place needs open (regions.json POIs with
   // clear_radius_m: the arena of the display of arms, the Indra pole ground), when the tile was built before that
   // was asked of the tile builder (pipeline/tile_build.py keeps such ground free when a tile is built again).
-  clearTile(e) {
+  // The work is done in pieces between frames (a town tile took 1 s in one frame), the collider's search tree in the
+  // worker; what stands there is out of the picture and out of the way a moment after the tile is in.
+  async clearTile(e) {
     const t = e.tile, near = (x, y) => x > t.x - 0.1 && x < t.x + 1.1 && y > t.y - 0.1 && y < t.y + 1.1;
     const circles = [...this.spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...this.spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]
       .filter(([x, y]) => near(x, y)).map(([x, y, r]) => [(x - t.x) * 1000, (y - t.y) * 1000, r]);
@@ -148,24 +153,44 @@ export class Land {
     if (e.dressed && e.dressed.root) e.dressed.root.traverse((o) => skip.add(o));
     if (e.trees) e.trees.traverse((o) => skip.add(o));
     let dropped = 0;
+    // its trees there: moved far off (not drawn, not in the way)
+    for (const tr of (e.place && e.place.trees) || []) if (inside(tr.pos[0], tr.pos[1])) { tr.pos = [-99999, -99999]; dropped++; }
+    this.world.nearAt = null;
+    const list = [];
     e.group.traverse((o) => {
       if (!o.isMesh || skip.has(o) || o.userData.isGround || (o.parent && o.parent.name === 'ground_layers')) return;
       if (o.name !== 'collider' && KEEP.test((o.material && o.material.name) || '')) return;
-      const g = o.geometry, pos = g.attributes.position; if (!pos) return;
-      m.multiplyMatrices(inv, o.matrixWorld); const el = m.elements;
-      const n = g.index ? g.index.count : pos.count, ia = g.index ? g.index.array : null, keep = [];
-      for (let k = 0; k < n; k += 3) {
-        let sx = 0, sz = 0;
-        for (let q = 0; q < 3; q++) { const i = ia ? ia[k + q] : k + q, x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); sx += el[0] * x + el[4] * y + el[8] * z + el[12]; sz += el[2] * x + el[6] * y + el[10] * z + el[14]; }
-        if (inside(sx / 3, -sz / 3)) { dropped++; continue; }
-        keep.push(ia ? ia[k] : k, ia ? ia[k + 1] : k + 1, ia ? ia[k + 2] : k + 2);
-      }
-      if (keep.length === n) return;
-      g.setIndex(new THREE.BufferAttribute(pos.count > 65535 ? new Uint32Array(keep) : new Uint16Array(keep), 1));
-      if (o.name === 'collider' && g.boundsTree) { g.disposeBoundsTree(); g.computeBoundsTree(); }
+      if (o.geometry.attributes.position) list.push(o);
     });
-    // its trees there: moved far off (not drawn, not in the way)
-    for (const tr of (e.place && e.place.trees) || []) if (inside(tr.pos[0], tr.pos[1])) { tr.pos = [-99999, -99999]; dropped++; }
+    let t0 = performance.now(), xz = null, from = null;
+    const brk = async () => { if (performance.now() - t0 < 6) return; span('land_clear', performance.now() - t0); await nextFrame(); t0 = performance.now(); };
+    for (const o of list.sort((a, b) => (a.geometry.attributes.position === b.geometry.attributes.position ? 0 : a.geometry.attributes.position.count - b.geometry.attributes.position.count))) {
+      const g = o.geometry, pos = g.attributes.position; m.multiplyMatrices(inv, o.matrixWorld);
+      const el = m.elements, key = pos.uuid || pos;
+      if (from !== key || o.name === 'collider') {                 // the pieces of one mesh share its corners
+        const p = positions(g); xz = new Float32Array(pos.count * 2); from = key;
+        for (let i = 0, j = 0; i < p.length; i += 3, j += 2) { xz[j] = el[0] * p[i] + el[4] * p[i + 1] + el[8] * p[i + 2] + el[12]; xz[j + 1] = -(el[2] * p[i] + el[6] * p[i + 1] + el[10] * p[i + 2] + el[14]); }
+        await brk();
+      }
+      const n = g.index ? g.index.count : pos.count, ia = g.index ? g.index.array : null;
+      // a drawn mesh: its triangles there are folded to a point, in place (the lists of its pieces stay as they are);
+      // the collider: without them, or a ray through the point would hit
+      const inPlace = o.name !== 'collider' && ia, keep = inPlace ? null : new Uint32Array(n); let kn = 0, cutN = 0;
+      for (let k = 0; k < n; k += 3) {
+        const a = ia ? ia[k] : k, b = ia ? ia[k + 1] : k + 1, c = ia ? ia[k + 2] : k + 2;
+        if (inside((xz[a * 2] + xz[b * 2] + xz[c * 2]) / 3, (xz[a * 2 + 1] + xz[b * 2 + 1] + xz[c * 2 + 1]) / 3)) { cutN++; if (inPlace) ia[k + 1] = ia[k + 2] = a; continue; }
+        if (keep) { keep[kn++] = a; keep[kn++] = b; keep[kn++] = c; }
+      }
+      dropped += cutN; if (inPlace && cutN) g.index.needsUpdate = true;
+      await brk();
+      if (inPlace || !cutN) continue;
+      const cut = keep.slice(0, kn), index = new THREE.BufferAttribute(pos.count > 65535 ? cut : new Uint16Array(cut), 1);
+      if (o.name !== 'collider' || !g.boundsTree) { g.setIndex(index); continue; }
+      // the collider: a new shape with its own tree; the old one holds until that is ready
+      const ng = new THREE.BufferGeometry(); ng.setAttribute('position', pos); ng.setIndex(index);
+      await buildBvh(ng); o.geometry = ng; t0 = performance.now();
+    }
+    span('land_clear', performance.now() - t0);
     this.world.nearAt = null;
     this.cleared = (this.cleared || 0) + dropped;
     return dropped;

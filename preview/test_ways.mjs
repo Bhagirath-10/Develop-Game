@@ -49,11 +49,12 @@ const setHero = (g, k, yaw) => { g.state.pos.copy(g.onGround(g.kmToF0(k))); if (
 
 const places = spec.settlements.filter((s) => !isBuilt(s.x, s.y) && s.kind !== 'war_camp' && towns.lay(s).solids.length && (!process.env.WAYS_TOWN || s.id === process.env.WAYS_TOWN));
 const open = (s) => { towns.places.clear(); for (const q of spec.settlements) if (!isBuilt(q.x, q.y) && Math.hypot(q.x - s.x, q.y - s.y) < 2 + q.size) towns.places.set(q.id, { s: q, lay: towns.lay(q) }); };
+const RACES = process.env.WAYS_ONLY === 'races';          // (only part 6, for work on it)
 let failed = 0; const check = (w, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${w} ${JSON.stringify(d)}`); };
 const free = (x, y) => fn.height(x, y) > 0.3 && !new Ways(game()).walls.at(x, y, 0.8);
 
 // ---------------------------------------------------------------- 1. led to every place of the missions, from outside
-{
+if (!RACES) {
   let n = 0, came = 0; const lost = [], t0 = performance.now(), slow = [];
   for (const s of places) {
     const L = towns.lay(s), spots = spec.spots.filter(([x, y, , id]) => id && !isBuilt(x, y) && Math.max(Math.abs(x - s.x), Math.abs(y - s.y)) * 1000 < L.R + 20); if (!spots.length) continue; open(s); const g = game(); setHero(g, { x: s.x + 3, y: s.y + 3 }, 0); const all = [];
@@ -64,7 +65,7 @@ const free = (x, y) => fn.height(x, y) > 0.3 && !new Ways(game()).walls.at(x, y,
   check(`the led: ${n} people to the places in and at the towns arrive`, n > 60 && came === n, { came, lost: lost.slice(0, 12), more: Math.max(0, lost.length - 12), took_s: Math.round((performance.now() - t0) / 1000) });
 }
 // ---------------------------------------------------------------- 2. a companion: the player goes through the town and out again
-{
+if (!RACES) {
   let n = 0, far = 0, seenJump = 0; const bad = [];
   for (const s of places.filter((q) => q.walled || q.size > 0.12).slice(0, 14)) {
     open(s); const L = towns.lay(s), g = game(), W = g.sys.ways, R = L.R / 1000; let a = null, b = null; for (let k = 0; k < 24 && (!a || !b); k++) { const u = k * 0.785 + 0.3, p = { x: s.x + Math.sin(u) * (R + 0.02), y: s.y + Math.cos(u) * (R + 0.02) }; if (!free(p.x, p.y)) continue; if (!a) a = p; else if (Math.hypot(p.x - a.x, p.y - a.y) > R) b = p; } if (!a || !b) continue;
@@ -79,7 +80,7 @@ const free = (x, y) => fn.height(x, y) > 0.3 && !new Ways(game()).walls.at(x, y,
   check(`companions: ${n} go with the player through the towns and are by him at the end`, n >= 10 && !far && !bad.length, { bad: bad.slice(0, 8) }); check('nobody is moved before the player\'s eyes', seenJump === 0, { seenJump });
 }
 // ---------------------------------------------------------------- 3. across a wall: the companion comes round, the foe too or not at all
-{
+if (!RACES) {
   let n = 0, came = 0, foes = 0; const bad = [];
   for (const s of places.filter((q) => q.walled).slice(0, 12)) {
     open(s); const S = s.wallS * 1000; for (const [ux, uy] of [[1, 0.35], [-0.4, 1], [0.3, -1]]) {
@@ -91,7 +92,7 @@ const free = (x, y) => fn.height(x, y) > 0.3 && !new Ways(game()).walls.at(x, y,
   check(`across the town wall: ${n} companions come round`, n >= 4 && came === n && !bad.length, { came, foes, bad: bad.slice(0, 8) });
 }
 // ---------------------------------------------------------------- 4. one who runs from the player in a street; the watch at a river
-{
+if (!RACES) {
   let n = 0; for (const s of places.filter((q) => q.walled).slice(0, 8)) { open(s); const g = game(), W = g.sys.ways; for (let k = 0; k < 4; k++) { const p = W.walls.free({ x: s.x + Math.sin(k * 1.6) * 0.05, y: s.y + Math.cos(k * 1.6) * 0.05 }); if (!p) continue; g.npcs.clear(); setHero(g, { x: p.x, y: p.y + 0.004 }, 0); person(g, p, { task: 'flee' }); n++; for (let t = 0; t < 40; t += DT) { step(g, g.heroF0(), 'one who flees'); } } }
   // the watch on one bank, the player on the other; and a friend, who may swim it as the player does
   let m = 0, over = 0; for (const v of spec.rivers) for (let i = 1; i < v.pts.length - 1 && m < 24; i += 4) {
@@ -103,11 +104,26 @@ const free = (x, y) => fn.height(x, y) > 0.3 && !new Ways(game()).walls.at(x, y,
   check(`rivers: ${m} times the watch stands on the other bank; a friend comes over (by the ford or swimming), at worst in 1.8 times the straight walk`, m > 8 && over === m, { m, over });
   check(`${n} who flee were watched`, n > 8, { n });
 }
-// ---------------------------------------------------------------- 6. the rivals of the races on the land: the whole car, 4 m by 1.6 m
+// ---------------------------------------------------------------- 5b. a long way in pieces; a goal in a house's wall; one who is stuck is set on along his way only (headway.js)
+if (!OFF && !RACES) {
+  const g = game(), W = g.sys.ways, P = W.planner.plan.bind(W.planner); const run = (n, goal, secs, ok) => { for (let t = 0; t < secs; t += DT) { W.tick(DT); g.sys.step(n, goal, DT, 6, 0); if (ok()) return t; } return null; };
+  // the finder answers in pieces of 15 m: he must ask on and arrive
+  const s = places.find((q) => q.walled); open(s); const a = W.walls.free({ x: s.x, y: s.y }), R1 = (towns.lay(s).R + 60) / 1000, tries = Array.from({ length: 12 }, (_, i) => W.walls.free({ x: s.x + Math.sin(i * 0.5236) * R1, y: s.y + Math.cos(i * 0.5236) * R1 })).filter(Boolean).map((o) => ({ o, w: W.planNow(a, o, false) })).filter((q) => q.w.ok && !q.w.more).sort((p, q) => q.w.path.length - p.w.path.length), out = tries[0].o;
+  const whole = tries[0].w; let pieces = 0; W.planner.plan = function* (f, t) { const r = yield* P(f, t, { swim: false }); if (!r.ok) return r; let m = 0, k = 1; for (; k < r.path.length - 1; k++) { m += Math.hypot(r.path[k].x - r.path[k - 1].x, r.path[k].y - r.path[k - 1].y) * 1000; if (m > 15) break; } if (k >= r.path.length - 1) return r; pieces++; return { ...r, path: r.path.slice(0, k + 1), end: r.path[k], more: true }; };
+  setHero(g, { x: s.x + 5, y: s.y + 5 }, 0); const n = person(g, a, { task: 'walk_to' }), to = g.onGround(g.kmToF0(out)); const t = whole.ok ? run(n, to, 400, () => n.pos.distanceTo(to) < 1.5) : null;
+  check('a long way found in pieces is walked to its end', whole.ok && pieces > 2 && t !== null, { ok: whole.ok, pieces, t, left: Math.round(n.pos.distanceTo(to)) }); W.planner.plan = P;
+  // the middle of a house as goal: he stops at the house and that counts as there
+  const h = towns.lay(s).solids.map((q) => ({ ...q, d: Math.hypot(q.x, q.y) })).filter((q) => !q.ring && q.hw > 2.5 && q.hd > 2.5 && q.hw < 12).sort((p, q) => p.d - q.d)[0], goal = h && [[1, 1], [1, -1]].map(([u, v]) => ({ x: s.x + u * h.x / 1000, y: s.y + v * h.y / 1000 })).find((k) => W.walls.at(k.x, k.y, 0)), G = goal && g.onGround(g.kmToF0(goal));
+  const m = person(g, a, { task: 'walk_to' }), u = G ? run(m, G, 300, () => W.atEnd(m, G)) : null; check('a goal inside a house: he comes to its side and that is there', u !== null && m.pos.distanceTo(G) < 14, { house: !!h, goal, left: G && Math.round(m.pos.distanceTo(G)), way: m.way && { at: m.way.at, short: m.way.short, none: m.way.none, more: m.way.more } });
+  // stuck behind the town's wall: the spot he is set on lies on his way, never across the wall
+  let set = 0, over = 0; for (const f of [0, 1]) { const b = person(g, a, { task: 'follow_player' }); for (let t2 = 0; t2 < 3; t2 += DT) { W.tick(DT); W.turn(b, b.pos, to, DT); } const v = W.past(b, to, 0, () => true); if (v) { set++; let at = b.pos.clone(), okc = false; for (const q of [b.way.straight ? to : null, ...(b.way.path || [])].filter(Boolean)) { if (W.clear(at, v, 0.05)) { okc = true; break; } at = V(q.x, 0, q.z); } if (!okc) over++; } b.way.none = true; if (W.past(b, to, 0, () => true)) over++; }
+  check('one who is stuck is set on along his way; without a way he stays', set === 2 && over === 0, { set, over });
+}
+// ---------------------------------------------------------------- 6. the rivals of the races on the land: the whole car, 5.5 m by 1.6 m
 if (!OFF) {
-  const at = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0], y: q[1] }])), dirM = path.join(HERE, '../game/missions'); let races = 0, stands = 0; const inWall = {}, inCar = {}; const t0 = performance.now(); let looks2 = 0;
-  const box = (p, yaw) => { const out = []; for (let l = -2; l <= 2; l += 0.5) for (const w of [-0.8, 0, 0.8]) out.push([p.x + Math.sin(yaw) * l + Math.cos(yaw) * w, p.z + Math.cos(yaw) * l - Math.sin(yaw) * w]); return out; };
-  const within = (q, p, yaw) => { const dx = q[0] - p.x, dz = q[1] - p.z; return Math.abs(dx * Math.sin(yaw) + dz * Math.cos(yaw)) < 2 && Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)) < 0.8; };
+  const at = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0], y: q[1] }])), dirM = path.join(HERE, '../game/missions'); let races = 0, stands = 0; const inWall = {}, inCar = {}, thru = {}; const t0 = performance.now(); let looks2 = 0;
+  const box = (p, yaw) => { const out = []; for (let l = -1.5; l <= 4; l += 0.5) for (const w of [-0.8, 0, 0.8]) out.push([p.x + Math.sin(yaw) * l + Math.cos(yaw) * w, p.z + Math.cos(yaw) * l - Math.sin(yaw) * w]); return out; };
+  const within = (q, p, yaw) => { const dx = q[0] - p.x, dz = q[1] - p.z; return Math.abs(dx * Math.sin(yaw) + dz * Math.cos(yaw) - 1.25) < 2.75 && Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)) < 0.8; };
   for (const f of fs.readdirSync(dirM).filter((q) => q.endsWith('.json'))) {
     const d = JSON.parse(fs.readFileSync(path.join(dirM, f)));
     for (const st of d.stages) for (const o of st.objectives) {
@@ -116,16 +132,16 @@ if (!OFF) {
       const g = game(); for (const q of [from, ...marks]) for (const s of spec.settlements) if (!isBuilt(s.x, s.y) && Math.hypot(s.x - q.x, s.y - q.y) < 3) towns.places.set(s.id, { s, lay: towns.lay(s) }); setHero(g, from, 0.7);
       const pth = g.sys.ways.course(from, marks), r = { start: from, path: pth }; let len = 0, prev = from; for (const k of pth) { len += Math.hypot(k.km.x - prev.x, k.km.y - prev.y) * 1000; prev = k.km; } const L = new Lanes(g, (m) => g.kmToF0(MissionWorld.prototype.along.call(null, r, m)), len, cornersOf(from, pth), !!P.on_foot), rv = [0, 1, 2, 3, 4].map(() => ({}));
       if (P.on_foot) continue; const hero = { x: g.heroF0().x, z: g.heroF0().z, yaw: 0.7 };
-      for (let t = 0; t < len / 6.75 * 1.2; t += 0.1) { L.t = t; if (t > 2) { const m = Math.min(len - 0.5, (t - 2) * 7), u = g.kmToF0(MissionWorld.prototype.along.call(null, r, m)), w = g.kmToF0(MissionWorld.prototype.along.call(null, r, m + 0.4)); hero.x = u.x; hero.z = u.z; if (Math.hypot(w.x - u.x, w.z - u.z) > 0.1) hero.yaw = Math.atan2(w.x - u.x, w.z - u.z); } const others = [hero];          // (the player stands across the road for 2 s, then drives down its middle; whom he drives into then is his own car's test)
+      let hm = 0, hv = 0, home = null; for (let t = 0; t < len / 6.75 * 1.2; t += 0.1) { L.t = t; if (t > 2 && hm < len) { const F0 = L.at(hm), yaw = Math.atan2(F0.x, F0.z); hv = Math.min(7.5, hv + 0.3); hero.yaw = yaw; const pace = L.stops(hero, yaw, hv * 0.1); if (pace === null) hm += hv * 0.1; else hv = Math.min(hv, pace); const F1 = L.at(hm); hero.x = F1.p.x; hero.z = F1.p.z; if (hm >= len) home = t; } const others = [hero];          // (the player stands across the road for 2 s, then drives down its middle, held behind a rival as mount.js holds him)
          for (const [i, v] of rv.entries()) { const q = L.drive(v, Math.min(len, t * 6.75 / (1 + 0.04 * i)), laneOf(i), hero, 0.1); v.at = { x: q.pos.x, z: q.pos.z, yaw: q.yaw }; others.push(v.at);
-        if (Math.round(t * 10) % 3) continue; stands++; const B = box(q.pos, q.yaw); for (const b of B) { const s = solidAt(g.f0ToKm(V(b[0], 0, b[1]))); if (s) { (inWall[d.id] = inWall[d.id] || new Set()).add(Math.round(v.m)); break; } } for (const e of others.slice(t > 2 ? 1 : 0, -1)) if (B.some((b) => within(b, e, e.yaw))) { (inCar[d.id] = inCar[d.id] || new Set()).add(`${others.indexOf(e) ? 'rival' : 'hero'} at ${Math.round(t)} s, ${Math.round(v.m)} m of ${Math.round(len)}`); } } }
-      looks2 += L.looks;
+        if (Math.round(t * 10) % 3) continue; stands++; const B = box(q.pos, q.yaw); for (const b of B) { const s = solidAt(g.f0ToKm(V(b[0], 0, b[1]))); if (s) { (inWall[d.id] = inWall[d.id] || new Set()).add(Math.round(v.m)); break; } } for (const e of others.slice(0, -1)) if (B.some((b) => within(b, e, e.yaw))) { if (e === hero && v.thru > 0) { thru[d.id] = (thru[d.id] || 0) + 0.3; continue; } (inCar[d.id] = inCar[d.id] || new Set()).add(`${others.indexOf(e) ? 'rival' : 'hero'} at ${Math.round(t)} s, ${Math.round(v.m)} m of ${Math.round(len)}`); } } }
+      looks2 += L.looks; if (home === null) (inCar[d.id] = inCar[d.id] || new Set()).add('the player is held and never home'); console.log(`  ${d.id}: ${Math.round(len)} m, the player home after ${home && Math.round(home)} s (alone ${Math.round(len / 7.5 + 3)} s), the rivals stand at ${rv.map((v) => Math.round(v.m)).join()}`);
     }
   }
   const show = (w) => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, { times: v.size, first: [...v].slice(0, 4) }]));
   check(`races: the rivals of ${races} races on the land, ${stands} stands of a whole car: never in a wall`, races > 2 && !Object.keys(inWall).length, show(inWall));
-  check('races: never in the player\'s chariot or in each other\'s', !Object.keys(inCar).length, show(inCar)); console.log('  walls asked', looks2, 'in', Math.round(performance.now() - t0), 'ms');
+  check('races: never in the player\'s chariot or in each other\'s', !Object.keys(inCar).length, show(inCar)); check('races: a jam nose to nose with the player at the post ends within 3 s of touching', Object.values(thru).every((s) => s <= 3), thru); console.log('  walls asked', looks2, 'in', Math.round(performance.now() - t0), 'ms');
 }
-check(`nobody went into a wall, a house or (foes) deep water: ${looks} looks`, faults.size === 0 && looks > 1e5, Object.fromEntries([...faults].map(([k, v]) => [k, { times: v.length, first: v.slice(0, 4) }])));
-if (!OFF) check('cheap: a step of one of them, and the planning a step', ms / people < 0.15 && plan / steps < 1.5 && worstPlan < 150, { a_person_us: Math.round(ms / people * 1000), planning_us_a_step: Math.round(plan / steps * 1000), worst_step_ms: Math.round(worst), worst_planning_ms: Math.round(worstPlan), steps });
+if (!RACES) check(`nobody went into a wall, a house or (foes) deep water: ${looks} looks`, faults.size === 0 && looks > 1e5, Object.fromEntries([...faults].map(([k, v]) => [k, { times: v.length, first: v.slice(0, 4) }])));
+if (!OFF && !RACES) check('cheap: a step of one of them, and the planning a step', ms / people < 0.15 && plan / steps < 1.5 && worstPlan < 150, { a_person_us: Math.round(ms / people * 1000), planning_us_a_step: Math.round(plan / steps * 1000), worst_step_ms: Math.round(worst), worst_planning_ms: Math.round(worstPlan), steps });
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

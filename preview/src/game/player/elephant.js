@@ -18,6 +18,7 @@ import { inPicture } from '../comings.js';
 import { registerBlipKind } from '../../ui/radar_kinds.js';
 import { ICON } from '../../ui/controls.js';
 import { MOVES } from './body.js';
+import { saddleOf, sitOn, layAhead } from './riding.js';
 import { solidAt as tileSolid } from './mountcollide.js';
 import { WATER_Y } from './moves.js';
 import { BODY, SWEEP, TRUMPET, Elephant, impact, inBody, placeSteps } from './elephant_rules.js';
@@ -234,14 +235,13 @@ export class Elephants {
     return false;
   }
   climbing(dt) {
-    const C = this.climb; C.t += dt; this.E.lastSide = C.s;
+    const C = this.climb; C.t += dt; this.E.lastSide = C.s; if (C.up) layAhead(this.h.hero.rig, this.saddle(), MOVES.mahout.legs);       // his clothes for the neck, a little on each frame
     if (C.t < C.dur) return; const up = C.up; this.climb = null; if (up) this.mounted(); else this.leave(C.to);
   }
   // the hero's feet on the way up: beside the shoulder, on the raised foreleg, hanging at the ear, astride.  ground: only
   // where he is on the ground plan (for the camera and state.pos)
   climbPos(out, ground = false) {
-    const C = this.climb, x = this.E.x, k = clamp(C.t / C.dur, 0, 1), hip = this.h.hero.rig.height * 0.53;
-    const S = this.E.B.seatPos(V()); S.y -= hip;
+    const C = this.climb, x = this.E.x, k = clamp(C.t / C.dur, 0, 1), S = sitOn(V(), this.saddle(), this.h.hero.rig);
     const seq = C.up ? [[0, C.from], [0.3, this.step(V(), C.s, 0.95, 1.05)], [0.5, this.step(V(), C.s, 1.05, 0.72).add(V(0, 0.62, 0))], [0.8, this.step(V(), C.s, 0.95, 0.5).add(V(0, S.y - x.pos.y - 0.28, 0))], [1, S]]
       : [[0, S], [0.3, this.step(V(), C.s, 0.9, 0.62).add(V(0, S.y - x.pos.y - 0.25, 0))], [0.8, this.step(V(), C.s, 0.8, 1.15).add(V(0, 0.12, 0))], [1, C.to]];
     let i = 0; while (i < seq.length - 2 && k > seq[i + 1][0]) i++;
@@ -249,16 +249,17 @@ export class Elephants {
     if (ground) { const g = this.h.world.heightAt(out, false); out.y = g ?? x.pos.y; }
     return out;
   }
+  // astride the neck, just behind the ears (riding.js: his own hips on the skin, his long clothes over it)
+  saddle() { return saddleOf(this.E.B.o, { bone: 'seat_mahout' }); }
   // where the hero's body goes (mount.seat)
   seat() {
-    const x = this.E.x, C = this.climb;
+    const x = this.E.x, C = this.climb, saddle = this.saddle();
     if (C) {
       const k = C.t / C.dur, inward = x.yaw - C.s * Math.PI / 2, blend = C.up ? clamp((k - 0.78) / 0.2, 0, 1) : clamp(1 - k / 0.25, 0, 1);
       let y = C.up && k < 0.15 ? C.yaw + Math.atan2(Math.sin(inward - C.yaw), Math.cos(inward - C.yaw)) * (k / 0.15) : inward; y += Math.atan2(Math.sin(x.yaw - y), Math.cos(x.yaw - y)) * ease(blend);
-      return { pos: this.climbPos(V()), yaw: y, pose: blend > 0.6 ? 'mahout' : C.up ? (k < 0.18 ? 'mahout_walk' : 'mahout_climb') : k > 0.92 ? 'mahout_walk' : 'mahout_down' };
+      return { pos: this.climbPos(V()), yaw: y, saddle: blend > 0.6 ? saddle : null, pose: blend > 0.6 ? 'mahout' : C.up ? (k < 0.18 ? 'mahout_walk' : 'mahout_climb') : k > 0.92 ? 'mahout_walk' : 'mahout_down' };
     }
-    const p = this.E.B.seatPos(V()); p.y -= this.h.hero.rig.height * 0.53 - 0.02;
-    return { pos: p, yaw: x.yaw + this.E.B.lead * 0.35, pose: this.calmT > 0 ? 'mahout_calm' : 'mahout' };
+    return { pos: sitOn(V(), saddle, this.h.hero.rig, x.speed || 0), saddle, yaw: x.yaw + this.E.B.lead * 0.35, pose: this.calmT > 0 ? 'mahout_calm' : 'mahout' };
   }
   camera(dt) {
     const s = this.h.state; const c = this.climb, want = this.on ? (c ? (c.up ? ease(c.t / c.dur) : 1 - ease(c.t / c.dur)) : 1) : 0;
