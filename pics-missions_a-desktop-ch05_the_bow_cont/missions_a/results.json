@@ -1,0 +1,30 @@
+[
+ {
+  "name": "ch05_the_bow_contest: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: reaches its new stages the_stampede",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: reaches its new stages ashus_grooms",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]
