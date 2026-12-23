@@ -24,6 +24,7 @@ import { actorsNear } from './actors.js';
 import { WATER_Y } from './moves.js';
 import { WatchEyes } from './heat_eyes.js';
 import { Witnesses } from './heat_witness.js';
+import { wallBetween } from './sight.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
@@ -306,7 +307,7 @@ export class Heat {
       if (d > 1.6) g.sys.step(n, hero, dt, run, 1.6);
       this.look(n, hero);
       n.hitT = (n.hitT ?? 1.2) - dt;
-      if (d <= 1.9 && n.hitT <= 0) {
+      if (d <= 1.9 && n.hitT <= 0 && !wallBetween(g.c.wallAhead, g.sceneOf(n.pos), g.state.pos)) {      // no blow through a wall (doc 21 C3)
         const b = HEAT.blow(L); n.hitT = b.every;
         this.blowBy = n; try { g.sys.hurtHero(b.dmg); } finally { this.blowBy = null; }
       }
@@ -330,7 +331,7 @@ export class Heat {
   // within 12 m with a clear line (crouched there: only within 8 m), or close enough to touch
   sees(n, d) {
     const g = this.g; const h = this.hero();
-    if (d < 2.5) return true;
+    if (d < 2.5) return !wallBetween(g.c.wallAhead, g.sceneOf(n.pos), g.state.pos) && g.lineOfSight(g.headOf(n), _c.copy(g.state.pos).add({ x: 0, y: 1.0, z: 0 }));    // close, but not through a wall (doc 21 C5)
     if (d > HEAT.seeM) return false;
     const low = !!(h && (h.moves.crouch || h.moves.swim));
     if (d < HEAT.nearM && (!low || d < 8)) {
@@ -403,6 +404,8 @@ export class Heat {
     if (h && (h.mount.riding || h.mount.driving)) return false;
     // by his own horse or chariot the context button gets on it (a flight from the watch, GTA style); a step away, it yields
     if (h && (h.mount.horseNear(3) || h.mount.chariotNear())) return false;
+    // so with a horse or a cart that is not his, when the button says "Take" (rides.js)
+    if (h && h.rides && h.rides.contextAction()) return false;
     return !!this.nearestGuard(4);
   }
   offerYield() {
