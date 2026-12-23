@@ -36,6 +36,9 @@
 
   "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "any": { "key": "m.ch07_the_road_to_girivraja.tip.any", "en": "Keep low and wide of the scouts.", "hi": "झुककर, गुप्तचरों से दूर चलो।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "door_guard",
@@ -66,7 +69,7 @@
         { "do": "spawn_prop", "id": "obj_horses", "model": "riding_horse_x2", "location": "loc_ip_ghat" }
       ],
       "objectives": [
-        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.shona", "en": "Meet the man from Magadha at the Yamuna steps.", "hi": "यमुना घाट पर मगध के आदमी से मिलो।" }, "target": "npc_o_shona", "location": "loc_ip_ghat", "radius_m": 3 },
+        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.shona", "en": "Meet the man from Magadha at the Yamuna steps.", "hi": "यमुना घाट पर मगध के आदमी से मिलो।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_shona", "location": "loc_ip_ghat", "radius_m": 3 },
         { "id": "hear_shona", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.hear", "en": "Hear Shona.", "hi": "शोण की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_shona" } }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_shona" } ],
@@ -81,7 +84,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.ride", "en": "No stirrups, no saddle: a long gallop tires you and the horse. Trot on the long straights.", "hi": "न रकाब, न काठी: लंबी सरपट सवारी तुम्हें और घोड़े दोनों को थकाती है। लंबे सीधे रास्ते पर दुलकी चलो।" } }
       ],
       "objectives": [
-        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride with Shona down the road to Kampilya and on to the east road village.", "hi": "शोण के साथ कांपिल्य की राह और आगे पूर्वी राह के गाँव तक घोड़ा दौड़ाओ।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3 } }
+        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride east with Shona.", "hi": "शोण के साथ पूर्व की ओर चलो।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3, "cut_to_m": 300 } }
       ],
       "fail": [
         { "id": "left_shona", "when": { "type": "distance_greater", "location": "loc_east_grama", "meters": 12000 }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.lost", "en": "You lost Shona on the road.", "hi": "तुमने शोण को रास्ते में खो दिया।" }, "warn_first": { "key": "m.ch07_the_road_to_girivraja.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 20 }
@@ -99,7 +102,7 @@
         { "do": "play_dialogue", "conversation": "c_ambush" }
       ],
       "objectives": [
-        { "id": "beat_robbers", "type": "defeat", "hud": { "key": "m.ch07_the_road_to_girivraja.o.robbers", "en": "Robbers at the camp! Drive them off (5).", "hi": "पड़ाव पर लुटेरे! उन्हें भगाओ (5)।" }, "target": "obj_robbers", "count": 5 },
+        { "id": "beat_robbers", "type": "defeat", "params": {"bow_down_counter": "bow_downs", "hit_counter": "camp_blows"}, "hud": { "key": "m.ch07_the_road_to_girivraja.o.robbers", "en": "Robbers at the camp! Drive them off (5).", "hi": "पड़ाव पर लुटेरे! उन्हें भगाओ (5)।" }, "target": "obj_robbers", "count": 5 },
         { "id": "guard_shona", "type": "defend", "hud": { "key": "m.ch07_the_road_to_girivraja.o.guard", "en": "Keep Shona alive.", "hi": "शोण को जीवित रखो।" }, "target": "npc_o_shona", "params": { "until_objective": "beat_robbers" } }
       ],
       "fail": [
@@ -120,7 +123,7 @@
       "checkpoint": true,
       "on_enter": [ { "do": "set_time", "hour": 6 } ],
       "objectives": [
-        { "id": "reach_gate", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.gate", "en": "Ride on to the end of the east road.", "hi": "पूर्वी राह के छोर तक बढ़ो।" }, "target": "npc_o_shona", "location": "loc_east_gate", "radius_m": 30, "params": { "mount": "horse_riding", "then_far_map": "magadha" } }
+        { "id": "reach_gate", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.gate", "en": "Ride on to the end of the east road.", "hi": "पूर्वी राह के छोर तक बढ़ो।" }, "target": "npc_o_shona", "location": "loc_east_gate", "radius_m": 30, "params": { "mount": "horse_riding", "then_far_map": "magadha", "cut_to_m": 300 } }
       ],
       "fail": [
         { "id": "shona_dead_road", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोण मारा गया। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
@@ -138,8 +141,71 @@
         { "do": "play_cutscene", "conversation": "c_valley" }
       ],
       "objectives": [
-        { "id": "watch_valley", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.valley", "en": "The five hills.", "hi": "पाँच पहाड़ियाँ।" }, "show_blip": false, "params": { "conversation": "c_valley" } },
-        { "id": "safe_house", "type": "go_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.safe_house", "en": "Follow Shona to his cousin's house in the valley village.", "hi": "शोण के पीछे घाटी के गाँव में उसके भाई के घर चलो।" }, "location": "loc_magadha_grama", "radius_m": 10 }
+        {
+          "id": "watch_valley",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch07_the_road_to_girivraja.o.valley", "en": "The five hills.", "hi": "पाँच पहाड़ियाँ।" },
+          "show_blip": false,
+          "params": { "conversation": "c_valley" }
+        }
+      ],
+      "next": "past_the_scouts"
+    },
+    {
+      "id": "past_the_scouts",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "magadha_scouts_1", "npc": "npc_x_magadha_scout_tall", "model": "magadha_soldier", "location": "loc_magadha_grama" },
+        {
+          "do": "spawn_npc",
+          "id": "magadha_scouts_2",
+          "npc": "npc_x_magadha_scout_old",
+          "model": "magadha_soldier",
+          "location": "loc_magadha_grama_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "magadha_scouts_3",
+          "npc": "npc_x_magadha_scout_young",
+          "model": "magadha_soldier",
+          "location": "loc_magadha_grama_west"
+        },
+        { "do": "set_npc_task", "id": "magadha_scouts", "task": "stand_guard" },
+        { "do": "play_dialogue", "conversation": "c_scouts" }
+      ],
+      "objectives": [
+        {
+          "id": "slip_in",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch07_the_road_to_girivraja.o.slip_in",
+            "en": "Slip past Magadha's scouts to the village.",
+            "hi": "मगध के गुप्तचरों से बचकर गाँव पहुँचो।"
+          },
+          "location": "loc_magadha_grama",
+          "radius_m": 10,
+          "params": { "watchers": ["magadha_scouts"], "detect_meter_s": 2.0, "seen_flag": "ch07.rg_seen", "half_seen_flag": "ch07.rg_half", "cut_to_m": 150 }
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch07.rg_seen", "equals": true }, "goto": "scout_fight" }, { "goto": "pass" }]
+    },
+    {
+      "id": "scout_fight",
+      "checkpoint": true,
+      "on_enter": [{ "do": "set_npc_task", "id": "magadha_scouts", "task": "fight_player" }, { "do": "play_dialogue", "conversation": "c_scouts_seen" }],
+      "objectives": [
+        {
+          "id": "silence_scouts",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch07_the_road_to_girivraja.o.silence_scouts",
+            "en": "Stop the scouts before they run (3).",
+            "hi": "भागने से पहले गुप्तचरों को रोको (3)।"
+          },
+          "target": "obj_magadha_scouts",
+          "count": 3,
+          "params": { "count_kills_in": "scouts_killed" }
+        }
       ],
       "next": "pass"
     }
@@ -248,8 +314,8 @@
                     "do": "show_hint",
                     "text": {
                     "key": "hint.ch07_the_road_to_girivraja.prayaschitta.c_mercy.strike",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    "en": "To atone, see the old river priest.",
+                    "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
                     }
                     } ],
           "then": "c_shona_cold"
@@ -284,12 +350,49 @@
         { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_the_road_to_girivraja.c_valley.3", "en": "One road for those who are welcome. Goat paths for the rest. We will learn both before the three come.", "hi": "जिनका स्वागत है उनके लिए एक राह। बाक़ियों के लिए बकरियों की पगडंडियाँ। उन तीनों के आने से पहले हम दोनों सीख लेंगे।" } },
         { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_valley.4", "en": "My cousin keeps a house in the valley village. Eat, sleep. Tomorrow you climb.", "hi": "मेरे भाई का घाटी के गाँव में घर है। खाओ, सोओ। कल चढ़ाई है।" } }
       ]
+    },
+    {
+      "id": "c_scouts",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_shona",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch07_the_road_to_girivraja.c_scouts.1",
+            "en": "Jarasandha's scouts. If they see us, he knows by night.",
+            "hi": "जरासंध के गुप्तचर। देख लिया तो रात तक उसे पता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_scouts_seen",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_magadha_scout_tall",
+          "mood": "angry",
+          "text": { "key": "d.ch07_the_road_to_girivraja.c_scouts_seen.1", "en": "Riders from the west! Take them!", "hi": "पश्चिम से सवार! पकड़ो!" }
+        }
+      ]
     }
   ],
 
   "medals": [
-    { "id": "shona_unhurt", "text": { "key": "m.ch07_the_road_to_girivraja.medal.unhurt", "en": "Shona takes no wound in the ambush.", "hi": "घात में शोण को एक भी घाव न लगे।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch07.shona_wounded", "equals": true } ] } },
-    { "id": "bow_work", "text": { "key": "m.ch07_the_road_to_girivraja.medal.bow", "en": "Drive off three robbers with the bow.", "hi": "धनुष से तीन लुटेरों को भगाओ।" }, "check": { "type": "counter_at_least", "counter": "bow_downs", "value": 3 } }
+    { "id": "shona_unhurt", "text": { "key": "m.ch07_the_road_to_girivraja.medal.unhurt", "en": "Beat the robbers and take at most five blows.", "hi": "लुटेरों को हराओ, पाँच से ज़्यादा वार न खाओ।" }, "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "camp_blows", "value": 6}]} },
+    { "id": "bow_work", "text": { "key": "m.ch07_the_road_to_girivraja.medal.bow", "en": "Drive off three robbers with the bow.", "hi": "धनुष से तीन लुटेरों को भगाओ।" }, "check": { "type": "counter_at_least", "counter": "bow_downs", "value": 3 } },
+    {
+      "id": "unseen_valley",
+      "text": {
+        "key": "m.ch07_the_road_to_girivraja.medal.unseen_valley",
+        "en": "Reach the village without a scout's glance.",
+        "hi": "किसी गुप्तचर की नज़र पड़े बिना गाँव पहुँचो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch07.rg_half", "equals": true }] }
+    }
   ],
 
   "rewards": {
@@ -322,6 +425,10 @@
     { "kind": "fact", "note": "Girivraja (modern Rajgir) lies in a valley ringed by five hills; the Sabha Parva names hills including Vaihara, Varaha, Vrishabha, Rishigiri and Chaityaka, and drums on the Chaityaka peak (names from memory; spellings vary)." },
     { "kind": "fact", "note": "Hastinapura to Girivraja is about 865 km in a straight line (docs/research/story.txt); the ride is shortened by a fade." },
     { "kind": "fact", "note": "No stirrups or built saddles in this period (docs/research/story.txt, section 4)." },
-    { "kind": "design", "note": "Shona, his reasons, the Sainik at the council door, Krishna's remark about the guard, the robbers and the mercy choice are our invention. The council's words are our paraphrase, not quotes." }
+    { "kind": "design", "note": "Shona, his reasons, the Sainik at the council door, Krishna's remark about the guard, the robbers and the mercy choice are our invention. The council's words are our paraphrase, not quotes." },
+    {
+      "kind": "design",
+      "note": "Wave 8: Magadha's scouts round the valley village are our invention; Jarasandha's watchfulness fits the Sabha Parva (the brothers enter Girivraja disguised as snatakas)."
+    }
   ]
 }

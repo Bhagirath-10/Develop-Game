@@ -368,6 +368,12 @@ def outfit_style(c, base):
     if fem and not st.get('blouse'): st['blouse'] = st.get('sash')
     if fem and st.get('blouse_cut') == 'band': st['slim_waist'] = st.get('slim_waist', True)
     st['jewels'] = dict(P['jewels'])
+    # what he carries follows the things the roster gives him: a priest or a physician has no bow because warriors'
+    # teachers have one, and a prince known for his bow does not carry a mace
+    have = ' '.join(str(x) for x in (c.get('props') or [])).lower()
+    if have:
+        if st.get('gear') == 'bow' and c.get('style') == 'guru' and 'bow' not in have.replace('bowl', ''): st['gear'] = None
+        if st.get('gear') == 'mace' and not any(k in have for k in ('mace', 'club', 'pestle')): st['gear'] = 'bow' if 'bow' in have else None
     return st
 
 def outfit_signature(c):
@@ -382,7 +388,10 @@ def roster_entry(cid):
     global _ROSTER
     if _ROSTER is None:
         p = os.environ.get('ROSTER') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'game', 'characters', 'roster.json')
-        try: _ROSTER = {c['id']: c for c in json.load(open(p, encoding='utf-8'))['characters']}
+        try:
+            _ROSTER = {c['id']: c for c in json.load(open(p, encoding='utf-8'))['characters']}
+            b = os.path.join(os.path.dirname(p), 'bodies.json')           # the ordinary people
+            if not os.environ.get('ROSTER') and os.path.exists(b): _ROSTER.update({c['id']: c for c in json.load(open(b, encoding='utf-8'))['bodies']})
         except Exception as e: print('wardrobe: no roster', e); _ROSTER = {}
     return _ROSTER.get(cid)
 
@@ -412,6 +421,8 @@ def _circ_smooth(R, w=2, it=1):
     for _ in range(it): R = np.mean([np.roll(R, s) for s in range(-w, w + 1)], axis=0)
     return R
 
+WORN_UNDER_CHAINS = ('uttariya', 'shawl', 'blouse', 'blouse_kavacha', 'blouse_stanapatta', 'choli', 'strap', 'strap_yajnopavita')
+
 def necklace(body, rig, mat, drop=0.5, r=0.008, name='necklace', K=96, beads=False, mats=None, rand=0.15):
     """Neck chain lying on the skin the way a real chain hangs: round the base of the neck at the sides and back
     (on the trapezius right next to the neck, never out on the shoulder tops) and lower on the collarbones / upper
@@ -421,8 +432,18 @@ def necklace(body, rig, mat, drop=0.5, r=0.008, name='necklace', K=96, beads=Fal
     where it lands is where the chain rests.  The loop is then smoothed (a chain under its own weight bridges small dips),
     kept on the skin and made into a round tube of radius r.  Works for CharMorph and MPFB bodies (posed mesh)."""
     from mathutils.bvhtree import BVHTree
-    dg = bpy.context.evaluated_depsgraph_get(); eb = body.evaluated_get(dg); me = eb.to_mesh()
-    tree = BVHTree.FromPolygons([body.matrix_world @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons]); eb.to_mesh_clear()
+    dg = bpy.context.evaluated_depsgraph_get()
+    def surface(obs_):
+        vs, fs = [], []
+        for o in obs_:
+            eb = o.evaluated_get(dg); me = eb.to_mesh(); n0 = len(vs); M = o.matrix_world.copy()
+            vs += [M @ v.co for v in me.vertices]; fs += [[n0 + i for i in p.vertices] for p in me.polygons]; eb.to_mesh_clear()
+        return BVHTree.FromPolygons(vs, fs)
+    tree = surface([body])
+    # it lies on whatever is worn there: over the upper cloth, the blouse and the straps, not under them (it used to be
+    # found on the skin only, so the cloth cut it or swallowed it)
+    worn = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] in WORN_UNDER_CHAINS and not o.hide_render and len(o.data.vertices)]
+    over = surface([body] + worn) if worn else tree
     _, nh, nt_ = O.bone_world(rig, 'DEF-spine.004'); nh = O.P3(nh); up = O.P3(nt_) - nh; up /= np.linalg.norm(up)
     c = nh + up * 0.040                                       # inside the neck, a little above its base
     ex, ey = np.array([1.0, 0, 0]), np.array([0, -1.0, 0])     # ey: forwards (bodies face -Y)
@@ -444,7 +465,7 @@ def necklace(body, rig, mat, drop=0.5, r=0.008, name='necklace', K=96, beads=Fal
         Z = np.full(K, np.nan); NZ = np.ones(K)
         for k in range(K):
             p0 = c + D[k] * Rr[k] + np.array([0, 0, 0.010 - 0.030 * front[k]])     # below the chin at the front
-            hit = tree.ray_cast(V(p0), V((0, 0, -1)), 0.25)
+            hit = over.ray_cast(V(p0), V((0, 0, -1)), 0.25)
             if hit[0] is not None and c[2] - 0.20 < hit[0].z < c[2] + 0.005:
                 Z[k] = hit[0].z; NZ[k] = abs(hit[1].z) if hit[1] is not None else 1.0
         return Z, NZ
@@ -938,18 +959,24 @@ def blindfold(body, rig, mat=None, name='blindfold'):
     print('blindfold: band %s, eye z %.3f' % ('ok' if band else 'MISSING', eye[2]))
     return out
 
-def mace(rig, mat, hand='R', name='mace'):
-    _, h, t = O.bone_world(rig, f'DEF-hand.{hand}')
-    p = (h + t) / 2; base = V((p.x, p.y - 0.04, 0.13))
-    wood = O.mat_wood('MaceShaft', (0.07, 0.035, 0.015))
-    sh = O.cyl(base, V((base.x, base.y, p.z + 0.10)), 0.02, wood, name, 12)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=0.13, location=base); hd = bpy.context.object
-    hd.scale = (1, 1, 1.15); hd.data.materials.append(mat); bpy.ops.object.shade_smooth()
-    out = [sh, hd]
+def mace(rig, mat, name='mace'):
+    """A mace carried on the back, the head over the right shoulder (it used to stand on the ground beside the open hand,
+    and hung in the air there as soon as he walked).  Every piece rides on the chest bone and has a name of its own."""
+    _, h, t = O.bone_world(rig, 'DEF-spine.003'); up = (t - h).normalized()
+    back = V((0, 1, 0)); back = (back - up * back.dot(up)).normalized(); right = V((-1, 0, 0)); right = (right - up * right.dot(up)).normalized()
+    ax = (up * 0.80 + right * 0.60).normalized(); mid = h + up * 0.08 + back * 0.140
+    top = mid + ax * 0.44; low = mid - ax * 0.40; R = 0.066
+    out = [O.cyl(low, top, 0.014, O.mat_wood('MaceShaft', (0.07, 0.035, 0.015)), name, 12)]
+    q = V((0, 0, 1)).rotation_difference(ax)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=R, location=top); hd = bpy.context.object; hd.name = name + '_head'
+    hd.scale = (1, 1, 1.15); hd.rotation_mode = 'QUATERNION'; hd.rotation_quaternion = q; hd.data.materials.append(mat); bpy.ops.object.shade_smooth(); out.append(hd)
+    e1 = ax.orthogonal().normalized(); e2 = ax.cross(e1)
     for i in range(8):
-        a = i / 8 * 2 * math.pi
-        out.append(O.cyl(base + V((math.cos(a) * 0.125, math.sin(a) * 0.125, -0.11)), base + V((math.cos(a) * 0.125, math.sin(a) * 0.125, 0.11)), 0.012, mat, name + '_rib', 8))
-    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.035, depth=0.07, location=(base.x, base.y, p.z + 0.13)); c = bpy.context.object; c.data.materials.append(mat); out.append(c)
+        a = i / 8 * 2 * math.pi; o = (e1 * math.cos(a) + e2 * math.sin(a)) * R * 0.95
+        out.append(O.cyl(top + o - ax * R * 0.42, top + o + ax * R * 0.42, 0.0085, mat, name + '_rib', 8))
+    out.append(O.cyl(top + ax * R * 1.05, top + ax * (R * 1.05 + 0.035), 0.011, mat, name + '_tip', 10))
+    out.append(O.cyl(low - ax * 0.015, low + ax * 0.02, 0.021, mat, name + '_pommel', 10))
+    for o in out: o['ry_bone'] = 'DEF-spine.003'
     return out
 
 def _drop_islands(bm, keep_frac=0.2):
@@ -1090,8 +1117,10 @@ def _upper_cloth(body, rig, co, arm, torso, waist, up, st, mat):
     """The uttariya worn as the plan says: across the chest from the left or right shoulder, round both shoulders
     (a shawl), tied round the hips, or not at all."""
     us = st.get('utt_style', 'L'); w = st.get('uttw', 0.05)
-    if us in ('L', 'R'): return O.torso_sash(body, rig, mat, width=w, side=us)
-    if us == 'shawl': return O.shawl(body, rig, mat, name='uttariya')
+    under = [O.posed_co(o) for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] in ('blouse', 'blouse_stanapatta', 'blouse_trim', 'choli')]
+    under = np.concatenate(under) if under else None            # worn over the blouse: laid round it, not round the skin
+    if us in ('L', 'R'): return O.torso_sash(body, rig, mat, width=w, side=us, under=under)
+    if us == 'shawl': return O.shawl(body, rig, mat, name='uttariya', under=under)
     if us == 'waist':
         return O.wrap_band(torso, waist - up * 0.075, up, (1, 0, 0), np.linspace(-0.035, 0.035, 5), [0.030, 0.036, 0.038, 0.036, 0.030],
                            mat, 'uttariya', jitter=0.003, wave=(0.002, 6), disp=0.006, disp_scale=0.02, thick=0.003)
@@ -1120,8 +1149,8 @@ def jewellery(body, rig, co, st, J, female):
             obs.append(last)
         if nk == 'heavy' and last is not None:                # a pendant at the front of the longest chain
             vv = np.array([last.matrix_world @ v.co for v in last.data.vertices])
-            p = vv[np.argmin(vv[:, 1] - 0.5 * vv[:, 2])]
-            obs.append(_blob(p + np.array([0, -0.004, -0.014]), 0.012, _gem('Ruby'), (0.9, 0.5, 1.3), 'pendant'))
+            p = vv[np.argmin(vv[:, 1] + 0.5 * vv[:, 2] + 2.0 * np.abs(vv[:, 0] - np.median(vv[:, 0])))]      # front middle, lowest
+            obs.append(_blob(p + np.array([0, -0.002, -0.010]), 0.012, _gem('Ruby'), (0.9, 0.5, 1.3), 'pendant'))
     elif nk == 'garland':                                     # a long string of flowers and seeds (Krishna's vaijayanti)
         fl = [O.mat_leather('Flower%d' % i, c_, 0.6) for i, c_ in enumerate(((0.55, 0.05, 0.04), (0.70, 0.66, 0.55), (0.62, 0.38, 0.02), (0.05, 0.20, 0.04)))]
         obs.append(necklace(body, rig, fl[0], drop=1.3, r=0.010, name='mala', K=180, beads=True, mats=fl, rand=0.3))
@@ -1168,13 +1197,40 @@ def jewellery(body, rig, co, st, J, female):
     g = J.get('girdle')
     if g:
         wdt = 0.6 if g == 'chain' else 1.0
-        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), [-0.014 * wdt, -0.005 * wdt, 0.005 * wdt, 0.014 * wdt], [0.021, 0.025, 0.025, 0.021],
+        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), [-0.014 * wdt, -0.005 * wdt, 0.005 * wdt, 0.014 * wdt], [0.027, 0.030, 0.030, 0.027],
                                M('gold' if g == 'chain' else g), 'kamarband', thick=0.003, sub=1))
     e = J.get('earrings')
     if e: obs += earrings(body, rig, e, M(e if e in ('bone', 'wood') else (J.get('ear_metal') or 'gold')))
     f = J.get('feather')
     if f: obs += head_feathers(body, rig, f, int(J.get('feather_n') or 1), seed=len(st.get('station', '')), crown=J.get('crown'))
     return obs
+
+def tuck_under(skirt, bands, room=0.007, reach=0.04):
+    """The top of the lower garment stays inside the cloth wound round the waist: every vertex of it that lies at the
+    band's height is drawn in to `room` under the band's inner side, and what stands over the band's upper edge to the
+    edge.  (The front pleats came through the band as a row of coloured teeth, most on the women's skirts.)"""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    if not skirt or not bands: return
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); n = 0
+    for b in bands:
+        ev = b.evaluated_get(dg); me = ev.to_mesh(); M = b.matrix_world
+        vs = [M @ v.co for v in me.vertices]; bvh = BVHTree.FromPolygons(vs, [p.vertices[:] for p in me.polygons]); ev.to_mesh_clear()
+        A = np.array([v[:] for v in vs]); c = A.mean(0); lo, hi = A[:, 2].min(), A[:, 2].max()
+        W = skirt.matrix_world; Wi = W.inverted()
+        for v in skirt.data.vertices:
+            p = W @ v.co
+            if not (lo < p.z < hi + reach): continue
+            d = Vector((p.x - c[0], p.y - c[1], 0.0)); r = d.length
+            if r < 1e-4: continue
+            d /= r; z = p.z; hit = None
+            while hit is None and z > max(lo, p.z - 0.14):            # (over the band's edge, lower in front than behind: the edge itself)
+                hit = bvh.ray_cast(Vector((c[0], c[1], z)), d)[3]; z -= 0.004
+            if hit is None or (r <= hit - room and z > p.z - 0.006): continue
+            hit = min(hit, r + room)
+            # (z is now one step under the ring that was hit: what stood over the band's edge goes down behind it)
+            v.co = Wi @ Vector((c[0] + d.x * (hit - room), c[1] + d.y * (hit - room), min(p.z, z if z < p.z - 0.006 else p.z))); n += 1
+    skirt.data.update(); print('tucked under the waist band:', n, 'of', len(skirt.data.vertices))
 
 def dress(body, rig, st, sim=True, seed=3):
     """Lower garment, sash, shoulder cloth, ornaments and gear from a style dict.  A style with a 'jewels' dict (from
@@ -1195,13 +1251,13 @@ def dress(body, rig, st, sim=True, seed=3):
     torso = co[arm < 0.35]
     _, s1h, s1t = O.bone_world(rig, 'DEF-spine.001'); up = O.P3(s1t - s1h); up /= np.linalg.norm(up); waist = O.P3(s1h)
     if st.get('slim_waist'):
-        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), np.linspace(-0.035, 0.035, 5), [0.016, 0.019, 0.019, 0.013, 0.005],
+        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), np.linspace(-0.035, 0.035, 5), [0.022, 0.025, 0.024, 0.015, 0.005],
                                sash, 'waist_sash', jitter=0.002, wave=(0.001, 9), disp=0.003, disp_scale=0.02, thick=0.003))
     else:
-        obs.append(O.wrap_band(torso, waist, up, (1, 0, 0), np.linspace(-0.06, 0.06, 7), [0.022, 0.030, 0.033, 0.030, 0.033, 0.030, 0.022],
+        obs.append(O.wrap_band(torso, waist, up, (1, 0, 0), np.linspace(-0.06, 0.06, 7), [0.022, 0.030, 0.034, 0.035, 0.033, 0.018, 0.005],
                                sash, 'waist_sash', jitter=0.003, wave=(0.0015, 9), disp=0.006, disp_scale=0.02, thick=0.003))
     if st.get('belt'):
-        obs.append(O.wrap_band(torso, waist + up * 0.004, up, (1, 0, 0), [-0.017, -0.006, 0.006, 0.017], 0.038, leather, 'belt', thick=0.004, sub=1))
+        obs.append(O.wrap_band(torso, waist + up * 0.004, up, (1, 0, 0), [-0.017, -0.006, 0.006, 0.017], [0.041, 0.041, 0.040, 0.037], leather, 'belt', thick=0.004, sub=1))
     if st.get('blouse'):
         bmat = O.mat_cloth('Choli', st['blouse'], rough=0.62, sheen=0.15, weave=1800, bump=0.12, fold=0.15)
         cut = st.get('blouse_cut', 'short') if J is not None else 'short'
@@ -1269,6 +1325,7 @@ def dress(body, rig, st, sim=True, seed=3):
     kw = dict(z_top=float(waist[2]) + 0.01, z_hem=st.get('hem', 0.36), seed=seed)
     if female and kw['z_hem'] < 0.2: kw['cut'] = 'ghagra'        # a woman's long skirt: flared, front pleats (lib_outfit)
     obs.append(O.sim_dhoti(body, rig, cloth, **kw) if sim else O.dhoti(body, rig, cloth, **kw))
+    tuck_under(obs[-1], [o for o in obs if o and o.name.split('.')[0] == 'waist_sash'])
     g = st.get('gear')
     if g == 'bow': O.back_gear(rig)
     elif g == 'spear': O.spear(rig)
@@ -1282,7 +1339,7 @@ def moustache_group(body, name='cm_moustache'):
     vg = body.vertex_groups.get(name) or body.vertex_groups.new(name=name); n = 0
     for v in me.vertices:
         x, y, z = v.co; y -= dy; z -= dz; ax = abs(x); w = 0.0
-        if ax < 0.038 and 1.5385 < z < 1.548 and y < -0.134: w = 1.0
+        if ax < 0.031 and 1.5385 < z < 1.5465 - 0.0045 * max(0.0, ax - 0.012) / 0.019 and y < -0.134: w = 1.0      # thinner to the corners
         if ax < 0.030 and y > -0.136: w = 0.0
         if w: vg.add([v.index], w, 'REPLACE'); n += 1
     print(name, n)
@@ -1304,14 +1361,14 @@ def facial_hair_plan(cid, beard, years=30, style='', head_kind=''):
         elif years >= 60: opts = (('droop', 0.4), ('full', 0.4), ('trim', 0.2))
         else: opts = (('curl', 0.32), ('full', 0.28), ('trim', 0.22), ('droop', 0.18))
         k = r.choice(len(opts), p=np.array([p for _, p in opts]) / sum(p for _, p in opts)); st = opts[k][0]
-        base = dict(thin=0.012, trim=0.012, full=0.017, curl=0.020, droop=0.022)[st]
+        base = dict(thin=0.008, trim=0.0085, full=0.011, curl=0.013, droop=0.0145)[st]
         d.update(m_style=st, m_len=base * (0.85 + 0.35 * u()), m_density=(0.75 + 0.5 * u()) * (1.4 if style == 'rakshasa' else 1.0),
                  m_spread=0.85 + 0.25 * u())
     elif beard == 'full':
         age_k = 0.8 + 0.5 * min(1.0, max(0.0, (years - 25) / 40))
         d.update(normal=0.0028 * age_k * (0.6 + 0.9 * u()) * (1.5 if style == 'rakshasa' else 1.0), count=int(2800 + 1600 * u()),
                  clump=0.35 * u(), rough=0.002 + 0.004 * u() + (0.006 if style == 'rakshasa' else 0.0), down=0.6 + 0.8 * u())
-        if u() < 0.5: d.update(m_style=('full', 'curl', 'droop')[int(u() * 3)], m_len=0.016 + 0.008 * u(), m_density=0.8 + 0.4 * u(), m_spread=1.0)
+        if u() < 0.5: d.update(m_style=('full', 'curl', 'droop')[int(u() * 3)], m_len=0.011 + 0.005 * u(), m_density=0.8 + 0.4 * u(), m_spread=1.0)
     elif beard == 'stubble':
         d.update(normal=0.0012 * (0.7 + 0.6 * u()), count=int(1800 + 1400 * u()))
     elif beard == 'long':
@@ -1329,7 +1386,7 @@ def head(body, rig, kind='short', beard='full', hair_col=None, turban_col=(0.46,
     fh = facial_hair_plan(cid, beard, years, style, kind); print('facial hair', cid, fh)
     seed = int(_rng(cid, 'hair').integers(1, 2 ** 31))
     if kind in ('short', 'crown'):
-        L.add_hair(body, scalp, 'hair', count=4500, length=1.0, normal=0.020, align=(0, 0.016, -0.004), children=45, mat=hm, rough=0.004, radius=0.00013, clump=0.35, len_group=L.hair_length_group(body))
+        L.add_hair(body, scalp, 'hair', count=4500, length=1.0, normal=(0.018 if years >= 50 else 0.022 + 0.014 * _rng(cid, 'hairtop').random()), align=(0, 0.016, -0.004), children=45, mat=hm, rough=0.004, radius=0.00013, clump=0.35, len_group=L.hair_length_group(body))
     elif kind == 'turban':
         L.add_hair(body, scalp, 'hair', count=3000, length=1.0, normal=0.008, align=(0, 0.004, -0.008), children=20, mat=hm, rough=0.004, radius=0.00014)
     elif kind == 'jata':
