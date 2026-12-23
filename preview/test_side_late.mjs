@@ -84,6 +84,7 @@ for (const [n, p] of plays.entries()) {
   } catch (e) { errors.push(String(e && e.message || e).slice(0, 300)); }
   const ok = st.status === 'passed' && !errors.length; if (!ok) bad++;
   console.log(`${ok ? 'ok   ' : 'FAIL '} ${p.id} (answer ${p.choice}${p.flags.length ? ', ' + p.flags.map((f) => f.join('=')).join(' ') : ''}): ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s; ${face.lines} lines of scenes looked at for the speaker's face; stages ${seen.join(' > ')}${ok ? '' : ` | at ${st.stage}: ${st.why || ''} | fails ${JSON.stringify(st.fails || []).slice(0, 300)} | ${errors.join(' | ')}`}`);
+  if (!ok && (st.held || st.jumps)) console.log(`      held ${JSON.stringify(st.held || null).slice(0, 700)}; ways refused ${JSON.stringify((st.jumps || {}).refused || []).slice(0, 500)}`);
   if (st.gaps) console.log(`      result ${JSON.stringify(st.result || {}).slice(0, 400)}`);
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
   await ctx.close().catch(() => {});
