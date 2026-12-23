@@ -444,7 +444,7 @@ let flameMat = null;
 // On a phone a set may cost 5 draws in a town (7 in the open): the painted things, the flames, the people and each kind of animal are one draw each (a horse and his mane two);
 // what is left goes to leaves, then to the textures with the largest faces.  The other kit pieces are painted in the mean colour of
 // their texture and join the painted things; the dark heart of a crown takes one full leaf of the leaf picture.
-const PAINT = { thatch: 0x614a25, straw: 0x7f632f, mud: 0x805c3b, plinth: 0x54371d, timber: 0x412b18, stone: 0x7a6249, clay: 0x7e3f1d, bark: 0x3d3221, palmbark: 0x31291b, dark: 0x2a1f16, rope: 0x9a8058, cloth: 0xb8a684, water: 0x1c2420, blob: 0x33492a };
+const PAINT = { thatch: 0x614a25, straw: 0x7f632f, mud: 0xa27c55, plinth: 0x6e4c2c, timber: 0x694a2e, stone: 0x7a6249, clay: 0x7e3f1d, bark: 0x3d3221, palmbark: 0x31291b, dark: 0x2a1f16, rope: 0x9a8058, cloth: 0xb8a684, water: 0x1c2420, blob: 0x33492a };
 export function fewDraws(T, town, crowd) {
   const L = T.bins.lists, blob = L.get('blob'), fig = L.get('fig');
   if (blob && fig) { for (const q of blob) { const c = q.attributes.color, uv = q.attributes.uv; for (let i = 0; i < c.count; i++) { c.setXYZ(i, c.getX(i) * 0.72, c.getY(i) * 0.555, c.getZ(i) * 2.6); uv.setXY(i, 0.5156, 0.5); } fig.push(q); } L.delete('blob'); }
