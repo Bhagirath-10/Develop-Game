@@ -87,6 +87,8 @@ export class PlanCard {
   // leave the mission to do the prep in free roam (the giver's blip stays; the mission is offered again there)
   prepFirst() {
     const g = this.g, r = g.runner; if (!r.ctx) return false;
+    // the Next line, the Next card and the gold marker go to the prep the card named (campaign.js next)
+    const need = this.list.filter((w) => !w.ok).flatMap((w) => w.preps.filter((p) => !p.done)); if (g.campaign && need[0]) g.campaign.prefer = need[0].id;
     this.close();
     r.dialogue.stopAll(); r.quit();
     g.hud.toast(aw(this.lang, 'find'), 4);
@@ -183,7 +185,7 @@ function css() {
   @media (max-height: 500px) {
     .pc { padding: 9px 12px 8px; } .pc h2 { font-size: 19px; margin: 2px 0 7px; } .pc-k { font-size: 10px; }
     .pc-row { gap: 8px; } .pc-way { min-height: 0; padding: 8px 9px 7px; gap: 4px; } .pc-t b { font-size: 15px; } .pc-c { font-size: 13px; }
-    .pc-tags i { font-size: 11px; } .pc-foot { margin-top: 7px; font-size: 12px; gap: 8px; } .pc-prep-btn { min-height: 40px; padding: 4px 12px; font-size: 13px; }
+    .pc-tags i { font-size: 11px; } .pc-foot { margin-top: 7px; font-size: 12px; gap: 8px; } .pc-prep-btn { min-height: 44px; padding: 4px 12px; font-size: 13px; }
   }
   @media (max-width: 520px) { .pc-row { flex-direction: column; } .pc-way { max-width: none; min-height: 0; } }
   `;
