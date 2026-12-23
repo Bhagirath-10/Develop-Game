@@ -45,10 +45,22 @@ export function alongWall(h, x, fwd, n, len) {
   if (h.wallAhead(x.pos, t, len) || h.bumpInto(x.pos.clone().addScaledVector(t, len + 0.4))) return null;
   return t;
 }
+// another horse, a cart, a chariot, an elephant or a cow at the scene point p (game/solid.js lists the bodies each frame):
+// it was ridden through.  A dog or a goat gets out of the way; a rival's car in a race is pushed off, not stopped at
+export function mountAt(h, x, p, pad, race = true) {
+  const S = h.game && h.game.solid; if (!S || !S.on) return null;
+  for (const b of S.bodies) {
+    const sh = b.shape; if (!sh || b.ref === x || b.hiddenBody || b.ridden || sh.r < 0.28 || (!race && b.id.startsWith('car:'))) continue;
+    const dx = p.x - b.pos.x, dz = p.z - b.pos.z; if (dx * dx + dz * dz > 36 || Math.abs(p.y - b.pos.y) > 2) continue;
+    const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw), t = Math.max(sh.back, Math.min(sh.front, dx * fx + dz * fz)), r = sh.r + pad;
+    if ((dx - fx * t) ** 2 + (dz - fz * t) ** 2 < r * r) return b.kind;
+  }
+  return null;
+}
 // a trunk, a well, a cart in its way: how far to turn in this frame to pass beside it (0: the way is free)
 export function swerve(h, x, dt, isHorse, len, v) {
-  if (v < 1) return 0; const w = h.world, pad = isHorse ? 0.62 : 1.15, far = len + Math.max(1.4, v * 0.85);
-  const hit = (yaw) => { dirOf(yaw); for (let d = len; d <= far; d += 0.7) if (solidAt(w, _p.copy(x.pos).addScaledVector(_d, d), pad)) return true; return false; };
+  if (v < 0.5) return 0; const w = h.world, pad = isHorse ? 0.62 : 1.15, far = len + Math.max(1.4, v * 0.85);
+  const hit = (yaw) => { dirOf(yaw); for (let d = len; d <= far; d += 0.7) if (solidAt(w, _p.copy(x.pos).addScaledVector(_d, d), pad) || mountAt(h, x, _p, pad - 0.2)) return true; return false; };
   if (!hit(x.yaw)) { x.swerve = 0; return 0; }
   const first = x.swerve || 1;
   for (const a of [0.12, 0.25, 0.4, 0.6, 0.85]) for (const s of [first, -first]) {

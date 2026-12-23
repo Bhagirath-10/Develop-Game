@@ -15,7 +15,7 @@ import { keepOut, makeWay } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
 import { bolt } from './loose.js';
-import { backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot } from './ridepath.js';
+import { mountAt, backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot } from './ridepath.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
@@ -283,7 +283,7 @@ export class Mount {
     if (x.speed < 0.2 && !steer.turn && !steer.dir) turn = 0;
     const len = isHorse ? 1.2 : CHARIOT.poleTo + 1.2;
     // round a trunk or a cart by itself, unless he pulls hard the other way (ridepath.js)
-    const away = swerve(h, x, dt, isHorse, len, x.speed); if (away && (!turn || Math.sign(turn) === Math.sign(away) || Math.abs(turn) < maxTurn * dt * 1.2)) turn = away;
+    const away = swerve(h, x, dt, isHorse, len, Math.max(x.speed, target * 0.4)); if (away && (!turn || Math.sign(turn) === Math.sign(away) || Math.abs(turn) < maxTurn * dt * 1.2)) turn = away;
     // no room to turn (mountcollide.js): standing, it steps back and turns then; nowhere to back, it turns all the same
     // (never held for good; only the nose never goes in: the other way it can always turn)
     const nose = Math.abs(turn) > 1e-5 && noseIn(h, x, turn, len, isHorse), held = nose || (Math.abs(turn) > 1e-5 && turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len)), room = held && x.speed < 0.7 && backFree(h, x, isHorse, 0.05);
@@ -306,7 +306,9 @@ export class Mount {
         let d = Math.atan2(slide.x, slide.z) - x.yaw; d = THREE.MathUtils.clamp(Math.atan2(Math.sin(d), Math.cos(d)), -2.2 * dt, 2.2 * dt); if (!turnBlocked(h, x, x.yaw, x.yaw + d, isHorse, len)) x.yaw += d;
         x.speed = Math.max(Math.min(x.speed, 1.6), x.speed * (1 - 1.2 * dt)); if (this.gait > 3) this.gait = 3;
       }
-      const blocked = (slide ? null : wall) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, slide || fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
+      // (one that it touches already is no wall: solid.js eases the two apart)
+      const side = isHorse ? 0.32 : 0.75, other = mountAt(h, x, ahead, side, false), beast = other && !mountAt(h, x, nose, side - 0.1, false) ? other : null;
+      const blocked = (slide ? null : wall) || h.bumpInto(ahead) || beast || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, slide || fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
       if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: blocked === true ? 'wall' : blocked, vehicle: !isHorse });     // a knock (tallies.js)
       if (blocked) { x.speed = 0; if (!making) this.gait = 0; else if (fast) this.gait = Math.min(this.gait, 2); s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
       else x.pos.addScaledVector(slide || fwd, step);
