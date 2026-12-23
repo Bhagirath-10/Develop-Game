@@ -1,0 +1,756 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_first_morning_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_p clash: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_p",
+    "s": "clash",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 119,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_p pressure: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_p",
+    "s": "pressure",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 146,
+    "nearest": 13.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_p dhruva: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_p",
+    "s": "dhruva",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 139,
+    "nearest": 12.8,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_p breach: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_p",
+    "s": "breach",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 141,
+    "nearest": 13.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_p to_prince: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch14_the_first_morning_p",
+    "s": "to_prince",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 107,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_p the_turn: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": false,
+   "detail": {
+    "m": "ch14_the_first_morning_p",
+    "s": "the_turn",
+    "state": "withdraw",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch14_the_first_morning_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_ashvatthama_is_dead_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_k dawn: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_k",
+    "s": "dawn",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 138,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_k ride: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_k",
+    "s": "ride",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 129,
+    "nearest": 12.2,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_k north: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_k",
+    "s": "north",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 128,
+    "nearest": 12.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_k barred: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_k",
+    "s": "barred",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 125,
+    "nearest": 12.3,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_k ride_back: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_k",
+    "s": "ride_back",
+    "state": "push",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 244,
+    "nearest": 12.2,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_k the_end: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_k",
+    "s": "the_end",
+    "state": "push",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 253,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_k narayana: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_ashvatthama_is_dead_k",
+    "s": "narayana",
+    "state": "push",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 252,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_ashvatthama_is_dead_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_outside_the_wheel_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_p the_wall: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_outside_the_wheel_p",
+    "s": "the_wall",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 173,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_p outside: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_outside_the_wheel_p",
+    "s": "outside",
+    "state": "hold",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 167,
+    "nearest": 12.2,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_p pinned: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_outside_the_wheel_p",
+    "s": "pinned",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 156,
+    "nearest": 15,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_outside_the_wheel_p: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch15_the_night_of_torches)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch15_the_night_of_torches torches: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_night_of_torches",
+    "s": "torches",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 131,
+    "nearest": 12.3,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_night_of_torches torch_down: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch15_the_night_of_torches",
+    "s": "torch_down",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 133,
+    "nearest": 25.1,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_night_of_torches the_dart: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": false,
+   "detail": {
+    "m": "ch15_the_night_of_torches",
+    "s": "the_dart",
+    "state": "night",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 0,
+    "nearest": null,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch15_the_night_of_torches: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch16_the_search_at_the_lake_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch16_the_search_at_the_lake_k shalya: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_search_at_the_lake_k",
+    "s": "shalya",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 286,
+    "nearest": 38.2,
+    "near": 0,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_search_at_the_lake_k the_rout: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_search_at_the_lake_k",
+    "s": "the_rout",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 198,
+    "nearest": 34.4,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_search_at_the_lake_k last_stand: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch16_the_search_at_the_lake_k",
+    "s": "last_stand",
+    "state": "fall_back",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 197,
+    "nearest": 34.3,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch16_the_search_at_the_lake_k: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch18_the_white_horse)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sheet: ch18_the_white_horse sindhu: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file",
+   "ok": true,
+   "detail": {
+    "m": "ch18_the_white_horse",
+    "s": "sindhu",
+    "state": "clash",
+    "card": "",
+    "lap": 0,
+    "file": 0,
+    "men": 130,
+    "nearest": 12,
+    "near": 28,
+    "close": 0,
+    "between": 0
+   }
+  },
+  {
+   "name": "sheet: ch18_the_white_horse: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "sheet": [
+  {
+   "m": "ch14_the_first_morning_p",
+   "s": "clash",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 119,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_p",
+   "s": "pressure",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 146,
+   "nearest": 13.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_p",
+   "s": "dhruva",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 139,
+   "nearest": 12.8,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_p",
+   "s": "breach",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 141,
+   "nearest": 13.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_p",
+   "s": "to_prince",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 107,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch14_the_first_morning_p",
+   "s": "the_turn",
+   "state": "withdraw",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_k",
+   "s": "dawn",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 138,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_k",
+   "s": "ride",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 129,
+   "nearest": 12.2,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_k",
+   "s": "north",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 128,
+   "nearest": 12.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_k",
+   "s": "barred",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 125,
+   "nearest": 12.3,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_k",
+   "s": "ride_back",
+   "state": "push",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 244,
+   "nearest": 12.2,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_k",
+   "s": "the_end",
+   "state": "push",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 253,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_ashvatthama_is_dead_k",
+   "s": "narayana",
+   "state": "push",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 252,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_outside_the_wheel_p",
+   "s": "the_wall",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 173,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_outside_the_wheel_p",
+   "s": "outside",
+   "state": "hold",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 167,
+   "nearest": 12.2,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_outside_the_wheel_p",
+   "s": "pinned",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 156,
+   "nearest": 15,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_night_of_torches",
+   "s": "torches",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 131,
+   "nearest": 12.3,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_night_of_torches",
+   "s": "torch_down",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 133,
+   "nearest": 25.1,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch15_the_night_of_torches",
+   "s": "the_dart",
+   "state": "night",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 0,
+   "nearest": null,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_search_at_the_lake_k",
+   "s": "shalya",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 286,
+   "nearest": 38.2,
+   "near": 0,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_search_at_the_lake_k",
+   "s": "the_rout",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 198,
+   "nearest": 34.4,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch16_the_search_at_the_lake_k",
+   "s": "last_stand",
+   "state": "fall_back",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 197,
+   "nearest": 34.3,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  },
+  {
+   "m": "ch18_the_white_horse",
+   "s": "sindhu",
+   "state": "clash",
+   "card": "",
+   "lap": 0,
+   "file": 0,
+   "men": 130,
+   "nearest": 12,
+   "near": 28,
+   "close": 0,
+   "between": 0
+  }
+ ]
+}
