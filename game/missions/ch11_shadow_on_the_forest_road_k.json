@@ -850,6 +850,7 @@
     },
     {
       "id": "c_seen_from_tree",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {

@@ -1164,7 +1164,7 @@ export class Game {
     }
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
-    const lines = conv.lines; gather(this, lines);
+    const lines = conv.lines; if (!conv.from_afar) gather(this, lines);
     // the hero speaks as 'hero' or under his own name (p_sainik): one of the three who is not here as another person is the player
     const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp) || (/^p_/.test(sp) ? 'hero' : null));
     const speaker = ent(e.speaker) || findPerson(this, e.speaker, this.heroF0());        // (the mission's lookup found nobody: the person standing there)

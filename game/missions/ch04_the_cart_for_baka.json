@@ -715,6 +715,7 @@
     },
     {
       "id": "c_baka",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {

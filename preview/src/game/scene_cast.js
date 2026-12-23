@@ -4,6 +4,8 @@
 //   - he was on his round out of the watched place when the scene began (dangers.js comes_and_goes).
 // He is then set beside the others.  A lent person goes back to where the mission had put him as soon as the player is
 // away from him, so the later steps find him.  Nobody is moved when all speakers are far: such a scene plays over there.
+// "from_afar": true at the conversation: the player watches them from far away (Bhima and Baka from the ridge); nobody is
+// fetched.
 import * as THREE from 'three';
 export const FAR = 150, NEAR = 60, BACK = 70;
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -42,9 +44,12 @@ export function gather(g, lines) {
   return list.length;
 }
 
+const eye = new THREE.Vector3(), to = new THREE.Vector3();
+function inPicture(g, n) { if (!g.camera) return false; g.camera.getWorldDirection(eye); to.copy(g.sceneOf(n.pos)).sub(g.camera.position).setY(0).normalize(); return eye.setY(0).normalize().dot(to) > 0.45; }
+
 // every frame, for each person: a lent one goes back unseen
 export function giveBack(g, n, hero) {
-  if (!n.lent || g.cine || d2(n.pos, hero) < BACK) return;
+  const d = n.lent && !g.cine ? d2(n.pos, hero) : 0; if (d < BACK || (d < 250 && inPicture(g, n))) return;          // (never before the player's eyes)
   const l = n.lent; n.lent = null; if (n.task !== l.task) return;          // (the mission sent him somewhere since)
   g.placeNpc(n, l.from.clone()); if (l.home) n.home = l.home;
 }

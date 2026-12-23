@@ -680,6 +680,7 @@
     },
     {
       "id": "c_turn",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {
