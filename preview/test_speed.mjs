@@ -96,7 +96,8 @@ const report = { tier: Q, at: new Date().toISOString() };
       const k = kind(obj) + ' | ' + (mat.name || mat.type).slice(0, 20) + (cam.isOrthographicCamera ? ' (shadow)' : '');
       const n = geo.index ? geo.index.count : geo.attributes.position ? geo.attributes.position.count : 0;
       const range = group ? group.count : geo.drawRange.count;
-      const tris = Math.min(n, range === Infinity ? n : range) / 3 * (obj.isInstancedMesh ? obj.count : 1);
+      let tris = Math.min(n, range === Infinity ? n : range) / 3 * (obj.isInstancedMesh ? obj.count : 1);
+      if (obj.isBatchedMesh) { tris = 0; for (let i = 0; i < obj._multiDrawCount; i++) tris += obj._multiDrawCounts[i] / 3; }      // a town's piece: only its squares in view are drawn
       const row = rows.get(k) || { draws: 0, tris: 0 }; row.draws++; row.tris += tris; rows.set(k, row);
       return orig.apply(this, arguments);
     };

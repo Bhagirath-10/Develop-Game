@@ -76,6 +76,7 @@ jobs:
           node test_ways.mjs
           node test_doc21.mjs
           node test_reach.mjs
+          node test_mappaint.mjs
           node test_roads_ground.mjs
           node test_places.mjs
           node test_army_dry.mjs

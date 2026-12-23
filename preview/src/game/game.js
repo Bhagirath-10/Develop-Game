@@ -1519,6 +1519,7 @@ export class Game {
     }
   }
   updateMarkers(t) {
+    if (this.cine) { for (const m of this.markers.values()) m.visible = false; return; }          // a scene has no beam and no gem in its picture
     const want = new Set();
     const me = this.campaign ? this.hub.world.playerPosition() : null;
     for (const [id, b] of this.hud.blips) {
@@ -1535,7 +1536,7 @@ export class Game {
       const p = this.blipPos(b); if (!p) continue;
       const v = this.onGround(this.kmToF0(p));
       if (b.kind === 'npc') { const n = this.npcByMission(b.follow); if (n) v.copy(n.pos); v.y += (n?.height || 1.8) + 0.6; }
-      m.position.copy(v);
+      m.position.copy(v); m.visible = true;
       const dist = flat(v).distanceTo(flat(this.heroF0()));
       m.userData.icon.position.y = (b.kind === 'npc' ? 0 : 3.4) + 0.15 * Math.sin(t * 2.2);
       m.userData.icon.rotation.y = t * 1.4;

@@ -207,7 +207,7 @@ export class Campaign {
   // ---------------------------------------------------------------- each logic step (game.step)
   tick(dt) {
     const g = this.g; const r = this.runner;
-    const idle = !r.busy && !g.cine && !g.passResult && !g.endingRunning;
+    const idle = !r.busy && !g.cine && !g.passResult && !g.endingRunning && !g.coldOpen;          // (the opening is one night: a fight of 90 s took the hour from 8 to 9, and day broke over it)
     if (idle) { this.freeT += dt; this.advanceClock(dt); }
     this.watchNumbers();
     this.acc += dt; if (this.acc < 0.5) return; this.acc = 0;
