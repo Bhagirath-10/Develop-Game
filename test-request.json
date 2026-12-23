@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "doc21-site-assets-tiles",
+   "file": "test_doc21.mjs",
+   "env": {
+    "TILES": "site/assets/tiles"
+   }
+  }
+ ]
+}
