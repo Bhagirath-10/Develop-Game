@@ -87,6 +87,7 @@ async function partFight() {
   await P.page.waitForFunction(() => window.__preview.hero.fair().men.length === 2);
   await P.frames(6); await P.shot('start', 'the first moment');
   await P.page.waitForFunction(() => window.__preview.hero.fair().men.some((m) => m.phase === 'wind'), null, { polling: 50 }); await P.shot('wind', 'an arm is up: the Block button glows');
+  { const c = await P.E(() => !!document.querySelector('.hs-card.on')); check('fight: no card about the hero lies over the fight', !c, { card: c }); }
   const glow = await P.E(() => [...document.querySelectorAll('.btn-glow')].map((b) => b.textContent.trim())); check('fight: the Block button glows', glow.length === 1, glow);
   check('fight: no hint about the sword', !/sword|तलवार/i.test(await P.E(() => window.__preview.game._game.hud.lastHint || '')), await P.E(() => window.__preview.game._game.hud.lastHint));
   const play = async (how) => {

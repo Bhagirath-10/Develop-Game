@@ -13,8 +13,8 @@ export const MYSTERIES = [
   { id: 'lamp', kind: 'lamp', hours: [20, 4.5], at: [9.7540, 9.3150], to: [9.7560, 9.2850], see: 95, show: 260 },
   // bare footprints in the dust of the street inside the west rampart at morning: they turn and end at the wall
   { id: 'prints', kind: 'prints', hours: [5, 10], at: [8.5195, 9.4460], turn: [8.5195, 9.4290], near: 2.6, show: 90 },
-  // the south well at dawn: a voice recites down in it; at the rim there is no one, and the voice stops
-  { id: 'well', kind: 'well', hours: [4.5, 6.6], at: [8.97270, 9.04100], hear: 16, near: 3.2, show: 60 },
+  // the avenue's south well at dawn: a voice recites down in it; at the rim there is no one, and the voice stops
+  { id: 'well', kind: 'well', hours: [4.5, 6.6], at: [8.99110, 9.04050], hear: 16, near: 3.2, show: 60 },
   // a white deer in the dawn mist on the north-west fields, on mist mornings only (see mistDay); gone when looked at long
   { id: 'deer', kind: 'deer', hours: [5, 8], at: [8.1500, 9.8800], see: 110, flee: 26, show: 220, mist: true },
   // an old spoked chariot wheel half in the earth by the west road: on windy afternoons it hums

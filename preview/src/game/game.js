@@ -42,6 +42,7 @@ import { Leavers, OfferClock } from './comings.js';
 import { BowLesson } from './bow_lesson.js';
 import { OneText } from './one_text.js';
 import { goalTip } from './fail_tips.js';
+import { Tallies, gameSenses } from './tallies.js';
 import { warnClosing } from './closing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -193,6 +194,7 @@ class Game {
     this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
+    this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
     const start0 = this.runner.start.bind(this.runner);
@@ -410,7 +412,7 @@ class Game {
     return rig;
   }
   wear(n, rig) { rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height; }
-  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
+  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
   npcByMission(id) { const ctx = this.runner.ctx || this.runner.lastCtx; const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => !n.retired && (n.npcId === id || n.localId === id)) || null; }
   headOf(n) { return this.sceneOf(n.pos).add(V(0, (n.height || 1.75) * 0.93, 0)); }
   heroHead() { return this.state.pos.clone().add(V(0, (this.c.hero.rig.height || 1.75) * 0.93, 0)); }
@@ -717,8 +719,7 @@ class Game {
   choose(id) { if (this.choice) this.bus.emit('PlayerChoseOption', { conversation: this.choice.conversation, choiceId: id }); }
   setHour(h) {
     this.hour = h;
-    const name = h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 13 ? 'noon' : h >= 13 && h < 17 ? 'afternoon' : 'evening';
-    const i = this.c.TIMES.findIndex((t) => t.name === name); if (i >= 0) this.c.setTime(i);
+    this.c.setHour(h);          // the light of the hour (main.js, src/render/night.js)
   }
 
   // ------------------------------------------------------------ NPC behaviour
@@ -1198,6 +1199,7 @@ class Game {
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    this.tallies.update(gdt);
     this.army.tick(gdt);
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
@@ -1495,6 +1497,7 @@ class Game {
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
       if (el.innerHTML !== html) el.innerHTML = html;
+      if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
       el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
     }
   }

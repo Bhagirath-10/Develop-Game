@@ -69,10 +69,8 @@
     "on_death": "fail_mission"
   },
   "fail_tips": {
-    "boy_gone": { "key": "m.ch07_the_old_singer.tip.boy_gone", "en": "Run, and cut him off at the corners.", "hi": "दौड़ो, मोड़ पर उसका रास्ता काटो।" }
-  },
-  "fail_tips": { "boy_lost": { "key": "m.ch07_the_old_singer.tip.boy_lost", "en": "Keep him in sight. Run.", "hi": "उसे नज़र में रखो। दौड़ो।" } },
-  "fail_tips": {
+    "boy_gone": { "key": "m.ch07_the_old_singer.tip.boy_gone", "en": "Run, and cut him off at the corners.", "hi": "दौड़ो, मोड़ पर उसका रास्ता काटो।" },
+    "boy_lost": { "key": "m.ch07_the_old_singer.tip.boy_lost", "en": "Keep him in sight. Run.", "hi": "उसे नज़र में रखो। दौड़ो।" },
     "line_broken": {
       "key": "m.ch07_the_old_singer.tip.line_broken",
       "en": "Father to son: Shantanu, Vichitravirya, then his sons.",

@@ -247,7 +247,7 @@ export class Campaign {
   // ---------------------------------------------------------------- free-roam clock: an hour every 90 s of free play
   advanceClock(dt) {
     const g = this.g; let h = g.hour + dt / 90; if (h >= 24) { h -= 24; if (g.sys) g.sys.day++; }
-    const bucket = (x) => (x >= 5 && x < 9 ? 'morning' : x >= 9 && x < 13 ? 'noon' : x >= 13 && x < 17 ? 'afternoon' : 'evening');
+    const bucket = (x) => (x >= 5 && x < 9 ? 'morning' : x >= 9 && x < 13 ? 'noon' : x >= 13 && x < 17 ? 'afternoon' : x >= 17 && x < 19 ? 'evening' : 'night');
     if (this.clockBucket === null) this.clockBucket = bucket(g.hour);
     if (bucket(h) !== this.clockBucket) { this.clockBucket = bucket(h); g.setHour(h); } else g.hour = h;
   }

@@ -774,8 +774,8 @@
       "id": "quick_pin",
       "text": {
         "key": "m.ch09_the_crystal_floor.medal.quick_pin",
-        "en": "Fit the yoke pin in under a minute.",
-        "hi": "एक मिनट से कम में जुए की कील लगाओ।"
+        "en": "Fit the yoke pin in under 45 seconds.",
+        "hi": "45 सेकंड से कम में जुए की कील लगाओ।"
       },
       "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "yoke_fast" }] }
     },
