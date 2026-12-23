@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "sidespots-loc_ganga_sandbar_hastina-",
+   "file": "test_sidespots.mjs",
+   "env": {
+    "SPOTS": "loc_ganga_sandbar_hastina,loc_lane_well_stone,loc_royal_stables,loc_royal_stables_yard,loc_minister_house,loc_kshetra_rites,loc_kshetra_rites_side,loc_virata_gate_yard,loc_shmashana_wood_stack,loc_royal_road_crossing,loc_dice_hall,loc_gandhara_stable"
+   }
+  }
+ ]
+}
