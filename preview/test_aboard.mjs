@@ -1,0 +1,78 @@
+// The player's chariot and the people of the story: who rides with him stands on its floor (src/game/aboard.js), and every
+// stage whose goal says "Drive <name>" has him as its passenger; in a scene it stands off from those who talk (ridepath.js
+// talkRoom); no hint of the fight names a button a driver does not have (tactics_words.js hintFits).  No browser.   node preview/test_aboard.mjs
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'aboard_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
+fs.writeFileSync(entry, `export { Aboard, PLACES, notYet } from ${JSON.stringify(path.join(HERE, 'src/game/aboard.js'))}; export { ridden } from ${JSON.stringify(path.join(HERE, 'src/game/systems.js'))}; export { Mount } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export { talkRoom } from ${JSON.stringify(path.join(HERE, 'src/game/player/ridepath.js'))}; export { hintFits, TW } from ${JSON.stringify(path.join(HERE, 'src/game/player/tactics_words.js'))}; export { CHARIOT } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export * as THREE from 'three';`);
+globalThis.self = globalThis;
+await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], loader: { '.glsl': 'text' } });
+const { Aboard, PLACES, notYet, CHARIOT, THREE, talkRoom, hintFits, TW, ridden, Mount } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+let n = 0, bad = 0;
+const ok = (yes, text) => { n++; if (!yes) bad++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${text}`); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+function world() {
+  const car = { pos: V(100, 5, 50), yaw: 0.7 }, mount = { driving: true, chariot: car }, list = new Set();
+  const g = { root: { position: V(10, 0, 20) }, c: { heroControls: { mount } }, cine: null, onGround: (p) => { p.y = 5; return p; }, free: (p) => p };
+  const sys = { g, vehicle: 'obj_karna_chariot', ox: null, passengerOf: (x) => list.has(x), moveThing: (x, p) => { x.pos.copy(p); x.obj.position.copy(p); } };
+  const man = (side) => { const m = { id: 'm' + side, rig: {}, task: null, pos: V(90 + side, 5, 32), obj: new THREE.Group(), yaw: 0, speed: 3 }; list.add(m); return m; };
+  const A = new Aboard(sys), run = (s) => { for (let t = 0; t < s; t += 0.05) A.update(0.05); };
+  return { car, mount, g, sys, list, man, A, run, local: (m) => { const d = m.pos.clone().add(g.root.position).sub(car.pos), s = Math.sin(car.yaw), c = Math.cos(car.yaw); return { x: d.x * c - d.z * s, y: d.y, z: d.x * s + d.z * c }; } };
+}
+const onFloor = (p) => Math.abs(p.x) < 0.575 && Math.abs(p.z) < 0.475 && Math.abs(p.y - CHARIOT.deck) < 0.1;
+
+{ const W = world(), k = W.man(2);
+  ok(W.A.take(k), 'beside the chariot he steps up'); W.run(1);
+  ok(onFloor(W.local(k)) && k.yaw === W.car.yaw && k.speed === 0, 'he stands on the floor, inside the rails, looking ahead, not walking');
+  ok(Math.hypot(W.local(k).x, W.local(k).z - 0.05) > 0.42, 'and not inside the driver');
+  W.car.pos.add(V(40, 0, -25)); W.car.yaw = -2; W.run(0.05); ok(onFloor(W.local(k)), 'the chariot drives and turns: he is on it');
+  W.list.delete(k); W.run(0.2); ok(onFloor(W.local(k)), 'the next goal is not a drive: he stays on while nothing else is asked of him');
+  W.g.cine = {}; W.run(0.05); const p = W.local(k); ok(!W.A.on.size && Math.abs(p.y) < 0.01 && Math.abs(p.x) > 1.2, 'a scene: he stands on the ground beside the wheel'); W.g.cine = null;
+  k.pos.copy(W.car.pos).sub(W.g.root.position); W.list.add(k); W.A.take(k); W.run(1); k.task = 'fight_player'; W.list.delete(k); W.run(0.05); ok(!W.A.on.size, 'he has to fight: down'); }
+{ const W = world(), a = W.man(1), b = W.man(2), c = W.man(3); ok(W.A.take(a) && W.A.take(b), 'two fit on the floor'); W.run(1);
+  ok(W.local(a).x * W.local(b).x < 0 && a.pos.distanceTo(b.pos) > 0.6, 'one on each side'); W.mount.driving = false; W.run(0.05); ok(!W.A.on.size && a.pos.y === 5 && b.pos.y === 5, 'the player gets off: they step down'); }
+{ const W = world(), a = W.man(1), b = W.man(2), c = W.man(3), d = W.man(0); ok(W.A.take(a) && W.A.take(b) && W.A.take(c) && !W.A.take(d), 'three warriors on one chariot, the fourth keeps by it'); W.run(1);
+  const P = [a, b, c].map(W.local), driver = { x: 0, z: 0.05 }, gap = Math.min(...[[0, 1], [0, 2], [1, 2]].map(([i, j]) => Math.hypot(P[i].x - P[j].x, P[i].z - P[j].z)), ...P.map((p) => Math.hypot(p.x - driver.x, p.z - driver.z)));
+  ok(P.every(onFloor) && gap > 0.38, `all three on the floor, nobody in another (${gap.toFixed(2)} m)`); c.gone = true; W.run(1); ok(Math.abs(W.local(a).z + 0.3) < 0.01, 'the third is gone: the two stand back in their places'); }
+{ const W = world(), M = [1, 2, 3].map(W.man); M.forEach((m) => W.A.take(m)); W.run(1); W.g.cine = {}; W.run(0.05); const P = M.map((m) => m.pos), d = Math.min(P[0].distanceTo(P[1]), P[0].distanceTo(P[2]), P[1].distanceTo(P[2]));
+  ok(!W.A.on.size && d > 2 && M.every((m) => { const p = W.local(m); return Math.abs(p.y) < 0.01 && (Math.abs(p.x) > 1.2 || p.z < -1.2); }), `a scene: three step down, each to his own place (${d.toFixed(1)} m apart)`); }
+{ const W = world(), far = W.man(2); far.pos.x += 30; ok(!W.A.take(far), 'thirty metres off he has to come first'); const o = W.man(2); W.sys.ox = {}; ok(!W.A.take(o), 'no place on the bullock cart among its sacks'); }
+void PLACES;
+{ const T = (...a) => ({ stage: {}, active: a.map(([type, location, state = 'active', optional]) => ({ state, def: { type, location, optional } })) }), t = T(['watch_cutscene'], ['wait', 'bed'], ['escort', 'ghat']);
+  ok(notYet(t, 'ghat'), 'a scene and a watch come first: who goes along to the river waits'); t.active[0].state = 'done'; ok(notYet(t, 'ghat'), 'the watch is still open: he waits'); t.active[1].state = 'done'; ok(!notYet(t, 'ghat'), 'its turn: he sets out');
+  ok(!notYet(T(['talk_to', null, 'active', true], ['go_to', 'gate']), 'gate') && !notYet(T(['wait', 'bed']), 'elsewhere') && !notYet(null, 'gate'), 'an optional goal, a place that is no goal, no stage: nobody waits'); }
+
+{ const at = V(0, 0, 0), ring = [0, 1, 2, 3, 4, 5].map((i) => V(2 * Math.sin(i), 0, 2 * Math.cos(i))), T = talkRoom(at, 0, ring), to = T && V(T[1] * T[0], 0, T[2] * T[0]);
+  ok(T && T[0] <= 6 && talkRoom(to, 0, ring) === null, `in the middle of the ring of those who talk, people behind it too: ${T && T[0]} m off, and nobody is near the horses`);
+  const W = talkRoom(at, 0, ring, (x, z) => z < 0); ok(W && W[2] === -1 && talkRoom(V(0, 0, -W[0]), 0, ring) === null, `walls beside and before it: ${W && W[0]} m back`); ok(talkRoom(at, 0, ring, () => false) === null, 'no room anywhere: it stays');
+  ok(talkRoom(at, 0, [V(2, 0, 1), V(-2.4, 0, 0)]) === null, 'people beside the wheels: it stays where it is'); ok(talkRoom(at, 0, [V(0, 0, 4)])[0] === 1, 'one before the horses: a metre'); }
+{ const button = /block|roll|strike|shield/i, driver = Object.keys(TW.en).filter((k) => /^t_hint_/.test(k) && hintFits(k, 'chariot'));
+  ok(driver.every((k) => !button.test(TW.en[k])), `on the chariot: only ${driver.join(', ')}`); ok(Object.keys(TW.en).filter((k) => /^t_hint_/.test(k)).every((k) => hintFits(k, 'melee')), 'in a fight on foot all of them'); }
+
+// a race on horseback (systems.js ridden, mount.js missionHorse): the four goals that say so, and no other race
+{ const M = (o) => Object.assign(Object.create(Mount.prototype), { log: [], riding: false, driving: false, h: { game: { cine: null, sys: {} }, moves: { swim: false }, state: { pos: V(10, 0, 10), yaw: 1, speed: 0 }, weapons: { refresh() {} }, melee: { unlock() {} }, sound() {} }, footSpot: (x) => x.pos.clone().add(V(2.6, 0, 0)) }, o), horse = () => ({ pos: V(300, 0, 0), yaw: 0, speed: 0, state: 'waiting' });
+  let m = M({ horse: horse() }); m.missionHorse(); m.h.game.cine = {}; m.takeSaddle(); ok(!m.riding, 'a scene runs: he mounts when it is over'); m.h.game.cine = null; m.takeSaddle(); ok(m.riding && m.horse.pos.distanceTo(V(10, 0, 10)) < 0.01 && !m.saddleUp, 'his horse is brought to him and he is in the saddle, once');
+  m.missionHorse(); m.takeSaddle(); ok(m.riding && !m.saddleUp, 'already in the saddle: nothing changes');
+  const car = { pos: V(10, 0, 10), yaw: 0.5, state: 'driven', speed: 5 }; m = M({ horse: horse(), driving: true, chariot: car }); m.missionHorse(); m.takeSaddle(); ok(m.riding && !m.driving && car.state === 'waiting' && car.speed === 0 && car.pos.x === 10 && m.horse.pos.distanceTo(car.pos) > 2, 'he drives: the chariot stays where it stands, the horse is beside it, not in it');
+  let asked = 0; m = M({ spawnHorse: () => { asked++; m.horseP = Promise.resolve(); return m.horseP; } }); m.missionHorse(); m.takeSaddle(); m.takeSaddle(); ok(asked === 1 && m.saddleUp, 'he has no horse yet: one is asked for, once'); m.missionHorse(false); ok(!m.saddleUp, 'the race is over before it came: he stays on foot'); }
+
+// the missions: "Drive <someone> ..." and he is the passenger
+const D = path.join(HERE, '../game/missions'); let seen = 0; const races = [], rides = [];
+for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json')).sort()) {
+  const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), ids = new Map();
+  for (const s of m.stages) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (a.do === 'spawn_npc') ids.set(a.id, a.npc);
+  for (const s of m.stages) for (const o of s.objectives) if (o.type === 'race') { races.push(m.id + ' ' + o.id); if (ridden(o)) rides.push(m.id + ' ' + o.id); else ok(!/^Ride |charge!/.test(o.hud.en), `${m.id} ${o.id}: not on horseback, and its line does not say so`); }
+  for (const s of m.stages) for (const o of s.objectives) {
+    const p = (o.params || {}).passenger; if (!p && o.type !== 'drive_chariot') continue; const w = /^(?:Drive|Get) (Karna|the prince|the old king|the king)\b(?!')/.exec(o.hud.en); if (!p && !w) continue; seen++;
+    if (p) for (const x of [].concat(p)) ok(ids.has(x) || [...ids.values()].includes(x), `${m.id} ${s.id}: the passenger ${x} is somebody of the mission`); else ok(false, `${m.id} ${s.id}: "${o.hud.en}" has no passenger`);
+  }
+}
+ok(rides.length === 4 && races.length > 15, `${races.length} races, on horseback: ${rides.join(', ')}`);
+ok(seen > 10, `${seen} drives with somebody on the chariot`);
+console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks`); process.exit(bad ? 1 : 0);
