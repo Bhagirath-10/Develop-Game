@@ -121,7 +121,7 @@
         {
           "do": "start_timer",
           "timer": "before_them",
-          "seconds": 900
+          "seconds": 150
         },
         {
           "do": "spawn_npc",

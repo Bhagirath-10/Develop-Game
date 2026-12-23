@@ -137,7 +137,7 @@
     {
       "id": "firebreak",
       "checkpoint": true,
-      "on_enter": [ { "do": "give_item", "item": "item_axe" }, { "do": "spawn_prop", "id": "obj_firebreak_brush", "model": "brush_stretch_8", "location": "loc_khandava_firebreak" }, { "do": "start_timer", "timer": "brush_fast", "seconds": 240 } ],
+      "on_enter": [ { "do": "give_item", "item": "item_axe" }, { "do": "spawn_prop", "id": "obj_firebreak_brush", "model": "brush_stretch_8", "location": "loc_khandava_firebreak" }, { "do": "start_timer", "timer": "brush_fast", "seconds": 40 } ],
       "objectives": [
         {
           "id": "cut_brush",
@@ -206,7 +206,7 @@
         { "do": "spawn_prop", "id": "water_jars_2", "model": "water_jar_clay", "location": "loc_khandava_water" },
         { "do": "spawn_prop", "id": "water_jars_3", "model": "water_jar_clay", "location": "loc_khandava_water" },
         { "do": "play_dialogue", "conversation": "c_wind" },
-        { "do": "start_timer", "timer": "wind_fast", "seconds": 60 }
+        { "do": "start_timer", "timer": "wind_fast", "seconds": 80 }
       ],
       "objectives": [
         {
@@ -1048,8 +1048,8 @@
       "id": "fast_break",
       "text": {
         "key": "m.ch06_picket_at_the_fire.medal.fast_break",
-        "en": "Cut the firebreak within four minutes.",
-        "hi": "चार मिनट में आग रोकने की पट्टी काटो।"
+        "en": "Cut the firebreak in 40 seconds.",
+        "hi": "40 सेकंड में आग रोकने की पट्टी काटो।"
       },
       "check": {
         "type": "not",
@@ -1100,7 +1100,7 @@
     },
     {
       "id": "quick_water",
-      "text": { "key": "m.ch06p.medal.water", "en": "Bring the water in 60 seconds", "hi": "60 सेकंड में पानी लाओ" },
+      "text": { "key": "m.ch06p.medal.water", "en": "Bring the water in 80 seconds", "hi": "80 सेकंड में पानी लाओ" },
       "check": {
         "type": "all",
         "of": [ { "type": "objective_done", "objective": "fetch_water" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "wind_fast" } ] } ]

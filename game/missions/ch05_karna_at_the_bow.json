@@ -149,7 +149,7 @@
     {
       "id": "drive_to_field",
       "checkpoint": true,
-      "on_enter": [ { "do": "start_timer", "timer": "drive_fast", "seconds": 210 }, { "do": "play_dialogue", "conversation": "c_drive" } ],
+      "on_enter": [ { "do": "start_timer", "timer": "drive_fast", "seconds": 120 }, { "do": "play_dialogue", "conversation": "c_drive" } ],
       "objectives": [
         {
           "id": "drive",
@@ -325,7 +325,7 @@
         { "do": "set_npc_task", "id": "chedi_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "chedi_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_wheel_men" },
-        { "do": "start_timer", "timer": "wheel_men_fast", "seconds": 45 }
+        { "do": "start_timer", "timer": "wheel_men_fast", "seconds": 60 }
       ],
       "objectives": [
         {
@@ -1116,8 +1116,8 @@
       "id": "fast_drive",
       "text": {
         "key": "m.ch05_karna_at_the_bow.medal.fast_drive",
-        "en": "Reach the field within three and a half minutes.",
-        "hi": "साढ़े तीन मिनट में मैदान पहुँचो।"
+        "en": "Reach the field within two minutes.",
+        "hi": "दो मिनट में मैदान पहुँचो।"
       },
       "check": {
         "type": "not",
@@ -1131,7 +1131,7 @@
     },
     {
       "id": "quick_footmen",
-      "text": { "key": "m.ch05k.medal.men", "en": "Drive off the men in 45 seconds", "hi": "45 सेकंड में लोगों को भगाओ" },
+      "text": { "key": "m.ch05k.medal.men", "en": "Drive off the men in 60 seconds", "hi": "60 सेकंड में लोगों को भगाओ" },
       "check": {
         "type": "all",
         "of": [

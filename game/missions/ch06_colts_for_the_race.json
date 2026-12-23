@@ -241,7 +241,7 @@
         {
           "do": "start_timer",
           "timer": "lap",
-          "seconds": 300
+          "seconds": 240
         }
       ],
       "objectives": [

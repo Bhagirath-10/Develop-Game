@@ -257,12 +257,12 @@
         {
           "do": "start_timer",
           "timer": "ring",
-          "seconds": 720
+          "seconds": 960
         },
         {
           "do": "start_timer",
           "timer": "ring_fast",
-          "seconds": 690
+          "seconds": 840
         },
         {
           "do": "set_npc_task",

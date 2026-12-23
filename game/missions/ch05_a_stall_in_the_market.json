@@ -121,7 +121,7 @@
         {
           "do": "start_timer",
           "timer": "morning",
-          "seconds": 900
+          "seconds": 300
         }
       ],
       "objectives": [

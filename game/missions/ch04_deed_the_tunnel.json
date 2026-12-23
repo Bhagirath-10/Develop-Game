@@ -736,7 +736,7 @@
         {
           "do": "start_timer",
           "timer": "dawn",
-          "seconds": 270
+          "seconds": 90
         },
         {
           "do": "spawn_prop",

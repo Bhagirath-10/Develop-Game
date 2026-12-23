@@ -197,7 +197,7 @@
         {
           "do": "start_timer",
           "timer": "thirsty",
-          "seconds": 900
+          "seconds": 210
         }
       ],
       "objectives": [

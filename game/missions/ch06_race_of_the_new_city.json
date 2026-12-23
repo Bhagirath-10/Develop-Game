@@ -332,7 +332,7 @@
         { "do": "set_npc_task", "id": "ashu_groom_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "ashu_groom_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_grooms" },
-        { "do": "start_timer", "timer": "grooms_fast", "seconds": 45 }
+        { "do": "start_timer", "timer": "grooms_fast", "seconds": 60 }
       ],
       "objectives": [
         {
@@ -839,7 +839,7 @@
     },
     {
       "id": "quick_grooms",
-      "text": { "key": "m.ch06r.medal.grooms", "en": "Beat Ashu's grooms in 45 seconds", "hi": "45 सेकंड में आशु के साईसों को हराओ" },
+      "text": { "key": "m.ch06r.medal.grooms", "en": "Beat Ashu's grooms in 60 seconds", "hi": "60 सेकंड में आशु के साईसों को हराओ" },
       "check": {
         "type": "all",
         "of": [
