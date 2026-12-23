@@ -2,7 +2,11 @@
   "schema_version": "1.0",
   "id": "ch18_the_old_kings_gifts",
   "kind": "story",
-  "title": { "key": "m.ch18_the_old_kings_gifts.title", "en": "The Old King's Gifts", "hi": "बूढ़े राजा का दान" },
+  "title": {
+    "key": "m.ch18_the_old_kings_gifts.title",
+    "en": "The Old King's Gifts",
+    "hi": "बूढ़े राजा का दान"
+  },
   "summary": {
     "key": "m.ch18_the_old_kings_gifts.summary",
     "en": "Before the blind king goes to the forest he wants to give gifts in memory of his dead, and he has nothing of his own. Vidura goes to ask Yudhishthira, and Gandhari sends Vasanti to hear how all five brothers answer. Carry the answer back, load the gift carts, meet Bhima on the road, and decide at the rites ghat who the gifts are for.",
@@ -10,37 +14,93 @@
   },
   "chapter": 18,
   "kingdom": "kuru",
-  "tags": ["vasanti", "court", "shraddha", "hastinapura", "gandhari", "dhritarashtra"],
-
-  "giver": { "npc": "npc_gandhari", "location": "loc_raja_nivesana", "blip": { "icon": "story", "letter": "V", "color": "gold" } },
-
+  "tags": [
+    "vasanti",
+    "court",
+    "shraddha",
+    "hastinapura",
+    "gandhari",
+    "dhritarashtra"
+  ],
+  "giver": {
+    "npc": "npc_gandhari",
+    "location": "loc_raja_nivesana",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
   "availability": {
-    "requires": [ { "type": "flag", "flag": "ch18_the_old_kings_vow.done", "equals": true } ],
-    "hours": { "from": 7, "to": 12 },
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch18_the_old_kings_vow.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 12
+    },
     "repeatable": false,
     "max_kings_men": 0
   },
-
-  "trigger": { "type": "enter_blip", "location": "loc_raja_nivesana", "radius_m": 4, "ask_to_start": true },
-
-  "player": { "start_as": "p_vasanti", "outfit": "own", "loadout": ["item_comb_of_ivory"], "keep_loadout_after": false },
-
-  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
-
-  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
-
-  "replay": { "allowed": true},
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_raja_nivesana",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "brief",
-
   "stages": [
     {
       "id": "brief",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 9 },
-        { "do": "spawn_npc", "id": "gandhari", "npc": "npc_gandhari", "model": "queen_old_blindfold", "location": "loc_raja_nivesana" },
-        { "do": "spawn_npc", "id": "king", "npc": "npc_dhritarashtra", "model": "king_blind_old", "location": "loc_raja_nivesana" },
-        { "do": "play_cutscene", "conversation": "c_brief" }
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_old_blindfold",
+          "location": "loc_raja_nivesana"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "king",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind_old",
+          "location": "loc_raja_nivesana"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_brief"
+        }
       ],
       "objectives": [
         {
@@ -52,7 +112,9 @@
             "hi": "बूढ़े राजा के कक्षों में रानी गांधारी की बात सुनो।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_brief" }
+          "params": {
+            "conversation": "c_brief"
+          }
         }
       ],
       "next": "the_hall"
@@ -61,10 +123,34 @@
       "id": "the_hall",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister_old", "location": "loc_sabha_hall" },
-        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_sabha_hall" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "bhima", "location": "loc_sabha_hall" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "arjuna", "location": "loc_sabha_hall" }
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister_old",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "bhima",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "arjuna",
+          "location": "loc_sabha_hall"
+        }
       ],
       "objectives": [
         {
@@ -83,7 +169,12 @@
     },
     {
       "id": "listen",
-      "on_enter": [ { "do": "play_dialogue", "conversation": "c_answer" } ],
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_answer"
+        }
+      ],
       "objectives": [
         {
           "id": "stand",
@@ -93,7 +184,10 @@
             "en": "Stand at the back of the hall with the other attendants and listen.",
             "hi": "दूसरी सेविकाओं के साथ सभा के पीछे खड़ी होकर सुनो।"
           },
-          "params": { "seconds": 50, "stay_in_radius_m": 6 }
+          "params": {
+            "seconds": 50,
+            "stay_in_radius_m": 6
+          }
         }
       ],
       "next": "treasury"
@@ -102,15 +196,35 @@
       "id": "treasury",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "treasurer", "npc": "npc_x_old_treasurer", "model": "minister_old", "location": "loc_raja_nivesana" },
-        { "do": "spawn_prop", "id": "obj_gift_bundle", "model": "gift_bundle_cloth_gold", "location": "loc_raja_nivesana" },
-        { "do": "spawn_prop", "id": "obj_gift_carts", "model": "cart_ox_gifts", "location": "loc_raja_nivesana" }
+        {
+          "do": "spawn_npc",
+          "id": "treasurer",
+          "npc": "npc_x_old_treasurer",
+          "model": "minister_old",
+          "location": "loc_raja_nivesana"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_gift_bundle",
+          "model": "gift_bundle_cloth_gold",
+          "location": "loc_raja_nivesana"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_gift_carts",
+          "model": "cart_ox_gifts",
+          "location": "loc_raja_nivesana"
+        }
       ],
       "objectives": [
         {
           "id": "see_treasurer",
           "type": "talk_to",
-          "hud": { "key": "m.ch18_the_old_kings_gifts.o.see_treasurer", "en": "Take the king's order to the treasurer.", "hi": "राजा का आदेश कोषाध्यक्ष तक ले जाओ।" },
+          "hud": {
+            "key": "m.ch18_the_old_kings_gifts.o.see_treasurer",
+            "en": "Take the king's order to the treasurer.",
+            "hi": "राजा का आदेश कोषाध्यक्ष तक ले जाओ।"
+          },
           "target": "npc_x_old_treasurer",
           "location": "loc_raja_nivesana",
           "radius_m": 3
@@ -134,7 +248,15 @@
     {
       "id": "the_road",
       "checkpoint": true,
-      "on_enter": [ { "do": "spawn_npc", "id": "bhima2", "npc": "npc_bhima", "model": "bhima", "location": "loc_hastina_royal_road" } ],
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhima2",
+          "npc": "npc_bhima",
+          "model": "bhima",
+          "location": "loc_hastina_royal_road"
+        }
+      ],
       "objectives": [
         {
           "id": "lead_carts",
@@ -146,7 +268,10 @@
           },
           "target": "obj_gift_carts",
           "location": "loc_ganga_rites_ghat",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "meet_bhima",
@@ -157,7 +282,87 @@
             "hi": "भीम सड़क पर खड़े होकर गाड़ियों को जाते देखते हैं।"
           },
           "target": "npc_bhima",
-          "params": { "conversation": "c_bhima" }
+          "params": {
+            "conversation": "c_bhima"
+          }
+        }
+      ],
+      "next": "grabbers"
+    },
+    {
+      "id": "grabbers",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_gift_grabbers",
+          "npc": "npc_x_gift_grabber",
+          "model": "townsman",
+          "location": "loc_ganga_rites_ghat"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_gift_grabbers",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_grabbers",
+          "seconds": 75
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_grabbers"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "grabbers_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch18_the_old_kings_gifts.o.grabbers_hold",
+            "en": "Keep the crowd off the gift carts.",
+            "hi": "भीड़ को उपहार-गाड़ियों से दूर रखो।"
+          },
+          "location": "loc_ganga_rites_ghat",
+          "radius_m": 30,
+          "params": {
+            "seconds": 30
+          }
+        },
+        {
+          "id": "grabbers_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch18_the_old_kings_gifts.o.grabbers_foes",
+            "en": "Send the grabbers off (2).",
+            "hi": "छीनने वालों को भगाओ (2)।"
+          },
+          "target": "obj_gift_grabbers",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "grabbers_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_grabbers"
+          },
+          "reason": {
+            "key": "m.ch18_the_old_kings_gifts.f.grabbers_broke",
+            "en": "The crowd tore the carts open.",
+            "hi": "भीड़ ने गाड़ियाँ फाड़ डालीं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_grabbers"
         }
       ],
       "next": "the_ghat"
@@ -166,13 +371,50 @@
       "id": "the_ghat",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 16 },
-        { "do": "spawn_npc", "id": "king2", "npc": "npc_dhritarashtra", "model": "king_blind_old", "location": "loc_ganga_rites_ghat" },
-        { "do": "spawn_npc", "id": "gandhari2", "npc": "npc_gandhari", "model": "queen_old_blindfold", "location": "loc_ganga_rites_ghat" },
-        { "do": "spawn_npc", "id": "steward", "npc": "npc_x_gift_steward", "model": "steward", "location": "loc_ganga_rites_ghat" },
-        { "do": "spawn_npc", "id": "brahmins", "npc": "npc_a_priest", "model": "priest", "location": "loc_ganga_rites_ghat" },
-        { "do": "spawn_npc", "id": "widows", "npc": "npc_a_widow", "model": "widow", "location": "loc_ganga_rites_ghat" },
-        { "do": "set_npc_task", "id": "widows", "task": "sit" }
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "spawn_npc",
+          "id": "king2",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind_old",
+          "location": "loc_ganga_rites_ghat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari2",
+          "npc": "npc_gandhari",
+          "model": "queen_old_blindfold",
+          "location": "loc_ganga_rites_ghat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "steward",
+          "npc": "npc_x_gift_steward",
+          "model": "steward",
+          "location": "loc_ganga_rites_ghat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brahmins",
+          "npc": "npc_a_priest",
+          "model": "priest",
+          "location": "loc_ganga_rites_ghat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widows",
+          "npc": "npc_a_widow",
+          "model": "widow",
+          "location": "loc_ganga_rites_ghat"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "widows",
+          "task": "sit"
+        }
       ],
       "objectives": [
         {
@@ -184,7 +426,9 @@
             "hi": "घाट पर भेंट लेने आए लोगों की पंक्ति लंबी है।"
           },
           "target": "npc_x_gift_steward",
-          "params": { "conversation": "c_gifts" }
+          "params": {
+            "conversation": "c_gifts"
+          }
         },
         {
           "id": "rites",
@@ -195,29 +439,60 @@
             "hi": "बूढ़े राजा के पीछे खड़ी रहो जब वे अपने मृतकों को जल देते हैं।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_rites" }
+          "params": {
+            "conversation": "c_rites"
+          }
         }
       ],
       "next": "pass"
     }
   ],
-
   "global_fail": [
     {
       "id": "hurt_people",
       "when": {
         "type": "any",
         "of": [
-          { "type": "npc_hurt_by_player", "npc": "npc_gandhari" },
-          { "type": "npc_hurt_by_player", "npc": "npc_dhritarashtra" },
-          { "type": "npc_hurt_by_player", "npc": "npc_vidura" },
-          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
-          { "type": "npc_hurt_by_player", "npc": "npc_bhima" },
-          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_old_treasurer" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_gift_steward" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_priest" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_gandhari"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_old_treasurer"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_gift_steward"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_priest"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          }
         ]
       },
       "reason": {
@@ -226,9 +501,18 @@
         "hi": "रानी की बूढ़ी सेविका ने संस्कार के समय किसी पर हाथ उठाया।"
       }
     },
-    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch18_the_old_kings_gifts.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch18_the_old_kings_gifts.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
   ],
-
   "dialogue": [
     {
       "id": "c_brief",
@@ -320,7 +604,13 @@
             "en": "I saw it, lord. I also saw a hundred pyres on one field.",
             "hi": "मैंने देखा, स्वामी। मैंने एक ही रणभूमि पर सौ चिताएँ भी देखीं।"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch18.og_bhima", "value": "pyres" } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.og_bhima",
+              "value": "pyres"
+            }
+          ]
         },
         {
           "id": "silent",
@@ -329,7 +619,13 @@
             "en": "(Say nothing, bow, and walk on beside the carts.)",
             "hi": "(कुछ मत कहो, प्रणाम करो, और गाड़ियों के साथ आगे चलो।)"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch18.og_bhima", "value": "silent" } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.og_bhima",
+              "value": "silent"
+            }
+          ]
         },
         {
           "id": "mother",
@@ -338,12 +634,30 @@
             "en": "After the war the queen could have cursed you, lord, and she did not. These carts are the same thing.",
             "hi": "युद्ध के बाद रानी आपको शाप दे सकती थीं, स्वामी, और उन्होंने नहीं दिया। ये गाड़ियाँ भी वही बात हैं।"
           },
-          "requires": { "type": "dharma_at_least", "value": 21 },
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 21
+          },
           "effects": [
-            { "do": "set_flag", "flag": "ch18.og_bhima", "value": "blessing" },
-            { "do": "set_flag", "flag": "ch18.og_bhima_softened", "value": true },
-            { "do": "add_dharma", "amount": 3 },
-            { "do": "add_skill_xp", "skill": "vak", "amount": 15 }
+            {
+              "do": "set_flag",
+              "flag": "ch18.og_bhima",
+              "value": "blessing"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.og_bhima_softened",
+              "value": true
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            }
           ]
         }
       ]
@@ -365,8 +679,18 @@
       "choices": [
         {
           "id": "list",
-          "text": { "key": "d.ch18_the_old_kings_gifts.c_gifts.list", "en": "Then follow the list, steward.", "hi": "तो सूची के अनुसार चलो, कारिंदे।" },
-          "effects": [ { "do": "set_flag", "flag": "ch18.og_gifts", "value": "list" } ]
+          "text": {
+            "key": "d.ch18_the_old_kings_gifts.c_gifts.list",
+            "en": "Then follow the list, steward.",
+            "hi": "तो सूची के अनुसार चलो, कारिंदे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.og_gifts",
+              "value": "list"
+            }
+          ]
         },
         {
           "id": "widows",
@@ -376,9 +700,20 @@
             "hi": "सूची राजा की है, पर मृतक सबके हैं। (एक गाड़ी पीछे की स्त्रियों तक ले जाओ।)"
           },
           "effects": [
-            { "do": "set_flag", "flag": "ch18.og_gifts", "value": "widows" },
-            { "do": "set_flag", "flag": "ch18.og_fed_widows", "value": true },
-            { "do": "add_dharma", "amount": 2 }
+            {
+              "do": "set_flag",
+              "flag": "ch18.og_gifts",
+              "value": "widows"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.og_fed_widows",
+              "value": true
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
           ]
         },
         {
@@ -388,17 +723,33 @@
             "en": "(Let the steward pass you a bolt of the good cloth for your trouble.)",
             "hi": "(कारिंदे को अपनी मेहनत के लिए अच्छे कपड़े का एक थान देने दो।)"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch18.og_gifts", "value": "pocket" }, { "do": "add_nishka", "amount": 5 }, { "do": "add_dharma", "amount": -8 }, {
-                    "do": "unlock_mission",
-                    "mission": "side_act_prayaschitta"
-                    }, {
-                    "do": "show_hint",
-                    "text": {
-                    "key": "hint.ch18_the_old_kings_gifts.prayaschitta.c_gifts.pocket",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
-                    }
-                    } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.og_gifts",
+              "value": "pocket"
+            },
+            {
+              "do": "add_nishka",
+              "amount": 5
+            },
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch18_the_old_kings_gifts.prayaschitta.c_gifts.pocket",
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
+              }
+            }
+          ]
         }
       ]
     },
@@ -415,11 +766,33 @@
             "hi": "भीष्म के लिए, जो मेरे पिता के समान थे। द्रोण के लिए। दुर्योधन और मेरे सब पुत्रों के लिए। कर्ण के लिए, जिससे मेरा पुत्र प्रेम करता था। हर उस आदमी के लिए जो मेरे पुत्र के अभिमान के लिए मरा।"
           }
         },
-        { "speaker": "npc_gandhari", "mood": "calm", "text": { "key": "d.ch18_the_old_kings_gifts.c_rites.2", "en": "Now we can go.", "hi": "अब हम जा सकते हैं।" } }
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_old_kings_gifts.c_rites.2",
+            "en": "Now we can go.",
+            "hi": "अब हम जा सकते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_grabbers",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_old_treasurer",
+          "text": {
+            "en": "They are taking the widows' share!",
+            "hi": "वे विधवाओं का हिस्सा ले रहे हैं!"
+          },
+          "mood": "urgent"
+        }
       ]
     }
   ],
-
   "medals": [
     {
       "id": "bhima_softened",
@@ -428,28 +801,72 @@
         "en": "Turn Bhima's anger with the queen's own mercy.",
         "hi": "रानी की अपनी दया से भीम का क्रोध शांत करो।"
       },
-      "check": { "type": "flag", "flag": "ch18.og_bhima_softened", "equals": true }
+      "check": {
+        "type": "flag",
+        "flag": "ch18.og_bhima_softened",
+        "equals": true
+      }
     },
     {
       "id": "the_widows",
-      "text": { "key": "m.ch18_the_old_kings_gifts.medal.the_widows", "en": "Give a cart to the soldiers' widows.", "hi": "सैनिकों की विधवाओं को एक गाड़ी दो।" },
-      "check": { "type": "flag", "flag": "ch18.og_fed_widows", "equals": true }
+      "text": {
+        "key": "m.ch18_the_old_kings_gifts.medal.the_widows",
+        "en": "Give a cart to the soldiers' widows.",
+        "hi": "सैनिकों की विधवाओं को एक गाड़ी दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch18.og_fed_widows",
+        "equals": true
+      }
     }
   ],
-
-  "rewards": { "nishka": 3, "xp": 260, "skill_xp": { "vak": 40 }, "standing": { "kuru": 1 } },
-
+  "rewards": {
+    "nishka": 3,
+    "xp": 260,
+    "skill_xp": {
+      "vak": 40
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
   "outcomes": [
     {
       "id": "widows",
-      "when": { "type": "flag", "flag": "ch18.og_fed_widows", "equals": true },
-      "actions": [ { "do": "set_flag", "flag": "ch18_the_old_kings_gifts.done", "value": true }, { "do": "set_flag", "flag": "npc.gandhari.blessed_vasanti", "value": true } ]
+      "when": {
+        "type": "flag",
+        "flag": "ch18.og_fed_widows",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_old_kings_gifts.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.gandhari.blessed_vasanti",
+          "value": true
+        }
+      ]
     },
-    { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch18_the_old_kings_gifts.done", "value": true } ] }
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_old_kings_gifts.done",
+          "value": true
+        }
+      ]
+    }
   ],
-
-  "cleanup": { "despawn_mission_entities": true, "keep": [] },
-
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
   "sources": [
     {
       "kind": "fact",
@@ -459,5 +876,16 @@
       "kind": "design",
       "note": "Vasanti standing at the back of the hall, the treasurer, Bhima on the royal road, the steward and the soldiers' widows are our own design. Inserted after ch18_the_son_at_manipura and before ch18_the_forest_fire, which plays the departure itself (doc 16 item 5, hero balance)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "grabbers_broke": {
+      "en": "Stay at the carts.",
+      "hi": "गाड़ियों के पास रहो।"
+    },
+    "hurt_people": {
+      "en": "Push, do not strike.",
+      "hi": "धकेलो, वार मत करो।"
+    }
+  },
+  "est_minutes": 6
 }

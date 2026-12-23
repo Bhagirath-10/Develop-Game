@@ -80,7 +80,7 @@ function treeGeometries(model, seed, low = false) {
 const TREE_GEOS = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31));
 let TREE_GEOS_LOW = null;
 const treeGeos = () => (RQ.phone ? (TREE_GEOS_LOW || (TREE_GEOS_LOW = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31, true)))) : TREE_GEOS);
-const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 });
+const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x6a5240, roughness: 0.95 });          // (bark brown in the shade too, not black)
 const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
 // the far leaf clumps get a pattern of lighter leaf sprays and dark gaps (a small picture laid on at a slant),
 // and are darker underneath, so from afar they read as foliage
@@ -106,7 +106,8 @@ LEAF_MAT.onBeforeCompile = (sh) => {
       vec3 ln = normalize(vLeafN);
       float lt = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.2).r;
       // sprays lit, the gaps between them dark, the underside in the crown's own shade, the top a little yellower
-      diffuseColor.rgb *= (0.4 + 1.0 * lt) * (0.5 + 0.5 * smoothstep(-0.6, 0.7, ln.y));
+      // (the shade under a crown lit from the sky round it and the ground below: green, not black)
+      diffuseColor.rgb *= (0.55 + 0.85 * lt) * (0.74 + 0.26 * smoothstep(-0.6, 0.7, ln.y));
       diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.04, 0.86), smoothstep(0.3, 0.9, ln.y) * lt);`)
     // a ragged edge: toward the outline of each clump (the surface seen edge-on) the darker gaps of the pattern are cut
     // away, so the crown is not a smooth ball against the sky
@@ -127,7 +128,7 @@ TREE_MAT_PHONE.onBeforeCompile = (sh) => {
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bark;\nvarying float vBark;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = bark;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBark;')
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.042, 0.023, 0.011), vBark);');
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.085, 0.055), vBark);');
 };
 TREE_MAT_PHONE.customProgramCacheKey = () => 'far-trees-phone';
 // dusty dry-season greens: olive, some yellower or browner crowns among them, never a clean bright green
@@ -303,6 +304,12 @@ class NearTrees {
         lists[k].push({ d2, m: e.group.matrixWorld.clone().multiply(treeMatrix(t, tm)), shade: 0.8 + ((i * 7) % 9) / 22 });   // each tree a little lighter or darker
       }
       setFarTrees(e.trees, near);
+    }
+    // the land's trees near him (src/land/flora.js): the same real models, so no ball-shaped tree stands close
+    if (world.land) for (const t of world.land.flora.realList) {
+      const dx = t.m.elements[12] - centre.x, dz = t.m.elements[14] - centre.z;
+      const k = Math.min(t.model, TREE_MODELS.length - 1); if (lists[k].length >= NEAR_MAX) continue;
+      lists[k].push({ d2: dx * dx + dz * dz, m: t.m, shade: t.shade });
     }
     lists.forEach((list, k) => {
       list.sort((a, b) => a.d2 - b.d2);
@@ -619,6 +626,29 @@ export class World {
     }
   }
 
+  // A tile far from the hero let go (doc 21 O2: a tile once loaded stayed for good, and the game grew slower the
+  // longer one played): out of the scene, its own meshes, pictures and walking trees freed (the shared tree shapes,
+  // the town materials of materials.js and the dressed place's models are kept for the next tile).  It loads again
+  // when he comes back (main.js stream).
+  unload(id) {
+    const e = this.tiles.get(id); if (!e) return false;
+    this.tiles.delete(id); this.root.remove(e.group);
+    // (a geometry or material that is shared and still drawn elsewhere is only sent to the GPU again; the tree shapes
+    // are kept: every tile draws them)
+    const keep = new Set(); if (e.trees) e.trees.traverse((o) => keep.add(o));
+    const mats = new Set();
+    e.group.traverse((o) => {
+      if (!o.isMesh || keep.has(o)) return;
+      if (o.geometry) { if (o.geometry.boundsTree) o.geometry.disposeBoundsTree(); o.geometry.dispose(); }
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && (m.map || m.normalMap || m.roughnessMap || m.aoMap)) mats.add(m);
+    });
+    for (const m of mats) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap']) if (m[k]) m[k].dispose(); m.dispose(); }
+    if (e.trees) for (const im of e.trees.children) if (im.isInstancedMesh) im.dispose();
+    e.groundLife = null;
+    this.nearAt = null; this.cullAt = null;
+    return true;
+  }
+
   // walls and roofs of the dressed places the follow camera keeps out of
   dressBlockers() { const out = []; for (const e of this.tiles.values()) if (e.dressed) out.push(...e.dressed.blockers); return out; }
 
@@ -634,7 +664,7 @@ export class World {
   heightAt(v, solids = false, fromY = 400) {
     const km = this.toWorldKm(v);
     const e = this.tileAt(km.x, km.y);
-    if (!e) return null;
+    if (!e) return this.land ? this.land.heightAt(v) : null;          // off the built tiles: the land (src/land)
     this.ray.set(new THREE.Vector3(v.x, fromY, v.z), new THREE.Vector3(0, -1, 0));
     this.ray.far = fromY + 100;
     const targets = solids && e.collider ? [e.ground, e.collider] : [e.ground];
@@ -655,3 +685,5 @@ export class World {
     return d;
   }
 }
+// the tree shapes and their materials, for the land's own trees round the built tiles (src/land/flora.js)
+export { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_COLOURS };
