@@ -105,9 +105,10 @@ export class Feet {
     const S = this.stuck || (this.stuck = { x, z, t: 0, k: 0 }); if (Math.hypot(s.pos.x - S.x, s.pos.z - S.z) > 1) { this.stuck = null; return; }
     S.t += dt; if (S.t > 5) { S.t = 0; S.k++; if (this.way) this.way.again = true; this.way && (this.way.look = 0); const by = s.blocked || 'nothing'; this.blocked[by] = (this.blocked[by] || 0) + 1; this.hold(S.k, c, h); this.side = { t: 1.2, a: (S.k % 2 ? 1 : -1) * (1.2 + 0.4 * (S.k % 3)) }; }
   }
-  // he moves, but to and fro on one spot (round a man, a cart, a corner): after 12 s inside 4 m he is held there too
+  // he moves, but to and fro on one spot (round a man, a cart, a corner): after 12 s inside 4 m he is held there too (12 m on wheels: before
+  // the steps of the assembly hall he turned the team in rings of 8 m for ten minutes; a player gets off)
   circle(dt, c, h, left) {
-    const R = this.ring; if (!R || d2(R, h) > 4 || left < 1) { this.ring = { x: h.x, z: h.z, t: 0, k: 0 }; return; }
+    const R = this.ring; if (!R || d2(R, h) > (this.seat ? 12 : 4) || left < 1) { this.ring = { x: h.x, z: h.z, t: 0, k: 0 }; return; }
     R.t += dt; if (R.t < 12) return; R.t = 0; R.k++; this.blocked.round = (this.blocked.round || 0) + 1; if (this.seat) { this.wantCar = true; this.way = null; } else this.hold(2, c, h);
   }
   // held twice at one spot: whatever stands there (a man, a cart, a trunk) is planned round for a while
