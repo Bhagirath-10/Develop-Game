@@ -138,13 +138,14 @@ const RUN = {
     // by itself (this machine draws with its processor: a frame's clock would count that too).  Other programs hold
     // this one up at any moment, so the same ride is made five times with no limit of time on the filling (each frame
     // has the same work each time, and more of it than in the game) and a frame's time is its best of the five: what is
-    // slow by itself is slow each time.  `raw` is the slowest of each ride as the clock had it.
+    // slow by itself is slow each time.  `raw` is the slowest and `avgs` the
+    // average of each ride as the clock had it.
     await P.go(8.3, -7.3, 90); const rides = await P.E(() => { const v = window.__preview, G = v.green.green, W = G.place.world, gr = G.hers, p = G.state.pos, cam = G.camera, p0 = p.clone(), c0 = cam.position.clone(), out = {}, n = 1200;
       for (const [what, speed] of [['walk', 3], ['gallop', 12.2]]) { const best = new Float64Array(n).fill(1e9), raw = [], avg = []; let cells = 0, same = true;
         for (let k = 0; k < 5; k++) { p.copy(p0); cam.position.copy(c0); G.level = ''; G.update(1 / 30, W, gr); G.L = { ...G.L, ms: 1e6 }; for (let i = 0; i < 40; i++) G.update(1 / 30, W, gr); let q = speed, max = 0, sum = 0; const had = G.stats.cells;
           for (let i = 0; i < n; i++) { p.x += q / 30; cam.position.x += q / 30; if (speed > 5 && i === n >> 1) q = -q; const t = performance.now(); G.update(1 / 30, W, gr); const ms = performance.now() - t; sum += ms; if (ms > max) max = ms; if (ms < best[i]) best[i] = ms; }
           const c = G.stats.cells - had; if (k && c !== cells) same = false; cells = c; raw.push(+max.toFixed(1)); avg.push(+(sum / n).toFixed(3)); }
-        out[what] = { avg: Math.max(...avg), avgs: avg, max: +Math.max(...best).toFixed(2), over4: best.filter((x) => x > 4).length, raw, cells, same }; }
+        out[what] = { avg: +(best.reduce((a, b) => a + b, 0) / n).toFixed(3), avgs: avg, max: +Math.max(...best).toFixed(2), over4: best.filter((x) => x > 4).length, raw, cells, same }; }
       p.copy(p0); cam.position.copy(c0); G.level = ''; return out; });
     for (const [what, r] of Object.entries(rides)) check(`${what}: our code under 0.3 ms a frame on average, no frame over 4 ms of its own`, r.cells > 100 && r.same && r.avg < 0.3 * SLOW && r.max < 4 * SLOW, r);
     await P.ctx.close();
