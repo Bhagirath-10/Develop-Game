@@ -155,6 +155,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "obj_horses"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ride"
         },
