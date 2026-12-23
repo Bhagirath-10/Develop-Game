@@ -254,7 +254,7 @@ async function partDesktop() {
   await start('ch11_the_armour_and_the_earrings', 'child_in_river', {}, true);
   await P.frames(3);
   await E(() => { const t = window.__preview.game._game.runner.ctx.timers.get('child'); if (t) t.left = 0.05; });
-  const F = await P.waitFor('the timer runs out: the fail card', () => E(() => window.__preview.game.card.fail()), 60000);
+  const F = await P.waitFor('the timer runs out: the fail card', () => E(() => window.__preview.game.card.fail() || (() => { const x = document.querySelector('.g-screen.on.sf'); return x ? { why: x.querySelector('[data-ui="fail_why"]')?.textContent || '', tip: x.querySelector('[data-ui="fail_tip"]')?.textContent || '', actions: [...x.querySelectorAll('button[data-action]')].map((b) => b.dataset.action), dom: true } : null; })()), 60000);
   check('the river took the child: the reason and its own tip on the fail card', F && /river took the child/.test(F.why) && /Sprint along the steps/.test(F.tip) && F.actions.includes('retry'), F && { why: F.why, tip: F.tip, actions: F.actions });
   await shot('child_fail');
   await P.page.click('.g-screen.on.sf [data-action="retry"]');
@@ -322,7 +322,7 @@ async function partPhone() {
   await start('ch12_the_blood_on_the_dice', 'the_blood', {}, true);
   await P.frames(3);
   const b0 = await M(); const t0 = await E(() => { const t = window.__preview.game._game.runner.ctx.timers.get('blood'); if (t) t.left = 0.05; return t ? { ...t } : null; });
-  const F = await P.waitFor('phone: the fail card', () => E(() => window.__preview.game.card.fail()), 60000).catch(() => null);
+  const F = await P.waitFor('phone: the fail card', () => E(() => window.__preview.game.card.fail() || (() => { const x = document.querySelector('.g-screen.on.sf'); return x ? { why: x.querySelector('[data-ui="fail_why"]')?.textContent || '', tip: x.querySelector('[data-ui="fail_tip"]')?.textContent || '', actions: [...x.querySelectorAll('button[data-action]')].map((b) => b.dataset.action), dom: true } : null; })()), 60000).catch(() => null);
   if (!F) console.log('the blood stage:', JSON.stringify({ before: { state: b0.state, stage: b0.stage }, timer: t0, now: await M().then((x) => ({ state: x.state, stage: x.stage, failId: x.failId })), cine: await E(() => { const g = window.__preview.game._game; return { dlg: !!g.runner.dialogue.current, paused: !!g.paused, ts: g.timeScale }; }) }));
   const box = await E(() => { const s = document.querySelector('.g-screen.on.sf'); const els = [...s.querySelectorAll('[data-ui="fail_why"], [data-ui="fail_tip"], button[data-action]')]; return els.filter((x) => x.offsetParent).map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }); });
   check('phone: Kanka\'s blood fell - the reason, the tip and the buttons in view', F && /blood touched the floor/.test(F.why) && /kitchen is next to the court/.test(F.tip) && box.length >= 3 && box.every((b) => inView(b, 640, 360)), { why: F && F.why, tip: F && F.tip, box });

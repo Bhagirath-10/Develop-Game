@@ -76,27 +76,40 @@
             "hi": "रकाब नहीं हैं। घुटनों से पकड़ो, ढलानों पर पीछे झुककर बैठो, और घोड़े को घास में अपना रास्ता स्वयं चुनने दो।"
           }
         },
-        { "do": "set_npc_task", "id": "nakula", "task": "walk_to" },
         { "do": "play_dialogue", "conversation": "c_ride" }
       ],
       "objectives": [
         {
-          "id": "mount", "type": "go_to",
+          "id": "mount",
+          "type": "go_to",
           "hud": {
-            "key": "m.ch08_the_western_march.o.mount", "en": "Mount the bay horse Nakula has chosen for you.",
+            "key": "m.ch08_the_western_march.o.mount",
+            "en": "Mount the bay horse Nakula has chosen for you.",
             "hi": "नकुल का तुम्हारे लिए चुना कुमैत घोड़ा सँभालो।"
           },
-          "target": "obj_your_horse", "location": "loc_kshetra_grama", "radius_m": 3
-        },
+          "target": "obj_your_horse",
+          "location": "loc_kshetra_grama",
+          "radius_m": 3
+        }
+      ],
+      "next": "ride_out"
+    },
+    {
+      "id": "ride_out",
+      "on_enter": [{ "do": "set_npc_task", "id": "riders", "task": "follow_player" }],
+      "objectives": [
         {
-          "id": "follow_nakula", "type": "follow",
+          "id": "follow_nakula",
+          "type": "follow",
           "hud": {
             "key": "m.ch08_the_western_march.o.follow",
             "en": "Ride with Nakula's horsemen west across Kurukshetra to the Sarasvati.",
             "hi": "नकुल के घुड़सवारों के साथ कुरुक्षेत्र पार कर पश्चिम में सरस्वती तक चलो।"
           },
-          "target": "npc_nakula", "location": "loc_sarasvati_tirtha_1", "radius_m": 30,
-          "params": { "mount": "horse_riding", "keep_within_m": 60, "pass_by": ["loc_samantapanchaka", "loc_hiranvati"], "cut_to_m": 300 }
+          "target": "npc_nakula",
+          "location": "loc_sarasvati_tirtha_1",
+          "radius_m": 30,
+          "params": { "keep_within_m": 80, "pass_by": ["loc_samantapanchaka", "loc_hiranvati"], "cut_to_m": 300, "settle_s": 45 }
         }
       ],
       "next": "abhira_camp"
