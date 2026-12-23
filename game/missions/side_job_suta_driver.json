@@ -158,12 +158,12 @@
         {
           "do": "start_timer",
           "timer": "court",
-          "seconds": 420
+          "seconds": 500
         },
         {
           "do": "start_timer",
           "timer": "court_early",
-          "seconds": 240
+          "seconds": 320
         }
       ],
       "objectives": [
