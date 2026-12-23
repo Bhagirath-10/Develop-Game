@@ -774,7 +774,7 @@
           },
           "target": "obj_water_jars",
           "count": 3,
-          "params": {"after": "back_to_fire", "carry_to": "loc_lac_house", "falling_branches": {"at": "loc_lac_house", "within_m": 45, "every_s": 4.5}}
+          "params": {"after": "back_to_fire", "carry_to": "loc_lac_house", "falling_branches": {"at": "loc_lac_house", "within_m": 45, "every_s": 6}}
         }
       ],
       "next": "pass"
