@@ -318,10 +318,7 @@
           "count": 3,
           "location": "loc_raiders_pass",
           "radius_m": 120,
-          "params": {
-            "unseen_from": "loc_trigarta_night_camp",
-            "seen_flag": "ch12.drums_seen"
-          }
+          "params": { "unseen_from": "loc_trigarta_night_camp", "seen_flag": "ch12.drums_seen", "cut_to_m": 150 }
         },
         {
           "id": "dry_run",
@@ -329,7 +326,7 @@
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.dry_run",
             "en": "Nila looks over the bends.",
-            "hi": "नीला मोड़ों को देखता है।"
+            "hi": "नीला मोड़ों को देखती है।"
           },
           "show_blip": false,
           "params": {

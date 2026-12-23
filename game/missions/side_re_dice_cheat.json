@@ -89,6 +89,12 @@
           "npc": "npc_x_dice_cheat",
           "model": "gambler_smiling",
           "location": "loc_dice_hall_lane"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_dice",
+          "model": "dice_cloth",
+          "location": "loc_dice_hall_lane"
         }
       ],
       "objectives": [
@@ -142,12 +148,73 @@
             "flag": "re.dice.exposed",
             "equals": true
           },
-          "goto": "return"
+          "goto": "cheat_runs"
         },
         {
           "goto": "pass"
         }
       ]
+    },
+    {
+      "id": "cheat_runs",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "cheat",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "cheat_fast",
+          "seconds": 35
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_runs"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_cheat",
+          "type": "follow",
+          "target": "npc_x_dice_cheat",
+          "location": "loc_dice_hall",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_re_dice_cheat.o.catch_cheat",
+            "en": "He grabs the stakes and runs. Catch him!",
+            "hi": "वह दाँव उठाकर भागता है। पकड़ो!"
+          },
+          "params": {
+            "catch": true,
+            "lose_distance_m": 130,
+            "lost_flag": "re.dice.cheat_escaped"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cheat_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "re.dice.cheat_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_re_dice_cheat.f.cheat_escaped",
+            "en": "He is inside the dice hall, the stakes with him.",
+            "hi": "वह दाँव लेकर जुआघर में घुस गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "cheat_fast"
+        }
+      ],
+      "next": "return"
     },
     {
       "id": "return",
@@ -236,7 +303,7 @@
           "id": "expose",
           "text": {
             "key": "d.side_re_dice_cheat.c_cheat.choice.expose",
-            "en": "(Catch his wrist and open his hand.) Count again. Three nuts were never in the heap.",
+            "en": "(Catch his wrist.) Count again. The third nut was never in the heap.",
             "hi": "(उसकी कलाई पकड़कर मुट्ठी खोलो।) फिर से गिनो। तीसरी गुठली ढेर में कभी थी ही नहीं।"
           },
           "effects": [
@@ -311,6 +378,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_runs",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_dice_cheat",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_dice_cheat.c_runs.1",
+            "en": "Prove it in the hall, sainik!",
+            "hi": "जुआघर में साबित करो, सैनिक!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -344,13 +427,40 @@
           }
         ]
       }
+    },
+    {
+      "id": "cheat_fast",
+      "text": {
+        "key": "m.side_re_dice_cheat.medal.cheat_fast",
+        "en": "Catch the cheat within 35 seconds.",
+        "hi": "ठग को 35 सेकंड में पकड़ो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "catch_cheat"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "timer_expired",
+                "timer": "cheat_fast"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 35,
+    "xp": 50,
     "skill_xp": {
       "aksha": 10
-    }
+    },
+    "krishnala": 20
   },
   "outcomes": [
     {
@@ -407,6 +517,17 @@
     {
       "kind": "design",
       "note": "Places: loc_dice_hall_lane = the lane behind the old dice hall."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: exposed, the cheat grabs the stakes and runs for the hall."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cheat_escaped": {
+      "key": "m.side_re_dice_cheat.tip.cheat_escaped",
+      "en": "Sprint before he reaches the hall.",
+      "hi": "जुआघर से पहले दौड़ लगाओ।"
+    }
+  }
 }
