@@ -203,7 +203,7 @@ const LINE = async (list) => {
   // (by the clock: 3000 looks took over two hours on a slow machine, when one of them never came)
   while (performance.now() - t < 300000 && !ids.every((i) => g.npcs.get(i).loaded)) await new Promise((ok) => setTimeout(ok, 100));
   if (h && h.pad) h.pad();
-  return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), lap: n.rig && n.rig.anim && n.rig.anim.by.sit_cross ? n.rig.anim.by.sit_cross.lap || 0 : null, height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
+  return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), lap: n.rig && n.rig.anim && n.rig.anim.by.sit_cross ? n.rig.anim.by.sit_cross.lap || 0 : null, height: n.height ? +n.height.toFixed(2) : null, standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
 };
 
 // one body looked at closely, as its file has it (read here, not as the game joins it): is its skin one colour from the

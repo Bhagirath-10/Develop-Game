@@ -18,13 +18,14 @@ import { inPicture } from './comings.js';
 
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
+const SHOULDER = 0.3;                 // a felt way has this much room to both sides (m)
 const AFLOAT = /boat|raft|ferry|dugout|barge|canoe|float/i;          // things that go on the water: their way is the water
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const _a = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Ways {
   constructor(g) {
-    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => { const A = this.f0(a), B = this.f0(b); return this.clear(g.onGround(new THREE.Vector3(A.x, 0, A.z)), g.onGround(new THREE.Vector3(B.x, 0, B.z)), 0.2, true) && !this.trunk(A, B); }) : null);
+    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => this.roomy(this.f0(a), this.f0(b))) : null);
     this.queue = []; this.job = null; this.t = 0;
     this.counts = { plans: 0, none: 0, held: 0, aside: 0, moved: 0, rejoined: 0, swam: 0 }; this.ms = 0; this.noWay = [];
   }
@@ -38,6 +39,12 @@ export class Ways {
     const len = d2(a, b); if (len < 0.05) return true; if (!swim && this.tileRiver(a, b, len)) return false; const dir = _d.set((b.x - a.x) / len, 0, (b.z - a.z) / len);
     if (this.onTile(A) && w(this.g.sceneOf(_a.set(a.x, a.y ?? 0, a.z)), dir, len)) return false;
     return !(this.onTile(B) && w(this.g.sceneOf(this.g.onGround(new THREE.Vector3(b.x, a.y ?? 0, b.z))), dir.negate(), len));          // (back too: a collider's faces are seen from one side only)
+  }
+  // the same for a way felt on the tiles, with room for his shoulders: a line that brushed a corner was a way in the plan,
+  // and he stood before that corner for good
+  roomy(A, B) {
+    const l = Math.hypot(B.x - A.x, B.z - A.z) || 1, x = (B.z - A.z) / l * SHOULDER, z = -(B.x - A.x) / l * SHOULDER, at = (p, s) => this.g.onGround(new THREE.Vector3(p.x + x * s, 0, p.z + z * s));
+    for (const s of [0, 1, -1]) if (!this.clear(at(A, s), at(B, s), 0.2, true)) return false; return !this.trunk(A, B);
   }
   // deep water of a built tile on the way (the land's own: ways_land.js)
   tileRiver(a, b, len) {

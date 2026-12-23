@@ -76,7 +76,7 @@
             "hi": "हाथ काम में और कान खुले रखो।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_quarrel" }
+          "params": { "conversation": "c_quarrel", "during": true }
         }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_quarrel" } ],

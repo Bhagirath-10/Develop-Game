@@ -328,7 +328,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_gandhari"
+            "conversation": "c_gandhari",
+            "during": true
           }
         }
       ],
