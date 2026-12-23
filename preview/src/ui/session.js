@@ -157,7 +157,7 @@ export class Session {
     if (this.c.world.land && !this.c.world.tileAt(pos.x_km, pos.y_km)) { await this.c.world.land.ready({ x: pos.x_km, y: pos.y_km }, 15000); this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg); }
     const a = b.missions.active;
     if (g && g.campaign && a && !g.runner.missions[a.id]) await g.campaign.load(a.id);
-    let mission = null;
+    let mission = null; if (g) g.setMoon(true);
     if (g && a && g.runner.missions[a.id]) {
       const r = g.runner; const def = r.missions[a.id];
       r.start(a.id);

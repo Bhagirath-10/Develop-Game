@@ -84,6 +84,10 @@
           "hour": 21
         },
         {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
           "do": "spawn_npc",
           "id": "miner",
           "npc": "npc_khanaka",
