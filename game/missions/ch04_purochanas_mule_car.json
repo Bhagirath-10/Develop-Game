@@ -200,11 +200,11 @@
           "id": "workmen",
           "npc": "npc_s_takshan",
           "model": "artisan",
-          "location": "loc_lac_house"
+          "location": "loc_lac_house_yard"
         },
         {
           "do": "set_blip",
-          "id": "loc_lac_house"
+          "id": "loc_lac_house_yard"
         },
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"}
       ],
@@ -217,7 +217,7 @@
             "en": "Bring the car to the new house outside the town.",
             "hi": "गाड़ी को नगर के बाहर नए घर तक लाओ।"
           },
-          "location": "loc_lac_house",
+          "location": "loc_lac_house_yard",
           "radius_m": 12,
           "params": {
             "cargo_counter": "jars_broken",
@@ -253,8 +253,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 20 },
-        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_thug_knife", "model": "townsman_rough", "location": "loc_lac_house" },
-        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_thug_club", "model": "townsman_rough", "location": "loc_lac_house" },
+        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_thug_knife", "model": "townsman_rough", "location": "loc_lac_house_yard" },
+        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_thug_club", "model": "townsman_rough", "location": "loc_lac_house_yard" },
         { "do": "set_npc_task", "id": "thug_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "thug_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_thugs" },

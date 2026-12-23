@@ -21,6 +21,7 @@ import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
 import { Small, smallCss } from './smallgames/index.js';
 import { SKY } from './smallgames/art.js';
 import { isNight } from './city_rules.js';
+import { withPlace } from './hindi.js';            // "… के पास": the name in its oblique form
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
@@ -51,7 +52,7 @@ const WORDS = {
   got_him: { en: 'He holds on. Back to the steps!', hi: 'उसने पकड़ लिया। अब घाट पर!' },
 };
 const cutFrom = (m) => m + Math.min(80, 2 * m);       // a road longer than this is cut to its last m metres
-const say = (lang, k, a = {}) => (WORDS[k][lang] || WORDS[k].en).replace(/\{(\w+)\}/g, (_, x) => a[x]);
+const say = (lang, k, a = {}) => withPlace(WORDS[k][lang] || WORDS[k].en, a.p, 'p').replace(/\{(\w+)\}/g, (_, x) => a[x]);
 const RIDE_TOP = 12.2;                      // nobody is led faster than the hero's horse gallops (player/mount.js)
 // follow params with which the led one keeps his own speed: the player tails him, or must keep a distance from him
 const OWN_PACE = ['watchers', 'patrols', 'detect_meter_s', 'stay_hidden', 'seen_flag', 'detect_flag', 'half_seen_flag', 'half_flag', 'glance_flag', 'fail_flag', 'min_distance_m', 'min_gap_m', 'min_m', 'keep_distance_m'];
@@ -335,7 +336,7 @@ export class MissionWorld {
       this.dark.t += dt; const { t, km } = this.dark;
       const there = km && this.g.world.tileAt(km.x, km.y);
       if (there && this.dark.snap) { this.dark.snap = false; this.dark.t = 0; this.putHero(this.g.onGround(this.g.free(this.g.heroF0(), 30, 1)), this.g.state.yaw, V(1, 0, 0)); }
-      else if (t > 8 || (t > 0.4 && (!km || there))) this.light();
+      else if (t > 8 || (t > 0.4 && !this.dark.wait && (!km || there))) this.light();
     }
     const k = this.cuts[0]; if (!k || !this.ctx) return;
     if (k.fade != null) { k.fade += dt; if (k.fade >= 0.3) { this.cuts.shift(); this.cutRoad(k); } return; }
@@ -393,7 +394,9 @@ export class MissionWorld {
     this.putHero(g.onGround(loaded || g.world.land ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
   }
-  dim(km) { if (this.g.fadeEl) this.g.fadeEl.classList.add('on'); this.dark = { t: 0, km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }; }
+  dim(km) { if (this.g.fadeEl) this.g.fadeEl.classList.add('on'); const D = this.dark = { t: 0, km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }, land = this.g.world.land;
+    if (!km && land) { D.wait = true; land.ready(this.g.f0ToKm(this.g.heroF0()), 3500).catch(() => {}).then(() => { D.wait = false; }); }      // off the built tiles: until the land round him is drawn (a bank was under water for a moment)
+  }
   light() { this.dark = null; if (this.g.fadeEl) this.g.fadeEl.classList.remove('on'); }
   stageFailTimer() {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');

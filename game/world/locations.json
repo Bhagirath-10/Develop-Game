@@ -82,6 +82,8 @@
    "at": {
     "poi": "archery_range_p"
    },
+   "set": "archery_yard",
+   "clear_radius_m": 30,
    "offset_m": [0, 0],
    "kind": "field",
    "chapters": [5, 5]
@@ -316,6 +318,7 @@
    "at": {
     "poi": "arena_road"
    },
+   "set": "road_start",
    "offset_m": [0, 260],
    "clear_radius_m": 30,
    "kind": "road",
@@ -512,6 +515,8 @@
    "at": {
     "poi": "lac_house"
    },
+   "set": "builders_yard",
+   "clear_radius_m": 13,
    "offset_m": [-45, 45],
    "kind": "other",
    "chapters": [4, 4],
@@ -1280,6 +1285,8 @@
    "at": {
     "settlement": "ekachakra"
    },
+   "set": "ekachakra_yard",
+   "clear_radius_m": 18,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [4, 4],
@@ -1406,6 +1413,8 @@
    "at": {
     "poi": "svayamvara_field"
    },
+   "set": "field_gate",
+   "clear_radius_m": 17,
    "offset_m": [160, 0],
    "kind": "gate",
    "chapters": [5, 5],
@@ -1645,6 +1654,8 @@
    "at": {
     "settlement": "ganga_grama_s"
    },
+   "set": "hamlet",
+   "clear_radius_m": 15,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [5, 5]
@@ -1672,6 +1683,8 @@
    "at": {
     "settlement": "ganga_grama_s"
    },
+   "set": "ganga_landing",
+   "clear_radius_m": 18,
    "offset_m": [-188, -196],
    "kind": "other",
    "chapters": [5, 5],
@@ -1865,6 +1878,8 @@
    "at": {
     "poi": "great_banyan_kuru"
    },
+   "set": "great_banyan",
+   "clear_radius_m": 15,
    "offset_m": [0, 0],
    "kind": "temple_grove",
    "chapters": [3, 10]
@@ -2117,6 +2132,8 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "set": "gate_ground",
+   "clear_radius_m": 15,
    "offset_m": [-595, 60],
    "kind": "gate",
    "chapters": [4, 18],
@@ -2131,6 +2148,8 @@
    "at": {
     "poi": "hindon_ford"
    },
+   "set": "ford_rest",
+   "clear_radius_m": 15,
    "offset_m": [0, 0],
    "kind": "ford",
    "chapters": [4, 13],
@@ -2187,6 +2206,8 @@
    "at": {
     "settlement": "indraprastha"
    },
+   "set": "measured_ground",
+   "clear_radius_m": 20,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 18],
@@ -2201,6 +2222,8 @@
    "at": {
     "poi": "ip_ferry"
    },
+   "set": "town_ferry",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "ford",
    "chapters": [6, 13]
@@ -2227,6 +2250,7 @@
    "at": {
     "poi": "ip_moat"
    },
+   "set": "moat_works",
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [6, 9],
@@ -2255,6 +2279,8 @@
    "at": {
     "poi": "ip_moat"
    },
+   "set": "race_line",
+   "clear_radius_m": 18,
    "offset_m": [-60, -110],
    "kind": "road",
    "chapters": [6, 6],
@@ -2353,6 +2379,8 @@
    "at": {
     "poi": "kampilya_ferry"
    },
+   "set": "town_ferry",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "ford",
    "chapters": [3, 7]
@@ -2380,6 +2408,8 @@
    "at": {
     "settlement": "kampilya"
    },
+   "set": "kampilya_market",
+   "clear_radius_m": 22,
    "offset_m": [60, -60],
    "kind": "shop",
    "chapters": [3, 5],
@@ -2394,6 +2424,8 @@
    "at": {
     "poi": "kampilya_steps"
    },
+   "set": "river_steps",
+   "clear_radius_m": 16,
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [5, 5]
@@ -2422,6 +2454,8 @@
    "at": {
     "settlement": "kampilya"
    },
+   "set": "street_well",
+   "clear_radius_m": 16,
    "offset_m": [-110, 90],
    "kind": "other",
    "chapters": [3, 5],
@@ -2673,6 +2707,8 @@
    "at": {
     "poi": "fire_start"
    },
+   "set": "old_grave",
+   "clear_radius_m": 14,
    "offset_m": [300, -560],
    "kind": "forest",
    "chapters": [6, 9],
@@ -2729,6 +2765,8 @@
    "at": {
     "poi": "fire_start"
    },
+   "set": "fire_picket",
+   "clear_radius_m": 20,
    "offset_m": [420, -300],
    "kind": "forest",
    "chapters": [6, 6],
@@ -2810,6 +2848,8 @@
    "at": {
     "poi": "svayamvara_field"
    },
+   "set": "kings_camp",
+   "clear_radius_m": 28,
    "offset_m": [400, -200],
    "kind": "camp",
    "chapters": [5, 5],
@@ -2824,6 +2864,8 @@
    "at": {
     "poi": "svayamvara_field"
    },
+   "set": "camp_well",
+   "clear_radius_m": 16,
    "offset_m": [440, -250],
    "kind": "other",
    "chapters": [5, 5],
@@ -2992,6 +3034,8 @@
    "at": {
     "poi": "svayamvara_field"
    },
+   "set": "kuru_camp",
+   "clear_radius_m": 28,
    "offset_m": [600, 0],
    "kind": "camp",
    "chapters": [5, 5],
@@ -3047,6 +3091,8 @@
    "at": {
     "settlement": "kuru_goshtha"
    },
+   "set": "hay_field",
+   "clear_radius_m": 18,
    "offset_m": [-1000, 0],
    "kind": "field",
    "chapters": [1, 12],
@@ -3164,6 +3210,20 @@
    "kind": "house",
    "chapters": [4, 4],
    "note": "[EPIC]"
+  },
+  {
+   "id": "loc_lac_house_yard",
+   "name": {
+    "en": "The yard before the house of lac",
+    "hi": "लाक्षागृह का आँगन"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "offset_m": [5, -11],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[DESIGN] where carts stand and unload; the house itself lies north of it."
   },
   {
    "id": "loc_lac_house_inner",
@@ -3414,6 +3474,8 @@
    "at": {
     "settlement": "varanavata"
    },
+   "set": "miner_hut",
+   "clear_radius_m": 12,
    "offset_m": [262, -60],
    "kind": "house",
    "chapters": [4, 4],
@@ -3470,6 +3532,8 @@
    "at": {
     "settlement": "naga_village"
    },
+   "set": "naga_hamlet",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 6],
@@ -3722,6 +3786,8 @@
    "at": {
     "poi": "pashupati_festival"
    },
+   "set": "pashupati_festival",
+   "clear_radius_m": 22,
    "offset_m": [0, 0],
    "kind": "field",
    "chapters": [4, 4],
@@ -3750,6 +3816,8 @@
    "at": {
     "poi": "potter_house"
    },
+   "set": "potter_yard",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "house",
    "chapters": [5, 8],
@@ -3848,6 +3916,8 @@
    "at": {
     "poi": "lac_house"
    },
+   "set": "guard_post",
+   "clear_radius_m": 12,
    "offset_m": [-35, -30],
    "kind": "camp",
    "chapters": [4, 4],
@@ -3959,6 +4029,8 @@
    "at": {
     "poi": "hindon_ford"
    },
+   "set": "fisher_bank",
+   "clear_radius_m": 14,
    "offset_m": [-130, -60],
    "kind": "river",
    "chapters": [4, 11],
@@ -4082,6 +4154,8 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "set": "royal_storehouse",
+   "clear_radius_m": 14,
    "offset_m": [200, 260],
    "kind": "other",
    "chapters": [4, 4],
@@ -4096,6 +4170,7 @@
    "at": {
     "poi": "sabha_hall"
    },
+   "set": "court_hall",
    "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [4, 18],
@@ -4320,6 +4395,8 @@
    "at": {
     "poi": "serpent_pool"
    },
+   "set": "naga_pool",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [6, 6],
@@ -4348,6 +4425,8 @@
    "at": {
     "settlement": "settlers_grama"
    },
+   "set": "hamlet",
+   "clear_radius_m": 15,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 8]
@@ -4601,6 +4680,8 @@
    "at": {
     "poi": "tunnel_mouth"
    },
+   "set": "tunnel_wood",
+   "clear_radius_m": 9,
    "offset_m": [0, 0],
    "kind": "forest",
    "chapters": [4, 4],
@@ -4727,6 +4808,8 @@
    "at": {
     "settlement": "varanavata"
    },
+   "set": "varanavata_square",
+   "clear_radius_m": 20,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [4, 10],
@@ -4741,7 +4824,9 @@
    "at": {
     "poi": "escape_landing"
    },
-   "offset_m": [-560, 450],
+   "set": "boat_landing",
+   "clear_radius_m": 12,
+   "offset_m": [-628, 450],
    "kind": "ford",
    "chapters": [4, 4],
    "note": "[EPIC] Vidura sends a boat. On this map the Hindon does not reach the Ganga: landing put on the west bank opposite poi escape_landing; the boat trip needs a short journey cut (to check)."

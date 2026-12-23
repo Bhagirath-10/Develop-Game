@@ -34,6 +34,7 @@ import './access_words.js';                                 // the words of the 
 import './hudmode_words.js';                                // the words of the HUD modes and the touch layout editor
 import { openTouchEditor, touchEditor } from './touch_editor.js';   // Settings > Touch layout
 import { loadLayout } from './touch_layout.js';
+import { watchMore } from './more.js';                       // a list that goes on below says so
 import { titleContinue, titleKey } from './session_ui.js';   // Continue first on the title (doc 18 OB7)
 import { paperLinks, buildPaper } from './papers.js';         // the privacy policy and the licences (store app)
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
@@ -204,6 +205,7 @@ class Ui {
     this.focusGroup = this.view && this.view.group || null;
     this.focusFirst();
     this.renderHints();
+    for (const b of this.layer.querySelectorAll('.mm-list, .pz-list, .p-body, .ch-list, .ch-detail, .mp-side')) watchMore(b);
   }
   screenId() {
     if (this.mode === 'menu' || this.mode === 'pause') return this.stack[this.stack.length - 1] || this.mode;
@@ -251,7 +253,7 @@ class Ui {
   }
   renderMain() {
     const v = el('div', 'ui-main', this.layer);
-    v.innerHTML = `<div class="mm-shade"></div><div class="mm-col"><div class="mm-logo">${wheelSvg('mm-wheel')}<div><b>RATHAYUGA</b><small>Rise of a Maharathi</small></div></div><nav class="mm-list"></nav><div class="mm-note"></div></div>` +
+    v.innerHTML = `<div class="mm-shade"></div><div class="mm-col"><div class="mm-logo">${wheelSvg('mm-wheel')}<div><b>RATHAYUGA</b><small>${esc(this.t('subtitle'))}</small></div></div><nav class="mm-list"></nav><div class="mm-note"></div></div>` +
       `<div class="mm-foot">${esc(this.t('preview_note'))}</div>`;
     const list = v.querySelector('.mm-list');
     const latest = SV.latestSave();
@@ -262,9 +264,9 @@ class Ui {
     if (latest) add('continue', this.t('continue'), () => this.continueGame(), this.saveLine(latest.save));
     add('new_game', this.t('new_game'), () => this.newGame());
     add('chapters', this.t('chapters'), () => this.push('chapters'));
-    add('journey', this.t('journey'), () => this.push('journey'));
     add('load_game', this.t('load_game'), () => this.push('load'));
     add('settings', this.t('settings'), () => this.push('settings'));
+    add('journey', this.t('journey'), () => this.push('journey'));
     add('credits', this.t('credits'), () => this.push('credits'));
     const nf = foundEndings().length;
     v.querySelector('.mm-note').innerHTML = `<span class="mm-endings" data-ui="endings_found">${esc(this.t('endings_found'))}: <b>${nf} / 4</b></span>`;
@@ -336,17 +338,17 @@ class Ui {
       const story = ms.filter((m) => m.kind === 'story');
       const others = {}; for (const m of ms) if (m.kind !== 'story') others[m.kind] = (others[m.kind] || 0) + 1;
       detail.innerHTML = `<div class="ch-num">${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.parva))}</div><h3>${esc(this.lt(ch.title))}</h3><p class="ch-ev">${esc(this.lt(ch.event))}</p>` +
-        `<h4>${esc(this.t('story_missions'))}</h4><ul class="ch-ms"></ul>` +
+        `<h4 class="ch-sm">${esc(this.t('story_missions'))}</h4><ul class="ch-ms"></ul>` +
         (Object.keys(others).length ? `<h4>${esc(this.t('other_work'))}</h4><p class="ch-oth">${Object.entries(others).map(([k, n]) => `${n} ${esc(this.t('kind_' + k))}`).join(' · ')}</p>` : '');
       const ul = detail.querySelector('.ch-ms');
       if (ch.n === 1) {
         const b = el('button', 'ui-btn gold ch-play', detail, esc(this.t('chapter_new'))); b.type = 'button'; b.dataset.f = 'detail'; b.dataset.ui = 'play_' + FIRST;
         b.addEventListener('click', () => this.playMission(FIRST));
-        ul.before(b);
+        detail.querySelector('.ch-sm').before(b);
       } else if (canPlay(ch.n)) {
         const b = el('button', 'ui-btn gold ch-play', detail, esc(this.t('play_chapter'))); b.type = 'button'; b.dataset.f = 'detail'; b.dataset.ui = 'play_chapter_' + ch.n;
         b.addEventListener('click', () => this.playChapter(ch.n));
-        ul.before(b);
+        detail.querySelector('.ch-sm').before(b);
       } else el('p', 'ch-lock', detail, esc(this.t('chapter_locked'))).dataset.ui = 'chapter_locked';
       for (const m of story) {
         const st = passed.has(m.id) ? 'passed' : active === m.id ? 'active' : ch.n <= reached ? 'open' : 'locked';
@@ -380,7 +382,7 @@ class Ui {
       ['speaker_names', 'toggle'],
       ['group', 's_group_display'],
       ['quality', 'choice', [['auto', 's_auto'], ['high', 's_high'], ['balanced', 's_balanced'], ['battery', 's_battery']], `${this.t('s_quality_now')}: ${this.t('s_' + (q.label || q.tier))}${q.warm ? ' · ' + this.t('s_warm') : ''}`],
-      ['hud_mode', 'choice', [['fade', 'hm_fade'], ['classic', 'hm_classic'], ['compass', 'hm_compass']], 'hm_note'],
+      ['hud_mode', 'choice', [['fade', 'hm_fade'], ['classic', 'hm_classic'], ['compass', 'hm_compass']], (v) => 'hm_note_' + v],
       ['guidance', 'choice', [['path', 'gd_path'], ['wind', 'gd_wind'], ['clues', 'gd_clues']], 'gd_note'],      // the way shown (guidance.js)
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
@@ -422,12 +424,14 @@ class Ui {
       el('span', 'set-label', r, esc(this.t(Ui.LABEL[key])));
       const ctl = el('span', 'set-ctl ' + type, r);
       const hint = row[type === 'choice' ? 3 : 6];
-      r.addEventListener('focus', () => { note.textContent = hint ? (S.en[hint] ? this.t(hint) : hint) : ''; });
+      // (a hint may be one line for each choice: it says what the one shown now does)
+      const tell = () => { const h = typeof hint === 'function' ? hint(s[key]) : hint; note.textContent = h ? (S.en[h] ? this.t(h) : h) : ''; };
+      r.addEventListener('focus', tell);
       if (type === 'choice') {
         const opts = row[2]; const label = () => { const o = opts.find((x) => x[0] === s[key]) || opts[0]; return o[1] ? this.t(o[1]) : o[2]; };
         ctl.innerHTML = `<button type="button" class="arr" data-d="-1">‹</button><b></b><button type="button" class="arr" data-d="1">›</button>`;
         const show = () => { ctl.querySelector('b').textContent = label(); };
-        r.adjust = (d) => { const i = Math.max(0, opts.findIndex((x) => x[0] === s[key])); const n = opts[(i + d + opts.length) % opts.length][0]; audio.ui('tick'); this.setSetting(key, n); show(); };
+        r.adjust = (d) => { const i = Math.max(0, opts.findIndex((x) => x[0] === s[key])); const n = opts[(i + d + opts.length) % opts.length][0]; audio.ui('tick'); this.setSetting(key, n); show(); if (typeof hint === 'function') tell(); };
         ctl.querySelectorAll('.arr').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.focusEl(r); r.adjust(Number(b.dataset.d)); }));
         r.activate = () => r.adjust(1);
         show();
@@ -457,7 +461,8 @@ class Ui {
       r.addEventListener('click', () => this.focusEl(r));
     }
     const reset = el('button', 'ui-btn set-reset', list, esc(this.t('s_reset'))); reset.type = 'button'; reset.dataset.f = 'p'; reset.dataset.ui = 'set_reset';
-    reset.addEventListener('click', () => { const d = defaults(this.data && this.data.ui.settings_defaults); for (const k of Object.keys(d)) this.setSetting(k, d[k], true); storeSettings(this.settings); this.render(); });
+    // (asked first; the language stays: a word he cannot read would be no way back)
+    reset.addEventListener('click', () => this.confirm(this.t('s_reset_q'), () => { const d = defaults(this.data && this.data.ui.settings_defaults); delete d.language; for (const k of Object.keys(d)) this.setSetting(k, d[k], true); storeSettings(this.settings); this.render(); }, null, true));
   }
   // the first screen's choice (a page asked for with ?lang=hi follows it too)
   chooseLanguage(l) { if (this.P.get('lang')) this.P.delete('lang'); this.settings.language = null; this.lang = null; this.setSetting('language', l); }
@@ -536,8 +541,8 @@ class Ui {
       });
     }
     if (kind === 'load' && eveCard(this, grid)) any = true;
-    if (kind === 'load') fileRow(this, body);           // all saves to a file and back (saves_safe.js)
     if (kind === 'load' && !any) el('p', 'sv-note', body, esc(this.t('no_saves')));
+    if (kind === 'load') fileRow(this, body);           // all saves to a file and back (saves_safe.js)
     res.grid = true;
   }
 
@@ -545,7 +550,7 @@ class Ui {
   buildCredits(body) {
     body.classList.add('cr');
     const list = this.lang === 'hi' ? CREDITS_HI : CREDITS;
-    const box = el('div', 'cr-roll', body, `${wheelSvg('cr-wheel')}<h3>RATHAYUGA</h3><div class="cr-sub">Rise of a Maharathi</div>`);
+    const box = el('div', 'cr-roll', body, `${wheelSvg('cr-wheel')}<h3>RATHAYUGA</h3><div class="cr-sub">${esc(this.t('subtitle'))}</div>`);
     for (const [h, p] of list) el('div', 'cr-item', box, `<h4>${esc(h)}</h4><p>${esc(p)}</p>`);
     el('div', 'cr-end', box, '॥');
     paperLinks(this, box);
@@ -576,13 +581,13 @@ class Ui {
     if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
     add('map', this.t('map'), () => this.push('map'));
     add('journal', this.t('journal'), () => this.push('journal'));
-    add('path', this.t('path'), () => this.push('path'));
-    add('journey', this.t('journey'), () => this.push('journey'));
-    if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
     add('settings', this.t('settings'), () => this.push('settings'));
     add('save', this.t('save'), () => this.push('save'));
     add('load', this.t('load'), () => this.push('load'));
     add('controls', this.t('controls'), () => this.push('controls'));
+    add('path', this.t('path'), () => this.push('path'));
+    add('journey', this.t('journey'), () => this.push('journey'));
+    if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
     add('quit_title', this.t('quit_title'), () => this.confirm(this.t('quit_q'), () => this.quitToTitle()));
     return { el: v, group: 'main' };
   }
@@ -722,15 +727,16 @@ class Ui {
   }
 
   // ---------------------------------------------------------------- confirm dialog
-  confirm(msg, yes, no) {
-    const back = el('div', 'ui-modal', this.layer, `<div class="md-box"><p>${esc(msg)}</p><div class="md-btns"></div></div>`);
+  // safe: what cannot be undone (a player removed, the settings wiped): "No" is the golden button and has the focus
+  confirm(msg, yes, no, safe = false) {
+    const back = el('div', 'ui-modal' + (safe ? ' safe' : ''), this.layer, `<div class="md-box"><p>${esc(msg)}</p><div class="md-btns"></div></div>`);
     const btns = back.querySelector('.md-btns');
     const prevGroup = this.focusGroup, prevFocus = this.layer.querySelector('[data-f].focus');
     const close = () => { back.remove(); this.modal = null; this.focusGroup = prevGroup; if (prevFocus && prevFocus.isConnected) this.focusEl(prevFocus); };
     const mk = (id, label, fn, cls) => { const b = el('button', 'ui-btn ' + cls, btns, esc(label)); b.type = 'button'; b.dataset.f = 'modal'; b.dataset.ui = 'modal_' + id; b.addEventListener('click', () => { close(); fn && fn(); }); return b; };
-    const y = mk('yes', this.t('yes'), yes, 'gold'); mk('no', this.t('no'), no, '');
+    const y = mk('yes', this.t('yes'), yes, safe ? '' : 'gold'), n = mk('no', this.t('no'), no, safe ? 'gold' : '');
     this.modal = { cancel: () => { close(); no && no(); } };
-    this.focusGroup = 'modal'; this.focusEl(y);
+    this.focusGroup = 'modal'; this.focusEl(safe ? n : y);
   }
 
   // ---------------------------------------------------------------- the opening
@@ -886,9 +892,7 @@ class Ui {
       this.playTime = save.header.play_time_s || 0;
       this.memory = (save.body.journal && save.body.journal.remembered) || [];
       this.waypoint = null; this.setWaypoint(save.body.journal && save.body.journal.waypoint || null);
-      // the save keeps the player's settings too (as asked for the preview; doc 11 C11.5 keeps them per device)
-      if (save.body.settings) for (const [k, v] of Object.entries(save.body.settings)) if (k in this.settings && k !== 'language' && typeof v === typeof this.settings[k] && !/[<>"]/.test(v)) this.setSetting(k, v, true);   // (a save read from a file may hold anything)
-      storeSettings(this.settings);
+      // the settings belong to the player, never to a save (doc 11 C11.5): an old save's own copy of them is left alone
       this.lastLoad = { slot, ...r, opened: pick.note || null };
       return r;
     });
@@ -952,7 +956,7 @@ class Ui {
     const g = this.game; const snap = this.session.snapshot();
     const D = this.data; const pos = snap.position;
     const poi = (this.c.manifest().pois || []).reduce((best, p) => { const d = Math.hypot(p.pos_km[0] - pos.x_km, p.pos_km[1] - pos.y_km); return !best || d < best.d ? { p, d } : best; }, null);
-    const body = { ...snap.body, journal: { remembered: this.memory.slice(-60), waypoint: this.waypoint }, settings: { ...this.settings }, stats: { play_time_s: Math.round(this.playTime) } };
+    const body = { ...snap.body, journal: { remembered: this.memory.slice(-60), waypoint: this.waypoint }, stats: { play_time_s: Math.round(this.playTime) } };
     { const k = heroKit(g); if (k) body.kit = k; }           // the weapon on his back, the quick slots, the horse he rode (saves_safe.js)
     const header = {
       play_time_s: Math.round(this.playTime), chapter: g ? g.progress.chapter : 1, active_hero: snap.hero,
@@ -1032,12 +1036,13 @@ class Ui {
     if (!this.loadEl) return;
     this.loadEl.classList.add('ui-loadscreen');
     if (!this.loadEl.querySelector('.ls-mark')) {
-      const mark = el('div', 'ls-mark', null, `${wheelSvg('spin')}<b>RATHAYUGA</b><small>Rise of a Maharathi</small>`); this.loadEl.prepend(mark);
+      const mark = el('div', 'ls-mark', null, `${wheelSvg('spin')}<b>RATHAYUGA</b><small></small>`); this.loadEl.prepend(mark);
       this.tipEl = el('div', 'ls-tip', this.loadEl);
     } else this.tipEl = this.loadEl.querySelector('.ls-tip');
     this.startTips();
   }
   startTips() {
+    { const s = this.loadEl && this.loadEl.querySelector('.ls-mark small'); if (s) s.textContent = this.t('subtitle'); }     // (the language may have changed since)
     if (!this.tipEl) return;
     let i = Math.floor(Math.random() * TIPS.length);
     const show = () => { const tp = TIPS[i++ % TIPS.length]; this.tipEl.innerHTML = `<small>${esc(this.t(tp.kind === 'tip' ? 'tip' : tp.kind === 'epic' ? 'from_epic' : 'from_earth'))}</small><span>${esc(tp[this.lang] || tp.en)}</span>`; this.tipEl.classList.remove('on'); void this.tipEl.offsetWidth; this.tipEl.classList.add('on'); };
@@ -1121,7 +1126,7 @@ class Ui {
     if (!this.view) return;
     const list = this.focusables(); if (!list.length) return;
     const first = (this.view.focusFirst && this.view.focusFirst()) || list[0];
-    if (this.device === 'touch' && this.mode !== 'pause') { this.focusEl(first, true); return; }
+    if (this.device === 'touch' || first.closest('.p-body.jr')) { this.focusEl(first, true); return; }      // (a page opens at its top: the journal opened at its missions)
     this.focusEl(first);
   }
   focusEl(x, quiet) {

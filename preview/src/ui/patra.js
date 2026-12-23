@@ -34,6 +34,8 @@ const CSS = `
 .pt-panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 94vw); max-height: min(560px, 90vh); display: none; flex-direction: column; pointer-events: auto; z-index: 2;
   background: rgba(16,11,6,0.94); border: 1px solid rgba(217,164,65,0.7); border-radius: 8px; box-shadow: 0 6px 30px rgba(0,0,0,0.6); color: #f4ead6; }
 .pt-panel.on { display: flex; animation: gfade 0.15s; }
+/* a phone: the panel hangs from the top, so its tabs stay where they are when a list is longer (a tap at a tab's old place shut it) */
+@media (max-height: 500px) { .pt-panel { top: max(5vh, 10px); transform: translate(-50%, 0); } #hero-ui .pt-tab, #hero-ui .pt-x { min-height: 44px; min-width: 44px; } }
 .pt-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 0 12px; }
 #hero-ui .pt-head > svg { width: 26px; height: 26px; color: #d9a441; flex: none; }
 .pt-head > b { font: 600 15px/1 var(--serif, Georgia, serif); letter-spacing: 0.06em; color: #d9a441; margin-right: 6px; }

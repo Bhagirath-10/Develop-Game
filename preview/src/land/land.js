@@ -228,7 +228,7 @@ export class Land {
   // resolves when the ground round a km point is in (the loading screen waits for the start)
   async ready(km, ms = 20000) {
     const t0 = performance.now();
-    const want = () => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = Math.floor(km.x) + dx, y = Math.floor(km.y) + dy; if (this.world.tileAt(x + 0.5, y + 0.5)) continue; const c = this.terrain.chunks.get(x + ',' + y); if (!c || !c.mesh) return false; } return true; };
+    const want = () => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = Math.floor(km.x) + dx, y = Math.floor(km.y) + dy; if (this.world.tileAt(x + 0.5, y + 0.5)) continue; const c = this.terrain.chunks.get(x + ',' + y); if (!c || !c.mesh || (!dx && !dy && c.segs !== c.want)) return false; } return true; };          // (his own square in its fine form: the coarse one put a bank under water)
     while (!want() && performance.now() - t0 < ms) { this.terrain.update(km, this.world.toLocal(km.x, km.y), Infinity); await new Promise((r) => setTimeout(r, 30)); }
   }
   testApi() {

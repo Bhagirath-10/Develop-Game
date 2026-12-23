@@ -21,6 +21,7 @@ import { JW } from './activities_words.js';
 import { loadHorse, makeHorse, animateHorse } from './player/mount.js';
 import { MOVES, applyPose, skipped } from './player/body.js';
 import { saddleOf, sitOn, wearRiding, swayRiding } from './player/riding.js';
+import { withPlace } from './hindi.js';
 import { inTopBand } from '../ui/labelzone.js';
 import { ActivityTwists } from './activities_twists.js';
 import { burns } from '../render/burning.js';
@@ -106,7 +107,7 @@ export class Activities {
   // ------------------------------------------------------------ words, money, Dharma
   get hero() { return this.g.c.heroControls || null; }
   get lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
-  w(k, vars) { let s = (JW[this.lang] && JW[this.lang][k]) ?? JW.en[k] ?? k; if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; }
+  w(k, vars) { let s = (JW[this.lang] && JW[this.lang][k]) ?? JW.en[k] ?? k; if (vars && vars.place) s = withPlace(s, vars.place); if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; }
   money(n) {
     const whole = Math.floor(n + 1e-9), k = Math.round((n - whole) * 100);
     return [whole ? `${whole} ${this.w('nishka')}` : '', k ? `${k} ${this.w('krishnala')}` : ''].filter(Boolean).join(' ') || `0 ${this.w('nishka')}`;

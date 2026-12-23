@@ -322,7 +322,7 @@
       "max_distance_m": 15,
       "lines": [
         { "speaker": "npc_o_sharada", "mood": "stern", "text": { "key": "d.ch02g.queens.1", "en": "You, with the staff. Walk ahead, slowly.", "hi": "तुम, लाठी वाले। आगे चलो, धीरे।" } },
-        { "speaker": "npc_gandhari", "mood": "calm", "text": { "key": "d.ch02g.queens.2", "en": "So many voices, Kunti. The whole city came for our sons.", "hi": "कितनी आवाज़ें, कुन्ती। सारा नगर हमारे पुत्रों के लिए आया है।" } },
+        { "speaker": "npc_gandhari", "mood": "calm", "text": { "key": "d.ch02g.queens.2", "en": "So many voices, Kunti. The whole city came for our sons.", "hi": "कितनी आवाज़ें, कुंती। सारा नगर हमारे पुत्रों के लिए आया है।" } },
         { "speaker": "npc_kunti", "mood": "calm", "text": { "key": "d.ch02g.queens.3", "en": "For all our sons, sister. Today they belong to the city.", "hi": "हमारे सब पुत्रों के लिए, दीदी। आज वे नगर के हैं।" } },
         { "speaker": "npc_p_vasanti", "mood": "amused", "text": { "key": "d.ch02g.queens.4", "en": "Mind the step, guard. If you trip, we all trip.", "hi": "सीढ़ी देखो, पहरेदार। तुम गिरे तो सब गिरेंगे।" } },
         { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch02g.queens.5", "en": "I have walked through worse crowds with eight bars of iron.", "hi": "मैं लोहे की आठ छड़ें लेकर इससे बुरी भीड़ से निकला हूँ।" } },

@@ -219,10 +219,10 @@
               "dhrishtadyumna",
               "potter_dog"
             ],
-            "detect_meter_s": 1.2,
+            "detect_meter_s": 1.6,
             "detect_flag": "ch05.prince_saw_vasanti",
             "sight_m": 15,
-            "comes_and_goes": {"who": "potter_dog", "at": "loc_potter_house", "away_m": 20, "gone_s": 11, "stay_s": 4}
+            "comes_and_goes": {"who": "potter_dog", "at": "loc_potter_house", "away_m": 20, "gone_s": 14, "stay_s": 4}
           }
         }
       ],

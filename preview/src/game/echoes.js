@@ -25,12 +25,13 @@ import { EW, ECHO_NAMES, RUMOURS } from './echoes_words.js';
 import { becauseExtra } from './endings.js';
 import { MW } from './memory_words.js';
 import { splitLine } from './player/social.js';
+import { withPlace } from './hindi.js';            // a place's name before "पर", "के पास" (its oblique form)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _v = new THREE.Vector3();
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const pickR = (a) => (Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a);
-const fill = (s, o) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+const fill = (s, o) => (o && o.place != null ? withPlace(s, o.place) : String(s ?? '')).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // the weight of a deed (its sign: good or bad in the town's eyes)
 const CRIME_W = { strike_person: -2, down_person: -4, kill_person: -10, strike_guard: -3, down_guard: -5, kill_guard: -12, theft: -3, horse_theft: -4, trespass: -1 };

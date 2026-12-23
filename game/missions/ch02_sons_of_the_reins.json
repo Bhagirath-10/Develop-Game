@@ -261,7 +261,7 @@
       "lines": [
         { "speaker": "npc_o_dyuman", "mood": "amused", "text": { "key": "d.ch02r.intro.1", "en": "Up, Bhanu. Horses do not wait for dreamers.", "hi": "उठो, भानु। घोड़े सपने देखने वालों की राह नहीं देखते।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.intro.2", "en": "A good dream, father. I won a race. The city shouted my name.", "hi": "अच्छा सपना था, पिताजी। मैं दौड़ जीता। नगर मेरा नाम पुकार रहा था।" } },
-        { "speaker": "npc_adhiratha", "mood": "calm", "text": { "key": "d.ch02r.intro.3", "en": "New horses came from the king's stable. Sindhu horses.", "hi": "राजा की अश्वशाला से नए घोड़े आए हैं। सिन्धु के।" } },
+        { "speaker": "npc_adhiratha", "mood": "calm", "text": { "key": "d.ch02r.intro.3", "en": "New horses came from the king's stable. Sindhu horses.", "hi": "राजा की अश्वशाला से नए घोड़े आए हैं। सिंधु के।" } },
         { "speaker": "npc_adhiratha", "mood": "stern", "text": { "key": "d.ch02r.intro.4", "en": "Harness them. Take them round the post and back.", "hi": "उन्हें जोतो। स्तंभ घुमाकर लौटा लाओ।" } },
         { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.intro.5", "en": "And Karna? Does he drive tomorrow?", "hi": "और कर्ण? क्या कल वे रथ चलाएँगे?" } },
         { "speaker": "npc_adhiratha", "mood": "sad", "text": { "key": "d.ch02r.intro.6", "en": "Then fetch Karna from the river. He prays to the sun there.", "hi": "फिर कर्ण को नदी से लाना। वह वहाँ सूर्य की प्रार्थना करता है।" } },
@@ -334,7 +334,7 @@
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.1", "en": "Bhanu. You waited for my prayer. Your father taught you well.", "hi": "भानु। तुमने प्रार्थना तक प्रतीक्षा की। पिता ने अच्छा सिखाया।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.karna.2", "en": "Stand back from two things: hooves, and a great man at prayer.", "hi": "दो चीज़ों से दूर रहो: खुर, और प्रार्थना करता महापुरुष।" } },
         { "speaker": "npc_karna", "mood": "amused", "text": { "key": "d.ch02r.karna.3", "en": "I am no great man. A suta's son, the city says.", "hi": "मैं कोई बड़ा आदमी नहीं। सूत का बेटा, नगर कहता है।" } },
-        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.4", "en": "The city also says the Gandhara horses are fastest.", "hi": "नगर यह भी कहता है कि गान्धार के घोड़े सबसे तेज़ हैं।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.4", "en": "The city also says the Gandhara horses are fastest.", "hi": "नगर यह भी कहता है कि गांधार के घोड़े सबसे तेज़ हैं।" } },
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.5", "en": "Tomorrow the princes shoot, and Drona will smile at Arjuna.", "hi": "कल राजकुमार बाण चलाएँगे, और द्रोण अर्जुन पर मुस्कुराएँगे।" } },
         { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.6", "en": "And you?", "hi": "और आप?" } },
         { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02r.karna.7", "en": "I will be there. Not with the reins. With the bow.", "hi": "मैं वहाँ रहूँगा। रास लेकर नहीं। धनुष लेकर।" } },

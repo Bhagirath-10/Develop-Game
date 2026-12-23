@@ -616,6 +616,17 @@
           "location": "loc_serpent_pool"
         },
         {
+          "do": "despawn",
+          "id": "nila"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "forest_woman",
+          "location": "loc_serpent_pool"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_river_load"
         }
@@ -665,6 +676,17 @@
         {
           "do": "stop_timer",
           "timer": "ring"
+        },
+        {
+          "do": "despawn",
+          "id": "nila"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "forest_woman",
+          "location": "loc_serpent_pool"
         },
         {
           "do": "play_dialogue",

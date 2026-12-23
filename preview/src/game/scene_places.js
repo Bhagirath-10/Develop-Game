@@ -16,6 +16,7 @@ import { onlookers, beasts } from './onlookers.js';
 import { SHAPES, part, plainMat } from './prop_plain.js';
 import { flameTexture } from '../render/flame.js';
 import { RQ } from '../render/quality.js';
+import { SETS_MID } from './scene_places_mid.js';          // chapters 4 to 6
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22, ochre: 0xb8862f, gold: 0xc9973a, linen: 0xe6dcc4, blue: 0x2f4a6e, straw: 0xc2a45c, clay: 0x9a5b3a, sand: 0xc4a878, nut: 0x5a3a22, mat: 0xb89a5e, stone: 0x8d8574, leaf: 0x55692f };
@@ -23,7 +24,8 @@ export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22
 // ---------------------------------------------------------------- the maker of one set
 export class Maker {
   // y(x, z): the ground there, measured from the ground of the set's middle
-  constructor(y) { this.y = y; this.bins = new Bins(); this.P = []; this.P.flames = []; this.seats = []; this.beasts = []; this.solids = []; this.R = rng(7); }
+  constructor(y) { this.y = y; this.bins = new Bins(); this.P = []; this.P.flames = []; this.seats = []; this.beasts = []; this.solids = []; this.shades = [];         // shades: tents, for the camera alone: [x, z, width, height, depth, turn]
+    this.R = rng(7); }
   // a box of a kit material, or painted (a colour); y: of its foot over the ground of the middle
   box(key, w, h, d, x, y, z, ry = 0, rx = 0, rz = 0, rep = 1.4) {
     const g = new THREE.BoxGeometry(w, h, d);
@@ -356,6 +358,7 @@ export const SETS = {
       for (let i = 0; i < 16; i++) { const x = ((i * 37) % 23) - 11, z = ((i * 53) % 29) - 13, a = i * 1.7; T.stick(C.wood, [x, T.y(x, z) + 0.02, z], [x + Math.cos(a) * 0.35, T.y(x, z) + 0.62, z + Math.sin(a) * 0.35], 0.012, 0.012, 4); }
     } },
 };
+Object.assign(SETS, SETS_MID);
 // a low hip roof with a thick edge, its eaves at y = 0
 function hip(w, d, h, th = 0.34) {
   const W = w / 2, D = d / 2, r = Math.max(0.3, W - D), p = [], uv = [], k = 1 / 1.6, sl = Math.hypot(D, h);
@@ -393,23 +396,27 @@ export class ScenePlaces {
     // twice a second, also while the story stands still; at once when he was set down somewhere else (a checkpoint, a ride)
     const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20; this.t -= dt; if (this.t > 0 && now - this.real < 500 && !far) return;
     this.t = 0.5; this.real = now; this.at = p.clone();
+    { let n = 0; for (const p of g.props.values()) if (p.look && p.look.userData.walls) n += p.look.id; if (n !== this.houses) { this.houses = n; this.walls(); } }         // (a house a mission builds: big_scenes.js)
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
     const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z);
     for (const l of this.list) {
       const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
-      if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y))) { this.drop(l.id); continue; }
+      if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y) || (!L.fine && this.fine(at)))) { this.drop(l.id); continue; }
       if (!L && d < S.see && state) { this.build(l, S, at, state); continue; }
-      if (L) this.life(L, S, d, hour);
+      if (L) { L.group.visible = !(RQ.phone && (L.tile || S.town)) || d < 60 + L.r || !!g.camOverride; this.life(L, S, d, hour); }          // (in a town nobody sees further than the next street)
     }
   }
+  // is the land's square under a place drawn in its fine form (its heights differ from the coarse one by up to a metre: the place is built again)
+  fine(at) { const T = this.g.world.land && this.g.world.land.terrain, c = T && !this.g.world.tileAt(at.x, at.y) && T.chunks.get(Math.floor(at.x) + ',' + Math.floor(at.y)); return !!(c && c.data && c.segs === 64); }
   build(l, S, at, state) {
     const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) { this.t = 0.05; return; }       // (its ground is still coming)
     o.y = gy; const tc = Math.cos(S.turn || 0), ts = Math.sin(S.turn || 0), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
     const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy;          // (the river's level, land/height.js)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = S.turn || 0;
-    group.add(...setMeshes(T, g)); if (T.caps) { const m = new THREE.Mesh(mergeGeometries(T.caps, false), plainMat); m.name = 'set_cap'; m.visible = false; group.add(m); } g.root.add(group);
-    const L = { group, state, tile: e, solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);
+    for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
+    group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); if (T.caps) { const m = new THREE.Mesh(mergeGeometries(T.caps, false), plainMat); m.name = 'set_cap'; m.visible = false; group.add(m); } g.root.add(group);
+    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;
@@ -431,12 +438,28 @@ export class ScenePlaces {
   // the town's cattle and dogs stay out of a set (x, z in the scene)
   grazing(x, z) { for (const L of this.live.values()) if (L.state !== 'old') { const c = this.g.sceneOf(L.group.position); if ((c.x - x) ** 2 + (c.z - z) ** 2 < L.r * L.r) return true; } return false; }
   // walls and roofs the follow camera keeps on the hero's side of (main.js)
-  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|set_cap)$/.test(m.name)) this.blockers.push(m); }
+  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|set_cap)$/.test(m.name)) this.blockers.push(m); for (const p of this.g.props.values()) if (p.look && p.look.userData.walls) this.blockers.push(...p.look.userData.walls); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
 }
 let flameMat = null;
 // the meshes of a set: one a material, one for the painted things, one for the flames
-export function setMeshes(T, g) {
+// On a phone a set may cost 5 draws in a town (7 in the open): the painted things, the flames, the people and each kind of animal are one draw each (a horse and his mane two);
+// what is left goes to leaves, then to the textures with the largest faces.  The other kit pieces are painted in the mean colour of
+// their texture and join the painted things; the dark heart of a crown takes one full leaf of the leaf picture.
+const PAINT = { thatch: 0x614a25, straw: 0x7f632f, mud: 0xa27c55, plinth: 0x6e4c2c, timber: 0x694a2e, stone: 0x7a6249, clay: 0x7e3f1d, bark: 0x3d3221, palmbark: 0x31291b, dark: 0x2a1f16, rope: 0x9a8058, cloth: 0xb8a684, water: 0x1c2420, blob: 0x33492a };
+export function fewDraws(T, town, crowd) {
+  const L = T.bins.lists, blob = L.get('blob'), fig = L.get('fig');
+  if (blob && fig) { for (const q of blob) { const c = q.attributes.color, uv = q.attributes.uv; for (let i = 0; i < c.count; i++) { c.setXYZ(i, c.getX(i) * 0.72, c.getY(i) * 0.555, c.getZ(i) * 2.6); uv.setXY(i, 0.5156, 0.5); } fig.push(q); } L.delete('blob'); }
+  const area = (l) => l.reduce((a, q) => { const p = q.attributes.position.array; for (let i = 0; i < p.length; i += 9) { const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2]; a += Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) / 2; } return a; }, 0);
+  const room = Math.max(0, (town ? 5 : 7) - 1 - (T.P.flames.length ? 1 : 0) - (crowd ? 1 : 0) - new Set(T.beasts.flatMap((b) => (b.kind === 'horse' ? ['horse', 'mane'] : [b.kind]))).size);
+  const keep = [...L.keys()].map((k) => [k, PAINT[k] === undefined ? Infinity : area(L.get(k))]).sort((a, b) => b[1] - a[1]).slice(0, room).map((q) => q[0]);
+  for (const [k, l] of [...L]) {
+    if (keep.includes(k) || PAINT[k] === undefined) continue; L.delete(k); const c = new THREE.Color(PAINT[k]);
+    for (const q of l) { q.deleteAttribute('uv'); const a = q.attributes.color; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * c.r, a.getY(i) * c.g, a.getZ(i) * c.b); T.P.push(q); if (k === 'mud' || k === 'thatch') (T.caps || (T.caps = [])).push(q.clone()); }          // (walls and roofs still stop the camera)
+  }
+}
+export function setMeshes(T, g, town = false, crowd = false) {
+  if (RQ.phone) fewDraws(T, town, crowd);
   const out = T.bins.meshes(kitMaterials(g.c.base, g.manifest), !RQ.phone);
   if (T.P.length) { const m = new THREE.Mesh(mergeGeometries(T.P, false), plainMat); m.name = 'set_painted'; m.castShadow = !RQ.phone; m.receiveShadow = true; out.push(m); for (const q of T.P) q.dispose(); }
   if (T.P.flames.length) {

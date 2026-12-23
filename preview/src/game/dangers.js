@@ -56,8 +56,9 @@ export class Dangers {
   }
   // somebody who is on his way here or looks round now (for the autopilot): a place where he does not see
   // goal: where he is going.  Out of sight he goes on when his way leads away from the watcher, else he stands and waits
-  hide(hero, goal) {
-    for (const r of this.rounds.values()) if (r.state === 'in' || r.state === 'look' || (r.state === 'away' && r.t > r.gone - 1)) {
+  // late: he sees him only so many seconds after he set out (a player's reaction); without it a second before
+  hide(hero, goal, late = 0) {
+    for (const r of this.rounds.values()) if ((r.state === 'in' && r.t >= late) || r.state === 'look' || (!late && r.state === 'away' && r.t > r.gone - 1)) {
       const m = Math.min(r.sight, 30) + 5, d = flat(hero).distanceTo(flat(r.post));
       if (d > m - 1) {
         const on = goal ? flat(hero).add(flat(goal).sub(flat(hero)).clampLength(0, 3)) : flat(hero), e = on.distanceTo(flat(r.post));
@@ -94,7 +95,9 @@ export class Dangers {
     if (b.at && flat(hero).distanceTo(flat(b.at)) > b.within) return;
     if (!this.ring) this.build(); b.t -= dt;
     if (b.t <= 0 && !this.drop) {
-      const S = g.state, ahead = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(Math.min(4.5, (S.speed || 0) * 1.2)); this.drop = { at: g.onGround(hero.clone().add(ahead).add(V(Math.random() - 0.5, 0, Math.random() - 0.5))), t: 0 }; b.t = b.every * (0.8 + Math.random() * 0.4);
+      const S = g.state, ahead = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(Math.min(4.5, (S.speed || 0) * 1.2)); const to = hero.clone().add(ahead).add(V(Math.random() - 0.5, 0, Math.random() - 0.5));
+      if (b.last && flat(to).distanceTo(flat(b.last)) < 3) { const w = flat(to).sub(flat(b.last)); if (w.lengthSq() < 0.01) w.set(1, 0, 0); to.copy(b.last).addScaledVector(w.normalize(), 3); }      // (never twice in a row on the same spot)
+      this.drop = { at: g.onGround(to), t: 0 }; b.last = this.drop.at.clone(); b.t = b.every * (0.8 + Math.random() * 0.4);
       if (this.drop.at.y < WATER_Y) this.drop.at.y = WATER_Y; this.ring.position.copy(this.drop.at).add(V(0, 0.09, 0)); this.ring.visible = true; this.beam.rotation.y = Math.random() * 6.3;
     }
     const D = this.drop; if (!D) return; D.t += dt; this.ring.material.opacity = 0.45 + 0.4 * Math.sin(D.t * 14);
@@ -106,5 +109,5 @@ export class Dangers {
     const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 3, 7).rotateZ(Math.PI / 2 - 0.12), new THREE.MeshStandardMaterial({ color: 0x1a0f09, roughness: 1 })); this.beam.add(wood, makeFire([[0, 0, 0, 1.4, 0.15, 1.1, 1]], { flames: 14, smoke: 5, sparks: 10, rise: 6, glow: [[0, 0, 3]] })); this.ring.visible = this.beam.visible = false; g.root.add(this.ring, this.beam);
   }
   // the autopilot steps out of a ring as a player does; true = he does so now
-  dodge(hero) { const D = this.drop; if (!D || D.down || flat(hero).distanceTo(flat(D.at)) > 2.1) return null; const w = flat(hero).sub(flat(D.at)); if (w.lengthSq() < 0.01) w.set(1, 0, 0); return D.at.clone().addScaledVector(w.normalize(), 3); }
+  dodge(hero, late = 0) { const D = this.drop; if (!D || D.down || D.t < late || flat(hero).distanceTo(flat(D.at)) > 2.1) return null; const w = flat(hero).sub(flat(D.at)); if (w.lengthSq() < 0.01) w.set(1, 0, 0); return D.at.clone().addScaledVector(w.normalize(), 3); }
 }

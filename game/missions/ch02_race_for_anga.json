@@ -103,7 +103,7 @@
       "objectives": [
         {
           "id": "reach_pin", "type": "reach_unseen",
-          "hud": { "key": "m.ch02a.o.sneak", "en": "Sneak into the Gandhara stable", "hi": "गान्धार अश्वशाला में छिपकर जाइए" },
+          "hud": { "key": "m.ch02a.o.sneak", "en": "Sneak into the Gandhara stable", "hi": "गांधार अश्वशाला में छिपकर जाइए" },
           "target": "obj_good_pin", "location": "loc_gandhara_stable", "radius_m": 3,
           "params": { "cut_to_m": 60, "watchers": ["groom_1", "groom_2"], "cover": ["stall", "hay", "cart"], "detect_meter_s": 2.0, "seen_flag": "ch02_race.seen", "half_seen_flag": "ch02_race.half_seen" }
         },
@@ -307,7 +307,7 @@
       "kind": "scripted",
       "lines": [
         { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch02a.pin.1", "en": "This is not my pin. This one is cracked.", "hi": "यह मेरी कील नहीं। यह टूटी हुई है।" } },
-        { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch02a.pin.2", "en": "The wheel would fly off at the post. It smells of Gandhara oil.", "hi": "मोड़ पर पहिया निकल जाता। इसमें गान्धार के तेल की गंध है।" } }
+        { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch02a.pin.2", "en": "The wheel would fly off at the post. It smells of Gandhara oil.", "hi": "मोड़ पर पहिया निकल जाता। इसमें गांधार के तेल की गंध है।" } }
       ]
     },
     {
@@ -408,7 +408,7 @@
         {
           "speaker": "npc_x_groom_old",
           "mood": "angry",
-          "text": { "key": "d.ch02a.grooms.1", "en": "A thief in Gandhara's stable! Get him!", "hi": "गान्धार की अश्वशाला में चोर! पकड़ो!" }
+          "text": { "key": "d.ch02a.grooms.1", "en": "A thief in Gandhara's stable! Get him!", "hi": "गांधार की अश्वशाला में चोर! पकड़ो!" }
         },
         {
           "speaker": "p_bhanu",

@@ -173,6 +173,8 @@ export class PauseMap {
     }
   }
   pad(dx, dy, dz) { if (dx || dy) this.pan(dx * 14, dy * 14); if (dz) this.zoom(1 + dz * 0.06); }
+  // a built town's name in Hindi (its tile has only the English one)
+  townHi(name) { const t = this.ml && this.ml.land.spec.settlements.find((x) => x.name === name); return PLACE_HI[t ? t.id : String(name).toLowerCase().replace(/\W+/g, '_')] || name; }
   redraw() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
 
   // a place's card: its name in both languages, what it is, a ride there (found places) and a mark
@@ -364,8 +366,8 @@ export class PauseMap {
         const [x, y] = this.toScreen(p.x, p.y); if (x < -80 || y < -40 || x > w + 80 || y > h + 40) continue;
         if (shown.some(([a, b]) => Math.abs(a - x) < 110 && Math.abs(b - y) < 26)) continue;
         const size = big ? Math.round(Math.min(24, Math.max(14, s * 0.02))) : 13;
-        ctx.font = `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
-        const nm = big ? p.name.toUpperCase() : p.name;
+        ctx.font = lang === 'hi' ? `${big ? '700' : '600'} ${size + 1}px "Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif` : `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
+        const nm = lang === 'hi' ? this.townHi(p.name) : big ? p.name.toUpperCase() : p.name;
         const hw = ctx.measureText(nm).width / 2 + 4, hh = size / 2 + 3;
         const y0 = y - (big ? 0 : 16);
         const hits = (X, Y) => marks.filter((o) => o.x + o.r > X - hw && o.x - o.r < X + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
@@ -375,6 +377,7 @@ export class PauseMap {
         shown.push([bx, best]); names.push([bx - hw, best - hh, bx + hw, best + hh]);
         ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
         ctx.strokeText(nm, bx, best); ctx.fillText(nm, bx, best);
+        for (let xx = bx - hw + hh; xx <= bx + hw - hh + 1; xx += hh) marks.push({ x: xx, y: best, r: hh });     // (the town's own icon came next and lay on it: "HAST_PURA")
       }
     }
     // the land's towns and camps: icons (gold: found, a ride there) and names in both languages; Bharata's names
@@ -429,7 +432,7 @@ export class PauseMap {
     const m = s > 2000 ? 50 : s > 800 ? 100 : s > 300 ? 500 : s > 120 ? 1000 : s > 30 ? 2000 : s > 8 ? 10000 : 25000; const len = (m / 1000) * s;
     ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.fillRect(12, h - 30, len + 16, 20);
     ctx.fillStyle = '#f4ead6'; ctx.fillRect(20, h - 18, len, 3); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText(m >= 1000 ? `${m / 1000} km` : `${m} m`, 20, h - 21);
+    const hi = this.o.lang() === 'hi'; ctx.fillText(m >= 1000 ? `${m / 1000} ${hi ? 'किमी' : 'km'}` : `${m} ${hi ? 'मी' : 'm'}`, 20, h - 21);
     // north
     ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.beginPath(); ctx.arc(w - 26, 26, 15, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', w - 26, 27);
@@ -437,4 +440,3 @@ export class PauseMap {
 }
 const BIG_TOWN = new Set(['capital', 'city', 'town']);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-void PLACE_HI;
