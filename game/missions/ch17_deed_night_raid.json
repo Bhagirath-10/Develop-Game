@@ -387,7 +387,8 @@
           "minigame": "recite_message",
           "params": {
             "mode": "conch_breath",
-            "requires_flag": "ch17.watch_set"
+            "requires_flag": "ch17.watch_set",
+            "lost_flag": "ch17.deed_night_raid_blow_lost"
           }
         },
         {

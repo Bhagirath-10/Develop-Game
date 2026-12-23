@@ -217,5 +217,37 @@ for (const lane of [false, true]) {
   check('line of fire: one with room on his side still steps out of the line', Math.abs(c.pos.x) > 0.5, +c.pos.x.toFixed(2));
 }
 
+// ================================================================ walls with two faces: crossing, a thin thing, a parked cart
+{
+  const S = scene(), sol = S.solid;
+  check('a step across a wall is seen from either side', sol.crossWall(139, -100, 141, -100, 0.9) && sol.crossWall(141, -100, 139, -100, 0.9));
+  check('a step inside the lane crosses nothing', !sol.crossWall(141, -100, 142, -100, 0.9));
+  const p = V(140.05, 0, -100); const was = sol.outOfThin(p);
+  check('a man whose middle is inside a wall 0.5 m thick comes out through its nearer face', was && Math.abs(p.x - 140) >= 0.5, { was, x: p.x });
+  const q = V(141.4, 0, -100); check('a man in the lane between two walls is not "inside" anything', !sol.outOfThin(q) && q.x === 141.4, q.x);
+  // doc 21 S5: a cart left standing with its pole through the long wall (z = -120), facing it
+  const x = { pos: V(100, 0, -118.5), yaw: Math.PI }; const B = { id: 'ride:1', state: 'mount', pos: x.pos.clone(), yaw: x.yaw, shape: { back: -0.8, front: 2.4, r: 0.7, mid: 0.8 }, ref: x };
+  const moved = sol.parkClear(B);
+  check('a cart parked with its pole through a wall is backed until the pole is clear (doc 21 S5)', moved && x.pos.z - 2.6 > -119.75 && !sol.crossWall(x.pos.x, x.pos.z, x.pos.x, x.pos.z - 2.6, 0.6), { moved, z: x.pos.z });
+  const y = { pos: V(100, 0, -112), yaw: Math.PI }; check('a cart that stands clear is left alone', !sol.parkClear({ id: 'ride:2', state: 'mount', pos: y.pos.clone(), yaw: y.yaw, shape: B.shape, ref: y }) && y.pos.z === -112);
+}
+// ================================================================ a horse or chariot ridden at people (keepout.js)
+{
+  const { clearWay, standsAhead } = await import('./src/game/player/keepout.js');
+  const mk = (kind, x, z, ref = {}) => { const p = new THREE.Vector3(x, 0, z); return { kind, ref, p, pos: (v) => v.copy(p), setPos: (q) => p.copy(q) }; };
+  const fwd = new THREE.Vector3(0, 0, 1), nose = new THREE.Vector3(0, 0, 0);
+  const run = (list, speed, wall) => { const h = { actorsNear: () => list, wallAhead: wall || null, world: null, game: null }; const x = { speed, pos: nose.clone() }; let n = 0; for (let i = 0; i < 60; i++) n += clearWay(h, x, fwd, nose, 0.92, 1 / 60); return { n, h, x }; };
+  const t = mk('walker', 0.2, 5); run([t], 7);
+  check('a chariot comes fast: a townsman 5 m ahead in its way is out of it within a second', Math.abs(t.p.x) >= 0.92 + 0.3, t.p.x);
+  const far = mk('walker', 3, 5); run([far], 7); check('one who stands beside its way is left where he is', far.p.x === 3, far.p.x);
+  const slow = mk('walker', 0.2, 2); run([slow], 1.2); check('a team at a walk moves nobody ahead of time', slow.p.x === 0.2, slow.p.x);
+  const w = mk('walker', 0.2, 4); run([w], 7, (p, d) => d.x > 0); check('a wall on his nearer side: he steps to the other', w.p.x <= -(0.92 + 0.3), w.p.x);
+  const m = mk('mission', 0.2, 4); run([m], 7); check('one of the mission\'s own people does not jump aside', m.p.x === 0.2, m.p.x);
+  const h = { actorsNear: () => [mk('mission', 0.1, 1.2)], game: null };
+  check('the team is reined in 1.5 m before a mission\'s own person', standsAhead(h, { speed: 6, pos: nose }, fwd, nose, 0.92) === 'person');
+  check('at a walk it is not held (it can always go on, he steps aside at its nose)', standsAhead(h, { speed: 1, pos: nose }, fwd, nose, 0.92) === null);
+  check('a foe is not spared', standsAhead({ actorsNear: () => [mk('mission', 0.1, 1.2, { task: 'fight_player' })], game: null }, { speed: 6, pos: nose }, fwd, nose, 0.92) === null);
+  check('one beside the way does not hold it', standsAhead({ actorsNear: () => [mk('mission', 2, 1.2)], game: null }, { speed: 6, pos: nose }, fwd, nose, 0.92) === null);
+}
 console.log(`${fail ? 'FAILED' : 'OK'}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

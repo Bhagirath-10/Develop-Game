@@ -14,6 +14,7 @@ import { variantCards, bondRow } from '../game/endings.js';
 import { hasEve } from './eve.js';                                // the eve of the last day (doc 18 CE5)
 import { ew } from '../game/endcards_words.js';
 import { burns } from '../render/burning.js';
+import { flameTexture } from '../render/flame.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -56,10 +57,18 @@ export class ColdOpen {
     const dim = g.c.looks && g.c.looks.T.phone ? 0.3 : 1;
     const tex = glowTexture();
     const fire = new THREE.Group(); fire.name = 'cold_open_fire';
+    // (low on the horizon, orange and flat, not big clouds in the sky: two pink stains were seen there, int5 01_cold_open)
     for (let k = 0; k < 9; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff6a1a : 0xffb347, transparent: true, opacity: (k > 5 ? 0.35 : 0.6) * dim, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 15 + (k % 3) * 5 + (k > 5 ? 12 : 0);    // over the wall: the glow of the camp on the night sky
-      s.position.copy(p); const sc = (k > 5 ? 34 : 18) + (k % 4) * 6; s.scale.set(sc, sc * 0.8, 1); s.userData.base = sc; s.userData.ph = k * 1.7;
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff7a1c : 0xffa23c, transparent: true, opacity: (k > 5 ? 0.2 : 0.34) * dim, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 10 + (k % 3) * 2.5 + (k > 5 ? 3 : 0);    // just over the wall: the camp's fire low on the night sky
+      s.position.copy(p); const sc = (k > 5 ? 20 : 12) + (k % 4) * 3; s.scale.set(sc, sc * 0.5, 1); s.userData.base = sc; s.userData.ph = k * 1.7; s.userData.flat = true;
+      fire.add(s);
+    }
+    // the smoke of the burning camp: dark, rising slowly over the glow (normal blending: it hides the stars behind it)
+    for (let k = 0; k < 6; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x231d19, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+      const p = gate.clone().addScaledVector(inward, 40 + k * 10).addScaledVector(side, ((k * 23) % 7) * 6 - 18); p.y = (g.ground(p) ?? p.y) + 16 + k * 3;
+      s.position.copy(p); const sc = 18 + (k % 3) * 6; s.scale.set(sc, sc * 0.7, 1); s.userData.base = sc; s.userData.ph = k * 2.9; s.userData.smoke = p.y;
       fire.add(s);
     }
     // and nearer: burning tent cloth and spilled embers between the gate and the hero, low on the ground
@@ -142,7 +151,13 @@ export class ColdOpen {
     if (!this.staged) return;
     this.arm();
     const now = performance.now() / 1000;
-    for (const sp of this.staged.fire.children) { const f = 1 + 0.12 * Math.sin(now * 5.3 + sp.userData.ph) + 0.07 * Math.sin(now * 11.1 + sp.userData.ph * 2); const fl = sp.userData.low ? 1 + 0.18 * Math.sin(now * 9.7 + sp.userData.ph * 3) : 1; sp.scale.set(sp.userData.base * f, sp.userData.base * (sp.userData.low ? 2 * fl : 0.8) * f, 1); }
+    for (const sp of this.staged.fire.children) {
+      const u = sp.userData;
+      if (u.smoke != null) { const r = (now * 0.08 + u.ph) % 1; sp.position.y = u.smoke + r * 14; sp.material.opacity = 0.55 * Math.sin(r * Math.PI); sp.scale.set(u.base * (1 + r * 0.6), u.base * 0.7 * (1 + r * 0.6), 1); continue; }
+      const f = 1 + 0.12 * Math.sin(now * 5.3 + u.ph) + 0.07 * Math.sin(now * 11.1 + u.ph * 2); const fl = u.low ? 1 + 0.18 * Math.sin(now * 9.7 + u.ph * 3) : 1;
+      sp.scale.set(u.base * f, u.base * (u.low ? 2 * fl : u.flat ? 0.5 : 0.8) * f, 1);
+      if (u.flat) { if (u.o0 == null) u.o0 = sp.material.opacity; sp.material.opacity = u.o0 * (0.8 + 0.2 * Math.sin(now * 7.1 + u.ph * 1.3)); }      // (it flickers)
+    }
   }
   update(dt) {
     if (this.i < 0 || !this.staged) return false;
@@ -156,27 +171,6 @@ export class ColdOpen {
     if (this.staged.runner && this.staged.runner.task !== 'walk_to' && COLD_OPEN[this.i]?.shot !== 'wide') this.staged.runner.faceTarget = this.staged.hero.clone();
     return true;
   }
-}
-// a fire of cloth and wood: tongues that narrow upwards and lean on each other, pale at the heart, dark red at the edges
-// (painted dot by dot, once; the shapes drawn before were wider than their picture, so the fire was a glowing box)
-let flameTex = null;
-function flameTexture() {
-  if (flameTex) return flameTex;
-  const W = 64, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data;
-  // [foot x (-1..1), half width at the foot, how high (0..1), lean, strength, phase]
-  const T = [[0, 0.3, 0.97, 0.1, 1, 0], [-0.3, 0.2, 0.66, -0.14, 0.85, 1.7], [0.3, 0.2, 0.74, 0.16, 0.85, 3.1], [-0.52, 0.13, 0.36, -0.06, 0.7, 4.4], [0.52, 0.13, 0.42, 0.05, 0.7, 5.2], [0.1, 0.17, 0.5, -0.05, 0.9, 2.3]];
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const u = (i + 0.5) / W * 2 - 1, v = 1 - (j + 0.5) / H; let a = 0;
-    for (const [fx, w, h, lean, k, ph] of T) {
-      const t = v / h; if (t >= 1) continue;
-      const cx = fx * (1 - t * 0.55) + lean * t * t + 0.05 * Math.sin(t * 7 + ph) * t, wt = w * Math.pow(1 - t, 0.75) * (1 + 0.35 * Math.sin(Math.min(1, t * 3) * Math.PI)) + 0.006;
-      const q = (u - cx) / wt; a += k * Math.exp(-q * q * 1.4) * Math.pow(1 - t, 0.45);
-    }
-    a *= Math.min(1, v / (0.05 + 0.22 * u * u)) * Math.min(1, (1 - Math.abs(u)) / 0.12);           // the foot and the sides fade out
-    const g = Math.min(1, a * 0.72), o = (j * W + i) * 4;
-    d[o] = 255 * Math.min(1, g * 2.1); d[o + 1] = 255 * Math.pow(g, 1.45) * 0.86; d[o + 2] = 255 * Math.pow(g, 3.4) * 0.5; d[o + 3] = 255 * Math.min(1, g * 1.5);
-  }
-  x.putImageData(im, 0, 0); flameTex = new THREE.CanvasTexture(c); flameTex.colorSpace = THREE.SRGBColorSpace; return flameTex;
 }
 let glowTex = null;
 function glowTexture() {

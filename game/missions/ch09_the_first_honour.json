@@ -80,10 +80,12 @@
       "id": "hold_the_door",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_npc", "id": "obj_chedi_crowd", "npc": "npc_s_padati", "model": "soldier_chedi", "location": "loc_rajasuya_gate"},
-        {"do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_rajasuya_gate"},
-        {"do": "set_npc_task", "id": "obj_chedi_crowd", "task": "walk_to"},
-        {"do": "play_dialogue", "conversation": "c_push"},
+        { "do": "spawn_npc", "id": "obj_chedi_crowd", "npc": "npc_s_padati", "model": "soldier_chedi", "location": "loc_rajasuya_gate" },
+        { "do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_rajasuya_gate" },
+        { "do": "set_npc_task", "id": "obj_chedi_crowd", "task": "walk_to" },
+        { "do": "despawn", "id": "chedi_captain" },
+        { "do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_sadas_door" },
+        { "do": "play_dialogue", "conversation": "c_push" },
         {
           "do": "show_hint",
           "text": {
@@ -137,10 +139,11 @@
       "id": "the_son",
       "checkpoint": true,
       "on_enter": [
-        {"do": "set_time", "hour": 13},
-        {"do": "spawn_npc", "id": "dhrishtaketu", "npc": "npc_dhrishtaketu", "model": "prince_chedi", "location": "loc_chedi_camp"},
-        {"do": "spawn_npc", "id": "obj_hotheads", "npc": "npc_x_hothead", "model": "a_townsman", "location": "loc_kings_camps_ip"},
-        {"do": "play_dialogue", "conversation": "c_orders_son"},
+        { "do": "set_time", "hour": 13 },
+        { "do": "spawn_npc", "id": "dhrishtaketu", "npc": "npc_dhrishtaketu", "model": "prince_chedi", "location": "loc_chedi_camp" },
+        { "do": "spawn_npc", "id": "obj_hotheads", "npc": "npc_x_hothead", "model": "a_townsman", "location": "loc_kings_camps_ip" },
+        { "do": "set_npc_task", "id": "sudatta", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_orders_son" },
         {
           "do": "show_hint",
           "text": {
@@ -238,7 +241,11 @@
     {
       "id": "the_fires",
       "checkpoint": true,
-      "on_enter": [{ "do": "start_timer", "timer": "fires", "seconds": 90 }, { "do": "play_dialogue", "conversation": "c_fires" }],
+      "on_enter": [
+        { "do": "start_timer", "timer": "fires", "seconds": 90 },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_fires" }
+      ],
       "objectives": [
         {
           "id": "douse_fires",
@@ -300,6 +307,7 @@
           "params": { "catch_m": 2.5 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "fire_setter", "task": "idle" }],
       "fail": [
         {
           "id": "arsonist_gone",

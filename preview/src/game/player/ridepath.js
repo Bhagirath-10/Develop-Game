@@ -4,7 +4,7 @@
 //  - a called horse comes out of what he does not see, never through a house
 // Rays only against the walls within a body's length (main.js wallAhead); trunks and props are looked up in a grid.
 import * as THREE from 'three';
-import { solidAt } from './mountcollide.js';
+import { solidAt, solidsRound } from './mountcollide.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _p = V(), _d = V(), _s = V();
@@ -20,6 +20,15 @@ function wallIn(h, x, yaw, len, isHorse) {
 }
 // would this turn put the nose, or a horse of the team, (deeper) into a wall?
 export const noseIn = (h, x, turn, len, isHorse) => { const n = wallIn(h, x, x.yaw + turn, len - 0.12, isHorse); return n > 0 && n > wallIn(h, x, x.yaw, len - 0.12, isHorse); };
+// does the step from a to b go (deeper) into a trunk, a well or a cart?  Out of its ring, or along it, it is free: a horse
+// whose way led close by a cart stood in the ring for good
+export function deeperIn(h, a, b, pad) {
+  const kind = solidAt(h.world, b, pad); if (!kind) return false;
+  if (!solidAt(h.world, a, pad)) return true;
+  const c = solidsRound(h.world, b); if (!c) return true; const ax = c.lx + a.x - b.x, ay = c.ly - (a.z - b.z);
+  for (const s of c.list) { const r = s.r + pad, d = (s.x - c.lx) ** 2 + (s.y - c.ly) ** 2; if (d < r * r && d < (s.x - ax) ** 2 + (s.y - ay) ** 2 - 1e-6) return true; }
+  return false;
+}
 // one step back of m metres, if nothing is behind it
 export function backFree(h, x, isHorse, m) {
   const f = dirOf(x.yaw, V()), b = f.clone().negate(), tail = isHorse ? TAIL.horse : TAIL.chariot, end = x.pos.clone().addScaledVector(b, tail + m);

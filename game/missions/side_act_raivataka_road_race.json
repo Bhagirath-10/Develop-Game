@@ -82,6 +82,38 @@
       "id": "gate",
       "on_enter": [
         {
+          "do": "spawn_prop",
+          "id": "flags",
+          "model": "race_banner_x4",
+          "location": "loc_race_road_crowd"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "jars",
+          "model": "water_jars_x4",
+          "location": "loc_race_road_crowd"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fan_c",
+          "npc": "npc_a_townsman",
+          "model": "townsman_crowd",
+          "location": "loc_race_road_crowd"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fan_d",
+          "npc": "npc_a_child",
+          "model": "village_boy",
+          "location": "loc_race_road_crowd"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "turn",
+          "model": "race_banner",
+          "location": "loc_race_road_post"
+        },
+        {
           "do": "spawn_npc",
           "id": "master",
           "npc": "npc_x_stablemaster",

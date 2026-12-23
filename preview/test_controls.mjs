@@ -106,7 +106,10 @@ async function run(name, opts) {
     await page.keyboard.down('KeyW'); await frames(2);
     await page.keyboard.down('ShiftLeft'); await frames(2);
     const run = await S();
-    await page.keyboard.up('ShiftLeft'); await page.keyboard.down('ShiftLeft');          // a second tap, held: sprint (RDR2)
+    await page.keyboard.up('ShiftLeft'); await frames(2);
+    // two quick taps, the second held: sprint (RDR2).  (Sent in one go: a look at the hero between them took longer than
+    // the 0.6 s two taps may be apart, on a busy machine.)
+    await Promise.all([page.keyboard.down('ShiftLeft'), page.keyboard.up('ShiftLeft')]); await frames(1); await page.keyboard.down('ShiftLeft');
     const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.speed > 4);
     await frames(6); const s2 = await S(); sprintBala = s2.bala;
     check('Shift held jogs, a second tap held sprints; running costs no bala (as in GTA)', run.mode === 'run' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { run: run.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
@@ -215,15 +218,15 @@ async function run(name, opts) {
   if (touch) await tapBtn('attack', 6); else { await page.mouse.down(); await frames(4); await sleep(700); await frames(1); await page.mouse.up(); }
   s = await until('heavy strike', (x) => x.attack === 'chop' || x.melee.filter((m) => m.startsWith('hit ')).length >= 2, 30000);
   check('heavy strike (hold)', s.attack === 'chop' || s.melee.filter((m) => m.startsWith('hit ')).length >= 2, s.melee);
-  // block: held while the foe strikes (every 1.8 s within 1.9 m)
-  // (a bandit under 35% of his health falls back for a while, by design: three good blows before this and he does not
-  // strike for some 10 s, longer than a slow runner waits.  So the swing ends first, then he is whole again.)
-  await until('the heavy strike is over', (x) => !x.attack, 30000);
-  await E(() => { const h = window.__preview.hero._h, id = window.__preview.hero.foeHp()[0]?.id, n = id && h.game.npcs.get(id); if (n) { n.hp = n.maxHp || 100; if (n.tac && n.tac.state === 'retreat') n.tac.t = 0; if (n.tac) n.tac.fallBack = false; } h.melee.log.length = 0; });
+  // block: held while the foe strikes.  (Blows are stronger since the fights of tactics.js: by now the foe may be badly
+  // hurt and falling back ("Fall back!"), and the hero low; both get their health back, so the foe comes on again)
+  // (a heavy blow still held back by a slow runner lands first: wait for it, then start the clean log)
+  for (let i = 0; i < 20 && (await S()).attack; i++) await frames(1);
+  await E(() => { const h = window.__preview.hero._h, g = h.game; g.sys.heroHp = 100; for (const n of g.npcs.values()) if (n.localId === 'test_bandit' && !n.down) { n.hp = n.maxHp || 90; if (n.tac) { n.tac.fallBack = false; n.tac.retreated = true; n.tac.cd = 0; if (['retreat', 'stagger', 'waver'].includes(n.tac.state)) n.tac.state = 'circle'; } } h.melee.log.length = 0; });
   if (touch) { const p = await btn('second'); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }); }
   else await page.mouse.down({ button: 'right' });
   s = await until('a blow blocked or parried', (x) => x.melee.some((m) => m === 'blocked' || m === 'parry'), 60000);
-  check('block (and parry): the foe\'s blow is taken on the guard', s.blocking && s.melee.some((m) => m === 'blocked' || m === 'parry'), { blocking: s.blocking, log: s.melee });
+  check('block (and parry): the foe\'s blow is taken on the guard', s.blocking && s.melee.some((m) => m === 'blocked' || m === 'parry'), { blocking: s.blocking, log: s.melee, hp: s.hp, foe: await E(() => { const t = window.__preview.hero.tactics(); return { foes: t.foes.map((f) => [f.id, f.state, f.hp, f.d, f.token]), log: t.log.slice(-8) }; }) });
   if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await page.mouse.up({ button: 'right' });
   // dodge: Space / a swipe on the right side
   const bd = (await S()).bala;

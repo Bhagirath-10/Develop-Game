@@ -217,6 +217,7 @@
           "params": { "catch_m": 2.5 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "loose_stallion", "task": "idle" }],
       "fail": [
         {
           "id": "stallion_gone",

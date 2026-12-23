@@ -115,6 +115,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4.4.3
         with:
           gradle-version: "8.14.3"
+      - name: The app's own classes against Android's code (gradle testDebugUnitTest, android/test/unit)
+        working-directory: android
+        run: gradle --no-daemon --stacktrace testDebugUnitTest
       - name: Build (gradle assembleDebug)
         working-directory: android
         run: gradle --no-daemon --stacktrace assembleDebug -PversionCode=${{ github.run_number }}

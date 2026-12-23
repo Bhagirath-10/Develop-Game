@@ -63,7 +63,7 @@ export class OneText {
   busy() {
     const g = this.g, h = g.hud;
     return !!(g.coldOpen || g.coldFight || g.cine || g.passShown || g.passResult || g.failInfo || g.choice || g.runner.dialogue.current || h.render.sub ||
-      on(h.hintBox) || on(h.chapterBox) || on(h.teaserBox) || document.getElementById('title2') || document.querySelector('.nx:not(.out)') || h.feed.querySelector('.g-feedline:not(.out)'));
+      on(h.hintBox) || on(h.chapterBox) || on(h.teaserBox) || document.getElementById('title2') || document.querySelector('.nx:not(.out)') || h.feed.querySelector('.g-feedline:not(.out)') || (g.feel && g.feel.busy()));     // (a moment of feel.js on the screen)
   }
   tick(dt) {
     if (this.off) return;

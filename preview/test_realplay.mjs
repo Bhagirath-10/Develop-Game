@@ -611,11 +611,18 @@ async function playLater(P, n, id, look) {
     const driveOn = look.drive && drove < 1 && (ap.objectives || []).some((o) => o.state === 'active' && ['drive_chariot', 'race'].includes(o.type));
     if (driveOn) { drove++; res.drive = await handDrive(P, tag); continue; }
     if (s.stage && s.stage !== last) { last = s.stage; seen.push(s.stage); await shot(`${tag}_${s.stage}`.slice(0, 50), `stage ${s.stage}: ${s.objective || ''}`); }
+    // (he fell or lost it, here or in the fight by hand: the card's Try again is taken, as a player does; the autopilot counts
+    // its tries and gives up by itself)
+    if (s.mission === 'failed' && ap.status === 'running' && Date.now() < end) {
+      const why = await E(() => { const g = window.__preview.game._game, f = g.failInfo; return f && { reason: f.reason, failId: f.failId, stage: g.runner.ctx && g.runner.ctx.stageId, hp: Math.round(g.sys.heroHp) }; });
+      const was = res.lost && res.lost[res.lost.length - 1]; if (why && (!was || was.reason !== why.reason || was.stage !== why.stage)) { (res.lost = res.lost || []).push(why); step(`lost and tried again: ${JSON.stringify(why)}`); await shot(`${tag}_lost${res.lost.length}`, `the mission lost: ${why.reason}`); }
+      await frames(1); continue;
+    }
     if (['passed', 'failed', 'softlock'].includes(ap.status) || s.mission !== 'stage' || Date.now() > end) break;
   }
   res.seconds = Math.round((Date.now() - t0) / 1000);
   res.status = ap.status; res.why = ap.why; res.fails = ap.fails; res.stages = seen; res.choices = choices; res.simSeconds = ap.simSeconds; res.notes = ap.notes;
-  check(`later ${tag}: ${id} is played to its end`, ap.status === 'passed' || (s.mission !== 'stage' && s.lastResult && s.lastResult.passed), { status: ap.status, why: ap.why, stage: ap.stage, seen, fails: ap.fails });
+  check(`later ${tag}: ${id} is played to its end`, ap.status === 'passed' || (s.mission !== 'stage' && s.lastResult && s.lastResult.passed), { status: ap.status, mission: s.mission, lost: res.lost, why: ap.why, stage: ap.stage, seen, fails: ap.fails });
   check(`later ${tag}: the Start at the story marker starts the story mission (not a side job on the same spot)`, (s.lastResult && s.lastResult.missionId ? s.lastResult.missionId === id : true) && ap.def === id, { def: ap.def, last: s.lastResult && s.lastResult.missionId });
   if (look.big) check(`later ${tag}: the great choice is staged ("This choice is remembered")`, choices.some((c) => c.big && /remembered/i.test(c.title || '')), choices.map((c) => ({ big: c.big, title: c.title, rows: c.rows })));
   for (const c of choices) check(`later ${tag}: an answer list fits (no cut, no overlap, short lines)`, c.audit.cut.length === 0 && c.audit.overlap.length === 0 && c.audit.off.length === 0, c);

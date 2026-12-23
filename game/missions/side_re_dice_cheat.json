@@ -89,6 +89,12 @@
           "npc": "npc_x_dice_cheat",
           "model": "gambler_smiling",
           "location": "loc_dice_hall_lane"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_dice",
+          "model": "dice_cloth",
+          "location": "loc_dice_hall_lane"
         }
       ],
       "objectives": [
@@ -429,7 +435,24 @@
         "en": "Catch the cheat within 35 seconds.",
         "hi": "ठग को 35 सेकंड में पकड़ो।"
       },
-      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "catch_cheat"}, {"type": "not", "of": [{"type": "timer_expired", "timer": "cheat_fast"}]}]}
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "catch_cheat"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "timer_expired",
+                "timer": "cheat_fast"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {
