@@ -1,0 +1,13 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-side_w_two_bowls-0-side_w_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_w_two_bowls:0/side_w_fire_from_the_hearth:0/side_job_water_after_sunset:0/side_w_dead_mans_bundle:0",
+    "WHO": "1"
+   }
+  }
+ ]
+}
