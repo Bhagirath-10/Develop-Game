@@ -206,7 +206,9 @@ export class LampField {
     const org = this.world().origin, late = hour >= 22.5 || hour < 4, F = this.flames.material.uniforms; F.time.value = this.t % 1000; F.level.value = Math.min(1, level * 1.6);
     L0.w = Math.min(1, level * 1.25) * 1.9 * (1 + 0.025 * Math.sin(this.t * 8.3) + 0.02 * Math.sin(this.t * 13.7));
     this.scanT -= dt; if (this.scanT <= 0) { this.scanT = 1.1; this.scan(); }
-    const A = this.at, moved = !A || Math.hypot(A.x - p.x, A.z - p.z) > 6 || A.o !== org.x + ',' + org.y || A.tiles !== this.world().tiles.size || A.late !== late || Math.abs(A.level - level) > 0.02 || this.todo;
+    // (a town of the land is made after the hero has come: how many there are, and the plan of the newest)
+    const P = this.land && this.land(), pls = P && P.towns && P.towns.places, towns = pls ? pls.size : 0; let lay = null; if (towns) for (const q of pls.values()) lay = q.lay;
+    const A = this.at, moved = !A || Math.hypot(A.x - p.x, A.z - p.z) > 6 || A.o !== org.x + ',' + org.y || A.tiles !== this.world().tiles.size || A.towns !== towns || A.lay !== lay || A.late !== late || Math.abs(A.level - level) > 0.02 || this.todo;
     let paint = false;
     if (moved && (!A || !this.todo || Math.hypot(A.x - p.x, A.z - p.z) > 6 || this.t > this.todoT)) {
       this.gather(p); L0.x = Math.round(p.x); L0.y = Math.round(p.z); L1.x = Math.round(p.y);
@@ -215,7 +217,7 @@ export class LampField {
       this.todoT = this.t + 0.12;
       for (const a of this.base) a.fill(0);
       for (const x of this.near) if (x.d < SPAN * 0.62 && this.burns(x.s, level, late)) { const K = KIND[x.s.kind]; this.add(this.base, x.x, x.s.gy + K.y + 0.15, x.z, K.r, K.p); }
-      this.at = { x: p.x, z: p.z, o: org.x + ',' + org.y, tiles: this.world().tiles.size, late, level }; paint = true;
+      this.at = { x: p.x, z: p.z, o: org.x + ',' + org.y, tiles: this.world().tiles.size, towns, lay, late, level }; paint = true;
     }
     // what is carried, and the flames of the story: their places now
     const carried = this.live, a = this.fa.array, b = this.fb.array; let k = 0, any = 0;
