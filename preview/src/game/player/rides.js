@@ -281,6 +281,7 @@ export class Rides {
     const h = this.h, g = this.game, x = R.x, s = h.state;
     if (!R.taken) {
       if (R.os === 'ride' || R.os === 'drive') this.travel(R, dt);
+      else if (x.shy) h.mount.shyStep(x, dt);
       else x.speed = 0;
       if (R.kind === 'cart') {
         x.C.g.position.copy(x.pos); x.C.g.rotation.y = x.yaw;
