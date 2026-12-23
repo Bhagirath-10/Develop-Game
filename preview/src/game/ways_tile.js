@@ -23,10 +23,16 @@ export class TileWays {
     const out = (yield* this.exit(a)) || (yield* this.exit(a, null, FINE)); if (!out) { this.stats.shut++; return null; }
     const inn = (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE));
     // nobody can walk there: to the nearest place he can reach, not into the wall
-    if (!inn) { this.stats.shut++; r = r || (yield* N.plan(out.end, b)); if (!r || !this.open(r[0], r[1] || r[0])) return null; return [...out.pts, ...r.slice(1)]; }
+    if (!inn) { this.stats.shut++; r = yield* N.plan(out.end, b); if (!r || !this.open(r[0], r[1] || r[0])) { const q = this.beside(b); r = q && (yield* N.plan(out.end, q)); } if (!r) return null; return [...out.pts, ...r.slice(1)]; }
     if (inn.met) return [a, ...inn.pts.slice().reverse()].filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
     r = yield* N.plan(out.end, inn.end); if (!r) return null;
     const line = [...out.pts, ...r.slice(1, -1), ...inn.pts.slice().reverse()]; return line.filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
+  }
+  // the nearest cell to p (within 45 m) that is part of open ground: its middle, or null
+  beside(p) {
+    const known = new Map(), I = Math.floor(p.x * 1000 / CELL), J = Math.floor(p.y * 1000 / CELL); let best = null, least = 1e9;
+    for (let r = 0; r <= 14 && (r - 1) * CELL < least; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (Math.max(Math.abs(i), Math.abs(j)) === r) { const q = { x: (I + i + 0.5) * CELL / 1000, y: (J + j + 0.5) * CELL / 1000 }, d = hyp(p, q) * 1000; if (d < least && this.wide(I + i, J + j, known)) { least = d; best = q; } }
+    return best;
   }
   // from p to ground that is open on the coarse grid (or straight to `to`, when that is met on the way)
   *exit(p, to = null, step = STEP) {

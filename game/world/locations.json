@@ -4170,10 +4170,10 @@
    },
    "set": "royal_storehouse",
    "clear_radius_m": 14,
-   "offset_m": [200, 260],
+   "offset_m": [200, 304],
    "kind": "other",
    "chapters": [4, 4],
-   "note": "Where Purochana loads the sealed jars (ch04). North-east of the palace. [DESIGN]"
+   "note": "Where Purochana loads the sealed jars (ch04). North-east of the palace, its open side to the street: 43 m further south it stood in the closed court of a block of houses, and nobody could walk in. [DESIGN]"
   },
   {
    "id": "loc_sabha_hall",
