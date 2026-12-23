@@ -155,8 +155,12 @@ export class SolidProbe {
       } else { const s = this.solidDepth(A, ca.r); if (s) this.note('person/' + (s.what === 'tree' ? 'tree' : 'prop'), A.id, s.what, s.cm, A.pos, { names: [A.name, s.what] }); }
       // the ground
       if (A.state === 'down') {
-        const lo = Math.min(ca.a.y, ca.b.y) - ca.r, hi = Math.max(ca.a.y, ca.b.y) - ca.r; const mid = V().lerpVectors(ca.a, ca.b, 0.5); const gy = this.floorAt(mid, lo) ?? this.groundY(mid);          // (the floor he lies on: a veranda, a plinth, else the ground)
-        if (gy !== null) { if (gy - lo > 0.08) this.note('fallen/under ground', A.id, 'ground', (gy - lo) * 100, mid, { names: [A.name, 'ground'] }); else if (lo - gy > 0.12 && hi - gy > 0.12) this.note('fallen/over ground', A.id, 'ground', (lo - gy) * 100, mid, { names: [A.name, 'ground'] }); }
+        // each part against the ground under that part (feet, middle, head): on a slope the lower end is no deeper in
+        // the ground than the upper one.  (It was the lower end against the ground under his middle: 8 to 12 cm "under
+        // ground" for every man lying along a slope.)
+        const mid = V().lerpVectors(ca.a, ca.b, 0.5); let under = -9, over = 9, any = false;
+        for (const k of [0, 0.5, 1]) { const q = V().lerpVectors(ca.a, ca.b, k), lo = q.y - ca.r; const gy = this.floorAt(q, lo) ?? this.groundY(q); if (gy === null) continue; any = true; under = Math.max(under, gy - lo); over = Math.min(over, lo - gy); }
+        if (any) { if (under > 0.08) this.note('fallen/under ground', A.id, 'ground', under * 100, mid, { names: [A.name, 'ground'] }); else if (over > 0.12) this.note('fallen/over ground', A.id, 'ground', over * 100, mid, { names: [A.name, 'ground'] }); }
       } else if (A.state !== 'mount' && !A.air) {
         const fy = this.floorAt(A.pos, A.pos.y);
         if (fy !== null) { const d = A.pos.y - fy; if (d > 0.08) this.note('feet over ground', A.id, 'ground', d * 100, A.pos, { names: [A.name, 'ground'] }); else if (d < -0.08) this.note('feet under ground', A.id, 'ground', -d * 100, A.pos, { names: [A.name, 'ground'] }); }

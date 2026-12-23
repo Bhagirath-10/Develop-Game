@@ -537,7 +537,7 @@ async function partMissions() {
             chariot: m && m.chariot ? { pos: r(g.toF0 ? g.toF0(m.chariot.pos) : m.chariot.pos), scene: r(m.chariot.pos), root: r(g.root.position), driving: m.driving, vehicleId: m.chariot.vehicleId || null, vis: m.chariot.C && m.chariot.C.g.visible } : null }; }))); }
         if (['passed', 'failed', 'softlock'].includes(st.status) || Date.now() > end) break; }
       const r = await E(() => window.__preview.solidProbe().stop().report(5));
-      out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: bodyFaults(r), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt };
+      out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: bodyFaults(r), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: (r.events || []).filter((e) => !/ground|camera/.test(e.type)).slice(0, 40) };
       const hw = await E(() => { const y = window.__preview.game._game.sys.headway; return y ? { ...y.counts, who: y.log.map((l) => `${l.who}${l.last ? '!' : ''}[${l.stage} ${l.task} ${l.dist}m: ${l.held}, blocked ${l.blocked}${l.tile ? '' : ', off the tiles'}${l.detour ? ', way ' + l.detour : ''}${l.rules ? '; step refused by: ' + l.rules : ''}]`).join(' ') } : null; });
       out[id].headway = hw;
       console.log(`  ${id}: ${st.status} at ${st.stage}, ${st.sim} game s: ${JSON.stringify(brief(r).by)}` + (hw && hw.held ? ` | let through ${hw.unseen} unseen, ${hw.last} at last (${hw.who})` : ''));

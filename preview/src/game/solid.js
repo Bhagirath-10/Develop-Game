@@ -348,8 +348,10 @@ export class Solid {
       const w = this.c.world; _n.set(-Math.cos(best.yaw), 0, Math.sin(best.yaw));
       _a.set(best.x, B.pos.y, best.z); _b.copy(_a).addScaledVector(_n, len);
       const gf = this.floor(_a, B.pos.y) ?? B.pos.y; let gh = this.floor(_b, B.pos.y) ?? gf; if (Math.abs(gh - gf) > 0.5) gh = gf;
-      // (a hump under his middle: lifted over it, not through it)
-      _q3.copy(_a).addScaledVector(_n, len * 0.5); const gm = this.floor(_q3, B.pos.y); const hump = gm !== null && Math.abs(gm - gf) < 0.5 ? Math.max(0, gm - (gf + gh) / 2) : 0;
+      // the highest ground under him counts (head, shoulders, hip, knees, feet, and a hand's breadth to both sides):
+      // he is lifted until no part of him is under it
+      let hump = 0; for (const k of [0, 0.25, 0.5, 0.75, 1]) for (const o of [0, 0.25, -0.25]) { if (!k && !o) continue;
+        _q3.set(_a.x + _n.x * len * k - _n.z * o, B.pos.y, _a.z + _n.z * len * k + _n.x * o); const gk = this.floor(_q3, B.pos.y); if (gk !== null && Math.abs(gk - gf) < 0.5) hump = Math.max(hump, gk - (gf + (gh - gf) * k)); }
       L = ref._lie = { yaw: best.yaw, x: best.x, z: best.z, y: gf + 0.2 + hump, rz: lean || Math.PI / 2 - Math.atan2(gh - gf, len), at: ref._lieAt || 0, lean: !!lean };
       this.counts.laid++;
     }
