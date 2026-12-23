@@ -939,6 +939,7 @@ export class Tactics {
     const id = g.spawnNpc({ npcId: null, model, localId: band, entityId: `${band}_${model}_${(this.seq = (this.seq || 0) + 1)}`, location: null });
     const n = g.npcs.get(id); const p = h.freeSpot ? h.freeSpot(at, 3, 0.5) : at; n.pos.copy(p.sub(g.root.position)); g.onGround(n.pos); n.obj.position.copy(n.pos);
     n.task = 'fight_player'; n.hp = 100;
+    const hp = g.heroF0(); n.yaw = Math.atan2(hp.x - n.pos.x, hp.z - n.pos.z); n.obj.rotation.y = n.yaw;      // (he faces the hero, as a man spawned near him did)
     return id;
   }
   // how many blows of a weapon put a fresh foe of a kind down on a difficulty (no guard, no open or back bonus)
