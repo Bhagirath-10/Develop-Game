@@ -45,6 +45,8 @@ const AT = [['west_gate', 8.485, 9.369, 270, 9], ['west_gate_evening', 8.485, 9.
 for (const [name, x, y, deg, h] of AT) {
   await hour(h); await go(x, y, deg, -0.22); const off = (await edges(false), await frames(3), await least()); await shot(`${name}_before`); const st = await edges(true); await frames(3); const on = await least(); await shot(`${name}_after`);
   if (name.startsWith('tile_end')) { const m = (await ends()).filter((q) => Math.hypot(q[0] - x, q[1] - y) < 0.1); check(`${name}: the land's road meets the tile's road`, m.length === 1 && m[0][2] < 0.7, m); }
+  const lie = await E(() => { const W = window.__preview.green.green.place.world, O = W.origin, T = W.land.terrain; let g = null; W.root.parent.traverse((o) => { if (o.name === 'land_roads') g = o; }); const p = g.geometry.attributes.position, h = window.__preview.game._game.state.pos; let n = 0, under = 0; for (let i = 0; i < p.count; i++) { if (Math.hypot(p.getX(i) - h.x, p.getZ(i) - h.z) > 200) continue; n++; if (p.getY(i) < T.drawnHeightKm(p.getX(i) / 1000 + O.x, -p.getZ(i) / 1000 + O.y) + 0.03) under++; } return { n, under }; });
+  if (name.startsWith('tile_end')) check(`${name}: the land's roads near him lie on the drawn ground`, lie.n > 0 && lie.under === 0, lie);
   info(name, { off, on, st }); check(`${name}: a faded edge is there, in one draw a tile near him`, st.n > 0 && st.n <= st.tiles && st.shown > 0, st);
 }
 await go(8.7, 9.5, 0); const far = await edges(true); info('inside the town', far);

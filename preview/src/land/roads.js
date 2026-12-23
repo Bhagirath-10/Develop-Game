@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import { WATER_Y, ROAD_HALF } from './spec.js';
 
 const COL = { kings_road: [0.34, 0.27, 0.18], village_track: [0.31, 0.25, 0.17], pilgrim_path: [0.3, 0.25, 0.17], track: [0.3, 0.24, 0.16] };
-const NEAR2 = 0.45 * 0.45;                // km from the hero (squared): the strip laid on the drawn ground corner by corner
 const STEP = 0.008;                       // km between the strip's cross sections
 
 export class LandRoads {
@@ -15,6 +14,9 @@ export class LandRoads {
   constructor(o) {
     Object.assign(this, { world: o.world, fn: o.fn, spec: o.spec, phone: !!o.phone, heightKm: o.heightKm || null, drawnKm: o.drawnKm || null, built: o.built || (() => 0) });
     this.R = this.phone ? 0.9 : 3.2;        // km of road drawn round the hero
+    // the strip is made again after `again` km; within `near` it is laid on the drawn ground corner by corner (wider than
+    // `again`, or he comes to a stretch that was not: it lay under the grass)
+    this.again = this.phone ? 0.25 : 0.6; this.near2 = (this.phone ? 0.45 : 0.9) ** 2;
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.98, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
     this.mat.name = 'land_road';
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.mesh.name = 'land_roads'; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.renderOrder = 1;
@@ -38,7 +40,7 @@ export class LandRoads {
     const O = this.world.origin, tk = [...this.world.tiles.keys()].join(), t = performance.now();
     // (ground made again near him, in a finer grid: the strip is laid on it again, at most once in a second)
     if (this.builtAt !== this.built() && t - (this.laidAt || 0) > 1000) force = true;
-    if (!force && this.at && Math.hypot(this.at.x - km.x, this.at.y - km.y) < (this.phone ? 0.25 : 0.6) && this.O === O.x + ',' + O.y && this.tk === tk) return;
+    if (!force && this.at && Math.hypot(this.at.x - km.x, this.at.y - km.y) < this.again && this.O === O.x + ',' + O.y && this.tk === tk) return;
     this.at = { x: km.x, y: km.y }; this.O = O.x + ',' + O.y; this.tk = tk; this.builtAt = this.built(); this.laidAt = t;
     const pos = [], col = [], idx = [];
     const R = this.R, R2 = R * R;
@@ -62,7 +64,7 @@ export class LandRoads {
         const nx = -ty, ny = tx;           // left (km frame)
         // near him each corner lies on the ground as it is drawn now: a strip at the land's own height lay up to 12 cm
         // under a square drawn in a coarser grid
-        const base = pos.length / 3, h = L.H[j] + 0.07, near = this.drawnKm && (x - km.x) ** 2 + (y - km.y) ** 2 < NEAR2;
+        const base = pos.length / 3, h = L.H[j] + 0.07, near = this.drawnKm && (x - km.x) ** 2 + (y - km.y) ** 2 < this.near2;
         for (let a = 0; a < across.length; a++) {
           const [u, alpha] = across[a], w = (u * hw) / 1000;
           pos.push((x + nx * w - O.x) * 1000, near ? this.drawnKm(x + nx * w, y + ny * w) + 0.07 : h, -((y + ny * w) - O.y) * 1000);
