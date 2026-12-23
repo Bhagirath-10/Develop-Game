@@ -542,7 +542,7 @@ export class Tactics {
     switch (T.state) {
       case 'charge': {
         // he steers at the hero's side as he comes (Hard follows him more), past him, then on
-        T.warn = 'charge'; T.warnK = Math.max(0, 1 - d / 16);
+        T.warn = 'charge'; T.warnK = Math.max(0, 1 - d / 16); T.held = 0;
         const aimAt = flat(hero).addScaledVector(V(-dir.z, 0, dir.x), T.side * 0.8);
         if (!T.passed) T.goal.lerp(aimAt.clone().addScaledVector(dir, 4.5), Math.min(1, dt * (this.diff === 'hard' ? 2.5 : 1.2)));
         const before = d;
@@ -569,7 +569,10 @@ export class Tactics {
           break;
         }
         const ring = flat(hero).add(V(Math.sin(Math.atan2(-dir.x, -dir.z) + T.side * 0.5), 0, Math.cos(Math.atan2(-dir.x, -dir.z) + T.side * 0.5)).multiplyScalar(14));
-        go(ring, d > 20 ? 7 : 4);
+        // (walls on both sides, or the hero always at his stirrup: he rode on the spot for ever, 2 m from the hero, and the
+        // fight never ended; after 5 s of it he gets down and fights on foot)
+        const free = go(ring, d > 20 ? 7 : 4); T.held = !free || d < 7 ? (T.held || 0) + dt : 0;
+        if (T.held > 5) { T.held = 0; this.log.push('rider_held ' + n.id); this.dismount(n); }
       }
     }
     if (n.walkDir) n.yaw = Math.atan2(n.walkDir.x, n.walkDir.z);

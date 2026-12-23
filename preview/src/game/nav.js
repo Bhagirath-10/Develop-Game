@@ -16,6 +16,7 @@ const BAND_LO = 0.6, BAND_HI = 2.0;        // a solid between these heights over
 const FLOOR_MAX = 2.1;                     // a level face this high over the ground is a floor to walk on, higher a roof (game.js ground)
 const DEEP_Y = 0.65 - 1.1;                 // the river is too deep below this ground height (main.js WATER_Y - DEEP)
 const DOOR_IN = 4;                         // a doorway's way: this far before and behind the wall (m)
+const SLICE_MS = 0.7;                      // a tile's grid is made in slices of about this long: a slice is a hitch in the picture on a phone
 const MAX_SIDE = 480;                      // the planner's window: at most 480 x 480 cells (1.5 km)
 const MAX_EXPAND = 120000;                 // and at most this many cells looked at (a third in the first window), else a straight line
 
@@ -48,10 +49,11 @@ function* buildTile(e, out, tiles) {
     if (!next.has(k)) { const q = tiles && tiles.get(tileId(e.tile.x + i, e.tile.y + j)); next.set(k, q ? heightGrid(q.tile, q.ground) : null); }
     const h = next.get(k); return h ? h(x - i * far, y - j * far) : hAt(x, y);
   };
+  let since = performance.now(), work = 0;
   // deep water
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) { const h = hAt((i + 0.5) * CELL, (j + 0.5) * CELL); if (h !== null && h < DEEP_Y) blk[j * N + i] = 1; }
-    if ((j & 31) === 31) yield;
+    if (performance.now() - since > SLICE_MS) { yield; since = performance.now(); }
   }
   const mark = (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); if (i >= 0 && j >= 0 && i < N && j < N) blk[j * N + i] = 1; else over.add(cellKey(e.tile.x * N + i, e.tile.y * N + j)); };
   // huts, wells and big trees of a dressed place (src/school.js), tile-local metres
@@ -68,7 +70,6 @@ function* buildTile(e, out, tiles) {
   const triCount = idx ? idx.length / 3 : pos.length / 9;
   // the collider is made in the tile group's own frame (x east, -z north, metres from the tile's south-west corner)
   const P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  let work = 0;
   // the floors built on the ground (a plinth, a stair's treads, the palace's platform), one look a square metre, in cm:
   // a wall is as high as it stands over the floor before it.  Measured from the earth, every step of the palace's stair
   // was a wall 0.9 to 1.8 m high, and the walls that stand on its platform began over a man's head
@@ -83,7 +84,7 @@ function* buildTile(e, out, tiles) {
       const x = i - F0 + 0.5, z = j - F0 + 0.5, a = ((x - A[0]) * vz - (z - A[2]) * vx) / ny, b = ((z - A[2]) * ux - (x - A[0]) * uz) / ny; if (a < 0 || b < 0 || a + b > 1) continue; work++;
       const g = ground(x, z), up = g === null ? 0 : A[1] + uy * a + vy * b - g; if (up > 0.05 && up < FLOOR_MAX) { const c = Math.round(up * 100), k = j * FN + i; if (c > floor[k]) floor[k] = c; }
     }
-    if (work > 6000) { work = 0; yield; }
+    if ((work > 300 || (t & 31) === 31) && ((work = 0), performance.now() - since > SLICE_MS)) { yield; since = performance.now(); }
   }
   const floorAt = (x, z) => { const i = Math.floor(x + F0), j = Math.floor(z + F0); return i >= 0 && j >= 0 && i < FN && j < FN ? floor[j * FN + i] / 100 : 0; };
   for (let t = 0; t < triCount; t++) {
@@ -111,7 +112,7 @@ function* buildTile(e, out, tiles) {
       }
       work += ks;
     }
-    if (work > 6000) { work = 0; yield; }
+    if ((work > 300 || (t & 31) === 31) && ((work = 0), performance.now() - since > SLICE_MS)) { yield; since = performance.now(); }
   }
   // the doorways cut into the palace (render/doorways.js) are narrower than a cell and its neighbours: the cells along
   // the middle of each are free all the same, DOOR_IN metres to both sides
@@ -244,7 +245,7 @@ export class Nav {
         if (seen[q] === 1 && gs[q] <= g) continue;
         seen[q] = 1; gs[q] = g; from[q] = c; heap.push(q, g + hx(q));
       }
-      if ((++count & 1023) === 0) { if (count > (wide ? MAX_EXPAND : MAX_EXPAND / 3)) break; pause(); yield; resume(); }
+      if ((++count & 255) === 0) { if (count > (wide ? MAX_EXPAND : MAX_EXPAND / 3)) break; pause(); yield; resume(); }
     }
     this.stats.expanded = count;
     if (!found) { this.stats.fails++; this.stats.lastMs = spent + performance.now() - mark; return null; }
@@ -256,8 +257,8 @@ export class Nav {
       let j = i + 1;
       for (let k = Math.min(cells.length - 1, i + 160); k > j; k -= Math.max(1, (k - j) >> 2)) { if (this.clear(cells[i], cells[k], W, H)) { j = k; break; } }
       // a finer look just past the coarse step
-      while (j + 1 < cells.length && this.clear(cells[i], cells[j + 1], W, H)) j++;
-      out.push(cells[j]); i = j;
+      while (j + 1 < cells.length && this.clear(cells[i], cells[j + 1], W, H)) { j++; if (performance.now() - mark > SLICE_MS) { pause(); yield; resume(); } }
+      out.push(cells[j]); i = j; if (performance.now() - mark > SLICE_MS) { pause(); yield; resume(); }
     }
     const pts = out.map((c) => ({ x: (x0 + (c % W) + 0.5) * CELL / 1000, y: (y0 + ((c / W) | 0) + 0.5) * CELL / 1000 }));
     pts[0] = { x: a.x, y: a.y };
