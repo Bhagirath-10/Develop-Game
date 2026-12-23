@@ -1,0 +1,15 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "review1-clock-11-12-150-wine_from-ca",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "11,12",
+    "REVIEW_MIN": "150",
+    "REVIEW_ONLY": "wine_from,cattle_raid,blood_on,armour_and,kings_regret,womens_carts"
+   }
+  }
+ ]
+}

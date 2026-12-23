@@ -98,7 +98,11 @@
         "en": "Open and guarded. Ride ahead with the chosen riders, hold the Indraprastha ferry in daylight and drive Kanaka's men off the ropes without a massacre.",
         "hi": "खुला और रक्षित। चुने हुए घुड़सवारों के साथ आगे जाओ, दिन के उजाले में इंद्रप्रस्थ घाट थामो और बिना नरसंहार के कनक के आदमियों को रस्सियों से भगाओ।"
       },
-      "change": {"key": "m.ch13_deed_envoys_road.a.kings_road.change", "en": "Ride by day. Hold the ferry against Kanaka.", "hi": "दिन में चलो। कनक से घाट थामो।"},
+      "change": {
+        "key": "m.ch13_deed_envoys_road.a.kings_road.change",
+        "en": "Ride by day. Hold the ferry against Kanaka.",
+        "hi": "दिन में चलो। कनक से घाट थामो।"
+      },
       "prep_missions": [
         "ch13_prep_escort_riders",
         "ch13_prep_fresh_horses"
@@ -131,7 +135,11 @@
         "en": "Through the forest. Cross the marked reed ford at night with shuttered lamps, leave Kanaka's men waiting at an empty ferry, and come out of the young Khandava forest at the Hindon.",
         "hi": "वन से होकर। रात में ढके दीयों के साथ चिह्नित सरकंडा घाट पार करो, कनक के आदमियों को खाली घाट पर प्रतीक्षा करते छोड़ दो, और खांडव के नए वन से हिंडन पर निकलो।"
       },
-      "change": {"key": "m.ch13_deed_envoys_road.a.hidden_road.change", "en": "Cross the reed ford at night. Shutter the lamps.", "hi": "रात में सरकंडा घाट पार करो। दीये ढको।"},
+      "change": {
+        "key": "m.ch13_deed_envoys_road.a.hidden_road.change",
+        "en": "Cross the reed ford at night. Shutter the lamps.",
+        "hi": "रात में सरकंडा घाट पार करो। दीये ढको।"
+      },
       "prep_missions": [
         "ch13_prep_check_fords",
         "ch13_prep_fresh_horses"
@@ -215,7 +223,9 @@
       ]
     }
   ],
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_plan",
   "stages": [
     {
@@ -373,6 +383,11 @@
           "location": "loc_ip_ferry"
         },
         {
+          "do": "set_npc_task",
+          "id": "hired_leader",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ferry_fight"
         }
@@ -390,7 +405,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 160
           }
         },
         {
@@ -403,6 +419,7 @@
           },
           "target": "obj_ferry_ropes",
           "params": {
+            "left_m": 25,
             "seconds": 90,
             "cut_counter": "ropes_cut"
           }
@@ -448,6 +465,17 @@
           "do": "set_time",
           "hour": 12
         },
+        { "do": "set_npc_task", "id": "krishna", "task": "follow_player" },
+        {
+          "do": "set_npc_task",
+          "id": "daruka",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "satyaki",
+          "task": "follow_player"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_crossing"
@@ -464,7 +492,10 @@
           },
           "target": "obj_krishna_chariot",
           "location": "loc_ip_ghat",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 30
+          }
         }
       ],
       "next": "vrikasthala_bhanu"
@@ -500,6 +531,21 @@
           "location": "loc_khandava_reed_ford"
         },
         {
+          "do": "set_npc_task",
+          "id": "daruka",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "boatman",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ford"
         }
@@ -519,7 +565,8 @@
           "params": {
             "follow_stakes": true,
             "boatman_role": true,
-            "deep_counter": "off_line"
+            "deep_counter": "off_line",
+            "cut_to_m": 30
           }
         },
         {
@@ -567,6 +614,16 @@
           "hour": 4
         },
         {
+          "do": "set_npc_task",
+          "id": "krishna",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_forest"
         }
@@ -587,7 +644,8 @@
             "road": [
               "khandava_forest_track"
             ],
-            "fast_travel_after_km": 2
+            "fast_travel_after_km": 2,
+            "cut_to_m": 30
           }
         }
       ],
@@ -660,7 +718,7 @@
           "show_blip": false,
           "params": {
             "conversation": "c_switch_bhanu",
-            "switch_to": "npc_p_bhanu"
+            "switch_to": "p_bhanu"
           }
         },
         {
@@ -703,7 +761,14 @@
           "count": 1
         }
       ],
-      "next": "night_camp"
+      "next": "night_camp",
+      "on_exit": [
+        {
+          "do": "set_npc_task",
+          "id": "firesetter",
+          "task": "idle"
+        }
+      ]
     },
     {
       "id": "night_camp",
@@ -822,6 +887,19 @@
           "model": "crowd_city",
           "location": "loc_hastinapura_west_gate"
         },
+        { "do": "set_npc_task", "id": "krishna2", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "satyaki2", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "daruka", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        {
+          "do": "set_npc_task",
+          "id": "dridha",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_road_city"
@@ -842,7 +920,8 @@
           "params": {
             "mount": "obj_riding_horse",
             "crowd_on_road": true,
-            "fast_travel_after_km": 2
+            "fast_travel_after_km": 2,
+            "cut_to_m": 160
           }
         },
         {
@@ -1477,12 +1556,21 @@
         "hi": "घाट पर कनक के लोगों को एक भी रस्सी मत काटने दो।"
       },
       "check": {
-        "type": "not",
+        "type": "all",
         "of": [
           {
-            "type": "counter_at_least",
-            "counter": "ropes_cut",
-            "value": 1
+            "type": "objective_done",
+            "objective": "ropes"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "ropes_cut",
+                "value": 1
+              }
+            ]
           }
         ]
       }
@@ -1495,12 +1583,21 @@
         "hi": "पूरे रास्ते रथों को घाट की रेखा पर रखो।"
       },
       "check": {
-        "type": "not",
+        "type": "all",
         "of": [
           {
-            "type": "counter_at_least",
-            "counter": "off_line",
-            "value": 1
+            "type": "objective_done",
+            "objective": "lead_ford"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "off_line",
+                "value": 1
+              }
+            ]
           }
         ]
       }
@@ -1618,6 +1715,9 @@
       "kind": "design",
       "note": "Places: loc_upaplavya_gate (settlement upaplavya); loc_ip_ferry and loc_ip_ghat (pois of Indraprastha); loc_khandava_reed_ford and loc_khandava_far_bank (see ch13_prep_check_fords); loc_hindon_ford = poi hindon_ford; loc_vrikasthala and loc_vrikasthala_pavilions (see ch13_deed_envoys_road_scout); loc_hastinapura_west_gate (existing)."
     },
-    { "kind": "design", "note": "Planned complication (doc 16 M11): stage vrikasthala_bhanu. Fire in the new rest halls at Vrikasthala on the night the embassy halts; Bhanu must fight the fire and catch the man with the oil flask." }
+    {
+      "kind": "design",
+      "note": "Planned complication (doc 16 M11): stage vrikasthala_bhanu. Fire in the new rest halls at Vrikasthala on the night the embassy halts; Bhanu must fight the fire and catch the man with the oil flask."
+    }
   ]
 }

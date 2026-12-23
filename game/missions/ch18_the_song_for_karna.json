@@ -180,6 +180,46 @@
           }
         }
       ],
+      "next": "heckler"
+    },
+    {
+      "id": "heckler",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_heckler",
+          "npc": "npc_x_drunk_veteran",
+          "model": "soldier",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_heckler",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_heckler"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "heckler_win",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch18_the_song_for_karna.o.heckler_win",
+            "en": "A drunk veteran shouts down the bards. Walk him out.",
+            "hi": "एक नशे में धुत पुराना सैनिक भाटों को चुप कराता है। उसे बाहर ले जाओ।"
+          },
+          "target": "obj_heckler",
+          "count": 1,
+          "params": {
+            "champion": true,
+            "nonlethal": true
+          }
+        }
+      ],
       "next": "song"
     },
     {
@@ -308,7 +348,21 @@
     }
   ],
   "payoffs": [
-    {"id": "po_driver_carried", "stage": "hall", "speaker": "npc_x_panchala_driver", "name": {"key": "d.ch18_the_song_for_karna.payoff.po_driver_carried.name", "en": "The Panchala driver", "hi": "पांचाल सारथी"}, "text": {"key": "d.ch18_the_song_for_karna.payoff.po_driver_carried", "en": "You lifted me onto your chariot at Kurukshetra. I came to hear you sing.", "hi": "कुरुक्षेत्र में तुमने मुझे अपने रथ पर उठाया था। मैं तुम्हारा गीत सुनने आया हूँ।"}}
+    {
+      "id": "po_driver_carried",
+      "stage": "hall",
+      "speaker": "npc_x_panchala_driver",
+      "name": {
+        "key": "d.ch18_the_song_for_karna.payoff.po_driver_carried.name",
+        "en": "The Panchala driver",
+        "hi": "पांचाल सारथी"
+      },
+      "text": {
+        "key": "d.ch18_the_song_for_karna.payoff.po_driver_carried",
+        "en": "You lifted me onto your chariot at Kurukshetra. I came to hear you sing.",
+        "hi": "कुरुक्षेत्र में तुमने मुझे अपने रथ पर उठाया था। मैं तुम्हारा गीत सुनने आया हूँ।"
+      }
+    }
   ],
   "dialogue": [
     {
@@ -452,6 +506,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_heckler",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_drunk_veteran",
+          "text": {
+            "en": "Sing of a charioteer's son? In this hall?",
+            "hi": "सारथी के बेटे का गीत? इस सभा में?"
+          },
+          "mood": "angry"
+        }
+      ]
     }
   ],
   "medals": [
@@ -557,5 +626,16 @@
       "kind": "design",
       "note": "The gathering of bards before the horse goes out and Bhanu's song are our invention; it leads to ch18_the_son_at_manipura, where Bhanu drives in the horse's escort."
     }
-  ]
+  ],
+  "fail_tips": {
+    "voice_broke": {
+      "en": "Slow down. One line at a time.",
+      "hi": "धीरे। एक-एक पंक्ति।"
+    },
+    "hurt_friend": {
+      "en": "Strike only the drunk.",
+      "hi": "केवल नशेड़ी पर वार करो।"
+    }
+  },
+  "est_minutes": 5
 }
