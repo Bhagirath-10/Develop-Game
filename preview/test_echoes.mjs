@@ -132,6 +132,8 @@ check('the crier tells the next deed (mercy, alms, help)', !!cry2 && ['helped', 
 
 // ------------------------------------------------------------------ 3. feared and wronged: crimes
 step('feared: crimes, a wronged man');
+{ const n = await E(() => { const h = window.__preview.game._game.hud; return ['npc_town_smith_bhola', 'town_smith_bhola', 'npc_town_chowki_veeru'].map((x) => h.name(x)); });
+  check('the townsmen who talk have their own names, not the names of the code', n.join() === 'Bhola,Bhola,Vira', n); }
 const victim = await E(() => { const P = window.__preview; P.hero.goToWalker(0); const h = P.hero._h; const a = h.social.nearest(3); return a ? { id: a.id, name: a.name() } : null; });
 await E((v) => { const e = window.__preview.game.echoes(); e.crime('strike_person', { victimId: v.id }); e.crime('down_person'); e.crime('kill_person'); e.crime('theft'); }, victim);
 s = await X();

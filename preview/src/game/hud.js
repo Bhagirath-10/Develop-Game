@@ -9,6 +9,8 @@ import { ITEM_NAMES } from './item_names.js';      // what missions give and hav
 import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
 import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
+// (a townsman stands in the world as npc_town_smith_bhola: his name is the one of town_smith_bhola)
+const plain = (id, lang) => { const n = NAMES_PLAIN[id] || NAMES_PLAIN[(id || '').replace(/^npc_/, '')]; return n && n[lang]; };
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -56,7 +58,7 @@ export class Hud {
   t(k) { return (UI[this.lang] && UI[this.lang][k]) || UI.en[k] || k; }
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
-  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (NAMES_PLAIN[id] && NAMES_PLAIN[id][this.lang]) || (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
+  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : plain(id, this.lang) || (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
   item(id) { const n = ITEMS[id] || ITEM_NAMES[id] || ITEM[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
