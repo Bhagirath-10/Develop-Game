@@ -112,7 +112,8 @@ async function open(name, ctxOpts) {
     // the hero where that stage begins in play (by the place its people come to), not where the mission started
     const st = a.stage && def.stages.find((x) => x.id === a.stage); const sp = st && (st.on_enter || []).find((x) => x.do === 'spawn_npc' && x.location);
     // (stay: a race against the clock or a chase starts where the mission put him, not at the goal)
-    if (sp && !a.stay) P.game.teleport(sp.location, 8);
+    // (a number: so many metres from that place, for a stage whose goal is the place itself)
+    if (sp && a.stay !== true) P.game.teleport(sp.location, 8, a.stay || 0);
     return { ok, entered, stage: g.runner.ctx && g.runner.ctx.stageId };
   }, { id, stage, flags, stay });
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; } if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });

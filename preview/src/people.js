@@ -10,6 +10,7 @@
 // few bones are swung in code (the fallback walk cycle below).
 import { lapCloth } from './render/lap.js';
 import * as THREE from 'three';
+import { rimLight } from './render/feel_look.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
@@ -432,7 +433,7 @@ function tidy() {
 async function readBody(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
-  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); });
+  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
   if (RQ.light) await lighterParts(root);
   const tf = performance.now();
   const far = RQ.light ? await farBody(root) : null;
@@ -489,6 +490,7 @@ export async function loadCharacter(url, colours) {
   const e = entryOf(url, colours);
   const src = await e.ready; e.used = performance.now(); bodies.copies++;
   const { root, far } = copyBody(src); const clips = src.clips;
+  rimLight(root);                 // (a material's copy loses its defines: the rim again, render/feel_look.js)
   const rig = dressRig(root, far, clips); e.copies.add(new WeakRef(rig)); tidy();
   return rig;
 }

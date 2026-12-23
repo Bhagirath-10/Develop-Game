@@ -797,6 +797,8 @@ class Ui {
       this.introIndex = beat++;
       await sleep(700);
       this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning');
+      // the first look at the city: its tiles in before the shot (an empty meadow under "Hastinapura": int5 04_years_earlier)
+      await this.cityIn(token);
       if (await this.waitIntro(1400, token)) skipped = true;
       card.classList.add('out'); await sleep(450); card.remove();
     } else { this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning'); }
@@ -815,6 +817,14 @@ class Ui {
     await this.fadeOut(400);
     await this.enterPlay(() => this.session.startMission(), 0.4);
     this.autosave();                     // the start of the chapter (doc 11 C11.1)
+  }
+  // the tiles of the city's first shot loaded (asked for, waited for up to 10 s under the "Years earlier" card)
+  async cityIn(token) {
+    const S = SHOTS[0], w = this.c.world && this.c.world(); if (!S || !S.look || !w) return;
+    const at = [S.look, S.from, S.to].map((p) => [p[0], p[1]]);
+    try { if (this.c.loadAroundKm) await Promise.race([Promise.all(at.slice(0, 1).map((p) => this.c.loadAroundKm(p[0], p[1]))), sleep(10000)]); } catch { /* streamed later */ }
+    const t0 = performance.now();
+    while (this.introToken === token && performance.now() - t0 < 10000 && !at.slice(0, 1).every((p) => w.tileAt(p[0], p[1]))) await sleep(200);
   }
   // a line's time; `introHeld` (a test hook) stops the clock so a slow machine can take its picture
   // a tap (or a short press of a key) goes on to the next line (holdEnd)

@@ -2,6 +2,7 @@
 // The static town mesh has no UVs, so a grey photo texture (plaster, wood, straw, sand) is projected from the
 // position, the same "box projection" idea the Blender materials use (pipeline/real.py photo()).
 import * as THREE from 'three';
+import { waterLook } from './render/feel_look.js';
 import { addGroundDetail } from './render/terrain.js';
 
 const loader = new THREE.TextureLoader();
@@ -61,7 +62,7 @@ export function staticMaterial(name) {
   if (cache[key]) return cache[key];
   let m;
   if (WATER.has(key)) {
-    m = new THREE.MeshStandardMaterial({ color: 0x2e4a44, roughness: 0.06, metalness: 0.0, envMapIntensity: 1.2, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+    m = waterLook(new THREE.MeshStandardMaterial({ color: 0x2e4a44, roughness: 0.06, metalness: 0.0, envMapIntensity: 1.2, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));   // small moving waves: glints (render/feel_look.js)
   } else if (key === 'gold') {
     m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 1.0, roughness: 0.32, flatShading: true, side: THREE.DoubleSide });
   } else {

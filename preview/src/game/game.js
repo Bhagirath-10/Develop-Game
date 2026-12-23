@@ -5,6 +5,7 @@
 import { dyeRig, dressOne } from './dye.js';
 import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
+import { lineShot, findPerson } from './cine_shot.js';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
@@ -1166,7 +1167,12 @@ export class Game {
   // the camera of a cutscene line: over the listener's shoulder at the speaker; wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
-    const { speaker, listener, e } = w; const seen = viewShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
+    const seen = viewShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
+    let { speaker, listener } = w; const { e } = w;
+    // (the mission's lookup found nobody: the person standing there, cine_shot.js)
+    if (!speaker && e.speaker && e.speaker !== 'narrator') speaker = findPerson(this, e.speaker, this.heroF0());
+    if (!listener && speaker === 'hero') listener = findPerson(this, ((this.def.dialogue || []).find((d) => d.id === e.conversation)?.lines || []).find((l) => l.speaker !== 'hero' && l.speaker !== 'narrator')?.speaker, this.heroF0());
+    if (!listener && speaker && speaker !== 'hero') listener = 'hero';
     const pos = (x) => (x === 'hero' ? this.heroHead() : x ? this.headOf(x) : null);
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
@@ -1181,10 +1187,7 @@ export class Game {
       return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, 2), look: bird.clone().add(V(0, -1.2, 0)) };
     }
     const S = pos(speaker), L = pos(listener);
-    if (S && L) {
-      const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
-      return { pos: L.clone().addScaledVector(d, -0.95).addScaledVector(right, 0.55).add(V(0, 0.12, 0)), look: S.clone().add(V(0, -0.08, 0)), over: L };
-    }
+    if (S && L) { const ob = (x) => (x === 'hero' ? this.c.hero.obj : x && x.obj); const sh = lineShot(this, S, L, ob(speaker), ob(listener), `${e.conversation}:${e.index}`); if (sh) sh.over = L; return sh; }     // (the speaker seen, nothing before his face: cine_shot.js)
     if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S, over: S };
     return null;
   }

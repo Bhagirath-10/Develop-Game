@@ -33,6 +33,8 @@ import { attachCurio } from './game/curio.js';
 import { attachHeroes } from './game/heroes.js';
 import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
+import { attachFeel } from './game/feel.js';            // the feel of missions and work: intros, bands, slow motion, shake (Dec 22)
+import { SkyLife } from './render/feel_look.js';        // birds, kitchen smoke, banners in the wind, the river's waves
 import { attachSabha } from './net/sabha_play.js';
 import { attachWild } from './game/wild.js';
 import { attachCity } from './game/city_life.js';
@@ -251,6 +253,7 @@ let green = null;           // the plants of the open land round the camera (src
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
 let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
+let feel = null, sky = null; // the moments' feel (src/game/feel.js), the sky's life (src/render/feel_look.js)
 const groups = [];           // walker people standing together (boot)
 const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
@@ -275,6 +278,7 @@ const ui = createUi({
   },
 });
 api.ui = ui.testApi();
+api.titleCam = { state: () => ui.titleCam.state(), next: () => { ui.titleCam.st = 1e9; return true; } };     // the title's film over the city (src/ui/cine.js)
 contentChip(ui, content);          // how far the phone app's download is: a small chip on the title and the menus
 // sound (src/audio): starts at the first key press, click or touch; the camera is the listener
 audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => (game && game.city ? game.city.heard(npcs) : npcs), market: () => !(game && game.city) || game.city.folk.open() });
@@ -312,6 +316,7 @@ async function boot() {
     place: (x, y, deg) => placeKm(x, y, null, deg), lang: () => (api.ui && api.ui.lang && api.ui.lang()) || 'en', chapter: () => (game && game.progress ? game.progress.chapter : 1) })
     .catch((e) => { errors.push('land: ' + ((e && e.message) || e)); console.error(e); return null; }) : null;
   ground = new GroundLife(scene, looks.T.grass);
+  sky = new SkyLife({ scene, world, game: () => game }); sky.setTier(looks.T); looks.onTier = (T) => sky.setTier(T); api.sky = () => sky.state();
   ground.lazy = STREAM;          // its masks are made in pieces after the title (loadRest)
   setTime(0);
   lamps = new LampField({ scene, world: () => world, land: () => land });
@@ -389,6 +394,7 @@ async function boot() {
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
+  if (game) { feel = attachFeel(game, ctl, { camera, state, looks, tune, ui, world, walkers: () => npcs.filter((n) => !n.away), timeName: () => TIMES[timeIdx].name, uiData: () => ui.data }); api.feel = feel.testApi(); }
   if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
   if (game && ctl) { world.wild = attachWild(game, ctl, { world, state, camera }); api.wild = world.wild.testApi(); }     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
   if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, farBody, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
@@ -865,6 +871,7 @@ function updateCamera(dt) {
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
   const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers());   // walls, roofs, close props (stall awnings, carts), huts
+  if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
   if (objs.length && !state.fast) {
     ray.set(camTarget, right); ray.far = shoulder + 0.25;
     const hs = ray.intersectObjects(objs, false)[0];
@@ -879,8 +886,18 @@ function updateCamera(dt) {
   }
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
   if (land && !state.fast) { const t = land.towns.rayDist(pivot, back, d + 0.3); if (t < Infinity) d = Math.min(d, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }      // the land's walls and houses (src/land/towns.js)
+  // sitting, kneeling, drinking low: a real distance (the camera sat in his shoulder, his head half the phone: int5
+  // phone_sit). Leaves, awnings and props do not pull it in then, only walls of the tiles and the land's towns do.
+  if ((state.camLift || 0) < -0.1 && d < 2.4 && !state.fast) {
+    let hard = Math.min(2.4, dist); const walls = solidsNear(state.pos);
+    for (const off of [0, -0.22, 0.22]) { ray.set(pivot.clone().addScaledVector(right, off), back); ray.far = hard + 0.3; const hit = walls.length ? ray.intersectObjects(walls, false)[0] : null; if (hit) hard = Math.min(hard, Math.max(0.9, hit.distance - 0.3)); }
+    if (land) { const t = land.towns.rayDist(pivot, back, hard + 0.3); if (t < Infinity) hard = Math.min(hard, Math.max(0.9, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }
+    d = Math.max(d, hard);
+  }
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
+  // pulled in close by a wall: up over his head, looking down past it (not on his neck; doc 20 #5)
+  if (cam.d < 1.6 && !state.fast) camera.position.y += (1.6 - cam.d) * 0.6;
   // steps: a small bob and sway, more when running (not while aiming the bow or in fast travel)
   const moving = THREE.MathUtils.clamp(state.speed / S.walk, 0, 3.2) * (state.fast ? 0 : 1) * tune.shake;
   cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);
@@ -893,7 +910,9 @@ function updateCamera(dt) {
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
   // a wider view when running and in fast travel
-  setFov(cam.baseFov + (7 * run + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
+  // (and wider again at a gallop or a chariot's run: the speed is felt; feel.js, Dec 22)
+  const gallop = state.fast ? 0 : THREE.MathUtils.clamp((state.speed - S.run * 1.1) / 7, 0, 1);
+  setFov(cam.baseFov + (7 * run + 6 * gallop + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
 }
 // who is drawn though he stands between the camera and the hero: a foe, one who lies on the ground (render/crowd.js)
 function keepInLine(rig) { const a = ctl.actorsNear(state.pos, 9).find((x) => x.rig === rig); return !!a && (a.down || ctl.melee.isFoe(a)); }
@@ -1016,7 +1035,7 @@ function frame(now) {
   resized = false;
   const rawDt = (now - last) / 1000;
   const realDt = Math.min(0.25, rawDt); last = now;
-  const dt = realDt * (ctl ? ctl.timeScale : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3)
+  const dt = realDt * (ctl ? ctl.timeScale : 1) * (feel ? feel.timeScale() : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3), the last blow (feel.js)
   if (!api.live) return;
   perfOverlay.tick(now);
   // heat and the battery saver (thermal.js): a step, the battery overlay or the warm cap of 24 frames a second
@@ -1040,9 +1059,11 @@ function frame(now) {
     if (town) town.pose();
     for (const n of npcs) townWork(n, dt, !!(n.group && n.group.members[n.group.speaker] === n));     // their work (townsfolk.js)
     if (ctl) ctl.update(dt, realDt);
+    if (feel) feel.update(realDt);
     if (solid) solid.step(dt);          // last: bodies out of each other, out of walls (game/solid.js)
   }
-  if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
+  if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
+  if (sky) sky.update(frozen ? 0 : dt, state.pos);
   // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
   nearHide.update(hero.obj, _nh.copy(hero.obj.position).setY(hero.obj.position.y + 1.55), camera, !!(ctl && ctl.view.first) || ui.mode !== 'play' || !!(game && (game.bigChoice || game.camOverride)));
   if (solidProbe && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.tick(dt);   // the tests' overlap detector (game/solid_probe.js)
