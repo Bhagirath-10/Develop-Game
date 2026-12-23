@@ -1,0 +1,141 @@
+name: Branch tests
+
+# Tests of unfinished work, each on its own machine and many at once.  A push to a branch wip-test-<name> starts the
+# tests its file test-request.json asks for; every other workflow ignores wip-* branches, so nothing is published.
+#   test-request.json: { "preview_run": "<id of a Review preview run that still has the artifact preview-site>",
+#                        "tests": [ { "name": "solid-town", "file": "test_solid.mjs", "env": { "SOLID_PARTS": "town" } } ] }
+# The page is the code of this commit with the models of that run, as systems.yml packs it.  The pictures go to the
+# branch wip-results-<name> (one commit, replaced each time).  Only the built-in token is used; no secret.
+
+on:
+  push:
+    branches: ["wip-test-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: 1.63.0
+
+jobs:
+  plan:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Read the request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tests: ${{ steps.r.outputs.tests }}
+      run: ${{ steps.r.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          r = json.load(open('test-request.json'))
+          run = str(r['preview_run']); assert re.fullmatch(r'\d+', run), run
+          out = []
+          for t in r['tests']:
+              assert re.fullmatch(r'[a-z0-9_-]{1,40}', t['name']), t
+              assert re.fullmatch(r'test_[a-z0-9_]+\.mjs', t['file']), t
+              env = t.get('env') or {}
+              for k, v in env.items(): assert re.fullmatch(r'[A-Z][A-Z0-9_]*', k) and re.fullmatch(r'[\w.,:=*/-]*', str(v)), (k, v)
+              out.append({'name': t['name'], 'file': t['file'], 'env': ' '.join(f'{k}={v}' for k, v in env.items())})
+          assert 0 < len(out) <= 40 and len({t['name'] for t in out}) == len(out)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('tests=' + json.dumps(out) + '\n'); f.write('run=' + run + '\n')
+          PY
+
+  test:
+    needs: plan
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: ${{ matrix.t.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ${{ fromJSON(needs.plan.outputs.tests) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tested page of the given preview run (its models)
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: res/site
+          run-id: ${{ needs.plan.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - name: Packing the page - everything from this commit except the built models
+        working-directory: preview
+        run: |
+          set -e
+          npm ci
+          npm run build
+          test -f ../res/site/assets/manifest.json
+          rsync -a --exclude assets site/ ../res/site/
+          rm -rf ../res/site/assets/game && cp -r site/assets/game ../res/site/assets/game
+          git ls-files site/assets | while read -r f; do mkdir -p "../res/$(dirname "$f")"; cp "$f" "../res/$f"; done
+          rm -rf site && mv ../res/site site
+      - name: Playwright (Chromium)
+        working-directory: preview
+        run: |
+          set -e
+          npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+      - name: Test
+        working-directory: preview
+        env:
+          FILE: ${{ matrix.t.file }}
+          EXTRA: ${{ matrix.t.env }}
+        run: |
+          set +e
+          if [ -f ../server/sabha/package.json ]; then (cd ../server/sabha && npm install --no-audit --no-fund); fi
+          env $EXTRA node "$FILE"; code=$?
+          echo "$FILE $EXTRA: exit $code" >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: pics-${{ matrix.t.name }}
+          path: |
+            preview/out
+            !preview/out/**/*.webm
+          retention-days: 3
+          if-no-files-found: ignore
+
+  pictures:
+    needs: [plan, test]
+    if: ${{ (((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success')) }}
+    name: Pictures to a branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pics-*
+          path: pics
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ github.ref_name }}
+        run: |
+          set -e
+          mkdir -p pics && cd pics
+          test -n "$(find . -type f | head -1)" || { echo "no pictures"; exit 0; }
+          git init -q -b out && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "Pictures of $NAME (${GITHUB_SHA:0:7})"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" "out:refs/heads/wip-results-${NAME#wip-test-}"
