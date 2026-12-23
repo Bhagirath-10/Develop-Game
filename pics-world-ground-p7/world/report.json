@@ -1,0 +1,697 @@
+{
+ "started": "2026-12-23T19:59:05.036Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land meets the built tiles' edges (3 m apart, the step under 0.8 m)",
+     "ok": true,
+     "detail": {
+      "n": 12,
+      "worst": 0.03,
+      "seam": [
+       {
+        "id": "t_09_10",
+        "x": 9.7,
+        "y": 11,
+        "d": 0.01
+       },
+       {
+        "id": "t_09_10",
+        "x": 10,
+        "y": 10.6,
+        "d": 0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7,
+        "y": 8.4,
+        "d": -0.03
+       },
+       {
+        "id": "t_08_10",
+        "x": 8.7,
+        "y": 11,
+        "d": -0.01
+       },
+       {
+        "id": "t_08_10",
+        "x": 8,
+        "y": 10.4,
+        "d": 0
+       },
+       {
+        "id": "t_08_08",
+        "x": 8.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_07_09",
+        "x": 7.7,
+        "y": 10,
+        "d": 0
+       }
+      ]
+     }
+    },
+    {
+     "name": "the hero walks off the built tile onto the land",
+     "ok": true,
+     "detail": {
+      "edge": 7,
+      "y": 8.51,
+      "x": 6.989982872771595,
+      "stops": {},
+      "stuck": false
+     }
+    },
+    {
+     "name": "his feet are on the ground there",
+     "ok": true,
+     "detail": {
+      "y": 5.199729566737724,
+      "ground": 5.199729566737724
+     }
+    },
+    {
+     "name": "the chunks round him are in, the far land too",
+     "ok": true,
+     "detail": {
+      "chunks": 49,
+      "shown": 5,
+      "bySegs": {
+       "64": 5
+      },
+      "tris": 46080,
+      "farTris": 130848,
+      "built": 88,
+      "avgMs": 5249,
+      "farMs": 1373,
+      "worker": true,
+      "busy": 0
+     }
+    },
+    {
+     "name": "O2: far tiles are let go on a long ride",
+     "ok": true,
+     "detail": {
+      "dropped": 16,
+      "tiles": 8
+     }
+    },
+    {
+     "name": "O2: the second round does not grow the memory on the GPU (geometries, textures within 10%)",
+     "ok": true,
+     "detail": {
+      "m1": {
+       "geometries": 300,
+       "textures": 482,
+       "heapMB": 631,
+       "tiles": 8,
+       "dropped": 8,
+       "frameMs": 66.6,
+       "frameMean": 4105.1,
+       "calls": 133,
+       "tris": 665256
+      },
+      "m2": {
+       "geometries": 301,
+       "textures": 496,
+       "heapMB": 631,
+       "tiles": 8,
+       "dropped": 16,
+       "frameMs": 50,
+       "frameMean": 4108.7,
+       "calls": 132,
+       "tris": 672087
+      }
+     }
+    },
+    {
+     "name": "O2: the frame time does not grow on the second round",
+     "ok": true,
+     "detail": {
+      "m1": {
+       "ms": 66.6,
+       "mean": 4105.1,
+       "calls": 133,
+       "tris": 665256
+      },
+      "m2": {
+       "ms": 50,
+       "mean": 4108.7,
+       "calls": 132,
+       "tris": 672087
+      }
+     }
+    },
+    {
+     "name": "O2: the track of his steps stays short",
+     "ok": true
+    },
+    {
+     "name": "N2: a goal no way reaches: the line is dashed (no solid line through a wall)",
+     "ok": true,
+     "detail": {
+      "routeOk": false,
+      "legs": 1,
+      "n": 2
+     }
+    },
+    {
+     "name": "the arena and the Indra pole ground are open (no roof over them within 25 m)",
+     "ok": true,
+     "detail": {
+      "arena": {
+       "inside": 0,
+       "of": 48,
+       "loaded": true
+      },
+      "indra_pole": {
+       "inside": 0,
+       "of": 48,
+       "loaded": true
+      }
+     }
+    },
+    {
+     "name": "P2: a resting worn stick (0.3) does not move him",
+     "ok": true,
+     "detail": {
+      "speed": 0
+     }
+    },
+    {
+     "name": "P2: the stick pushed moves him; at rest after a key, he stands",
+     "ok": true,
+     "detail": {
+      "pushed": 1.39,
+      "after": 0
+     }
+    },
+    {
+     "name": "I3: a body that will not load is another built body, never a grey dummy",
+     "ok": true,
+     "detail": {
+      "loaded": true,
+      "rig": true,
+      "dummy": false,
+      "char": "abhimanyu",
+      "s": 90
+     }
+    },
+    {
+     "name": "H2: a person turning to him: the same after 1 s at 30 and 120 frames a second (within 5 degrees)",
+     "ok": true,
+     "detail": {
+      "at30": 0.000058228491993471597,
+      "at120": 0.000058228491993471935
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/desktop_walk_off_tile.png",
+     "note": "walked west off the Hastinapura tile onto the land"
+    },
+    {
+     "file": "out/world/desktop_aerial_hastinapura.png",
+     "note": "aerial: the land meeting the Hastinapura tiles"
+    },
+    {
+     "file": "out/world/desktop_north_himavat.png",
+     "note": "from the hill village, looking north to the Himavat"
+    }
+   ],
+   "perf": {
+    "loadS": 27,
+    "longRide": {
+     "m1": {
+      "geometries": 300,
+      "textures": 482,
+      "heapMB": 631,
+      "tiles": 8,
+      "dropped": 8,
+      "frameMs": 66.6,
+      "frameMean": 4105.1,
+      "calls": 133,
+      "tris": 665256
+     },
+     "m2": {
+      "geometries": 301,
+      "textures": 496,
+      "heapMB": 631,
+      "tiles": 8,
+      "dropped": 16,
+      "frameMs": 50,
+      "frameMean": 4108.7,
+      "calls": 132,
+      "tris": 672087
+     },
+     "terrain": {
+      "chunks": 49,
+      "shown": 1,
+      "bySegs": {
+       "64": 1
+      },
+      "tris": 9216,
+      "farTris": 130784,
+      "built": 597,
+      "avgMs": 4342,
+      "farMs": 1373,
+      "worker": true,
+      "busy": 0
+     }
+    }
+   },
+   "seam": [
+    {
+     "id": "t_09_10",
+     "x": 9.7,
+     "y": 11,
+     "d": 0.01
+    },
+    {
+     "id": "t_09_10",
+     "x": 10,
+     "y": 10.6,
+     "d": 0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7,
+     "y": 8.4,
+     "d": -0.03
+    },
+    {
+     "id": "t_08_10",
+     "x": 8.7,
+     "y": 11,
+     "d": -0.01
+    },
+    {
+     "id": "t_08_10",
+     "x": 8,
+     "y": 10.4,
+     "d": 0
+    },
+    {
+     "id": "t_08_08",
+     "x": 8.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_07_09",
+     "x": 7.7,
+     "y": 10,
+     "d": 0
+    },
+    {
+     "id": "t_07_09",
+     "x": 7,
+     "y": 9.4,
+     "d": 0
+    },
+    {
+     "id": "t_09_08",
+     "x": 9.3,
+     "y": 8,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_08",
+     "x": 10,
+     "y": 8.6,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_09",
+     "x": 10,
+     "y": 9.6,
+     "d": 0.01
+    }
+   ]
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land meets the built tiles' edges (3 m apart, the step under 0.8 m)",
+     "ok": true,
+     "detail": {
+      "n": 8,
+      "worst": 0.02,
+      "seam": [
+       {
+        "id": "t_08_08",
+        "x": 8.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_08_08",
+        "x": 8,
+        "y": 8.4,
+        "d": 0
+       },
+       {
+        "id": "t_09_08",
+        "x": 9.3,
+        "y": 8,
+        "d": -0.02
+       },
+       {
+        "id": "t_09_08",
+        "x": 10,
+        "y": 8.6,
+        "d": -0.02
+       },
+       {
+        "id": "t_08_09",
+        "x": 8.7,
+        "y": 10,
+        "d": 0
+       },
+       {
+        "id": "t_08_09",
+        "x": 8,
+        "y": 9.4,
+        "d": 0
+       },
+       {
+        "id": "t_09_09",
+        "x": 9.7,
+        "y": 10,
+        "d": 0
+       },
+       {
+        "id": "t_09_09",
+        "x": 10,
+        "y": 9.6,
+        "d": 0.01
+       }
+      ]
+     }
+    },
+    {
+     "name": "the hero walks off the built tile onto the land",
+     "ok": false,
+     "detail": {
+      "edge": 7,
+      "y": 8.5,
+      "x": 7.004534581999997,
+      "stops": {
+       "tree": 13
+      },
+      "stuck": true
+     }
+    },
+    {
+     "name": "his feet are on the ground there",
+     "ok": true,
+     "detail": {
+      "y": 5.380004736537619,
+      "ground": 5.3800047365376145
+     }
+    },
+    {
+     "name": "the chunks round him are in, the far land too",
+     "ok": true,
+     "detail": {
+      "chunks": 9,
+      "shown": 1,
+      "bySegs": {
+       "32": 1
+      },
+      "tris": 2560,
+      "farTris": 32752,
+      "built": 28,
+      "avgMs": 1554,
+      "farMs": 760,
+      "worker": true,
+      "busy": 0
+     }
+    },
+    {
+     "name": "O2: far tiles are let go on a long ride",
+     "ok": true,
+     "detail": {
+      "dropped": 10,
+      "tiles": 4
+     }
+    },
+    {
+     "name": "O2: the second round does not grow the memory on the GPU (geometries, textures within 10%)",
+     "ok": true,
+     "detail": {
+      "m1": {
+       "geometries": 226,
+       "textures": 380,
+       "heapMB": 391,
+       "tiles": 4,
+       "dropped": 6,
+       "frameMs": 33.4,
+       "frameMean": 1962.4,
+       "calls": 95,
+       "tris": 360230
+      },
+      "m2": {
+       "geometries": 234,
+       "textures": 386,
+       "heapMB": 391,
+       "tiles": 4,
+       "dropped": 10,
+       "frameMs": 49.9,
+       "frameMean": 1874.9,
+       "calls": 98,
+       "tris": 360438
+      }
+     }
+    },
+    {
+     "name": "O2: the frame time does not grow on the second round",
+     "ok": true,
+     "detail": {
+      "m1": {
+       "ms": 33.4,
+       "mean": 1962.4,
+       "calls": 95,
+       "tris": 360230
+      },
+      "m2": {
+       "ms": 49.9,
+       "mean": 1874.9,
+       "calls": 98,
+       "tris": 360438
+      }
+     }
+    },
+    {
+     "name": "O2: the track of his steps stays short",
+     "ok": true
+    },
+    {
+     "name": "N2: a goal no way reaches: the line is dashed (no solid line through a wall)",
+     "ok": true,
+     "detail": {
+      "routeOk": false,
+      "legs": 1,
+      "n": 2
+     }
+    },
+    {
+     "name": "the arena and the Indra pole ground are open (no roof over them within 25 m)",
+     "ok": true,
+     "detail": {
+      "arena": {
+       "inside": 0,
+       "of": 48,
+       "loaded": true
+      },
+      "indra_pole": {
+       "inside": 0,
+       "of": 48,
+       "loaded": true
+      }
+     }
+    },
+    {
+     "name": "P2: a resting worn stick (0.3) does not move him",
+     "ok": true,
+     "detail": {
+      "speed": 0
+     }
+    },
+    {
+     "name": "P2: the stick pushed moves him; at rest after a key, he stands",
+     "ok": true,
+     "detail": {
+      "pushed": 1.39,
+      "after": 0
+     }
+    },
+    {
+     "name": "I3: a body that will not load is another built body, never a grey dummy",
+     "ok": true,
+     "detail": {
+      "loaded": true,
+      "rig": true,
+      "dummy": false,
+      "char": "abhimanyu",
+      "s": 32
+     }
+    },
+    {
+     "name": "H2: a person turning to him: the same after 1 s at 30 and 120 frames a second (within 5 degrees)",
+     "ok": true,
+     "detail": {
+      "at30": 0.000058228491993471597,
+      "at120": 0.000058228491993471935
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/phone_walk_off_tile.png",
+     "note": "walked west off the Hastinapura tile onto the land"
+    },
+    {
+     "file": "out/world/phone_aerial_hastinapura.png",
+     "note": "aerial: the land meeting the Hastinapura tiles"
+    },
+    {
+     "file": "out/world/phone_north_himavat.png",
+     "note": "from the hill village, looking north to the Himavat"
+    }
+   ],
+   "perf": {
+    "loadS": 19,
+    "longRide": {
+     "m1": {
+      "geometries": 226,
+      "textures": 380,
+      "heapMB": 391,
+      "tiles": 4,
+      "dropped": 6,
+      "frameMs": 33.4,
+      "frameMean": 1962.4,
+      "calls": 95,
+      "tris": 360230
+     },
+     "m2": {
+      "geometries": 234,
+      "textures": 386,
+      "heapMB": 391,
+      "tiles": 4,
+      "dropped": 10,
+      "frameMs": 49.9,
+      "frameMean": 1874.9,
+      "calls": 98,
+      "tris": 360438
+     },
+     "terrain": {
+      "chunks": 9,
+      "shown": 0,
+      "bySegs": {},
+      "tris": 0,
+      "farTris": 32744,
+      "built": 262,
+      "avgMs": 1399,
+      "farMs": 760,
+      "worker": true,
+      "busy": 0
+     }
+    }
+   },
+   "seam": [
+    {
+     "id": "t_08_08",
+     "x": 8.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_08_08",
+     "x": 8,
+     "y": 8.4,
+     "d": 0
+    },
+    {
+     "id": "t_09_08",
+     "x": 9.3,
+     "y": 8,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_08",
+     "x": 10,
+     "y": 8.6,
+     "d": -0.02
+    },
+    {
+     "id": "t_08_09",
+     "x": 8.7,
+     "y": 10,
+     "d": 0
+    },
+    {
+     "id": "t_08_09",
+     "x": 8,
+     "y": 9.4,
+     "d": 0
+    },
+    {
+     "id": "t_09_09",
+     "x": 9.7,
+     "y": 10,
+     "d": 0
+    },
+    {
+     "id": "t_09_09",
+     "x": 10,
+     "y": 9.6,
+     "d": 0.01
+    }
+   ]
+  }
+ },
+ "passes": 31,
+ "failed": true
+}
