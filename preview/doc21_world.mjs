@@ -58,6 +58,7 @@ const there = (d, i) => fs.existsSync(path.join(d, i, `${i}_placements.json`));
 // on a desk a note is enough, and in the job that has no page at all (tests.yml says so with NO_TOWNS)
 export function tilesAt(ids = BUILT) {
   const all = process.env.TILES ? [process.env.TILES] : [path.join(HERE, 'site/assets/tiles'), path.join(HERE, 'dist/assets/tiles'), '/home/user/helpers/phone_site/assets/tiles'], at = all.find((d) => ids.some((i) => there(d, i))) || null;
+  if (!at && process.env.NO_TOWNS && !tilesAt.said) { tilesAt.said = true; console.log("NOT ASKED: the towns' real tiles are not in this job (NO_TOWNS); the checks of the towns run in systems.yml"); }
   if (!at && process.env.CI && !process.env.NO_TOWNS) { console.log(`FAIL the towns' real tiles are not on this page, nothing was asked of them (looked in ${all.join(', ')})`); process.exit(1); }
   return at;
 }

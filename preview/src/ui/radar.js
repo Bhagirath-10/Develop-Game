@@ -76,6 +76,8 @@ export class Radar {
     const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
     // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
     const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= REPLAN_M || (now - P.t >= REPLAN_MS && moved > 1.5) || !this.route);
+    // another goal: no line to the old one while the new one is looked for (one who walks on takes his line with him)
+    if (this.route && (tMoved > 30 || (tg.kind !== P.kind && !(tMoved < 6)))) this.route = null; P.kind = tg.kind;
     // a town's walls came in, a story's place was set up: the line made without them ran straight at the wall, planned again at once
     const built = groundOf(this.o.world), fresh = built !== P.built && this.route; if (built !== P.built) { P.built = built; if (fresh) this.job = null; }
     // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
@@ -119,10 +121,16 @@ export class Radar {
     const me = this.heroKm(); let best = null, least = 1.2; for (const e of this.o.world.tiles.values()) { if (!e.collider || (this.o.world.land && !e.cleared) || this.nav.grid(e).done) continue; const d = Math.hypot(e.tile.x + 0.5 - me.x, e.tile.y + 0.5 - me.y); if (d < least) { least = d; best = e; } }
     if (best) this.nav.make(this.nav.grid(best), best); return !!best;
   }
-  // between two pictures, when the page has time left: the search and the grids go on there too
+  // time to spare?  The last picture came in time (30 a second), nobody fights him or looks for him, he does not ride or drive,
+  // and no piece of the land is coming in or being cleared
+  calm() {
+    const o = this.o, g = this.game(), mt = g && g.c && g.c.heroControls && g.c.heroControls.mount;
+    return this.gapMs < 36 && !this.foes.length && !(mt && (mt.riding || mt.driving)) && !(g && g.sys && g.sys.vehicle) && !(o.streaming && o.streaming()) && !(o.world.land && [...o.world.tiles.values()].some((e) => e.collider && !e.cleared));
+  }
+  // between two pictures, when there is time to spare: the search and the grids go on there too
   idle() {
-    if (this.idleOn || typeof requestIdleCallback !== 'function') return; this.idleOn = true;
-    requestIdleCallback((dl) => { this.idleOn = false; const ms = Math.min(12, dl.timeRemaining() - 1); if (ms <= 0.7) return; const t0 = performance.now();
+    if (this.idleOn || typeof requestIdleCallback !== 'function' || !this.calm()) return; this.idleOn = true;
+    requestIdleCallback((dl) => { this.idleOn = false; if (!this.calm()) return; const ms = Math.min(12, dl.timeRemaining() - 1); if (ms <= 0.7) return; const t0 = performance.now();
       if (this.job) this.search(ms); let more = !!this.job; while (!this.job && performance.now() - t0 < ms) if (!(more = this.ahead())) break; if (more) this.idle(); });
   }
   routeLengthM() { const r = this.route; if (!r) return 0; let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i].x - r[i - 1].x, r[i].y - r[i - 1].y); return s * 1000; }
@@ -142,7 +150,7 @@ export class Radar {
   }
 
   draw(now = performance.now()) {
-    const t0 = performance.now();
+    const t0 = performance.now(); this.gapMs = t0 - (this.drawnAt ?? -1e9); this.drawnAt = t0;
     const o = this.o, ctx = this.ctx, W = this.cv.width, c = W / 2, rim = c - 4;
     const me = this.heroKm();
     // speed from the hero's own steps (on foot, horse or chariot alike), smoothed; the radar looks farther when fast
