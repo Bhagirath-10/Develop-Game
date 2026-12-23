@@ -521,6 +521,10 @@
       "id": "sower_child",
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "child"
+        },
+        {
           "do": "spawn_prop",
           "id": "furrows",
           "model": "ploughed_furrows",

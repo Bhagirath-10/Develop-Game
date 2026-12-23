@@ -5167,6 +5167,20 @@
   "note": "Pyres by the Ganga, outside the town (side_re_funeral_wood). [DESIGN]"
  },
  {
+  "id": "loc_shmashana_wood_stack",
+  "name": {
+   "en": "Stacked wood by the cremation ground",
+   "hi": "श्मशान के पास चुनी हुई लकड़ी"
+  },
+  "at": {
+   "poi": "hastina_shmashana"
+  },
+  "offset_m": [-65, 33],
+  "kind": "field",
+  "chapters": [1, 13],
+  "note": "Scenery of side_w_snake_catcher, 6 m from its people: on their spot the logs hid the snake catcher. [DESIGN]"
+ },
+ {
   "id": "loc_shmashana_woodpile",
   "name": {
    "en": "Woodpile by the cremation ground",
@@ -6231,6 +6245,20 @@
   "kind": "palace",
   "chapters": [12, 12],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_gate_yard",
+  "name": {
+   "en": "Yard inside the east gate",
+   "hi": "पूर्वी द्वार के भीतर का आँगन"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [316, 4],
+  "kind": "gate",
+  "chapters": [12, 12],
+  "note": "28 m inside loc_virata_east_gate, whose spot is under the gate house: a scene there showed only its walls. [DESIGN]"
  },
  {
   "id": "loc_virata_stable_hay",

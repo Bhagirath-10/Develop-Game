@@ -297,7 +297,13 @@ export class Autopilot {
     }
     if (!g.sys.vehicle) { const deep = 0.65 - g.state.pos.y; speed = deep > 1.15 ? Math.min(speed, SWIM) : deep > 0.45 ? speed * 0.6 : speed; }      // he swims, he wades (player/moves.js)
     if (B.aboard) {          // (in a boat he rows: boat.js)
-      const q = hero.clone().addScaledVector(to.normalize(), Math.min(len - stop, speed * dt)); if (!B.wet(q)) q.copy(hero); q.y = hero.y;
+      to.normalize(); const step = Math.min(len - stop, speed * dt);
+      // the bank lies before the bow: he rows along it, on the side he took first, until the straight way is water again
+      if (!B.wet(hero.clone().addScaledVector(to, 5))) {
+        const first = this.bank || 1, turn = (a) => to.clone().applyAxisAngle(V(0, 1, 0), a);
+        for (const a of [0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.45].flatMap((x) => [x * first, -x * first])) if (B.wet(hero.clone().addScaledVector(turn(a), 5))) { this.bank = Math.sign(a); to.copy(turn(a)); break; }
+      } else if (this.bank && B.wet(hero.clone().addScaledVector(to, 14))) this.bank = 0;
+      const q = hero.clone().addScaledVector(to, step); if (!B.wet(q)) q.copy(hero); q.y = hero.y;
       g.state.pos.copy(g.sceneOf(q)); g.state.speed = speed; g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z); this.withMount();
     } else {
       // on wheels he turns round and round before a stair: near the place he gets off, as a player does (the carpets of ch10)
