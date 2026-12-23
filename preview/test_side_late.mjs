@@ -1,0 +1,101 @@
+// Plays side missions with the test autopilot and takes a picture in every stage, so a person can look at each scene
+// (test_all_missions.mjs takes only the start, the middle and the end).
+// (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
+//   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
+// Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
+// another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), WHO=1 (who stands where, in every stage).
+// Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
+import { watchFaces, drawnFault, faceNote } from './face_check.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/side_late');
+fs.mkdirSync(OUT, { recursive: true });
+const [VW, VH] = (process.env.SIZE || '800x360').split('x').map(Number), LIMIT = Number(process.env.PLAY_TIME_S || (process.env.CI ? 420 : 240)) * 1000, PICS = process.env.PICS !== '0';
+const plays = (process.env.PLAYS || '').split(/[;/]/).map((s) => s.trim()).filter(Boolean).map((s) => { const [id, choice, flags] = s.split(':'); return { id, choice: Number(choice || 0), flags: (flags || '').split(',').filter(Boolean).map((f) => f.split('=')) }; });
+if (!plays.length) { console.log('FAILED: no PLAYS given, nothing was played (PLAYS=<mission>:<answer>[:flag=value,..]/<mission>:0)'); process.exit(1); }
+const unknown = plays.filter((p) => !fs.existsSync(path.join(HERE, '../game/missions', p.id + '.json'))).map((p) => p.id); if (unknown.length) { console.log(`FAILED: no such mission: ${unknown.join(', ')}`); process.exit(1); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const server = await serve(0), port = server.address().port;
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let bad = 0;
+for (const [n, p] of plays.entries()) {
+  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, hasTouch: true }), page = await ctx.newPage(), errors = [], t0 = Date.now();
+  page.setDefaultTimeout(120000);
+  if (process.env.SLOW) await page.route(/\/chars\/[^?]*\.glb/, async (x) => { await sleep(Number(process.env.SLOW)); await x.continue(); });
+  page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
+  const status = () => page.evaluate(() => window.__preview.game.autopilot().status());
+  let st = {}, k = 0, face = { lines: 0, bad: [] }; const seen = [];
+  const shot = async (tag) => {
+    if (!PICS) return;
+    try {
+      // (in a scene nobody is turned: its people and its camera stay as the player sees them)
+      // a wide look at the people of the scene, without the title card over them; a moment for bodies still loading
+      await page.evaluate(() => window.__preview.game.autopilot().peek((g, ap) => {
+        ap.paused = true; const s = g.state, near = [...g.npcs.values()].filter((n) => n.pos && !n.gone && Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) < 25);
+        const far = near.filter((n) => Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) > 0.7), m = far.length ? far : near;
+        if (m.length && !g.cine) { const x = m.reduce((a, n) => a + n.pos.x, 0) / m.length - s.pos.x, z = m.reduce((a, n) => a + n.pos.z, 0) / m.length - s.pos.z; if (Math.hypot(x, z) > 0.3) s.camYaw = s.yaw = Math.atan2(x, z) + 0.35; }
+        s.camDist = 7; s.camPitch = -0.3; ap.renderLeft = 3;
+        if (!document.getElementById('late-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'late-css', textContent: '.mc{display:none!important}' }));
+      }));
+      if (!process.env.SLOW) await page.waitForFunction(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].every((n) => n.gone || n.loaded || Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z) > 30)), null, { timeout: 30000 }).catch(() => {});
+      await sleep(1200); await page.evaluate(() => window.__preview.game.autopilot().render(4));
+      const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
+      if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); const y = await faceNote(page).catch((e) => String(e).slice(0, 120)); if (y) console.log(`      note (not proven, no fault): scene ${tag.slice(6)}: ${y}`); }
+      await page.screenshot({ path: path.join(OUT, `${p.id}_${n}_${String(k++).padStart(2, '0')}_${tag}.jpg`), type: 'jpeg', quality: 70 });
+    } catch (e) { errors.push('picture: ' + String(e).slice(0, 160)); } finally { await page.evaluate(() => { if (!window.__faces.ready) window.__preview.game.autopilot().pause(false); }).catch(() => {}); }       // (a scene began meanwhile: the robot waits for its picture)
+  };
+  try {
+    // the page starts without the robot: first the hour and the flags of this play, then the robot, which stops by itself
+    // as every stage begins, for its picture
+    await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
+    // the honest player takes the mission where it is given (the page puts the hero into the school of Hastinapura, hours of road away)
+    if (process.env.HONEST === '1') { await page.evaluate(() => { const W = window.__preview; W.game.teleport(W.game._game.def.giver.location, 2); }); await sleep(3000); }
+    await page.evaluate(({ choice, honest, lose }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose } : { simPerFrame: 0.6, choice, lose }); }, { choice: p.choice, honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
+    await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
+    await page.evaluate(({ fl, choice, pics }) => {
+      window.__preview.game.autopilot().peek((g, ap) => {
+        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
+        const h = g.def?.availability?.hours, at = g.hub.clock.hour; if (h && !(at >= h.from && at < h.to)) g.hub.clock.setHour(h.from + 0.25);
+        window.__late = { want: null, ready: null, t: 0, seen: [] };
+        g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
+        if (g.runner.ctx?.stageId) window.__late.want = g.runner.ctx.stageId;
+        // where a team has to stop: how much is free round the goal, to every side (m, 12 at most), and where he stood
+        window.__late.rooms = []; const flat2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), room = (p) => { const D = p.clone(); let r = 12; for (let k = 0; k < 24; k++) { D.set(Math.sin(k * Math.PI / 12), 0, Math.cos(k * Math.PI / 12)); while (r > 0.5 && g.c.wallAhead(g.sceneOf(p), D, r)) r -= 0.5; } return r; };
+        g.bus.on('ObjectiveEnded', (e) => { const o = g.def.stages.flatMap((s) => s.objectives || []).find((x) => x.id === e.objectiveId), km = o && ['drive_chariot', 'race'].includes(o.type) && o.location && g.runner.ctx.resolveLocation(o.location); if (km) { const p = g.onGround(g.kmToF0(km)); window.__late.rooms.push(`${o.id} at ${o.location}: ${room(p)} m free, he stopped ${flat2(p, g.heroF0()).toFixed(1)} m from it`); } });
+        // (honest: a small game runs in real time, so the clock of the play does too while one is open; else its minutes are not a player's)
+        if (ap.opts.honest) { const frame = ap.frame.bind(ap), fast = ap.opts.simPerFrame; ap.frame = (dt) => { ap.opts.simPerFrame = g.runner.clockHeld && g.runner.clockHeld() ? ap.opts.step : fast; frame(dt); }; }
+        const watch = ap.watch.bind(ap);
+        // and a picture as he comes to the place of a goal, on foot or in a boat: what stands there is to be seen
+        const come = new Set(), goalNear = () => { for (const o of g.runner.tracker?.active || []) { const d = o.def, km = d.location && o.state === 'active' && g.runner.ctx.resolveLocation(d.location); if (!km || come.has(d.id)) continue; const q = g.kmToF0(km), h = g.heroF0(); if (Math.hypot(q.x - h.x, q.z - h.z) < 22) { come.add(d.id); return 'at-' + d.id; } } return null; };
+        const spent = window.__late.spent = {};      // game seconds by what the robot did (its note without the numbers)
+        ap.watch = () => { watch(); if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+      });
+    }, { fl: p.flags, choice: p.choice, pics: PICS });
+    for (;;) {
+      st = await status(); const ready = await page.evaluate(() => { const L = window.__late, F = window.__faces; if (F.ready) { const x = 'scene-' + F.ready; F.ready = null; return x; } const r = L.ready; L.ready = null; return r; });
+      for (const x of await page.evaluate(() => window.__late.seen.splice(0))) seen.push(x);
+      if (ready) { if (PICS) await shot(ready); else await page.evaluate(() => window.__preview.game.autopilot().pause(false)); if (process.env.WHO) console.log(`      ${ready}: ${await page.evaluate(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].filter((x) => !x.gone && !/^npc_[as]_town|walker/.test(x.id)).map((x) => { let vis = !!x.obj; for (let o = x.obj; o; o = o.parent) vis = vis && o.visible; const h = g.heroF0(); return `${x.npcId || x.id}=${x.animalId ? `${x.animalId}x${x.animal ? x.animal.m.length : 0}` : x.charId || x.spec?.char || '?'}${vis ? '' : '(hidden)'}@${Math.round(Math.hypot(x.pos.x - h.x, x.pos.z - h.z))}m`; }).join(' ')))}`); }
+      if (['passed', 'failed', 'softlock'].includes(st.status) || errors.some((e) => !/^(picture|scene)/.test(e)) || Date.now() - t0 > LIMIT) break;
+      await sleep(120);
+    }
+    face = await page.evaluate(() => ({ lines: window.__faces.lines, bad: window.__faces.bad })); errors.push(...face.bad.map((x) => 'scene ' + x));
+    await shot('end_' + st.status);
+  } catch (e) { errors.push(String(e && e.message || e).slice(0, 300)); }
+  const ok = st.status === 'passed' && !errors.length; if (!ok) bad++;
+  console.log(`${ok ? 'ok   ' : 'FAIL '} ${p.id} (answer ${p.choice}${p.flags.length ? ', ' + p.flags.map((f) => f.join('=')).join(' ') : ''}): ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s; ${face.lines} lines of scenes looked at for the speaker's face; stages ${seen.join(' > ')}${ok ? '' : ` | at ${st.stage}: ${st.why || ''} | fails ${JSON.stringify(st.fails || []).slice(0, 300)} | ${errors.join(' | ')}`}`);
+  if (!ok && (st.held || st.jumps)) console.log(`      held ${JSON.stringify(st.held || null).slice(0, 700)}; ways refused ${JSON.stringify((st.jumps || {}).refused || []).slice(0, 500)}`);
+  if (st.gaps) console.log(`      result ${JSON.stringify(st.result || {}).slice(0, 400)}`);
+  { const rooms = await page.evaluate(() => window.__late.rooms).catch(() => []); if (rooms && rooms.length) console.log(`      room for the team: ${rooms.join('; ')}`); }
+  if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
+  await ctx.close().catch(() => {});
+}
+await browser.close(); server.close?.();
+console.log(bad ? `FAILED: ${bad} of ${plays.length} plays` : `PASSED: ${plays.length} plays`); process.exit(bad ? 1 : 0);
