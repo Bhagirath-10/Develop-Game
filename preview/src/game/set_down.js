@@ -1,0 +1,62 @@
+// Where a road that is cut goes on (params.cut_to_m, systems.js putOnRoad): on the way itself, facing along it, with room
+// for what he has under him, and never in water.  He was set down facing the goal, however the way ran: Kunti's team stood
+// with its noses against a porch, a bullock cart did not move, and a rider stood in a lake.
+import * as THREE from 'three';
+
+// metres before and behind the axle (or the horse's middle), and to each side; stood: a chariot that waits, with a way round it for a man
+export const BODY = { team: { ahead: 5.6, behind: 1.6, half: 0.8 }, horse: { ahead: 1.7, behind: 1.1, half: 0.45 }, stood: { ahead: 4.9, behind: 2.5, half: 2 }, foot: { ahead: 0.4, behind: 0.4, half: 0.3 } };
+const WATER_Y = 0.65, WADE = 0.3, FORD = 0.42, STEP_M = 0.55;          // (the rivers' level; so deep a wheel may stand; at a ford with no dry ground near; no such step under it)
+const P = (d, k) => (d.params || {})[k];
+
+// what he has on this road: a team, a horse, or his feet
+export function bodyOn(g, d) {
+  if (P(d, 'rowing') || P(d, 'swim') || /boat|raft|ferry/.test(`${P(d, 'vehicle') || ''} ${d.type === 'drive_chariot' ? d.target : ''}`)) return 'boat';
+  const m = g.c && g.c.heroControls && g.c.heroControls.mount; if (m && m.driving) return 'team'; if (m && m.riding) return P(d, 'cart') || d.type === 'drive_chariot' ? 'team' : 'horse';
+  if (P(d, 'on_horse') || /horse|bareback/.test(P(d, 'mount') || '')) return 'horse';
+  if (d.type === 'drive_chariot' || P(d, 'cart') || P(d, 'drive') || P(d, 'by_chariot') === true || (P(d, 'vehicle')) || (d.type === 'race' && !P(d, 'on_foot') && !P(d, 'mounted') && !P(d, 'mount'))) return 'team';
+  return P(d, 'mounted') || P(d, 'mount') ? 'horse' : 'foot';
+}
+// dry: may a man, a horse or a wheel stand here?
+export function dry(g, p, wade = WADE) { const q = g.onGround(p.clone()), L = g.world.land; if (q.y < WATER_Y - wade) return false; const k = g.f0ToKm(p); return !(L && L.fn && !g.world.tileAt(k.x, k.y) && L.fn.height(k.x, k.y) < WATER_Y - wade); }
+// room for the whole of it at p (frame 0), facing yaw: no wall, trunk, stall, step or water under or in it
+export function roomFor(g, p, yaw, body, wade = WADE) {
+  const B = BODY[body] || BODY.foot, f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), s = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), at = (a, b) => g.onGround(p.clone().addScaledVector(f, a).addScaledVector(s, b));
+  const wall = g.c.wallAhead, tree = g.c.treeAt, L = B.ahead + B.behind, n = Math.ceil(L / 0.6);
+  for (const b of body === 'stood' ? [0, -1, 1, -B.half, B.half] : [0, -B.half, B.half]) {
+    let was = null;
+    for (let i = 0; i <= n; i++) { const q = at(-B.behind + L * i / n, b); if (!dry(g, q, wade) || (was !== null && Math.abs(q.y - was) > STEP_M)) return false; was = q.y; if (tree && tree(g.sceneOf(q), 0.12)) return false; }
+    if (wall && (wall(g.sceneOf(at(-B.behind, b)), f, L) || wall(g.sceneOf(at(B.ahead, b)), f.clone().negate(), L))) return false;
+  }
+  if (wall) for (let i = 0; i <= n; i += 2) { const a = -B.behind + L * i / n; if (wall(g.sceneOf(at(a, -B.half)), s, 2 * B.half) || wall(g.sceneOf(at(a, B.half)), s.clone().negate(), 2 * B.half)) return false; }
+  return true;
+}
+// the spot about m metres before the end of the way `line` (frame 0, from the goal back), with its yaw toward the goal:
+// the nearest one to m with room, a little to the side if need be; null when there is none
+export function onLine(g, line, m, body, beside = true) {
+  const cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z)); const all = cum[cum.length - 1];
+  const point = (d) => { let i = 1; while (i < line.length - 1 && cum[i] < d) i++; const l = cum[i] - cum[i - 1] || 1, k = Math.max(0, Math.min(1, (d - cum[i - 1]) / l)); return new THREE.Vector3(line[i - 1].x + (line[i].x - line[i - 1].x) * k, 0, line[i - 1].z + (line[i].z - line[i - 1].z) * k); };
+  const ahead = Math.max(3, BODY[body].ahead), most = Math.min(all, m * 1.35), least = Math.max(ahead + 1, m * 0.7);
+  for (let o = 0; o <= Math.max(most - m, m - least); o += 3) for (const d of o ? [m + o, m - o] : [m]) {
+    if (d > most || d < least) continue; const p = point(d), to = point(d - ahead); if (Math.hypot(to.x - p.x, to.z - p.z) < 1) continue; const yaw = Math.atan2(to.x - p.x, to.z - p.z);
+    for (const side of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]) { const q = p.clone().add(new THREE.Vector3(Math.cos(yaw) * side, 0, -Math.sin(yaw) * side)); if (roomFor(g, q, yaw, body)) return { at: g.onGround(q), yaw, d }; }
+  }
+  if (!beside) return null;
+  // no room on the way itself (it swims a river, or runs along a lake): the nearest dry and open spot beside it, first on
+  // the goal's own bank
+  const p = point(Math.min(m, all)), to = line[0], over = (q) => { const n = Math.ceil(Math.hypot(q.x - to.x, q.z - to.z) / 4); for (let i = 1; i < n; i++) if (!dry(g, new THREE.Vector3(to.x + (q.x - to.x) * i / n, 0, to.z + (q.z - to.z) * i / n))) return true; return false; };
+  for (const [bank, wade] of [[true, WADE], [false, WADE], [true, FORD]]) for (let r = 3; r <= m * 2.2; r += Math.max(3, r * 0.08)) for (let k = 0; k < 16; k++) {
+    const a = k * Math.PI / 8, q = new THREE.Vector3(p.x + Math.sin(a) * r, 0, p.z + Math.cos(a) * r), d = Math.hypot(q.x - to.x, q.z - to.z); if (d < m * 0.6 || d > m * 1.2 || !dry(g, q, wade) || (bank && wade === WADE && over(q))) continue;
+    const w = Math.atan2(to.x - q.x, to.z - q.z); for (const t of [0, 0.5, -0.5, 1, -1]) if (roomFor(g, q, w + t, body, wade)) return { at: g.onGround(q), yaw: w + t, d };
+  }
+  return null;
+}
+// the turn nearest to yaw in which the whole of it has room at p, or null
+export function turnAt(g, p, yaw, body) { for (let k = 0; k < 16; k++) { const a = yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.393; if (roomFor(g, p, a, body)) return a; } return null; }
+// the nearest spot round p with room for it: { at, yaw }, or null
+export function parkAt(g, p, yaw, body, far = 16) {
+  for (let r = 0; r <= far; r += 1.5) for (let k = 0; k < (r ? 10 : 1); k++) { const a = yaw + Math.PI + k * 0.628, q = new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r); if (!dry(g, q)) continue; const t = turnAt(g, q, yaw, body); if (t !== null) return { at: g.onGround(q), yaw: t }; }
+  return null;
+}
+// where a mission's chariot or cart is stood: with a man's way all round it, else at least with room for its team (its turn
+// was left to chance: now and then it closed the way between the stalls, and who had to look at its wheels stuck there)
+export const standAt = (g, p, yaw) => parkAt(g, p, yaw, 'stood', 14) || parkAt(g, p, yaw, 'team', 9);

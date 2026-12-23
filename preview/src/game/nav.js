@@ -17,6 +17,7 @@ const FLOOR_MAX = 2.1;                     // a level face this high over the gr
 const DEEP_Y = 0.65 - 1.1;                 // the river is too deep below this ground height (main.js WATER_Y - DEEP)
 const DOOR_IN = 4;                         // a doorway's way: this far before and behind the wall (m)
 const SLICE_MS = 0.7;                      // a tile's grid is made in slices of about this long: a slice is a hitch in the picture on a phone
+const PASS_M = 0.5, BAR_M = 1.7;           // a man goes through a gap this wide; what is no longer than this he walks round
 const MAX_SIDE = 480;                      // the planner's window: at most 480 x 480 cells (1.5 km)
 const MAX_EXPAND = 120000;                 // and at most this many cells looked at (a third in the first window), else a straight line
 
@@ -30,12 +31,18 @@ function heightGrid(tile, ground) {
     const i = Math.round(gp.getX(k) / step), j = Math.round(-gp.getZ(k) / step);
     if (i >= 0 && j >= 0 && i < n && j < n) H[j * n + i] = gp.getY(k);
   }
-  return (x, y) => {
-    const fx = Math.min(n - 1.001, Math.max(0, x / step)), fy = Math.min(n - 1.001, Math.max(0, y / step)), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-    const h = (a, b) => H[b * n + a];
-    const r = (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
-    return Number.isNaN(r) ? null : r;
+  const at = (x, y) => {
+    let fx = x / step, fy = y / step; fx = fx < 0 ? 0 : fx > n - 1.001 ? n - 1.001 : fx; fy = fy < 0 ? 0 : fy > n - 1.001 ? n - 1.001 : fy; const i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * n + i;
+    const r = (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + n] * (1 - u) + H[k + n + 1] * u) * v;
+    return r !== r ? null : r;          // (NaN)
   };
+  // the highest ground under a box (metres), or NaN where some of it is not known or lies over the edge
+  at.top = (x0, x1, y0, y1) => {
+    if (!(x0 >= 0 && y0 >= 0 && x1 < (n - 1) * step && y1 < (n - 1) * step)) return NaN; let m = -Infinity; const I = (x1 / step | 0) + 1, J = (y1 / step | 0) + 1;
+    for (let j = y0 / step | 0; j <= J; j++) for (let i = x0 / step | 0; i <= I; i++) { const h = H[j * n + i]; if (h !== h) return NaN; if (h > m) m = h; }
+    return m;
+  };
+  return at;
 }
 
 // what of a tile's walls lies over its edge (the palace's platform reaches 76 m into the next tile) goes into out.over:
@@ -56,10 +63,6 @@ function* buildTile(e, out, tiles) {
     if (performance.now() - since > SLICE_MS) { yield; since = performance.now(); }
   }
   const mark = (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); if (i >= 0 && j >= 0 && i < N && j < N) blk[j * N + i] = 1; else over.add(cellKey(e.tile.x * N + i, e.tile.y * N + j)); };
-  // huts, wells and big trees of a dressed place (src/school.js), tile-local metres
-  for (const s of e.place?.dressSolids || []) {
-    for (let y = s.y - s.r; y <= s.y + s.r; y += CELL * 0.5) for (let x = s.x - s.r; x <= s.x + s.r; x += CELL * 0.5) if ((x - s.x) ** 2 + (y - s.y) ** 2 <= s.r * s.r) mark(x, y);
-  }
   // the school's rope fences: a horse is not jumped over them, so the route goes round their ends
   for (const run of e.place?.dressFences || []) for (let i = 0; i < run.length - 1; i++) {
     const [x0, y0] = run[i], [x1, y1] = run[i + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (CELL * 0.4));
@@ -73,7 +76,7 @@ function* buildTile(e, out, tiles) {
   // the floors built on the ground (a plinth, a stair's treads, the palace's platform), one look a square metre, in cm:
   // a wall is as high as it stands over the floor before it.  Measured from the earth, every step of the palace's stair
   // was a wall 0.9 to 1.8 m high, and the walls that stand on its platform began over a man's head
-  const F0 = 100, FN = 1200, floor = new Uint8Array(FN * FN);
+  const F0 = 100, FN = 1200, floor = new Uint8Array(FN * FN), T3 = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   for (let t = 0; t < triCount; t++) {
     const a3 = (idx ? idx[t * 3] : t * 3) * 3, b3 = (idx ? idx[t * 3 + 1] : t * 3 + 1) * 3, c3 = (idx ? idx[t * 3 + 2] : t * 3 + 2) * 3, ax = pos[a3], az = -pos[a3 + 2];
     const ux = pos[b3] - ax, uz = -pos[b3 + 2] - az, vx = pos[c3] - ax, vz = -pos[c3 + 2] - az, ny = ux * vz - uz * vx; if (ny < 0.12 && ny > -0.12) continue;
@@ -90,8 +93,8 @@ function* buildTile(e, out, tiles) {
   for (let t = 0; t < triCount; t++) {
     if ((t & 255) === 255 && performance.now() - since > SLICE_MS) { yield; since = performance.now(); }
     for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; P[k].set(pos[v * 3], pos[v * 3 + 1], -pos[v * 3 + 2]); }   // (east, up, north)
-    // a roof, an upper floor: high over the ground, no sample of it can count (small ones: the ground under it is level)
-    { const p = P[0], q = P[1], w = P[2], low = Math.min(p.y, q.y, w.y); if (Math.abs(q.x - p.x) + Math.abs(w.x - p.x) + Math.abs(q.z - p.z) + Math.abs(w.z - p.z) < 40) { const g = ground(p.x, p.z); if (g !== null && low - g > BAND_HI + FLOOR_MAX + 3) continue; } }
+    // (high over the ground: a roof, an upper floor, no wall for one who walks)
+    { const [A, B, C] = P, low = Math.min(A.y, B.y, C.y), top = hAt.top ? hAt.top(Math.min(A.x, B.x, C.x), Math.max(A.x, B.x, C.x), Math.min(A.z, B.z, C.z), Math.max(A.z, B.z, C.z)) : NaN; if (low - top >= BAND_HI + FLOOR_MAX) { work++; continue; } }
     // the longest edge is the base; slices from it up to the apex, each slice sampled along at 0.75 m
     let a = 0; let best = -1;
     for (let k = 0; k < 3; k++) { const d = P[k].distanceToSquared(P[(k + 1) % 3]); if (d > best) { best = d; a = k; } }
@@ -109,7 +112,7 @@ function* buildTile(e, out, tiles) {
       const ks = Math.max(1, Math.ceil(base * (1 - f) / 0.75));
       for (let q = 0; q <= ks; q++) {
         const g = q / ks, x = x0 + (x1 - x0) * g, y = y0 + (y1 - y0) * g, n = z0 + (z1 - z0) * g;
-        if (x >= 0 && n >= 0 && x < far && n < far && blk[Math.floor(n / CELL) * N + Math.floor(x / CELL)]) continue;          // (shut already)
+        if (x >= 0 && n >= 0 && x < far && n < far && blk[(n / CELL | 0) * N + (x / CELL | 0)]) continue;          // (shut already)
         const h = ground(x, n);
         let up = y - (h === null ? Math.min(A.y, B.y, C.y) : h); if (up <= BAND_LO || up >= BAND_HI + FLOOR_MAX) continue;
         up -= Math.min(floorAt(x + sx, n + sz), floorAt(x - sx, n - sz)); if (up > BAND_LO && up < BAND_HI) mark(x, n);
@@ -147,6 +150,23 @@ class Heap {
 }
 
 // --------------------------------------------------------------- the grids of the loaded tiles and the planner
+// What stands in the way of a story's place (scene_places.js: the same rounds that stop the hero) as far as it bars a way:
+// a hut, or a row a man cannot pass between (a yard's mud wall is a row of rounds 0.55 m apart).  A single post, jar or
+// lamp is walked round.
+export function bars(all) {
+  const S = all.filter((s) => !s.room);          // (the walls of a room are told by its plan)
+  const n = S.length, g = new Int32Array(n).map((_, i) => i), at = (i) => { while (g[i] !== i) i = g[i] = g[g[i]]; return i; };
+  const by = [...S.keys()].sort((a, b) => S[a].x - S[b].x); let R = 0; for (const s of S) R = Math.max(R, s.r);
+  for (let i = 0; i < n; i++) { const p = S[by[i]]; for (let j = i + 1; j < n; j++) { const q = S[by[j]]; if (q.x - p.x > p.r + R + PASS_M) break; if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 < (p.r + q.r + PASS_M) ** 2) g[at(by[j])] = at(by[i]); } }
+  const box = new Map(); S.forEach((s, i) => { const k = at(i), b = box.get(k) || [1e9, 1e9, -1e9, -1e9]; box.set(k, [Math.min(b[0], s.x - s.r), Math.min(b[1], s.y - s.r), Math.max(b[2], s.x + s.r), Math.max(b[3], s.y + s.r)]); });
+  return S.filter((s, i) => { const b = box.get(at(i)); return Math.max(b[2] - b[0], b[3] - b[1]) > BAR_M; });
+}
+// a number that changes when the ground of the loaded tiles changes: walls came in, houses were taken off a story's
+// ground, a story's place was set up or taken away.  A way made before that is made again
+export function groundOf(world) { let k = 0; const T = world.tiles; if (T && T.values) for (const e of T.values()) { if (e.collider) k += 1 + e.collider.geometry.id * 3; k += lastOf(e.place && e.place.dressSolids) * 7; } return k; }
+const NUM = new WeakMap(); let nums = 0;
+const lastOf = (S) => { if (!S || !S.length) return 0; const s = S[S.length - 1]; if (!NUM.has(s)) NUM.set(s, ++nums); return NUM.get(s) * 1009 + S.length; };
+
 export class Nav {
   constructor(world) {
     this.world = world;
@@ -160,25 +180,27 @@ export class Nav {
     let g = this.grids.get(e.tile.id);
     const geo = e.collider ? e.collider.geometry : null;          // (a new one: the houses on a story place's ground are gone, land.js clearTile)
     if (g && (g.entry !== e || g.geo !== geo)) { this.grids.delete(e.tile.id); g = null; }
-    if (!g) { g = { blk: new Uint8Array(TILE_CELLS * TILE_CELLS), over: new Set(), done: false, entry: e, geo, job: null }; g.job = buildTile(e, g, this.world.tiles); this.grids.set(e.tile.id, g); }
+    if (!g) { g = { blk: new Uint8Array(TILE_CELLS * TILE_CELLS), over: new Set(), done: false, entry: e, geo, job: null, sig: 0, dress: null }; g.job = buildTile(e, g, this.world.tiles); this.grids.set(e.tile.id, g); }
+    if (g.done) this.dress(g, e);
     return g;
   }
-  // the grids of the loaded tiles made beforehand in the page's idle time, the one round `near` (km) first: the first gold
-  // line waited for them in the radar's own few milliseconds, a minute and more on a phone
-  warm(near) {
-    this.nearKm = near; if (this.warmOn || typeof requestIdleCallback !== 'function') return;
-    const next = () => { let best = null, bd = 1.5; for (const e of this.world.tiles.values()) { if (!e.collider || !e.ground) continue; const g = this.grids.get(e.tile.id); if (g && g.done && g.entry === e && g.geo === e.collider.geometry) continue;
-      const d = Math.hypot(e.tile.x + 0.5 - this.nearKm.x, e.tile.y + 0.5 - this.nearKm.y); if (d < bd) { bd = d; best = e; } } return best; };
-    if (!next()) return; this.warmOn = true;
-    const go = (dl) => {
-      const t0 = performance.now(), ms = Math.max(1, Math.min(12, dl.timeRemaining() - 1)); let e;
-      while ((e = next()) && performance.now() - t0 < ms) this.build(this.grid(e), ms - (performance.now() - t0));
-      if (e) requestIdleCallback(go, { timeout: 1000 }); else this.warmOn = false;
-    };
-    requestIdleCallback(go, { timeout: 1000 });
+  // the walls of the story's places that stand on it now: marked when a place is set up, taken out again when it goes.
+  // Only the cells round the place are touched (well under a millisecond)
+  dress(g, e) {
+    const S = e.place && e.place.dressSolids, sig = lastOf(S); if (sig === g.sig) return; const t0 = performance.now(), N = TILE_CELLS; g.sig = sig;
+    if (g.dress) { for (const k of g.dress.own) g.blk[k] = 0; for (const k of g.dress.over) g.over.delete(k); } const D = g.dress = { own: [], over: [] };
+    const door = (x, y) => ((e.place.doors || []).some((d) => Math.hypot(x - d.x, y - d.y) < DOOR_IN + 1));
+    const mark = (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); if (i >= 0 && j >= 0 && i < N && j < N) { const k = j * N + i; if (!g.blk[k] && !door(x, y)) { g.blk[k] = 1; D.own.push(k); } } else { const k = cellKey(e.tile.x * N + i, e.tile.y * N + j); if (!g.over.has(k)) { g.over.add(k); D.over.push(k); } } };
+    if (S && S.length) for (const s of bars(S)) { mark(s.x, s.y); if (s.r > CELL * 0.4) for (let y = s.y - s.r; y <= s.y + s.r; y += CELL * 0.5) for (let x = s.x - s.r; x <= s.x + s.r; x += CELL * 0.5) if ((x - s.x) ** 2 + (y - s.y) ** 2 <= s.r * s.r) mark(x, y); }
+    this.stats.dressed = (this.stats.dressed || 0) + 1; this.stats.dressMs = Math.max(this.stats.dressMs || 0, performance.now() - t0);
   }
-  // one tile's grid, for ms at most
-  build(g, ms) { const t0 = performance.now(); while (!g.done && performance.now() - t0 < ms) if (g.job.next().done) { g.done = true; g.job = null; this.stats.built++; } this.stats.buildMs += performance.now() - t0; }
+  // the grids that are made, brought up to date with the story's places (asked before a cell is looked at outside a plan)
+  fresh() { for (const [id, g] of this.grids) if (g.done && this.world.tiles.get(id) === g.entry) this.dress(g, g.entry); }
+  // one slice of a tile's grid; is there more to do?
+  make(g, e) {
+    if (g.done) return false; const tb = performance.now(), r = g.job.next(); this.stats.buildMs += performance.now() - tb;
+    if (r.done) { g.done = true; g.job = null; this.stats.built++; this.dress(g, e); } return !g.done;
+  }
   // tiles no longer loaded let their grids go
   prune() { for (const [id, g] of this.grids) if (this.world.tiles.get(id) !== g.entry) this.grids.delete(id); }
   // is the cell (global, CELL metres from the world's 0,0 km) blocked?  Ground not built: open.
@@ -218,7 +240,7 @@ export class Nav {
     for (let gy = Math.floor(y0 / TILE_CELLS); gy <= Math.floor((y0 + H) / TILE_CELLS); gy++) for (let gx = Math.floor(x0 / TILE_CELLS); gx <= Math.floor((x0 + W) / TILE_CELLS); gx++) {
       const e = this.world.tiles.get(tileId(gx, gy)); if (!e) continue;
       const g = this.grid(e);
-      while (!g.done) { const tb = performance.now(), r = g.job.next(); this.stats.buildMs += performance.now() - tb; if (r.done) { g.done = true; g.job = null; this.stats.built++; } else { pause(); yield; resume(); } }      // (somebody else's plan may finish it between two slices)
+      while (this.make(g, e)) { this.making = e.tile.id; pause(); yield; resume(); } this.making = null;      // (somebody else's plan may finish it between two slices)
     }
     // the window's own copy of the blocked cells
     const n = W * H;

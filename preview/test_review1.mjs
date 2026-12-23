@@ -145,11 +145,20 @@ const runInfo = (P) => P.E(() => { const g = window.__preview.game._game, a = g.
 
 // ---------------------------------------------------------------- clock
 async function partClock() {
-  const P = await openPhone('clock', '?title=0&events=0');
+  const P = await openPhone('clock', '?title=0&events=0' + (process.env.REVIEW_SLOWCLEAR ? '&slowclear=' + process.env.REVIEW_SLOWCLEAR : ''));
   await P.page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
   report.times.opening_plan = await P.E(() => window.__preview.ui.openingPlan());
   await P.E(recorder); const SHOTS = (process.env.REVIEW_SHOTS || '').split(',').filter(Boolean).map((x) => [x.split(':')[0], parseFloat(x.split(':')[1] || 1), /h$/.test(x)]);
   if (SHOTS.length) await P.E((x) => { window.__rev.shots = x; }, SHOTS);
+  // REVIEW_TRACE=<stage,stage>: a line for every second of the game in these stages: where he is, his turn, gait and speed, what
+  // he runs into, what the robot is about; and in any case, where a mission stops, what stands round him, and a picture
+  if (process.env.REVIEW_TRACE) await P.E((want) => { const g = window.__preview.game._game, st = want.split(','), T = window.__trace = []; let last = -9, knock = {};
+    g.bus.on('MountBump', (e) => { knock[e.what] = (knock[e.what] || 0) + 1; });
+    setInterval(() => { const c = g.runner.ctx, ap = g.autopilot; if (!c || !ap || !st.includes(c.stageId) || Math.abs(ap.simT - last) < 1 || T.length > 900) return; last = ap.simT; const s = g.state, m = g.c.heroControls.mount, k = g.f0ToKm(g.heroF0()), x = m.driving ? m.chariot : m.riding ? m.horse : null, F = ap.feet, w = F && F.way;
+      T.push([last.toFixed(0), k.x.toFixed(4) + ',' + k.y.toFixed(4), x ? `${m.driving ? 'car' : 'horse'} turn ${x.yaw.toFixed(2)} gait ${m.gait} ${m.back > 0 ? 'back ' : ''}${x.speed.toFixed(1)} m/s` : `foot turn ${s.yaw.toFixed(2)} ${(s.speed || 0).toFixed(1)} m/s`, s.blocked ? 'at: ' + s.blocked : '', JSON.stringify(knock), w && w.pts ? 'way ' + w.pts.length + ' to ' + (() => { const q = g.f0ToKm(w.to); return q.x.toFixed(4) + ',' + q.y.toFixed(4); })() : w && w.why ? 'NO WAY: ' + w.why : '', (() => { const e = g.world.tileAt(k.x, k.y); return e && !e.cleared ? 'houses still being cleared' : ''; })(), (() => { let b = null; for (const q of (g.solid && g.solid.bodies) || []) { if (!q.pos || (x && q.ref === x) || q.state === 'hero' || q.ridden) continue; const d = Math.hypot(q.pos.x - s.pos.x, q.pos.z - s.pos.z); if (d > 0.4 && (!b || d < b.d)) b = { d, q }; } if (!b || b.d > 15) return ''; const f = x ? x.yaw : s.yaw, dx = b.q.pos.x - s.pos.x, dz = b.q.pos.z - s.pos.z; return `near: ${b.q.kind || b.q.state} ${b.q.id} ahead ${(dx * Math.sin(f) + dz * Math.cos(f)).toFixed(1)} side ${(dx * Math.cos(f) - dz * Math.sin(f)).toFixed(1)}`; })(),
+        x && (x.swerve || m.tight > 0 || m.heldT > 0) ? `slow:${x.swerve ? ' goes round something' : ''}${m.tight > 0 ? ' tight' : ''}${m.heldT > 0 ? ' held' : ''}` : '', F && F.out ? 'turning off' : '',
+        (() => { const R = window.__preview.radar && window.__preview.radar.state(), r = R && R.route; if (!r) return 'line: none'; let n = 0; for (let i = 1; i < r.length; i++) n += window.__preview.radar.segmentHits(r[i - 1], r[i]) ? 1 : 0; return `line: ${r.length - 1} parts${R.routeOk ? '' : ' (straight)'}${n ? ' THROUGH ' + n + ' WALLS' : ''}`; })(),
+        [...g.world.tiles.values()].some((e) => e.collider && k.x >= e.tile.x && k.x < e.tile.x + 1 && k.y >= e.tile.y && k.y < e.tile.y + 1) ? '' : 'no walls in yet', g.sys.dark ? 'DARK' : '', g.clearingNear(g.heroF0(), 25) ? 'clearing' : '', ap.why].join(' ')); knock = {}; }, 8); }, process.env.REVIEW_TRACE);
   const list = await missionList(P); step('missions: ' + list.map((m) => m.id).join(', '));
   let prev = null;
   for (const m of list) {
@@ -169,6 +178,10 @@ async function partClock() {
     let a; for (;;) { await sleep(SHOTS.length ? 300 : 1500); a = await runInfo(P);
       if (a.shot === 'rev') { await P.frames(3); await P.shot(`${m.id.slice(0, 14)}_${a.ask.name}`, `${a.ask.s}, game time ${a.ask.t} s`); await P.E(() => { const x = window.__preview.game._game.autopilot; x.shot = null; x.paused = false; }); continue; }
       if (['passed', 'failed', 'softlock'].includes(a.status) || Date.now() - t0 > 1500000 || LEFT() < 60000) break; }
+    if (a.status === 'softlock') { console.log('  stopped: ' + JSON.stringify(await P.E(() => { const g = window.__preview.game._game, h = g.heroF0(), k = (p) => { const q = g.f0ToKm(p); return [+q.x.toFixed(4), +q.y.toFixed(4)]; }, d = (p) => Math.round(Math.hypot(p.x - h.x, p.z - h.z) * 10) / 10, near = (l, n) => l.filter((x) => x.pos && !x.gone && d(x.pos) < 12).map((x) => [n(x), d(x.pos), ...k(x.pos)]), o = g.sceneOf(h.clone()), walls = [];
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, v = g.state.pos.clone().set(Math.sin(a), 0, Math.cos(a)); let r = 0; for (let m = 1; m <= 12 && !r; m++) if (g.c.wallAhead(g.state.pos, v, m)) r = m; walls.push(r || '-'); }
+      return { at: k(h), y: +h.y.toFixed(2), turn: +g.state.yaw.toFixed(2), blocked: g.state.blocked, wall_m_in_16_directions: walls.join(' '), people: near([...g.npcs.values()], (x) => x.localId || x.id), things: near([...g.props.values()], (x) => x.localId || x.model), feet: g.autopilot.feet.held && g.autopilot.feet.held(), jumps: g.autopilot.feet.report && g.autopilot.feet.report(), settled: g.settled.counts, dark: g.sys.darkFor }; }).catch((e) => String(e)))); await P.shot(`${m.id.slice(0, 24)}_stopped`, String(a.why)); }
+    if (process.env.REVIEW_TRACE) { const T = await P.E(() => window.__trace.splice(0)); if (T.length) console.log(`  trace of ${m.id} (second, km, what he has under him, knocks since the last line, why)\n    ` + T.join('\n    ')); }
     const out = await P.E((x) => { const R = window.__rev; return { T: R.T, log: R.log.slice(x), spans: R.spans, quiet: R.quiet.filter((q) => q.m), jumps: R.jumps.splice(0), stageAt: window.__preview.game._game.autopilot.stageAt }; }, logFrom);
     const spans = Object.fromEntries(Object.entries(out.spans).filter(([k]) => k.startsWith(m.id + '|')).map(([k, v]) => [k.split('|')[1], { metres: Math.round(v.metres), by: Object.fromEntries(Object.entries(v.by).map(([q, s]) => [q, Math.round(s * 10) / 10])) }]));
     const total = {}; let metres = 0; for (const s of Object.values(spans)) { metres += s.metres; for (const [k, v] of Object.entries(s.by)) total[k] = Math.round((total[k] || 0) + v); }

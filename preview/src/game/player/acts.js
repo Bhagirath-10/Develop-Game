@@ -71,12 +71,13 @@ export class Acts {
     const h = this.h, s = this.state; const now = performance.now();
     if (now - this.spotT < 500 && this.spotAt && this.spotAt.distanceTo(s.pos) < 3) return;
     this.spotT = now; this.spotAt = (this.spotAt || V()).copy(s.pos);
-    this.spots.length = 0;
+    this.spots.length = 0; const props = h.world.props;
     for (const e of h.world.tiles.values()) {
       const ox = e.group.position.x, oy = e.group.position.y, oz = e.group.position.z;
       if (Math.abs(ox + 500 - s.pos.x) > 520 || Math.abs(oz - 500 - s.pos.z) > 520) continue;
       for (const list of [e.place.life, e.place.dressSpots]) for (const t of list || []) {
         if (!SPOT_IDS.has(t.id) || (t.type && t.type !== 'prop')) continue;
+        if (list === e.place.life && !(props && props.ready && props.models.has(t.id))) continue;      // (its model is still to come: he sat on air where the cot would be)
         const x = ox + t.pos[0], z = oz - t.pos[1];
         if ((x - s.pos.x) ** 2 + (z - s.pos.z) ** 2 > 14 * 14) continue;
         this.spots.push({ id: t.id, p: V(x, oy + (t.z ?? 0), z), rot: t.rot || 0 });

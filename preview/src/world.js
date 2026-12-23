@@ -17,6 +17,7 @@ import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
 import { roadEdge } from './render/roadedge.js';
 import { softShore } from './render/waterside.js';
+import { sameBed } from './land/edge_colour.js';
 import { townTree, treeBatch, withRoots } from './render/crowns.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
@@ -346,6 +347,7 @@ export async function loadTile(tile, base, opts) {
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
       if (i > 0) { m.renderOrder = i; m.material.depthWrite = false; }
     });
+    sameBed(layers);
     const bvh = buildBvh(terrain.geometry);
     terrain.name = 'ground'; terrain.userData.isGround = true;
     ter.scene.name = 'ground_layers';

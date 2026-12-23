@@ -334,6 +334,10 @@
       "id": "water",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "yudhishthira" },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_dvaipayana_lake" },
+        { "do": "despawn", "id": "bhima" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_dvaipayana_lake" },
         {
           "do": "set_time",
           "hour": 15
@@ -376,7 +380,8 @@
           "npc": "npc_duryodhana",
           "model": "warrior_prince_wounded",
           "location": "loc_dvaipayana_lake"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }
       ],
       "objectives": [
         {
@@ -436,7 +441,13 @@
           "npc": "npc_s_padati",
           "model": "soldiers_watching_ring",
           "location": "loc_samantapanchaka"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_samantapanchaka" }
       ],
       "objectives": [
         {

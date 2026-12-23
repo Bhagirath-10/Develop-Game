@@ -430,7 +430,9 @@
           "npc": "npc_dhrishtadyumna",
           "model": "warrior_prince",
           "location": "loc_field_middle"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "patti", "task": "follow_player" }
       ],
       "objectives": [
         {

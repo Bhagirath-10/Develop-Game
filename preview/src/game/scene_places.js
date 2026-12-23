@@ -407,6 +407,16 @@ export class ScenePlaces {
       if (L) { L.group.visible = !(RQ.phone && (L.tile || S.town)) || d < 60 + L.r || !!g.camOverride; this.life(L, S, d, hour); }          // (in a town nobody sees further than the next street)
     }
   }
+  // the places within `m` of a point are set up now, before a way there is made and he is put on it (a cut road: he
+  // stood behind the wall of a yard that was not there yet)
+  ensure(km, m = 60) {
+    const g = this.g; if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
+    for (const l of this.list) {
+      const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at || Math.hypot(at.x - km.x, at.y - km.y) * 1000 > m) continue;
+      const L = this.live.get(l.id); if (L) { if (L.tile === g.world.tileAt(at.x, at.y)) continue; this.drop(l.id); }
+      const state = S.state ? S.state(g) : 'on'; if (state && !(g.sys.builtTile(at) && !g.world.tileAt(at.x, at.y))) this.build(l, S, at, state);
+    }
+  }
   // is the land's square under a place drawn in its fine form (its heights differ from the coarse one by up to a metre: the place is built again)
   fine(at) { const T = this.g.world.land && this.g.world.land.terrain, c = T && !this.g.world.tileAt(at.x, at.y) && T.chunks.get(Math.floor(at.x) + ',' + Math.floor(at.y)); return !!(c && c.data && c.segs === 64); }
   build(l, S, at, state) {
@@ -420,7 +430,7 @@ export class ScenePlaces {
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;
-    for (const [x, z, r] of T.solids) { const [a, b] = at2(x, z), s = e ? { x: ex + a, y: ey - b, r } : { x: o.x + a, z: o.z + b, r }; if (D) D.push(s); L.solids.push(s); }
+    for (const [x, z, r] of T.solids) { const [a, b] = at2(x, z), s = e ? { x: ex + a, y: ey - b, r } : { x: o.x + a, z: o.z + b, r }; if (S.plan) s.room = true; if (D) D.push(s); L.solids.push(s); }
     this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = null;
   }
   // those who watch: only while the place is open and he is near

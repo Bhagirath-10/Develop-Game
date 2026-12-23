@@ -2,6 +2,7 @@
 // bird, people, or stick in the ground and walls.  Small fixed sub-steps, so a slow computer (1 frame a second
 // with software WebGL) gets the same flight as a fast one.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { photoTexture } from '../materials.js';
 
 export const G = 9.81;
@@ -39,20 +40,21 @@ export function arrowMesh(len = 0.78) {
 
 // Round straw butt on a wooden stand, its face toward +z, centre 1.25 m up.
 export function strawTarget() {
-  const g = new THREE.Group();
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6e4a2a, roughness: 0.9 });
-  for (const [x, rz] of [[-0.45, -0.18], [0.45, 0.18]]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.9, 6), wood); leg.position.set(x, 0.9, -0.15); leg.rotation.z = rz; g.add(leg);
-  }
-  const back = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.7, 6), wood); back.position.set(0, 0.8, -0.55); back.rotation.x = -0.35; g.add(back);
-  const straw = new THREE.MeshStandardMaterial({ color: 0xcaa95a, roughness: 1, map: photoTexture('straw') });
-  const butt = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.32, 24).rotateX(Math.PI / 2), straw); butt.position.y = 1.25; g.add(butt);
+  const g = new THREE.Group(), parts = [];
+  // (one mesh with its colours in the points: legs, straw and rings were eight draws a butt, 24 on the main street for the
+  // three butts of the School of Arms, 420 m away)
+  const add = (geo, colour, m = new THREE.Matrix4()) => {
+    const c = new THREE.Color(colour), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3);
+    geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(geo.applyMatrix4(m));
+  };
+  const at = (x, y, z, rx = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, 0, rz)).setPosition(x, y, z);
+  for (const [x, rz] of [[-0.45, -0.18], [0.45, 0.18]]) add(new THREE.CylinderGeometry(0.04, 0.05, 1.9, 6), 0x6e4a2a, at(x, 0.9, -0.15, 0, rz));
+  add(new THREE.CylinderGeometry(0.04, 0.05, 1.7, 6), 0x6e4a2a, at(0, 0.8, -0.55, -0.35));
+  add(new THREE.CylinderGeometry(0.62, 0.62, 0.32, 24).rotateX(Math.PI / 2), 0xcaa95a, at(0, 1.25, 0));
   // painted rings (ochre, lime, red earth, black centre), dulled by sun and dust; the straw shows through the paint
-  [[0.5, 0x8c5c34], [0.34, 0xc9bd9c], [0.2, 0x6a2616], [0.08, 0x1d1712]].forEach(([r, c], i) => {
-    const ring = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshStandardMaterial({ color: c, roughness: 1, map: photoTexture('straw') }));
-    ring.position.set(0, 1.25, 0.162 + i * 0.001); g.add(ring);
-  });
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  [[0.5, 0x8c5c34], [0.34, 0xc9bd9c], [0.2, 0x6a2616], [0.08, 0x1d1712]].forEach(([r, c], i) => add(new THREE.CircleGeometry(r, 24), c, at(0, 1.25, 0.162 + i * 0.001)));
+  const m = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: photoTexture('straw') }));
+  m.name = 'straw_butt'; m.castShadow = true; m.receiveShadow = true; g.add(m);
   g.userData.centre = new THREE.Vector3(0, 1.25, 0); g.userData.radius = 0.62;
   return g;
 }

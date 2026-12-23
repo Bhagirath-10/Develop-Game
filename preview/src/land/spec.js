@@ -14,6 +14,10 @@ import { hash2, clamp, vnoise } from './noise.js';
 export const DOMAIN = { x0: -24, y0: -20, x1: 40, y1: 44 };       // the drawn land (km)
 export const HEART = { x0: 0, y0: 0, x1: 16, y1: 16 };            // the heartland of regions.json
 export const WATER_Y = 0.65;                                       // the rivers' surface (tile_build.py, main.js)
+// The bed of deep water, the same colour on the land and on the built tiles: a tenth of it shows through the water, and
+// two beds of other colours beside each other were a straight line across the river at a tile's edge.
+export const BED = [0.11, 0.095, 0.06];
+export const bedAt = (h) => { const t = Math.min(1, Math.max(0, (WATER_Y - 0.5 - h) / 1.3)); return t * t * (3 - 2 * t); };   // 0 at half a metre of water, 1 at 1.8 m
 const FAR_REGIONS = new Set(['magadha', 'anarta', 'gandhara']);
 
 // the rivers past the heartland's edge: upstream (before the first point) and downstream (after the last), [x, y, width m]
