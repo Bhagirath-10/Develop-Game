@@ -3,6 +3,7 @@
 // so a tap shorter than a frame (a quick key press, a test's keyboard.press) is never lost.  hero.js turns the buttons
 // into actions by context (doc 11 C12: the same key does different things on foot, with a weapon, on a horse).
 import { notePad } from '../../ui/padmode.js';
+import { activePad, deadZone } from '../../ui/padpick.js';
 export const HOLD_S = 0.32;            // longer than this is a hold (weapon wheel, satchel, call the chariot, heavy strike)
 
 export class Input {
@@ -62,15 +63,14 @@ export class Input {
   mouseMove(e) { if (this.down('m:0')) { this.mouse.drag += Math.hypot(e.clientX - this.mouse.x, e.clientY - this.mouse.y); this.mouse.x = e.clientX; this.mouse.y = e.clientY; } }
   mouseUp(e) { this.release('m:' + e.button); }
   pollPad() {
-    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-    const p = pads[0]; if (!p) { if (this.pad.on) { for (let i = 0; i < 17; i++) this.release('p:' + i); this.pad.on = false; } return; }
+    const p = activePad(); if (!p) { this.pad.axes = [0, 0, 0, 0]; if (this.pad.on) { for (let i = 0; i < 17; i++) this.release('p:' + i); this.pad.on = false; } return; }
     const prev = this.pad.prev;
     for (let i = 0; i < p.buttons.length; i++) {
       const b = p.buttons[i]; const d = !!(b && (b.pressed || b.value > 0.5));
       if (d && !prev[i]) this.press('p:' + i); else if (!d && prev[i]) this.release('p:' + i);
       prev[i] = d;
     }
-    this.pad.axes = p.axes.slice(0, 4).map((v) => (Math.abs(v) < 0.2 ? 0 : v));
+    this.pad.axes = p.axes.slice(0, 4).map(deadZone);
     if (p.buttons.some((b) => b && b.pressed) || this.pad.axes.some((a) => Math.abs(a) > 0.5)) { this.pad.on = true; this.device = 'pad'; notePad(); }
   }
 }
