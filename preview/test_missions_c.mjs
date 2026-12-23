@@ -12,7 +12,7 @@
 //   touchplay (MC_ONLY=touchplay, not in the default run) two battles fought by touch on a phone at Normal, from their
 //            fight stage to its end: the stick walks at the nearest foe, Strike when he is in reach; it reports whether
 //            the goal and the foe were plain within 5 s, the first blow, the hero's lowest blood, and the end
-//   sheet    (MC_ONLY=sheet, not in the default run; MC_SHARD=k/n) every battle of ch13-18 on a phone: each fight stage
+//   sheet    (MC_ONLY=sheet; a stage that ended in the 5 s, the armies going home, is not a fight, not in the default run; MC_SHARD=k/n) every battle of ch13-18 on a phone: each fight stage
 //            from its place, 5 s into the fight: men of the ranks in the picture, nothing of the army within 3 m of the
 //            hero or between the camera and him; a picture of each mission's first fight (sheet_<mission>_<stage>.jpg)
 //   CI=1 node test_missions_c.mjs           (after: npm run build; MC_ONLY=data|desktop|phone for one part)
@@ -347,7 +347,7 @@ try {
           const lb = await o.labels();
           const row = { m: mi.id, s: f.stage, state: a.state, card, lap: lb.lap.length, file: lb.file.length, men: sn ? sn.men : null, nearest: sn ? sn.nearest : null, near: a.men ? a.men.now : null, close: sn ? sn.close.length : null, between: sn ? sn.between.length : null };
           rows.push(row);
-          if (sn) check(`sheet: ${mi.id} ${f.stage}: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file`, (a.state === 'none' || (sn.men >= 12 && !sn.close.length && !sn.between.length)) && !card && !lb.lap.length && !lb.file.length, row);
+          if (sn) check(`sheet: ${mi.id} ${f.stage}: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file`, (!FIGHT.has(a.state) || (sn.men >= 12 && !sn.close.length && !sn.between.length)) && !card && !lb.lap.length && !lb.file.length, row);
           if (first || process.env.MC_ALL_PICS) await page.screenshot({ path: path.join(OUT, `sheet_${mi.id}_${f.stage}.jpg`), type: 'jpeg', quality: 70 });
           first = false;
         }
