@@ -154,8 +154,11 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000, box = null) {
     if (o.h > 3600) p = 0;                                 // above the tree line
     if (p < 0.004 || hash2(ix, iy, 93) > p) continue;
     const r = hash2(ix, iy, 94);
-    let kind;
-    if (edgeTree) kind = r < 0.45 ? 2 : r < 0.7 ? 0 : r < 0.85 ? 1 : 4;
+    let kind; const dry = o.dune > 0.25 || o.gully > 0.4 || (o.rock > 0.35 && o.forest < 0.3);
+    // (thorn trees where the land is dry; fan palms by the water and the villages)
+    if (dry && o.h < 500) kind = r < 0.62 ? 8 : r < 0.72 ? 0 : 4;
+    else if (o.forest < 0.4 && r > 0.72 && r < 0.9 && !edgeTree && ((o.town > 0.04 && o.town < 0.35) || o.h < WATER_Y + 3)) kind = 7;
+    else if (edgeTree) kind = r < 0.45 ? 2 : r < 0.7 ? 0 : r < 0.85 ? 1 : 4;
     else if (o.h > 500) kind = r < 0.8 ? 5 : 6;
     else if (o.forest > 0.85 && o.h < 200) kind = r < 0.45 ? 6 : r < 0.68 ? 2 : r < 0.8 ? 0 : 4;
     else if (deep > 0.3) kind = r < 0.4 ? 6 : r < 0.65 ? 2 : r < 0.8 ? 3 : r < 0.85 ? 1 : 4;          // (tall trunks, crowns high: one sees under them)
