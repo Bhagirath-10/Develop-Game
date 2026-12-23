@@ -215,12 +215,15 @@ async function run(name, opts) {
   if (touch) await tapBtn('attack', 6); else { await page.mouse.down(); await frames(4); await sleep(700); await frames(1); await page.mouse.up(); }
   s = await until('heavy strike', (x) => x.attack === 'chop' || x.melee.filter((m) => m.startsWith('hit ')).length >= 2, 30000);
   check('heavy strike (hold)', s.attack === 'chop' || s.melee.filter((m) => m.startsWith('hit ')).length >= 2, s.melee);
-  // block: held while the foe strikes (every 1.8 s within 1.9 m)
-  await E(() => { window.__preview.hero._h.melee.log.length = 0; });
+  // block: held while the foe strikes.  (Blows are stronger since the fights of tactics.js: by now the foe may be badly
+  // hurt and falling back ("Fall back!"), and the hero low; both get their health back, so the foe comes on again)
+  // (a heavy blow still held back by a slow runner lands first: wait for it, then start the clean log)
+  for (let i = 0; i < 20 && (await S()).attack; i++) await frames(1);
+  await E(() => { const h = window.__preview.hero._h, g = h.game; g.sys.heroHp = 100; for (const n of g.npcs.values()) if (n.localId === 'test_bandit' && !n.down) { n.hp = n.maxHp || 90; if (n.tac) { n.tac.fallBack = false; n.tac.retreated = true; n.tac.cd = 0; if (['retreat', 'stagger', 'waver'].includes(n.tac.state)) n.tac.state = 'circle'; } } h.melee.log.length = 0; });
   if (touch) { const p = await btn('second'); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }); }
   else await page.mouse.down({ button: 'right' });
   s = await until('a blow blocked or parried', (x) => x.melee.some((m) => m === 'blocked' || m === 'parry'), 60000);
-  check('block (and parry): the foe\'s blow is taken on the guard', s.blocking && s.melee.some((m) => m === 'blocked' || m === 'parry'), { blocking: s.blocking, log: s.melee });
+  check('block (and parry): the foe\'s blow is taken on the guard', s.blocking && s.melee.some((m) => m === 'blocked' || m === 'parry'), { blocking: s.blocking, log: s.melee, hp: s.hp, foe: await E(() => { const t = window.__preview.hero.tactics(); return { foes: t.foes.map((f) => [f.id, f.state, f.hp, f.d, f.token]), log: t.log.slice(-8) }; }) });
   if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await page.mouse.up({ button: 'right' });
   // dodge: Space / a swipe on the right side
   const bd = (await S()).bala;

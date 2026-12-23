@@ -48,11 +48,11 @@ export const KINDS = {
 // ---- the difficulty (Settings > Difficulty: katha / yoddha / maharathi)
 export const DIFF = {
   easy: { attackers: 1, archers: 1, riders: 1, maxEngaged: 3, windup: 1.0, heavyWindup: 1.4, aim: 1.6, open: 1.4, gap: [2.2, 3.4], dmg: 0.6, hp: 0.85, react: 0.42, block: 0.5, dodge: 0.5,
-    sight: 18, sneakSight: 6, help: 12, callT: 1.4, learn: 2, flank: 0, frontOnly: true, combo: 0, lead: 0, charge: 6.5, flee: 1.2, waver: 4, pile: false, retreatT: 4 },
+    sight: 18, sneakSight: 6, stall: 6, help: 12, callT: 1.4, learn: 2, flank: 0, frontOnly: true, combo: 0, lead: 0, charge: 6.5, flee: 1.2, waver: 4, pile: false, retreatT: 4 },
   normal: { attackers: 2, archers: 2, riders: 1, maxEngaged: 5, windup: 0.72, heavyWindup: 1.05, aim: 1.15, open: 1.0, gap: [1.3, 2.4], dmg: 1.0, hp: 1.0, react: 0.24, block: 1.0, dodge: 1.0,
-    sight: 28, sneakSight: 9, help: 22, callT: 1.0, learn: 1, flank: 0.5, frontOnly: false, combo: 1, lead: 0.4, charge: 8, flee: 1, waver: 3, pile: true, retreatT: 3 },
+    sight: 28, sneakSight: 9, stall: 4, help: 22, callT: 1.0, learn: 1, flank: 0.5, frontOnly: false, combo: 1, lead: 0.4, charge: 8, flee: 1, waver: 3, pile: true, retreatT: 3 },
   hard: { attackers: 3, archers: 3, riders: 2, maxEngaged: 8, windup: 0.5, heavyWindup: 0.82, aim: 0.8, open: 0.7, gap: [0.7, 1.4], dmg: 1.45, hp: 1.15, react: 0.12, block: 1.4, dodge: 1.4,
-    sight: 40, sneakSight: 12, help: 36, callT: 0.7, learn: 0, flank: 1, frontOnly: false, combo: 1, lead: 0.85, charge: 9.5, flee: 0.6, waver: 1.8, pile: true, retreatT: 2 },
+    sight: 40, sneakSight: 12, stall: 2.5, help: 36, callT: 0.7, learn: 0, flank: 1, frontOnly: false, combo: 1, lead: 0.85, charge: 9.5, flee: 0.6, waver: 1.8, pile: true, retreatT: 2 },
 };
 const FROM_SETTING = { katha: 'easy', yoddha: 'normal', maharathi: 'hard', easy: 'easy', normal: 'normal', hard: 'hard' };
 export function difficulty() {
@@ -409,7 +409,7 @@ export class Tactics {
     if (n.blocked > 0.6) T.side = -(T.side || 1);
   }
   windup(n, maybeHeavy = true) {
-    const T = n.tac, K = T.K, D = this.D;
+    const T = n.tac, K = T.K, D = this.D; this.lastBlowT = now();
     T.state = 'windup'; T.heavy = maybeHeavy && K.heavy > 0 && Math.random() < K.pHeavy;
     T.combo = T.heavy ? 1 : Math.round(rnd(K.combo[0], K.combo[1] + (D.combo ? 0.49 : -0.49)));
     T.combo = Math.max(1, T.combo);
@@ -652,6 +652,15 @@ export class Tactics {
         if (score(n) < -1e8) continue;
         n.tac.token = true; n.tac.tokenKind = 'melee'; n.tac.waitT = 0; n.tac.state = 'approach'; n.tac.t = 0;
       }
+    }
+    // ---- a fight never stands still: no blow for a while (the hero holding his guard, the men falling back or
+    // circling), the nearest man who can fight takes the next turn at once (Easy 6 s, Normal 4 s, Hard 2.5 s)
+    if (!this.lastBlowT) this.lastBlowT = now();
+    const close = melee.concat(foes.filter((n) => n.tac.state === 'retreat' && n.tac.kind !== 'archer')).filter((n) => n.tac.engaged && n.tac.d < 10);
+    if (close.length && now() - this.lastBlowT > D.stall && !foes.some((n) => n.tac.token && n.tac.tokenKind === 'melee')) {
+      const n = close.sort((a, b) => a.tac.d - b.tac.d)[0];
+      n.tac.cd = 0; n.tac.waitT = 99; if (n.tac.state === 'retreat' || n.tac.state === 'reserve' || n.tac.state === 'guard') n.tac.state = 'circle';
+      this.lastBlowT = now(); this.log.push('no_stall ' + n.id);
     }
     // ---- the strikers' own spots at blow range: spread round him at least 70 degrees apart (never stacked on one side)
     const strikers = foes.filter((n) => n.tac.token && n.tac.tokenKind === 'melee' && !n.tac.mounted && ['approach', 'windup', 'strike', 'recover'].includes(n.tac.state));
