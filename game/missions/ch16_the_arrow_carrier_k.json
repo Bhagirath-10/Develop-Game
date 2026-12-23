@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "orders",
   "stages": [
     {
@@ -130,7 +132,10 @@
             "hi": "कर्ण की टुकड़ी के पीछे बाण-गाड़ियों तक जाओ।"
           },
           "location": "loc_field_arrow_carts_k",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "hear",
@@ -204,9 +209,12 @@
           "location": "loc_field_middle",
           "radius_m": 6,
           "params": {
+            "late_after_s": 120,
+            "late_flag": "ch16.ac_runs_late",
             "deliver_to": "bhanu",
             "moving_target": true,
-            "reload_at": "loc_field_arrow_carts_k"
+            "reload_at": "loc_field_arrow_carts_k",
+            "cut_to_m": 183
           }
         },
         {
@@ -220,6 +228,81 @@
           "target": "npc_s_archer",
           "count": 6,
           "optional": true
+        }
+      ],
+      "next": "cart_fire"
+    },
+    {
+      "id": "cart_fire",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_cart_raiders",
+          "npc": "npc_x_pandava_skirmisher",
+          "model": "soldier",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_cart_raiders",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cart_fire",
+          "seconds": 90
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cart_fire"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cart_fire_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.cart_fire_hold",
+            "en": "Fire arrows on the carts! Guard them.",
+            "hi": "गाड़ियों पर जलते बाण! उनकी रक्षा करो।"
+          },
+          "location": "loc_field_arrow_carts_k",
+          "radius_m": 30,
+          "params": {
+            "seconds": 45
+          }
+        },
+        {
+          "id": "cart_fire_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.cart_fire_foes",
+            "en": "Drive off the fire archers (4).",
+            "hi": "आग वाले धनुर्धरों को भगाओ (4)।"
+          },
+          "target": "obj_cart_raiders",
+          "count": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "cart_fire_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cart_fire"
+          },
+          "reason": {
+            "key": "m.ch16_the_arrow_carrier_k.f.cart_fire_broke",
+            "en": "The arrow carts burned.",
+            "hi": "बाणों की गाड़ियाँ जल गईं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cart_fire"
         }
       ],
       "next": "spare"
@@ -247,7 +330,10 @@
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_field_middle",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "see",
@@ -316,7 +402,10 @@
           },
           "target": "npc_karna",
           "location": "loc_karna_tent",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "say",
@@ -745,6 +834,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_cart_fire",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "text": {
+            "en": "Fire arrows! Save the carts!",
+            "hi": "जलते बाण! गाड़ियाँ बचाओ!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -752,19 +856,10 @@
       "id": "no_loss",
       "text": {
         "key": "m.ch16_the_arrow_carrier_k.medal.no_loss",
-        "en": "Lose no arrow bundle.",
-        "hi": "एक भी गट्ठर मत खोओ।"
+        "en": "Run the arrows in within two minutes.",
+        "hi": "दो मिनट में बाण पहुँचाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "bundles_lost",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch16.ac_runs_late", "equals": true}]}
     },
     {
       "id": "discreet",
@@ -798,6 +893,44 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "makara",
+      "size": 656100,
+      "morale": 64,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 6,
+      "banners": 14
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 874800,
+      "morale": 62,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 14
+    },
+    "stages": {
+      "orders": "form",
+      "carry": {
+        "state": "clash",
+        "volleys": "hero"
+      },
+      "cart_fire": {
+        "state": "hold",
+        "volleys": "hero"
+      },
+      "spare": "push",
+      "message": "withdraw",
+      "tent": "night"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 700,
@@ -879,5 +1012,16 @@
       "kind": "design",
       "note": "Bhadra, Kshema, the Sainik's patti, the arrow runs, the Madra guards at the door and Bhanu's cameo are our invention (Bhanu is the second hero, see doc 03 Part 2). Places: loc_field_arrow_carts_k = the Kaurava arrow carts just behind the Kaurava front, before settlement kaurava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_pandava_front = the Pandava front before pandava_camp; loc_karna_tent and loc_kaurava_council_tent = tents in kaurava_camp; loc_kaurava_camp = settlement kaurava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cart_fire_broke": {
+      "en": "Stay at the carts.",
+      "hi": "गाड़ियों के पास रहो।"
+    },
+    "struck_nakula": {
+      "en": "Karna spares him. So do you.",
+      "hi": "कर्ण उसे छोड़ते हैं। तुम भी छोड़ो।"
+    }
+  },
+  "est_minutes": 10
 }
