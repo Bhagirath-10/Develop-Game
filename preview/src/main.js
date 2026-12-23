@@ -681,11 +681,12 @@ function solidsNear(p) {
   return out;
 }
 // highest surface under a point that is not more than STEP_UP above the feet
+const _carpet = new THREE.Vector3();
 function floorAt(p, feetY) {
   const objs = solidsNear(p); if (!objs.length) return land ? world.heightAt(p, false) : null;     // off the tiles: the land (src/land)
   ray.set(new THREE.Vector3(p.x, feetY + STEP_UP, p.z), new THREE.Vector3(0, -1, 0)); ray.far = 200;
   const h = ray.intersectObjects(objs, false);
-  if (h.length) return h[0].point.y;
+  if (h.length) { const y = h[0].point.y; return game && game.places && game.root ? y + game.places.lift(_carpet.copy(p).sub(game.root.position), y) : y; }          // (a hall's carpet over the floor)
   return world.heightAt(p, false);          // below the ground (should not happen): back onto the ground
 }
 // is there a wall between the feet and the next step?

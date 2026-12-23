@@ -360,23 +360,24 @@ export const SETS_MID = {
   // walls and the ceiling, all bare; this puts in what makes it a court: rows of painted pillars, the blind king's seat on its steps under a
   // canopy, cloths on the wall, mats and cushions of the elders on both hands, lamps, attendants.  Told: the hall, the seat, the elders; the look is ours.
   court_hall: {
-    see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 },
+    see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 }, floor: { x: 0, z: -1, w: 43, d: 21, lift: 0.045 },
     make(T) {
       T.y = () => 0;                       // the floor of the hall is level (the ground under it is not)
       // (inside it is 43 m by 21 m: x -21.7 to 21.7, z -11.7 to 9.7; red lacquered pillars, painted cloths on all four walls)
       const H = 5.45, LAC = 0x9a3f28, cloth = (c, x, z, ry) => { T.hang(c, 2.7, 3.3, x, 4.5, z, ry, 3); T.hang(C.gold, 2.7, 0.24, x - Math.sin(ry) * Math.sign(x) * 0.02, 1.3, z - Math.cos(ry) * Math.sign(z) * 0.02, ry, 3); };
-      // (side by side, a finger over the floor one stands on: stacked at 9 to 12 cm, everybody's feet were in the carpet)
-      T.lay(C.red, 3.44, 17.6, 0, 0.8, 0, 0.013, 8); for (const k of [-1, 1]) { T.lay(C.gold, 0.16, 17.6, k * 1.8, 0.8, 0, 0.013, 8); T.lay(0xa86a48, 19.62, 21, k * 11.69, -1, 0, 0.013, 8); }
+      // (side by side, just over the trodden earth, which lies 3 cm over the stone; `floor` tells everybody to stand on them:
+      // stacked at 9 to 12 cm over the stone, all feet were in the carpet; dark dyes: the lamps make a wide floor glare)
+      T.lay(0x6a241b, 3.44, 17.6, 0, 0.8, 0, 0.045, 8); for (const k of [-1, 1]) { T.lay(C.gold, 0.16, 17.6, k * 1.8, 0.8, 0, 0.045, 8); T.lay(0x6b4a38, 19.62, 21, k * 11.69, -1, 0, 0.045, 8); }
       for (const z of [-8.6, -2.9, 2.8, 8.4]) for (const x of [-17.4, -12, -6.6, 6.6, 12, 17.4]) { T.pillar(x, z, H, 0.24); part(T.P, new THREE.CylinderGeometry(0.225, 0.262, 4, 10, 1, true), LAC, x, 2.72, z); }
       for (let i = 0; i < 11; i++) { const x = -19 + i * 3.8, c = i % 2 ? C.blue : C.red; if (Math.abs(x) > 3) cloth(c, x, -11.6, 0); cloth(c, x, 9.6, 0); } for (const k of [-1, 1]) for (let i = 0; i < 5; i++) cloth(i % 2 ? C.ochre : C.red, k * 21.6, -8.6 + i * 3.8, PI / 2);
       { const z = -10.4, y = 0; for (const [w, d, h] of [[7, 5.4, 0], [5.6, 4.2, 0.22], [4.2, 3, 0.44]]) T.box(h ? C.red : 'stone', w, 0.24, d, 0, y + h, z); T.box(C.gold, 2.4, 0.14, 1.3, 0, y + 1.12, z - 0.2); T.box(C.red, 2.2, 0.16, 1.1, 0, y + 1.25, z - 0.2); T.box(C.gold, 2.4, 1.5, 0.14, 0, y + 1.25, z - 0.85); T.box(C.red, 2, 1.2, 0.05, 0, y + 1.38, z - 0.76);
         for (const a of [-1, 1]) for (const b of [0, 1]) part(T.P, new THREE.CylinderGeometry(0.1, 0.15, 0.5, 7), C.gold, a * 1.05, y + 0.9, z + 0.35 - b * 1.1); for (const a of [-1, 1]) { part(T.P, new THREE.SphereGeometry(0.16, 8, 6), C.gold, a * 1.2, y + 2.85, z - 0.85); for (const b of [-1, 1]) T.stick(C.gold, [a * 1.95, y + 0.6, z + b * 1.35], [a * 1.95, y + 4.1, z + b * 1.35], 0.055, 0.05, 7); }
         T.box(C.red, 4.4, 0.12, 3.2, 0, y + 4.1, z); for (const b of [-1, 1]) T.hang(C.gold, 4.4, 0.42, 0, y + 4.12, z + b * 1.6, 0, 8); for (let r = -3.2; r <= 3.2; r += 1.1) T.solids.push([r, z + 1.6, 0.8], [r, z - 1.4, 0.8]); T.solids.push([-3, z, 0.8], [3, z, 0.8]); }
-      for (const k of [-1, 1]) { T.lay(C.blue, 2.4, 13, k * 8.5, -1.6, 0, 0.028, 8); T.lay(C.gold, 0.14, 13, k * 7.3, -1.6, 0, 0.034, 8); for (let i = 0; i < 5; i++) part(T.P, new THREE.CapsuleGeometry(0.19, 0.9, 3, 8), i % 2 ? C.ochre : C.red, k * 9.4, 0.2, -6.8 + i * 2.6, PI / 2, 0, 0); for (const z of [-5.6, 2.6, 7.6]) T.lamp(k * 5.6, z, 1.5, 'hand'); T.lamp(k * 4.4, -8.4, 1.8); }
+      for (const k of [-1, 1]) { T.lay(C.blue, 2.4, 13, k * 8.5, -1.6, 0, 0.054, 8); T.lay(C.gold, 0.14, 13, k * 7.3, -1.6, 0, 0.059, 8); for (let i = 0; i < 5; i++) part(T.P, new THREE.CapsuleGeometry(0.19, 0.9, 3, 8), i % 2 ? C.ochre : C.red, k * 9.4, 0.2, -6.8 + i * 2.6, PI / 2, 0, 0); for (const z of [-5.6, 2.6, 7.6]) T.lamp(k * 5.6, z, 1.5, 'hand'); T.lamp(k * 4.4, -8.4, 1.8); }
       T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold);
     },
     people(T) {
-      T.y = () => 0; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch(k * 8.6, -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');
+      T.y = () => 0.05; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch(k * 8.6, -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');
       for (const [x, z] of [[-3.4, -12.4], [3.4, -12.4], [-9.2, 9], [9.2, 9]]) T.watch(x, z, x < 0 ? x + 1 : x - 1, z + 6, 'attend');
       for (const [x, z, tx, tz, k] of [[-14.4, 1.6, -15.6, 0.4, 'talk'], [-15.8, 0.2, -14.6, 1.4, 'talk'], [14.8, -4.6, 15.8, -3.2, 'talk'], [16, -3, 15, -4.4, 'attend'], [-14.8, -9.6, 0, -4, 'attend'], [14.8, 7, 0, 0, 'attend']]) T.watch(x, z, tx, tz, k);
     }, open: (h) => h >= 6.5 && h < 21,
