@@ -195,7 +195,7 @@ export class Game {
         spawn: (req) => this.spawnNpc(req),
         setTask: (id, task, args) => { const n = this.npcs.get(id); if (n) { n.task = task; n.taskArgs = args; } },
         position: (id) => { const n = this.npcs.get(id); return n && !n.gone ? this.f0ToKm(n.pos) : null; },
-        isDead: (id) => !!(this.npcs.get(id) || {}).dead,
+        isDead: (id) => !!(this.npcs.get(id) || {}).dead, isDown: (id) => !!(this.npcs.get(id) || {}).down,
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
         exists: (id) => { const n = this.npcs.get(id); return !!n && !n.gone; },
         despawn: (id) => this.despawnNpc(id),
