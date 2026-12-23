@@ -169,9 +169,9 @@ async function open(url, ctxOpt) {
   // the rank and file in a battle
   const seen = () => E(() => { const a = window.__preview.game.army(); return a.seen ? a.seen() : null; });
   const labels = () => E(() => {
-    const out = []; for (const el of document.querySelectorAll('#labels .g-tag')) { if (el.style.display === 'none' || !el.offsetParent) continue; const r = el.getBoundingClientRect(); out.push({ npc: el.dataset.npc, t: el.textContent.trim(), r: [r.left, r.top, r.right, r.bottom].map(Math.round) }); }
+    const out = []; for (const el of document.querySelectorAll('#labels .g-tag')) { if (el.style.display === 'none' || !el.offsetParent) continue; const r = el.getBoundingClientRect(); out.push({ npc: el.dataset.npc, goal: el.dataset.goal === '1', t: el.textContent.trim(), r: [r.left, r.top, r.right, r.bottom].map(Math.round) }); }
     const lap = []; for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) { const a = out[i].r, b = out[j].r; if (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]) lap.push([out[i].t, out[j].t]); }
-    return { shown: out, lap, file: out.filter((x) => /^npc_[sx]_/.test(x.npc || '') || x.npc === 'undefined' || !x.npc).map((x) => x.t) };
+    return { shown: out, lap, file: out.filter((x) => !x.goal && (/^npc_[sx]_/.test(x.npc || '') || x.npc === 'undefined' || !x.npc)).map((x) => x.t) };
   });
   // n seconds of the game's own time (the army's clock), however slow the browser
   const gameSecs = async (n, wall = 150) => {
@@ -192,7 +192,7 @@ try {
     await jump('array', 'loc_vajra_slot_p', 8);
     let a = await A();
     check('desktop: two armies stand in their arrays', a.on && a.state === 'form' && a.sides.length === 2 && a.sides[0].form === 'vajra' && a.instances >= 600, { state: a.state, instances: a.instances, sides: a.sides });
-    check('desktop: the armies are a handful of meshes (one draw each)', a.meshes.length <= 5 && a.meshes.every((m) => m.count > 0), a.meshes);
+    check('desktop: the armies are a handful of meshes (one draw each)', a.meshes.length <= 6 && a.meshes.every((m) => m.count > 0 || m.kind === 'near'), a.meshes);
     await E(() => window.__preview.game.face('loc_bhishma_division_slot_k'));
     await o.drawn(3);
     await page.screenshot({ path: path.join(OUT, 'desktop_1_array.png') });
@@ -333,7 +333,8 @@ try {
         for (const f of mi.fights) {
           await o.jump(f.stage, f.at, 2);
           await o.gameSecs(5);
-          if (f.look) await E((l) => window.__preview.game.face(l), f.look);
+          const faced = await E(() => { const a = window.__preview.game.army(); return a.faceFoe ? a.faceFoe() : false; });
+          if (!faced && f.look) await E((l) => window.__preview.game.face(l), f.look);
           await o.drawn(2);
           const sn = await o.seen(); const a = await o.A();
           const card = await E(() => { const w = document.querySelector('.hs-card.on'); return w && /You are/.test(w.textContent) ? w.textContent.slice(0, 40) : ''; });

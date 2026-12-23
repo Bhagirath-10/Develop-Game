@@ -1527,6 +1527,7 @@ class Game {
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
       const file = battle && (!n.npcId || /^npc_[sx]_/.test(n.npcId) || !!n.group) && !goal.has(n.npcId) && !goal.has(n.localId) && !goal.has(n.group);
       const show = !file && n.loaded && !n.retired && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      el.dataset.goal = battle && (goal.has(n.npcId) || goal.has(n.localId) || goal.has(n.group)) ? '1' : '';
       rows.push({ n, el, p, dist, show });
     }
     // nearest first; a name that would lie on one already placed is left out (never two plates on each other)

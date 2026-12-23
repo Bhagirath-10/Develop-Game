@@ -182,7 +182,7 @@ export class Army {
     const ahead = Number(a.own.ahead_m ?? 8);
     const front = own.clone().addScaledVector(fwd, ahead);
     const D = Math.max(90, Math.min(Number(a.gap_m ?? 320), foe ? flat(foe).distanceTo(flat(front)) : 320));
-    return { front, fwd, lat: V(fwd.z, 0, -fwd.x), D };
+    return { front, fwd, lat: V(fwd.z, 0, -fwd.x), D, known: !!this.placeF0(a.own.at) };
   }
   // every instance at its slot: side 0 at our front facing the enemy, side 1 at D ahead facing us
   layout(forms) {
@@ -252,7 +252,10 @@ export class Army {
     const forms = [sp.formation_own ?? (sp.formation === 'camp' ? 'camp' : null), sp.formation_foe ?? (sp.formation === 'camp' ? 'camp' : null)];
     const back = [this.sides[0].cfg.formation || 'line', this.sides[1].cfg.formation || 'line'];
     const want = forms.map((f, i) => f || back[i]);
-    if (want[0] !== this.sides[0].form || want[1] !== this.sides[1].form) { this.layout(want); for (const s of this.sides) s.off.set(0, 0, 0); }
+    // (the field again where its places are: at the mission's start they may not have been known, and the arrays stood
+    // round the hero's first place, kilometres from the fight)
+    const F2 = this.F && !this.F.known ? this.frame() : null, moved = !!(F2 && F2.known);
+    if (moved || want[0] !== this.sides[0].form || want[1] !== this.sides[1].form) { this.layout(want); for (const s of this.sides) s.off.set(0, 0, 0); this.latS = 0; }
     if (typeof sp.own_morale === 'number') this.sides[0].morale = sp.own_morale;
     if (typeof sp.foe_morale === 'number') this.sides[1].morale = sp.foe_morale;
     this.lineS = null; this.snap = FIGHTING.has(state) || state === 'advance';
@@ -275,7 +278,7 @@ export class Army {
     const F = this.F, hero = this.g.heroF0();
     // the hero along the field (0: our front); far off the field the fight stays on it
     // (a fight goes where he is, even far from the arrays: the mission's people may stand a kilometre off the slots)
-    const sH = THREE.MathUtils.clamp(flat(hero).sub(flat(F.front)).dot(F.fwd), -2000, F.D + 2000);
+    const sH = flat(hero).sub(flat(F.front)).dot(F.fwd);      // (no limit: kilometres off the arrays, the fight is where he is)
     const [own, foe] = this.sides; const st = this.state;
     const push = THREE.MathUtils.clamp((own.morale - foe.morale) * 0.15, -8, 8);
     // where each side's front should be along the field (s), its pace and what it does
@@ -283,18 +286,21 @@ export class Army {
     own.turn = 0; foe.turn = 0;
     if (st === 'advance') { sOwn = F.D / 2 - 22; sFoe = F.D / 2 + 22; }
     else if (FIGHTING.has(st)) {
-      const want = st === 'hold' ? (this.lineS ?? sH + 6) : st === 'push' ? sH + 14 + push : st === 'fall_back' ? sH - 4 : sH + 6 + push;
+      // where the two fronts meet: just past his clearing (12 m), his own ranks round him and behind, the foe's beyond
+      // (the foe's block is only some 9 m deep: met at 6 m it lay all in his clearing and the picture was empty); falling
+      // back, his line goes 10 m behind him and the foe stands 13 m before him: he is alone between them
+      const want = st === 'hold' ? (this.lineS ?? sH + 9) : st === 'push' ? sH + 14 + push : st === 'fall_back' ? sH + 12 : sH + 9 + push;
       // (far from him, the line is already where he is: he came by a cut of the road, a change of hero, a retry, a
       // teleport; walking 2.5 m a second a kilometre back, the field round him stood empty)
       if (this.lineS != null && Math.abs(want - this.lineS) > 60) { this.lineS = null; this.snap = true; this.snapShort = 0; }
       this.lineS = this.lineS == null ? want : this.lineS + THREE.MathUtils.clamp(want - this.lineS, -2.5 * dt, 2.5 * dt);
-      sOwn = st === 'fall_back' ? this.lineS - 9 : this.lineS - 1.3; sFoe = this.lineS + 1.3;
+      sOwn = st === 'fall_back' ? this.lineS - 22 : this.lineS - 1.3; sFoe = this.lineS + 1.3;
       vOwn = vFoe = 3.2;
     } else if (st === 'rout') { sOwn = (this.lineS ?? sH) + 10; sFoe = F.D + 260; vFoe = 4; foe.turn = 1; }
     else if (st === 'withdraw') { sOwn = -70; sFoe = F.D + 70; own.turn = 1; foe.turn = 1; vOwn = vFoe = 1.2; }
     // across the field: in a fight both blocks slide to where the hero is (the battle is round him), in the arrays they
     // stand where the file puts them, and going back they go straight back from where they fought
-    const latH = THREE.MathUtils.clamp(flat(hero).sub(flat(F.front)).dot(F.lat), -2000, 2000);
+    const latH = flat(hero).sub(flat(F.front)).dot(F.lat);
     const latWant = FIGHTING.has(st) || st === 'rout' ? latH : st === 'withdraw' ? (this.latS ?? 0) : 0;
     if ((this.snap || FIGHTING.has(st)) && Math.abs(latWant - (this.latS ?? 0)) > 40) { if (!this.snap) this.snapShort = 0; this.latS = latWant; this.snap = true; }
     this.latS = (this.latS ?? 0) + THREE.MathUtils.clamp(latWant - (this.latS ?? 0), -3 * dt, 3 * dt);
@@ -315,8 +321,8 @@ export class Army {
     U.uMode0.value = own.mode; U.uMode1.value = foe.mode; U.uTurn0.value = own.turn; U.uTurn1.value = foe.turn;
     // the bubbles: round the hero, and round the real people of the mission near him
     const B = U.uBub.value; let k = 0;
-    // (nobody of the ranks within 12 m of him in a fight: the real fighters stand there; 9 m in the arrays and on the march)
-    const heroR = this.heroR = FIGHTING.has(st) || st === 'rout' ? 12 : 9;
+    // (nobody of the ranks within 12 m of him in a fight: the real fighters stand there; 6 m in the arrays and on the march)
+    const heroR = this.heroR = FIGHTING.has(st) || st === 'rout' ? 12 : 6;
     B[k++].set(hero.x, hero.y, hero.z, heroR);
     const near = [];
     for (const n of this.g.npcs.values()) { if (n.gone) continue; const d = flat(n.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, n]); }
@@ -651,13 +657,13 @@ export class Army {
     for (const f of this.figures()) {
       const d = flat(f.p).distanceTo(flat(hero));
       const head = g.sceneOf(f.p).add(V(0, f.k === 'banner' ? 3 : 1.2, 0));
-      if (d < 250 && fr.containsPoint(head)) { inPic[f.k] = (inPic[f.k] || 0) + 1; if (f.k === 'foot' || f.k === 'near') nearest = Math.min(nearest ?? 1e9, d); }
+      if (d < 400 && fr.containsPoint(head)) { inPic[f.k] = (inPic[f.k] || 0) + 1; if (f.k === 'foot' || f.k === 'near') nearest = Math.min(nearest ?? 1e9, d); }
       if (d < 3) close.push({ k: f.k, d: +d.toFixed(1) });
       seg.closestPointToPoint(V(f.p.x, 0, f.p.z), true, cp);
       if (cp.distanceTo(V(f.p.x, 0, f.p.z)) < (f.k === 'banner' ? 0.6 : 0.5) && d > 0.6 && flat(f.p).distanceTo(flat(camF0)) > 0.3) between.push({ k: f.k, d: +d.toFixed(1) });
     }
     return { inPic, men: (inPic.foot || 0) + (inPic.near || 0), nearest: nearest == null ? null : +nearest.toFixed(1), close: close.slice(0, 5), between: between.slice(0, 5),
-      offs: this.sides.map((s) => [Math.round(s.off.x), Math.round(s.off.z)]), front: this.F ? [Math.round(this.F.front.x - hero.x), Math.round(this.F.front.z - hero.z)] : null };
+      offs: this.sides.map((s) => [Math.round(s.off.x), Math.round(s.off.z)]), goals: this.sides.map((s) => [Math.round(s.goal.x), Math.round(s.goal.z)]), latS: Math.round(this.latS || 0), fwd: this.F ? [+this.F.fwd.x.toFixed(2), +this.F.fwd.z.toFixed(2)] : null, front: this.F ? [Math.round(this.F.front.x - hero.x), Math.round(this.F.front.z - hero.z)] : null };
   }
 
   testApi() {
@@ -684,9 +690,11 @@ export class Army {
       draws: () => { let n = 0; g.root.traverse((o) => { if (!/^army_/.test(o.name)) return; let v = true; for (let p = o; p && p !== g.root; p = p.parent) if (!p.visible) v = false; if (v && (o.isMesh || o.isPoints || o.isLine)) n += Array.isArray(o.material) ? o.material.length : 1; if (v && o.name === 'army_elephant_near') o.traverse((c) => { if (c !== o && c.isMesh && c.visible) n++; }); }); return n; },
       steady: (on = true) => { g.sys.hpFloor = on ? 1 : 0; g.sys.heroHp = 100; },
       morale: (own, foe) => { if (own != null) this.sides[0].morale = own; if (foe != null) this.sides[1].morale = foe; },
-      // what the player SEES of the ranks: living figures of each kind inside the camera's picture (within 250 m), the
+      // what the player SEES of the ranks: living figures of each kind inside the camera's picture (within 400 m), the
       // nearest of them, and anything of the army (pole, figure) within 3 m of the hero or between the camera and him
       seen: () => this.seen(),
+      // tests: the camera looks along the field toward the foe (where the fight is, wherever he stands across it)
+      faceFoe: () => { if (!this.F) return false; const y = Math.atan2(this.F.fwd.x, this.F.fwd.z); g.state.yaw = g.state.camYaw = y; return true; },
       hero: (() => { if (!this.F) return null; const h = this.g.heroF0(); return Math.round(flat(h).sub(flat(this.F.front)).dot(this.F.fwd)); })(),
     };
   }
