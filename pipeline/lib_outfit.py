@@ -600,12 +600,13 @@ def turban(body, rig, mat, mat2=None, seed=4):
     obs.append(_loft(rings, [0, .25, .5, .75, 1], 'turban_cap', mat, True, 0.0, 2, 0.010, 0.03))
     return [o for o in obs if o]
 
-def shawl(body, rig, mat, z_lo_frac=0.55, seed=5, name='shawl'):
+def shawl(body, rig, mat, z_lo_frac=0.55, seed=5, name='shawl', under=None):
     """Cloth round both shoulders: hull of neck -> shoulders+upper arms -> elbows."""
     co = posed_co(body)
     lower = group_sum(body, ('forearm', 'hand', 'f_', 'thumb', 'palm'))
     head = head_mask(body)
     P = co[(lower < 0.3) & (~head)]
+    if under is not None: P = np.concatenate([P, under])
     _, nh, nt_ = bone_world(rig, 'DEF-spine.004'); _, s3h, _ = bone_world(rig, 'DEF-spine.003'); _, s2h, _ = bone_world(rig, 'DEF-spine.002')
     z_top = nh.z - 0.004; z_bot = s2h.z - 0.02
     zs = np.linspace(z_top, z_bot, 26); K = 120; th = np.linspace(0, 2 * np.pi, K, endpoint=False)
@@ -625,7 +626,7 @@ def shawl(body, rig, mat, z_lo_frac=0.55, seed=5, name='shawl'):
     for _ in range(2): R0 = (np.roll(R0, 1, 1) + 2 * R0 + np.roll(R0, -1, 1)) / 4
     return _loft(list(R0), [1 - i / (len(zs) - 1) for i in range(len(zs))], name, mat, True, 0.003, 2, 0.008, 0.05, ulen=5.0)
 
-def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L', margin=None, n=6, thick=0.003, disp=0.005):
+def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L', margin=None, n=6, thick=0.003, disp=0.005, under=None):
     """A cloth band (or with a small width and margin, a cord) from one shoulder across the chest and back to the other hip."""
     co = posed_co(body)
     arm = group_sum(body, ('upper_arm', 'forearm', 'hand', 'f_', 'thumb', 'palm'))
@@ -636,6 +637,7 @@ def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L', margin=Non
     d = b - a; d[1] = 0; d /= np.linalg.norm(d); nrm = np.array([d[2], 0, -d[0]])
     _, nk_h, _ = bone_world(rig, 'DEF-spine.004')
     tors2 = torso[torso[:, 2] < nk_h.z + 0.035]
+    if under is not None: tors2 = np.concatenate([tors2, under])        # the blouse it is worn over
     offs = np.linspace(-width, width, n)
     mg = margin if margin is not None else [0.004 + 0.007 * math.sin(math.pi * (j + 0.5) / n) for j in range(n)]
     return wrap_band(tors2, (a + b) / 2, nrm, d, offs, mg, mat, name, jitter=0.002 if disp else 0.0, wave=(0.001, 7) if disp else None,

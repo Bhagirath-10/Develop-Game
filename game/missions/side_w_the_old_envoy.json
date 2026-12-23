@@ -1,0 +1,917 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_the_old_envoy",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_the_old_envoy.title",
+    "en": "The Old Man Who Carries Words",
+    "hi": "शब्द ढोने वाला बूढ़ा"
+  },
+  "summary": {
+    "key": "m.side_w_the_old_envoy.summary",
+    "en": "Drupada's old priest came to Hastinapura as an envoy. Now he must go home alive.",
+    "hi": "द्रुपद के बूढ़े पुरोहित दूत बनकर हस्तिनापुर आए थे। अब उन्हें जीवित घर लौटना है।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "wanderer",
+    "before_the_war",
+    "hastinapura",
+    "escort",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_hastinapura_palace_gate",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 13
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 16
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_sumukha",
+    "location": "loc_hastinapura_palace_gate",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "gate",
+  "stages": [
+    {
+      "id": "gate",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "steward",
+          "npc": "npc_o_sumukha",
+          "model": "steward",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "priest",
+          "npc": "npc_x_old_priest",
+          "model": "priest_old",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.envoy.stones",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.envoy.answer",
+          "value": ""
+        }
+      ],
+      "objectives": [
+        {
+          "id": "steward",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.steward",
+            "en": "Speak with Vidura's steward.",
+            "hi": "विदुर के प्रबंधक से बात करो।"
+          },
+          "target": "npc_o_sumukha",
+          "params": {
+            "conversation": "c_steward"
+          }
+        }
+      ],
+      "next": "walk"
+    },
+    {
+      "id": "walk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "priest",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_walk"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "seller",
+          "npc": "npc_a_milk_seller",
+          "model": "milk_seller",
+          "location": "loc_market_lane"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lane",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.lane",
+            "en": "Walk him through the market lane.",
+            "hi": "उन्हें हाट की गली से ले चलो।"
+          },
+          "target": "npc_x_old_priest",
+          "location": "loc_market_lane",
+          "radius_m": 9,
+          "params": {
+            "cut_to_m": 120
+          }
+        }
+      ],
+      "next": "stones"
+    },
+    {
+      "id": "stones",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "hot_a",
+          "npc": "npc_x_hothead",
+          "model": "townsman_young",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hot_b",
+          "npc": "npc_x_angry_brother",
+          "model": "townsman_young",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "perform",
+          "id": "hot_a",
+          "act": "angry",
+          "target": "priest"
+        },
+        {
+          "do": "perform",
+          "id": "hot_b",
+          "act": "angry",
+          "target": "priest"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "stones",
+          "model": "stone_pile",
+          "location": "loc_market_lane"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "young",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.young",
+            "en": "Two young men block the lane.",
+            "hi": "दो युवक गली रोकते हैं।"
+          },
+          "target": "npc_x_hothead",
+          "params": {
+            "conversation": "c_stones"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.envoy.stones",
+            "equals": "fight"
+          },
+          "goto": "blows"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.envoy.stones",
+            "equals": "round"
+          },
+          "goto": "round"
+        },
+        {
+          "goto": "well"
+        }
+      ]
+    },
+    {
+      "id": "blows",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hot_a",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "hot_b",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "clear",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.clear",
+            "en": "Clear the lane. Spill no blood.",
+            "hi": "गली साफ़ करो। खून मत बहाओ।"
+          },
+          "target": "npc_x_hothead",
+          "count": 2,
+          "params": {
+            "group": [
+              "npc_x_hothead",
+              "npc_x_angry_brother"
+            ],
+            "nonlethal": true
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "despawn",
+          "id": "hot_a"
+        },
+        {
+          "do": "despawn",
+          "id": "hot_b"
+        }
+      ],
+      "next": "well"
+    },
+    {
+      "id": "round",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hot_a",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "hot_b",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_round"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_w_the_old_envoy.hint.unseen",
+            "en": "Keep out of their sight.",
+            "hi": "उनकी नज़र से बचो।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "unseen",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.unseen",
+            "en": "Take him round, unseen, to the well.",
+            "hi": "उन्हें चुपके से घूमकर कुएँ तक ले जाओ।"
+          },
+          "location": "loc_lodging_lane_well",
+          "radius_m": 9,
+          "params": {
+            "watchers": [
+              "hot_a",
+              "hot_b"
+            ],
+            "seen_flag": "wan.envoy.seen",
+            "half_seen_flag": "wan.envoy.half",
+            "detect_meter_s": 2.0
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "wan.envoy.seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_the_old_envoy.f.seen",
+            "en": "They saw him. A stone flies, and an envoy bleeds in Hastinapura.",
+            "hi": "उन्होंने देख लिया। पत्थर उड़ा, और हस्तिनापुर में एक दूत का खून बहा।"
+          }
+        }
+      ],
+      "next": "well"
+    },
+    {
+      "id": "well",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "to_well",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.to_well",
+            "en": "Bring him to the lane well.",
+            "hi": "उन्हें गली के कुएँ तक लाओ।"
+          },
+          "target": "npc_x_old_priest",
+          "location": "loc_lodging_lane_well",
+          "radius_m": 9
+        },
+        {
+          "id": "pot",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.pot",
+            "en": "Draw him a pot of water.",
+            "hi": "उनके लिए एक घड़ा पानी भरो।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_lodging_lane_well",
+          "count": 1
+        }
+      ],
+      "next": "question"
+    },
+    {
+      "id": "question",
+      "on_enter": [
+        {
+          "do": "take_item",
+          "item": "item_water_pot",
+          "amount": 1
+        },
+        {
+          "do": "set_npc_task",
+          "id": "priest",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ask",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.ask",
+            "en": "He asks you something.",
+            "hi": "वे तुमसे कुछ पूछते हैं।"
+          },
+          "target": "npc_x_old_priest",
+          "params": {
+            "conversation": "c_question"
+          }
+        }
+      ],
+      "next": "last_gate"
+    },
+    {
+      "id": "last_gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "priest",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_x_gate_captain",
+          "model": "guard_captain",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "driver",
+          "npc": "npc_s_cart_driver",
+          "model": "carter",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cart",
+          "model": "ox_cart",
+          "location": "loc_hastinapura_west_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "west",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.west",
+            "en": "Walk him to the west gate.",
+            "hi": "उन्हें पश्चिमी द्वार तक ले चलो।"
+          },
+          "target": "npc_x_old_priest",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 140
+          }
+        }
+      ],
+      "next": "farewell"
+    },
+    {
+      "id": "farewell",
+      "objectives": [
+        {
+          "id": "bye",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_the_old_envoy.o.bye",
+            "en": "Help him into the cart.",
+            "hi": "गाड़ी पर चढ़ने में मदद करो।"
+          },
+          "target": "npc_x_old_priest",
+          "params": {
+            "conversation": "c_farewell"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_priest",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_old_priest"
+      },
+      "reason": {
+        "key": "m.side_w_the_old_envoy.f.hurt_priest",
+        "en": "An envoy is not to be touched. Not by anyone.",
+        "hi": "दूत को छुआ नहीं जाता। कोई भी नहीं छू सकता।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_steward",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_steward.1",
+            "en": "Drupada's own priest. He asked for the Pandavas' share before the whole hall.",
+            "hi": "द्रुपद के अपने पुरोहित। इन्होंने पूरी सभा के सामने पांडवों का भाग माँगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_steward.2",
+            "en": "The grandsire praised him. Karna did not. The streets heard Karna.",
+            "hi": "पितामह ने इनकी प्रशंसा की। कर्ण ने नहीं। गलियों ने कर्ण को सुना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_steward.3",
+            "en": "I have no quarrel with an old man.",
+            "hi": "मेरा किसी बूढ़े से झगड़ा नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_steward.4",
+            "en": "Then walk in front of him. An envoy who bleeds here shames the king for ever.",
+            "hi": "तो उनके आगे चलो। यहाँ दूत का खून बहा तो राजा सदा के लिए लज्जित होंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_walk",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_walk.1",
+            "en": "Slowly, son. I have carried heavy words. My knees remember them.",
+            "hi": "धीरे, बेटा। भारी शब्द ढोए हैं। घुटनों को याद है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_walk.2",
+            "en": "Were you afraid, in the hall?",
+            "hi": "सभा में डर लगा?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_walk.3",
+            "en": "Of the kings? No. Of forgetting a line.",
+            "hi": "राजाओं से? नहीं। कोई पंक्ति भूल जाने से।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_stones",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_hothead",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_stones.1",
+            "en": "There goes the beggar of Panchala! He wants half our kingdom!",
+            "hi": "वह रहा पांचाल का भिखारी! इसे हमारा आधा राज्य चाहिए!"
+          }
+        },
+        {
+          "speaker": "npc_x_angry_brother",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_stones.2",
+            "en": "Send him home with a mark on his head!",
+            "hi": "माथे पर निशान देकर घर भेजो!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "stand",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_stones.stand",
+            "en": "Throw it at me first. I am a Kuru spear, like you.",
+            "hi": "पहले मुझे मारो। मैं भी तुम्हारी तरह कुरु सैनिक हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.envoy.stones",
+              "value": "stand"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "round",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_stones.round",
+            "en": "(Say nothing. Take him round by the back lane.)",
+            "hi": "(कुछ मत कहो। पिछली गली से ले जाओ।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.envoy.stones",
+              "value": "round"
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_stones.fight",
+            "en": "(Put down the spear. Raise your fists.)",
+            "hi": "(भाला रखो। मुट्ठियाँ उठाओ।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.envoy.stones",
+              "value": "fight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_round",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_round.1",
+            "en": "In my youth I also left feasts by the back lane.",
+            "hi": "जवानी में मैं भी भोजों से पिछली गली से निकलता था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_question",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_question.1",
+            "en": "Good water. You drink from this well every day?",
+            "hi": "अच्छा पानी है। रोज़ इसी कुएँ से पीते हो?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_question.2",
+            "en": "Then tell an old man. When you stand in the line, what will you be guarding?",
+            "hi": "तो एक बूढ़े को बताओ। पंक्ति में खड़े होगे, तो किसकी रक्षा करोगे?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "salt",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_question.salt",
+            "en": "The house whose salt I ate. That is enough for me.",
+            "hi": "उस घर की जिसका नमक खाया। मेरे लिए इतना काफ़ी है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.envoy.answer",
+              "value": "salt"
+            }
+          ]
+        },
+        {
+          "id": "man",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_question.man",
+            "en": "The man on my left. I do not see further than that.",
+            "hi": "अपनी बाईं ओर के आदमी की। उससे आगे मुझे नहीं दिखता।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.envoy.answer",
+              "value": "man"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "well",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_question.well",
+            "en": "This well. Whoever wins, somebody must drink.",
+            "hi": "इस कुएँ की। कोई भी जीते, पानी तो किसी को पीना है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.envoy.answer",
+              "value": "well"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_farewell",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_farewell.1",
+            "en": "Nobody wrote my words down. In a year they will say an old man came.",
+            "hi": "मेरे शब्द किसी ने नहीं लिखे। साल भर बाद कहेंगे, एक बूढ़ा आया था।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_farewell.2",
+            "en": "I will remember that you were not afraid.",
+            "hi": "मुझे याद रहेगा कि आप डरे नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_priest",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_the_old_envoy.c_farewell.3",
+            "en": "I was. Remember that too. It is not a shame to shake and to speak.",
+            "hi": "डरा था। यह भी याद रखना। काँपते हुए बोलना लाज की बात नहीं।"
+          },
+          "anim": "bless"
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_mark",
+      "text": {
+        "key": "m.side_w_the_old_envoy.medal.no_mark",
+        "en": "Bring him out without a fight.",
+        "hi": "बिना लड़ाई उन्हें बाहर पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.envoy.stones",
+            "equals": "fight"
+          }
+        ]
+      }
+    },
+    {
+      "id": "front",
+      "text": {
+        "key": "m.side_w_the_old_envoy.medal.front",
+        "en": "Stand between the stones and the envoy.",
+        "hi": "पत्थरों और दूत के बीच खड़े हो जाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.envoy.stones",
+        "equals": "stand"
+      }
+    },
+    {
+      "id": "shadow",
+      "text": {
+        "key": "m.side_w_the_old_envoy.medal.shadow",
+        "en": "Take him round and never be half seen.",
+        "hi": "उन्हें घुमाकर ले जाओ, झलक भी न दिखे।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.envoy.stones",
+            "equals": "round"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "wan.envoy.half",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 130,
+    "skill_xp": {
+      "vak": 15,
+      "bala": 10
+    },
+    "nishka": 2
+  },
+  "outcomes": [
+    {
+      "id": "stood",
+      "when": {
+        "type": "flag",
+        "flag": "wan.envoy.stones",
+        "equals": "stand"
+      },
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "kuru": 1,
+          "panchala": 1
+        },
+        "flags": {
+          "side_w_the_old_envoy.done": true
+        }
+      }
+    },
+    {
+      "id": "round",
+      "when": {
+        "type": "flag",
+        "flag": "wan.envoy.stones",
+        "equals": "round"
+      },
+      "rewards": {
+        "standing": {
+          "panchala": 1
+        },
+        "flags": {
+          "side_w_the_old_envoy.done": true
+        }
+      }
+    },
+    {
+      "id": "fought",
+      "rewards": {
+        "standing": {
+          "kuru": -1
+        },
+        "flags": {
+          "side_w_the_old_envoy.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Udyoga Parva: Drupada sends his own old priest as the first envoy to Hastinapura; he speaks in the hall, Bhishma praises him, Karna objects, and Dhritarashtra sends him back with honour and sends Sanjaya after him. An envoy may not be harmed."
+    },
+    {
+      "kind": "design",
+      "note": "His walk through the city, the young men with stones and his question are our invention. The epic does not name the priest, and neither do we. Only for those who serve the Kuru side (dharma.side = kaurava)."
+    }
+  ]
+}
