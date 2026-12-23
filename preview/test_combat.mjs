@@ -36,7 +36,7 @@ const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 // ---------------------------------------------------------------- the balance table (COMBAT_PART=balance): a player who
-// reacts after 0.5 s (blocks a gold sign, rolls from a red one, strikes an open man, else the nearest in reach) plays one
+// reacts after 0.5 s (blocks a gold sign, rolls from a red one and from a charge, strikes an open man, else the nearest in reach) plays one
 // fight each of the chapters, BALANCE_TRIES times (5), on BALANCE_DIFF (normal); BALANCE=1,4,... picks chapters.
 // Wanted on Normal: lowest prana (of 100) chapters 1-3 about 70-85, 4-9 about 50-70, 10-18 about 30-55, 4 or 5 wins of 5
 // (the fourth: the stage before it, which brings the fighters in; without it a fight had stand-ins only)
@@ -105,6 +105,10 @@ async function balance(R, check) {
           const heavy = near.find((n) => n.tac.state === 'windup' && n.tac.heavy && ready(n, 'heavy'));
           const light = near.find((n) => n.tac.state === 'windup' && !n.tac.heavy && ready(n, 'light'));
           if (heavy && !h.melee.dodge) { h.melee.setBlock(false); const p = g.sceneOf(heavy.pos); const away = h.state.pos.clone().sub(p).setY(0).normalize(); h.melee.startDodge(new away.constructor(-away.z, 0, away.x)); return; }
+          // a rider charges (the sign, and "Roll aside as he comes"): he rolls aside when the horse is near, sometimes early, sometimes late (5 to 2.2 m; at 1.6 m it hits)
+          for (const n of foes) if (n.tac.state !== 'charge') { B.seen.delete(n.id + 'charge'); B.seen.delete(n.id + 'at'); } else if (!B.seen.has(n.id + 'charge')) { B.seen.set(n.id + 'charge', B.t); B.seen.set(n.id + 'at', 2.2 + Math.random() * 2.8); }
+          const horse = foes.find((n) => n.tac.state === 'charge' && !n.tac.passed && ready(n, 'charge') && n.tac.d < B.seen.get(n.id + 'at'));
+          if (horse && !h.melee.dodge) { B.seen.set(horse.id + 'at', 0); h.melee.setBlock(false); const to = h.state.pos.clone().sub(g.sceneOf(horse.pos)).setY(0).normalize(); h.melee.startDodge(new to.constructor(-to.z, 0, to.x)); return; }
           if (light) { if (!h.melee.blocking) h.melee.setBlock(true); face(light); return; }
           h.melee.setBlock(false);
           const open = near.find((n) => n.tac.openUntil > tc.clock() || n.tac.state === 'stagger' || n.tac.state === 'recover');
