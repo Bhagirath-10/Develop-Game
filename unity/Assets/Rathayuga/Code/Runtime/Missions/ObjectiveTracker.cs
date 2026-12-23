@@ -10,6 +10,8 @@ namespace Rathayuga.Missions
         Active,
         Done,
         Failed,
+        /// <summary>params.after names another objective of the stage that is not done yet.</summary>
+        Waiting,
     }
 
     /// <summary>
@@ -36,10 +38,23 @@ namespace Rathayuga.Missions
         private readonly List<IDisposable> _subs = new List<IDisposable>();
         private bool _ruleMet;
 
+        /// <summary>params.after (the id of an objective of the same stage): this one begins only when that one is done.</summary>
+        internal void Prepare(ObjectiveDef def, MissionCtx ctx)
+        {
+            Def = def;
+            Ctx = ctx;
+            string after = def.P("after");
+            if (after != null && !ctx.DoneObjectives.Contains(def.Id) && !ctx.DoneObjectives.Contains(after)) State = ObjectiveState.Waiting;
+        }
+
+        /// <summary>The objective this one waited for is done: it may begin.</summary>
+        internal bool MayBegin => State == ObjectiveState.Waiting && Ctx.DoneObjectives.Contains(Def.P("after"));
+
         internal void Begin(ObjectiveDef def, MissionCtx ctx)
         {
             Def = def;
             Ctx = ctx;
+            State = ObjectiveState.Active;
             // Done before (an earlier try of a checkpoint that was restored as done)? Then stay done.
             if (ctx.DoneObjectives.Contains(def.Id))
             {
@@ -324,13 +339,18 @@ namespace Rathayuga.Missions
                 defs.Add(def);
             }
             // Begin after all are made, so the list is complete when the first one starts.
-            for (int i = 0; i < _active.Count; i++) _active[i].Begin(defs[i], ctx);
+            for (int i = 0; i < _active.Count; i++) _active[i].Prepare(defs[i], ctx);
+            for (int i = 0; i < _active.Count; i++) if (_active[i].State != ObjectiveState.Waiting) _active[i].Begin(defs[i], ctx);
             UpdateHud();
         }
 
         public void Tick(float dt)
         {
-            for (int i = 0; i < _active.Count; i++) _active[i].Tick(dt);
+            for (int i = 0; i < _active.Count; i++)
+            {
+                if (_active[i].MayBegin) _active[i].Begin(_active[i].Def, _ctx);
+                _active[i].Tick(dt);
+            }
             UpdateHud();
         }
 

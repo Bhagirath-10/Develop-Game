@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-side_act_chariot_race-0-si",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_chariot_race:0/side_act_wrestling_by_the_river:0/side_job_gudhapurusha:0/side_job_suta_driver:0/side_re_atithi_guest:0/side_re_flood_at_the_ferry:0/side_re_pot_thief:0/side_re_sura_brawl:0/side_tale_garland_witness:0/side_w_gambler:0/side_w_old_charioteer:0/side_w_the_old_envoy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640"
+   }
+  }
+ ]
+}

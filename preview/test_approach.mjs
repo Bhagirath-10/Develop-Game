@@ -87,7 +87,12 @@ async function open(name, ctxOpts) {
     return { ok, stage: g.runner.ctx && g.runner.ctx.stageId, talk: g.runner.dialogue.current };
   }, { id, opts, passed: opts.passed || [] });
   // skip the briefing (talks and cutscenes) until the card is up
-  const toCard = (what) => waitFor(what, () => E(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current && !g.choice) g.bus.emit('SkipConversation', {}); return g.sys.plan.open; }), 120000);
+  // the card is measured once its 0.4 s entrance (a scale from 0.98) has ended: a slow runner measured it mid-way (39.2 px)
+  const toCard = async (what) => {
+    const r = await waitFor(what, () => E(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current && !g.choice) g.bus.emit('SkipConversation', {}); return g.sys.plan.open; }), 120000);
+    await waitFor(`${what}: settled`, () => E(() => { const c = document.querySelector('.pc'); return !!c && c.getAnimations({ subtree: true }).every((a) => a.playState !== 'running'); }), 30000);
+    return r;
+  };
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });
   // the card's layout: in view, the ways apart, nothing cut, key letters only off touch
   const layout = (tag, d, W, H, touch) => {
