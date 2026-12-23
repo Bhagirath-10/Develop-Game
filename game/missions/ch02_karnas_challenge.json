@@ -436,7 +436,7 @@
   "medals": [
     {
       "id": "fast_rites",
-      "text": { "key": "m.ch02k.medal.fast", "en": "Bring them in three and a half minutes", "hi": "साढ़े तीन मिनट में लाइए" },
+      "text": { "key": "m.ch02k.medal.fast", "en": "Bring them in 3.5 minutes", "hi": "साढ़े तीन मिनट में लाइए" },
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "rites_fast" } ] }
     },
     {
