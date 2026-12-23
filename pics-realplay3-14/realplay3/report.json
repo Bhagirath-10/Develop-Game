@@ -1,0 +1,806 @@
+{
+  "started": "2026-12-23T07:32:56.638Z",
+  "checks": [
+    {
+      "name": "later: a long line of speech is shown in pages of 13 words or less, every word kept",
+      "ok": true,
+      "detail": [
+        [
+          "Eat. Then eat again. Nobody fights well on an empty belly,",
+          "and nobody knows when the next meal is."
+        ],
+        [
+          "Standing guard at the door of the hall, the Sainik hears Krishna's counsel:",
+          "before any rajasuya, Jarasandha of Magadha and his",
+          "eighty-six captive kings must be dealt with."
+        ],
+        [
+          "आज रात अपने स्वामी के रथ के पास सोना।",
+          "कोई पट्टा काट सकता है और फिर हम",
+          "सब हार जाएँगे इस दौड़ में कल सुबह।"
+        ]
+      ]
+    },
+    {
+      "name": "later: the chapters screen fits (chapter 14; nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "later: chapter 14 has its Play button (its save is kept)",
+      "ok": true
+    },
+    {
+      "name": "later ch14: the story's next mission is ch14_the_first_morning_p",
+      "ok": true,
+      "detail": {
+        "next": "ch14_the_first_morning_p",
+        "chapter": 14
+      }
+    },
+    {
+      "name": "later ch14: a chapter loads with the hero on foot (not on the chariot of the last mission)",
+      "ok": true,
+      "detail": "Go there"
+    },
+    {
+      "name": "later ch14: back in the chapter, far from the mission, the context button offers Travel (none when it is near)",
+      "ok": true,
+      "detail": {
+        "word": "Go there",
+        "near": false,
+        "waited_s": 0,
+        "hud": {
+          "objective": null,
+          "prompt": "Go there",
+          "chapter": null
+        }
+      }
+    },
+    {
+      "name": "later ch14: at the marker the context button offers the mission",
+      "ok": true,
+      "detail": {
+        "word": "Start",
+        "walk": {
+          "d0": 7.500000000000432,
+          "d": 2.617549816034518
+        }
+      }
+    },
+    {
+      "name": "later ch14: taps on Strike land in a mission fight",
+      "ok": true,
+      "detail": {
+        "dbg": {
+          "ad": [
+            {
+              "id": "advance",
+              "target": "obj_enemy_foot",
+              "ents": [
+                {
+                  "id": "npc11",
+                  "local": "obj_enemy_foot",
+                  "down": false,
+                  "gone": false,
+                  "dead": false,
+                  "task": null,
+                  "hp": 100
+                }
+              ]
+            },
+            {
+              "id": "standard",
+              "target": "obj_kuru_standard",
+              "ents": [
+                {
+                  "id": "npc13",
+                  "local": "obj_kuru_standard",
+                  "down": false,
+                  "gone": false,
+                  "dead": false,
+                  "task": null,
+                  "hp": 100
+                }
+              ]
+            }
+          ],
+          "npcs": [
+            "captain",
+            "kshema",
+            "patti",
+            "herald",
+            "yudhishthira",
+            "bhishma",
+            "yuyutsu",
+            "obj_enemy_foot",
+            "enemy_chariots",
+            "obj_kuru_standard",
+            "obj_enemy_foot",
+            "obj_enemy_foot"
+          ]
+        },
+        "foes0": 4,
+        "nearest0": {
+          "id": "obj_enemy_foot_more1",
+          "hp": 90,
+          "d": 19.7
+        },
+        "taps": 9,
+        "hits": 5,
+        "downs": 0,
+        "heroHp0": 100,
+        "lean": 0.38,
+        "foesLeft": 0,
+        "heroHp": 0,
+        "hero": {
+          "weapon": "sword",
+          "drawn": true,
+          "melee": [
+            "hurt",
+            "foe_blocked",
+            "hit obj_enemy_foot_more1 20 hp 10",
+            "hurt",
+            "hit obj_enemy_foot_more2 20 hp 70",
+            "hurt"
+          ],
+          "lock": null
+        }
+      }
+    },
+    {
+      "name": "later ch14: a struck man stays upright (his head within 0.45 m of over his feet)",
+      "ok": true,
+      "detail": 0.38
+    },
+    {
+      "name": "later ch14: ch14_the_first_morning_p is played to its end",
+      "ok": false,
+      "detail": {
+        "status": "running",
+        "why": "skipping c_hold_men",
+        "stage": "clash",
+        "seen": [
+          "dawn",
+          "stillness",
+          "clash"
+        ],
+        "fails": []
+      }
+    },
+    {
+      "name": "later ch14: the Start at the story marker starts the story mission (not a side job on the same spot)",
+      "ok": true,
+      "detail": {
+        "def": "ch14_the_first_morning_p",
+        "last": "ch14_the_first_morning_p"
+      }
+    },
+    {
+      "name": "later ch14: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": "none",
+          "cine": false,
+          "cam": [
+            793.56,
+            6.04,
+            -399.51
+          ],
+          "head": [
+            797.6,
+            5,
+            -400
+          ],
+          "dist": 4.2,
+          "los": true,
+          "roof": 0,
+          "loc": "the_walk",
+          "moved": [
+            "loc_market_lane",
+            "loc_royal_stables"
+          ]
+        },
+        "title": null,
+        "big": false,
+        "rows": [
+          "Hold! He walks under the rules. If we run out, we break them first.",
+          "(Kneel in the line and say nothing. Your men kneel with you.)"
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [
+            "14 words: Hold! He walks under the rules. If we run out, we break them first."
+          ],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch14: the Mission complete card fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "later: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/realplay3/later_01_title.png",
+      "note": "the title with a save: Continue, Menu, the player",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/realplay3/later_02_menu.png",
+      "note": "the main menu with saves: Continue first",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_03_ch14_select.png",
+      "note": "Chapters: chapter 14 chosen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "62 words: Day 1 of the war. Eat in the dark, hear the rules of fair war, and take your place under B",
+          "62 words: Day 1 of the war. Eat in the dark, hear the rules of fair war, take your place in the Vajr",
+          "53 words: The second day of the war. The supply carts leave for Kurukshetra at dusk and the palace h",
+          "59 words: Day 2. Karna will not fight while Bhishma lives, so he lends Bhanu to a Kalinga chariot-wa",
+          "41 words: Day 8. Stand with your spearmen in front of the Gandhara horse of Shakuni's six brothers w",
+          "44 words: Day 8. Ride in the charge of Iravan, son of Arjuna and the Naga princess Ulupi, against th",
+          "61 words: Eight days of war, and Karna has not strung his bow: while Bhishma commands, he will not f",
+          "52 words: Days 9 and 10. See Krishna nearly break his vow on the field. Stand the night guard at Bhi",
+          "51 words: Days 9 and 10. See Krishna nearly break his vow to save Arjuna. Carry the torch when the P",
+          "46 words: Hastinapura, the night of the tenth day. A rumour runs through the palace that the grandsi",
+          "67 words: The grandsire lies on a bed of arrows and will not die until the sun turns north. The blin"
+        ],
+        "n": 107
+      }
+    },
+    {
+      "file": "out/realplay3/later_04_ch14_loading.png",
+      "note": "loading chapter 14",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/realplay3/later_05_ch14_back.png",
+      "note": "chapter 14 loaded: what a returning player sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay3/later_06_ch14_travelled.png",
+      "note": "after Travel: by the mission",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay3/later_07_ch14_marker.png",
+      "note": "at the marker: the start prompt",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay3/later_08_ch14_card.png",
+      "note": "the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Suketu\" x div.label.g-tag \"Herald\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_09_ch14_talk.png",
+      "note": "the first talk: the line, the speaker",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Suketu\" x div.label.g-tag \"Herald\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_10_ch14_stillness.png",
+      "note": "stage stillness: Arjuna's chariot has driven out between the two armies, and stopped. Hold your place.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: Hold! He walks under the rules. If we run out, we break them first."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay3/later_11_ch14_choice1.png",
+      "note": "an answer to pick: Hold! He walks under the rules. If we run out, we break them first. | (Kneel in the line and say nothing. Your men kneel",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: Hold! He walks under the rules. If we run out, we break them first."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay3/later_12_ch14_fight.png",
+      "note": "a fight: 4 foes, the nearest 19.7 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/realplay3/later_13_ch14_fight_hit.png",
+      "note": "in the fight: Strike tapped",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/realplay3/later_14_ch14_fight_end.png",
+      "note": "after the fight: 0 down",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/realplay3/later_15_ch14_clash.png",
+      "note": "stage clash: ",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_16_ch14_done.png",
+      "note": "Mission complete",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_17_ch14_after.png",
+      "note": "after the mission: the next goal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "later_01_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "later_02_menu.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_03_ch14_select.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "62 words: Day 1 of the war. Eat in the dark, hear the rules of fair war, and take your place under B",
+        "62 words: Day 1 of the war. Eat in the dark, hear the rules of fair war, take your place in the Vajr",
+        "53 words: The second day of the war. The supply carts leave for Kurukshetra at dusk and the palace h",
+        "59 words: Day 2. Karna will not fight while Bhishma lives, so he lends Bhanu to a Kalinga chariot-wa",
+        "41 words: Day 8. Stand with your spearmen in front of the Gandhara horse of Shakuni's six brothers w",
+        "44 words: Day 8. Ride in the charge of Iravan, son of Arjuna and the Naga princess Ulupi, against th",
+        "61 words: Eight days of war, and Karna has not strung his bow: while Bhishma commands, he will not f",
+        "52 words: Days 9 and 10. See Krishna nearly break his vow on the field. Stand the night guard at Bhi",
+        "51 words: Days 9 and 10. See Krishna nearly break his vow to save Arjuna. Carry the torch when the P",
+        "46 words: Hastinapura, the night of the tenth day. A rumour runs through the palace that the grandsi",
+        "67 words: The grandsire lies on a bed of arrows and will not die until the sun turns north. The blin"
+      ],
+      "n": 107
+    },
+    {
+      "file": "later_04_ch14_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "later_05_ch14_back.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_06_ch14_travelled.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_07_ch14_marker.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_08_ch14_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Suketu\" x div.label.g-tag \"Herald\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_09_ch14_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Suketu\" x div.label.g-tag \"Herald\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_10_ch14_stillness.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: Hold! He walks under the rules. If we run out, we break them first."
+      ],
+      "n": 18
+    },
+    {
+      "file": "later_11_ch14_choice1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: Hold! He walks under the rules. If we run out, we break them first."
+      ],
+      "n": 18
+    },
+    {
+      "file": "later_12_ch14_fight.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "later_13_ch14_fight_hit.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "later_14_ch14_fight_end.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "later_15_ch14_clash.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_16_ch14_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_17_ch14_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    }
+  ],
+  "times": {
+    "chapter_14_load_s": 36.9
+  },
+  "later": [
+    {
+      "id": "ch14_the_first_morning_p",
+      "chapter": 14,
+      "next": "ch14_the_first_morning_p",
+      "hud": {
+        "objective": null,
+        "prompt": "Go there",
+        "chapter": null
+      },
+      "loadedOn": "Go there",
+      "travelWord": "Go there",
+      "travelWaitS": 0,
+      "walk": {
+        "d0": 7.500000000000432,
+        "d": 2.617549816034518
+      },
+      "startWord": "Start",
+      "card": null,
+      "firstLine": {
+        "speaker": "npc_o_suketu",
+        "text": "and nobody knows when the next meal is."
+      },
+      "talkTaps": 40,
+      "fight": {
+        "dbg": {
+          "ad": [
+            {
+              "id": "advance",
+              "target": "obj_enemy_foot",
+              "ents": [
+                {
+                  "id": "npc11",
+                  "local": "obj_enemy_foot",
+                  "down": false,
+                  "gone": false,
+                  "dead": false,
+                  "task": null,
+                  "hp": 100
+                }
+              ]
+            },
+            {
+              "id": "standard",
+              "target": "obj_kuru_standard",
+              "ents": [
+                {
+                  "id": "npc13",
+                  "local": "obj_kuru_standard",
+                  "down": false,
+                  "gone": false,
+                  "dead": false,
+                  "task": null,
+                  "hp": 100
+                }
+              ]
+            }
+          ],
+          "npcs": [
+            "captain",
+            "kshema",
+            "patti",
+            "herald",
+            "yudhishthira",
+            "bhishma",
+            "yuyutsu",
+            "obj_enemy_foot",
+            "enemy_chariots",
+            "obj_kuru_standard",
+            "obj_enemy_foot",
+            "obj_enemy_foot"
+          ]
+        },
+        "foes0": 4,
+        "nearest0": {
+          "id": "obj_enemy_foot_more1",
+          "hp": 90,
+          "d": 19.7
+        },
+        "taps": 9,
+        "hits": 5,
+        "downs": 0,
+        "heroHp0": 100,
+        "lean": 0.38,
+        "foesLeft": 0,
+        "heroHp": 0,
+        "hero": {
+          "weapon": "sword",
+          "drawn": true,
+          "melee": [
+            "hurt",
+            "foe_blocked",
+            "hit obj_enemy_foot_more1 20 hp 10",
+            "hurt",
+            "hit obj_enemy_foot_more2 20 hp 70",
+            "hurt"
+          ],
+          "lock": null
+        }
+      },
+      "seconds": 339,
+      "status": "running",
+      "why": "skipping c_hold_men",
+      "fails": [],
+      "stages": [
+        "dawn",
+        "stillness",
+        "clash"
+      ],
+      "choices": [
+        {
+          "cam": {
+            "ang": "none",
+            "cine": false,
+            "cam": [
+              793.56,
+              6.04,
+              -399.51
+            ],
+            "head": [
+              797.6,
+              5,
+              -400
+            ],
+            "dist": 4.2,
+            "los": true,
+            "roof": 0,
+            "loc": "the_walk",
+            "moved": [
+              "loc_market_lane",
+              "loc_royal_stables"
+            ]
+          },
+          "title": null,
+          "big": false,
+          "rows": [
+            "Hold! He walks under the rules. If we run out, we break them first.",
+            "(Kneel in the line and say nothing. Your men kneel with you.)"
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [
+              "14 words: Hold! He walks under the rules. If we run out, we break them first."
+            ],
+            "off": []
+          }
+        }
+      ],
+      "simSeconds": 31,
+      "notes": {},
+      "doneCard": null,
+      "after": {
+        "next": "ch14_the_first_morning_p",
+        "feed": []
+      }
+    }
+  ],
+  "passed": false,
+  "passes": 13,
+  "fails": 1,
+  "seconds": 1572
+}
