@@ -207,7 +207,8 @@ export class Acting {
     if (S) { n.pos.copy(S.pos); n.yaw = S.yaw; n.speed = S.speed; n.obj.position.copy(S.obj.position); n.obj.rotation.y = S.obj.rotation.y; n.obj.updateMatrixWorld(true); }
     const H = S ? S.animal : n.elephant; if (!H) { a.lift = 0; return; }
     if (!S) H.update(dt);
-    if (H.seat(_a)) { a.lift = _a.y; a.seatZ = _a.z; n.height = a.baseH * 0.52 + a.lift; }
+    // (the seat's bone is at the front edge of the pad: cross-legged he sits on its middle, his knees and his cloth on it too)
+    if (H.seat(_a)) { a.lift = _a.y; a.seatZ = _a.z - 0.5; n.height = a.baseH * 0.52 + a.lift; }
   }
   endHorse(n) { n.mountObj.traverse((c) => { if (c.isSkinnedMesh && c.skeleton) c.skeleton.dispose(); }); n.obj.remove(n.mountObj); this.mounted.horse.delete(n.id); n.mountObj = n.horse = n.saddle = null; n.act.lift = 0; n.height = n.act.baseH; }
   // he is beaten in the saddle: he falls off to his right and lies there, his horse runs off a little way (loose.js), his
