@@ -187,6 +187,13 @@ export class Tactics {
   }
   // the hero's side fights round him (the armies of army.js in a clash, or his own men near him): they take some of
   // the foes' turns
+  // the story's pressure: the later the chapter, the harder its fights (by how they fight, not by health or blows):
+  // chapters 1-3 as set, 4-9 shorter pauses, 10-18 one striker more and shorter pauses still; a felled man's breath
+  // half from chapter 4 on.  Free roam and side stories: as chapters 1-3
+  tier() {
+    const g = this.g, id = g && g.runner && g.runner.ctx && g.runner.ctx.def.id; const m = id && /^ch(\d+)/.exec(id);
+    const n = m ? Number(m[1]) : 0; return n >= 10 ? 2 : n >= 4 ? 1 : 0;
+  }
   battle() {
     const g = this.g, a = g && g.army;
     if (a && a.on && ['clash', 'push', 'hold', 'fall_back'].includes(a.state)) return true;
@@ -309,7 +316,7 @@ export class Tactics {
           if (T.heavy) { T.openUntil = now() + D.open; this.counts.opens++; this.hint('t_hint_open', 2.5); }
         }
         break;
-      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle ? 1.4 : 1); this.toCircle(n); } break;
+      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle && this.tierNow < 2 ? 1.4 : 1) * [1, 0.85, 0.65][this.tierNow || 0]; this.toCircle(n); } break;
       case 'guard': if (d > 2.6) g.sys.step(n, hero, dt, 1.2, 2.2); if (T.t <= 0) this.toCircle(n); break;
       case 'parry': if (T.t <= 0) this.toCircle(n); break;
       case 'dodge': {
@@ -636,7 +643,7 @@ export class Tactics {
     this.log.push('fell ' + n.id);
   }
   // a man of the foe felled: the hero gets his breath (Easy 12, Normal 6, Hard 2 prana), as between the waves of a fight
-  felled(n) { const g = this.g; if (g.sys.heroHp > 0) this.h.heal(this.D.felledHeal); void n; }
+  felled(n) { const g = this.g; if (g.sys.heroHp > 0) this.h.heal(this.D.felledHeal * (this.tier() >= 1 ? 0.5 : 1)); void n; }
   // the hero parried him (melee.stagger)
   parried(n, s) { const T = n.tac; if (!T) return; this.release(n); T.state = 'stagger'; T.t = s + 0.4; T.openUntil = now() + s + 0.4; this.counts.opens++; this.flash('parry'); this.stop(0.12); }
   leaderFell(L) {
@@ -677,8 +684,9 @@ export class Tactics {
     melee.forEach((n, i) => { const T = n.tac; if (T.state === 'circle' || T.state === 'reserve') T.state = i < D.maxEngaged ? 'circle' : 'reserve'; });
     const holders = foes.filter((n) => n.tac.token && n.tac.tokenKind === 'melee').length;
     const reeling = h.melee.flinch > 0.15 || h.moves.bala < 5;
-    const allies = this.battle(); this.inBattle = allies;
-    const want = Math.max(1, D.attackers - (allies ? 1 : 0)) + (D.pile && reeling && !allies ? 1 : 0);
+    const allies = this.battle(); this.inBattle = allies; const tier = this.tier(); this.tierNow = tier;
+    // (his own side takes a striker's turn, except in the last chapters' battles; the last chapters bring one more)
+    const want = Math.max(1, D.attackers - (allies && tier < 2 ? 1 : 0) + (tier >= 2 ? 1 : 0)) + (D.pile && reeling && (!allies || tier >= 2) ? 1 : 0);
     this.maxTokens = Math.max(this.maxTokens, holders);
     if (holders < want) {
       const free = melee.filter((n) => n.tac.state === 'circle' && n.tac.cd <= 0 && !n.tac.token);

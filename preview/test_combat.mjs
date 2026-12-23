@@ -34,6 +34,74 @@ const server = await serve(Number(process.env.PORT || 0));
 const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
+// ---------------------------------------------------------------- the balance table (COMBAT_PART=balance): a player who
+// reacts after 0.5 s (blocks a gold sign, rolls from a red one, strikes an open man, else the nearest in reach) plays one
+// fight each of the chapters, BALANCE_TRIES times (5), on BALANCE_DIFF (normal); BALANCE=1,4,... picks chapters.
+// Wanted on Normal: lowest prana (of 100) chapters 1-3 about 70-85, 4-9 about 50-70, 10-18 about 30-55, 4 or 5 wins of 5
+const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', null], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate'],
+  12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
+  17: ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine'] };
+const WANT = (ch) => (ch <= 3 ? [70, 85] : ch <= 9 ? [50, 70] : [30, 55]);
+async function balance(R, check) {
+  const chs = (process.env.BALANCE || Object.keys(FIGHTS).join(',')).split(',').map(Number); const tries = Number(process.env.BALANCE_TRIES || 5);
+  const diff = process.env.BALANCE_DIFF || 'normal'; const dset = { easy: 'katha', normal: 'yoddha', hard: 'maharathi' }[diff];
+  R.balance = {};
+  for (const ch of chs) {
+    const [mid, stage, place] = FIGHTS[ch];
+    const ctx = await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }); const page = await ctx.newPage(); page.setDefaultTimeout(240000);
+    page.on('pageerror', (e) => R.errors.push(String(e)));
+    await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=${mid}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
+    const E = (fn, a) => page.evaluate(fn, a);
+    const rows = [];
+    for (let k = 0; k < tries; k++) {
+      await E(async ([m, st, pl, ds]) => {
+        const W = window.__preview, g = W.game._game, h = W.hero._h; document.body.dataset.difficulty = ds;
+        if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
+        g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
+        await W.game.army().start(m); if (pl) W.game.teleport(pl); W.game.army().jump(st);
+        const B = window.__bot = { t: 0, hp: [], seen: new Map(), end: null, stage0: st, react: 0.5 };
+        if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
+        window.__botTick = (dt) => {
+          const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
+          if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
+          if (g.runner.ctx && g.runner.ctx.stageId !== B.stage0) { B.end = { win: true, t: Math.round(B.t) }; return; }
+          if (B.t > 300) { B.end = { win: false, why: 'time', t: 300 }; return; }
+          if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
+          B.hp.push(g.sys.heroHp);
+          const foes = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
+          for (const n of foes) { const w = n.tac.state === 'windup' ? (n.tac.heavy ? 'heavy' : 'light') : null; if (w && !B.seen.has(n.id + w)) B.seen.set(n.id + w, B.t); if (!w) { B.seen.delete(n.id + 'light'); B.seen.delete(n.id + 'heavy'); } }
+          const ready = (n, w) => B.seen.has(n.id + w) && B.t - B.seen.get(n.id + w) >= B.react;
+          const near = foes.filter((n) => n.tac.d < 3.2).sort((a, b) => a.tac.d - b.tac.d);
+          const face = (n) => { const p = g.sceneOf(n.pos); h.state.yaw = h.state.camYaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); };
+          const heavy = near.find((n) => n.tac.state === 'windup' && n.tac.heavy && ready(n, 'heavy'));
+          const light = near.find((n) => n.tac.state === 'windup' && !n.tac.heavy && ready(n, 'light'));
+          if (heavy && !h.melee.dodge) { h.melee.setBlock(false); const p = g.sceneOf(heavy.pos); const away = h.state.pos.clone().sub(p).setY(0).normalize(); h.melee.startDodge(new away.constructor(-away.z, 0, away.x)); return; }
+          if (light) { if (!h.melee.blocking) h.melee.setBlock(true); face(light); return; }
+          h.melee.setBlock(false);
+          const open = near.find((n) => n.tac.openUntil > tc.clock() || n.tac.state === 'stagger' || n.tac.state === 'recover');
+          const tgt = open || near[0] || foes.sort((a, b) => a.tac.d - b.tac.d)[0]; if (!tgt) return;
+          face(tgt);
+          if (tgt.tac.d > 1.6) { const p = g.sceneOf(tgt.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length(); if (L > 1.5) h.state.pos.addScaledVector(to.normalize(), Math.min(L - 1.4, 3.6 * dt)); return; }
+          if (!h.melee.attack && h.melee.canAct()) { h.melee.lock = h.actorFor('mission', tgt); h.melee.light(); }
+        };
+      }, [mid, stage, place, dset]);
+      const end = Date.now() + 900000;
+      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t) }; }); if (b.end || Date.now() > end) break; }
+      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, why: b.end && b.end.why });
+      console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
+    }
+    await ctx.close();
+    const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), med = lows[Math.floor(lows.length / 2)];
+    R.balance[ch] = { mission: mid, stage, diff, wins, tries, lows, median: med };
+    console.log(`  BALANCE ch${ch} ${diff}: ${wins}/${tries} wins, lowest prana ${lows.join(' ')} (median ${med})`);
+    const [lo, hi] = WANT(ch);
+    if (diff === 'normal') check(`balance ch${ch} (${mid} ${stage}), Normal: ${wins} of ${tries} won (4-5 wanted), lowest prana median ${med} (${lo}-${hi} wanted)`, wins >= Math.ceil(tries * 0.8) && med >= lo - 10 && med <= hi + 10, R.balance[ch]);
+    else if (diff === 'hard') check(`balance ch${ch} Hard: ${wins} of ${tries} won (2-3 of 5 wanted)`, wins >= 1 && wins <= Math.ceil(tries * 0.8), R.balance[ch]);
+    else check(`balance ch${ch} Easy: ${wins} of ${tries} won (all wanted)`, wins === tries, R.balance[ch]);
+  }
+}
+
 async function run(name, opts) {
   const R = { checks: [], errors: [], console: [], shots: [] };
   report.runs[name] = R;
@@ -607,8 +675,13 @@ async function run(name, opts) {
 try {
   const only = process.env.COMBAT_ONLY;
   const runs = [];
+  if (process.env.COMBAT_PART === 'balance') runs.push(async () => { const R = { checks: [], errors: [], console: [], shots: [] }; report.runs.balance = R;
+    const check = (what, ok, detail) => { R.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} [balance] ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`); };
+    await balance(R, check); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); });
+  else {
   if (!only || only === 'desktop') runs.push(() => run('desktop', { viewport: { width: 1280, height: 720 } }));
   if (!only || only === 'phone') runs.push(() => run('phone', { ...playwright.devices['Pixel 7 landscape'] }));
+  }
   for (const r of runs) { try { await r(); } catch (e) { failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e); } }
 } catch (e) { failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e); }
 report.passed = !failed;
