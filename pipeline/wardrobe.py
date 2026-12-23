@@ -1051,6 +1051,7 @@ def blouse(body, rig, mat, name='blouse', offset=0.0035, sleeve=0.42, gold=None,
         offset = max(offset, 0.0075); print('blouse: smoothed, push-out mm max %.1f, cut peaks over %.1f' % (ds.max() * 1000, np.percentile(d, 80) * 1000))
     bm.normal_update()
     for v in bm.verts: v.co += v.normal * offset
+    O.edge_to_skin(bm, offset)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
     me.materials.append(mat)
@@ -1122,8 +1123,9 @@ def _upper_cloth(body, rig, co, arm, torso, waist, up, st, mat):
     if us in ('L', 'R'): return O.torso_sash(body, rig, mat, width=w, side=us, under=under)
     if us == 'shawl': return O.shawl(body, rig, mat, name='uttariya', under=under)
     if us == 'waist':
-        return O.wrap_band(torso, waist - up * 0.075, up, (1, 0, 0), np.linspace(-0.035, 0.035, 5), [0.030, 0.036, 0.038, 0.036, 0.030],
-                           mat, 'uttariya', jitter=0.003, wave=(0.002, 6), disp=0.006, disp_scale=0.02, thick=0.003)
+        # over the hips, its upper edge on the waist band (whose margin there is 17 to 21 mm: dress())
+        return O.waist_wrap(body, waist, up, np.linspace(-0.112, -0.034, 6), [0.026, 0.030, 0.031, 0.030, 0.028, 0.025], mat, 'uttariya', tuck=-0.018,
+                            wave=0.002, disp=0.005, top=0.03)
     return None
 
 def jewellery(body, rig, co, st, J, female):
@@ -1181,11 +1183,15 @@ def jewellery(body, rig, co, st, J, female):
             fa = co[O.group_sum(body, (f'forearm.{s}',)) > 0.5]
             _, h, _ = O.bone_world(rig, f'DEF-forearm.{s}'); _, _, t = O.bone_world(rig, f'DEF-forearm.{s}.001')
             h = O.P3(h); t = O.P3(t); ax = t - h; Lf = np.linalg.norm(ax)
-            bm = leather if br == 'leather' else M(br)
+            # (the common leather in a warm light was the colour of a darker skin: a king with two-coloured arms)
+            bm = O.mat_leather('ArmLeather', (0.050, 0.017, 0.009), 0.42) if br == 'leather' else M(br)
             obs.append(O.wrap_band(fa, h + ax * 0.70, ax, (0, 1, 0), np.linspace(-0.22, 0.22, 7) * Lf, 0.004, bm, f'bracer_{s}', K=48, thick=0.003, slab=0.018))
-            if br == 'leather' and J.get('armlet') in METALS and J.get('armlet') not in ('iron',):
+            if br == 'leather':                                      # metal rims, or a plaited cord at both ends
+                mt = J.get('armlet') in METALS and J.get('armlet') not in ('iron',)
+                rim = M(J['armlet']) if mt else O.mat_cloth('ArmCord', (0.46, 0.34, 0.19), weave=500, fold=0.2)
                 for tt in (0.47, 0.93):
-                    obs.append(O.wrap_band(fa, h + ax * tt, ax, (0, 1, 0), [-0.007, 0.0, 0.007], [0.006, 0.009, 0.006], M(J['armlet']), f'bracer_rim_{s}', K=48, thick=0.002, slab=0.018))
+                    obs.append(O.wrap_band(fa, h + ax * tt, ax, (0, 1, 0), [-0.007, 0.0, 0.007] if mt else [-0.004, 0.0, 0.004], [0.006, 0.009, 0.006] if mt else [0.006, 0.008, 0.006],
+                                           rim, f'bracer_rim_{s}', K=48, thick=0.002, slab=0.018))
         bg = J.get('bangles'); n = int(J.get('bangle_n') or 0)
         if bg and n and not br:
             for i in range(n):
@@ -1197,8 +1203,9 @@ def jewellery(body, rig, co, st, J, female):
     g = J.get('girdle')
     if g:
         wdt = 0.6 if g == 'chain' else 1.0
-        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), [-0.014 * wdt, -0.005 * wdt, 0.005 * wdt, 0.014 * wdt], [0.027, 0.030, 0.030, 0.027],
-                               M('gold' if g == 'chain' else g), 'kamarband', thick=0.003, sub=1))
+        slim = bool(st.get('slim_waist')); hi = 0.027 if slim else 0.062          # (the upper edge of the cloth under it: dress())
+        obs.append(O.waist_wrap(body, waist - up * 0.012, up, [-0.014 * wdt, -0.005 * wdt, 0.005 * wdt, 0.014 * wdt], [0.026, 0.028, 0.026, 0.021] if slim else [0.031, 0.034, 0.033, 0.030],
+                                M('gold' if g == 'chain' else g), 'kamarband', tuck=-0.017 if slim else -0.027, top=hi + 0.012, sub=1, disp=0, wave=0))
     e = J.get('earrings')
     if e: obs += earrings(body, rig, e, M(e if e in ('bone', 'wood') else (J.get('ear_metal') or 'gold')))
     f = J.get('feather')
@@ -1250,14 +1257,12 @@ def dress(body, rig, st, sim=True, seed=3):
     obs = []
     torso = co[arm < 0.35]
     _, s1h, s1t = O.bone_world(rig, 'DEF-spine.001'); up = O.P3(s1t - s1h); up /= np.linalg.norm(up); waist = O.P3(s1h)
-    if st.get('slim_waist'):
-        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), np.linspace(-0.035, 0.035, 5), [0.022, 0.025, 0.024, 0.015, 0.005],
-                               sash, 'waist_sash', jitter=0.002, wave=(0.001, 9), disp=0.003, disp_scale=0.02, thick=0.003))
-    else:
-        obs.append(O.wrap_band(torso, waist, up, (1, 0, 0), np.linspace(-0.06, 0.06, 7), [0.022, 0.030, 0.034, 0.035, 0.033, 0.018, 0.005],
-                               sash, 'waist_sash', jitter=0.003, wave=(0.0015, 9), disp=0.006, disp_scale=0.02, thick=0.003))
+    # (margins from the lower edge up: thick over the top of the skirt, thin where it leaves the cloth for the skin)
+    if st.get('slim_waist'): so, sm = np.linspace(-0.047, 0.023, 5), [0.018, 0.020, 0.017, 0.010, 0.004]
+    else: so, sm = np.linspace(-0.06, 0.058, 7), [0.021, 0.024, 0.024, 0.021, 0.017, 0.011, 0.004]
+    obs.append(O.waist_wrap(body, waist, up, so, sm, sash, seed=seed))
     if st.get('belt'):
-        obs.append(O.wrap_band(torso, waist + up * 0.004, up, (1, 0, 0), [-0.017, -0.006, 0.006, 0.017], [0.041, 0.041, 0.040, 0.037], leather, 'belt', thick=0.004, sub=1))
+        obs.append(O.waist_wrap(body, waist, up, [-0.013, -0.002, 0.010, 0.021], [0.028, 0.028, 0.026, 0.023], leather, 'belt', tuck=-0.018, top=so[-1] + 0.004, thick=0.004, sub=1, disp=0, wave=0))
     if st.get('blouse'):
         bmat = O.mat_cloth('Choli', st['blouse'], rough=0.62, sheen=0.15, weave=1800, bump=0.12, fold=0.15)
         cut = st.get('blouse_cut', 'short') if J is not None else 'short'
@@ -1278,7 +1283,7 @@ def dress(body, rig, st, sim=True, seed=3):
     if J is None:
         if st.get('gold_belt'):
             gm = metal or _metal('gold')
-            obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), [-0.014, -0.005, 0.005, 0.014], [0.021, 0.025, 0.025, 0.021], gm, 'kamarband', thick=0.003, sub=1))
+            obs.append(O.waist_wrap(body, waist, up, [-0.028, -0.018, -0.008, 0.0], [0.021, 0.024, 0.022, 0.017], gm, 'kamarband', tuck=-0.013, top=so[-1] + 0.004, sub=1, disp=0, wave=0))
         if st.get('bangles') and metal:
             for s in ('L', 'R'):
                 fa = co[O.group_sum(body, (f'forearm.{s}',)) > 0.5]
@@ -1326,6 +1331,7 @@ def dress(body, rig, st, sim=True, seed=3):
     if female and kw['z_hem'] < 0.2: kw['cut'] = 'ghagra'        # a woman's long skirt: flared, front pleats (lib_outfit)
     obs.append(O.sim_dhoti(body, rig, cloth, **kw) if sim else O.dhoti(body, rig, cloth, **kw))
     tuck_under(obs[-1], [o for o in obs if o and o.name.split('.')[0] == 'waist_sash'])
+    if J is not None and st.get('utt') and st.get('utt_style') == 'waist': tuck_under(obs[-1], [o for o in obs if o and o.name.split('.')[0] == 'uttariya'])
     g = st.get('gear')
     if g == 'bow': O.back_gear(rig)
     elif g == 'spear': O.spear(rig)

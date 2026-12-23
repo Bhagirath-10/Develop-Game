@@ -21,7 +21,7 @@ const MEN = [man('cotton', 'madder', 'turmeric'), man('ochre', 'indigo', 'cotton
 // (a soldier keeps the colours of his house on the head and at the waist; his dhoti is older or newer)
 const SOLDIERS = [{ Dhoti: D.cotton }, { Dhoti: D.ochre }, { Dhoti: [0.5, 0.42, 0.28] }, { Dhoti: [0.3, 0.25, 0.18] }, { Dhoti: [0.58, 0.5, 0.42] }];
 const SKINS = [1, 0.86, 1.08, 0.78, 0.94, 1.02];
-const FIXED = /widow|ascetic|brahmin|priest|vassal|noble|bandit/;                   // white, ochre and gold are what they are
+const FIXED = /widow|ascetic|brahmin|priest|vassal|noble|prince|bandit/;                   // white, ochre and gold are what they are
 const TROOP = /padati|guard|archer|horseman/;
 
 // a woven cloth: the colour that makes its picture come out as c on the whole (the picture's own colour taken out; the

@@ -280,9 +280,11 @@ def scalp_group_mpfb(body, rig, name='hair_Caucasian', cid=None, years=30.0, fem
         r = np.random.default_rng(int(hashlib.md5(('hairline:' + cid).encode()).hexdigest()[:12], 16)); u = r.random
         peak, corner = 0.010 * u() ** 1.5, 0.006 + 0.010 * u() + 0.022 * min(1.0, max(0.0, (years - 28) / 35)) * (0.4 + 0.6 * u())
         front_line = bz + 0.054 + 0.008 * u() - peak * np.exp(-(x / 0.014) ** 2) + corner * np.exp(-((ax - 0.046) / 0.016) ** 2) + 0.004 * _ss(0.02, 0.06, ax)
+        if years < 16: front_line = bz + 0.043 + 0.005 * u() - 0.4 * peak * np.exp(-(x / 0.014) ** 2)          # a child's is low and round
         front_line += 0.0022 * np.sin(x * 420 + 6 * u()) + 0.0016 * np.sin(x * 910 + 6 * u())
     side_line = ez - 0.005                                              # sideburns reach about mid-ear
-    t = _ss(ey - 0.055, ey - 0.030, y)                                  # 0 in front of the temple, 1 at the ear
+    f_ = 0.012 if years < 16 else 0.0
+    t = _ss(ey - 0.055 - f_, ey - 0.030 - f_, y)                                  # 0 in front of the temple, 1 at the ear
     line = front_line * (1 - t) + side_line * t
     over_ear = (y > ey - 0.032) & (y < ey + 0.028)
     line = np.where(over_ear, np.maximum(line, ez + 0.040 - 0.040 * _ss(ey + 0.005, ey + 0.028, y)), line)

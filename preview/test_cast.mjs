@@ -22,6 +22,7 @@ import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
 const SITE = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.join(HERE, 'site');
+const ONLY = (process.env.CAST_ONLY || '').split(',').filter(Boolean);      // (CAST_ONLY=kripa,bhima: these alone are looked at)
 const PARTS = (process.env.CAST_PARTS || 'data,models,page,phone').split(',');
 const SLOW = process.env.CI ? 3 : 1;
 const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -173,6 +174,38 @@ const LINE = async (list) => {
   return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
 };
 
+// one body looked at closely, in its bind pose: is its skin one colour from the shoulder to the hand and from the chest to
+// the face, and does the cloth round the waist lie on the skin (mm from its upper edge to the skin, all round)
+const SKIN = async (ids) => {
+  const g = window.__preview.game._game, out = [];
+  for (const id of ids) {
+    const n = g.npcs.get(id); if (!n || !n.obj) { out.push({ id, none: true }); continue; }
+    let body = null; const sash = [], pos = [], P = window.__preview;
+    n.obj.traverse((m) => { if (!m.isSkinnedMesh || !m.geometry) return; const ms = Array.isArray(m.material) ? m.material : [m.material]; const nm = `${m.name} ${ms.map((q) => q && q.name).join(' ')}`;
+      if (/Human\.body/.test(nm) && ms[0].map && ms[0].map.image) { if (!body || m.geometry.attributes.position.count > body.geometry.attributes.position.count) body = m; }
+      else if (/\bSash\b/.test(nm) && !/uttariya/.test(m.name)) sash.push(m); });
+    const r = { who: n.charId }; out.push(r); if (!body) { r.noSkin = true; continue; }
+    const G = body.geometry, A = G.attributes, I = (Array.isArray(body.material) ? body.material[0] : body.material).map.image, W = I.width, H = I.height;
+    const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(I, 0, 0); const D = x.getImageData(0, 0, W, H).data;
+    const part = body.skeleton.bones.map((b) => (/forearm/.test(b.name) ? 'fore' : /upper_arm/.test(b.name) ? 'upper' : /hand/.test(b.name) ? 'hand' : /spine0*\.?00?[45]/.test(b.name) ? 'neck' : /spine\.?006/.test(b.name) ? 'face' : /spine\.?003/.test(b.name) ? 'chest' : null));
+    const L = {}, V = new (g.heroF0().constructor)();
+    for (let i = 0; i < A.position.count; i++) {
+      V.fromBufferAttribute(A.position, i); pos.push(V.x, V.y, V.z);
+      let k = 0, w = -1; for (let q = 0; q < 4; q++) { const z = A.skinWeight.getComponent(i, q); if (z > w) { w = z; k = A.skinIndex.getComponent(i, q); } }
+      const t = part[k]; if (!t || w < 0.7) continue;
+      const u = Math.floor((((A.uv.getX(i) % 1) + 1) % 1) * (W - 1)), v = Math.floor((((A.uv.getY(i) % 1) + 1) % 1) * (H - 1)), o = (v * W + u) * 4; (L[t] = L[t] || []).push(0.3 * D[o] + 0.59 * D[o + 1] + 0.11 * D[o + 2]);
+    }
+    const mid = (a) => (a && a.length > 8 ? a.sort((p, q) => p - q)[a.length >> 1] : null), q = (a, b) => (a && b ? +(a / b).toFixed(2) : null);
+    const m = Object.fromEntries(Object.entries(L).map(([k, a]) => [k, mid(a)])); r.elbow = q(m.fore, m.upper); r.wrist = q(m.hand, m.fore); r.neck = q(m.neck, m.chest); r.chin = q(m.face, m.neck);
+    // the upper edge of the waist cloth: for each of 24 directions its highest point
+    const top = new Array(24).fill(null); let cx = 0, cz = 0, c = 0; const sp = [];
+    for (const s of sash) { const a = s.geometry.attributes.position; for (let i = 0; i < a.count; i++) { V.fromBufferAttribute(a, i); sp.push([V.x, V.y, V.z]); cx += V.x; cz += V.z; c++; } }
+    if (c) { cx /= c; cz /= c; for (const v of sp) { const k = Math.floor((Math.atan2(v[2] - cz, v[0] - cx) / (2 * Math.PI) + 0.5) * 24) % 24; if (!top[k] || v[1] > top[k][1]) top[k] = v; }
+      r.waist = Math.round(1000 * Math.max(...top.filter(Boolean).map((v) => { let b = 1e9; for (let i = 0; i < pos.length; i += 3) { const d = (pos[i] - v[0]) ** 2 + (pos[i + 1] - v[1]) ** 2 + (pos[i + 2] - v[2]) ** 2; if (d < b) b = d; } return Math.sqrt(b); }))); }
+  }
+  return out;
+};
+
 if (PARTS.includes('page')) {
   step('page');
   const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=low`, { viewport: { width: 1280, height: 720 } });
@@ -180,15 +213,18 @@ if (PARTS.includes('page')) {
   const walkers = await E(() => window.__preview.state().npcs.map((n) => n.id));
   check('the people at the start are townsfolk, no person of the epic', walkers.length >= 5 && walkers.every((id) => ord.has(id)), walkers);
   const [k, of] = (process.env.CAST_PAGE || '1/1').split('/').map(Number);
-  const all = manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero).filter((_, i) => i % of === k - 1); const rows = [];
+  const all = manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero && (!ONLY.length || ONLY.includes(id))).filter((_, i) => i % of === k - 1); const rows = [], skins = [];
   await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
   for (let i = 0; i < all.length; i += 6) {
-    const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r);
+    const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r); skins.push(...await E(SKIN, r.map((q) => q.id)));
     await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
   }
   const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
   const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
   check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
+  report.skins = skins; const jump = (v, a) => v && Math.abs(Math.log(v)) > a;
+  check('one skin from the shoulder to the hand and from the chest to the face', skins.length === rows.length && skins.every((x) => !x.none && !x.noSkin && !jump(x.elbow, 0.12) && !jump(x.wrist, 0.2) && !jump(x.neck, 0.15) && !jump(x.chin, 0.3)), skins.filter((x) => x.none || x.noSkin || jump(x.elbow, 0.12) || jump(x.wrist, 0.2) || jump(x.neck, 0.15) || jump(x.chin, 0.3)));
+  check('the cloth round the waist lies on the skin all round (its upper edge within 12 mm of it)', skins.filter((x) => x.waist !== undefined).length > skins.length * 0.8 && skins.every((x) => !(x.waist > 12)), { over: skins.filter((x) => x.waist > 12).map((x) => [x.who, x.waist]), none: skins.filter((x) => x.waist === undefined).map((x) => x.who) });
   if (k === 1) {
     // a market crowd, a guard of eight
     const crowd = [...Array(24).keys()].map((i) => ({ npcId: ['npc_a_townsman', 'npc_a_townswoman', 'npc_a_farmer', 'npc_s_padati', 'npc_a_elder', 'npc_a_child'][i % 6], model: ['townsman', 'townswoman', 'farmer', 'soldier', 'townsman_old', 'child_town'][i % 6], localId: 'c' + i }));
