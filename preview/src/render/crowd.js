@@ -32,7 +32,7 @@ const DETAIL = /brow|lash|cornea|feather/i;
 export function track(rig) {
   const detail = [];
   rig.root.traverse((o) => {
-    if (!o.isMesh || o.name === 'contact_shadow' || o.name === 'far_body') return;
+    if (!o.isMesh || o.name === 'contact_shadow' || o.name === 'far_body' || o.userData.joined) return;
     const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
     const sz = g.boundingBox.getSize(_p); const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (Math.max(sz.x, sz.y, sz.z) < 0.16 || DETAIL.test((m && m.name) || '') || DETAIL.test(o.name)) detail.push(o);
@@ -58,8 +58,9 @@ const every = (d, seen) => (LITE ? (!seen ? 16 : d < 7 ? 1 : d < 16 ? 2 : 6) : L
 export function setCrowdStep(level) { LITE = level === 'lite'; LOW = LITE || level === 'low'; crowd.liteCut = Infinity; }
 const _far = [];                          // distances of the people in view past LITE_NEAR (lite step), reused
 
-export function setCrowdPhone(on) {
-  crowd.on = on;
+// shadows: the metres within which a person throws a sun shadow (the low tier of slow computers); without it only the hero
+export function setCrowdPhone(on, shadows = 0) {
+  crowd.on = on; crowd.shadows = shadows;
   for (const w of items) {
     const rig = w.deref(); if (!rig) { items.delete(w); continue; }
     rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true);
@@ -69,7 +70,7 @@ export function setCrowdPhone(on) {
 function setCast(rig, cast) {
   if (rig.cast === cast) return;
   rig.cast = cast;
-  rig.root.traverse((o) => { if (o.isMesh && o.name !== 'contact_shadow' && o.name !== 'far_body') o.castShadow = cast && !(crowd.on && (rig.detail || []).includes(o)); });
+  rig.root.traverse((o) => { if (o.isMesh && o.name !== 'contact_shadow' && (o.name !== 'far_body' || crowd.shadows)) o.castShadow = cast && !(crowd.on && (rig.detail || []).includes(o)); });
 }
 
 // Somebody stands right before the lens (a walker steps between the camera and the hero): a hand or a back filled a quarter
@@ -133,7 +134,7 @@ export function updateCrowd(camera) {
     // its few hundred bones and parts are not walked on the frames it is not posed (nor while it is not drawn): it
     // stands as it was posed, and one that walks moves on at its animation's pace
     root.matrixWorldAutoUpdate = seen && !L.skipped;
-    setCast(rig, !!rig.isHero);
+    setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
     const dm = LITE ? 6.5 : LOW ? 8 : 11.5; setDetail(rig, rig.isHero || d < (rig.detailOn === false ? dm - 1.5 : dm));
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;

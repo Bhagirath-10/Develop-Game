@@ -353,6 +353,17 @@ total = sum(by_hero.get(h, 0) for h in ('p_sainik', 'p_bhanu', 'p_vasanti'))
 for h, want in (('p_sainik', 40), ('p_bhanu', 30), ('p_vasanti', 30)):
     pct = 100.0 * by_hero.get(h, 0) / total if total else 0.0
     check(abs(pct - want) <= 3, 'hero balance: %s has %d of %d story missions (%.1f%%, aim %d%% +-3)' % (h, by_hero.get(h, 0), total, pct, want))
+# a stage that goes on elsewhere after a lost game: without lost_flag the lost game fails the mission and nobody sees that way
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+    for st in m.get('stages') or []:
+        for o in st.get('objectives') or []:
+            p = o.get('params') or {}; c = p.get('wins_counter')
+            if o.get('type') != 'minigame' or o.get('optional') or not c or not isinstance(st.get('next'), list): continue
+            asks = any((n.get('if') or {}).get('type') == 'counter_at_least' and (n.get('if') or {}).get('counter') == c for n in st['next'])
+            check(not asks or p.get('lost_flag') or p.get('lose_flag'), '%s %s: the way after a lost game can be reached (lost_flag)' % (f[:-5], o['id']))
 # medals and outcomes that tell the truth
 sys.path.insert(0, os.path.join(REPO, 'tests'))
 import test_medals_true

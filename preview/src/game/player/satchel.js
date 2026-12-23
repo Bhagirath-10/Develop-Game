@@ -117,6 +117,10 @@ export class Carry {
       // a foe struck by the stone (6, staggers), else the ground
       let hit = null;
       for (const a of h.actorsNear(next, 0.9)) { const c = a.pos(V()).add(V(0, 1.2, 0)); if (c.distanceTo(next) < 0.6) { hit = a; break; } }
+      // a wall in its way: it drops at the wall's foot (it flew through houses)
+      const go = next.clone().sub(f.pos), len = go.length(); go.y = 0; const flat = go.length();
+      const at = f.pos.clone(); at.y -= 0.75;                 // (wallAhead looks 0.75 and 1.4 m above the point given)
+      if (!hit && flat > 1e-4 && len > 0 && h.wallAhead(at, go.divideScalar(flat), Math.max(0, flat - 0.3))) { next.copy(f.pos).addScaledVector(go, -0.15); f.age = 9; }
       const gy = h.world.heightAt(next, false);
       if (hit || (gy !== null && next.y <= gy + 0.05) || f.age > 5) {
         if (hit) { if (h.melee.isFoe(hit) && hit.kind === 'mission') h.game.sys.damage(hit.ref, 6, true, false); h.melee.react(hit, 'flinch', 0.5); }
