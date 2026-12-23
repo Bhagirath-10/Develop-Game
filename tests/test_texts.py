@@ -66,7 +66,7 @@ def walk(o, f, flags):
             t = p.get('message_text'); w = p.get('words') or p.get('verses') or p.get('lines') or (re.split(r'[|\s]+', t) if isinstance(t, str) else flags.get(p.get('message_flag'), []))
             check(w or isinstance(t, dict), '%s: %s has nothing to say back (params.words, verses, message_text or message_flag)' % (f, o['id']))
             for x in w:
-                said += 1; check(str(x).lower().replace("'", '\u2019') in RECITE, '%s: "%s" is said back and has no Hindi word (RECITE_HI in preview/src/game/minigame_words.js)' % (f, x))
+                said += 1; k = str(x).lower().replace("'", '\u2019'); check(k in RECITE or k.replace('_', ' ') in RECITE, '%s: "%s" is said back and has no Hindi word (RECITE_HI in preview/src/game/minigame_words.js)' % (f, x))
     [walk(x, f, flags) for x in o.values()]
 def kept(o, out):
     if isinstance(o, list): [kept(x, out) for x in o]

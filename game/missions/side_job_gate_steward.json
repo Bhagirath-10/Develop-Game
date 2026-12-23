@@ -525,16 +525,7 @@
           },
           "minigame": "recite_message",
           "params": {
-            "words": [
-              "twelve",
-              "carts",
-              "barley",
-              "four",
-              "carts",
-              "ghee",
-              "two",
-              "hides"
-            ],
+            "words": ["twelve carts of barley", "four of ghee", "two of hides"],
             "mistakes_counter": "wrong_counts",
             "max_mistakes": 4
           }
