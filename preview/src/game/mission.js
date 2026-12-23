@@ -1032,7 +1032,7 @@ export class MissionRunner {
   tick(dt) {
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    ctx.elapsed += dt; ctx.tickTimers(dt); this.dialogue.tick(dt);
+    ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld())) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx);
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();

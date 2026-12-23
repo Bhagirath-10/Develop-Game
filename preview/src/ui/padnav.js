@@ -34,6 +34,7 @@ export class PadNav {
   step(inp, lang, play) {
     if (!play || !padOn()) { this.clear(); return false; }
     const f = this.find(); if (!f) { this.clear(); return false; }
+    if (f.r.sgPad && f.r.sgPad(inp)) { this.clear(); for (const n of EAT) inp.eat(n); return true; }      // a small game that is held or struck, not chosen (smallgames/index.js)
     const { L, items } = f;
     let i = items.indexOf(this.el);
     if (i < 0) { const pf = L.first && f.r.querySelector(L.first); i = pf ? Math.max(0, items.indexOf(pf)) : 0; }
