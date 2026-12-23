@@ -1,10 +1,10 @@
 // Automatic check of the medals, Replay, the Next card and the Chronicle (src/game/medals.js, src/ui/medals_ui.js,
 // the pass card and the Journey of src/ui/journey.js; docs/design/18-gta-research.md MS2, MO2, MS7):
-//   - the first mission passed with one of its two medals: the pass card shows the metal (silver), the medal lines and
+//   - the first mission passed with one of its three medals: the pass card shows the metal (copper), the medal lines and
 //     Replay; Continue brings the Next card with three choices and their minutes; a tap on the story one marks its
 //     giver on the map;
 //   - Replay from the Journey (pause): the mission starts again as a replay (its start card says so); passed with the
-//     OTHER medal: the card shows the stack (one new, one kept: gold) and "your story stays the same"; Continue puts the
+//     OTHER two medals: the card shows the stack (two new, one kept: gold) and "your story stays the same"; Continue puts the
 //     story back exactly as it was (money, Dharma, XP, flags, passed missions, the mark on the map) with the best medals
 //     kept; the Journey shows the gold coin; the Next card comes again and its rumour and side job each mark the right
 //     place (the rumour is told);
@@ -74,7 +74,7 @@ async function run(name, opts) {
   const finish = async (label, setup) => {
     await page.waitForFunction(() => window.__preview.game.state().mission === 'stage', null, { timeout: 180000 });
     await sleep(600);
-    await E((s) => { const g = window.__preview.game._game; const c = g.runner.ctx; if (s.hits != null) c.counters.set('hits', s.hits); if (s.seen != null) g.flags.set('ch01.half_seen', s.seen); }, setup);
+    await E((s) => { const g = window.__preview.game._game; const c = g.runner.ctx; if (s.hits != null) c.counters.set('hits', s.hits); if (s.seen != null) g.flags.set('ch01.half_seen', s.seen); if (s.fists) c.doneObjectives.add('beat_bullies'); }, setup);
     const ok = await PF('finishMission');
     check(`${label}: the mission passes (test hook)`, ok);
     await page.waitForSelector('.g-screen.on.pf-done [data-action="continue"]', { timeout: 180000 });
@@ -105,13 +105,14 @@ async function run(name, opts) {
   await waitMode('play');
   step('in the mission');
 
-  // ------------------------------------------------------------------ pass 1: one medal of two (unseen, not the five hits)
+  // ------------------------------------------------------------------ pass 1: one medal of three (unseen, not the five hits nor the quick fight)
   const c1 = await finish('pass 1', { hits: 0, seen: false });
-  check('pass 1: the card shows the metal and each medal (silver: 1 of 2)', c1 && c1.max === 2 && c1.got === 1 && c1.tier === 'silver' &&
-    (await E(() => document.querySelector('[data-ui="card_tier"]')?.dataset.tier)) === 'silver' && (await E(() => document.querySelectorAll('.pf-done .md-list li').length)) === 2, c1 && { got: c1.got, tier: c1.tier, medals: c1.medals });
+  check('pass 1: the card shows the metal and each medal (copper: 1 of 3)', c1 && c1.max === 3 && c1.got === 1 && c1.tier === 'copper' &&
+    (await E(() => document.querySelector('[data-ui="card_tier"]')?.dataset.tier)) === 'copper' && (await E(() => document.querySelectorAll('.pf-done .md-list li').length)) === 3, c1 && { got: c1.got, tier: c1.tier, medals: c1.medals });
   check('pass 1: a story mission offers Replay on its card', c1 && c1.canReplay && !!(await page.$('[data-ui="card_replay"]')));
-  const words = await E(() => document.querySelector('.pf-done .pfc')?.innerText.split(/\s+/).length);
-  check('pass 1: few words on the card', words <= 45, words);
+  // (the names of what is new on the map stand in their own column, at most three; the rest of the card stays as short as before)
+  const words = await E(() => { const n = (t) => (t || '').split(/\s+/).filter(Boolean).length; const c = document.querySelector('.pf-done .pfc'), m = c?.querySelector('[data-ui="card_new"]'); return { card: n(c?.innerText) - n(m?.innerText), names: m ? m.querySelectorAll('span').length : 0 }; });
+  check('pass 1: few words on the card', words.card > 0 && words.card <= 45 && words.names <= 3, words);
   await shot('pass1', 'pass 1: Silver, the medal won and the one not yet, rewards, the chapter bar, Replay / Continue');
   // the opening's lent horse and the opened town (ch01's own flow) count as done here, so the Next card comes at once
   await E(() => { const g = window.__preview.game._game; g.flags.set('ch01.horse_taken', true); g.flags.set('opening.town', true); if (g.opening) { g.opening.step = 'done'; g.hud.clearBlip('open:horse'); } });
@@ -133,7 +134,7 @@ async function run(name, opts) {
   // ------------------------------------------------------------------ Replay from the Journey (pause)
   await pause();
   await press('journey');
-  check('Journey: the passed mission has a silver coin and Replay', (await E((id) => document.querySelector(`[data-ui="journey_m_${id}"]`)?.dataset.tier, FIRST)) === 'silver' && !!(await page.$(`[data-ui="replay_${FIRST}"]`)));
+  check('Journey: the passed mission has a copper coin and Replay', (await E((id) => document.querySelector(`[data-ui="journey_m_${id}"]`)?.dataset.tier, FIRST)) === 'copper' && !!(await page.$(`[data-ui="replay_${FIRST}"]`)));
   if (!touch) await shot('journey', 'Journey: the done mission with its coin, stars and Replay; the Chronicle button');
   const save0 = await E(() => JSON.stringify(window.__preview.ui.lastSave()));
   await press('replay_' + FIRST);
@@ -141,9 +142,9 @@ async function run(name, opts) {
   await page.waitForFunction(() => { const r = window.__preview.ui.medals.replaying(); return r && r.phase === 'running'; }, null, { timeout: 120000 });
   const sc = await E(() => ({ ...window.__preview.game.card.start(), head: document.querySelector('.g-card small')?.textContent || '' }));
   check('Replay: the mission starts again, and its start card says Replay', sc.on && /Replay/.test(sc.head), sc);
-  // pass 2: the OTHER medal (five hits, but seen)
-  const c2 = await finish('pass 2 (replay)', { hits: 5, seen: true });
-  check('replay: the card stacks the medals (one new, one kept: gold)', c2 && c2.replay && c2.got === 2 && c2.run === 1 && c2.tier === 'gold' && c2.medals.includes('new') && c2.medals.includes('kept'), c2 && { got: c2.got, run: c2.run, tier: c2.tier, medals: c2.medals });
+  // pass 2: the OTHER two (five hits and the quick fight, but seen)
+  const c2 = await finish('pass 2 (replay)', { hits: 5, seen: true, fists: true });
+  check('replay: the card stacks the medals (two new, one kept: gold)', c2 && c2.replay && c2.got === 3 && c2.run === 2 && c2.tier === 'gold' && c2.medals.includes('new') && c2.medals.includes('kept'), c2 && { got: c2.got, run: c2.run, tier: c2.tier, medals: c2.medals });
   check('replay: no rewards and no progress on its card; "Again" and Continue', c2 && c2.earned.length === 0 && !!(await page.$('[data-ui="card_same"]')) && !(await page.$('.pf-done .pfc-bar')) && !!(await page.$('[data-ui="card_replay"]')));
   check('replay: no save is written while it runs', (await E(() => JSON.stringify(window.__preview.ui.lastSave()))) === save0);
   await shot('pass2_replay', 'the replay\'s card: Gold, one medal new and one kept, the story stays the same');
@@ -154,7 +155,7 @@ async function run(name, opts) {
   const diff = Object.keys(before).filter((k) => before[k] !== after[k]);
   check('after the replay: the story is exactly as it was (money, Dharma, XP, flags, passed, the mark)', diff.length === 0, diff.map((k) => ({ k, before: before[k].slice?.(0, 160) ?? before[k], after: after[k].slice?.(0, 160) ?? after[k] })));
   const rec = await MD('record', [FIRST]);
-  check('after the replay: the best medals are kept (both)', rec && rec.medals.length === 2 && rec.medals.includes('five_hits') && rec.medals.includes('unseen'), rec);
+  check('after the replay: the best medals are kept (all three)', rec && rec.medals.length === 3 && rec.medals.includes('quick_fists') && rec.medals.includes('five_hits') && rec.medals.includes('unseen'), rec);
   const saved = await page.waitForFunction((s0) => JSON.stringify(window.__preview.ui.lastSave()) !== s0 && window.__preview.ui.lastSave().ok, save0, { timeout: 60000 }).then(() => true).catch(() => false);
   check('after the replay: the story with its new medals is saved once it is back', saved);
 
@@ -169,7 +170,7 @@ async function run(name, opts) {
   }
   if (job) {
     await MD('showNext', ['test']);
-    await page.waitForSelector('[data-ui="next_job"]', { state: 'visible', timeout: 60000 });
+    await page.waitForSelector('.nx:not(.out) [data-ui="next_job"]', { state: 'visible', timeout: 60000 });      // (the new card, not the one that fades out; it waits until the rumour's text is gone)
     const jb = (await MD('next')).opts.find((o) => o.kind === 'job');
     await press('next_job');
     const wp = await E(() => window.__preview.ui.waypoint());
@@ -193,12 +194,12 @@ async function run(name, opts) {
     const a2 = await story();
     const d2 = Object.keys(b2).filter((k) => b2[k] !== a2[k]);
     check('a replay quit from the fail card: the story is back as it was', d2.length === 0, d2);
-    check('a replay quit: the medals stay', (await MD('record', [FIRST]))?.medals.length === 2);
+    check('a replay quit: the medals stay', (await MD('record', [FIRST]))?.medals.length === 3);
 
     // ---------------------------------------------------------------- the Chronicle
     await pause(); await press('journey'); await press('journey_chronicle');
     const ch = await MD('lastChronicle');
-    check('Chronicle: missions, medals by metal, replays', ch && ch.story === 1 && ch.medals === 2 && ch.tiers.gold === 1 && ch.numbers.replays === 2, ch);
+    check('Chronicle: missions, medals by metal, replays', ch && ch.story === 1 && ch.medals === 3 && ch.tiers.gold === 1 && ch.numbers.replays === 2, ch);
     check('Chronicle: the road and the foes are shown', await E(() => !!document.querySelector('[data-ui="chron_foot"]') && !!document.querySelector('[data-ui="chron_spared"]')));
     await shot('chronicle', 'the Chronicle: missions, medals by metal, the road, foes, records');
 
@@ -210,7 +211,7 @@ async function run(name, opts) {
     await waitMode('play');
     await sleep(800);
     const rec2 = await MD('record', [FIRST]);
-    check('after the title and Continue: the stacked medals are kept', rec2 && rec2.medals.length === 2, rec2);
+    check('after the title and Continue: the stacked medals are kept', rec2 && rec2.medals.length === 3, rec2);
     const n3 = await waitNext('Continue (resume)');
     check('Continue: the Next card comes when not in a mission', n3 && n3.why === 'resume', n3 && n3.why);
     await shot('next_resume', 'the Next card on Continue');
