@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import * as R from './city_rules.js';
 import { runDress, wornOf, clothesReady } from './city_look.js';
-import { clipOf, actPose, dropOf, KEY, makeKit, Stills, thingKit, toolAt, toolGeo, useOf, WALK, RUNS } from './city_stills.js';
+import { clipOf, actPose, dropOf, KEY, KEYS, makeKit, Stills, thingKit, toolAt, toolGeo, useOf, WALK, RUNS } from './city_stills.js';
 import { setClip } from '../people.js';
 import { crowd } from '../render/crowd.js';
 import { burns } from '../render/burning.js';
@@ -297,9 +297,10 @@ export class Market {
       // (no way back: he stands where he is until nobody looks, then he is at his place again)
       if (p.astray && p.mode === 'post' && !p.n && !seen && !this.sees(p.x, p.y) && !this.sees(p.homeX, p.homeY)) { p.astray = false; p.x = p.homeX; p.y = p.homeY; p.yaw = p.homeYaw; const g = C.world.heightAt(C.toScene(p.x, p.y, _p), false); if (g !== null) { p.g = g; p.z = g + p.seat; } }
       if (p.role === 'buyer' && p.mode === 'post' && !p.n && dh > 9 && seen && (p.strollT -= dt) < 0) { p.strollT = rnd(14, 45); if (p.tr >= 1 && this.C.gathered) this.stroll(p); }
-      if (p.n) { const n = p.n, s = n.tl; p.lod = -1; S.set(p.x_, -1); if (s.mode === 'post' && !n.busy && !C.talking(n) && dh > rout && !s.walking && !(s.stumble > 0)) this.swapOut(p); else continue; }
+      if (p.n) { const n = p.n, s = n.tl; p.lod = -1; S.set(p.x_, -1); if (s.mode === 'post' && !n.busy && !C.talking(n) && dh > rout && (p.tr >= 1 || dh > rout + 4) && !s.walking && !(s.stumble > 0)) this.swapOut(p); else continue; }
       const hidden = p.hide || (talk && p.role === 'buyer' && (dh < 4.5 || cd < 3.5)) || (p.night === undefined && !p.site.open); if (hidden) { S.set(p.x_, -1); p.seen = false; continue; }
-      if (dh < rin && p.mode !== 'go') { p.dh = dh; this.close.push(p); }
+      if (dh < rin && p.mode !== 'go' && p.tr >= 1) {      // (not while a hand swings from one thing to the next: there the two bodies are not quite alike)
+        p.dh = dh; this.close.push(p); }
       this.lod(p, p.x_, p.x, p.y, cd, 1.1, near); if (p.x_.lod >= 0) { sum += p.kit.tris[p.x_.lod]; const w = seen ? (p.mode === 'go' ? p.x_.lod - 1 : p.x_.lod) : 0; if (w < 1 || this.force || (this.frameN + p.id) % (w + 1) === 0) S.put(p.x_, p.x - this.bx, p.z, this.by - p.y, p.yaw, p.a, p.b, p.k, p.head); }      // (near ones every frame, the others every second to fourth)
     }
     this.force = false;
@@ -349,16 +350,18 @@ export class Market {
       bodies: () => { const o = {}; for (const n of [...M.pool, ...C.live]) { const B = n.ward.folk; if (B && !o[n.body]) o[n.body] = { woman: B.woman, waist: B.waist, choli: B.choli, neck: B.neck, runs: B.runs.map((r) => r.mat), of: [...B.of], P: Array.from(B.attributes.position.array, (x) => +x.toFixed(4)), lists: B.lists.map((l) => [...l]) }; } return o; },
       // what a look puts on: each run's number for so many looks of a woman (0: put away)
       looks: (body, k = 200) => { const n = [...M.pool, ...C.live].find((x) => x.body === body), rgb = [0, 0, 0], out = {}; for (let i = 0; i < k; i++) { const l = R.randomLook(body, i % 9 ? 'woman' : 'old', Math.random), w = wornOf(l, true); n.ward.runs.forEach((r) => { if (runDress(r, l, w, rgb) === 0) out[r.mat] = (out[r.mat] || 0) + 1; }); } return out; },
+      // how far (radians) each made cloth is turned from its body, measured in the rest pose of the bone it hangs on
+      hung: () => { const o = []; for (const n of [...M.pool, ...C.live]) for (const id of ['veil', 'mantle']) { const W = n.ward, was = W.look, y = n.obj.rotation.y; n.obj.rotation.y = 1.3; n.obj.updateMatrixWorld(true); W.wear({ ...W.look, head: null }); if (W[id] && W[id].parent) W[id].parent.remove(W[id]); W.wear({ ...W.look, head: 'white' }); const m = W[id]; if (m && m.parent) { const b = m.parent; let sk = null; n.rig.root.traverse((x) => { if (!sk && x.isSkinnedMesh && x.skeleton.bones.includes(b)) sk = x; }); const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(sk.skeleton.boneInverses[sk.skeleton.bones.indexOf(b)].clone().invert())).multiply(m.quaternion); o.push([n.body, id, +(2 * Math.acos(Math.min(1, Math.abs(q.w)))).toFixed(3)]); } W.wear(was); n.obj.rotation.y = y; } return o; },
       // one of them from close by, from a side of his: deg 0 his face, 180 his back (the picture as a data link)
       portrait: ({ id, deg, r = 2.9 }) => { const p = M.people.find((x) => x.id === id), cam = C.camera.clone(), a = p.yaw + (deg * Math.PI) / 180, y = p.z + (p.seat > 0.1 || p.role === 'mat' ? 0.5 : 0.86), x = p.x - C.ox, z = C.oy - p.y, G = C.g.c.renderer; let top = C.world.root; while (top.parent) top = top.parent; cam.fov = 40; cam.near = 0.05; cam.position.set(x + Math.sin(a) * r, y + 0.5, z + Math.cos(a) * r); cam.lookAt(x, y, z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); if (p.n) { p.n.rig.root.visible = true; } G.render(top, cam); return G.domElement.toDataURL('image/jpeg', 0.92); },
       hold: (v) => { M.held = v; if (v) for (const p of M.people) if (p.n) M.swapOut(p); }, pause: (v) => { M.paused = v; }, show: (v) => { if (M.S && M.S.mesh) M.S.mesh.layers.mask = v ? 1 : 0; },
       trace: () => M.trace.slice(), on: (v) => { M.on = v; if (!v) { M.hideAll(); for (const s of M.sites.values()) M.drop(s); M.sites.clear(); } }, alarm: (r = 25) => C.bus.emit('Commotion', { pos: C.state.pos.clone(), radius: r, kind: 'fight' }), calm: () => { for (const p of M.people) p.calm = 0; C.live.forEach((n) => { n.tl.calmAt = 0; }); },
       // a full one beside the still one he took the place of: how far apart the same corners are now (m), the colours' difference (0..1)
       compare: () => M.people.filter((p) => p.n && p.n.tl.mode === 'post').map((p) => {
-        const n = p.n, far = n.rig.far.mesh, K = p.kit, x_ = p.x_, S = M.S, D = S.sk.boneMatrices, col = far.geometry.attributes.color, v = V(); n.obj.updateWorldMatrix(true, true); far.skeleton.update(); S.put(x_, p.x - C.ox, p.z, C.oy - p.y, p.yaw, p.a, p.b, p.k, n.head); let most = 0, sum = 0, k = 0, dc = 0;
+        const n = p.n, far = n.rig.far.mesh, K = p.kit, x_ = p.x_, S = M.S, D = S.sk.boneMatrices, col = far.geometry.attributes.color, v = V(); n.obj.updateWorldMatrix(true, true); far.skeleton.update(); S.put(x_, p.x - C.ox, p.z, C.oy - p.y, p.yaw, p.a, p.b, p.k, n.head); let most = 0, sum = 0, k = 0, dc = 0, worst = 0;
         for (let i = 0; i < K.order.length; i += 7) { let X = 0, Y = 0, Z = 0; for (let e = 0; e < 4; e++) { const w = K.SW[i * 4 + e] / 255, o = (x_.b0 + K.SI[i * 4 + e]) * 16, a = K.P[i * 3], b = K.P[i * 3 + 1], c = K.P[i * 3 + 2]; X += w * (D[o] * a + D[o + 4] * b + D[o + 8] * c + D[o + 12]); Y += w * (D[o + 1] * a + D[o + 5] * b + D[o + 9] * c + D[o + 13]); Z += w * (D[o + 2] * a + D[o + 6] * b + D[o + 10] * c + D[o + 14]); }
-          far.getVertexPosition(K.order[i], v); far.localToWorld(v); const d = Math.hypot(v.x - X, v.y - Y, v.z - Z); most = Math.max(most, d); sum += d; k++; for (let e = 0; e < 3; e++) dc = Math.max(dc, Math.abs(x_.colours[K.run[i] * 3 + e] - col.getComponent(K.order[i], e))); }
-        return { id: p.id, does: p.does, role: p.role, mean: +(sum / k).toFixed(3), most: +most.toFixed(3), colour: +dc.toFixed(3), place: +Math.hypot(n.obj.position.x - (p.x - C.ox), n.obj.position.z - (C.oy - p.y)).toFixed(3), turn: +Math.abs(wrap(n.obj.rotation.y - p.yaw)).toFixed(3) }; }),
+          far.getVertexPosition(K.order[i], v); far.localToWorld(v); const d = Math.hypot(v.x - X, v.y - Y, v.z - Z); if (d > most) { most = d; worst = i; } sum += d; k++; for (let e = 0; e < 3; e++) dc = Math.max(dc, Math.abs(x_.colours[K.run[i] * 3 + e] - col.getComponent(K.order[i], e))); }
+        return { id: p.id, does: p.does, role: p.role, from: KEYS[p.a], to: KEYS[p.b], k: +p.k.toFixed(2), body: K.id, where: K.parts[K.run[worst]].r ? K.parts[K.run[worst]].r.mat : K.parts[K.run[worst]].kind, bone: K.SI[worst * 4], mean: +(sum / k).toFixed(3), most: +most.toFixed(3), colour: +dc.toFixed(3), place: +Math.hypot(n.obj.position.x - (p.x - C.ox), n.obj.position.z - (C.oy - p.y)).toFixed(3), turn: +Math.abs(wrap(n.obj.rotation.y - p.yaw)).toFixed(3) }; }),
     };
   }
   // the street is put away: everything back

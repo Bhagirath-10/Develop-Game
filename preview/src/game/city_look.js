@@ -224,7 +224,7 @@ export class Wardrobe {
   rest(b) {
     let sk = null; this.rig.root.traverse((o) => { if (!sk && o.isSkinnedMesh && o.skeleton.bones.includes(b)) sk = o; });
     const M = new THREE.Matrix4();
-    if (sk) { const i = sk.skeleton.bones.indexOf(b); M.copy(sk.skeleton.boneInverses[i]).invert(); M.premultiply(sk.bindMatrixInverse); let o = sk; const chain = []; while (o && o !== this.rig.root) { chain.push(o); o = o.parent; } for (const x of chain) { x.updateMatrix(); M.premultiply(x.matrix); } }
+    if (sk) M.copy(sk.skeleton.boneInverses[sk.skeleton.bones.indexOf(b)]).invert();      // (nothing of where he stands: bindMatrixInverse follows his turn in the world, and a veil put on a turned woman hung turned)
     this.bonePos = V().setFromMatrixPosition(M); return M;
   }
   wearFar(look, { up, lo, hd, woman, beard, grey }) {

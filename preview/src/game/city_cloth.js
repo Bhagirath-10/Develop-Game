@@ -224,7 +224,7 @@ export function cutCloths(body, { head, chest, arm }) {
   });
   const W = m.w + 0.016, T = m.top + 0.022, B = m.back + 0.018, H = arm.y - head.y;            // (H: the shoulders, below the head bone)
   // arches from the hairline back over the crown and down to the shoulders: [y of the arch's top, half its width, how far its ends hang below it, z]
-  const A = [[T * 0.985, W * 0.96, T + 0.05, 0.052], [T, W * 1.02, T + 0.10, 0.012], [T * 0.985, W * 1.06, T + 0.13, -B * 0.42], [T * 0.8, W * 1.06, T + 0.10, -B * 0.84], [T * 0.4, W * 1.05, T * 0.4 + 0.1, -B * 1.02], [0.0, W * 1.22, 0.1, -B * 1.06], [H * 0.45, W * 1.55, 0.09, -B * 1.14], [H - 0.02, W * 1.85, 0.07, -B * 1.3]];
+  const A = [[T * 0.985, W * 0.96, T + 0.05, 0.052], [T, W * 1.02, T + 0.10, 0.012], [T * 0.985, W * 1.06, T + 0.13, -B * 0.42], [T * 0.8, W * 1.06, T + 0.10, -B * 0.84], [T * 0.4, W * 1.05, T * 0.4 + 0.1, -B * 1.02], [0.0, W * 1.22, 0.1, -B * 1.06], [H * 0.45, W * 1.55, 0.09, -B * 1.14], [H * 0.8, W * 1.6, 0.05, -B * 1.2]];
   const veil = grid(16, 14, (u, v) => {
     const n = A.length - 1, f = v * n, i = Math.min(n - 1, Math.floor(f)), k = f - i, a = A[i], b = A[i + 1], y = lerp(a[0], b[0], k), w = lerp(a[1], b[1], k), h = lerp(a[2], b[2], k), z = lerp(a[3], b[3], k);
     const s = Math.sign(u - 0.5), t = Math.abs(u * 2 - 1), arc = Math.min(1, t / 0.55) * Math.PI / 2, down = Math.max(0, (t - 0.55) / 0.45), fold = 0.006 * Math.sin(u * 19 + v * 5) * Math.min(1, down + v);
