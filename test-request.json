@@ -1,0 +1,17 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-4-800-60-purochanas_mu",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "4",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "60",
+    "REVIEW_ONLY": "purochanas_mule_car",
+    "REVIEW_TRACE": "load,drive"
+   }
+  }
+ ]
+}
