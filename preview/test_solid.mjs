@@ -19,7 +19,7 @@
 //             spot; a spawn on a taken spot; a teleport of the hero onto a man.
 //   labels    two names over each other are parted; a name over a fallen man is gone.
 //   missions  a sample of missions from every chapter through the autopilot (the detector samples every logic step;
-//             the end of every cutscene is in there).  SOLID_MISSIONS=a,b chooses; SOLID_SHARD=2/4 a share.
+//             the end of every cutscene is in there).  SOLID_MISSIONS=a,b chooses, =all is every mission; SOLID_SHARD=2/4 a share.
 //   cost      the separation step's cost a frame on the phone tier, in a crowd and in a brawl.
 // Desktop 1280 x 720, ?q=low; `cost` on a phone (Pixel 7 landscape).
 //   node preview/test_solid.mjs            (after: npm run build)     Env: SOLID_PARTS=detector,grooms
@@ -518,7 +518,7 @@ async function partLabels() {
 async function partMissions() {
   const MDIR = path.join(HERE, 'site', 'assets', 'game', 'missions');
   const all = fs.readdirSync(MDIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
-  let ids = process.env.SOLID_MISSIONS ? process.env.SOLID_MISSIONS.split(',') : SAMPLE.map((s) => all.find((a) => a === s) || all.find((a) => a.startsWith(s + '_'))).filter(Boolean);
+  let ids = process.env.SOLID_MISSIONS === 'all' ? all.slice() : process.env.SOLID_MISSIONS ? process.env.SOLID_MISSIONS.split(',') : SAMPLE.map((s) => all.find((a) => a === s) || all.find((a) => a.startsWith(s + '_'))).filter(Boolean);
   if (process.env.SOLID_SHARD) { const [i, n] = process.env.SOLID_SHARD.split('/').map(Number); ids = ids.filter((_, k) => k % n === i - 1); }
   const LIMIT = Number(process.env.SOLID_MISSION_S || 75) * SLOW;
   const out = report.parts.missions = {};
