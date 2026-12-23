@@ -80,6 +80,7 @@ jobs:
           node test_order.mjs
           node test_countdown.mjs
           node test_aboard.mjs
+          node test_place_name.mjs
           node test_chase.mjs
 
   engine-core:
