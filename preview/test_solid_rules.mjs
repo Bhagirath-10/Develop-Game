@@ -217,6 +217,20 @@ for (const lane of [false, true]) {
   check('line of fire: one with room on his side still steps out of the line', Math.abs(c.pos.x) > 0.5, +c.pos.x.toFixed(2));
 }
 
+// ================================================================ walls with two faces: crossing, a thin thing, a parked cart
+{
+  const S = scene(), sol = S.solid;
+  check('a step across a wall is seen from either side', sol.crossWall(139, -100, 141, -100, 0.9) && sol.crossWall(141, -100, 139, -100, 0.9));
+  check('a step inside the lane crosses nothing', !sol.crossWall(141, -100, 142, -100, 0.9));
+  const p = V(140.05, 0, -100); const was = sol.outOfThin(p);
+  check('a man whose middle is inside a wall 0.5 m thick comes out through its nearer face', was && Math.abs(p.x - 140) >= 0.5, { was, x: p.x });
+  const q = V(141.4, 0, -100); check('a man in the lane between two walls is not "inside" anything', !sol.outOfThin(q) && q.x === 141.4, q.x);
+  // doc 21 S5: a cart left standing with its pole through the long wall (z = -120), facing it
+  const x = { pos: V(100, 0, -118.5), yaw: Math.PI }; const B = { id: 'ride:1', state: 'mount', pos: x.pos.clone(), yaw: x.yaw, shape: { back: -0.8, front: 2.4, r: 0.7, mid: 0.8 }, ref: x };
+  const moved = sol.parkClear(B);
+  check('a cart parked with its pole through a wall is backed until the pole is clear (doc 21 S5)', moved && x.pos.z - 2.6 > -119.75 && !sol.crossWall(x.pos.x, x.pos.z, x.pos.x, x.pos.z - 2.6, 0.6), { moved, z: x.pos.z });
+  const y = { pos: V(100, 0, -112), yaw: Math.PI }; check('a cart that stands clear is left alone', !sol.parkClear({ id: 'ride:2', state: 'mount', pos: y.pos.clone(), yaw: y.yaw, shape: B.shape, ref: y }) && y.pos.z === -112);
+}
 // ================================================================ a horse or chariot ridden at people (keepout.js)
 {
   const { clearWay, standsAhead } = await import('./src/game/player/keepout.js');

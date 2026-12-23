@@ -307,6 +307,19 @@ async function partFollow() {
   await shot('follow_back', 'two followers, turned round and walked back through them');
   const r = await probe.stop(); keep('follow', r); console.log('  follow', JSON.stringify(brief(r)));
   check('follow: no body in a body, a wall, a tree or a prop', bodyFaults(r) === 0, brief(r));
+  // doc 21 A9: left 30 m behind in plain sight, he runs and is not set down while he is in the picture
+  await face([1, 0]); await frames(20);          // he looks along the wall; the companion is set 30 m ahead, in the middle of the picture
+  const a9 = await E(async () => {
+    const S = window.S, g = S.g, n = S.fol[0], { side, n: wn } = S.fw; const hw = g.sys.headway;
+    g.placeNpc(n, g.onGround(g.heroF0().clone().addScaledVector(side, 30).addScaledVector(wn, 1.5)));
+    let last = n.pos.clone(), maxSeen = 0, t0 = performance.now(), back = null, frames = 0, seen = 0;
+    while (performance.now() - t0 < 15000) { await new Promise((r) => requestAnimationFrame(r)); frames++;
+      const step = Math.hypot(n.pos.x - last.x, n.pos.z - last.z); if (hw && (hw.seen(n.pos) || hw.seen(last))) { seen++; maxSeen = Math.max(maxSeen, step); } last.copy(n.pos);
+      const d = Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z); if (d < 5) { back = (performance.now() - t0) / 1000; break; } }
+    return { maxSeen: +maxSeen.toFixed(2), back, frames, seenFrames: seen, left: +Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z).toFixed(1) };
+  });
+  console.log('  follow a9', JSON.stringify(a9));
+  check('follow: a companion left 30 m behind in plain sight is never moved more than 2 m in a step, and is back within 15 s (doc 21 A9)', a9.maxSeen <= 2 && a9.back !== null && a9.seenFrames > 10, a9);
   check('follow: no companion stays between the camera and the hero', ((r.by['camera/person in the way'] || {}).seconds || 0) < 3, brief(r).by);
   await P.ctx.close();
 }

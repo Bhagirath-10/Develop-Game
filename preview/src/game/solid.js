@@ -217,7 +217,8 @@ export class Solid {
           if (an && ot.state === 'mount' && ot.kind !== 'animal' && !ot.hiddenBody) {
             const ca = caps[i], cb = caps[j], d = segDist(ca.a, ca.b, cb.a, cb.b, _a, _b), over = ca.r + cb.r + GAP - d;
             if (over > 0) { let nx = an.pos.x - ot.pos.x, nz = an.pos.z - ot.pos.z; const nl = Math.hypot(nx, nz) || 1; const k = Math.min(over, Math.max(rate, over - 0.3)); _p.set(an.pos.x + (nx / nl) * k, an.pos.y, an.pos.z + (nz / nl) * k);
-              if (this.clearAt(_p, { people: false, self: an.ref })) { an.obj.position.x += (nx / nl) * k; an.obj.position.z += (nz / nl) * k; an.pos.x = _p.x; an.pos.z = _p.z; caps[an === A ? i : j] = capsule(an, caps[an === A ? i : j]); this.counts.beast = (this.counts.beast || 0) + 1; } }
+              if (this.clearAt(_p, { people: false, self: an.ref })) { an.obj.position.x += (nx / nl) * k; an.obj.position.z += (nz / nl) * k; if (an.ref.base) { an.ref.base.x += (nx / nl) * k; an.ref.base.z += (nz / nl) * k; }          // (life.js sets it from its base every frame)
+                an.pos.x = _p.x; an.pos.z = _p.z; caps[an === A ? i : j] = capsule(an, caps[an === A ? i : j]); this.counts.beast = (this.counts.beast || 0) + 1; } }
           }
           continue;
         }
@@ -270,6 +271,9 @@ export class Solid {
     // walls he passes, they circle and dodge on a veranda between its posts and the house)
     for (let i = 1; i < list.length; i++) { const B = list[i]; if ((B.companion || B.fighting) && B.state === 'stand' && !B.hiddenBody && !B.seated) this.unpress(B, dt, WALL_H.slice(this.tick % 3, this.tick % 3 + 1)); }
     if (list.length > 1) { this.turn = (this.turn + 1) % list.length; const B = list[this.turn]; if (B !== hero && B.state === 'stand' && !B.hiddenBody && !B.seated && this.weight(B, g)) this.unpress(B, dt, WALL_H.slice(1 + (this.tick % 2), 2 + (this.tick % 2))); }
+    // 4. a townsman's horse or cart left standing with its pole or its tail through a wall (doc 21 S5): one of them a
+    // few times a second: backed (or drawn on) along its own length until both ends are clear
+    if (this.tick % 12 === 0) { const k = (this.tick / 12) % list.length | 0; const B = list[k]; if (B && B.state === 'mount' && B.shape && !B.ownerOn && String(B.id).startsWith('ride:') && this.parkClear(B)) caps[k] = capsule(B, caps[k]); }
     for (let i = 0; i < list.length; i++) { const B = list[i], was = this.last.get(B.ref); if (was) { was.x = B.pos.x; was.z = B.pos.z; } }
     this.ms += performance.now() - t0; this.steps++;
   }
@@ -288,8 +292,8 @@ export class Solid {
     // his middle inside a thin thing (a veranda's post, a wall's end: from inside its faces are not seen, so nothing
     // pressed): asked with both faces, a few times a second, and out through the nearest one
     else if (!hard && (B.fighting || B.companion) && (this.tick + (B.pos.x * 7 | 0)) % 5 === 0) {
-      _q3.copy(B.pos); this.offWall(_q3);
-      if ((_q3.x - B.pos.x) ** 2 + (_q3.z - B.pos.z) ** 2 > 1e-4 && !this.inSolid(_q3)) { this.put(B, _q3.x, _q3.z); this.counts.wall++; this.counts.post = (this.counts.post || 0) + 1; moved = true; }
+      _q3.copy(B.pos);
+      if (this.outOfThin(_q3) && !this.inSolid(_q3)) { this.put(B, _q3.x, _q3.z); this.counts.wall++; this.counts.post = (this.counts.post || 0) + 1; moved = true; }
     }
     // a trunk, a hut, a cart, a well (the town's own people keep the spots the town gave them, at a stall or a well)
     if (B.kind === 'walker' || B.atStall) return moved;
@@ -371,6 +375,29 @@ export class Solid {
         const k = Math.min(0.6, len + cap.r - t + 0.03); _n.copy(_d).negate(); if (!this.wayClear(B.pos, _n, k + 0.2)) { L.fix = 5; break; } L.x -= _d.x * k; L.z -= _d.z * k; L.fix = (L.fix || 0) + 1; this.counts.relaid = (this.counts.relaid || 0) + 1; break;
       }
     }
+  }
+  // a standing horse or cart whose front or back end is through a wall: moved along its own length until neither is
+  // (at most 3.5 m); true: it was moved
+  parkClear(B) {
+    const fx = Math.sin(B.yaw), fz = Math.cos(B.yaw), y = B.pos.y + 0.6, F = B.shape.front + 0.2, K = B.shape.back - 0.2, x0 = B.pos.x, z0 = B.pos.z;
+    const bad = (x, z) => (this.crossWall(x, z, x + fx * F, z + fz * F, y) ? 1 : 0) + (this.crossWall(x, z, x + fx * K, z + fz * K, y) ? 2 : 0);
+    const b0 = bad(x0, z0); if (!b0) return false;
+    for (let d = 0.4; d <= 3.5; d += 0.4) for (const s of b0 === 2 ? [1, -1] : [-1, 1]) {
+      const x = x0 + fx * d * s, z = z0 + fz * d * s; if (this.crossWall(x0, z0, x, z, y) || bad(x, z)) continue;
+      B.ref.pos.x = x; B.ref.pos.z = z; B.pos.x = x; B.pos.z = z; this.counts.parked = (this.counts.parked || 0) + 1; return true;
+    }
+    return false;
+  }
+  // p inside a thin closed thing (a post, a wall's end): to both sides of some level line the nearest face is seen from
+  // behind, less than 0.8 m apart.  p is moved out through the nearer one (0.3 m clear); true: it was inside
+  outOfThin(p) {
+    const col = this.collider(p); if (!col || col === LAND) return false;
+    let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
+    const back = (d, sgn) => { _o.set(p.x, p.y + 0.5, p.z); _d.copy(d).multiplyScalar(sgn); this.ray.set(_o, _d); this.ray.far = 0.6; const h = this.ray.intersectObject(m, false)[0]; if (!h) return -1; _q.copy(h.face.normal).transformDirection(m.matrixWorld); return _q.dot(_d) > 0 ? h.distance : -1; };
+    let best = null, bt = 9;
+    for (let i = 0; i < 4; i++) { const d = DIR8[i]; const t1 = back(d, 1); if (t1 < 0) continue; const t2 = back(d, -1); if (t2 < 0 || t1 + t2 > 0.8) continue; if (t1 < bt) { bt = t1; best = [d, 1]; } if (t2 < bt) { bt = t2; best = [d, -1]; } }
+    if (!best) return false;
+    p.x += best[0].x * best[1] * (bt + 0.3); p.z += best[0].z * best[1] * (bt + 0.3); return true;
   }
   // does the straight way from (ax, az) to (bx, bz) at height y cross a wall's face, from either side?
   crossWall(ax, az, bx, bz, y) {
