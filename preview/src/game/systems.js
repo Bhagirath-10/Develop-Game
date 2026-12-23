@@ -963,7 +963,7 @@ export class MissionWorld {
   }
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
-    if (this.aboard.take(n)) return true;          // on the floor of the player's chariot (aboard.js)
+    if (this.aboard && this.aboard.take(n)) return true;          // on the floor of the player's chariot (aboard.js)
     // (a cart or chariot that comes with him keeps its own length off: it drove in his chariot's body, solid.js)
     if (this.g.solid && this.g.solid.on && n.look && /chariot|cart/.test(n.model || '')) gap = Math.max(gap, this.vehicle ? 6 : 3.6);
     const d = flat(n.pos).distanceTo(flat(hero));
