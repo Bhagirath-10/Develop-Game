@@ -69,6 +69,14 @@ for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? 
 for (const [x, y, kind, id] of spec.spots) { if (!id || built(x, y)) continue; const h = land.height(x, y); if (h < 0.65 - 1.1) { const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)); bad.push({ id, town: t.id, chapter: 1, why: `lies in water ${(0.65 - h).toFixed(1)} m deep (${kind})`, at: [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)], wall: null, missions: used.get(id) || [] }); } }
 // Round a place of a mission, 35 m clear of crops and trees (people fight there and must be seen), save the places
 // meant to lie among them (spec.js greenPlace: a forest place that is no glade or ground, a field named for its crop);
+// people and things a mission sets down (spawn_npc, spawn_prop, the end of walk_to) stand on dry ground, as far round the
+// place as they are put (6 m; game.js slotFor); in a river scene (kind river, ghat, ferry, boat) they may be in it
+const WET_KIND = /river|ghat|ferry|boat|bath|pool|lake|tank/, settled = new Map();
+for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) => x.endsWith('.json'))) for (const s of json('missions/' + f).stages || []) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])])
+  if (a.location && (a.do === 'spawn_npc' || a.do === 'spawn_prop' || (a.do === 'set_npc_task' && a.task === 'walk_to'))) { if (!settled.has(a.location)) settled.set(a.location, new Set()); settled.get(a.location).add(`${f.replace('.json', '')}/${s.id}/${a.id}`); }
+let wetN = 0; for (const [x, y, kind, id] of spec.spots) { if (!settled.has(id) || built(x, y)) continue; wetN++; let deep = 0; for (let k = 0; k < 9; k++) { const r = k ? 0.006 : 0; deep = Math.max(deep, WATER_Y - land.height(x + Math.sin(k * 0.785) * r, y + Math.cos(k * 0.785) * r)); }
+  if (deep > 0.3 && !WET_KIND.test(kind || '')) { const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)); bad.push({ id, town: t.id, chapter: 1, why: `sets people or things down in water ${deep.toFixed(1)} m deep: ${[...settled.get(id)].slice(0, 3).join(', ')}`, at: [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)], wall: null, missions: used.get(id) || [], must: true }); } }
+console.log(`  (${wetN} places where missions set people or things down: dry ground 6 m round)`);
 // and every place reached on foot from the open land (no island, no bank cut off by deep water)
 const deep = WATER_Y - 1.1, green = [];
 for (const [x, y, kind, id, , g] of spec.spots) {

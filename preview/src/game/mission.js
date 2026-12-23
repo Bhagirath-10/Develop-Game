@@ -732,7 +732,7 @@ class TargetReachesPlace extends Objective {
     const dist = c.playerDistanceTo(d.target);
     const min = PNumFirst(d, NEAR_MIN, between(d, 0)), limit = PNumFirst(d, LEASH, between(d, 1));
     if (!this.settled) {
-      this.settleFor = (this.settleFor ?? 0) + dt;
+      this.settleFor = (this.settleFor ?? 0) + (c.runner && c.runner.inScene ? 0 : dt);
       if (this.settleFor < PNum(d, 'settle_s', 0) && !(dist !== null && dist >= min && (limit <= 0 || dist <= limit))) return;
       this.settled = true;
     }
@@ -740,7 +740,7 @@ class TargetReachesPlace extends Objective {
       if (dist < min && !this.close) { this.close = true; this.countInto(1, 'too_close_counter', 'slack_counter'); } else if (dist >= min) this.close = false;
     }
     if (limit <= 0 || this.lost) return;
-    if (dist !== null && dist > limit) this.farFor += dt; else this.farFor = 0;
+    if (dist !== null && dist > limit) { if (!(c.runner && c.runner.inScene)) this.farFor += dt; } else this.farFor = 0;          // (not while he watches the scene before it)
     // told while there is still time to close up: the mission failed after ten quiet seconds
     const left = PNum(d, 'lost_after_s', 10) - this.farFor;
     this.farNote(this.farFor > 0 && left > 0 ? left : null);

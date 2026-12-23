@@ -215,8 +215,7 @@
           },
           "target": "obj_chariot",
           "location": "loc_kalinga_king_chariot",
-          "radius_m": 12
-        },
+          "radius_m": 12, "params": { "passenger": "rathin" } },
         {
           "id": "say",
           "type": "recite",
@@ -304,6 +303,7 @@
           "location": "loc_garuda_right_wing_k",
           "radius_m": 120,
           "params": {
+            "passenger": "rathin",
             "mode": "combat_driving",
             "seconds": 150,
             "warrior_hits_counter": "rathin_hits",
@@ -383,6 +383,7 @@
           "location": "loc_garuda_right_wing_rear_k",
           "radius_m": 20,
           "params": {
+            "passenger": "rathin",
             "hazard": "panicked_elephants"
           }
         }
@@ -440,6 +441,7 @@
           },
           "target": "npc_x_kalinga_driver",
           "params": {
+            "passenger": "rathin",
             "catch_m": 10,
             "lost_flag": "ch14.cut_off_escaped",
             "by_chariot": true

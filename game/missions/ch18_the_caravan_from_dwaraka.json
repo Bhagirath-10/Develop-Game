@@ -118,6 +118,10 @@
           "model": "sairandhri_old",
           "location": "loc_hastinapura_west_gate"
         },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_dwaraka_west_arrival" },
+        { "do": "set_npc_task", "id": "daruka", "task": "walk_to", "location": "loc_dwaraka_west_arrival" },
+        { "do": "set_npc_task", "id": "bhanu", "task": "walk_to", "location": "loc_dwaraka_west_arrival" },
+        { "do": "set_npc_task", "id": "vasanti", "task": "walk_to", "location": "loc_dwaraka_west_arrival" },
         {
           "do": "play_cutscene",
           "conversation": "c_daruka"
@@ -196,6 +200,8 @@
           "model": "children_x12",
           "location": "loc_dwaraka_assembly"
         },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_krishna_house_dwaraka" },
+        { "do": "set_npc_task", "id": "daruka", "task": "walk_to", "location": "loc_krishna_house_dwaraka" },
         {
           "do": "play_cutscene",
           "conversation": "c_vasudeva"
@@ -340,6 +346,12 @@
     {
       "id": "shore_road",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_dwaraka_west_arrival" },
+        { "do": "set_npc_task", "id": "vasanti", "task": "walk_to", "location": "loc_dwaraka_west_arrival" },
+        { "do": "set_npc_task", "id": "widows", "task": "walk_to", "location": "loc_dwaraka_west_arrival" },
+        { "do": "set_npc_task", "id": "children", "task": "walk_to", "location": "loc_dwaraka_west_arrival" }
+      ],
       "objectives": [
         {
           "id": "bhanu_cart",
@@ -412,6 +424,11 @@
           "model": "horseman",
           "location": "loc_west_road_five_rivers"
         },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_west_road_five_rivers" },
+        { "do": "set_npc_task", "id": "bhanu", "task": "walk_to", "location": "loc_west_road_five_rivers" },
+        { "do": "set_npc_task", "id": "vasanti", "task": "walk_to", "location": "loc_west_road_five_rivers" },
+        { "do": "set_npc_task", "id": "widows", "task": "walk_to", "location": "loc_west_road_five_rivers" },
+        { "do": "set_npc_task", "id": "children", "task": "walk_to", "location": "loc_west_road_five_rivers" },
         {
           "do": "set_npc_task",
           "id": "obj_abhira_leader",

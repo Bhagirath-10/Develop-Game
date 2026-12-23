@@ -127,7 +127,9 @@
           "id": "obj_samshaptaka_fires",
           "model": "oath_fire_group_6",
           "location": "loc_field_south_flank"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_field_pandava_front" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_pandava_front" }
       ],
       "objectives": [
         {
@@ -522,7 +524,9 @@
         {
           "do": "set_weather",
           "value": "clear_evening"
-        }
+        },
+        { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp" }
       ],
       "objectives": [
         {

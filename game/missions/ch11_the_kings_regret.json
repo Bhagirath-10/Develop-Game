@@ -137,6 +137,7 @@
           "params": {
             "min_gap_m": 12,
             "max_gap_m": 60,
+            "settle_s": 60,
             "detect_meter_s": 2.0,
             "blend_with": "crowd",
             "seen_flag": "ch11.v_seen_by_kanaka",

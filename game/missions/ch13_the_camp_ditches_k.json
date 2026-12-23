@@ -181,6 +181,8 @@
           "model": "sal_beam_fallen",
           "location": "loc_kaurava_camp"
         },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_kaurava_camp_ditch" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_camp_ditch" },
         {
           "do": "play_dialogue",
           "conversation": "c_logs"
@@ -423,6 +425,14 @@
         {
           "do": "play_dialogue",
           "conversation": "c_ride"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch13_the_camp_ditches_k.hint.whistle",
+            "en": "Press Whistle and your horse comes.",
+            "hi": "सीटी बजाओ, तुम्हारा घोड़ा आ जाएगा।"
+          }
         }
       ],
       "objectives": [

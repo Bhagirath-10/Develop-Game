@@ -131,12 +131,13 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.to_post",
-            "en": "Drive behind Karna to his post at the back of the lotus.",
-            "hi": "कर्ण के पीछे कमल के पिछले भाग में उनकी चौकी तक चलो।"
+            "en": "Drive Karna to his post at the back of the lotus.",
+            "hi": "कर्ण को कमल के पिछले भाग में उनकी चौकी तक ले चलो।"
           },
           "location": "loc_jayadratha_rear",
           "radius_m": 30,
           "params": {
+            "passenger": "karna",
             "cut_to_m": 370
           }
         },
@@ -203,7 +204,7 @@
           }
         }
       ],
-      "next": "the_gap"
+      "next": "the_news"
     },
     {
       "id": "the_gap",
@@ -233,9 +234,10 @@
             "en": "Satyaki breaks into the lotus. Block the gap with the chariot!",
             "hi": "सात्यकि कमल में घुसा। रथ से दरार रोको!"
           },
-          "location": "loc_jayadratha_rear",
+          "location": "loc_field_kaurava_front",
           "radius_m": 20,
           "params": {
+            "passenger": "karna",
             "cut_to_m": 265
           }
         }
@@ -258,9 +260,13 @@
         {
           "do": "stop_timer",
           "timer": "t_the_gap"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_satyaki"
         }
       ],
-      "next": "the_news"
+      "next": "sunset"
     },
     {
       "id": "the_news",
@@ -278,6 +284,7 @@
           "radius_m": 15,
           "time_limit_s": 120,
           "params": {
+            "cut_to_m": 507,
             "checkpoints": 8,
             "by_chariot": true
           }
@@ -302,13 +309,7 @@
           }
         }
       ],
-      "on_exit": [
-        {
-          "do": "play_dialogue",
-          "conversation": "c_satyaki"
-        }
-      ],
-      "next": "sunset",
+      "next": "the_gap",
       "on_enter": [
         {
           "do": "set_npc_task",
@@ -356,6 +357,7 @@
           "location": "loc_jayadratha_rear",
           "radius_m": 25,
           "params": {
+            "passenger": "karna",
             "obstacles": "broken_lotus"
           }
         },

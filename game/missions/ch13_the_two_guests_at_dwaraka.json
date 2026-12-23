@@ -356,6 +356,7 @@
           "location": "loc_dwaraka_west_arrival",
           "radius_m": 15,
           "params": {
+            "passenger": "duryodhana",
             "rival": "obj_pandava_chariot",
             "need_place": 1,
             "rival_speed": 0.97,
@@ -422,6 +423,7 @@
           "location": "loc_krishna_house_dwaraka",
           "radius_m": 10,
           "params": {
+            "passenger": "duryodhana",
             "cut_to_m": 370
           }
         },
