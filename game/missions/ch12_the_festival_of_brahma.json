@@ -365,6 +365,7 @@
           "params": { "catch_m": 2.5, "lost_flag": "ch12.bull_escaped" }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "festival_bull", "task": "idle" }],
       "fail": [
         {
           "id": "the_bull_gone",

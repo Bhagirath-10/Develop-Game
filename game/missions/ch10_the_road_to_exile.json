@@ -230,6 +230,7 @@
           "params": { "catch_m": 2.5 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "dung_thrower", "task": "idle" }],
       "fail": [
         {
           "id": "jeerer_gone",

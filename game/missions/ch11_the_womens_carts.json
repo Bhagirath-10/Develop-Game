@@ -356,6 +356,7 @@
           "params": { "catch_m": 2.5 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "rumour_runner", "task": "idle" }],
       "fail": [
         {
           "id": "rumour_gone",

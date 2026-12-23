@@ -211,6 +211,7 @@
           "params": { "catch_m": 2.5 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "calf_thief", "task": "idle" }],
       "fail": [
         {
           "id": "calf_thief_gone",

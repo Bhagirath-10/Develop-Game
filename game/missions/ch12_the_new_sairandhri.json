@@ -454,6 +454,7 @@
           "params": { "catch_m": 2.5 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "paid_groom", "task": "idle" }],
       "fail": [
         {
           "id": "groom_run_gone",

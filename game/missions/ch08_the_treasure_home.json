@@ -249,7 +249,7 @@
         { "id": "lost_him", "type": "wait", "hud": { "key": "m.ch08_the_treasure_home.o.lost", "en": "Do not lose him in the crowd.", "hi": "उसे भीड़ में खोने मत दो।" }, "show_blip": false, "done_when": { "type": "timer_expired", "timer": "chase" } }
       ],
       "complete_when": "any",
-      "on_exit": [ { "do": "stop_timer", "timer": "chase" } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "chase" }, { "do": "set_npc_task", "id": "kanaka_yard", "task": "idle" } ],
       "next": [
         { "if": { "type": "objective_done", "objective": "catch_kanaka" }, "goto": "caught_kanaka" },
         { "goto": "the_announcement" }
