@@ -201,6 +201,11 @@ async function run(name, opts) {
       await frames(4); await shot('drink_river', 'drinking from the river (crouched, a hand to the mouth)');
       s = await until('drunk', (x) => !x.busy, 60000);
       check('F at the river\'s edge: he kneels and drinks', s.acts.drink >= 2, s.acts);
+      const q = await E(() => {
+        const g = window.__preview.game._game, a = g.c.heroControls.acts, c = a.contextLast, l = g.heat.level, ask = () => { g.tvT = -1; g.tvCache = undefined; return !!g.travelNow(); };
+        a.contextLast = () => null; const far = !!g.campaign.travelOffer(), free = ask(); g.heat.level = 1; const hunted = ask(); g.heat.level = l; a.contextLast = c; g.tvCache = undefined; return { far, free, hunted };
+      });
+      check('"Go there" is no way out of a chase', q.free === q.far && !q.hunted, q);
     } else check('the river\'s edge near the bathing steps', false);
   }
 

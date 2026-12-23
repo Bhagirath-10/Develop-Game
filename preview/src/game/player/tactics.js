@@ -889,7 +889,7 @@ export class Tactics {
     if (this.autoDrawn) {
       if (!w.drawn && near) { this.autoDrawn = null; this.declined = true; this.calmT = 0; this.log.push('auto_declined'); return; }
       if (!w.drawn || w.current !== this.autoDrawn) { this.autoDrawn = null; return; }
-      this.calmT = any && near ? 0 : this.calmT + dt;
+      this.calmT = near ? 0 : this.calmT + dt;          // (what draws it keeps it out: the watch's men, near but not "engaged", had it put away and drawn again every four seconds)
       if (this.calmT > 4 && !busy) { w.holster(); h.say('holstered', 1); this.log.push('auto_sheathe'); this.autoDrawn = null; }
     }
   }

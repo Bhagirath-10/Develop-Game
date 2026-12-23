@@ -1370,6 +1370,7 @@ export class Game {
   }
   travelNow() {
     if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning || (this.jobs && this.jobs.run)) return null;      // (not in the middle of a job: "Go there" stood under a running clock)
+    if ((this.heat && this.heat.level > 0) || (this.c.heroControls && this.c.heroControls.melee.foes().length)) return null;      // (nor out of a fight or a chase: one tap took him away from the guards)
     // what is right in front of him (a seat, a shrine, a well, the river), or what he is doing there, before a journey
     const ac = this.c.heroControls && this.c.heroControls.acts; if (ac && (ac.busy || !['gesture', null].includes(ac.contextLast()))) return null;
     this.tvT = (this.tvT || 0) + 1; if (this.tvT % 10 && this.tvCache !== undefined) return this.tvCache;     // a few times a second is enough
