@@ -11,6 +11,7 @@
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
+import { Aboard } from './aboard.js';
 import { Ways } from './ways.js';
 import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
@@ -97,6 +98,7 @@ export class MissionWorld {
     this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
+    this.aboard = new Aboard(this);          // who rides on the player's chariot (aboard.js)
     const self = this;
     // the clock gets game days (wait params.game_days) and the hero can be switched (wait params.switch_to)
     Object.defineProperty(game.hub.clock, 'day', { get: () => self.day, configurable: true });
@@ -961,6 +963,7 @@ export class MissionWorld {
   }
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
+    if (this.aboard.take(n)) return true;          // on the floor of the player's chariot (aboard.js)
     // (a cart or chariot that comes with him keeps its own length off: it drove in his chariot's body, solid.js)
     if (this.g.solid && this.g.solid.on && n.look && /chariot|cart/.test(n.model || '')) gap = Math.max(gap, this.vehicle ? 6 : 3.6);
     const d = flat(n.pos).distanceTo(flat(hero));
@@ -1033,6 +1036,7 @@ export class MissionWorld {
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace) this.paceCar(n, !!seat);
+    this.aboard.update(dt);
     this.updatePickups(t);
     if (this.chase) { if (this.chase.ctx !== g.runner.ctx) { this.chase.clear(); this.chase = null; } else this.chase.update(dt); }      // a chase through the lanes (chase.js)
     this.updateRace(dt);

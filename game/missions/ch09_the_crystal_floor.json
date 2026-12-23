@@ -155,6 +155,7 @@
           "location": "loc_hastinapura",
           "radius_m": 60,
           "params": {
+            "passenger": "duryodhana",
             "road": ["road_hastina_indraprastha"],
             "jolt_counter": "jolts",
             "event_at": "loc_varanavata",

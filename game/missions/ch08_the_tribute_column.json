@@ -127,7 +127,11 @@
       "on_enter": [
         { "do": "set_time", "hour": 16 },
         { "do": "spawn_prop", "id": "obj_ford_stakes", "model": "ford_stake_line", "location": "loc_yamuna_upper_ford" },
-        { "do": "show_hint", "text": { "key": "hint.ch08_the_tribute_column.ford", "en": "Keep the lead cart between the stakes. Off the line the water is deep and the current takes carts.", "hi": "आगे वाली गाड़ी को खूँटों के बीच रखो। रेखा से हटते ही पानी गहरा है और धारा गाड़ियाँ बहा ले जाती है।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_tribute_column.ford", "en": "Keep the lead cart between the stakes. Off the line the water is deep and the current takes carts.", "hi": "आगे वाली गाड़ी को खूँटों के बीच रखो। रेखा से हटते ही पानी गहरा है और धारा गाड़ियाँ बहा ले जाती है।" } },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_yamuna_upper_ford" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_yamuna_upper_ford" },
+        { "do": "set_npc_task", "id": "troops", "task": "walk_to", "location": "loc_yamuna_upper_ford" },
+        { "do": "set_npc_task", "id": "cart_masters", "task": "walk_to", "location": "loc_yamuna_upper_ford" }
       ],
       "objectives": [
         { "id": "lead_column", "type": "escort", "hud": { "key": "m.ch08_the_tribute_column.o.ford", "en": "Lead the column across the upper Yamuna ford along the stakes.", "hi": "खूँटों के सहारे काफ़िले को ऊपरी यमुना के घाट से पार ले चलो।" }, "target": "obj_column_carts", "location": "loc_yamuna_upper_ford", "radius_m": 30, "params": { "path": "obj_ford_stakes", "count_drift_in": "carts_drifting", "cut_to_m": 150 } }
