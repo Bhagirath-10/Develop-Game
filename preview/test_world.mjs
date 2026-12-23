@@ -29,6 +29,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const SLOW = process.env.CI ? 3 : 1;
 const PARTS = (process.env.WORLD_PARTS || 'data,ground,edges,town,water,map,perf,p7').split(',');
 import { turnK } from './src/game/player/turn.js';
+import { knownParts } from './part_names.mjs'; knownParts('WORLD_PARTS', ['data', 'ground', 'edges', 'town', 'water', 'map', 'perf', 'p7']); knownParts('WORLD_ONLY', ['desktop', 'phone'], true);
 const report = { started: new Date().toISOString(), runs: {} };
 let failed = false, passes = 0;
 const server = await serve(Number(process.env.PORT || 0));

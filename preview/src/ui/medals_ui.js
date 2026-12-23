@@ -394,13 +394,15 @@ function css() {
   .jy-chron { width: 100%; min-height: 44px; border: 1px solid var(--u-line); border-radius: 8px; background: rgba(14, 10, 6, 0.72); color: var(--u-ink); font: 600 15px/1 var(--sans); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .jy-chron:hover, .jy-chron.focus { border-color: var(--u-gold2); color: #fff; }
   @media (pointer: coarse) { .jy-rp { min-height: 40px; padding: 6px 14px; font-size: 13px; } }
-  /* the "Next" card: three things to do, with minutes; the game goes on under it */
-  .nx { position: fixed; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, 86vw); padding: 12px 14px 10px; background: rgba(14, 10, 6, 0.86);
+  /* the "Next" card: three things to do, with minutes; the game goes on under it.  It stands left of the hero, who is in the middle, and of
+     whoever talks to him (--nx: how far it is moved back by its own width; upright or in the saddle it is in the middle) */
+  .nx { position: fixed; z-index: 4; right: 58%; top: 50%; transform: translate(var(--nx, 0), -50%); width: min(400px, 38vw); padding: 12px 14px 10px; background: rgba(14, 10, 6, 0.86);
         border: 1px solid rgba(217, 164, 65, 0.5); border-radius: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); color: var(--u-ink, #f1e3c4); font-family: var(--sans, system-ui);
         animation: nxin 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-  .nx.out { opacity: 0; transform: translate(-50%, -46%); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
+  .nx.out { opacity: 0; transform: translate(var(--nx, 0), -46%); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
   body.ui-on .nx { visibility: hidden; }
-  @keyframes nxin { from { opacity: 0; transform: translate(-50%, -44%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  @media (max-aspect-ratio: 1/1) { .nx { --nx: 50%; right: 50%; width: min(400px, 86vw); } }
+  @keyframes nxin { from { opacity: 0; transform: translate(var(--nx, 0), -44%); } to { opacity: 1; transform: translate(var(--nx, 0), -50%); } }
   .nx header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 6px 4px; }
   .nx header small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--u-gold2, #f3d08a); }
   .nx.hi header small { letter-spacing: 0.04em; font-size: 13px; }
@@ -422,8 +424,8 @@ function css() {
   .nx-x { flex: none; min-height: 40px; min-width: 64px; padding: 6px 14px; border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 999px; background: none; color: var(--u-dim, #c9b48c); font: 600 13px/1 var(--sans, system-ui); cursor: pointer; }
   .nx-x:hover, .nx-x:active { color: #fff; border-color: var(--u-gold2, #f3d08a); }
   /* a phone held sideways: under the top line, between the stick and the buttons (none of them covered) */
-  @media (max-height: 500px) { .nx { top: 92px; transform: translate(-50%, 0); width: min(400px, 42vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
-    .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .nx-o em { font-size: 11px; padding: 2px 7px; }
+  @media (max-height: 500px) { .nx { top: 92px; transform: translate(var(--nx, 0), 0); width: min(400px, 38vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
+    .nx.out { transform: translate(var(--nx, 0), -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .nx-o em { font-size: 11px; padding: 2px 7px; }
     .nx-o small { display: none; }      /* a short screen: the dot's colour says story / side job / rumour; the whole name in up to two lines, the card clear of the subtitles */
     .nx header { padding-bottom: 4px; } .nx-x { min-height: 36px; } }
   /* smaller on a phone: two rows (the story and the side job), high on the screen, clear of the hero */
@@ -433,9 +435,9 @@ function css() {
     .nx-o.rumour:nth-child(3) b, .nx-o.rumour:nth-child(3) em { display: none; } .nx .nx-o.rumour:nth-child(3) small { display: block; font-size: 12px; letter-spacing: 0; text-transform: none; color: #fff; } .nx-o.rumour:nth-child(3) .nx-ic { width: 9px; height: 9px; } }
   body:has(.nx:not(.out)) #game-ui .g-next { display: none; }      /* (it says the same) */
   /* in the saddle: one line */
-  .nx.mini { width: auto; top: var(--top-t, 68px); transform: translate(-50%, 0); padding: 0; border-radius: 999px; background: rgba(14, 10, 6, 0.72); box-shadow: none; animation: none; cursor: pointer; }
+  .nx.mini { --nx: 50%; right: 50%; width: auto; top: var(--top-t, 68px); transform: translate(var(--nx, 0), 0); padding: 0; border-radius: 999px; background: rgba(14, 10, 6, 0.72); box-shadow: none; animation: none; cursor: pointer; }
   .nx.mini header { min-height: 44px; padding: 0 18px; } .nx.mini header small::after { content: ' ›'; } .nx.mini .nx-list, .nx.mini .nx-x { display: none; }
-  @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, -8%); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes nxin2 { from { opacity: 0; transform: translate(var(--nx, 0), -8%); } to { opacity: 1; transform: translate(var(--nx, 0), 0); } }
   /* the Chronicle */
   .p-body.cr { overflow: auto; }
   .cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; width: 100%; max-width: 960px; align-items: start; }      /* (width: without it the row of cards was wider than a small phone and cut off at both sides) */

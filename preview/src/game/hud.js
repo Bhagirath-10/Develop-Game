@@ -174,6 +174,7 @@ export class Hud {
     const big = !!(opts && opts.big);
     this.vignette.classList.toggle('on', !!list && big);
     this.choiceBox.classList.toggle('big', !!list && big);
+    document.body.classList.toggle('asking', !!list && !big && !!(opts && opts.ask));       // a question of the story: nobody moves till it is answered (site/index.html)
     if (!list) { this.choiceBox.innerHTML = ''; this.choiceBox.classList.remove('on'); return; }
     this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : '';
     list.forEach((c, i) => {

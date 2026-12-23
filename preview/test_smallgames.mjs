@@ -10,6 +10,7 @@
 //   node test_smallgames.mjs      SMALL_PARTS=places,fair,scene   SMALL_SHOTS=0: no pictures   SMALL_TABLE=1: who wins how often
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('SMALL_PARTS', ['places', 'fair', 'scene']);
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'smallgames'), D = path.join(HERE, '..', 'game', 'missions'); fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const PARTS = (process.env.SMALL_PARTS || 'places,fair,scene').split(','), SHOTS = process.env.SMALL_SHOTS !== '0';

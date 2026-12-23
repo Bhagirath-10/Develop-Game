@@ -15,7 +15,7 @@ import { keepOut, makeWay, clearWay, standsAhead } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
 import { bolt } from './loose.js';
-import { deeperIn, mountAt, backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot } from './ridepath.js';
+import { deeperIn, roundFree, mountAt, backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot, talkRoom } from './ridepath.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
@@ -284,13 +284,16 @@ export class Mount {
     const len = isHorse ? 1.2 : CHARIOT.poleTo + 1.2;
     // round a trunk or a cart by itself, unless he pulls hard the other way (ridepath.js)
     const away = swerve(h, x, dt, isHorse, len, Math.max(x.speed, target * 0.4)); if (away && (!turn || Math.sign(turn) === Math.sign(away) || Math.abs(turn) < maxTurn * dt * 1.2)) turn = away;
-    // no room to turn (mountcollide.js): standing, it steps back and turns then; nowhere to back, it turns all the same
-    // (never held for good; only the nose never goes in: the other way it can always turn)
-    const nose = Math.abs(turn) > 1e-5 && noseIn(h, x, turn, len, isHorse), held = nose || (Math.abs(turn) > 1e-5 && turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len)), room = held && x.speed < 0.7 && backFree(h, x, isHorse, 0.05);
-    if (held && (nose || room || x.speed >= 0.7)) turn = 0; if (room) this.back = Math.max(this.back || 0, 0.35);
-    // the stick pulled back in a place too tight to turn: straight back, as long as he holds it
+    // no room to turn (mountcollide.js): standing, it steps back and turns then.  The nose does not go into a wall; only one
+    // shut in on all sides turns all the same after two seconds (never held for good)
+    const stand = x.speed < 0.7, held = Math.abs(turn) > 1e-5 && (noseIn(h, x, turn, len, isHorse) ? 'nose' : turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len) ? 'side' : null), room = !!held && stand && backFree(h, x, isHorse, 0.05);
+    // the stick pulled back in a tight place: round to the side where there is room, else straight back as long as he holds it
     this.tight = held || was === 'wall' ? 2.5 : Math.max(0, (this.tight || 0) - dt);
-    if (this.tight && steer.dir && steer.mag > 0.6 && x.speed < 0.7 && Math.cos(Math.atan2(steer.dir.x, steer.dir.z) - x.yaw) < -0.75) { this.back = Math.max(this.back || 0, 0.35); this.tight = 2.5; turn = 0; }
+    const pull = this.tight > 0 && stand && steer.dir && steer.mag > 0.6 && Math.cos(Math.atan2(steer.dir.x, steer.dir.z) - x.yaw) < -0.75, side = pull ? roundFree(h, x, isHorse, len) : 0, rear = pull && !side && backFree(h, x, isHorse, 0.05);
+    this.heldT = held && stand && !room && !side ? (this.heldT || 0) + dt : Math.max(0, (this.heldT || 0) - dt * 0.2);
+    if (side) turn = side * maxTurn * dt;
+    else if (rear) { this.back = Math.max(this.back || 0, 0.35); this.tight = 2.5; turn = 0; }
+    else if (held && !(this.heldT > 2)) { if (held === 'nose' || room || !stand) turn = 0; if (room) this.back = Math.max(this.back || 0, 0.35); }
     x.yaw += turn;
     const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)); x.backV = 0;
     if (this.back > 0) { this.back = this.gait > 1 ? 0 : this.back - dt; x.speed = 0; if (stepBack(h, x, dt, isHorse)) x.backV = 0.8; else this.back = 0; }
@@ -333,6 +336,7 @@ export class Mount {
     if (on) {
       if (this.riding || this.driving) { this.gait = 0; this.back = 0; if (this.driving) this.chariot.speed = 0; else if (!x.elephant) x.speed = 0; }
       this.again = null; const back = [[0.6, -4.5], [-1.5, -4.2], [2, -3.6], [2.6, -2], [-2.6, -2]];
+      if (this.driving) this.backFromTalk();
       if (!own) {           // the horse he has just got off stood between the two who talk
         if (x && !this.riding && !x.elephant && !x.R && x.state === 'waiting' && x.pos.distanceTo(s.pos) < 3.6) { x.pos.copy(this.footSpot({ pos: s.pos.clone(), yaw: s.yaw }, back)); }
         return;
@@ -342,6 +346,12 @@ export class Mount {
     }
     const A = this.again; this.again = null; if (!A || this.horse !== A.x || this.riding || this.driving || x.state !== 'waiting' || (h.game.sys && h.game.sys.vehicle) || x.pos.distanceTo(s.pos) > 7) return;
     x.pos.copy(s.pos); x.yaw = s.yaw; if (this.mount()) this.log.push('on again after the scene');
+  }
+  // a scene, and his chariot stands among those who talk: it stands back from them, he on it (ridepath.js talkRoom)
+  backFromTalk() {
+    const h = this.h, g = h.game, x = this.chariot, all = [...g.npcs.values()].filter((n) => !n.gone && n.pos).map((n) => g.sceneOf(n.pos)).filter((p) => p.distanceTo(x.pos) < 16);
+    let m = talkRoom(x.pos, x.yaw, all), done = 0; for (; m > 0 && done < m && backFree(h, x, false, 0.5); done += 0.5) x.pos.addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.5);
+    if (!done) return; const y = h.floorAt(x.pos, x.pos.y + 0.8); if (y !== null) x.pos.y = y; h.state.pos.copy(x.pos); this.log.push('back from the talk ' + done);
   }
   update(dt) {
     const h = this.h, s = h.state;

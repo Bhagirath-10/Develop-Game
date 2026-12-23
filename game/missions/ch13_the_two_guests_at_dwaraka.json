@@ -486,7 +486,8 @@
           },
           "target": "obj_chariot",
           "location": "loc_balarama_house_dwaraka",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": { "passenger": "duryodhana" }
         },
         {
           "id": "watch_bal",

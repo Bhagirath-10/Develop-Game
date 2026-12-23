@@ -24,7 +24,7 @@ export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22
 // ---------------------------------------------------------------- the maker of one set
 export class Maker {
   // y(x, z): the ground there, measured from the ground of the set's middle
-  constructor(y) { this.y = y; this.bins = new Bins(); this.P = []; this.P.flames = []; this.seats = []; this.beasts = []; this.solids = []; this.shades = [];         // shades: tents, for the camera alone: [x, z, width, height, depth, turn]
+  constructor(y) { this.y = y; this.bins = new Bins(); this.P = []; this.P.flames = []; this.flat = []; this.seats = []; this.beasts = []; this.solids = []; this.shades = [];         // shades: tents, for the camera alone: [x, z, width, height, depth, turn]
     this.R = rng(7); }
   // a box of a kit material, or painted (a colour); y: of its foot over the ground of the middle
   box(key, w, h, d, x, y, z, ry = 0, rx = 0, rz = 0, rep = 1.4) {
@@ -47,7 +47,7 @@ export class Maker {
   // a cloth or a mat that lies on the ground and follows it
   lay(colour, w, d, x, z, ry = 0, lift = 0.02, cell = 1.5) {
     const g = new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w / cell)), Math.max(1, Math.ceil(d / cell))).rotateX(-Math.PI / 2).rotateY(ry).translate(x, 0, z), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); g.computeVertexNormals(); part(this.P, g, colour);
+    for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); g.computeVertexNormals(); part(this.town ? this.flat : this.P, g, colour);
   }
   disc(colour, r, x, z, lift = 0.02) {
     const g = new THREE.CircleGeometry(r, 40).rotateX(-Math.PI / 2).translate(x, 0, z), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); part(this.P, g, colour);
@@ -412,22 +412,28 @@ export class ScenePlaces {
   build(l, S, at, state) {
     const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) { this.t = 0.05; return; }       // (its ground is still coming)
     o.y = gy; const tc = Math.cos(S.turn || 0), ts = Math.sin(S.turn || 0), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
-    const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy;          // (the river's level, land/height.js)
+    const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy; T.town = !!e;          // (the river's level, land/height.js)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = S.turn || 0;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
     group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); if (T.caps) { const m = new THREE.Mesh(mergeGeometries(T.caps, false), plainMat); m.name = 'set_cap'; m.visible = false; group.add(m); } g.root.add(group);
-    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);
+    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, c: tc, s: ts } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;
     for (const [x, z, r] of T.solids) { const [a, b] = at2(x, z), s = e ? { x: ex + a, y: ey - b, r } : { x: o.x + a, z: o.z + b, r }; if (D) D.push(s); L.solids.push(s); }
-    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.caps = null;
+    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = null;
   }
   // those who watch: only while the place is open and he is near
   life(L, S, d, hour) {
     if (!S.people) return; const on = d < (S.seen || 90) && (!S.open || S.open(hour, L.state)); if (on === !!L.who) return;
     if (!on) { L.group.remove(L.who); L.who.userData.gone = true; L.who.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); L.who = null; return; }
     L.who = new THREE.Group(); L.group.add(L.who); L.T.seats = []; S.people(L.T, L.state, this.g); onlookers(this.g, L.who, L.T.seats, plainMat, S.crowd || {}).catch(() => {});
+  }
+  // a carpet over a floor (S.floor: a rectangle of the place, and how far over the floor it lies): who stands at v (the
+  // mission's frame) on the floor at y stands that much higher
+  lift(v, y) {
+    for (const L of this.live.values()) { const F = L.floor; if (!F) continue; const o = L.group.position; if (Math.abs(y - o.y) > 0.4) continue; const a = v.x - o.x, b = v.z - o.z, x = a * F.c - b * F.s, z = b * F.c + a * F.s; if (Math.abs(x - F.x) < F.w / 2 && Math.abs(z - F.z) < F.d / 2) return F.lift; }
+    return 0;
   }
   // off the built tiles: does a point of the mission's frame stand in something
   bump(v, pad = 0) { for (const L of this.live.values()) if (!L.tile) for (const s of L.solids) if ((s.x - v.x) ** 2 + (s.z - v.z) ** 2 < (s.r + pad) ** 2) return 'solid'; return null; }
@@ -458,10 +464,13 @@ export function fewDraws(T, town, crowd) {
     for (const q of l) { q.deleteAttribute('uv'); const a = q.attributes.color; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * c.r, a.getY(i) * c.g, a.getZ(i) * c.b); T.P.push(q); if (k === 'mud' || k === 'thatch') (T.caps || (T.caps = [])).push(q.clone()); }          // (walls and roofs still stop the camera)
   }
 }
+let flatMat = null;
 export function setMeshes(T, g, town = false, crowd = false) {
   if (RQ.phone) fewDraws(T, town, crowd);
   const out = T.bins.meshes(kitMaterials(g.c.base, g.manifest), !RQ.phone);
   if (T.P.length) { const m = new THREE.Mesh(mergeGeometries(T.P, false), plainMat); m.name = 'set_painted'; m.castShadow = !RQ.phone; m.receiveShadow = true; out.push(m); for (const q of T.P) q.dispose(); }
+  // cloths and mats on built ground: its layers (a yard's earth, a street) are drawn nearer than they lie (materials.js), so these too, a step more
+  if (T.flat && T.flat.length) { flatMat = flatMat || Object.assign(plainMat.clone(), { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); const m = new THREE.Mesh(mergeGeometries(T.flat, false), flatMat); m.name = 'set_flat'; m.receiveShadow = true; out.push(m); for (const q of T.flat) q.dispose(); }
   if (T.P.flames.length) {
     // (the one picture of a flame, render/flame.js, on two crossed cards seen from both sides: all flames of a set are one draw)
     flameMat = flameMat || new THREE.MeshBasicMaterial({ map: flameTexture(), transparent: true, depthWrite: false, name: 'set_flame' });

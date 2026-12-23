@@ -29,4 +29,10 @@ ok(withPlace('{place} के पास', 'धनुर्विद्या क�
 { const day = /\b(day|sun|morning|noon)\b|दिन|धूप|सूरज|सुबह/i, words = [];
   for (const h of [21, 23, 1, 3]) for (let i = 0; i < 20; i++) for (const w of [CITY_WORDS.en, CITY_WORDS.hi]) for (const l of w[greetAt(h, i / 20)]) if (day.test(l) && !words.includes(l)) words.push(l);
   ok(!words.length && greetAt(12, 0.1) === 'greet', 'at night nobody greets with the day or the sun', words); }
+// the words being spoken (a page with only that box): the speaker's name never lies under them, from the first frame of a line
+{ const box = { left: 120, right: 520, top: 280, bottom: 330, width: 400, height: 50 }, sub = { className: 'g-sub', textContent: '', isConnected: true, getBoundingClientRect: () => (sub.className.includes('on') ? box : { width: 0, height: 0 }) };
+  globalThis.document = { querySelector: (q) => (q === '#game-ui .g-sub' ? sub : null), querySelectorAll: (q) => (q.includes('.g-sub.on') && sub.className.includes('on') ? [sub] : []) };
+  const see = () => { const l = [tag(320, 310, 3, 'Vidura')]; declutter({ children: l }, W); return shown(l).length; };
+  const quiet = see(); sub.className = 'g-sub on'; sub.textContent = 'Vidura: Come with me.'; const spoken = see(); sub.className = 'g-sub'; sub.textContent = ''; const after = see(); delete globalThis.document;
+  ok(quiet === 1 && spoken === 0 && after === 1, 'a name is not under the words being spoken, and is back after them', { quiet, spoken, after }); }
 console.log(bad ? `FAILED ${bad} of ${n}` : `PASSED ${n}`); process.exit(bad ? 1 : 0);
