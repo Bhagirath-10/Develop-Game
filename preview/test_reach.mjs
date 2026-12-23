@@ -67,7 +67,9 @@ async function look(cut, quiet) {
         const b = km(p), a = { x: b.x + dx, y: b.y + dy }; if (fn.height(a.x, a.y) < 0.2 || (w.tileAt(a.x, a.y) && near.wallAhead(V(F(a).x, g.ground(F(a)), F(a).z), V(1, 0, 0), 1))) continue;
         const R = Object.create(M.Radar.prototype), pos = w.toLocal(a.x, a.y), game = { hud: null, sys: g.sys }; Object.assign(R, { o: { world: w, state: { pos }, game: () => game, waypoint: () => b, phone: true }, nav: new M.Nav(w), landNav: new M.LandNav(w), felt: null, route: null, job: null, target: null, planAt: { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN }, planMs: 0, jobMs: 0 });
         const t0 = performance.now(); let n = 0; do R.pump(1e6 + n * 500, 100); while (R.job && ++n < 400); J.lines++; J.ms = Math.max(J.ms, Math.round(R.jobMs));
-        if (!R.routeOk) J.wrong.push([p.id, side, 'no way', Math.round(performance.now() - t0)]); else { const bad = through(R.route.slice(0, -1)); if (bad) J.wrong.push([p.id, side, 'through a wall at', ...bad]); }
+        // (the river lies between and the land's roads say that they do not help, land/roads.js search(): the straight line is what the game draws there)
+        const wet = () => { for (let k = 0; k <= 80; k++) if (fn.height(a.x + (b.x - a.x) * k / 80, a.y + (b.y - a.y) * k / 80) < 0) return true; return false; };
+        if (!R.routeOk && !w.land.route(a, b) && wet()) (J.over_the_river || (J.over_the_river = [])).push([p.id, side]); else if (!R.routeOk) J.wrong.push([p.id, side, 'no way', Math.round(performance.now() - t0)]); else { const bad = through(R.route.slice(0, -1)); if (bad) J.wrong.push([p.id, side, 'through a wall at', ...bad]); }
       }
     }
     w.land = had;

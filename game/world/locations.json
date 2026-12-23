@@ -141,9 +141,10 @@
     "poi": "arena"
    },
    "offset_m": [-55, 55],
+   "clear_radius_m": 20,
    "kind": "gate",
    "chapters": [1, 18],
-   "note": "Facing the city. [DESIGN]"
+   "note": "Facing the city. [DESIGN] A forecourt of 20 m: the arena's own circle ended in the middle of the houses beside the gate, and who walked with somebody to the stands was held by what was left of their walls."
   },
   {
    "id": "loc_arena_pavilion",
