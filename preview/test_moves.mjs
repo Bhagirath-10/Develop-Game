@@ -146,7 +146,11 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 3. sit on a cot (desktop) / a stool (phone)
   step('sit');
   const seat = touch ? 'stool' : 'charpai';
-  const at = await E((id) => window.__preview.hero.goToSpot(id), seat); await frames(3);
+  let at = null;
+  for (let k = 0; k < 4; k++) {      // somebody may walk up to him: the button says Talk then, so another free seat is chosen
+    at = await E((id) => window.__preview.hero.goToSpot(id), seat); await frames(6);
+    if (!at || (await S()).context === 'sit') break;
+  }
   if (at) {
     s = await until(`the context is "sit" by the ${seat}`, (x) => x.context === 'sit');
     const y0 = s.y;

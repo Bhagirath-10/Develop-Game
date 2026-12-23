@@ -464,7 +464,7 @@ export class Acts {
   testApi() {
     const h = this.h, acts = this;
     return {
-      // stand next to the nearest seat / shrine / well of the loaded tiles (id), facing it
+      // stand next to the nearest seat / shrine / well of the loaded tiles (id), facing it; a seat with nobody beside it
       goToSpot: (id) => {
         const s = h.state; let best = null, bd = 1e12;
         for (const e of h.world.tiles.values()) {
@@ -472,7 +472,7 @@ export class Acts {
           for (const list of [e.place.life, e.place.dressSpots]) for (const t of list || []) {
             if (t.id !== id || (t.type && t.type !== 'prop')) continue;
             const p = V(ox + t.pos[0], oy + (t.z ?? 0), oz - t.pos[1]); const d = p.distanceToSquared(s.pos);
-            if (d < bd) { bd = d; best = { p, rot: t.rot || 0 }; }
+            if (d < bd && !(SEAT[id] && [...h.actorsNear(p, 4)].length)) { bd = d; best = { p, rot: t.rot || 0 }; }      // a person beside the seat takes the button (Talk)
           }
         }
         if (!best) return null;

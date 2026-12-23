@@ -197,11 +197,13 @@ const LINE = async (list) => {
     const id = 'line_' + (window.__lineN = (window.__lineN || 0) + 1);
     const row = Math.floor(i / wide), x = (i % wide) - (wide - 1) / 2;
     const at = g.heroF0().addScaledVector(f, close ? -0.4 : 3.4 + row * 1.9).addScaledVector(r, -(x + (row % 2) * 0.5) * (close ? 0.85 : 0.95));
-    if (q.char) { const o = g.sys.specFor; g.sys.specFor = () => ({ char: q.char }); try { g.spawnNpc({ npcId: (/^p_/.test(q.char) ? 'npc_look_' : 'npc_') + q.char, model: 'world', entityId: id }); } finally { g.sys.specFor = o; } } else g.spawnNpc({ ...q, entityId: id });
-    const n = g.npcs.get(id); g.placeNpc(n, g.onGround(at)); n.yaw = yaw + Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = g.heroF0().addScaledVector(f, -30); ids.push(id);
+    if (q.char) { const o = g.sys.specFor; g.sys.specFor = () => ({ char: q.char }); try { g.spawnNpc({ npcId: 'npc_' + q.char, model: 'world', entityId: id }); } finally { g.sys.specFor = o; } } else g.spawnNpc({ ...q, entityId: id });
+    const n = g.npcs.get(id); if (/^p_/.test(q.char || '')) { n.npcId = 'npc_look_' + q.char; n.asHero = false; n.gone = false; n.obj.visible = true; }
+    g.placeNpc(n, g.onGround(at)); n.yaw = yaw + Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = g.heroF0().addScaledVector(f, -30); ids.push(id);
   });
   // (by the clock: 3000 looks took over two hours on a slow machine, when one of them never came)
-  // (the three heroes under another name: the game never shows the one who is played a second time, heroes.js doubles)
+  // (the three heroes come in under their own names, or they get an ordinary body, and are renamed at once: the game never
+  // shows the one who is played a second time, heroes.js doubles)
   while (performance.now() - t < 300000 && !ids.every((i) => g.npcs.get(i).loaded)) await new Promise((ok) => setTimeout(ok, 100));
   if (h && h.pad) h.pad();
   return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), lap: n.rig && n.rig.anim && n.rig.anim.by.sit_cross ? n.rig.anim.by.sit_cross.lap || 0 : null, height: n.height ? +n.height.toFixed(2) : null, standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
@@ -323,10 +325,10 @@ if (PARTS.includes('sheet')) {
   await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
   const all = manifest.characters.map((c) => c.id).filter((id) => !ONLY.length || ONLY.includes(id)).filter((_, i) => i % of === k - 1);
   for (let i = 0; i < all.length; i += 6) { const ids = all.slice(i, i + 6), no = `${k}_${String(i / 6 + 1).padStart(2, '0')}`; step(ids.join(', '));
-    const here = await E(LINE, ids.map((char) => ({ char, close: true }))); check(`${ids.join(', ')}: all are there`, here.every((x) => x.loaded && x.rig), here.filter((x) => !x.loaded || !x.rig)); await P.drawn(6); await shot(`front_${no}.png`, ids.join(', '));
+    const here = await E(LINE, ids.map((char) => ({ char, close: true }))); { const wrong = here.filter((x, j) => !x.loaded || !x.rig || x.char !== ids[j] || x.standIn || x.wants); check(`${ids.join(', ')}: all are there, each in his own body`, !wrong.length, wrong); } await P.drawn(6); await shot(`front_${no}.png`, ids.join(', '));
     await E(() => { for (const n of window.__preview.game._game.npcs.values()) if (/^line_/.test(n.id)) { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = null; } }); await P.drawn(8); await shot(`behind_${no}.png`, ids.join(', '));
     await E(() => { const g = window.__preview.game._game; for (const n of g.npcs.values()) if (/^line_/.test(n.id)) { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; g.acting.perform(n.id, 'sit'); } }); await P.drawn(14); await shot(`seated_${no}.png`, ids.join(', ')); }
-  if (k === 1) {
+  if (k === 1 && !ONLY.length) {      // (the animals, not when single people are asked for)
     await E(LINE, []); await E(() => { document.body.classList.add('cast-close'); const P = window.__preview; P.hero._h.game.c.hero.obj.visible = false; });
     for (const [m, ahead] of [['crow_flock', 3], ['vultures_x10', 4], ['jackal_pack_x6', 3.5], ['donkey', 4], ['chital', 5], ['elephant_tribute_line_6', 9], ['elephant_young_panicked', 6], ['war_elephant_supratika', 9], ['gharial_group', 5]]) {
       const id = await E(([m, ahead]) => window.__preview.game.acting.spawn(m, { ahead, side: 0 }), [m, ahead]); await P.page.waitForFunction((id) => window.__preview.game.acting.ready(id), id); await P.drawn(14); await shot(`animal_${m}.png`, m); await E((id) => window.__preview.game._game.despawnNpc(id), id); }
