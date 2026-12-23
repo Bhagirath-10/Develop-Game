@@ -78,7 +78,16 @@ async function look(cut, only) {
   }
   // spots learned by running against them may never shut him in: a ring of them round the hero before a house's wall (where
   // the test's player stood for 390 s), and there is a way all the same
-  const Fe = M.Feet && new M.Feet({ g }); let shut = null; if (Fe) { const h = g.onGround(g.kmToF0({ x: 9.1781, y: 9.6575 })), to = g.free(g.onGround(g.kmToF0({ x: 9.225, y: 9.628 })), 6, 0.6); W.shun = []; for (let a = 0; a < 6.28; a += 0.25) W.shun.push({ x: h.x + Math.cos(a) * 2, z: h.z + Math.sin(a) * 2, r: 0.7, till: 1e9 }); const r = Fe.route(h, to); shut = { way: r.pts ? Math.round(r.len) : null, why: r.why, left: W.shun.length }; W.shun = []; }
+  // (looked for on any make of the town: a yard or a lane he can walk out of, where a ring of such spots closes the way)
+  const Fe = M.Feet && new M.Feet({ g }); let shut = null; if (Fe) {
+    const to = g.free(g.onGround(g.kmToF0({ x: 9.225, y: 9.6885 })), 6, 0.6), ring = (h) => { const S = []; for (let a = 0; a < 6.28; a += 0.25) S.push({ x: h.x + Math.cos(a) * 2, z: h.z + Math.sin(a) * 2, r: 0.7, till: 1e9 }); return S; }; let n = 0;
+    for (let i = 0; i < 400 && !(shut && n >= 5); i++) {
+      const c = { x: 9.1 + (i % 20) * 0.011, y: 9.62 + Math.floor(i / 20) * 0.0063 }; if (!w.tileAt(c.x, c.y)) continue; const h = g.onGround(g.kmToF0(c)); if (treeAt(g.sceneOf(h.clone()), 0.4)) continue;
+      W.shun = []; if (!run(felt.plan(c, W.km(to)))) continue; W.shun = ring(h); if (run(felt.plan(c, W.km(to)))) { W.shun = []; continue; }
+      n++; const r = Fe.route(h, to); if (!shut || !r.pts) shut = { at: [+c.x.toFixed(4), +c.y.toFixed(4)], way: r.pts ? Math.round(r.len) : null, why: r.why, left: W.shun.length }; W.shun = []; if (!r.pts) break;
+    }
+    if (shut) shut.spots = n;
+  }
   return { line, far0, out, noWay, left, ways, sets, shut, ms: Math.max(0, ...times) };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
@@ -91,7 +100,7 @@ else {
   say('a place that goes takes its walls out of the walk grid again', !r.left.length, { left: r.left.length });
   say('its walls are marked in little time (ms, the longest)', r.ms < 4, { ms: Math.round(r.ms * 100) / 100 });
   if (process.env.LINE !== '0') { for (const o of r.line.none) console.log('   no line:', o); for (const o of r.line.river) console.log('   over the river:', o); for (const o of r.line.slow) console.log('   slow line:', o); say('a gold line is found to every goal in the towns', !r.line.none.length && r.line.n > (only ? 0 : 100), { lines: r.line.n, none: r.line.none.length, over_a_river: r.line.river.length, slow: r.line.slow.length, longest_ms: Math.round(r.line.most) }); }
-  if (r.shut) say('spots he once ran against never shut him in', !!r.shut.way, r.shut);
+  say('spots he once ran against never shut him in', !!(r.shut && r.shut.way), r.shut || 'no spot found to ask it at');
   if (process.env.PROVE !== '0') { const c = await look([['game/nav.js', "const S = e.place && e.place.dressSolids, sig = lastOf(S); if", "const S = null, sig = 0; if"], ['game/autopilot_walk.js', 'if (r.loose && W.shun.length)', 'if (false)']], only || PROOF); if (process.env.SET_ALL) for (const o of c.out) console.log('   (without)', o); say('without the repair the way goes through walls, and he is shut in', c.out.length > 0 && c.shut && !c.shut.way, { through: c.out.length, shut: c.shut }); }
 }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
