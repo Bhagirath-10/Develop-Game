@@ -801,7 +801,7 @@ function updateCamera(dt) {
   const pivot = camTarget.clone().addScaledVector(right, shoulder);
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
-  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers());   // walls, roofs, close props (stall awnings, carts), huts
+  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
   if (objs.length && !state.fast) {
     ray.set(camTarget, right); ray.far = shoulder + 0.25;
     const hs = ray.intersectObjects(objs, false)[0];

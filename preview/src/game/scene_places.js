@@ -58,10 +58,10 @@ export class Maker {
   }
   flame(x, y, z, h, kind = null) { this.P.flames.push([x, y, z, h, kind]); }
   // a lamp on a turned stand, as high as a man's belt or higher: the flame in a clay bowl
-  lamp(x, z, h = 1.15, ground = this.y(x, z)) {
+  lamp(x, z, h = 1.15, kind = 'torch', ground = this.y(x, z)) {
     part(this.P, new THREE.CylinderGeometry(0.14, 0.19, 0.09, 9), C.dark, x, ground + 0.045, z); part(this.P, new THREE.CylinderGeometry(0.028, 0.04, h, 6), C.wood, x, ground + h / 2, z);
     for (const k of [0.35, 0.7]) part(this.P, new THREE.SphereGeometry(0.055, 7, 5), C.gold, x, ground + h * k, z);
-    part(this.P, new THREE.CylinderGeometry(0.13, 0.05, 0.07, 9), C.clay, x, ground + h, z); this.flame(x, ground + h + 0.03, z, 0.17, 'torch'); this.solids.push([x, z, 0.16]);
+    part(this.P, new THREE.CylinderGeometry(0.13, 0.05, 0.07, 9), C.clay, x, ground + h, z); this.flame(x, ground + h + 0.03, z, 0.17, kind); this.solids.push([x, z, 0.16]);
   }
   // a wooden pillar: a stone foot, a shaft that thins, painted rings, a bracket under the beam
   pillar(x, z, top, r = 0.15, ry = 0) {
@@ -152,9 +152,9 @@ export const SETS = {
       // the guests' seat: a blue rug with a gold hem, a bolster, two low lamps (a living guest sits on it, so it is flat)
       T.lay(C.blue, 4.4, 2.3, 0, -9.3, 0, 0.03); T.lay(C.gold, 4.4, 0.16, 0, -8.2, 0, 0.04); T.lay(C.gold, 4.4, 0.16, 0, -10.4, 0, 0.04);
       part(T.P, new THREE.CapsuleGeometry(0.19, 1.3, 3, 8), C.red, 0, T.y(0, -10.3) + 0.2, -10.2, 0, 0, Math.PI / 2);
-      T.lamp(-1.7, -8.9, 0.8); T.lamp(1.7, -8.9, 0.8);
-      for (const [x, z] of [[-2.9, -6.6], [2.9, -6.6], [-3.1, -1.7], [3.1, -1.7], [-5.6, -9.9], [5.6, -9.9]]) T.lamp(x, z);
-      T.lamp(-3.4, 1.9, 1.9); T.lamp(3.4, 1.9, 1.9);
+      T.lamp(-1.7, -8.9, 0.8, 'hand'); T.lamp(1.7, -8.9, 0.8);
+      for (const [x, z] of [[-2.9, -6.6], [2.9, -6.6], [-3.1, -1.7], [3.1, -1.7], [-5.6, -9.9], [5.6, -9.9]]) T.lamp(x, z, 1.15, 'hand');
+      T.lamp(-3.4, 1.9, 1.9); T.lamp(3.4, 1.9, 1.9, 'hand');
       // the keeper's corner: his chest, jars of sura, the pledges that were lost here
       T.thing('chest', -5.4, -7.6, 1.2); T.thing('chest', -5.9, -6.4, 1.6); T.thing('jar', 5.7, -7.3); T.thing('jar', 6.2, -6.8); T.thing('jar', 5.6, -6.5, 0, null, C.dark); T.thing('rolls', 5.6, -8.6, 0.6);
       T.thing('rolls', -5.7, -8.9, 0.2); T.thing('basket', -5.0, -5.4);
@@ -165,7 +165,7 @@ export const SETS = {
     },
     // in the evening it is full: men who watch the game, for whoever looks in
     people(T) {
-      for (const [x, z, a] of [[-4.6, -4.6, 1.5], [-4.7, -3.2, 1.75], [4.6, -5.0, -1.6], [4.7, -3.7, -1.75], [3.9, -7.2, -1.0], [-3.9, -7.4, 1.0]]) T.seat(x, z, a, 'sit');
+      for (const [x, z, a] of [[-4.6, -4.6, 1.5], [-4.7, -3.2, 1.75], [4.6, -5.0, -1.6], [4.7, -3.7, -1.75], [3.9, -7.2, -1.0], [-3.9, -7.4, 1.0], [1.3, -5.9, -0.7], [-2.0, -5.3, 1.1]]) T.seat(x, z, a, 'sit');
       for (const [x, z, a] of [[-5.6, -1.6, 2.0], [5.6, -2.1, -2.0], [-5.4, -2.6, 1.8], [5.0, -7.9, -0.9], [-6.2, -3.4, 1.7]]) T.seat(x, z, a, x < 0 ? 'attend' : 'idle');
     },
     open: (h) => h >= 17.5 || h < 5,
@@ -353,7 +353,7 @@ export function nuts(T, x, z, n, y) { for (let i = 0; i < n; i++) { const a = i 
 
 // ---------------------------------------------------------------- near the hero they stand, far away they go
 export class ScenePlaces {
-  constructor(g) { this.g = g; this.t = 0; this.live = new Map(); this.list = null; this.log = []; }
+  constructor(g) { this.g = g; this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; }
   tick(dt) {
     this.t -= dt; if (this.t > 0) return; this.t = 0.5; const g = this.g;
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
@@ -377,7 +377,7 @@ export class ScenePlaces {
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;
     for (const [x, z, r] of T.solids) { const [a, b] = at2(x, z), s = e ? { x: ex + a, y: ey - b, r } : { x: o.x + a, z: o.z + b, r }; if (D) D.push(s); L.solids.push(s); }
-    this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null;
+    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null;
   }
   // those who watch: only while the place is open and he is near
   life(L, S, d, hour) {
@@ -388,9 +388,11 @@ export class ScenePlaces {
   // off the built tiles: does a point of the mission's frame stand in something
   bump(v, pad = 0) { for (const L of this.live.values()) if (!L.tile) for (const s of L.solids) if ((s.x - v.x) ** 2 + (s.z - v.z) ** 2 < (s.r + pad) ** 2) return 'solid'; return null; }
   drop(id) {
-    const L = this.live.get(id); if (!L) return; this.live.delete(id); this.g.root.remove(L.group); if (L.who) L.who.userData.gone = true;
+    const L = this.live.get(id); if (!L) return; this.live.delete(id); this.walls(); this.g.root.remove(L.group); if (L.who) L.who.userData.gone = true;
     L.group.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); if (L.tile && L.tile.place.dressSolids) L.tile.place.dressSolids = L.tile.place.dressSolids.filter((s) => !L.solids.includes(s));
   }
+  // walls and roofs the follow camera keeps on the hero's side of (main.js)
+  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^dress_(mud|thatch)$/.test(m.name)) this.blockers.push(m); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
 }
 // the meshes of a set: one a material, one for the painted things, one for the flames

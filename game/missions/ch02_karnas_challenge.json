@@ -54,12 +54,12 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 16 },
-        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_arena_spot_karna" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena_spot_arjuna" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena_spot_duryodhana" },
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_arena_spot_kripa" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena_spot_drona" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena_spot_bhima" },
         { "do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_arena_gate" },
         { "do": "play_cutscene", "conversation": "c_challenge" }
       ],
@@ -136,7 +136,7 @@
       "id": "consecration",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "brahmins", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "brahmins", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena_spot_priest" },
         { "do": "play_cutscene", "conversation": "c_consecration" }
       ],
       "objectives": [
@@ -310,6 +310,7 @@
     {
       "id": "c_consecration",
       "kind": "cutscene",
+      "hero_at": "loc_arena_spot_hero",
       "lines": [
         { "speaker": "npc_a_priest", "mood": "calm", "text": { "key": "d.ch02k.cons.1", "en": "With this water, this grain and these flowers, be king of Anga.", "hi": "इस जल, इन लाजाओं और इन फूलों से, अंग के राजा बनो।" } },
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02k.cons.2", "en": "Prince, what can I give you in return for a kingdom?", "hi": "राजकुमार, एक राज्य के बदले मैं तुम्हें क्या दूँ?" } },
@@ -331,6 +332,7 @@
     {
       "id": "c_father",
       "kind": "cutscene",
+      "hero_at": "loc_arena_spot_hero",
       "lines": [
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02k.fa.1", "en": "Father.", "hi": "पिताजी।" } },
         { "speaker": "npc_adhiratha", "mood": "sad", "text": { "key": "d.ch02k.fa.2", "en": "My son. A king now, and you bow to an old driver.", "hi": "मेरे बेटे। अब राजा, और एक बूढ़े सारथी को प्रणाम करते हो।" } },

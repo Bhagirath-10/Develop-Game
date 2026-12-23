@@ -1034,7 +1034,7 @@ class Game {
     if (conv === 'c_the_test') { this.flash(); this.stageTest(); }
     // a scene that says where the player stands (hero_at): there, facing the first who speaks, behind a short dark
     const def = (this.def.dialogue || []).find((d) => d.id === conv), at = def && def.hero_at && this.locF0(def.hero_at);
-    if (at) { this.flash(); const n = this.npcByMission(def.lines[0].speaker); this.placeHero(at, n ? yawTo(at, n.pos) : undefined); }
+    if (at) { const mt = this.c.heroControls && this.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true); this.flash(); const n = this.npcByMission(def.lines[0].speaker); this.placeHero(at, n ? yawTo(at, n.pos) : undefined); }
   }
   endCine(silent) {
     if (!this.cine) return;
@@ -1156,6 +1156,8 @@ class Game {
     const S = pos(speaker), L = pos(listener);
     if (S && L) {
       const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
+      // (one who speaks from the benches of what happens on the field: his own face, not a dot behind a shoulder)
+      if (S.distanceTo(L) > 9) return { pos: S.clone().addScaledVector(d, -1.75).addScaledVector(right, 0.5).add(V(0, 0.05, 0)), look: S.clone().add(V(0, -0.1, 0)) };
       const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));       // he sits at the listener's feet: further out and higher, past the shoulder and the shield
       const look = S.clone().add(V(0, -0.08, 0)), at = ([back, across, up]) => L.clone().addScaledVector(d, -back).addScaledVector(right, across).add(V(0, up, 0));
       const over = [[0.95 + 0.15 * low, 0.55 + 0.3 * low, 0.12 + 0.25 * low], [0.95 + 0.15 * low, -0.55 - 0.3 * low, 0.12 + 0.25 * low], [0.1, 0.6, 0.15], [0.1, -0.6, 0.15], [-0.45, 0.35, 0.1]];

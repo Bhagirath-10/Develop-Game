@@ -69,8 +69,6 @@
         { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_loser_seat" },
         { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_cheat_seat" },
         { "do": "spawn_npc", "id": "player_1", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_1" },
-        { "do": "spawn_npc", "id": "player_2", "npc": "npc_a_dice_player", "model": "gambler_old", "location": "loc_dice_player_2" },
-        { "do": "spawn_npc", "id": "player_3", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_3" },
         { "do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table" },
         { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_guest_seat" },
         { "do": "set_npc_task", "id": "kshema", "task": "sit" },
@@ -78,8 +76,6 @@
         { "do": "perform", "id": "cheat", "act": "sit", "target": "loc_dice_table", "loop": true },
         { "do": "perform", "id": "krita", "act": "sit", "target": "loc_dice_table", "loop": true },
         { "do": "perform", "id": "player_1", "act": "sit", "target": "loc_dice_table", "loop": true },
-        { "do": "perform", "id": "player_2", "act": "sit", "target": "loc_dice_table", "loop": true },
-        { "do": "perform", "id": "player_3", "act": "sit", "target": "loc_dice_table", "loop": true },
         { "do": "perform", "id": "shakuni", "act": "sit", "target": "loc_dice_table", "loop": true }
       ],
       "objectives": [

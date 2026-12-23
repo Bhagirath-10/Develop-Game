@@ -146,11 +146,11 @@
       "id": "drona_enters",
       "on_enter": [
         { "do": "set_time", "hour": 9 },
-        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena_spot_drona" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_arena_spot_bhima" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena_spot_arjuna" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena_spot_karna" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena_spot_kripa" },
         { "do": "play_cutscene", "conversation": "c_drona_enters" }
       ],
       "objectives": [
@@ -169,6 +169,8 @@
         { "do": "set_npc_task", "id": "brawler_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "brawler_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "brawler_3", "task": "fight_player" },
+        { "do": "perform", "id": "bhima", "act": "fight", "target": "duryodhana", "loop": true },
+        { "do": "perform", "id": "duryodhana", "act": "fight", "target": "bhima", "loop": true },
         { "do": "play_dialogue", "conversation": "c_factions" }
       ],
       "objectives": [
@@ -229,7 +231,7 @@
         }
       ],
       "next": "arjuna",
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_ashvatthama" } ]
+      "on_exit": [ { "do": "perform", "id": "bhima", "act": "angry", "target": "duryodhana", "loop": true }, { "do": "perform", "id": "duryodhana", "act": "angry", "target": "bhima", "loop": true }, { "do": "play_cutscene", "conversation": "c_ashvatthama" } ]
     },
     {
       "id": "arjuna",

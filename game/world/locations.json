@@ -6047,36 +6047,6 @@
   "note": "In the old dice hall. [DESIGN]"
  },
  {
-  "id": "loc_dice_player_2",
-  "name": {
-   "en": "Seat at the dice mat",
-   "hi": "पासे की चटाई पर आसन"
-  },
-  "at": {
-   "poi": "raja_nivesana"
-  },
-  "spot": true,
-  "offset_m": [-128.7, -84.1],
-  "kind": "hall",
-  "chapters": [2, 2],
-  "note": "In the old dice hall. [DESIGN]"
- },
- {
-  "id": "loc_dice_player_3",
-  "name": {
-   "en": "Seat by the dice mat",
-   "hi": "चटाई के पास आसन"
-  },
-  "at": {
-   "poi": "raja_nivesana"
-  },
-  "spot": true,
-  "offset_m": [-132.0, -84.7],
-  "kind": "hall",
-  "chapters": [2, 2],
-  "note": "In the old dice hall. [DESIGN]"
- },
- {
   "id": "loc_dice_loser_seat",
   "name": {
    "en": "Edge of the dice mat",
@@ -6116,7 +6086,7 @@
    "poi": "raja_nivesana"
   },
   "spot": true,
-  "offset_m": [-129.65, -83.05],
+  "offset_m": [-129.7, -82.5],
   "kind": "hall",
   "chapters": [2, 2],
   "note": "Where one called by a guest of the hall stands. [DESIGN]"
@@ -6165,6 +6135,216 @@
   "kind": "stable",
   "chapters": [3, 3],
   "note": "Where Ashu waits with his offer, clear of the car that comes in. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_karna",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [-1.7, 0.2],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_arjuna",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [1.9, 0.5],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_duryodhana",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [-3.6, -1.9],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_kripa",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [3.9, 2.6],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_drona",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [5.2, 0.2],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_bhima",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [3.6, -1.8],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_priest",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [-2.9, 2.0],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_hero",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [-0.6, -3.4],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_madra",
+  "name": {
+   "en": "Start line",
+   "hi": "आरंभ-रेखा"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [-2.7, 261],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_kosala",
+  "name": {
+   "en": "Start line",
+   "hi": "आरंभ-रेखा"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [2.7, 261],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_kashi",
+  "name": {
+   "en": "Start line",
+   "hi": "आरंभ-रेखा"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [-5.4, 261],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_vatsa",
+  "name": {
+   "en": "Start line",
+   "hi": "आरंभ-रेखा"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [5.4, 261],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_ashu",
+  "name": {
+   "en": "Behind the start line",
+   "hi": "आरंभ-रेखा के पीछे"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [-1.3, 267.5],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_father",
+  "name": {
+   "en": "Beside the start line",
+   "hi": "आरंभ-रेखा के पास"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [-2.6, 256.4],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "Where Dyuman waits, clear of the horses. [DESIGN]"
  }
 ]
 }
