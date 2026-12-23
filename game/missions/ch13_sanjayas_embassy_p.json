@@ -225,6 +225,16 @@
           "location": "loc_upaplavya_gate"
         },
         {
+          "do": "set_npc_task",
+          "id": "dridha",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_crowd"
         },
@@ -480,6 +490,16 @@
           "location": "loc_envoy_road_thicket"
         },
         {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dasyu_chief",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_dasyus"
         }
@@ -547,6 +567,11 @@
       "id": "farewell",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_farewell"
@@ -1092,7 +1117,16 @@
         "en": "Stay by the envoy's chariot until the crowd goes.",
         "hi": "भीड़ हटने तक दूत के रथ के पास रहो।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "envoy_left", "value": 1}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "envoy_left",
+            "value": 1
+          }
+        ]
+      }
     },
     {
       "id": "no_bruises",

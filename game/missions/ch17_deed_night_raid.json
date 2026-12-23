@@ -504,6 +504,11 @@
           "location": "loc_pandava_camp"
         },
         {
+          "do": "set_npc_task",
+          "id": "nila",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_p_fire"
         }
@@ -541,7 +546,10 @@
             "fallback_if_closed": "palisade_climb",
             "counter": "saved",
             "near_of": "loc_pandava_camp_gate",
-            "near_counter": {"counter": "led_to_gate", "meters": 40}
+            "near_counter": {
+              "counter": "led_to_gate",
+              "meters": 40
+            }
           }
         },
         {
@@ -666,6 +674,16 @@
           "npc": "npc_x_kaurava_prisoner",
           "model": "kaurava_soldier_bound",
           "location": "loc_hiranvati"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "survivors",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "prisoner",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -2405,7 +2423,25 @@
         "en": "Lead no one towards the gate.",
         "hi": "किसी को फाटक की ओर मत ले जाओ।"
       },
-      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "lead_out"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "led_to_gate", "value": 1}]}]}
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "lead_out"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "led_to_gate",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "clean",

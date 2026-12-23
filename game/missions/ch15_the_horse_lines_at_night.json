@@ -223,6 +223,11 @@
         {
           "do": "stop_timer",
           "timer": "t_loose"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_loose_stallion",
+          "task": "idle"
         }
       ],
       "next": "salve"
