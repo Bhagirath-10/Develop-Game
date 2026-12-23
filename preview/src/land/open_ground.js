@@ -84,14 +84,15 @@ export function housesOn({ P, I, meshes, flat }, circles) {
   const houses = [], cells = new Map(), add = (r, b, walls) => { const h = { r, b, walls }, e = (r.w * Math.abs(r.c) + r.d * Math.abs(r.s)) / 2 + BESIDE, g = (r.w * Math.abs(r.s) + r.d * Math.abs(r.c)) / 2 + BESIDE; houses.push(h); for (let i = Math.floor((r.x - e) / 8); i <= Math.floor((r.x + e) / 8); i++) for (let j = Math.floor((r.y - g) / 8); j <= Math.floor((r.y + g) / 8); j++) { const k = i * 4096 + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(h); } };
   // (the nearest; on a wall two houses share the one that covers more of it, then the one whose middle is nearer)
   const share = (r, b) => { let n = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (away(r, b.x0 + (b.x1 - b.x0) * i / 2, b.y0 + (b.y1 - b.y0) * j / 2) < 0.3) n++; return n; };
-  const home = (x, y, more, b) => { let best = null, d0 = more, m0 = 0; for (const h of cells.get(Math.floor(x / 8) * 4096 + Math.floor(y / 8)) || []) { const d = away(h.r, x, y); if (d > d0 + 0.05 || d > more || (d === d0 && !best)) continue; const m = Math.hypot(h.r.x - x, h.r.y - y) - 100 * share(h.r, b); if (!best || d < d0 - 0.05 || m < m0) { d0 = Math.min(d, best ? d0 : d); m0 = m; best = h; } } return best; };
+  // (floors: of a small thing, by the floor or step it stands on, not by the walls: a porch reaches past them)
+  const home = (x, y, more, b, floors = false) => { let best = null, d0 = more, m0 = 0; for (const h of cells.get(Math.floor(x / 8) * 4096 + Math.floor(y / 8)) || []) { let d = away(h.r, x, y); if (d > more) continue; if (floors) for (const o of h.b) if (o.r && o.z0 < h.b[0].z0 + 1 && o.z0 < b.z0 + 0.1) d = Math.min(d, away(o.r, x, y)); if (d > d0 + 0.05 || d > more || (d === d0 && !best)) continue; const m = Math.hypot(h.r.x - x, h.r.y - y) - 100 * share(h.r, b); if (!best || d < d0 - 0.05 || m < m0) { d0 = Math.min(d, best ? d0 : d); m0 = m; best = h; } } return best; };
   const walls = (b) => b.r.walls > 0.6 && b.z1 - b.z0 >= TALL && Math.min(b.r.w, b.r.d) >= SIDE, area = (b) => b.r.w * b.r.d;
   big.sort((a, b) => a.z0 - b.z0 || area(b) - area(a));
   for (const b of big) if (walls(b)) { const h = home(b.r.x, b.r.y, 1e-6, b); if (h) h.b.push(b); else add(b.r, [b], true); b.in = true; }
   for (const b of big.filter((b) => !b.in).sort((a, b) => area(b) - area(a))) { const h = home(b.r.x, b.r.y, 1, b); if (h) h.b.push(b); else add(b.r, [b], false); }
   // 4. the small things: to the house they are on or beside; the others (a well, a cart, a cow) by themselves, those that
   // touch together
-  const loose = []; for (const b of small) { const h = home(b.x, b.y, BESIDE, b); if (h) h.b.push(b); else loose.push(b); }
+  const loose = []; for (const b of small) { const h = home(b.x, b.y, BESIDE, b, true); if (h) h.b.push(b); else loose.push(b); }
   while (loose.length) { const g = [loose.pop()]; for (let i = 0; i < g.length; i++) for (let j = loose.length - 1; j >= 0; j--) { const a = g[i], b = loose[j]; if (a.x0 - 0.2 < b.x1 && b.x0 - 0.2 < a.x1 && a.y0 - 0.2 < b.y1 && b.y0 - 0.2 < a.y1 && a.z0 - 0.3 < b.z1 && b.z0 - 0.3 < a.z1) { g.push(b); loose.splice(j, 1); } } houses.push({ r: null, b: g, walls: false }); }
   // 5. what reaches into a circle goes whole: walls and floors below a man's head; eaves over the edge may stay
   for (const h of houses) {
