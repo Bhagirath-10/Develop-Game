@@ -276,7 +276,7 @@ export class Mount {
       const fast = x.speed >= 1.5, making = makeWay(h, x, fwd, ahead, dt);
       const wall = h.wallAhead(x.pos, fwd, len + step + 0.2), slide = wall && alongWall(h, x, fwd, wall, len + 0.2);
       if (slide) {          // met at a slant: on along it, turning with it, a little slower
-        let d = Math.atan2(slide.x, slide.z) - x.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); x.yaw += THREE.MathUtils.clamp(d, -2.2 * dt, 2.2 * dt);
+        let d = Math.atan2(slide.x, slide.z) - x.yaw; d = THREE.MathUtils.clamp(Math.atan2(Math.sin(d), Math.cos(d)), -2.2 * dt, 2.2 * dt); if (turnWay(h, x, d, len, isHorse) !== 'wall') x.yaw += d;
         x.speed = Math.max(Math.min(x.speed, 1.6), x.speed * (1 - 1.2 * dt)); if (this.gait > 3) this.gait = 3;
       }
       const blocked = (slide ? null : wall) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);

@@ -24,7 +24,9 @@ function wallIn(h, x, yaw, len, isHorse) {
 export function turnWay(h, x, turn, len, isHorse) {
   if (Math.abs(turn) < 1e-5) return 'free';
   if (!wallIn(h, x, x.yaw + turn, len, isHorse)) return 'free';
-  return wallIn(h, x, x.yaw, len, isHorse) ? 'touching' : 'wall';
+  if (!wallIn(h, x, x.yaw, len, isHorse)) return 'wall';
+  // (never deeper in; held in it before and behind he may turn as he can)
+  return wallIn(h, x, x.yaw + turn, len - 0.12, isHorse) && !h.wallAhead(x.pos, dirOf(x.yaw + Math.PI, V()), (isHorse ? TAIL.horse : TAIL.chariot) - 0.1) ? 'wall' : 'touching';
 }
 // one step back, if nothing is behind it
 export function stepBack(h, x, dt, isHorse) {
