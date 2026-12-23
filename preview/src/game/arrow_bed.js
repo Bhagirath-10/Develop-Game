@@ -5,7 +5,7 @@
 //   the water    an arrow into the earth at his right side, and a clear stream rises to his mouth (c_water)
 // Cost: 1 draw call and 700 triangles; the pillow and the water one each while they are there.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const LIES_ON_ARROWS = /arrow_bed|bhishma_arrows/;
 export const BED_Y = 0.62;                       // so high he lies above the ground
