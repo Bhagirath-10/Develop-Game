@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('HEROES_PARTS', ['mission', 'vasanti', 'inside', 'wheel', 'saves', 'others', 'far', 'looks', 'close', 'measure']);
 
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }

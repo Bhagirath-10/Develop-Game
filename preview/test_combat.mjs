@@ -19,6 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('COMBAT_ONLY', ['desktop', 'phone'], true); knownParts('COMBAT_PART', ['balance', 'tempo', 'sneak', 'far', 'down'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;

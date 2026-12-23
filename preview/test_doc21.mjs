@@ -4,6 +4,7 @@
 //   node test_doc21.mjs            every check, then every check once more with its repair taken out: then it must fail
 //   ONLY=A5,CAM  only these        PROVE=0  without the second part        TILES=<assets/tiles>  the real tiles
 import { code, worldOf, madeTile, realTiles } from './doc21_world.mjs';
+import { knownParts } from './part_names.mjs';
 
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null, out = [];
 let clock = 1e6; const real = performance.now.bind(performance); performance.now = () => clock;          // (the game's own clock: moved by the checks)
@@ -198,6 +199,7 @@ function eye(M, w, at, riding = false) {
     see: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z), d = head.distanceTo(camera.position), v = camera.position.clone().sub(head).divideScalar(d); ray.set(head, v); ray.far = d; const q = head.clone().project(camera); return { d, shown: obj.visible && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95 && q.z < 1, wall: ray.intersectObjects(near.solidsNear(s.pos), false).length > 0 }; } };
 }
 
+knownParts('ONLY', Object.keys(CHECKS));
 let pass = 0, fail = 0; const t0 = real(), M = await code(), ids = Object.keys(CHECKS).filter((k) => !ONLY || ONLY.includes(k));
 const line = (ok, text, info) => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${text}${info !== undefined ? ' ' + JSON.stringify(info) : ''}`); };
 if (!(await realWorld(M))) console.log('note: the town\'s real tiles are not at hand, only the made world is asked');

@@ -32,6 +32,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -43,6 +44,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const FIX = process.env.SOLID !== '0';                  // 0: the separation off, as the game was (the "before" numbers)
 const ALL = ['rules', 'detector', 'grooms', 'town', 'follow', 'beasts', 'brawl', 'mount', 'hero', 'place', 'labels', 'missions', 'cost'];
+knownParts('SOLID_PARTS', ALL);
 const PARTS = (process.env.SOLID_PARTS || ALL.join(',')).split(',');
 // a sample of every chapter (short ones with people, fights, escorts, cutscenes)
 const SAMPLE = ['ch01_school_of_arms', 'ch02_race_for_anga', 'ch02_crowd_guard', 'ch03_karnas_charge', 'ch04_escort_to_varanavata', 'ch05_the_bow_contest', 'ch06_picket_at_the_fire', 'ch07_the_freed_kings', 'ch08_the_tribute_column',

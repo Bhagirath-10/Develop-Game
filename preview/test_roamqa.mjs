@@ -34,6 +34,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('ROAMQA_PARTS', ['mount', 'banner', 'echo', 'market', 'flee', 'labels', 'minigame']);
 
 const require = createRequire(import.meta.url);
 let playwright;

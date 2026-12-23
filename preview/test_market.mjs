@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('MARKET_PARTS', ['day', 'near', 'women', 'fear', 'night', 'cost', 'town']);
 
 const require = createRequire(import.meta.url);
 let playwright;

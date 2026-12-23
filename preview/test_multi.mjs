@@ -25,6 +25,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { MOVE, SPEED, CALL } from '../server/sabha/rules.js';
 import { startServer } from '../server/sabha/server.js';
+import { knownParts } from './part_names.mjs'; knownParts('MULTI_PARTS', ['move', 'bout', 'wrestle', 'cheat', 'race', 'archery', 'riddle', 'raid', 'defend', 'escort']);
 
 const require = createRequire(import.meta.url);
 let playwright;

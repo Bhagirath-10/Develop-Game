@@ -31,6 +31,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -41,6 +42,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const ALL = ['spots', 'horse', 'keepout', 'camera', 'speech', 'lines', 'hindi', 'guard', 'phone', 'title'];
+knownParts('ROAMFIX_PARTS', ALL);
 const PARTS = (process.env.ROAMFIX_PARTS || ALL.join(',')).split(',');
 const report = { started: new Date().toISOString(), checks: [], shots: [], errors: [] };
 let failed = false, passes = 0;

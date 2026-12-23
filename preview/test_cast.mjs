@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
+import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet']);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
@@ -35,7 +36,7 @@ let failed = 0;
 const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detail }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 900) : ''}`); };
 const t0 = Date.now(); const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
 
-const manifest = J(path.join(SITE, 'assets/manifest.json'));
+const manifest = J(path.join(SITE, 'assets/manifest.json')); knownParts('CAST_ONLY', manifest.characters.map((c) => c.id));
 const roster = J(path.join(REPO, 'game/characters/roster.json')), bodies = J(path.join(REPO, 'game/characters/bodies.json'));
 const named = new Map(roster.characters.map((c) => [c.id, c])), ord = new Map(bodies.bodies.map((c) => [c.id, c]));
 const built = new Map(manifest.characters.map((c) => [c.id, c]));

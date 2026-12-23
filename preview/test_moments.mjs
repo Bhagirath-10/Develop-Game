@@ -16,6 +16,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
+import { knownParts } from './part_names.mjs'; knownParts('MOMENTS_TIERS', ['desk', 'phone']);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -50,6 +51,7 @@ function server(dir) {
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let sites = [[process.env.MOMENTS_AS || 'after', null]];      // MOMENTS_AS=before: this page is the one before (its pictures only, no checks of the feel)
 if (process.env.MOMENTS_BEFORE) sites.unshift(['before', process.env.MOMENTS_BEFORE]);
+knownParts('MOMENTS_ONLY', sites.map(([t]) => t), true);
 if (process.env.MOMENTS_ONLY) sites = sites.filter(([t]) => t === process.env.MOMENTS_ONLY);      // MOMENTS_ONLY=before: that copy's pictures alone (paired with an earlier run's)
 const files = {};
 
