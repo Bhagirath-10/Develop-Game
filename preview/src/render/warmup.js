@@ -135,6 +135,7 @@ export class ShaderWarmer {
     }
     const t = performance.now();
     if (!this.live()) { this.later.push(...todo); return; }
+    if (this.slow) { for (const o of todo) this.forget(o); return; }
     {
       // (what the camera does not see waits in the idle queue and keeps nobody waiting)
       const far = todo.filter((o) => !this.inView(o)); for (const o of far) { this.forget(o); this.idle.push({ o, done: () => null }); }
@@ -181,9 +182,11 @@ export class ShaderWarmer {
   }
   // in a frame, before its picture is made (the picture clears what is drawn here): the next waiting draw
   tick(frameMs = 0) {
-    this.missed = 0;
-    // (where a frame takes most of a second anyway, a few: one a frame would keep the loading waiting for minutes)
-    const now = this.waiting.splice(0, frameMs > 400 ? 3 : 1);
+    this.missed = 0; this.slow = frameMs > 400;
+    // Where a frame takes most of a second anyway (a computer without a graphics card) one draw a frame hides nothing
+    // and keeps the loading waiting: there a thing is simply drawn when it is seen, as without all this.
+    if (this.slow) { for (const j of [...this.waiting.splice(0), ...this.idle.splice(0)]) { this.forget(j.o); j.done(); } return; }
+    const now = this.waiting.splice(0, 1);
     if (!now.length && this.idle.length && ++this.turn % 3 === 0) { const j = this.idle.shift(); if (this.fresh(j.o)) { now.push(j); this.stats.firstDraws++; } else j.done(); }
     for (const j of now) { this.drawOne(j.o); j.done(); }
   }
