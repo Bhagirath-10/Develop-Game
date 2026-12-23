@@ -59,7 +59,16 @@ async function partTitle() {
   const at = () => P.E(() => ({ mode: window.__preview.ui.mode(), panel: (document.querySelector('.ui-panel') || { dataset: {} }).dataset.screen || null }));
   const again = async () => { await P.E(() => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }))); if ((await P.mode()) !== 'title') { await P.page.reload({ waitUntil: 'load' }); await P.ready(); await P.waitMode('title'); } };
   for (const [fx, fy, twice] of [[0.5, 0.5], [0.5, 0.8], [0.2, 0.4], [0.2, 0.6], [0.4, 0.6], [0.2, 0.5, true]]) {
-    await sleep(500); const p = { x: VP.width * fx, y: VP.height * fy }; await P.tapAt(p, 60); if (twice) { await sleep(80); await P.tapAt(p, 40); }
+    await sleep(500); const p = { x: VP.width * fx, y: VP.height * fy };
+    // (a double tap is two taps within 0.4 s by the page's own clock, sent in one go; a busy machine may still send the second one later:
+    // that is a tap on the menu the player has seen, and it is tried again)
+    if (twice) await P.E(() => { window.__taps = []; window.addEventListener('pointerdown', (e) => window.__taps.push(e.timeStamp), true); });
+    for (let k = 0; k < 5; k++) {
+      if (!twice) { await P.tapAt(p, 60); break; }
+      await P.E(() => { window.__taps.length = 0; }); await Promise.all([P.quickTap(p), sleep(120).then(() => P.quickTap(p))]); await sleep(900);
+      const T = await P.E(() => window.__taps.slice()), gap = T.length > 1 ? Math.round(T[1] - T[0]) : null; console.log('  the two taps are', gap, 'ms apart'); if (gap !== null && gap < 400) break;
+      await again(); await P.E(() => { if (!window.__taps) { window.__taps = []; window.addEventListener('pointerdown', (e) => window.__taps.push(e.timeStamp), true); } }); await sleep(500);
+    }
     await sleep(1200); const s = await at(); check(`title: a ${twice ? 'double ' : ''}tap at ${fx} ${fy} opens the menu and nothing in it`, s.mode === 'menu' && !s.panel, s);
     if (fx === 0.5 && fy === 0.5) await P.shot('menu', 'after one tap in the middle of the title');
     await again();
