@@ -460,7 +460,6 @@ function placePeople(npcRigs, others, startPos, startYaw) {
 // and its pictures uploaded one at a time, between frames.
 async function loadRest(rest, others, startPos, startYaw) {
   const t0 = performance.now();
-  const restDrawn = warmer.drawRest();       // (first draws of what the first picture did not show)
   // the people of the running scene first: the walker's people and the props start to come once those have their bodies
   // (twelve bodies read at once kept the one he is to meet waiting; at most 12 s, for a body that does not come)
   while (game && performance.now() - t0 < 12000 && [...game.npcs.values()].some((n) => !n.loaded && !n.gone)) await nextFrame();
@@ -488,6 +487,7 @@ async function loadRest(rest, others, startPos, startYaw) {
   for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
   world.nearAt = null; world.updateTrees(state.pos);
   mark('life');
+  const restDrawn = warmer.drawRest();       // (first draws of what the first picture did not show: after what is near him)
   await tiles(rest.filter((id) => close(id) && !world.tiles.has(id)));
   mark('near_tiles');
   if (ground) { await ground.prepareAsync(world, state.pos, pause); ground.lazy = false; ground.at = null; await warm(ground.group); }

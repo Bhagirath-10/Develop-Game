@@ -29,7 +29,7 @@ export class ShaderWarmer {
   constructor({ renderer, scene, camera, target = () => null, live = () => false }) {
     Object.assign(this, { renderer, scene, camera, target, live });
     this.drawn = new WeakSet();            // programs drawn with once
-    this.waiting = []; this.missed = 0; this.later = [];
+    this.waiting = []; this.missed = 0; this.later = []; this.idle = []; this.turn = 0; this.frustum = new THREE.Frustum(); this.vp = new THREE.Matrix4();
     this.known = new WeakSet();            // things in the world looked at by hold()
     const gl = renderer.getContext();
     this.parallel = !!gl.getExtension('KHR_parallel_shader_compile');
@@ -136,12 +136,14 @@ export class ShaderWarmer {
     const t = performance.now();
     if (!this.live()) { this.later.push(...todo); return; }
     {
-      await Promise.all(todo.map((o) => new Promise((done) => {
+      // (what the camera does not see waits in the idle queue and keeps nobody waiting)
+      const far = todo.filter((o) => !this.inView(o)); for (const o of far) { this.forget(o); this.idle.push({ o, done: () => null }); }
+      await Promise.all(todo.filter((o) => !far.includes(o)).map((o) => new Promise((done) => {
         if (this.missed > 1) { done(); return; }           // no frames are drawn now (a menu, a test that draws on demand)
         const job = { o, done }; if (soon) this.waiting.unshift(job); else this.waiting.push(job); this.stats.firstDraws++;
       })));
     }
-    if (todo.length) { const ms = performance.now() - t; this.stats.firstDrawMs += ms; span('first_draw', ms); }
+    if (todo.length) { const ms = performance.now() - t; this.stats.firstDrawMs += ms; this.stats.idle = this.idle.length; span('first_draw', ms); }
   }
   // under the loading screen: those the first picture shows, fourteen at once (the driver makes several side by side), so
   // the wait for them is cut in pieces
@@ -153,10 +155,11 @@ export class ShaderWarmer {
     for (const o of now) { this.drawOne(o); this.stats.firstDraws++; if (++n % 14 === 0) await this.gpuDone(); }
     await this.gpuDone();
   }
-  // the others, one a frame
+  // the others: every third frame one, and only when nothing else waits (they are behind him: what comes near him goes
+  // first, and the first seconds after the title keep their frames)
   async drawRest() {
-    const list = this.later.splice(0); for (const o of list) for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const p = this.renderer.properties.get(m).currentProgram; if (p) this.drawn.delete(p); }
-    await this.firstDraws(list);
+    const list = this.later.splice(0); for (const o of list) this.forget(o);
+    await Promise.all(list.map((o) => new Promise((done) => this.idle.push({ o, done }))));
   }
   // Once a frame: what came into the world since (a horse, a cart, a pot) with a shader that is not made yet is left out
   // of the picture until it is (a frame or a few, one second at most), instead of the picture standing still for it.
@@ -180,10 +183,24 @@ export class ShaderWarmer {
   tick(frameMs = 0) {
     this.missed = 0;
     // (where a frame takes most of a second anyway, a few: one a frame would keep the loading waiting for minutes)
-    for (const j of this.waiting.splice(0, frameMs > 400 ? 3 : 1)) { this.drawOne(j.o); j.done(); }
+    const now = this.waiting.splice(0, frameMs > 400 ? 3 : 1);
+    if (!now.length && this.idle.length && ++this.turn % 3 === 0) { const j = this.idle.shift(); if (this.fresh(j.o)) { now.push(j); this.stats.firstDraws++; } else j.done(); }
+    for (const j of now) { this.drawOne(j.o); j.done(); }
   }
   // (a frame that is not drawn: after a few of them nobody is kept waiting)
-  noFrame() { if (this.waiting.length && ++this.missed > 5) for (const j of this.waiting.splice(0)) j.done(); }
+  noFrame() { if ((this.waiting.length || this.idle.length) && ++this.missed > 5) for (const j of [...this.waiting.splice(0), ...this.idle.splice(0)]) j.done(); }
+  // does the camera see it?  (a person not placed yet, or a mesh that is never culled: said to be seen)
+  inView(o) {
+    if (!o.frustumCulled || o.isBatchedMesh || o.isSkinnedMesh) return true;
+    let root = o; while (root.parent) root = root.parent; if (root !== this.scene && !o.parent) return true;
+    o.updateWorldMatrix(true, false); this.camera.updateMatrixWorld();
+    this.frustum.setFromProjectionMatrix(this.vp.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
+    return this.frustum.intersectsObject(o);
+  }
+  // its shaders are noted as drawn when they are queued: not so for one that only waits for a quiet frame
+  forget(o) { for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const p = this.renderer.properties.get(m).currentProgram; if (p) this.drawn.delete(p); } }
+  // has it a shader nothing was drawn with yet?
+  fresh(o) { return (Array.isArray(o.material) ? o.material : [o.material]).some((m) => { const p = this.renderer.properties.get(m).currentProgram; return p && !this.drawn.has(p); }); }
   // one triangle of an object, in the stand-in scene, into what the frame is drawn into
   drawOne(o) {
     const r = this.renderer, st = this.stage(), g = o.geometry; if (!g) return;
