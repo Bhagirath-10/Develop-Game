@@ -3700,10 +3700,10 @@
    "at": {
     "poi": "rajasuya_ground"
    },
-   "offset_m": [150, 0],
-   "kind": "gate",
+   "offset_m": [-150, 45],
+   "kind": "field",
    "chapters": [9, 9],
-   "note": "East gate of the ground. [DESIGN]"
+   "note": "West gate of the ground, on the road from the city (east of the ground is the Yamuna). [DESIGN]"
   },
   {
    "id": "loc_rajasuya_ground",
