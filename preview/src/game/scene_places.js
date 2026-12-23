@@ -404,7 +404,7 @@ export class ScenePlaces {
     for (const l of this.list) {
       const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
-      if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y) || (!L.fine && this.fine(at)))) { this.drop(l.id); continue; }
+      if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y) || (L.tile && L.near !== this.tilesRound(at).length) || (!L.fine && this.fine(at)))) { this.drop(l.id); continue; }
       if (!L && d < S.see && state) { this.build(l, S, at, state); continue; }
       if (L) { L.group.visible = !(RQ.phone && (L.tile || S.town)) || d < 60 + L.r || !!g.camOverride; this.life(L, S, d, hour); }          // (in a town nobody sees further than the next street)
     }
@@ -440,10 +440,15 @@ export class ScenePlaces {
     const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
-    const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;
-    for (const [x, z, r] of T.solids) { const [a, b] = at2(x, z), s = e ? { x: ex + a, y: ey - b, r } : { x: o.x + a, z: o.z + b, r }; if (D) D.push(s); L.solids.push(s); }
+    // (a room on the line between two tiles is told to both: the king's house stands on x = 9 km)
+    const near = e ? this.tilesRound(at) : [], km = g.f0ToKm(o); L.near = near.length;
+    for (const [x, z, r] of T.solids) {
+      const [a, b] = at2(x, z); if (!e) { L.solids.push({ x: o.x + a, z: o.z + b, r }); continue; }
+      for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
+    }
     this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = null;
   }
+  tilesRound(at) { const out = []; for (const e of this.g.world.tiles.values()) if (e.place && at.x > e.tile.x - 0.06 && at.x < e.tile.x + 1.06 && at.y > e.tile.y - 0.06 && at.y < e.tile.y + 1.06) out.push(e); return out; }
   // those who watch: only while the place is open and he is near
   life(L, S, d, hour) {
     if (!S.people) return; const on = d < (S.seen || 90) && (!S.open || S.open(hour, L.state)); if (on === !!L.who) return;
@@ -461,7 +466,7 @@ export class ScenePlaces {
   bump(v, pad = 0) { for (const L of this.live.values()) if (!L.tile) for (const s of L.solids) if ((s.x - v.x) ** 2 + (s.z - v.z) ** 2 < (s.r + pad) ** 2) return 'solid'; return null; }
   drop(id) {
     const L = this.live.get(id); if (!L) return; this.live.delete(id); this.walls(); this.g.root.remove(L.group); if (L.who) L.who.userData.gone = true;
-    L.group.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); if (L.tile && L.tile.place.dressSolids) L.tile.place.dressSolids = L.tile.place.dressSolids.filter((s) => !L.solids.includes(s));
+    L.group.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); if (L.tile) { const mine = new Set(L.solids); for (const q of this.g.world.tiles.values()) if (q.place && q.place.dressSolids) q.place.dressSolids = q.place.dressSolids.filter((s) => !mine.has(s)); if (L.tile.place.dressSolids) L.tile.place.dressSolids = L.tile.place.dressSolids.filter((s) => !mine.has(s)); }
   }
   // the town's cattle and dogs stay out of a set (x, z in the scene)
   grazing(x, z) { for (const L of this.live.values()) if (L.state !== 'old') { const c = this.g.sceneOf(L.group.position); if ((c.x - x) ** 2 + (c.z - z) ** 2 < L.r * L.r) return true; } return false; }

@@ -769,7 +769,7 @@
    "at": {
     "poi": "sabha_hall"
    },
-   "offset_m": [0, 12],
+   "offset_m": [0, 6.5],
    "kind": "hall",
    "chapters": [10, 10],
    "note": "At the head of the hall: Dhritarashtra and the elders. Wave 8: its own spot, so the people the mission puts in the hall do not stand inside each other (at most three a spot). [DESIGN]"
@@ -4239,7 +4239,7 @@
    "at": {
     "poi": "sabha_hall"
    },
-   "offset_m": [-16, 12],
+   "offset_m": [-14.7, 7.6],
    "kind": "hall",
    "chapters": [10, 13],
    "note": "Screened gallery inside the hall. [DESIGN]"
