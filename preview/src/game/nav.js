@@ -19,6 +19,7 @@ const DOOR_IN = 4;                         // a doorway's way: this far before a
 const SLICE_MS = 0.7;                      // a tile's grid is made in slices of about this long: a slice is a hitch in the picture on a phone
 const PASS_M = 0.5, BAR_M = 1.7;           // a man goes through a gap this wide; what is no longer than this he walks round
 const MAX_SIDE = 480;                      // the planner's window: at most 480 x 480 cells (1.5 km)
+const FAR_SIDE = 960, FAR_EXPAND = 300000;  // the player's own line, when both ends are open ground and the only gate lies outside that window: 3 km
 const MAX_EXPAND = 120000;                 // and at most this many cells looked at (a third in the first window), else a straight line
 
 // --------------------------------------------------------------- one tile's grid
@@ -207,7 +208,7 @@ export class Nav {
   blockedGlobal(gx, gy) {
     const tx = Math.floor(gx / TILE_CELLS), ty = Math.floor(gy / TILE_CELLS);
     const e = this.world.tiles.get(tileId(tx, ty));
-    if (!e) return 0; const g = this.grids.get(e.tile.id); if (!g || !g.done) return 0;
+    if (!e) return this.overAt(gx, gy) ? 1 : 0; const g = this.grids.get(e.tile.id); if (!g || !g.done) return 0;          // (beside the last built tile its walls reach out all the same)
     return g.blk[(gy - ty * TILE_CELLS) * TILE_CELLS + (gx - tx * TILE_CELLS)] || (this.overAt(gx, gy) ? 1 : 0);
   }
   // is the grid under this cell made?
@@ -234,7 +235,7 @@ export class Nav {
     if (far > reach) { tx = a.x + (b.x - a.x) * reach / far; ty = a.y + (b.y - a.y) * reach / far; }
     const ax = Math.floor(a.x * 1000 / CELL), ay = Math.floor(a.y * 1000 / CELL), bx = Math.floor(tx * 1000 / CELL), by = Math.floor(ty * 1000 / CELL);
     const pad = Math.round(Math.max(120, far * 1000 * 0.35) / CELL);
-    const W = wide ? MAX_SIDE : Math.min(MAX_SIDE, Math.abs(ax - bx) + 2 * pad + 1), H = wide ? MAX_SIDE : Math.min(MAX_SIDE, Math.abs(ay - by) + 2 * pad + 1);
+    const side = wide === 'far' ? FAR_SIDE : MAX_SIDE, W = wide ? side : Math.min(MAX_SIDE, Math.abs(ax - bx) + 2 * pad + 1), H = wide ? side : Math.min(MAX_SIDE, Math.abs(ay - by) + 2 * pad + 1);
     const x0 = Math.round((ax + bx) / 2 - W / 2), y0 = Math.round((ay + by) / 2 - H / 2);
     // the grids of the tiles under the window, made first (sliced)
     for (let gy = Math.floor(y0 / TILE_CELLS); gy <= Math.floor((y0 + H) / TILE_CELLS); gy++) for (let gx = Math.floor(x0 / TILE_CELLS); gx <= Math.floor((x0 + W) / TILE_CELLS); gx++) {
@@ -287,7 +288,7 @@ export class Nav {
         if (seen[q] === 1 && gs[q] <= g) continue;
         seen[q] = 1; gs[q] = g; from[q] = c; heap.push(q, g + hx(q));
       }
-      if ((++count & 255) === 0) { if (count > (wide ? MAX_EXPAND : MAX_EXPAND / 3)) break; pause(); yield; resume(); }
+      if ((++count & 255) === 0) { if (count > (wide === 'far' ? FAR_EXPAND : wide ? MAX_EXPAND : MAX_EXPAND / 3)) break; pause(); yield; resume(); }
     }
     this.stats.expanded = count;
     if (!found) { this.stats.fails++; this.stats.lastMs = spent + performance.now() - mark; return null; }

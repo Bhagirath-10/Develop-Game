@@ -64,10 +64,10 @@ async function look(cut, quiet) {
       if (Math.abs(y - at.y) > 0.65 || near.wallAhead(at, d, Math.max(0, m - 0.3)) || near.wallAhead(q, d.clone().negate(), Math.max(0, m - 0.3))) return [+k.x.toFixed(4), +k.y.toFixed(4), +(y - at.y).toFixed(2)]; at = q; } return null; };
     for (const id of w.tiles.keys()) {
       const here = places.filter((p) => !out.some((q) => q.id === p.id) && w.tileAt(km(p).x, km(p).y).tile.id === id), J = joint[id] = { lines: 0, wrong: [], ms: 0 }; for (const p of [0, 0.5, 1].map((t) => here[Math.round(t * (here.length - 1))]).filter((p, i, l) => p && l.indexOf(p) === i)) for (const [dx, dy, side] of [[0, 1.6, 'north'], [1.6, 0, 'east'], [0, -1.6, 'south'], [-1.6, 0, 'west']]) {
-        const b = km(p), a = { x: b.x + dx, y: b.y + dy }; if (fn.height(a.x, a.y) < 0.2 || (w.tileAt(a.x, a.y) && near.wallAhead(V(F(a).x, g.ground(F(a)), F(a).z), V(1, 0, 0), 1))) continue;
+        const b = km(p), a = { x: b.x + dx, y: b.y + dy }; if (fn.height(a.x, a.y) < 0.2 || (w.tileAt(a.x, a.y) && near.wallAhead(V(F(a).x, g.ground(F(a)), F(a).z), V(1, 0, 0), 1))) continue; if (w.tileAt(a.x, a.y) && !run(nav.exit(a)) && !run(nav.exit(a, null, 0.5))) continue;          // (nobody stands in a yard that is closed on all sides)
         const R = Object.create(M.Radar.prototype), pos = w.toLocal(a.x, a.y), game = { hud: null, sys: g.sys }; Object.assign(R, { o: { world: w, state: { pos }, game: () => game, waypoint: () => b, phone: true }, nav: new M.Nav(w), landNav: new M.LandNav(w), felt: null, route: null, job: null, target: null, planAt: { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN }, planMs: 0, jobMs: 0 });
         const t0 = performance.now(); let n = 0; do R.pump(1e6 + n * 500, 100); while (R.job && ++n < 400); J.lines++; J.ms = Math.max(J.ms, Math.round(R.jobMs));
-        if (!R.routeOk) J.wrong.push([p.id, side, 'no way', Math.round(performance.now() - t0)]); else { const bad = through(R.route.slice(0, -1)); if (bad) J.wrong.push([p.id, side, 'through a wall at', ...bad]); }
+        if (!R.routeOk) J.wrong.push([p.id, side, 'no way', Math.round(performance.now() - t0)]); else { const bad = through(R.route.slice(0, -1)); if (bad) { const i = R.route.findIndex((q, i, l) => i + 1 < l.length && Math.abs(Math.hypot(q.x - bad[0], q.y - bad[1]) + Math.hypot(l[i + 1].x - bad[0], l[i + 1].y - bad[1]) - Math.hypot(q.x - l[i + 1].x, q.y - l[i + 1].y)) < 1e-5); J.wrong.push([p.id, side, 'through a wall at', ...bad, 'no way between', ...((R.felt && R.felt.stats.none) || []).map((q) => `${q.x.toFixed(4)},${q.y.toFixed(4)}`), 'leg', i, ...R.route.slice(Math.max(0, i), i + 2).map((q) => `${q.x.toFixed(4)},${q.y.toFixed(4)}`)]); } }
       }
     }
     w.land = had;
@@ -77,7 +77,7 @@ async function look(cut, quiet) {
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 // (reached by water only, and meant so: an island, a ferry's middle; each with its reason)
-const WATER = { loc_hastina_current: 'the stream itself: the swept men and the drifting pot' };
+const WATER = { loc_hastina_child: 'the child is swept off the steps, he swims to it', loc_hastina_current: 'the stream itself: the swept men and the drifting pot' };
 const r = await look(null);
 if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
@@ -96,7 +96,7 @@ else {
     const pictures = (most, ms) => { while (R.nav.stats.built < 2 && k++ < most) { add += ms; if (k % 3) R.hurry(performance.now()); else { R.picture(); R.idle(); } if (turns.length) turns.shift()({ timeRemaining: () => 9 }); } };
     pictures(300, 60); slow = R.nav.stats.built; k = 0; pictures(5000, 33); performance.now = now; delete globalThis.requestIdleCallback;
     say('the walk grids are made ahead between two pictures of a phone in time, not of one that is late', slow === 0 && R.nav.stats.built === 2 && k < 5000, { pictures: k, built: R.nav.stats.built, late: slow }); }
-  if (process.env.PROVE !== '0') { const c = await look([['ui/radar.js', 'return p && tiles ? yield* overTiles(this.o.world, tiles, p) : p;', 'return p;']]), n = Object.values(c.joint).reduce((k, J) => k + J.wrong.length, 0); say('by the roads alone the line from far away runs through walls', n > 0, { wrong: n }); }
+  if (process.env.PROVE !== '0') { const c = await look([['ui/radar.js', 'if (!p || !tiles) return p;', 'return p;']]), n = Object.values(c.joint).reduce((k, J) => k + J.wrong.length, 0); say('by the roads alone the line from far away runs through walls', n > 0, { wrong: n }); }
   if (process.env.PROVE !== '0') for (const [what, a, b] of [['without the doors', 'const w = cut(o, door, cx, cy); if (!w) continue;', 'continue; const w = null;'], ['without the lower step', 'if (!built && hi - lo > STEP.first) {', 'if (false) {']]) {
     const c = await look([['render/doorways.js', a, b]], true); say(`${what} the check fails`, c.out.some((p) => p.id === 'loc_sabha_throne'), c.out.map((p) => p.id));
   }
