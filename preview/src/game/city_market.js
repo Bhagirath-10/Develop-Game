@@ -209,7 +209,7 @@ export class Market {
     const run = p.vTo > 2.4, first = KEY[run ? 'r0' : 'w0'], n = run ? RUNS : WALK, st = p.kit.stride[run ? 'run' : 'walk'] || { v: run ? 4.5 : 1.4, stride: run ? 2.6 : 1.3 }; let t = p.path[0], stop = false;
     if (t) {
       const dx = t[0] - p.x, dy = t[1] - p.y, d = R.hyp(dx, dy), want = Math.atan2(dx, -dy); if (d < (p.path.length > 1 ? 0.5 : 0.12)) { p.path.shift(); t = p.path[0]; }
-      else { p.yaw += clamp(wrap(want - p.yaw), -(run ? 9 : 4) * dt, (run ? 9 : 4) * dt); stop = !run && this.blocked(p, dx / d, dy / d); const to = stop ? 0 : p.vTo * (Math.abs(wrap(want - p.yaw)) > 0.9 ? 0.3 : 1) * (p.path.length === 1 && d < 0.8 ? 0.35 + 0.8 * d : 1); p.v += clamp(to - p.v, -6 * dt, (run ? 9 : 3) * dt); const m = Math.min(p.v * dt, d); p.x += (dx / d) * m; p.y += (dy / d) * m; p.gT = (p.gT || 0) - dt; if (p.gT <= 0) { p.gT = 0.25; const g = this.C.world.heightAt(this.C.toScene(p.x, p.y, _p), false); if (g !== null) p.g = g; } p.z += (p.g - p.z) * Math.min(1, dt * 8); if (stop) { p.wayT += dt; if (p.wayT > 5) p.path.length = Math.min(p.path.length, 0); } }
+      else { p.yaw += clamp(wrap(want - p.yaw), -(run ? 9 : 4) * dt, (run ? 9 : 4) * dt); stop = !run && this.blocked(p, dx / d, dy / d); const to = stop ? 0 : p.vTo * (Math.abs(wrap(want - p.yaw)) > 0.9 ? 0.3 : 1) * (p.path.length === 1 && d < 0.8 ? 0.35 + 0.8 * d : 1); p.v += clamp(to - p.v, -6 * dt, (run ? 9 : 3) * dt); const m = Math.min(p.v * dt, d); p.x += (dx / d) * m; p.y += (dy / d) * m; p.gT = (p.gT || 0) - dt; if (p.gT <= 0) { p.gT = 0.25; const g = this.C.world.heightAt(this.C.toScene(p.x, p.y, _p), false); if (g !== null) p.g = g; } p.z += (p.g - p.z) * Math.min(1, dt * 8); if (stop) { p.wayT += dt; if (p.wayT > 5) { if (p.why === 'back') p.trail = p.path.slice().reverse(); p.path.length = 0; } } }
     }
     if (p.tr < 1) { p.tr += dt / 0.28; p.a = p.start; p.b = first + Math.floor(p.cyc * n) % n; p.k = clamp(p.tr, 0, 1); if (p.tr >= 1) p.tr = 2; else return; }
     if (!p.path[0]) return this.arrive(p);
@@ -221,7 +221,9 @@ export class Market {
   arrive(p) {
     const why = p.why; p.path = null; p.a = p.k > 0.5 ? p.b : p.a; p.b = p.a; p.k = 0;
     if (why === 'flee') { p.mode = 'duck'; p.calm = this.C.t + rnd(9, 16); p.away = true; this.turnTo(p, Math.random() < 0.6 ? 'td' : 't', 0.4); return; }
-    p.mode = 'post'; p.away = false; p.yawTo = p.homeYaw; p.post.x = p.x; p.post.y = p.y; p.post.yaw = p.homeYaw; this.turnTo(p, chooseDo(p.kind), 0.5);
+    // (held up on his way home: he goes on with the rest of it, he does not stay in the middle of the lane)
+    const off = why === 'back' && R.hyp(p.x - p.homeX, p.y - p.homeY) > 0.8; p.again = off ? (p.again || 0) + 1 : 0; if (off && p.again > 8) p.astray = true;
+    p.mode = 'post'; p.away = off && !p.astray; p.yawTo = p.homeYaw; p.post.x = p.x; p.post.y = p.y; p.post.yaw = p.homeYaw; this.turnTo(p, chooseDo(p.kind), 0.5);
   }
   // the ways he may go: over the net of the street, clear of the stalls and of the others
   clearWay(p, ax, ay, bx, by, free) { const C = this.C, d = R.hyp(bx - ax, by - ay), n = Math.ceil(d / 0.5); for (let i = 1; i <= n; i++) { const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n; if (C.net.room(x, y, p.site.x, p.site.y) < 0.28) return false; if (free) for (const q of this.people) if (q !== p && !q.n && Math.abs(q.x - x) < 0.5 && Math.abs(q.y - y) < 0.5) return false; } return true; }
@@ -308,13 +310,13 @@ export class Market {
     }
     this.force = false;
     // too much for the machine: every step of detail a little nearer; room again: a little further
-    const B = this.budget(); if (sum > B) this.near = Math.max(0.3, near * (sum > B * 1.15 ? 0.85 : 0.95)); else if (sum < B * 0.8 && near < 1.25) this.near = Math.min(1.25, near * 1.02);
+    const B = this.budget(); if (sum > B) this.near = Math.max(0.2, near * (sum > B * 1.15 ? 0.85 : 0.95)); else if (sum < B * 0.8 && near < 1.25) this.near = Math.min(1.25, near * 1.02);
     this.full(out); if (S.dirty) for (const o of this.out) { o.seen = false; S.set(o.x_, -1); } S.end(); this.stat.ms = performance.now() - t0; this.stat.avg = this.stat.avg * 0.97 + this.stat.ms * 0.03; this.stat.tris = S.tris;
   }
   lod(o, x_, x, y, d, r, k) {
     // (in the picture: a little before he is in it, and out of the list only when he is well out of it)
-    // (below 0.5 the farthest people are left out, and the steps come no nearer than 0.38: fewer of them, never torn clothes)
-    const C = this.C, far = o.role && k < 0.5 ? 172 * k : 86; k = Math.max(0.38, k); if (this.phone && d > (x_.lod < 0 ? far : far + 4)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
+    // (below 0.5 the farthest buyers are left out, never a seller, and the steps come no nearer than 0.38: fewer of them, never torn clothes)
+    const C = this.C, far = o.role === 'buyer' && k < 0.5 ? 172 * k : 86; k = Math.max(0.38, k); if (this.phone && d > (x_.lod < 0 ? far : far + 4)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
     _s.center.set(x - C.ox, C.state.pos.y + 0.8, C.oy - y); _s.radius = r + 0.9; if (!_f.intersectsSphere(_s)) { if (x_.lod < 0) { o.seen = false; return; } _s.radius = r + 4; if (!_f.intersectsSphere(_s)) { this.out.push(o); return; } }
     o.seen = true; let l = 0; for (let i = 0; i < 3; i++) if (d > LOD[i] * k * (x_.lod >= 0 && x_.lod <= i ? 1.07 : 0.95)) l = i + 1; if (this.step === 2 && l === 0) l = 1; this.S.set(x_, l);
   }
