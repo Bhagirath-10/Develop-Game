@@ -116,6 +116,19 @@ function fall(rig, k) {
 }
 const fallStep = (k, down, dt) => Math.max(0, Math.min(1, k + (down ? dt / 0.85 : -dt / 1.15)));
 
+// the hero of this phone, beaten: he falls and lies (o keeps ownK, how far down he is).  In a room with friends (ownFall)
+// and alone (hero.js update)
+export function heroFall(o, h, beaten, dt) {
+  const hero = h && h.hero, rig = hero && hero.rig; if (!rig) return; const was = o.ownK || 0, down = beaten && !(h.mount && (h.mount.riding || h.mount.driving)) && !h.moves.swim;
+  const k = (o.ownK = fallStep(was, down, dt)); if (!k) { if (was) { rig.root.position.y = o.ownY; rig.root.position.z = 0; rig.root.rotation.x = 0; } return; }
+  if (!was) o.ownY = rig.root.position.y;
+  const f = fall(rig, k); rig.root.rotation.x = f.rx; rig.root.position.y = o.ownY + f.y; rig.root.position.z = f.z; lay(rig, hero.obj, f.want, null);
+  // the camera looks down at him (at his standing height he lay half below the edge of a phone's screen); hero.js sets it anew each frame
+  if (!h.view.first) { h.state.camLift = (h.state.camLift || 0) - 1.05 * ease(k); h.state.camFar = (h.state.camFar || 1) * (1 + 0.2 * ease(k)); }
+  // what hangs on him and is not a part of his body would stand in the air (hero.js shows it again when he is up)
+  for (const key of ['back', 'shield', 'waist', 'hand']) { const a = h.weapons.attached[key]; if (a) a.mesh.visible = k < 0.12; }
+}
+
 // ---------------------------------------------------------------- one body: a player or a bandit
 class Actor {
   constructor(P, id, cls) {
@@ -292,12 +305,7 @@ export class SabhaPeople {
   }
   // this player's own hero, beaten: he falls and lies as the others see him (hero.js has posed him already in this frame)
   ownFall(dt) {
-    const S = this.S, h = S.h, hero = h && h.hero, rig = hero && hero.rig; if (!rig) return; const was = this.ownK || 0, down = S.on && S.me && S.me.st === 'down' && !(h.mount && (h.mount.riding || h.mount.driving)) && !h.moves.swim;
-    const k = (this.ownK = fallStep(was, down, dt)); if (!k) { if (was) { rig.root.position.y = this.ownY; rig.root.position.z = 0; rig.root.rotation.x = 0; } return; }
-    if (!was) this.ownY = rig.root.position.y;
-    const f = fall(rig, k); rig.root.rotation.x = f.rx; rig.root.position.y = this.ownY + f.y; rig.root.position.z = f.z; lay(rig, hero.obj, f.want, null);
-    // what hangs on him and is not a part of his body would stand in the air (hero.js shows it again when he is up)
-    for (const key of ['back', 'shield', 'waist', 'hand']) { const a = h.weapons.attached[key]; if (a) a.mesh.visible = k < 0.12; }
+    const S = this.S; heroFall(this, S.h, S.on && S.me && S.me.st === 'down', dt);
   }
   dropAll() { for (const id of [...this.avatars.keys()]) this.drop(id); }
   clear() {

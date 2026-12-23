@@ -815,7 +815,7 @@ function spring(x, v, to, omega, dt) {
     v[k] = (v[k] + dt * oo * (to[k] - x[k])) * det; x[k] = nx;
   }
 }
-const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cp = new THREE.Vector3();
+const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _cp = new THREE.Vector3();
 function updateCamera(dt) {
   setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
@@ -886,6 +886,11 @@ function updateCamera(dt) {
   }
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
   if (land && !state.fast) { const t = land.towns.rayDist(pivot, back, d + 0.3); if (t < Infinity) d = Math.min(d, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }      // the land's walls and houses (src/land/towns.js)
+  // on a horse or a chariot in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
+  if (objs.length && !state.fast && ctl && (ctl.mount.riding || ctl.mount.driving) && !(ctl.elephants && ctl.elephants.on)) {
+    const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), eye = _ce.copy(pivot).addScaledVector(back, d).sub(low), far = eye.length();
+    ray.set(low, eye.divideScalar(far)); ray.far = far; const hit = ray.intersectObjects(objs, false)[0]; if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));
+  }
   // sitting, kneeling, drinking low: a real distance (the camera sat in his shoulder, his head half the phone: int5
   // phone_sit). Leaves, awnings and props do not pull it in then, only walls of the tiles and the land's towns do.
   if ((state.camLift || 0) < -0.1 && d < 2.4 && !state.fast) {
