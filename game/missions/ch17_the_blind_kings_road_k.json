@@ -213,6 +213,21 @@
       ],
       "objectives": [
         {
+          "id": "wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.wheel",
+            "en": "A cart wheel cracks. Change it before the line stops.",
+            "hi": "एक गाड़ी का पहिया टूटता है। पंक्ति रुकने से पहले बदलो।"
+          },
+          "minigame": "wheel_fitting",
+          "optional": true,
+          "params": {
+            "item": "item_spare_wheel",
+            "time_limit_s": 60
+          }
+        },
+        {
           "id": "lead",
           "type": "escort",
           "hud": {
@@ -242,21 +257,6 @@
           "params": {
             "skill": "vak",
             "gentle": true
-          }
-        },
-        {
-          "id": "wheel",
-          "type": "minigame",
-          "hud": {
-            "key": "m.ch17_the_blind_kings_road_k.o.wheel",
-            "en": "A cart wheel cracks. Change it before the line stops.",
-            "hi": "एक गाड़ी का पहिया टूटता है। पंक्ति रुकने से पहले बदलो।"
-          },
-          "minigame": "wheel_fitting",
-          "optional": true,
-          "params": {
-            "item": "item_spare_wheel",
-            "time_limit_s": 60
           }
         }
       ],

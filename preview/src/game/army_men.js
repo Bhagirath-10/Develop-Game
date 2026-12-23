@@ -14,6 +14,7 @@ import { RQ } from '../render/quality.js';
 import { averageColour, releaseBody } from '../people.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const menNote = { why: null, ms: 0 };      // (tests: why the near men are not there, and how long they took)
 const BUILT = new Map();          // body url -> Promise<{ geo, hip, hand } | null> (kept for the next battle)
 
 // how many near men a tier draws and how light each is
@@ -142,6 +143,7 @@ async function make(g, ch, tris) {
     geo.computeBoundingBox(); const b = geo.boundingBox; geo.translate(0, -b.min.y, 0);
     return { geo, hip: hip - b.min.y, hand: hand.clone().setY(hand.y - b.min.y), tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, body: ch.id, standIn: !!rig.wants };
   } catch (e) {
+    menNote.why = 'make: ' + String(e && e.message || e).slice(0, 200);
     return null;
   } finally { releaseBody(rig); }
 }
@@ -152,6 +154,6 @@ export function nearMen(g) {
   const ch = pickBody(g.manifest); if (!ch || !g.c || !g.c.loadCharacter) return Promise.resolve(null);
   const key = ch.id + ':' + B.tris;
   let p = BUILT.get(key);
-  if (!p) { p = make(g, ch, B.tris); BUILT.set(key, p); p.then((r) => { if (!r || r.standIn) BUILT.delete(key); }); }
+  if (!p) { const t0 = performance.now(); p = make(g, ch, B.tris).then((r) => { menNote.ms = Math.round(performance.now() - t0); if (!r && !menNote.why) menNote.why = 'no geometry'; return r; }); BUILT.set(key, p); p.then((r) => { if (!r || r.standIn) BUILT.delete(key); }); }
   return p;
 }

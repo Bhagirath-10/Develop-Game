@@ -23,7 +23,7 @@ import { armyUniforms, armyMaterial, soldierGeometry, chariotGeometry, horsemanG
 import { AW } from './army_words.js';
 import { Twists } from './mission_twists.js';     // carried comrades, champions (the wave-8 twists)
 import { ArmyElephants } from './army_elephants.js';   // the real war elephant (ranks instanced, the near one full)
-import { nearMen, nearBudget } from './army_men.js';      // the near ranks: the game's own foot soldier, made light
+import { nearMen, nearBudget, menNote } from './army_men.js';      // the near ranks: the game's own foot soldier, made light
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -666,6 +666,7 @@ export class Army {
     return {
       on: this.on, state: this.state, spec: this.spec, t: this.t, twists: this.twists.testApi(), hits: this.hits, arrows: this.arrows.length, volley: this.volley ? this.volley.phase : null, ring: !!(this.ring && this.ring.visible),
       meshes: Object.entries(this.meshes).filter(([, m]) => m).map(([k, m]) => ({ kind: k, count: k === 'near' ? m.instanceMatrix.count : m.count, visible: m.visible, tris: Math.round(((m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3) * (k === 'near' ? m.instanceMatrix.count : m.count)) })),
+      menNote: { ...menNote },
       men: this.men ? { body: this.men.body, tris: Math.round(this.men.tris), standIn: this.men.standIn, now: this.meshes.near ? this.meshes.near.count : 0, r: this.nearR } : null,
       instances: count('foot') + count('chariot') + count('horse') + count('elephant') + count('banner'),
       sides: this.sides.map((s) => ({ side: s.cfg.side, form: s.form, foot: s.foot, fallen: s.fallen, morale: Math.round(s.morale), mode: s.mode, turn: s.turn, off: [Math.round(s.off.x), Math.round(s.off.z)] })),
