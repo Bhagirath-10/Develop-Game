@@ -1,0 +1,682 @@
+{
+ "started": "2026-12-23T09:32:59.275Z",
+ "checks": [
+  {
+   "name": "starts on the phone tier at step 0, Auto, 30 fps cap, no battery overlay",
+   "ok": true,
+   "detail": {
+    "tier": "phone",
+    "step": 0,
+    "mode": "auto",
+    "cap": 30
+   }
+  },
+  {
+   "name": "heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds",
+   "ok": true,
+   "detail": {
+    "seconds": 17.8,
+    "game_s": 17.1,
+    "frameGap": 16.8,
+    "step": "phone-low"
+   }
+  },
+  {
+   "name": "heat 0.88 (hot): down to step 2 (phone-lite) within seconds",
+   "ok": true,
+   "detail": {
+    "seconds": 8.6,
+    "game_s": 0.2,
+    "frameGap": 8.2,
+    "step": "phone-lite"
+   }
+  },
+  {
+   "name": "heat 0.93 (very hot): the frame cap goes to 24 within seconds, and the quiet note shows once",
+   "ok": true,
+   "detail": {
+    "seconds": 4,
+    "cap": 24,
+    "toast": [
+     "Phone warm: quality lowered"
+    ],
+    "noted": true
+   }
+  },
+  {
+   "name": "the hot step draws clearly less than step 0 (draws and triangles)",
+   "ok": true,
+   "detail": {
+    "step0": {
+     "draws": 134,
+     "triangles": 513853,
+     "js": 67.04,
+     "textures": 412,
+     "geometries": 244,
+     "programs": 75,
+     "mb": 218.3,
+     "maxSize": 8192,
+     "shrunk": 0,
+     "inScene": 139
+    },
+    "hot": {
+     "draws": 91,
+     "triangles": 327361,
+     "js": 41.04,
+     "textures": 413,
+     "geometries": 247,
+     "programs": 78,
+     "mb": 145.4,
+     "maxSize": 8192,
+     "shrunk": 0,
+     "inScene": 87
+    }
+   }
+  },
+  {
+   "name": "cooled to 0.6: back up to step 1 after it stayed cool (about 20 s, not at once)",
+   "ok": true,
+   "detail": {
+    "seconds": 24.5,
+    "wall": 47.7,
+    "frameGap": 23
+   }
+  },
+  {
+   "name": "the warm cap comes off after 20 s under 0.8 (30 fps again)",
+   "ok": true,
+   "detail": {
+    "seconds_since_cool": 53.1
+   }
+  },
+  {
+   "name": "at 0.6 it stays at step 1 (between the thresholds: no step back to 0)",
+   "ok": true,
+   "detail": {
+    "step": 1,
+    "changes": []
+   }
+  },
+  {
+   "name": "cooled to 0.45: back up to step 0 after about 20 s",
+   "ok": true,
+   "detail": {
+    "seconds": 21.7,
+    "wall": 46.9,
+    "frameGap": 24.9
+   }
+  },
+  {
+   "name": "a noisy reading (0.6-0.78) does not flip the step back and forth: one step down, no step back up",
+   "ok": true,
+   "detail": {
+    "changes": [
+     {
+      "at": 422.8,
+      "step": 1
+     }
+    ],
+    "log": [
+     {
+      "t": 232.9,
+      "what": "cooled 0.60: step 1"
+     },
+     {
+      "t": 232.9,
+      "what": "cool: cap off"
+     },
+     {
+      "t": 365.3,
+      "what": "cooled 0.45: step 0"
+     },
+     {
+      "t": 422.4,
+      "what": "heat 0.76 (test): step 1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "heating again within a minute of a step back up doubles the wait before the next step up (40 s)",
+   "ok": true,
+   "detail": {
+    "upHold": 40,
+    "upT": 365.3,
+    "downT": 422.4,
+    "log": [
+     {
+      "t": 232.9,
+      "what": "cooled 0.60: step 1"
+     },
+     {
+      "t": 232.9,
+      "what": "cool: cap off"
+     },
+     {
+      "t": 365.3,
+      "what": "cooled 0.45: step 0"
+     },
+     {
+      "t": 422.4,
+      "what": "heat 0.76 (test): step 1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "after the relapse the step back up waits about 40 s",
+   "ok": true,
+   "detail": {
+    "seconds": 46.8,
+    "wall": 67.3,
+    "frameGap": 25,
+    "relapse": true
+   }
+  },
+  {
+   "name": "back at step 0 it draws as before the heat (draws within 15 %)",
+   "ok": true,
+   "detail": {
+    "before": 134,
+    "after": 139
+   }
+  },
+  {
+   "name": "the phone's battery saver turns the battery overlay on in Auto (30 fps, label Battery)",
+   "ok": true,
+   "detail": {
+    "seconds": 16.3,
+    "label": "battery",
+    "cap": 30,
+    "buffer": [
+     897,
+     374
+    ]
+   }
+  },
+  {
+   "name": "battery saver off: the overlay goes (after 5 s of the game's time)",
+   "ok": true,
+   "detail": {
+    "seconds": 39.3,
+    "game_s": 23.2
+   }
+  },
+  {
+   "name": "no page error (heat)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "Battery mode: on, 30 fps cap, frames never closer than the cap allows",
+   "ok": true,
+   "detail": {
+    "mode": "battery",
+    "cap": 30,
+    "pace": {
+     "frames": 15,
+     "fps": 10.5,
+     "minGap": 33
+    }
+   }
+  },
+  {
+   "name": "Battery mode draws a smaller picture",
+   "ok": true,
+   "detail": {
+    "auto": [
+     1121,
+     468
+    ],
+    "battery": [
+     897,
+     374
+    ]
+   }
+  },
+  {
+   "name": "Battery mode: fewer draws and triangles than Auto at step 0",
+   "ok": true,
+   "detail": {
+    "auto": [
+     134,
+     553720
+    ],
+    "battery": [
+     93,
+     374386
+    ]
+   }
+  },
+  {
+   "name": "Battery mode: no more JS a frame than Auto at step 0 (within the noise)",
+   "ok": true,
+   "detail": {
+    "auto": 42.06,
+    "battery": 33.97
+   }
+  },
+  {
+   "name": "back to Auto: step 0, no overlay",
+   "ok": true,
+   "detail": {
+    "mode": "auto",
+    "battery": false,
+    "step": 0
+   }
+  },
+  {
+   "name": "no page error (battery)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page error (?step=0)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page error (?step=2)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "lite step: phone-lite, pictures at 512 px at most (shrunk as they went to the GPU)",
+   "ok": true,
+   "detail": {
+    "step": "phone-lite",
+    "maxSize": 512,
+    "shrunk": 55
+   }
+  },
+  {
+   "name": "lite step: clearly fewer draws (-25 %) and triangles (-25 %) than the phone tier",
+   "ok": true,
+   "detail": {
+    "phone": [
+     130,
+     532763
+    ],
+    "lite": [
+     73,
+     276212
+    ]
+   }
+  },
+  {
+   "name": "lite step: fewer textures and clearly less texture memory (under 60 %)",
+   "ok": true,
+   "detail": {
+    "phone": [
+     398,
+     "216.9 MB"
+    ],
+    "lite": [
+     305,
+     "95.7 MB"
+    ]
+   }
+  },
+  {
+   "name": "lite step: no grass, a smaller picture",
+   "ok": true,
+   "detail": {
+    "grass": {
+     "grass": 0,
+     "stone": 0,
+     "leaf": 0,
+     "flower": 0
+    },
+    "buffer": [
+     [
+      1121,
+      468
+     ],
+     [
+      863,
+      360
+     ]
+    ]
+   }
+  },
+  {
+   "name": "desktop starts as before: the low tier from the URL, Auto, no cap, no overlay",
+   "ok": true,
+   "detail": {
+    "tier": "low",
+    "mode": "auto",
+    "cap": 0
+   }
+  },
+  {
+   "name": "the Graphics row: Auto -> High -> Balanced -> Battery (30 fps) -> Auto",
+   "ok": true,
+   "detail": [
+    "Auto",
+    "High",
+    "Balanced",
+    "Battery (30 fps)",
+    "Auto"
+   ]
+  },
+  {
+   "name": "desktop: High = high tier, Balanced = medium, Battery = low with the overlay at 30 fps, Auto = the low tier of the URL again",
+   "ok": true,
+   "detail": [
+    {
+     "tier": "high",
+     "mode": "high",
+     "battery": false,
+     "cap": 0,
+     "buffer": [
+      1280,
+      720
+     ]
+    },
+    {
+     "tier": "medium",
+     "mode": "balanced",
+     "battery": false,
+     "cap": 0,
+     "buffer": [
+      1280,
+      720
+     ]
+    },
+    {
+     "tier": "low",
+     "mode": "battery",
+     "battery": true,
+     "cap": 30,
+     "buffer": [
+      960,
+      540
+     ]
+    },
+    {
+     "tier": "low",
+     "mode": "auto",
+     "battery": false,
+     "cap": 0,
+     "buffer": [
+      1280,
+      720
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the row's quiet note says what is on now",
+   "ok": true,
+   "detail": "now: Low"
+  },
+  {
+   "name": "no page error (desktop low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop high: high tier, Auto, no overlay, no cap",
+   "ok": true,
+   "detail": {
+    "tier": "high",
+    "cap": 0
+   }
+  },
+  {
+   "name": "no page error (desktop high)",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  "out/thermal/heat_0_cool.png",
+  "out/thermal/heat_2_hot.png",
+  "out/thermal/heat_3_cooled.png",
+  "out/thermal/battery_0_auto.png",
+  "out/thermal/battery_1_on.png",
+  "out/thermal/lite_step0.png",
+  "out/thermal/lite_step2.png",
+  "out/thermal/desktop_low.png",
+  "out/thermal/desktop_settings_battery.png",
+  "out/thermal/desktop_high.png"
+ ],
+ "heat_hot": {
+  "toast": [
+   "Phone warm: quality lowered"
+  ]
+ },
+ "heat_costs": {
+  "step0": {
+   "draws": 134,
+   "triangles": 513853,
+   "js": 67.04,
+   "textures": 412,
+   "geometries": 244,
+   "programs": 75,
+   "mb": 218.3,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 139
+  },
+  "step2_hot": {
+   "draws": 91,
+   "triangles": 327361,
+   "js": 41.04,
+   "textures": 413,
+   "geometries": 247,
+   "programs": 78,
+   "mb": 145.4,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 87
+  }
+ },
+ "heat_steps": [
+  {
+   "at": 422.8,
+   "step": 1
+  }
+ ],
+ "heat_log": [
+  {
+   "t": 153.6,
+   "what": "heat 0.75 (test): step 1"
+  },
+  {
+   "t": 169.9,
+   "what": "heat 0.88 (test): step 2"
+  },
+  {
+   "t": 180,
+   "what": "warm 0.93: 24 fps"
+  },
+  {
+   "t": 232.9,
+   "what": "cooled 0.60: step 1"
+  },
+  {
+   "t": 232.9,
+   "what": "cool: cap off"
+  },
+  {
+   "t": 365.3,
+   "what": "cooled 0.45: step 0"
+  },
+  {
+   "t": 422.4,
+   "what": "heat 0.76 (test): step 1"
+  },
+  {
+   "t": 493.6,
+   "what": "cooled 0.45: step 0"
+  },
+  {
+   "t": 594.9,
+   "what": "battery saver on"
+  },
+  {
+   "t": 618,
+   "what": "battery saver off"
+  }
+ ],
+ "battery": {
+  "auto": {
+   "draws": 134,
+   "triangles": 553720,
+   "js": 42.06,
+   "textures": 398,
+   "geometries": 225,
+   "programs": 64,
+   "mb": 216.9,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 136,
+   "cap": 30,
+   "buffer": [
+    1121,
+    468
+   ],
+   "pace": {
+    "frames": 5,
+    "fps": 26.65,
+    "minGap": 33
+   }
+  },
+  "battery": {
+   "draws": 93,
+   "triangles": 374386,
+   "js": 33.97,
+   "textures": 398,
+   "geometries": 225,
+   "programs": 67,
+   "mb": 150,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 93,
+   "cap": 30,
+   "buffer": [
+    897,
+    374
+   ],
+   "pace": {
+    "frames": 15,
+    "fps": 10.5,
+    "minGap": 33
+   }
+  }
+ },
+ "lite": {
+  "0": {
+   "draws": 130,
+   "triangles": 532763,
+   "js": 42.88,
+   "textures": 398,
+   "geometries": 226,
+   "programs": 64,
+   "mb": 216.9,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 136,
+   "stepName": "phone",
+   "buffer": [
+    1121,
+    468
+   ],
+   "crowd": {
+    "drawn": 8,
+    "hidden": 0,
+    "slow": 3,
+    "capped": 0,
+    "lens": 0
+   },
+   "grass": {
+    "grass": 25,
+    "stone": 27,
+    "leaf": 13,
+    "flower": 2
+   }
+  },
+  "2": {
+   "draws": 73,
+   "triangles": 276212,
+   "js": 44.2,
+   "textures": 305,
+   "geometries": 156,
+   "programs": 48,
+   "mb": 95.7,
+   "maxSize": 512,
+   "shrunk": 55,
+   "inScene": 83,
+   "stepName": "phone-lite",
+   "buffer": [
+    863,
+    360
+   ],
+   "crowd": {
+    "drawn": 8,
+    "hidden": 0,
+    "slow": 7,
+    "capped": 0,
+    "lens": 0
+   },
+   "grass": {
+    "grass": 0,
+    "stone": 0,
+    "leaf": 0,
+    "flower": 0
+   }
+  }
+ },
+ "desktop_modes": {
+  "seen": [
+   "Auto",
+   "High",
+   "Balanced",
+   "Battery (30 fps)",
+   "Auto"
+  ],
+  "tiers": [
+   {
+    "tier": "high",
+    "mode": "high",
+    "battery": false,
+    "cap": 0,
+    "buffer": [
+     1280,
+     720
+    ]
+   },
+   {
+    "tier": "medium",
+    "mode": "balanced",
+    "battery": false,
+    "cap": 0,
+    "buffer": [
+     1280,
+     720
+    ]
+   },
+   {
+    "tier": "low",
+    "mode": "battery",
+    "battery": true,
+    "cap": 30,
+    "buffer": [
+     960,
+     540
+    ]
+   },
+   {
+    "tier": "low",
+    "mode": "auto",
+    "battery": false,
+    "cap": 0,
+    "buffer": [
+     1280,
+     720
+    ]
+   }
+  ]
+ }
+}
