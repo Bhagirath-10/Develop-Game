@@ -123,6 +123,9 @@
           "location": "loc_field_middle",
           "task": "fight_player"
         },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_middle" },
         {
           "do": "play_dialogue",
           "conversation": "c_shalya_leads"
@@ -382,7 +385,9 @@
           "npc": "npc_s_hunter",
           "model": "forest_tracker",
           "location": "loc_dvaipayana_reeds"
-        }
+        },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_dvaipayana_lake" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "walk_to", "location": "loc_dvaipayana_lake" }
       ],
       "objectives": [
         {
@@ -585,6 +590,13 @@
     {
       "id": "the_duel",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_samantapanchaka" }
+      ],
       "objectives": [
         {
           "id": "crowd",
@@ -707,6 +719,12 @@
       "id": "appoint",
       "checkpoint": false,
       "on_enter": [
+        { "do": "despawn", "id": "kripa" },
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru_armoured", "location": "loc_samantapanchaka" },
+        { "do": "despawn", "id": "kritavarma" },
+        { "do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "warrior", "location": "loc_samantapanchaka" },
+        { "do": "despawn", "id": "ashvatthama" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "warrior_brahmin", "location": "loc_samantapanchaka" },
         {
           "do": "play_cutscene",
           "conversation": "c_commander"

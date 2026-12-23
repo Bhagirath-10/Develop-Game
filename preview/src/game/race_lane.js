@@ -7,14 +7,14 @@ import * as THREE from 'three';
 import { solidAt } from './player/mountcollide.js';
 
 // metres behind and ahead of the origin (a car's is its axle: solid_bodies.js SHAPE), half the width, and the air between
-const CAR = { b: 1.55, f: 4.05, w: 0.8 }, MAN = { b: 0.35, f: 0.35, w: 0.35 }, GAP = 0.4;
+const CAR = { b: 1.55, f: 4.05, w: 0.8 }, MAN = { b: 0.35, f: 0.35, w: 0.35 }, HORSE = { b: 1.1, f: 1.3, w: 0.4 }, GAP = 0.4;
 // m of course a look, m before and after a corner in which it is turned, before and after a post one at a time, m to a side, m/s from lane to lane
 const STEP = 4, TURN = 4, IN = 11, OUT = 9, WIDE = 8.5, EASE = 2.6;
 const _s = new THREE.Vector3(), _p = new THREE.Vector3();
 
 export class Lanes {
   // line(m): the middle line's point (frame 0) m metres down the course; corners: where it turns sharply (metres)
-  constructor(g, line, len, corners, onFoot) { this.onFoot = !!onFoot; this.g = g; this.line = line; this.len = len; this.corners = corners; this.B = onFoot ? MAN : CAR; this.rooms = new Map(); this.looks = 0; this.t = 0; this.cars = new Map(); }
+  constructor(g, line, len, corners, onFoot, horses) { this.onFoot = !!onFoot; this.horses = !!horses; this.g = g; this.line = line; this.len = len; this.corners = corners; this.B = onFoot ? MAN : horses ? HORSE : CAR; this.rooms = new Map(); this.looks = 0; this.t = 0; this.cars = new Map(); }
   dir(a, b) { const p = this.line(Math.max(0, Math.min(this.len, a))), q = this.line(Math.max(0, Math.min(this.len, b))), l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return [(q.x - p.x) / l, (q.z - p.z) / l]; }
   // the frame of the course at m: the point, the way on (x, z) and the lanes' plus side (sx, sz).  Round a corner the frame
   // turns within 8 m; at a turning post it turns so that a car on the plus side drives a half circle round the post.
@@ -56,9 +56,9 @@ export class Lanes {
     const x = Math.sin(yaw), z = Math.cos(yaw); for (const c of this.cars.values()) if (!c.thru && this.meet(p.x + x * step, p.z + z * step, x, z, c, 0.1) && !this.meet(p.x, p.z, x, z, c, 0.1)) return c.v; return null;
   }
   // a turning post ahead of metre m with another team in the turn (a team is 5.5 m long): how far he may go now, else null.
-  // One at a time round it; who has waited 8 s goes all the same
+  // One at a time round it; who has waited 8 s goes all the same.  (Horses are short: no waiting)
   turnFree(rv, m, hero) {
-    if (this.onFoot || rv.wait > 8) return null; this.posts = this.posts || this.corners.filter((c) => { if (c <= 0 || c >= this.len) return false; const [ax, az] = this.dir(c - 5, c - 0.1), [bx, bz] = this.dir(c + 0.1, c + 5); return ax * bx + az * bz < -0.3; });
+    if (this.onFoot || this.horses || rv.wait > 8) return null; this.posts = this.posts || this.corners.filter((c) => { if (c <= 0 || c >= this.len) return false; const [ax, az] = this.dir(c - 5, c - 0.1), [bx, bz] = this.dir(c + 0.1, c + 5); return ax * bx + az * bz < -0.3; });
     const c = this.posts.find((q) => rv.m <= q - IN && m > q - IN); if (c === undefined) return null; const P = this.line(c);
     for (const [k, o] of this.cars) if (k !== rv && o.m > c - IN && o.m < c + OUT) return c - IN; return Math.hypot(hero.x - P.x, hero.z - P.z) < IN - 3 ? c - IN : null;
   }

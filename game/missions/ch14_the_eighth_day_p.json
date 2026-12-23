@@ -110,7 +110,7 @@
           "do": "spawn_npc",
           "id": "iravan",
           "npc": "npc_iravan",
-          "model": "warrior_young",
+          "model": "horseman_young",
           "location": "loc_naga_horse_p"
         },
         {
@@ -126,6 +126,8 @@
           "model": "horse_riding_bay",
           "location": "loc_pandava_camp"
         },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_naga_horse_p" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_naga_horse_p" },
         {
           "do": "play_cutscene",
           "conversation": "c_dawn"
@@ -150,8 +152,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.mount",
-            "en": "Mount up and ride to the Naga horse at the edge of the line.",
-            "hi": "घोड़े पर चढ़ो और पंक्ति के किनारे नाग घुड़सेना तक जाओ।"
+            "en": "Whistle for your horse. Ride to the Naga horsemen.",
+            "hi": "सीटी से घोड़ा बुलाओ। नाग घुड़सेना तक जाओ।"
           },
           "location": "loc_naga_horse_p",
           "radius_m": 15,
@@ -182,6 +184,8 @@
           "model": "gandhara_rider",
           "location": "loc_gandhara_horse_k"
         },
+        { "do": "set_npc_task", "id": "iravan", "task": "walk_to", "location": "loc_gandhara_horse_k" },
+        { "do": "set_npc_task", "id": "naga_horse", "task": "walk_to", "location": "loc_gandhara_horse_k" },
         {
           "do": "set_npc_task",
           "id": "kshema",
@@ -537,7 +541,11 @@
             "en": "On the field at dusk, men of both sides are looking for their dead.",
             "hi": "साँझ को रणभूमि पर दोनों पक्षों के लोग अपने मृतकों को खोज रहे हैं।"
           },
+          "target": "npc_x_enemy_searcher",
+          "location": "loc_kurukshetra_middle",
+          "radius_m": 6,
           "params": {
+            "cut_to_m": 78,
             "conversation": "c_dusk"
           }
         }

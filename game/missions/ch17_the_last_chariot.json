@@ -155,6 +155,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "obj_horses"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ride"
         },
@@ -186,6 +190,7 @@
           "location": "loc_samantapanchaka",
           "radius_m": 20,
           "params": {
+            "passenger": ["kripa", "kritavarma", "ashvatthama"],
             "lights": false,
             "picket_cones": true,
             "whip_counter": "galloped",

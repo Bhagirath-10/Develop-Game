@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Nav, groundOf } from '../game/nav.js';
 import { TileWays } from '../game/ways_tile.js';
 import { LandNav } from '../game/nav_land.js';
+import { overTiles } from '../game/ways_land.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { access } from './access.js';
 import { TileMapPainter } from './mappaint.js';
@@ -75,7 +76,7 @@ export class Radar {
     const P = this.planAt;
     const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
     // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
-    const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= REPLAN_M || (now - P.t >= REPLAN_MS && moved > 1.5) || !this.route);
+    const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= (P.far ? 3 : 1) * REPLAN_M || (now - P.t >= (P.far ? 4 : 1) * REPLAN_MS && moved > 1.5) || !this.route);
     // another goal: no line to the old one while the new one is looked for (one who walks on takes his line with him)
     if (this.route && (tMoved > 30 || (tg.kind !== P.kind && !(tMoved < 6)))) this.route = null; P.kind = tg.kind;
     // a town's walls came in, a story's place was set up: the line made without them ran straight at the wall, planned again at once
@@ -88,12 +89,13 @@ export class Radar {
       const land = o_land(this), far = land && (Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2 || !this.o.world.tileAt(me.x, me.y) || !this.o.world.tileAt(tg.x, tg.y));
       const lr = far ? land.route(me, tg) : null;
       const open = land && !this.o.world.tileAt(me.x, me.y) && !this.o.world.tileAt(tg.x, tg.y);      // both on the open land: straight over it
-      if (lr || open) { this.job = this.landNav.plan(lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }], { x: me.x, y: me.y }); this.jobT = now; } else {       // (through the gates and streets of the places on the way: nav_land.js)
+      const people = this.game() && this.game().sys && this.game().sys.ways, feel = people && people.planner.tiles && people.planner.tiles.open;
+      if (feel && (!this.felt || this.felt.open !== feel)) this.felt = new TileWays(this.nav, feel, people.planner.tiles.wall);
+      P.far = !!(lr || open);
+      if (P.far) { this.job = this.overLand(lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }], { x: me.x, y: me.y }, feel ? this.felt : null); this.jobT = now; } else {       // (through the gates and streets of the places on the way: nav_land.js)
         // (as the people go, ways_tile.js: out of a yard, a lane or a house whose cells are shut the way is felt; the plan
         // alone failed there and the line was drawn straight through the houses)
-        const people = this.game() && this.game().sys && this.game().sys.ways, open = people && people.planner.tiles && people.planner.tiles.open;
-        if (open && (!this.felt || this.felt.open !== open)) this.felt = new TileWays(this.nav, open, people.planner.tiles.wall);
-        this.job = (open ? this.felt : this.nav).plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
+        this.job = (feel ? this.felt : this.nav).plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
       P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
     }
     this.search(budgetMs, me, tg);
@@ -105,6 +107,9 @@ export class Radar {
       const end = rt[rt.length - 1]; if (Math.hypot(end.x - tg.x, end.y - tg.y) * 1000 > 25) rt.push({ x: tg.x, y: tg.y });
     }
   }
+  // a far way: by the land's roads, and what of it lies on built tiles through their streets (the road's line ran through the
+  // houses of a town until he was 1.2 km from the goal)
+  *overLand(line, me, tiles) { const p = yield* this.landNav.plan(line, me); return p && tiles ? yield* overTiles(this.o.world, tiles, p) : p; }
   // the search goes on for so many ms.  It always ends: with a way, or (none found, or MOST_MS of work without the grids) with none
   search(ms, me = this.heroKm(), tg = this.target) {
     if (!this.job || !tg) return; const t0 = performance.now(), S = this.nav.stats, b0 = S.buildMs; if (this.jobOf !== this.job) { this.jobOf = this.job; this.jobMs = 0; }

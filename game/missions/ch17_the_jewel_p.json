@@ -256,6 +256,9 @@
     {
       "id": "the_ride",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_ganga_hermitage_ford" }
+      ],
       "objectives": [
         {
           "id": "keep_up",
@@ -402,7 +405,12 @@
           "do": "start_timer",
           "timer": "t_ford",
           "seconds": 150
-        }
+        },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" }
       ],
       "objectives": [
         {
@@ -507,7 +515,11 @@
           "id": "obj_jewel",
           "model": "ashvatthama_jewel",
           "location": "loc_vyasa_ganga_hermitage"
-        }
+        },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_oghavati_bank" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_oghavati_bank" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_oghavati_bank" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_oghavati_bank" }
       ],
       "objectives": [
         {
@@ -710,7 +722,7 @@
           "text": {
             "key": "d.ch17_the_jewel_p.c_vow.6",
             "en": "(to the Sainik) A man on foot, in the dark, heading for water. I can follow that. Get a horse.",
-            "hi": "(सैनिक से) अँधेरे में पैदल एक आदमी, पानी की ओर। मैं उसका पीछा कर सकता हूँ। घोड़ा लो।"
+            "hi": "(सैनिक से) अँधेरे में पैदल एक आदमी, पानी की ओर। मैं उसका पीछा कर सकती हूँ। घोड़ा लो।"
           }
         }
       ]

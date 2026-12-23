@@ -2011,6 +2011,20 @@
    "note": "In the stream; the water pot drifts south to the ferry. [DESIGN]"
   },
   {
+   "id": "loc_hastina_child",
+   "name": {
+    "en": "Water near the steps",
+    "hi": "सीढ़ियों के पास की धारा"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [64, -29],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays. [DESIGN]"
+  },
+  {
    "id": "loc_hastina_ferry",
    "name": {
     "en": "Ganga ferry of Hastinapura",
@@ -4998,6 +5012,20 @@
    "kind": "stable",
    "chapters": [12, 12],
    "note": "Behind the palace. [DESIGN]"
+  },
+  {
+   "id": "loc_virata_sabha_door",
+   "name": {
+    "en": "Door of Virata's court",
+    "hi": "विराट की सभा का द्वार"
+   },
+   "at": {
+    "settlement": "viratanagara"
+   },
+   "offset_m": [12, 99],
+   "kind": "palace",
+   "chapters": [12, 12],
+   "note": "Chapter 12: the water jars by the door, about 50 m from the dice board. [DESIGN]"
   },
   {
    "id": "loc_virata_sabha",

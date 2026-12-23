@@ -480,6 +480,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | S3 | People seem to float: the sun's shadow begins 17 to 24 cm beside the feet | ours | – | – | fixed now | render/look.js fitBias; render/quality.js low; people.js contactShadow | The bias follows the size of a point of the map (it was one number for every map); the low tier's map has 7 cm a point, not 15; a stronger soft patch under the feet. | – | pictures before and after; no test of its own |
 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | ours | – | – | fixed | game/systems.js race (rivals are timed along the course) | Keep them a car's length off walls, trees and each other. | M | P1 |
 | S5 | A townsman's cart stands with its pole in a wall | ours | – | – | fixed | game/townlife.js (where carts stand) | Ask the free spot with the length of the cart and its team. | S | P1 |
+| S6 | A few pin-holes in the ground beside the festival ground (loc_pashupati_festival), looking north | ours | – | – | open, small, low tier only | tile t_07_09, km 7.098 / 9.906 and 7.093 / 9.912, 13 to 20 m before him | Cause not known. Seen on the low tier in three runs of test_ground: 0, 2 and 8 of 54,320 looks; on the phone 0 in all three. No road within 370 m. | S | – |
 
 ---
 

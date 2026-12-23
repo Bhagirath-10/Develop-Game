@@ -212,10 +212,11 @@
           },
           "location": "loc_virata_sabha",
           "radius_m": 5,
-          "time_limit_s": 45,
+          "time_limit_s": 60,
           "params": { "on_foot": true,
             "route": "servants_lane",
             "rival": "kichaka",
+            "rival_speed": 0.45,
             "place": 1
           }
         }

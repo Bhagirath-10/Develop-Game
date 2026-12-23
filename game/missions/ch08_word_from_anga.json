@@ -89,7 +89,7 @@
       "objectives": [
         { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the valley road to Bhima's camp below Girivraja.", "hi": "घाटी की सड़क से गिरिव्रज के नीचे भीम के डेरे तक चलो।" }, "params": { "cut_to_m": 300 }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },
         { "id": "watch_tribute", "type": "watch_cutscene", "hud": { "key": "m.ch08_word_from_anga.o.tribute", "en": "The king of Magadha before Bhima.", "hi": "भीम के सामने मगध का राजा।" }, "show_blip": false, "params": { "conversation": "c_magadha" } },
-        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch08_word_from_anga.o.shona", "en": "Find Shona in the crowd. He will know what happened in Anga.", "hi": "भीड़ में शोण को खोजो। उसे पता होगा कि अंग में क्या हुआ।" }, "target": "npc_o_shona", "location": "loc_magadha_grama", "radius_m": 3 }
+        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch08_word_from_anga.o.shona", "en": "Find Shona in the crowd. She will know what happened in Anga.", "hi": "भीड़ में शोणा को खोजो। उसे पता होगा कि अंग में क्या हुआ।" }, "target": "npc_o_shona", "location": "loc_magadha_grama", "radius_m": 3 }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_news" } ],
       "next": "the_saboteur"

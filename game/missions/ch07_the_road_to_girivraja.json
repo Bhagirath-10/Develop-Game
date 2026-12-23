@@ -5,8 +5,8 @@
   "title": { "key": "m.ch07_the_road_to_girivraja.title", "en": "The Road to Girivraja", "hi": "गिरिव्रज की राह" },
   "summary": {
     "key": "m.ch07_the_road_to_girivraja.summary",
-    "en": "Standing guard at the door of the hall, the Sainik hears Krishna's counsel: before any rajasuya, Jarasandha of Magadha and his prison of captive kings must be faced. Shona, a man of Magadha, needs a sword at his side on the long east road. Get him to the valley of the five hills alive.",
-    "hi": "सभा के द्वार पर पहरा देते हुए सैनिक कृष्ण की सलाह सुनता है: किसी भी राजसूय से पहले मगध के जरासंध और बंदी राजाओं के उसके कारागार का सामना करना होगा। मगध के शोण को लंबी पूर्वी राह पर एक तलवार का साथ चाहिए। उसे पाँच पहाड़ियों की घाटी तक जीवित पहुँचाओ।"
+    "en": "Standing guard at the door of the hall, the Sainik hears Krishna's counsel: before any rajasuya, Jarasandha of Magadha and his prison of captive kings must be faced. Shona, a horse trader of Magadha, needs a sword at her side on the long east road. Get her to the valley of the five hills alive.",
+    "hi": "सभा के द्वार पर पहरा देते हुए सैनिक कृष्ण की सलाह सुनता है: किसी भी राजसूय से पहले मगध के जरासंध और बंदी राजाओं के उसके कारागार का सामना करना होगा। मगध की शोणा को लंबी पूर्वी राह पर एक तलवार का साथ चाहिए। उसे पाँच पहाड़ियों की घाटी तक जीवित पहुँचाओ।"
   },
   "chapter": 7,
   "kingdom": "pandava",
@@ -70,7 +70,7 @@
       ],
       "objectives": [
         { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.shona", "en": "Meet the man from Magadha at the Yamuna steps.", "hi": "यमुना घाट पर मगध के आदमी से मिलो।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_shona", "location": "loc_ip_ghat", "radius_m": 3 },
-        { "id": "hear_shona", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.hear", "en": "Hear Shona.", "hi": "शोण की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_shona" } }
+        { "id": "hear_shona", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.hear", "en": "Hear Shona.", "hi": "शोणा की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_shona" } }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_shona" } ],
       "next": "ride_east"
@@ -84,10 +84,10 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.ride", "en": "No stirrups, no saddle: a long gallop tires you and the horse. Trot on the long straights.", "hi": "न रकाब, न काठी: लंबी सरपट सवारी तुम्हें और घोड़े दोनों को थकाती है। लंबे सीधे रास्ते पर दुलकी चलो।" } }
       ],
       "objectives": [
-        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride east with Shona.", "hi": "शोण के साथ पूर्व की ओर चलो।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3, "cut_to_m": 300 } }
+        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride east with Shona.", "hi": "शोणा के साथ पूर्व की ओर चलो।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3, "cut_to_m": 300 } }
       ],
       "fail": [
-        { "id": "left_shona", "when": { "type": "distance_greater", "location": "loc_east_grama", "meters": 12000 }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.lost", "en": "You lost Shona on the road.", "hi": "तुमने शोण को रास्ते में खो दिया।" }, "warn_first": { "key": "m.ch07_the_road_to_girivraja.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 20 }
+        { "id": "left_shona", "when": { "type": "distance_greater", "location": "loc_east_grama", "meters": 12000 }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.lost", "en": "You lost Shona on the road.", "hi": "तुमने शोणा को रास्ते में खो दिया।" }, "warn_first": { "key": "m.ch07_the_road_to_girivraja.w.lost", "en": "Stay with Shona.", "hi": "शोणा के साथ रहो।" }, "warn_seconds": 20 }
       ],
       "next": "night_camp"
     },
@@ -103,10 +103,10 @@
       ],
       "objectives": [
         { "id": "beat_robbers", "type": "defeat", "params": {"bow_down_counter": "bow_downs", "hit_counter": "camp_blows"}, "hud": { "key": "m.ch07_the_road_to_girivraja.o.robbers", "en": "Robbers at the camp! Drive them off (5).", "hi": "पड़ाव पर लुटेरे! उन्हें भगाओ (5)।" }, "target": "obj_robbers", "count": 5 },
-        { "id": "guard_shona", "type": "defend", "hud": { "key": "m.ch07_the_road_to_girivraja.o.guard", "en": "Keep Shona alive.", "hi": "शोण को जीवित रखो।" }, "target": "npc_o_shona", "params": { "until_objective": "beat_robbers" } }
+        { "id": "guard_shona", "type": "defend", "hud": { "key": "m.ch07_the_road_to_girivraja.o.guard", "en": "Keep Shona alive.", "hi": "शोणा को जीवित रखो।" }, "target": "npc_o_shona", "params": { "until_objective": "beat_robbers" } }
       ],
       "fail": [
-        { "id": "shona_dead", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोण मारा गया। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
+        { "id": "shona_dead", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोणा मारी गई। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
       ],
       "next": "the_beggar"
     },
@@ -126,7 +126,7 @@
         { "id": "reach_gate", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.gate", "en": "Ride on to the end of the east road.", "hi": "पूर्वी राह के छोर तक बढ़ो।" }, "target": "npc_o_shona", "location": "loc_east_gate", "radius_m": 30, "params": { "mount": "horse_riding", "then_far_map": "magadha", "cut_to_m": 300 } }
       ],
       "fail": [
-        { "id": "shona_dead_road", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोण मारा गया। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
+        { "id": "shona_dead_road", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोणा मारी गई। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
       ],
       "next": "the_valley"
     },
@@ -256,7 +256,7 @@
       "id": "c_shona",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.1", "en": "You are the one from the door? I am Shona. I sell horses on the east road, and I was born under the five hills.", "hi": "तुम वही द्वार वाले हो? मैं शोण हूँ। पूर्वी राह पर घोड़े बेचता हूँ, और पाँच पहाड़ियों के नीचे पैदा हुआ।" } },
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.1", "en": "You are the one from the door? I am Shona. I sell horses on the east road, and I was born under the five hills.", "hi": "तुम वही द्वार वाले हो? मैं शोणा हूँ। पूर्वी राह पर घोड़े बेचती हूँ, और पाँच पहाड़ियों के नीचे पैदा हुई।" } },
         { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.2", "en": "And you are going home to help strangers break your king's prison. Why?", "hi": "और तुम घर जाकर अनजानों की मदद करोगे अपने ही राजा का कारागार तोड़ने में। क्यों?" } },
         { "speaker": "npc_o_shona", "mood": "sad", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.3", "en": "Because I carried water to those kings for two years. Old men, some of them. They ask you the season, because they do not see the sky.", "hi": "क्योंकि मैंने दो बरस उन राजाओं को पानी पहुँचाया। कुछ तो बूढ़े हैं। वे तुमसे ऋतु पूछते हैं, क्योंकि उन्हें आकाश नहीं दिखता।" } },
         { "speaker": "npc_o_shona", "mood": "stern", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.4", "en": "Magadha is my land. Jarasandha is a great king. But a great king who keeps kings like cattle for slaughter is not my dharma.", "hi": "मगध मेरी धरती है। जरासंध महान राजा है। पर जो महान राजा राजाओं को बलि के पशुओं की तरह रखे, वह मेरा धर्म नहीं।" } },

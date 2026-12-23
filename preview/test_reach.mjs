@@ -54,8 +54,26 @@ async function look(cut, quiet) {
     if (off) { away.push(p.id); continue; }      // (over the wide land beyond the built tiles, which is not here)
     const end = snap(at), set = new Set([key(end)]); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) set.add(key(V(end.x + a * S, end.y, end.z + b * S))); const f = feel(snap(p), set, false, end, 4000); if (!f.ok) lines.push([p.id, `ends ${Math.round(Math.hypot(at.x - p.x, at.z - p.z))} m from it, behind a wall`]);
   }
+  // from far away: the radar's own line, by the land's roads and then through the streets of each piece's town; as far as it lies on the
+  // built pieces no leg of it runs through a wall (three goals a piece, from four sides 1.6 km off, where one can stand)
+  const joint = {}; if (process.env.FAR !== '0') {
+    const fn = new M.LandFn(spec), group = new T.Group(); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y })); const towns = new M.LandTowns({ world: w, group, fn, spec, phone: true }), roads = new M.LandRoads({ world: w, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
+    const had = w.land; w.land = { towns, spec, fn, roads, heightAt: (v) => { const k = w.toWorldKm(v); return fn.height(k.x, k.y); }, route: (a, b) => { roads.last = null; return roads.route(a, b); } };
+    const step = (a, b) => { const l = Math.hypot(b.x - a.x, b.y - a.y) * 1000, n = Math.max(1, Math.ceil(l / S)); return Array.from({ length: n }, (_, k) => ({ x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n })); };
+    const through = (pts) => { const l = pts.slice(1).flatMap((q, i) => step(pts[i], q)); let at = null; for (const k of l) { if (Math.abs(k.x - Math.round(k.x)) < 1e-5 || Math.abs(k.y - Math.round(k.y)) < 1e-5) continue; if (!w.tileAt(k.x, k.y)) { at = null; continue; } const q = F(k); if (!at) { q.y = g.ground(q); at = q; continue; } const y = near.floorAt(q, at.y), d = V(q.x - at.x, 0, q.z - at.z), m = d.length(); if (m < 1e-6) continue; d.divideScalar(m); if (y === null) return [k.x, k.y, 'no floor']; q.y = y;
+      if (Math.abs(y - at.y) > 0.65 || near.wallAhead(at, d, Math.max(0, m - 0.3)) || near.wallAhead(q, d.clone().negate(), Math.max(0, m - 0.3))) return [+k.x.toFixed(4), +k.y.toFixed(4), +(y - at.y).toFixed(2)]; at = q; } return null; };
+    for (const id of w.tiles.keys()) {
+      const here = places.filter((p) => !out.some((q) => q.id === p.id) && w.tileAt(km(p).x, km(p).y).tile.id === id), J = joint[id] = { lines: 0, wrong: [], ms: 0 }; for (const p of [0, 0.5, 1].map((t) => here[Math.round(t * (here.length - 1))]).filter((p, i, l) => p && l.indexOf(p) === i)) for (const [dx, dy, side] of [[0, 1.6, 'north'], [1.6, 0, 'east'], [0, -1.6, 'south'], [-1.6, 0, 'west']]) {
+        const b = km(p), a = { x: b.x + dx, y: b.y + dy }; if (fn.height(a.x, a.y) < 0.2 || (w.tileAt(a.x, a.y) && near.wallAhead(V(F(a).x, g.ground(F(a)), F(a).z), V(1, 0, 0), 1))) continue;
+        const R = Object.create(M.Radar.prototype), pos = w.toLocal(a.x, a.y), game = { hud: null, sys: g.sys }; Object.assign(R, { o: { world: w, state: { pos }, game: () => game, waypoint: () => b, phone: true }, nav: new M.Nav(w), landNav: new M.LandNav(w), felt: null, route: null, job: null, target: null, planAt: { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN }, planMs: 0, jobMs: 0 });
+        const t0 = performance.now(); let n = 0; do R.pump(1e6 + n * 500, 100); while (R.job && ++n < 400); J.lines++; J.ms = Math.max(J.ms, Math.round(R.jobMs));
+        if (!R.routeOk) J.wrong.push([p.id, side, 'no way', Math.round(performance.now() - t0)]); else { const bad = through(R.route.slice(0, -1)); if (bad) J.wrong.push([p.id, side, 'through a wall at', ...bad]); }
+      }
+    }
+    w.land = had;
+  }
   const throne = places.find((p) => p.id === 'loc_sabha_throne'), garden = run(nav.plan({ x: 9.04, y: 9.506 }, km(throne))), D = (w.tiles.get('t_09_09').place.doors || []).map((d) => ({ x: 9 + d.x / 1000, y: 9 + d.y / 1000 })), thru = (pts) => D.map((d) => !!pts && pts.some((q) => Math.hypot(q.x - d.x, q.y - d.y) < 0.0005));
-  return { all: places.length, by, out, lines, away, far: far.length, doors: { street: thru(run(nav.plan(km(start), km(throne)))), garden: thru(garden) } };
+  return { all: places.length, by, out, lines, away, joint, far: far.length, doors: { street: thru(run(nav.plan(km(start), km(throne)))), garden: thru(garden) } };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 // (reached by water only, and meant so: an island, a ferry's middle; each with its reason)
@@ -65,7 +83,9 @@ if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
   const bad = r.out.filter((p) => !(p.swim && WATER[p.id])); say('every place of the missions in the built town is reached on foot', !bad.length && r.all > 100, { places: r.all, in_tile: r.by, out: bad.map((p) => p.id) });
   say('the way on the radar goes there, and through no wall', !r.lines.length && r.away.length < 12, { wrong: r.lines, over_the_wide_land: r.away, asked_from_nearer: r.far });
+  for (const [id, J] of Object.entries(r.joint)) say(`from far away into ${id}: by the land's roads and through its streets, no wall`, J.lines > 0 && !J.wrong.length, J);
   say('from the street the way to the throne goes through the south door, from the garden through the east door', r.doors.street[0] && !r.doors.street[1] && r.doors.garden[1] && !r.doors.garden[0], r.doors);
+  if (process.env.PROVE !== '0') { const c = await look([['ui/radar.js', 'return p && tiles ? yield* overTiles(this.o.world, tiles, p) : p;', 'return p;']]), n = Object.values(c.joint).reduce((k, J) => k + J.wrong.length, 0); say('by the roads alone the line from far away runs through walls', n > 0, { wrong: n }); }
   if (process.env.PROVE !== '0') for (const [what, a, b] of [['without the doors', 'const w = cut(o, door, cx, cy); if (!w) continue;', 'continue; const w = null;'], ['without the lower step', 'if (!built && hi - lo > STEP.first) {', 'if (false) {']]) {
     const c = await look([['render/doorways.js', a, b]], true); say(`${what} the check fails`, c.out.some((p) => p.id === 'loc_sabha_throne'), c.out.map((p) => p.id));
   }

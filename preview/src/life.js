@@ -182,6 +182,8 @@ export class NearAnimals {
         const far = a.o.position.distanceTo(crowd.cam) > (crowd.on ? 10 : 26) - (a.far ? 1.5 : 0);
         if (far !== a.far) { a.far = far; for (const c of a.full) c.visible = !far; for (const c of a.simple) c.visible = far; }
       }
+      // the phone's sun shadow reaches 26 m each way from the hero (quality.js sunShadow.box): an animal farther off was drawn into it for nothing
+      if (crowd.on && this.shadows) { const cast = a.o.position.distanceTo(crowd.cam) < 33; if (cast !== a.cast) { a.cast = cast; for (const c of a.full) c.castShadow = cast; for (const c of a.simple) c.castShadow = cast; } }
       const step = Math.min(a.acc, 0.3); a.acc = 0;
       a.mixer.update(step);
       const p = a.pace; if (!p) continue;

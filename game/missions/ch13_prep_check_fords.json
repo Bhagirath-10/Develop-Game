@@ -258,7 +258,8 @@
           "id": "obj_watcher_horse",
           "model": "horse_riding_bay",
           "location": "loc_khandava_far_bank"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }
       ],
       "objectives": [
         {

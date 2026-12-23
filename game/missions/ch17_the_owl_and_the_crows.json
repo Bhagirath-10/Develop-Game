@@ -136,6 +136,7 @@
           "location": "loc_raiders_banyan",
           "radius_m": 15,
           "params": {
+            "passenger": ["kripa", "kritavarma", "ashvatthama"],
             "lights": false,
             "cut_to_m": 370
           }
@@ -278,6 +279,7 @@
           "model": "soldier",
           "location": "loc_pandava_gate_reeds"
         },
+        { "do": "set_npc_task", "id": "kripa", "task": "follow_player" },
         {
           "do": "set_npc_task",
           "id": "obj_gate_pickets",
@@ -299,10 +301,10 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.pickets_slip",
-            "en": "Bring the chariot to the gate past the pickets.",
-            "hi": "पहरेदारों से बचाकर रथ को द्वार तक लाओ।"
+            "en": "Bring the chariot to the ditch past the pickets.",
+            "hi": "पहरेदारों से बचाकर रथ को खाई तक लाओ।"
           },
-          "location": "loc_pandava_camp_gate",
+          "location": "loc_ditch_drain",
           "radius_m": 8,
           "params": {
             "watchers": [
@@ -338,7 +340,10 @@
         {
           "do": "set_time",
           "hour": 0
-        }
+        },
+        { "do": "set_npc_task", "id": "kripa", "task": "idle" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "idle" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "idle" }
       ],
       "objectives": [
         {
@@ -350,8 +355,9 @@
             "hi": "पांडव शिविर के द्वार तक चलो। धीरे। कोई आवाज़ नहीं।"
           },
           "location": "loc_pandava_camp_gate",
-          "radius_m": 40,
+          "radius_m": 12,
           "params": {
+            "passenger": ["kripa", "kritavarma", "ashvatthama"],
             "noise_counter": "horse_noise",
             "lights": false,
             "max_speed": "walk",
@@ -476,6 +482,7 @@
           "location": "loc_samantapanchaka",
           "radius_m": 20,
           "params": {
+            "passenger": ["kripa", "kritavarma", "ashvatthama"],
             "lights": false,
             "cut_to_m": 370
           }

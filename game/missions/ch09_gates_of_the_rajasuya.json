@@ -368,7 +368,7 @@
   "global_fail": [
     {
       "id": "left_gate",
-      "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 500},
+      "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 600},
       "reason": {"key": "m.ch09_gates_of_the_rajasuya.f.left_gate", "en": "You left the gate during your watch.", "hi": "तुम पहरे के बीच द्वार छोड़कर चले गए।"},
       "warn_first": {"key": "m.ch09_gates_of_the_rajasuya.w.left_gate", "en": "Go back to the sacrifice ground.", "hi": "यज्ञभूमि पर लौटो।"},
       "warn_seconds": 15

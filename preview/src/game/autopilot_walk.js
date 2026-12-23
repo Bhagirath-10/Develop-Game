@@ -114,7 +114,11 @@ export class Feet {
   // held twice at one spot: whatever stands there (a man, a cart, a trunk) is planned round for a while
   hold(k, c, h) {
     const W = this.ways; W.shun = W.shun.filter((s) => s.till > this.t); if (k < 2) return; const d = d2(c, h) || 1, m = Math.min(0.8, d);
-    W.shun.push({ x: h.x + (c.x - h.x) / d * m, z: h.z + (c.z - h.z) / d * m, r: 0.7, till: this.t + 60 }); this.known.clear(); this.way = null;
+    W.shun.push({ x: h.x + (c.x - h.x) / d * m, z: h.z + (c.z - h.z) / d * m, r: 0.7, till: this.t + 60 });
+    // (a chariot stands there with its team, seven metres long: round the whole of it, as one goes who sees it; spot by spot he stayed in the corner between pole and box)
+    const g = this.g, M = this.ctl && this.ctl.mount, cars = [...g.props.values()].filter((p) => p.car && p.look && !p.gone).map((p) => ({ at: p.pos, yaw: p.look.rotation.y })); if (M && M.chariot && M.chariot.pos && !M.driving) cars.push({ at: M.chariot.pos.clone().sub(g.sceneOf(V())), yaw: M.chariot.yaw });
+    if (!this.seat) for (const q of cars) if (d2(q.at, h) < 7) for (const a of [-1, 0.6, 2.2, 3.8]) { const s = { x: q.at.x + Math.sin(q.yaw) * a, z: q.at.z + Math.cos(q.yaw) * a, r: 1.3, till: this.t + 60 }; if (d2(s, h) > s.r + 0.1) W.shun.push(s); }
+    this.known.clear(); this.way = null;
   }
   // where he stands and what holds him, for a report (null: nothing does)
   held() {

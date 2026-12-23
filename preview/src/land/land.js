@@ -8,6 +8,7 @@
 // tree tests off the tiles -> heightAt / wallAhead / treeAt; update() once a frame.  ?land=0: the old flat plain.
 import * as THREE from 'three';
 import { makeSpec, DOMAIN, HEART, segDist } from './spec.js';
+import { layerEdges } from './edge_colour.js';
 import { LandFn } from './height.js';
 import { LandTerrain, LandWorker } from './terrain.js';
 import { LandFlora } from './flora.js';
@@ -127,7 +128,7 @@ export class Land {
       this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, null);
       list.push({ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: null });
       this.terrain.dirtyNear(e.tile.x, e.tile.y);
-      // the colours along its edges from its ground colours (the _ground.bin grid, sRGB), once fetched
+      // the colours along its edges as its ground is drawn (edge_colour.js); a plain tile's from its _ground.bin grid (sRGB)
       this.edgeColours(e).then((C) => {
         if (!C || this.world.tiles.get(id) !== e) return;
         this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, C); this.worker.tiles([{ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: C }]);
@@ -248,7 +249,7 @@ export class Land {
     return { h: H, c: C };
   }
   async edgeColours(e) {
-    const t = e.tile; if (!t.ground || !t.grid_n) return null;
+    const t = e.tile, seen = layerEdges(e.group); if (seen) return seen; if (!t.ground || !t.grid_n) return null;
     const buf = await fetch(this.o.base + t.ground).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
     if (!buf) return null;
     const b = new Uint8Array(buf), n = t.grid_n; if (b.length < n * n * 3) return null;

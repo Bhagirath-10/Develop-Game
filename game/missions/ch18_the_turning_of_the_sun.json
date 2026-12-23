@@ -422,7 +422,12 @@
           "npc": "npc_gandhari",
           "model": "queen_blindfold_old",
           "location": "loc_bed_of_arrows"
-        }
+        },
+        { "do": "set_npc_task", "id": "pandavas", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "yudhishthira2", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "kunti", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_ganga_rites_ghat" }
       ],
       "objectives": [
         {

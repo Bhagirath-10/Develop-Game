@@ -152,6 +152,14 @@
         {
           "do": "play_dialogue",
           "conversation": "c_ride"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch13_the_envoys_road_k.hint.whistle",
+            "en": "Press Whistle and your horse comes.",
+            "hi": "सीटी बजाओ, तुम्हारा घोड़ा आ जाएगा।"
+          }
         }
       ],
       "objectives": [

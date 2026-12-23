@@ -261,7 +261,7 @@
       "id": "child_in_river",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "river_child", "npc": "npc_x_river_child", "model": "child_town", "location": "loc_hastina_current" },
+        { "do": "spawn_npc", "id": "river_child", "npc": "npc_x_river_child", "model": "child_town", "location": "loc_hastina_child" },
         { "do": "start_timer", "timer": "child", "seconds": 70 },
         { "do": "start_timer", "timer": "child_fast", "seconds": 45 },
         { "do": "play_dialogue", "conversation": "c_child" }
@@ -275,7 +275,7 @@
             "en": "A child slipped into the current! Run!",
             "hi": "एक बच्चा धारा में फिसला! दौड़ो!"
           },
-          "location": "loc_hastina_current",
+          "location": "loc_hastina_child",
           "radius_m": 8
         }
       ],
