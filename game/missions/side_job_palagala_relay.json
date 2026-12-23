@@ -255,12 +255,18 @@
             "mistakes_counter": "mistakes",
             "show_words_s": 0
           }
-        }
-      ],
-      "on_exit": [
+        },
         {
-          "do": "play_dialogue",
-          "conversation": "c_answer"
+          "id": "hear_answer",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_palagala_relay.o.hear_answer",
+            "en": "Hear the herd chief's answer and keep it in mind.",
+            "hi": "मुखिया का उत्तर सुनो और याद रखो।"
+          },
+          "params": {
+            "conversation": "c_answer"
+          }
         }
       ],
       "next": "snatched"
