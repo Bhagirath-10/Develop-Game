@@ -174,34 +174,36 @@ const LINE = async (list) => {
   return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
 };
 
-// one body looked at closely, in its bind pose: is its skin one colour from the shoulder to the hand and from the chest to
-// the face, and does the cloth round the waist lie on the skin (mm from its upper edge to the skin, all round)
-const SKIN = async (ids) => {
-  const g = window.__preview.game._game, out = [];
-  for (const id of ids) {
-    const n = g.npcs.get(id); if (!n || !n.obj) { out.push({ id, none: true }); continue; }
-    let body = null; const sash = [], pos = [], P = window.__preview;
-    n.obj.traverse((m) => { if (!m.isSkinnedMesh || !m.geometry) return; const ms = Array.isArray(m.material) ? m.material : [m.material]; const nm = `${m.name} ${ms.map((q) => q && q.name).join(' ')}`;
-      if (/Human\.body/.test(nm) && ms[0].map && ms[0].map.image) { if (!body || m.geometry.attributes.position.count > body.geometry.attributes.position.count) body = m; }
-      else if (/\bSash\b/.test(nm) && !/uttariya/.test(m.name)) sash.push(m); });
-    const r = { who: n.charId }; out.push(r); if (!body) { r.noSkin = true; continue; }
-    const G = body.geometry, A = G.attributes, I = (Array.isArray(body.material) ? body.material[0] : body.material).map.image, W = I.width, H = I.height;
-    const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(I, 0, 0); const D = x.getImageData(0, 0, W, H).data;
-    const part = body.skeleton.bones.map((b) => (/forearm/.test(b.name) ? 'fore' : /upper_arm/.test(b.name) ? 'upper' : /hand/.test(b.name) ? 'hand' : /spine0*\.?00?[45]/.test(b.name) ? 'neck' : /spine\.?006/.test(b.name) ? 'face' : /spine\.?003/.test(b.name) ? 'chest' : null));
-    const L = {}, V = new (g.heroF0().constructor)();
-    for (let i = 0; i < A.position.count; i++) {
-      V.fromBufferAttribute(A.position, i); pos.push(V.x, V.y, V.z);
-      let k = 0, w = -1; for (let q = 0; q < 4; q++) { const z = A.skinWeight.getComponent(i, q); if (z > w) { w = z; k = A.skinIndex.getComponent(i, q); } }
-      const t = part[k]; if (!t || w < 0.7) continue;
-      const u = Math.floor((((A.uv.getX(i) % 1) + 1) % 1) * (W - 1)), v = Math.floor((((A.uv.getY(i) % 1) + 1) % 1) * (H - 1)), o = (v * W + u) * 4; (L[t] = L[t] || []).push(0.3 * D[o] + 0.59 * D[o + 1] + 0.11 * D[o + 2]);
+// one body looked at closely, as its file has it (read here, not as the game joins it): is its skin one colour from the
+// shoulder to the hand and from the chest to the face, and does the cloth round the waist lie on the skin (mm from its
+// upper edge to the skin, the worst of 24 directions)
+const SKIN = async (list) => {
+  const out = [];
+  for (const { id, url } of list) {
+    const r = { who: id }; out.push(r); const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), n = dv.getUint32(12, true);
+    const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))), base = 28 + n;
+    const TY = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+    const acc = (i) => { const c = j.accessors[i], v = j.bufferViews[c.bufferView], T = TY[c.componentType], k = N[c.type], st = (v.byteStride || k * T.BYTES_PER_ELEMENT), o = base + (v.byteOffset || 0) + (c.byteOffset || 0), A = new Float64Array(c.count * k), d = c.normalized ? 2 ** (8 * T.BYTES_PER_ELEMENT) - 1 : 1;
+      for (let q = 0; q < c.count; q++) { const w = new T(buf.slice(o + q * st, o + q * st + k * T.BYTES_PER_ELEMENT)); for (let e = 0; e < k; e++) A[q * k + e] = w[e] / d; } return A; };
+    let body = null; const sash = [], skin = [];
+    for (const nd of j.nodes) { if (nd.mesh === undefined || nd.skin === undefined) continue; for (const p of j.meshes[nd.mesh].primitives) { const m = j.materials[p.material] || {}; if (/^Human\.body/.test(m.name)) body = { p, m, joints: j.skins[nd.skin].joints.map((q) => j.nodes[q].name) }; else if (/^Sash/.test(m.name)) sash.push(acc(p.attributes.POSITION)); } }
+    if (!body || !body.m.pbrMetallicRoughness.baseColorTexture) { r.noSkin = true; continue; }
+    const A = body.p.attributes, P = acc(A.POSITION), W = acc(A.WEIGHTS_0), J = acc(A.JOINTS_0), U = acc(A.TEXCOORD_0);
+    const tx = j.textures[body.m.pbrMetallicRoughness.baseColorTexture.index], im = j.images[tx.source ?? tx.extensions.EXT_texture_webp.source], v = j.bufferViews[im.bufferView];
+    const I = await createImageBitmap(new Blob([buf.slice(base + (v.byteOffset || 0), base + (v.byteOffset || 0) + v.byteLength)], { type: im.mimeType }));
+    const cv = new OffscreenCanvas(I.width, I.height), x = cv.getContext('2d'); x.drawImage(I, 0, 0); const D = x.getImageData(0, 0, I.width, I.height).data;
+    const part = body.joints.map((b) => (/forearm/.test(b) ? 'fore' : /upper_arm/.test(b) ? 'upper' : /DEF-hand/.test(b) ? 'hand' : /spine\.00[45]/.test(b) ? 'neck' : /spine\.006/.test(b) ? 'face' : /spine\.003/.test(b) ? 'chest' : null)), L = {};
+    for (let i = 0; i * 3 < P.length; i++) {
+      let k = 0; for (let q = 1; q < 4; q++) if (W[i * 4 + q] > W[i * 4 + k]) k = q;
+      const t = part[J[i * 4 + k]]; if (!t || W[i * 4 + k] < 0.6) continue;
+      const u = Math.floor((((U[i * 2] % 1) + 1) % 1) * (I.width - 1)), w = Math.floor((((U[i * 2 + 1] % 1) + 1) % 1) * (I.height - 1)), o = (w * I.width + u) * 4; (L[t] = L[t] || []).push(0.3 * D[o] + 0.59 * D[o + 1] + 0.11 * D[o + 2]);
     }
-    const mid = (a) => (a && a.length > 8 ? a.sort((p, q) => p - q)[a.length >> 1] : null), q = (a, b) => (a && b ? +(a / b).toFixed(2) : null);
-    const m = Object.fromEntries(Object.entries(L).map(([k, a]) => [k, mid(a)])); r.elbow = q(m.fore, m.upper); r.wrist = q(m.hand, m.fore); r.neck = q(m.neck, m.chest); r.chin = q(m.face, m.neck);
-    // the upper edge of the waist cloth: for each of 24 directions its highest point
-    const top = new Array(24).fill(null); let cx = 0, cz = 0, c = 0; const sp = [];
-    for (const s of sash) { const a = s.geometry.attributes.position; for (let i = 0; i < a.count; i++) { V.fromBufferAttribute(a, i); sp.push([V.x, V.y, V.z]); cx += V.x; cz += V.z; c++; } }
-    if (c) { cx /= c; cz /= c; for (const v of sp) { const k = Math.floor((Math.atan2(v[2] - cz, v[0] - cx) / (2 * Math.PI) + 0.5) * 24) % 24; if (!top[k] || v[1] > top[k][1]) top[k] = v; }
-      r.waist = Math.round(1000 * Math.max(...top.filter(Boolean).map((v) => { let b = 1e9; for (let i = 0; i < pos.length; i += 3) { const d = (pos[i] - v[0]) ** 2 + (pos[i + 1] - v[1]) ** 2 + (pos[i + 2] - v[2]) ** 2; if (d < b) b = d; } return Math.sqrt(b); }))); }
+    const mid = (a) => (a && a.length > 8 ? a.sort((p, q) => p - q)[a.length >> 1] : null), q = (a, b) => (a && b ? +(a / b).toFixed(2) : null), M = Object.fromEntries(Object.entries(L).map(([k, a]) => [k, mid(a)]));
+    r.elbow = q(M.fore, M.upper); r.wrist = q(M.hand, M.fore); r.neck = q(M.neck, M.chest); r.chin = q(M.face, M.neck);
+    let cx = 0, cz = 0, c = 0; const top = new Array(24).fill(null); for (const a of sash) for (let i = 0; i < a.length; i += 3) { cx += a[i]; cz += a[i + 2]; c++; }
+    if (!c) continue; cx /= c; cz /= c;
+    for (const a of sash) for (let i = 0; i < a.length; i += 3) { const k = Math.floor((Math.atan2(a[i + 2] - cz, a[i] - cx) / (2 * Math.PI) + 0.5) * 24) % 24; if (!top[k] || a[i + 1] > top[k][1]) top[k] = [a[i], a[i + 1], a[i + 2]]; }
+    r.waist = Math.round(1000 * Math.max(...top.filter(Boolean).map((t) => { let b = 1e9; for (let i = 0; i < P.length; i += 3) { const d = (P[i] - t[0]) ** 2 + (P[i + 1] - t[1]) ** 2 + (P[i + 2] - t[2]) ** 2; if (d < b) b = d; } return Math.sqrt(b); })));
   }
   return out;
 };
@@ -216,7 +218,7 @@ if (PARTS.includes('page')) {
   const all = manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero && (!ONLY.length || ONLY.includes(id))).filter((_, i) => i % of === k - 1); const rows = [], skins = [];
   await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
   for (let i = 0; i < all.length; i += 6) {
-    const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r); skins.push(...await E(SKIN, r.map((q) => q.id)));
+    const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r); skins.push(...await E(SKIN, ids.map((id) => ({ id, url: '/assets/' + manifest.characters.find((c) => c.id === id).glb }))));
     await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
   }
   const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;

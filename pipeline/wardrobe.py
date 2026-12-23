@@ -461,12 +461,13 @@ def necklace(body, rig, mat, drop=0.5, r=0.008, name='necklace', K=96, beads=Fal
     Rn = _circ_smooth(Rn, 3, 2)
     # 2. how far out from the neck the chain lies: close at the back and sides, further out (so lower) at the front
     gap = 0.010 + (0.020 + 0.040 * drop) * front ** 1.5
+    zs_ = [(body.matrix_world @ v.co).z for v in body.data.vertices]; low = max(zs_) - min(zs_) < 1.5       # a child: its shoulders rise higher beside the short neck
     def drop_onto(Rr):
         Z = np.full(K, np.nan); NZ = np.ones(K)
         for k in range(K):
-            p0 = c + D[k] * Rr[k] + np.array([0, 0, 0.010 - 0.030 * front[k]])     # below the chin at the front
+            p0 = c + D[k] * Rr[k] + np.array([0, 0, 0.010 - 0.030 * front[k] + (0.028 * (1 - min(1.0, 2 * front[k])) if low else 0.0)])     # below the chin at the front
             hit = over.ray_cast(V(p0), V((0, 0, -1)), 0.25)
-            if hit[0] is not None and c[2] - 0.20 < hit[0].z < c[2] + 0.005:
+            if hit[0] is not None and c[2] - 0.20 < hit[0].z < c[2] + (0.030 if low else 0.005):
                 Z[k] = hit[0].z; NZ[k] = abs(hit[1].z) if hit[1] is not None else 1.0
         return Z, NZ
     Rr = _circ_smooth(Rn + gap, 3, 2)
@@ -1120,7 +1121,16 @@ def _upper_cloth(body, rig, co, arm, torso, waist, up, st, mat):
     us = st.get('utt_style', 'L'); w = st.get('uttw', 0.05)
     under = [O.posed_co(o) for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] in ('blouse', 'blouse_stanapatta', 'blouse_trim', 'choli')]
     under = np.concatenate(under) if under else None            # worn over the blouse: laid round it, not round the skin
-    if us in ('L', 'R'): return O.torso_sash(body, rig, mat, width=w, side=us, under=under)
+    if us in ('L', 'R'):
+        # its lower end lies over the waist cloth and the girdle, all of it (half under them it came out in rags)
+        dg = bpy.context.evaluated_depsgraph_get(); dg.update(); more = [under] if under is not None else []
+        out = 0.012 if ((st.get('jewels') or {}).get('girdle') or (st.get('jewels') is None and st.get('gold_belt'))) else 0.002
+        for o in bpy.data.objects:
+            if o.type != 'MESH' or o.name.split('.')[0] not in ('waist_sash', 'belt'): continue
+            ev = o.evaluated_get(dg); me = ev.to_mesh(); A = np.array([(o.matrix_world @ v.co)[:] for v in me.vertices]); ev.to_mesh_clear()
+            d = A[:, :2] - A[:, :2].mean(0); A[:, :2] += d / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-9) * out; more.append(A)
+        under = np.concatenate(more) if more else None
+        return O.torso_sash(body, rig, mat, width=w, side=us, under=under)
     if us == 'shawl': return O.shawl(body, rig, mat, name='uttariya', under=under)
     if us == 'waist':
         # over the hips, its upper edge on the waist band (whose margin there is 17 to 21 mm: dress())
@@ -1212,7 +1222,7 @@ def jewellery(body, rig, co, st, J, female):
     if f: obs += head_feathers(body, rig, f, int(J.get('feather_n') or 1), seed=len(st.get('station', '')), crown=J.get('crown'))
     return obs
 
-def tuck_under(skirt, bands, room=0.007, reach=0.04):
+def tuck_under(skirt, bands, room=0.007, reach=0.04, down=0.14):
     """The top of the lower garment stays inside the cloth wound round the waist: every vertex of it that lies at the
     band's height is drawn in to `room` under the band's inner side, and what stands over the band's upper edge to the
     edge.  (The front pleats came through the band as a row of coloured teeth, most on the women's skirts.)"""
@@ -1231,7 +1241,7 @@ def tuck_under(skirt, bands, room=0.007, reach=0.04):
             d = Vector((p.x - c[0], p.y - c[1], 0.0)); r = d.length
             if r < 1e-4: continue
             d /= r; z = p.z; hit = None
-            while hit is None and z > max(lo, p.z - 0.14):            # (over the band's edge, lower in front than behind: the edge itself)
+            while hit is None and z > max(lo, p.z - down):            # (over the band's edge, lower in front than behind: the edge itself)
                 hit = bvh.ray_cast(Vector((c[0], c[1], z)), d)[3]; z -= 0.004
             if hit is None or (r <= hit - room and z > p.z - 0.006): continue
             hit = min(hit, r + room)
@@ -1331,7 +1341,8 @@ def dress(body, rig, st, sim=True, seed=3):
     if female and kw['z_hem'] < 0.2: kw['cut'] = 'ghagra'        # a woman's long skirt: flared, front pleats (lib_outfit)
     obs.append(O.sim_dhoti(body, rig, cloth, **kw) if sim else O.dhoti(body, rig, cloth, **kw))
     tuck_under(obs[-1], [o for o in obs if o and o.name.split('.')[0] == 'waist_sash'])
-    if J is not None and st.get('utt') and st.get('utt_style') == 'waist': tuck_under(obs[-1], [o for o in obs if o and o.name.split('.')[0] == 'uttariya'])
+    if J is not None and st.get('utt') and st.get('utt_style') in ('waist', 'L', 'R'):         # (a shoulder cloth: only what it covers)
+        tuck_under(obs[-1], [o for o in obs if o and o.name.split('.')[0] == 'uttariya'], down=0.14 if st['utt_style'] == 'waist' else 0.001)
     g = st.get('gear')
     if g == 'bow': O.back_gear(rig)
     elif g == 'spear': O.spear(rig)
