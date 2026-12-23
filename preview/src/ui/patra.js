@@ -175,7 +175,7 @@ export class Patra {
     const rec = { id: L.id, v, read: false, ch: s.ch };
     this.st.got.push(rec); this.lastAt = performance.now() / 1000; this.beat = false; this.lastCh = s.ch;
     if (this.g.offers) this.g.offers.took('letter');
-    const who = this.w('n_' + this.view(rec).from);
+    const who = this.w('n_' + this.view(rec).from).replace(/^(An?|The) /, (m) => m.toLowerCase());          // ("News from a Nishada runner")
     this.g.hud.toast(this.w('runner_brings', { who }), 4);
     this.lastToast = this.w('runner_brings', { who });
     try { audio.ui('pickup'); } catch { /* no sound yet */ }

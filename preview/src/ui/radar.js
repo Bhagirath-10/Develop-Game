@@ -66,6 +66,9 @@ export class Radar {
     const c = g.f0ToKm(h.lastSeen); return { x: c.x, y: c.y, r: (h.searchRadius || 60) / 1000, level: h.level };
   }
 
+  // no line yet: on with the plan in the frames between two pictures of the radar too (it is drawn ten times a second)
+  hurry(now) { if (this.job && !this.route) this.pump(now, 4); }
+
   // the route: planned again when the target moves, after 1.5 s or 10 m of the hero's moving; the plan runs a few ms
   // a call; between plans the route's start follows the hero and the points he has passed drop off
   pump(now, budgetMs, force = false) {
@@ -145,7 +148,7 @@ export class Radar {
     // km -> canvas pixels, turned with the camera
     const S = (xKm, yKm, out) => { const u = (xKm * 1000 - mx) * k, v = -(yKm * 1000 - my) * k; out[0] = c + u * cs + v * sn; out[1] = c - u * sn + v * cs; return out; };
     const q = this._q || (this._q = [0, 0]);
-    this.pump(now, o.phone ? 3 : 5);
+    this.nav.warm(me); this.pump(now, o.phone ? 3 : 5);
     this.updateFoes(now);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);

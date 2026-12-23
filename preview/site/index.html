@@ -805,6 +805,7 @@
   #game-ui .g-feedline { max-width: 100%; box-sizing: border-box; padding: 0 10px; border: 4px solid transparent; border-width: 4px 0; border-radius: var(--hud-r); background: var(--hud-bg); font-size: 14px; line-height: 1.3; text-align: left;
                          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #game-ui .g-feedline.band { font-size: 14px; background: var(--hud-bg2); }
+  #game-ui .g-feedline:is(.event_blue, .event_red, .event_white) { -webkit-line-clamp: 3; }   /* a phone cut off which mark to look for */
   /* the king's watch: under the bars */
   #game-ui .g-heat { top: calc(var(--bars-t, 196px) + var(--hc-bars-h, 8px) + 6px) !important; right: var(--hm-r, 10px) !important; zoom: 1 !important; padding: 2px 4px; }
   /* the desktop's Patra chip: left of the radar */

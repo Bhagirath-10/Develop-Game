@@ -75,20 +75,23 @@ function* buildTile(e, out, tiles) {
   // was a wall 0.9 to 1.8 m high, and the walls that stand on its platform began over a man's head
   const F0 = 100, FN = 1200, floor = new Uint8Array(FN * FN);
   for (let t = 0; t < triCount; t++) {
-    const p = [0, 1, 2].map((k) => { const v = (idx ? idx[t * 3 + k] : t * 3 + k) * 3; return [pos[v], pos[v + 1], -pos[v + 2]]; }), [A, B, C] = p;
-    const ux = B[0] - A[0], uz = B[2] - A[2], vx = C[0] - A[0], vz = C[2] - A[2], ny = ux * vz - uz * vx; if (Math.abs(ny) < 0.12) continue;
-    const uy = B[1] - A[1], vy = C[1] - A[1], nx = uy * vz - uz * vy, nz = ux * vy - uy * vx; if (ny * ny < 0.64 * (nx * nx + ny * ny + nz * nz)) continue;
-    const x0 = Math.min(A[0], B[0], C[0]), x1 = Math.max(A[0], B[0], C[0]), z0 = Math.min(A[2], B[2], C[2]), z1 = Math.max(A[2], B[2], C[2]);
-    { const g = ground((x0 + x1) / 2, (z0 + z1) / 2); if (g !== null && x1 - x0 < 30 && z1 - z0 < 30 && Math.min(A[1], B[1], C[1]) - g > FLOOR_MAX + 1) continue; }          // (a roof)
+    const a3 = (idx ? idx[t * 3] : t * 3) * 3, b3 = (idx ? idx[t * 3 + 1] : t * 3 + 1) * 3, c3 = (idx ? idx[t * 3 + 2] : t * 3 + 2) * 3, ax = pos[a3], az = -pos[a3 + 2];
+    const ux = pos[b3] - ax, uz = -pos[b3 + 2] - az, vx = pos[c3] - ax, vz = -pos[c3 + 2] - az, ny = ux * vz - uz * vx; if (ny < 0.12 && ny > -0.12) continue;
+    const ay = pos[a3 + 1], uy = pos[b3 + 1] - ay, vy = pos[c3 + 1] - ay, nx = uy * vz - uz * vy, nz = ux * vy - uy * vx; if (ny * ny < 0.64 * (nx * nx + ny * ny + nz * nz)) continue;
+    const x0 = ax + Math.min(0, ux, vx), x1 = ax + Math.max(0, ux, vx), z0 = az + Math.min(0, uz, vz), z1 = az + Math.max(0, uz, vz);
+    { const g = ground((x0 + x1) / 2, (z0 + z1) / 2); if (g !== null && x1 - x0 < 30 && z1 - z0 < 30 && ay + Math.min(0, uy, vy) - g > FLOOR_MAX + 1) continue; }          // (a roof)
     for (let j = Math.max(0, Math.ceil(z0 + F0 - 0.5)); j < Math.min(FN, z1 + F0 - 0.5); j++) for (let i = Math.max(0, Math.ceil(x0 + F0 - 0.5)); i < Math.min(FN, x1 + F0 - 0.5); i++) {
-      const x = i - F0 + 0.5, z = j - F0 + 0.5, a = ((x - A[0]) * vz - (z - A[2]) * vx) / ny, b = ((z - A[2]) * ux - (x - A[0]) * uz) / ny; if (a < 0 || b < 0 || a + b > 1) continue; work++;
-      const g = ground(x, z), up = g === null ? 0 : A[1] + uy * a + vy * b - g; if (up > 0.05 && up < FLOOR_MAX) { const c = Math.round(up * 100), k = j * FN + i; if (c > floor[k]) floor[k] = c; }
+      const x = i - F0 + 0.5, z = j - F0 + 0.5, a = ((x - ax) * vz - (z - az) * vx) / ny, b = ((z - az) * ux - (x - ax) * uz) / ny; if (a < 0 || b < 0 || a + b > 1) continue; work++;
+      const g = ground(x, z), up = g === null ? 0 : ay + uy * a + vy * b - g; if (up > 0.05 && up < FLOOR_MAX) { const c = Math.round(up * 100), k = j * FN + i; if (c > floor[k]) floor[k] = c; }
     }
     if ((work > 300 || (t & 31) === 31) && ((work = 0), performance.now() - since > SLICE_MS)) { yield; since = performance.now(); }
   }
   const floorAt = (x, z) => { const i = Math.floor(x + F0), j = Math.floor(z + F0); return i >= 0 && j >= 0 && i < FN && j < FN ? floor[j * FN + i] / 100 : 0; };
   for (let t = 0; t < triCount; t++) {
+    if ((t & 255) === 255 && performance.now() - since > SLICE_MS) { yield; since = performance.now(); }
     for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; P[k].set(pos[v * 3], pos[v * 3 + 1], -pos[v * 3 + 2]); }   // (east, up, north)
+    // a roof, an upper floor: high over the ground, no sample of it can count (small ones: the ground under it is level)
+    { const p = P[0], q = P[1], w = P[2], low = Math.min(p.y, q.y, w.y); if (Math.abs(q.x - p.x) + Math.abs(w.x - p.x) + Math.abs(q.z - p.z) + Math.abs(w.z - p.z) < 40) { const g = ground(p.x, p.z); if (g !== null && low - g > BAND_HI + FLOOR_MAX + 3) continue; } }
     // the longest edge is the base; slices from it up to the apex, each slice sampled along at 0.75 m
     let a = 0; let best = -1;
     for (let k = 0; k < 3; k++) { const d = P[k].distanceToSquared(P[(k + 1) % 3]); if (d > best) { best = d; a = k; } }
@@ -106,6 +109,7 @@ function* buildTile(e, out, tiles) {
       const ks = Math.max(1, Math.ceil(base * (1 - f) / 0.75));
       for (let q = 0; q <= ks; q++) {
         const g = q / ks, x = x0 + (x1 - x0) * g, y = y0 + (y1 - y0) * g, n = z0 + (z1 - z0) * g;
+        if (x >= 0 && n >= 0 && x < far && n < far && blk[Math.floor(n / CELL) * N + Math.floor(x / CELL)]) continue;          // (shut already)
         const h = ground(x, n);
         let up = y - (h === null ? Math.min(A.y, B.y, C.y) : h); if (up <= BAND_LO || up >= BAND_HI + FLOOR_MAX) continue;
         up -= Math.min(floorAt(x + sx, n + sz), floorAt(x - sx, n - sz)); if (up > BAND_LO && up < BAND_HI) mark(x, n);
@@ -159,6 +163,22 @@ export class Nav {
     if (!g) { g = { blk: new Uint8Array(TILE_CELLS * TILE_CELLS), over: new Set(), done: false, entry: e, geo, job: null }; g.job = buildTile(e, g, this.world.tiles); this.grids.set(e.tile.id, g); }
     return g;
   }
+  // the grids of the loaded tiles made beforehand in the page's idle time, the one round `near` (km) first: the first gold
+  // line waited for them in the radar's own few milliseconds, a minute and more on a phone
+  warm(near) {
+    this.nearKm = near; if (this.warmOn || typeof requestIdleCallback !== 'function') return;
+    const next = () => { let best = null, bd = 1.5; for (const e of this.world.tiles.values()) { if (!e.collider || !e.ground) continue; const g = this.grids.get(e.tile.id); if (g && g.done && g.entry === e && g.geo === e.collider.geometry) continue;
+      const d = Math.hypot(e.tile.x + 0.5 - this.nearKm.x, e.tile.y + 0.5 - this.nearKm.y); if (d < bd) { bd = d; best = e; } } return best; };
+    if (!next()) return; this.warmOn = true;
+    const go = (dl) => {
+      const t0 = performance.now(), ms = Math.max(1, Math.min(12, dl.timeRemaining() - 1)); let e;
+      while ((e = next()) && performance.now() - t0 < ms) this.build(this.grid(e), ms - (performance.now() - t0));
+      if (e) requestIdleCallback(go, { timeout: 1000 }); else this.warmOn = false;
+    };
+    requestIdleCallback(go, { timeout: 1000 });
+  }
+  // one tile's grid, for ms at most
+  build(g, ms) { const t0 = performance.now(); while (!g.done && performance.now() - t0 < ms) if (g.job.next().done) { g.done = true; g.job = null; this.stats.built++; } this.stats.buildMs += performance.now() - t0; }
   // tiles no longer loaded let their grids go
   prune() { for (const [id, g] of this.grids) if (this.world.tiles.get(id) !== g.entry) this.grids.delete(id); }
   // is the cell (global, CELL metres from the world's 0,0 km) blocked?  Ground not built: open.

@@ -1135,7 +1135,7 @@ function frame(now) {
   declutter(labels.el);           // no name on top of another (ui/label_declutter.js)
   updateHud(now);
   // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
-  if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); }
+  if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); } else if (mini) mini.hurry(now);
   stream(now);
   jsMs.push(performance.now() - t0); if (jsMs.length > 60) jsMs.shift();
   api.frames++;

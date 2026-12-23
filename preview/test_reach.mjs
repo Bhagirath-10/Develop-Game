@@ -63,6 +63,11 @@ else {
   const bad = r.out.filter((p) => !(p.swim && WATER[p.id])); say('every place of the missions in the built town is reached on foot', !bad.length && r.all > 100, { places: r.all, out: bad.map((p) => p.id) });
   say('the way on the radar goes there, and through no wall', !r.lines.length && r.away.length < 12, { wrong: r.lines, over_the_wide_land: r.away });
   say('from the street the way to the throne goes through the south door, from the garden through the east door', r.doors.street[0] && !r.doors.street[1] && r.doors.garden[1] && !r.doors.garden[0], r.doors);
+  // the grids are made in the page's idle time before anybody asks: then the first line comes at once
+  { const M = await code(null), w = worldOf(M, await realTiles(M, ['t_08_09', 't_09_09'])), n = new M.Nav(w), turns = [], me = { x: 8.68, y: 9.28 }; globalThis.requestIdleCallback = (f) => turns.push(f);
+    n.warm(me); let k = 0; while (turns.length && k++ < 5000) turns.shift()({ timeRemaining: () => 9 }); delete globalThis.requestIdleCallback;
+    const made = n.stats.buildMs, g = n.plan(me, { x: 9.08, y: 9.27 }); while (!g.next().done);
+    say('the walk grids are made in idle time, the first line on the radar does not wait for them', k > 1 && k < 5000 && n.stats.built === 2 && n.stats.buildMs === made, { turns: k, built: n.stats.built, grids_ms: Math.round(made) }); }
   if (process.env.PROVE !== '0') for (const [what, a, b] of [['without the doors', 'const w = cut(o, door, cx, cy); if (!w) continue;', 'continue; const w = null;'], ['without the lower step', 'if (!built && hi - lo > STEP.first) {', 'if (false) {']]) {
     const c = await look([['render/doorways.js', a, b]], true); say(`${what} the check fails`, c.out.some((p) => p.id === 'loc_sabha_throne'), c.out.map((p) => p.id));
   }
