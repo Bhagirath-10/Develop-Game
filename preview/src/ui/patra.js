@@ -186,11 +186,12 @@ export class Patra {
     return L.id;
   }
   // read it: marked read, and a letter that names a place puts the way mark there
-  read(id) {
+  // (byItself: the rider's card, feel.js: his own way mark stays, the gold line turned him round on the road to it)
+  read(id, byItself = false) {
     const rec = this.st.got.find((x) => x.id === id); if (!rec) return false;
     const first = !rec.read; rec.read = true; this.reading = id; this.sel = 0;
     const v = this.view(rec);
-    if (first && v.place) this.markPlace(v.place);
+    if (first && v.place && !(byItself && this.h.c.ui && this.h.c.ui.waypoint)) this.markPlace(v.place);
     this.badge(); this.render();
     return true;
   }

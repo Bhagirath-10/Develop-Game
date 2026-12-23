@@ -63,6 +63,10 @@ else {
   const bad = r.out.filter((p) => !(p.swim && WATER[p.id])); say('every place of the missions in the built town is reached on foot', !bad.length && r.all > 100, { places: r.all, out: bad.map((p) => p.id) });
   say('the way on the radar goes there, and through no wall', !r.lines.length && r.away.length < 12, { wrong: r.lines, over_the_wide_land: r.away });
   say('from the street the way to the throne goes through the south door, from the garden through the east door', r.doors.street[0] && !r.doors.street[1] && r.doors.garden[1] && !r.doors.garden[0], r.doors);
+  // no tree with its foot inside the city wall or the palace's terrace (a crown hung on the wall without a trunk)
+  { const M = await code(null), T = await realTiles(M, ['t_08_09', 't_09_09']); T[0].place.trees.push({ pos: [510.7, 259.2], z: 4.1, size: 1.26, model: 3 });          // (one of school.js's own)
+    const n = T.map((e) => { e.collider.geometry.computeBoundsTree(); return M.freeRoots(e.place.trees, e.collider.geometry.boundsTree); }), again = T.map((e) => M.freeRoots(e.place.trees, e.collider.geometry.boundsTree));
+    say('trees whose foot was inside something built: lifted onto the terrace, or taken out of the wall', n[0][1] === 1 && n[0][0] === 0 && n[1][0] >= 17 && n[1][1] === 0 && !again.flat().some(Boolean), { lifted_out: n, again, trees: T.map((e) => e.place.trees.length) }); }
   // the grids are made in the page's idle time before anybody asks: then the first line comes at once
   { const M = await code(null), w = worldOf(M, await realTiles(M, ['t_08_09', 't_09_09'])), n = new M.Nav(w), turns = [], me = { x: 8.68, y: 9.28 }; globalThis.requestIdleCallback = (f) => turns.push(f);
     n.warm(me); let k = 0; while (turns.length && k++ < 5000) turns.shift()({ timeRemaining: () => 9 }); delete globalThis.requestIdleCallback;

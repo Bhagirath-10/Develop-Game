@@ -766,6 +766,11 @@
   #game-ui .g-top > .g-archery.on { display: flex; }
   #game-ui .g-archery .row { gap: 8px; } #game-ui .g-archery small { display: none; }
   #game-ui .g-archery .dots i { width: 5px; height: 14px; }
+  /* on a phone the words lay over the targets: the hint goes to the foot of the screen, the score is told once */
+  @media (max-height: 460px) {
+    #game-ui .g-top:has(> .g-archery.on) > .g-hint { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); }
+    #game-ui .g-top:has(> .g-archery.on):has(> .g-jobstat.on) > .g-objective { display: none; }
+  }
   #game-ui .g-top > .g-jobstat { margin: 0; border: 0; border-radius: var(--hud-r); background: var(--hud-bg2); font-size: var(--hud-fs); }
   #game-ui .g-top > .g-teaser { display: none; width: min(380px, 100%); padding: 8px 14px; border-left: 0; border-radius: var(--hud-r); background: var(--hud-bg2); text-align: center; }
   #game-ui .g-top > .g-teaser.on { display: block; animation: gfade 0.5s; }

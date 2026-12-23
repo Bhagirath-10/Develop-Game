@@ -76,6 +76,9 @@ export class CampaignTriggers extends TriggerManager {
       if (this.declined.has(def.id)) continue;
       if (!best || rank(def) < rank(best)) best = def;
     }
+    // a job is on (a bout, the archery contest, the courier's run): no mission is offered.  The contest's line lies in the ring
+    // of a side mission: its Start stood beside Draw, and a tap gave the contest and the bet away
+    if (cam.g.jobs && cam.g.jobs.run) { if (this.offered) { this.hub.bus.emit('MissionOfferWithdrawn', { missionId: this.offered }); this.offered = null; } return; }
     if (best && this.offered !== best.id) {
       if (best.trigger?.ask_to_start === false) this.accept(best.id);
       else { this.offered = best.id; this.hub.bus.emit('MissionOffered', { missionId: best.id }); }
