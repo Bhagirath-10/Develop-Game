@@ -299,12 +299,14 @@ export class MissionWorld {
   // of the way.  He runs fast, then loses his breath: a sprint catches him in a few seconds, a jog in about twenty.
   headStart(x, d) {
     const g = this.g, hero = g.heroF0(), goal = g.kmToF0(x.lead.goal); const way = flat(goal).sub(flat(hero)); const L = way.length();
-    const mt = g.c.heroControls && g.c.heroControls.mount; const rides = !!(this.vehicle || (mt && (mt.riding || mt.driving))) ? 1.7 : 1;      // after somebody on wheels: a longer start, a faster runner
-    const m = Math.min(Number(P(d, 'head_start_m')) * rides * rides, L * 0.35);
+    const rides = this.onWheels() ? 1.7 : 1;      // after somebody on wheels: a longer start, a faster runner
+    const m = Math.min(Number(P(d, 'head_start_m')) * rides * rides, L * 0.35, (Number(P(d, 'lose_distance_m')) || Infinity) * 0.5);          // (never so far that he is nearly lost at once: 92 m of the 110, and gone when the driver stepped down)
     if (!this.isProp(x)) x.path = null;
     this.moveThing(x, g.onGround(g.free(this.ways.before(hero, goal, m) || hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));          // (m metres on along the way he will run)
-    x.lead.run = { t: 0, f: rides * Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / (80 * rides))) };
+    x.lead.run = { t: 0, rides, f: Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / (80 * rides))) };
   }
+  // he drives or rides now
+  onWheels() { const m = this.g.c.heroControls && this.g.c.heroControls.mount; return !!(this.vehicle || (m && (m.riding || m.driving))); }
   // params.lead_m (a follow): he is already that far ahead of the player, on his way (at most half of it), his back to him
   putAhead(x, goalKm, m) {
     const g = this.g, hero = g.heroF0(), way = flat(g.kmToF0(goalKm)).sub(flat(hero)); const at = hero.clone().addScaledVector(way.clone().normalize(), Math.min(m, way.length() / 2));
@@ -955,8 +957,8 @@ export class MissionWorld {
     if (n.escort || n.task === 'follow_player' || this.passengerOf(n)) return this.keepNear(n, hero, dt, n.escort || this.passengerOf(n) ? 2.2 : 2.6);
     if (n.lead && this.chase && this.chase.n === n) return this.chase.run(n, dt, hero);
     if (n.lead && n.lead.run) {
-      const r = n.lead.run; r.t += dt;
-      return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, r.f * (4.4 - 2.2 * Math.min(1, r.t / 15)), n.lead.location);
+      const r = n.lead.run; r.t += dt; const f = r.f * (r.rides > 1 && this.onWheels() ? r.rides : 1);          // (who steps down to run after him has a man on foot before him)
+      return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, f * (4.4 - 2.2 * Math.min(1, r.t / 15)), n.lead.location);
     }
     if (n.lead && n.lead.back && this.lookBack(n, hero, dt)) return true;
     if (n.lead && n.lead.goal) return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, this.paceOf(n, n.lead.speed, hero), n.lead.location);

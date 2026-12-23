@@ -6,7 +6,7 @@
 // when he was touched, taken or talked to, or has gone somewhere since.
 import * as THREE from 'three';
 import { inPicture } from './comings.js';
-import { parkAt, roomFor } from './set_down.js';
+import { roomFor, standAt } from './set_down.js';
 
 export const LOOK_S = 8, DARK_S = 0.45;          // (so long he waits for the player to look away; the short dark)
 const PICK_M = 0.6, OUT_M = 7, CELL = 0.5;          // (a piece is taken from 1.3 m, he shall come close to it from any side he likes; so far out the ground is open; the step of the look)
@@ -23,7 +23,7 @@ export class Settled {
   fits(x, L) {
     const g = this.g; if (!(g.solid && g.solid.on)) return true;
     if (L.kind === 'piece') return this.open(x.pos, PICK_M);
-    if (x.car && !roomFor(g, x.pos, x.look.rotation.y, 'team')) return false;
+    if (x.car && !roomFor(g, x.pos, x.look.rotation.y, 'stood')) return false;
     return g.solid.clearAt(g.sceneOf(x.pos), { r: L.room, self: x, people: false }) && this.open(x.pos, L.room + 1.2, x);
   }
   // can a man come from open ground (OUT_M away) to within `near` of p?  Walked in half steps, past walls, trunks, stalls,
@@ -57,7 +57,7 @@ export class Settled {
     }
   }
   move(x, L) {
-    const g = this.g, car = x.car && g.solid && g.solid.on && parkAt(g, x.pos, x.look.rotation.y, 'team', 9), to = (car && car.at) || (g.solid && g.solid.on && this.near(x.pos, L.kind === 'piece' ? PICK_M : L.room + 1.2, L.room, x)) || g.onGround(g.free(x.pos, 8, L.room)), by = to.clone().sub(x.pos);
+    const g = this.g, car = x.car && g.solid && g.solid.on && standAt(g, x.pos, x.look.rotation.y), to = (car && car.at) || (g.solid && g.solid.on && this.near(x.pos, L.kind === 'piece' ? PICK_M : L.room + 1.2, L.room, x)) || g.onGround(g.free(x.pos, 8, L.room)), by = to.clone().sub(x.pos);
     g.hub.log(`${x.localId || x.tag || x.id}: a house stood there when it was put down; now ${flatD(to, x.pos).toFixed(1)} m on, clear of what stands there`);
     if (L.kind === 'pickup' || L.kind === 'piece') { x.pos.copy(to); x.mesh.position.add(by); return; }
     if (car) x.look.rotation.y = car.yaw; g.sys.moveThing(x, to); if (x.home && flatD(x.home, L.was) < 1) x.home.copy(to);

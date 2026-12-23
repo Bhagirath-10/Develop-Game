@@ -575,6 +575,8 @@ export class Autopilot {
     const arrows = g.spent ? g.spent.pickups.filter((x) => !x.taken) : [];
     const list = mine.length ? mine : arrows;
     if (!list.length) { this.why = `${o.def.id}: nothing to pick up for ${o.def.target}`; return; }
+    // what is picked up by hand is picked up on foot: a player steps down beside it
+    const m = this.g.c.heroControls && this.g.c.heroControls.mount; if (m && m.driving && !P(o.def, 'spot_by') && !g.sys.vehicle && flat(list[0].pos).distanceTo(flat(g.heroF0())) < 12) { m.leaveChariot(); this.note('on-foot', 'stepped down beside what he picks up'); }
     if (this.watched(list[0].pos)) { this.sneakTo(list[0].pos, 1.2, dt, `${o.def.id}: picking up`); return; }
     this.jump(list[0].pos); this.why = `${o.def.id}: picking up (${list.length} left)`;
   }
