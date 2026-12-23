@@ -29,7 +29,10 @@ import { wallBetween, lineBlocked } from './sight.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
-const now = () => performance.now() / 1000;
+// the fight's own clock: game seconds (a game slowed by the weapon wheel, dhyana or ?timescale keeps every window of
+// the fight as long in play: an open foe, a call, a pause), advanced by tick()
+let CLOCK = 0;
+const now = () => CLOCK;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
@@ -143,6 +146,7 @@ export class Tactics {
     if (g.hud.hintOnce && !g.hud.hintOnce('hint.' + key)) return;
     g.hud.showHint(this.h.w(key), secs); this.hintUntil = now() + secs + 0.5; this.log.push('hint ' + key);
   }
+  clock() { return CLOCK; }
   stop(secs) { this.counts.stops = (this.counts.stops || 0) + 1; this.stopUntil = Math.max(this.stopUntil, performance.now() + secs * 1000); }
   // the hero's time scale this frame: a hit-stop holds the world for a few hundredths of a second
   slow() { return performance.now() < this.stopUntil ? 0.06 : 1; }
@@ -640,6 +644,7 @@ export class Tactics {
   // ---------------------------------------------------------------- once a logic step (systems.update): turns, slots, reactions, arrows
   tick(dt) {
     const g = this.g; if (!g || g.coldFight) return;
+    CLOCK += dt;
     const D = this.D; const h = this.h;
     this.diff = difficulty();
     const foes = g.sys.foes().filter((n) => n.tac && n.task === 'fight_player' && !n.down);

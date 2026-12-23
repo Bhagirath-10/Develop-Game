@@ -265,7 +265,7 @@ async function run(name, opts) {
     // parry: the guard raised just before the blow
     h.melee.setBlock(false); h.melee.setBlock(true); h.melee.blockT0 = performance.now() / 1000;
     const hp0 = g.sys.heroHp; tc.hitHero(foe, 8, 'light');
-    r.parry = { took: hp0 - g.sys.heroHp, state: foe.tac.state, open: foe.tac.openUntil > performance.now() / 1000, flash: tc.flashEl.classList.contains('on'), log: h.melee.log.slice(-2) };
+    r.parry = { took: hp0 - g.sys.heroHp, state: foe.tac.state, open: foe.tac.openUntil > tc.clock(), flash: tc.flashEl.classList.contains('on'), log: h.melee.log.slice(-2) };
     // a heavy blow on a held guard (not a parry): a part of it and much breath
     h.melee.blockT0 = performance.now() / 1000 - 1; const b0 = h.moves.bala, hp1 = g.sys.heroHp; tc.hitHero(foe, 18, 'heavy');
     r.heavy = { took: Math.round((hp1 - g.sys.heroHp) * 10) / 10, bala: Math.round(b0 - h.moves.bala), log: h.melee.log.slice(-2) };
