@@ -5,10 +5,10 @@
 // 8 m kept while he is near), its ground as it is drawn (the chunks' own grids: height, slope and colour), its trees
 // (trunks, and shade), its roads, houses, pens, and the places missions use.  On a built tile the 1 m map of its own
 // plants (groundlife.js) says where the ground is open; there ours only fringe the edge to the land.
-import { vnoise, smooth, clamp } from '../land/noise.js';
+import { vnoise, smooth, clamp, hash2 } from '../land/noise.js';
 import { gridHeight } from '../land/build.js';
 import { WATER_Y } from '../land/spec.js';
-import { landPlot } from '../land/cover.js';
+import { landPlot } from '../land/plots.js';
 
 export const F_IN = 0.68;              // a plant begins to sink at this part of its distance
 const SPREAD = 0.24, POW = 0.86;       // a quarter of the grass goes on to the full reach, the rest ends sooner
@@ -208,6 +208,12 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
     this.low = false; for (let i = 0; i < this.spN; i++) { const d2 = (this.sp[i * 2] - x) ** 2 + (this.sp[i * 2 + 1] - z) ** 2; if (d2 < 28 * 28) { this.low = true; if (d2 < 25) k *= 0.3; } }
     return k;
   }
+  // the poles and young trees that land/flora.js (fill) sets between a deep forest's own: on a seeded grid, in no list,
+  // so the same grid is asked here (its cell and hashes: keep the two alike; test_green looks at the trunks)
+  pole(x, z) {
+    const c = this.land.flora.phone ? 6.5 : 5, y = -z, i = Math.floor(x / c), j = Math.floor(y / c); if (hash2(i, j, 84) < 0.3) return false;
+    return ((i + 0.15 + hash2(i, j, 81) * 0.7) * c - x) ** 2 + ((j + 0.15 + hash2(i, j, 82) * 0.7) * c - y) ** 2 < 0.25;
+  }
   bundAt(e, n) { return landPlot(e, n).edge; }
   // on a field nothing grows but on the bunds between the plots
   field(x, z, e, w) { const farm = smooth(0.18, 0.3, e[FARM]); if (farm <= 0) return 1; const d = landPlot(x, -z).edge; this.bund = d < w; return d < w ? 1 : d < 2.4 && farm > 0.4 ? 0 : 1 - farm; }
@@ -218,7 +224,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
     const L = this.L, N = L.n;
     for (let q = 0; q < N; q++) {
       seed = this.base + Math.imul(q, 0x9e3779b1); const u = (q + 0.5) / N, x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), fade = R * Math.min(1, Math.pow(SPREAD / u, POW));
-      const free = this.open(G, x, z); if (!free) continue; const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8); this.bund = false;
+      const free = this.open(G, x, z); if (!free) continue; const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8); this.bund = false; if (e[FOREST] > 0.5 && this.pole(x, z)) continue;
       const f = this.field(x, z, e, 0.85); if (!f || r0 > f) continue;
       const n1 = e[N15], n2 = vnoise(x / 4.3, z / 4.3, 202), big = e[N90], patch = n1 * 0.62 + n2 * 0.38;
       const dune = e[DUNE], wood = smooth(0.3, 0.7, e[FOREST]), sand = e[SAND], wet = e[WET] * (1 - sand), up = g.h - WATER_Y;
@@ -260,7 +266,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
     }
     // lying flat: leaves under the trees, lotus where water stands still
     for (let q = 0; q < L.flat; q++) {
-      seed = this.base + Math.imul(q + 5000, 0x9e3779b1); const u = (q + 0.5) / L.flat, x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), fade = R * 0.5 * Math.min(1, Math.pow(0.3 / u, 0.8)), e = this.in8((x - x0) / 8, (z - z0) / 8), g = this.g;
+      seed = this.base + Math.imul(q + 5000, 0x9e3779b1); const u = (q + 0.5) / L.flat, x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), fade = R * 0.5 * Math.min(1, Math.pow(0.3 / u, 0.8)), e = this.in8((x - x0) / 8, (z - z0) / 8), g = this.g; if (e[FOREST] > 0.5 && this.pole(x, z)) continue;
       // (also in the moat of a town, where nothing else of ours grows)
       if (e[STILL] > 0.6 && G.col) {
         if (r0 < 0.8 && vnoise(x / 11, z / 11, 221) > 0.5 && this.drawn(G, x, z) && g.h < WATER_Y - 0.4 && g.h > WATER_Y - 2.6) {
@@ -274,7 +280,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       if (r1 < leafy * 1.6) { const k = 0.6 + 0.5 * r2, c = rnd(); this.r = k * (0.42 + 0.2 * c); this.gg = k * (0.27 - 0.07 * c); this.b = k * 0.09; this.put(L_, x, z, g.h + 0.01, 0.17 + 0.1 * c, 0.6, fade, false, 1.4); }
     }
     for (let q = 0; q < L.stone; q++) {
-      seed = this.base + Math.imul(q + 9000, 0x9e3779b1); const x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), free = this.open(G, x, z); if (!free) continue; const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8); if (g.h < WATER_Y + 0.05 || this.field(x, z, e, 0.9) < 1) continue;
+      seed = this.base + Math.imul(q + 9000, 0x9e3779b1); const x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), free = this.open(G, x, z); if (!free) continue; const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8); if (g.h < WATER_Y + 0.05 || this.field(x, z, e, 0.9) < 1) continue; if (e[FOREST] > 0.5 && this.pole(x, z)) continue;
       if (r0 > (0.14 + 0.75 * e[ROCK] + 0.3 * e[GULLY] + 0.35 * smooth(0.1, 0.4, e[SAND])) * (1 - 0.75 * e[DUNE])) continue; const s = 0.06 + 0.16 * r1 * r1; this.rock(r2); this.put(S_, x, z, g.h - 0.02, s * 2.6, s * 2.6, R * (0.16 + 1.6 * s));
     }
   }
@@ -283,7 +289,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
     const N = this.L.m;
     for (let q = 0; q < N; q++) {
       seed = this.base + Math.imul(q, 0x9e3779b1); const x = x0 + rnd() * 25, z = z0 + rnd() * 25, r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), free = this.open(G, x, z); if (!free || this.low) continue;
-      const g = this.g, e = this.env(x, z); this.bund = false; const f = this.field(x, z, e, 1.3); if (!f || r0 > f) continue; if (this.rd < 1.1) continue;
+      const g = this.g, e = this.env(x, z); this.bund = false; if (e[FOREST] > 0.5 && this.pole(x, z)) continue; const f = this.field(x, z, e, 1.3); if (!f || r0 > f) continue; if (this.rd < 1.1) continue;
       const clump = vnoise(x / 42, z / 42, 231) * 0.6 + vnoise(x / 13, z / 13, 232) * 0.4, dune = e[DUNE], wood = smooth(0.3, 0.7, e[FOREST]), sand = e[SAND], wet = e[WET] * (1 - sand), up = g.h - WATER_Y, y = g.h - 0.06, s = 0.75 + 0.5 * r3, lush = clamp(e[LUSH] + wet * 0.7 - dune * 0.4, 0, 1), fade = R * (0.62 + 0.38 * r1), rock = e[ROCK] + 0.35 * e[GULLY];
       if (up < 0.7) { if (up > -0.4 && clump > 0.5 && r0 < 0.8) { this.tint(0.17, 0.24, 0.08, 0.1); this.put(B_, x, z, y, 1.3 * s, 1.5 + 0.7 * r2, fade * 0.9); } continue; }
       if (rock > 0.12 && r2 < rock * 0.42) { const w = 0.3 + 0.75 * r1 * r1; this.rock(r3); this.put(S_, x, z, g.h - 0.06, w * 1.7, w * 1.6, R * Math.min(1, 0.35 + 0.6 * w)); continue; }
