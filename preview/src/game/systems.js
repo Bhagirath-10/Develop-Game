@@ -434,7 +434,7 @@ export class MissionWorld {
     for (const x of [...this.g.npcs.values(), ...this.g.props.values()]) {
       if (x.escort === e.objectiveId) x.escort = null;
       if (x.fetch === e.objectiveId) x.fetch = null;
-      if (x.lead && x.lead.objectiveId === e.objectiveId) { x.lead = null; if (x.glance) { x.glance = false; x.faceTarget = null; } }
+      if (x.lead && x.lead.objectiveId === e.objectiveId) { x.ledTo = x.lead.location; x.lead = null; if (x.glance) { x.glance = false; x.faceTarget = null; } }
       if (x.pace && x.pace.objectiveId === e.objectiveId) { x.pace = null; this.paceCar(x, false); }
     }
     if (this.cuts.some((k) => k.d.id === e.objectiveId)) { this.cuts = this.cuts.filter((k) => k.d.id !== e.objectiveId); if (!this.dark) this.light(); }

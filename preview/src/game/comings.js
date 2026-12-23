@@ -74,15 +74,20 @@ export class Leavers {
 const BEAST = /^npc_(horse|cow|bull|ox|pony|donkey|elephant|dog|chital|cobra|crow|jackal|vulture|wolf|wild_boar|gharial|mugger|sloth_bear)(_|$)/;
 export const oneMan = (npcId) => !!npcId && !BEAST.test(npcId) && (/^npc_[op]_/.test(npcId) || /^npc_[a-z]{2}/.test(npcId));
 export const TWICE_M = 40;
+// The same one, whom the player has just followed to this very place, is not lifted to a spot of it before his eyes: he stays
+// where he stands and goes the last steps himself (walkOn).  One who is far from the place and from the player is set there.
+export const ledHere = (n, req, at, hero) => !!(at && req.localId && n.localId === req.localId && req.location && n.ledTo === req.location
+  && (Math.hypot(n.pos.x - at.x, n.pos.z - at.z) <= TWICE_M || Math.hypot(n.pos.x - hero.x, n.pos.z - hero.z) <= 60));
 // the place of the one who went (when the new one comes to the same place), else null
 export function onlyOnce(g, req, at) {
-  if (!oneMan(req.npcId)) return null;
+  const one = oneMan(req.npcId);
   let place = null;
   for (const n of [...g.npcs.values()]) {
     if (n.npcId !== req.npcId || n.gone || n.dead || n.down) continue;
-    const same = req.localId && n.localId === req.localId;
+    const same = req.localId && n.localId === req.localId; if (!one && !(same && req.location && n.ledTo === req.location)) continue;          // (a guard by his id: only the one who was led here)
     if (!same && at && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) > TWICE_M) continue;
-    if ((n.at && n.at === req.location) || (same && at && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) < 12)) place = n.pos.clone();          // (or he has walked there himself: he stays where he stands)
+    if (n.at && n.at === req.location) place = n.pos.clone();
+    if (ledHere(n, req, at, g.heroF0())) { place = n.pos.clone(); place.walkOn = true; place.yaw = n.yaw; }
     const ctx = g.runner && g.runner.ctx, k = ctx ? ctx.cleanup.findIndex((e) => e.entityId === n.id) : -1; if (k >= 0) ctx.cleanup.splice(k, 1);
     g.despawnNpc(n.id);
   }

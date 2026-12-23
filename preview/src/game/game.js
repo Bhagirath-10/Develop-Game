@@ -368,6 +368,9 @@ export class Game {
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else if (req.location === 'loc_school_range') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else n.yaw = yawTo(pos, this.heroF0());
+    if (pos.walkOn) {          // (the player followed him here and sees him: he goes to his spot on foot)
+      n.yaw = pos.yaw; const to = this.slotFor(req), k = this.f0ToKm(to); n.home = to; if (Math.hypot(to.x - pos.x, to.z - pos.z) > 2) { n.task = 'walk_to'; n.taskArgs = { x_km: k.x, y_km: k.y }; }
+    }
     n.obj.position.copy(pos); n.obj.rotation.y = n.yaw; this.root.add(n.obj);
     this.npcs.set(id, n);
     this.loadBody(n);
