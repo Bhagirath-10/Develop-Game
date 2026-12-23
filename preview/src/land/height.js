@@ -42,7 +42,7 @@ export class LandFn {
     this.s = spec; const D = DOMAIN; this.bcache = new Map();
     this.nx = D.x1 - D.x0; this.ny = D.y1 - D.y0;
     this.cells = new Array(this.nx * this.ny);
-    for (let i = 0; i < this.cells.length; i++) this.cells[i] = { riv: [], road: [], sett: [], ford: [], spot: [] };
+    for (let i = 0; i < this.cells.length; i++) this.cells[i] = { riv: [], road: [], sett: [], ford: [], spot: [], spit: [] };
     this.tiles = [];                     // loaded built tiles: { id, x, y, edges: { S, N, W, E: Float32Array(n) }, col }
     // river legs: [ax, ay, bx, by, half width a, half width b (km), valley reach (km)]
     for (const r of spec.rivers) for (let i = 0; i < r.pts.length - 1; i++) {
@@ -70,11 +70,32 @@ export class LandFn {
     for (const p of spec.pois) this.index({ ax: p.x, ay: p.y, bx: p.x, by: p.y, p }, 'sett', 0.08);
     for (const f of spec.fords) this.index({ ax: f.x, ay: f.y, bx: f.x, by: f.y, f }, 'ford', f.r + 0.02);
     // the places missions use: never under water (a landing of earth where one lies in a river, doc 20 #9)
-    for (const p of spec.spots || []) this.index({ ax: p[0], ay: p[1], bx: p[0], by: p[1] }, 'spot', 0.02);
+    for (const p of spec.spots || []) this.index({ ax: p[0], ay: p[1], bx: p[0], by: p[1], green: !!p[5] }, 'spot', 0.02);
     // the levelled height of each place: the land's own height at its middle (no river, no level), not under the plain
     const o = {};
     for (const s of spec.settlements) { this.macro(s.x, s.y, o); s.h = Math.max(3.5, o.h - o.small); }
     this.o = {};
+    // a place in the water (its landing an island) gets a spit of earth to the nearest bank that goes on into the land,
+    // so it is reached on foot (test_places.mjs walks there); none longer than 300 m
+    this.spits = [];
+    for (const p of spec.spots || []) {
+      if (!p[3] || this.height(p[0], p[1]) > WATER_Y + 1.5) continue;
+      let wet = 0; for (let k = 0; k < 8; k++) if (this.height(p[0] + Math.cos(k * 0.785) * 0.03, p[1] + Math.sin(k * 0.785) * 0.03) < WATER_Y - 0.45) wet++;
+      if (wet < 3) continue;
+      let best = null;
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a);
+        for (let d = 0.02; d < 0.3 && (!best || d < best.d); d += 0.008) {
+          const x = p[0] + ux * d, y = p[1] + uy * d;
+          if (this.height(x, y) < WATER_Y + 0.3) continue;
+          // (land that goes on: 30 and 60 m further too)
+          if (this.height(x + ux * 0.03, y + uy * 0.03) < WATER_Y + 0.2 || this.height(x + ux * 0.06, y + uy * 0.06) < WATER_Y + 0.2) break;
+          best = { d, x: x + ux * 0.008, y: y + uy * 0.008 }; break;
+        }
+      }
+      if (!best) continue;
+      const it = { ax: p[0], ay: p[1], bx: best.x, by: best.y, id: p[3] }; this.spits.push(it); this.index(it, 'spit', 0.012);
+    }
   }
   index(item, list, reach) {
     const D = DOMAIN;
@@ -178,12 +199,15 @@ export class LandFn {
       }
       // rivers: the bed, a sandy bank, a valley that widens in the hills; shallow at the fords
       let prof = 1e9;
+      // (the banks wind: the width wanders by a fifth over some 80 m and by a few metres over 20 m, so no bank is a
+      // ruler's line; little bays, spits of sand)
+      const wan = c.riv.length ? (vnoise(x * 14, y * 14, 77) - 0.5) * 0.7 : 0, wan2 = c.riv.length ? (vnoise(x * 50, y * 50, 78) - 0.5) * 16 : 0;
       for (const it of c.riv) {
         const dx = it.bx - it.ax, dy = it.by - it.ay, L2 = dx * dx + dy * dy;
         let t = L2 > 0 ? ((x - it.ax) * dx + (y - it.ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
         const qx = it.ax + dx * t - x, qy = it.ay + dy * t - y, d = Math.sqrt(qx * qx + qy * qy) * 1000;     // m
-        const w = (it.wa + (it.wb - it.wa) * t) * 1000;
-        const bed = WATER_Y - clamp(0.6 + w * 0.0205, 0.6, 3.9);
+        const w0 = (it.wa + (it.wb - it.wa) * t) * 1000, w = Math.max(6, w0 * (1 + wan) + wan2);
+        const bed = WATER_Y - clamp(0.6 + w0 * 0.0205, 0.6, 3.9);
         let p;
         if (d < w) { const k = d / w; p = bed + (WATER_Y - 0.35 - bed) * k * k * k; }
         else { const e = d - w; p = WATER_Y - 0.35 + e * 0.045 + Math.pow(e / 260, 2) * 30; }
@@ -206,6 +230,11 @@ export class LandFn {
         }
       }
     }
+    if (c && c.spit.length) for (const it of c.spit) {
+      const dx = it.bx - it.ax, dy = it.by - it.ay, L2 = dx * dx + dy * dy; let t = L2 > 0 ? ((x - it.ax) * dx + (y - it.ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const w = 1 - smooth(0.004, 0.009, Math.hypot(it.ax + dx * t - x, it.ay + dy * t - y));
+      if (w > 0 && h < WATER_Y + 0.5) { h = lerp(h, WATER_Y + 0.5, w); o.sand = Math.max(o.sand, w); }
+    }
     o.farm = Math.max(o.farm * (1 - o.town) * 0.9, farmNear * 0.95) * (1 - o.road) * (1 - o.sand) * (1 - smooth(25, 60, h)) * (1 - o.street) * (1 - smooth(0.55, 0.95, o.town));
     // the built tiles' own edges
     if (this.tiles.length) h = this.toTiles(x, y, h, o);
@@ -226,6 +255,16 @@ export class LandFn {
     return best;
   }
 
+  // km to the nearest place a mission uses that must be kept clear of crops, thick forest and bushes (spec.js
+  // greenPlace: the others are meant to lie among them), within 0.15 km; else 1
+  clearDist(x, y) {
+    const i = Math.floor(x - DOMAIN.x0), j = Math.floor(y - DOMAIN.y0); let best = 1;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const c = this.cells[(j + dj) * this.nx + (i + di)]; if (!c) continue;
+      for (const it of c.spot) { if (it.green) continue; const d = Math.hypot(x - it.ax, y - it.ay); if (d < best) best = d; }
+    }
+    return best;
+  }
   // a built tile loaded (or gone: edges null): its ground along its four edges, every `step` m, and its colours
   setTile(id, tx, ty, edges, cols) {
     this.tiles = this.tiles.filter((t) => t.id !== id);

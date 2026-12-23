@@ -1,8 +1,6 @@
 // The way of a horse or a chariot (mount.js drive, come): what a good horse does by itself and a driver expects.
-//  - a turn never puts the nose, or the team before a chariot, into a wall: the turn waits and the animal steps back
-//    (a chariot that was turned against a house stood with its horses' heads in the wall and drove out behind the house)
+//  - it steps back out of a corner (a tap on Slower at a halt, the stick pulled back, a turn that has no room)
 //  - along a wall it runs on beside it, the wheels keep off it; round a tree trunk, a well or a cart it swerves a little
-//  - he gets off where a man can stand: not behind the wall he rides along, not under the bridge he is on
 //  - a called horse comes out of what he does not see, never through a house
 // Rays only against the walls within a body's length (main.js wallAhead); trunks and props are looked up in a grid.
 import * as THREE from 'three';
@@ -20,22 +18,16 @@ function wallIn(h, x, yaw, len, isHorse) {
   for (const s of [-0.75, 0.75]) if (h.wallAhead(_p.copy(x.pos).addScaledVector(_s.set(f.z, 0, -f.x), s), f, len - 0.3)) return true;
   return false;
 }
-// may it turn that far?  (one that touches the wall already may turn, and steps back)
-export function turnWay(h, x, turn, len, isHorse) {
-  if (Math.abs(turn) < 1e-5) return 'free';
-  if (!wallIn(h, x, x.yaw + turn, len, isHorse)) return 'free';
-  if (!wallIn(h, x, x.yaw, len, isHorse)) return 'wall';
-  // (never deeper in; held in it before and behind he may turn as he can)
-  return wallIn(h, x, x.yaw + turn, len - 0.12, isHorse) && !h.wallAhead(x.pos, dirOf(x.yaw + Math.PI, V()), (isHorse ? TAIL.horse : TAIL.chariot) - 0.1) ? 'wall' : 'touching';
-}
-// one step back, if nothing is behind it
-export function stepBack(h, x, dt, isHorse) {
-  const f = dirOf(x.yaw, V()), b = f.clone().negate(), tail = isHorse ? TAIL.horse : TAIL.chariot, m = BACK_MPS * dt, end = x.pos.clone().addScaledVector(b, tail + m);
+// would this turn put the nose, or a horse of the team, (deeper) into a wall?
+export const noseIn = (h, x, turn, len, isHorse) => wallIn(h, x, x.yaw + turn, len - 0.12, isHorse) && !wallIn(h, x, x.yaw, len - 0.12, isHorse);
+// one step back of m metres, if nothing is behind it
+export function backFree(h, x, isHorse, m) {
+  const f = dirOf(x.yaw, V()), b = f.clone().negate(), tail = isHorse ? TAIL.horse : TAIL.chariot, end = x.pos.clone().addScaledVector(b, tail + m);
   if (h.wallAhead(x.pos, b, tail + m - 0.1) || h.bumpInto(end) || h.moves.waterDepth(end) > 0.9) return false;
   if (solidAt(h.world, end, 0.3) && !solidAt(h.world, x.pos.clone().addScaledVector(b, tail), 0.3)) return false;
-  const y = h.floorAt(end, x.pos.y + 0.5); if (y === null || Math.abs(y - x.pos.y) > 0.8) return false;
-  x.pos.addScaledVector(b, m); return true;
+  const y = h.floorAt(end, x.pos.y + 0.5); return y !== null && Math.abs(y - x.pos.y) < 0.8;
 }
+export function stepBack(h, x, dt, isHorse) { const m = BACK_MPS * dt; if (!backFree(h, x, isHorse, m)) return false; x.pos.addScaledVector(dirOf(x.yaw), -m); return true; }
 // a wall beside it: the body is eased off it (not into the wall on the other side)
 export function offWalls(h, x, dt, isHorse, len) {
   const f = dirOf(x.yaw, V()), W = isHorse ? HALF.horse : HALF.chariot, side = (s) => _s.set(f.z * s, 0, -f.x * s); let push = 0;
@@ -65,18 +57,6 @@ export function swerve(h, x, dt, isHorse, len, v) {
   }
   return 0;
 }
-// where he puts his feet getting off: beside it (his left first), behind it, before it; on the floor it stands on
-export function offSpot(h, x, spots) {
-  const f = dirOf(x.yaw, V()), l = V(f.z, 0, -f.x);
-  for (const [side, along] of spots) {
-    const to = l.clone().multiplyScalar(side).addScaledVector(f, along), d = to.length(), p = x.pos.clone().add(to); to.normalize();
-    if (h.wallAhead(x.pos, to, d) || h.bumpInto(p) || solidAt(h.world, p, 0.3)) continue;
-    const y = h.floorAt(p, x.pos.y + 0.5); if (y === null || Math.abs(y - x.pos.y) > 0.7) continue;
-    p.y = y; return p;
-  }
-  return null;
-}
-export const OFF_HORSE = [[1.1, 0], [-1.1, 0], [1.1, -0.7], [-1.1, -0.7], [0, -1.7], [1, 0.8], [-1, 0.8], [0, 1.9]], OFF_CAR = [[0, -1.2], [1.5, 0], [-1.5, 0], [1.4, -1], [-1.4, -1], [0, -1.9]];
 // where a called animal comes from when a house is in its way: behind the camera, in sight of him (no wall between)
 export function unseenSpot(h, room) {
   const s = h.state, b = Math.atan2(-Math.sin(s.camYaw), -Math.cos(s.camYaw));

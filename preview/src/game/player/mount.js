@@ -10,12 +10,12 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../../gltf.js';
-import { mountBlocked } from './mountcollide.js';
+import { mountBlocked, turnBlocked, solidAt } from './mountcollide.js';
 import { keepOut, makeWay } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
 import { bolt } from './loose.js';
-import { turnWay, stepBack, offWalls, alongWall, swerve, offSpot, unseenSpot, OFF_HORSE, OFF_CAR } from './ridepath.js';
+import { backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot } from './ridepath.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
@@ -103,6 +103,7 @@ export class Mount {
     const g = this.h.game;
     if (g) g.bus.on('PlayerVehicleChanged', (e) => {
       if (this.emitting) return;
+      this.wanted = e.vehicle || null;
       if (e.vehicle) this.missionVehicle(e.vehicle);
       else if (this.driving) this.vehicleId = null;          // the mission let the vehicle go; he keeps the reins
     });
@@ -113,14 +114,22 @@ export class Mount {
     if (this.riding || this.driving) return;
     h.sound('whistle');
     if (h.moves.swim) { h.say('horse_shore', 1.8); return; }
-    if (this.horse && this.horse.pos.distanceTo(h.state.pos) < WHISTLE_M) { this.comeTo(this.horse); h.say('horse_coming', 1.5); return; }
+    if (this.horse) {
+      // left too far off to hear: it is on its way already, and comes in from out of sight (a new one was made each
+      // time, and the old one stood in the world for good)
+      if (this.horse.pos.distanceTo(h.state.pos) >= WHISTLE_M) { this.horse.pos.copy(this.startSpot(26)); this.horse.speed = 0; }
+      this.comeTo(this.horse); h.say('horse_coming', 1.5); return;
+    }
     this.spawnHorse().then(() => h.say('horse_coming', 1.5));
   }
   callChariot() {
     const h = this.h; if (this.riding || this.driving) return;
     h.sound('whistle');
-    if (this.chariot) { this.chariot.state = 'coming'; this.chariot.far = false; this.chariot.side = 0; h.say('chariot_coming', 2); return; }
-    this.spawnChariot('chariot', 18).then(() => { this.chariot.state = 'coming'; h.say('chariot_coming', 2); });
+    if (this.chariot) {
+      if (this.chariot.pos.distanceTo(h.state.pos) >= WHISTLE_M) this.chariot.pos.copy(this.startSpot(18));
+      this.chariot.state = 'coming'; this.chariot.comeT = 0; this.chariot.far = false; this.chariot.side = 0; h.say('chariot_coming', 2); return;
+    }
+    this.spawnChariot('chariot', 18).then(() => { if (this.driving || !this.chariot) return; this.chariot.state = 'coming'; this.chariot.comeT = 0; h.say('chariot_coming', 2); });
   }
   // where a called animal starts: out of sight behind the camera, on open ground
   startSpot(dist) {
@@ -131,18 +140,23 @@ export class Mount {
     }
     return h.freeSpot(s.pos.clone().addScaledVector(back, 6), 10, 2);
   }
-  async spawnHorse() {
+  // one horse and one chariot, however often he whistles while the model is still coming in
+  spawnHorse() { return this.horseP || (this.horseP = this.newHorse().finally(() => { this.horseP = null; })); }
+  spawnChariot(id, dist = 6) { return this.chariotP || (this.chariotP = this.newChariot(id, dist).finally(() => { this.chariotP = null; })); }
+  async newHorse() {
     const h = this.h;
     const g = await loadHorse(h.base, h.world);
     const H = makeHorse(g);
     const pos = this.startSpot(26);
-    this.horse = { H, pos, yaw: 0, speed: 0, state: 'coming', stamina: HORSE_STAMINA.max, grazeT: 0 };
+    const x = { H, pos, yaw: 0, speed: 0, state: 'coming', stamina: HORSE_STAMINA.max, grazeT: 0 };
     H.o.position.copy(pos); this.scene.add(H.o);
-    this.comeTo(this.horse);
+    this.comeTo(x);
+    // (he got on a stranger's horse meanwhile: his own waits for him, rides.js)
+    const R = h.rides; if (R && R.taken && R.taken.kind !== 'cart') R.stash = x; else this.horse = x;
     this.log.push('horse spawned');
-    return this.horse;
+    return x;
   }
-  async spawnChariot(id, dist = 6) {
+  async newChariot(id, dist) {
     const h = this.h;
     const g = await loadHorse(h.base, h.world);
     const C = makeChariot();
@@ -150,10 +164,11 @@ export class Mount {
     for (const x of horses) C.g.add(x.o);
     horses[0].o.position.set(-CHARIOT.horseX, 0, CHARIOT.horseZ + (-horses[0].minZ)); horses[1].o.position.set(CHARIOT.horseX, 0, CHARIOT.horseZ + (-horses[1].minZ));
     const pos = dist > 0 ? this.startSpot(dist) : h.state.pos.clone();
-    this.chariot = { C, horses, pos, yaw: h.state.yaw, speed: 0, state: 'waiting', vehicleId: id, wheelA: 0 };
+    const c = { C, horses, pos, yaw: h.state.yaw, speed: 0, state: 'waiting', vehicleId: id, wheelA: 0 };
     C.g.position.copy(pos); C.g.rotation.y = h.state.yaw; this.scene.add(C.g);
+    const R = h.rides; if (R && R.taken && R.taken.kind === 'cart') R.stashC = c; else this.chariot = c;      // (on a stranger's cart: rides.js)
     this.log.push('chariot spawned');
-    return this.chariot;
+    return c;
   }
   comeTo(x) { x.state = 'coming'; x.side = 0; x.comeT = 0; }
 
@@ -161,8 +176,13 @@ export class Mount {
   async missionVehicle(id) {
     if (this.riding) this.dismount(true);
     if (!this.chariot) await this.spawnChariot(id, 0);
+    if (this.wanted !== id || !this.chariot) return;          // the mission let it go while the models came in: he stays on foot
     this.chariot.vehicleId = id;
-    if (!this.driving) this.board(true);
+    if (this.driving) return;
+    // the one he left somewhere else is brought to him (board() took him to where it stood, a kilometre back)
+    const c = this.chariot, s = this.h.state;
+    if (c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
+    this.board(true);
   }
   // ---- getting on and off
   horseNear(r = 3) { return !!(this.horse && this.horse.state !== 'ridden' && this.horse.pos.distanceTo(this.h.state.pos) < r) || (this.riding && r > 3); }
@@ -179,9 +199,7 @@ export class Mount {
   dismount(quiet) {
     const h = this.h, x = this.horse; if (!x || !this.riding) return false;
     this.riding = false; x.state = 'waiting'; x.speed = 0; this.gait = 0;
-    const side = V(Math.cos(x.yaw), 0, -Math.sin(x.yaw));        // his left of the horse
-    const p = offSpot(h, x, OFF_HORSE) || h.freeSpot(x.pos.clone().addScaledVector(side, 1.1), 3, 0.4);       // where he can stand (ridepath.js)
-    h.state.pos.copy(p); h.state.speed = 0;
+    h.state.pos.copy(this.footSpot(x, [[1.1, 0], [-1.1, 0], [1.1, -0.9], [-1.1, -0.9], [0, -1.9], [1.8, 0], [-1.8, 0]])); h.state.speed = 0;      // his left of the horse first
     if (!quiet) h.sound('mount');
     this.log.push('dismounted');
     return true;
@@ -214,11 +232,25 @@ export class Mount {
   leaveChariot() {
     const h = this.h, c = this.chariot; if (!c || !this.driving) return false;
     this.driving = false; c.state = 'waiting'; c.speed = 0; this.gait = 0;
-    const back = V(-Math.sin(c.yaw), 0, -Math.cos(c.yaw));
-    h.state.pos.copy(offSpot(h, c, OFF_CAR) || h.freeSpot(c.pos.clone().addScaledVector(back, 1.2), 3, 0.4)); h.state.speed = 0;
+    h.state.pos.copy(this.footSpot(c, [[0, -1.2], [1.5, -0.6], [-1.5, -0.6], [0, -2], [1.9, 0.4], [-1.9, 0.4]])); h.state.speed = 0;      // off the open back first
     if (h.game && h.game.sys.vehicle) { this.emitting = true; h.game.sys.vehicle = null; h.game.bus.emit('PlayerVehicleChanged', { vehicle: null }); this.emitting = false; }
     this.log.push('stepped down');
     return true;
+  }
+  // a beam, a low roof or a gate's lintel at the rider's chest and head (wallAhead looks 0.75 and 1.4 m above the feet:
+  // his head went through eaves and porches)
+  headHits(h, x, fwd, step, isHorse) { return !!h.wallAhead(x.pos.clone().setY(x.pos.y + (isHorse ? 0.85 : 0.95)), fwd, step + 0.05); }
+  // where he stands when he gets off x: the first of the spots ([to its left, ahead] m) with no wall between, no tree,
+  // no person and no deep water (a man set down in a trunk or in a bystander could not take a step)
+  footSpot(x, spots) {
+    const h = this.h; const f = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), left = V(f.z, 0, -f.x);
+    for (const [l, a] of spots) {
+      const d = left.clone().multiplyScalar(l).addScaledVector(f, a), len = d.length(); const p = x.pos.clone().add(d);
+      if (h.wallAhead(x.pos, d.divideScalar(len), len + 0.1) || h.bumpInto(p) || h.moves.waterDepth(p) > 1) continue;
+      const gy = h.floorAt(p, x.pos.y + 0.3); if (gy === null || Math.abs(gy - x.pos.y) > 1) continue;
+      p.y = gy; return p;
+    }
+    return h.freeSpot(x.pos.clone().addScaledVector(left, 1.1), 3, 0.4);
   }
   faster() { this.gait = Math.min(4, this.gait + 1); if (this.gait === 4 && this.horse && this.riding && this.horse.stamina < 10) { this.gait = 3; this.h.say('horse_tired', 1.2); } }
   // slower; standing still, "slower" is a step or two back (out of a corner, off a wall)
@@ -230,13 +262,6 @@ export class Mount {
   drive(dt, steer) {
     const h = this.h, s = h.state;
     const isHorse = this.riding; const x = isHorse ? this.horse : this.chariot;
-    // a scene, a retry or a journey has put him somewhere else: he was drawn back into the saddle.  The mission's chariot
-    // comes with him; his horse stands near him there
-    if (Math.hypot(s.pos.x - x.pos.x, s.pos.z - x.pos.z) > 4) {
-      const at = s.pos.clone(), yaw = s.yaw; this.log.push('moved by a scene');
-      if (isHorse) { this.dismount(true); s.pos.copy(at); s.yaw = yaw; x.pos.copy(h.freeSpot(at.clone().add(V(-Math.cos(yaw) * 2.4, 0, Math.sin(yaw) * 2.4)), 6, 0.8)); x.yaw = yaw; return; }
-      x.pos.copy(at); x.yaw = yaw; x.speed = 0; this.gait = 0;
-    }
     // a taken horse or cart (rides.js) has its own speeds and stamina
     const was = s.blocked; s.blocked = '';
     const speeds = x.speeds || (isHorse ? HORSE_SPEED : CHARIOT_SPEED), ST = x.stam || HORSE_STAMINA;
@@ -259,10 +284,12 @@ export class Mount {
     const len = isHorse ? 1.2 : CHARIOT.poleTo + 1.2;
     // round a trunk or a cart by itself, unless he pulls hard the other way (ridepath.js)
     const away = swerve(h, x, dt, isHorse, len, x.speed); if (away && (!turn || Math.sign(turn) === Math.sign(away) || Math.abs(turn) < maxTurn * dt * 1.2)) turn = away;
-    // no turn into a wall: it waits, and if he stands there the animal steps back, so a lane is left in a few steps
-    const way = turnWay(h, x, turn, len, isHorse); if (way === 'wall') turn = 0; if (way !== 'free' && x.speed < 0.7) this.back = Math.max(this.back || 0, 0.35);
+    // no room to turn (mountcollide.js): standing, it steps back and turns then; nowhere to back, it turns all the same
+    // (never held for good; only the nose never goes in: the other way it can always turn)
+    const nose = Math.abs(turn) > 1e-5 && noseIn(h, x, turn, len, isHorse), held = nose || (Math.abs(turn) > 1e-5 && turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len)), room = held && x.speed < 0.7 && backFree(h, x, isHorse, 0.05);
+    if (held && (nose || room || x.speed >= 0.7)) turn = 0; if (room) this.back = Math.max(this.back || 0, 0.35);
     // the stick pulled back in a place too tight to turn: straight back, as long as he holds it
-    this.tight = way !== 'free' || was === 'wall' ? 2.5 : Math.max(0, (this.tight || 0) - dt);
+    this.tight = held || was === 'wall' ? 2.5 : Math.max(0, (this.tight || 0) - dt);
     if (this.tight && steer.dir && steer.mag > 0.6 && x.speed < 0.7 && Math.cos(Math.atan2(steer.dir.x, steer.dir.z) - x.yaw) < -0.75) { this.back = Math.max(this.back || 0, 0.35); this.tight = 2.5; turn = 0; }
     x.yaw += turn;
     const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)); x.backV = 0;
@@ -276,10 +303,10 @@ export class Mount {
       const fast = x.speed >= 1.5, making = makeWay(h, x, fwd, ahead, dt);
       const wall = h.wallAhead(x.pos, fwd, len + step + 0.2), slide = wall && alongWall(h, x, fwd, wall, len + 0.2);
       if (slide) {          // met at a slant: on along it, turning with it, a little slower
-        let d = Math.atan2(slide.x, slide.z) - x.yaw; d = THREE.MathUtils.clamp(Math.atan2(Math.sin(d), Math.cos(d)), -2.2 * dt, 2.2 * dt); if (turnWay(h, x, d, len, isHorse) !== 'wall') x.yaw += d;
+        let d = Math.atan2(slide.x, slide.z) - x.yaw; d = THREE.MathUtils.clamp(Math.atan2(Math.sin(d), Math.cos(d)), -2.2 * dt, 2.2 * dt); if (!turnBlocked(h, x, x.yaw, x.yaw + d, isHorse, len)) x.yaw += d;
         x.speed = Math.max(Math.min(x.speed, 1.6), x.speed * (1 - 1.2 * dt)); if (this.gait > 3) this.gait = 3;
       }
-      const blocked = (slide ? null : wall) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
+      const blocked = (slide ? null : wall) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, slide || fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
       if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: blocked === true ? 'wall' : blocked, vehicle: !isHorse });     // a knock (tallies.js)
       if (blocked) { x.speed = 0; if (!making) this.gait = 0; else if (fast) this.gait = Math.min(this.gait, 2); s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
       else x.pos.addScaledVector(slide || fwd, step);
@@ -301,11 +328,11 @@ export class Mount {
       if (this.riding || this.driving) { this.gait = 0; this.back = 0; if (this.driving) this.chariot.speed = 0; else if (!x.elephant) x.speed = 0; }
       this.again = null; const back = [[0.6, -4.5], [-1.5, -4.2], [2, -3.6], [2.6, -2], [-2.6, -2]];
       if (!own) {           // the horse he has just got off stood between the two who talk
-        if (x && !this.riding && !x.elephant && !x.R && x.state === 'waiting' && x.pos.distanceTo(s.pos) < 3.6) { const p = offSpot(h, { pos: s.pos, yaw: s.yaw }, back); if (p) x.pos.copy(p); }
+        if (x && !this.riding && !x.elephant && !x.R && x.state === 'waiting' && x.pos.distanceTo(s.pos) < 3.6) { x.pos.copy(this.footSpot({ pos: s.pos.clone(), yaw: s.yaw }, back)); }
         return;
       }
       const yaw = x.yaw; this.dismount(true); s.yaw = yaw;
-      const p = offSpot(h, x, back); if (p) x.pos.copy(p); this.again = { x, t: 0 }; this.log.push('off for a scene'); return;
+      x.pos.copy(this.footSpot(x, back)); this.again = { x, t: 0 }; this.log.push('off for a scene'); return;
     }
     const A = this.again; this.again = null; if (!A || this.horse !== A.x || this.riding || this.driving || x.state !== 'waiting' || (h.game.sys && h.game.sys.vehicle) || x.pos.distanceTo(s.pos) > 7) return;
     x.pos.copy(s.pos); x.yaw = s.yaw; if (this.mount()) this.log.push('on again after the scene');
@@ -335,11 +362,15 @@ export class Mount {
           // close to the spot it slides in straight (a stable hand leads the team), turned the way the hero faces
           const want = d > 4 ? Math.atan2(to.x, to.z) : s.yaw; let dy = want - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 2);
           c.speed = Math.max(1.2, Math.min(5, d * 1.2));   // no endless creep at the end
-          if (d > 4) {
-            const f = V(Math.sin(c.yaw), 0, Math.cos(c.yaw));       // not through a house, a tree or the river
-            if (h.wallAhead(c.pos, f, CHARIOT.poleTo + 1)) { const q = unseenSpot(h, 1.3); if (q && !c.far) { c.far = true; c.pos.copy(q); c.yaw = Math.atan2(goal.x - q.x, goal.z - q.z); } else { c.pos.copy(offSpot(h, { pos: s.pos, yaw: s.yaw }, [[-3 * c.side, 0], [3 * c.side, 0], [0, -3], [0, 3]]) || h.freeSpot(s.pos, 5, 1.2)); c.yaw = s.yaw; } }
-            else { c.pos.addScaledVector(f, c.speed * dt); c.yaw += swerve(h, c, dt, false, CHARIOT.poleTo + 1, c.speed); }
-          } else c.pos.addScaledVector(to.normalize(), Math.min(d, c.speed * dt));
+          const way = d > 4 ? V(Math.sin(c.yaw), 0, Math.cos(c.yaw)) : to.normalize(), go = d > 4 ? c.speed * dt : Math.min(d, c.speed * dt);
+          // never through a house or a trunk: a wall in its way and it comes on from behind his back; again one (or 20 s on
+          // the road), and it stands on open ground near him
+          c.comeT = (c.comeT || 0) + dt;
+          if (c.comeT > 20 || h.wallAhead(c.pos, way, go + 0.9) || solidAt(h.world, c.pos.clone().addScaledVector(way, go), 0.9)) {
+            const q = !c.far && c.comeT < 20 && unseenSpot(h, 1.3); c.far = true;
+            if (q) { c.pos.copy(q); c.yaw = Math.atan2(goal.x - q.x, goal.z - q.z); }
+            else { c.pos.copy(h.freeSpot(goal, 14, 2.4)); c.yaw = s.yaw; c.state = 'waiting'; c.speed = 0; c.comeT = 0; h.say('chariot_here', 1.5); }
+          } else c.pos.addScaledVector(way, go);
           const gy = h.world.heightAt(c.pos, false); if (gy !== null) c.pos.y = gy;
         }
       } else if (c.state === 'waiting') c.speed = 0;
@@ -350,6 +381,17 @@ export class Mount {
     if (this.transit) { this.transit.t += dt; if (this.transit.t >= this.transit.dur) this.transit = null; }
     if (x && !this.riding && h.hero && h.hero.rig && x.pos.distanceTo(h.state.pos) < 15) layAhead(h.hero.rig, saddleOf(x.H.o), MOVES.ride.legs);   // his clothes for the saddle, before he mounts
     if (x || c) this.pushed = keepOut(h, this);               // nobody stands inside the horse or the chariot (keepout.js)
+  }
+  // the way for a led animal at p: dir itself, else the first of a few turns to either side with no wall, trunk or prop
+  // within step + look metres; null when there is none (only: dir or nothing)
+  clearWay(p, dir, step, look, only = false) {
+    const h = this.h;
+    for (const a of only ? [0] : [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
+      const d = a ? dir.clone().applyAxisAngle(V(0, 1, 0), a) : dir;
+      const sx = d.z * 0.35, sz = -d.x * 0.35;          // from both flanks: he does not brush along a corner
+      if (!h.wallAhead(V(p.x + sx, p.y, p.z + sz), d, step + look) && !h.wallAhead(V(p.x - sx, p.y, p.z - sz), d, step + look) && !h.wallAhead(p, d, step + look) && !solidAt(h.world, p.clone().addScaledVector(d, step + look * 0.6), 0.35)) return d;
+    }
+    return null;
   }
   // a called horse comes up beside the hero: to his side (the side it comes from, or the open one by a wall), 1.8 m off,
   // never stopping behind him where the camera is; the last metres it walks straight in and turns the way he faces.
@@ -371,22 +413,26 @@ export class Mount {
     // mount, else on free ground by its spot; it always arrives
     const reach = x.pos.distanceTo(s.pos) < 2.9;
     if (d < 0.3 || (x.comeT > 12 && (reach || d < 8)) || (reach && s.speed > 0.5 && x.comeT > 3)) {
-      if (d >= 0.3 && !reach) x.pos.copy(h.freeSpot(goal, 2, 0.5));
-      x.state = 'waiting'; x.speed = 0; x.yaw = s.yaw; x.comeT = 0; x.side = 0;
+      if (d >= 0.3 && !reach && s.pos.y - x.pos.y < 1.8) x.pos.copy(h.freeSpot(goal, 2, 0.5));          // (he is up on a roof: it waits below, not in the house)
+      x.state = 'waiting'; x.speed = 0; x.yaw = s.yaw; x.comeT = 0; x.side = 0; x.stuckT = 0; x.flipped = false;
     } else if (d < 4.5) {
-      // a wall between (he is up on a roof, or on the other side of it): it waits before the wall, not in the house
-      if (h.wallAhead(x.pos, to.clone().normalize(), 0.7)) { x.state = 'waiting'; x.speed = 0; x.comeT = 0; x.side = 0; return; }
       // the last metres: straight in at a walk, turning to the hero's way as he stands
       x.speed = Math.max(1.0, Math.min(3.2, d * 1.1));
-      x.pos.addScaledVector(to.normalize(), Math.min(d, x.speed * dt));
+      to.normalize(); const go = Math.min(d, x.speed * dt);
+      // a trunk, a cart or a wall in the last steps: round it, else the other side of him; else it stands where it is
+      const way = this.clearWay(x.pos, to, go, d < 1.6 ? 0.3 : 0.9);
+      if (way) x.pos.addScaledVector(way, go); else if ((x.stuckT = (x.stuckT || 0) + dt) > 0.6) { x.stuckT = 0; if (reach) x.comeT = 99; else if (!x.flipped) { x.flipped = true; x.side = -x.side; } else x.comeT = 99; }
       const want = d < 2.2 ? s.yaw : Math.atan2(to.x, to.z); let dy = want - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); x.yaw += dy * Math.min(1, dt * 4);
     } else {
-      const want = Math.atan2(to.x, to.z); let dy = want - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); x.yaw += dy * Math.min(1, dt * 3);
+      const way = this.clearWay(x.pos, to.clone().normalize(), 0.5, 2.2) || to.clone().normalize();
+      const want = Math.atan2(way.x, way.z); let dy = want - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); x.yaw += dy * Math.min(1, dt * 3);
       x.speed += ((d > 12 ? 9 : 3.6) - x.speed) * Math.min(1, dt * 2);
       const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)); const step = Math.min(x.speed * dt, Math.max(0.2, d - 4));
-      // a house in its way (it stood up before him out of nothing): it comes from behind his back, where he can see no wall
-      if (h.wallAhead(x.pos, fwd, step + 0.8) || h.moves.waterDepth(x.pos.clone().addScaledVector(fwd, step + 1)) > 0.9) { const q = unseenSpot(h, 0.6); if (q) { x.pos.copy(q); x.yaw = Math.atan2(goal.x - q.x, goal.z - q.z); x.side = 0; } else x.pos.copy(h.freeSpot(s.pos.clone().addScaledVector(to.normalize(), -5), 6, 1.5)); }
-      else { x.pos.addScaledVector(fwd, step); x.yaw += swerve(h, x, dt, true, 1.2, x.speed); }
+      if (!this.clearWay(x.pos, fwd, step, 0.8, true)) {
+        // held up: it slows and looks for a way; after a moment it comes on from behind the camera, never set down before his eyes
+        x.speed = 0; x.stuckT = (x.stuckT || 0) + dt;
+        if (x.stuckT > 1.2) { x.stuckT = 0; x.pos.copy(unseenSpot(h, 0.6) || this.startSpot(7)); x.side = 0; }
+      } else x.pos.addScaledVector(fwd, step);
     }
     const gy = h.world.heightAt(x.pos, false); if (gy !== null) x.pos.y = gy;
   }

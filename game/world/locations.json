@@ -1118,7 +1118,7 @@
    "at": {
     "poi": "lac_house"
    },
-   "offset_m": [85, -45],
+   "offset_m": [46, -22],
    "kind": "field",
    "chapters": [4, 4],
    "note": "Between the house and the tunnel thicket. [DESIGN]"
@@ -1551,6 +1551,34 @@
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [5, 5]
+  },
+  {
+   "id": "loc_ganga_raft",
+   "name": {
+    "en": "The raft at the ferry village",
+    "hi": "घाट के गाँव का बेड़ा"
+   },
+   "at": {
+    "settlement": "ganga_grama_s"
+   },
+   "offset_m": [-230, -220],
+   "kind": "other",
+   "chapters": [5, 5],
+   "note": "The water's edge, where the raft for the oxen lies. [DESIGN]"
+  },
+  {
+   "id": "loc_ganga_bank",
+   "name": {
+    "en": "The bank at the ferry village",
+    "hi": "घाट के गाँव का किनारा"
+   },
+   "at": {
+    "settlement": "ganga_grama_s"
+   },
+   "offset_m": [-188, -196],
+   "kind": "other",
+   "chapters": [5, 5],
+   "note": "Dry bank, 48 m from the raft. [DESIGN]"
   },
   {
    "id": "loc_ganga_hermitage_ford",
@@ -2107,6 +2135,20 @@
    "note": "[EPIC] the moat \"wide as the sea\"."
   },
   {
+   "id": "loc_ip_race_post",
+   "name": {
+    "en": "Turning post under the west wall",
+    "hi": "पश्चिमी दीवार का मोड़-स्तंभ"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "offset_m": [-60, 190],
+   "kind": "road",
+   "chapters": [6, 6],
+   "note": "A straight course of 300 m along the moat, past the west gate. [DESIGN]"
+  },
+  {
    "id": "loc_ip_race_line",
    "name": {
     "en": "Race line before the moat gate",
@@ -2552,6 +2594,34 @@
    "note": "300 m downstream; west edge of region varanavata. [DESIGN]"
   },
   {
+   "id": "loc_khandava_fire_line",
+   "name": {
+    "en": "Edge of the burning wood",
+    "hi": "जलते वन का किनारा"
+   },
+   "at": {
+    "poi": "fire_start"
+   },
+   "offset_m": [420, -252],
+   "kind": "forest",
+   "chapters": [6, 6],
+   "note": "The wall of fire in front of the firebreak. [DESIGN]"
+  },
+  {
+   "id": "loc_khandava_water",
+   "name": {
+    "en": "Water jars of the picket",
+    "hi": "पहरे के पानी के घड़े"
+   },
+   "at": {
+    "poi": "fire_start"
+   },
+   "offset_m": [480, -366],
+   "kind": "forest",
+   "chapters": [6, 6],
+   "note": "Behind the picket line. [DESIGN]"
+  },
+  {
    "id": "loc_khandava_firebreak",
    "name": {
     "en": "Firebreak line",
@@ -2991,6 +3061,7 @@
     "poi": "lac_house"
    },
    "offset_m": [0, 0],
+   "clear_radius_m": 27,
    "kind": "house",
    "chapters": [4, 4],
    "note": "[EPIC]"
@@ -3177,6 +3248,20 @@
    "note": "Between the Kuru camp and the city. [DESIGN]"
   },
   {
+   "id": "loc_maya_fire",
+   "name": {
+    "en": "Burning trees by the river path",
+    "hi": "नदी-पथ के जलते पेड़"
+   },
+   "at": {
+    "poi": "maya_escape"
+   },
+   "offset_m": [0, 42],
+   "kind": "forest",
+   "chapters": [6, 6],
+   "note": "Behind Maya as he runs out. [DESIGN]"
+  },
+  {
    "id": "loc_maya_escape",
    "name": {
     "en": "Where Maya escapes the fire",
@@ -3227,7 +3312,7 @@
    "at": {
     "settlement": "varanavata"
    },
-   "offset_m": [-130, -170],
+   "offset_m": [262, -60],
    "kind": "house",
    "chapters": [4, 4],
    "note": "Outskirts of the town. [EPIC] Vidura sends a miner; hut [DESIGN]"
@@ -3259,6 +3344,20 @@
    "kind": "field",
    "chapters": [14, 14],
    "note": "Right (south) edge of the Pandava line facing east. [EPIC] Iravan on day 8; place [DESIGN]"
+  },
+  {
+   "id": "loc_naga_fire",
+   "name": {
+    "en": "The fire behind the village",
+    "hi": "गाँव के पीछे की आग"
+   },
+   "at": {
+    "settlement": "naga_village"
+   },
+   "offset_m": [-20, -130],
+   "kind": "forest",
+   "chapters": [6, 6],
+   "note": "The great fire comes from the south. [DESIGN]"
   },
   {
    "id": "loc_naga_village",
@@ -3756,7 +3855,7 @@
    "at": {
     "poi": "hindon_ford"
    },
-   "offset_m": [-90, -60],
+   "offset_m": [-130, -60],
    "kind": "river",
    "chapters": [4, 11],
    "note": "Side water where the boat is hidden. [DESIGN]"
@@ -4118,7 +4217,7 @@
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [6, 6],
-   "note": "[DESIGN]"
+   "note": "A quiet water of the Yamuna under the trees, where boats can land. [DESIGN]"
   },
   {
    "id": "loc_servants_stair",
@@ -5322,6 +5421,36 @@
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
+  "id": "loc_hindon_tow_start",
+  "name": {
+   "en": "Bank of the Hindon above the ford",
+   "hi": "घाट के ऊपर हिंडन का किनारा"
+  },
+  "at": {
+   "poi": "hindon_ford"
+  },
+  "offset_m": [-132, 115],
+  "kind": "river",
+  "chapters": [4, 4],
+  "clear_radius_m": 8,
+  "note": "Where the boat is pulled from: 175 m of bank to the reed bed. [DESIGN]"
+ },
+ {
+  "id": "loc_hindon_river_watch",
+  "name": {
+   "en": "River watch of the Hindon",
+   "hi": "हिंडन का नदी-पहरा"
+  },
+  "at": {
+   "poi": "hindon_ford"
+  },
+  "offset_m": [-122, 25],
+  "kind": "river",
+  "chapters": [4, 4],
+  "clear_radius_m": 8,
+  "note": "Halfway along that bank; the night watch walks down to the water here. [DESIGN]"
+ },
+ {
   "id": "loc_reed_bed_hindon_east",
   "name": {
    "en": "Reed bed by the Hindon ford, east side",
@@ -5330,7 +5459,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-58, -54],
+  "offset_m": [-98, -54],
   "kind": "river",
   "chapters": [4, 11],
   "clear_radius_m": 8,

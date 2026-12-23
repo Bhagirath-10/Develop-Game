@@ -87,10 +87,10 @@ async function run(name, opts) {
   const cam2 = await E(() => window.__preview.hero.camera());
   check('the view again: over the shoulder (the camera behind, the body shown)', !s.first && cam2.dxz > 1.5 && cam2.visible, cam2);
   if (!touch) {
-    await page.keyboard.press('Shift+KeyV'); await frames(2);
-    const v = await E(() => window.__preview.state().view);
-    await page.keyboard.press('Shift+KeyV'); await frames(2);
-    check('Shift+V keeps the review flight view', v === 'aerial' && (await E(() => window.__preview.state().view)) === 'follow', v);
+    const view = () => E(() => window.__preview.state().view), press = async () => { await page.keyboard.press('Shift+KeyV'); await frames(2); return view(); };
+    const was = await E(() => document.body.classList.contains('debug')); await E(() => document.body.classList.remove('debug')); const player = await press();
+    await E(() => document.body.classList.add('debug')); const v = await press(), back = await press(); if (!was) await E(() => document.body.classList.remove('debug'));
+    check('Shift+V: nothing for a player, the flight view for the review', player === 'follow' && v === 'aerial' && back === 'follow', { player, v, back });
   }
 
   // ---------------------------------------------------------------- 2. gestures
