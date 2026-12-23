@@ -4,7 +4,7 @@
 // Every figure is a handful of boxes (about 100 triangles a soldier).  Per vertex: its colour, aCloth (1: the side's
 // colour of the instance, 0: its own colour) and aPart (0 body, 1 left leg, 2 right leg, 3 weapon arm / trunk, 4 flag).
 // Per instance (army.js fills them): the instance matrix (its place in the formation, facing the enemy), aA = (phase,
-// side 0 own / 1 foe, rank 0 front .. 1 back, seed) and aB = (fallen 0/1, -, -, -).  Shared uniforms (U): the time, the
+// side 0 own / 1 foe, rank 0 front .. 1 back, seed) and aB = (fallen 0/1, drawn by the near men, in the water, -).  Shared uniforms (U): the time, the
 // offset of each side's block (the whole army walks, charges and falls back by one vector a side), each side's mode
 // (0 still, 1 walk, 2 run, 3 fight, 4 cheer, 5 flee) and turn (1: facing back), and up to 12 bubbles (x, y, z, r): no
 // living figure is drawn inside one (the hero and the real fighters near him stand there; army.js).
@@ -153,7 +153,7 @@ if (aPart > 4.5 && aA.w > 0.62) transformed = vec3(0.0);      // (a hide shield 
       .replace('#include <project_vertex>', `vec3 off = mix(uOff0, uOff1, side) * alive;
 vec4 ip = instanceMatrix * vec4(transformed, 1.0); ip.xyz += off;
 vec3 io = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + off;
-float hide = max(uHideAlive * alive, uFar * step(0.5, aB.y));
+float hide = max(max(uHideAlive, step(0.5, aB.z)) * alive, uFar * step(0.5, aB.y));      // (aB.z: his place is in the water)
 { vec2 dh = io.xz - uBub[0].xz; if (uNear > 0.0 && dot(dh, dh) < uNear * uNear) hide = max(hide, alive); }      // (a stand-in shape is kept off the hero's shoulder)
 for (int i = 0; i < ${BUBBLES}; i++) { vec4 b = uBub[i]; vec2 d = io.xz - b.xz; if (b.w > 0.0 && dot(d, d) < b.w * b.w) hide = max(hide, alive); }
 { vec2 d0 = io.xz - uBub[0].xz; if (alive < 0.5 && dot(d0, d0) < 6.25) hide = 1.0; }      // (no body of the ranks lies under the hero's feet)
