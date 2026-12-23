@@ -176,6 +176,18 @@ const CHECKS = {
         say(`${name}: ${looks} pictures`, looks > 1000 && most <= 5, { hidden_of_91: hid });
       }
     } },
+  // ---- a phone held upright: the buttons only (the game is played sideways)
+  UP: { what: 'no button lies on another, upright or sideways',
+    cut: [['ui/touch_layout.js', 'const over = G.H > G.W ? ', 'const over = false ? ']],
+    async run(M, say) {
+      const L = M.layout, bad = []; let n = 0;
+      for (const [W, H] of [[360, 640], [360, 740], [360, 800], [390, 844], [412, 915], [640, 360], [740, 360], [800, 360], [915, 412]]) for (const ts of [1, 1.25]) for (const compass of [false, true]) for (const set of L.SET_ORDER) {
+        const G = L.geometry({ W, H, sa: { t: 0, r: 0, b: 0, l: 0 }, ts, compass }), slots = ['patra', 'heroes', 'quick', 'satchel', 'whistle', 'more'].filter((k) => k !== 'heroes' || W >= 740), B = [['pause', G.ML + G.pause / 2, G.MT + G.rowH / 2, G.pause], ['weapon', G.ML + G.pause + L.GAP + G.bt / 2, G.MT + G.rowH / 2, G.bt], ['stick', G.stick.x, G.stick.y, 2 * L.STICK_R]];
+        for (const [k, [x, y]] of Object.entries(L.railPlaces(G, slots))) B.push([k, x, y, G.bt]); for (const [k, p] of Object.entries(L.placeSet(G, set, L.SETS[set].map((b) => b[0])))) B.push([k, p.x, p.y, p.s]);
+        n++; B.forEach((a, i) => { if (a[1] < a[3] / 2 || a[1] > W - a[3] / 2) bad.push([W, H, ts, set, a[0], 'over the edge']); for (const b of B.slice(i + 1)) if (Math.min(a[1] + a[3] / 2, b[1] + b[3] / 2) - Math.max(a[1] - a[3] / 2, b[1] - b[3] / 2) > 1 && Math.min(a[2] + a[3] / 2, b[2] + b[3] / 2) - Math.max(a[2] - a[3] / 2, b[2] - b[3] / 2) > 1) bad.push([W, H, ts, compass, set, a[0], b[0]]); });
+      }
+      say(`${n} screens and sets of buttons`, !bad.length, { bad: bad.length, first: bad.filter((b, i) => i % Math.ceil(bad.length / 8) === 0) });
+    } },
 };
 // the follow camera behind a hero who stands at `at` (metres in the tile), as main.js moves it
 function eye(M, w, at, riding = false) {

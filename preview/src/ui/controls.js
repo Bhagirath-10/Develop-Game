@@ -12,7 +12,7 @@ import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
-import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R, GAP } from './touch_layout.js';
+import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, railPlaces, STICK_R, GAP } from './touch_layout.js';
 import { access } from './access.js';
 import { keyCap } from './padmode.js';
 import { glowTick } from './glow.js';
@@ -306,7 +306,7 @@ export class Controls {
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
     const slots = RAIL.filter((n) => n !== 'heroes' || G.W >= 740), rail = slots.filter((n) => L[n] && btnOf(n));
-    for (const n of rail) { const r = G.railR - (slots.length - 1 - slots.indexOf(n)) * (G.bt + GAP); pos(btnOf(n), r - G.bt / 2, G.MT + G.rowH / 2, G.bt); x = Math.min(x, r - G.bt - GAP); }
+    const at = railPlaces(G, slots); for (const n of rail) { const [rx, ry, column] = at[n]; pos(btnOf(n), rx, ry, G.bt); if (!column) x = Math.min(x, rx - G.bt / 2 - GAP); }
     // the status ends where the rail begins
     const w = Math.max(80, Math.round(x + GAP - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
     if (w !== this.stW) { this.stW = w; document.documentElement.style.setProperty('--st-w', w + 'px'); }
