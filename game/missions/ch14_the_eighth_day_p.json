@@ -152,8 +152,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.mount",
-            "en": "Mount up and ride to the Naga horse at the edge of the line.",
-            "hi": "घोड़े पर चढ़ो और पंक्ति के किनारे नाग घुड़सेना तक जाओ।"
+            "en": "Whistle for your horse. Ride to the Naga horsemen.",
+            "hi": "सीटी से घोड़ा बुलाओ। नाग घुड़सेना तक जाओ।"
           },
           "location": "loc_naga_horse_p",
           "radius_m": 15,

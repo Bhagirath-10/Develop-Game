@@ -155,8 +155,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_white_horse.o.mount",
-            "en": "Mount up.",
-            "hi": "घोड़े पर चढ़ो।"
+            "en": "Whistle for your horse and mount up.",
+            "hi": "सीटी से घोड़ा बुलाओ और चढ़ जाओ।"
           },
           "location": "loc_ashvamedha_ground",
           "radius_m": 20,
@@ -190,7 +190,15 @@
         },
         { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_kurujangala_marsh" },
         { "do": "set_npc_task", "id": "ashvajit", "task": "walk_to", "location": "loc_kurujangala_marsh" },
-        { "do": "set_npc_task", "id": "escort", "task": "walk_to", "location": "loc_kurujangala_marsh" }
+        { "do": "set_npc_task", "id": "escort", "task": "walk_to", "location": "loc_kurujangala_marsh" },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch18_the_white_horse.hint.whistle",
+            "en": "Press Whistle and your horse comes.",
+            "hi": "सीटी बजाओ, तुम्हारा घोड़ा आ जाएगा।"
+          }
+        }
       ],
       "objectives": [
         {
