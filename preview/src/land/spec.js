@@ -99,10 +99,10 @@ export function outerBiome(cx, cy) {
 // ---------------------------------------------------------------- the plan
 // regions: game/world/regions.json; locs: game/world/locations.json (optional: its fords)
 // The places missions use are kept clear of crops, thick forest and bushes for 35 m (people fight there and must be
-// seen), save those meant to lie in a field or among trees: a forest place that is no glade, clearing, ground, ridge or
-// lookout (a hunt, a hiding place, a lair, a thicket), and a few fields named for their crop or furrow.
+// seen), save those meant to lie in a field or among trees, named here: a lair, a thicket, a tunnel's mouth, the
+// forest fires, a watch tree, the deer's hollow; fields named for their crop or furrow, the tall terai grass.
 export const CLEAR_KM = 0.035;
-export const greenPlace = (kind, id) => (kind === 'forest' && !/glade|clearing|_ground|overlook|peak|ridge|lookout|crossing|herbs|firebreak|edge/.test(id)) || /barley|furrow|potters_field|kitchen_garden|rhino_grass|netline|horse_village/.test(id);
+export const greenPlace = (kind, id) => /lair|thicket|tunnel|fire_start|gangadvara_forest|maya_escape|watch_tree|deer_hollow|barley|furrow|potters_field|kitchen_garden|rhino_grass|netline|horse_village/.test(id);
 
 export function makeSpec(regions, locs) {
   const spec = { domain: DOMAIN, heart: HEART, rivers: [], roads: [], settlements: [], pois: [], fords: [], ferries: [], spots: [], biome: new Map() };
