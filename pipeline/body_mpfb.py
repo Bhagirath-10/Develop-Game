@@ -132,7 +132,7 @@ def face_targets(p):
     asym = os.environ.get('FACE_ASYM', '1') == '1'
     for folder, name, neg, pos, mx in FACE_AXES:
         base = name.replace('%s-', '')
-        v = float(np.clip(rng.normal(lean.get(base, 0.0), 0.6), -1.0, 1.0)) * mx * (FACE_GAIN if p.get('years', 30) >= 15 else 1.0)
+        v = float(np.clip(rng.normal(lean.get(base, 0.0), 0.6), -1.0, 1.0)) * mx * ((1.2 if fem else FACE_GAIN) if p.get('years', 30) >= 15 else 1.0)
         if abs(v) < 0.04: continue
         end = pos if v > 0 else neg
         for side in (('l', 'r') if '%s' in name else (None,)):

@@ -763,6 +763,27 @@ def _arrow_mesh(skel, sk):
     am = ob.modifiers.new('rig', 'ARMATURE'); am.object = skel
     return ob
 
+def _slim_thighs(body, rig, sk):
+    """The thighs under a long lower garment are made thinner in the .glb (nobody sees them there): kneeling, squatting and
+    riding they came through the cloth.  Full size again at the knee and at the hip.  Returns what puts them back."""
+    import numpy as np, anim
+    prof = getattr(sk, 'skirt_prof', None)
+    if not prof or prof['hem'] > min(sk.knee['L'][2], sk.knee['R'][2]) - 0.05: return None          # a short wrap: the thigh shows
+    Wd = _read_weights(body); X, back = _arm_space(body, rig); old = np.array([v.co[:] for v in body.data.vertices]); Y = X.copy()
+    sm = lambda x: (lambda y: y * y * (3 - 2 * y))(np.clip(x, 0, 1))
+    for s in 'LR':
+        w = sum((v for k, v in Wd.items() if k.startswith('DEF-thigh.' + s)), np.zeros(len(X)))
+        h, k = np.asarray(sk.hip[s], float), np.asarray(sk.knee[s], float); d = k - h; L2 = float(d @ d)
+        t = (X - h) @ d / L2; f = 0.40 * sm(t / 0.22) * (1 - sm((t - 0.70) / 0.2)) * sm(w * 1.5)
+        Y += ((h + np.clip(t, 0, 1)[:, None] * d) - X) * f[:, None]
+    V = (np.c_[Y, np.ones(len(Y))] @ np.asarray(back).T)[:, :3]
+    for v, c in zip(body.data.vertices, V): v.co = c
+    body.data.update(); print('thighs under the cloth: %d vertices drawn in, at most %.1f cm' % ((np.abs(V - old).max(1) > 1e-4).sum(), 100 * np.linalg.norm(Y - X, axis=1).max()))
+    def undo():
+        for v, c in zip(body.data.vertices, old): v.co = c
+        body.data.update()
+    return undo
+
 def _game_weights(objs, rig, skel, sk, game, Drig, Dgame):
     """Skin weights of every mesh for the game skeleton: the weights of bones left out go to the bones that carry them
     (anim.game_skeleton), long lower garments get the skirt bones, the bow and its string the prop bones; at most 4
@@ -933,6 +954,8 @@ def export_glb(out, pid, body=None, rig=None):
         Dgame = {b: Pb.D(b) for b in list(game['keep']) + list(game['extras'])}
         if 'prop_arrow' in sk.rest: tmp.append(_arrow_mesh(skel, sk))
         restore = _game_weights([o for o in bpy.data.objects if o.type == 'MESH'], rig, skel, sk, game, Drig, Dgame)
+        slim = _slim_thighs(body, rig, sk)
+        if slim: back_ = restore; restore = lambda: (slim(), back_())
     sel = [o for o in bpy.data.objects if o.type in ('MESH', 'ARMATURE') and (not o.hide_render or o in tmp) and not o.name.startswith('WGT-')
            and not (skel is not None and o is rig)]
     if skel is not None and skel not in sel: sel.append(skel)
