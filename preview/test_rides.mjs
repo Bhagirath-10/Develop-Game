@@ -188,7 +188,8 @@ try {
   step('a chariot parked far off');
   await place();
   const jump = await E(async () => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount; if (!m.chariot) await m.spawnChariot('test_far', 0); const c = m.chariot; c.state = 'waiting'; c.pos.copy(h.freeSpot(h.state.pos.clone().add({ x: 60, y: 0, z: 20 }), 10, 2));
-    const p = h.state.pos.clone(), far = c.pos.distanceTo(p); await m.missionVehicle('test_far'); return { far: +far.toFixed(1), moved: +h.state.pos.distanceTo(p).toFixed(1), driving: m.driving }; });
+    const p = h.state.pos.clone(), far = c.pos.distanceTo(p); m.wanted = 'test_far'; await m.missionVehicle('test_far');          // (`wanted` as the mission's event sets it)
+    return { far: +far.toFixed(1), moved: +h.state.pos.distanceTo(p).toFixed(1), driving: m.driving }; });
   check('a mission\'s chariot that stands far off is brought to him (he was put where it stood)', jump.driving && jump.far > 30 && jump.moved < 5, jump);
   await E(() => { const m = window.__preview.hero._h.mount; m.leaveChariot(); });
 
