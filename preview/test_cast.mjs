@@ -224,7 +224,7 @@ if (PARTS.includes('page')) {
   const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
   const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
   check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
-  report.skins = skins; const jump = (v, a) => v && Math.abs(Math.log(v)) > a;
+  report.skins = skins; const jump = (v, a) => !v || Math.abs(Math.log(v)) > a;
   check('one skin from the shoulder to the hand and from the chest to the face', skins.length === rows.length && skins.every((x) => !x.none && !x.noSkin && !jump(x.elbow, 0.12) && !jump(x.wrist, 0.2) && !jump(x.neck, 0.15) && !jump(x.chin, 0.3)), skins.filter((x) => x.none || x.noSkin || jump(x.elbow, 0.12) || jump(x.wrist, 0.2) || jump(x.neck, 0.15) || jump(x.chin, 0.3)));
   check('the cloth round the waist lies on the skin all round (its upper edge within 19 mm of the nearest corner of the skin; it was 21 to 34)', skins.filter((x) => x.waist !== undefined).length > skins.length * 0.8 && skins.every((x) => !(x.waist > 19)), { over: skins.filter((x) => x.waist > 19).map((x) => [x.who, x.waist]), none: skins.filter((x) => x.waist === undefined).map((x) => x.who) });
   if (k === 1) {
