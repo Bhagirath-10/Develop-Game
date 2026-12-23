@@ -246,7 +246,7 @@ export class Solid {
     // three when he touches something), one other body in turn: eight short rays each
     this.tick = (this.tick || 0) + 1;
     // (while he touches a wall, and for a second after, all three heights every frame, and out at once)
-    if (!hero.seated && !hero.air && !cine && !hero.robot) { const near = this.now - (this.heroWall || -9) < 1; if (this.unpress(hero, dt, near ? WALL_H : WALL_H.slice(this.tick % 3, this.tick % 3 + 1), true)) { this.heroWall = this.now; if (!near) this.unpress(hero, dt, WALL_H, true); } }
+    if (!hero.seated && hero.state !== 'sit' && !hero.air && !cine && !hero.robot) { const near = this.now - (this.heroWall || -9) < 1; if (this.unpress(hero, dt, near ? WALL_H : WALL_H.slice(this.tick % 3, this.tick % 3 + 1), true)) { this.heroWall = this.now; if (!near) this.unpress(hero, dt, WALL_H, true); } }
     // (those who walk with him and those who fight him every frame, at one height: they keep up at a run along the
     // walls he passes, they circle and dodge on a veranda between its posts and the house)
     for (let i = 1; i < list.length; i++) { const B = list[i]; if ((B.companion || B.fighting) && B.state === 'stand' && !B.hiddenBody && !B.seated) this.unpress(B, dt, WALL_H.slice(this.tick % 3, this.tick % 3 + 1)); }
