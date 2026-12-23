@@ -386,7 +386,8 @@
   .jr-chh:hover { background: rgba(224, 173, 79, 0.07); }
   .jr-chh.focus { background: rgba(224, 173, 79, 0.16); box-shadow: inset 3px 0 0 var(--u-gold2); }
   .jr-list { display: none; list-style: none; margin: 0; padding: 2px 0 10px 42px; }
-  .jr-chap.open .jr-list { display: block; }
+  .jr-chap.open .jr-list, .jr-closing .jr-list { display: block; }
+  .jr-closing .jr-list { padding-left: 14px; }
   .jr-list li { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; font-size: 13px; color: var(--u-dim); }
   .jr-list li i { flex: none; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--u-mute); }
   .jr-list li span { flex: 1; }
@@ -661,7 +662,6 @@
   .pth-none { color: var(--u-mute); font: italic 15px/1.4 var(--disp); }
   .pth-outs { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 24px; }
   .pth-outs li { break-inside: avoid; padding: 3px 0; font-size: 13px; color: var(--u-dim); } .pth-outs li b { font-weight: 500; color: #efe3c8; }
-  .p-tab.path { color: var(--u-gold2); }
   /* the ending: cards over the slow flight, then the credits */
   .ui-ending { position: absolute; inset: 0; animation: ufade 1.2s; }
   .en-bars i { position: absolute; left: 0; right: 0; height: 10vh; background: #000; } .en-bars i:first-child { top: 0; } .en-bars i:last-child { bottom: 0; }

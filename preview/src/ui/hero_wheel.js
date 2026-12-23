@@ -36,7 +36,7 @@ body.hs-fly #hero-ui *, body.hs-fly #game-ui *, body.hs-fly .ui-pausebtn { point
 #hs-ui.hi .hs-card span { font-size: 15.5px; } #hs-ui.hi .hs-card span + span { font-size: 14.5px; }
 .hs-dark { position: fixed; inset: 0; background: #0b0805; opacity: 0; transition: opacity 0.28s; } .hs-dark.on { opacity: 1; }
 /* (the left side: it stood in the middle, over the hero himself and two of the buttons.  On a phone above the stick) */
-body.hero-touch .hs-card { bottom: auto; top: calc(var(--hm-t, 10px) + 60px); max-width: min(290px, 37vw); gap: 10px; padding: 7px 12px 7px 9px; } body.hero-touch .hs-card .hs-face { --fs: 48px; }
+body.hero-touch .hs-card { bottom: auto; top: calc(var(--top-t, 66px) + 36px); max-width: min(290px, 37vw); gap: 10px; padding: 7px 12px 7px 9px; } body.hero-touch .hs-card .hs-face { --fs: 48px; }
 body.hero-touch .hs-card b { font-size: 16px; } body.hero-touch #hs-ui .hs-card span { font-size: 13px; } body.hero-touch #hs-ui .hs-card span + span { font-size: 12.5px; }
 body:has(#hs-ui .hs-card.on) .g-feed { visibility: hidden; }
 @media (max-width: 700px) { .hs-slot { width: 170px; margin-left: -85px; } .hs-slot small { max-width: 165px; } }

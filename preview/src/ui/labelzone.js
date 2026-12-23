@@ -45,7 +45,7 @@ let asked = [], bubbles = [], hudAt = -1, hudBoxes = [];
 // (x, y): the label's foot in the middle, in px; rank: 0 the one to talk to, 1 a sign (the watch's eye), 2 a place, 3 a name
 export function wantLabel(el, x, y, rank, dist) { asked.push({ el, x, y, rank, dist }); }
 export function bubbleBoxes(list) { bubbles = list; }
-const HUD = '#minimap, #hero-ui .hc-bars, #hero-ui .hc-status, #game-ui .g-heat, #game-ui .g-dharma, .ui-pausebtn, #hero-ui .hc-btn.ico';
+const HUD = '#minimap, #hero-ui .hc-bars, #hero-ui .hc-status, #game-ui .g-heat, #game-ui .g-dharma, .ui-pausebtn, #hero-ui .hc-btn.on';
 function hud() {
   const now = performance.now();
   if (now - hudAt > 500) { hudAt = now; hudBoxes = [...document.querySelectorAll(HUD)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4 && r.height > 4).map((r) => ({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom })); }

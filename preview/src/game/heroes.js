@@ -492,7 +492,7 @@ export class Heroes {
     if (g.hub.missionLog.passed.size) { g.flags.set(k, true); return; }            // a game under way knows him
     if (g.hud.render.sub || (g.hud.cardLeft || 0) > 0 || g.hud.screen.classList.contains('on')) { this.metT = 0; return; }
     // not into a fight, a shot or a lesson: the card lay over the fight and over Roll and Block
-    if (this.h.ctxNow !== 'foot' || g.hud.hintBox.classList.contains('on')) { this.metT = 0; return; }
+    if (this.h.ctxNow !== 'foot' || g.hud.hintBox.classList.contains('on') || g.hud.teaserBox.classList.contains('on')) { this.metT = 0; return; }
     if ((this.metT += 1) < 3) return;
     this.wheel.card(this.card(this.active), this.lines(this.active).lines, 5); this.greeted = true;
   }
