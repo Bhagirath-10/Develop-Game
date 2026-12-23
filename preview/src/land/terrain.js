@@ -42,7 +42,7 @@ export class LandWorker {
     const t0 = performance.now(); let out;
     if (m.type === 'trees') out = { trees: buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) };
     else if (m.type === 'chunk') out = { chunk: buildChunk(this.fn, m.x0, m.y0, m.size, m.segs, m.skirt, m.seam), trees: m.trees ? buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) : null };
-    else if (m.type === 'houses') out = { gone: housesOn(m.part, m.circles).gone };
+    else if (m.type === 'houses') { const { gone, plans } = housesOn(m.part, m.circles); out = { gone, plans }; }
     else if (m.type === 'paint') out = { px: paintLand(this.fn, m.box, m.w, m.h) };
     span('land_main', performance.now() - t0);
     return out;

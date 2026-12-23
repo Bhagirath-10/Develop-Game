@@ -13,7 +13,7 @@
 // LONG: a body longer than that is no house, but a town wall or a platform.  The builder's houses are 12 m at most, the
 // longest thing on one 25 m, the shortest piece of a town wall 47 m.  REACH: so far round a circle triangles are read; a
 // body of LONG by LONG metres that touches the circle is then always seen whole (its diagonal is 37 m).
-const LONG = 26, REACH = 37, SIDE = 2, TALL = 1.6, BESIDE = 2.4, INTO = 0.4, HEAD = 2.1, STEP = 3000;
+const LONG = 26, REACH = 37, SIDE = 2, TALL = 1.6, BESIDE = 2.4, INTO = 0.4, HEAD = 2.1, STEP = 3000, YARD = 12;
 // how deep a turned rectangle reaches into a circle (metres; negative: that far outside)
 export const into = (r, [x, y, rad]) => { const dx = x - r.x, dy = y - r.y, u = Math.abs(dx * r.c + dy * r.s) - r.w / 2, v = Math.abs(dy * r.c - dx * r.s) - r.d / 2; return rad - Math.hypot(Math.max(0, u), Math.max(0, v)); };
 // a point's distance from a turned rectangle (0 inside)
@@ -35,13 +35,13 @@ function* parts(P, I, meshes, flat, circles) {
   return { P: p, I: ix, meshes: first, flat, vs: vs.subarray(0, n) };
 }
 export async function nearPart(P, I, meshes, flat, circles, brk) { const g = parts(P, I, meshes, flat, circles); for (;;) { const r = g.next(); if (r.done) return r.value; await brk(); } }
-// all of it at once (the checks without a browser): the collider's triangles that stay
+// all of it at once (the checks without a browser): the collider's triangles that stay, and the houses' ground plans
 export function openNow(P, I, meshes, flat, circles) {
   const g = parts(P, I, meshes, flat, circles); let r; do r = g.next(); while (!r.done);
-  const part = r.value, { gone } = housesOn(part, circles), all = new Uint8Array(P.length / 3); part.vs.forEach((v, i) => { all[v] = gone[i]; });
+  const part = r.value, { gone, plans } = housesOn(part, circles), all = new Uint8Array(P.length / 3); part.vs.forEach((v, i) => { all[v] = gone[i]; });
   const inside = (x, y) => circles.some(([cx, cy, q]) => (x - cx) ** 2 + (y - cy) ** 2 < q * q), keep = [];
   for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], f = all[a]; if (f === 1 || (f === 2 && inside((P[a * 3] + P[b * 3] + P[c * 3]) / 3, -(P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3))) continue; keep.push(a, b, c); }
-  return keep;
+  return { keep, plans };
 }
 
 export function housesOn({ P, I, meshes, flat }, circles) {
@@ -91,5 +91,16 @@ export function housesOn({ P, I, meshes, flat }, circles) {
     h.goes = h.deep > INTO; if (!h.goes) continue;
     for (const b of h.b) for (const t of b.t) for (let q = 0; q < 3; q++) gone[I[t + q]] = 1;
   }
-  return { gone, houses, longs };
+  // the ground plans of the houses, six numbers and 1 (goes) or 0 for each: yardsLeft
+  const own = houses.filter((h) => h.walls && h.r), plans = new Float32Array(own.length * 7); own.forEach((h, i) => plans.set([h.r.x, h.r.y, h.r.c, h.r.s, h.r.w, h.r.d, h.goes ? 1 : 0], i * 7));
+  return { gone, houses, longs, plans };
+}
+// The things before a house and in its yard (a tile's placements, zones house_front and courtyard: pots, a hearth, a cot, a
+// cow) go with their house, the nearest one; stalls, wells and what stands at a gate stay.  -> the list that is left
+export function yardsLeft(life, plans, circles) {
+  const at = (i) => ({ x: plans[i], y: plans[i + 1], c: plans[i + 2], s: plans[i + 3], w: plans[i + 4], d: plans[i + 5] }), P = []; for (let i = 0; i < plans.length; i += 7) P.push([at(i), plans[i + 6]]);
+  return life.filter((l) => {
+    if (l.zone !== 'house_front' && l.zone !== 'courtyard') return true; const [x, y] = l.pos; if (!circles.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 < (r + YARD * 2) ** 2)) return true;
+    let least = YARD, goes = 0; for (const [r, g] of P) { const d = away(r, x, y); if (d < least) { least = d; goes = g; } } return !goes;
+  });
 }

@@ -14,7 +14,7 @@ self.onmessage = ({ data }) => {
   try {
     if (data.type === 'init') { fn = new LandFn(makeSpec(data.regions, data.locs)); return; }
     if (data.type === 'tiles') { for (const t of data.tiles) fn.setTile(t.id, t.x, t.y, t.edges, t.cols); return; }
-    if (data.type === 'houses') { const { gone } = housesOn(data.part, data.circles); self.postMessage({ id: data.id, gone }, [gone.buffer]); return; }
+    if (data.type === 'houses') { const { gone, plans } = housesOn(data.part, data.circles); self.postMessage({ id: data.id, gone, plans }, [gone.buffer, plans.buffer]); return; }
     if (!fn) { self.postMessage({ id: data.id, error: 'not ready' }); return; }
     if (data.type === 'chunk') {
       const c = buildChunk(fn, data.x0, data.y0, data.size, data.segs, data.skirt, data.seam);
