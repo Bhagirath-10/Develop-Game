@@ -106,6 +106,7 @@ async function stillBeast(g, kind, t) {
 export async function beasts(g, group, list) {
   const bins = new Map();
   for (const b of list) for (const [i, piece] of (await stillBeast(g, b.kind, b.t || 0)).entries()) {
+    if (RQ.phone && b.kind !== 'horse' && /hair/.test(piece.mat.name || '')) continue;       // (the tuft of a cow's tail would be a draw of its own; a horse keeps his mane)
     const k = b.kind + i; if (!bins.has(k)) bins.set(k, { mat: piece.mat, list: [] });
     bins.get(k).list.push(piece.q.clone().applyMatrix4(new THREE.Matrix4().compose(V(b.x, b.y, b.z), new THREE.Quaternion().setFromAxisAngle(UP, b.yaw), V(1, 1, 1))));
   }

@@ -441,7 +441,7 @@ export class ScenePlaces {
 }
 let flameMat = null;
 // the meshes of a set: one a material, one for the painted things, one for the flames
-// On a phone a set may cost 5 draws in a town (7 in the open): the painted things, the flames, the people and each kind of animal are one draw each;
+// On a phone a set may cost 5 draws in a town (7 in the open): the painted things, the flames, the people and each kind of animal are one draw each (a horse and his mane two);
 // what is left goes to leaves, then to the textures with the largest faces.  The other kit pieces are painted in the mean colour of
 // their texture and join the painted things; the dark heart of a crown takes one full leaf of the leaf picture.
 const PAINT = { thatch: 0x614a25, straw: 0x7f632f, mud: 0x805c3b, plinth: 0x54371d, timber: 0x412b18, stone: 0x7a6249, clay: 0x7e3f1d, bark: 0x3d3221, palmbark: 0x31291b, dark: 0x2a1f16, rope: 0x9a8058, cloth: 0xb8a684, water: 0x1c2420, blob: 0x33492a };
@@ -449,7 +449,7 @@ export function fewDraws(T, town, crowd) {
   const L = T.bins.lists, blob = L.get('blob'), fig = L.get('fig');
   if (blob && fig) { for (const q of blob) { const c = q.attributes.color, uv = q.attributes.uv; for (let i = 0; i < c.count; i++) { c.setXYZ(i, c.getX(i) * 0.72, c.getY(i) * 0.555, c.getZ(i) * 2.6); uv.setXY(i, 0.5156, 0.5); } fig.push(q); } L.delete('blob'); }
   const area = (l) => l.reduce((a, q) => { const p = q.attributes.position.array; for (let i = 0; i < p.length; i += 9) { const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2]; a += Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) / 2; } return a; }, 0);
-  const room = Math.max(0, (town ? 5 : 7) - 1 - (T.P.flames.length ? 1 : 0) - (crowd ? 1 : 0) - new Set(T.beasts.map((b) => b.kind)).size);
+  const room = Math.max(0, (town ? 5 : 7) - 1 - (T.P.flames.length ? 1 : 0) - (crowd ? 1 : 0) - new Set(T.beasts.flatMap((b) => (b.kind === 'horse' ? ['horse', 'mane'] : [b.kind]))).size);
   const keep = [...L.keys()].map((k) => [k, PAINT[k] === undefined ? Infinity : area(L.get(k))]).sort((a, b) => b[1] - a[1]).slice(0, room).map((q) => q[0]);
   for (const [k, l] of [...L]) {
     if (keep.includes(k) || PAINT[k] === undefined) continue; L.delete(k); const c = new THREE.Color(PAINT[k]);

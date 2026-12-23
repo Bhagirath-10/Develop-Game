@@ -358,9 +358,11 @@ export const SETS_MID = {
     see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 },
     make(T) {
       T.y = () => 0;                       // the floor of the hall is level (the ground under it is not)
-      const H = 5.45, Z = [-9.6, -4.7, 0.2, 5.1, 10];
-      T.lay(0xa86a48, 23.4, 24, 0, -1.4, 0, 0.09, 8); T.lay(C.red, 3.6, 20.5, 0, 1.4, 0, 0.11, 8); for (const k of [-1, 1]) T.lay(C.gold, 0.16, 20.5, k * 1.8, 1.4, 0, 0.12, 8);
-      for (const z of Z) for (const x of [-10.5, -6.6, 6.6, 10.5]) T.pillar(x, z, H, 0.24); for (const [x, c] of [[-9, C.red], [-5.6, C.blue], [5.6, C.blue], [9, C.red]]) { T.hang(c, 2.8, 3.2, x, 4.2, -13.2); T.hang(C.gold, 2.8, 0.24, x, 1.15, -13.18); }
+      // (inside it is 43 m by 21 m: x -21.7 to 21.7, z -11.7 to 9.7; red lacquered pillars, painted cloths on all four walls)
+      const H = 5.45, LAC = 0x9a3f28, cloth = (c, x, z, ry) => { T.hang(c, 2.7, 3.3, x, 4.5, z, ry, 3); T.hang(C.gold, 2.7, 0.24, x - Math.sin(ry) * Math.sign(x) * 0.02, 1.3, z - Math.cos(ry) * Math.sign(z) * 0.02, ry, 3); };
+      T.lay(0xa86a48, 43, 21, 0, -1, 0, 0.09, 8); T.lay(C.red, 3.6, 17.6, 0, 0.8, 0, 0.11, 8); for (const k of [-1, 1]) T.lay(C.gold, 0.16, 17.6, k * 1.8, 0.8, 0, 0.12, 8);
+      for (const z of [-8.6, -2.9, 2.8, 8.4]) for (const x of [-17.4, -12, -6.6, 6.6, 12, 17.4]) { T.pillar(x, z, H, 0.24); part(T.P, new THREE.CylinderGeometry(0.225, 0.262, 4, 10, 1, true), LAC, x, 2.72, z); }
+      for (let i = 0; i < 11; i++) { const x = -19 + i * 3.8, c = i % 2 ? C.blue : C.red; if (Math.abs(x) > 3) cloth(c, x, -11.6, 0); cloth(c, x, 9.6, 0); } for (const k of [-1, 1]) for (let i = 0; i < 5; i++) cloth(i % 2 ? C.ochre : C.red, k * 21.6, -8.6 + i * 3.8, PI / 2);
       { const z = -10.4, y = 0; for (const [w, d, h] of [[7, 5.4, 0], [5.6, 4.2, 0.22], [4.2, 3, 0.44]]) T.box(h ? C.red : 'stone', w, 0.24, d, 0, y + h, z); T.box(C.gold, 2.4, 0.14, 1.3, 0, y + 1.12, z - 0.2); T.box(C.red, 2.2, 0.16, 1.1, 0, y + 1.25, z - 0.2); T.box(C.gold, 2.4, 1.5, 0.14, 0, y + 1.25, z - 0.85); T.box(C.red, 2, 1.2, 0.05, 0, y + 1.38, z - 0.76);
         for (const a of [-1, 1]) for (const b of [0, 1]) part(T.P, new THREE.CylinderGeometry(0.1, 0.15, 0.5, 7), C.gold, a * 1.05, y + 0.9, z + 0.35 - b * 1.1); for (const a of [-1, 1]) { part(T.P, new THREE.SphereGeometry(0.16, 8, 6), C.gold, a * 1.2, y + 2.85, z - 0.85); for (const b of [-1, 1]) T.stick(C.gold, [a * 1.95, y + 0.6, z + b * 1.35], [a * 1.95, y + 4.1, z + b * 1.35], 0.055, 0.05, 7); }
         T.box(C.red, 4.4, 0.12, 3.2, 0, y + 4.1, z); for (const b of [-1, 1]) T.hang(C.gold, 4.4, 0.42, 0, y + 4.12, z + b * 1.6, 0, 8); for (let r = -3.2; r <= 3.2; r += 1.1) T.solids.push([r, z + 1.6, 0.8], [r, z - 1.4, 0.8]); T.solids.push([-3, z, 0.8], [3, z, 0.8]); }
@@ -370,6 +372,7 @@ export const SETS_MID = {
     people(T) {
       T.y = () => 0; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch(k * 8.6, -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');
       for (const [x, z] of [[-3.4, -12.4], [3.4, -12.4], [-9.2, 9], [9.2, 9]]) T.watch(x, z, x < 0 ? x + 1 : x - 1, z + 6, 'attend');
+      for (const [x, z, tx, tz, k] of [[-14.4, 1.6, -15.6, 0.4, 'talk'], [-15.8, 0.2, -14.6, 1.4, 'talk'], [14.8, -4.6, 15.8, -3.2, 'talk'], [16, -3, 15, -4.4, 'attend'], [-14.8, -9.6, 0, -4, 'attend'], [14.8, 7, 0, 0, 'attend']]) T.watch(x, z, tx, tz, k);
     }, open: (h) => h >= 6.5 && h < 21,
   },
 
