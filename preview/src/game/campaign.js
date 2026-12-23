@@ -162,6 +162,14 @@ export class Campaign {
     return out;
   }
 
+  // the side work whose conditions hold now, at any hour (the mission card shows what a mission opened: "New on your map").
+  // The chapter's number follows its flag only a moment later: taken as it will be.
+  sideMet() {
+    const p = this.g.progress, ch = p.chapter; p.chapter = Math.max(ch, this.chapterNow());
+    const first = (m) => (m.kind === 'activity' ? 0 : m.kind === 'job' ? 1 : 2);          // contests, work, then people with a story
+    try { return new Set(this.order.filter((m) => SIDE.has(m.kind) && !this.passed(m.id) && this.requiresMet(m)).sort((a, b) => first(a) - first(b)).map((m) => m.id)); } finally { p.chapter = ch; }
+  }
+
   // ---------------------------------------------------------------- mission files (fetched when their blip is shown)
   async load(id) {
     if (this.defs.has(id)) return this.defs.get(id);
@@ -239,7 +247,7 @@ export class Campaign {
   // ---------------------------------------------------------------- free-roam clock: an hour every 90 s of free play
   advanceClock(dt) {
     const g = this.g; let h = g.hour + dt / 90; if (h >= 24) { h -= 24; if (g.sys) g.sys.day++; }
-    const bucket = (x) => (x >= 5 && x < 9 ? 'morning' : x >= 9 && x < 13 ? 'noon' : x >= 13 && x < 17 ? 'afternoon' : 'evening');
+    const bucket = (x) => (x >= 5 && x < 9 ? 'morning' : x >= 9 && x < 13 ? 'noon' : x >= 13 && x < 17 ? 'afternoon' : x >= 17 && x < 19 ? 'evening' : 'night');
     if (this.clockBucket === null) this.clockBucket = bucket(g.hour);
     if (bucket(h) !== this.clockBucket) { this.clockBucket = bucket(h); g.setHour(h); } else g.hour = h;
   }

@@ -488,8 +488,8 @@
       "id": "fast",
       "text": {
         "key": "m.side_re_runaway_bull.medal.fast",
-        "en": "Catch the bull within 30 seconds.",
-        "hi": "30 सेकंड में साँड को पकड़ो।"
+        "en": "Catch the bull within 60 seconds.",
+        "hi": "60 सेकंड में साँड को पकड़ो।"
       },
       "check": {
         "type": "not",

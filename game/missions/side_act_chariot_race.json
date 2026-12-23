@@ -182,6 +182,7 @@
     {
       "id": "race",
       "checkpoint": true,
+      "on_enter": [{ "do": "show_hint", "text": { "key": "hint.side_act_chariot_race.wheel", "en": "Knocks wear your wheel out. Keep off the post and walls.", "hi": "टक्करों से पहिया टूटता है। खंभे और दीवारों से बचो।" } }],
       "objectives": [
         {
           "id": "laps",
@@ -217,7 +218,7 @@
           "when": {
             "type": "counter_at_least",
             "counter": "wheel_damage",
-            "value": 10
+            "value": 15
           },
           "reason": {
             "key": "m.side_act_chariot_race.f.wheel_off",
@@ -689,6 +690,7 @@
     }
   ],
   "fail_tips": {
+    "wheel_off": { "key": "m.side_act_chariot_race.tip.wheel_off", "en": "Slow down before the post. Turn a little wider.", "hi": "खंभे से पहले धीमे हो। थोड़ा चौड़ा मुड़ो।" },
     "groom_dead": {
       "key": "m.side_act_chariot_race.tip.groom_dead",
       "en": "Fists only after the race.",

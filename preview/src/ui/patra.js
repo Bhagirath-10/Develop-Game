@@ -150,10 +150,14 @@ export class Patra {
     if (h.melee.lock || (h.bow && (h.bow.aiming || h.bow.focus)) || (this.g?.heat?.level || 0) >= 2) return true;
     const me = h.state.pos; return h.melee.foes().some((a) => a.pos(_p).distanceTo(me) < 15);
   }
+  // (heard from the first frame: a mission passed before any letter was due was missed, and its letter came minutes late)
+  hear() {
+    const g = this.g; if (!g || !g.bus || this.busOn === g.bus) return;
+    this.busOn = g.bus; g.bus.on('MissionEnded', (e) => { if (e && e.passed) this.beat = true; });
+  }
   check(force = false) {
     const g = this.g; if (!g) return null;
-    // (heard from the start: a mission passed before any letter was due was missed, and its letter came minutes late)
-    if (g.bus && this.busOn !== g.bus) { this.busOn = g.bus; g.bus.on('MissionEnded', (e) => { if (e && e.passed) this.beat = true; }); }
+    this.hear();
     // a letter about an errand already done (the bows carried) is no longer "new": it waits read, with no badge
     if (this.st.got.some((r) => !r.read)) { const s = this.storyNow(); for (const r of this.st.got) { if (r.read) continue; const L = LETTERS.find((x) => x.id === r.id); let d = false; try { d = !!(L && L.done && L.done(s)); } catch { d = false; } if (d) r.read = true; } }
     const list = this.due(); if (!list.length) return null;
@@ -355,7 +359,7 @@ export class Patra {
     if (this.tab === 'contacts' && this.reply) body += `<div class="pt-reply" data-pt="reply"><small>${esc(this.w('friend_says', { friend: this.w('n_' + this.reply.who) }))}</small>${esc(this.reply.text)}</div>`;
     if (this.tab === 'tasks' && !this.tasks().way) body += `<p class="pt-note">${esc(this.w('t_way_none'))}</p>`;
     this.panel.innerHTML = `<div class="pt-head">${LEAF_SVG}<b>${esc(this.w('patra'))}</b><div class="pt-tabs">${tabs}</div><button type="button" class="pt-x" data-pt="close" aria-label="${esc(this.w('close'))}">×</button></div>` +
-      `<div class="pt-body">${body}</div><div class="pt-help">${esc(this.w(touch ? 'help_touch' : pad ? 'help_pad' : 'help_kb'))}</div>`;
+      `<div class="pt-body">${body}</div><div class="pt-help">${esc(this.w(touch ? (this.tab === 'msgs' && !this.reading ? 'help_touch' : 'help_touch2') : pad ? 'help_pad' : 'help_kb'))}</div>`;
     const host = this.panel.querySelector('.pt-rows');
     // the Tasks rows go under their headings
     let sec = null;
@@ -420,6 +424,7 @@ export class Patra {
     // a pause menu, a cutscene or a choice takes the screen: the panel closes
     if (this.open && ((ui && ui.mode !== 'play') || (g && g.inputLocked && g.inputLocked()))) this.show(false);
     const on = !h.wheelOpen; if (this.btnOn !== on) { this.btnOn = on; this.btn.classList.toggle('on', on); }
+    this.hear();
     this.acc += dt; if (this.acc < 1) return; this.acc = 0;
     if (!g || g.coldOpen) return;                 // no letters at the camp gate of the cold open
     this.check();

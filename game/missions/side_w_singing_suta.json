@@ -361,6 +361,7 @@
       "id": "the_road",
       "checkpoint": true,
       "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.side_w_singing_suta.lute", "en": "Drive gently. Too many knocks and the lute breaks.", "hi": "धीरे हाँको। बहुत टक्करें लगीं तो वीणा टूट जाएगी।" } },
         {
           "do": "spawn_prop",
           "id": "obj_bhanu_chariot",
@@ -450,7 +451,7 @@
           "when": {
             "type": "counter_at_least",
             "counter": "lute_hits",
-            "value": 4
+            "value": 8
           },
           "reason": {
             "key": "m.side_w_singing_suta.f.lute_broken",
@@ -1160,6 +1161,7 @@
     }
   ],
   "fail_tips": {
+    "lute_broken": { "key": "m.side_w_singing_suta.tip.lute_broken", "en": "Slow down at bends. Keep off walls and trees.", "hi": "मोड़ पर धीमे चलो। दीवारों और पेड़ों से बचो।" },
     "lute_gone": {
       "key": "m.side_w_singing_suta.tip.lute_gone",
       "en": "He cuts through the stalls. Follow close.",

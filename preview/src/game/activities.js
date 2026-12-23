@@ -20,8 +20,10 @@ import { NAMES, ORGS } from './text.js';
 import { JW } from './activities_words.js';
 import { loadHorse, makeHorse, animateHorse } from './player/mount.js';
 import { MOVES, applyPose, skipped } from './player/body.js';
+import { saddleOf, sitOn, wearRiding, swayRiding } from './player/riding.js';
 import { inTopBand } from '../ui/labelzone.js';
 import { ActivityTwists } from './activities_twists.js';
+import { burns } from '../render/burning.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -146,7 +148,9 @@ export class Activities {
       if (off) base = g.free(base.add(V(off[0], 0, -off[1])), 25, 3);
     }
     const km0 = g.f0ToKm(base);
-    if (!g.world.tileAt(km0.x, km0.y)) return km0;                    // (the tile is not there yet: the plain spot for now)
+    // the tile is on its way: the plain spot for now.  A place on no built tile (the arena road in a small build) never
+    // gets one: cleared of the missions' places as it is
+    if (!g.world.tileAt(km0.x, km0.y) && g.sys.builtTile(km0)) return km0;
     const km = kind === 'bounty' ? km0 : g.f0ToKm(this.clearOf(kind, g.onGround(base)));
     (this.spotCache = this.spotCache || {})[kind] = km;                // kept once its tile is there
     return km;
@@ -160,7 +164,7 @@ export class Activities {
     const near = []; const km0 = g.f0ToKm(at);
     for (const m of cam.data.missions || []) {
       if (!m.place || m.kind === 'random_event' || m.ask === false) continue;
-      const raw = g.rawLocation(m.place, 0); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
+      const raw = g.rawLocation(m.place, 0) ?? g.sys.rawPlace(m.place); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
       near.push(g.kmToF0(raw));
     }
     const ok = (p) => near.every((q) => flat(p).distanceTo(flat(q)) >= CLEAR_M);
@@ -170,7 +174,7 @@ export class Activities {
     if (kind === 'race') { const P = g.locF0('loc_arena_road_post'); if (P) { const back = flat(at).sub(flat(P)).normalize(); dirs = [back, ...dirs]; } }
     for (const dist of [CLEAR_M + 2, CLEAR_M + 6, CLEAR_M + 10]) for (const d of dirs) {
       const q = at.clone().addScaledVector(d, dist);
-      const p = kind === 'archery' ? q : g.free(q, 4, 2);
+      const p = kind === 'archery' || !g.world.tileAt(km0.x, km0.y) ? q : g.free(q, 4, 2);
       if (ok(p) && flat(p).distanceTo(flat(q)) < 4.5) return g.onGround(p);
     }
     return at;
@@ -531,12 +535,12 @@ export class Activities {
     if (x) {
       x.yaw += Math.atan2(Math.sin(yaw - x.yaw), Math.cos(yaw - x.yaw)) * Math.min(1, dt * 4);
       x.H.o.position.copy(p); x.H.o.rotation.y = x.yaw; animateHorse(x.H, speed, dt);
-      // the rider in the saddle (the hero's own seat, mount.js seat())
-      const rig = n.rig; const hh = rig ? rig.height : 1.75;
-      n.pos.copy(p).add(V(0, x.H.height * 0.6 - hh * 0.53, 0)).addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.12);
+      // the rider in the saddle (player/riding.js)
+      const rig = n.rig, sd = rig && saddleOf(x.H.o);
+      if (sd) g.root.worldToLocal(sitOn(n.pos, sd, rig, speed)); else n.pos.copy(p).add(V(0, 0.4, 0));
       n.yaw = x.yaw; n.faceTarget = n.pos.clone().add(V(Math.sin(x.yaw) * 10, 0, Math.cos(x.yaw) * 10));
       n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw;
-      if (rig && !skipped(rig)) applyPose(rig, n.obj, MOVES.ride);
+      if (rig && !skipped(rig)) { wearRiding(rig, sd, MOVES.ride.legs); applyPose(rig, n.obj, MOVES.ride); swayRiding(rig, speed, performance.now() / 1000); }
     } else { n.pos.copy(p); n.obj.position.copy(p); }
   }
   clearHorse() { if (this.horse) { this.g.root.remove(this.horse.H.o); this.horse = null; } }
@@ -552,7 +556,7 @@ export class Activities {
     fire.position.set(0.5, 0.08, 0.5);
     // the embers and a low flame in the ring, and two logs to sit on
     const flame = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 6), new THREE.MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff5a10, emissiveIntensity: 1.6, roughness: 1 }));
-    flame.position.set(0.5, 0.32, 0.5);
+    flame.position.set(0.5, 0.32, 0.5); burns(flame, 'fire');
     const logs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 6).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 }));
     logs.position.set(0.5, 0.16, 2.0);
     grp.add(tent, fire, flame, logs); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;

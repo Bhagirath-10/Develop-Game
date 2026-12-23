@@ -17,10 +17,12 @@ import { audio } from '../../audio/audio.js';
 import { Input, HOLD_S } from './input.js';
 import { Moves, WATER_Y } from './moves.js';
 import { Melee } from './melee.js';
+import { Tactics } from './tactics.js';
 import { FairFight } from './fair_fight.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
+import { wearRiding, swayRiding, astride } from './riding.js';
 import { Rides } from './rides.js';
 import { attachElephants } from './elephant.js';
 import { Satchel, Carry } from './satchel.js';
@@ -51,7 +53,7 @@ export class HeroControl {
     this.floorAt = (p, y) => { const f = c.floorAt(p, y); if (f !== null) return f; const g = this.game; return g && g.standInGround ? g.standInGround(p) : null; };
     this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
     this.input = new Input();
-    this.moves = new Moves(this); this.melee = new Melee(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
+    this.moves = new Moves(this); this.melee = new Melee(this); this.tactics = new Tactics(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
     this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.social = new Social(this);
     this.rides = new Rides(this);        // other people's horses and carts (rides.js)
     this.acts = new Acts(this); this.view = new View(this);      // sit, pray, drink, gestures, shove, takedown; first person
@@ -100,7 +102,7 @@ export class HeroControl {
   hurt(n) {
     if (this.game) this.origHurt(n); else this.localHp = Math.max(0, this.localHp - n);
     this.ui.flash();
-    if (this.hp() <= 0) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }
+    if (this.hp() <= 0 && !this.game) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }      // (with the game: tactics.js getUp)
   }
   sound(kind, pos) {
     const p = pos || this.state.pos.clone().add(V(0, 1.2, 0));
@@ -127,13 +129,19 @@ export class HeroControl {
     // who stands within 3 m (the armoury master walking with him in ch01, a market keeper, an owner);
     // what the mission wants (a start, a dropped thing, a talk it waits for) still comes first
     g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract));
+    g.bus.on('MissionFailed', () => this.acts.letGo('mission failed')); g.bus.on('PlayerDied', () => this.acts.letGo('fell'));
     this.origHurt = g.sys.hurtHero.bind(g.sys);
     g.sys.hurtHero = (amount) => {
-      // the foe that struck: the nearest one fighting within 2.5 m
-      let att = null, bd = 2.6;
-      for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.obj) { const d = g.sceneOf(x.pos).distanceTo(this.state.pos); if (d < bd) { bd = d; att = this.actorFor('mission', x); } }
-      const dmg = this.melee.incoming(amount, att);
+      // the foe that struck: the one tactics.js names (with the kind of blow), else the nearest one fighting within 2.5 m
+      let att = g.sys.hitBy && g.sys.hitBy.obj ? this.actorFor('mission', g.sys.hitBy) : null, bd = 2.6;
+      if (!att) for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.obj) { const d = g.sceneOf(x.pos).distanceTo(this.state.pos); if (d < bd) { bd = d; att = this.actorFor('mission', x); } }
+      const dmg = this.melee.incoming(amount, att, g.sys.hitKind || 'light');
+      if (dmg > 0) this.acts.letGo('struck');          // a blow makes him let go of a man he holds (doc 21 C8)
+      // beaten down outside a story mission (a brawl in the street, a robbery): he is knocked down and gets up with a
+      // little prana, as a blow to 0 does through hurt(); the foes stand back meanwhile (tactics.js); in a mission the
+      // mission's own fail (PlayerDied) decides
       if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
+      // (beaten to 0 outside a story mission: he gets up again, tactics.js getUp)
     };
     this.fair = new FairFight(this);         // fights without killing: softer, and one who goes down gets up (fair_fight.js)
     // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
@@ -226,8 +234,10 @@ export class HeroControl {
     if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.8 ? 'talk' : 'pick_up';
     if (thing) return 'pick_up';
     if (person) return 'talk';
-    if (g && g.travelNow()) return 'mission';          // far from the next story mission: Travel (game.js interact), before the gestures
-    return this.acts.contextLast();          // sit, pray, drink (a seat, a shrine, a well, the river); touch: the gestures
+    // sit, pray, drink (a seat, a shrine, a well, the river) at his hand; far from the next story mission: Travel (game.js
+    // interact); touch: the gestures.  The spot comes before Travel, which is offered everywhere: he could never drink.
+    const spot = this.acts.contextLast();
+    return g && (!spot || spot === 'gesture') && g.travelNow() ? 'mission' : spot;
   }
   // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him
   faceScore(p) {
@@ -284,11 +294,8 @@ export class HeroControl {
     if (this.patra.open) { f = 0; r = 0; }
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
-    // a mission fight with bare fists (4 a blow; a robber stands 100, and a player on a phone died tapping Strike):
-    // once, how to draw the sword (hud.hintOnce keeps it to one time for the player); not where nobody is to be killed
-    if (g && !this.drawHinted && !locked && !this.weapons.drawn && g.sys && g.sys.activeDefeat().length && this.melee.foes().length && !this.fair.on()) {
-      this.drawHinted = true; g.hud.showHint(this.w(this.input.device === 'touch' ? 'draw_hint_touch' : this.input.device === 'pad' ? 'draw_hint_pad' : 'draw_hint_kb'), 5, 'hint.draw_sword');
-    }
+    // (a mission fight with bare fists: a robber stood 100 to 4 a blow, and a player on a phone died tapping Strike; the
+    // main weapon now comes out by itself when a fight starts, on every device: tactics.js autoDraw; no "draw" hint)
     this.ctxNow = ctx;
     this.padNav.step(inp, this.lang(), !!this.c.ui && this.c.ui.mode === 'play');      // a card or choices up: the pad's d-pad, A and B are theirs
     this.padNav.talkLine(inp, g, locked);
@@ -316,6 +323,7 @@ export class HeroControl {
       if (up) this.closeWheel(this.wheelPick);
     }
     this.timeScale = this.wheelOpen ? 0.2 : this.bow.focus ? 0.3 : this.patra.leaf.timeScale();      // a letter read on a phone: half speed
+    this.timeScale *= this.tactics.slow();         // a hit-stop (tactics.js)
 
     // ---- the body moves
     this.mount.update(dt);
@@ -461,7 +469,7 @@ export class HeroControl {
   // the procedural layer over the clip (body.js)
   poseHero(dt, seat) {
     const rig = this.hero.rig, obj = this.hero.obj, ps = [];
-    if (seat) ps.push(MOVES[seat.pose]);
+    if (seat) ps.push(seat.astride < 1 ? astride(seat.astride) : MOVES[seat.pose]);
     if (this.moves.swim && !seat) { const k = (Math.sin(performance.now() / 420) + 1) / 2; ps.push(addPoses(scalePose(MOVES.swimA, k), scalePose(MOVES.swimB, 1 - k))); }
     if (this.moves.air) ps.push(MOVES.tuck);
     if (this.moves.action) ps.push(this.moves.action.kind === 'vault' ? MOVES.vault : MOVES.climb);
@@ -476,7 +484,9 @@ export class HeroControl {
     if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }
     const lp = this.patra.leaf.pose(dt); if (lp) ps.push(lp);          // the palm leaf in his hands (src/ui/patra_leaf.js)
     if (this.debugPose) { ps.length = 0; ps.push(this.debugPose); }
+    wearRiding(rig, seat && seat.saddle, seat && MOVES[seat.pose].legs);          // his long clothes over the saddle, or as they were
     if (ps.length) applyPose(rig, obj, addPoses(...ps), { blade: this.weapons.handMesh() });
+    if (seat && seat.saddle) swayRiding(rig, this.state.speed, performance.now() / 1000);
     this.weapons.orientShield(obj, this.melee.blocking);
   }
 
@@ -493,6 +503,7 @@ export class HeroControl {
     if (g && g.guide) g.guide.update(dt);           // the wind, the birds, the smoke, the clues (guide.js)
     if (g && g.sabha) g.sabha.update(dt);           // playing together: the others, the server's word (net/sabha_play.js)
     this.acts.update(dt);
+    this.tactics.safe('frame', () => { this.tactics.frame(dt); this.tactics.pose(); });       // the fight's signs, auto-draw, the foes' bodies (tactics.js)
     this.melee.posePeople(); this.social.poseDt = real; this.social.pose(); this.acts.posePeople();
     if (this.fair) this.fair.update(dt);
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
@@ -542,10 +553,11 @@ export class HeroControl {
         for (let dx = -r; dx <= r; dx += 0.004) for (let dy = -r; dy <= r; dy += 0.004) { const hh = h.c.heightAtKm(x0 + dx, y0 + dy); if (hh !== null && hh < WATER_Y - 1.6) { const d = Math.hypot(dx, dy); if (!best || d < best.d) best = { x_km: x0 + dx, y_km: y0 + dy, d, h: hh }; } }
         return best;
       },
-      spawnFoe: (dist = 4) => {
+      // (a soldier of tactics.js: 90 prana, five cuts of the sword; a light, a heavy and a kick leave him standing)
+      spawnFoe: (dist = 4, model = 'soldier') => {
         const g = h.game; if (!g) return null;
         const at = h.state.pos.clone().addScaledVector(V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)), dist);
-        const id = g.spawnNpc({ npcId: null, model: 'bandit', localId: 'test_bandit', entityId: 'test_bandit_' + (g.nextId), location: null });
+        const id = g.spawnNpc({ npcId: null, model, localId: 'test_bandit', entityId: 'test_bandit_' + (g.nextId), location: null });
         const n = g.npcs.get(id); n.pos.copy(at.sub(g.root.position)); n.obj.position.copy(n.pos); n.task = 'fight_player'; n.hp = 100;
         return id;
       },
@@ -584,6 +596,7 @@ export class HeroControl {
         if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
       },
       rides: h.rides.testApi(), elephant: h.elephants.testApi(),
+      tactics: () => h.tactics.info(),
       talk: h.social.testApi(), fair: () => (h.fair ? h.fair.state() : null),
       _h: h,
     };

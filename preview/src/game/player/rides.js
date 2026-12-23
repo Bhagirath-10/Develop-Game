@@ -15,6 +15,7 @@ import { inPicture } from '../comings.js';
 import { gltfLoader } from '../../gltf.js';
 import { loadHorse, makeHorse, animateHorse, makeChariot, CHARIOT, HORSE_SPEED } from './mount.js';
 import { MOVES, applyPose, skipped } from './body.js';
+import { saddleOf, sitOn, wearRiding, swayRiding } from './riding.js';
 import { groundKind } from '../../render/groundlife.js';
 import { RQ } from '../../render/quality.js';
 import './rides_words.js';
@@ -293,6 +294,7 @@ export class Rides {
     const o = R.owner; if (!o || !g) return;
     if (o.gone) { R.owner = null; return; }
     if (o.loaded && !R.dressed) { R.dressed = true; this.cloth(o, R.cloth); }
+    if (o.rig && (R.os !== 'ride' || o.down || o.dead)) wearRiding(o.rig, null);
     if (o.down || o.dead) return;
     // the owner, by what he is doing
     const op = g.sceneOf(o.pos);
@@ -301,9 +303,10 @@ export class Rides {
         // in the saddle, or standing in the cart behind the oxen
         const fwd = _a.set(Math.sin(x.yaw), 0, Math.cos(x.yaw));
         const rh = o.height || 1.75;
-        const p = R.os === 'ride' ? x.pos.clone().add(V(0, x.H.height * 0.6 - rh * 0.53, 0)).addScaledVector(fwd, -0.12) : x.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(fwd, 0.05);
+        const sd = R.os === 'ride' && o.rig ? saddleOf(x.H.o) : null;
+        const p = R.os === 'ride' ? (sd ? sitOn(V(), sd, o.rig, x.speed) : x.pos.clone().add(V(0, x.H.height * 0.6 - rh * 0.53, 0))) : x.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(fwd, 0.05);
         o.pos.copy(p).sub(g.root.position); o.obj.position.copy(o.pos); o.yaw = x.yaw; o.obj.rotation.y = x.yaw;
-        if (o.rig && !skipped(o.rig)) applyPose(o.rig, o.obj, MOVES[R.os === 'ride' ? 'ride' : 'drive']);
+        if (o.rig && !skipped(o.rig)) { wearRiding(o.rig, sd, MOVES.ride.legs); applyPose(o.rig, o.obj, MOVES[R.os === 'ride' ? 'ride' : 'drive']); if (sd) swayRiding(o.rig, x.speed, this.t); }
         break;
       }
       case 'shoved': {

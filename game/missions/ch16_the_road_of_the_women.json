@@ -451,6 +451,8 @@
           "location": "loc_road_hastina_kurukshetra_mid",
           "radius_m": 30,
           "params": {
+            "left_m": 40,
+            "left_counter": "women_left",
             "seconds": 40
           }
         },
@@ -1237,19 +1239,10 @@
       "id": "all_home",
       "text": {
         "key": "m.ch16_the_road_of_the_women.medal.all_home",
-        "en": "Every woman of the camp reaches the palace.",
-        "hi": "शिविर की हर स्त्री महल तक पहुँचे।"
+        "en": "Stay by the women's carts through the whole raid.",
+        "hi": "पूरे हमले में स्त्रियों की गाड़ियों के पास रहो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "women_lost",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "women_left", "value": 1}]}
     }
   ],
   "rewards": {

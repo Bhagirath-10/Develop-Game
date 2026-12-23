@@ -140,12 +140,13 @@
           "location": "loc_field_middle",
           "radius_m": 40,
           "params": {
+            "left_m": 90,
+            "left_counter": "karna_lost",
             "keep_distance_m": [
               20,
               80
             ],
             "by_chariot": true,
-            "torches_lit_counter": "torches_out",
             "cut_to_m": 160
           }
         },
@@ -681,19 +682,10 @@
       "id": "lit",
       "text": {
         "key": "m.ch15_the_night_of_torches.medal.lit",
-        "en": "Never let a torch go out in the night battle.",
-        "hi": "रात्रि-युद्ध में एक भी मशाल बुझने मत दो।"
+        "en": "Never fall behind Karna in the dark.",
+        "hi": "अँधेरे में कर्ण से कभी पीछे न छूटो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "torches_out",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "karna_lost", "value": 1}]}
     },
     {
       "id": "pulled",

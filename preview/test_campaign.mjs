@@ -164,8 +164,10 @@ async function seen(P, test, gameS = 20) {
     return { simT: g.simT, feed: [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent), last: g.hud.lastConsequence || '', teaser: g.hud.lastTeaser || null,
       waiting: q.map((x) => (x.k === 'teaser' ? 'teaser:' + ((x.info && x.info.title) || '') : String(x.html || '').replace(/<[^>]+>/g, ''))), one: g.oneText ? g.oneText.state() : null }; });
   let s = await look(); const t0 = s.simT, end = Date.now() + 300000 * (process.env.CI ? 3 : 1);
-  while (!test(s) && s.simT - t0 < gameS && Date.now() < end) { await P.E(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await new Promise((r) => setTimeout(r, 150)); s = await look(); }
-  return { ok: !!test(s), waited_s: Math.round((s.simT - t0) * 10) / 10, feed: s.feed, last: s.last, teaser: s.teaser, waiting: s.waiting, one: s.one };
+  // (the texts stand for real seconds; after the autopilot the game's clock runs faster than they do: both must have passed)
+  const w0 = Date.now(), wall = () => (Date.now() - w0) / 1000;
+  while (!test(s) && (s.simT - t0 < gameS || wall() < gameS) && Date.now() < end) { await P.E(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await new Promise((r) => setTimeout(r, 150)); s = await look(); }
+  return { ok: !!test(s), waited_s: Math.round((s.simT - t0) * 10) / 10, wall_s: Math.round(wall() * 10) / 10, feed: s.feed, last: s.last, teaser: s.teaser, waiting: s.waiting, one: s.one };
 }
 async function teaserAndMap(P, name) {
   const { E, page } = P;
@@ -183,8 +185,9 @@ async function teaserAndMap(P, name) {
   check(`${name}: the "Next" line points at it`, /Next/.test(st.next_line || ''), st.next_line);
   const side = st.blips.filter((b) => b.kind === 'side');
   check(`${name}: side work shows as blue blips of its own`, side.length >= 1, st.blips);
-  await E(() => { const t = document.querySelector('.g-teaser'); if (t) t.classList.add('on'); });
+  const forced = await E(() => { const t = document.querySelector('.g-teaser'); if (!t || t.classList.contains('on')) return false; t.classList.add('on'); return true; });
   await P.shot('05_teaser', 'a mission passed: the teaser of the next story mission, the gold A and the "Next" line');
+  if (forced) await E(() => document.querySelector('.g-teaser').classList.remove('on'));      // (shown for the picture only: a standing card holds all other texts back)
   await page.keyboard.press('KeyM');
   await page.waitForFunction(() => window.__preview.ui.screen() === 'map');
   await sleep(800); await P.page.click('[data-ui="legend_giver"]').catch(() => {}); await sleep(600);

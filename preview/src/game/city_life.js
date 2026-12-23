@@ -733,7 +733,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     const hp = this.state.pos;
     for (const n of this.live) {
       n.breath += dt; const s = n.tl, rig = n.rig, D = R.ROLES[n.role], fear = FEAR.has(s.mode);
-      if (!crowd.on) { const d = flat(n.obj.position, _w.copy(this.camera.position)); rig.root.visible = inPicture(this.camera, n.obj.position, d < 30 ? 4.5 : 1.6, 400); if (!rig.root.visible && (this.look1 + n.i) % 6) { continue; } }
+      if (!crowd.on) { const d = flat(n.obj.position, _w.copy(this.camera.position)); rig.root.visible = inPicture(this.camera, n.obj.position, d < 30 ? 4.5 : 1.6, 400) && !rig.lens; if (!rig.root.visible && (this.look1 + n.i) % 6) { continue; } }
       if (n.sitting && s.mode === 'post' && rig.anim && rig.anim.override !== 'sit_cross') setClip(rig, 'sit_cross');
       poseBody(rig, 0, n.amount, n.breath);
       // on his seat, on his heels

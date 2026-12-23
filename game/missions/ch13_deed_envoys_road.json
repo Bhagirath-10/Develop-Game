@@ -403,6 +403,7 @@
           },
           "target": "obj_ferry_ropes",
           "params": {
+            "left_m": 25,
             "seconds": 90,
             "cut_counter": "ropes_cut"
           }
@@ -660,7 +661,7 @@
           "show_blip": false,
           "params": {
             "conversation": "c_switch_bhanu",
-            "switch_to": "npc_p_bhanu"
+            "switch_to": "p_bhanu"
           }
         },
         {
@@ -1476,16 +1477,7 @@
         "en": "Let Kanaka's men cut no rope at the ferry.",
         "hi": "घाट पर कनक के लोगों को एक भी रस्सी मत काटने दो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "ropes_cut",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "ropes"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "ropes_cut", "value": 1}]}]}
     },
     {
       "id": "true_line",
@@ -1494,16 +1486,7 @@
         "en": "Keep the chariots on the ford line all the way across.",
         "hi": "पूरे रास्ते रथों को घाट की रेखा पर रखो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "off_line",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "lead_ford"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "off_line", "value": 1}]}]}
     }
   ],
   "rewards": {

@@ -124,8 +124,9 @@ export class Autopilot {
       const conv = d.cur && d.cur.conv;
       if (!conv || conv.kind === 'cutscene') { this.why = 'watching ' + d.current; return; }
       // talk that waits for the player to come near its speaker: walk up to him
-      const sp = d.paused && this.speaker(); const n = sp && g.npcByMission(sp);
-      if (n) { this.travel(n.pos, SPEED.run, dt, 2.5, 'to ' + sp); return; }
+      const busy = r.tracker.active.some((x) => x.state === 'active' && (x.def.type === 'race' || (this.opts.honest && x.def.type === 'follow')));      // nobody turns back in a race, or from the one he follows, to hear a line
+      const sp = d.paused && !busy && this.speaker(); const n = sp && g.npcByMission(sp);
+      if (n) { this.travel(n.pos, this.opts.honest && n.task === 'flee' ? SPRINT : SPEED.run, dt, 2.5, 'to ' + sp); return; }
     }
     const sys = g.sys;
     if (sys.mg) { this.playMinigame(); return; }
@@ -252,8 +253,13 @@ export class Autopilot {
     const g = this.g; const q = p.clone(); g.onGround(q);
     if (this.opts.honest) { const d = flat(q).distanceTo(flat(g.heroF0())); if (d > 0.35) return this.travel(q, SPEED.run, this.opts.step, 0.3, 'on foot'); }
     else if (!this.feet.jump(q, this.why || '')) { this.travel(q, SPEED.run, this.opts.step, 0.3, 'no way to jump; on foot'); return false; }
-    this.teleports++;
+    this.teleports++; this.withMount();
     return true;
+  }
+  // the horse or the chariot under him is where he is: each frame the page puts him where it stands (player/mount.js)
+  withMount() {
+    const s = this.g.state, m = this.g.c.heroControls && this.g.c.heroControls.mount; const x = m && (m.riding ? m.horse : m.driving ? m.chariot : null);
+    if (x) { x.pos.copy(s.pos); x.yaw = s.yaw; }
   }
   // go next to a place / person (within r metres); far: in one jump
   near(id, r, why) {
@@ -592,6 +598,7 @@ export class Autopilot {
   do_survive(o, dt) { this.guard(o, dt); }
   fight(foe) {
     const g = this.g; const h = g.heroF0();
+    if (this.opts.honest && foe.task === 'flee' && flat(foe.pos).distanceTo(flat(h)) > 4) { this.travel(foe.pos, SPRINT, this.opts.step, 1.5, 'after ' + (foe.npcId || foe.id)); return; }      // a player sprints after him
     if (flat(foe.pos).distanceTo(flat(h)) > 2.0) { const dir = flat(h).sub(flat(foe.pos)); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); this.jump(foe.pos.clone().addScaledVector(dir.normalize(), 1.3)); }
     this.face(foe.pos);
     // to kill only when the objective needs him dead (its done_when asks npc_dead / entity_destroyed), else he goes down
