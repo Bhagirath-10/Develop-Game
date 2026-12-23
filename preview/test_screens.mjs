@@ -18,6 +18,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('SCREENS_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -47,7 +48,10 @@ async function run(name, opts) {
   page.setDefaultTimeout(180000);
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') R.console.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => R.errors.push(String(e)));
-  page.on('response', (r) => { if (r.status() >= 400) R.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+  // the two papers of the Credits page come only with the store app (release.yml puts them beside the page); this page has
+  // none, and then shows no buttons for them (ui/papers.js).  Every other missing file is an error.
+  const storeOnly = (u) => ['/privacy.html', '/licences.txt'].includes(new URL(u).pathname);
+  page.on('response', (r) => { if (r.status() >= 400 && !(r.status() === 404 && storeOnly(r.url()))) R.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
   // nothing may come from the internet (fonts included): the phone app serves the page from the APK and is offline
   const outside = [];
   const fontsLoaded = [];   // from the request log: the browser's own resource list stops at 250 entries (the page loads 400+)
