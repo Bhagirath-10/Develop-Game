@@ -320,7 +320,7 @@
           "target": "npc_s_old_chamberlain",
           "minigame": "recite_message",
           "params": {
-            "message_text": "drupada|sends|greeting|the|ganga|fords|at|kampilya|are|closed|by|flood|until|the|new|moon",
+            "message_text": "drupada_sends_greeting|the_ganga_fords|at_kampilya|are_closed_by_flood|until_the_new_moon",
             "mistakes_counter": "mistakes",
             "show_words_s": 0
           }

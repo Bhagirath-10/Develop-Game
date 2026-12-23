@@ -438,7 +438,7 @@
         {
           "do": "set_flag",
           "flag": "ch05.report_words",
-          "value": "the|brahmin|is|arjuna|the|five|live|their|mother|said|share|it|among|you|all|drupada|has|taken|them"
+          "value": "the_brahmin_is_arjuna|the_five_live|their_mother_said|share_it_among_you_all|drupada|has_taken_them_in"
         }
       ],
       "objectives": [

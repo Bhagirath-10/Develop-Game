@@ -94,6 +94,10 @@
           "hour": 21
         },
         {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
           "do": "give_item",
           "item": "item_oil_flask"
         },

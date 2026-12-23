@@ -751,8 +751,8 @@ class Ui {
     this.noAutosave = false;
     await this.fadeOut();
     this.session.reset(); this.memory = []; this.playTime = 0; this.setWaypoint(null);
-    // the cold open: the last night of the war, at a gate, under the moon (story.js ColdOpen)
-    this.c.setTimeName('night');
+    // the cold open: the last night of the war, at a gate, on a night without a moon (story.js ColdOpen; ch17_deed_night_raid)
+    this.c.setTimeName('night'); this.c.setMoon(false);
     const staged = this.cold.stage();
     this.introTold = false; this.introToken = {}; const token = this.introToken; this.introIndex = null;
     this.stack = []; this.setMode('intro');
