@@ -4,6 +4,7 @@
 // little ahead of whoever comes first), and no car drives into the hero's or another rival's: it goes round, and where
 // the road is too narrow for two it keeps behind.
 import * as THREE from 'three';
+import { solidAt } from './player/mountcollide.js';
 
 // metres behind and ahead of the origin (a car's is its axle: solid_bodies.js SHAPE), half the width, and the air between
 const CAR = { b: 1.55, f: 4.05, w: 0.8 }, MAN = { b: 0.35, f: 0.35, w: 0.35 }, GAP = 0.4;
@@ -24,8 +25,11 @@ export class Lanes {
     else { const [ax, az] = this.dir(c - TURN - 1, c - 0.1), [bx, bz] = this.dir(c + 0.1, c + TURN + 1); let t = Math.atan2(bx * az - bz * ax, ax * bx + az * bz); if (t > 2.6) t -= 2 * Math.PI; const k = t * (m - c + TURN) / (2 * TURN), s = Math.sin(k), o = Math.cos(k); x = ax * o + az * s; z = az * o - ax * s; }
     const e = m < 0 ? m : Math.max(0, m - this.len), p = e ? { x: p0.x + x * e, z: p0.z + z * e } : p0; return { p, x, z, sx: z, sz: -x };
   }
-  // metres from p to the first wall that way, at most WIDE
+  // metres from p to the first wall, trunk, cart or well that way, at most WIDE
   free(p, x, z) {
+    const w = this.g.world, o = this.g.sceneOf(p); let far = this.wallAt(p, x, z); if (w && w.toWorldKm) for (let d = 0.5; d < far; d += 0.5) if (solidAt(w, _p.set(o.x + x * d, o.y, o.z + z * d), 0.25)) { far = Math.max(0, d - 0.5); break; } return far;
+  }
+  wallAt(p, x, z) {
     const W = this.g.c.wallAhead; if (!W) return WIDE; const o = this.g.sceneOf(_p.copy(p)), hit = (d) => { this.looks++; return !!W(o, _s.set(x, 0, z), d); }; if (!hit(WIDE)) return WIDE;
     let lo = 0, hi = WIDE; for (let i = 0; i < 5; i++) { const mid = (lo + hi) / 2; if (hit(mid)) hi = mid; else lo = mid; } return lo;
   }

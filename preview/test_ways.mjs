@@ -24,7 +24,7 @@ const BUILT = [[8, 9], [8, 10], [9, 9], [9, 10]], isBuilt = (x, y) => BUILT.some
 const spec = makeSpec(json('regions.json'), json('locations.json')), fn = new LandFn(spec), O = { x: 8, y: 9 };
 const world = { origin: O, tiles: new Map(), tileAt: () => null, m: { tiles: BUILT.map(([x, y]) => ({ x, y })) }, toWorldKm: (p) => ({ x: O.x + p.x / 1000, y: O.y - p.z / 1000 }), heightAt: (p) => fn.height(O.x + p.x / 1000, O.y - p.z / 1000) };
 const group = new THREE.Group(), towns = new LandTowns({ world, group, fn, spec, phone: true }), roads = new LandRoads({ world, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
-world.land = { towns, roads, spec, fn }; roads.buildGraph();          // (the page makes the road graph 4 s after its start)
+world.land = { towns, roads, spec, fn, treeAt: () => null }; roads.buildGraph();          // (the page makes the road graph 4 s after its start)
 const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 500);
 function game() {
   const g = Object.create(Game.prototype); Object.assign(g, { world, origin0: { ...O }, root: { position: new THREE.Vector3() }, npcs: new Map(), props: new Map(), trail: [], hub: { log() {} }, bus: { emit(k, e) { if (k === 'NpcArrived') g.arrived.add(e.entityId); }, on() {} }, arrived: new Set(), hud: { lang: 'en', toast() {} },
