@@ -275,6 +275,13 @@ export class Acts {
     else if (g === 'g_taunt') { if (a && !h.melee.isFoe(a)) { h.social.reply(a, 'r_taunt'); h.social.react(a, 'step_back'); } this.emit('Commotion', { pos: s.pos.clone(), radius: 8, kind: 'taunt' }); }
     return true;
   }
+  // a hold let go before its end (doc 21 C8): the hero struck, fallen, or the mission failed; both are free at once
+  letGo(why) {
+    const b = this.busy; if (!b || b.kind !== 'takedown') return false;
+    this.busy = null; this.h.moves.mode = 'stand';
+    const r = b.a && b.a.ref; if (r) { r.heldDown = false; if (b.a.kind === 'walker') r.busy = false; else r.hitT = 1.2; }
+    this.log.push('let go ' + why); return true;
+  }
   stop() {
     const b = this.busy; if (!b) return;
     const s = this.state;

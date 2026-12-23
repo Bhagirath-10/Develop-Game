@@ -1,0 +1,38 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-side_job_water_after_sunse",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_water_after_sunset/side_job_wheels_before_dawn/side_w_first_furrow/side_job_virata_night_watch"
+   }
+  },
+  {
+   "name": "side_late-side_job_patti_drill-side_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_patti_drill/side_job_gate_steward/side_w_dead_mans_bundle/side_w_two_bowls"
+   }
+  },
+  {
+   "name": "side_late-side_w_mare_that_stays-sid",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_w_mare_that_stays/side_act_wrestling_by_the_river/side_w_fire_from_the_hearth/side_w_last_deer"
+   }
+  },
+  {
+   "name": "side_late-side_act_raivataka_road_ra",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_raivataka_road_race/side_w_the_old_envoy/side_re_eyes_of_the_road/side_re_supper_for_the_wrong_side/side_re_deer_on_the_field"
+   }
+  },
+  {
+   "name": "sayback",
+   "file": "test_sayback.mjs",
+   "env": {}
+  }
+ ]
+}
