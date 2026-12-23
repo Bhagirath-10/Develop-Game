@@ -168,7 +168,8 @@ function solids(parts, J, sd, seat) {
   }
   const { tube } = sd.S, k = seat.k;
   list.push((x, y, z, m) => { x = (x - seat.x) * k; y = (y - seat.y) * k + 0.3; z = (z - seat.z) * k + 0.75; if (z < 0 || z > 1.5) return false; const r = Math.hypot(x, y); if (r > tube.max + 0.05 + m) return false; if (r < tube.min) return true; const a = Math.atan2(x, y); return r < tube.at(z, a) + gap.beast * Math.min(1.5, 0.5 + 0.9 * Math.abs(a)) + (0.012 + 0.015 * smooth((Math.abs(a) - 0.5) / 0.5)) * smooth((Math.abs(z - 0.75) - 0.15) / 0.25) + m; });
-  return (x, y, z, m = 0) => { for (const f of list) if (f(x, y, z, m)) return true; return false; };
+  const all = (x, y, z, m = 0) => { for (const f of list) if (f(x, y, z, m)) return true; return false; };
+  all.axis = { x: seat.x, y: seat.y - 0.3 / k, z: J['thigh.L'].z }; return all;
 }
 
 // The lines the cloth lies along: from the hips' ring down, outward over what is under it, straight down where that ends
@@ -258,6 +259,11 @@ function* lay(o, g, C, W, inside, extra) {
     if (hit >= 0) one[i] = hit; else at.set((cell(x, 0) * 16384 + cell(y, 0)) * 16384 + cell(z, 0), i);
   }
   yield* relax(Q, rest, one, I, take, up, inside, !!sheet); yield;
+  // behind him the sheet lies on the croup and the flank (evened out, its corners stood off them in the air)
+  if (sheet) { const { x: ax, y: ay, z: az } = inside.axis; for (let i = 0; i < n; i++) {
+    if (one[i] !== i || take[i] < 0.9) continue; const k = smooth((az - Q[i * 3 + 2] - 0.08) / 0.12); if (!k) continue; const dx = ax - Q[i * 3], dy = ay - Q[i * 3 + 1], l = Math.hypot(dx, dy); if (l < 0.05) continue;
+    let d = 0; while (d < 0.16 && !inside(Q[i * 3] + (dx / l) * (d + 0.005), Q[i * 3 + 1] + (dy / l) * (d + 0.005), Q[i * 3 + 2], -0.008)) d += 0.005; Q[i * 3] += (dx / l) * d * k; Q[i * 3 + 1] += (dy / l) * d * k;
+  } for (let i = 0; i < n; i++) if (one[i] !== i) for (let c = 0; c < 3; c++) Q[i * 3 + c] = Q[one[i] * 3 + c]; yield; }
   // normals of the laid cloth
   for (let t = 0; t < I.length; t += 3) {
     const x = I[t] * 3, y = I[t + 1] * 3, z = I[t + 2] * 3; if (!moved[I[t]] && !moved[I[t + 1]] && !moved[I[t + 2]]) continue;
@@ -291,28 +297,33 @@ function* lay(o, g, C, W, inside, extra) {
 const TURN = Math.PI * 2;
 function weave(g, rest, W, moved, extra, put) {
   if (g.groups.length || g.morphAttributes.position) return null;
-  const I = g.index.array, n = moved.length, runs = (g.userData.runs || []).filter((r) => r.v1 > r.v0); let v0 = 0, v1 = n;
-  if (runs.length) { let most = -1; for (const r of runs) { let k = 0; for (let i = r.v0; i < r.v1; i++) k += moved[i]; if (k > most) { most = k; v0 = r.v0; v1 = r.v1; } } }
+  const I = g.index.array, n = moved.length, runs = (g.userData.runs || []).filter((r) => r.v1 > r.v0); let v0 = 0, v1 = n, cell = null;
+  if (runs.length) { let most = -1; for (const r of runs) { let k = 0; for (let i = r.v0; i < r.v1; i++) k += moved[i]; if (k > most) { most = k; v0 = r.v0; v1 = r.v1; cell = r.cell || null; } } }
   const mine = (i) => moved[i] && i >= v0 && i < v1, held = new Uint8Array(n), stay = []; let gone = 0;
   for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (mine(a) && mine(b) && mine(c)) gone++; else { stay.push(a, b, c); held[a] = held[b] = held[c] = 1; } }
   const free = []; for (let i = v0; i < v1; i++) if (moved[i] && !held[i]) free.push(i);
   let nc = extra ? 48 : 72, nr; for (; ; nc -= 4) { if (nc < 20) return null; nr = Math.round(nc / 3.6); if ((nc + 1) * nr <= free.length && 2 * nc * (nr - 1) <= gone) break; }
-  const uv0 = g.attributes.uv; let uv = null, across = null, down = null;
+  const uv0 = runs.length && !cell ? null : g.attributes.uv; let uv = null, across = null, down = null, a0 = 0;
   if (uv0) {                                                          // u by the angle (whole turns of the picture), v by the height
     let lo = 1e9, hi = -1e9, sv = 0, ss = 0, svs = 0, sss = 0, m = 0; const list = []; for (let i = v0; i < v1; i++) if (mine(i)) list.push(i);
     for (const i of list) { const u = uv0.getX(i), [, s, H] = W.of(rest, i), t = s / H, v = uv0.getY(i); lo = Math.min(lo, u); hi = Math.max(hi, u); m++; sv += v; ss += t; svs += v * t; sss += t * t; }
-    const T = Math.max(1, Math.round(hi - lo)), kv = (m * svs - sv * ss) / Math.max(1e-6, m * sss - ss * ss), v00 = (sv - kv * ss) / m, x = new Float32Array(nc), y = new Float32Array(nc);
+    const T = cell ? cell[2] : Math.max(1, Math.round(hi - lo)), kv = (m * svs - sv * ss) / Math.max(1e-6, m * sss - ss * ss), v00 = (sv - kv * ss) / m, x = new Float32Array(nc), y = new Float32Array(nc);
     for (const i of list) { const [a] = W.of(rest, i), f = a * nc, c = Math.floor(f), t = f - c, w = (uv0.getX(i) / T) * TURN; for (const [q, k] of [[c % nc, 1 - t], [(c + 1) % nc, t]]) { x[q] += Math.cos(w) * k; y[q] += Math.sin(w) * k; } }
     across = new Float32Array(nc + 1); let last = null, sum = 0;
     for (let c = 0; c <= nc; c++) { const q = c % nc; if (!x[q] && !y[q]) return null; const u = (Math.atan2(y[q], x[q]) / TURN) * T; if (last === null) across[c] = u; else { let d = u - last; d -= Math.round(d / T) * T; sum += d; across[c] = across[0] + sum; } last = u; }
-    if (Math.abs(Math.abs(sum) - T) > 0.2) return null;              // (another kind of picture: the garment stays as it is)
+    if (Math.abs(Math.abs(sum) - T) > 0.2 * Math.min(1, T)) return null;              // (another kind of picture: the garment stays as it is)
+    if (cell) {                                                       // (the far body's one picture: the sheet begins where the cloth's part of it does)
+      const A = across.map((u) => (u - cell[0]) / T), up = sum > 0 ? 1 : -1, want = up > 0 ? Math.ceil(A[0]) : Math.floor(A[0]); let c = 0; while (c < nc - 1 && (A[c + 1] - want) * up < 0) c++;
+      const f0 = c + Math.min(1, Math.max(0, (want - A[c]) / (A[c + 1] - A[c] || 1))); a0 = f0 / nc; const B = across.slice();
+      for (let q = 0; q <= nc; q++) { const f = f0 + q, k = Math.floor(f), w = f - k, U = (j) => A[j % nc] + up * Math.floor(j / nc); B[q] = cell[0] + T * Math.min(1, Math.max(0, (U(k) * (1 - w) + U(k + 1) * w - want) + (up > 0 ? 0 : 1))); } across = B;
+    }
     down = (t) => v00 + kv * t; const A = new Float32Array(n * 2); for (let i = 0; i < n; i++) { A[i * 2] = uv0.getX(i); A[i * 2 + 1] = uv0.getY(i); } uv = new THREE.BufferAttribute(A, 2);
   }
   // what is left of the old cloth under the waist ends just below the sheet's upper edge
   for (let i = v0; i < v1; i++) if (moved[i] && held[i]) { const [a, s] = W.of(rest, i); W.at(a, Math.min(s, 0.03), 0).toArray(rest, i * 3); put(i, true); }
   const index = new (n > 65535 ? Uint32Array : Uint16Array)(stay.length + 6 * nc * (nr - 1)); index.set(stay); let at = stay.length;
   for (let r = 0; r < nr; r++) for (let c = 0; c <= nc; c++) {
-    const i = free[r * (nc + 1) + c], a = (c % nc) / nc, H = W.of(null, 0, a)[2], t = r / (nr - 1), s = 0.004 + (H - 0.004) * t;
+    const i = free[r * (nc + 1) + c], a = ((c % nc) / nc + a0) % 1, H = W.of(null, 0, a)[2], t = r / (nr - 1), s = 0.004 + (H - 0.004) * t;
     W.at(a, s, 0.02 + 0.014 * Math.cos((c * Math.PI) / 2) * smooth(s / 0.15)).toArray(rest, i * 3); put(i, false); if (uv) uv.setXY(i, across[c], down(s / H));
     if (r && c) { const p = free[(r - 1) * (nc + 1) + c - 1], q = free[(r - 1) * (nc + 1) + c], u = free[r * (nc + 1) + c - 1]; index.set([p, u, q, q, u, i], at); at += 6; }
   }
