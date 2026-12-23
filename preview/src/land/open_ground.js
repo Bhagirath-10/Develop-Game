@@ -34,14 +34,15 @@ function* parts(P, I, meshes, flat, circles) {
   for (let i = 0; i < nt; i++) { if (i % STEP === 0) yield; for (let q = 0; q < 3; q++) ix[i * 3 + q] = no[I[T[i] + q]]; }
   return { P: p, I: ix, meshes: first, flat, vs: vs.subarray(0, n) };
 }
-export async function nearPart(P, I, meshes, flat, circles, brk) { const g = parts(P, I, meshes, flat, circles); for (;;) { const r = g.next(); if (r.done) return r.value; await brk(); } }
-// all of it at once (the checks without a browser): the collider's triangles that stay, and the houses' ground plans
-export function openNow(P, I, meshes, flat, circles) {
-  const g = parts(P, I, meshes, flat, circles); let r; do r = g.next(); while (!r.done);
-  const part = r.value, { gone, plans } = housesOn(part, circles), all = new Uint8Array(P.length / 3); part.vs.forEach((v, i) => { all[v] = gone[i]; });
+const inSteps = async (g, brk) => { for (;;) { const r = g.next(); if (r.done) return r.value; await brk(); } }, atOnce = (g) => { let r; do r = g.next(); while (!r.done); return r.value; };
+export const nearPart = (P, I, meshes, flat, circles, brk) => inSteps(parts(P, I, meshes, flat, circles), brk);
+// all of it at once (the checks without a browser): the collider's triangles that stay, and the things
+export function openNow(P, I, meshes, flat, circles, life = null) {
+  const part = atOnce(parts(P, I, meshes, flat, circles)), { gone, plans } = housesOn(part, circles), all = new Uint8Array(P.length / 3); part.vs.forEach((v, i) => { all[v] = gone[i]; });
   const inside = (x, y) => circles.some(([cx, cy, q]) => (x - cx) ** 2 + (y - cy) ** 2 < q * q), keep = [];
   for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], f = all[a]; if (f === 1 || (f === 2 && inside((P[a * 3] + P[b * 3] + P[c * 3]) / 3, -(P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3))) continue; keep.push(a, b, c); }
-  return { keep, plans };
+  if (life) { const { n, at } = atOnce(yards(life, circles)); life = yardsLeft(life, n, yardsGone(plans, at)); }
+  return { keep, life };
 }
 
 export function housesOn({ P, I, meshes, flat }, circles) {
@@ -104,11 +105,20 @@ export function housesOn({ P, I, meshes, flat }, circles) {
   return { gone, houses, longs, plans };
 }
 // The things before a house and in its yard (a tile's placements, zones house_front and courtyard: pots, a hearth, a cot, a
-// cow) go with their house, the nearest one; stalls, wells and what stands at a gate stay.  -> the list that is left
-export function yardsLeft(life, plans, circles) {
-  const at = (i) => ({ x: plans[i], y: plans[i + 1], c: plans[i + 2], s: plans[i + 3], w: plans[i + 4], d: plans[i + 5] }), P = []; for (let i = 0; i < plans.length; i += 7) P.push([at(i), plans[i + 6]]);
-  return life.filter((l) => {
-    if (l.zone !== 'house_front' && l.zone !== 'courtyard') return true; const [x, y] = l.pos; if (!circles.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 < (r + YARD * 2) ** 2)) return true;
-    let least = YARD, goes = 0; for (const [r, g] of P) { const d = away(r, x, y); if (d < least) { least = d; goes = g; } } return !goes;
-  });
+// cow) go with their house, the nearest one; stalls, wells and what stands at a gate stay.
+//   yardsNear(life, circles, brk) -> { n, at }: those near a circle, their numbers in the list and their places;
+//   yardsGone(plans, at) -> 1 for each that goes (in the land's worker: 40 ms of work in a large town)
+function* yards(life, circles) {
+  const n = [], at = []; for (let i = 0; i < life.length; i++) {
+    if (i % 400 === 0) yield; const l = life[i]; if (l.zone !== 'house_front' && l.zone !== 'courtyard') continue;
+    const x = l.pos[0], y = l.pos[1]; for (let k = 0; k < circles.length; k++) { const c = circles[k], dx = x - c[0], dy = y - c[1], r = c[2] + YARD * 2; if (dx * dx + dy * dy < r * r) { n.push(i); at.push(x, y); break; } }
+  }
+  return { n, at: Float32Array.from(at) };
 }
+export const yardsNear = (life, circles, brk) => inSteps(yards(life, circles), brk);
+export function yardsGone(plans, at) {
+  const P = [], out = new Uint8Array(at.length / 2); for (let i = 0; i < plans.length; i += 7) P.push([{ x: plans[i], y: plans[i + 1], c: plans[i + 2], s: plans[i + 3], w: plans[i + 4], d: plans[i + 5] }, plans[i + 6]]);
+  for (let i = 0; i < out.length; i++) { let least = YARD; for (const [r, g] of P) { const d = away(r, at[i * 2], at[i * 2 + 1]); if (d < least) { least = d; out[i] = g; } } }
+  return out;
+}
+export const yardsLeft = (life, n, gone) => { const go = new Set(n.filter((_, i) => gone[i])); return go.size ? life.filter((_, i) => !go.has(i)) : life; };

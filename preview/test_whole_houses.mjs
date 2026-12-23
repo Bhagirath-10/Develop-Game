@@ -10,12 +10,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SITE = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.join(HERE, 'site'), DATA = path.join(HERE, '../game'), json = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'houses-')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export { Land } from ${JSON.stringify(path.join(HERE, 'src/land/land.js'))}; export { housesOn } from ${JSON.stringify(path.join(HERE, 'src/land/open_ground.js'))}; export { makeSpec } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))}; export * as THREE from 'three'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';`);
+fs.writeFileSync(entry, `export { Land } from ${JSON.stringify(path.join(HERE, 'src/land/land.js'))}; export { housesOn, yardsGone } from ${JSON.stringify(path.join(HERE, 'src/land/open_ground.js'))}; export { makeSpec } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))}; export * as THREE from 'three'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text', '.txt': 'text' } });
 const any = new Proxy(() => any, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any });      // (a canvas nobody looks at)
 let moved = null; const T0 = performance.now(); globalThis.self = globalThis; globalThis.window = globalThis; globalThis.location = { search: '', href: 'http://x/' }; globalThis.document = { hidden: false, createElement: () => ({ getContext: () => any, style: {} }), documentElement: { lang: 'en' }, addEventListener() {} }; globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.requestAnimationFrame = (f) => setTimeout(() => { if (moved) moved(); f(performance.now() - T0); }, 0);
-const { Land, housesOn, makeSpec, THREE, GLTFLoader, MeshoptDecoder } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Land, housesOn, yardsGone, makeSpec, THREE, GLTFLoader, MeshoptDecoder } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 let failed = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (x === undefined ? '' : ' ' + JSON.stringify(x))); if (!ok) failed++; };
 const spec = makeSpec(json('world/regions.json'), json('world/locations.json')), all = [...spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear, p.id]), ...spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4], q[3] || 'spot'])];
 const OLD = !!process.env.HOUSES_OLD, FLAT = /^(road|street|river|water|moat|yard|crop|sand)/;
@@ -28,7 +28,7 @@ function tileOf(id, x, y, drawn) {
   return { tile: { id, x, y }, group, collider, place: { trees: [] }, inAt: 0 };
 }
 async function clear(e, circles) {
-  const L = Object.create(Land.prototype); Object.assign(L, { gt: 0, circles, world: { nearAt: null }, worker: { run: (m) => new Promise((ok) => setTimeout(() => { const { gone, plans } = housesOn(m.part, m.circles); ok(OLD ? { gone: gone.fill(2), plans: new Float32Array(0) } : { gone, plans }); }, 0)) } });
+  const L = Object.create(Land.prototype); Object.assign(L, { gt: 0, circles, world: { nearAt: null }, worker: { run: (m) => new Promise((ok) => setTimeout(() => { const { gone, plans } = housesOn(m.part, m.circles); ok(OLD ? { gone: gone.fill(2) } : { gone, yards: yardsGone(plans, m.yards) }); }, 0)) } });
   let k = 0; const step = []; let last = performance.now(); moved = () => { const now = performance.now(); step.push(now - last); last = now; k++; e.group.position.set(k * 500 % 3000, 0, -k * 1000 % 7000); e.group.updateMatrixWorld(true); }; e.group.position.set(700, 0, 300); e.group.updateMatrixWorld(true);
   const t0 = performance.now(); await L.clearTile(e); moved = null; const r = (v) => Math.round(v * 10) / 10, q = e.clearSteps; return { ms: Math.round(performance.now() - t0), frames: k, step: r(q.most), over: r(q.over), open: Math.round(q.open) };
 }
