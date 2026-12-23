@@ -51,8 +51,9 @@ export function madeTile(M, x, y, h, boxes = [], place = {}, step = 10) {
   return { tile: { x, y, id: `t_${x}_${y}` }, group: new T.Group(), ground: mesh(geo), collider: col, place: { trees: [], life: [], dressSolids: [], ...place } };
 }
 // the town's real tiles (assets/tiles of a built page): ground and walls as world.js loadTile makes them; null: not at hand
-export async function realTiles(M, ids) {
-  const at = (process.env.TILES ? [process.env.TILES] : [path.join(HERE, 'dist/assets/tiles'), '/home/user/helpers/phone_site/assets/tiles']).find((d) => d && fs.existsSync(path.join(d, ids[0]))); if (!at) return null;
+// (all: and every other tile that is there)
+export async function realTiles(M, ids, all = false) {
+  const at = (process.env.TILES ? [process.env.TILES] : [path.join(HERE, 'site/assets/tiles'), path.join(HERE, 'dist/assets/tiles'), '/home/user/helpers/phone_site/assets/tiles']).find((d) => d && fs.existsSync(path.join(d, ids[0]))); if (!at) return null;
   await M.MeshoptDecoder.ready; const T = M.THREE, NOT = ['river', 'water', 'moat', 'road', 'yard', 'crop'];
   const load = async (f) => {          // (without its pictures: node has none)
     const b = fs.readFileSync(f), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)); for (const k of ['images', 'textures', 'samplers']) delete j[k]; j.materials = (j.materials || []).map((m) => ({ name: m.name }));
@@ -60,6 +61,7 @@ export async function realTiles(M, ids) {
     let s = Buffer.from(JSON.stringify(j)); s = Buffer.concat([s, Buffer.alloc((4 - s.length % 4) % 4, 32)]); const rest = b.subarray(20 + n), o = Buffer.alloc(20 + s.length + rest.length); b.copy(o, 0, 0, 20); o.writeUInt32LE(o.length, 8); o.writeUInt32LE(s.length, 12); s.copy(o, 20); rest.copy(o, 20 + s.length);
     const L = new M.GLTFLoader(); L.setMeshoptDecoder(M.MeshoptDecoder); return (await L.parseAsync(o.buffer.slice(o.byteOffset, o.byteOffset + o.length), '')).scene;
   };
+  if (all) ids = [...ids, ...fs.readdirSync(at).filter((d) => /^t_\d+_\d+$/.test(d) && !ids.includes(d) && fs.existsSync(path.join(at, d, `${d}_placements.json`))).sort()];
   const out = [];
   for (const id of ids) {
     const d = path.join(at, id), [x, y] = id.split('_').slice(1).map(Number), files = fs.readdirSync(d), ter = await load(path.join(d, files.find((f) => /terrain\.glb$/.test(f)))), st = await load(path.join(d, files.find((f) => /static_pbr\.glb$/.test(f)) || files.find((f) => /static\.glb$/.test(f))));

@@ -53,7 +53,9 @@ function shell(T, o) {
   else { wall(-W, F, holes[0][0], F); wall(holes[0][1], F, W, F); wall(holes[0][0], F, holes[0][1], F, door.h); }
   // the door: posts, a lintel, a string of leaves over it, on both sides a panel of the painted wood
   for (const k of [-1, 1]) { T.box('timber', 0.2, door.h, t + 0.16, door.x + k * (door.w / 2 + 0.04), low * 0.5, F); T.solids.push([door.x + k * (door.w / 2 + 0.1), F, 0.3]); }
-  T.box('timber', door.w + 0.7, 0.2, t + 0.2, door.x, door.h - 0.06, F); for (let i = 0; i < 9; i++) part(T.P, new THREE.ConeGeometry(0.075, 0.28, 4), C.leaf, door.x + (i / 8 - 0.5) * door.w, door.h - 0.2, F + t / 2 + 0.08, PI);
+  T.box('timber', door.w + 0.7, 0.2, t + 0.2, door.x, door.h - 0.06, F); T.box(0x6f7f3c, door.w, 0.05, 0.05, door.x, door.h - 0.09, F + t / 2 + 0.13);
+  // (mango leaves: broad in the middle, one over the other, no two hang alike)
+  for (let i = 0, n = Math.round(door.w / 0.17); i <= n; i++) part(T.P, new THREE.OctahedronGeometry(1).scale(0.1, 0.17 + 0.05 * (i * 7 % 3), 0.02), i % 3 ? 0x6f7f3c : K.green, door.x + (i / n - 0.5) * (door.w - 0.1), door.h - 0.24 - 0.04 * (i * 7 % 3), F + t / 2 + (i % 2 ? 0.12 : 0.16), 0, 0, (i * 5 % 4 - 1.5) * 0.12);
   // inside: a painted foot, the lime over it, a band under the ceiling (thin linings, 1 cm before the mud)
   const line1 = (x, z, len, ry, y, h, c, out = 0.02) => { const n = Math.max(1, Math.round(len / 2.6)); part(T.P, new THREE.PlaneGeometry(len, h, n, 1), c, x + Math.sin(ry) * out, y + h / 2, z + Math.cos(ry) * out, 0, ry, 0); };
   const sides = [[-W, 0, d, PI / 2], [W, 0, d, -PI / 2]]; if (o.back === undefined) sides.push([0, -D, w, 0]); else sides.push([(-W + o.back - 0.9) / 2, -D, o.back - 0.9 + W, 0], [(W + o.back + 0.9) / 2, -D, W - o.back - 0.9, 0]);
