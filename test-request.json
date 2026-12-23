@@ -1,0 +1,37 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "rider",
+   "file": "test_rider.mjs",
+   "env": {}
+  },
+  {
+   "name": "look",
+   "file": "test_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting",
+   "file": "test_acting.mjs",
+   "env": {}
+  },
+  {
+   "name": "market",
+   "file": "test_market.mjs",
+   "env": {}
+  },
+  {
+   "name": "cast-riders",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "riders"
+   }
+  }
+ ]
+}

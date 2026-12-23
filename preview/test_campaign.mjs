@@ -157,6 +157,18 @@ async function firstLaunch(S, name) {
 }
 
 // ------------------------------------------------------------------ a pass, then the next story mission on the map
+// seen on the screen within a bounded time (one_text.js: one text at a time, so a line may come a little later):
+// the feed's lines, the last feed line, the teaser card; waits up to `gameS` seconds of play; the queue when it is not seen
+async function seen(P, test, gameS = 20) {
+  const look = () => P.E(() => { const g = window.__preview.game._game; const q = (g.oneText && g.oneText.q) || [];
+    return { simT: g.simT, feed: [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent), last: g.hud.lastConsequence || '', teaser: g.hud.lastTeaser || null,
+      waiting: q.map((x) => (x.k === 'teaser' ? 'teaser:' + ((x.info && x.info.title) || '') : String(x.html || '').replace(/<[^>]+>/g, ''))), one: g.oneText ? g.oneText.state() : null }; });
+  let s = await look(); const t0 = s.simT, end = Date.now() + 300000 * (process.env.CI ? 3 : 1);
+  // (the texts stand for real seconds; after the autopilot the game's clock runs faster than they do: both must have passed)
+  const w0 = Date.now(), wall = () => (Date.now() - w0) / 1000;
+  while (!test(s) && (s.simT - t0 < gameS || wall() < gameS) && Date.now() < end) { await P.E(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await new Promise((r) => setTimeout(r, 150)); s = await look(); }
+  return { ok: !!test(s), waited_s: Math.round((s.simT - t0) * 10) / 10, wall_s: Math.round(wall() * 10) / 10, feed: s.feed, last: s.last, teaser: s.teaser, waiting: s.waiting, one: s.one };
+}
 async function teaserAndMap(P, name) {
   const { E, page } = P;
   const a = await P.play({ count: 1 }, 'chapter 1, first mission');
@@ -167,12 +179,15 @@ async function teaserAndMap(P, name) {
   const title = await E(() => window.__preview.game._game.text(window.__preview.game._game.campaign.defs.get('ch01_ekalavya').title));
   await page.waitForFunction((t) => window.__preview.game.campaign().state().teaser === t, title, { timeout: 30000 }).catch(() => {});
   const st = await P.cam();
-  check(`${name}: a teaser card names it ("${title}")`, st.teaser === title, st.teaser);
+  // (the teaser waits for 20 s of freedom after the town opens: then it must be seen)
+  const tz = st.teaser === title ? { ok: true } : await seen(P, (x) => x.teaser === title, 45);
+  check(`${name}: a teaser card names it ("${title}")`, tz.ok, tz);
   check(`${name}: the "Next" line points at it`, /Next/.test(st.next_line || ''), st.next_line);
   const side = st.blips.filter((b) => b.kind === 'side');
   check(`${name}: side work shows as blue blips of its own`, side.length >= 1, st.blips);
-  await E(() => { const t = document.querySelector('.g-teaser'); if (t) t.classList.add('on'); });
+  const forced = await E(() => { const t = document.querySelector('.g-teaser'); if (!t || t.classList.contains('on')) return false; t.classList.add('on'); return true; });
   await P.shot('05_teaser', 'a mission passed: the teaser of the next story mission, the gold A and the "Next" line');
+  if (forced) await E(() => document.querySelector('.g-teaser').classList.remove('on'));      // (shown for the picture only: a standing card holds all other texts back)
   await page.keyboard.press('KeyM');
   await page.waitForFunction(() => window.__preview.ui.screen() === 'map');
   await sleep(800); await P.page.click('[data-ui="legend_giver"]').catch(() => {}); await sleep(600);
@@ -195,9 +210,11 @@ async function randomEvent(P, name) {
   if (!live) { await E(() => window.__preview.game.campaign().forceEvent()); await sleep(1500); live = (await P.cam()).live; }
   if (!live) return;
   // the cue and the marker come in the same tick or a frame apart: give the marker a moment on a slow runner
-  let st0 = await P.cam(); const cue = st0.feed || '';
+  // (the cue is one of the feed's lines: a level or Dharma line can come after it, so all lines are read)
+  const feedAll = () => E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent).join(' | '));
+  let st0 = await P.cam(); const cueSeen = await seen(P, (x) => [...x.feed, x.last].some((t) => /nearby/.test(t)), 20); const cue = cueSeen.ok ? 'nearby' : JSON.stringify(cueSeen);
   for (let i = 0; i < 40 && !st0.blips.some((b) => b.kind === 'event' && b.mission === live.id); i++) { await sleep(500); st0 = await P.cam(); }
-  check(`${name}: it shows as a ${live.colour} marker with a cue`, st0.blips.some((b) => b.kind === 'event' && b.mission === live.id) && /nearby/.test(cue || st0.feed || ''), { blips: st0.blips.filter((b) => b.mission), feed: cue || st0.feed });
+  check(`${name}: it shows as a ${live.colour} marker with a cue`, st0.blips.some((b) => b.kind === 'event' && b.mission === live.id) && /nearby/.test(cue), { blips: st0.blips.filter((b) => b.mission), feed: cue });
   await P.shot('07_event_cue', `a random event (${live.id}) comes up: the cue and its ${live.colour} marker`);
   const place = await E((id) => window.__preview.game._game.campaign.meta(id).place, live.id);
   await E((p) => window.__preview.game.teleport(p, 4), place);
@@ -211,22 +228,32 @@ async function randomEvent(P, name) {
   await page.waitForSelector('.g-screen.pass [data-action="continue"]', { timeout: 60000 }).then(() => P.tap('.g-screen.pass [data-action="continue"]')).catch(() => {});
   await sleep(1500);
   const st = await P.cam();
-  const feed = await E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent));
+  const dl = await seen(P, (x) => [...x.feed, x.last].some((t) => /^\+\d+ Dharma/.test(t)), 20); const feed = dl.ok ? [...dl.feed, dl.last] : [];
   check(`${name}: the event is played to its end (${live.id})`, a.status === 'passed', { status: a.status, why: a.why, fails: a.fails });
-  check(`${name}: helping moved Dharma, and the HUD said so`, st.dharma > d0 && st.helped >= 1 && feed.some((x) => /^\+\d+ Dharma/.test(x)), { before: d0, after: st.dharma, feed, helped: st.helped });
+  check(`${name}: helping moved Dharma, and the HUD said so`, st.dharma > d0 && st.helped >= 1 && feed.some((x) => /^\+\d+ Dharma/.test(x)), { before: d0, after: st.dharma, seen: dl, helped: st.helped });
   // the feed fades after a few seconds: for the picture, the line it showed is shown again (the same call the campaign made)
   await E((t) => { if (!document.querySelector('.g-feedline')) window.__preview.game._game.hud.consequence(`<b>${t}</b>`, 'good', 30); }, `+${st.dharma - d0} Dharma`);
   await P.shot('08_dharma_wheel_toast', 'the Dharma wheel and the consequence feed after helping');
-  // and one walked past: a blue event left behind costs a little Dharma
-  const ig0 = await P.cam();
+  // and walked past (doc 21 E4): a blue event left behind costs a little Dharma only when he came within 40 m and heard
+  // the call; one that came up far off and was never near costs nothing
   await E(() => { const c = window.__preview.game.campaign(); c.setHour(19); });
-  const sp = await E(() => window.__preview.game.campaign().forceEvent('side_re_atithi_guest'));
-  if (sp) {
+  const EV = 'side_re_atithi_guest';
+  const evPlace = await E((id) => window.__preview.game._game.campaign.meta(id).place, EV);
+  const walkPast = async (near) => {
+    const before = await P.cam();
     await E(() => window.__preview.game.teleport('loc_great_banyan_kuru', 2));
-    for (let k = 0; k < 20; k++) { await E(() => window.__preview.game.campaign().tick(4)); if (!(await P.cam()).live) break; }
-    const ig = await P.cam();
-    check(`${name}: a blue event walked past costs 1 Dharma and is noted`, ig.ignored === ig0.ignored + 1 && ig.dharma === ig0.dharma - 1, { before: ig0.dharma, after: ig.dharma, ignored: ig.ignored, feed: ig.feed });
-  }
+    const sp = await E((id) => window.__preview.game.campaign().forceEvent(id), EV);
+    if (!sp) return null;
+    // near: within 40 m of the one calling, outside the circle that starts it; then away. far: straight away
+    if (near) { await E((p) => window.__preview.game.teleport(p, 0, 28), evPlace); await E(() => window.__preview.game.campaign().tick(1)); await E(() => window.__preview.game.teleport('loc_great_banyan_kuru', 2)); }
+    for (let k = 0; k < 60; k++) { await E(() => window.__preview.game.campaign().tick(4)); if (!(await P.cam()).live) break; }      // (gone when far enough, or after 180 s)
+    const after = await P.cam();
+    return { before: before.dharma, after: after.dharma, ignored: after.ignored - before.ignored, feed: after.feed };
+  };
+  const far = await walkPast(false);
+  if (far) check(`${name}: a blue event that came up far off and was never near costs nothing when it goes`, far.ignored === 1 && far.after === far.before, far);
+  const nearR = await walkPast(true);
+  if (nearR) check(`${name}: a blue event walked past within 40 m costs 1 Dharma and is noted`, nearR.ignored === 1 && nearR.after === nearR.before - 1, nearR);
 }
 
 // ------------------------------------------------------------------ one ending: ch10, ch17 and ch18 played, the sequence
