@@ -1,5 +1,6 @@
 // Plays side missions with the test autopilot and takes a picture in every stage, so a person can look at each scene
 // (test_all_missions.mjs takes only the start, the middle and the end).
+// (between plays: ; or |)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
 // another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240), WHO=1 (who stands where, in every stage).
@@ -16,7 +17,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/side_late');
 fs.mkdirSync(OUT, { recursive: true });
 const [VW, VH] = (process.env.SIZE || '800x360').split('x').map(Number), LIMIT = Number(process.env.PLAY_TIME_S || 240) * 1000, PICS = process.env.PICS !== '0';
-const plays = (process.env.PLAYS || '').split(';').map((s) => s.trim()).filter(Boolean).map((s) => { const [id, choice, flags] = s.split(':'); return { id, choice: Number(choice || 0), flags: (flags || '').split(',').filter(Boolean).map((f) => f.split('=')) }; });
+const plays = (process.env.PLAYS || '').split(/[;|]/).map((s) => s.trim()).filter(Boolean).map((s) => { const [id, choice, flags] = s.split(':'); return { id, choice: Number(choice || 0), flags: (flags || '').split(',').filter(Boolean).map((f) => f.split('=')) }; });
 if (!plays.length) { console.log('PASSED: no PLAYS given, nothing to do'); process.exit(0); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const server = await serve(0), port = server.address().port;

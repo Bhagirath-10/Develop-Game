@@ -69,11 +69,7 @@
   },
   "player": {
     "start_as": "p_sainik",
-    "outfit": "warrior",
-    "loadout": [
-      "item_guard_staff"
-    ],
-    "keep_loadout_after": false
+    "outfit": "warrior"
   },
   "kings_men": {
     "allowed": false
@@ -353,8 +349,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.side_job_patti_drill.o.hold",
-            "en": "Hold the post. Staffs only.",
-            "hi": "खंभा थामे रहो। सिर्फ़ लाठियाँ।"
+            "en": "Hold the post. Flat of the blade only.",
+            "hi": "खंभा थामे रहो। सिर्फ़ तलवार की चपटी ओर।"
           },
           "target": "npc_x_panchala_wrestler",
           "count": 2,
@@ -925,8 +921,8 @@
           "mood": "urgent",
           "text": {
             "key": "d.side_job_patti_drill.c_mock.1",
-            "en": "Now the other patti wants your post! Staffs, no blades!",
-            "hi": "अब दूसरी पत्ति को तुम्हारा खंभा चाहिए! लाठियाँ, हथियार नहीं!"
+            "en": "Now the other patti wants your post! Hit flat, cut nobody!",
+            "hi": "अब दूसरी पत्ति को तुम्हारा खंभा चाहिए! चपटी ओर से मारो, काटो किसी को नहीं!"
           },
           "anim": "point"
         }

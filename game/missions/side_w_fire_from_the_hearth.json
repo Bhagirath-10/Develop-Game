@@ -416,6 +416,13 @@
           "id": "old_mother"
         },
         {
+          "do": "spawn_npc",
+          "id": "mother2",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_kshetra_grama"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_leave"
         },
@@ -544,13 +551,6 @@
           "npc": "npc_x_potter_child",
           "model": "village_girl",
           "location": "loc_ghosha_2"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "mother2",
-          "npc": "npc_x_potter_mother",
-          "model": "grandmother_old",
-          "location": "loc_ghosha_2"
         }
       ],
       "objectives": [
@@ -589,6 +589,17 @@
       "id": "new_fire",
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "mother2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mother3",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_ghosha_2"
+        },
+        {
           "do": "spawn_prop",
           "id": "new_hearth",
           "model": "camp_fire",
@@ -596,7 +607,7 @@
         },
         {
           "do": "perform",
-          "id": "mother2",
+          "id": "mother3",
           "act": "cook"
         },
         {
@@ -627,8 +638,19 @@
       "id": "no_fire",
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "mother2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mother3",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old",
+          "location": "loc_ghosha_2"
+        },
+        {
           "do": "set_npc_task",
-          "id": "mother2",
+          "id": "mother3",
           "task": "sit"
         }
       ],
