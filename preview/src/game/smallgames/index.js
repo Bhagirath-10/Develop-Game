@@ -48,13 +48,13 @@ const CSS = `
 .sg-c button.ok::after, .sg-c button.bad::after { content: "✓"; position: absolute; right: 5px; top: 5px; width: 22px; height: 22px; border-radius: 50%; background: #ffd873; color: #1b120a; font: 700 15px/22px system-ui; } .sg-c button.bad::after { content: "✗"; background: #c8553d; color: #fff; }
 .sg-c kbd { position: absolute; left: 5px; top: 5px; line-height: 18px !important; }
 .sg-say { min-height: 23px; margin: 6px 0 5px; text-align: center; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #f6eedd; } .sg-say.ok { color: #ffd873; } .sg-say.bad { color: #ff9f80; } .sg-say b { margin-right: 6px; }
-.sg-b { display: flex; gap: 8px; min-height: 46px; } .sg-b button { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 17px/1 system-ui, "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #fff4d8; background: linear-gradient(#54381b, #38240f); border: 1.5px solid #d9a441; border-radius: 9px; }
-.sg-b button.down, .sg-b button:active { background: linear-gradient(#d9a441, #a87424); color: #1b120a; } .sg-b svg { width: 24px; height: 16px; fill: #f3d08a; flex: none; } .sg-b button.glow { border-color: #ffd873; box-shadow: 0 0 0 3px rgba(255, 216, 115, 0.4), 0 0 18px rgba(255, 216, 115, 0.6); }
+.sg-b { display: flex; gap: 8px; min-height: 46px; } .sg-b button { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 16px/1 system-ui, "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #fff4d8; background: linear-gradient(#54381b, #38240f); border: 1.5px solid #d9a441; border-radius: 9px; }
+.sg-b button.down, .sg-b button:active { background: linear-gradient(#d9a441, #a87424); color: #1b120a; } .sg-b span { white-space: nowrap; } .sg-b svg { width: 22px; height: 16px; fill: #f3d08a; flex: none; } .sg-b button.glow { border-color: #ffd873; box-shadow: 0 0 0 3px rgba(255, 216, 115, 0.4), 0 0 18px rgba(255, 216, 115, 0.6); }
 .sg-b.off button { opacity: 0.4; } .sg-b.none { display: none; }
 .sg-spot { position: absolute; transform: translate(-50%, -50%); background: transparent; border: 1.5px solid rgba(217, 164, 65, 0.45); border-radius: 12px; padding: 0; } .sg-spot kbd { position: absolute; left: 5px; top: 5px; line-height: 18px !important; } .sg-spot:active { background: rgba(255, 216, 115, 0.16); }
 /* and on a small screen what would lie over or behind it */
 body.sg-on .g-card.mc { visibility: hidden !important; }
-@media (max-height: 480px) { body.sg-on #hero-ui .hc-status, body.sg-on #hero-ui .hc-bars, body.sg-on:has(.g-minigame.sg) #game-ui .g-objective, body.sg-on:has(.g-minigame.sg) #labels { visibility: hidden !important; } }
+@media (max-height: 480px) { body.sg-on #hero-ui .hc-status, body.sg-on #hero-ui .hc-bars, body.sg-on #hero-ui .pt-chip, body.sg-on #game-ui .g-teaser, body.sg-on #game-ui .g-jobcard, body.sg-on:has(.g-minigame.sg) #game-ui .g-objective, body.sg-on:has(.g-minigame.sg) #labels { visibility: hidden !important; } }
 /* the pause button's corner stays free on a phone */
 @media (max-width: 760px) { .sg-p { width: min(100vw - 134px, (100vh - 166px) * 2.75); } }
 body.calm .sg-p { animation: none; }
