@@ -110,7 +110,7 @@
           "do": "spawn_npc",
           "id": "iravan",
           "npc": "npc_iravan",
-          "model": "warrior_young",
+          "model": "horseman_young",
           "location": "loc_naga_horse_p"
         },
         {

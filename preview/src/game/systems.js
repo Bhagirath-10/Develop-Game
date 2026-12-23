@@ -996,6 +996,7 @@ export class MissionWorld {
     return Math.max(base, ahead < 1 ? Math.max(SPEED.run, s * 1.25) : ahead < 7 ? s * 1.02 : ahead < 14 ? s * 0.9 : 0);
   }
   paceCar(n, on) {
+    if (on && n.role && n.role.mount === 'horse') { if (n.act && !n.mountObj && !n.unseated) this.g.acting.mountHorse(n); if (n.mountObj) return; }      // (a horseman keeps pace on his horse: horse and man stood on a chariot)
     if (this.isProp(n) || !!n.paceCar === on || (on && !n.rig)) return;
     n.paceCar = on; if (on) rideRival(n, null, this.g.c.heroControls); else unrideRival(n);
   }
