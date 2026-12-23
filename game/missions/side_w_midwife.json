@@ -129,12 +129,12 @@
         {
           "do": "start_timer",
           "timer": "birth",
-          "seconds": 480
+          "seconds": 620
         },
         {
           "do": "start_timer",
           "timer": "birth_half",
-          "seconds": 240
+          "seconds": 310
         },
         {
           "do": "set_npc_task",
@@ -161,7 +161,8 @@
           "radius_m": 15,
           "params": {
             "max_gap_m": 40,
-            "fast_travel_after_km": 0.25
+            "fast_travel_after_km": 0.25,
+            "cut_to_m": 180
           }
         }
       ],
@@ -183,7 +184,6 @@
     },
     {
       "id": "thieves",
-      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_npc",
@@ -266,7 +266,6 @@
     },
     {
       "id": "road2",
-      "checkpoint": true,
       "on_enter": [
         {
           "do": "play_dialogue",

@@ -457,7 +457,8 @@
           "params": {
             "herd_size": 3,
             "lost_counter": "cows_lost",
-            "max_gap_m": 30
+            "max_gap_m": 30,
+            "cut_to_m": 180
           }
         },
         {
@@ -1019,7 +1020,25 @@
         "en": "Bring the three cows home without scaring one.",
         "hi": "एक को भी डराए बिना तीनों गायें घर लाओ।"
       },
-      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "drive"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "cows_lost", "value": 1}]}]}
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "drive"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "cows_lost",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "clean_win",
@@ -1041,7 +1060,24 @@
         "en": "Beat Dhanaka's men within 45 seconds.",
         "hi": "धनक के आदमियों को 45 सेकंड में हराओ।"
       },
-      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "beat_men"}, {"type": "not", "of": [{"type": "timer_expired", "timer": "men_fast"}]}]}
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "beat_men"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "timer_expired",
+                "timer": "men_fast"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {
