@@ -123,9 +123,11 @@ async function partBow() {
   const st = () => P.E(() => { const g = window.__preview.game._game, d = document.querySelector('.g-tbtn.draw'), r = d.getBoundingClientRect(), a = g.arch; return { words: [...document.querySelectorAll('.g-tbtn')].map((b) => b.textContent), glow: d.classList.contains('btn-glow'), hint: g.hud.hintBox.classList.contains('on') ? g.hud.hintBox.textContent : '', left: a && a.left, draw: a && a.draw, talk: !!g.runner.dialogue.current, yaw: g.state.camYaw, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; });
   // (nobody aims at the player or at the teacher: a prince who turns to the speaker lowers his bow; the view turns to the straw men)
   const bows = () => P.E(() => { const g = window.__preview.game._game, ry = Math.atan2(g.rangeDir.x, g.rangeDir.z), d = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return [...g.npcs.values()].filter((n) => n.model === 'prince' && n.act).map((n) => ({ who: n.localId, off: +d(n.yaw - ry).toFixed(2), act: n.act.id })); });
-  const drawn = []; for (let k = 0; k < 12; k++) { await sleep(250); for (const b of await bows()) if (b.off > 0.45 && b.act === 'shoot_bow') drawn.push(b); }
+  // (seen in two looks with frames between them: in the frame in which he turns the bow is still up)
+  const drawn = []; let up = new Set(); const look = async () => { await P.frames(2); const now = new Set(); for (const b of await bows()) if (b.off > 0.45 && b.act === 'shoot_bow') { if (up.has(b.who)) drawn.push(b); now.add(b.who); } up = now; };
+  for (let k = 0; k < 12; k++) { await sleep(150); await look(); }
   await P.page.waitForFunction(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current) g.runner.dialogue.nextLine(); return !g.runner.dialogue.current && document.querySelector('.g-tbtn.draw.btn-glow'); }, null, { polling: 200 });
-  for (let k = 0; k < 8; k++) { await sleep(250); for (const b of await bows()) if (b.off > 0.45 && b.act === 'shoot_bow') drawn.push(b); }
+  for (let k = 0; k < 8; k++) { await sleep(150); await look(); }
   check('bow: no prince turns round with his bow drawn', !drawn.length, drawn.slice(0, 4));
   check('bow: the view has turned to the targets', await P.E(() => { const g = window.__preview.game._game, h = g.heroF0(), T = g.straw[Math.floor(g.straw.length / 2)].pos, a = Math.atan2(T.x - h.x, T.z - h.z) - g.state.camYaw; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.45; }));
   await P.frames(2); let s = await st();

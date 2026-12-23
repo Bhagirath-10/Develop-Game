@@ -356,6 +356,8 @@ const PIECE = 125, PIECE_SHORT = 62.5, PIECE_MIN = 1500;        // metres; meshe
 async function chunkMesh(mesh, group, cell = PIECE, pause = () => null) {
   const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
   const n = idx ? idx.count : pos.count; if (n < 3) return [];
+  // (a copy: the collision tree made meanwhile puts the mesh's own list in another order, and that may fall in a pause below)
+  const ia0 = idx ? idx.array.slice() : null;
   group.updateMatrixWorld(true);
   const toTile = new THREE.Matrix4().copy(group.matrixWorld).invert().multiply(mesh.matrixWorld);
   // every corner once: its place in the mesh's own space (the pieces' bounds) and in the tile's (which piece)
@@ -368,7 +370,6 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null) {
     TX[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; TY[i] = e[1] * x + e[5] * y + e[9] * z + e[13]; TZ[i] = e[2] * x + e[6] * y + e[10] * z + e[14];
   }
   await brk();
-  const ia0 = idx ? idx.array : null;
   const buckets = new Map(), short = SHORT[mesh.material.name];
   for (let t = 0; t < n; t += 3) {
     const a = ia0 ? ia0[t] : t, b = ia0 ? ia0[t + 1] : t + 1, c = ia0 ? ia0[t + 2] : t + 2;
@@ -404,6 +405,9 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null) {
   c.name = mesh.name + '_piece'; c.userData.chunk = true;
   c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
   c.renderOrder = mesh.renderOrder; c.castShadow = mesh.castShadow; c.receiveShadow = mesh.receiveShadow;
+  // (the ground's pieces say so: land.js clearTile takes the houses off a story place's open ground, and took the earth
+  // with them, so that the water and the sky were seen through it; test_ground.mjs)
+  c.userData.isGround = mesh.userData.isGround || undefined;
   c.userData.cast0 = mesh.castShadow; c.userData.boxes = boxes;
   mesh.parent.add(c);
   span('tile_pieces', performance.now() - t0);

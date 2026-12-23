@@ -407,6 +407,8 @@ export class Heat {
     if (h && (h.mount.riding || h.mount.driving)) return false;
     // by his own horse or chariot the context button gets on it (a flight from the watch, GTA style); a step away, it yields
     if (h && (h.mount.horseNear(3) || h.mount.chariotNear())) return false;
+    // so with a horse or a cart that is not his, when the button says "Take" (rides.js)
+    if (h && h.rides && h.rides.contextAction()) return false;
     return !!this.nearestGuard(4);
   }
   offerYield() {

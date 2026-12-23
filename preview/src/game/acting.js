@@ -24,6 +24,7 @@ import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js'
 import { makeProp } from './acting_props.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
+import { bolt, falling, rightOf } from './player/loose.js';
 import { propLook } from './prop_looks.js';
 import { Herd, makeGharial, sweep } from './acting_animals.js';
 import { cast } from './cast.js';
@@ -53,14 +54,15 @@ export class Acting {
     this.performs = new Map();               // entity id -> { act, target, loop, left (game s) }
     this.line = null;                        // { n | null, hero, act, left (game s), conv, kind, line, listen, speakers }
     this.phone = !!RQ.phone; this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 1 : 3 };
-    this.mounted = { horse: new Set(), chariot: new Set() };
+    this.mounted = { horse: new Set(), chariot: new Set() }; this.loose = [];
     this.counts = { performs: 0, lines: 0, gestures: {}, acts: {}, animals: 0, horses: 0, chariots: 0, props: 0 };
     this.log = [];
     const b = g.bus;
     b.on('DialogueLine', (e) => this.onLine(e));
     b.on('DialogueFinished', () => this.endLine());
     b.on('MissionEnded', () => { this.performs.clear(); this.endLine(); });
-    b.on('MissionRetry', () => { this.performs.clear(); this.endLine(); });
+    b.on('MissionRetry', () => { this.performs.clear(); this.endLine(); this.dropLoose(true); });
+    b.on('MissionStarted', () => this.dropLoose(true));
   }
 
   // ---------------------------------------------------------------- the mission file's "perform"
@@ -107,6 +109,7 @@ export class Acting {
     const g = this.g;
     if (this.line && (this.line.left -= dt) <= 0) this.line = null;
     for (const pf of this.performs.values()) if (!pf.loop) pf.left -= dt;
+    if (this.loose.length) { for (const h of this.loose) this.stepLoose(h, dt); this.dropLoose(false); }
     sweep();
     const sp = this.speakerPos(); const hero = g.heroF0();
     for (const n of g.npcs.values()) {
@@ -114,7 +117,11 @@ export class Acting {
       const role = n.role || (n.role = roleOf(n.model, n.localId, n.npcId));
       if (!n.act) this.setup(n, role);
       if (n.animalObj) { this.animal(n, dt); continue; }
+      const foeRides = n.tac && n.tac.mounted;                     // (the horse of the fight, player/tactics.js: he has one, not two)
+      if (foeRides && n.horse) this.endHorse(n);
+      if ((n.down || n.dead) && (foeRides || (n.mountObj && (n.horse || role.mount === 'elephant')))) this.unseat(n);
       if (n.mountObj && role.mount === 'elephant') this.onElephant(n, dt);
+      if (n.fall && (!(n.down || n.dead) || !falling(n.fall, n.obj, dt))) n.fall = null;
       if (n.down || n.dead || n.ai || n.heldDown || n.raceCar) { this.release(n); continue; }
       const a = n.act; a.t += dt;
       // what he does now
@@ -136,6 +143,7 @@ export class Acting {
       }
       if (role.mount === 'elephant' && n.mountObj) { want = 'sit'; why = 'task'; }            // on the pad, cross-legged, whatever he says
       else if (role.mount && n.mountObj && !MOUNT_ACTS.has(want)) want = role.mount === 'horse' ? 'ride' : 'drive';
+      else if (want === 'ride' && (n.unseated || (n.tac && !foeRides))) want = 'idle';              // his horse is gone: he stands
       // under way: his trade and his ground acts wait (a line's gesture and a perform go on, without their clip)
       if (moving && !n.mountObj) {
         const d = ACTS[want];
@@ -202,15 +210,55 @@ export class Acting {
     if (S) { n.pos.copy(S.pos); n.yaw = S.yaw; n.speed = S.speed; n.obj.position.copy(S.obj.position); n.obj.rotation.y = S.obj.rotation.y; n.obj.updateMatrixWorld(true); }
     const H = S ? S.animal : n.elephant; if (!H) { a.lift = 0; return; }
     if (!S) H.update(dt);
-    if (H.seat(_a)) { a.lift = _a.y; a.seatZ = _a.z; n.height = a.baseH * 0.52 + a.lift; }
+    // (the seat's bone is at the front edge of the pad: cross-legged he sits on its middle, his knees and his cloth on it too)
+    if (H.seat(_a)) { a.lift = _a.y; a.seatZ = _a.z - 0.5; n.height = a.baseH * 0.52 + a.lift; }
+  }
+  endHorse(n) { n.mountObj.traverse((c) => { if (c.isSkinnedMesh && c.skeleton) c.skeleton.dispose(); }); n.obj.remove(n.mountObj); this.mounted.horse.delete(n.id); n.mountObj = n.horse = n.saddle = null; n.act.lift = 0; n.height = n.act.baseH; }
+  // he is beaten in the saddle: he falls off to his right and lies there, his horse runs off a little way (loose.js), his
+  // elephant stands where it was
+  unseat(n) {
+    const g = this.g, a = n.act, T = n.tac, from = n.obj.position.clone();
+    if (T && T.mounted) {                   // a horseman he fought: that horse
+      const fight = g.c.heroControls.tactics; if (fight) fight.horses = fight.horses.filter((r) => r.H !== T.horse);
+      n.horse = T.horse; n.saddle = T.sd; a.lift = T.lift; T.horse = null; T.mounted = false;
+    }
+    const to = from.clone().addScaledVector(rightOf(n.yaw), n.horse ? 0.6 : 1.5); from.y += a.lift || 0;
+    this.release(n); wearRiding(n.rig, null); n.rig.root.rotation.x = 0; n.rig.root.position.set(0, a.base, 0);
+    if (n.horse) {
+      const o = n.horse.o, back = -n.saddle.S.z; g.root.add(o); this.mounted.horse.delete(n.id);
+      const h = { H: n.horse, pos: n.obj.position.clone().add(V(Math.sin(n.yaw) * back, 0, Math.cos(n.yaw) * back)), b: { yaw: n.yaw }, still: 0 }; this.loose.push(h); this.stepLoose(h, 0);
+      n.horse = n.saddle = null;
+    } else if (n.elephant) {
+      const G = n.mountObj, H = n.elephant; g.root.add(G); G.position.copy(n.obj.position); G.rotation.y = n.yaw;
+      H.n = { pos: n.pos.clone(), yaw: n.yaw, speed: 0, model: '' }; this.loose.push({ herd: H, group: G, pos: H.n.pos }); n.elephant = null;
+    }
+    if (n.mountObj && n.mountObj.parent === n.obj) n.obj.remove(n.mountObj);
+    n.mountObj = n.rideOn = null; n.unseated = true; a.lift = a.seatZ = 0; n.height = a.baseH;
+    n.pos.copy(g.onGround(to)); n.fall = { from, to: n.pos.clone(), t: 0 };
+  }
+  // the animals without a rider: gone when they are far off and out of the picture, or a new mission begins
+  stepLoose(h, dt) {
+    const g = this.g;
+    if (h.herd) { h.herd.update(dt); return; }
+    const free = (p, dir, m) => { const at = g.sceneOf(p), end = at.clone().addScaledVector(dir, m); return !(g.c.wallAhead && g.c.wallAhead(at, dir, m + 0.4)) && !(g.c.treeAt && g.c.treeAt(end, 0.5)); };
+    bolt(h.b, h.pos, dt, free, (p) => g.onGround(p)); h.still = h.b.speed ? 0 : h.still + dt;
+    h.H.o.position.copy(h.pos); h.H.o.rotation.y = h.b.yaw; animateHorse(h.H, h.b.speed, dt, h.still > 5);
+  }
+  dropLoose(all) {
+    const hero = this.g.heroF0();
+    this.loose = this.loose.filter((h) => {
+      if (!all && this.loose.length <= 4 && h.pos.distanceTo(hero) < 90) return true;
+      if (!all && (h.b && h.b.speed || h.pos.distanceTo(hero) < 25)) return true;
+      const o = h.herd ? h.group : h.H.o; if (o.parent) o.parent.remove(o); if (h.herd) { h.herd.n.gone = true; return false; } o.traverse((c) => { if (c.isSkinnedMesh && c.skeleton) c.skeleton.dispose(); }); return false;
+    });
   }
   // a horse under the rider: his body on its back (player/riding.js), the ride pose
   mountHorse(n) {
     const g = this.g; this.mounted.horse.add(n.id); this.counts.horses++;
-    n.mountObj = new THREE.Group(); n.obj.add(n.mountObj);
+    const own = n.mountObj = new THREE.Group(); n.obj.add(own);
     loadHorse(g.c.base, g.world).then((src) => {
-      if (n.gone) return;
-      const H = makeHorse(src); n.mountObj.add(H.o); n.saddle = saddleOf(H.o); H.o.position.z = -n.saddle.S.z; n.horse = H;       // (the seat over the point he stands on)
+      if (n.gone || n.mountObj !== own) return;                // (gone, or he rides as a foe now: tactics.js)
+      const H = makeHorse(src); own.add(H.o); n.saddle = saddleOf(H.o); H.o.position.z = -n.saddle.S.z; n.horse = H;       // (the seat over the point he stands on)
       n.act.lift = n.saddle.S.top - sitHeight(n.rig);
       n.height = n.act.baseH + n.act.lift;
     }).catch(() => { this.mounted.horse.delete(n.id); });

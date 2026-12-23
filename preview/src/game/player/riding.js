@@ -368,11 +368,11 @@ export function wearRiding(rig, sd, legs) {
 }
 // The same work before it is needed (the horse is near and he may mount), a little on each frame: call it until he rides.
 export function layAhead(rig, sd, legs) {
-  if (rig.ahead || rig.worn || !sd) return; garmentOf(rig);
-  if (!rig.bones['DEF-thigh.L'] || !rig.bones['DEF-spine']) { rig.ahead = true; return; }
+  if (!sd || rig.ahead === sd.S.key || rig.worn) return; garmentOf(rig);              // (rig.ahead: the animal it is ready for)
+  if (!rig.bones['DEF-thigh.L'] || !rig.bones['DEF-spine']) { rig.ahead = sd.S.key; return; }
   const Y = { sd, legs, want: keyOf(rig, sd, legs), k: rig.root.scale.y || 1 };
   for (const g of rig.garment) if (g.o.visible && !laid(g, Y, rig, SLICE)) return;
-  rig.ahead = true;
+  rig.ahead = sd.S.key;
 }
 // each mesh once it is seen (the simple far body and the full one are seldom both).  The hero's own at once if they were
 // not made before; the others' in slices, their clothes lie right a few frames after they come in sight
