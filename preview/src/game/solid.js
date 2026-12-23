@@ -247,8 +247,9 @@ export class Solid {
     this.tick = (this.tick || 0) + 1;
     // (while he touches a wall, and for a second after, all three heights every frame, and out at once)
     if (!hero.seated && !hero.air && !cine && !hero.robot) { const near = this.now - (this.heroWall || -9) < 1; if (this.unpress(hero, dt, near ? WALL_H : WALL_H.slice(this.tick % 3, this.tick % 3 + 1), true)) { this.heroWall = this.now; if (!near) this.unpress(hero, dt, WALL_H, true); } }
-    // (those who walk with him every frame, at one height: they keep up at a run, along the walls he passes)
-    for (let i = 1; i < list.length; i++) { const B = list[i]; if (B.companion && B.state === 'stand' && !B.hiddenBody && !B.seated) this.unpress(B, dt, WALL_H.slice(this.tick % 3, this.tick % 3 + 1)); }
+    // (those who walk with him and those who fight him every frame, at one height: they keep up at a run along the
+    // walls he passes, they circle and dodge on a veranda between its posts and the house)
+    for (let i = 1; i < list.length; i++) { const B = list[i]; if ((B.companion || B.fighting) && B.state === 'stand' && !B.hiddenBody && !B.seated) this.unpress(B, dt, WALL_H.slice(this.tick % 3, this.tick % 3 + 1)); }
     if (list.length > 1) { this.turn = (this.turn + 1) % list.length; const B = list[this.turn]; if (B !== hero && B.state === 'stand' && !B.hiddenBody && !B.seated && this.weight(B, g)) this.unpress(B, dt, WALL_H.slice(1 + (this.tick % 2), 2 + (this.tick % 2))); }
     for (let i = 0; i < list.length; i++) { const B = list[i], was = this.last.get(B.ref); if (was) { was.x = B.pos.x; was.z = B.pos.z; } }
     this.ms += performance.now() - t0; this.steps++;

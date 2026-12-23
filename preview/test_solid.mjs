@@ -245,7 +245,7 @@ async function partGrooms() {
   { const tm = st.now.filter((f) => /^mount\//.test(f.type)); if (tm.length) console.log('  known: a cart or horse of the town in a thing near by', JSON.stringify(tm)); report.townMounts = tm; }
   check('grooms: the hero and the groom on his spot stand apart, at a blow\'s distance (0.9 m or more)', st.heroToG1 >= 0.9, st.heroToG1);
   check('grooms: no "Talk" on a man who fights or lies there', !st.prompt || !/Talk/i.test(st.prompt), st.prompt);
-  check('grooms: one name tag (the fallen man has none), not two of one name', st.down && st.tags.length === 1, st.tags);
+  check('grooms: at most one name tag (the fallen man has none; the one who fights may stand out of sight), not two of one name', st.down && st.tags.length <= 1, st.tags);
   // the two standing: told apart
   await E(() => { const S = window.S; S.g3 = S.spawn('npc_s_ashvapala', 'groom_gandhara', S.c.state.pos.clone().addScaledVector(S.wall.normal, 3), null); });
   await page_wait(P, () => window.S.g3.loaded); await frames(6);
