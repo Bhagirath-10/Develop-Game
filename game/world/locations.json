@@ -4737,7 +4737,7 @@
    },
    "set": "boat_landing",
    "clear_radius_m": 12,
-   "offset_m": [-560, 450],
+   "offset_m": [-628, 450],
    "kind": "ford",
    "chapters": [4, 4],
    "note": "[EPIC] Vidura sends a boat. On this map the Hindon does not reach the Ganga: landing put on the west bank opposite poi escape_landing; the boat trip needs a short journey cut (to check)."
