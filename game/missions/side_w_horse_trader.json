@@ -368,7 +368,8 @@
           "params": {
             "vehicle": "obj_bhanu_chariot",
             "towing": "obj_horse_string",
-            "lost_counter": "horses_lost"
+            "lost_counter": "horses_lost",
+            "cut_to_m": 320
           }
         },
         {

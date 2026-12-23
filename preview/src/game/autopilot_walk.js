@@ -72,7 +72,10 @@ export class Feet {
     const built = groundOf(g.world); if (this.built !== built) { this.built = built; this.known.clear(); this.ways.shun = []; if (this.way && !this.way.car) { this.way.again = true; this.way.look = 0; } }
     let w = this.way; this.t += dt; const moved = w ? d2(w.to, p) : 1e9;
     // held with the team: from here a way that is wide enough for it (autopilot_car.js), kept until he is there
-    if (w && w.car) { if (moved < 3 && this.seat) { while (w.pts.length > 1 && d2(w.pts[0], h) < 3) w.pts.shift(); if (this.t < w.till) return w.pts[0]; } w = this.way = null; }
+    if (w && w.car) { if (moved < 3 && this.seat) { while (w.pts.length > 1 && d2(w.pts[0], h) < 3) w.pts.shift(); if (this.t < w.till && !(w.part && w.pts.length === 1 && d2(w.pts[0], h) < 4)) return w.pts[0]; } w = this.way = null; }
+    // (still far from the place: the same as far as the way goes in the next 80 m, past stalls and carts the way of a man on foot leads between)
+    if (this.wantCar && this.seat && d2(h, p) >= 130) { this.wantCar = false; const r = this.route(h, p); let q = null, left = 80, a = h; for (const b of r.pts || []) { const d = d2(a, b); if (d >= left) { q = V(a.x + (b.x - a.x) * left / d, 0, a.z + (b.z - a.z) * left / d); break; } left -= d; a = b; q = V(b.x, 0, b.z); }
+      const pts = q && d2(h, q) > 8 ? carWay(g, h, g.onGround(q), 4) : null; if (pts && pts.length) { w = this.way = { to: V().copy(p), look: 0, pts, car: true, part: true, till: this.t + 60 }; this.out = null; return pts[0]; } }
     if (this.wantCar && this.seat && d2(h, p) < 130) { this.wantCar = false; const pts = carWay(g, h, p, Math.max(stop, 3)); if (pts && pts.length) { w = this.way = { to: V().copy(p), look: 0, pts, car: true, till: this.t + 60 }; this.out = null; return pts[0]; } }
     if (!w || this.t > w.look || moved > 3) {
       if (d2(h, p) < 200 && this.sees(h, p, 0.5) && !(d2(h, p) < 40 && this.ways.trunk(h, p))) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };

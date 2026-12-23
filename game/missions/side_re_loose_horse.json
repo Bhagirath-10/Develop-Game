@@ -22,7 +22,7 @@
   ],
   "giver": {
     "npc": "npc_x_stable_boy",
-    "location": "loc_hastina_royal_road",
+    "location": "loc_royal_road_crossing",
     "blip": {
       "icon": "random",
       "color": "blue",
@@ -54,7 +54,7 @@
   },
   "trigger": {
     "type": "random_spawn",
-    "location": "loc_hastina_royal_road",
+    "location": "loc_royal_road_crossing",
     "radius_m": 80,
     "spawn_chance": 0.25,
     "ask_to_start": false
@@ -81,14 +81,14 @@
           "id": "mare",
           "npc": "npc_x_bay_mare",
           "model": "horse_bay",
-          "location": "loc_hastina_royal_road"
+          "location": "loc_royal_road_crossing"
         },
         {
           "do": "spawn_npc",
           "id": "boy",
           "npc": "npc_x_stable_boy",
           "model": "stable_boy",
-          "location": "loc_hastina_royal_road"
+          "location": "loc_royal_road_crossing"
         },
         {
           "do": "play_dialogue",
@@ -156,14 +156,14 @@
           "id": "thief_1",
           "npc": "npc_x_horse_thief",
           "model": "robber_night",
-          "location": "loc_hastina_royal_road"
+          "location": "loc_royal_road_crossing"
         },
         {
           "do": "spawn_npc",
           "id": "thief_2",
           "npc": "npc_x_horse_thief",
           "model": "robber_night",
-          "location": "loc_hastina_royal_road"
+          "location": "loc_royal_road_crossing"
         },
         {
           "do": "set_npc_task",
@@ -493,7 +493,7 @@
     },
     {
       "kind": "design",
-      "note": "Places: loc_hastina_royal_road and loc_gandhara_stable (the Gandhara stables) in Hastinapura."
+      "note": "Places: loc_royal_road_crossing and loc_gandhara_stable (the Gandhara stables) in Hastinapura."
     },
     {
       "kind": "design",

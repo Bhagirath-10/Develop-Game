@@ -150,7 +150,8 @@
           "time_limit_s": 200,
           "params": {
             "carry": true,
-            "mount_allowed": true
+            "mount_allowed": true,
+            "cut_to_m": 200
           }
         }
       ],
@@ -307,7 +308,10 @@
             "hi": "हस्तिनापुर के राजद्वार तक घोड़ा दौड़ाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 300
+          }
         },
         {
           "id": "say",
@@ -741,7 +745,11 @@
     }
   ],
   "fail_tips": {
-    "forgot": { "key": "m.side_re_wounded_traveller.tip.forgot", "en": "Say the lines in the order you heard.", "hi": "सुने हुए क्रम में बोलो।" },
+    "forgot": {
+      "key": "m.side_re_wounded_traveller.tip.forgot",
+      "en": "Say the lines in the order you heard.",
+      "hi": "सुने हुए क्रम में बोलो।"
+    },
     "courier_killed": {
       "key": "m.side_re_wounded_traveller.tip.courier_killed",
       "en": "Stand over him; strike whoever comes.",

@@ -112,7 +112,7 @@
           "do": "spawn_prop",
           "id": "set_wood",
           "model": "pyre_logs_x3",
-          "location": "loc_shmashana_woodpile"
+          "location": "loc_shmashana_wood_stack"
         }
       ],
       "objectives": [

@@ -17,6 +17,7 @@ import { SHAPES, part, plainMat } from './prop_plain.js';
 import { flameTexture } from '../render/flame.js';
 import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
+import { TalkRoom } from './talk_room.js';
 import { SETS_MID } from './scene_places_mid.js';          // chapters 4 to 6
 import { rooms } from './scene_rooms.js';
 import { wallsOfRoom } from './scene_rooms_plan.js';                  // the rooms: halls, chambers, houses, a kitchen
@@ -394,14 +395,14 @@ export function nuts(T, x, z, n, y) { for (let i = 0; i < n; i++) { const a = i 
 
 // ---------------------------------------------------------------- near the hero they stand, far away they go
 export class ScenePlaces {
-  constructor(g) { this.g = g; this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; g.bus.on('StageStarted', (e) => this.toDoor(e.stageId)); }
+  constructor(g) { this.g = g; this.talk = new TalkRoom(g); this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; g.bus.on('StageStarted', (e) => this.toDoor(e.stageId)); }
   tick(dt) {
     // twice a second, also while the story stands still; at once when he was set down somewhere else (a checkpoint, a ride)
-    const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20; this.t -= dt; if (this.t > 0 && now - this.real < 500 && !far) return;
-    this.t = 0.5; this.real = now; this.at = p.clone();
+    const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20 || !!g.cine !== this.cine; this.t -= dt; if (this.t > 0 && now - this.real < 500 && !far) return;
+    this.t = 0.5; this.real = now; this.at = p.clone(); this.cine = !!g.cine;
     { let n = 0; for (const p of g.props.values()) if (p.look && p.look.userData.walls) n += p.look.id; if (n !== this.houses) { this.houses = n; this.walls(); } }         // (a house a mission builds: big_scenes.js)
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
-    this.plans(); const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z);
+    this.plans(); const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z) || this.talk.has(x, z); if (A) this.talk.tick(A);
     for (const l of this.list) {
       const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';

@@ -87,9 +87,23 @@
         },
         {
           "do": "spawn_npc",
-          "id": "family",
+          "id": "family_1",
           "npc": "npc_a_farmer",
-          "model": "farm_family_x3",
+          "model": "farmer",
+          "location": "loc_ganga_sandbar_hastina"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "family_2",
+          "npc": "npc_x_sukha_wife",
+          "model": "village_woman_old",
+          "location": "loc_ganga_sandbar_hastina"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "family_3",
+          "npc": "npc_x_sukha_daughter",
+          "model": "village_girl",
           "location": "loc_ganga_sandbar_hastina"
         },
         {
@@ -146,50 +160,46 @@
           "radius_m": 12,
           "params": {
             "line_m": 30,
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.7,
-            "drift_counter": "drift"
+            "drift_counter": "drift",
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            },
+            "cut_to_m": 220
           }
         }
       ],
-      "next": "load"
+      "next": "load",
+      "fail": [
+        {
+          "id": "swamped",
+          "when": {
+            "type": "timer_expired",
+            "timer": "water"
+          },
+          "reason": {
+            "key": "m.side_re_flood_at_the_ferry.f.swamped",
+            "en": "The water closed over the sandbar. You were too slow.",
+            "hi": "पानी ने रेत के टापू को ढँक लिया। तुम बहुत धीमे थे।"
+          }
+        }
+      ]
     },
     {
       "id": "load",
-      "checkpoint": true,
       "objectives": [
         {
           "id": "people",
-          "type": "escort",
+          "type": "talk_to",
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.people",
             "en": "Get the three of them into the boat, the old woman first.",
             "hi": "तीनों को नाव में बिठाओ, बूढ़ी माँ को पहले।"
           },
           "target": "npc_a_farmer",
-          "count": 3,
           "location": "loc_ganga_sandbar_hastina",
-          "radius_m": 6,
+          "radius_m": 4,
           "params": {
             "board": "obj_ferry_boat"
-          }
-        },
-        {
-          "id": "cow",
-          "type": "escort",
-          "hud": {
-            "key": "m.side_re_flood_at_the_ferry.o.cow",
-            "en": "Optional: bring the cow behind the boat.",
-            "hi": "चाहो तो: गाय को नाव के पीछे तैराकर ले चलो।"
-          },
-          "target": "obj_family_cow",
-          "optional": true,
-          "location": "loc_hastina_ferry",
-          "radius_m": 12,
-          "params": {
-            "tow_rope": true,
-            "done_flag": "re.flood.cow_saved"
           }
         },
         {
@@ -203,10 +213,30 @@
           "location": "loc_hastina_ferry",
           "radius_m": 10,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.8,
-            "load": "heavy"
+            "boat_ride": {
+              "boat": "obj_ferry_boat",
+              "with": ["family_2", "family_3", "family_1"]
+            },
+            "after": "people",
+            "cut_to_m": 220
+          }
+        },
+        {
+          "id": "cow",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.cow",
+            "en": "Optional: bring the cow behind the boat.",
+            "hi": "चाहो तो: गाय को नाव के पीछे तैराकर ले चलो।"
+          },
+          "target": "obj_family_cow",
+          "optional": true,
+          "location": "loc_hastina_ferry",
+          "radius_m": 40,
+          "params": {
+            "tow_rope": true,
+            "done_flag": "re.flood.cow_saved",
+            "cut_to_m": 220
           }
         }
       ],
@@ -246,7 +276,7 @@
         {
           "do": "start_timer",
           "timer": "swept",
-          "seconds": 70
+          "seconds": 80
         },
         {
           "do": "start_timer",
@@ -265,9 +295,9 @@
           "location": "loc_hastina_ghat",
           "radius_m": 8,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.9
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            }
           },
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.reach_boy",
@@ -281,7 +311,8 @@
           "target": "npc_x_swept_boy",
           "radius_m": 4,
           "params": {
-            "verb": "pull_clear"
+            "verb": "pull_clear",
+            "after": "reach_boy"
           },
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.pull_boy",

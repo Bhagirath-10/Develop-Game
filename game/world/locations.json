@@ -843,8 +843,8 @@
    "offset_m": [250, -136],
    "kind": "other",
    "clear_radius_m": 8,
-   "chapters": [11, 11],
-   "note": "Open ground 14 m from the stables, where Karna's four-horse war chariot stands to be harnessed (not in the stalls or the troughs). Wave 8. [DESIGN]"
+   "chapters": [2, 17],
+   "note": "Open ground 14 m from the stables, where Karna's four-horse war chariot stands to be harnessed, and the minister's car (side_job_suta_driver) (not in the stalls or the troughs). Wave 8. [DESIGN]"
   },
   {
    "id": "loc_dice_board_sabha",
@@ -1745,10 +1745,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [154, -300],
+   "offset_m": [373, -278],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). About 300 m downstream. [DESIGN]"
+   "note": "The dry bar that is really there: about 50 by 90 m, 1.8 m over the water, water on every side, below the ferry and before the far bank (the point lay in the open river, 3.8 m deep). [DESIGN]"
   },
   {
    "id": "loc_gangadvara_forest",
@@ -2071,6 +2071,20 @@
    "kind": "road",
    "chapters": [1, 18],
    "note": "Middle of the royal road from the west gate to the palace. [DESIGN]"
+  },
+  {
+   "id": "loc_royal_road_crossing",
+   "name": {
+    "en": "Crossing on the royal road",
+    "hi": "राजमार्ग का चौराहा"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [-286, 97],
+   "kind": "road",
+   "chapters": [1, 18],
+   "note": "Where a wide street crosses the royal road, 14 m east and 23 m south of its middle: 7 m free to every side, room for a loose horse. [DESIGN]"
   },
   {
    "id": "loc_hastina_steps",
@@ -3035,6 +3049,34 @@
    "note": "Emptied in the war."
   },
   {
+   "id": "loc_kshetra_rites",
+   "name": {
+    "en": "Beside the pyre at the field village",
+    "hi": "खेत-गाँव की चिता के पास"
+   },
+   "at": {
+    "settlement": "kshetra_grama"
+   },
+   "offset_m": [3, 2],
+   "kind": "field",
+   "chapters": [8, 18],
+   "note": "side_w_first_furrow: where the potter prays for the man under the plough. [DESIGN]"
+  },
+  {
+   "id": "loc_kshetra_rites_side",
+   "name": {
+    "en": "At the pyre of the field village",
+    "hi": "खेत-गाँव की चिता के पास"
+   },
+   "at": {
+    "settlement": "kshetra_grama"
+   },
+   "offset_m": [4, -1.6],
+   "kind": "field",
+   "chapters": [8, 18],
+   "note": "side_w_first_furrow: his daughter, beside him and not before him. [DESIGN]"
+  },
+  {
    "id": "loc_kshetra_river_path",
    "name": {
     "en": "Footpath along the Hiranvati",
@@ -3530,10 +3572,10 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [60, -214],
+   "offset_m": [30, -295],
    "kind": "house",
    "chapters": [2, 12],
-   "note": "On the street south of the palace. [DESIGN]"
+   "note": "Where a lane crosses the street that leads from the main street (x 9.00) east to the river gate: about 7 m free to every side, a team can stop and turn there, and it need not go through the narrow mouth of that street at the main street. His house stands at the corner. [DESIGN]"
   },
   {
    "id": "loc_naga_horse_p",
@@ -5233,6 +5275,20 @@
   "note": "Pyres by the Ganga, outside the town (side_re_funeral_wood). [DESIGN]"
  },
  {
+  "id": "loc_shmashana_wood_stack",
+  "name": {
+   "en": "Stacked wood by the cremation ground",
+   "hi": "श्मशान के पास चुनी हुई लकड़ी"
+  },
+  "at": {
+   "poi": "hastina_shmashana"
+  },
+  "offset_m": [-65, 33],
+  "kind": "field",
+  "chapters": [1, 13],
+  "note": "Scenery of side_w_snake_catcher, 6 m from its people: on their spot the logs hid the snake catcher. [DESIGN]"
+ },
+ {
   "id": "loc_shmashana_woodpile",
   "name": {
    "en": "Woodpile by the cremation ground",
@@ -6299,6 +6355,20 @@
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
  },
  {
+  "id": "loc_virata_gate_yard",
+  "name": {
+   "en": "Yard inside the east gate",
+   "hi": "पूर्वी द्वार के भीतर का आँगन"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [316, 4],
+  "kind": "gate",
+  "chapters": [12, 12],
+  "note": "28 m inside loc_virata_east_gate, whose spot is under the gate house: a scene there showed only its walls. [DESIGN]"
+ },
+ {
   "id": "loc_virata_stable_hay",
   "name": {
    "en": "Hay of the palace stable",
@@ -7236,7 +7306,7 @@
   "at": {
    "settlement": "hastinapura"
   },
-  "offset_m": [-219, -189],
+  "offset_m": [-219, -191],
   "kind": "other",
   "chapters": [1, 18],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"

@@ -209,7 +209,8 @@
           "radius_m": 10,
           "params": {
             "max_gap_m": 15,
-            "stealth": true
+            "stealth": true,
+            "cut_to_m": 180
           }
         },
         {
@@ -325,7 +326,10 @@
           },
           "target": "npc_x_young_deserter",
           "location": "loc_own_camp_gate",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 180
+          }
         }
       ],
       "next": "pass"
