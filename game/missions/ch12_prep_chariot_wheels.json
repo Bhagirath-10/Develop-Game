@@ -227,7 +227,8 @@
           "params": {
             "variant": "dry_axle",
             "difficulty": 3,
-            "mistakes_counter": "bad_fits"
+            "mistakes_counter": "bad_fits",
+            "lost_flag": "ch12.prep_chariot_wheels_four_lost"
           }
         },
         {

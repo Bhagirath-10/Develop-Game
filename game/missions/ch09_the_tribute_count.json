@@ -172,7 +172,7 @@
             "hi": "मुंशियों के साथ ढेरों की गिनती करो: सोना, कपड़ा, घोड़े, हाथी।"
           },
           "minigame": "recite_message",
-          "params": {"mode": "tally", "items": 8, "mistakes_counter": "tally_mistakes"}
+          "params": {"mode": "tally", "items": 8, "mistakes_counter": "tally_mistakes", "lost_flag": "ch09.the_tribute_count_tally_lost"}
         },
         {
           "id": "kanaka_offer",

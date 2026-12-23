@@ -419,7 +419,8 @@
             "opponent": "matsya_guard_wrestler",
             "difficulty": 3,
             "rounds": 3,
-            "win_flag": "ch12.sainik_won_bout"
+            "win_flag": "ch12.sainik_won_bout",
+            "lost_flag": "ch12.the_festival_of_brahma_bout_lost"
           }
         }
       ],

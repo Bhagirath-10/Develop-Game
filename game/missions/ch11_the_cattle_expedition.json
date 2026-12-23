@@ -357,7 +357,8 @@
           "minigame": "wheel_fitting",
           "params": {
             "variant": "cut_traces",
-            "difficulty": 2
+            "difficulty": 2,
+            "lost_flag": "ch11.the_cattle_expedition_cut_horse_lost"
           }
         }
       ],

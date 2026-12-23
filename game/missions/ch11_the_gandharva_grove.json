@@ -845,7 +845,8 @@
           "minigame": "wheel_fitting",
           "params": {
             "variant": "rope_on_rim",
-            "difficulty": 2
+            "difficulty": 2,
+            "lost_flag": "ch11.the_gandharva_grove_wriggle_lost"
           }
         },
         {

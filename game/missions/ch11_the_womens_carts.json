@@ -195,7 +195,7 @@
           },
           "target": "npc_s_cart_driver",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 2, "variant": "lever_out" }
+          "params": { "difficulty": 2, "variant": "lever_out", "lost_flag": "ch11.the_womens_carts_free_wheel_lost" }
         }
       ],
       "fail": [

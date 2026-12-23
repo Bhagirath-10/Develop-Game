@@ -202,7 +202,7 @@
           "hud": { "key": "m.ch09_the_crystal_floor.o.fix_yoke", "en": "The yoke pin snapped. Fit a new one.", "hi": "जुए की कील टूटी। नई लगाओ।" },
           "target": "obj_kuru_chariot",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 3, "variant": "yoke_pin" }
+          "params": { "difficulty": 3, "variant": "yoke_pin", "lost_flag": "ch09.the_crystal_floor_fix_yoke_lost" }
         }
       ],
       "fail": [

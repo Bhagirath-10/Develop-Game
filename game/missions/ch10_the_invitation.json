@@ -115,7 +115,7 @@
           },
           "minigame": "wheel_fitting",
           "target": "obj_vidura_chariot",
-          "params": {"uses_item": "item_spare_wheel", "difficulty": 2}
+          "params": {"uses_item": "item_spare_wheel", "difficulty": 2, "lost_flag": "ch10.the_invitation_fit_wheel_lost"}
         }
       ],
       "on_exit": [{"do": "stop_timer", "timer": "dusk_fast"}, {"do": "take_item", "item": "item_spare_wheel"}],

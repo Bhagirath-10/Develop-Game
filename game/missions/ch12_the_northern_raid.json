@@ -141,7 +141,8 @@
           "params": {
             "variant": "calm_team",
             "seconds": 20,
-            "bolted_flag": "ch12.team_bolted"
+            "bolted_flag": "ch12.team_bolted",
+            "lost_flag": "ch12.the_northern_raid_hold_horses_lost"
           }
         }
       ],
@@ -245,7 +246,7 @@
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 3 }
+          "params": { "difficulty": 3, "lost_flag": "ch12.the_northern_raid_fit_wheel_lost" }
         }
       ],
       "fail": [

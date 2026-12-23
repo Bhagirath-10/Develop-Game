@@ -138,7 +138,7 @@
           },
           "target": "obj_chariot",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 3, "variant": "axle_pin" }
+          "params": { "difficulty": 3, "variant": "axle_pin", "lost_flag": "ch12.the_spies_return_fix_axle_lost" }
         }
       ],
       "fail": [

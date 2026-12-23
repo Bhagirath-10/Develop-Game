@@ -124,7 +124,7 @@
             "hi": "जल्दी नई कील लगाओ।"
           },
           "target": "obj_broken_cart",
-          "params": { "needs_item": "item_linchpin_kit", "kshema_holds_crowd": true }
+          "params": { "needs_item": "item_linchpin_kit", "kshema_holds_crowd": true, "lost_flag": "ch08.the_treasure_home_fit_wheel_lost" }
         }
       ],
       "fail": [

@@ -112,7 +112,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.track", "en": "A loaded cart cuts deep ruts and its oxen drop dung. Where the ruts go shallow, the robbers have unloaded something.", "hi": "भरी गाड़ी गहरी लीकें छोड़ती है और उसके बैल गोबर गिराते हैं। जहाँ लीकें उथली हों, वहाँ लुटेरों ने कुछ उतारा है।" } }
       ],
       "objectives": [
-        { "id": "track_cart", "type": "minigame", "minigame": "tracking", "hud": { "key": "m.ch08_the_nishada_king.o.track", "en": "Follow the ruts of the stolen cart into the ravines with Nila.", "hi": "नीला के साथ चुराई गई गाड़ी की लीकों के पीछे बीहड़ में जाओ।" }, "location": "loc_robber_fort", "radius_m": 120, "params": { "signs": ["deep_ruts", "ox_dung", "dropped_cloth", "shallow_ruts"], "light": "torch", "count_wrong_turns_in": "wrong_turns" } }
+        { "id": "track_cart", "type": "minigame", "minigame": "tracking", "hud": { "key": "m.ch08_the_nishada_king.o.track", "en": "Follow the ruts of the stolen cart into the ravines with Nila.", "hi": "नीला के साथ चुराई गई गाड़ी की लीकों के पीछे बीहड़ में जाओ।" }, "location": "loc_robber_fort", "radius_m": 120, "params": { "signs": ["deep_ruts", "ox_dung", "dropped_cloth", "shallow_ruts"], "light": "torch", "count_wrong_turns_in": "wrong_turns", "lost_flag": "ch08.the_nishada_king_track_cart_lost" } }
       ],
       "next": "the_hunters"
     },
@@ -280,7 +280,7 @@
             "hi": "आग की रोशनी में एकलव्य के साथ लौकियों पर निशाना लगाओ (5 बाण)।"
           },
           "target": "obj_fire_targets", "location": "loc_nishada_fire", "radius_m": 10, "count": 3,
-          "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits" }
+          "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits", "lost_flag": "ch08.the_nishada_king_shoot_lost" }
         }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_night" } ],

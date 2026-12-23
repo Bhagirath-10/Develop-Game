@@ -223,7 +223,7 @@
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 3 }
+          "params": { "difficulty": 3, "lost_flag": "ch10.the_second_summons_fit_wheel_lost" }
         }
       ],
       "fail": [
