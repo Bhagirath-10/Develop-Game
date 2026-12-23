@@ -17,17 +17,26 @@ export const into = (r, [x, y, rad]) => { const dx = x - r.x, dy = y - r.y, u = 
 // a point's distance from a turned rectangle (0 inside)
 const away = (r, x, y) => { const dx = x - r.x, dy = y - r.y; return Math.hypot(Math.max(0, Math.abs(dx * r.c + dy * r.s) - r.w / 2), Math.max(0, Math.abs(dy * r.c - dx * r.s) - r.d / 2)); };
 
-export async function nearPart(P, I, meshes, flat, circles, brk) {
+function* parts(P, I, meshes, flat, circles) {
   // (a map of the tile and 100 m round it in cells of 4 m: near a circle or not)
   const N = 300, map = new Uint8Array(N * N); for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (const [cx, cy, r] of circles) if ((i * 4 - 98 - cx) ** 2 + (j * 4 - 98 - cy) ** 2 < (r + REACH + 3) ** 2) { map[i * N + j] = 1; break; }
   const nv = P.length / 3, no = new Int32Array(nv), T = new Int32Array(I.length / 3); let nt = 0;
-  for (let t = 0; t < I.length; t += 3) { if (t % (STEP * 9) === 0) await brk(); const a = I[t] * 3, i = (P[a] + 100) >> 2, j = (100 - P[a + 2]) >> 2; if (i >= 0 && j >= 0 && i < N && j < N && map[i * N + j]) { T[nt++] = t; no[I[t]] = no[I[t + 1]] = no[I[t + 2]] = 1; } }
-  let n = 0; const first = [], vs = new Int32Array(nt * 3); for (let v = 0, m = 0; v < nv; v++) { if (v % (STEP * 8) === 0) await brk(); while (m < meshes.length && meshes[m] <= v) { first.push(n); m++; } if (no[v]) { vs[n] = v; no[v] = n++; } }
+  for (let t = 0; t < I.length; t += 3) { if (t % (STEP * 9) === 0) yield; const a = I[t] * 3, i = (P[a] + 100) >> 2, j = (100 - P[a + 2]) >> 2; if (i >= 0 && j >= 0 && i < N && j < N && map[i * N + j]) { T[nt++] = t; no[I[t]] = no[I[t + 1]] = no[I[t + 2]] = 1; } }
+  let n = 0; const first = [], vs = new Int32Array(nt * 3); for (let v = 0, m = 0; v < nv; v++) { if (v % (STEP * 8) === 0) yield; while (m < meshes.length && meshes[m] <= v) { first.push(n); m++; } if (no[v]) { vs[n] = v; no[v] = n++; } }
   while (first.length < meshes.length) first.push(n);
   const p = new Float32Array(n * 3), ix = new Uint32Array(nt * 3);
-  for (let i = 0; i < n; i++) { if (i % (STEP * 4) === 0) await brk(); const k = vs[i] * 3; p[i * 3] = P[k]; p[i * 3 + 1] = P[k + 1]; p[i * 3 + 2] = P[k + 2]; }
-  for (let i = 0; i < nt; i++) { if (i % (STEP * 4) === 0) await brk(); for (let q = 0; q < 3; q++) ix[i * 3 + q] = no[I[T[i] + q]]; }
+  for (let i = 0; i < n; i++) { if (i % (STEP * 4) === 0) yield; const k = vs[i] * 3; p[i * 3] = P[k]; p[i * 3 + 1] = P[k + 1]; p[i * 3 + 2] = P[k + 2]; }
+  for (let i = 0; i < nt; i++) { if (i % (STEP * 4) === 0) yield; for (let q = 0; q < 3; q++) ix[i * 3 + q] = no[I[T[i] + q]]; }
   return { P: p, I: ix, meshes: first, flat, vs: vs.subarray(0, n) };
+}
+export async function nearPart(P, I, meshes, flat, circles, brk) { const g = parts(P, I, meshes, flat, circles); for (;;) { const r = g.next(); if (r.done) return r.value; await brk(); } }
+// all of it at once (the checks without a browser): the collider's triangles that stay
+export function openNow(P, I, meshes, flat, circles) {
+  const g = parts(P, I, meshes, flat, circles); let r; do r = g.next(); while (!r.done);
+  const part = r.value, { gone } = housesOn(part, circles), all = new Uint8Array(P.length / 3); part.vs.forEach((v, i) => { all[v] = gone[i]; });
+  const inside = (x, y) => circles.some(([cx, cy, q]) => (x - cx) ** 2 + (y - cy) ** 2 < q * q), keep = [];
+  for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], f = all[a]; if (f === 1 || (f === 2 && inside((P[a * 3] + P[b * 3] + P[c * 3]) / 3, -(P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3))) continue; keep.push(a, b, c); }
+  return keep;
 }
 
 export function housesOn({ P, I, meshes, flat }, circles) {
