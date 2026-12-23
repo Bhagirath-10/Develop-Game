@@ -148,7 +148,7 @@ export class HeroControl {
     // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
     // a pass / fail screen (the mission cleared it: the talk prompt and the mount prompt are not put back)
     const prompt = g.updatePrompt.bind(g);
-    g.updatePrompt = () => { prompt(); if (g.inputLocked()) return; const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); const st = this.seatAction(); if (st) g.hud.prompt('E', this.w(st)); else this.social.prompt(); };
+    g.updatePrompt = () => { prompt(); if (g.inputLocked()) return; const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); const st = this.seatAction(); if (st) g.hud.prompt('E', this.w(st)); else this.social.prompt(); if (g.hud.lastPrompt && this.input.device === 'pad' && this.kicks()) g.hud.prompt('Y', this.w('kick')); };          // (Y is the kick now, and says so)
     const sees = g.watcherSees.bind(g);
     g.watcherSees = (w, p) => {
       const d = sees(w, p); if (d === null || p) return d;
@@ -245,7 +245,17 @@ export class HeroControl {
   // man beside his horse, was beaten down and never got away).  The prompt asks here too (src/ui/controls.js)
   getsOn() { return GET_ON.has(this.contextAction()); }
   kicks() {
-    return this.weapons.drawn && this.context() === 'melee' && this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 4) && !this.getsOn();
+    if (!this.weapons.drawn || this.context() !== 'melee') return false;
+    const foes = this.melee.foes().filter((a) => a.pos(_a).distanceTo(this.state.pos) < 4); if (!foes.length) return false;
+    const on = this.contextAction(); return !GET_ON.has(on) || this.turnedToFoe(foes, on);
+  }
+  // by a mount the kick is for a foe who stands nearer than it and whom he looks at, the mount well to the side: E gets
+  // on then, and the prompt says E.  Not on a pad: it has one button for both, and there that button always gets on
+  turnedToFoe(foes, on) {
+    if (this.input.device === 'pad') return false;
+    const m = this.mount, s = this.state, R = this.rides.nearest(), x = on === 'mount' ? m.horse : on === 'board' ? m.chariot : on === 'ride_elephant' ? this.elephants.E.x : R && R.x; if (!x) return false;
+    const look = (p) => { const dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return { d, cos: (dx * Math.sin(s.camYaw) + dz * Math.cos(s.camYaw)) / d }; };
+    const to = look(x.pos); return to.cos < 0.5 && foes.some((a) => { const f = look(a.pos(_a)); return f.d < to.d && f.cos > 0.82; });
   }
   // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him
   faceScore(p) {
