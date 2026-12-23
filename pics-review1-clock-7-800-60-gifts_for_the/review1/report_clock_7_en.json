@@ -1,0 +1,800 @@
+{
+ "started": "2026-12-23T19:54:56.158Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch07_gifts_for_the_hall is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "go_report: walking to npc_duryodhana",
+    "stage": "report",
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch07_gifts_for_the_hall_stopped.jpg",
+   "note": "go_report: walking to npc_duryodhana",
+   "wall": 57,
+   "screen": {
+    ".g-objective": {
+     "t": "Report to Duryodhana.",
+     "pct": 1.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Drive 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch07_gifts_for_the_hall",
+   "status": "softlock",
+   "why": "go_report: walking to npc_duryodhana",
+   "wall_s": 38,
+   "game_s": 868,
+   "from_last_end_m": null,
+   "total": {
+    "still": 299,
+    "cutscene": 79,
+    "move": 429,
+    "move+talk": 32,
+    "still+talk": 19,
+    "fight": 15
+   },
+   "metres": 1596,
+   "skippedKm": 0,
+   "spans": {
+    "orders": {
+     "metres": 0,
+     "by": {
+      "still": 13.7,
+      "cutscene": 45
+     }
+    },
+    "to_the_stables": {
+     "metres": 174,
+     "by": {
+      "still": 0.2,
+      "move": 48.3
+     }
+    },
+    "the_kings_road": {
+     "metres": 265,
+     "by": {
+      "move+talk": 2.5,
+      "move": 38.4,
+      "still+talk": 2.7,
+      "still": 0.2
+     }
+    },
+    "road_thieves": {
+     "metres": 45,
+     "by": {
+      "move+talk": 0.1,
+      "move": 0.3,
+      "fight": 15.2
+     }
+    },
+    "the_gate": {
+     "metres": 197,
+     "by": {
+      "fight": 0.3,
+      "move": 54.5
+     }
+    },
+    "the_wonders": {
+     "metres": 44,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 12.2
+     }
+    },
+    "the_sage": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 13.5,
+      "still": 44,
+      "cutscene": 34.2
+     }
+    },
+    "home_road": {
+     "metres": 301,
+     "by": {
+      "still+talk": 1.6,
+      "still": 4.4,
+      "move": 59,
+      "move+talk": 17
+     }
+    },
+    "report": {
+     "metres": 570,
+     "by": {
+      "move": 228.5,
+      "still": 237.2
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 61,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "to_the_stables",
+     "secs": 49,
+     "metres": 174,
+     "pic": true
+    },
+    {
+     "t": 116,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "secs": 38,
+     "metres": 260,
+     "pic": true
+    },
+    {
+     "t": 170,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_gate",
+     "secs": 55,
+     "metres": 196,
+     "pic": true
+    },
+    {
+     "t": 250,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "secs": 44,
+     "metres": 0,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 453
+    },
+    {
+     "t": 65,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "to_the_stables",
+     "metres": 296
+    },
+    {
+     "t": 116,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "metres": 4166
+    },
+    {
+     "t": 348,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "metres": 4089
+    }
+   ],
+   "fails": [],
+   "choices": [],
+   "log": [
+    {
+     "t": 16.3,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "Bhanu. You drive for Karna's house,",
+     "who": "npc_duryodhana",
+     "secs": 3.3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 19.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "and Karna says you have eyes like a hawk.",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 23.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "My father sends gifts to his nephews for their new hall.",
+     "who": "npc_duryodhana",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 28.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "Ghee, honey, cloth. I saw the stable men load it, prince.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 33.4,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "Then use those eyes in Indraprastha too. Count the pillars. Count the guests.",
+     "who": "npc_duryodhana",
+     "secs": 5.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 38.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "Tell me what kind of man builds a",
+     "who": "npc_duryodhana",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 42.7,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "hall like that in a burned forest.",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 46.3,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "A driver sees the road, prince.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 49.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "But I will see what the road shows me.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 53.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "Good. And break nothing.",
+     "who": "npc_duryodhana",
+     "secs": 2.7,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 56.5,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "orders",
+     "kind": "line",
+     "text": "I will not have them say the Kurus send cracked jars.",
+     "who": "npc_duryodhana",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 61.3,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "to_the_stables",
+     "kind": "objective",
+     "text": "Go to the royal stables and take the loaded chariot."
+    },
+    {
+     "t": 64.5,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "to_the_stables",
+     "kind": "toast",
+     "text": "Near: Royal stables of Hastinapura"
+    },
+    {
+     "t": 109.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 109.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "kind": "line",
+     "text": "Room for a bard, young suta?",
+     "who": "npc_o_w_singing_suta",
+     "secs": 3.3,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 109.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "kind": "hint",
+     "text": "The jars of ghee and honey are packed in straw. Ruts and sharp turns crack them: watch the jar meter."
+    },
+    {
+     "t": 109.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "kind": "objective",
+     "text": "Drive the gifts to Indraprastha by the king's road."
+    },
+    {
+     "t": 113.5,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "kind": "line",
+     "text": "The whole land walks to Indraprastha today and",
+     "who": "npc_o_w_singing_suta",
+     "secs": 3.9,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 115.7,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "kind": "toast",
+     "text": "Near: Indraprastha"
+    },
+    {
+     "t": 117.9,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "kind": "toast",
+     "text": "Found: Indraprastha"
+    },
+    {
+     "t": 153.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_kings_road",
+     "kind": "objective",
+     "text": "Help the farmer fix his wheel (optional)."
+    },
+    {
+     "t": 153.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "road_thieves",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 153.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "road_thieves",
+     "kind": "line",
+     "text": "Kuru jars! Cut the horses loose!",
+     "who": "npc_x_gift_thieves_tall",
+     "secs": 3.3,
+     "conv": "c_thieves",
+     "k": "scripted"
+    },
+    {
+     "t": 153.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "road_thieves",
+     "kind": "hint",
+     "text": "Strike to knock down. Hold the goad, not a blade."
+    },
+    {
+     "t": 153.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "road_thieves",
+     "kind": "objective",
+     "text": "Drive off the gift thieves (2)."
+    },
+    {
+     "t": 153.9,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "road_thieves",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 160.9,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "road_thieves",
+     "kind": "line",
+     "text": "Not one jar leaves this chariot.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_thieves",
+     "k": "scripted"
+    },
+    {
+     "t": 161.1,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "road_thieves",
+     "kind": "hint",
+     "text": "Red sign: a heavy blow. Roll away, then strike."
+    },
+    {
+     "t": 169.2,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_gate",
+     "kind": "objective",
+     "text": "Hand the gifts to the doorkeeper of the hall."
+    },
+    {
+     "t": 224,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_gate",
+     "kind": "toast",
+     "text": "Talk: Doorkeeper"
+    },
+    {
+     "t": 224,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_gate",
+     "kind": "objective",
+     "text": "Ask the builder how it was made."
+    },
+    {
+     "t": 224,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_gate",
+     "kind": "line",
+     "text": "From the Kuru court? The king will be glad.",
+     "who": "npc_s_doorkeeper",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "scripted"
+    },
+    {
+     "t": 224,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_wonders",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 224,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_wonders",
+     "kind": "hint",
+     "text": "You are a guest's driver, not a guest. Keep to the edges and do not stare at the royal women's side, or the guards will put you out."
+    },
+    {
+     "t": 224,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_wonders",
+     "kind": "objective",
+     "text": "Look at the crystal floor."
+    },
+    {
+     "t": 226,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_wonders",
+     "kind": "objective",
+     "text": "Look at the lotus pool that seems to be a floor."
+    },
+    {
+     "t": 228.2,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_wonders",
+     "kind": "line",
+     "text": "Leave the chariot; drivers stand at the side wall.",
+     "who": "npc_s_doorkeeper",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "scripted"
+    },
+    {
+     "t": 229.1,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_wonders",
+     "kind": "objective",
+     "text": "Look at the door that is only painted on the wall."
+    },
+    {
+     "t": 232.4,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_wonders",
+     "kind": "line",
+     "text": "Mind where you put your feet in there, suta.",
+     "who": "npc_o_vishvaka",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "scripted"
+    },
+    {
+     "t": 236.3,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 236.3,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "objective",
+     "text": "A sage comes to the hall."
+    },
+    {
+     "t": 236.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "The floor is not always a floor.",
+     "who": "npc_o_vishvaka",
+     "secs": 3.6,
+     "conv": "c_gate",
+     "k": "scripted"
+    },
+    {
+     "t": 240.2,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Water where there is stone, stone where there is water.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_wet_feet",
+     "k": "scripted"
+    },
+    {
+     "t": 244.7,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "A proud man would fall in here and never forgive the house.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_wet_feet",
+     "k": "scripted"
+    },
+    {
+     "t": 293.9,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "The sage Narada comes to the hall of the son of Pandu!",
+     "who": "npc_s_herald",
+     "secs": 5.1,
+     "conv": "c_sage",
+     "k": "cutscene"
+    },
+    {
+     "t": 299.1,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Water for the feet of the sage. A seat, and the guest-offering.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_sage",
+     "k": "cutscene"
+    },
+    {
+     "t": 304.2,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Lord, this house is honoured.",
+     "who": "npc_yudhishthira",
+     "secs": 3,
+     "conv": "c_sage",
+     "k": "cutscene"
+    },
+    {
+     "t": 307.2,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Bow your head, boy. The king himself stands until the sage sits.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 5.1,
+     "conv": "c_sage",
+     "k": "cutscene"
+    },
+    {
+     "t": 312.3,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "What does he say? I cannot hear from the wall.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_sage",
+     "k": "cutscene"
+    },
+    {
+     "t": 316.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "He speaks of the halls of the gods. Wait.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 4.199999999999999,
+     "conv": "c_sage",
+     "k": "cutscene"
+    },
+    {
+     "t": 320.9,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "The bards near the front will have it by evening,",
+     "who": "npc_o_w_singing_suta",
+     "secs": 4.5,
+     "conv": "c_sage",
+     "k": "cutscene"
+    },
+    {
+     "t": 325.4,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "and so will I.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 2.7,
+     "conv": "c_sage",
+     "k": "cutscene"
+    },
+    {
+     "t": 328.1,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 328.1,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "kind": "line",
+     "text": "I have it. The sage told the king that his father Pandu",
+     "who": "npc_o_w_singing_suta",
+     "secs": 5.1,
+     "conv": "c_ruru_news",
+     "k": "scripted"
+    },
+    {
+     "t": 328.1,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "kind": "objective",
+     "text": "Drive back to Hastinapura before the gates close."
+    },
+    {
+     "t": 334,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "kind": "line",
+     "text": "sent him a word from the world beyond.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 3.9,
+     "conv": "c_ruru_news",
+     "k": "scripted"
+    },
+    {
+     "t": 337.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "kind": "line",
+     "text": "What word?",
+     "who": "p_bhanu",
+     "secs": 2.1,
+     "conv": "c_ruru_news",
+     "k": "scripted"
+    },
+    {
+     "t": 339.9,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "kind": "line",
+     "text": "Rajasuya. The great consecration.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 2.7,
+     "conv": "c_ruru_news",
+     "k": "scripted"
+    },
+    {
+     "t": 342.6,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "kind": "line",
+     "text": "Every king of the land must come and own him first among them.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 5.4,
+     "conv": "c_ruru_news",
+     "k": "scripted"
+    },
+    {
+     "t": 347.7,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "home_road",
+     "kind": "toast",
+     "text": "Near: Hastinapura"
+    },
+    {
+     "t": 410.1,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "report",
+     "kind": "objective",
+     "text": "Report to Duryodhana."
+    },
+    {
+     "t": 503.8,
+     "m": "ch07_gifts_for_the_hall",
+     "s": "report",
+     "kind": "toast",
+     "text": "Put away"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 57
+}
