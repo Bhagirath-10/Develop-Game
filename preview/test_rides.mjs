@@ -195,6 +195,11 @@ try {
   const gone = await E(() => { const h = window.__preview.hero._h; return { horse: +h.mount.horse.pos.distanceTo(h.state.pos).toFixed(1), up: +h.hero.rig.root.rotation.x.toFixed(2) }; });
   check('beaten to 0 in the saddle: he falls off and lies on the ground, the horse steps away, he gets up', off && low < -1.2 && gone.horse > 2.5 && Math.abs(gone.up) < 0.1, { off, lying: +low.toFixed(2), ...gone });
 
+  // his own horse and a carter's cart, one before him and one behind: the button is the one's he faces, also when the other is a little nearer
+  await place(); const two = await E(() => { const h = window.__preview.hero._h, s = h.state, x = h.mount.horse, R = window.__cart; if (!R) return null; const y0 = s.yaw, f = [Math.sin(y0), Math.cos(y0)], o = {};
+    for (const [n, hd, cd, turn] of [['horse', 1.9, 1.5, 0], ['cart', 1.5, 1.9, Math.PI]]) { s.yaw = y0 + turn; x.pos.set(s.pos.x + f[0] * hd, s.pos.y, s.pos.z + f[1] * hd); R.x.pos.set(s.pos.x - f[0] * cd, s.pos.y, s.pos.z - f[1] * cd); o[n] = h.contextAction(); }
+    s.yaw = y0; return o; });
+  check('his own horse and a cart in reach: the button is the one\'s he faces (it stole the cart behind his back)', two && two.horse === 'mount' && two.cart === 'take_cart', two);
   await E(() => { const R = window.__cart; if (R) window.__preview.hero._h.rides.despawn(R); });          // (his button is the horse's again, not the cart's)
   // the ground of a place comes after the horse (a slow phone): the waiting horse is put on it, and he can mount
   step('the ground comes later');

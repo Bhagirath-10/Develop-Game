@@ -71,7 +71,8 @@ export class Rides {
   missionFirst() { const g = this.game; return !!(g && (g.triggers.offered || g.droppedNear() || this.h.social.missionWants())); }
 
   // ---------------------------------------------------------------- what the context button does by a mount
-  // the nearest mount that is not his within reach; null if his own horse or chariot is nearer
+  // the mount within reach that is not his; null if his own horse or chariot is the one he means: the nearer one counts, and
+  // the one he faces first (he looked at his own horse, a carter's cart stood closer behind his back, and the button stole it)
   nearest() {
     const h = this.h, m = h.mount, s = h.state;
     if (this.off || m.riding || m.driving || h.moves.swim || h.carry.held) return null;
@@ -79,11 +80,11 @@ export class Rides {
     for (const R of this.list) {
       if (R.taken || !R.x) continue;
       const d = flatDist(R.x.pos, s.pos); const reach = R.kind === 'cart' ? TAKE_CART : TAKE_HORSE;
-      if (d < reach && d < bd) { bd = d; best = R; }
+      if (d < reach && h.faceScore(R.x.pos) < bd) { bd = h.faceScore(R.x.pos); best = R; }
     }
     if (!best) return null;
-    if (m.horse && m.horse.state !== 'ridden' && flatDist(m.horse.pos, s.pos) < Math.min(bd, 3)) return null;
-    if (m.chariot && flatDist(m.chariot.pos, s.pos) < Math.min(bd, 3.4)) return null;
+    if (m.horseNear(3) && h.faceScore(m.horse.pos) < bd) return null;
+    if (m.chariotNear() && h.faceScore(m.chariot.pos) < bd) return null;
     return best;
   }
   contextAction() { const R = this.nearest(); return R ? (R.kind === 'cart' ? 'take_cart' : 'take_horse') : null; }
