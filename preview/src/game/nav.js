@@ -195,6 +195,11 @@ export class Nav {
   }
   // the grids that are made, brought up to date with the story's places (asked before a cell is looked at outside a plan)
   fresh() { for (const [id, g] of this.grids) if (g.done && this.world.tiles.get(id) === g.entry) this.dress(g, g.entry); }
+  // one slice of a tile's grid; is there more to do?
+  make(g, e) {
+    if (g.done) return false; const tb = performance.now(), r = g.job.next(); this.stats.buildMs += performance.now() - tb;
+    if (r.done) { g.done = true; g.job = null; this.stats.built++; this.dress(g, e); } return !g.done;
+  }
   // tiles no longer loaded let their grids go
   prune() { for (const [id, g] of this.grids) if (this.world.tiles.get(id) !== g.entry) this.grids.delete(id); }
   // is the cell (global, CELL metres from the world's 0,0 km) blocked?  Ground not built: open.
@@ -234,7 +239,7 @@ export class Nav {
     for (let gy = Math.floor(y0 / TILE_CELLS); gy <= Math.floor((y0 + H) / TILE_CELLS); gy++) for (let gx = Math.floor(x0 / TILE_CELLS); gx <= Math.floor((x0 + W) / TILE_CELLS); gx++) {
       const e = this.world.tiles.get(tileId(gx, gy)); if (!e) continue;
       const g = this.grid(e);
-      while (!g.done) { const tb = performance.now(), r = g.job.next(); this.stats.buildMs += performance.now() - tb; if (r.done) { g.done = true; g.job = null; this.stats.built++; this.dress(g, e); } else { pause(); yield; resume(); } }      // (somebody else's plan may finish it between two slices)
+      while (this.make(g, e)) { this.making = e.tile.id; pause(); yield; resume(); } this.making = null;      // (somebody else's plan may finish it between two slices)
     }
     // the window's own copy of the blocked cells
     const n = W * H;
