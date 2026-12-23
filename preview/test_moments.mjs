@@ -60,7 +60,7 @@ for (const [tag, dir] of sites) {
     const phone = tier === 'phone';
     const ctx = phone ? await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }) : await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const page = await ctx.newPage(); page.setDefaultTimeout(600000 * SLOW);
-    const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+    const errs = []; page.on('pageerror', (e) => errs.push(String(e) + ' @ ' + String(e.stack || '').split('\n').slice(1, 3).join(' | ').slice(0, 300)));
     const glErrs = []; page.on('console', (m) => { if (m.type() === 'error' && /shader|WebGLProgram|GL_INVALID/i.test(m.text())) glErrs.push(m.text().slice(0, 300)); });
     const E = (fn, a) => page.evaluate(fn, a);
     const t0 = Date.now(); const R = report.runs[`${tier}_${tag}`] = { checks: [] };

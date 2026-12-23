@@ -257,8 +257,10 @@ export class Feel {
       this.fxNow = null; L.setTime(L.time); return;
     }
     // the time's values (setTime wrote them) times the moment's factors
-    const t = L.time, M = L.mood, g = t.grade, msat = M && M.sat != null ? M.sat : 1, mexp = M ? M.exposure ?? 1 : 1;
-    const sat = g.sat * msat * n.sat, exp = t.exposure * mexp * n.exp;
+    // (the time may be a mix of two (night.js): what it lacks is the plain value)
+    const t = L.time || {}, M = L.mood, g0 = t.grade || {}, msat = M && M.sat != null ? M.sat : 1, mexp = M ? M.exposure ?? 1 : 1;
+    const g = { sat: g0.sat ?? 1, gain: Array.isArray(g0.gain) && g0.gain.length === 3 ? g0.gain : [1, 1, 1] };
+    const sat = g.sat * msat * n.sat, exp = (t.exposure ?? 1) * mexp * n.exp;
     L.grade.uniforms.get('saturation').value = sat; L.atmos.uniforms.get('exposure').value = exp;
     const gain = L.grade.uniforms.get('gain').value; gain.set(g.gain[0] * n.gain[0], g.gain[1] * n.gain[1], g.gain[2] * n.gain[2]);
     PH.grade0.x = sat; PH.grade3.x = gain.x; PH.grade3.y = gain.y; PH.grade3.z = gain.z;
