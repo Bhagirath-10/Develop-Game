@@ -299,7 +299,12 @@ export class Autopilot {
     if (B.aboard) {          // (in a boat he rows: boat.js)
       const q = hero.clone().addScaledVector(to.normalize(), Math.min(len - stop, speed * dt)); if (!B.wet(q)) q.copy(hero); q.y = hero.y;
       g.state.pos.copy(g.sceneOf(q)); g.state.speed = speed; g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z); this.withMount();
-    } else this.feet.go(p, speed, dt, stop);
+    } else {
+      // on wheels he turns round and round before a stair: near the place he gets off, as a player does (the carpets of ch10)
+      const F = this.feet, m = F.seat && F.ctl.mount, rides = ['drive_chariot', 'race'].includes((g.runner && g.runner.tracker.active.find((x) => x.state === 'active') || { def: {} }).def.type);
+      if (m && m.driving && !rides && len < 120 && ((F.ring && F.ring.k > 1) || (F.stuck && F.stuck.k > 2))) { m.leaveChariot(); F.way = F.ring = F.stuck = null; this.note('on-foot', 'got off the chariot where it could go no farther'); }
+      F.go(p, speed, dt, stop);
+    }
     this.why = `${why} ${Math.round(len)} m to go`;
     return false;
   }

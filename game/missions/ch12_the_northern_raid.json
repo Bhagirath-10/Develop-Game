@@ -373,7 +373,7 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_home"
+            "conversation": "c_home", "during": true
           }
         }
       ],
@@ -548,7 +548,7 @@
     },
     {
       "id": "c_home",
-      "kind": "cutscene",
+      "kind": "scripted",
       "lines": [
         {
           "speaker": "npc_karna",

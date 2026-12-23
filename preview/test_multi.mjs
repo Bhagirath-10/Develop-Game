@@ -252,7 +252,8 @@ if (PARTS.includes('race')) {
   await Promise.all(rides);
   const ok = await A.wait(() => !!window.__preview.sabha.state().result, null, 60000);
   const res = await Promise.all([A, B, C].map((Q) => Q.st().then((s) => s.result)));
-  check('the race ends with the server\'s order: A, then B; C (too fast) is out', ok && res[0] && res[0].order.map((o) => o.id).join() === [ids.A, ids.B].join(), res[0]);
+  // (who of the two is the faster is the machine's: the page with fewer pictures a second rides slower)
+  check('the race ends with the server\'s order, the shorter time first: A and B; C (too fast) is out', ok && res[0] && res[0].order.length === 2 && res[0].order[0].t <= res[0].order[1].t && res[0].order.map((o) => o.id).sort().join() === [ids.A, ids.B].sort().join(), res[0]);
   check('every page shows the same order', res.every((r) => r && JSON.stringify(r.order) === JSON.stringify(res[0].order)), res.map((r) => r && r.order.map((o) => o.id)));
   check('C was put out of the race for riding faster than a horse', await C.waitLog('race_out', 5000));
   check('A is paid from the room\'s purse', (await A.st()).purse >= 4);
@@ -414,7 +415,7 @@ const PROBE = () => {
 async function coop(kind) {
   const room = server.rooms.get(code), K = kind === 'escort' ? 'cart' : 'store', all = [A, B, C], T0 = Date.now();
   const mode = (P, m) => P.E((x) => { window.__pilot.mode = x; }, m), work = () => room.contract, thing = () => work() && (work().cart || work().store);
-  const bads = new Map(); let looks = 0, seenMost = 0;
+  const bads = new Map(), once = new Map(); let looks = 0, seenMost = 0;          // (in the air: at two looks; one alone, of 4385, is a man on his way down from a step)
   // the pictures of the great moments, each once, when the server says it is so
   const by = (id) => ({ [ids.A]: A, [ids.B]: B, [ids.C]: C })[id], job = (k, n = 0) => work() && [...work().jobs.values()].find((j) => j.kind === k && j.k >= n), taken = new Set(), saw = {};
   const MOMENTS = {
@@ -443,7 +444,7 @@ async function coop(kind) {
   // (its own clock: a slow machine takes up to a minute for one picture, and in that time nobody helped them)
   const holding = setInterval(() => { try { if (hold && work()) hold(); } catch { /* the work ended this moment */ } }, 100);
   // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
-  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
+  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) { const w = P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'); once.set(w, (once.get(w) || 0) + 1); if (!/in the air/.test(b) || once.get(w) > 1) bads.set(w, P.name + ' ' + b); else console.log('  once: ' + w); } } } return null; };
   for (const P of all) await P.E(PILOT, P.name); for (const P of all) await P.E(() => { window.__pilot.card = false; });
   const go = async (P) => { const f = (await P.st()).fixes; check(`${kind}: ${P.name} is offered to go there, and goes`, await P.wait(() => !!document.querySelector('[data-ui="sabha_to_work"]'), null, 30000)); await P.E(() => document.querySelector('[data-ui="sabha_to_work"]').click()); await P.wait((x) => window.__preview.sabha.state().fixes > x, f, 20000); };
   const begin = async () => {
@@ -490,7 +491,10 @@ async function coop(kind) {
   for (const P of all) await mode(P, 'fight');
   await watch(() => !work() || work().wave >= Math.max(3, work().of - 1), 240); if (work()) { await sleep(2500); await A.shot(`${kind}_fight`, 'the desktop: in the middle of it'); await C.shot(`${kind}_fight`, 'the one who came late'); }
   await watch(() => !work(), 420); hold = null;
-  const end = await A.wait(() => (window.__preview.sabha.state().result || {}).kind === 'work', null, 20000), st = await Promise.all(all.map((P) => P.st()));
+  const end = await A.wait(() => (window.__preview.sabha.state().result || {}).kind === 'work', null, 20000);
+  // (a slow page hears of the end some seconds after the first: it still showed the work before, and an empty purse)
+  const won0 = JSON.stringify((await A.st()).result); await Promise.all(all.map((P) => P.wait((w) => JSON.stringify(window.__preview.sabha.state().result) === w, won0, 30000)));
+  const st = await Promise.all(all.map((P) => P.st()));
   check(`${kind}: won, on all three pages`, end && st.every((s) => s.result && s.result.won) && await B.waitLog('banner Done well', 5000), st.map((s) => s.result));
   check(`${kind}: all three are paid what the server says`, st.every((s) => s.purse > 0 && s.purse === room.players.get(s.id).purse), st.map((s) => s.purse));
   // the card at the end: a word for each of the three, the honours; and the great moments were there to see

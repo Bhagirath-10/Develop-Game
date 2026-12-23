@@ -283,7 +283,8 @@
           },
           "target": "npc_bhima",
           "params": {
-            "conversation": "c_bhima"
+            "conversation": "c_bhima",
+            "during": true
           }
         }
       ],

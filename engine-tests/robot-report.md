@@ -158,8 +158,8 @@ None found.
 | ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 108 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 365 s, 10 stages — other plays: v1 passed; v2 passed |
 | ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 323 s, 11 stages — other plays: v1 passed |
-| ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 322 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 352 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 428 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 456 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch14_the_healers_for_the_grandsire | story | passed | the_wounded | v0 passed (outcome done) in 122 s, 7 stages — other plays: v1 passed |
 | ch14_the_idle_chariot | story | passed | to_bhishma | v0 passed (outcome done) in 86 s, 6 stages — other plays: v1 passed |
 | ch14_the_kalinga_day | story | passed | evening | v0 passed (outcome plain) in 98 s, 8 stages — other plays: v1 passed; v2 passed |
@@ -202,7 +202,7 @@ None found.
 | ch18_the_forest_fire | story | passed | farewell | v0 passed (outcome done) in 214 s, 6 stages — other plays: v1 passed |
 | ch18_the_old_kings_gifts | story | passed | the_ghat | v0 passed (outcome done) in 128 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch18_the_old_kings_vow | story | passed | beds | v0 passed (outcome plain) in 51 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch18_the_son_at_manipura | story | passed | the_gem | v0 passed (outcome done) in 144 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch18_the_son_at_manipura | story | passed | the_gem | v0 passed (outcome done) in 146 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch18_the_song_for_karna | story | passed | after | v0 passed (outcome plain) in 67 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch18_the_turning_of_the_sun | story | passed | the_offer | v0 passed (outcome kept) in 347 s, 5 stages — other plays: v1 passed |
 | ch18_the_white_horse | story | passed | sindhu | v0 passed (outcome done) in 223 s, 6 stages — other plays: v1 passed; v2 passed |
@@ -377,7 +377,7 @@ Look at them when a mission behaves differently in the game.
 - **ch16_the_road_of_the_women**: escort lead: 'obj_ox_carts' has no walk_to task; robot led it to loc_road_hastina_kurukshetra_mid (assumed it follows the player); defeat raid_foes: count 3 is more than the 1 spawned 'obj_road_bandits'; robot assumed the world sends more of them; escort bring: 'npc_vidura' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player); escort to_queen: 'npc_bhanumati' has no walk_to task; robot led it to loc_gandhari_quarters (assumed it follows the player)
 - **ch16_the_search_at_the_lake_k**: follow charge: 'npc_shalya' has no walk_to task; robot led it to loc_field_middle (assumed it follows the player); escort drag: 'npc_s_padati' has no walk_to task; robot led it to loc_dvaipayana_lake (assumed it follows the player); defeat pursuers: count 6 is more than the 1 spawned 'npc_s_cavalry'; robot assumed the world sends more of them; defeat last_stand_foes: count 4 is more than the 2 spawned 'obj_pandava_riders'; robot assumed the world sends more of them; follow to_lake: 'npc_kripa' has no walk_to task; robot led it to loc_dvaipayana_lake (assumed it follows the player); defeat catch_them: count 2 is more than the 1 spawned 'npc_s_hunter'; robot assumed the world sends more of them; follow crowd: 'npc_s_camp_follower' has no walk_to task; robot led it to loc_samantapanchaka (assumed it follows the player)
 - **ch16_the_search_at_the_lake_p**: defeat foot: count 12 is more than the 2 spawned 'npc_s_padati'; robot assumed the world sends more of them; follow walk: 'npc_yudhishthira' has no walk_to task; robot led it to loc_samantapanchaka (assumed it follows the player)
-- **ch16_the_sunken_wheel**: escort sainik: 'npc_p_sainik' has no walk_to task; robot led it to loc_field_kaurava_front (assumed it follows the player)
+- **ch16_the_sunken_wheel**: escort sainik_escort_k: 'npc_p_sainik' has no walk_to task; robot led it to loc_field_kaurava_front (assumed it follows the player)
 - **ch16_water_for_the_womens_tents**: escort lead_maids: 'npc_s_queen_attendants' has no walk_to task; robot led it to loc_hiranvati (assumed it follows the player); escort back_up: 'npc_s_queen_attendants' has no walk_to task; robot led it to loc_kaurava_women_quarter (assumed it follows the player); defeat jars_foes: count 2 is more than the 1 spawned 'obj_water_grabbers'; robot assumed the world sends more of them
 - **ch17_deed_night_raid**: escort lead_out: 'npc_s_camp_follower' has no walk_to task; robot led it to loc_hiranvati (assumed it follows the player); escort wounded: world NPC npc_s_padati (not spawned) assumed to arrive with the player; escort ride: 'npc_x_dd_charioteer' has no walk_to task; robot led it to loc_oghavati_bank (assumed it follows the player)
 - **ch17_prep_the_sleeping_watch**: escort drag: 'npc_x_conch_blower' has no walk_to task; robot led it to loc_pandava_gate_reeds (assumed it follows the player)
@@ -388,7 +388,7 @@ Look at them when a mission behaves differently in the game.
 - **ch17_the_women_on_the_field**: escort walk: 'npc_gandhari' has no walk_to task; robot led it to loc_field_middle (assumed it follows the player); escort bhanumati: 'npc_bhanumati' has no walk_to task; robot led it to loc_samantapanchaka (assumed it follows the player)
 - **ch17_water_for_karna**: defeat wood_thieves_foes: count 2 is more than the 1 spawned 'obj_wood_thieves'; robot assumed the world sends more of them; escort widows: 'npc_x_karna_widow' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
 - **ch18_the_caravan_from_dwaraka**: escort vasanti_houses: 'npc_a_child' has no walk_to task; robot led it to loc_dwaraka_causeway (assumed it follows the player)
-- **ch18_the_forest_fire**: escort lead: 'npc_dhritarashtra' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player); follow follow: 'npc_vidura' has no walk_to task; robot led it to loc_vidura_tree (assumed it follows the player); escort cow: 'npc_cow' has no walk_to task; robot led it to loc_gangadvara_ghat (assumed it follows the player)
+- **ch18_the_forest_fire**: escort lead: 'npc_dhritarashtra' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player); follow follow: 'npc_vidura' has no walk_to task; robot led it to loc_vidura_tree (assumed it follows the player); escort lead_escape: 'npc_sanjaya' has no walk_to task; robot led it to loc_gangadvara_ghat (assumed it follows the player); escort cow: 'npc_cow' has no walk_to task; robot led it to loc_gangadvara_ghat (assumed it follows the player)
 - **ch18_the_old_kings_gifts**: escort lead_carts: 'obj_gift_carts' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player); defeat grabbers_foes: count 2 is more than the 1 spawned 'obj_gift_grabbers'; robot assumed the world sends more of them
 - **ch18_the_turning_of_the_sun**: escort bier: 'obj_bhishma_bier' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
 - **ch18_the_white_horse**: follow follow: 'npc_horse_ashvamedha' has no walk_to task; robot led it to loc_kurujangala_marsh (assumed it follows the player); defeat hold: count 10 is more than the 1 spawned 'obj_trigartas'; robot assumed the world sends more of them
@@ -413,7 +413,7 @@ Look at them when a mission behaves differently in the game.
 - **side_w_ascetic**: escort walk: 'npc_o_w_ascetic' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player)
 - **side_w_dead_mans_bundle**: escort walk: 'npc_x_wounded_soldier' has no walk_to task; robot led it to loc_lodging_lane_well (assumed it follows the player)
 - **side_w_fire_from_the_hearth**: escort out: 'npc_x_potter_mother' has no walk_to task; robot led it to loc_kshetra_grama (assumed it follows the player)
-- **side_w_first_furrow**: escort furrow: 'npc_x_village_potter' has no walk_to task; robot led it to loc_potters_field_end (assumed it follows the player)
+- **side_w_first_furrow**: escort furrow_shoulders: 'npc_x_village_potter' has no walk_to task; robot led it to loc_potters_field_end (assumed it follows the player)
 - **side_w_gambler**: escort drive: 'obj_kitava_cows' has no walk_to task; robot led it to loc_kumbha_grama (assumed it follows the player)
 - **side_w_midwife**: escort walk_pushkala: 'npc_x_pushkala' has no walk_to task; robot led it to loc_hastina_shmashana (assumed it follows the player); escort walk_on: 'npc_x_pushkala' has no walk_to task; robot led it to loc_hastina_ghat (assumed it follows the player)
 - **side_w_nishada_boy**: escort escort: 'npc_o_w_nishada_boy' has no walk_to task; robot led it to loc_nishada_village (assumed it follows the player)
