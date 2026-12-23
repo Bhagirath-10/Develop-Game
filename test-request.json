@@ -1,0 +1,13 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "all_missions-ch14_the_grandsires_sec",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch14_the_grandsires_secret_k,ch14_the_grandsires_secret_p,ch14_the_news_at_night,ch18_the_forest_fire,ch18_the_son_at_manipura,ch16_the_arrow_carrier_k",
+    "MISSION_TIME_S": "900"
+   }
+  }
+ ]
+}

@@ -37,6 +37,8 @@ export class TileMapPainter {
   pump(budgetMs, near) {
     const t0 = performance.now();
     if (this.w.tiles.size === this.stats.painted && this.maps.size === this.stats.painted) return false;     // all done (the usual frame)
+    // (the pictures of tiles let go are let go too)
+    for (const [id, r] of this.maps) if (!this.w.tiles.has(id)) { if (r.done) this.stats.painted--; this.maps.delete(id); }
     for (const e of this.w.tiles.values()) {
       const r = this.maps.get(e.tile.id);
       // a tile loaded again (its entry is new): painted again from its new meshes

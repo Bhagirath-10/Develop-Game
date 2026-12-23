@@ -11,8 +11,7 @@ The files below come from other free projects.
 | `Wood049_Color.jpg` | ambientCG, "Wood 049" | CC0 1.0 |
 | `WoodFloor050_Color.jpg` | ambientCG, "Wood Floor 050" | CC0 1.0 |
 | `industrial_sunset_puresky_2k.hdr` | Poly Haven, "Industrial Sunset (Pure Sky)" | CC0 1.0 |
-| `sand_albedo.jpg` | copied from the Godot demo projects repository (godotengine/godot-demo-projects, MIT) | as stated in that repository; check before selling a game |
-| `wool_albedo.jpg` | copied from the Godot demo projects repository (converted from PNG) | as stated in that repository; check before selling a game |
+| `sand.jpg`, `wool.jpg` | made for this project by `pipeline/make_tex.py` (computed, no photo) | our own |
 
 ## Trees (`pipeline/tree/`)
 
