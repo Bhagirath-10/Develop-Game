@@ -2545,7 +2545,7 @@
    },
    "set": "house_karna",
    "offset_m": [262, -278],
-   "clear_radius_m": 8,
+   "clear_radius_m": 9,
    "kind": "house",
    "chapters": [7, 11],
    "note": "In the suta quarter, near the royal stables. [DESIGN]"
