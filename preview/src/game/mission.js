@@ -948,12 +948,25 @@ class Tracker {
       const want = o.state === 'active' && o.def.show_blip !== false;
       const place = o.placeId;
       if (want && place && !this.blips.has(id)) {
-        const p = this.ctx.resolveLocation(place);
-        if (p) { this.ctx.hub.hud.setBlip(id, { pos: p, kind: 'objective', radius: isChase(o.def) && o.def.target ? 2 : o.def.radius_m || 0, ...(isChase(o.def) && o.def.target ? { follow: o.def.target } : { location: place }) }); this.blips.add(id); }
+        const b = this.blipOf(o); if (b) { this.ctx.hub.hud.setBlip(id, b); this.blips.add(id); }
       } else if (!want && this.blips.has(id)) { this.ctx.hub.hud.clearBlip(id); this.blips.delete(id); }
     }
   }
-  clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); }
+  blipOf(o) {
+    const chase = isChase(o.def) && o.def.target, pos = this.ctx.resolveLocation(o.placeId);
+    return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: o.def.target } : { location: o.placeId }) };
+  }
+  clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); this.turned = null; }
+  // one who stopped speaking because the player walked off (DialoguePlayer.waitsFor): the marker of the open goal is at him
+  // until the player is back, then at the goal again.  A race or a chase keeps its own marker.
+  turnTo(who) {
+    const hud = this.ctx && this.ctx.hub.hud, t = this.turned; if (!hud || (t && t.who === who && this.blips.has(t.id)) || (!t && !who)) return;
+    if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); }
+    const o = who && (this.active.find((x) => x.state === 'active' && !x.def.optional) || this.active.find((x) => x.state === 'active')), id = o && 'obj:' + o.def.id;
+    if (!o || !this.blips.has(id) || o.def.type === 'race' || isChase(o.def)) return;
+    const pos = this.ctx.positionOf(who); if (!pos) return;
+    this.turned = { id, who, o }; hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 });
+  }
 }
 
 // ---------------------------------------------------------------- dialogue (SubtitleDialoguePlayer)
@@ -1024,6 +1037,15 @@ export class DialoguePlayer {
     // one role spawned at two places (the farmers at the banyan, the farmers at the forest): the nearest one speaks
     for (const e of c.ctx.cleanup) if (e.npcId === sp) { const m = c.ctx.playerDistanceTo(e.entityId); if (m !== null && m < d) d = m; }
     return d > (c.reach ?? c.conv.max_distance_m ?? 25);
+  }
+  // who waits for the player to come back and hear him out (an entity id), or null: his line has stood still for a second; it is
+  // over when the player is 2.5 m inside his reach (no flicker at the edge).  Not one who comes after the player himself.
+  waitsFor(dt) {
+    const c = this.cur, l = c && c.conv.kind !== 'cutscene' && c.conv.lines[Math.min(this.line, c.conv.lines.length - 1)], sp = l && l.speaker;
+    const n = !nobody(sp) && sp !== c.ctx.heroId && (this.paused || this.waiter) ? c.ctx.nearest(sp, true) : null, e = n && (c.ctx.cleanup.find((x) => x.entityId === n.id) || c.ctx.findSpawned(sp));
+    if (!n || n.id == null || follows(e, sp, c.ctx) || (!this.paused && n.d < (c.reach ?? c.conv.max_distance_m ?? 25) - 2.5)) { this.waitS = 0; this.waiter = null; return null; }
+    if (this.waiter !== n.id) { this.waitS = this.paused ? (this.waitS || 0) + dt : 0; this.waiter = this.waiter || this.waitS >= 1 ? n.id : null; }
+    return this.waiter;
   }
   nextLine() { if (this.cur && !this.waitingChoice && !this.paused) this.lineLeft = 0; }
   stopAll() { this.queue = []; this.kept = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }
@@ -1145,7 +1167,7 @@ export class MissionRunner {
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx);
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
-    if (this.phase === 'running') { this.dialogue.atGoal(ctx); this.tracker.tick(dt); if (this.state !== 'stage' || this.ctx !== ctx) return; this.dialogue.atGoal(ctx); }
+    if (this.phase === 'running') { this.dialogue.atGoal(ctx); this.tracker.turnTo(this.dialogue.waitsFor(dt)); this.tracker.tick(dt); if (this.state !== 'stage' || this.ctx !== ctx) return; this.dialogue.atGoal(ctx); }
     this.updateHudTimers();
     if (this.phase !== 'exiting' && this.checkFails(dt)) return;
     if (this.phase === 'running') {
