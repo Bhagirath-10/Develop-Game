@@ -31,6 +31,7 @@ import { Acts } from './acts.js';
 import { View } from './view.js';
 import { Actor, actorsNear } from './actors.js';
 import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
+import { heroFall } from '../../net/sabha_people.js';
 import { W, ITEM } from './words.js';
 import { Controls } from '../../ui/controls.js';
 import { Patra } from '../../ui/patra.js';
@@ -508,6 +509,18 @@ export class HeroControl {
     this.weapons.orientShield(obj, this.melee.blocking); this.weapons.follow();
   }
 
+  // beaten to 0 when he plays alone: out of the saddle or off the car (mount.js fallOff), and he lies on the ground till he
+  // gets up (tactics.js getUp) or the mission's fail card is answered; put somewhere else meanwhile (Retry), he stands there
+  beaten(dt) {
+    const g = this.game; if (!g || (g.sabha && g.sabha.on)) return;
+    const F = this.fell || (this.fell = { ownK: 0, at: this.state.pos.clone() }), at = this.state.pos;
+    const down = g.sys.heroHp <= 0 && !g.coldFight && !(this.fair && (this.fair.down || this.fair.on()));
+    if (down && (this.mount.riding || this.mount.driving)) this.mount.fallOff();
+    if (!down && F.ownK && F.at.distanceTo(at) > 3) F.ownK = 1e-6;
+    F.at.copy(at); if (!down && !F.ownK) return;
+    heroFall(F, this, down, dt); if (F.ownK > 0.12) this.melee.flinch = Math.max(this.melee.flinch, 0.1);
+  }
+
   // ======================================================================= after the mission and the people (main.js)
   update(dt, real = dt) {
     if (!this.ready) return;
@@ -524,6 +537,7 @@ export class HeroControl {
     this.tactics.safe('frame', () => { this.tactics.frame(dt); this.tactics.pose(); });       // the fight's signs, auto-draw, the foes' bodies (tactics.js)
     this.melee.posePeople(); this.social.poseDt = real; this.social.pose(); this.acts.posePeople();
     if (this.fair) this.fair.update(dt);
+    this.beaten(dt);
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
     if (g) for (const w of g.stealthWatchers().keys()) if (w.lookAtNoise && performance.now() > w.lookAtNoise) { w.faceTarget = null; w.lookAtNoise = 0; }

@@ -46,9 +46,11 @@ try {
   const key = async (k) => { await page.keyboard.press(k); await frames(2); };
   const hold = async (k, n = 4) => { await page.keyboard.down(k); await frames(n); await sleep(400); await frames(1); await page.keyboard.up(k); await frames(2); };
 
+  let s;
+  all: { if (process.env.RIDES_ONLY === 'fight') break all;          // RIDES_ONLY=fight: only part 7
   // ---------------------------------------------------------------- 1. a world horse with its keeper near the start
   step('a world horse near the start');
-  let s = await until('a horse at a tie post near the start, its keeper there', (x) => x.rides.list.some((r) => r.role === 'tether' && r.dist < 45 && r.owner && r.owner.loaded), 120000);
+  s = await until('a horse at a tie post near the start, its keeper there', (x) => x.rides.list.some((r) => r.role === 'tether' && r.dist < 45 && r.owner && r.owner.loaded), 120000);
   const horse = s.rides.list.find((r) => r.role === 'tether');
   check('a world horse (pack horse) exists near the start, with its keeper', !!horse && horse.dist < 45 && !!horse.owner, s.rides.list);
   check('few world mounts near the hero (the cap)', s.rides.list.length <= s.rides.max && s.rides.max <= 3, { n: s.rides.list.length, max: s.rides.max });
@@ -143,8 +145,54 @@ try {
     s = await until('off the cart', (x) => !x.mount.driving && !x.rides.taken, 30000);
     check('step down: the cart stays, his own chariot slot is his again', !s.mount.driving && !s.rides.taken && (!s.mount.chariot || s.mount.chariot.vehicle !== 'cart'), s.mount);
   }
+  }
+
+  // ---------------------------------------------------------------- 7. in a fight, in a crowd, beaten in the saddle, a mission's chariot
+  step('a fight beside his horse');
+  // an open place, no watch after him, nobody hurts him, his own horse at his side
+  const place = async () => {
+    await E(async () => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount; if (m.riding) m.dismount(true); if (m.driving) m.leaveChariot(); g.heat.clear(true); g.sys.heroHp = 100;
+      if (!window.__blow) { window.__blow = g.sys.hurtHero; g.sys.hurtHero = () => {}; }
+      for (const n of [...g.npcs.values()]) if (n.localId === 'test_bandit') g.despawnNpc(n.id);
+      h.state.pos.copy(h.freeSpot(window.__open || (window.__open = h.state.pos.clone()), 12, 3)); if (!m.horse) await m.spawnHorse();
+      const x = m.horse; x.state = 'waiting'; x.shy = null; x.speed = 0; x.yaw = h.state.yaw; x.pos.copy(h.state.pos); x.pos.x += Math.cos(x.yaw) * 1.5; x.pos.z -= Math.sin(x.yaw) * 1.5; }); await frames(3); };
+  await place();
+  await E(() => { const h = window.__preview.hero._h; h.weapons.choose('sword'); window.__preview.hero.spawnFoe(2.6); h.state.yaw = h.state.camYaw = Math.atan2(h.mount.horse.pos.x - h.state.pos.x, h.mount.horse.pos.z - h.state.pos.z); });
+  s = await until('a foe beside him, the sword drawn', (x) => x.drawn, 30000); await frames(3);
+  const said = await E(() => [...document.querySelectorAll('.g-prompt.on, .hc-prompt.on')].map((e) => e.textContent).join(' | '));
+  await key('KeyF'); await sleep(700); s = await S();
+  check('a fight beside his horse, the sword drawn: the prompt says Mount and F gets on (it was the kick)', /Mount/.test(said) && s.mount.riding, { prompt: said, riding: s.mount.riding, melee: s.melee });
+
+  // somebody right in the way of a trot and of a gallop: he steps aside, the horse is not held for good
+  step('a man in the way');
+  for (const [gait, word, v] of [[2, 'trot', 3.6], [4, 'gallop', 11]]) {
+    await place(); await E(() => window.__preview.hero._h.mount.mount()); await sleep(700);
+    await E(([gait, v]) => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount, x = m.horse; m.gait = gait; x.speed = v;
+      const f = { x: Math.sin(x.yaw), z: Math.cos(x.yaw) }; const n = [...g.npcs.values()].find((q) => q.obj && !q.gone && !q.down && !q.watch && !q.rides && q.obj.visible); if (!n) return; const p = x.pos.clone(); p.x += f.x * 4; p.z += f.z * 4; n.pos.copy(p.sub(g.root.position)); n.obj.position.copy(n.pos); window.__at = x.pos.clone(); }, [gait, v]);
+    await sleep(6000); await frames(10); const r = await E(() => { const m = window.__preview.hero._h.mount; return { gait: m.gait, speed: +m.horse.speed.toFixed(1), went: +m.horse.pos.distanceTo(window.__at).toFixed(1), blocked: window.__preview.hero._h.state.blocked }; });
+    check(`at a ${word} a man is in the way: he steps aside and the horse goes on (it stood there for good)`, r.gait > 0 && r.speed > 2 && r.went > 6, r);
+  }
+
+  // beaten to 0 in the saddle: he falls and lies on the ground, the horse steps away from him; then he gets up
+  step('beaten in the saddle');
+  await place(); await E(() => window.__preview.hero._h.mount.mount()); await sleep(700);
+  await E(() => { const g = window.__preview.game._game; g.sys.hurtHero = window.__blow; g.sys.hitBy = null; g.sys.heroHp = 0; }); let low = 0, off = false;
+  for (let i = 0; i < 60; i++) { const q = await E(() => { const h = window.__preview.hero._h; return { r: h.mount.riding, x: h.hero.rig.root.rotation.x }; }); if (!q.r) off = true; low = Math.min(low, q.x); if (low < -1.2) break; await frames(1); }
+  await shot('6_beaten', 'beaten in the saddle: he lies on the ground, the horse steps away');
+  s = await until('he is up again', (x) => x.hp > 0, 30000); await sleep(2500); await frames(3);
+  const gone = await E(() => { const h = window.__preview.hero._h; return { horse: +h.mount.horse.pos.distanceTo(h.state.pos).toFixed(1), up: +h.hero.rig.root.rotation.x.toFixed(2) }; });
+  check('beaten to 0 in the saddle: he falls off and lies on the ground, the horse steps away, he gets up', off && low < -1.2 && gone.horse > 2.5 && Math.abs(gone.up) < 0.1, { off, lying: +low.toFixed(2), ...gone });
+
+  // a mission puts him on a chariot that stands far off: it is brought to him, he does not jump through the world
+  step('a chariot parked far off');
+  await place();
+  const jump = await E(async () => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount; if (!m.chariot) await m.spawnChariot('test_far', 0); const c = m.chariot; c.state = 'waiting'; c.pos.copy(h.freeSpot(h.state.pos.clone().add({ x: 60, y: 0, z: 20 }), 10, 2));
+    const p = h.state.pos.clone(), far = c.pos.distanceTo(p); await m.missionVehicle('test_far'); return { far: +far.toFixed(1), moved: +h.state.pos.distanceTo(p).toFixed(1), driving: m.driving }; });
+  check('a mission\'s chariot that stands far off is brought to him (he was put where it stood)', jump.driving && jump.far > 30 && jump.moved < 5, jump);
+  await E(() => { const m = window.__preview.hero._h.mount; m.leaveChariot(); });
+
   const q1 = await E(() => window.__preview.quality());
-  R.perf.end = { tier: q1.tier, calls: q1.calls };
+  (R.perf || (R.perf = {})).end = { tier: q1.tier, calls: q1.calls };
   R.errors.push(...(await E(() => window.__preview.errors.slice())));
   check('no page errors', R.errors.length === 0, R.errors.slice(0, 5));
   R.log = (await S()).rides.log;

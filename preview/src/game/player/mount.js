@@ -185,10 +185,13 @@ export class Mount {
     this.log.push('dismounted');
     return true;
   }
-  // beaten in the saddle: he lies where he fell, the horse shies a few steps away from him
+  // beaten in the saddle: he lies where he fell, the horse shies a few steps away from him.  (His own horse, or one he
+  // took: rides.js steps that one.)  Off a chariot he falls behind it, off an elephant beside it: they stand where they are
   fallOff() {
-    const x = this.horse; if (!this.dismount(true)) return false;                 // (his own horse, or one he took: rides.js steps that one)
-    this.h.state.pos.copy(x.pos).add(V(Math.cos(x.yaw) * 0.45, 0, -Math.sin(x.yaw) * 0.45)); x.shy = { yaw: x.yaw, left: 5 }; return true;
+    if (this.driving) return this.leaveChariot();
+    const x = this.horse, high = !!(x && x.elephant); if (!this.dismount(true)) return false;
+    if (!high) { this.h.state.pos.copy(x.pos).add(V(Math.cos(x.yaw) * 0.45, 0, -Math.sin(x.yaw) * 0.45)); x.shy = { yaw: x.yaw, left: 5 }; }
+    return true;
   }
   shyStep(x, dt) {
     const h = this.h;
