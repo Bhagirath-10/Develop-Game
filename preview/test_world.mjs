@@ -279,6 +279,21 @@ async function run(name, opts, query) {
       check('the ferry takes him to the other bank', db < da && db < 0.08, { da, db, river: f.river });
       await shot('ferry_far_bank', 'across the river by the ferry');
     }
+    // at the capital the built tile has a shore of its own: the ferryman waits there, with his boat, not 40 m inland
+    {
+      const near = (land) => land.ferries().filter((q) => q.landings && q.landings.length === 2).sort((p, q) => Math.hypot(p.x - 10, p.y - 9.15) - Math.hypot(q.x - 10, q.y - 9.15))[0];
+      const f0 = await L(near), w0 = f0.landings.findIndex((l) => l.x < 10);
+      await go(f0.landings[w0].x, f0.landings[w0].y, 90); await page.waitForTimeout(3500); await frames(10);
+      const f1 = await L(near), a = f1.shore[w0], b = f1.landings[1 - w0];
+      check('the capital: the ferry lands where the water is', a.moved && Math.hypot(a.x - f0.landings[w0].x, a.y - f0.landings[w0].y) > 0.015, { shore: a, landing: f0.landings[w0] });
+      const deg = (Math.atan2(a.nx, a.ny) * 180) / Math.PI;
+      await go(a.x - a.nx * 0.012, a.y - a.ny * 0.012, deg); await E((d) => window.__preview.face(d), deg); await frames(20);
+      await shot('ferry_capital', 'the ferry of the capital: a boat at the shore');
+      for (let i = 0; i < 8; i++) { await hold('KeyW', 20); if (await L((land) => land.explore().busy)) break; }
+      await page.waitForTimeout(4500); await frames(4);
+      const s = await E(() => window.__preview.state());
+      check('the capital: the ferry takes him over', Math.hypot(s.x_km - b.x, s.y_km - b.y) < 0.12, { at: [s.x_km, s.y_km], b });
+    }
     const fd = await L((land) => land.fords().filter((q) => q.x > 0 && q.x < 16 && q.y > 0 && q.y < 16).slice(0, 3).map((q) => ({ ...q, h: land.height(q.x, q.y) })));
     check('a ford is shallow enough to wade', fd.length && fd.every((q) => q.h > 0.65 - 1.0), fd);
   }

@@ -57,7 +57,7 @@ export const TALES = [
 
 export const TW = {
   en: {
-    suta: 'Kirtiman the suta', listen: 'Listen', suta_blip: 'Suta', new_tale: 'New side tale',
+    suta: 'Kirtiman the suta', listen: 'Listen', go_on: 'Next', suta_blip: 'Suta', new_tale: 'New side tale',
     hello: 'Sit, friend. A suta\'s tale costs nothing.', no_tale: 'No new tale today. Come back another year.',
     // the job post (MS8)
     post: 'Job post', read: 'Read', board: 'Work on the post', close: 'Close', more: 'More', none: 'No work open now.',
@@ -66,7 +66,7 @@ export const TW = {
     h_kuru: 'Kuru court', h_suta: 'Sutas', h_nishada: 'Nishadas', h_temple: 'Temple',
   },
   hi: {
-    suta: 'सूत कीर्तिमान', listen: 'सुनो', suta_blip: 'सूत', new_tale: 'नई कथा',
+    suta: 'सूत कीर्तिमान', listen: 'सुनो', go_on: 'आगे', suta_blip: 'सूत', new_tale: 'नई कथा',
     hello: 'बैठो, मित्र। सूत की कथा का कोई मोल नहीं।', no_tale: 'आज कोई नई कथा नहीं। फिर कभी आना।',
     post: 'काम-स्तंभ', read: 'पढ़ो', board: 'स्तंभ पर काम', close: 'बंद करो', more: 'और', none: 'अभी कोई काम खुला नहीं।',
     about_min: 'लगभग {n} मिनट', marked: 'चिह्न: {t}', tokens: 'मुहरें', token_got: '+1 मुहर: {h}',

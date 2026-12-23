@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, View, Tactics, Carry, MissionRunner, Bus } = mod;
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Carry, MissionRunner, Bus } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -118,6 +118,9 @@ const horses = (h) => h.scene.children.length;
   const wall = box(0, -1, 20, 0.4); const g = { solidsAt: () => [wall], world: { heightAt: () => 0 } };
   const c = camClear(g, V(0, 1.6, 0), V(0, 1.6, -1.9)); check('a wall 0.8 m behind him: the aim camera stays on his side of it', c.z > -0.8 && c.z < -0.25, c);
   check('nothing behind him: the camera keeps its distance', Math.abs(camClear(g, V(0, 1.6, 5), V(0, 1.6, 3.1)).z - 3.1) < 1e-6);
+  { const e = new EaveDrop(); let y = 0; for (let i = 0; i < 90; i++) y = e.update(0.06, 1.4, 1 / 30); check('close under an eave the camera sinks until there is air over it', y > 0.8 && y < 0.95, y);
+    for (let i = 0; i < 90; i++) y = e.update(0.06, 0.3, 1 / 30); check('but not under his chest', Math.abs(y - 0.3) < 0.01, y);
+    for (let i = 0; i < 90; i++) y = e.update(Infinity, 1.4, 1 / 30); check('in the open it is where it was', y === 0, y); }
   check('never under the ground', camClear({ ...g, solidsAt: () => [] }, V(0, 1.6, 0), V(0, -1, 2)).y >= 0.3);
 }
 {

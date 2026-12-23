@@ -288,7 +288,7 @@ export class Feel {
     const body = String((L === 'hi' ? v.body.hi || v.body.en : v.body.en) || '').replace(/\s*—\s*[^—]*$/, '');
     const pages = pagesOf(body);
     this.call = { id: e.id, who, pages, i: 0, t: 0 }; this.n.call++; this.note('call ' + e.id);
-    this.callEl.innerHTML = `<i class="fx-ring">${esc(who.slice(0, 1))}</i><div><small>${esc(this.w('call_ride'))}</small><b>${esc(who)}</b><p></p></div>`;
+    this.callEl.innerHTML = `<i class="fx-ring">${esc(who.replace(/^(an?|the|your) /i, '').slice(0, 1).toUpperCase())}</i><div><small>${esc(this.w('call_ride'))}</small><b>${esc(who)}</b><p></p></div>`;
     this.callEl.classList.remove('on'); void this.callEl.offsetWidth; this.callEl.classList.add('on');
     try { audio.play('ghanta', { bus: 'ui', gain: 0.35, rate: 1.4, prio: 2, as: 'fx_call' }); audio.play('hoof_dirt', { bus: 'ui', gain: 0.25, prio: 1, as: 'fx_call_hoof' }); } catch { /* none */ }
     this.showPage();
@@ -564,7 +564,7 @@ function css() {
   body:has(.fx-band.on) .g-jobcard, body:has(.fx-band.on) #game-ui .g-top { opacity: 0; }
   body:has(.fx-call.on) #game-ui .g-feed { opacity: 0; transition: opacity 0.3s; }
   /* (under the score and the objective, which it covered in a race) */
-  @media (max-height: 500px) { .fx-call { top: max(122px, 34%); width: min(320px, 46vw); padding: 9px 12px 9px 9px; } .fx-ring { width: 36px; height: 36px; font-size: 16px; } .fx-call b { font-size: 15px; } .fx-call p { font-size: 13px; } }
+  @media (max-height: 500px) { .fx-call { top: max(98px, 27%); width: min(320px, 46vw); padding: 9px 12px 9px 9px; } .fx-ring { width: 36px; height: 36px; font-size: 16px; } .fx-call b { font-size: 15px; } .fx-call p { font-size: 13px; } }
   /* the short cut to black */
   .fx-black { position: fixed; inset: 0; background: #000; opacity: 0; transition: opacity 0.35s; }
   .fx-black.on { opacity: 1; }

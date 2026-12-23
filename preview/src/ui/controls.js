@@ -618,7 +618,8 @@ export class Controls {
     // the context action; the mission's prompt (start, talk, pick up, travel) is this same button, never a second one
     const mp = g && g.hud.lastPrompt;
     // (its sign says what it will do: doc 18 HUD4)
-    if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
+    const telling = g && g.tales && g.tales.telling;            // (the suta tells: the button goes to the next line)
+    if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || (telling ? g.tales.w('go_on') : this.t('interact'))];
     else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
     if (g && g.choice) delete L.context;           // answers are up: no Talk, Trade or Use button beside or under them
