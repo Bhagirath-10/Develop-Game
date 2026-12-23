@@ -43,7 +43,9 @@ const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshad
 const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', 'loc_market_lane', 'through_market'], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate', 'the_quarrel'],
   12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
   17: ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine'] };
-const WANT = (ch) => (ch <= 3 ? [70, 85] : ch <= 9 ? [50, 70] : [30, 55]);
+// (chapter 9's is a brawl at a sacrifice, staffs only, nobody may die: tactics.js tier() fights it as chapters 1-3)
+const BRAWL = new Set([9]);
+const WANT = (ch) => (ch <= 3 || BRAWL.has(ch) ? [70, 85] : ch <= 9 ? [50, 70] : [30, 55]);
 async function balance(R, check) {
   const chs = (process.env.BALANCE || Object.keys(FIGHTS).join(',')).split(',').map(Number); const tries = Number(process.env.BALANCE_TRIES || 5);
   const diff = process.env.BALANCE_DIFF || 'normal'; const dset = { easy: 'katha', normal: 'yoddha', hard: 'maharathi' }[diff];
@@ -466,6 +468,17 @@ async function run(name, opts) {
         g.despawnNpc(id); return out;
       });
       check('doc 21 B3: five charges at a man with a wall behind him: the horse never goes through it', B3.mounted && B3.crossed === 0, B3);
+      // (chapter 9's groom rode on the spot between two walls, 1.8 m from the hero: the brawl never ended)
+      const Rh = await E(async () => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics, was = h.wallAhead; g.sys.heroHp = 100;
+        const id = tc.testSpawn('rider', 3, 0, 'test_rider_held'); const n = g.npcs.get(id);
+        for (let k = 0; k < 1500 && !(n.tac && n.tac.mounted); k++) { g.step(0.02); await new Promise((r) => setTimeout(r, 20)); }
+        const mounted = !!(n.tac && n.tac.mounted); let s = 0; n.tac.state = 'ride'; h.wallAhead = () => true;
+        for (; s < 25 && n.tac.mounted; s += 0.05) { g.step(0.05); g.sys.heroHp = 100; }
+        h.wallAhead = was; for (let k = 0; k < 40; k++) g.step(0.05); const out = { mounted, down_after_s: +s.toFixed(1), on_foot: !n.tac.mounted, state: n.tac.state, held: tc.log.some((l) => l.startsWith('rider_held')) };
+        g.despawnNpc(id); return out;
+      });
+      check('a rider who cannot ride off (walls on both sides) gets down and fights on foot', Rh.mounted && Rh.on_foot && Rh.held, Rh);
       // A7: 200 blows that knock men back by the wall, round a tree and in a crowd: no body goes through a wall, into a
       // trunk or into another body
       const A7 = await E(async () => {
