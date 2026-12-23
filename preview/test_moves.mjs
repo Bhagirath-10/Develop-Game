@@ -44,7 +44,7 @@ async function run(name, opts) {
   const S = () => E(() => window.__preview.hero.state());
   const until = async (what, fn, ms = 60000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ...(await E(() => { const P = window.__preview, st = P.state(), g = P.game._game, h = g.heroF0();
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { if (touch) console.log(`  touches: ${JSON.stringify(await E(() => [window.__touches, window.__preview.frames, Math.round(performance.now())]))}`); check(what, false, { ...(await E(() => { const P = window.__preview, st = P.state(), g = P.game._game, h = g.heroF0();
       return { at: [st.x_km, st.y_km], running: g.runner.busy, near: [...g.npcs.values()].map((n) => [n.npcId || n.localId || n.id, Math.round(n.pos.distanceTo(h) * 10) / 10]).filter((x) => x[1] < 8).slice(0, 5) }; })), first: s.first, menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
@@ -72,6 +72,11 @@ async function run(name, opts) {
   const home = async () => { await E(() => { const P = window.__preview; P.teleportKm(window.__home.x, window.__home.y); P.face(0); P.setView('follow'); }); await frames(3); };
   await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; window.__crimes = []; window.__preview.game._game.bus.on('Crime', (e) => window.__crimes.push(e.kind)); });
   await frames(6);
+
+  // what the fingers met and what the game made of it, for a tap that did nothing (printed with a failed wait)
+  if (touch) await E(() => { const h = window.__preview.hero._h, L = window.__touches = [], at = () => [window.__preview.frames, Math.round(performance.now())], put = (...x) => { L.push([...x, ...at()]); if (L.length > 14) L.shift(); };
+    for (const t of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(t, (e) => put(t, (e.target.closest && e.target.closest('[data-hc]') || {}).dataset?.hc || e.target.id || e.target.tagName), true);
+    const press = h.input.press.bind(h.input); h.input.press = (n) => { put('press', n); return press(n); }; const act = h.doContext.bind(h); h.doContext = () => { const a = h.contextAction(), r = act(); put('did', a, r, window.__preview.game._game.inputLocked()); return r; }; });
 
   // ---------------------------------------------------------------- 1. the first-person view
   step('first person');
