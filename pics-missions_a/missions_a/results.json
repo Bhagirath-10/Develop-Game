@@ -1,0 +1,458 @@
+[
+ {
+  "name": "ch01_ekalavya: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: reaches its new stages the_boar",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: reaches its new stages the_cut_rope",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: reaches its new stages cloth_thief, second_bather",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: reaches its new stages lost_child, both_sides",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_sons_of_the_reins: passes (autopilot, desktop)",
+  "ok": false
+ },
+ {
+  "name": "ch02_sons_of_the_reins: reaches its new stages loose_colt",
+  "ok": false
+ },
+ {
+  "name": "ch02_sons_of_the_reins: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_karnas_charge: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_karnas_charge: reaches its new stages the_roofs",
+  "ok": true
+ },
+ {
+  "name": "ch03_karnas_charge: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: reaches its new stages the_torch, second_wave",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: reaches its new stages grove_second",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: reaches its new stages the_flank, stop_looters",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: reaches its new stages snatched",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: reaches its new stages road_block",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_horses_for_varanavata: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_horses_for_varanavata: reaches its new stages the_buyer",
+  "ok": true
+ },
+ {
+  "name": "ch04_horses_for_varanavata: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: reaches its new stages closed_mouths",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: reaches its new stages slip_away",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: reaches its new stages the_boy",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: reaches its new stages cutpurse",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_fodder_at_kampilya: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_fodder_at_kampilya: reaches its new stages fodder_thief",
+  "ok": true
+ },
+ {
+  "name": "ch05_fodder_at_kampilya: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: reaches its new stages the_wheel_men",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: reaches its new stages the_stampede",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: reaches its new stages the_ox",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: reaches its new stages cut_garlands",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_colts_for_the_race: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_colts_for_the_race: reaches its new stages stable_gate",
+  "ok": true
+ },
+ {
+  "name": "ch06_colts_for_the_race: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: reaches its new stages pulled_pegs",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: reaches its new stages wind_turns",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: passes (autopilot, desktop)",
+  "ok": false
+ },
+ {
+  "name": "ch06_race_of_the_new_city: reaches its new stages ashus_grooms",
+  "ok": false
+ },
+ {
+  "name": "ch06_race_of_the_new_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: reaches its new stages boy_runs_back",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: ch02_race.seen set when sneak_in starts",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: with ch02_race.seen the mission goes to grooms_wake",
+  "ok": false
+ },
+ {
+  "name": "ch02_race_for_anga: passes after grooms_wake",
+  "ok": false
+ },
+ {
+  "name": "ch02_the_dice_hall: ch02_dice.watch_saw set when return_spear starts",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: with ch02_dice.watch_saw the mission goes to the_watchman",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: passes after the_watchman",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: ch04.led_spy_to_vidura set when road_home starts",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: with ch04.led_spy_to_vidura the mission goes to stop_the_rider",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: passes after stop_the_rider",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: ch04.followed_to_contact set when contact starts",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: with ch04.followed_to_contact the mission goes to the_tail",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: passes after the_tail",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_buyers_of_lac: ch04.lb_seen set when the_wall starts",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_buyers_of_lac: with ch04.lb_seen the mission goes to run_from_door",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_buyers_of_lac: passes after run_from_door",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: ch05.vasanti_seen set when follow_bhima starts",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: with ch05.vasanti_seen the mission goes to bhima_asks",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: passes after bhima_asks",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: ch05.followed_from_house set when slip_away starts",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: with ch05.followed_from_house the mission goes to run_to_cart",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: passes after run_to_cart",
+  "ok": true
+ },
+ {
+  "name": "ch06_the_half_kingdom: ch06.seen_in_stable set when the_horse starts",
+  "ok": false
+ },
+ {
+  "name": "ch06_the_half_kingdom: with ch06.seen_in_stable the mission goes to rider_wakes",
+  "ok": false
+ },
+ {
+  "name": "ch06_the_half_kingdom: passes after rider_wakes",
+  "ok": false
+ },
+ {
+  "name": "phone ch01_school_of_arms: reaches the new fight the_shove",
+  "ok": true
+ },
+ {
+  "name": "phone ch01_school_of_arms: the objective line names the fight",
+  "ok": true
+ },
+ {
+  "name": "phone ch01_school_of_arms: the fight is won by touch (33 taps)",
+  "ok": true
+ },
+ {
+  "name": "phone ch01_school_of_arms: passes",
+  "ok": true
+ },
+ {
+  "name": "phone ch02_karnas_challenge: reaches the new fight the_lane",
+  "ok": true
+ },
+ {
+  "name": "phone ch02_karnas_challenge: the objective line names the fight",
+  "ok": true
+ },
+ {
+  "name": "phone ch02_karnas_challenge: the fight is won by touch (22 taps)",
+  "ok": true
+ },
+ {
+  "name": "phone ch02_karnas_challenge: passes",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]
