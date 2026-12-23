@@ -70,6 +70,8 @@ async function balance(R, check) {
           if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
           B.hp.push(g.sys.heroHp);
           const foes = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
+          // (ch01: the runner with the iron is a chase of its own, played by the mission tests; here the fight is over when its fighters are down)
+          if (foes.length) B.fought = true; else if (B.fought && [...g.npcs.values()].some((n) => n.task === 'flee' && !n.down && !n.gone)) { B.end = { win: true, t: Math.round(B.t) }; return; }
           for (const n of foes) { const w = n.tac.state === 'windup' ? (n.tac.heavy ? 'heavy' : 'light') : null; if (w && !B.seen.has(n.id + w)) B.seen.set(n.id + w, B.t); if (!w) { B.seen.delete(n.id + 'light'); B.seen.delete(n.id + 'heavy'); } }
           const ready = (n, w) => B.seen.has(n.id + w) && B.t - B.seen.get(n.id + w) >= B.react;
           const near = foes.filter((n) => n.tac.d < 3.2).sort((a, b) => a.tac.d - b.tac.d);
