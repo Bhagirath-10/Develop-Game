@@ -503,7 +503,8 @@ async function loadRest(rest, others, startPos, startYaw) {
 // waits for a pile of them at once (on a phone with software graphics, the emulator, one pile took 27 s); pictures
 // uploaded to the GPU one at a time.
 const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null), live: () => !!api.live });
-api.warmer = warmer.stats; api.bodies = bodies; api.gpu = () => ({ ...renderer.info.memory });
+warmer.off = warmer.slow = P.get('warm') === '0';      // ?warm=0: new shaders are drawn when they are seen, all at once (to compare on a phone)
+api.warmer = warmer.stats; api.pacing = () => warmer.pacing(); api.bodies = bodies; api.gpu = () => ({ ...renderer.info.memory });
 // a break for a frame when the work has had its share of the time, also under the loading screen (pause() above only
 // gives one once the world is on screen)
 async function warmPause() {
@@ -1053,7 +1054,7 @@ function frame(now) {
   api.frames++;
 }
 // the performance readout (Settings > Show performance, src/ui/perf.js): what the owner screenshots and sends back
-const perfOverlay = api.perfOverlay = createPerfOverlay(() => ({ ...api.quality(), live: api.live, ready: api.ready, long: { ...perf.long }, programs: renderer.info.programs ? renderer.info.programs.length : 0,
+const perfOverlay = api.perfOverlay = createPerfOverlay(() => ({ ...api.quality(), pacing: api.pacing(), live: api.live, ready: api.ready, long: { ...perf.long }, programs: renderer.info.programs ? renderer.info.programs.length : 0,
   textures: renderer.info.memory.textures, view: looks.T.viewDist || null, ui: ui.mode }));
 requestAnimationFrame(frame);
 

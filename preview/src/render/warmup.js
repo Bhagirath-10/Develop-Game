@@ -29,7 +29,7 @@ export class ShaderWarmer {
   constructor({ renderer, scene, camera, target = () => null, live = () => false }) {
     Object.assign(this, { renderer, scene, camera, target, live });
     this.drawn = new WeakSet();            // programs drawn with once
-    this.waiting = []; this.missed = 0; this.later = []; this.idle = []; this.turn = 0; this.frustum = new THREE.Frustum(); this.vp = new THREE.Matrix4();
+    this.waiting = []; this.missed = 0; this.later = []; this.idle = []; this.turn = 0; this.off = false; this.slow = false; this.frustum = new THREE.Frustum(); this.vp = new THREE.Matrix4();
     this.known = new WeakSet();            // things in the world looked at by hold()
     const gl = renderer.getContext();
     this.parallel = !!gl.getExtension('KHR_parallel_shader_compile');
@@ -182,7 +182,7 @@ export class ShaderWarmer {
   }
   // in a frame, before its picture is made (the picture clears what is drawn here): the next waiting draw
   tick(frameMs = 0) {
-    this.missed = 0; this.slow = frameMs > 400;
+    this.missed = 0; this.slow = this.off || frameMs > 400;
     // Where a frame takes most of a second anyway (a computer without a graphics card) one draw a frame hides nothing
     // and keeps the loading waiting: there a thing is simply drawn when it is seen, as without all this.
     if (this.slow) { for (const j of [...this.waiting.splice(0), ...this.idle.splice(0)]) { this.forget(j.o); j.done(); } return; }
@@ -202,6 +202,8 @@ export class ShaderWarmer {
   }
   // its shaders are noted as drawn when they are queued: not so for one that only waits for a quiet frame
   forget(o) { for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const p = this.renderer.properties.get(m).currentProgram; if (p) this.drawn.delete(p); } }
+  // for the performance display: is the first draw of new shaders spread over frames now?  (?warm=0: never)
+  pacing() { return { state: this.off ? 'off' : this.slow ? 'not paced, slow frames' : 'paced', waiting: this.waiting.length + this.idle.length, first: this.stats.firstDraws || 0, held: this.stats.held || 0 }; }
   // has it a shader nothing was drawn with yet?
   fresh(o) { return (Array.isArray(o.material) ? o.material : [o.material]).some((m) => { const p = this.renderer.properties.get(m).currentProgram; return p && !this.drawn.has(p); }); }
   // one triangle of an object, in the stand-in scene, into what the frame is drawn into
