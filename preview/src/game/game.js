@@ -138,7 +138,7 @@ export class Game {
       if (!c || !c.edge) { const edge = cols.length > 0 && [[-1, -1], [1, -1], [-1, 1], [1, 1]].some(([a, b]) => Math.abs(at(cx / 4 + a * 0.125, cz / 4 + b * 0.125) - up) > 0.06);
         this.floors.set(k, { up, edge, t: this.world.tileAt(km.x, km.y) ? now : now - 14000 }); }          // (no building loaded here yet: look again in a second)
     }
-    return t + up;
+    return t + up + (this.places ? this.places.lift(v, t + up) : 0);          // (a hall's carpet over the floor: scene_places.js)
   }
   // a place where no floor was found is looked at anew (ground() keeps its answer for 15 s)
   floorNew(v) { const s = this.sceneOf(v), k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4), c = this.floors && this.floors.get(k); if (c && !c.up) this.floors.delete(k); }
@@ -791,7 +791,7 @@ export class Game {
         away.normalize(); const q = this.onGround(n.pos.clone().addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt))); if (this.sys.ways.clear(n.pos, q, 0.25)) n.pos.copy(q); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
       }
       // put here while the building was not loaded yet (its floor came later): up out of the floor, when the hero is near enough to see
-      if (dHero < 60 && !n.vehicle && !n.down && !n.gone && (n.floorT = (n.floorT || 0) - dt) <= 0) { n.floorT = 2; if ((n.floorN = (n.floorN || 0) + 1) < 5) this.floorNew(n.pos); const y = this.ground(n.pos); if (y !== null && y - n.pos.y > 0.3 && y - n.pos.y < 2.1) this.sys.moveThing(n, V(n.pos.x, y, n.pos.z)); }
+      if (dHero < 60 && !n.vehicle && !n.down && !n.gone && (n.floorT = (n.floorT || 0) - dt) <= 0) { n.floorT = 2; if ((n.floorN = (n.floorN || 0) + 1) < 5) this.floorNew(n.pos); const y = this.ground(n.pos); if (y !== null && y - n.pos.y > (this.places.lift(n.pos, y) ? 0.03 : 0.3) && y - n.pos.y < 2.1) this.sys.moveThing(n, V(n.pos.x, y, n.pos.z)); }
       // where he looks
       let face = null;
       if (n.faceTarget) face = yawTo(n.pos, n.faceTarget);

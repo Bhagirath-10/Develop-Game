@@ -23,7 +23,7 @@ export async function code(cut = null) {
   const near = between(main, 'function solidsNear(p) {', '// floating origin\nfunction recentre'), cams = between(main, 'const camTarget = new THREE.Vector3();', '// who is drawn though he stands between');
   // main.js starts the page when it is read: only these two parts of it are taken, as they are written there
   const parts = `import * as THREE from 'three'; import { NearHide, WallSwing, camFloor } from ${J('game/camclear.js')}; import { collidersNear } from ${J('game/near_walls.js')}; import { crownLimit } from ${J('game/player/mountcollide.js')};
-    const setSight = () => {}, setFov = () => {}; export function near({ world, land = null }) { const STEP_UP = 0.65, ray = new THREE.Raycaster(); ray.firstHitOnly = true;\n${near}\nreturn { solidsNear, floorAt, wallAhead }; }
+    const setSight = () => {}, setFov = () => {}; export function near({ world, land = null, game = null }) { const STEP_UP = 0.65, ray = new THREE.Raycaster(); ray.firstHitOnly = true;\n${near}\nreturn { solidsNear, floorAt, wallAhead }; }
     export function follow({ state, camera, world, land = null, ctl = null, game = null, feel = null, solidsNear }) { const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const looks = {}, npcs = [], tune = { shake: 0, motion: 0 }, manifest = { speeds_mps: { walk: 1.4, run: 4.2 } };\n${cams}\nreturn { updateCamera, cam }; }`;
   const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'doc21_')), entry = path.join(dir, 'e.js'), page = path.join(dir, 'main_parts.js'), out = path.join(dir, 'o.mjs');
   fs.writeFileSync(page, parts);
