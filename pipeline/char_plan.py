@@ -31,4 +31,6 @@ def pick(req, chars):
 
 if __name__ == '__main__':
     roster = json.load(open(os.environ.get('ROSTER') or os.path.join(REPO, 'game', 'characters', 'roster.json'), encoding='utf-8'))
-    print(json.dumps(pick(request(), roster['characters'])))
+    b = os.path.join(REPO, 'game', 'characters', 'bodies.json')              # the ordinary people: by "ids", never by "all" or "priority"
+    extra = json.load(open(b, encoding='utf-8'))['bodies'] if os.path.exists(b) and request().startswith('ids ') else []
+    print(json.dumps(pick(request(), roster['characters'] + extra)))
