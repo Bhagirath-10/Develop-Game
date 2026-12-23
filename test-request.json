@@ -1,0 +1,15 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "solid-missions-ch07_the_freed_kings-",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch07_the_freed_kings,ch10_the_doorkeeper,ch11_karnas_conquest,ch17_the_guest_by_night",
+    "SOLID_SHOTS": "1",
+    "SOLID_MISSION_S": "150"
+   }
+  }
+ ]
+}

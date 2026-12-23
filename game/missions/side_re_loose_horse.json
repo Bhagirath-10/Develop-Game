@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_re_loose_horse.summary",
-    "en": "A bay mare from the north-west has broken loose from the Gandhara stables and is running wild on the royal road. Calm her, then decide whose she is.",
-    "hi": "उत्तर-पश्चिम की एक भूरी घोड़ी गान्धार अस्तबल से छूटकर राजमार्ग पर बेकाबू दौड़ रही है। उसे शांत करो, फिर तय करो कि वह किसकी है।"
+    "en": "Calm the loose mare on the royal road. Then decide whose she is.",
+    "hi": "राजमार्ग पर छूटी घोड़ी को शांत करो। फिर तय करो कि वह किसकी है।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -143,9 +143,85 @@
           "goto": "pass"
         },
         {
-          "goto": "lead"
+          "goto": "horse_thieves"
         }
       ]
+    },
+    {
+      "id": "horse_thieves",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "thief_1",
+          "npc": "npc_x_horse_thief",
+          "model": "robber_night",
+          "location": "loc_hastina_royal_road"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "thief_2",
+          "npc": "npc_x_horse_thief",
+          "model": "robber_night",
+          "location": "loc_hastina_royal_road"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thief_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thief_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "thieves_fast",
+          "seconds": 45
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_thieves"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_thieves",
+          "type": "defeat",
+          "target": "npc_x_horse_thief",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_re_loose_horse.o.beat_thieves",
+            "en": "Her thieves want her back. Beat them.",
+            "hi": "घोड़ी के चोर उसे वापस चाहते हैं। उन्हें हराओ।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "mare_taken",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_bay_mare"
+          },
+          "reason": {
+            "key": "m.side_re_loose_horse.f.mare_taken",
+            "en": "The mare is dead on the road.",
+            "hi": "घोड़ी सड़क पर मरी पड़ी है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "thieves_fast"
+        }
+      ],
+      "next": "lead"
     },
     {
       "id": "lead",
@@ -163,7 +239,7 @@
           "hud": {
             "key": "m.side_re_loose_horse.o.stable",
             "en": "Lead her back to the Gandhara stables.",
-            "hi": "उसे गान्धार अस्तबल तक वापस ले चलो।"
+            "hi": "उसे गांधार की अश्वशाला तक ले चलो।"
           },
           "target": "npc_x_bay_mare",
           "location": "loc_gandhara_stable",
@@ -197,7 +273,7 @@
       "reason": {
         "key": "m.side_re_loose_horse.f.hurt_innocent",
         "en": "You struck the stable boy.",
-        "hi": "तुमने अस्तबल के लड़के पर हाथ उठाया।"
+        "hi": "तुमने अश्वशाला के लड़के पर हाथ उठाया।"
       }
     },
     {
@@ -309,6 +385,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_thieves",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_stable_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_loose_horse.c_thieves.1",
+            "en": "Those two! They cut her rope in the night!",
+            "hi": "वही दोनों! रात को उन्होंने उसकी रस्सी काटी थी!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -342,13 +434,23 @@
         "flag": "re.mare.returned",
         "equals": true
       }
+    },
+    {
+      "id": "thieves_fast",
+      "text": {
+        "key": "m.side_re_loose_horse.medal.thieves_fast",
+        "en": "Put the horse thieves down within 45 seconds.",
+        "hi": "घोड़ा-चोरों को 45 सेकंड में गिराओ।"
+      },
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "beat_thieves"}, {"type": "not", "of": [{"type": "timer_expired", "timer": "thieves_fast"}]}]}
     }
   ],
   "rewards": {
-    "xp": 40,
+    "xp": 55,
     "skill_xp": {
       "ashva": 15
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -392,6 +494,17 @@
     {
       "kind": "design",
       "note": "Places: loc_hastina_royal_road and loc_gandhara_stable (the Gandhara stables) in Hastinapura."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the mare did not break loose; thieves cut her rope and come back for her."
     }
-  ]
+  ],
+  "fail_tips": {
+    "mare_taken": {
+      "key": "m.side_re_loose_horse.tip.mare_taken",
+      "en": "Keep the fight away from her.",
+      "hi": "लड़ाई को उससे दूर रखो।"
+    }
+  }
 }

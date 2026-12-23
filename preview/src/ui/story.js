@@ -13,6 +13,8 @@ import { ColdFight } from './coldfight.js';
 import { variantCards, bondRow } from '../game/endings.js';
 import { hasEve } from './eve.js';                                // the eve of the last day (doc 18 CE5)
 import { ew } from '../game/endcards_words.js';
+import { burns } from '../render/burning.js';
+import { flameTexture } from '../render/flame.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -50,24 +52,41 @@ export class ColdOpen {
     const runTo = g.onGround(g.free(gate.clone().addScaledVector(inward, 1.4), 2, 0.4));
     // (the man who runs out comes after the fight: shot())
     // the camp burning beyond the gate: soft glows (additive sprites, no light)
+    // (the phone adds the glows on the finished picture, without the desktop's tone curve after: a third of the light, or
+    // they burn out to one flat yellow cloud)
+    const dim = g.c.looks && g.c.looks.T.phone ? 0.3 : 1;
     const tex = glowTexture();
     const fire = new THREE.Group(); fire.name = 'cold_open_fire';
+    // (low on the horizon, orange and flat, not big clouds in the sky: two pink stains were seen there, int5 01_cold_open)
     for (let k = 0; k < 9; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff6a1a : 0xffb347, transparent: true, opacity: k > 5 ? 0.35 : 0.6, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 15 + (k % 3) * 5 + (k > 5 ? 12 : 0);    // over the wall: the glow of the camp on the night sky
-      s.position.copy(p); const sc = (k > 5 ? 34 : 18) + (k % 4) * 6; s.scale.set(sc, sc * 0.8, 1); s.userData.base = sc; s.userData.ph = k * 1.7;
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff7a1c : 0xffa23c, transparent: true, opacity: k > 5 ? 0.34 : 0.5, depthWrite: false, fog: false }));          // (laid over the sky: added to its blue it was a pink stain)
+      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 6 + (k % 3) * 1.5 + (k > 5 ? 2 : 0);    // just over the wall: the camp's fire low on the night sky
+      s.position.copy(p); const sc = (k > 5 ? 20 : 12) + (k % 4) * 3; s.scale.set(sc, sc * 0.5, 1); s.userData.base = sc; s.userData.ph = k * 1.7; s.userData.flat = true;
+      fire.add(s);
+    }
+    // the smoke of the burning camp: dark, rising slowly over the glow (normal blending: it hides the stars behind it)
+    for (let k = 0; k < 6; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x231d19, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+      const p = gate.clone().addScaledVector(inward, 40 + k * 10).addScaledVector(side, ((k * 23) % 7) * 6 - 18); p.y = (g.ground(p) ?? p.y) + 16 + k * 3;
+      s.position.copy(p); const sc = 18 + (k % 3) * 6; s.scale.set(sc, sc * 0.7, 1); s.userData.base = sc; s.userData.ph = k * 2.9; s.userData.smoke = p.y;
       fire.add(s);
     }
     // and nearer: burning tent cloth and spilled embers between the gate and the hero, low on the ground
     for (let k = 0; k < 5; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTexture(), color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTexture(), color: 0xffffff, transparent: true, opacity: dim < 1 ? 0.55 : 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
       const sc = 1.1 + (k % 3) * 0.35;
       const p = gate.clone().addScaledVector(inward, 9 + k * 4.5).addScaledVector(side, (k % 2 ? 1 : -1) * (5 + k * 1.6)); p.y = (g.ground(p) ?? p.y) + sc * 0.95;
       s.position.copy(p); s.scale.set(sc, sc * 2, 1); s.userData.base = sc; s.userData.ph = k * 2.3; s.userData.low = true;
-      fire.add(s);
+      fire.add(burns(s, 'fire'));
     }
-    g.root.add(fire);
-    this.staged = { gate, inward, side, hero, kripa, runner: null, runFrom, runTo, fire, weapons, was };
+    // (what burns there: a low heap of charred poles and cloth under each flame; a flame alone hung in the air)
+    const heap = new THREE.Group(), char = new THREE.MeshStandardMaterial({ color: 0x1d1510, roughness: 1 }), lump = new THREE.DodecahedronGeometry(0.5), pole = new THREE.CylinderGeometry(0.045, 0.06, 1.7, 5);
+    for (const s of fire.children) if (s.userData.low) {
+      const at = s.position, y = at.y - s.userData.base * 0.95, one = new THREE.Mesh(lump, char); one.position.set(at.x, y + 0.02, at.z); one.scale.set(1.5, 0.5, 1.2); one.rotation.y = s.userData.ph; heap.add(one);
+      for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(pole, char), a = s.userData.ph + i * 2.1; q.position.set(at.x + Math.cos(a) * 0.4, y + 0.34, at.z + Math.sin(a) * 0.4); q.rotation.set(Math.sin(a) * 1.05, 0, -Math.cos(a) * 1.05, 'YXZ'); heap.add(q); }
+    }
+    g.root.add(heap); g.root.add(fire);
+    this.staged = { gate, inward, side, hero, kripa, runner: null, runFrom, runTo, fire, heap, weapons, was };
     return true;
   }
   unstage() {
@@ -81,6 +100,7 @@ export class ColdOpen {
     if (hc && s.weapons) { Object.assign(hc.weapons, s.weapons); hc.weapons.refresh(); }
     if (g.economy) { g.economy.kitStr = null; g.economy.syncKit(); }        // the weapons he owns (economy.js), as they were
     if (hc && hc.rides && hc.rides.offWas !== undefined) { hc.rides.off = hc.rides.offWas; delete hc.rides.offWas; }
+    g.root.remove(s.heap); s.heap.children[0]?.material.dispose(); for (const o of s.heap.children) o.geometry.dispose();
     g.root.remove(s.fire); for (const sp of s.fire.children) sp.material.dispose();
     for (const id of ['cold_kripa', 'cold_runner']) g.despawnNpc(id);
     // the cold open leaves nothing behind: no deeds of the fight, no wanted level, the Dharma as it was
@@ -138,7 +158,13 @@ export class ColdOpen {
     if (!this.staged) return;
     this.arm();
     const now = performance.now() / 1000;
-    for (const sp of this.staged.fire.children) { const f = 1 + 0.12 * Math.sin(now * 5.3 + sp.userData.ph) + 0.07 * Math.sin(now * 11.1 + sp.userData.ph * 2); const fl = sp.userData.low ? 1 + 0.18 * Math.sin(now * 9.7 + sp.userData.ph * 3) : 1; sp.scale.set(sp.userData.base * f, sp.userData.base * (sp.userData.low ? 2 * fl : 0.8) * f, 1); }
+    for (const sp of this.staged.fire.children) {
+      const u = sp.userData;
+      if (u.smoke != null) { const r = (now * 0.08 + u.ph) % 1; sp.position.y = u.smoke + r * 14; sp.material.opacity = 0.55 * Math.sin(r * Math.PI); sp.scale.set(u.base * (1 + r * 0.6), u.base * 0.7 * (1 + r * 0.6), 1); continue; }
+      const f = 1 + 0.12 * Math.sin(now * 5.3 + u.ph) + 0.07 * Math.sin(now * 11.1 + u.ph * 2); const fl = u.low ? 1 + 0.18 * Math.sin(now * 9.7 + u.ph * 3) : 1;
+      sp.scale.set(u.base * f, u.base * (u.low ? 2 * fl : u.flat ? 0.5 : 0.8) * f, 1);
+      if (u.flat) { if (u.o0 == null) u.o0 = sp.material.opacity; sp.material.opacity = u.o0 * (0.8 + 0.2 * Math.sin(now * 7.1 + u.ph * 1.3)); }      // (it flickers)
+    }
   }
   update(dt) {
     if (this.i < 0 || !this.staged) return false;
@@ -152,19 +178,6 @@ export class ColdOpen {
     if (this.staged.runner && this.staged.runner.task !== 'walk_to' && COLD_OPEN[this.i]?.shot !== 'wide') this.staged.runner.faceTarget = this.staged.hero.clone();
     return true;
   }
-}
-// a flame: hot at the foot, tongues going up (a small canvas, made once)
-let flameTex = null;
-function flameTexture() {
-  if (flameTex) return flameTex;
-  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
-  x.globalCompositeOperation = 'lighter';
-  for (const [cx, w, h, a] of [[32, 26, 120, 0.55], [24, 14, 80, 0.45], [41, 13, 92, 0.45], [32, 12, 60, 0.8]]) {
-    const gr = x.createRadialGradient(cx, 112, 2, cx, 112, h);
-    gr.addColorStop(0, `rgba(255,236,170,${a})`); gr.addColorStop(0.25, `rgba(255,150,40,${a * 0.85})`); gr.addColorStop(0.7, `rgba(220,60,10,${a * 0.35})`); gr.addColorStop(1, 'rgba(160,30,0,0)');
-    x.fillStyle = gr; x.beginPath(); x.ellipse(cx, 120 - h / 2, w, h / 2, 0, 0, Math.PI * 2); x.fill();
-  }
-  flameTex = new THREE.CanvasTexture(c); flameTex.colorSpace = THREE.SRGBColorSpace; return flameTex;
 }
 let glowTex = null;
 function glowTexture() {
@@ -216,7 +229,7 @@ export function buildPath(body, ui) {
   left.innerHTML = `<div class="pth-wheel" data-band="${band.id}" style="--a:${(Math.max(-100, Math.min(100, p.dharma)) / 100) * 150}deg">${dharmaWheelSvg()}</div>` +
     `<div class="pth-band"><small>${esc(t('p_dharma'))} ${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}</small><b>${esc(g.hud.t('band_' + band.id))}</b><p>${esc(t('p_band_note_' + band.id))}</p></div>` +
     `<div class="pth-bands">${BANDS.map((b) => `<i class="${b.id}${b.id === band.id ? ' on' : ''}" title="${esc(g.hud.t('band_' + b.id))}"></i>`).join('')}</div>` +
-    `<div class="pth-row"><span>${esc(t('p_chapter'))}</span><b>${p.chapter} ${esc(t('p_of'))} 18${ch ? ` · ${esc(T(ch.title))}` : ''}</b></div>` +
+    `<div class="pth-row"><span>${esc(t('p_chapter'))}</span><b>${L === 'hi' ? `18 ${esc(t('p_of'))} ${p.chapter}` : `${p.chapter} ${esc(t('p_of'))} 18`}${ch ? ` · ${esc(T(ch.title))}` : ''}</b></div>` +
     `<div class="pth-row"><span>${esc(t('p_side'))}</span><b>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : t('p_side_none'))}</b></div>` +
     (() => { const b = bondRow(g); return `<div class="pth-row" data-ui="path_bonds"><span>${esc(b.label)}</span><b>${esc(b.text)}</b></div>`; })() +
     `<div class="pth-row"><span>${esc(t('p_events'))}</span><b>${cam.st.helped} ${esc(t('p_helped'))} · ${cam.st.ignored} ${esc(t('p_ignored'))}</b></div>` +
@@ -235,16 +248,21 @@ export function buildPath(body, ui) {
       `<span>“${esc(T(c.text))}”</span><div class="chips">${chips.join('')}</div></li>`;
   }
   html += '</ol>';
-  const outs = cam.st.outcomes.slice().reverse().filter((o) => !/^(done|fallback|plain|other)$/.test(o.outcome)).slice(0, 12);
+  const outs = cam.st.outcomes.slice().reverse().filter((o) => !/^(done|fallback|plain|other)$/.test(o.outcome) && cam.meta(o.mission)).slice(0, 12);
   if (outs.length) {
     html += `<h4>${esc(t('p_outcomes'))}</h4><ul class="pth-outs">`;
-    for (const o of outs) { const m = cam.meta(o.mission); html += `<li><b>${esc(m ? T(m.title) : o.mission)}</b> <span>${esc(o.outcome.replace(/_/g, ' '))}</span></li>`; }
+    for (const o of outs) html += `<li><b>${esc(T(cam.meta(o.mission).title))}</b> <span></span></li>`;
     html += '</ul>';
   }
   html += deedsHtml(g);
   right.innerHTML = html;
   for (const li of right.querySelectorAll('.pth-list li')) { li.tabIndex = -1; li.dataset.f = 'p'; }
+  // one line of what came of each; a mission without a line keeps its title alone (the ids are never shown)
+  if (outs.length) howItWent(ui.c.base).then((W) => { right.querySelectorAll('.pth-outs span').forEach((e, i) => { const o = outs[i]; e.textContent = T(W[o.mission]?.[o.outcome]); }); });
 }
+// the lines of "How it went" (game/ui/how_it_went.json): read when the page first needs them, not at the start
+let went = null;
+const howItWent = (base) => (went ||= fetch(base + 'game/ui/how_it_went.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch(() => { went = null; return {}; }));
 
 // the ending sequence's view (ui.js mode 'ending'): a card, or the credits
 export function renderEnding(layer, ui) {
