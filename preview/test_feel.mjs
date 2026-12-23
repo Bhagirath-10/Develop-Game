@@ -60,6 +60,8 @@ async function partTitle() {
   const at = () => P.E(() => ({ mode: window.__preview.ui.mode(), panel: (document.querySelector('.ui-panel') || { dataset: {} }).dataset.screen || null }));
   const again = async () => { await P.E(() => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }))); if ((await P.mode()) !== 'title') { await P.page.reload({ waitUntil: 'load' }); await P.ready(); await P.waitMode('title'); } };
   for (const [fx, fy, twice] of [[0.5, 0.5], [0.5, 0.8], [0.2, 0.4], [0.2, 0.6], [0.4, 0.6], [0.2, 0.5, true]]) {
+    // (the shield of the tap before is gone first: it stands two frames and 0.4 s, and with frames of 1.7 s both taps fell on it)
+    await P.page.waitForFunction(() => !document.querySelector('.ui-shield'), null, { polling: 50 });
     await sleep(500); const p = { x: VP.width * fx, y: VP.height * fy };
     // (a double tap is two taps within 0.4 s by the page's own clock, sent in one go; a busy machine may still send the second one later:
     // that is a tap on the menu the player has seen, and it is tried again)
@@ -155,9 +157,10 @@ async function partOpening() {
   if ((await P.mode()) === 'who') { await P.page.tap('[data-ui="who_play"]'); await P.waitMode('title'); }
   const plan = await P.E(() => window.__preview.ui.openingPlan()); const sum = (a) => a.reduce((x, y) => x + y, 0);
   const free = sum(plan.cold.slice(2)) + plan.cards + sum(plan.intro) + plan.loading; check('opening: from the battle to the school at most 32 s, untouched', free <= 32, { s: Math.round(free * 10) / 10, plan });
-  await sleep(600); await P.tapAt({ x: 320, y: 180 }, 40); await P.waitMode('menu'); await sleep(1500); await P.page.tap('[data-ui="new_game"]'); await P.waitMode('intro');
+  await sleep(600); await P.tapAt({ x: 320, y: 180 }, 40); await P.waitMode('menu'); await sleep(1500); await P.E(() => window.__preview.ui.holdIntro(true)); await P.page.tap('[data-ui="new_game"]'); await P.waitMode('intro');
   const line = () => P.E(() => ({ i: window.__preview.ui.introLine(), t: performance.now(), mode: window.__preview.ui.mode() }));
-  await P.page.waitForFunction(() => window.__preview.ui.introLine() === 0); await P.E(() => window.__preview.ui.holdIntro(true)); await sleep(700); await P.shot('first_line', 'the first line; "Tap: next"');
+  // (the clock of the lines is held before the game starts: a page that stood still for the 3.8 s of the first line went past it unseen)
+  await P.page.waitForFunction(() => window.__preview.ui.introLine() === 0); await sleep(700); await P.shot('first_line', 'the first line; "Tap: next"');
   await P.quickTap({ x: 320, y: 180 }); await P.page.waitForFunction(() => window.__preview.ui.introLine() === 1, null, { timeout: 30000 }).catch(() => {}); check('opening: a tap goes to the next line, from the first one on', (await line()).i === 1, await line());
   await sleep(900); await P.quickTap({ x: 320, y: 180 }); await P.page.waitForFunction(() => window.__preview.ui.fight().on, null, { timeout: 120000 * SLOW }).catch(() => {}); await P.E(() => window.__preview.ui.holdIntro(false)); check('opening: a second tap: the battle', await P.E(() => window.__preview.ui.fight().on));
   const act = () => P.E(() => [...document.querySelectorAll('.btn-glow')].map((b) => b.dataset.hc));
