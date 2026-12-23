@@ -11,7 +11,7 @@ broken, C small. Pictures are the tester's and are not in the repository.
 | 3 | B | Pause and main menu rows 24 to 31 px high, Back and the setting arrows 30 px | 640x360, pause | q1, b5 | repaired: 44 px rows, the list scrolls and says so |
 | 4 | B | Chapters: text runs into the list, "Start the story" cut by the edge | 640x360, Chapters | c1, hk4 | repaired: side by side, the button under the text |
 | 5 | B | The goal and its metres cannot be read on a white sky or in its own beam of light | any walk by day | o1, K1 | repaired: a dark plate |
-| 6 | B | Name tags on each other, cut at the screen's edge, on the bars and the map | the school range | w1, z0, p1 | repaired: at most three, nearest first |
+| 6 | B | Name tags on each other, cut at the screen's edge, on the bars and the map | the school range | w1, z0, p1 | repaired: the common rule (label_declutter.js), and a tag stays whole inside the screen, off the bars and the map |
 | 7 | B | The last night of the war: townspeople walk through the fight, "The sun is up. So are you!" | New game | n16, hn6 | repaired: no townspeople there; at night nobody speaks of the day |
 | 8 | B | The lock ring covers the first lesson's words | the opening's fight | hn4, hn8 | repaired: the ring goes under the words |
 | 9 | B | A speech bubble reads through the shop panel | shop while people talk | hj6 | repaired |
@@ -28,23 +28,30 @@ broken, C small. Pictures are the tester's and are not in the repository.
 | 22 | C | Journey shows 0 nishka with 80 krishnala in the purse | Journey | op | repaired: one decimal |
 | 23 | C | Controls page names "Leaf button", "View button", which stand under the three dots on a phone | pause, Controls | q_ctl | repaired |
 | 24 | C | The news of a mission and the hero's card lie on each other | skip the opening at once | k1 | repaired: the hero's card waits |
+| 25 | C | Letters: the tabs jump up when the list is longer; a tap at a tab's old place shuts the panel | Letters, Contacts, then Tasks | e1 to e3 | repaired: the panel hangs from the top, tabs 44 px |
+| 26 | B | A phone set to 200 % text: "Jum", "Sne" on the touch buttons (menus stay usable) | Android's largest font | z1 | open: MainActivity.java takes the phone's font size as it is |
 | 18 | B | Touch buttons (another task): the bag moves left when food appears, a tap at its old place eats the food | get food | F5, E1 | given on |
 | 19 | C | Touch buttons (another task): the size panel covers the button being edited | Settings, Touch layout | h1 | given on |
 
 ## Small things still open (C)
 
-- Sliders are 40 px high to the finger, not 44; the letter tabs of the Patra 34, the map's tools 40.
+- Sliders are 40 px high to the finger, not 44; the map's tools 40.
 - The map's legend does not show that it scrolls. A dawn guard duty "Watch here till dawn" is offered by day.
 - "Copper s...", "Work: Archery Contest at the..." are cut on a 640 px phone.
 - Words nobody explains: Patra, Kirti, Padati, muhurta; 100 krishnala = 1 nishka is told nowhere.
 - Hindi mixes "छुओ" and "छुएँ"; the marks on the map carry Latin letters in Hindi too.
 - The fail card's "Quit" leaves the mission, not the game. Fame still rises a little after a failed mission.
 
+## Not played
+
+Elephant and boat (the test page here has no models for them), a great choice, two tasks with a count-down, HUD size
+150 %, Compass mode in Hindi, saves to a file and back.
+
 ## Tried and good
 
 Loading screen, first launch, title, Journey, Credits, Players; settings act at once; the touch layout editor; the
 mission's start, dialogue, fail and complete cards; pause and resume, a double tap on pause; leaving the page and coming
-back; a thumb on the stick while the bag opens; map: pan, pinch, mark, route; letters, tasks, friends; bag, weapon wheel,
+back; a tap on the pause place in a scene of the opening; a thumb on the stick while the bag opens; map: pan, pinch, mark, route; letters, tasks, friends; bag, weapon wheel,
 whistle, first person, gestures; horse and chariot; shop: buy, sell, haggle; bow, sneaking; wanted and caught; the four
 small games in both languages at 640x360; save and load; menus with keys and with a controller; no page errors.
 
