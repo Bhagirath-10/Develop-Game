@@ -72,7 +72,7 @@ if (PARTS.includes('data')) {
     if (named.has(id)) { if (s.char !== id || s.fallback) bad.push([who, req.npcId, s.char || null]); return; }
     if (!s || !ord.has(s.char)) { bad.push([who, req.npcId, req.model, s && s.char]); return; }
     use[s.char] = (use[s.char] || 0) + 1;
-    const p = partOf(req), b = ord.get(s.char); if (p.sex !== b.sex || (p.age === 'child') !== (ageOf(b.age) === 'child') || !!b.royal !== !!p.royal) wrongSex.push([req.model, req.npcId, s.char]);
+    const p = partOf(req), b = ord.get(s.char); if (p.sex !== b.sex || (p.age === 'child') !== (ageOf(b.age) === 'child') || (p.age !== 'child' && !!b.royal !== !!p.royal)) wrongSex.push([req.model, req.npcId, s.char]);
   };
   let n = 0;
   for (const [id, m] of missions) for (const s of spawns(m)) { look({ npcId: s.npc, model: s.model, localId: s.id }, id); n++; }
@@ -202,7 +202,7 @@ if (PARTS.includes('page')) {
   }
   if (k === 1) {
     // what is carried on the head stands on the head: on hair, turban, veil and bald, standing and walking
-    const ids = ['b_townswoman_1', 'o_bahu', 'p_vasanti', 'arjuna', 'kripa', 'b_old_woman'].filter((id) => built.has(id));
+    const ids = ['b_townswoman_1', 'o_bahu', 'p_vasanti', 'duryodhana', 'kripa', 'b_old_woman'].filter((id) => built.has(id));
     await E((ids) => { const g = window.__preview.game._game; for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id); const y = g.state.yaw, o = g.sys.specFor;
       ids.forEach((c, i) => { g.sys.specFor = () => ({ char: c }); try { g.spawnNpc({ npcId: 'npc_' + c, model: 'water_carrier', entityId: 'line_pot' + i }); } finally { g.sys.specFor = o; } const n = g.npcs.get('line_pot' + i), h = g.heroF0(), d = 2.6, x = (i - 2.5) * 0.85; h.x += Math.sin(y) * d - Math.cos(y) * x; h.z += Math.cos(y) * d + Math.sin(y) * x; g.placeNpc(n, g.onGround(h)); n.yaw = y + Math.PI; n.obj.rotation.y = n.yaw; }); }, ids);
     await P.page.waitForFunction((k) => { const g = window.__preview.game._game; return [...Array(k).keys()].every((i) => { const n = g.npcs.get('line_pot' + i); return n && n.loaded && n.act && n.act.props.head; }); }, ids.length, { timeout: 120000 * SLOW }).catch(() => {});

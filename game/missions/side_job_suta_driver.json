@@ -119,7 +119,7 @@
           "minigame": "wheel_fitting",
           "params": {
             "variant": "yoke_and_pins",
-            "pin_check_flag": "job.suta.pins_checked"
+            "done_flag": "job.suta.pins_checked"
           },
           "optional": true
         },

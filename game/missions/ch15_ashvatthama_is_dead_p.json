@@ -151,6 +151,8 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
+            "left_m": 40,
+            "left_counter": "line_left",
             "seconds": 120
           }
         },
@@ -1091,19 +1093,10 @@
       "id": "line",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_p.medal.line",
-        "en": "Lose no man of your patti at dawn.",
-        "hi": "भोर में अपनी पत्ति का एक भी आदमी मत खोओ।"
+        "en": "Never leave your line at dawn.",
+        "hi": "भोर में अपनी पंक्ति कभी न छोड़ो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "patti_lost",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "line_left", "value": 1}]}
     },
     {
       "id": "mahout",

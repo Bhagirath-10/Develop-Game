@@ -11,6 +11,8 @@ const SKIN = /^human\.body/i;
 // dyes of the period (linear rgb): madder, indigo, turmeric, lac, leaf, saffron, ochre, and undyed cotton
 const D = { madder: [0.36, 0.035, 0.025], indigo: [0.03, 0.06, 0.27], turmeric: [0.62, 0.36, 0.03], lac: [0.27, 0.02, 0.11], leaf: [0.05, 0.2, 0.05], saffron: [0.62, 0.17, 0.015], ochre: [0.42, 0.22, 0.07],
   cotton: [0.66, 0.6, 0.48], bark: [0.17, 0.09, 0.045], sky: [0.14, 0.3, 0.46], rose: [0.5, 0.13, 0.13], teal: [0.02, 0.18, 0.17], slate: [0.09, 0.1, 0.14] };
+// (plant dyes on hand-spun cotton: never as clean as paint)
+for (const k of Object.keys(D)) { const [r, g, b] = D[k], l = 0.3 * r + 0.55 * g + 0.15 * b; D[k] = [r, g, b].map((v) => 0.92 * (v + (l - v) * 0.2)); }
 const woman = (skirt, choli, wrap, sash) => ({ Dhoti: D[skirt], Choli: D[choli], Uttariya: D[wrap], Veil: D[wrap], Sash: D[sash] });
 const man = (dhoti, sash, wrap) => ({ Dhoti: D[dhoti], Sash: D[sash], Uttariya: D[wrap], Turban: D[wrap] });
 const WOMEN = [woman('madder', 'turmeric', 'cotton', 'indigo'), woman('indigo', 'rose', 'turmeric', 'cotton'), woman('turmeric', 'lac', 'leaf', 'madder'), woman('cotton', 'indigo', 'saffron', 'madder'), woman('lac', 'ochre', 'sky', 'turmeric'),

@@ -31,7 +31,7 @@ function aim(b, c, dir, w) {
   b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq));
   b.updateMatrixWorld(true);
 }
-function turnAbout(b, axis, angle) {
+export function turnAbout(b, axis, angle) {
   if (!b || !b.parent || !angle) return;
   b.parent.getWorldQuaternion(_pq); _wq.setFromAxisAngle(axis, angle);
   b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq)); b.updateMatrixWorld(true);
@@ -84,7 +84,7 @@ export function applyPose(rig, obj, p, opts = {}) {
     aim(B[`DEF-thigh.${s}`], B[`DEF-shin.${s}`], toWorld(_t, l[0] * m, l[1], l[2]), l[6]);
     aim(B[`DEF-shin.${s}`], B[`DEF-foot.${s}`], toWorld(_t, l[3] * m, l[4], l[5]), l[6]);
   }
-  if (l && l[6] > 0) cloth(rig, B, l, hold);
+  if (l && l[6] > 0 && !rig.worn && !opts.bare) cloth(rig, B, l, hold);      // (in the saddle his clothes are laid over the horse: riding.js)
   const bl = p.blade, mesh = opts.blade;
   if (bl && mesh && mesh.parent && bl[3] > 0.001) {
     toWorld(_t, bl[0], bl[1], bl[2]);
@@ -175,7 +175,8 @@ export const MOVES = {
   throwR: [[0, {}], [0.45, { armR: arm([0.5, 0.6, -0.5], [0, 0.8, -0.5]), armL: arm([-0.2, -0.2, 1], [0, 0.2, 1], 0.7), spine: [-0.45, -0.15, 0] }],
     [0.7, { armR: arm([0.15, 0.45, 0.85], [0, 0.3, 1]), spine: [0.45, 0.2, 0] }], [1, {}]],
   carryR: { armR: arm([0.2, -0.8, 0.4], [0, 0.2, 1]) },
-  ride: { legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1], armR: arm([0.2, -0.8, 0.5], [-0.15, -0.15, 1]), armL: arm([-0.2, -0.8, 0.5], [0.15, -0.15, 1]), spine: [0, 0.12, 0] },
+  ride: { legs: [0.5, -0.5, 0.7, 0.06, -1, -0.08, 1], armR: arm([0.18, -0.9, 0.3], [-0.28, -0.62, 0.72]), armL: arm([-0.18, -0.9, 0.3], [0.28, -0.62, 0.72]), spine: [0, 0.12, 0] },
+  getOn: { armR: arm([0.18, -0.9, 0.3], [-0.28, -0.62, 0.72]), armL: mirror(arm([0.18, -0.9, 0.3], [-0.28, -0.62, 0.72])), spine: [0, 0.25, 0] },      // on the way into the saddle (riding.js astride)
   drive: { armR: arm([0.2, -0.7, 0.6], [-0.1, -0.1, 1]), armL: arm([-0.2, -0.7, 0.6], [0.1, -0.1, 1]), spine: [0, 0.1, 0] },
   tuck: { legs: [0.1, -0.35, 0.9, 0, -0.85, -0.5, 1], armR: arm([0.45, -0.5, 0.6], [0, 0.4, 0.9], 0.7), armL: arm([-0.45, -0.5, 0.6], [0, 0.4, 0.9], 0.7) },
   vault: { legs: [0.65, -0.15, 0.7, 0.55, -0.7, 0.1, 1], armL: arm([-0.3, -0.9, 0.2], [0, -1, 0.1]), armR: arm([0.6, 0.3, 0.6], [0.5, 0.5, 0.5]), spine: [0.3, 0.3, 0.2] },

@@ -1119,8 +1119,8 @@
       "id": "in_place",
       "text": {
         "key": "m.ch11_the_cattle_expedition.medal.in_place",
-        "en": "Keep your place in the procession the whole way.",
-        "hi": "पूरे रास्ते शोभायात्रा में अपनी जगह बनाए रखो।"
+        "en": "Keep the procession's pace: no gallop, no stop.",
+        "hi": "जुलूस की चाल रखो: न सरपट, न रुकना।"
       },
       "check": {
         "type": "not",

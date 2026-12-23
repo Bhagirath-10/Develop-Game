@@ -171,7 +171,7 @@
         { "do": "spawn_prop", "id": "obj_key_ring", "model": "bronze_key_ring", "location": "loc_captive_kings" }
       ],
       "objectives": [
-        { "id": "take_keys", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.keys", "en": "The fourteenth night. The drums have sounded and the old jailer sleeps. Take his keys without waking him.", "hi": "चौदहवीं रात। नगाड़े बज चुके हैं और बूढ़ा जेलर सो रहा है। उसे जगाए बिना चाबियाँ लो।" }, "target": "obj_key_ring", "location": "loc_captive_kings", "radius_m": 2, "params": { "watchers": ["jailers", "old_jailer"], "detect_meter_s": 1.2, "pick_up": "item_prison_keys", "seen_flag": "ch07.jailer_woke" } }
+        { "id": "take_keys", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.keys", "en": "The fourteenth night. The drums have sounded and the old jailer sleeps. Take his keys without waking him.", "hi": "चौदहवीं रात। नगाड़े बज चुके हैं और बूढ़ा जेलर सो रहा है। उसे जगाए बिना चाबियाँ लो।" }, "target": "obj_key_ring", "location": "loc_captive_kings", "radius_m": 2, "params": { "half_seen_flag": "ch07.keys_half_seen", "watchers": ["jailers", "old_jailer"], "detect_meter_s": 1.2, "pick_up": "item_prison_keys", "seen_flag": "ch07.jailer_woke" } }
       ],
       "on_exit": [ { "do": "give_item", "item": "item_prison_keys" } ],
       "next": "the_fall"

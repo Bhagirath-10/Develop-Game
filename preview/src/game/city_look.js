@@ -18,6 +18,7 @@ import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
 import { DYES, realChild } from './city_rules.js';
 import { RQ } from '../render/quality.js';
+import { burns } from '../render/burning.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const nameOf = (o) => (o.userData && o.userData.name) || o.name || '';
@@ -310,7 +311,7 @@ function flame(y) {
     r.addColorStop(0, 'rgba(255,190,100,0.9)'); r.addColorStop(0.25, 'rgba(255,150,60,0.35)'); r.addColorStop(1, 'rgba(255,120,30,0)'); c.fillStyle = r; c.fillRect(0, 0, S, S); GLOWTEX = new THREE.CanvasTexture(cv);
     GLOW = new THREE.SpriteMaterial({ map: GLOWTEX, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.75, name: 'acting_flame' });
   }
-  const f = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.07, 6), FLAME); f.position.y = y + 0.035; f.name = 'flame'; f.frustumCulled = false;
+  const f = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.07, 6), FLAME); f.position.y = y + 0.035; f.name = 'flame'; f.frustumCulled = false; burns(f, 'hand');
   const s = new THREE.Sprite(GLOW); s.position.y = y + 0.05; s.scale.setScalar(0.9); s.name = 'glow';
   return [f, s];
 }

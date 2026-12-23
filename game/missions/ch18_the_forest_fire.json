@@ -429,6 +429,7 @@
           },
           "minigame": "recite_message",
           "params": {
+            "mistakes_counter": "verse_mistakes",
             "words": [
               "tell_them_i_was_not_afraid",
               "tell_yudhishthira_to_be_kind_to_the_suta_people",

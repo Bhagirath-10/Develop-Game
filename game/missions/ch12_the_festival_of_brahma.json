@@ -241,7 +241,7 @@
           "reason": {
             "key": "m.ch12_the_festival_of_brahma.f.seen_ford",
             "en": "A washerman saw the new guard meeting a stranger at the ford. By morning the whole river knows.",
-            "hi": "एक धोबी ने नए रक्षक को घाट पर किसी अजनबी से मिलते देख लिया। सुबह तक पूरी नदी जानती है।"
+            "hi": "एक धोबी ने नए रक्षक को घाट पर किसी परदेसी से मिलते देख लिया। सुबह तक पूरी नदी जानती है।"
           }
         }
       ],
@@ -1265,8 +1265,8 @@
       "id": "bull_rope",
       "text": {
         "key": "m.ch12_the_festival_of_brahma.medal.bull_rope",
-        "en": "Catch the bull in under a minute.",
-        "hi": "एक मिनट से कम में साँड़ पकड़ो।"
+        "en": "Catch the bull in under 55 seconds.",
+        "hi": "55 सेकंड से कम में साँड़ पकड़ो।"
       },
       "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "the_bull_fast" }] }
     }
