@@ -3,7 +3,7 @@
 // (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOW=ms (every body comes that much later, as on a slow phone), WHO=1 (who stands where, in every stage).
+// another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
 import { watchFaces, drawnFault } from './face_check.mjs';
 import fs from 'node:fs';
@@ -54,7 +54,7 @@ for (const [n, p] of plays.entries()) {
     // as every stage begins, for its picture
     await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
-    await page.evaluate(({ choice }) => { window.__preview.game.autopilot({ simPerFrame: 0.6, choice }); }, { choice: p.choice });
+    await page.evaluate(({ choice, honest }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice } : { simPerFrame: 0.6, choice }); }, { choice: p.choice, honest: process.env.HONEST === '1' });
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
     await page.evaluate(({ fl, choice, pics }) => {
       window.__preview.game.autopilot().peek((g, ap) => {
