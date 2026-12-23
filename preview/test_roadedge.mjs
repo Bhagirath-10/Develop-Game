@@ -1,0 +1,50 @@
+// The faded edges of the built tiles' roads (src/render/roadedge.js) on the real page: the west gate, the north gate, the
+// fork before it, the road from the side and where two tiles meet; each picture without and with them, draws, triangles.
+//   node preview/test_roadedge.mjs      (after: npm run build)     EDGE_Q=phone|low|high
+// Writes preview/out/roadedge_<tier>/report.json and the pictures; exits 1 on a failed check or a page error.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'roadedge_' + (process.env.EDGE_Q || 'phone')); fs.mkdirSync(OUT, { recursive: true });
+const Q = process.env.EDGE_Q || 'phone', SLOW = process.env.CI ? 3 : 1;
+const report = { started: new Date().toISOString(), tier: Q, checks: [], errors: [], numbers: {} }; let failed = 0;
+const check = (what, ok, d) => { report.checks.push({ what, ok: !!ok, d }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d).slice(0, 500) : ''}`); };
+const info = (what, d) => { report.numbers[what] = d; console.log(`INFO ${what} ${JSON.stringify(d).slice(0, 900)}`); };
+const server = await serve(Number(process.env.PORT || 0)), base = `http://127.0.0.1:${server.address().port}`;
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await browser.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: Q === 'phone', deviceScaleFactor: 1, serviceWorkers: 'block' });
+const page = await ctx.newPage(); page.setDefaultTimeout(240000 * SLOW);
+page.on('pageerror', (e) => { report.errors.push(String((e && e.stack) || e)); console.log('PAGE ERROR ' + e); });
+page.on('console', (m) => { if (/GL_|shader|WebGLProgram/i.test(m.text()) && m.type() !== 'log' && !/Performance/.test(m.text())) { report.errors.push(m.text()); console.log('PAGE ERROR ' + m.text().slice(0, 1500)); } });
+await page.goto(`${base}/?q=${Q}&title=0&events=0&dynres=0&step=${process.env.EDGE_STEP || 0}`, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
+const E = (fn, a) => page.evaluate(fn, a);
+const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
+const hour = (h) => E((x) => window.__preview.game.campaign().setHour(x), h);
+const look = (deg, pitch) => E(([d, p]) => { const s = window.__preview.game._game.state; s.camYaw = s.yaw = Math.PI - (d * Math.PI) / 180; s.camPitch = p; }, [deg, pitch]);
+const go = async (x, y, deg, pitch = -0.16) => {
+  for (let i = 0; i < 2; i++) { await E(([a, b]) => window.__preview.teleportKm(a, b), [x, y]); await look(deg, pitch); await frames(2); await E(([a, b]) => window.__preview.land.ready(a, b), [x, y]); }
+  await frames(12); await page.waitForTimeout(600); await frames(2);
+};
+const least = () => E(async () => { const v = window.__preview; let f = v.frames, n = 0, calls = 1e9, tris = 1e9; const t0 = performance.now(); while (n < 6) { await new Promise((r) => requestAnimationFrame(r)); if (v.frames === f) continue; f = v.frames; n++; const q = v.quality(); calls = Math.min(calls, q.calls); tris = Math.min(tris, q.triangles); } return { calls, tris, ms: Math.round((performance.now() - t0) / 6) }; });
+const shot = (name) => page.screenshot({ path: path.join(OUT, name + '.png'), timeout: 300000 });
+await E(() => { const g = window.__preview.game._game; if (g.runner.busy && g.runner.abort) g.runner.abort('test'); });
+const err = await E(() => window.__preview.errors.slice()); if (err.length) check('the page loaded', false, err);
+
+const edges = (on) => E((on) => { const W = window.__preview.green.green.place.world; let n = 0, tris = 0, shown = 0; for (const e of W.tiles.values()) for (const f of e.edges || []) { n++; tris += f.userData.tris; if (f.visible) shown++; f.material.visible = on; } return { tiles: W.tiles.size, n, tris, shown }; }, on);
+// [name, x, y (km), looks to (degrees from north), hour]
+const AT = [['west_gate', 8.485, 9.369, 270, 9], ['west_gate_evening', 8.485, 9.369, 270, 18], ['north_gate', 8.969, 9.915, 0, 9], ['fork', 8.969, 9.94, 0, 15], ['road_side', 8.43, 9.384, 230, 9], ['tile_end', 9.0012, 9.609, 270, 9]];
+for (const [name, x, y, deg, h] of AT) {
+  await hour(h); await go(x, y, deg, -0.22); const off = (await edges(false), await frames(3), await least()); await shot(`${name}_before`); const st = await edges(true); await frames(3); const on = await least(); await shot(`${name}_after`);
+  info(name, { off, on, st }); check(`${name}: a faded edge is there, in one draw a tile near him`, st.n > 0 && st.shown > 0 && st.shown <= 4, st);
+}
+await go(8.7, 9.5, 0); const far = await edges(true); info('inside the town', far);
+check('no page errors', !report.errors.length, report.errors.slice(0, 3));
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); await browser.close(); server.close();
+console.log(failed ? `FAILED ${failed} of ${report.checks.length}` : `PASSED ${report.checks.length}`); process.exit(failed ? 1 : 0);

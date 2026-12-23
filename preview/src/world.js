@@ -15,6 +15,7 @@ import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
 import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
+import { roadEdge } from './render/roadedge.js';
 import { townTree, treeBatch, withRoots } from './render/crowns.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
@@ -419,8 +420,11 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       pieces.push(...await chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE, pause, isStatic(o, st.scene) && markable(o.material.name) ? marks : [])); await pause();
     }
   }
+  // the roads' edges faded into the ground
+  const edges = [];
+  for (const o of st.scene.children.slice()) if (o.isMesh && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
   await groundBvh; await colliderBvh;
-  return { group, ground, collider, place, trees, dressed, pieces, marks, town: st.scene };
+  return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene };
 }
 // A town material without a picture (cloth, gold, goods) gets plain ones, so the phone makes one shader for the whole
 // town instead of one for each mix of pictures; it looks the same (white, flat, and 1 for the shine).
@@ -539,6 +543,8 @@ export class World {
         for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = f === Infinity || d2(lx, lz, B[i]) < f * f; c.setVisibleAt(i, v); any = any || v; }
         c.visible = any;
       }
+      // the roads' faded edges: only where a road is near enough for them to be seen
+      for (const f of e.edges || []) { const A = f.userData.at, R2 = far === Infinity ? 200 * 200 : 80 * 80; f.visible = false; for (let i = 0; i < A.length && !f.visible; i += 2) f.visible = (A[i] - lx) ** 2 + (A[i + 1] - lz) ** 2 < R2; }
       const U = e.trees.userData;
       if (far === Infinity) { if (U.cut) setFarTrees(e.trees, undefined, null); }
       else if (!U.cut || U.cut.r !== far || (U.cut.x - lx) ** 2 + (U.cut.z - lz) ** 2 > 40 * 40) setFarTrees(e.trees, undefined, { x: lx, z: lz, r: far });
