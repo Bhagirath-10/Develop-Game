@@ -1,0 +1,1410 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_virata_night_watch",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_virata_night_watch.title",
+    "en": "The Quiet Watch",
+    "hi": "चुपचाप पहरा"
+  },
+  "summary": {
+    "key": "m.side_job_virata_night_watch.summary",
+    "en": "Walk the night watch of Virata's palace. The chamberlain wants a quiet night, or a good reason.",
+    "hi": "विराट के महल का रात का पहरा दो। कंचुकी को चुप रात चाहिए, या कोई अच्छा कारण।"
+  },
+  "kingdom": "matsya",
+  "tags": [
+    "job",
+    "viratanagara",
+    "night",
+    "stealth",
+    "choice",
+    "repeatable"
+  ],
+  "giver": {
+    "npc": "npc_o_matsya_chamberlain",
+    "office": "kshattri",
+    "location": "loc_virata_palace_gate",
+    "blip": {
+      "icon": "job",
+      "letter": "W",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 12
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 13
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 20,
+      "to": 24
+    },
+    "repeatable": true,
+    "cooldown_hours": 20,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_matsya_chamberlain",
+    "location": "loc_virata_palace_gate",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "gate",
+  "stages": [
+    {
+      "id": "gate",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "chamberlain",
+          "npc": "npc_o_matsya_chamberlain",
+          "model": "chamberlain_old",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp",
+          "model": "lamp_post_x2",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "stores",
+          "model": "grain_sack_x6",
+          "location": "loc_virata_kitchen_store"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "wood",
+          "model": "wood_pile_x2",
+          "location": "loc_virata_kitchen_wood"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "pots",
+          "model": "cooking_pot_x4",
+          "location": "loc_virata_kitchen"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "oven",
+          "model": "clay_brazier",
+          "location": "loc_virata_kitchen_wood"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "hay",
+          "model": "fodder_bundle_x6",
+          "location": "loc_virata_stable_hay"
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.watch.end",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.watch.gone",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.watch.seen_first",
+          "value": false
+        }
+      ],
+      "objectives": [
+        {
+          "id": "post",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.post",
+            "en": "Report at the palace gate.",
+            "hi": "महल के द्वार पर हाज़िर हो।"
+          },
+          "location": "loc_virata_palace_gate",
+          "radius_m": 8
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.watch.turn",
+            "equals": "fire"
+          },
+          "goto": "fire_meet"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.watch.turn",
+            "equals": "wall"
+          },
+          "goto": "wall_meet"
+        },
+        {
+          "goto": "bread_meet"
+        }
+      ]
+    },
+    {
+      "id": "bread_meet",
+      "objectives": [
+        {
+          "id": "orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.orders",
+            "en": "Hear the chamberlain's orders.",
+            "hi": "कंचुकी का आदेश सुनो।"
+          },
+          "target": "npc_o_matsya_chamberlain",
+          "params": {
+            "conversation": "c_bread"
+          }
+        }
+      ],
+      "next": "round"
+    },
+    {
+      "id": "round",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_virata_night_watch.hint.round",
+            "en": "Garden, stable, kitchen.",
+            "hi": "बग़ीचा, अश्वशाला, रसोई।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "garden",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.garden",
+            "en": "Look into the kitchen garden.",
+            "hi": "रसोई के बग़ीचे में देखो।"
+          },
+          "location": "loc_virata_kitchen_garden",
+          "radius_m": 8
+        },
+        {
+          "id": "stable",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.stable",
+            "en": "Look into the stables.",
+            "hi": "अश्वशाला में देखो।"
+          },
+          "location": "loc_virata_ashvashala",
+          "radius_m": 9
+        }
+      ],
+      "next": "noise"
+    },
+    {
+      "id": "noise",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_noise"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "boy",
+          "npc": "npc_x_hungry_boy",
+          "model": "village_boy",
+          "location": "loc_virata_kitchen"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "bread",
+          "model": "bread_basket",
+          "location": "loc_virata_kitchen"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "dark",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.dark",
+            "en": "Somebody is in the dark kitchen.",
+            "hi": "अँधेरी रसोई में कोई है।"
+          },
+          "location": "loc_virata_kitchen",
+          "radius_m": 9
+        }
+      ],
+      "next": "chase"
+    },
+    {
+      "id": "chase",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_thief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.catch",
+            "en": "Catch the bread thief.",
+            "hi": "रोटी-चोर को पकड़ो।"
+          },
+          "target": "npc_x_hungry_boy",
+          "location": "loc_virata_gate_yard",
+          "radius_m": 4,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 120,
+            "lost_flag": "job.watch.gone",
+            "head_start_m": 45
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "gone",
+          "when": {
+            "type": "flag",
+            "flag": "job.watch.gone",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_job_virata_night_watch.f.gone",
+            "en": "He is over the wall, and the cook will count his loaves.",
+            "hi": "वह दीवार पार कर गया, और रसोइया रोटियाँ गिनेगा।"
+          }
+        }
+      ],
+      "next": "boy"
+    },
+    {
+      "id": "boy",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "talk",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.talk",
+            "en": "Speak with the boy.",
+            "hi": "लड़के से बात करो।"
+          },
+          "target": "npc_x_hungry_boy",
+          "params": {
+            "conversation": "c_boy"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.watch.end",
+            "equals": "home"
+          },
+          "goto": "home"
+        },
+        {
+          "goto": "report"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "see",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.see",
+            "en": "Walk him to the east gate.",
+            "hi": "उसे पूर्वी द्वार तक ले चलो।"
+          },
+          "target": "npc_x_hungry_boy",
+          "location": "loc_virata_gate_yard",
+          "radius_m": 9
+        }
+      ],
+      "next": "home_talk"
+    },
+    {
+      "id": "home_talk",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "mare",
+          "npc": "npc_x_palace_mare",
+          "model": "horse_bay",
+          "location": "loc_virata_gate_yard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "mare",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.mare",
+            "en": "See who the bread is for.",
+            "hi": "देखो, रोटी किसके लिए है।"
+          },
+          "target": "npc_x_hungry_boy",
+          "params": {
+            "conversation": "c_mare"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "boy"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.back",
+            "en": "Report to the chamberlain.",
+            "hi": "कंचुकी को ख़बर दो।"
+          },
+          "target": "npc_o_matsya_chamberlain",
+          "params": {
+            "conversation": "c_report"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "fire_meet",
+      "objectives": [
+        {
+          "id": "orders_f",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.orders_f",
+            "en": "Hear the chamberlain's orders.",
+            "hi": "कंचुकी का आदेश सुनो।"
+          },
+          "target": "npc_o_matsya_chamberlain",
+          "params": {
+            "conversation": "c_fire"
+          }
+        }
+      ],
+      "next": "fire"
+    },
+    {
+      "id": "fire",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "groom",
+          "npc": "npc_x_young_groom",
+          "model": "groom",
+          "location": "loc_virata_ashvashala"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "straw",
+          "model": "camp_fire",
+          "location": "loc_virata_ashvashala"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "straw2",
+          "model": "fire_brazier",
+          "location": "loc_virata_ashvashala"
+        },
+        {
+          "do": "perform",
+          "id": "groom",
+          "act": "urgent"
+        },
+        {
+          "do": "start_timer",
+          "timer": "straw",
+          "seconds": 165
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_burning"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "water",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.water",
+            "en": "Fill three pots at the kitchen.",
+            "hi": "रसोई से तीन घड़े पानी भरो।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_virata_kitchen",
+          "count": 3
+        },
+        {
+          "id": "pour",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.pour",
+            "en": "Pour them on the burning straw.",
+            "hi": "जलते पुआल पर डालो।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_virata_ashvashala",
+          "radius_m": 7,
+          "count": 3
+        }
+      ],
+      "fail": [
+        {
+          "id": "burnt",
+          "when": {
+            "type": "timer_expired",
+            "timer": "straw"
+          },
+          "reason": {
+            "key": "m.side_job_virata_night_watch.f.burnt",
+            "en": "The roof has caught. Horses are screaming.",
+            "hi": "छत ने आग पकड़ ली। घोड़े चीख रहे हैं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "straw"
+        },
+        {
+          "do": "take_item",
+          "item": "item_water_pot",
+          "amount": 3
+        },
+        {
+          "do": "despawn",
+          "id": "straw"
+        },
+        {
+          "do": "despawn",
+          "id": "straw2"
+        }
+      ],
+      "next": "smoke"
+    },
+    {
+      "id": "smoke",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "who",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.who",
+            "en": "Ask the groom how it began.",
+            "hi": "साईस से पूछो आग कैसे लगी।"
+          },
+          "target": "npc_x_young_groom",
+          "params": {
+            "conversation": "c_groom"
+          }
+        }
+      ],
+      "next": "report_fire"
+    },
+    {
+      "id": "report_fire",
+      "objectives": [
+        {
+          "id": "back_f",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.back_f",
+            "en": "Report to the chamberlain.",
+            "hi": "कंचुकी को ख़बर दो।"
+          },
+          "target": "npc_o_matsya_chamberlain",
+          "params": {
+            "conversation": "c_report_fire"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "wall_meet",
+      "objectives": [
+        {
+          "id": "orders_w",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.orders_w",
+            "en": "Hear the chamberlain's orders.",
+            "hi": "कंचुकी का आदेश सुनो।"
+          },
+          "target": "npc_o_matsya_chamberlain",
+          "params": {
+            "conversation": "c_wall"
+          }
+        }
+      ],
+      "next": "wall"
+    },
+    {
+      "id": "wall",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "youth",
+          "npc": "npc_x_young_potter",
+          "model": "townsman_young",
+          "location": "loc_virata_kitchen_garden"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "youth",
+          "task": "stand_guard"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_virata_night_watch.hint.dark",
+            "en": "Stay behind him. He keeps turning.",
+            "hi": "उसके पीछे रहो। वह बार-बार मुड़ता है।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "near",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.near",
+            "en": "Creep up on the man in the garden.",
+            "hi": "बग़ीचे वाले आदमी तक दबे पाँव जाओ।"
+          },
+          "location": "loc_virata_kitchen_garden",
+          "radius_m": 5,
+          "params": {
+            "watchers": [
+              "youth"
+            ],
+            "seen_flag": "job.watch.seen_first",
+            "half_seen_flag": "job.watch.half",
+            "detect_meter_s": 2.5
+          }
+        }
+      ],
+      "next": "caught"
+    },
+    {
+      "id": "caught",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "maid",
+          "npc": "npc_x_queens_attendant",
+          "model": "maid_young",
+          "location": "loc_virata_kitchen_garden"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ask_w",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.ask_w",
+            "en": "Ask him what he wants here.",
+            "hi": "पूछो, यहाँ क्या चाहिए।"
+          },
+          "target": "npc_x_young_potter",
+          "params": {
+            "conversation": "c_flute"
+          }
+        }
+      ],
+      "next": "report_wall"
+    },
+    {
+      "id": "report_wall",
+      "objectives": [
+        {
+          "id": "back_w",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_virata_night_watch.o.back_w",
+            "en": "Report to the chamberlain.",
+            "hi": "कंचुकी को ख़बर दो।"
+          },
+          "target": "npc_o_matsya_chamberlain",
+          "params": {
+            "conversation": "c_report_wall"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_boy",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_hungry_boy"
+      },
+      "reason": {
+        "key": "m.side_job_virata_night_watch.f.hurt_boy",
+        "en": "You struck a hungry child.",
+        "hi": "तुमने एक भूखे बच्चे को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_bread",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_bread.1",
+            "en": "Four loaves gone, four nights running. The cook blames the guards.",
+            "hi": "चार रातों से रोज़ चार रोटियाँ ग़ायब। रसोइया पहरेदारों पर उँगली उठाता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_bread.2",
+            "en": "The big cook?",
+            "hi": "वह बड़ा रसोइया?"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_bread.3",
+            "en": "Would you tell him he is wrong? Walk the round. Quietly.",
+            "hi": "उससे कहोगे कि वह ग़लत है? चक्कर लगाओ। चुपचाप।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_noise",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_noise.1",
+            "en": "A lid falls in the kitchen. Then somebody holds his breath.",
+            "hi": "रसोई में एक ढक्कन गिरता है। फिर कोई साँस रोक लेता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_thief",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_thief.1",
+            "en": "Stand where you are!",
+            "hi": "वहीं रुको!"
+          }
+        },
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_thief.2",
+            "en": "I only took the burnt ones!",
+            "hi": "मैंने बस जली हुई ली हैं!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_boy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_boy.1",
+            "en": "They throw the burnt ones to the dogs. I asked the dogs. They do not mind.",
+            "hi": "जली हुई कुत्तों को डालते हैं। मैंने कुत्तों से पूछा। उन्हें बुरा नहीं लगता।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_boy.2",
+            "en": "Four loaves, for one thin boy?",
+            "hi": "एक दुबले लड़के के लिए चार रोटियाँ?"
+          }
+        },
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_boy.3",
+            "en": "Three are not for me. I cannot tell. They would kill her.",
+            "hi": "तीन मेरी नहीं। बता नहीं सकता। वे उसे मार डालेंगे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "home",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_boy.home",
+            "en": "Show me. I will leave my spear here.",
+            "hi": "मुझे दिखाओ। भाला यहीं छोड़ता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.watch.end",
+              "value": "home"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_boy.let_go",
+            "en": "Go. Tomorrow take them from the back step, not the shelf.",
+            "hi": "जाओ। कल से पिछली सीढ़ी से लेना, ताक से नहीं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.watch.end",
+              "value": "let_go"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "hand_over",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_boy.hand_over",
+            "en": "You will tell the chamberlain yourself.",
+            "hi": "तुम खुद कंचुकी को बताओगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.watch.end",
+              "value": "handed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_mare",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_mare.1",
+            "en": "She was lame, so they were going to cut her up. She is not lame if she rests.",
+            "hi": "यह लँगड़ी थी, तो इसे काटने वाले थे। आराम मिले तो लँगड़ी नहीं रहती।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_mare.2",
+            "en": "You hid a royal mare. Behind a gate I guard.",
+            "hi": "तुमने राजा की घोड़ी छिपाई। उस द्वार के पीछे जिसका पहरा मैं देता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_mare.3",
+            "en": "She likes crusts.",
+            "hi": "इसे पपड़ी पसंद है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report.1",
+            "en": "Well? Who eats my bread?",
+            "hi": "तो? मेरी रोटी कौन खाता है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report.2",
+            "en": "Somebody who needed it. It will not be missed again.",
+            "hi": "जिसे ज़रूरत थी। अब कमी नहीं पड़ेगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report.3",
+            "en": "Hm. A quiet night, then. I like quiet nights.",
+            "hi": "हूँ। तो चुप रात रही। मुझे चुप रातें पसंद हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_fire.1",
+            "en": "No thieves this week. Only wind. Mind the lamps.",
+            "hi": "इस हफ़्ते चोर नहीं। बस हवा है। दीयों का ध्यान रखना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_fire.2",
+            "en": "What is that light by the stables?",
+            "hi": "अश्वशाला के पास वह रोशनी कैसी है?"
+          },
+          "anim": "point"
+        }
+      ]
+    },
+    {
+      "id": "c_burning",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_young_groom",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_burning.1",
+            "en": "The straw! Water, quick! The kitchen jars are full!",
+            "hi": "पुआल! पानी, जल्दी! रसोई के घड़े भरे हैं!"
+          }
+        }
+      ],
+      "max_distance_m": 400
+    },
+    {
+      "id": "c_groom",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_young_groom",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_groom.1",
+            "en": "I fell asleep beside the lamp. It is my fault. He will have my skin.",
+            "hi": "मैं दीये के पास सो गया। ग़लती मेरी है। वह मेरी खाल खींच लेगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_groom.2",
+            "en": "(His hands are burned. He pulled two horses out alone.)",
+            "hi": "(उसके हाथ जले हैं। उसने अकेले दो घोड़े निकाले।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "wind",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_groom.wind",
+            "en": "It was the wind. Wrap those hands.",
+            "hi": "हवा थी। हाथों पर पट्टी बाँधो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.watch.end",
+              "value": "wind"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_groom.truth",
+            "en": "You slept, and you saved two horses. I will say both.",
+            "hi": "तुम सोए, और दो घोड़े बचाए। मैं दोनों बातें कहूँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.watch.end",
+              "value": "truth"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_report_fire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report_fire.1",
+            "en": "I smell smoke. That is not a quiet night.",
+            "hi": "धुएँ की गंध है। यह चुप रात नहीं है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report_fire.2",
+            "en": "No horse is lost. The groom has burned hands, and a story. Hear it in the morning.",
+            "hi": "कोई घोड़ा नहीं मरा। साईस के हाथ जले हैं, और एक बात है। सुबह सुनिएगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report_fire.3",
+            "en": "In the morning, then. Everyone is wiser after rice.",
+            "hi": "तो सुबह। भात खाकर सब समझदार हो जाते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wall",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_wall.1",
+            "en": "Somebody climbs the garden wall. Since the festival the queen sleeps badly.",
+            "hi": "कोई बग़ीचे की दीवार चढ़ता है। उत्सव के बाद से रानी ठीक से नहीं सोतीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_wall.2",
+            "en": "Then I walk without a lamp.",
+            "hi": "तो मैं बिना दीये के चलूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_flute",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_young_potter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_flute.1",
+            "en": "Do not shout! I am the potter's son. I only play. She sits at that window.",
+            "hi": "चिल्लाना मत! मैं कुम्हार का बेटा हूँ। बस बजाता हूँ। वह उस खिड़की पर बैठती है।"
+          }
+        },
+        {
+          "speaker": "npc_x_queens_attendant",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_flute.2",
+            "en": "He plays badly. Please let him go.",
+            "hi": "बहुत बुरा बजाता है। कृपया इसे जाने दें।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "door",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_flute.door",
+            "en": "A man who loves comes by the door. Come tomorrow, at noon.",
+            "hi": "जो प्रेम करता है वह द्वार से आता है। कल दोपहर में आना।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.watch.end",
+              "value": "door"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "one_song",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_flute.one_song",
+            "en": "One song. Then the wall, and never again.",
+            "hi": "एक धुन। फिर दीवार, और दोबारा कभी नहीं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.watch.end",
+              "value": "song"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "out",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_flute.out",
+            "en": "Out, before I count to five.",
+            "hi": "पाँच गिनने से पहले बाहर।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.watch.end",
+              "value": "out"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_report_wall",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report_wall.1",
+            "en": "And the climber?",
+            "hi": "और दीवार चढ़ने वाला?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report_wall.2",
+            "en": "A danger to music. Not to the queen.",
+            "hi": "संगीत के लिए ख़तरा है। रानी के लिए नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_virata_night_watch.c_report_wall.3",
+            "en": "(He nearly smiles.) I heard. I hoped you would come sooner.",
+            "hi": "(लगभग मुस्कुराता है।) मैंने सुना। सोच रहा था तुम जल्दी आओगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "kind",
+      "text": {
+        "key": "m.side_job_virata_night_watch.medal.kind",
+        "en": "Find out who the bread is for.",
+        "hi": "पता लगाओ, रोटी किसके लिए है।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "job.watch.end",
+        "equals": "home"
+      }
+    },
+    {
+      "id": "both",
+      "text": {
+        "key": "m.side_job_virata_night_watch.medal.both",
+        "en": "Tell the truth, all of it, about the fire.",
+        "hi": "आग के बारे में पूरी सच्चाई कहो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "job.watch.end",
+        "equals": "truth"
+      }
+    },
+    {
+      "id": "shadow",
+      "text": {
+        "key": "m.side_job_virata_night_watch.medal.shadow",
+        "en": "Reach the man in the garden unseen.",
+        "hi": "बिना दिखे बग़ीचे वाले तक पहुँचो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "job.watch.end",
+                "equals": "door"
+              },
+              {
+                "type": "flag",
+                "flag": "job.watch.end",
+                "equals": "song"
+              },
+              {
+                "type": "flag",
+                "flag": "job.watch.end",
+                "equals": "out"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "job.watch.seen_first",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "skill_xp": {
+      "gudha": 15,
+      "bala": 10
+    },
+    "krishnala": 70
+  },
+  "outcomes": [
+    {
+      "id": "mare",
+      "when": {
+        "type": "flag",
+        "flag": "job.watch.end",
+        "equals": "home"
+      },
+      "rewards": {
+        "dharma": 1,
+        "standing": {
+          "matsya": 1
+        },
+        "flags": {
+          "job.watch.turn": "fire",
+          "job.watch.mare_saved": true
+        }
+      }
+    },
+    {
+      "id": "bread",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.watch.end",
+            "equals": "let_go"
+          },
+          {
+            "type": "flag",
+            "flag": "job.watch.end",
+            "equals": "handed"
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "matsya": 1
+        },
+        "flags": {
+          "job.watch.turn": "fire"
+        }
+      }
+    },
+    {
+      "id": "fire",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.watch.end",
+            "equals": "wind"
+          },
+          {
+            "type": "flag",
+            "flag": "job.watch.end",
+            "equals": "truth"
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "matsya": 1
+        },
+        "flags": {
+          "job.watch.turn": "wall"
+        }
+      }
+    },
+    {
+      "id": "wall",
+      "rewards": {
+        "flags": {
+          "job.watch.turn": "fire"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Virata Parva: the Pandavas serve in the palace of Virata for a year, Bhima in the kitchen; the palace has its chamberlain, its women's quarters and its stables."
+    },
+    {
+      "kind": "design",
+      "note": "The bread thief and his mare, the fire and the flute player are our invention. The bread thief comes once; then the fire and the wall take turns (flag job.watch.turn). The chamberlain Vrishabha is a person of our roster; the big cook is only spoken of."
+    }
+  ]
+}

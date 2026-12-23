@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_re_dice_cheat-0-side_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_re_dice_cheat:0/side_re_lost_child:0/side_re_deserter:1/side_w_singing_suta:0/side_re_runaway_bull:0/side_job_suta_driver:0/side_w_horse_trader:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640",
+    "WHO": "1"
+   }
+  }
+ ]
+}
