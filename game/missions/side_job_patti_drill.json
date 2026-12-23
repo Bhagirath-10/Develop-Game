@@ -69,7 +69,11 @@
   },
   "player": {
     "start_as": "p_sainik",
-    "outfit": "warrior"
+    "outfit": "warrior",
+    "loadout": [
+      "item_guard_staff"
+    ],
+    "keep_loadout_after": false
   },
   "kings_men": {
     "allowed": false

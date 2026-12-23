@@ -5645,13 +5645,13 @@
  {
   "id": "loc_levy_barrier",
   "name": {
-   "en": "Levy barrier on the east road",
-   "hi": "पूर्वी मार्ग पर सेना की चौकी"
+   "en": "Levy barrier at the east ford",
+   "hi": "पूर्वी घाट पर सेना की चौकी"
   },
   "at": {
    "settlement": "kshetra_grama"
   },
-  "offset_m": [230, 20],
+  "offset_m": [170, 42],
   "kind": "road",
   "chapters": [13, 13],
   "note": "A few soldiers stop carts here before the war. [DESIGN]"
