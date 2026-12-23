@@ -38,7 +38,7 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
     const L = look[k], x = x0 + i * step, y = y0 + j * step;
     let r = L.r, g = L.g, b = L.b;
     // under the trees: darker earth and leaf litter; open forest floor a little greener
-    const fo = L.forest * Math.max(smooth(0.35, 0.6, fbm(x * 2.2, y * 2.2, 2, 61)), smooth(0.7, 0.85, L.forest) * 0.9) * (1 - L.road);
+    const fo = L.forest * Math.max(smooth(0.35, 0.6, fbm(x * 2.2, y * 2.2, 2, 61)), smooth(0.7, 0.85, L.forest) * 0.9) * (1 - L.road) * (1 - L.tile);
     r = lerp(r, r * 0.45, fo * 0.85); g = lerp(g, g * 0.55, fo * 0.85); b = lerp(b, b * 0.38, fo * 0.85);
     // grass on the damp land by the water, meadows high up
     const mead = Math.max(L.wet * 0.55, smooth(900, 1600, h) * (1 - smooth(2600, 3200, h)) * 0.7) * (1 - L.sand);
