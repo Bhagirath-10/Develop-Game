@@ -12,6 +12,7 @@
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
 import { Detour } from './detour.js';
+import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
@@ -902,6 +903,7 @@ export class MissionWorld {
   step(n, goal, dt, speed, stopAt) {
     const to = flat(goal).sub(flat(n.pos)); const len = to.length() - stopAt;
     if (len <= 1e-3) return;
+    if (this.headway && this.headway.watch(n, goal, dt, stopAt)) return;
     const s = Math.min(len, speed * dt);
     if (n.rig !== undefined && this.g.world.heightAt(this.g.sceneOf(n.pos), false) !== null && s < 1.5) {
       if (n.detour && n.detour.path && this.g.detour && this.g.solid && this.g.solid.on && this.g.detour.walk(n, goal, dt, speed)) return;      // on his way round (detour.js)
@@ -918,6 +920,7 @@ export class MissionWorld {
   // ------------------------------------------------------------ every logic step
   update(dt, t) {
     const g = this.g; const hero = g.heroF0();
+    (this.headway || (this.headway = new Headway(g))).frame(t);
     this.updateCut(dt); this.dropFarTalk(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
