@@ -77,7 +77,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "word_from_court",
   "stages": [
     {
@@ -200,7 +202,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 160
           }
         },
         {
@@ -233,7 +236,8 @@
           "minigame": "tracking",
           "params": {
             "difficulty": 2,
-            "to": "loc_ferry_watchers_camp"
+            "to": "loc_ferry_watchers_camp",
+            "lost_flag": "ch13.deed_envoys_road_scout_tracks_lost"
           }
         }
       ],
@@ -295,7 +299,8 @@
             "fail_flag": "ch13.scout_seen",
             "half_flag": "ch13.scout_half_seen",
             "half_seen_flag": "ch13.scout_half_seen",
-            "seen_flag": "ch13.scout_seen"
+            "seen_flag": "ch13.scout_seen",
+            "cut_to_m": 129
           }
         },
         {
@@ -348,6 +353,11 @@
           "value": "hazy"
         },
         {
+          "do": "set_npc_task",
+          "id": "dridha",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ford"
         }
@@ -364,7 +374,8 @@
           "location": "loc_khandava_reed_ford",
           "radius_m": 15,
           "params": {
-            "mount": "obj_riding_horse"
+            "mount": "obj_riding_horse",
+            "cut_to_m": 160
           }
         },
         {
@@ -413,6 +424,11 @@
           "location": "loc_vrikasthala"
         },
         {
+          "do": "set_npc_task",
+          "id": "dridha2",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_headman"
         },
@@ -434,7 +450,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 160
           }
         },
         {
@@ -850,8 +867,20 @@
     },
     {
       "id": "quiet_road",
-      "text": { "key": "m.ch13_deed_envoys_road_scout.medal.quiet_road", "en": "Scout the whole road without drawing the king's men.", "hi": "राजा के सिपाहियों का ध्यान खींचे बिना पूरे मार्ग की टोह लो।" },
-      "check": { "type": "not", "of": [ { "type": "kings_men_at_least", "value": 1 } ] }
+      "text": {
+        "key": "m.ch13_deed_envoys_road_scout.medal.quiet_road",
+        "en": "Scout the whole road without drawing the king's men.",
+        "hi": "राजा के सिपाहियों का ध्यान खींचे बिना पूरे मार्ग की टोह लो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "kings_men_at_least",
+            "value": 1
+          }
+        ]
+      }
     }
   ],
   "rewards": {
