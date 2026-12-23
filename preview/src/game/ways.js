@@ -220,10 +220,16 @@ export class Ways {
     let r = null; const long = (p) => p.reduce((t, q, i) => t + (i ? Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0), 0) * 1000;
     for (let h = Math.max(0.3, m / 1000 + 0.15), i = 0; i < 4; i++, h *= 2) { r = this.planNow(this.km(goal), this.km(from), true, h); if (!r || !r.more || long(r.path) >= m) break; }          // (its cut end never lies in a town: from the middle of a wide one it was cut to nothing, and he was set down on the goal)
     if (r && r.loose) r = this.streets(this.km(goal), this.km(from), m) || r;          // (a line over the houses is no way)
-    if (!r || r.path.length < 2) return null; let left = m / 1000;
-    for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1], d = Math.hypot(q.x - p.x, q.y - p.y); if (left > d) { left -= d; continue; } const k = d ? left / d : 0; return this.stand({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }); }
-    return r.more || r.ok ? this.stand(r.end) : null;
+    if (!r || r.path.length < 2) return null; const all = long(r.path);
+    const on = (w) => { let left = w / 1000; for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1], d = Math.hypot(q.x - p.x, q.y - p.y); if (left > d) { left -= d; continue; } const k = d ? left / d : 0; return this.stand({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }); } return null; };
+    const at = on(m) || (r.more || r.ok ? this.stand(r.end) : null); if (!at || this.dryAt(at) || (this.g.sys.boat && this.g.sys.boat.on)) return at;
+    // that spot lies in a lake or a ford (a rider was set down among the lilies): the nearest dry one on the same way, else beside it
+    const way = (a, b, least = 0.6) => { for (let d = a; d <= b; d += 4) for (const w of [m + d, m - d]) if (w > m * least && w <= all) { const q = on(w); if (q && this.dryAt(q)) return q; } return null; };
+    const round = () => { for (let d = 6; d <= 60; d += 6) for (let k = 0; k < 16; k++) { const q = this.stand(this.km({ x: at.x + Math.sin(k * 0.3927) * d, z: at.z + Math.cos(k * 0.3927) * d })); if (d2(q, goal) > m * 0.6 && this.dryAt(q)) return q; } return null; };
+    return way(4, 40) || round() || (this.g.onGround(at.clone()).y > 0.1 ? at : way(44, 600) || way(44, 600, 0.1) || at);          // (nothing dry near: he may wade a little, never swim)
   }
+  // dry ground here and three metres round (the water is at 0.65)
+  dryAt(p) { const q = new THREE.Vector3(); return [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every(([x, z]) => this.g.onGround(q.set(p.x + x, 9, p.z + z)).y > 0.45); }
   // a way over the built town's own streets from a (km): to b, or when b is outside it to a spot that way, then to the
   // sides (a long line comes from the map of the roads, and its cut end may lie in a house)
   streets(a, b, m) {

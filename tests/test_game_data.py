@@ -263,6 +263,31 @@ if regions and loc_by_id:
         if isinstance(ch, int) and ch <= LEG_STRICT: check(not bad, '%s: whoever speaks is where the player is' % f + ('' if not bad else ' (%s)' % '; '.join(bad)))
         else: far_talk += ['%s %s' % (f, b) for b in bad]
     for b in far_talk: warn('speaker left behind (let him follow the player, or spawn him there): ' + b)
+    # "You left ...": a rule that fails the mission when the player is too far from a place, and a goal that leads him there.
+    # And the rules with only an "entity": the distance is measured from it to an npc or a place, none is named, so they never fire.
+    def conds(c):
+        if isinstance(c, dict):
+            if c.get('type') in ('all', 'any'):
+                for x in c.get('of') or []: yield from conds(x)
+            else: yield c
+    dead = []
+    for f in sorted(os.listdir(mdir)):
+        if not f.endswith('.json'): continue
+        try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+        except Exception: continue
+        bad = []
+        for s in m.get('stages', []):
+            for x in (s.get('fail') or []) + (m.get('global_fail') or []):
+                for c in conds(x.get('when')):
+                    if c.get('type') != 'distance_greater' or not c.get('location') or c.get('entity') or c.get('npc'): continue
+                    for o in s.get('objectives', []):
+                        d = metres(place_km(o.get('location')), place_km(c['location']))
+                        if d and d > c['meters'] and not o.get('optional'): bad.append('%s.%s is %d m from %s, "%s" at %d m' % (s['id'], o['id'], d, c['location'], x['id'], c['meters']))
+        check(not bad, '%s: no goal lies farther from a place than its own fail rule allows' % f + ('' if not bad else ' (%s)' % '; '.join(bad)))
+        for x in (m.get('global_fail') or []) + [x for s in m.get('stages', []) for x in s.get('fail') or []]:
+            for c in conds(x.get('when')):
+                if c.get('type') in ('distance_greater', 'distance_less') and c.get('entity') and not c.get('npc') and not c.get('location'): dead.append('%s %s: %s %s, %s m' % (f, x['id'], c['type'], c['entity'], c.get('meters')))
+    for b in dead: warn('this fail rule never fires (it names no npc or place to measure to): ' + b)
     long_legs = []
     for f in sorted(os.listdir(mdir)):
         if not f.endswith('.json'): continue
