@@ -2,6 +2,7 @@
 // TOWN_PARTS=look    TOWN_AT=7.515_9.604,7.37_9.632 : what is built round each point (kind, size, metres from it), a map of
 //                    the ground a metre a sign (# wall, o trunk or thing, . free, ~ no ground), and with the page two
 //                    pictures: from above and from the driver's seat (out/town_roads).  Prints only what it finds.
+//                    TOWN_VIEW=south: a third one, from 20 m south of it to the north.
 //   node test_town_roads.mjs      (after: npm run build)
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { code, worldOf, realTiles, clearGround } from './doc21_world.mjs'; import { serve } from './serve.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/town_roads'), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f), 'utf8')); fs.mkdirSync(OUT, { recursive: true });
@@ -27,9 +28,9 @@ if (PTS.length && process.env.TOWN_PICS !== '0') {
   const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
   const s = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await (await b.newContext({ viewport: { width: 800, height: 360 } })).newPage(); page.setDefaultTimeout(400000); page.on('pageerror', (e) => console.log('page error', String(e).slice(0, 200)));
   await page.goto(`http://127.0.0.1:${s.address().port}/?q=phone&skipintro=1&encounters=0&dynres=0`); await page.waitForFunction(() => window.__preview && window.__preview.ready, null, { polling: 300 });
-  for (const [x, y] of PTS) for (const [name, from, up, look] of [['above', [0, -4], 45, [0, 0]], ['driver', [22, 0], 2.6, [-10, 0]]]) {
+  for (const [x, y] of PTS) for (const [name, from, up, look] of [['above', [0, -4], 45, [0, 0]], ['driver', [22, 0], 2.6, [-10, 0]], ...(process.env.TOWN_VIEW === 'south' ? [['south', [0, -20], 2.6, [0, 10]]] : [])]) {
     const n = await page.evaluate(async ([x, y, from, up, look]) => { const P = window.__preview, g = P.game._game, f = () => new Promise((r) => requestAnimationFrame(r)); g.placeHero(g.onGround(g.kmToF0({ x: x + from[0] / 1000, y: y + from[1] / 1000 })), -Math.PI / 2); for (let i = 0, t = performance.now(); i < 20 || (performance.now() - t < 25000 && (!g.world.tileAt(x, y) || i < 60)); i++) await f();
-      const at = (a, b, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: x + a / 1000, y: y + b / 1000 }))); v.y += h; return v; }; g.camOverride = () => ({ pos: at(from[0], from[1], up), look: at(look[0], look[1], up < 10 ? 1.5 : 0) }); for (let i = 0; i < 12; i++) await f(); return !!g.world.tileAt(x, y); }, [x, y, from, up, look]);
+      const at = (a, b, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: x + a / 1000, y: y + b / 1000 }))); v.y += h; return v; }; g.camOverride = () => ({ pos: at(from[0], from[1], up), look: at(look[0], look[1], up < 10 ? 1.5 : 0) }); for (let i = 0; i < 12 || (g.clearingNear && g.clearingNear(g.heroF0()) && i < 200); i++) await f(); return !!g.world.tileAt(x, y); }, [x, y, from, up, look]);
     const file = `${name}_${x}_${y}.jpg`; await page.screenshot({ path: path.join(OUT, file), type: 'jpeg', quality: 80 }); console.log(`picture ${file}, on a built tile: ${n}`);
   }
   await b.close(); s.close();

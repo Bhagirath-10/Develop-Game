@@ -48,7 +48,13 @@ export class Ways {
   // and he stood before that corner for good
   roomy(A, B) {
     const l = Math.hypot(B.x - A.x, B.z - A.z) || 1, x = (B.z - A.z) / l * SHOULDER, z = -(B.x - A.x) / l * SHOULDER, at = (p, s) => this.g.onGround(new THREE.Vector3(p.x + x * s, 0, p.z + z * s));
-    for (const s of [0, 1, -1]) if (!this.clear(at(A, s), at(B, s), 0.2, true)) return false; return !this.trunk(A, B);
+    for (const s of [0, 1, -1]) if (!this.clear(at(A, s), at(B, s), 0.2, true)) return false; return !this.ledge(at(A, 0), at(B, 0)) && !this.trunk(A, B);
+  }
+  // a ledge higher than a step (0.65 m) but under the height the walls are asked at (0.75 m): nobody steps up it, and a cart, a
+  // horse or one who is led is not sent down it either
+  ledge(a, b) {
+    const w = this.g.c && this.g.c.wallAhead, l = d2(a, b); if (!w || l < 0.05) return false; const dir = _d.set((b.x - a.x) / l, 0, (b.z - a.z) / l), low = (p) => { const q = this.g.sceneOf(p.clone()); q.y -= 0.08; return q; };
+    return !!((this.onTile(this.km(a)) && w(low(a), dir, l)) || (this.onTile(this.km(b)) && w(low(b), dir.negate(), l)));
   }
   // deep water of a built tile on the way (the land's own: ways_land.js)
   tileRiver(a, b, len) {
