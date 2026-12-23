@@ -245,10 +245,10 @@ export const SETS = {
   // The king's stables east of the palace (ch02): a long open stall with the Sindhu horses, the harness rail, hay, a car being greased.
   royal_stables: { see: 130, keep: 190, make(T) { stable(T, C.red, 4); T.chariot(8.6, 0.5, -1.9); T.flag(-9, 1.5, 5.2, C.red, 1.7); } },
   // The stables of Shakuni's horsemen (ch02, the stolen pin): the same work, darker cloths, lamps for the two grooms on watch.
-  gandhara_stable: { see: 130, keep: 190, make(T) { stable(T, C.blue, 3); T.chariot(-8.4, 0.8, 1.3); T.flag(8.6, 1.4, 5.2, C.blue, 1.7); } },
+  gandhara_stable: { see: 130, keep: 190, turn: Math.PI, make(T) { stable(T, C.blue, 3); T.chariot(-8.4, 0.8, 1.3); T.flag(8.6, 1.4, 5.2, C.blue, 1.7); } },
   // A smith's yard (ch01): the hearth with its goatskin bellows, the block, water, charcoal, bars and what is ready.  Iron is new and dear.
   smithy: {
-    see: 120, keep: 180,
+    see: 120, keep: 180, turn: -Math.PI / 2,
     make(T) {
       T.shed(0, -4.4, 6.4, 4, 0, { h: 2.7 }); const y = T.y(-1.5, -4.6) + 0.2;
       T.box('mud', 1.7, 0.75, 1.3, -1.6, y, -5.0); part(T.P, new THREE.CylinderGeometry(0.42, 0.42, 0.1, 12), C.dark, -1.6, y + 0.76, -5.0); for (let i = 0; i < 9; i++) part(T.P, new THREE.DodecahedronGeometry(0.11), i % 3 ? 0x1c1714 : 0xff6a1e, -1.6 + Math.cos(i * 2.4) * 0.24, y + 0.84, -5.0 + Math.sin(i * 2.4) * 0.24, i, i); T.flame(-1.6, y + 0.8, -5.0, 0.5, 'hearth');
@@ -357,7 +357,7 @@ export class ScenePlaces {
   tick(dt) {
     this.t -= dt; if (this.t > 0) return; this.t = 0.5; const g = this.g;
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
-    const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour;
+    const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z);
     for (const l of this.list) {
       const S = SETS[l.set], at = g.rawLocation(l.id, 0); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
@@ -372,7 +372,7 @@ export class ScenePlaces {
     const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; });
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = S.turn || 0;
     group.add(...setMeshes(T, g)); g.root.add(group);
-    const L = { group, state, tile: e, solids: [], T, who: null }; this.live.set(l.id, L);
+    const L = { group, state, tile: e, solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;
@@ -391,6 +391,8 @@ export class ScenePlaces {
     const L = this.live.get(id); if (!L) return; this.live.delete(id); this.walls(); this.g.root.remove(L.group); if (L.who) L.who.userData.gone = true;
     L.group.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); if (L.tile && L.tile.place.dressSolids) L.tile.place.dressSolids = L.tile.place.dressSolids.filter((s) => !L.solids.includes(s));
   }
+  // the town's cattle and dogs stay out of a set (x, z in the scene)
+  grazing(x, z) { for (const L of this.live.values()) if (L.state !== 'old') { const c = this.g.sceneOf(L.group.position); if ((c.x - x) ** 2 + (c.z - z) ** 2 < L.r * L.r) return true; } return false; }
   // walls and roofs the follow camera keeps on the hero's side of (main.js)
   walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^dress_(mud|thatch)$/.test(m.name)) this.blockers.push(m); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
