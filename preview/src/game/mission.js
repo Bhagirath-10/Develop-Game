@@ -209,6 +209,7 @@ export class MissionCtx {
     return e ? !(this.hub.npcs.exists(e.entityId) || this.hub.world.position(e.entityId)) : false;
   }
 
+  setMoon(on) { this.moon = on; const k = this.hub.clock; if (k && k.setMoon) k.setMoon(on); }
   // checkpoints (TakeCheckpoint / RestoreCheckpoint)
   itemsUsed() {
     if (!this._items) { const s = new Set(); JSON.stringify(this.def, (k, v) => { if (typeof v === 'string' && v.startsWith('item_')) s.add(v); return v; }); this._items = [...s]; }
@@ -217,7 +218,7 @@ export class MissionCtx {
   takeCheckpoint(stageId) {
     const inv = this.hub.inventory;
     return {
-      stageId, journalMark: this.journal.length, approach: this.approach, crew: new Map(this.crew),
+      stageId, moon: this.moon !== false, journalMark: this.journal.length, approach: this.approach, crew: new Map(this.crew),
       timers: new Map([...this.timers].map(([k, t]) => [k, { ...t }])),
       counters: new Map(this.counters),
       flags: new Map([...this.flagOriginals.keys()].map((f) => [f, this.hub.flags.get(f)])),
@@ -231,6 +232,7 @@ export class MissionCtx {
     this.timers = new Map([...cp.timers].map(([k, t]) => [k, { ...t }]));
     this.counters = new Map(cp.counters);
     for (const [f, orig] of this.flagOriginals) this.hub.flags.set(f, cp.flags.has(f) ? cp.flags.get(f) : orig);
+    this.setMoon(cp.moon !== false);
     this.approach = cp.approach; this.crew = new Map(cp.crew || []);
     this.doneObjectives = new Set(cp.done); this.stagesReached = new Set(cp.reached);
     this.finishedConversations = new Set(cp.heard); this.choices = new Map(cp.choices);
@@ -311,7 +313,11 @@ export const ACTIONS = {
   remove_blip: (a, c) => { const id = 'act:' + a.id; c.hub.hud.clearBlip(id); c.blips.delete(id); return DONE; },
   send_message: (a, c) => { c.hub.bus.emit('MessageSent', { from: a.npc ?? c.def.giver?.npc, text: c.text(a.text) }); return DONE; },
   set_time: (a, c) => { c.hub.clock.setHour(a.hour ?? 0); return DONE; },
-  set_weather: (a, c) => { c.warnOnce('set_weather: the preview has one weather'); return DONE; },
+  // (the preview has one weather; what it shows of it is the moon: a clear_no_moon night has none, whatever the air does after)
+  set_weather: (a, c) => {
+    if (a.value === 'clear_no_moon') c.setMoon(false); else if (a.value === 'clear_night' || a.value === 'clear_full_moon') c.setMoon(true);
+    c.warnOnce('set_weather: the preview has one weather'); return DONE;
+  },
   open_area: (a, c) => { unlock('area:' + a.id, c); return DONE; },
   lock_area: (a, c) => { c.warnOnce('lock_area: not yet'); return DONE; },
   unlock_mission: (a, c) => { unlock('mission:' + a.mission, c); return DONE; },
@@ -1005,6 +1011,7 @@ export class MissionRunner {
     this.state = 'starting'; this.lastResult = null; this.cp = null;
     this.hub.bus.emit('MissionStarted', { missionId: def.id });
     for (const item of def.player?.loadout || []) if (this.hub.inventory.count(item) === 0) this.hub.inventory.give(item, 1);
+    this.ctx.setMoon(true);          // (its own night: a mission that has no moon says so)
     this.startCp = this.ctx.takeCheckpoint(def.start_stage);
     this.enterStage(def.start_stage);
     return true;

@@ -59,7 +59,16 @@ async function partTitle() {
   const at = () => P.E(() => ({ mode: window.__preview.ui.mode(), panel: (document.querySelector('.ui-panel') || { dataset: {} }).dataset.screen || null }));
   const again = async () => { await P.E(() => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }))); if ((await P.mode()) !== 'title') { await P.page.reload({ waitUntil: 'load' }); await P.ready(); await P.waitMode('title'); } };
   for (const [fx, fy, twice] of [[0.5, 0.5], [0.5, 0.8], [0.2, 0.4], [0.2, 0.6], [0.4, 0.6], [0.2, 0.5, true]]) {
-    await sleep(500); const p = { x: VP.width * fx, y: VP.height * fy }; await P.tapAt(p, 60); if (twice) { await sleep(80); await P.tapAt(p, 40); }
+    await sleep(500); const p = { x: VP.width * fx, y: VP.height * fy };
+    // (a double tap is two taps within 0.4 s by the page's own clock, sent in one go; a busy machine may still send the second one later:
+    // that is a tap on the menu the player has seen, and it is tried again)
+    if (twice) await P.E(() => { window.__taps = []; window.addEventListener('pointerdown', (e) => window.__taps.push(e.timeStamp), true); });
+    for (let k = 0; k < 5; k++) {
+      if (!twice) { await P.tapAt(p, 60); break; }
+      await P.E(() => { window.__taps.length = 0; }); await Promise.all([P.quickTap(p), sleep(120).then(() => P.quickTap(p))]); await sleep(900);
+      const T = await P.E(() => window.__taps.slice()), gap = T.length > 1 ? Math.round(T[1] - T[0]) : null; console.log('  the two taps are', gap, 'ms apart'); if (gap !== null && gap < 400) break;
+      await again(); await P.E(() => { if (!window.__taps) { window.__taps = []; window.addEventListener('pointerdown', (e) => window.__taps.push(e.timeStamp), true); } }); await sleep(500);
+    }
     await sleep(1200); const s = await at(); check(`title: a ${twice ? 'double ' : ''}tap at ${fx} ${fy} opens the menu and nothing in it`, s.mode === 'menu' && !s.panel, s);
     if (fx === 0.5 && fy === 0.5) await P.shot('menu', 'after one tap in the middle of the title');
     await again();
@@ -112,7 +121,15 @@ async function partBow() {
   check('bow: the stage begins', (await start(P, 'ch01_school_of_arms', 'practice')) === 'practice');
   await P.page.waitForFunction(() => !!window.__preview.game._game.arch && document.querySelector('.g-tbtn.draw'));
   const st = () => P.E(() => { const g = window.__preview.game._game, d = document.querySelector('.g-tbtn.draw'), r = d.getBoundingClientRect(), a = g.arch; return { words: [...document.querySelectorAll('.g-tbtn')].map((b) => b.textContent), glow: d.classList.contains('btn-glow'), hint: g.hud.hintBox.classList.contains('on') ? g.hud.hintBox.textContent : '', left: a && a.left, draw: a && a.draw, talk: !!g.runner.dialogue.current, yaw: g.state.camYaw, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; });
+  // (nobody aims at the player or at the teacher: a prince who turns to the speaker lowers his bow; the view turns to the straw men)
+  const bows = () => P.E(() => { const g = window.__preview.game._game, ry = Math.atan2(g.rangeDir.x, g.rangeDir.z), d = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return [...g.npcs.values()].filter((n) => n.model === 'prince' && n.act).map((n) => ({ who: n.localId, off: +d(n.yaw - ry).toFixed(2), act: n.act.id })); });
+  // (seen in two looks with frames between them: in the frame in which he turns the bow is still up)
+  const drawn = []; let up = new Set(); const look = async () => { await P.frames(2); const now = new Set(); for (const b of await bows()) if (b.off > 0.45 && b.act === 'shoot_bow') { if (up.has(b.who)) drawn.push(b); now.add(b.who); } up = now; };
+  for (let k = 0; k < 12; k++) { await sleep(150); await look(); }
   await P.page.waitForFunction(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current) g.runner.dialogue.nextLine(); return !g.runner.dialogue.current && document.querySelector('.g-tbtn.draw.btn-glow'); }, null, { polling: 200 });
+  for (let k = 0; k < 8; k++) { await sleep(150); await look(); }
+  check('bow: no prince turns round with his bow drawn', !drawn.length, drawn.slice(0, 4));
+  check('bow: the view has turned to the targets', await P.E(() => { const g = window.__preview.game._game, h = g.heroF0(), T = g.straw[Math.floor(g.straw.length / 2)].pos, a = Math.atan2(T.x - h.x, T.z - h.z) - g.state.camYaw; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.45; }));
   await P.frames(2); let s = await st();
   check('bow: the two buttons are in the language of the game', LANG === 'hi' ? s.words.join() === 'साधें,खींचें' : s.words.join() === 'Aim,Draw', s.words);
   check('bow: Draw glows; the hint names the button, not a mouse', s.glow && (LANG === 'hi' ? /खींचें/ : /Draw/).test(s.hint) && !/mouse|माउस/i.test(s.hint), s.hint);
