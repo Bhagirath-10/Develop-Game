@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch03_wheels_for_the_levy-0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_wheels_for_the_levy:0:chapter=3/ch06_warn_the_naga_village:0:chapter=6/ch17_the_guest_by_night:0:chapter=17",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
