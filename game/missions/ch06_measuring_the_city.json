@@ -235,19 +235,16 @@
     {
       "id": "arrive",
       "on_enter": [
+        {
+          "do": "fade_out"
+        },
         {"do": "despawn", "id": "kshema"},
         {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_indraprastha"},
         {"do": "despawn", "id": "vishvaka"},
         {"do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "artisan", "location": "loc_indraprastha"},
         {
-          "do": "fade_out"
-        },
-        {
           "do": "set_time",
           "hour": 8
-        },
-        {
-          "do": "fade_in"
         },
         {
           "do": "spawn_npc",
@@ -276,6 +273,9 @@
           "npc": "npc_dhaumya",
           "model": "guru",
           "location": "loc_indraprastha"
+        },
+        {
+          "do": "fade_in"
         }
       ],
       "objectives": [

@@ -6,6 +6,7 @@
 // when he was touched, taken or talked to, or has gone somewhere since.
 import * as THREE from 'three';
 import { inPicture } from './comings.js';
+import { darken } from './dark.js';
 import { roomFor, standAt, turnAt, dry } from './set_down.js';
 
 export const LOOK_S = 8, DARK_S = 0.45;          // (so long he waits for the player to look away; the short dark)
@@ -64,7 +65,7 @@ export class Settled {
     for (const [x, L] of this.list) {
       if (this.gone(x, L)) { this.list.delete(x); continue; } if (g.beingCleared(x.pos)) continue;
       if (!L.asked) { L.asked = true; if (this.fits(x, L)) { this.counts.fitted++; this.list.delete(x); continue; } }
-      if (this.seen(x)) { L.t += dt; if (L.t > LOOK_S && !busy && !sys.dark && !sys.cuts.length) { sys.dark = { t: 0, km: null, snap: false, least: DARK_S }; if (g.fadeEl) g.fadeEl.classList.add('on'); this.counts.dark++; } continue; }
+      if (this.seen(x)) { L.t += dt; if (L.t > LOOK_S && !busy && !sys.dark && !sys.cuts.length) { sys.dark = { t: 0, km: null, snap: false, least: DARK_S }; darken(g, 'road', true); this.counts.dark++; } continue; }
       this.list.delete(x); this.counts.moved++; this.move(x, L);
     }
   }

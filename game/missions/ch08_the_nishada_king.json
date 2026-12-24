@@ -298,8 +298,8 @@
       "on_enter": [
         { "do": "fade_out" },
         { "do": "set_time", "hour": 6 },
-        { "do": "fade_in" },
-        { "do": "spawn_npc", "id": "sahadeva_dawn", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_charmanvati_ford" }
+        { "do": "spawn_npc", "id": "sahadeva_dawn", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_charmanvati_ford" },
+        { "do": "fade_in" }
       ],
       "objectives": [
         {
