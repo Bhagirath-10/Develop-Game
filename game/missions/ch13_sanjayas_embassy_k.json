@@ -412,6 +412,13 @@
           "location": "loc_sabha_hall"
         },
         {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_sabha_hall_door"
+        },
+        {
           "do": "play_cutscene",
           "conversation": "c_hall"
         },

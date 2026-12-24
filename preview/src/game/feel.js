@@ -22,6 +22,7 @@ import { PW } from '../ui/patra_words.js';
 import { kirtiOf, srcOfGame } from './kirti.js';
 import { PH } from '../render/phone.js';
 import { turnHead } from '../people.js';
+import { openSky } from './camclear.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
@@ -98,7 +99,7 @@ export class Feel {
     // before: what the purse, Dharma and Kirti were (the passed band counts what was earned since)
     this.at0 = { money: g.money || 0, dharma: g.progress.dharma || 0, kirti: this.kirti() };
     const story = def.chapter != null;
-    if (this.playing() && this.motion() > 0) this.sweep = { t: 0 };
+    if (this.playing() && this.motion() > 0 && openSky(g)) this.sweep = { t: 0 };
     this.barsT = BARS_S; this.bars.classList.add('on');
     document.body.classList.add('fx-intro'); clearTimeout(this._introT);
     this._introT = setTimeout(() => document.body.classList.remove('fx-intro'), 2600);
@@ -279,7 +280,12 @@ export class Feel {
   // ------------------------------------------------------------ a letter while riding: a call
   onLetter(e) {
     const h = this.h; if (!h || !h.mount || !(h.mount.riding || h.mount.driving)) return;
-    this.callQ.push(e); if (!this.call) this.nextCall();
+    this.callQ.push(e);          // (tickCall brings it: at once in free play)
+  }
+  // may a call come up now?  Not in a mission, nor while anybody speaks or a card or a title is up (it lay over the mission's title card)
+  callFree(up1 = false) {
+    const g = this.g, r = g.runner, H = g.hud, up = (e) => !!e && e.classList.contains('on');
+    return !r.busy && !(r.dialogue && r.dialogue.current) && !g.cine && !g.choice && !g.passShown && !g.passResult && !g.failInfo && !g.bigChoice && !up(H.card) && !up(H.chapterBox) && (up1 || !up(H.subBox));          // (up1: one that is up already stays when somebody in the street says a word)
   }
   nextCall() {
     const e = this.callQ.shift(); if (!e) { this.call = null; this.callEl.classList.remove('on'); return; }
@@ -295,7 +301,14 @@ export class Feel {
   }
   showPage() { const c = this.call; const p = this.callEl.querySelector('p'); if (c && p) p.textContent = c.pages[c.i] || ''; }
   tickCall(dt) {
-    const c = this.call; if (!c) return;
+    const c = this.call;
+    if (!c) {
+      if (!this.callQ.length || (this.callWait = Math.max(0, (this.callWait || 0) - dt)) > 0 || !this.callFree()) return;
+      const m = this.h && this.h.mount; if (m && (m.riding || m.driving)) { this.nextCall(); return; }
+      // (he got off while it waited: a note, as for one who walks; the letters lie in his satchel)
+      this.callQ.length = 0; const p = this.h && this.h.patra; if (p && p.lastToast) this.g.hud.toast(p.lastToast, 4); return;
+    }
+    if (!this.callFree(true)) { this.callQ.unshift({ id: c.id }); this.call = null; this.callEl.classList.remove('on'); this.callWait = 1.5; return; }          // (a mission began: the call waits until it is over)
     c.t += dt;
     const per = Math.max(2.6, 1.2 + 0.3 * (c.pages[c.i] || '').split(/\s+/).length);
     if (c.t < per) return;
@@ -304,7 +317,7 @@ export class Feel {
     // heard: read (a letter that names a place sets its way mark), then the next call
     try { const p = this.h.patra; p.read(c.id, true); if (!p.open) p.reading = null; } catch { /* gone */ }
     this.callEl.classList.remove('on'); this.call = null;
-    setTimeout(() => { if (!this.call) this.nextCall(); }, 600);
+    this.callWait = 0.6;
   }
 
   // ------------------------------------------------------------ side jobs

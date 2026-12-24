@@ -459,6 +459,7 @@
     {
       "id": "other_road",
       "checkpoint": true,
+      "on_enter": [{ "do": "set_npc_task", "id": "draupadi", "task": "follow_player" }],
       "objectives": [
         {
           "id": "other_road",

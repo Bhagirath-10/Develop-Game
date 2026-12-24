@@ -800,6 +800,7 @@
       "id": "judgment",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "stragglers", "task": "flee" },
         {
           "do": "set_time",
           "hour": 16

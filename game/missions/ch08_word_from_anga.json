@@ -132,6 +132,7 @@
           }
         }
       ],
+      "on_exit": [{ "do": "stop_timer", "timer": "traces_fast" }],
       "next": "the_race"
     },
     {

@@ -392,6 +392,13 @@
           "location": "loc_sabha_hall"
         },
         {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_sabha_women_gallery"
+        },
+        {
           "do": "play_cutscene",
           "conversation": "c_vyasa"
         }
@@ -685,6 +692,7 @@
     {
       "id": "c_vyasa",
       "kind": "cutscene",
+      "hero_at": "loc_sabha_women_gallery",
       "lines": [
         {
           "speaker": "npc_vyasa",

@@ -36,22 +36,38 @@ const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 // ---------------------------------------------------------------- the balance table (COMBAT_PART=balance): a player who
-// reacts after 0.5 s (blocks a gold sign, rolls from a red one, strikes an open man, else the nearest in reach) plays one
+// reacts after 0.35 to 0.75 s (blocks a gold sign, rolls from a red one and from a charge, strikes an open man, else the nearest in reach) plays one
 // fight each of the chapters, BALANCE_TRIES times (5), on BALANCE_DIFF (normal); BALANCE=1,4,... picks chapters.
 // Wanted on Normal: lowest prana (of 100) chapters 1-3 about 70-85, 4-9 about 50-70, 10-18 about 30-55, 4 or 5 wins of 5
-// (the fourth: the stage before it, which brings the fighters in; without it a fight had stand-ins only)
+// (the fourth: the stage before it, which brings the fighters in; without it a fight had stand-ins only, and in 12 he comes on his chariot)
+// The player is a middling human, fixed on 24 Dec before his first numbers and not to be tuned to reach a goal: he reacts 0.35 to 0.75 s
+// after a sign, each time another, and in 3 of 10 blows (a gold or a red sign) he does nothing against it at all.
+const HUMAN = { react: [0.35, 0.75], misses: 0.3 };
 const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', 'loc_market_lane', 'through_market'], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate', 'the_quarrel'],
-  12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
+  12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1', 'ride_out'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
   17: ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine'] };
 // (chapter 9's is a brawl at a sacrifice, staffs only, nobody may die: tactics.js tier() fights it as chapters 1-3)
 const BRAWL = new Set([9]);
 const WANT = (ch) => (ch <= 3 || BRAWL.has(ch) ? [70, 85] : ch <= 9 ? [50, 70] : [30, 55]);
+// BALANCE_ONE=1: each fight only until it is won once.  BALANCE_FIGHTS=mission/stage,...: any other group fight, in the story's own state: the stages before it are entered one after the
+// other (shortest way), so that who comes along is there; won when the men are down, wanted 2 of 3; "by" = own people within 15 m
+function wayTo(m, st) {
+  const S = new Map(m.stages.map((x) => [x.id, x])), next = (n) => (Array.isArray(n) ? n : [n]).map((x) => (x && x.goto) || x).filter((x) => S.has(x)), from = new Map([[m.start_stage || m.stages[0].id, null]]);
+  for (const id of from.keys()) for (const t of next(S.get(id).next)) if (!from.has(t)) from.set(t, id);
+  const way = []; for (let id = from.get(st); id; id = from.get(id)) way.unshift(id); return way;
+}
 async function balance(R, check) {
-  const chs = (process.env.BALANCE || Object.keys(FIGHTS).join(',')).split(',').map(Number); const tries = Number(process.env.BALANCE_TRIES || 5);
+  for (const f of (process.env.BALANCE_FIGHTS || '').split(',').filter(Boolean)) {
+    const [m, st] = f.split('/'), def = JSON.parse(fs.readFileSync(new URL(`../game/missions/${m}.json`, import.meta.url), 'utf8')), stage = def.stages.find((x) => x.id === st); const o = stage && stage.objectives.find((x) => x.type === 'defeat' && (x.count || 1) > 1);
+    if (!o) throw new Error(`BALANCE_FIGHTS: ${f} has no group to fight`); // (where he is when it begins: the fight's own place, else another goal's of the stage, else where the stage before ended)
+    const way = wayTo(def, st), at = [stage, ...way.slice().reverse().map((id) => def.stages.find((x) => x.id === id))].map((x) => (x.objectives || []).map((q) => q.location).filter(Boolean)), place = o.location || at[0][0] || (at.slice(1).find((l) => l.length) || []).pop() || null;
+    FIGHTS[f] = [m, st, place, way, o.id];
+  }
+  const chs = (process.env.BALANCE || process.env.BALANCE_FIGHTS || Object.keys(FIGHTS).join(',')).split(','); const tries = Number(process.env.BALANCE_TRIES || 5);
   const diff = process.env.BALANCE_DIFF || 'normal'; const dset = { easy: 'katha', normal: 'yoddha', hard: 'maharathi' }[diff];
   R.balance = {};
   for (const ch of chs) {
-    const [mid, stage, place, before] = FIGHTS[ch];
+    const [mid, stage, place, before, goal] = FIGHTS[ch];
     const ctx = await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }); const page = await ctx.newPage(); page.setDefaultTimeout(240000);
     page.on('pageerror', (e) => R.errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=${mid}`, { waitUntil: 'load' });
@@ -59,54 +75,87 @@ async function balance(R, check) {
     const E = (fn, a) => page.evaluate(fn, a);
     const rows = [];
     for (let k = 0; k < tries; k++) {
-      await E(async ([m, st, pl, ds, bf]) => {
+      await E(async ([m, st, pl, ds, bf, goal, wp, human]) => {
         const W = window.__preview, g = W.game._game, h = W.hero._h; document.body.dataset.difficulty = ds;
         if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
-        await W.game.army().start(m); if (pl) W.game.teleport(pl);
-        if (bf) { W.game.army().jump(bf); for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
-        W.game.army().jump(st);
-        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, react: 0.5 };
+        if (pl) W.game.teleport(pl); await W.game.army().start(m); if (pl && !(g.runner.ctx && g.runner.ctx.stageId === st)) W.game.teleport(pl);      // (a fight that opens the mission: he is there before it starts, its foes come to him)
+        const at = (id) => g.runner.ctx && g.runner.ctx.stageId === id;      // (a stage the mission has gone to by itself is not entered again: its people stood there twice)
+        for (const id of [].concat(bf || [])) { if (at(st)) break; if (!at(id)) W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
+          for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
+        if (!at(st)) { if (pl) W.game.teleport(pl); W.game.army().jump(st); } g.sys.heroHp = 100;
+        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw'); if (wp === 'bow') h.weapons.arrows = 24;
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
+        const foes0Now = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
         const foes0 = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player').length;
         window.__botTick = (dt) => {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
           if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
           if (g.runner.ctx && g.runner.ctx.stageId !== B.stage0) { B.end = { win: true, t: Math.round(B.t) }; return; }
+          if (B.goal) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal); if (o) B.n = o.n || 0; if (B.fought && (!o || o.state !== 'active')) { B.end = { win: true, t: Math.round(B.t) }; return; } }
+          // (how many strike at one moment: winding up, striking, charging, aiming; what took his prana; what he did against it)
+          { const on = foes0Now(), k = Math.min(9, on.filter((n) => ['windup', 'strike', 'charge', 'aim'].includes(n.tac.state)).length); B.atk[k] = (B.atk[k] || 0) + dt; if (!B.far && on.length) B.far = Math.round(Math.min(...on.map((n) => n.tac.d || 99)));
+            for (const l of tc.log.slice(B.tl)) { const q = /^blow (\S+) (\S+) (\d+)$/.exec(l); if (q) { const key = q[2] + (Number(q[3]) ? '' : '_stopped'); const e = (B.kinds[key] ||= [0, 0]); e[0]++; e[1] += Number(q[3]); } } B.tl = tc.log.length;
+            for (const l of h.melee.log.slice(B.ml)) if (/^hit /.test(l)) B.own.hits++; else if (l === 'blocked' || l === 'parry' || l === 'hurt' || l === 'guard_broken') B.own[l] = (B.own[l] || 0) + 1; B.ml = h.melee.log.length; for (const l of h.bow.log.slice(B.bl)) { if (l === 'shot') B.own.shots++; else if (/^hit /.test(l)) B.own.hits++; } B.bl = h.bow.log.length;
+            if (h.melee.attack && h.melee.attack !== B.at) B.own.swings++; B.at = h.melee.attack; const seat = h.mount.driving ? 'chariot' : h.mount.riding ? 'horse' : 'foot'; B.seat[seat] = (B.seat[seat] || 0) + dt;
+            // (each charge: when it began, how long its sign stood before the horse was on him, and whether a sign was there at all, over the rider or at the screen's edge)
+            for (const n of on) { const S = B.sg.get(n.id); if (n.tac.state === 'charge' && !n.tac.passed) { if (!S) { B.sg.set(n.id, { t: B.t }); B.ch.push(B.t); } if (!(tc.shown || []).some((k) => /charge$/.test(k))) B.unseen += dt; } else if (S) { B.signs.push(B.t - S.t); B.sg.delete(n.id); } }
+            if (h.melee.dodge && !B.rolling) B.own.rolls++; B.rolling = !!h.melee.dodge; B.own.block_s = (B.own.block_s || 0) + (h.melee.blocking ? dt : 0); }
+          { const me = g.heroF0(); B.by = Math.max(B.by, [...g.npcs.values()].filter((n) => !n.down && !n.gone && (n.task === 'follow_player' || n.escort || n.ally) && n.pos.distanceTo(me) < 15).length); }
           if (B.t > 300) { B.end = { win: false, why: 'time', t: 300 }; return; }
           if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
-          B.hp.push(g.sys.heroHp); B.most = Math.max(B.most || 0, foes0());
-          const foes = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
+          B.hp.push(g.sys.heroHp); B.most = Math.max(B.most || 0, foes0()); for (const n of foes0Now()) B.who.add(`${n.npcId || n.id}${n.group ? '+' : ''}`);
+          // (who stands at the side and waits his turn is left alone, as long as another fights him)
+          const all = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player'), on = all.filter((n) => !n.waits), foes = on.length ? on : all;
           // (ch01: the runner with the iron is a chase of its own, played by the mission tests; here the fight is over when its fighters are down)
           if (foes.length) B.fought = true; else if (B.fought && [...g.npcs.values()].some((n) => n.task === 'flee' && !n.down && !n.gone)) { B.end = { win: true, t: Math.round(B.t) }; return; }
-          if (B.t > (B.tr.length ? B.tr[B.tr.length - 1][0] : -9) + 3) B.tr.push([+B.t.toFixed(1), Math.round(g.sys.heroHp), h.melee.attack ? h.melee.attack.kind || 1 : 0, h.melee.canAct() ? 1 : 0, ...[...g.npcs.values()].filter((n) => n.tac || n.task === 'flee').map((n) => `${n.localId || n.id} ${n.task} ${n.tac ? n.tac.state + ' ' + (n.tac.d || 0).toFixed(1) + 'm hp' + Math.round(n.hp) + '/' + n.maxHp : ''}${n.down ? ' down' : ''}`)]);
+          if (B.t > (B.tr.length ? B.tr[B.tr.length - 1][0] : -9) + 3) B.tr.push([+B.t.toFixed(1), Math.round(g.sys.heroHp), h.melee.attack ? h.melee.attack.kind || 1 : 0, h.melee.canAct() ? 1 : 0, ...(B.bow ? [`bow ${h.weapons.selected} ${h.weapons.drawn ? 'out' : 'away'} back ${h.weapons.back} draw ${h.bow.drawing ? (h.bow.draw || 0).toFixed(1) : '-'} gap ${h.bow.gap == null ? '-' : h.bow.gap.toFixed(1)}`] : []), ...[...g.npcs.values()].filter((n) => n.tac || n.task === 'flee').map((n) => `${n.localId || n.id} ${n.task} ${n.tac ? n.tac.state + ' ' + (n.tac.d || 0).toFixed(1) + 'm hp' + Math.round(n.hp) + '/' + n.maxHp : ''}${n.down ? ' down' : ''}`)]);
           for (const n of foes) { const w = n.tac.state === 'windup' ? (n.tac.heavy ? 'heavy' : 'light') : null; if (w && !B.seen.has(n.id + w)) B.seen.set(n.id + w, B.t); if (!w) { B.seen.delete(n.id + 'light'); B.seen.delete(n.id + 'heavy'); } }
-          const ready = (n, w) => B.seen.has(n.id + w) && B.t - B.seen.get(n.id + w) >= B.react;
+          // (HUMAN: late, each time another, or not at all; a block is the button held: set by hand it was gone in the next frame, and he had never blocked a blow)
+          const ready = (n, w) => { if (!B.seen.has(n.id + w)) return false; const k = n.id + w + B.seen.get(n.id + w); if (!B.late.has(k)) B.late.set(k, w !== 'charge' && Math.random() < human.misses ? Infinity : human.react[0] + Math.random() * (human.react[1] - human.react[0])); return B.t - B.seen.get(n.id + w) >= B.late.get(k); };
+          // BALANCE_SHOT=1: one look at whoever waits at the side (1.5 s after he is there; a little to the side, out from under the words), for a picture: not a fight that counts
+          const side = B.shot !== 'done' && all.find((n) => n.waits); if (B.shot && side && side.obj && B.t > 1.5) { h.melee.lock = null; const p = g.sceneOf(side.pos); h.state.yaw = h.state.camYaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z) - 0.42; B.looks = (B.looks || 0) + dt; return; }
           const near = foes.filter((n) => n.tac.d < 3.2).sort((a, b) => a.tac.d - b.tac.d);
           const face = (n) => { const p = g.sceneOf(n.pos); h.state.yaw = h.state.camYaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); };
           const heavy = near.find((n) => n.tac.state === 'windup' && n.tac.heavy && ready(n, 'heavy'));
           const light = near.find((n) => n.tac.state === 'windup' && !n.tac.heavy && ready(n, 'light'));
-          if (heavy && !h.melee.dodge) { h.melee.setBlock(false); const p = g.sceneOf(heavy.pos); const away = h.state.pos.clone().sub(p).setY(0).normalize(); h.melee.startDodge(new away.constructor(-away.z, 0, away.x)); return; }
-          if (light) { if (!h.melee.blocking) h.melee.setBlock(true); face(light); return; }
-          h.melee.setBlock(false);
+          if (heavy && !h.melee.dodge) { h.input.release('t:block'); const p = g.sceneOf(heavy.pos); const away = h.state.pos.clone().sub(p).setY(0).normalize(); h.melee.startDodge(new away.constructor(-away.z, 0, away.x)); return; }
+          // a rider charges (the sign, and "Roll aside as he comes"): he rolls aside when the horse is near, sometimes early, sometimes late (5 to 2.2 m; at 1.6 m it hits)
+          for (const n of foes) if (n.tac.state !== 'charge') { B.seen.delete(n.id + 'charge'); B.seen.delete(n.id + 'at'); } else if (!B.seen.has(n.id + 'charge')) { B.seen.set(n.id + 'charge', B.t); B.seen.set(n.id + 'at', 2.2 + Math.random() * 2.8); }
+          const horse = foes.find((n) => n.tac.state === 'charge' && !n.tac.passed && ready(n, 'charge') && n.tac.d < B.seen.get(n.id + 'at'));
+          if (horse && !h.melee.dodge) { B.seen.set(horse.id + 'at', 0); h.input.release('t:block'); const to = h.state.pos.clone().sub(g.sceneOf(horse.pos)).setY(0).normalize(); h.melee.startDodge(new to.constructor(-to.z, 0, to.x)); return; }
+          if (light) { h.input.press('t:block'); face(light); return; }
+          h.input.release('t:block');
+          // BALANCE_WEAPON=bow: he shoots at whoever is nearest, a full draw, the aim held on him as a locked foe is on a phone
+          // (24 arrows at the start of each fight, as he has them; when they are gone he takes the sword)
+          if (B.bow && h.weapons.arrows <= 0 && !h.bow.drawing) { if (h.weapons.selected === 'bow') { h.input.release('t:draw'); h.bow.setAim(false); h.weapons.choose(h.weapons.main); } }
+          else if (B.bow) {
+            const w = h.weapons; if (!w.bowReady && !h.melee.attack) w.choose('bow'); const t = foes.filter((n) => n.tac.state !== 'relieve').sort((a, b) => a.tac.d - b.tac.d)[0]; if (!t) return;
+            h.melee.lock = h.actorFor('mission', t); if (h.bow.drawing && h.bow.draw >= 0.9 && (h.bow.gap ?? 99) < 4) h.input.release('t:draw'); else if (!h.bow.drawing) { h.input.release('t:draw'); if (w.bowReady && !h.melee.dodge) h.input.press('t:draw'); } return;
+          }
           const open = near.find((n) => n.tac.openUntil > tc.clock() || n.tac.state === 'stagger' || n.tac.state === 'recover');
           const tgt = open || near[0] || foes.sort((a, b) => a.tac.d - b.tac.d)[0]; if (!tgt) return;
           face(tgt);
           if (tgt.tac.d > 1.6) { const p = g.sceneOf(tgt.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length(); if (L > 1.5) h.state.pos.addScaledVector(to.normalize(), Math.min(L - 1.4, 3.6 * dt)); return; }
           if (!h.melee.attack && h.melee.canAct()) { h.melee.lock = h.actorFor('mission', tgt); h.melee.light(); }
         };
-      }, [mid, stage, place, dset, before || null]);
+      }, [mid, stage, place, dset, before || null, goal || null, process.env.BALANCE_WEAPON || null, HUMAN]);
       const end = Date.now() + 1500000;          // (the whole battle of ch12 takes over 200 s of the game's time)
-      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
-      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, why: b.end && b.end.why });
+      if (process.env.BALANCE_SHOT) { await E(() => { window.__bot.shot = 'yes'; }); await page.waitForFunction(() => window.__bot.looks > 0.3 || window.__bot.end, null, { timeout: 300000 }); for (let i = 0; i < 6; i++) { await page.screenshot({ path: path.join(OUT, `waits_${mid}_${k}_${i}.png`) }); console.log('    waits ' + JSON.stringify(await E(() => { const P = window.__preview, g = P.game._game, me = g.heroF0(), b = [...document.querySelectorAll('.fws')].filter((e) => e.style.display === 'block').map((e) => `${e.textContent} ${e.style.left} ${e.style.top}`); return { t: +window.__bot.t.toFixed(1), says: b, men: [...g.npcs.values()].filter((n) => n.waits).map((n) => [n.id, +n.pos.distanceTo(me).toFixed(1), !!n.rig, !!(n.obj && n.obj.visible), !!(n.tac && n.tac.mounted), +(n.speed || 0).toFixed(1)]) }; }))); await sleep(1200); } await E(() => { window.__bot.shot = 'done'; }); }
+      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, who: [...B.who], n: B.n, by: B.by, far: B.far, atk: Object.fromEntries(Object.entries(B.atk).map(([k, v]) => [k, Math.round(v)])), took: B.kinds, rolls: B.own.rolls, blocked: B.own.blocked || 0, parried: B.own.parry || 0, hurt: B.own.hurt || 0, swings: B.own.swings, shots: B.own.shots, hits: B.own.hits, seat: Object.fromEntries(Object.entries(B.seat).map(([k, v]) => [k, Math.round(v)])), charges: B.ch.length, gap_s: B.ch.slice(1).map((t, i) => Math.round((t - B.ch[i]) * 10) / 10).sort((a, b) => a - b), sign_s: B.signs.map((x) => Math.round(x * 10) / 10).sort((a, b) => a - b), unseen_s: Math.round(B.unseen * 10) / 10, block_s: Math.round(B.own.block_s || 0), blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
+      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, who: b.who, by: b.by, felled: b.n, from_m: b.far, at_once_s: b.atk, took: b.took, rolls: b.rolls, blocked: b.blocked, parried: b.parried, hurt: b.hurt, swings: b.swings, shots: b.shots, hits: b.hits, seat: b.seat, charges: b.charges, gap_s: b.gap_s, sign_s: b.sign_s, unseen_s: b.unseen_s, block_s: b.block_s, why: b.end && b.end.why });
       console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
+      const won = process.env.BALANCE_ONE && rows[rows.length - 1].win;
       if (process.env.BALANCE_TRACE) for (const l of await E(() => window.__bot.tr)) console.log('    ' + JSON.stringify(l));
+      if (won) break;      // (BALANCE_ONE=1: can this fight be won at all; the first win is enough)
     }
     await ctx.close();
     const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), half = lows.length >> 1, med = lows.length % 2 ? lows[half] : (lows[half - 1] + lows[half]) / 2;
     R.balance[ch] = { mission: mid, stage, diff, wins, tries, lows, median: med };
-    console.log(`  BALANCE ch${ch} ${diff}: ${wins}/${tries} wins, lowest prana ${lows.join(' ')} (median ${med})`);
-    const [lo, hi] = WANT(ch);
+    console.log(`  BALANCE ch${ch} ${diff}: ${wins}/${rows.length} wins, lowest prana ${lows.join(' ')} (median ${med})`);
+    if (goal && process.env.BALANCE_ONE) { check(`fight ${ch}, ${diff}: won once in ${rows.length} (3 tries at most)`, wins > 0, R.balance[ch]); continue; }
+    if (goal) { check(`balance ${ch}, ${diff}: ${wins} of ${tries} won (2 of 3 wanted)`, wins >= Math.ceil(tries * 2 / 3), R.balance[ch]); continue; }
+    const [lo, hi] = WANT(Number(ch));
     if (diff === 'normal') check(`balance ch${ch} (${mid} ${stage}), Normal: ${wins} of ${tries} won (4-5 wanted), lowest prana median ${med} (${lo}-${hi} wanted)`, wins >= Math.ceil(tries * 0.8) && med >= lo - 10 && med <= hi + 10, R.balance[ch]);
     else if (diff === 'hard') check(`balance ch${ch} Hard: ${wins} of ${tries} won (2-3 of 5 wanted)`, wins >= 1 && wins <= Math.ceil(tries * 0.8), R.balance[ch]);
     else check(`balance ch${ch} Easy: ${wins} of ${tries} won (all wanted)`, wins === tries, R.balance[ch]);
@@ -172,7 +221,7 @@ async function run(name, opts) {
   }
   check('outside a story mission, down to 0 by a blow, by hurt or set to 0: each time he gets up with about 30', ups.every((u) => !u.mission && u.hp >= 29 && u.hp <= 40), { before: before9, ups });
   // in a story mission: 0 by a blow ends in the fail screen with Retry within 10 game seconds, with or without a
-  // "player_dead" rule in the mission, on foot and on a horse, with the start card or a talk up
+  // "player_dead" rule in the mission, on foot and on a horse, after a scene and in a talk on the way
   const downIn = async (id, how) => {
     const st = await E(async ([mid, how]) => {
       const W = window.__preview, g = W.game._game, h = W.hero._h;
@@ -187,6 +236,12 @@ async function run(name, opts) {
         if (h.mount.horse) { h.mount.horse.pos.copy(h.state.pos); h.mount.mount(); }
       }
       const up = { card: !!(g.hud.card && g.hud.card.el && g.hud.card.el.classList && g.hud.card.el.classList.contains('on')), talk: !!g.runner.dialogue.current, riding: h.mount.riding, state: g.runner.state };
+      // a scene he watches: no blow counts while it runs (systems.js watching); the first one after it does
+      if (how === 'scene') {
+        g.sys.heroHp = 30; up.watching = g.sys.watching; g.sys.hurtHero(500); up.hpInScene = g.sys.heroHp;
+        const end = performance.now() + 60000; while (g.sys.watching && performance.now() < end) { g.runner.dialogue.nextLine(); g.step(0.05); await new Promise((r) => setTimeout(r, 5)); }
+      }
+      up.stage = g.runner.ctx && g.runner.ctx.stageId; up.still = g.sys.watching;
       g.sys.heroHp = 30; g.sys.hurtHero(500); window.__down0 = g.simT;
       return up;
     }, [id, how]);
@@ -202,9 +257,10 @@ async function run(name, opts) {
     return { id, how, up: st, ...r, retry: after };
   };
   const ins = [];
-  for (const [id, how] of [['ch01_school_of_arms', 'card'], ['ch01_school_of_arms', 'talk'], ['side_re_sura_brawl', 'foot'], ['side_re_sura_brawl', 'horse']]) ins.push(await downIn(id, how));
+  for (const [id, how] of [['ch01_school_of_arms', 'scene'], ['ch04_the_cart_for_baka', 'talk'], ['side_re_sura_brawl', 'foot'], ['side_re_sura_brawl', 'horse']]) ins.push(await downIn(id, how));
   console.log('  ' + JSON.stringify(ins));
-  check('in a story mission, 0 by a blow: the fail screen within 10 game seconds (with the start card, a talk, on foot, on a horse; with and without a "player_dead" rule)', ins.every((x) => !x.error && x.fail && x.t <= 10), ins);
+  check('in a story mission, 0 by a blow: the fail screen within 10 game seconds (after a scene, in a talk on the way, on foot, on a horse; with and without a "player_dead" rule)', ins.every((x) => !x.error && x.fail && x.t <= 10 && !x.up.still) && ins[1].up.talk, ins);
+  check('while he watches a scene no blow counts', ins[0].up && ins[0].up.watching && ins[0].up.hpInScene >= 30, ins[0].up);
   check('Retry after it: the mission again, prana full', ins.every((x) => x.retry && x.retry.hp >= 100 && !x.retry.fail && x.retry.state === 'stage'), ins.map((x) => x.retry));
   check('on a horse in the mission when he fell', ins.some((x) => x.how === 'horse' && x.up && x.up.riding), ins.find((x) => x.how === 'horse'));
   };
@@ -247,7 +303,9 @@ async function run(name, opts) {
     await home(); await clear();
     await E(() => { const w = window.__preview.hero._h.weapons; if (w.drawn) w.holster(); });
     if (!(await S()).crouch) await tapBtn('second');            // Sneak, by touch (before he is there)
-    const gid = await spawn('soldier', 6, 0, 'test_guard');
+    // (set down with his back to the hero, in one step: a man set down faces him, and with his body already loaded he had
+    // seen him before the next step of the test turned him away)
+    const gid = await E(() => { const h = window.__preview.hero._h, g = h.game, id = h.tactics.testSpawn('soldier', 6, 0, 'test_guard'), n = g.npcs.get(id), p = g.sceneOf(n.pos); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; return id; });
     await E(async (id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id);
       const away = () => { const p = g.sceneOf(n.pos); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; };   // he looks away
       away(); for (let k = 0; k < 1200 && !n.loaded; k++) { away(); await new Promise((r) => setTimeout(r, 50)); } away(); }, gid);
@@ -257,7 +315,7 @@ async function run(name, opts) {
         if (L > 3) h.state.pos.addScaledVector(to.normalize(), Math.min(0.6, L - 3)); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; }, [gid, k]);
       await frames(2);
     }
-    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow, tac: !!n.tac, log: h.tactics.log.slice(-6) }; }, gid);
+    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow, tac: !!n.tac, log: h.tactics.log.slice(-8), melee: h.melee.log.slice(-4) }; }, gid);
     check('phone: sneaking up behind a calm guard to 3 m: no weapon comes out, the Sneak button stays (Stand)', calm.d <= 3.3 && !calm.drawn && calm.crouch && !calm.engaged && calm.second === 'crouch', calm);
     await shot('sneak_guard', 'phone: sneaking behind a calm guard, no weapon, Stand / Sneak in its place');
     // he turns round: seen, he comes at the hero; the weapon comes out
@@ -337,16 +395,20 @@ async function run(name, opts) {
   // with no foe near, a blow at a townsman is still a crime
   const crime = await E(async () => {
     const h = window.__preview.hero._h, g = h.game, B = window.__by; let seen = 0; const off = g.bus.on('Crime', (e) => { if (e.kind === 'strike_person') seen++; });
-    h.state.pos.copy(B.at.hero); h.state.yaw = B.at.yaw; g.despawnNpc(B.foe); B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
-    h.melee.light(); for (let k = 0; k < 2400 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));      // (a slow machine draws a picture in seconds)
+    h.state.pos.copy(B.at.hero); h.state.yaw = B.at.yaw; h.melee.lock = null; g.despawnNpc(B.foe);      // (still locked on the bandit who had walked round him, he turned to that empty place and cut the air)
+    B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
+    const T = g.npcs.get(B.t1), st = () => { const f = g.sceneOf(T.pos), m = h.melee; return { d: Math.round(f.distanceTo(h.state.pos) * 100) / 100, dy: Math.round((f.y - h.state.pos.y) * 100) / 100, gone: !!T.gone, down: !!T.down, dodge: !!m.dodge, act: h.moves.action && (h.moves.action.kind || h.moves.action.name || true), queued: !!m.queued, att: !!m.attack, bala: Math.round(h.moves.bala), lock: m.lock && m.lock.id, foes: m.foes().filter((x) => !x.down).map((x) => [x.id, Math.round(x.pos(new h.state.pos.constructor()).distanceTo(h.state.pos) * 10) / 10]).filter((x) => x[1] < 12), yaw: Math.round((h.state.yaw - B.at.yaw) * 100) / 100 }; };
+    const tr = [st()];
+    h.melee.light(); tr.push(st()); for (let k = 0; k < 2400 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));      // (a slow machine draws a picture in seconds)
+    tr.push(st());
     if (typeof off === 'function') off();
-    return { seen, log: h.melee.log.slice(-3) };
+    return { seen, log: h.melee.log.slice(-3), tr };
   });
   check('with no foe near, a blow at a townsman still lands on him and is a crime', crime.seen >= 1 && crime.log.some((l) => l.startsWith('innocent')), crime);
   await E(() => { const g = window.__preview.game._game, B = window.__by; for (const k of ['t1', 't2', 'foe']) if (g.npcs.has(B[k])) g.despawnNpc(B[k]); });
   await clear();
   };
-  if (process.env.COMBAT_PART === 'bystanders') { await partBystanders(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+  if (process.env.COMBAT_PART === 'bystanders') { await partBystanders(); if (process.env.BYSNEAK) await partSneak(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 
   const partWalls = async () => {
   // ---------------------------------------------------------------- 8. doc 21 P3: blows, aim and targets (walls, bystanders, holds)

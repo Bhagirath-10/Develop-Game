@@ -529,11 +529,33 @@
           },
           "target": "item_water_jar",
           "location": "loc_sabha_hall",
-          "radius_m": 4,
-          "params": {
-            "then_play": "c_kurus_prosper"
-          }
+          "radius_m": 4
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_water_jar"
+        }
+      ],
+      "next": "the_king"
+    },
+    {
+      "id": "the_king",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_sabha_hall"
         },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_kurus_prosper"
+        }
+      ],
+      "objectives": [
         {
           "id": "watch_king",
           "type": "watch_cutscene",
@@ -544,15 +566,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_kurus_prosper",
-            "after": "carry_water"
+            "conversation": "c_kurus_prosper"
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "take_item",
-          "item": "item_water_jar"
         }
       ],
       "next": "pass"

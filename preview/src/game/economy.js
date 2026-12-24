@@ -57,6 +57,7 @@ export const STALLS = [
 ];
 const DHARMA_F = { cruel: 1.5, crooked: 1.2, ordinary: 1.0, upright: 0.9, righteous: 0.75 };
 const HAGGLE_B = { cruel: -0.25, crooked: -0.12, ordinary: 0, upright: 0.12, righteous: 0.25 };
+const QUIVER = 24;            // arrows in a full quiver
 const DEFAULT_KIT = () => ({ swords: ['item_sword_copper'], long: ['item_spear', 'item_mace'], shields: ['item_shield_hide'], arrows: 24 });
 
 // ---- the stall: a counter, four poles and a cloth awning, the goods on the counter (one merged mesh, vertex colours)
@@ -115,6 +116,7 @@ export class Economy {
     this.makePurse();
     g.bus.on('Crime', (c) => { this.crimes.push({ kind: c.kind, witnessed: c.witnessed, victimId: c.victimId }); });
     if (!this.h) return;
+    this.watchQuiver();
     this.panel = new ShopPanel(this.h.ui.root, { row: (i) => this.rowTap(i), tab: (t) => this.setTab(t), haggle: () => this.haggle(), close: () => this.closeShop() });
     // the mission's prompt over a keeper says Trade (and hold: steal); E with the shop open closes it
     const up = g.updatePrompt.bind(g); g.updatePrompt = () => { up(); this.prompt(); };
@@ -152,6 +154,19 @@ export class Economy {
     if (f == null) { this.kit = DEFAULT_KIT(); this.writeKit(); this.applyKit(); return; }
     if (f !== this.kitStr) { try { this.kit = { ...DEFAULT_KIT(), ...JSON.parse(f) }; } catch { this.kit = DEFAULT_KIT(); } this.kitStr = f; this.applyKit(); return; }
     if (h.weapons.arrows !== this.kit.arrows) { this.kit.arrows = h.weapons.arrows; this.writeKit(); }
+  }
+  // (at the first stage after the start or Retry: the hero is the mission's then, and the checkpoint's numbers are back)
+  watchQuiver() {
+    const b = this.g.bus; let due = false;
+    for (const e of ['MissionStarted', 'MissionRetry']) b.on(e, () => { due = true; });
+    b.on('StageStarted', () => { if (due) { due = false; this.fillQuiver(this.g.runner.ctx && this.g.runner.ctx.def); } });
+  }
+  // a mission that gives him arrows (its loadout) begins, or is tried again: the quiver is full.  Who bought more keeps more.
+  // (the 24 of the first day were all he ever had: a fight took 17 to 20, the next one began with five)
+  fillQuiver(def) {
+    const load = (def && def.player && def.player.loadout) || []; if (!load.some((i) => /_arrows?(_|$)/.test(i))) return false;
+    this.syncKit(); const w = this.h.weapons; if (w.arrows >= QUIVER) return false;
+    w.arrows = this.kit.arrows = QUIVER; this.writeKit(); return true;
   }
   writeKit() { this.kitStr = JSON.stringify(this.kit); this.g.flags.set('econ.kit', this.kitStr); }
   bestOf(list, a, b) { return list.includes(b) ? b : list.includes(a) ? a : null; }

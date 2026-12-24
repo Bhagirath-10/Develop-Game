@@ -155,7 +155,7 @@
     },
     {
       "id": "the_gate",
-      "on_enter": [{"do": "play_cutscene", "conversation": "c_gate"}],
+      "on_enter": [{"do": "spawn_npc", "id": "city_woman", "npc": "npc_x_city_woman", "model": "townswoman", "location": "loc_hastinapura_west_gate"}, {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "steward", "location": "loc_hastinapura_west_gate"}, {"do": "play_cutscene", "conversation": "c_gate"}],
       "objectives": [
         {
           "id": "watch_gate",
@@ -199,6 +199,7 @@
           "params": { "verb": "calm", "count_in": "sent_home" }
         }
       ],
+      "on_exit": [{ "do": "stop_timer", "timer": "followers_fast" }],
       "next": "jeerer"
     },
     {
@@ -230,14 +231,15 @@
           "type": "follow",
           "hud": { "key": "m.ch10_the_road_to_exile.o.catch_dung_thrower", "en": "Catch the man who threw dung!", "hi": "गोबर फेंकने वाले को पकड़ो!" },
           "target": "npc_x_kaurava_jeerer",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_royal_road_crossing",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch10.re_jeerer_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "dung_thrower", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "dung_thrower", "task": "idle" }, { "do": "stop_timer", "timer": "jeerer_fast" }],
       "fail": [
         {
           "id": "jeerer_gone",
-          "when": { "type": "timer_expired", "timer": "jeerer" },
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "jeerer" }, { "type": "flag", "flag": "ch10.re_jeerer_gone", "equals": true }] },
           "reason": {
             "key": "m.ch10_the_road_to_exile.f.jeerer_gone",
             "en": "He got back behind the palace walls.",

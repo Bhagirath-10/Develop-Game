@@ -158,25 +158,6 @@
             "skill": "vak",
             "either_ok": true
           }
-        },
-        {
-          "id": "crown",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch18_the_turning_of_the_sun.o.crown",
-            "en": "The crowning in the hall.",
-            "hi": "सभा में राज्याभिषेक।"
-          },
-          "show_blip": false,
-          "params": {
-            "conversation": "c_crown"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_crown"
         }
       ],
       "next": "cutpurse"
@@ -255,6 +236,38 @@
           "do": "set_npc_task",
           "id": "obj_cutpurse",
           "task": "idle"
+        }
+      ],
+      "next": "the_crowning"
+    },
+    {
+      "id": "the_crowning",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_white",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_crown"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "crown",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.crown",
+            "en": "The crowning in the hall.",
+            "hi": "सभा में राज्याभिषेक।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_crown"
+          }
         }
       ],
       "next": "the_bed"
@@ -668,6 +681,7 @@
     },
     {
       "id": "c_crown",
+      "hero_at": "loc_sabha_hall",
       "kind": "cutscene",
       "lines": [
         {

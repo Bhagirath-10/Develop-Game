@@ -251,6 +251,7 @@
           "reason": { "key": "m.ch12_the_blood_on_the_dice.f.blood_fell", "en": "Kanka's blood touched the floor.", "hi": "कंक का रक्त धरती पर गिरा।" }
         }
       ],
+      "on_exit": [{ "do": "stop_timer", "timer": "blood_fast" }],
       "next": "the_door"
     },
     {

@@ -399,6 +399,7 @@
             "hi": "वह गठरी लेकर भागा! पकड़ो।"
           },
           "params": {
+            "head_start_m": 50,
             "catch": true,
             "lose_distance_m": 130,
             "lost_flag": "wan.ascetic.bundle_lost"

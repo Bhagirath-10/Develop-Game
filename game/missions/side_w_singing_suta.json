@@ -320,7 +320,7 @@
           "id": "catch_snatcher",
           "type": "follow",
           "target": "npc_x_lute_snatcher",
-          "location": "loc_arena_gate",
+          "location": "loc_market_lane",
           "radius_m": 4,
           "hud": {
             "key": "m.side_w_singing_suta.o.catch_snatcher",
@@ -328,6 +328,7 @@
             "hi": "द्वार पर एक लड़का वीणा छीन ले गया! पीछा करो!"
           },
           "params": {
+            "head_start_m": 40,
             "catch": true,
             "lose_distance_m": 130,
             "lost_flag": "wan.singing_suta.lute_gone"
@@ -466,6 +467,9 @@
       "id": "the_song",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "robber_1", "task": "flee" },
+        { "do": "set_npc_task", "id": "robber_2", "task": "flee" },
+        { "do": "set_npc_task", "id": "robber_3", "task": "flee" },
         {
           "do": "spawn_npc",
           "id": "crowd",

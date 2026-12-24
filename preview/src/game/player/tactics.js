@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
 import { makeWeaponMesh, WEAPONS } from './weapons.js';
 import { arrowMesh } from '../archery.js';
+import { foeKind, isLeader } from './foe_kind.js';      // what a foe is, by the words of his name
 import { loadHorse, makeHorse, animateHorse } from './mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './riding.js';
 import { hintFits } from './tactics_words.js';
@@ -69,12 +70,6 @@ export function difficulty() {
   const b = typeof document !== 'undefined' ? document.body.dataset.difficulty : null;
   return FROM_SETTING[b] || 'normal';
 }
-const NAMED_FOE = /jarasandha|kichaka|champion|wrestler|malla|chief|captain|leader|commander|senapati|giant|rakshasa|hidimba|baka|kirmira|dasyu|nayaka|sardar/;
-const LEADER = /leader|captain|chief|commander|senapati|nayaka|sardar|head/;
-const BEAST = /leopard|tiger|boar|wolf|bear|elephant|bull|snake|crocodile|mugger|jackal|lion/;
-const ARCHER = /archer|bow|hunter|dhanv|kirata/;
-const RIDER = /rider|horseman|cavalry|horsemen|ashva|sadi/;
-const SOLDIER = /soldier|guard|footm|foot_|_foot|warrior|jailer|sentry|shield|watch|sainik|spear|lookout|gate|loyalist|scout|men\b|_men|pursuer|upakichaka|gandharva|trigarta/;
 // threats seen at the edge of the screen: within these metres
 const EDGE_M = { light: 7, heavy: 8, arrow: 30, charge: 24 };
 const WARN_CSS = `
@@ -126,6 +121,7 @@ const SHIELD_UP = { armL: [-0.15, -0.3, 0.95, 0.75, 0.45, 0.45, 1] };
 const LANCE = { armR: [0.25, -0.6, 0.6, 0, 0, 1, 1], blade: [0, -0.08, 1, 1] };
 
 const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.2] };      // the rank and file of a group (extraHp, extraDmg) in chapters 1-3, 4-9, 10-18: ch17's four bandits took 6 of 100 prana
+const RIDERS_PAUSE = 6;      // s between two charges of three riders or more (chargePause)
 const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below); on Hard, whose pause is short already, it stays whole
 const HARD_DMG = [1, 0.9, 0.78];      // Hard's blows (1.45) with the late chapters' heavier foes: dead in 7 to 30 s in chapter 14, 0 of 5 won
 export class Tactics {
@@ -162,14 +158,11 @@ export class Tactics {
 
   // ---------------------------------------------------------------- who is who
   kindOf(n) {
-    const s = [n.npcId, n.localId, n.group, n.model, n.id].filter(Boolean).join(' ').toLowerCase();
-    if (BEAST.test(s)) return 'beast';
-    if (RIDER.test(s)) return 'rider';
-    if (ARCHER.test(s)) return 'archer';
-    if (NAMED_FOE.test(s)) return 'champion';
+    // (what his ids and his model say: foe_kind.js; else who he is)
+    const says = foeKind(n.npcId, n.localId, n.group, n.model, n.id); if (says && says !== 'soldier') return says;
     const sys = this.g && this.g.sys; const id = (n.npcId || '').replace(/^npc_/, '');
     if (sys && sys.roster && id && sys.roster.has(id) && !/^(a|s|o|x|w)_/.test(id)) return 'champion';     // a named man of the epic
-    if (SOLDIER.test(s)) return 'soldier';
+    if (says) return says;
     return 'bandit';
   }
   init(n) {
@@ -245,7 +238,7 @@ export class Tactics {
   }
   pickLeader(b, members) {
     if (b.leader || b.fell) return;
-    const named = members.find((m) => m.tac.kind === 'champion') || members.find((m) => LEADER.test([m.npcId, m.localId, m.id].join(' ').toLowerCase()));
+    const named = members.find((m) => m.tac.kind === 'champion') || members.find((m) => isLeader(m.npcId, m.localId, m.id));
     const L = named || (members.length >= 3 ? members.find((m) => m.tac.kind === 'soldier') || members.find((m) => m.tac.kind === 'bandit') : null);
     if (!L) return;
     b.leader = L; L.tac.leader = true;
@@ -268,6 +261,7 @@ export class Tactics {
     const to = flat(hero).sub(flat(n.pos)); const d = to.length(); const dir = d > 1e-3 ? to.clone().divideScalar(d) : V(1, 0, 0);
     T.d = d; T.warn = null;
     if (T.state === 'gone') { n.speed = 0; return true; }
+    if (n.waits && !n.hurt) return this.lurk(n, hero, dt);      // (he joins the fight later: mission_twists.js holdBack)
     const heroDown = g.sys.heroHp <= 0;
     // ---- engaging: he sees the hero (less far when the hero sneaks), was struck, or was called
     if (!T.engaged) {
@@ -278,7 +272,7 @@ export class Tactics {
       const inView = !crouch || d < 2 || this.facesHero(n, hero) > 0.5;
       const sees = (d < (crouch ? D.sneakSight : D.sight) && inView && this.seesHero(n)) || heard || n.hurt || T.alerted;
       if (!sees || heroDown) { n.speed = 0; n.faceTarget = d < D.sight * 1.5 && !crouch ? hero.clone() : null; return true; }
-      T.engaged = true; T.engagedAt = now();
+      T.engaged = true; T.engagedAt = now(); this.log.push(`sees ${n.id} ${heard ? 'heard' : n.hurt ? 'hurt' : T.alerted ? 'called' : 'seen'} ${d.toFixed(1)} m${crouch ? ' sneaking' : ''}`);
       const b = this.bandOf(n);
       // the first who sees him calls the others (unless he was struck first, or he is alone)
       if (!n.hurt && now() - b.calledAt > 8 && this.others(n).some((m) => !(m.tac && m.tac.engaged))) { b.calledAt = now(); T.state = 'call'; T.t = D.callT; this.say(n, 't_help', D.callT + 0.6); }
@@ -445,6 +439,20 @@ export class Tactics {
     }
   }
   release(n) { const T = n.tac; if (T && T.token) { T.token = false; T.tokenKind = null; } }
+  // the time from one charge to the next, on Normal (Easy half as long again, Hard three quarters): what the fight's goal says
+  // (params.charge_every_s), else 6 s where three riders or more fight him, in a mission, free roam or a side fight.  Taking turns
+  // they came every 2 s, and nobody got a blow in between two of them (chapters 12 and 13).  One or two riders: no pause of their own
+  chargePause(n) {
+    const sys = this.g.sys, d = ((sys.activeDefeat && sys.activeDefeat().find((x) => x.def.id === n.hostileFor)) || {}).def, own = d && d.params && d.params.charge_every_s;
+    const many = own == null && Math.max((d && d.count) || 0, sys.foes().filter((m) => m.tac && m.tac.kind === 'rider').length) >= 3;
+    return (own != null ? Number(own) || 0 : many ? RIDERS_PAUSE : 0) * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.75 : 1);
+  }
+  // a fight that is too hard says itself how many may strike at once, on Normal (params.strikes_at_once of its goal; one more on
+  // Hard, on Easy never more than Easy allows): the others stay round him
+  strikesCap() {
+    const sys = this.g.sys, own = ((sys.activeDefeat && sys.activeDefeat()) || []).map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
+    return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : 99;
+  }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : D.attackers;
     const have = this.g.sys.foes().filter((m) => m !== n && m.tac && m.tac.token && m.tac.tokenKind === kind).length;
@@ -536,6 +544,15 @@ export class Tactics {
   }
 
   // a rider: rides wide, charges through, turns slowly (open), gets down when hurt
+  // who waits his turn at the side: up and down a few steps, a look at the hero at each end, and he says why he waits
+  lurk(n, hero, dt) {
+    const g = this.g, T = n.tac, w = n.waits; w.t = (w.t ?? 1 + Math.random()) - dt; w.says = (w.says ?? 1.5) - dt; n.speed = 0;
+    if (w.first && w.says <= 0) { w.says = 14; this.say(n, 't_wait', 3); }
+    if (w.t > 0) { n.faceTarget = hero.clone(); if (T.mounted) T.hSpeed = 0; return true; }
+    const goal = flat(w.at).addScaledVector(w.along, w.end || 3); n.faceTarget = null;
+    if (flat(n.pos).distanceTo(goal) < 0.7 || w.t < -6) { w.end = -(w.end || 3); w.t = 2.5 + Math.random() * 1.5; return true; }
+    g.sys.step(n, goal, dt, T.mounted ? 1.6 : 1.2, 0.3); if (T.mounted) T.hSpeed = n.speed; return true;
+  }
   rider(n, hero, dt, d, dir) {
     const g = this.g, T = n.tac, D = this.D;
     // a horse never runs into a wall or a trunk (doc 21 B3): looked for a horse's length ahead; blocked, he turns
@@ -573,8 +590,8 @@ export class Tactics {
       default: {
         // round him at 12 to 16 m, at a canter
         T.side = T.side || (Math.random() < 0.5 ? 1 : -1);
-        if (T.cd <= 0 && d > 7 && d < 30 && this.turnFree('riders', n)) {
-          T.state = 'charge'; T.passed = false; T.t = 0; T.goal = flat(hero).addScaledVector(dir, 4.5); this.counts.charges++; this.log.push('charge ' + n.id); this.hint('t_hint_charge');
+        if (T.cd <= 0 && d > 7 && d < 30 && now() - (this.chargeAt ?? -99) >= this.chargePause(n) && this.turnFree('riders', n)) {
+          this.chargeAt = now(); T.state = 'charge'; T.passed = false; T.t = 0; T.goal = flat(hero).addScaledVector(dir, 4.5); this.counts.charges++; this.log.push('charge ' + n.id); this.hint('t_hint_charge');
           break;
         }
         const ring = flat(hero).add(V(Math.sin(Math.atan2(-dir.x, -dir.z) + T.side * 0.5), 0, Math.cos(Math.atan2(-dir.x, -dir.z) + T.side * 0.5)).multiplyScalar(14));
@@ -731,7 +748,7 @@ export class Tactics {
     const reeling = h.melee.flinch > 0.15 || h.moves.bala < 5;
     const allies = this.battle(); this.inBattle = allies; const tier = this.tier(); this.tierNow = tier;
     // (his own side takes a striker's turn, except in the last chapters' battles; the last chapters bring one more)
-    const want = Math.max(1, D.attackers - (allies && tier < 2 ? 1 : 0) + (tier >= 2 && D.attackers < 3 ? 1 : 0)) + (D.pile && reeling && D.attackers < 3 && (!allies || tier >= 2) ? 1 : 0);
+    const want = Math.min(this.strikesCap(), Math.max(1, D.attackers - (allies && tier < 2 ? 1 : 0) + (tier >= 2 && D.attackers < 3 ? 1 : 0)) + (D.pile && reeling && D.attackers < 3 && (!allies || tier >= 2) ? 1 : 0));
     this.maxTokens = Math.max(this.maxTokens, holders);
     if (holders < want) {
       const free = melee.filter((n) => n.tac.state === 'circle' && n.tac.cd <= 0 && !n.tac.token);
@@ -847,7 +864,7 @@ export class Tactics {
     // (no weapon by itself while he sneaks past men who have not turned on him, nor for a calm watchman: tactics.hostile)
     const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && this.hostile(n) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
     this.autoDraw(near, foes.length > 0, dt);
-    this.drawSigns(foes);
+    const later = [...g.npcs.values()].filter((n) => n.waits && n.tac && !n.down); this.drawSigns(later.length ? foes.concat(later) : foes);      // (what those at the side say, who come later)
     for (const r of this.horses) { const sp = r.loose ? 0 : (r.n.tac && r.n.tac.hSpeed) || 0; animateHorse(r.H, sp, dt); if (r.n.tac) { r.n.tac.hSpeed = 0; r.n.tac.pace = sp; } }
   }
   // down to 0 prana outside a story mission, whatever brought him there (a foe, a beast, the watch, anything later): he
@@ -948,7 +965,8 @@ export class Tactics {
         this.shown.push('edge_' + kind);
       }
       if (T.say && T.say.until > now() && on) {
-        const e = this.take('fws', is++); e.style.display = 'block'; e.style.left = sx + 'px'; e.style.top = (sy - 20) + 'px'; if (e.textContent !== T.say.text) e.textContent = T.say.text;
+        let ty = sy - 20; for (let k = 0; k < 20 && inTopBand(ty - 24); k++) ty += 6;      // (24: the bubble's own height, so that it does not lie on the goal line either)
+        const e = this.take('fws', is++); e.style.display = 'block'; e.style.left = sx + 'px'; e.style.top = ty + 'px'; if (e.textContent !== T.say.text) e.textContent = T.say.text;
         this.shown.push('say');
       }
     }

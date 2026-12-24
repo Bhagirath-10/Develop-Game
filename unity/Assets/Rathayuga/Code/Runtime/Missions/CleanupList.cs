@@ -68,13 +68,30 @@ namespace Rathayuga.Missions
 
         public SpawnedEntity ByEntityId(string entityId) => entityId != null && _byEntity.TryGetValue(entityId, out SpawnedEntity e) ? e : null;
 
-        /// <summary>The first spawned NPC with this roster id ("npc_drona"), or null.</summary>
+        /// <summary>
+        /// The spawned NPC with this roster id ("npc_drona"), or null. Somebody with a name is one person: when a later
+        /// stage made him again under another local id, the new one is meant ("escort npc_sanjaya" took the old Sanjaya).
+        /// Of guards and other nameless ones (npc_s_, npc_x_, npc_a_) it is the first.
+        /// </summary>
         public SpawnedEntity ByNpcId(string npcId)
         {
             if (npcId == null) return null;
-            foreach (SpawnedEntity e in _items) if (e.NpcId == npcId) return e;
-            return null;
+            SpawnedEntity found = null;
+            foreach (SpawnedEntity e in _items)
+            {
+                if (e.NpcId != npcId) continue;
+                found = e;
+                if (!HasName(npcId)) break;
+            }
+            return found;
         }
+
+        // the same rule as the page's oneMan (preview/src/game/comings.js)
+        private static bool HasName(string npcId) =>
+            Named.IsMatch(npcId) && !Beast.IsMatch(npcId);
+        private static readonly System.Text.RegularExpressions.Regex Named = new System.Text.RegularExpressions.Regex("^npc_([op]_|[a-z]{2})");
+        private static readonly System.Text.RegularExpressions.Regex Beast = new System.Text.RegularExpressions.Regex(
+            "^npc_(horse|cow|bull|ox|pony|donkey|elephant|dog|chital|cobra|crow|jackal|vulture|wolf|wild_boar|gharial|mugger|sloth_bear)(_|$)");
 
         /// <summary>
         /// Removes everything from the world, except local ids in keep (they stay in the world

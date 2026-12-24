@@ -404,6 +404,7 @@
       "id": "p_chitrasena",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "tree_archers", "task": "idle" },
         {
           "do": "spawn_npc",
           "id": "chitrasena",
@@ -794,6 +795,7 @@
           "model": "gandharva_band_x12",
           "location": "loc_kaurava_cattle_camp"
         },
+        {"do": "spawn_npc", "id": "captain", "npc": "npc_x_gandharva_captain", "model": "gandharva", "location": "loc_kaurava_cattle_camp"},
         {
           "do": "play_cutscene",
           "conversation": "c_k_attack"

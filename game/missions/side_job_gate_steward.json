@@ -402,7 +402,7 @@
             "catch": true,
             "lose_distance_m": 130,
             "lost_flag": "job.gate.lost",
-            "head_start_m": 14
+            "head_start_m": 32
           }
         }
       ],

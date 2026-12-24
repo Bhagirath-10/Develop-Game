@@ -290,6 +290,7 @@
           "reason": { "key": "m.ch11_the_armour_and_the_earrings.f.child_lost", "en": "The river took the child.", "hi": "नदी बच्चे को बहा ले गई।" }
         }
       ],
+      "on_exit": [{ "do": "stop_timer", "timer": "child_fast" }],
       "next": "the_brahmin"
     },
     {

@@ -3,7 +3,8 @@
 //   inPicture(camera, p, r, far)   is a scene point (with a body of radius r) in the camera's picture, nearer than far?
 //   OfferClock                     one clock for every offer of the world (a chance meeting, a call for help, a tale,
 //                                  a job, a letter): no two within 60 s, none in the first 60 s after a mission (E3)
-//   onlyOnce(g, req)               somebody with a name comes: his other self within 40 m goes first
+//   onlyOnce(g, req)               somebody with a name comes: his other self goes (within 40 m first; farther off he
+//                                  leaves as the people of an ended mission do)
 //   Leavers                        the people of a mission that has ended stay while the player can see them and
 //                                  walk off; they go when out of the picture or far (G3)
 import * as THREE from 'three';
@@ -37,7 +38,7 @@ export class OfferClock {
 // ---------------------------------------------------------------- the people of an ended mission walk off (G3)
 const LEAVE_MAX_S = 45;
 export class Leavers {
-  constructor(g) { this.g = g; this.list = new Map(); this.counts = { kept: 0, gone: 0, atOnce: 0 }; }
+  constructor(g) { this.g = g; this.list = new Map(); this.held = []; this.counts = { kept: 0, gone: 0, atOnce: 0 }; }
   seen(n) { const g = this.g; return n.obj && inPicture(g.c.camera, g.sceneOf(n.pos), 1, 80); }
   // instead of taking him away now: he stays while seen within 40 m and walks off, away from the player
   retire(id) {
@@ -50,10 +51,30 @@ export class Leavers {
     n.task = null; this.list.set(id, { t: 0, walking: false }); this.counts.kept++;
     return true;
   }
+  // the first self of somebody the mission has just made again elsewhere: he leaves in the same way, but not while a goal that
+  // runs has him (he is escorted, follows, rides along) nor in the middle of his own words
+  away(ctx, e) {
+    const s = this.g.runner.dialogue, his = (x) => x && x.conv.lines.some((l) => l.speaker === e.npcId || l.speaker === e.localId) && x.conv.id;
+    this.held.push({ ctx, e, talks: new Set([s.cur, ...s.queue].map(his).filter(Boolean)) }); this.letGo();
+  }
+  letGo() {
+    const g = this.g, s = g.runner.dialogue;
+    this.held = this.held.filter(({ ctx, e, talks }) => {
+      const n = g.npcs.get(e.entityId); if (!n || n.gone || g.runner.ctx !== ctx || !ctx.cleanup.includes(e)) return false;
+      if (n.escort || n.lead || n.task === 'follow_player' || (g.sys && g.sys.passengerOf && g.sys.passengerOf(n))) return true;
+      e.past = true;          // (from here on his name means the new one: mission.js findSpawned)
+      if (!this.newOne(n) && [s.cur, ...s.queue].some((x) => x && talks.has(x.conv.id))) return true;
+      ctx.cleanup.splice(ctx.cleanup.indexOf(e), 1); ctx.past.push(e); this.retire(e.entityId);
+      if (this.list.has(e.entityId)) this.list.get(e.entityId).again = true; return false;
+    });
+  }
+  // is his new self with him already (Kunti, told to follow the player, is fetched to him)?  Then the old one goes at once
+  newOne(n) { for (const x of this.g.npcs.values()) if (x !== n && x.npcId === n.npcId && !x.gone && !x.retired && Math.hypot(x.pos.x - n.pos.x, x.pos.z - n.pos.z) <= TWICE_M) return true; return false; }
   update(dt) {
-    const g = this.g;
+    const g = this.g; if (this.held.length) this.letGo();
     for (const [id, L] of this.list) {
       const n = g.npcs.get(id); if (!n || n.gone) { this.list.delete(id); continue; }
+      if (L.again && this.newOne(n)) { this.list.delete(id); this.counts.gone++; g.despawnNpc(id); continue; }
       if (g.cine || (g.runner && g.runner.dialogue && g.runner.dialogue.current)) continue;
       if (!L.walking) {
         L.walking = true;
@@ -81,14 +102,19 @@ export const ledHere = (n, req, at, hero) => !!(at && req.localId && n.localId =
 // the place of the one who went (when the new one comes to the same place), else null
 export function onlyOnce(g, req, at) {
   const one = oneMan(req.npcId);
-  let place = null;
+  const ctx = g.runner && g.runner.ctx; let place = null;
   for (const n of [...g.npcs.values()]) {
     if (n.npcId !== req.npcId || n.gone || n.dead || n.down) continue;
     const same = req.localId && n.localId === req.localId; if (!one && !(same && req.location && n.ledTo === req.location)) continue;          // (a guard by his id: only the one who was led here)
-    if (!same && at && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) > TWICE_M) continue;
+    const k = ctx ? ctx.cleanup.findIndex((e) => e.entityId === n.id) : -1;
+    if (!same && at && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) > TWICE_M) {
+      // farther off: he stayed the first in the mission's list, so "escort Sanjaya" meant the old one, and the cut road set
+      // him down beside the new one.  (After Retry nobody has seen him yet: he goes at once, below.)
+      if (k < 0 || !one) continue; if (!ctx.restored) { g.leavers.away(ctx, ctx.cleanup[k]); continue; }
+    }
     if (n.at && n.at === req.location) place = n.pos.clone();
     if (ledHere(n, req, at, g.heroF0())) { place = n.pos.clone(); place.walkOn = true; place.yaw = n.yaw; }
-    const ctx = g.runner && g.runner.ctx, k = ctx ? ctx.cleanup.findIndex((e) => e.entityId === n.id) : -1; if (k >= 0) ctx.cleanup.splice(k, 1);
+    if (k >= 0) ctx.cleanup.splice(k, 1);
     g.despawnNpc(n.id);
   }
   return place;

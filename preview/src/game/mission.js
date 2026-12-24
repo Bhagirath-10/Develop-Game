@@ -123,7 +123,8 @@ export class MissionCtx {
     this.timers = new Map(); this.counters = new Map();
     this.finishedConversations = new Set(); this.choices = new Map(); this.heldTalks = new Set();      // (leftToGoal)
     this.approach = null; this.playerDead = false; this.destroyed = new Set();
-    this.elapsed = 0; this.cleanup = []; this.blips = new Set();
+    this.elapsed = 0; this.cleanup = []; this.past = []; this.restored = false;          // (past: the first selves of people made again, comings.js)
+    this.blips = new Set();
     this.flagOriginals = new Map(); this.journal = []; this.warned = new Set();
     this.locCache = new Map();
     this.crew = new Map(); this.playerVehicle = runner && runner.vehicle ? runner.vehicle : null;
@@ -173,15 +174,16 @@ export class MissionCtx {
   // "obj_gate_guards" = the spawned "gate_guards", "obj_panchala_scouts" = every spawned model "panchala_scout".
   findSpawned(id) {
     const b = bareId(id);
-    return this.cleanup.find((e) => e.localId === id) || this.cleanup.find((e) => e.npcId === id) || (b && this.cleanup.find((e) => e.localId === b)) || null;
+    return this.cleanup.find((e) => e.localId === id) || this.cleanup.find((e) => e.npcId === id && !e.past) || this.cleanup.find((e) => e.npcId === id) || (b && this.cleanup.find((e) => e.localId === b)) || null;
   }
   entityIdOf(id) { if (id == null) return null; const e = this.findSpawned(id); return e ? e.entityId : id; }
   entitiesFor(id) {
     const one = this.findSpawned(id); if (one) return [one];
-    return this.cleanup.filter((e) => inGroup(e, id));
+    return this.cleanup.filter((e) => !e.past && inGroup(e, id));
   }
   matches(target, entityId, npcId, tag) {
     if (target == null) return true;
+    if (this.cleanup.some((x) => x.entityId === entityId && x.past)) return false;
     if (tag != null && tag === target) return true;
     if (npcId != null && npcId === target) return true;
     if (entityId != null && entityId === target) return true;
@@ -234,7 +236,7 @@ export class MissionCtx {
       done: new Set(this.doneObjectives), reached: new Set(this.stagesReached),
       heard: new Set(this.finishedConversations), choices: new Map(this.choices),
       items: new Map(this.itemsUsed().map((i) => [i, inv.count(i)])), nishka: inv.nishka(),
-      entities: this.cleanup.map((e) => ({ localId: e.localId, kind: e.kind, npcId: e.npcId, model: e.model, spawnAction: e.spawnAction, lastTaskAction: e.lastTaskAction })),
+      entities: this.cleanup.filter((e) => !e.past).map((e) => ({ localId: e.localId, kind: e.kind, npcId: e.npcId, model: e.model, spawnAction: e.spawnAction, lastTaskAction: e.lastTaskAction })),
     };
   }
   restoreCheckpoint(cp) {
@@ -465,7 +467,9 @@ class Objective {
     const fresh = all.filter((x) => !x.old), L = fresh.length ? fresh : all; return L.length ? L.reduce((a, b) => (b.d < a.d ? b : a)).id : null;
   }
   get placeId() { const d = this.def; return d.location ?? (d.target && d.target.startsWith('loc_') ? d.target : null); }
-  playerNear(id, r) { const d = id ? this.ctx.playerDistanceTo(id) : null; return d !== null && d <= r; }
+  // (somebody who stands at two places of the mission: the nearer one, whom the marker is at.  Dhaumya at the Ganga took no
+  // offering, for the first Dhaumya still stood at the pyres, 7 km off)
+  playerNear(id, r) { const c = this.ctx, n = id && String(id).startsWith('npc_') ? c.nearest(id) : null, d = n ? n.d : id ? c.playerDistanceTo(id) : null; return d !== null && d <= r; }
   radius(fb) { return this.def.radius_m > 0 ? this.def.radius_m : fb; }
   count(fb = 1) { return this.def.count > 0 ? this.def.count : fb; }
   get durationS() { return this.def.time_limit_s > 0 ? this.def.time_limit_s : PNum(this.def, 'seconds', 0); }
@@ -1055,6 +1059,7 @@ export class DialoguePlayer {
     while (this.cur && !this.waitingChoice && this.lineLeft <= 0) {
       // PREVIEW: a long line is shown in pages (subpages.js); its next page before the next line
       if (this.pages && this.page < this.pages.length - 1) { this.page++; this.showPage(); continue; }
+      if (this.waitsForBody()) { this.lineLeft = 0; return; }
       this.line++; if (this.line === this.cur.rest && this.speakerTooFar() && this.restForGoal()) return;
       if (this.line < this.cur.conv.lines.length) this.showLine(); else this.endLines();
     }
@@ -1087,6 +1092,13 @@ export class DialoguePlayer {
     e.since = e.since || performance.now(); if (performance.now() - e.since > 8000) return false;
     return e.conv.lines.some((l) => { const id = l.speaker === 'narrator' ? l.view : l.speaker; return id && id !== 'hero' && !there(id); });          // (whom the storyteller tells of, too)
   }
+  // the scene began without a body that took longer than that: the line before his stays until he is there, 6 s more at most
+  waitsForBody() {
+    const c = this.cur, l = c.conv.kind === 'cutscene' && c.conv.lines[this.line + 1], sp = l && l.speaker, there = this.hub.npcs && this.hub.npcs.bodyThere;
+    if (!there || nobody(sp) || there(sp)) { c.bodyOf = null; return false; }
+    if (c.bodyOf !== this.line) { c.bodyOf = this.line; c.bodySince = performance.now(); }
+    return performance.now() - c.bodySince < 6000;
+  }
   startNext() {
     if (!this.queue.length || this.waits()) return;
     this.unpause();
@@ -1108,6 +1120,7 @@ export class DialoguePlayer {
     const speaker = line.speaker === 'hero' ? ctx.heroId : line.speaker;
     this.hub.hud.showSubtitle(speaker, text, secs, { conversation: this.cur.conv.id, kind: this.cur.conv.kind, index: this.line, count: this.cur.conv.lines.length, mood: line.mood, textObj: pages.length > 1 ? null : line.text, page: this.page || 0, pages: pages.length });
   }
+  seconds(conv, ctx) { return conv.lines.reduce((s, l) => s + subtitlePages(ctx.text(l.text)).reduce((q, t) => q + this.lineSeconds(t), 0), 0); }
   lineSeconds(text) { const words = (text || '').split(/\s+/).filter(Boolean).length; return Math.max(2, Math.min(8, 1.5 + 0.3 * words)); }
   endLines() {
     const c = this.cur;
@@ -1145,6 +1158,7 @@ export class DialoguePlayer {
 }
 
 // ---------------------------------------------------------------- the runner (MissionRunner)
+const LAST_S = 15;          // the scene that ends a mission holds its pass for its own length and this, at most (lastScene)
 export class MissionRunner {
   constructor(hub, missions) {
     this.hub = hub; this.missions = missions; this.log = hub.missionLog || new MissionLog();
@@ -1172,7 +1186,7 @@ export class MissionRunner {
     const ctx = this.ctx; const stage = ctx.def.stages.find((s) => s.id === stageId);
     if (!stage) { this.failMission('bad_stage', 'Mission error: no stage ' + stageId, false); return; }
     this.state = 'stage'; ctx.stageId = stageId; ctx.stagesReached.add(stageId);
-    this.warnLeft.clear(); this.hideHudTimers(); this.dialogue.kept = []; this.held = false;          // (what was kept for a goal goes with its stage)
+    this.warnLeft.clear(); this.hideHudTimers(); this.dialogue.kept = []; this.held = false; this.ending = null;          // (what was kept for a goal goes with its stage)
     if (stage.checkpoint || ctx.checkpointStage == null) {
       ctx.checkpointStage = stageId;            // the first stage is always a retry point
       if (stage.checkpoint) this.cp = ctx.takeCheckpoint(stageId);
@@ -1186,14 +1200,14 @@ export class MissionRunner {
   // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
   // 100 s let him leave before he had said goodbye.  Not for a talk on the way (params.during, params.at).
   get inScene() {
-    const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
+    if (this.ending) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
     return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
   }
-  beginObjectives() { this.phase = 'running'; this.tracker.startStage(this.ctx.stage, this.ctx); }
+  beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.tracker.startStage(this.ctx.stage, this.ctx); }
   tick(dt) {
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
+    if (!this.ending) ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx);
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
@@ -1205,14 +1219,28 @@ export class MissionRunner {
       if (f) { this.failMission('objective_' + f.def.id, ctx.text({ key: 'fail.goal', en: 'You failed: ', hi: 'विफल: ' }) + ctx.text(f.def.hud), false); return; }
       if (this.tracker.complete && !(this.held = this.dialogue.holds(dt))) this.beginExit();
     }
-    if (this.phase === 'exiting' && this.queue.idle && this.state === 'stage' && this.ctx === ctx) this.goNext();
+    if (this.phase === 'exiting' && this.queue.idle && this.state === 'stage' && this.ctx === ctx && !this.lastScene(dt)) this.goNext();
   }
   beginExit() { this.phase = 'exiting'; this.tracker.stop(); this.queue.start(this.ctx.stage.on_exit, this.ctx); }
+  // the scene that ends the mission (the last stage's on_exit begins it, or his last answer leads to it): the mission is passed
+  // when it is over.  It was passed in the same moment, that took the scene's camera away, and the last words ran over the
+  // hero's back.  Until then no clock runs, nothing fails and nobody hurts him (inScene); it ends with the scene or its skip,
+  // and at the latest LAST_S after the time its words take.
+  lastScene(dt) {
+    const c = this.ctx, D = this.dialogue, own = (id) => (c.stage.on_exit || []).some((a) => /^play_/.test(a.do) && a.conversation === id) || (c.def.dialogue || []).some((d) => (d.choices || []).some((x) => x.then === id && c.choices.get(d.id) === x.id));
+    const l = [D.cur, ...D.queue].filter((e) => e && e.ctx === c && e.conv.kind === 'cutscene' && own(e.conv.id));
+    if (!l.length || this.exitTo() !== 'pass') { this.ending = null; return false; }
+    if (!this.ending) this.ending = { t: 0, max: LAST_S + l.reduce((s, e) => s + D.seconds(e.conv, c), 0) };
+    if ((this.ending.t += dt) < this.ending.max) return true;
+    D.stopAll(); this.ending = null; return false;
+  }
+  // next: a stage id, or (like the C# parser) a list of branches {if, goto}; else the stage's branches
+  exitTo() {
+    const stage = this.ctx.stage; if (typeof stage.next === 'string') return stage.next;
+    const b = (Array.isArray(stage.next) ? stage.next : stage.branches || []).find((x) => !x.if || this.ctx.eval(x.if)); return b ? b.goto : null;
+  }
   goNext() {
-    // next: a stage id, or (like the C# parser) a list of branches {if, goto}; else the stage's branches
-    const stage = this.ctx.stage; let target = typeof stage.next === 'string' ? stage.next : null;
-    const branches = Array.isArray(stage.next) ? stage.next : stage.branches || [];
-    if (target == null) for (const b of branches) if (!b.if || this.ctx.eval(b.if)) { target = b.goto; break; }
+    const stage = this.ctx.stage, target = this.exitTo(); this.ending = null;
     if (target == null) { this.failMission('no_branch', 'Mission error: no branch of stage ' + stage.id + ' fits', false); return; }
     if (target === 'pass') this.pass(); else if (target === 'fail') this.failMission('stage_' + stage.id, 'You failed.', false); else this.enterStage(target);
   }
@@ -1235,7 +1263,7 @@ export class MissionRunner {
   }
   warnSecondsLeft(id) { return this.warnLeft.get('g:' + id) ?? this.warnLeft.get('s:' + id) ?? -1; }
   failMission(failId, reason, global) {
-    const ctx = this.ctx;
+    const ctx = this.ctx; if (this.ending) return;          // (he has done it all: the last scene plays)
     this.state = 'failed'; this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers();
     this.hub.hud.showWarning(null);
     const cpStage = ctx.checkpointStage ?? ctx.def.start_stage;
@@ -1267,15 +1295,15 @@ export class MissionRunner {
     if (this.state !== 'failed' || !this.canSkip || !this.ctx) return false;
     for (const o of this.ctx.stage.objectives || []) this.ctx.doneObjectives.add(o.id);
     this.state = 'stage'; this.canSkip = false; this.warnLeft.clear();
-    this.beginExit(); if (this.queue.idle) this.goNext();
+    this.beginExit(); if (this.queue.idle && !this.lastScene(0)) this.goNext();
     return true;
   }
   quit() { if (!this.ctx || (this.state !== 'failed' && this.state !== 'stage')) return false; this.endMission(false); return true; }
   restoreTo(cp) {
     const ctx = this.ctx;
     this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
-    for (const e of ctx.cleanup) despawnEntity(e, this.hub);
-    ctx.cleanup = [];
+    for (const e of [...ctx.cleanup, ...ctx.past]) despawnEntity(e, this.hub);
+    ctx.cleanup = []; ctx.past = []; ctx.restored = true;
     ctx.restoreCheckpoint(cp); ctx.checkpointStage = cp.stageId;
     // spawn what was there at the checkpoint, fresh, and give each its last task again
     for (const e of cp.entities) spawn(e.spawnAction, ctx);
@@ -1309,13 +1337,14 @@ export class MissionRunner {
   }
   endMission(passed) {
     const ctx = this.ctx;
-    this.state = 'cleanup'; this.tracker.stop();
+    this.state = 'cleanup'; this.ending = null; this.tracker.stop();
     if (!passed) this.dialogue.stopAll();
     this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     this.hub.hud.setObjective(null); this.hub.hud.showWarning(null);
     const keep = passed ? (ctx.def.cleanup?.despawn_mission_entities === false ? null : new Set(ctx.def.cleanup?.keep || [])) : new Set();
     // (a passed mission's people walk off where the player sees them: comings.js; a failed one's go at once, the fail card is up)
     for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) (passed && e.kind === 'npc' && this.hub.npcs.retire ? this.hub.npcs.retire(e.entityId) : despawnEntity(e, this.hub)); }
+    if (!passed) for (const e of ctx.past) despawnEntity(e, this.hub);
     if (!passed && this.startCp) ctx.restoreCheckpoint(this.startCp);
     if (passed && ctx.def.player && !ctx.def.player.keep_loadout_after) for (const i of ctx.def.player.loadout || []) this.hub.inventory.take(i, 1);
     if (!passed && !this.lastResult) this.lastResult = { missionId: ctx.def.id, passed: false, failId: 'quit' };
