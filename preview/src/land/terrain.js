@@ -156,6 +156,9 @@ export class LandTerrain {
     this.waterMat.name = 'land_water';
     this.water = new THREE.Mesh(wg, this.waterMat); this.water.name = 'land_water'; this.water.renderOrder = -1; this.water.receiveShadow = true;
     this.group.add(this.water);
+    // its depth alone, once the tiles' water is drawn: what comes later and lies under the water (the soft shadow at the feet of one who wades) stays under it
+    const wd = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 6 }); wd.name = 'land_water_depth';
+    this.waterDepth = new THREE.Mesh(wg, wd); this.waterDepth.name = 'land_water_depth'; this.waterDepth.renderOrder = 0.5; this.water.add(this.waterDepth);
     this.far = null;
   }
   // the low mesh of the whole land (made once, again after the first tiles came in)

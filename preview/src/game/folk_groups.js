@@ -37,8 +37,8 @@ export class Folk {
   boat(G) { for (const b of this.sys.g.props.values()) if (b !== G.p && /boat/.test(b.model || '') && far(b.pos, G.at) < 8 && far(b.pos, G.p.pos) < 40) return b; return null; }
   // two by two on the floor of the boat, from the bow back: 1.7 m from row to row in a long one, 0.7 in a dugout
   seat(n) {
-    const { G, i } = n.folk, y = G.boat.look ? G.boat.look.rotation.y : 0, long = /boat_sail/.test(G.boat.model || ''), a = (i % 2 ? 1 : -1) * (long ? 0.45 : 0.41), b = long ? 2 - Math.floor(i / 2) * 1.7 : 0.48 - Math.floor(i / 2) * 0.69;
-    const q = G.boat.pos.clone().add(V(Math.cos(y) * a + Math.sin(y) * b, 0.12, -Math.sin(y) * a + Math.cos(y) * b));
+    const { G, i } = n.folk, y = G.boat.look ? G.boat.look.rotation.y : 0, long = /boat_sail/.test(G.boat.model || ''), a = (i % 2 ? 1 : -1) * (long ? 0.42 : 0.41), b = long ? 2 - Math.floor(i / 2) * 1.7 : 0.48 - Math.floor(i / 2) * 0.69;
+    const q = G.boat.pos.clone().add(V(Math.cos(y) * a + Math.sin(y) * b, long ? 0.27 : 0.12, -Math.sin(y) * a + Math.cos(y) * b));
     n.task = 'sit'; n.yaw = y; n.obj.rotation.y = y; this.sys.moveThing(n, q);
   }
   carried(boat) { for (const G of this.groups.values()) if (G.boat === boat) for (const n of G.who) if (!n.gone) this.seat(n); }          // (tow.js: it has just been pulled a step on)

@@ -20,7 +20,7 @@ export class Tow {
   update(dt) {
     const T = this.on; if (!T) return; const g = this.g, x = this.sys.entities(T.what)[0], hero = g.heroF0(); if (!x) return;
     // drawn where it is: put down on the hero it was drawn some metres before him (game.js), and its first step was lost
-    if (T.drawn !== x) { T.drawn = x; this.long = /boat_sail/.test(x.model || ''); if (!x.base) x.base = x.pos.clone(); if (x.look && x.look.parent === x.obj) x.look.position.copy(x.base); }
+    if (T.drawn !== x) { T.drawn = x; this.long = /boat_sail/.test(x.model || ''); if (x.look) T.yaw = x.look.rotation.y; if (!x.base) x.base = x.pos.clone(); if (x.look && x.look.parent === x.obj) x.look.position.copy(x.base); }
     const far = flat(x.pos).distanceTo(flat(hero)); T.t -= dt; if (T.t <= 0 || !T.goal) { T.t = 0.35; T.goal = this.water(hero, far > 28 ? hero : x.pos); }
     const to = T.goal.clone().sub(x.pos), len = flat(to).length(); if (far > 28) x.pos.copy(T.goal); else if (len > 0.05) x.pos.addScaledVector(to, Math.min(1, Math.max(1.2, Math.min(4, len)) * dt / len)); this.sys.moveThing(x, x.pos.clone());
     if (len > 0.6 && far <= 28) T.want = Math.atan2(to.x, to.z); if (T.want !== undefined && x.look) { let d = T.want - T.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); T.yaw += d * Math.min(1, dt * 1.5); x.look.rotation.y = T.yaw; }
