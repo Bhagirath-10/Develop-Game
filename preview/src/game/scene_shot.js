@@ -65,6 +65,13 @@ function bigBefore(g, c, f, who, skip) {
     for (const [lx, lz, turn] of herd) { const x = o.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), z = o.z - lx * Math.sin(yaw) + lz * Math.cos(yaw), y = yaw + turn;
       for (const k of [-1, -0.5, 0, 0.5, 1]) if (covers({ x: x + Math.sin(y) * k * b[0], y: o.y + b[1] - 0.17, z: z + Math.cos(y) * k * b[0] }, c, f, false, b[2])) return n; }
   }
+  // the hero's own team and his own horse, also those that wait beside him (Karna spoke from behind the horses of the car the
+  // player had come on)
+  const M = g.c.heroControls && g.c.heroControls.mount; if (!M || skip === 'hero') return null;
+  for (const [x, b, z, on] of [[M.chariot, TWO, TEAM[0][1], M.driving], [M.horse, M.horse && M.horse.elephant ? BIG.elephant : BIG.horse, 0, M.riding]]) {
+    if (!x || !x.pos || (on && who === 'hero') || Math.hypot(x.pos.x - f.x, x.pos.z - f.z) > FAR + 9) continue; const dx = Math.sin(x.yaw || 0), dz = Math.cos(x.yaw || 0);
+    for (const k of [-1, -0.5, 0, 0.5, 1]) if (covers({ x: x.pos.x + dx * (z + k * b[0]), y: x.pos.y + b[1] - 0.17, z: x.pos.z + dz * (z + k * b[0]) }, c, f, false, b[2])) return { npcId: 'the hero' };
+  }
   return null;
 }
 // whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
