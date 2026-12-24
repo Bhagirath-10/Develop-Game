@@ -800,12 +800,13 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_armour_and_the_earrings.c_given.1",
-            "en": "(He does not cry out. He cuts as a man peels bark, slowly, from the shoulder down. The water round him turns dark, then clears.)",
-            "hi": "(वे चीख़ते नहीं। ऐसे काटते हैं जैसे कोई छाल उतारता है, धीरे-धीरे, कंधे से नीचे। उनके चारों ओर का जल गहरा होता है, फिर साफ़ हो जाता है।)"
+            "en": "Karna cuts slowly, from the shoulder down. He does not cry out.",
+            "hi": "कर्ण धीरे-धीरे काटते हैं, कंधे से नीचे तक। वे चीख़ते नहीं।"
           }
         },
         {
@@ -827,12 +828,13 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_armour_and_the_earrings.c_given.4",
-            "en": "(You look away for one breath. When you look back the brahmin is gone, and only Karna stands in the river, his skin whole, his face very white.)",
-            "hi": "(तुम एक साँस भर के लिए नज़र फेरते हो। जब फिर देखते हो तो ब्राह्मण जा चुका है, और नदी में बस कर्ण खड़े हैं, त्वचा पूरी, चेहरा बहुत सफ़ेद।)"
+            "en": "The brahmin is gone. Karna stands alone in the river, his skin whole.",
+            "hi": "ब्राह्मण जा चुका है। नदी में कर्ण अकेले खड़े हैं, त्वचा पूरी है।"
           }
         },
         {
@@ -922,12 +924,13 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_armour_and_the_earrings.c_evening.5",
-            "en": "(He says it to the lamp, not to any of you.)",
-            "hi": "(वे यह दीये से कहते हैं, तुम में से किसी से नहीं।)"
+            "en": "Karna says it to the lamp, not to any of you.",
+            "hi": "कर्ण यह दीये से कहते हैं, तुम में से किसी से नहीं।"
           }
         }
       ]

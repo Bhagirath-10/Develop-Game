@@ -770,11 +770,12 @@
           "mood": "stern"
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "ferryman",
           "text": {
             "key": "d.side_w_midwife.c_born.4",
-            "en": "(The man who ran from the pyre. The same torn sleeve. The same face.)",
-            "hi": "(वही आदमी जो चिता से भागा था। वही फटी बाँह। वही चेहरा।)"
+            "en": "The ferryman is the man who ran from the pyre. He has the same torn sleeve.",
+            "hi": "नाविक वही आदमी है जो चिता से भागा था। वही फटी बाँह है।"
           },
           "mood": "calm"
         },
@@ -876,11 +877,12 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_ferryman",
+          "speaker": "narrator",
+          "view": "npc_x_ferryman",
           "text": {
             "key": "d.side_w_midwife.c_end_keeper.1",
-            "en": "(He does not run this time. He looks at the hut, and goes with you.)",
-            "hi": "(इस बार वह भागता नहीं। वह झोंपड़ी की ओर देखता है, और तुम्हारे साथ चल देता है।)"
+            "en": "The ferryman does not run this time. He looks at the hut, and goes with you.",
+            "hi": "इस बार नाविक भागता नहीं। वह झोंपड़ी की ओर देखता है, और तुम्हारे साथ चल देता है।"
           },
           "mood": "sad"
         },

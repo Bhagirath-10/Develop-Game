@@ -564,11 +564,11 @@
           "mood": "afraid"
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "text": {
             "key": "d.ch04_horses_for_varanavata.c_groom.2",
-            "en": "(Purochana. Building in a hurry, and paying anything for it.)",
-            "hi": "(पुरोचन। जल्दी में बना रहा है, और उसके लिए कुछ भी दे रहा है।)"
+            "en": "So Purochana builds in a hurry, and pays any price for it.",
+            "hi": "पुरोचन जल्दी में घर बना रहा है। वह कोई भी दाम देता है।"
           },
           "mood": "calm"
         }

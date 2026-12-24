@@ -688,12 +688,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_deed_herds_scout.c_fire.7",
-            "en": "(Two raids, one on each side. And the second one is not for cows at all.)",
-            "hi": "(दो छापे, दोनों ओर से एक-एक। और दूसरा गायों के लिए है ही नहीं।)"
+            "en": "There will be two raids, one on each side. The second is not for cows at all.",
+            "hi": "दो छापे होंगे, दोनों ओर से एक-एक। दूसरा गायों के लिए है ही नहीं।"
           }
         }
       ]
@@ -729,12 +729,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_deed_herds_scout.c_k_runner.2",
-            "en": "(The Trigartas are Duryodhana's friends. If they hear they are expected, they will come another way.)",
-            "hi": "(त्रिगर्त दुर्योधन के मित्र हैं। अगर उन्हें पता चला कि उनकी प्रतीक्षा है, वे दूसरे रास्ते से आएँगे।)"
+            "en": "The Trigartas are Duryodhana's friends. If they are warned, they will come another way.",
+            "hi": "त्रिगर्त दुर्योधन के मित्र हैं। उन्हें पता चला, तो वे दूसरे रास्ते से आएँगे।"
           }
         }
       ],
@@ -834,12 +834,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_deed_herds_scout.c_plan.6",
-            "en": "(Vasanti is at the palace. She will know how.)",
-            "hi": "(वसंती महल में है। उसे पता होगा कैसे।)"
+            "en": "Vasanti is at the palace. She will know how.",
+            "hi": "वसंती महल में है। उसे पता होगा कैसे।"
           }
         }
       ],

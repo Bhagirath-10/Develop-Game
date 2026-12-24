@@ -835,12 +835,13 @@
           }
         },
         {
-          "speaker": "npc_karna",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "calm",
           "text": {
             "key": "d.ch15_karna_takes_the_field.c_blessing.7",
-            "en": "(He touches the old man's feet. He does not look back.)",
-            "hi": "(वह वृद्ध के चरण छूता है। पीछे मुड़कर नहीं देखता।)"
+            "en": "Karna touches Bhishma's feet. He does not look back.",
+            "hi": "कर्ण भीष्म के चरण छूते हैं। वे पीछे मुड़कर नहीं देखते।"
           }
         },
         {

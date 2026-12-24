@@ -938,12 +938,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch15_outside_the_wheel_k.c_inside.4",
-            "en": "(He looks at the wheel lying in the dust, and does not look away.)",
-            "hi": "(वह धूल में पड़े पहिए को देखता है, और नज़र नहीं हटाता।)"
+            "en": "Sainik looks at the wheel in the dust, and does not look away.",
+            "hi": "सैनिक धूल में पड़े पहिए को देखता है, और नज़र नहीं हटाता।"
           }
         }
       ]
@@ -1077,12 +1077,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch15_outside_the_wheel_k.c_vow.6",
-            "en": "(He sets the boy's broken wheel against a tent pole, and leaves it there.)",
-            "hi": "(वह बालक का टूटा पहिया एक तंबू के खंभे से टिका देता है, और वहीं छोड़ देता है।)"
+            "en": "Sainik sets the boy's broken wheel against a tent pole. He leaves it there.",
+            "hi": "सैनिक बालक का टूटा पहिया तंबू के खंभे से टिका देता है। वह उसे वहीं छोड़ देता है।"
           }
         }
       ]

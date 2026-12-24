@@ -703,12 +703,12 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_new_sairandhri.c_rumours.4",
-            "en": "(A gandharva-guarded sairandhri, a cook who lifts pots like cups, a dance teacher with an archer's shoulders. Hear nothing, Vasanti.)",
-            "hi": "(गंधर्वों से रक्षित सैरंध्री, पतीले कटोरों की तरह उठाने वाला रसोइया, धनुर्धर जैसे कंधों वाला नृत्य-शिक्षक। कुछ मत सुनो, वसंती।)"
+            "en": "A guarded sairandhri, a very strong cook, a teacher with an archer's shoulders. Vasanti hears nothing.",
+            "hi": "रक्षित सैरंध्री, बहुत बलवान रसोइया, धनुर्धर जैसे कंधों वाला शिक्षक। वसंती कुछ नहीं सुनती।"
           }
         }
       ]
@@ -769,12 +769,13 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "npc_draupadi",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_new_sairandhri.c_malini.1",
-            "en": "(She stops in the door with the oil jars. The dark face you last saw in the dice hall, under a plain cloth. Her eyes go to yours, and hold, and say: nothing.)",
-            "hi": "(वे तेल के घड़ों के साथ द्वार पर रुक जाती हैं। वही साँवला चेहरा जो तुमने आख़िरी बार द्यूत-सभा में देखा था, एक सादे कपड़े के नीचे। उनकी आँखें तुम्हारी आँखों में ठहरती हैं, और कहती हैं: कुछ नहीं।)"
+            "en": "It is Draupadi, in a plain cloth. Her eyes meet yours and say: nothing.",
+            "hi": "यह द्रौपदी हैं, सादे कपड़े में। उनकी आँखें तुमसे मिलती हैं और कहती हैं: कुछ नहीं।"
           }
         },
         {
@@ -961,12 +962,13 @@
           }
         },
         {
-          "speaker": "npc_kichaka",
+          "speaker": "narrator",
+          "view": "kichaka",
           "mood": "amused",
           "text": {
             "key": "d.ch12_the_new_sairandhri.c_night.4",
-            "en": "(In the corridor a big man stops, and looks in at the lamplight, at Malini, too long. Then he walks on, laughing to someone.)",
-            "hi": "(गलियारे में एक बड़ा आदमी रुकता है, और दीये की रोशनी में मालिनी को देखता है, बहुत देर तक। फिर किसी से हँसते हुए आगे बढ़ जाता है।)"
+            "en": "A big man stops in the corridor. Kichaka looks at Malini too long, then walks on.",
+            "hi": "गलियारे में एक बड़ा आदमी रुकता है। कीचक मालिनी को देर तक देखता है, फिर बढ़ जाता है।"
           }
         },
         {

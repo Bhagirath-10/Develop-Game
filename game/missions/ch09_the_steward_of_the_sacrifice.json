@@ -549,11 +549,12 @@
           "mood": "afraid"
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "cook",
           "text": {
             "key": "d.ch09_the_steward_of_the_sacrifice.c_gate.3",
-            "en": "(The boy runs. The cook turns round, and sees the steward's woman.)",
-            "hi": "(लड़का भाग जाता है। रसोइया मुड़ता है और कारभारी की स्त्री को देखता है।)"
+            "en": "The boy runs. The cook turns round and sees Vasanti.",
+            "hi": "लड़का भाग जाता है। रसोइया मुड़ता है और वसंती को देखता है।"
           }
         }
       ]

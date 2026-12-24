@@ -1015,12 +1015,13 @@
           "anim": "give"
         },
         {
-          "speaker": "npc_x_young_deserter",
+          "speaker": "narrator",
+          "view": "npc_x_young_deserter",
           "mood": "sad",
           "text": {
             "key": "d.side_w_two_bowls.c_met.4",
-            "en": "(He eats too fast.)",
-            "hi": "(वह बहुत जल्दी-जल्दी खाता है।)"
+            "en": "The young soldier eats too fast.",
+            "hi": "युवा सैनिक बहुत जल्दी-जल्दी खाता है।"
           }
         }
       ]

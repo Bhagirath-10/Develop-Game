@@ -309,12 +309,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.side_re_eyes_of_the_road.c_river.2",
-            "en": "(The bank is full of white cloth, drying. Widows' cloth.)",
-            "hi": "(किनारे पर सफ़ेद कपड़े सूख रहे हैं। विधवाओं के।)"
+            "en": "The bank is full of white cloth, drying. It is widows' cloth.",
+            "hi": "किनारे पर सफ़ेद कपड़े सूख रहे हैं। ये विधवाओं के कपड़े हैं।"
           }
         }
       ],
@@ -389,12 +389,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.side_re_eyes_of_the_road.c_arena.2",
-            "en": "(One old man is sweeping an empty ring.)",
-            "hi": "(एक बूढ़ा ख़ाली अखाड़े को बुहार रहा है।)"
+            "en": "One old man is sweeping an empty ring.",
+            "hi": "एक बूढ़ा ख़ाली अखाड़े को बुहार रहा है।"
           }
         }
       ],
@@ -449,12 +449,13 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "wife",
           "mood": "neutral",
           "text": {
             "key": "d.side_re_eyes_of_the_road.c_door.2",
-            "en": "(She has both hands on her mouth. She shakes her head at you: not yet.)",
-            "hi": "(उसके दोनों हाथ मुँह पर हैं। वह सिर हिलाती है: अभी नहीं।)"
+            "en": "The young wife has both hands on her mouth. She shakes her head: not yet.",
+            "hi": "युवा पत्नी के दोनों हाथ मुँह पर हैं। वह सिर हिलाती है: अभी नहीं।"
           }
         }
       ],
