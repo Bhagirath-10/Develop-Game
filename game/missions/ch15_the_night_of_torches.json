@@ -141,7 +141,7 @@
           "location": "loc_field_middle",
           "radius_m": 40,
           "params": {
-            "driver": "karna_driver", "left_m": 90,
+            "driver": "karna_driver", "vehicle": "obj_reserve_chariot", "left_m": 90,
             "left_counter": "karna_lost",
             "keep_distance_m": [
               20,

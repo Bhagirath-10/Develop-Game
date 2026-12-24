@@ -184,7 +184,7 @@
           "location": "loc_kampilya_gate",
           "radius_m": 20,
           "params": {
-            "driver": "karna_driver", "cut_to_m": 500,
+            "driver": "karna_driver", "by_chariot": true, "cut_to_m": 500,
             "min_gap_m": 8,
             "max_gap_m": 45,
             "vehicle": "obj_bhanu_chariot"

@@ -213,7 +213,7 @@
               20,
               70
             ],
-            "driver": "shalya", "by_chariot": true,
+            "driver": "shalya", "by_chariot": true, "vehicle": "obj_reserve_chariot",
             "cut_to_m": 160
           }
         },
