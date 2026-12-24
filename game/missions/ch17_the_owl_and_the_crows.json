@@ -134,7 +134,7 @@
             "hi": "तीनों को वन में, विशाल बरगद तक ले चलो।"
           },
           "location": "loc_raiders_banyan",
-          "radius_m": 15,
+          "radius_m": 11,
           "params": {
             "passenger": ["kripa", "kritavarma", "ashvatthama"],
             "lights": false,
@@ -153,7 +153,7 @@
         { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "old_acharya_warrior", "location": "loc_raiders_banyan_left" },
         { "do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "yadava_warrior", "location": "loc_raiders_banyan_right" },
         { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "warrior_brahmin", "location": "loc_raiders_banyan_trunk" },
-        { "do": "spawn_prop", "id": "low_fire", "model": "camp_fire", "location": "loc_raiders_banyan_fire" },
+        { "do": "spawn_prop", "id": "low_fire", "model": "camp_fire_under_banyan", "location": "loc_raiders_banyan_fire" },
         { "do": "set_npc_task", "id": "kripa", "task": "sleep" },
         { "do": "set_npc_task", "id": "kritavarma", "task": "sleep" },
         { "do": "set_npc_task", "id": "ashvatthama", "task": "sit" },
@@ -581,14 +581,13 @@
   "dialogue": [
     {
       "id": "c_owl",
-      "hero_at": "loc_raiders_banyan_watch",
+      "hero_at": "loc_raiders_banyan_watch", "car_away": true,
       "kind": "cutscene",
       "lines": [
         {
           "speaker": "npc_o_w_singing_suta",
           "mood": "calm",
-          "view": "kripa",
-          "view_m": 5,
+          "view": "low_fire",
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_owl.1",
             "en": "Under a great banyan the two old warriors slept. Drona's son did not. Neither did the suta, who had the horses to watch.",

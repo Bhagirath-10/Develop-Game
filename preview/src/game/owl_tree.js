@@ -13,7 +13,7 @@ import { part, plainMat } from './prop_plain.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), TRUNK = [0, -9], PI = Math.PI;
 // the two bare limbs the crows sleep on, from the trunk outwards (metres from the middle of the place)
 const LIMBS = [[V(-0.8, 4.5, -8.6), V(-3, 4.9, -6.2), V(-6.2, 5.35, -5)], [V(0.8, 4.4, -8.6), V(2.6, 4.75, -6), V(5.8, 5.1, -4.4)]].map((p) => new THREE.CatmullRomCurve3(p));
-export const ROOST = [0, 4.9, -5.4];
+export const ROOST = [3.4, 4.85, -5.7];          // where the lens looks: the right limb, on which the owl comes down
 
 export const SETS_OWL = {
   raiders_banyan: {
@@ -29,26 +29,26 @@ export const SETS_OWL = {
 
 // one crow asleep: its head drawn in, grey neck, the tail over the branch; its feet at 0
 function crowShape() {
-  const P = [], black = 0x23242c, neck = 0x6b6d78;
+  const P = [], black = 0x474b5c, neck = 0xa6a8b6;
   part(P, new THREE.IcosahedronGeometry(0.1, 1).scale(0.85, 0.95, 1.45), black, 0, 0.13, 0, -0.5); part(P, new THREE.IcosahedronGeometry(0.066, 1), neck, 0, 0.225, 0.075); part(P, new THREE.IcosahedronGeometry(0.06, 1).scale(1, 0.9, 1.1), black, 0, 0.255, 0.105);
   part(P, new THREE.ConeGeometry(0.02, 0.08, 4), 0x3a3a40, 0, 0.235, 0.185, PI / 2 + 0.35); part(P, new THREE.BoxGeometry(0.09, 0.015, 0.2), black, 0, 0.04, -0.17, -0.75);
   const g = mergeGeometries(P, false); for (const q of P) q.dispose(); return g;
 }
 // the owl: a big round head with a pale face and yellow eyes, a broad body; each wing by itself, from the shoulder outwards
 function owlShape() {
-  const P = [], tawny = 0xb98d56, pale = 0xe6d3aa, dark = 0x6b4b2c;
+  const P = [], tawny = 0xc99a62, pale = 0xe8d6ae, dark = 0x7d5733;
   part(P, new THREE.IcosahedronGeometry(0.17, 2).scale(0.95, 1, 1.5), tawny, 0, 0, -0.02); part(P, new THREE.IcosahedronGeometry(0.16, 2).scale(1.1, 0.95, 0.9), tawny, 0, 0.1, 0.27); part(P, new THREE.IcosahedronGeometry(0.13, 1).scale(0.9, 0.8, 1.2), pale, 0, -0.06, 0.02);
   for (const s of [-1, 1]) { part(P, new THREE.CylinderGeometry(0.078, 0.078, 0.02, 12), pale, s * 0.07, 0.12, 0.4, PI / 2); part(P, new THREE.IcosahedronGeometry(0.034, 1), 0xffc21a, s * 0.068, 0.125, 0.412); part(P, new THREE.IcosahedronGeometry(0.017, 0), 0x0a0806, s * 0.066, 0.125, 0.442); part(P, new THREE.ConeGeometry(0.03, 0.12, 4), dark, s * 0.11, 0.25, 0.27, 0, 0, -s * 0.4); part(P, new THREE.CylinderGeometry(0.02, 0.028, 0.16, 5), pale, s * 0.06, -0.19, 0.06, 0.5); }
   part(P, new THREE.ConeGeometry(0.022, 0.07, 4), 0x2a2018, 0, 0.075, 0.43, PI - 0.4); part(P, new THREE.BoxGeometry(0.24, 0.02, 0.3), dark, 0, 0, -0.36, 0.1);
   const g = mergeGeometries(P, false); for (const q of P) q.dispose(); return g;
 }
 function wingShape(s) {
-  const P = [], tawny = 0xa87c48, dark = 0x5d4126;
-  for (let i = 0; i < 6; i++) { const w = 0.15, l = 0.5 - 0.035 * i + (i === 5 ? -0.06 : 0); part(P, new THREE.BoxGeometry(w, 0.018, l), i % 2 ? tawny : dark, s * (0.12 + i * 0.135), 0.01 * i, -0.09 + 0.02 * i - l * 0.12, 0, s * -0.05 * i); }
+  const P = [], tawny = 0xbd8f58, dark = 0x94693f;
+  for (let i = 0; i < 6; i++) { const w = 0.15, l = 0.5 - 0.035 * i + (i === 5 ? -0.06 : 0); part(P, new THREE.BoxGeometry(w, 0.018, l), i % 2 ? tawny : dark, s * (0.12 + i * 0.135), 0.01 * i, -0.09 + 0.02 * i - l * 0.12, 0, s * -0.11 * i); }
   part(P, new THREE.BoxGeometry(0.82, 0.05, 0.11), tawny, s * 0.5, 0.02, 0.13, 0, s * 0.06); const g = mergeGeometries(P, false); for (const q of P) q.dispose(); return g;
 }
 
-const FROM = V(9.5, 8.2, 7.5), AWAY = V(-9, 9.5, -12), COME = 1, GLIDE = 2.4, HOP = 0.62, KILLS = 9, G = 9.8;
+const FROM = V(11, 5.2, 0.5), AWAY = V(-9, 9.5, -12), COME = 1, GLIDE = 2.4, HOP = 0.62, KILLS = 9, G = 9.8;
 const ease = (k) => k * k * (3 - 2 * k), clamp = (k) => Math.max(0, Math.min(1, k));
 // where the owl is t seconds after the line began: { pos, dir, flap (0 a glide), taken: how many crows it has reached } or null when it is not there; pure, for the test
 export function owlAt(t, spots) {
@@ -66,7 +66,7 @@ export function owlRoost() {
   const crows = new THREE.InstancedMesh(crowShape(), plainMat, spots.length); crows.name = 'roost'; crows.frustumCulled = false; crows.castShadow = false; crows.raycast = () => {};
   const owl = new THREE.Group(), body = new THREE.Mesh(owlShape(), plainMat), wings = [-1, 1].map((s) => new THREE.Mesh(wingShape(s), plainMat)); owl.add(body, ...wings); owl.scale.setScalar(1.5); owl.visible = false; for (const m of [body, ...wings]) { m.raycast = () => {}; m.frustumCulled = false; }
   // whom it takes: from the outer end of the right limb inwards, then the left one
-  const takes = [25, 23, 21, 19, 17, 14, 2, 5, 8], fell = new Array(spots.length).fill(null), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = V(1, 1, 1), p = V(), path = takes.map((i) => spots[i]);
+  const takes = [25, 23, 21, 19, 17, 14, 2, 5, 8], fell = new Array(spots.length).fill(null), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = V(1.3, 1.3, 1.3), p = V(), path = takes.map((i) => spots[i]);
   let began = null; const ground = () => (g.userData.floor ?? 0);
   const draw = (now) => {
     const t = began === null ? -1 : (now - began) / 1000, o = t < 0 ? null : owlAt(t, path); owl.visible = !!o;

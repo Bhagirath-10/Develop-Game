@@ -4366,7 +4366,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [650.3, 236.7],
+   "offset_m": [650.3, 236.95],
    "kind": "forest",
    "chapters": [17, 17],
    "note": "Drona's son sits here awake, his back to the trunk. [EPIC] he lay awake and looked at the tree; the exact spot is [DESIGN]"
@@ -4408,7 +4408,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [648.6, 233],
+   "offset_m": [648.7, 235.2],
    "kind": "forest",
    "chapters": [17, 17],
    "note": "The low fire of the night. Our invention. [DESIGN]"
