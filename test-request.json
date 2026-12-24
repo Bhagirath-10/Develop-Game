@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch07_prep_snataka_garb-0-c",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_prep_snataka_garb:0:chapter=7/ch07_prep_hill_paths:0:chapter=7/ch07_deed_captive_kings_scout:0:chapter=7",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  }
+ ]
+}
