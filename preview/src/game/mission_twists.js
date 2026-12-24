@@ -34,14 +34,14 @@ export class Twists {
       for (const x of sys.defeatEntities(d)) { x.hp = 260; x.champion = { t: 2.5, warn: 0 }; this.champs.add(x); }
     }
   }
-  // params.comes_after_felled or comes_after_s (with comes_side_m, 25): these foes wait in sight, to the side of where the others come from,
+  // params.comes_after_felled or comes_after_s (with comes_side_m, 18): these foes wait in sight, 40 degrees to the side of where the others come from,
   // and join in when so many of the others have fallen, or so many seconds after the first of them is on him (in chapter 15 the outrider
   // stood where the hero did, twelve footmen before him; as a fourth man among them he was still too much: dead after 27 s)
   holdBack(d) {
     const sys = this.g.sys, hero = this.g.heroF0(), own = [...new Set([...sys.defeatEntities(d), ...[...this.g.npcs.values()].filter((x) => x.extraFor === d.id)])].filter((x) => !sys.isProp(x) && !x.gone && !x.down);
     const from = new THREE.Vector3(); for (const x of sys.foes()) if (!own.includes(x)) from.add(flat(x.pos).sub(flat(hero)).normalize());
-    if (from.lengthSq() < 1e-4) from.set(0, 0, 1); from.normalize(); const side = new THREE.Vector3(from.z, 0, -from.x), m = Number(P(d, 'comes_side_m')) || 25;
-    own.forEach((x, i) => { sys.moveThing(x, this.g.onGround(this.g.free(hero.clone().addScaledVector(side, m).addScaledVector(from, 4 + i * 2.5), 6, 1))); x.waits = { at: x.pos.clone(), along: from, first: !i }; });
+    if (from.lengthSq() < 1e-4) from.set(0, 0, 1); from.normalize(); const side = new THREE.Vector3(from.z, 0, -from.x), m = Number(P(d, 'comes_side_m')) || 18;
+    own.forEach((x, i) => { sys.moveThing(x, this.g.onGround(this.g.free(hero.clone().addScaledVector(side, m * 0.64 + i * 2).addScaledVector(from, m * 0.77 - i * 1.2), 6, 1))); x.waits = { at: x.pos.clone(), along: side, first: !i }; });
     this.held.set(d.id, { own, left: Number(P(d, 'comes_after_s')) || 0, felled: Number(P(d, 'comes_after_felled')) || 0, most: 30 });
   }
   release(id) { const H = this.held.get(id); this.held.delete(id); if (!H) return; for (const x of H.own) x.waits = null;

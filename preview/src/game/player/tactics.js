@@ -858,7 +858,7 @@ export class Tactics {
     // (no weapon by itself while he sneaks past men who have not turned on him, nor for a calm watchman: tactics.hostile)
     const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && this.hostile(n) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
     this.autoDraw(near, foes.length > 0, dt);
-    this.drawSigns(foes);
+    const later = [...g.npcs.values()].filter((n) => n.waits && n.tac && !n.down); this.drawSigns(later.length ? foes.concat(later) : foes);      // (what those at the side say, who come later)
     for (const r of this.horses) { const sp = r.loose ? 0 : (r.n.tac && r.n.tac.hSpeed) || 0; animateHorse(r.H, sp, dt); if (r.n.tac) { r.n.tac.hSpeed = 0; r.n.tac.pace = sp; } }
   }
   // down to 0 prana outside a story mission, whatever brought him there (a foe, a beast, the watch, anything later): he
