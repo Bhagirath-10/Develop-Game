@@ -124,7 +124,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.brake", "en": "On the steep track, hold back the oxen. Too fast and the cart runs away; every hard jolt cracks a stone.", "hi": "खड़ी ढलान पर बैलों को थामे रखो। तेज़ी से गाड़ी बेकाबू होगी; हर झटके से पत्थर चटकेगा।" } }
       ],
       "objectives": [
-        { "id": "bring_cart", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.bring_cart", "en": "Drive the ox cart down the ridge to the hall site.", "hi": "बैलगाड़ी को पहाड़ी से उतारकर सभा-स्थल तक ले चलो।" }, "target": "obj_stone_cart", "location": "loc_maya_sabha", "radius_m": 12, "params": { "vehicle": "ox_cart", "count_jolts_in": "cracked_stones", "cut_to_m": 300 } }
+        { "id": "bring_cart", "type": "drive_chariot", "hud": { "key": "m.ch07_timber_for_the_hall.o.bring_cart", "en": "Drive the ox cart down the ridge to the hall site.", "hi": "बैलगाड़ी को पहाड़ी से उतारकर सभा-स्थल तक ले चलो।" }, "target": "obj_stone_cart", "location": "loc_maya_sabha", "radius_m": 12, "params": { "cart": true, "count_jolts_in": "cracked_stones", "cut_to_m": 90 } }
       ],
       "next": "the_beam"
     },
@@ -139,7 +139,7 @@
         { "do": "play_dialogue", "conversation": "c_beam" }
       ],
       "objectives": [
-        { "id": "reach_beam", "type": "go_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.reach_beam", "en": "A beam has fallen on a carpenter. Run to him.", "hi": "एक बढ़ई पर शहतीर गिर गया है। उसकी ओर दौड़ो।" }, "location": "loc_hall_scaffold", "radius_m": 3 },
+        { "id": "reach_beam", "type": "go_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.reach_beam", "en": "A beam has fallen on a carpenter. Run to him.", "hi": "एक बढ़ई पर शहतीर गिर गया है। उसकी ओर दौड़ो।" }, "location": "loc_hall_scaffold", "radius_m": 3, "params": { "on_foot": true } },
         { "id": "lift_beam", "type": "wait", "hud": { "key": "m.ch07_timber_for_the_hall.o.lift_beam", "en": "Lift the beam while the others pull him free (hold).", "hi": "शहतीर उठाए रखो, तब तक दूसरे उसे खींच निकालें (दबाए रखो)।" }, "target": "obj_fallen_beam", "params": { "seconds": 6, "hold_button_s": 6, "uses_core": "bala" } }
       ],
       "fail": [

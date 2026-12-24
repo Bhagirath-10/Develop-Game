@@ -522,7 +522,7 @@
         },
         {
           "id": "haul",
-          "type": "deliver",
+          "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.haul",
             "en": "Load the iron figure of Bhima on an ox cart and bring it to the meeting place.",
@@ -531,10 +531,10 @@
           "target": "obj_iron_bhima",
           "location": "loc_kurukshetra_meeting_ground",
           "params": {
-            "vehicle": "ox_cart",
+            "after": "yard", "cart": true, "load": "iron",
             "heavy": true,
             "time_limit_s": 300,
-            "cut_to_m": 265
+            "cut_to_m": 90
           }
         }
       ],
