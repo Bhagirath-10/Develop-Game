@@ -430,7 +430,8 @@
           "show_blip": false,
           "params": {
             "conversation": "c_bank",
-            "during": true
+            "during": true,
+            "after": "to_lake"
           }
         }
       ],

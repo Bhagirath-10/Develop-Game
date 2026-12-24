@@ -492,7 +492,8 @@
           "show_blip": false,
           "params": {
             "conversation": "c_duel",
-            "during": true
+            "during": true,
+            "after": "walk"
           }
         }
       ],
