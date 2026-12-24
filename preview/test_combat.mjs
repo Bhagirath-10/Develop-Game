@@ -39,12 +39,12 @@ const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshad
 // reacts after 0.35 to 0.75 s (blocks a gold sign, rolls from a red one and from a charge, strikes an open man, else the nearest in reach) plays one
 // fight each of the chapters, BALANCE_TRIES times (5), on BALANCE_DIFF (normal); BALANCE=1,4,... picks chapters.
 // Wanted on Normal: lowest prana (of 100) chapters 1-3 about 70-85, 4-9 about 50-70, 10-18 about 30-55, 4 or 5 wins of 5
-// (the fourth: the stage before it, which brings the fighters in; without it a fight had stand-ins only)
+// (the fourth: the stage before it, which brings the fighters in; without it a fight had stand-ins only, and in 12 he comes on his chariot)
 // The player is a middling human, fixed on 24 Dec before his first numbers and not to be tuned to reach a goal: he reacts 0.35 to 0.75 s
 // after a sign, each time another, and in 3 of 10 blows (a gold or a red sign) he does nothing against it at all.
 const HUMAN = { react: [0.35, 0.75], misses: 0.3 };
 const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', 'loc_market_lane', 'through_market'], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate', 'the_quarrel'],
-  12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
+  12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1', 'ride_out'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
   17: ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine'] };
 // (chapter 9's is a brawl at a sacrifice, staffs only, nobody may die: tactics.js tier() fights it as chapters 1-3)
 const BRAWL = new Set([9]);
