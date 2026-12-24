@@ -496,14 +496,19 @@ const PFirst = (def, ...keys) => { for (const k of keys) { const v = P(def, k); 
 const PNumFirst = (def, keys, fb) => { for (const k of keys) { const v = P(def, k); if (typeof v === 'number') return v; } return fb; };
 // a chase: the player came within params.catch_m (follow / escort: default 3 m) of params.chase (a thing) or, for
 // follow / escort, of the target
+// Who stands within reach as the chase begins has a start: he is not caught before he was once out of reach, or before
+// CHASE_START_S are over ("Catch it!" was done in the moment it was said).  The C# engine: Objective.Caught.
+const CHASE_START_S = 5;
 function caught(o) {
   const fu = o.def.type === 'follow' || o.def.type === 'escort';
   const m = PNum(o.def, 'catch_m', fu ? 3 : 0); if (m <= 0) return false;
   const ch = P(o.def, 'chase');
   const who = typeof ch === 'string' ? ch : o.def.type === 'follow' || o.def.type === 'escort' ? o.def.target : null;
   if (!who) return false;
-  for (const id of [who, ...o.ctx.entitiesFor(who).map((e) => e.entityId)]) { const d = o.ctx.playerDistanceTo(id); if (d !== null && d <= m) return true; }
-  return false;
+  let near = false, seen = false;
+  for (const id of [who, ...o.ctx.entitiesFor(who).map((e) => e.entityId)]) { const d = o.ctx.playerDistanceTo(id); if (d !== null) { seen = true; if (d <= m) near = true; } }
+  if (seen && !near) o.gotAway = true;
+  return near && (o.gotAway || o.elapsed >= CHASE_START_S);
 }
 
 class GoTo extends Objective {
@@ -819,7 +824,7 @@ class Escort extends TargetReachesPlace {}
 // drive_chariot: the player reached the place (default 10 m) while on a vehicle; or, a chase (params.catch_m and
 // params.chase), came within catch_m of the chased thing while on a vehicle.
 class DriveChariot extends Objective {
-  onTick() { if (!this.ctx.playerVehicle) return; if (caught(this) || this.playerNear(this.placeId ?? this.def.target, this.radius(10))) this.met(); }
+  onTick() { const has = caught(this); if (!this.ctx.playerVehicle) return; if (has || this.playerNear(this.placeId ?? (P(this.def, 'chase') ? null : this.def.target), this.radius(10))) this.met(); }          // (a chase: near the runner is not caught yet)
 }
 // race: the player crossed the finish line (RaceFinished). Place 1 sets params.win_flag, else lost_flag / lose_flag;
 // params.place_flag gets the place number. params.place: the place the player must make: finishing behind it sets

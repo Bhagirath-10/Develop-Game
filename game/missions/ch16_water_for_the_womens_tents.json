@@ -177,6 +177,7 @@
           "location": "loc_kaurava_women_quarter",
           "radius_m": 10,
           "params": {
+            "after": "fill_jars",
             "cut_to_m": 30
           }
         }
