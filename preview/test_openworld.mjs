@@ -151,14 +151,17 @@ const horses = (h) => h.scene.children.length;
         for (const n of [s.next].flat().map((x) => (x && x.goto) || x)) { const t = d.stages.find((x) => x.id === n); if (!t || !TALK.includes(t.objectives[0].type)) continue; seen++;
           for (const id of fight) if (![...(s.on_exit || []), ...(t.on_enter || [])].some((x) => (x.id === id || String(x.id).startsWith(id + '_')) && ['set_npc_task', 'despawn', 'spawn_npc'].includes(x.do))) open.push(`${d.id}/${s.id} > ${n}: ${id}`); } } }
     check('nobody fights on into a talk or a scene (told to stop when it begins)', !open.length && seen >= 15, [seen, open]); }
-  // and who ran from the fight is gone when nobody sees him; not one a later stage or an answer names
-  { const run = (rest, talk, seen, z) => { const gone = [], n = { id: 'a', localId: 'rob_1', group: 'rob', task: 'flee', tac: {}, pos: V(0, 0, z) }; let steps = 0;
-      const stages = [{ id: 's' }, ...rest], sys = Object.create(MissionWorld.prototype); Object.assign(sys, { dangers: { round: () => false }, ways: { fleeTo: () => V() }, step: () => { steps++; }, isFoe: () => false, passengerOf: () => null });
-      sys.g = { leavers: { seen: () => seen }, despawnNpc: (id) => gone.push(id), runner: { ctx: { stageId: 's', stagesReached: new Set(['s']), def: { stages, dialogue: talk } } } };
+  // and who ran from the fight is gone when nobody sees him; not one whom anything to come names, in whatever word
+  { const run = (more, seen, z, talk = [], now = {}, def = {}) => { const gone = [], n = { id: 'a', localId: 'rob_1', group: 'rob', npcId: 'npc_robber', task: 'flee', tac: {}, pos: V(0, 0, z) }; let steps = 0;
+      const stages = [{ id: 's', on_enter: [{ do: 'set_npc_task', id: 'rob_1', task: 'flee' }], ...now }, ...more], sys = Object.create(MissionWorld.prototype); Object.assign(sys, { dangers: { round: () => false }, ways: { fleeTo: () => V() }, step: () => { steps++; }, isFoe: () => false, passengerOf: () => null });
+      sys.g = { leavers: { seen: () => seen }, despawnNpc: (id) => gone.push(id), runner: { ctx: { stageId: 's', stagesReached: new Set(['s']), def: { stages, dialogue: talk, cleanup: [{ do: 'despawn', id: 'rob_1' }], ...def } } } };
       sys.npcTask(n, V(), 0.1); return gone.length ? 'gone' : steps ? 'runs' : 'stands'; };
-    const later = [{ id: 't', on_enter: [{ do: 'set_npc_task', id: 'rob_1', task: 'follow_player' }] }];
-    const r = [run([], [], false, 30), run([], [], true, 60), run([], [], true, 95), run([], [], false, 10), run(later, [], false, 50), run([], [{ choices: [{ effects: [{ id: 'rob' }] }] }], false, 50)];
-    check('who ran from a fight that is over runs on and is gone when nobody sees him; one the mission needs later stays', r.join() === 'gone,runs,gone,runs,stands,stands', r); }
+    const later = (o) => run([{ id: 't', ...o }], false, 50), goal = (o) => later({ objectives: [o] });
+    const goes = [run([], false, 30), run([], true, 95), later({ on_enter: [{ do: 'spawn_npc', id: 'rob_9', npc: 'npc_robber' }] }), run([], false, 50, [{ id: 'c_old', lines: [{ speaker: 'npc_robber' }] }])], runs = [run([], true, 60), run([], false, 10)];
+    const stays = [later({ on_enter: [{ do: 'set_npc_task', id: 'rob_1' }] }), goal({ type: 'talk_to', target: 'rob_1' }), goal({ type: 'defeat', target: 'npc_robber' }), goal({ type: 'reach_unseen', params: { watchers: ['x', 'rob'] } }), later({ fail: [{ when: { entity: 'rob_1' } }] }),
+      run([], false, 50, [{ id: 'c', choices: [{ effects: [{ id: 'rob' }] }] }]), run([{ id: 't', on_enter: [{ do: 'play_dialogue', conversation: 'c' }] }], false, 50, [{ id: 'c', lines: [{ speaker: 'npc_robber' }] }]),
+      run([], false, 50, [], { objectives: [{ type: 'follow', target: 'rob_1' }] }), run([], false, 50, [], { fail: [{ when: { with: 'rob_1' } }] }), run([], false, 50, [], {}, { global_fail: [{ when: { entity: 'rob_1' } }] })];
+    check('who ran from a fight that is over runs on and is gone when nobody sees him; one whom the mission still names stays', goes.every((x) => x === 'gone') && runs.every((x) => x === 'runs') && stays.every((x) => x === 'stands'), { goes, runs, stays }); }
   { const posed = (task, mounted) => { let n = 0; const T = Object.create(Tactics.prototype); T.h = { game: { npcs: new Map([['a', { task, rig: {}, tac: { state: 'windup', K: {}, mounted } }]]) } }; T.poseOf = () => { n++; return null; }; T.pose(); return n; };
     const r = [posed('fight_player'), posed('idle'), posed('flee')]; check('told to stop or to run, he does not hold his blow raised', r.join() === '1,0,0', r); }
   { const hands = (tac, props) => { let got = null; const A = Object.create(Acting.prototype); A.counts = { acts: {} }; A.props = (n, w) => { got = [w.R || '-', w.L || '-'].join('+'); };
