@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-0-1700-ch08_the_lame_rel",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PICS": "0",
+    "PLAY_TIME_S": "1700",
+    "PLAYS": "ch08_the_lame_relay_horse:0:chapter=8/side_w_ascetic:0/ch17_prep_the_ditch_gap:0:dharma.side=pandava"
+   }
+  }
+ ]
+}
