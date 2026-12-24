@@ -984,7 +984,7 @@ export class Game {
   lineOfSight(a, b) {
     const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const d = b.clone().sub(a); const len = d.length();
     ray.set(a, d.normalize()); ray.far = len - 0.3;
-    const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3) < Infinity) return false;          // a wall or a house of the big land between them
+    const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3, true) < Infinity) return false;          // a wall or a house of the big land between them
     return ray.intersectObjects(this.solidsAt(a).concat((this.places && this.places.blockers) || []).filter((o) => o.name !== 'set_veil' && o.name !== 'set_front'), false).length === 0;      // (and the walls of the story's halls: scene_places.js)
   }
   solidsAt(p) {

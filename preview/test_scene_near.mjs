@@ -2,7 +2,8 @@
 // several sides, a low roof, one who lies on the ground; it stays 1.2 m from the one it shows and sees him.
 //   node preview/test_scene_near.mjs        (no browser)
 import * as THREE from 'three';
-import { camClear, openSky } from './src/game/camclear.js';
+import { camClear, openSky, sweepFrom, sweepSide } from './src/game/camclear.js';
+import { LandTowns } from './src/land/towns.js';
 import { sceneShot, cameraAt, stepApartTwo, shotFault, pictured } from './src/game/scene_shot.js';
 
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
@@ -49,7 +50,7 @@ for (const lies of [false, true]) { const name = lies ? 'one who lies there' : '
     const q = look(m), along = ((q.c.x - m.S.x) * Math.sin(yaw) + (q.c.z - m.S.z) * Math.cos(yaw)) / Math.hypot(q.c.x - m.S.x, q.c.z - m.S.z); if (m.w.fault || !fine(q) || along > 0.4 || q.c.y > 1.3) wrong.push([i, show(q), m.w.fault, +along.toFixed(2)]); } check('one who lies on his back and speaks: from beside his head, low, not along his legs', !wrong.length, wrong.length ? wrong.slice(0, 3) : undefined); }
 // a mission begins with a sweep of the camera from above: not onto one who stands under a roof (it fell through the thatch)
 {
-  const at = (walls, room = false) => { const m = world(walls); m.g.f0ToKm = (v) => ({ x: v.x / 1000, y: -v.z / 1000 }); m.g.heroF0 = () => V(0, 0, 0); m.g.places = { under: () => room }; return openSky(m.g); };
+  const at = (walls, room = false) => { const m = world(walls); m.g.f0ToKm = (v) => ({ x: v.x / 1000, y: -v.z / 1000 }); m.g.heroF0 = () => V(500, 0, 0); m.g.sceneOf = (p) => V(p.x - 500, p.y, p.z); m.g.places = { under: () => room }; return openSky(m.g); };
   check('the opening from above: in the open, yes, also beside a wall', at([]) && at([turn(0.6, 1)]));
   check('the opening from above: in a room of ours, no; under a ceiling 5 m high, no', !at([], true) && !at([box(0, 5, 0, 20, 0.2, 20)]));
 }
@@ -62,4 +63,13 @@ for (const lies of [false, true]) { const name = lies ? 'one who lies there' : '
   const free = shotFault(m.g, c, m.w.speaker, 'hero'); m.g.npcs.set('guard', n); check('the spear of a guard beside them stands before his face: seen', free === null && /guard carries/.test(shotFault(m.g, c, m.w.speaker, 'hero') || ''), [free, shotFault(m.g, c, m.w.speaker, 'hero')]); }
 { const m = world([]), beast = { id: 'horse', npcId: 'horse', loaded: true, animalObj: {}, pos: V(0.2, 0, 1), yaw: 0, obj: new THREE.Group() }, other = { id: 'other', npcId: 'other', loaded: true, pos: V(1, 0, 1), yaw: 0, obj: new THREE.Group() }; m.g.npcs.set('horse', beast); m.g.npcs.set('other', other); m.g.sceneOf = (p) => p.clone();
   m.w.speaker.loaded = false; const till = pictured(m.g, m.w); m.w.speaker.loaded = true; check('his body is not there yet: the picture shows the man beside him, not the horse; then him', till.told === other && pictured(m.g, m.w) === m.w, till.told && till.told.id); }
+// the way of that sweep, from 13 m off down to the camera behind him: a wall there, then from the other side; walls on both, none
+{ const cam = V(0, 2, 4), way = (walls) => { const m = world(walls); m.g.f0ToKm = (v) => v; m.g.heroF0 = () => V(500, 0, 0); m.g.sceneOf = (p) => V(p.x - 500, p.y, p.z); m.g.places = null; m.g.world.heightAt = () => null; return sweepSide(m.g, cam, 0); };
+  const at = (side) => { const p = sweepFrom(cam, V(0, 1.5, 0), 0, side, null, V(0, 0, 0)); return box(p.x / 2, 5, p.z / 2, 3, 6, 3); }; const a = [way([]), way([at(1)]), way([at(-1)]), way([at(1), at(-1)])]; check('the sweep: its own side, the other when a house stands there, none between two', a.join() === '1,-1,1,0', a.join()); }
+// the houses and awnings of the big land's places: a look down through a roof, up under one, over one, past one
+{ const T = (b) => { const t = { world: { origin: { x: 0, y: 0 } }, places: new Map([[1, { s: { x: 0, y: 0, h: 0 }, lay: { R: 50, solids: [{ x: 0, y: 0, hw: 2, hd: 2, rot: 0.3, ...b }] } }]]) }; return (a, b, cloth = true) => { const d = b.clone().sub(a), l = d.length(); return LandTowns.prototype.rayDist.call(t, a, d.normalize(), l, cloth) < Infinity; }; };
+  const house = T({ h: 3 }), stall = T({ h: 2.6, see: true, roof: 2.2 });
+  const h = [house(V(0, 9, 4), V(0, 1, 0)), house(V(0, 9, 0.1), V(0, 1, 0)), house(V(0, 9, 4), V(0, 5, -4)), house(V(0, 9, 4), V(0, 1, 3)), house(V(-6, 1, 0), V(6, 1, 0))].map(Number).join('');
+  const s = [stall(V(0, 9, 4), V(0, 1, 0)), stall(V(0, 1, 0), V(0, 9, 0)), stall(V(-6, 1, 0), V(6, 1, 0)), stall(V(0, 9, 4), V(0, 1, 0), false)].map(Number).join('');
+  check('a look goes through no roof: from above into a house, over it, past it, through it', h === '11001', h); check('nor through an awning, down or up; between its posts it does, and the follow camera does', s === '1100', s); }
 console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
