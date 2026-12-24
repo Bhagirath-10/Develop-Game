@@ -62,7 +62,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "orders",
   "stages": [
     {
@@ -146,7 +148,8 @@
             "horse_stamina": true,
             "road": [
               "road_west_anarta"
-            ]
+            ],
+            "cut_to_m": 265
           }
         },
         {
@@ -234,6 +237,81 @@
           }
         }
       ],
+      "next": "loose_team"
+    },
+    {
+      "id": "loose_team",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_loose_team",
+          "npc": "npc_x_relay_horses",
+          "model": "horse_pair_grey",
+          "location": "loc_west_road_relay"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_loose_team",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_loose_team",
+          "seconds": 70
+        },
+        {
+          "do": "set_npc_task",
+          "id": "duryodhana",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_loose_team"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "loose_team_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.loose_team_catch",
+            "en": "Our horses slipped their ropes at night. Catch them!",
+            "hi": "रात में हमारे घोड़े रस्सी छुड़ा भागे। उन्हें पकड़ो!"
+          },
+          "target": "npc_x_relay_horses",
+          "params": {
+            "on_foot": true,
+            "catch_m": 5,
+            "chase": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "loose_team_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_loose_team"
+          },
+          "reason": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.f.loose_team_escaped_late",
+            "en": "The horses were lost in the dark.",
+            "hi": "घोड़े अँधेरे में खो गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_loose_team"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_loose_team",
+          "task": "idle"
+        }
+      ],
       "next": "race"
     },
     {
@@ -247,6 +325,11 @@
         {
           "do": "set_weather",
           "value": "hazy"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "duryodhana",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -267,13 +350,14 @@
           "type": "race",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.race_gate",
-            "en": "Race to the gate of Dwaraka. The prince must walk in first.",
-            "hi": "द्वारका के द्वार तक दौड़ लगाओ। राजकुमार को पहले भीतर जाना है।"
+            "en": "The prince must walk in first. Race to the gate of Dwaraka.",
+            "hi": "राजकुमार को पहले भीतर जाना है। द्वारका के द्वार तक दौड़ लगाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_dwaraka_west_arrival",
           "radius_m": 15,
           "params": {
+            "passenger": "duryodhana",
             "rival": "obj_pandava_chariot",
             "need_place": 1,
             "rival_speed": 0.97,
@@ -281,7 +365,8 @@
               "ch13.dw_cut_traces": 0.85
             },
             "no_ramming": true,
-            "lose_flag": "ch13.dw_race_lost"
+            "lose_flag": "ch13.dw_race_lost",
+            "cut_to_m": 402
           }
         }
       ],
@@ -337,7 +422,11 @@
           },
           "target": "obj_chariot",
           "location": "loc_krishna_house_dwaraka",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "passenger": "duryodhana",
+            "cut_to_m": 370
+          }
         },
         {
           "id": "watch_bed",
@@ -373,6 +462,11 @@
           "location": "loc_dwaraka_stables"
         },
         {
+          "do": "set_npc_task",
+          "id": "daruka",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_daruka"
         },
@@ -395,7 +489,8 @@
           },
           "target": "obj_chariot",
           "location": "loc_balarama_house_dwaraka",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": { "passenger": "duryodhana" }
         },
         {
           "id": "watch_bal",
@@ -422,6 +517,7 @@
     {
       "id": "kritavarma",
       "on_enter": [
+        {"do": "set_npc_task", "id": "daruka", "task": "walk_to", "location": "loc_dwaraka_stables"},
         {
           "do": "spawn_npc",
           "id": "kritavarma",
@@ -458,6 +554,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "duryodhana",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_home_road"
         }
@@ -476,7 +577,8 @@
           "radius_m": 12,
           "params": {
             "passenger": "duryodhana",
-            "fast_travel_after_km": 2
+            "fast_travel_after_km": 2,
+            "cut_to_m": 265
           }
         },
         {
@@ -781,13 +883,16 @@
               "flag": "npc.shakuni.owns_bhanu",
               "value": true
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch13_the_two_guests_at_dwaraka.prayaschitta.c_ashu.cut",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -1193,6 +1298,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_loose_team",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "text": {
+            "en": "Without horses there is no race, suta!",
+            "hi": "घोड़ों के बिना कोई दौड़ नहीं, सूत!"
+          },
+          "mood": "angry"
+        }
+      ]
     }
   ],
   "medals": [
@@ -1343,5 +1463,16 @@
       "kind": "design",
       "note": "Krishna is shown asleep, then speaking calmly; the camera stays at the door with Bhanu. No one in the scene is mocked; Kritavarma rebukes the prince's slur."
     }
-  ]
+  ],
+  "fail_tips": {
+    "loose_team_escaped_late": {
+      "en": "Run ahead and turn them.",
+      "hi": "आगे दौड़ो और मोड़ो।"
+    },
+    "lost_race": {
+      "en": "Take the inside of the bends.",
+      "hi": "मोड़ों पर अंदर की ओर चलो।"
+    }
+  },
+  "est_minutes": 12
 }
