@@ -9,6 +9,8 @@
 //           and down the sides, one hem, no tears, nothing in the horse (test_rider.mjs)
 //   sheet   (only when asked for) pictures: everybody from the front, from behind and seated, and the animals
 //   skins   (only when asked for) no pictures: the skin of every character measured in his file, as a sorted table
+//   fair    (only when asked for) the fairest people with their arms held out into the sun: how much lighter the arm is than
+//           the chest in the picture, with and without shadows, and with no light at all
 //   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
 //           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
 //   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
@@ -23,7 +25,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
-import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins']);
+import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins', 'fair']);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
@@ -168,7 +170,7 @@ if (PARTS.includes('riders')) {
 }
 
 let playwright = null, browser = null;
-if (['page', 'phone', 'sheet', 'skins'].some((p) => PARTS.includes(p))) {
+if (['page', 'phone', 'sheet', 'skins', 'fair'].some((p) => PARTS.includes(p))) {
   const require = createRequire(import.meta.url);
   try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -262,6 +264,51 @@ if (PARTS.includes('skins')) {
   for (const x of out) console.log(`  ${far(x).toFixed(1).padStart(5)} ${x.who.padEnd(26)} ${x.none || x.noSkin ? 'NOT MEASURED' : [...['upper', 'fore', 'hand', 'neck', 'leg'].map((k) => x.colour[k]), '|', x.shoulder, x.elbow, x.wrist, x.neck, x.chin, x.leg, '|', ...(x.patch || []), '|', ...(x.lab || []), x.painted ? 'painted corners' : ''].join(' ')}`);
   check(`the skin of every character was measured (${out.length})`, out.length === all.length && out.every((x) => !x.none && !x.noSkin && x.shoulder), out.filter((x) => x.none || x.noSkin || !x.shoulder).map((x) => x.who));
   await ctx.close(); server.close();
+}
+
+// the fairest in the noon sun, the arms held out: in the picture a lit arm at most FAIR_MOST times as light as the shaded chest
+// (as on the men beside them: with one gain for every skin theirs went to a pale pink on a brown body)
+const PARTPIX = async ([shotB64, maskB64, n]) => {
+  const px = async (b) => { const I = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()); const c = new OffscreenCanvas(I.width, I.height), x = c.getContext('2d'); x.drawImage(I, 0, 0); return x.getImageData(0, 0, I.width, I.height); };
+  const A = await px(shotB64), M = await px(maskB64), W = A.width, g = window.__preview.game._game, cam = window.__preview.three.camera, V = g.heroF0().constructor, out = [];
+  const xs = Array.from({ length: n }, (_, i) => { const q = g.npcs.get(window.__fairIds[i]); const v = new V(); q.obj.getWorldPosition(v); v.y += 1; v.project(cam); return (v.x * 0.5 + 0.5) * W; });
+  const L = xs.map(() => ({ arm: [], chest: [], face: [] }));
+  for (let i = 0; i < M.data.length; i += 4) { const R = M.data[i], G = M.data[i + 1], B = M.data[i + 2], m = Math.max(R, G, B); if (m < 70) continue; const k = R === m && G < 0.45 * m && B < 0.45 * m ? 'arm' : G === m && R < 0.45 * m && B < 0.45 * m ? 'chest' : B === m && R < 0.5 * m && G < 0.5 * m ? 'face' : null; if (!k) continue; const x = (i / 4) % W; let b = 0; xs.forEach((q, j) => { if (Math.abs(q - x) < Math.abs(xs[b] - x)) b = j; }); if (Math.abs(xs[b] - x) < 90) L[b][k].push([A.data[i], A.data[i + 1], A.data[i + 2]]); }
+  const at = (a, p) => { if (a.length < 25) return null; const l = a.map((c) => [0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], c]).sort((p1, q) => p1[0] - q[0]); return l[Math.floor(l.length * p)]; };
+  for (const q of L) { const a = at(q.arm, 0.8), c = at(q.chest, 0.4), f = at(q.face, 0.5); out.push({ n: [q.arm.length, q.chest.length, q.face.length], arm: a && a[1], chest: c && c[1], face: f && f[1], ratio: a && c ? +(a[0] / c[0]).toFixed(2) : null }); }
+  return out;
+};
+if (PARTS.includes('fair')) {
+  step('fair'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=low`, { viewport: { width: 1280, height: 720 } }); const { E } = P;
+  await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
+  const who = ONLY.length ? ONLY : ['shakuni', 'balarama', 'o_w_horse_trader', 'o_w_singing_suta', 'shalya', 'uluka'], GAINS = (process.env.CAST_GAINS || '').split(',').filter(Boolean).map(Number); report.fair = [];
+  const pic = async (file) => { await P.drawn(3); const b = await P.page.screenshot({ timeout: 300000 }); if (file) { fs.writeFileSync(path.join(OUT, file), b); report.shots.push({ file: 'out/cast/' + file }); } return b.toString('base64'); };
+  const scene = async (time, tag, talk) => {
+    await E((t) => window.__preview.setTime(t), time); const rows = await E(LINE, who.map((char) => ({ char, close: true })));
+    await E(async ({ ids, talk }) => {
+      window.__fairIds = ids; const g = window.__preview.game._game;
+      for (const id of ids) { const A = g.npcs.get(id).rig.anim, m = A.mixer, up = m.update; if (talk && A.by.talk) { const a = A.act.talk || (A.act.talk = m.clipAction(A.by.talk)); a.reset().play(); A.override = 'talk'; for (const n in A.w) A.w[n] = 0; A.w.talk = 1; a.time = a.getClip().duration * talk; } m.update = function () { return up.call(m, 0); }; }      // (held still: the same moment in every picture)
+      window.__fair = (mode, gain) => { for (const id of ids) g.npcs.get(id).obj.traverse((o) => {
+        if (!o.isSkinnedMesh) return; const m0 = o.userData.fair0 || (o.userData.fair0 = { m: o.material, g: o.geometry, c: o.material.color && o.material.color.clone() }), skin = /^Human\.body/i.test(m0.m.name || '');
+        o.material = m0.m; o.geometry = m0.g; if (skin && m0.c) m0.m.color.copy(m0.c); if (skin && gain) m0.m.color.setScalar(gain);
+        if (mode === 'plain' || mode === 'mask') { if (!m0[mode]) { const B = window.__fairBasic; const x = new B(); x.skinning = true; x.map = mode === 'plain' && skin ? m0.m.map : null; if (skin && mode === 'plain') x.color.setScalar(1.8); else if (!skin) x.color.setScalar(0.02);
+            if (skin && mode === 'mask') { const G = m0.g.clone(), n = G.attributes.position.count, C = G.attributes.position.constructor, F = new Float32Array(n * 3), J = G.attributes.skinIndex, Wt = G.attributes.skinWeight; for (let i = 0; i < n; i++) { let k = 0; for (let q = 1; q < 4; q++) if (Wt.getComponent(i, q) > Wt.getComponent(i, k)) k = q; const b = o.skeleton.bones[J.getComponent(i, k)].name; const e = /arm|hand|f_|thumb|palm/.test(b) ? 0 : /spine\.?006|jaw|face|eye|nose|cheek|brow|forehead/.test(b) ? 2 : /spine\.?00[1-3]|breast/.test(b) || /spine$/.test(b) ? 1 : -1; if (e >= 0) F[i * 3 + e] = 1; } G.setAttribute('color', new window.__fairAttr(F, 3)); m0.geo = G; x.vertexColors = true; }
+            m0[mode] = x; }
+          o.material = m0[mode]; if (mode === 'mask' && m0.geo) o.geometry = m0.geo; }
+      }); };
+      const S = window.__preview.three.scene, T = await window.__fairThree(S); window.__fairBasic = T.Basic; window.__fairAttr = T.Attr; window.__sun = T.sun;
+    }, { ids: rows.map((x) => x.id), talk });
+    await pic(); await E(() => window.__fair('mask')); const mask = await pic(tag + '_mask.png'); const run = async (name, mode, gain) => { await E(([m, g]) => window.__fair(m, g), [mode, gain]); const b = await pic(`${tag}_${name}.png`), v = await E(PARTPIX, [b, mask, who.length]); report.fair.push({ tag, name, v }); v.forEach((x, i) => console.log(`  ${tag} ${name.padEnd(9)} ${who[i].padEnd(17)} arm ${x.arm} chest ${x.chest} face ${x.face} ratio ${x.ratio} px ${x.n}`)); return v; };
+    const now = await run('now', 'lit'); for (const g of GAINS) await run('gain' + g, 'lit', g);
+    const suns = await E(() => window.__sun.map((l) => { const c = l.castShadow; l.castShadow = false; return c; })); const noShadow = await run('noshadow', 'lit'); await E((c) => window.__sun.forEach((l, i) => { l.castShadow = c[i]; }), suns);
+    const plain = await run('nolight', 'plain'); return { now, noShadow, plain };
+  };
+  await E(() => { window.__fairThree = async (S) => { let Basic = null, Attr = null, mat = null; const sun = []; S.traverse((o) => { if (o.isDirectionalLight) sun.push(o); if (o.isMesh && !mat && o.material && o.material.isMeshBasicMaterial) mat = o.material; if (!Attr && o.isSkinnedMesh) for (const a of Object.values(o.geometry.attributes)) if (a.constructor.name && a.isBufferAttribute) { let c = a.constructor; while (Object.getPrototypeOf(c) !== Function.prototype) c = Object.getPrototypeOf(c); Attr = c; break; } }); Basic = mat.constructor; return { Basic, Attr, sun }; }; });
+  const noon = await scene(2, 'noon', 0.35), day = await scene(0, 'day', 0.35), FAIR_MOST = 1.6;
+  check('without any light every arm has the colour of the chest: the picture of the skin is one', noon.plain.every((x) => x.ratio && x.ratio < 1.12 && x.ratio > 0.9), noon.plain.map((x) => x.ratio));
+  for (const [n, s] of [['noon', noon], ['afternoon', day]]) check(`${n}: a lit arm is at most ${FAIR_MOST} times as light as the chest`, s.now.every((x) => x.ratio && x.ratio <= FAIR_MOST), s.now.map((x, i) => [who[i], x.ratio]));
+  await scene(4, 'night', 0.35);
+  check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
 }
 
 if (PARTS.includes('page')) {
