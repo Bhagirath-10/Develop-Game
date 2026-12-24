@@ -189,7 +189,10 @@
           },
           "target": "obj_spare_chariot",
           "location": "loc_arena_road_start",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 300
+          }
         }
       ],
       "next": "race"
