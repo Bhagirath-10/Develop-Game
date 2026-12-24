@@ -208,7 +208,7 @@ export const DRY_H = WATER_Y + 0.5;
 export function layout(s, chapter = 1, spots = [], ground = null) {
   const R = (i) => hash2(Math.round(s.x * 997) + i * 13, Math.round(s.y * 991) - i * 7, 77);
   const items = [], solids = [], streets = [];
-  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000, p[2]]);
+  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000, p[2], s.kind === 'war_camp' ? Math.max(9, p[4] || 0) : 9, p[3]]);          // (a war camp's council tent needs more room than 9 m: clear_radius_m)
   const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
   // is the ground dry under a piece (its middle and corners)?  The heights are asked every 40 m first: most pieces of a
   // camp lie well above the water, and only those near it are looked at one by one
@@ -230,7 +230,7 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
   };
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!dry(x, y, rot, w, d)) return;
-    if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
+    if (!KEEP.has(k) && near.some(([px, py, , r]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + r)) return;
     items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8 });
   };
   // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
@@ -355,7 +355,7 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
     add('canopy', 0, 62, Math.PI, 12, 4.5, 8);
     return { items, solids, streets, R: 75 };
   }
-  if ((kind === 'camp' && /levy|army|host|march|siege|muster/.test(s.id)) || (kind === 'war_camp' && chapter >= 13)) return armyCamp(s, Rm, R, add, items, solids, streets, aside);
+  if ((kind === 'camp' && /levy|army|host|march|siege|muster/.test(s.id)) || (kind === 'war_camp' && chapter >= 13)) return armyCamp(s, Rm, R, add, items, solids, streets, aside, near.find((p) => /_council_tent$/.test(p[4] || '')));
   if (kind === 'war_camp') {
     if (chapter < 13) return { items, solids, streets, R: Rm };
     const nx = Math.round(Rm / 18), ny = Math.round(Rm / 14);
@@ -410,11 +410,12 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
 
 // An army's camp: streets of tents in rows (doors to the street), the chief's big tent in the middle with his banner,
 // fires between the rows, horse lines along one side, carts and weapon racks by the tents, a palisade of stakes round
-// it with a gap at each side.  (The mission places keep 9 m clear: add() leaves them out.)
-function armyCamp(s, Rm, R, add, items, solids, streets, aside) {
+// it with a gap at each side.  (The mission places keep 9 m clear: add() leaves them out.)  Where the camp has a council
+// tent of its own (game/scene_places.js council_tent_k and _p) that is the chief's tent, and none is made here.
+function armyCamp(s, Rm, R, add, items, solids, streets, aside, council) {
   const half = Math.max(45, Rm * 0.9), row = 14, col = 9;
-  const [cx, cy] = aside(0, 0, 11);
-  add('tentR', cx, cy, 0, 11, 7, 11); add('banner', cx + 7, cy + 7, 0, 1, 9, 1, false); add('banner', cx - 7, cy + 7, 0, 1, 9, 1, false);
+  const [cx, cy] = council || aside(0, 0, 11);
+  if (!council) { add('tentR', cx, cy, 0, 11, 7, 11); add('banner', cx + 7, cy + 7, 0, 1, 9, 1, false); add('banner', cx - 7, cy + 7, 0, 1, 9, 1, false); }
   for (let j = -Math.floor(half / row); j <= Math.floor(half / row); j++) {
     if (j === 0) continue;                                              // the main street east-west through the middle
     for (let i = -Math.floor(half / col); i <= Math.floor(half / col); i++) {
@@ -444,6 +445,7 @@ function armyCamp(s, Rm, R, add, items, solids, streets, aside) {
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 
+const CHANGE_KM = 0.8;          // (km from its edge: nearer he would see a camp come or go)
 export class LandTowns {
   // o: { world, group (the land's), fn, spec, phone, chapter() }
   constructor(o) {
@@ -456,7 +458,9 @@ export class LandTowns {
     this.t = 0;
     this.boats = null;
   }
-  lay(s) { const k = s.id + ':' + (s.kind === 'war_camp' ? (this.chapter() >= 13 ? 1 : 0) : 0); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots, (x, y) => this.fn.height(x, y)); this.cache.set(k, l); } return l; }
+  // the look of a place that hangs on the story: a war camp has its tents from chapter 13 on, before it is an empty field
+  time(s) { return s.kind === 'war_camp' && this.chapter() >= 13 ? 1 : 0; }
+  lay(s) { const k = s.id + ':' + this.time(s); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots, (x, y) => this.fn.height(x, y)); this.cache.set(k, l); } return l; }
   // every few frames: places within reach made (one a frame), those far off taken away
   update(km) {
     const O = this.world.origin;
@@ -467,7 +471,8 @@ export class LandTowns {
       const d = Math.hypot(s.x - km.x, s.y - km.y);
       const have = this.places.get(s.id);
       const built = this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y);          // a built tile has the place itself (also one still to come in)
-      if (have && (d > reach + 0.5 || built)) { this.remove(have); this.places.delete(s.id); continue; }
+      // (a camp of another time than the story's is made again: at once when he is too far to see it change, else game/story_chapter.js does it in a short dark)
+      if (have && (d > reach + 0.5 || built || (have.time !== this.time(s) && d > CHANGE_KM + s.size * 0.5))) { this.remove(have); this.places.delete(s.id); continue; }
       if (!have && d < reach && !built && made < 1) { this.make(s, km); made++; }
       // the phone: a walled town's houses only round the hero (its walls, towers and gates all), made again as he goes
       else if (have && this.phone && s.walled && made < 1 && Math.hypot(have.at.x - km.x, have.at.y - km.y) > 0.09) { this.remove(have); this.make(s, km); made++; }
@@ -475,6 +480,9 @@ export class LandTowns {
     this.updateBoats(km);
     this.updateRoadside(km);
   }
+  // the place in his sight that stands there as it was in another time of the story; and that place made anew
+  outdated(km) { for (const p of this.places.values()) if (p.time !== this.time(p.s) && Math.hypot(p.s.x - km.x, p.s.y - km.y) <= CHANGE_KM + p.s.size * 0.5) return p; return null; }
+  renew(p, km) { this.remove(p); this.places.delete(p.s.id); this.make(p.s, km); }
   builtSquare(x, y) { const T = this.world.m && this.world.m.tiles; return !!(T && T.some((t) => x >= t.x && x < t.x + 1 && y >= t.y && y < t.y + 1)); }
   make(s, km) {
     const L = this.lay(s); const g = new THREE.Group(); g.name = 'town_' + s.id;
@@ -503,7 +511,7 @@ export class LandTowns {
       m.computeBoundingSphere(); g.add(m);
     }
     if (few.length) { const fg = mergeGeometries(few); for (const q of few) q.dispose(); const m = new THREE.Mesh(fg, this.mat); m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_few'; g.add(m); }
-    const p = { s, group: g, lay: L, at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
+    const p = { s, group: g, lay: L, time: this.time(s), at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
     this.place(p); this.group.add(g); this.places.set(s.id, p);
   }
   place(p) { const O = this.world.origin; p.group.position.set((p.s.x - O.x) * 1000, 0, -(p.s.y - O.y) * 1000); }

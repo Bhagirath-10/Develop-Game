@@ -182,7 +182,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_shalya"
+            "conversation": "c_shalya",
+            "start_at": "loc_field_pandava_front"
           }
         }
       ],
@@ -755,6 +756,7 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",
+          "view": "yudhishthira",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_p.c_shalya.2",
             "en": "O king, Yudhishthira, who had been gentle all his life, took up a spear that day, and threw it, and Shalya fell.",

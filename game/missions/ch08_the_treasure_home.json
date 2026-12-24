@@ -287,9 +287,9 @@
       "on_enter": [
         { "do": "fade_out" },
         { "do": "set_time", "hour": 18 },
-        { "do": "fade_in" },
         { "do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "village_woman", "location": "loc_potter_house" },
-        { "do": "set_npc_task", "id": "gauri", "task": "work" }
+        { "do": "set_npc_task", "id": "gauri", "task": "work" },
+        { "do": "fade_in" }
       ],
       "objectives": [
         { "id": "ride_home", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.home", "en": "Ride home to your mother's house in the potters' village of Hastinapura.", "hi": "हस्तिनापुर के कुम्हारों के गाँव में अपनी माँ के घर जाओ।" }, "params": { "cut_to_m": 150 }, "location": "loc_potter_house", "radius_m": 8 },

@@ -775,6 +775,9 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out"
+        },
+        {
           "do": "spawn_npc",
           "id": "bahu",
           "npc": "npc_o_bahu",
@@ -797,18 +800,15 @@
         },
         {"do": "spawn_npc", "id": "captain", "npc": "npc_x_gandharva_captain", "model": "gandharva", "location": "loc_kaurava_cattle_camp"},
         {
-          "do": "play_cutscene",
-          "conversation": "c_k_attack"
-        },
-        {
-          "do": "fade_out"
-        },
-        {
           "do": "set_time",
           "hour": 19
         },
         {
           "do": "fade_in"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_attack"
         }
       ],
       "objectives": [
