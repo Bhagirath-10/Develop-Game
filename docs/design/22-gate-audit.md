@@ -6,15 +6,15 @@ State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2.
 | state | meaning | count |
 |---|---|---|
 | fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 91 |
-| waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 39 |
+| waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 40 |
 | fixed without a check | repaired; nothing would tell us if it came back | 3 |
 | red | the check fails | 2 |
-| not fixed | still in the game, with the reason | 0 |
+| not fixed | still in the game | 1 |
 | after the APK | small, known, left on purpose | 3 |
 | safe, with a check | our game never had it; a check looks at it | 25 |
 | safe, by reading | our game never had it; only read in the code | 15 |
 | does not apply | our game has no such thing | 3 |
-| all | | 181 |
+| all | | 183 |
 
 How to read the table:
 
@@ -37,11 +37,22 @@ How to read the table:
    skin under the arm when a woman in a blouse draws a bow (26 cm2), and the sole of a runner that shows alone for a moment from straight behind.
    And ch14_the_kalinga_day: the drive is easy, the enemy's one chariot stands still; it should move with foe_car.js (gate audit).
 
+## Looked at again in the evening of 24 December
+
+Every row was asked three things: is the check it names a file of today, does anything run it, and if it has no check, is the reason written down.
+
+- Every check named here is a file of today. All of them run in a workflow, but one: `test_labels.mjs` (doc 20 row 11, N3) runs only in the big run.
+- The 15 rows "safe, by reading" all have their reason, with the file, in section 3 of doc 21. That is a reason, not a proof: nobody read them again tonight.
+- Open with neither a check nor a reason: doc 20 row 30 (flames in the air) and S19 (promised cover).
+- Doc 20 rows 1 and 28 have no check; the reason is that only the eye can say it. No look is on record yet.
+- A1 and doc 20 row 2 stay red. The newest run of the missions part of `test_solid.mjs` (24 December, 13:17) still found two touches of a tenth of a
+  second: two people in ch13_deed_envoys_road, two chariots in ch06_race_of_the_new_city.
+
 ## Doc 20: what the pictures showed
 
 | row | what a player saw | state | check | picture | note |
 |---|---|---|---|---|---|
-| 1 | An empty brown plain | fixed without a check | – | – | the camps, fields and roads are in the game; no rule looks for an empty view |
+| 1 | An empty brown plain | fixed without a check | – | – | the camps, fields and roads are in the game; no rule looks for an empty view. Listed because a rule for "empty" is a matter of taste: it needs the eye on the pictures of the honest plays |
 | 2 | Bodies inside bodies | red | solid (23 Dec, red) **x** | – | see A1; the check runs again now |
 | 3 | People folded in half | fixed and checked | pose (24 Dec) | – |  |
 | 4 | A brown box for a thing of the story | fixed and checked | eyes (24 Dec) **x** | – |  |
@@ -68,9 +79,9 @@ How to read the table:
 | 25 | A black pyramid at the camp | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 26 | Yesterday's job card stays | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 27 | "What next" over the hero | fixed and checked | feel (24 Dec (1 of 52 red)) | – | it is one line now, no card |
-| 28 | Faces nearly black | fixed without a check | – | – | a rim light is in the game; how dark is too dark is a question for the eye |
+| 28 | Faces nearly black | fixed without a check | – | – | a rim light is in the game; how dark is too dark is a question for the eye, and for a real phone screen |
 | 29 | The seller shows his back | fixed and checked | eyes (24 Dec) **x** | – |  |
-| 30 | Lamp flames in the air | fixed without a check | – | – | burning cloth with nothing under it; no check |
+| 30 | Lamp flames in the air | fixed without a check | – | – | burning cloth with nothing under it; a charred heap lies there now (`ui/story.js`). **Open: neither a check nor a look on record** |
 | 31 | The blouse shows through the veil | waits for the big run | market (23 Dec) | – |  |
 | small | Names under the zoom buttons of the map | fixed and checked | cards (24 Dec) | looked at on 24 Dec |  |
 | small | "Hastinapura" twice on the map | fixed and checked | cards (24 Dec) | looked at on 24 Dec |  |
@@ -227,6 +238,8 @@ How to read the table:
 | S15 | A scene's start on the lowest sand of a bank | after the APK | – | – | nobody stands in the water today; the lowest start lies 18 cm above it |
 | S16 | A few pin-holes in the ground by the festival ground | after the APK | – | – | cause not known; 0 in five fresh loads |
 | S17 | A driver stays stuck at the mouth of a side street | fixed and checked | street_lanes (24 Dec) **x** | – |  |
+| S18 | A story place that moved after the towns were built stands at its old spot | waits for the big run | packed_places, put_down (24 Dec), old_place, line_ends (24 Dec) | – | stood in doc 21 as a second S15 and was not in this audit |
+| S19 | A mission promises cover (params.cover) and no code builds it | not fixed | – | – | stood in doc 21 as a second S16 and was not in this audit. Built for ch04_deed_tunnel_scout only. The word stands on 16 more goals of 13 missions, and no code reads it. **Open: neither a check nor a reason**; whether the ground there has cover of its own was not looked at |
 
 ## Repaired during this audit
 
