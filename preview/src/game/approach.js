@@ -30,7 +30,7 @@ export class PlanCard {
   }
   prepTitle(id) {
     const g = this.g; const def = (g.runner.missions && g.runner.missions[id]) || (g.campaign && g.campaign.meta && g.campaign.meta(id));
-    return def && def.title ? shortTitle(g.text(def.title)) : '';
+    return def && def.title ? shortTitle(g.text(def.title)) : aw(this.lang, 'locked');
   }
 
   // open the card for a board of systems.js; false while the briefing still plays (the caller asks again next frame)
@@ -53,7 +53,7 @@ export class PlanCard {
     const need = locked.flatMap((w) => w.preps.filter((p) => !p.done));
     wrap.innerHTML = `<div class="pc" role="dialog"><small class="pc-k">${esc(aw(lang, 'head'))}</small><h2>${esc(c ? g.text(c.def.title) : '')}</h2>` +
       `<div class="pc-row n${this.list.length}">${this.list.map((w, i) => this.wayHtml(w, i, touch)).join('')}</div>` +
-      (need.length ? `<div class="pc-foot" data-ui="plan_foot"><span>${need[0].title ? `<b>${esc(aw(lang, 'do_first'))}</b> ${esc(need[0].title)}${lang === 'hi' ? '।' : '.'}` : `<b>${esc(aw(lang, 'prep_do'))}</b>`} ${esc(aw(lang, 'find'))}</span>` +
+      (need.length ? `<div class="pc-foot" data-ui="plan_foot"><span><b>${esc(aw(lang, 'do_first'))}</b> ${esc(need[0].title)}${lang === 'hi' ? '।' : '.'} ${esc(aw(lang, 'find'))}</span>` +
         `<button type="button" class="pc-prep-btn" data-ui="plan_prep">${esc(aw(lang, 'prep_first'))}</button></div>` : '') +
       `</div>`;
     for (const b of wrap.querySelectorAll('.pc-way')) b.addEventListener('click', (e) => { e.stopPropagation(); this.pick(b.dataset.way); });
@@ -64,8 +64,8 @@ export class PlanCard {
   }
   wayHtml(w, i, touch) {
     const lang = this.lang;
-    // (what is to be done first stands once, in the line below; a locked way says only that it is locked)
-    const prep = !w.ok ? `<i class="pc-prep need"><u></u>${esc(aw(lang, 'locked'))}</i>` : w.preps.length ? `<i class="pc-prep ok">✓ ${esc(aw(lang, 'prep_done'))}</i>` : '';
+    const prep = w.preps.length ? (w.ok ? `<i class="pc-prep ok">✓ ${esc(aw(lang, 'prep_done'))}</i>`
+      : `<i class="pc-prep need"><u></u>${esc(aw(lang, 'do_first'))} ${esc(w.preps.filter((p) => !p.done).map((p) => p.title).join(', ') || aw(lang, 'locked'))}</i>`) : '';
     return `<button type="button" class="pc-way${w.ok ? '' : ' locked'}${i === this.focus ? ' focus' : ''}" data-way="${esc(w.id)}" data-ui="plan_way" data-ok="${w.ok ? 1 : 0}">` +
       `<span class="pc-t">${touch ? '' : `<kbd>${w.n}</kbd>`}<b>${esc(w.title)}</b></span>` +
       `<span class="pc-c">${esc(w.change)}</span>` +
@@ -77,7 +77,7 @@ export class PlanCard {
     if (!w.ok) {
       const b = this.el.querySelector(`.pc-way[data-way="${id}"]`); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
       const f = this.el.querySelector('.pc-foot'); if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); }
-      this.g.hud.toast(aw(this.lang, 'prep_do'), 2);
+      this.g.hud.toast(aw(this.lang, 'locked'), 2);
       return false;
     }
     this.close();
