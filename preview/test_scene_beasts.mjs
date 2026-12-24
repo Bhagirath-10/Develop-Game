@@ -48,11 +48,6 @@ for (const [name, n] of [['one horse of a team of four', four], ['the horses bef
     const d = carBack(g, m.who); return [+d.toFixed(2), +(-car.pos.z).toFixed(2), +(-g.state.pos.z).toFixed(2)]; };
   const near = go(0, -3.8), wall = go(0, -3.8, -5.2), shut = go(0, -3.8, -3.8), far = go(0, -6), beside = go(2, -3), foot = go(0, -3.8, -99, false);
   check('horses in the face of the speaker: the car steps back with the hero, only as far as there is room', near[0] === 1.2 && near[1] === 5 && near[2] === 5 && wall[0] > 0.3 && wall[1] + 0.9 <= 5.2 && shut[0] === 0 && far[0] === 0 && beside[0] === 0 && foot[1] === 5 && foot[2] === 3.8, { near, wall, shut, far, beside, foot }); }
-// a rider beside the speaker, a little behind him: another side, where he is not cut off at the neck (Bhadra gave his orders beside one)
-{ const close = () => { const m = world([]); m.g.def.dialogue = [{ id: 'c', lines: [{}, {}] }]; m.w.e = { conversation: 'c', index: 1 }; return m; }, was = close(), q = at(was), m = close(), g = m.g, r = { npcId: 'npc_r', loaded: true, mountObj: {}, role: { mount: 'horse' }, pos: V(q[0] > 0 ? -0.9 : 0.9, 0, -0.3), yaw: 0, obj: new THREE.Object3D() }, face = g.face;
-  for (const x of [was, m]) { x.g.npcs.set('r', r); x.g.face = (n) => (n === r ? V(r.pos.x, 2.35, r.pos.z) : face(n)); }
-  const f = shotFault(was.g, shotCamera(was.g), was.who, 'hero', true), p = at(m), now = shotFault(g, shotCamera(g), m.who, 'hero', true);
-  check('a rider beside him cut off at the neck: seen, another picture is taken', /cut off at the neck/.test(f || '') && now === null && !same(p, q), [f, q, p, now]); }
 for (const [name, mount] of [['the horses of his own car', { driving: true, chariot: { pos: pair.pos, yaw: across[2] } }], ['his own horse beside him', { riding: false, horse: { pos: V(across[0], 0, across[1]), yaw: across[2] } }]]) {
   const was = world([]); at(was); was.g.c.heroControls = { mount }; const m = world([]); m.g.c.heroControls = { mount }; const p = at(m), f = shotFault(was.g, shotCamera(was.g), was.who, 'hero');
   check(`${name} before the face: seen, another side is taken`, /beast of the hero/.test(f || '') && m.w.fault === null && !same(p, p0), [f, m.w.fault]); }

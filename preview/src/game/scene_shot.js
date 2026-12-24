@@ -68,7 +68,7 @@ function bigBefore(g, c, f, who, skip, lens) {
     const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos; if (Math.hypot(o.x - f.x, o.z - f.z) > FAR + 9) continue;
     const yaw = n.yaw || 0, herd = n.animalObj && n.animal && n.animal.m && n.animal.m.length ? n.animal.m.filter((m) => !m.left && m.at).map((m) => [m.at.x, m.at.z, m.o ? m.o.rotation.y : 0]) : car ? TEAM : ONE;
     for (const [lx, lz, turn] of herd) { const x = o.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), z = o.z - lx * Math.sin(yaw) + lz * Math.cos(yaw), y = yaw + turn;
-      for (const [k, up] of postsOf(b)) if (inWay({ x: x + Math.sin(y) * k * b[0], y: o.y + b[1] + up - 0.17, z: z + Math.cos(y) * k * b[0] }, c, f, b[2], lens)) return n; }
+      for (const [k, up] of car ? NECK : TRUNK) if (inWay({ x: x + Math.sin(y) * k * b[0], y: o.y + b[1] + up - 0.17, z: z + Math.cos(y) * k * b[0] }, c, f, b[2], lens && car)) return n; }       // (a rider's horse by its trunk only: with the neck the camera went above everybody, and the hats hid the faces)
   }
   // the hero's own team and his own horse, also those that wait beside him (Karna spoke from behind the horses of the car the
   // player had come on)
@@ -129,8 +129,6 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
     h.project(cam);
     // (a third one stands in the picture before him: backs in a row, and he small behind them)
     if (nearer) { if (n !== listener && h.z < 1 && Math.abs(h.x) < 0.7 && h.y > -0.8) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands before ${name}`; continue; }
-    // (a rider beside him: his trunk large in the picture, his head cut off by its upper edge)
-    if (n.mountObj && n !== listener && h.z < 1 && Math.abs(h.x) < 0.85 && h.y > 0.72 && h.y < 2.5) return `${n.npcId || n.id} on his horse is cut off at the neck beside ${name}`;
     if (Math.abs(h.x - p.x) < 0.1 && Math.abs(h.y - p.y) < 0.3) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} looks out behind ${name}`;
   }
   return null;
@@ -181,7 +179,7 @@ function place(g, way, speaker, listener, told) {
 }
 const lineOf = (g, w) => { const conv = w.e && g.def.dialogue.find((d) => d.id === w.e.conversation); return (conv && conv.lines[w.e.index]) || null; };
 // this line shows a thing, a place or a hand, not the face of the one who speaks
-export const showsThing = (g, w) => { const l = lineOf(g, w); return !!(l && (l.view || l.hand)); };
+export const showsThing = (g, w) => { const l = lineOf(g, w); return !!(l && (l.view || l.hand || (g.staged && w.e.key === 'd.ch01.test.9'))); };       // (Drona's "Shoot.": the bird in the tree is shown, game.js shot(); he stands behind the camera)
 // a hand and what is in it, from close by (the line's "hand": his left, acts fist and palm), slowly closer
 export function handShot(g, w) {
   const l = lineOf(g, w), n = l && l.hand && g.npcByMission(l.hand), b = n && n.rig && n.rig.bones && n.rig.bones['DEF-hand.L']; if (!b) return null;
@@ -210,12 +208,12 @@ let eye = null;
 const beastNear = (g, who) => { const L = g.world.animals && g.world.animals.live, f = L && L.size && g.face(who); return !!f && [...L.values()].some((a) => BEAST[a.id] && a.o.position.distanceTo(f) < FAR + 2); };
 // the best way to show a line: { way, fault }
 function choose(g, w, speaker, listener, beasts) {
-  let first = null, plain = null, kind, cut = false;
+  let first = null, plain = null, kind;
   for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
-    if (cut && way.rise) continue; const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind && !cut) break; kind = k;       // (a close picture with a head behind his comes before a wide one without; a rider cut off at the neck does not: from further off he is whole.  Never from above for that: there the hats hide the faces)
+    const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
     way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
     if (!first) first = { way, fault }; if (fault) continue;
-    const less = shotFault(g, eye, speaker, listener, true, beasts); if (!plain) { plain = { way, fault }; cut = /cut off/.test(less || ''); } else if (cut && less && !/cut off/.test(less)) { plain = { way, fault }; cut = false; } if (!less) { plain = { way, fault }; break; }
+    if (!plain) plain = { way, fault }; if (!shotFault(g, eye, speaker, listener, true, beasts)) { plain = { way, fault }; break; }
   }
   return plain || first;
 }
