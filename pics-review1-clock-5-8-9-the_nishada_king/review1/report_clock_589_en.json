@@ -1,0 +1,3530 @@
+{
+ "started": "2026-12-24T00:53:23.544Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch05_the_potters_guests is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "tell_steward: talking to npc_o_sumukha",
+    "stage": null,
+    "fails": [
+     {
+      "stage": "at_the_wall",
+      "failId": "seen_wall",
+      "reason": "The potter saw you at his wall.",
+      "at_s": 227
+     }
+    ]
+   }
+  },
+  {
+   "name": "clock: ch08_the_western_march is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "report_bhadra: talking to npc_o_bhadra",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch08_the_nishada_king is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "report_sahadeva: talking to npc_sahadeva",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch09_the_tribute_count is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "how_to_tell: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch05_the_potters_guests",
+   "status": "passed",
+   "why": "tell_steward: talking to npc_o_sumukha",
+   "wall_s": 18,
+   "game_s": 533,
+   "from_last_end_m": null,
+   "total": {
+    "still": 212,
+    "cutscene": 77,
+    "move": 161,
+    "still+talk": 34,
+    "move+talk": 60,
+    "answer": 0
+   },
+   "metres": 669,
+   "skippedKm": 0,
+   "spans": {
+    "orders": {
+     "metres": 0,
+     "by": {
+      "still": 80,
+      "cutscene": 41.7
+     }
+    },
+    "market_ears": {
+     "metres": 122,
+     "by": {
+      "still": 2.4,
+      "move": 33.8
+     }
+    },
+    "follow_bhima": {
+     "metres": 88,
+     "by": {
+      "still+talk": 7.3,
+      "move+talk": 51.8,
+      "move": 0.3,
+      "still": 0.1
+     }
+    },
+    "at_the_wall": {
+     "metres": 69,
+     "by": {
+      "still": 0.2,
+      "move": 19.3
+     }
+    },
+    "watch_alms": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "still": 95,
+      "cutscene": 34.5
+     }
+    },
+    "kanaka_asks": {
+     "metres": 0,
+     "by": {
+      "still+talk": 27.4,
+      "answer": 0.1
+     }
+    },
+    "lose_kanaka": {
+     "metres": 385,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 7.9,
+      "move": 106.9,
+      "still": 34.7
+     }
+    },
+    "report": {
+     "metres": 4,
+     "by": {
+      "move": 1.2
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 122,
+     "m": "ch05_the_potters_guests",
+     "s": "market_ears",
+     "secs": 36,
+     "metres": 122,
+     "pic": true
+    },
+    {
+     "t": 218,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "secs": 115,
+     "metres": 70,
+     "pic": true
+    },
+    {
+     "t": 403,
+     "m": "ch05_the_potters_guests",
+     "s": "lose_kanaka",
+     "secs": 143,
+     "metres": 361,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "metres": 7944
+    },
+    {
+     "t": 126,
+     "m": "ch05_the_potters_guests",
+     "s": "market_ears",
+     "metres": 466
+    },
+    {
+     "t": 218,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "metres": 452
+    },
+    {
+     "t": 227,
+     "m": "ch05_the_potters_guests",
+     "s": "at_the_wall",
+     "metres": 33
+    }
+   ],
+   "fails": [
+    {
+     "stage": "at_the_wall",
+     "failId": "seen_wall",
+     "reason": "The potter saw you at his wall.",
+     "at_s": 227
+    }
+   ],
+   "choices": [
+    "c_kanaka: mislead"
+   ],
+   "log": [
+    {
+     "t": 80.5,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "You came quickly. Good. Sit. We are two strangers at the river steps.",
+     "who": "npc_o_sumukha",
+     "secs": 5.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 86,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "Kanaka is here. He came with the Gandhara horses,",
+     "who": "npc_o_sumukha",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 90.2,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "and he asks every washerwoman the same question.",
+     "who": "npc_o_sumukha",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 94,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "Five brahmins and a widow mother.",
+     "who": "p_vasanti",
+     "secs": 3.3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 97.3,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "Five brahmins and a mother, lodging with a potter.",
+     "who": "npc_o_sumukha",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 101.5,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "My master wants to know where they are before Shakuni does.",
+     "who": "npc_o_sumukha",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 106.3,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "Do not speak to them. See them, and see who else is looking.",
+     "who": "npc_o_sumukha",
+     "secs": 5.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 111.7,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "A garland seller can go anywhere. Everyone wants flowers before a wedding.",
+     "who": "p_vasanti",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 116.8,
+     "m": "ch05_the_potters_guests",
+     "s": "orders",
+     "kind": "line",
+     "text": "Then sell flowers. And if Kanaka asks you, you know nothing but jasmine.",
+     "who": "npc_o_sumukha",
+     "secs": 5.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 122.2,
+     "m": "ch05_the_potters_guests",
+     "s": "market_ears",
+     "kind": "hint",
+     "text": "Stand near people who talk. Sell a garland, then ask. A full basket opens no mouths."
+    },
+    {
+     "t": 122.2,
+     "m": "ch05_the_potters_guests",
+     "s": "market_ears",
+     "kind": "objective",
+     "text": "Sell garlands in the market and ask for news (3)."
+    },
+    {
+     "t": 125.4,
+     "m": "ch05_the_potters_guests",
+     "s": "market_ears",
+     "kind": "toast",
+     "text": "Near: Market of Kampilya"
+    },
+    {
+     "t": 158.4,
+     "m": "ch05_the_potters_guests",
+     "s": "market_ears",
+     "kind": "line",
+     "text": "The Panchala princess is dark as a rain cloud,",
+     "who": "npc_a_garland_seller",
+     "secs": 4.199999999999999,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 158.4,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 158.4,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "objective",
+     "text": "Follow the big brahmin. He looks back: stand still!"
+    },
+    {
+     "t": 162.6,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "and she smells of the blue lotus. My aunt's cousin dressed her hair.",
+     "who": "npc_a_garland_seller",
+     "secs": 5.4,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 168.1,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "Never mind the princess. Have you seen the brahmins at the potter's?",
+     "who": "npc_a_townswoman",
+     "secs": 5.1,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 173.2,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "One of them eats like a whole village.",
+     "who": "npc_a_townswoman",
+     "secs": 3.9,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 177,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "A brahmin with an appetite? Where does the potter live, sister?",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 181.8,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "I have garlands for guests.",
+     "who": "p_vasanti",
+     "secs": 3,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 184.8,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "Ask the big one.",
+     "who": "npc_a_townswoman",
+     "secs": 2.7,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 187.5,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "He comes through the market at midday with his begging bowl,",
+     "who": "npc_a_townswoman",
+     "secs": 4.8,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 192.3,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "and the bowl is the size of a drum.",
+     "who": "npc_a_townswoman",
+     "secs": 4.199999999999999,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 196.5,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "A northern man asked the same this morning. He gave me a krishnala.",
+     "who": "npc_a_garland_seller",
+     "secs": 5.4,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 201.9,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "A generous man.",
+     "who": "p_vasanti",
+     "secs": 2.4,
+     "conv": "c_market",
+     "k": "scripted"
+    },
+    {
+     "t": 204.3,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "That walk. I saw it whenever the palace cooks hid the sweets.",
+     "who": "p_vasanti",
+     "secs": 5.1,
+     "conv": "c_spot",
+     "k": "scripted"
+    },
+    {
+     "t": 209.5,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "Keep back. Behind the pots, behind the carts.",
+     "who": "p_vasanti",
+     "secs": 3.9,
+     "conv": "c_spot",
+     "k": "scripted"
+    },
+    {
+     "t": 213.3,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "line",
+     "text": "He has the ears of a forest man now.",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_spot",
+     "k": "scripted"
+    },
+    {
+     "t": 217.8,
+     "m": "ch05_the_potters_guests",
+     "s": "follow_bhima",
+     "kind": "toast",
+     "text": "Near: The potter's house where the brothers lodge"
+    },
+    {
+     "t": 217.9,
+     "m": "ch05_the_potters_guests",
+     "s": "at_the_wall",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 217.9,
+     "m": "ch05_the_potters_guests",
+     "s": "at_the_wall",
+     "kind": "objective",
+     "text": "Get close to the potter's yard wall without being seen."
+    },
+    {
+     "t": 227,
+     "m": "ch05_the_potters_guests",
+     "s": "at_the_wall",
+     "kind": "fail",
+     "text": "The potter saw you at his wall."
+    },
+    {
+     "t": 227.1,
+     "m": "ch05_the_potters_guests",
+     "s": "at_the_wall",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 227.1,
+     "m": "ch05_the_potters_guests",
+     "s": "at_the_wall",
+     "kind": "objective",
+     "text": "Get close to the potter's yard wall without being seen."
+    },
+    {
+     "t": 237.4,
+     "m": "ch05_the_potters_guests",
+     "s": "at_the_wall",
+     "kind": "objective",
+     "text": "Optional: count the sleeping mats by the wall (3)"
+    },
+    {
+     "t": 237.4,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "objective",
+     "text": "Watch the yard."
+    },
+    {
+     "t": 332.5,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "Mother! See what the city gave today.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 336.1,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "Put it down, son. Half is for you, as always.",
+     "who": "npc_kunti",
+     "secs": 4.5,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 340.6,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "The rest for your brothers, and for me.",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 344.5,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "Half for Bhima. And still he will look at my share.",
+     "who": "npc_nakula",
+     "secs": 4.8,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 349.3,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "Eat. Tomorrow is the sixteenth day.",
+     "who": "npc_yudhishthira",
+     "secs": 3.3,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 352.6,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "We go to the field and sit among the brahmins, and we watch.",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 358,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "Only watch?",
+     "who": "npc_arjuna",
+     "secs": 2.1,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 360.1,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "Watch first.",
+     "who": "npc_yudhishthira",
+     "secs": 2.1,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 362.2,
+     "m": "ch05_the_potters_guests",
+     "s": "watch_alms",
+     "kind": "line",
+     "text": "All of them alive, and eating. My master will sleep tonight.",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_alms",
+     "k": "cutscene"
+    },
+    {
+     "t": 367,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 367,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "line",
+     "text": "Jasmine in the potters' lanes? A strange place to sell flowers, sister.",
+     "who": "npc_o_kanaka",
+     "secs": 5.1,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 367,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "objective",
+     "text": "Kanaka stops you in the potters' lane."
+    },
+    {
+     "t": 372.2,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "line",
+     "text": "Potters' wives wear flowers too, sir.",
+     "who": "p_vasanti",
+     "secs": 3.3,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 375.4,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "line",
+     "text": "Their hands are grey with clay all day.",
+     "who": "p_vasanti",
+     "secs": 3.9,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 379.3,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "line",
+     "text": "I have seen you before. At Varanavata? At the palace in Hastinapura? No matter.",
+     "who": "npc_o_kanaka",
+     "secs": 5.7,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 385.1,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "line",
+     "text": "I look for five brahmins and their mother. A nishka for the house.",
+     "who": "npc_o_kanaka",
+     "secs": 5.4,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 390.5,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "line",
+     "text": "Two, if you walk me to the door.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 394.4,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "choice",
+     "text": "The brahmins you want lodge at the dyers' end, past the east gate. Look for the red cloth. || Two nishka. The potter's house by the kiln, with the broken wheel at the gate."
+    },
+    {
+     "t": 394.5,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 394.5,
+     "m": "ch05_the_potters_guests",
+     "s": "kanaka_asks",
+     "kind": "line",
+     "text": "The dyers' end. I will remember your face, flower girl,",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_kanaka_misled",
+     "k": "scripted"
+    },
+    {
+     "t": 394.5,
+     "m": "ch05_the_potters_guests",
+     "s": "lose_kanaka",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 394.5,
+     "m": "ch05_the_potters_guests",
+     "s": "lose_kanaka",
+     "kind": "hint",
+     "text": "Hide among the garland sellers, or slip behind the dyers' wet cloth. Change your upper cloth to be harder to know."
+    },
+    {
+     "t": 394.5,
+     "m": "ch05_the_potters_guests",
+     "s": "lose_kanaka",
+     "kind": "toast",
+     "text": "He walks behind you. Run, lose him!"
+    },
+    {
+     "t": 394.5,
+     "m": "ch05_the_potters_guests",
+     "s": "lose_kanaka",
+     "kind": "objective",
+     "text": "Kanaka walks behind you. Run and lose him!"
+    },
+    {
+     "t": 398.9,
+     "m": "ch05_the_potters_guests",
+     "s": "lose_kanaka",
+     "kind": "line",
+     "text": "in case the cloth is not red.",
+     "who": "npc_o_kanaka",
+     "secs": 3.6,
+     "conv": "c_kanaka_misled",
+     "k": "scripted"
+    },
+    {
+     "t": 432,
+     "m": "ch05_the_potters_guests",
+     "s": "lose_kanaka",
+     "kind": "toast",
+     "text": "You lost him. Go on."
+    },
+    {
+     "t": 544.1,
+     "m": "ch05_the_potters_guests",
+     "s": "report",
+     "kind": "objective",
+     "text": "Tell the steward what you saw."
+    },
+    {
+     "t": 545.3,
+     "m": "ch05_the_potters_guests",
+     "s": "report",
+     "kind": "toast",
+     "text": "Talk: Sumukha"
+    },
+    {
+     "t": 545.3,
+     "m": "ch05_the_potters_guests",
+     "s": "report",
+     "kind": "line",
+     "text": "Well?",
+     "who": "npc_o_sumukha",
+     "secs": 2,
+     "conv": "c_report",
+     "k": "scripted"
+    },
+    {
+     "t": 545.3,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch05_the_potters_guests passed"
+    },
+    {
+     "t": 545.3,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 545.3,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: The city"
+    },
+    {
+     "t": 545.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 3"
+    },
+    {
+     "t": 545.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: Fodder at Kampilya"
+    }
+   ]
+  },
+  {
+   "id": "ch08_the_western_march",
+   "status": "passed",
+   "why": "report_bhadra: talking to npc_o_bhadra",
+   "wall_s": 16,
+   "game_s": 389,
+   "from_last_end_m": 14879,
+   "total": {
+    "still": 110,
+    "cutscene": 130,
+    "move": 131,
+    "fight": 6,
+    "move+talk": 6,
+    "still+talk": 18,
+    "answer": 0
+   },
+   "metres": 442,
+   "skippedKm": 0,
+   "spans": {
+    "the_plan": {
+     "metres": 0,
+     "by": {
+      "still": 34.3,
+      "cutscene": 19.2
+     }
+    },
+    "the_hill_fort": {
+     "metres": 205,
+     "by": {
+      "still": 0.3,
+      "move": 64.2,
+      "cutscene": 51
+     }
+    },
+    "the_gate_watch": {
+     "metres": 4,
+     "by": {
+      "move": 0.4,
+      "fight": 5.5
+     }
+    },
+    "the_gate_fight": {
+     "metres": 44,
+     "by": {
+      "move+talk": 5.6,
+      "still": 71.3,
+      "move": 6.8,
+      "still+talk": 6.4
+     }
+    },
+    "the_young_trigarta": {
+     "metres": 1,
+     "by": {
+      "still": 1.4,
+      "cutscene": 60.3,
+      "move": 0.4,
+      "still+talk": 11.9,
+      "answer": 0.1
+     }
+    },
+    "horses_home": {
+     "metres": 188,
+     "by": {
+      "still": 3.7,
+      "move": 59.9
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 653,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "secs": 64,
+     "metres": 202,
+     "pic": true
+    },
+    {
+     "t": 742,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_fight",
+     "secs": 73,
+     "metres": 0,
+     "pic": true
+    },
+    {
+     "t": 887,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "secs": 64,
+     "metres": 188,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 546,
+     "m": null,
+     "s": null,
+     "metres": 14879
+    },
+    {
+     "t": 669,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "metres": 2789
+    },
+    {
+     "t": 890,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "metres": 4900
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "approach: night_climb",
+    "c_youth: spare"
+   ],
+   "log": [
+    {
+     "t": 582,
+     "m": "ch08_the_western_march",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Prasthala sits high on its hill. There are three ways in.",
+     "who": "npc_nakula",
+     "secs": 4.8,
+     "conv": "c_ways",
+     "k": "cutscene"
+    },
+    {
+     "t": 586.9,
+     "m": "ch08_the_western_march",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Climb the goat path by night. Or storm the gate at dawn.",
+     "who": "npc_nakula",
+     "secs": 5.1,
+     "conv": "c_ways",
+     "k": "cutscene"
+    },
+    {
+     "t": 592,
+     "m": "ch08_the_western_march",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Or I talk to them. Bring them salt, and they will listen.",
+     "who": "npc_x_abhira_elder",
+     "secs": 5.1,
+     "conv": "c_ways",
+     "k": "cutscene"
+    },
+    {
+     "t": 597.1,
+     "m": "ch08_the_western_march",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "You choose, soldier. You are the one going up.",
+     "who": "npc_nakula",
+     "secs": 4.199999999999999,
+     "conv": "c_ways",
+     "k": "cutscene"
+    },
+    {
+     "t": 601.2,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 601.2,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "objective",
+     "text": "Climb to the side gate unseen."
+    },
+    {
+     "t": 602,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "The front gate faces the road and",
+     "who": "npc_nakula",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 605.6,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "every man in Prasthala is behind it.",
+     "who": "npc_nakula",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 609.2,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "My horsemen will make a great noise there.",
+     "who": "npc_nakula",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 613.1,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "This goat path comes up behind,",
+     "who": "npc_nakula",
+     "secs": 3.3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 616.4,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "to a small gate where they carry out their dung.",
+     "who": "npc_nakula",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 620.9,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "Three men watch it, sleepy ones.",
+     "who": "npc_nakula",
+     "secs": 3.3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 624.2,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "And when the bar is up?",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 627.5,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "Then hold it until we are through.",
+     "who": "npc_nakula",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 631.1,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "And hear me: we came for tribute.",
+     "who": "npc_nakula",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 634.7,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "Every man you kill tonight is a",
+     "who": "npc_nakula",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 638.3,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "man who will hate my brother's name.",
+     "who": "npc_nakula",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 641.9,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "I go with him, prince.",
+     "who": "npc_o_kshema",
+     "secs": 3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 644.9,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "Two are quieter than one, if one of them is me.",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 649.7,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "line",
+     "text": "That has never once been true.",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 669.2,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "toast",
+     "text": "Near: Rear gate of Prasthala"
+    },
+    {
+     "t": 670,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "toast",
+     "text": "Found: Prasthala"
+    },
+    {
+     "t": 698,
+     "m": "ch08_the_western_march",
+     "s": "the_hill_fort",
+     "kind": "toast",
+     "text": "News from Master of the arena"
+    },
+    {
+     "t": 716.7,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_watch",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 716.7,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_watch",
+     "kind": "objective",
+     "text": "Put down the gate watch quietly (3)."
+    },
+    {
+     "t": 718,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_watch",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 722.2,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_watch",
+     "kind": "objective",
+     "text": "Lift the bar of the side gate."
+    },
+    {
+     "t": 722.6,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_fight",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 722.6,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_fight",
+     "kind": "line",
+     "text": "They heard the bar! Here they come, down the lane!",
+     "who": "npc_o_kshema",
+     "secs": 4.5,
+     "conv": "c_gate",
+     "k": "scripted"
+    },
+    {
+     "t": 722.6,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_fight",
+     "kind": "objective",
+     "text": "Hold the open gate until Nakula's horsemen are through."
+    },
+    {
+     "t": 734,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_fight",
+     "kind": "line",
+     "text": "Hold it open! Riders, through, through!",
+     "who": "npc_nakula",
+     "secs": 3.3,
+     "conv": "c_gate",
+     "k": "scripted"
+    },
+    {
+     "t": 737.3,
+     "m": "ch08_the_western_march",
+     "s": "the_gate_fight",
+     "kind": "line",
+     "text": "Ah! My arm, the little wretch cut my arm!",
+     "who": "npc_o_kshema",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "scripted"
+    },
+    {
+     "t": 812.7,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "objective",
+     "text": "The hill lord comes down to the gate."
+    },
+    {
+     "t": 814,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "No one has come up the back",
+     "who": "npc_x_trigarta_lord",
+     "secs": 3.6,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 817.6,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "of Prasthala since my grandfather built it.",
+     "who": "npc_x_trigarta_lord",
+     "secs": 3.6,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 821.2,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "Who are you, that comes in through the dung gate?",
+     "who": "npc_x_trigarta_lord",
+     "secs": 4.5,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 825.7,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "Nakula, son of Pandu, for my brother Yudhishthira,",
+     "who": "npc_nakula",
+     "secs": 3.9,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 829.6,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "who will make the royal consecration.",
+     "who": "npc_nakula",
+     "secs": 3.3,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 832.9,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "He asks the Trigartas for tribute, not for blood.",
+     "who": "npc_nakula",
+     "secs": 4.199999999999999,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 837.1,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "Few dead, and the gate whole.",
+     "who": "npc_x_trigarta_lord",
+     "secs": 3.3,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 840.4,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "You fight like a horse trader: you want the beast unharmed. Very well.",
+     "who": "npc_x_trigarta_lord",
+     "secs": 5.4,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 845.8,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "Take hill ponies, the best we have.",
+     "who": "npc_x_trigarta_lord",
+     "secs": 3.6,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 849.4,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "Father, you give them our horses?",
+     "who": "npc_x_trigarta_youth",
+     "secs": 3.3,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 852.7,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "The hill swore an oath, the hill does not bow!",
+     "who": "npc_x_trigarta_youth",
+     "secs": 4.5,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 857.2,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "The hill bows when the gate is open, boy.",
+     "who": "npc_x_trigarta_lord",
+     "secs": 4.199999999999999,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 861.4,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "Oaths are for men who are still standing.",
+     "who": "npc_x_trigarta_lord",
+     "secs": 3.9,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 865.3,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "The boy cut one of our men at the gate.",
+     "who": "npc_nakula",
+     "secs": 4.5,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 869.8,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "Captain Bhadra's soldier will say what is done with him.",
+     "who": "npc_nakula",
+     "secs": 4.5,
+     "conv": "c_surrender",
+     "k": "cutscene"
+    },
+    {
+     "t": 874.3,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "objective",
+     "text": "The boy who cut Kshema at the gate."
+    },
+    {
+     "t": 874.8,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "Do what you like, Kuru. I would cut him again.",
+     "who": "npc_x_trigarta_youth",
+     "secs": 4.5,
+     "conv": "c_youth",
+     "k": "choice"
+    },
+    {
+     "t": 874.8,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "toast",
+     "text": "Talk: Trigarta youth"
+    },
+    {
+     "t": 879.2,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "It is a scratch.",
+     "who": "npc_o_kshema",
+     "secs": 2.7,
+     "conv": "c_youth",
+     "k": "choice"
+    },
+    {
+     "t": 881.9,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "line",
+     "text": "He fights better than he talks, which is not saying much.",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_youth",
+     "k": "choice"
+    },
+    {
+     "t": 886.7,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "choice",
+     "text": "He fought for his own gate. Give him back his knife and send him to his father. || Bind him. Prince Nakula will judge him by the law of the march. || (Knock him down in front of his father's men, so the hill remembers who opened the gate.)"
+    },
+    {
+     "t": 886.8,
+     "m": "ch08_the_western_march",
+     "s": "the_young_trigarta",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 886.8,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 886.8,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "kind": "hint",
+     "text": "Ride behind the herd, never in front of it. Ponies that bolt come back to the lead mare; keep her calm."
+    },
+    {
+     "t": 886.8,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "kind": "objective",
+     "text": "Drive the hill ponies to the column (8)."
+    },
+    {
+     "t": 890,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "kind": "toast",
+     "text": "Near: Field village"
+    },
+    {
+     "t": 943.6,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "kind": "objective",
+     "text": "Report to Bhadra."
+    },
+    {
+     "t": 950.4,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "kind": "toast",
+     "text": "Talk: Bhadra"
+    },
+    {
+     "t": 950.4,
+     "m": "ch08_the_western_march",
+     "s": "horses_home",
+     "kind": "line",
+     "text": "Ghee from the river, ponies from the hills. And the prince?",
+     "who": "npc_o_bhadra",
+     "secs": 4.8,
+     "conv": "c_report",
+     "k": "scripted"
+    },
+    {
+     "t": 950.4,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch08_the_western_march passed"
+    },
+    {
+     "t": 950.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 950.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Trigarta"
+    },
+    {
+     "t": 950.8,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Nishada King"
+    }
+   ]
+  },
+  {
+   "id": "ch08_the_nishada_king",
+   "status": "passed",
+   "why": "report_sahadeva: talking to npc_sahadeva",
+   "wall_s": 18,
+   "game_s": 1225,
+   "from_last_end_m": 12918,
+   "total": {
+    "move": 881,
+    "still": 67,
+    "cutscene": 145,
+    "fight": 22,
+    "move+talk": 1,
+    "still+talk": 50,
+    "minigame": 57,
+    "answer": 0
+   },
+   "metres": 2672,
+   "skippedKm": 0,
+   "spans": {
+    "meet_sahadeva": {
+     "metres": 1,
+     "by": {
+      "move": 0.2,
+      "still": 59.4,
+      "cutscene": 60.3
+     }
+    },
+    "the_crossing": {
+     "metres": 143,
+     "by": {
+      "move": 39.7,
+      "still": 0.2
+     }
+    },
+    "dusk_raid": {
+     "metres": 296,
+     "by": {
+      "fight": 7,
+      "move+talk": 1.4,
+      "move": 75.9,
+      "still": 5.8
+     }
+    },
+    "the_ruts": {
+     "metres": 0,
+     "by": {
+      "still+talk": 13.5,
+      "minigame": 3.1,
+      "still": 0.1
+     }
+    },
+    "the_hunters": {
+     "metres": 1,
+     "by": {
+      "still": 1.1,
+      "cutscene": 57.6,
+      "move": 0.3,
+      "still+talk": 9.2,
+      "answer": 0.1
+     }
+    },
+    "loud_way": {
+     "metres": 1862,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 0.3,
+      "fight": 14.5,
+      "move": 703.5
+     }
+    },
+    "robber_chief": {
+     "metres": 91,
+     "by": {
+      "move": 29.3,
+      "still": 1.2,
+      "still+talk": 26.6,
+      "answer": 0.1
+     }
+    },
+    "the_contest": {
+     "metres": 0,
+     "by": {
+      "cutscene": 27.3,
+      "minigame": 8.6
+     }
+    },
+    "return_cart": {
+     "metres": 278,
+     "by": {
+      "minigame": 45.2,
+      "move": 32.2
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 1072,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "secs": 40,
+     "metres": 143,
+     "pic": true
+    },
+    {
+     "t": 1120,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "secs": 82,
+     "metres": 272,
+     "pic": true
+    },
+    {
+     "t": 1301,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "secs": 734,
+     "metres": 1934,
+     "pic": true
+    },
+    {
+     "t": 2143,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "secs": 32,
+     "metres": 116,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 951,
+     "m": null,
+     "s": null,
+     "metres": 12918
+    },
+    {
+     "t": 1075,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "metres": 118
+    },
+    {
+     "t": 2140,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "metres": 1643
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_plan: loud",
+    "c_chief: forest_law"
+   ],
+   "log": [
+    {
+     "t": 951.2,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 8 | The Nishada King | Sahadeva comes back up the south road with the tribute of the south. | Go to S · Charmanvati ford"
+    },
+    {
+     "t": 951.2,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 3"
+    },
+    {
+     "t": 951.6,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 951.6,
+     "m": "ch08_the_nishada_king",
+     "s": null,
+     "kind": "card",
+     "text": "The Nishada King | Sahadeva comes back up the south road with the tribute of the south. Meet his column at the Charmanvati ford, take the carts across past the crocodile sandbank, and fight off the ravine robbers at dusk. When they drive off the cart of pearls, track it into the gullies, and find that someone else is hunting the robbers too: Ekalavya, the Nishada archer who once gave away his thumb."
+    },
+    {
+     "t": 951.6,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "objective",
+     "text": "Sahadeva's column comes up the south road."
+    },
+    {
+     "t": 1011.2,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "Captain Bhadra. You are a welcome sight;",
+     "who": "npc_sahadeva",
+     "secs": 3.6,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1014.8,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "my oxen have walked from the edge of the southern sea.",
+     "who": "npc_sahadeva",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1019.6,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "Was it hard, prince, the south?",
+     "who": "npc_o_bhadra",
+     "secs": 3.3,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1022.9,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "The two princes of Avanti fought me hard. Others gave gladly.",
+     "who": "npc_sahadeva",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1027.7,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "And at Mahishmati the fire itself stood up for its king.",
+     "who": "npc_sahadeva",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1032.5,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "I did not fight the fire.",
+     "who": "npc_sahadeva",
+     "secs": 3.3,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1035.8,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "I sat down before it and prayed, and it let us pass.",
+     "who": "npc_sahadeva",
+     "secs": 5.1,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1040.9,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "(whispering) He says it as if he were talking about rain.",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1045.7,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "Sandalwood, cloth, and one covered cart: pearls from the Pandya country.",
+     "who": "npc_sahadeva",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1050.5,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "That cart does not leave your sight",
+     "who": "npc_sahadeva",
+     "secs": 3.6,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1054.1,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "until it stands in my brother's storehouse.",
+     "who": "npc_sahadeva",
+     "secs": 3.6,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1057.7,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "Then cross before dark, prince. The far bank is all gullies,",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1062.5,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "and in the gullies there are men who also like pearls.",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1067.3,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "You heard her. Lead ox, stakes, no stopping. Move.",
+     "who": "npc_o_bhadra",
+     "secs": 4.199999999999999,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 1071.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1071.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "kind": "hint",
+     "text": "Walk at the lead ox's head and keep it between the stakes. Downstream is the sandbank where the gharials lie; they will not trouble a cart that keeps moving."
+    },
+    {
+     "t": 1071.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "kind": "objective",
+     "text": "Lead the carts across the ford."
+    },
+    {
+     "t": 1074.7,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "kind": "toast",
+     "text": "Near: Cart track in the ravines"
+    },
+    {
+     "t": 1111.4,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1111.4,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "line",
+     "text": "In the gully! Torches, many, coming down!",
+     "who": "npc_o_nila",
+     "secs": 3.6,
+     "conv": "c_raid",
+     "k": "scripted"
+    },
+    {
+     "t": 1111.4,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "objective",
+     "text": "Robbers out of the gullies! Defend the carts."
+    },
+    {
+     "t": 1115,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "line",
+     "text": "Ring the carts! Shields out! Nobody chases them into the dark!",
+     "who": "npc_o_bhadra",
+     "secs": 4.8,
+     "conv": "c_raid",
+     "k": "scripted"
+    },
+    {
+     "t": 1115.2,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 1201.5,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "line",
+     "text": "The covered cart! They cut the drivers off and took it",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_gone",
+     "k": "scripted"
+    },
+    {
+     "t": 1201.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1201.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "hint",
+     "text": "A loaded cart cuts deep ruts and its oxen drop dung. Where the ruts go shallow, the robbers have unloaded something."
+    },
+    {
+     "t": 1201.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "objective",
+     "text": "Follow the ruts of the stolen cart into the ravines with Nila."
+    },
+    {
+     "t": 1206.4,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "line",
+     "text": "up the gully while we held the rest!",
+     "who": "npc_o_kshema",
+     "secs": 3.9,
+     "conv": "c_gone",
+     "k": "scripted"
+    },
+    {
+     "t": 1210.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "line",
+     "text": "A cart cannot fly. Bring a torch. We follow the ruts.",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_gone",
+     "k": "scripted"
+    },
+    {
+     "t": 1218.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "objective",
+     "text": "Arrows from the dark."
+    },
+    {
+     "t": 1219.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Who is shooting? I cannot see them! I cannot see —",
+     "who": "npc_a_bandit",
+     "secs": 4.8,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1224.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Lower your spear, soldier. My arrows found their rear guard, not you.",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1229.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Look at his hand. He holds the arrow between two fingers.",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1234,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "There is no thumb.",
+     "who": "npc_o_nila",
+     "secs": 2.7,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1236.7,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "I am Ekalavya, son of Hiranyadhanus, king of these Nishadas.",
+     "who": "npc_ekalavya",
+     "secs": 4.5,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1241.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "The robbers of this gully take our honey",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1245,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "gatherers and sell them on the south road.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1248.9,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Tonight we came to end it.",
+     "who": "npc_ekalavya",
+     "secs": 3.3,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1252.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "And we came for a cart of pearls that belongs to King Yudhishthira.",
+     "who": "p_sainik",
+     "secs": 5.4,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1257.6,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Then we hunt the same animal.",
+     "who": "npc_ekalavya",
+     "secs": 3.3,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1260.9,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "It is in their fort at the end of the gully,",
+     "who": "npc_ekalavya",
+     "secs": 4.8,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1265.7,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "with three of your drivers tied beside it.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1269.6,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "(quietly) Shooting like that, without a thumb.",
+     "who": "npc_o_kshema",
+     "secs": 3.6,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1273.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "What would he have been with one?",
+     "who": "npc_o_kshema",
+     "secs": 3.6,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 1276.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "objective",
+     "text": "Go to Ekalavya at his fire and plan the way in."
+    },
+    {
+     "t": 1277.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "My archers can hold the rim. How do you go in, soldier:",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 1277.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "toast",
+     "text": "Talk: Ekalavya"
+    },
+    {
+     "t": 1282.3,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "through the front, or the way a leopard goes?",
+     "who": "npc_ekalavya",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 1286.4,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "choice",
+     "text": "Straight up the gully, fast, while your arrows keep their heads down. || Quietly, from behind. The drivers first; then the chief."
+    },
+    {
+     "t": 1286.5,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1286.5,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "line",
+     "text": "Go! We shoot over your head; do not stop running.",
+     "who": "npc_ekalavya",
+     "secs": 4.5,
+     "conv": "c_loud",
+     "k": "scripted"
+    },
+    {
+     "t": 1286.5,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "objective",
+     "text": "Storm the gully with the archers (8)."
+    },
+    {
+     "t": 1291,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "line",
+     "text": "Over our heads, he says. I hope his fingers know that!",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_loud",
+     "k": "scripted"
+    },
+    {
+     "t": 1293.5,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 1301.1,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "objective",
+     "text": "Get to the captured drivers before the robbers turn on them."
+    },
+    {
+     "t": 1851.2,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "toast",
+     "text": "Put away"
+    },
+    {
+     "t": 2004.9,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "objective",
+     "text": "The robber chief kneels in the dust. Whose justice will he get?"
+    },
+    {
+     "t": 2035.4,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "Not to the forest people, soldier, I beg you.",
+     "who": "npc_x_robber_chief",
+     "secs": 4.199999999999999,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 2035.4,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "toast",
+     "text": "Talk: Robber chief"
+    },
+    {
+     "t": 2039.5,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "Take me to your prince. A king's justice is quick at least.",
+     "who": "npc_x_robber_chief",
+     "secs": 5.1,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 2044.6,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "Two of our honey gatherers did not come home this spring.",
+     "who": "npc_ekalavya",
+     "secs": 4.8,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 2049.4,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "By our law he works for their",
+     "who": "npc_ekalavya",
+     "secs": 3.6,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 2053,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "families until the rains come back twice. Your prince's law will decide otherwise.",
+     "who": "npc_ekalavya",
+     "secs": 5.4,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 2058.4,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "You found the cart, soldier. You choose.",
+     "who": "npc_ekalavya",
+     "secs": 3.6,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 2062,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "choice",
+     "text": "He wronged the Nishadas first. He goes with Ekalavya, and works off his debt to the families. || He robbed the king's column. Prince Sahadeva will judge him, and the Nishadas may speak at the judging. || (Kill him where he kneels. Nobody needs to argue about a dead man.)"
+    },
+    {
+     "t": 2062.1,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 2062.1,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 2062.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2062.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "The Kuru soldier carries a bow. Let him shoot with our king,",
+     "who": "npc_a_nishada",
+     "secs": 5.1,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 2062.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "objective",
+     "text": "Shoot at the gourds in the firelight with Ekalavya (5 arrows)."
+    },
+    {
+     "t": 2067.3,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "and we will see what the cities teach.",
+     "who": "npc_a_nishada",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 2071.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "Five gourds each, in firelight. Do not be ashamed if you miss.",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 2076.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "The fire moves the shadows.",
+     "who": "npc_ekalavya",
+     "secs": 3,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 2079.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "And if I hit?",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 2081.9,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "Then my people will say the Kurus have",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 2085.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "one archer who is not a prince.",
+     "who": "npc_ekalavya",
+     "secs": 3.6,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 2089.4,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "hint",
+     "text": "Hold “Draw”"
+    },
+    {
+     "t": 2098,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "May I ask about the hand, king?",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2098,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2098,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "objective",
+     "text": "Report to Sahadeva."
+    },
+    {
+     "t": 2101.6,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "You may. I gave the thumb to my teacher as his fee.",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2106.7,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "Then I had to learn the bow a second time,",
+     "who": "npc_ekalavya",
+     "secs": 4.5,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2111.2,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "with what was left. It took eleven years.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2115.1,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "It was not just.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2117.8,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "No. But it was given, and a gift taken back is no gift.",
+     "who": "npc_ekalavya",
+     "secs": 5.4,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2123.2,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "I do not carry it as a wound.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2127.1,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "I carry it as the day I became my own teacher twice.",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2132.2,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "Your king will hold his great consecration.",
+     "who": "npc_ekalavya",
+     "secs": 3.6,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2135.8,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "Tell his brother that the Nishadas will come to",
+     "who": "npc_ekalavya",
+     "secs": 4.199999999999999,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2140,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "it with their own gift, standing, not driven.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 2140,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "toast",
+     "text": "Near: Charmanvati ford"
+    },
+    {
+     "t": 2175.4,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "toast",
+     "text": "Talk: Sahadeva"
+    },
+    {
+     "t": 2175.4,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "The pearls, and my drivers alive. You have done well by my brother.",
+     "who": "npc_sahadeva",
+     "secs": 5.4,
+     "conv": "c_report",
+     "k": "scripted"
+    },
+    {
+     "t": 2175.4,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch08_the_nishada_king passed"
+    },
+    {
+     "t": 2175.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 2175.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: Forest folk"
+    },
+    {
+     "t": 2175.5,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    },
+    {
+     "t": 2175.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: All Roads Home"
+    },
+    {
+     "t": 2176.1,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "News from Bhishak the healer"
+    }
+   ]
+  },
+  {
+   "id": "ch09_the_tribute_count",
+   "status": "passed",
+   "why": "how_to_tell: waiting for the choice",
+   "wall_s": 13,
+   "game_s": 994,
+   "from_last_end_m": 7864,
+   "total": {
+    "still+talk": 75,
+    "still": 62,
+    "cutscene": 54,
+    "move": 783,
+    "move+talk": 23,
+    "minigame": 2,
+    "answer": 0
+   },
+   "metres": 2170,
+   "skippedKm": 0,
+   "spans": {
+    "orders": {
+     "metres": 0,
+     "by": {
+      "still+talk": 23.5,
+      "still": 62.2,
+      "cutscene": 53.7
+     }
+    },
+    "the_landing": {
+     "metres": 1533,
+     "by": {
+      "move": 629.3
+     }
+    },
+    "the_horses": {
+     "metres": 482,
+     "by": {
+      "move+talk": 21.3,
+      "move": 112.7
+     }
+    },
+    "the_count": {
+     "metres": 147,
+     "by": {
+      "minigame": 2.2,
+      "still": 0.1,
+      "move": 40.9,
+      "still+talk": 17.3,
+      "answer": 0.1
+     }
+    },
+    "pearl_runner": {
+     "metres": 0,
+     "by": {
+      "still+talk": 3
+     }
+    },
+    "pearl_run": {
+     "metres": 4,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 0.6
+     }
+    },
+    "report": {
+     "metres": 4,
+     "by": {
+      "move+talk": 0.6,
+      "move": 0.1,
+      "still+talk": 31.4,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 2203,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "secs": 62,
+     "metres": 0,
+     "pic": true
+    },
+    {
+     "t": 2318,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "secs": 629,
+     "metres": 1533,
+     "pic": true
+    },
+    {
+     "t": 2948,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "secs": 27,
+     "metres": 97,
+     "pic": true
+    },
+    {
+     "t": 3017,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "secs": 65,
+     "metres": 233,
+     "pic": true
+    },
+    {
+     "t": 3084,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "secs": 41,
+     "metres": 147,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 2177,
+     "m": null,
+     "s": null,
+     "metres": 7864
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_kanaka: refuse",
+    "c_report: truth"
+   ],
+   "log": [
+    {
+     "t": 2185.1,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Their king says they will come to the consecration with their own gift.",
+     "who": "p_sainik",
+     "secs": 5.4,
+     "conv": "c_report",
+     "k": "scripted"
+    },
+    {
+     "t": 2190.5,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Then they will be guests, and a guest is honoured.",
+     "who": "npc_sahadeva",
+     "secs": 4.5,
+     "conv": "c_report",
+     "k": "scripted"
+    },
+    {
+     "t": 2195,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "I will tell the king so myself. Now: home.",
+     "who": "npc_sahadeva",
+     "secs": 4.199999999999999,
+     "conv": "c_report",
+     "k": "scripted"
+    },
+    {
+     "t": 2199.2,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "All four roads end at Indraprastha.",
+     "who": "npc_sahadeva",
+     "secs": 3.3,
+     "conv": "c_report",
+     "k": "scripted"
+    },
+    {
+     "t": 2204.7,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "toast",
+     "text": "News from Paktha the trader"
+    },
+    {
+     "t": 2264.7,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Do you know what my cousin has given me to do, suta?",
+     "who": "npc_duryodhana",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2269.9,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "I am to stand at his door and",
+     "who": "npc_duryodhana",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2273.7,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "take his tribute with my own hands.",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2277.3,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "It is an honour, friend.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2280.3,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "He gave it to the one he trusts with wealth.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2284.8,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "An honour. I will hold out my hands all",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2289,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "day while kings fill them for him.",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2292.6,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Bhanu. The boats are at the landing and the carts are slow.",
+     "who": "npc_duryodhana",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2297.7,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Bring everything up before the sun is high. Then count it. All of it.",
+     "who": "npc_duryodhana",
+     "secs": 5.7,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2303.4,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Every bowl, prince?",
+     "who": "p_bhanu",
+     "secs": 2.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2305.8,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Every bowl. I want to know what a rajasuya is worth.",
+     "who": "npc_duryodhana",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2310.6,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "The prince's uncle would like to know too.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2314.5,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "We will count side by side, little suta.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2318.4,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2318.4,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "hint",
+     "text": "A loaded cart turns slowly and the jars crack on hard bumps. Take the long bend by the moat, not the steps."
+    },
+    {
+     "t": 2318.4,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "objective",
+     "text": "Bring the Kamboja wool and skins from the landing to the store."
+    },
+    {
+     "t": 2632,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "1 / 1"
+    },
+    {
+     "t": 2632,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "1 / 1"
+    },
+    {
+     "t": 2947.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2947.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "The drums! They have never heard drums like that.",
+     "who": "npc_x_kamboja_groom",
+     "secs": 4.199999999999999,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 2947.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "objective",
+     "text": "Take the light chariot."
+    },
+    {
+     "t": 2947.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "timer",
+     "text": "horses 240 s"
+    },
+    {
+     "t": 2984.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "They are going for the burned forest!",
+     "who": "npc_x_kamboja_groom",
+     "secs": 3.6,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 2990.1,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "Get the rope ready and keep out of the way of my wheels.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 2995.5,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "If one of them breaks a leg my king",
+     "who": "npc_x_kamboja_groom",
+     "secs": 4.199999999999999,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 3010.6,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "will have my hide for a saddle cloth.",
+     "who": "npc_x_kamboja_groom",
+     "secs": 3.9,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 3041.3,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "objective",
+     "text": "Turn the horses back to the paddock (6)."
+    },
+    {
+     "t": 3081.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 3081.3,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 3081.4,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 3081.5,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 3081.5,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 3081.6,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 3081.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 3081.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "objective",
+     "text": "Help the clerks tally the heaps: gold, cloth, horses, elephants."
+    },
+    {
+     "t": 3083.9,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "objective",
+     "text": "Kanaka wants a word in private."
+    },
+    {
+     "t": 3124.9,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "line",
+     "text": "You count fast, suta. Faster than the clerks.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3124.9,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "toast",
+     "text": "Talk: Kanaka"
+    },
+    {
+     "t": 3128.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "line",
+     "text": "Tell me the whole sum before you tell the prince.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3133.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "line",
+     "text": "The prince's uncle likes to be ready for the prince's moods.",
+     "who": "npc_o_kanaka",
+     "secs": 4.8,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3138,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "line",
+     "text": "There is a gold ring in it for you.",
+     "who": "npc_o_kanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3142.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "choice",
+     "text": "The prince asked me, not his uncle. He hears it first. || Show me the ring."
+    },
+    {
+     "t": 3142.3,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 3142.3,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_runner",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 3142.3,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_runner",
+     "kind": "line",
+     "text": "Your clerk has quick hands, suta. And quick feet.",
+     "who": "npc_o_kanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_pearls",
+     "k": "scripted"
+    },
+    {
+     "t": 3142.3,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_runner",
+     "kind": "objective",
+     "text": "He runs! After him!"
+    },
+    {
+     "t": 3145.3,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_run",
+     "kind": "objective",
+     "text": "Run him down with the chariot!"
+    },
+    {
+     "t": 3145.3,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_run",
+     "kind": "timer",
+     "text": "pearls 75 s"
+    },
+    {
+     "t": 3146,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "objective",
+     "text": "Report the count to Duryodhana."
+    },
+    {
+     "t": 3146.6,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "toast",
+     "text": "Talk: Duryodhana"
+    },
+    {
+     "t": 3146.6,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Well? What is my cousin worth tonight?",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 3146.6,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "objective",
+     "text": "Choose how to tell it."
+    },
+    {
+     "t": 3150.2,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Gold carried by the hill tribes in bags, prince.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 3154.4,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Horses of Kamboja, elephants from the east,",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 3158,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "pearls from the south, cloth, hides, honey.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 3161.6,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "More than the clerks have ever counted.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 3165.2,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Let it go, friend. Wealth comes to the one who holds the sacrifice.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 3170.6,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "It will come to you.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 3173.6,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Tell me plainly, suta. Is it more than Hastinapura has?",
+     "who": "npc_duryodhana",
+     "secs": 4.5,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 3178.1,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "choice",
+     "text": "Yes, prince. More than Hastinapura has. || More than Hastinapura, prince, and they laughed while they counted it."
+    },
+    {
+     "t": 3178.2,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "feed",
+     "text": "+6 Dharma"
+    },
+    {
+     "t": 3178.2,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "More. And I held out my hands for every piece of it.",
+     "who": "npc_duryodhana",
+     "secs": 5.1,
+     "conv": "c_report_truth",
+     "k": "scripted"
+    },
+    {
+     "t": 3178.2,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch09_the_tribute_count passed"
+    },
+    {
+     "t": 3178.2,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 3178.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 4"
+    },
+    {
+     "t": 3178.7,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: Whispers in the Camps"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 86
+}
