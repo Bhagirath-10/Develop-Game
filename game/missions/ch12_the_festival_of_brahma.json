@@ -527,6 +527,10 @@
           "npc": "npc_x_kuru_horse_trader",
           "model": "gandhara_townsman",
           "location": "loc_virata_arena"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_loud"
         }
       ],
       "objectives": [
