@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-10-the_second_summons-",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "10",
+    "REVIEW_ONLY": "the_second_summons",
+    "REVIEW_TRACE": "the_chase,lead_back,the_wheel",
+    "REVIEW_SHOTS": "the_chase:15,the_chase:35,the_chase:50,the_chase:60,the_chase:70,the_chase:80,the_message:12,the_message:32,angry_road:5,lead_back:5,lead_back:30,the_wheel:5"
+   }
+  }
+ ]
+}
