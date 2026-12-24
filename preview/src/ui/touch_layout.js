@@ -130,8 +130,8 @@ export function geometry(o) {
   // the radar grows with the HUD size, but on a touch screen its column (the radar, the bars, the watch: R + 60 px) ends
   // over the cluster's top slot, so a big HUD on a short phone does not push the buttons onto each other
   const room = H - sa.b - CLUSTER_TOP * u - GAP - 60 - (M + sa.t);
-  const R = Math.round(touch ? Math.min(Math.min(132, Math.max(92, H * 0.26)) * hud, Math.max(72, room)) : 180 * hud);
-  const feedW = touch ? Math.round(Math.min(240, Math.max(150, W * 0.2))) : Math.round(340 * hud);
+  const R = Math.round(touch ? Math.min(Math.min(132, Math.max(92, H * 0.26)) * hud, Math.max(72, room)) : Math.min(180 * hud, H * 0.4));          // (on a low window, a phone with a controller, it was half the height)
+  const feedW = touch ? Math.round(Math.min(240, Math.max(150, W * 0.2))) : Math.round(Math.min(340 * hud, Math.max(150, (W - 240 * hud) / 2 - M - 8 - Math.max(sa.l, sa.r))));          // (the column between the sides keeps 240 px: a phone with a controller has no touch buttons and got this side's 340 px, the goal stood in 84 px, a word a line)
   // the top column (objective, hints, the new-mission card) between the sides: on a touch screen also clear of the
   // context button's column (on a 640 px phone the card under the objective came down onto it)
   const side = Math.max(Math.max(R, feedW) + M + 8, touch ? Math.round((SLOT.X[0] + SLOT.X[2] / 2) * u) + GAP : 0) + Math.max(sa.l, sa.r);
