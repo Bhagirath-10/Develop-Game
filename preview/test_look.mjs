@@ -3,7 +3,7 @@
 //   node test_look.mjs                                  (this page only: out/look/<tier>_<shot>.png)
 //   LOOK_BEFORE=<site folder> node test_look.mjs        (also that copy: out/look/<tier>_<shot>_ab.png, before | after)
 //   LOOK_TAG=before LOOK_SITE=<site folder> node test_look.mjs   (that copy's pictures named _before, for a later run to pair with)
-// Env: LOOK_TIERS=high,phone0 (which tiers; phone0 / phone1: the phone tier at that step, phone: the step the GPU gets), LOOK_SHOTS=start,field,huts (which shots), LOOK_TIME=afternoon|morning|noon|evening
+// Env: LOOK_TIERS=high,phone0 (which tiers; phone0 / phone1: the phone tier at that step, phone: the step the GPU gets), LOOK_SHOTS=start,field,huts (which shots), LOOK_TIME=afternoon|morning|noon|evening|night
 // (each shot's time of day is its own unless this is set).  The HUD is hidden in the pictures (only the world counts).
 // Fails (exit 1) on a page error.
 import fs from 'node:fs';
@@ -60,7 +60,7 @@ for (const [tag, dir] of sites) {
     for (const name of NAMES) {
       const s = SHOTS[name];
       await page.evaluate(({ s, time }) => {
-        const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening'].indexOf(time);
+        const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening', 'night'].indexOf(time);
         if (i >= 0) P.setTime(i);
         P.placeKm(s.x, s.y, null, s.deg); P.setView('follow');
       }, { s, time: process.env.LOOK_TIME || s.time });
