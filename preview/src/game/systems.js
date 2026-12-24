@@ -1233,7 +1233,8 @@ export class MissionWorld {
   // ch13): each has his own place in the row, 1.2 m apart across his way; one alone aims at the hero himself
   followSpot(n, hero) {
     if (!(this.g.solid && this.g.solid.on) || n.rig === undefined) return hero;
-    let F = this._row; if (!F || F.tick !== this.headway.tick) { F = this._row = { tick: this.headway.tick, list: [] }; for (const x of this.g.npcs.values()) if (x.rig !== undefined && !x.gone && !x.down && !x.dead && (x.escort || x.task === 'follow_player')) F.list.push(x); }
+    const now = this.headway && this.headway.tick; let F = this._row;      // (the game's first step moves the people before update() makes the headway guard)
+    if (!F || F.tick !== now) { F = this._row = { tick: now, list: [] }; for (const x of this.g.npcs.values()) if (x.rig !== undefined && !x.gone && !x.down && !x.dead && (x.escort || x.task === 'follow_player')) F.list.push(x); }
     const i = F.list.indexOf(n); if (i < 0 || F.list.length < 2) return hero;
     const off = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 1.2 + (F.list.length % 2 ? 0 : 0.6), yaw = this.g.state.yaw;
     return hero.clone().add(V(Math.cos(yaw) * off, 0, -Math.sin(yaw) * off));
