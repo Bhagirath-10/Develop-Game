@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "combat-balance-3-ch13_sanjayas_embas",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_FIGHTS": "ch13_sanjayas_embassy_p/the_crowd,ch13_sanjayas_embassy_p/dawn_road,ch14_the_eighth_day_k/charge"
+   }
+  }
+ ]
+}
