@@ -1,0 +1,91 @@
+{
+ "started": "2026-12-24T00:50:09.210Z",
+ "checks": [
+  {
+   "name": "on a horse the cloth lies over both thighs and hangs at the sides, without tears (p_sainik, p_vasanti; near, far off, aiming a bow)",
+   "ok": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/rider_p_sainik_after_back.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_after_left.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_far_back.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_far_croup.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_far_left.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_far_rump.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_near_back.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_near_croup.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_near_left.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_sainik_near_rump.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_after_back.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_after_left.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_far_back.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_far_croup.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_far_left.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_far_rump.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_near_back.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_near_croup.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_near_left.jpg",
+   "note": "on a horse"
+  },
+  {
+   "file": "out/cast/rider_p_vasanti_near_rump.jpg",
+   "note": "on a horse"
+  }
+ ]
+}
