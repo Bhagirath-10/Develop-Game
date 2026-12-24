@@ -337,16 +337,22 @@ export function shotCamera(g) { const sh = g.shot(); return sh && see(g, g.camer
 // it, or does it hang in a crown (a banyan filled the left third), it goes round to the side with the freest view, the least turn
 export function freeBack(g) {
   // (the walking camera's true place: on a car or a horse it is further back and higher, main.js)
-  const S = g.state, H = g.sceneOf(g.heroF0()).add(V(0, 1.55 + (S.camLift || 0), 0)), d = (S.camDist || 4.2) * (S.camFar || 1), e = S.camPitch ?? -0.25, F = g.world.land && g.world.land.flora;
-  const trunk = (p) => !!((F && F.treeAt && F.treeAt(p, 0.15)) || (g.solid && g.solid.trunkAt && g.solid.trunkAt(p, 0)));
-  const near = new Set(); if (F && F.crowns) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const c of F.crowns.get((Math.floor(H.x / 8) + i) * 4096 + Math.floor(H.z / 8) + j) || []) near.add(c);
-  const leaves = (p) => { for (const c of near) if (Math.hypot(p.x - c.x, p.z - c.z) < c.rh && p.y > c.y - c.rv * 1.25 && p.y < c.y + c.rv) return true; return false; };       // (the drawn leaves hang lower than the crown's ellipsoid, a banyan's by more than a metre)
-  const cost = (a) => { const y = S.camYaw + a, f = V(Math.sin(y) * Math.cos(e), Math.sin(e), Math.cos(y) * Math.cos(e)), side = V(f.z, 0, -f.x).normalize(), c = H.clone().addScaledVector(f, -d); let n = leaves(c) ? 2 : 0; if (!g.lineOfSight(H, c)) n += 3;
-    for (const t of [0.4, 0.8, 1.3, 2, 3, 4.5]) for (const k of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]) { const p = c.clone().addScaledVector(f, t).addScaledVector(side, k * t * 1.1); if (trunk(p)) n += 0.6 / Math.max(0.6, t); for (const up of [0, 0.35]) if (leaves(p.clone().add(V(0, up * t, 0)))) n += 0.12 / Math.max(0.6, t); } return n; };
+  const S = g.state, H = g.sceneOf(g.heroF0()).add(V(0, 1.55 + (S.camLift || 0), 0)), d = (S.camDist || 4.2) * (S.camFar || 1), e = S.camPitch ?? -0.25, air = airOf(g, H);
+  const cost = (a) => { const y = S.camYaw + a, f = V(Math.sin(y) * Math.cos(e), Math.sin(e), Math.cos(y) * Math.cos(e)), c = H.clone().addScaledVector(f, -d); return (g.lineOfSight(H, c) ? 0 : 3) + air(c, f); };
   const now = cost(0); if (now < 0.2) return 0; let best = 0, least = now;
   for (const a of [0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8]) { const n = cost(a) + Math.abs(a) * 0.15; if (n < least - 0.1) { least = n; best = a; } }
   S.camYaw += best; return best;
 }
+// how much of trunks and leaves a picture from c the way f has close before it (near H): 0 = none
+export function airOf(g, H, far = 2) {
+  const F = g.world.land && g.world.land.flora, trunk = (p) => !!((F && F.treeAt && F.treeAt(p, 0.15)) || (g.solid && g.solid.trunkAt && g.solid.trunkAt(p, 0)));
+  const near = new Set(); if (F && F.crowns) for (let i = -far; i <= far; i++) for (let j = -far; j <= far; j++) for (const c of F.crowns.get((Math.floor(H.x / 8) + i) * 4096 + Math.floor(H.z / 8) + j) || []) near.add(c);
+  const leaves = (p) => { for (const c of near) if (Math.hypot(p.x - c.x, p.z - c.z) < c.rh && p.y > c.y - c.rv * 1.25 && p.y < c.y + c.rv) return true; return false; };       // (the drawn leaves hang lower than the crown's ellipsoid, a banyan's by more than a metre)
+  return (c, f) => { const side = V(f.z, 0, -f.x).normalize(); let n = leaves(c) ? 2 : 0;
+    for (const t of [0.4, 0.8, 1.3, 2, 3, 4.5]) for (const k of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]) { const p = c.clone().addScaledVector(f, t).addScaledVector(side, k * t * 1.1); if (trunk(p)) n += 0.6 / Math.max(0.6, t); for (const up of [0, 0.35]) if (leaves(p.clone().add(V(0, up * t, 0)))) n += 0.12 / Math.max(0.6, t); } return n; };
+}
+// does the lens at c (scene) stand in a beast or a car
+export const inBeast = (g, c) => bodiesNear(g, c, null, true).some((a) => meets(a, c, V(0, 0, 0), LENS_IN) !== null);
 
 // a line the teller speaks (nobody in the scene says it): the picture shows the one it is about, not the hero's back: who
 // spoke last, else who speaks next, else who stands nearest; nobody near: the walking camera stays

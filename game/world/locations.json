@@ -3729,6 +3729,36 @@
    "note": "[EPIC] the women and Dhritarashtra come to the field; place [DESIGN]"
   },
   {
+   "id": "loc_gita_chariot_k",
+   "name": {
+    "en": "Between the two armies",
+    "hi": "दोनों सेनाओं के बीच"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [-634, -29],
+   "spot": true,
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "[EPIC] Arjuna's chariot between the two armies. 45 m before the grandsire's line, so that the line sees it; the exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_gita_chariot_p",
+   "name": {
+    "en": "Between the two armies",
+    "hi": "दोनों सेनाओं के बीच"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [634, 29],
+   "spot": true,
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "[EPIC] Arjuna's chariot between the two armies. 45 m before the sons of Pandu's line, so that the line sees it; the exact spot is [DESIGN]"
+  },
+  {
    "id": "loc_kurukshetra_middle",
    "name": {
     "en": "Open ground between the armies",

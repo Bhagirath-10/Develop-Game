@@ -240,9 +240,23 @@ export function lineActs(g, line) {
     g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 });
   }
 }
+// "view" with the shot "two": he who speaks in front, turned half to us, and small behind him the one he speaks of ("Look. The
+// bow is up."): from the side where nothing is before his face
+function before(g, w, n) {
+  if (!n || !n.pos) return null; const S = w.speaker;
+  if (!w.view) {
+    const out = S.pos.clone().sub(n.pos).setY(0).normalize(), a0 = Math.atan2(out.x, out.z), up = V(0, g.face(S).y - g.sceneOf(S.pos).y, 0); let first = null;
+    for (const s of [1, -1]) for (const a of [0.24, 0.12, 0.4]) for (const m of [2.1, 2.7]) { if (w.view) break;
+      const cam = S.pos.clone().add(V(Math.sin(a0 + s * a) * m, up.y + 0.12, Math.cos(a0 + s * a) * m)), look = S.pos.clone().add(up).add(V(Math.cos(a0) * s * 0.35, -0.12, -Math.sin(a0) * s * 0.35)), v = { cam, look, yaw: a0 - s * 0.75, t: performance.now() }; first = first || v;
+      if (openTo(g, g.sceneOf(cam), g.sceneOf(look), 0.3) && !viewFault(g, g.sceneOf(cam), S, true)) w.view = v; }
+    w.view = w.view || first; S.yaw = w.view.yaw; S.faceTarget = S.pos.clone().add(V(Math.sin(S.yaw) * 4, 0, Math.cos(S.yaw) * 4));
+  }
+  const k = 0.07 * Math.min(1, (performance.now() - w.view.t) / 7000); return { pos: g.sceneOf(w.view.cam.clone().lerp(w.view.look, k)), look: g.sceneOf(w.view.look) };
+}
 export function viewShot(g, w) {
   if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
   const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (!line || !line.view) return null;
+  if (line.shot === 'two' && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
     if (n && n.arrowBed) { w.view = { ...bedView(g, n), t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
@@ -252,9 +266,10 @@ export function viewShot(g, w) {
     // a person or a beast: past the pillar of a hall, from where nobody stands between; round it on the hero's side first, then
     // from higher up; a person not from behind.  Is no side free, the first that is open, as before
     const near = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1], round = [...near, 1.6, -1.6, 2.2, -2.2, Math.PI], ways = n ? [[near, 0], [round, 0], [round, 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])) : [];
-    const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a); return n.animalObj || Math.abs(Math.atan2(Math.sin(Math.atan2(v.x, v.z) - (n.yaw || 0)), Math.cos(Math.atan2(v.x, v.z) - (n.yaw || 0)))) < 1.6; };
+    const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a), y = Math.atan2(v.x, v.z) - (n.yaw || 0) - ((n.rig && n.rig.root.rotation.y) || 0); return n.animalObj || Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) < 1.6; };
     const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice));
-    const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || [0, 0];
+    const faced = n && n.mountObj && ways.find(([a, high]) => front(a) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, true));          // (one on his car: his face, if there is a side)
+    const way = faced || (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || [0, 0];
     w.view = { cam: from(...way), look: eye, t: performance.now() };
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));

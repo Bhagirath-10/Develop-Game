@@ -222,10 +222,18 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
-          "id": "obj_arjuna_chariot",
-          "model": "chariot_horse_pair_white",
-          "location": "loc_kurukshetra_middle"
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "charioteer_white_horses",
+          "location": "loc_gita_chariot_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "archer_chariot_aboard",
+          "location": "loc_gita_chariot_k"
         },
         {
           "do": "set_npc_task",
@@ -364,6 +372,14 @@
       "id": "clash",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "arjuna"
+        },
+        {
+          "do": "despawn",
+          "id": "krishna"
+        },
         {"do": "despawn", "id": "yuyutsu"},
         {"do": "despawn", "id": "yudhishthira"},
         {
@@ -1055,6 +1071,15 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "calm",
+          "view": "arjuna",
+          "view_m": 3.4,
+          "acts": [
+            {
+              "id": "arjuna",
+              "act": "sad",
+              "seconds": 40
+            }
+          ],
           "text": {
             "key": "d.ch14_the_first_morning_k.c_gita.1",
             "en": "(ten days later, in Hastinapura, telling the blind king what was said here) Seeing his teachers, his grandsire, his cousins and friends standing in both armies, Arjuna's limbs failed him, and he said: I will not fight.",
@@ -1064,6 +1089,15 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "calm",
+          "view": "krishna",
+          "view_m": 3,
+          "acts": [
+            {
+              "id": "krishna",
+              "act": "talk",
+              "seconds": 40
+            }
+          ],
           "text": {
             "key": "d.ch14_the_first_morning_k.c_gita.2",
             "en": "And Keshava, smiling, between the two armies, spoke to him of what is lasting and what passes, of duty done without hunger for its fruit, of the self that is not slain when the body is slain.",
@@ -1073,6 +1107,15 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "calm",
+          "view": "arjuna",
+          "view_m": 4.6,
+          "acts": [
+            {
+              "id": "arjuna",
+              "act": "aim_bow",
+              "seconds": 60
+            }
+          ],
           "text": {
             "key": "d.ch14_the_first_morning_k.c_gita.3",
             "en": "And Arjuna said: my doubt is gone. I will do as you say. And he took up the Gandiva.",
@@ -1082,6 +1125,9 @@
         {
           "speaker": "npc_o_kshema",
           "mood": "neutral",
+          "view": "arjuna",
+          "shot": "two",
+          "anim": "point",
           "text": {
             "key": "d.ch14_the_first_morning_k.c_gita.4",
             "en": "He has picked it up again. Look. The bow is up.",
