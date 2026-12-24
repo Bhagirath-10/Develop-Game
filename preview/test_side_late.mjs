@@ -36,7 +36,12 @@ for (const [n, p] of plays.entries()) {
     if (!PICS) return;
     // (the robot runs faster than a slow machine lays out a town: he stood on bare ground before the royal stables)
     await page.waitForFunction(() => { const G = window.__preview.game._game, k = G.f0ToKm(G.heroF0()); return !G.sys.builtTile(k) || G.world.tileAt(k.x, k.y); }, null, { timeout: 60000 }).catch(() => {});
+    // (and put on it: with the robot stopped he stood a metre under the ground that had just come, the camera with him)
+    await page.evaluate(() => window.__preview.game.autopilot().peek((g) => { if (g.cine) return; const m = g.c.heroControls.mount, x = m.driving ? m.chariot : m.riding ? m.horse : null, p = x ? x.pos : g.state.pos, y = g.c.floorAt ? g.c.floorAt(p, p.y + 0.8) : null; if (y !== null && y - p.y > 0.3) { console.log('put on the ground that came later', (y - p.y).toFixed(1)); p.y = y; g.state.pos.y = y; } })).catch(() => {});
     try {
+      // (a road is cut or he is set down as the stage begins: the picture is dark for that moment, and with the robot stopped the game's
+      // clock stands, so it stayed black.  The clock goes on till it is light, 6 s at the most: then something forgot to lift it)
+      if (!tag.startsWith('scene-')) { let dark = 0; while (dark < 6 && await page.evaluate(() => { const g = window.__preview.game._game; if (g.cine || !(g.fadeEl && g.fadeEl.classList.contains('on'))) return false; g.step(0.1); return true; })) { dark += 0.1; await sleep(100); } if (dark >= 6) errors.push(`dark for 6 s at ${tag}`); else if (dark) console.log(`      picture ${tag}: dark for ${dark.toFixed(1)} s first`); }
       // (in a scene nobody is turned: its people and its camera stay as the player sees them)
       // a wide look at the people of the scene, without the title card over them; a moment for bodies still loading
       await page.evaluate((low) => window.__preview.game.autopilot().peek((g, ap) => {
@@ -52,6 +57,7 @@ for (const [n, p] of plays.entries()) {
       await sleep(1200); await page.evaluate(() => window.__preview.game.autopilot().render(4));
       const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
       if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); }
+      const here = await page.evaluate(() => { const G = window.__preview.game._game, n = (G.carNotes || []).splice(0); return G.whereNow ? { ...G.whereNow(), cars: n.length ? n : undefined } : null; }).catch(() => null); if (here && !tag.startsWith('scene-') && (here.seat !== 'foot' || here.cars || here.roof_over_him_m !== null)) console.log(`      picture ${tag}: ${JSON.stringify(here)}`);
       await page.screenshot({ path: path.join(OUT, `${p.id}_${n}_${String(k++).padStart(2, '0')}_${tag}.jpg`), type: 'jpeg', quality: 70 });
     } catch (e) { errors.push('picture: ' + String(e).slice(0, 160)); } finally { await page.evaluate(() => { if (!window.__faces.ready) window.__preview.game.autopilot().pause(false); }).catch(() => {}); }       // (a scene began meanwhile: the robot waits for its picture)
   };
@@ -88,7 +94,7 @@ for (const [n, p] of plays.entries()) {
         // no beast of the streets vanishes before his eyes to make room for two who talk (talk_room.js): only far off, or as a scene begins
         let herd = new Map(); const vanished = window.__late.vanished = []; const beasts = () => { const A = g.world.animals, h = g.sceneOf(g.heroF0()); if (!A || !A.live) return; if (!g.cine) for (const [k, a] of herd) if (!A.live.has(k)) { const d = Math.hypot(a.x - h.x, a.z - h.z); if (d < 70 && g.places.talk.has(a.x, a.z)) vanished.push(`${a.id} ${Math.round(d)} m from him`); } herd = new Map([...A.live].map(([k, a]) => [k, { id: a.id, x: a.o.position.x, z: a.o.position.z }])); };
         let held = spotKm && spotKm.split(',').map(Number);      // (AT: once he drives he is put there with his team, to look at one tight spot)
-        ap.watch = () => { watch(); beasts(); if (held && ap.feet && ap.feet.seat && ap.simT > 45) { const q = g.onGround(g.kmToF0({ x: held[0], y: held[1] })); held = null; ap.feet.seat.yaw = atYaw; ap.feet.put(q); } if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        ap.watch = () => { watch(); beasts(); if (held && ap.feet && ap.feet.seat && ap.simT > 45) { const q = g.onGround(g.kmToF0({ x: held[0], y: held[1] })); held = null; ap.feet.seat.yaw = atYaw; ap.feet.put(q); } if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; const T = window.__late.trail || (window.__late.trail = {}), L = T[w] || (T[w] = []), n = Math.floor(spent[w] / 10); if (L.length <= n && L.length < 40) { const k = g.f0ToKm(g.heroF0()), o = (g.runner.tracker?.active || []).find((x) => x.def.type === 'escort'), f = o && g.sys.entities(o.def.target)[0], j = f && g.f0ToKm(f.pos); L.push([Math.round(ap.simT), Math.round(k.x * 1000), Math.round(k.y * 1000), ...(j ? [Math.round(Math.hypot(j.x - k.x, j.y - k.y) * 1000)] : [])].join('/')); } } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
     }, { fl: p.flags, choice: p.choice, pics: PICS, spotKm: process.env.AT || '', atYaw: Number(process.env.AT_YAW || 0) });
     // where the one he follows was, every 20 s of the play; does he stand on one spot for 5 minutes of the game, it is noted what is round him and what he does in the next steps, and the play is over
@@ -158,6 +164,8 @@ for (const [n, p] of plays.entries()) {
     }
     x.pos.copy(home); x.yaw = y0; return '\n        ' + out.join('\n        ');
   }, process.env.AT ? process.env.AT.split(',').map(Number) : null).catch((e) => String(e).slice(0, 200)));
+  // (a goal that took over 100 s: where he was every 10 s, second/x/y in metres, and how far behind him the one was whom he brings)
+  if (process.env.HONEST === '1') for (const l of await page.evaluate(() => Object.entries(window.__late.spent).filter(([k, v]) => v > 100 && !/mark/.test(k)).map(([k]) => `${k}: ${(window.__late.trail[k] || []).join(' ')}`)).catch(() => [])) console.log(`      way of ${l}`);
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
   await ctx.close().catch(() => {});
 }
