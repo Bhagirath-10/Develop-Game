@@ -1,0 +1,781 @@
+{
+ "started": "2026-12-24T04:40:16.329Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch02_sons_of_the_reins is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "catch_colt: following obj_colt",
+    "stage": "loose_colt",
+    "fails": [
+     {
+      "stage": "loose_colt",
+      "failId": "colt_lost",
+      "reason": "The colt ran into the market.",
+      "at_s": 345
+     },
+     {
+      "stage": "loose_colt",
+      "failId": "colt_lost",
+      "reason": "The colt ran into the market.",
+      "at_s": 393
+     },
+     {
+      "stage": "loose_colt",
+      "failId": "colt_lost",
+      "reason": "The colt ran into the market.",
+      "at_s": 442
+     },
+     {
+      "stage": "loose_colt",
+      "failId": "colt_lost",
+      "reason": "The colt ran into the market.",
+      "at_s": 490
+     }
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch02_sons_of_the_reins",
+   "status": "failed",
+   "why": "catch_colt: following obj_colt",
+   "wall_s": 28,
+   "game_s": 490,
+   "from_last_end_m": null,
+   "total": {
+    "move": 321,
+    "still": 51,
+    "cutscene": 48,
+    "still+talk": 12,
+    "move+talk": 55,
+    "answer": 0
+   },
+   "metres": 2133,
+   "skippedKm": 0,
+   "spans": {
+    "intro": {
+     "metres": 9,
+     "by": {
+      "move": 0.1,
+      "still": 30.8,
+      "cutscene": 31.2
+     }
+    },
+    "harness": {
+     "metres": 11,
+     "by": {
+      "still": 0.1,
+      "move": 3.4
+     }
+    },
+    "practice_lap": {
+     "metres": 361,
+     "by": {
+      "still+talk": 1.1,
+      "move+talk": 24.7,
+      "move": 33.3,
+      "still": 0.2
+     }
+    },
+    "ashu": {
+     "metres": 1062,
+     "by": {
+      "move": 141.1,
+      "still": 7,
+      "cutscene": 16.8
+     }
+    },
+    "scolded": {
+     "metres": 0,
+     "by": {
+      "still+talk": 4.9,
+      "answer": 0.1
+     }
+    },
+    "loose_colt": {
+     "metres": 690,
+     "by": {
+      "still+talk": 5.9,
+      "move+talk": 30.3,
+      "move": 143.9,
+      "still": 13.3
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 93,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "secs": 36,
+     "metres": 211,
+     "pic": true
+    },
+    {
+     "t": 147,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "secs": 145,
+     "metres": 1061,
+     "pic": true
+    },
+    {
+     "t": 309,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "secs": 36,
+     "metres": 128,
+     "pic": true
+    },
+    {
+     "t": 353,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "secs": 40,
+     "metres": 150,
+     "pic": true
+    },
+    {
+     "t": 402,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "secs": 41,
+     "metres": 166,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 570
+    },
+    {
+     "t": 94,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "metres": 398
+    },
+    {
+     "t": 345,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "metres": 140
+    },
+    {
+     "t": 394,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "metres": 140
+    },
+    {
+     "t": 442,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "metres": 156
+    }
+   ],
+   "fails": [
+    {
+     "stage": "loose_colt",
+     "failId": "colt_lost",
+     "reason": "The colt ran into the market.",
+     "at_s": 345
+    },
+    {
+     "stage": "loose_colt",
+     "failId": "colt_lost",
+     "reason": "The colt ran into the market.",
+     "at_s": 393
+    },
+    {
+     "stage": "loose_colt",
+     "failId": "colt_lost",
+     "reason": "The colt ran into the market.",
+     "at_s": 442
+    },
+    {
+     "stage": "loose_colt",
+     "failId": "colt_lost",
+     "reason": "The colt ran into the market.",
+     "at_s": 490
+    }
+   ],
+   "choices": [
+    "c_after_race: own_fault"
+   ],
+   "log": [
+    {
+     "t": 2,
+     "m": "ch02_sons_of_the_reins",
+     "s": null,
+     "kind": "card",
+     "text": "Sons of the Reins | Meet Bhanu, a young driver. Try the new horses, race Ashu, fetch Karna."
+    },
+    {
+     "t": 2,
+     "m": "ch02_sons_of_the_reins",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Bhanu of Anga, a charioteer who grew up beside Karna."
+    },
+    {
+     "t": 2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "objective",
+     "text": "Wake up, Bhanu."
+    },
+    {
+     "t": 32.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "Up, Bhanu. Horses do not wait for dreamers.",
+     "who": "npc_o_dyuman",
+     "secs": 3.9,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 36.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "A good dream, father. I won a race. The city shouted my name.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 42.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "New horses came from the king's stable. Sindhu horses.",
+     "who": "npc_adhiratha",
+     "secs": 4.199999999999999,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 46.4,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "Harness them. Take them round the post and back.",
+     "who": "npc_adhiratha",
+     "secs": 4.199999999999999,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 50.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "And Karna? Does he drive tomorrow?",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 53.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "Then fetch Karna from the river. He prays to the sun there.",
+     "who": "npc_adhiratha",
+     "secs": 5.1,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 59,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "Go. Sing to the horses, not to the girls at the well.",
+     "who": "npc_o_dyuman",
+     "secs": 5.1,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 64.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 64.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "hint",
+     "text": "Tap to loosen, hold to slow"
+    },
+    {
+     "t": 64.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "objective",
+     "text": "Fetch the harness parts (4)"
+    },
+    {
+     "t": 65.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 66.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "2 / 4"
+    },
+    {
+     "t": 66.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "3 / 4"
+    },
+    {
+     "t": 67.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "4 / 4"
+    },
+    {
+     "t": 67.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "Talk: Chariot horse"
+    },
+    {
+     "t": 67.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 67.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "Loose reins on the straight. Let them run; they want to.",
+     "who": "npc_o_dyuman",
+     "secs": 4.8,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 67.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "objective",
+     "text": "Drive round the post and back"
+    },
+    {
+     "t": 72.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "At the post, short rein inside. Show the goad. Do not use it.",
+     "who": "npc_o_dyuman",
+     "secs": 5.4,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 77.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "You say that every morning, father.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 81.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "The archer gets the songs. The driver gets him home.",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 85.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "And who sings about the driver?",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 88.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "The driver. That is why a suta learns songs too.",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 90.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 93.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "toast",
+     "text": "Near: Arena road"
+    },
+    {
+     "t": 126.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 126.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "objective",
+     "text": "Race Ashu to the stables"
+    },
+    {
+     "t": 126.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "toast",
+     "text": "Go! Follow the marks"
+    },
+    {
+     "t": 129.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "line",
+     "text": "Anga sent a boy with the king's horses? Good. Someone to beat.",
+     "who": "npc_o_ashu",
+     "secs": 5.1,
+     "conv": "c_ashu",
+     "k": "cutscene"
+    },
+    {
+     "t": 134.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "line",
+     "text": "Ashu. Does Shakuni's stable let you out without a rope now?",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_ashu",
+     "k": "cutscene"
+    },
+    {
+     "t": 139.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "line",
+     "text": "Race you to the stables. Unless you are afraid.",
+     "who": "npc_o_ashu",
+     "secs": 4.199999999999999,
+     "conv": "c_ashu",
+     "k": "cutscene"
+    },
+    {
+     "t": 143.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "line",
+     "text": "Afraid of you? Go.",
+     "who": "p_bhanu",
+     "secs": 2.7,
+     "conv": "c_ashu",
+     "k": "cutscene"
+    },
+    {
+     "t": 291.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 291.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "line",
+     "text": "Racing the king's horses before the show? Whose idea was it?",
+     "who": "npc_adhiratha",
+     "secs": 4.8,
+     "conv": "c_after_race",
+     "k": "choice"
+    },
+    {
+     "t": 291.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "objective",
+     "text": "Adhiratha waits at the gate"
+    },
+    {
+     "t": 296.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "choice",
+     "text": "Mine. Ashu dared me, but I took the reins. || Ashu called our house cowards. Should I let that stand?"
+    },
+    {
+     "t": 296.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "feed",
+     "text": "+1 Dharma"
+    },
+    {
+     "t": 296.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "line",
+     "text": "Hm. You own your mistakes. Good. Go fetch Karna.",
+     "who": "npc_adhiratha",
+     "secs": 4.199999999999999,
+     "conv": "c_after_own",
+     "k": "scripted"
+    },
+    {
+     "t": 296.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 296.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "objective",
+     "text": "Catch the loose colt"
+    },
+    {
+     "t": 300.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "The young Sindhu is loose! Before he reaches the market!",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 305.4,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "Run at his shoulder, not his tail.",
+     "who": "npc_adhiratha",
+     "secs": 3.6,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 345.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "fail",
+     "text": "The colt ran into the market."
+    },
+    {
+     "t": 345.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 345.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "The young Sindhu is loose! Before he reaches the market!",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 345.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "objective",
+     "text": "Catch the loose colt"
+    },
+    {
+     "t": 349.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "Run at his shoulder, not his tail.",
+     "who": "npc_adhiratha",
+     "secs": 3.6,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 393.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "fail",
+     "text": "The colt ran into the market."
+    },
+    {
+     "t": 393.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 393.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "The young Sindhu is loose! Before he reaches the market!",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 393.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "objective",
+     "text": "Catch the loose colt"
+    },
+    {
+     "t": 398,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "Run at his shoulder, not his tail.",
+     "who": "npc_adhiratha",
+     "secs": 3.6,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 442,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "fail",
+     "text": "The colt ran into the market."
+    },
+    {
+     "t": 442.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 442.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "The young Sindhu is loose! Before he reaches the market!",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 442.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "objective",
+     "text": "Catch the loose colt"
+    },
+    {
+     "t": 446.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "Run at his shoulder, not his tail.",
+     "who": "npc_adhiratha",
+     "secs": 3.6,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 490,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "fail",
+     "text": "The colt ran into the market."
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 49
+}
