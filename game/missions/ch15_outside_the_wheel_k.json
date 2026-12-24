@@ -286,7 +286,10 @@
           },
           "target": "obj_outrider",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "params": {
+            "charge_every_s": 10
+          }
         }
       ],
       "on_exit": [

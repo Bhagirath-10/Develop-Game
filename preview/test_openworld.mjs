@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { stepDownForFight } from './src/game/fight_on_foot.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { MissionWorld } from './src/game/systems.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign } = mod;
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign, stepDownForFight, MissionWorld } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -147,6 +147,11 @@ const horses = (h) => h.scene.children.length;
   { const e = new EaveDrop(); let y = 0; for (let i = 0; i < 90; i++) y = e.update(0.06, 1.4, 1 / 30); check('close under an eave the camera sinks until there is air over it', y > 0.8 && y < 0.95, y);
     for (let i = 0; i < 90; i++) y = e.update(0.06, 0.3, 1 / 30); check('but not under his chest', Math.abs(y - 0.3) < 0.01, y);
     for (let i = 0; i < 90; i++) y = e.update(Infinity, 1.4, 1 / 30); check('in the open it is where it was', y === 0, y); }
+  // the night drive of chapter 13: three riders at the end of the drive
+  { let down = 0; const stage = { objectives: [{ id: 'drive', type: 'drive_chariot' }, { id: 'riders', type: 'defeat' }] }, g = { npcs: new Map(), props: new Map(), root: { remove() {} }, c: { heroControls: { mount: { driving: true, leaveChariot() { down++; return true; } } } } };
+    stepDownForFight(g, stage.objectives[1], stage); const onTheWay = down;
+    try { MissionWorld.prototype.onObjectiveEnd.call({ g, ctx: { stage }, loads: { end() {} }, pickups: [], activeDefeat: () => [{ def: stage.objectives[1] }] }, { objectiveId: 'drive', type: 'drive_chariot' }); } catch { /* (the rest of it is of no matter here) */ }
+    check('a drive with a fight at its end: he stays on the chariot on the way, and steps down when he is there', onTheWay === 0 && down === 1, [onTheWay, down]); }
   check('never under the ground', camClear({ ...g, solidsAt: () => [] }, V(0, 1.6, 0), V(0, -1, 2)).y >= 0.3);
 }
 {
