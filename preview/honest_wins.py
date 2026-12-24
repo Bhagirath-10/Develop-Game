@@ -10,16 +10,37 @@ DIRS = sys.argv[1:] or ['/tmp/gh', '/tmp/local']
 def git(*a):
     r = subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True); return r.stdout.strip() if r.returncode == 0 else ''
 
-def core(text):          # the mission without its words: a better sentence does not make a win old
-    def f(o):
-        if isinstance(o, dict): return {k: f(v) for k, v in o.items() if k not in ('en', 'hi')}
-        return [f(v) for v in o] if isinstance(o, list) else o
-    try: return hashlib.sha1(json.dumps(f(json.loads(text)), sort_keys=True).encode()).hexdigest()[:8]
+# What of a mission's file cannot change how it is played, and why.  All else counts as a change: people, places, goals, fights,
+# clocks, flags, tasks, props, the order of things, what others do during a line (acts), a scene seen from_afar, hero_at.
+WORDS = {'en', 'hi', 'key', 'title', 'summary', 'fail_tips', 'tags', 'sources', 'est_minutes'}      # read by people, by no rule (he taps a line on)
+CAMERA = {'view', 'view_m', 'shot', 'shake', 'hand', 'to', 'mood', 'anim', 'audio'}                  # of a line only: where the camera looks, the speaker's face and gesture
+PRIZES = {'medals', 'rewards'}                                                                        # counted after the play; no goal waits for them
+#   show_hint: a line of words on the screen.   start_timer / stop_timer: only of a clock that nothing but a medal reads (an empty list then is the same as none)
+LOC = ('at', 'offset_m', 'set', 'clear_radius_m', 'kind')                                             # of a place: where it is and what stands there (its name and note not)
+def core(text, places):
+    try: m = json.loads(text)
     except ValueError: return '?'
+    m = {k: v for k, v in m.items() if k not in PRIZES}
+    def words(o):
+        if isinstance(o, dict): return {k: words(v) for k, v in o.items() if k not in WORDS}
+        return [words(v) for v in o if not (isinstance(v, dict) and v.get('do') == 'show_hint')] if isinstance(o, list) else o
+    m = words(m)
+    for c in m.get('dialogue', []): c['lines'] = [{k: v for k, v in l.items() if k not in CAMERA} for l in c['lines']]
+    clock = lambda v: isinstance(v, dict) and v.get('do') in ('start_timer', 'stop_timer')
+    def bare(o): return {k: bare(v) for k, v in o.items()} if isinstance(o, dict) else [bare(v) for v in o if not clock(v)] if isinstance(o, list) else o
+    read = json.dumps(bare(m))
+    def out(o): return {k: w for k, w in ((k, out(v)) for k, v in o.items()) if w != []} if isinstance(o, dict) else [out(v) for v in o if not (clock(v) and '"%s"' % v.get('timer') not in read)] if isinstance(o, list) else o
+    t = json.dumps(out(m), sort_keys=True); t += json.dumps([[l] + [places[l].get(k) for k in LOC] for l in sorted(set(re.findall(r'loc_[a-z0-9_]+', t))) if l in places], sort_keys=True)
+    return hashlib.sha1(t.encode()).hexdigest()[:8]
+SPOTS = {}
+def spots(c=None):          # the places as they were in commit c (None: now)
+    b = git('rev-parse', c + ':game/world/locations.json') if c else 'now'
+    if b not in SPOTS: t = git('cat-file', 'blob', b) if c else open(ROOT + '/game/world/locations.json', encoding='utf-8').read(); SPOTS[b] = {l['id']: l for l in json.loads(t)['locations']} if t else {}
+    return SPOTS[b]
 M = {}
 for f in sorted(glob.glob(ROOT + '/game/missions/*.json')):
     m = json.load(open(f, encoding='utf-8'))
-    if m.get('kind') in ('story', 'prep', 'deed'): M[m['id']] = {'ch': m['chapter'], 'blob': core(open(f, encoding='utf-8').read())}
+    if m.get('kind') in ('story', 'prep', 'deed'): M[m['id']] = {'ch': m['chapter'], 'blob': core(open(f, encoding='utf-8').read(), spots())}
 # a test run is a snapshot: the branch's commit is the one with the same game and page
 def source(c, seen={}):
     if c in seen: return seen[c]
@@ -60,7 +81,7 @@ for d in DIRS:
         for i, ok, secs, fails, fl in plays:
             if i not in M: continue
             if 'HONEST=1' in env and i in CAMP and not (c and 'the land is that of the mission' in git('show', c + ':preview/test_side_late.mjs')): continue          # (before that repair the war camps were empty fields in this test: no tents to walk round)
-            blob = core(git('show', f'{c}:game/missions/{i}.json')) if c else '?'
+            blob = core(git('show', f'{c}:game/missions/{i}.json'), spots(c)) if c else '?'
             take(won if ok else lost, i, (when, c or '?', secs, fails, side(i, fl), blob))
 rows, good, old, never = [], [], [], []
 for i in sorted(M, key=lambda i: (M[i]['ch'], i)):
@@ -78,7 +99,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of {FRO
 
 **{len(good)} of {len(M)} count.** {len(old)} are won but too old or changed since, {len(never)} were never won in the logs we have.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
-"File" is a short mark of the mission file as it was played, its words left out.
+"File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
 
 | Ch | Mission | Side | Won | Commit | Seconds | Lost | File | Today |
 |---|---|---|---|---|---|---|---|---|
