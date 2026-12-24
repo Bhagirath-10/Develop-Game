@@ -307,7 +307,7 @@
           "params": {
             "passenger": "rathin",
             "mode": "combat_driving",
-            "seconds": 150,
+            "seconds": 75,
             "range_of": ["enemy_chariots"],
             "range_m": [0, 120],
             "warrior_hits_counter": "rathin_hits",
@@ -319,11 +319,11 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.hits",
-            "en": "Optional: give your warrior 10 good shots.",
-            "hi": "वैकल्पिक: अपने योद्धा को 10 अच्छे निशाने दिलाओ।"
+            "en": "Optional: give your warrior 7 good shots.",
+            "hi": "वैकल्पिक: अपने योद्धा को 7 अच्छे निशाने दिलाओ।"
           },
           "target": "obj_chariot",
-          "count": 10,
+          "count": 7,
           "optional": true,
           "params": {
             "counter": "rathin_hits"
