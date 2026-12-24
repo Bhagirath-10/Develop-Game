@@ -289,7 +289,8 @@ export class Acting {
     if (n.unarmed) { want.R = null; want.L = null; }              // a fight with fists (player/fair_fight.js)
     // who has fought him has the weapons of the fight in his hands (player/tactics.js dress): not a second sword in the same fist
     a.armed = !!(n.tac && n.tac.dressed);
-    if (a.armed) { const T = n.tac; if ((T.blade || T.bow) && ARMS.has(want.R)) want.R = null; if ((T.shield || T.bow) && ARMS.has(want.L)) want.L = null; }
+    if (a.armed) { const T = n.tac; if ((T.blade || T.bow) && ARMS.has(want.R)) want.R = null; if ((T.shield || T.bow) && ARMS.has(want.L)) want.L = null;
+      if (!n.unarmed) { if (T.blade) T.blade.visible = !want.R; for (const x of [T.shield, T.bow]) if (x) x.visible = !want.L; } }       // (a torch or a tool in that hand: the weapon is put away meanwhile)
     this.props(n, want);
     // his own bow on his back hides while a bow is in his hand
     if (!n.ownBow) { n.ownBow = []; n.rig.root.traverse((o) => { if (o.isMesh && /^bow$/.test(o.name)) n.ownBow.push(o); }); }

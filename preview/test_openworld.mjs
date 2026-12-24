@@ -164,7 +164,9 @@ const horses = (h) => h.scene.children.length;
   { const hands = (tac, props) => { let got = null; const A = Object.create(Acting.prototype); A.counts = { acts: {} }; A.props = (n, w) => { got = [w.R || '-', w.L || '-'].join('+'); };
       const n = { act: { props: {} }, role: { act: 'hold_weapon', props }, rig: {}, ownBow: [], tac }; A.begin(n, 'fight'); return got; };
     const K = { weapon: 'sword' }, r = [hands(null, { R: 'sword', L: 'shield' }), hands({ dressed: true, blade: {}, shield: {}, K }, { R: 'sword', L: 'shield' }), hands({ dressed: true, blade: {}, K }, { R: 'sword', L: 'shield' })];
-    check('a foe has one sword in his fist and one shield: those of the fight', r.join() === 'sword+shield,-+-,-+shield', r); }
+    const bow = hands({ dressed: true, bow: {}, K: { weapon: 'bow' } }, { L: 'bow' }), torch = { dressed: true, blade: {}, K }, seen = [];
+    for (const act of ['fight', 'idle', 'fight']) { const A = Object.create(Acting.prototype); A.counts = { acts: {} }; A.props = (n, w) => seen.push((w.R || '-') + (torch.blade.visible ? '/sword' : '')); A.begin({ act: { props: {} }, role: { act: 'idle', props: { R: 'torch' } }, rig: {}, ownBow: [], tac: torch }, act); }
+    check('a foe has one sword in his fist, one shield, one bow: those of the fight; with a torch in that hand the sword is away', r.join() === 'sword+shield,-+-,-+shield' && bow === '-+-' && seen.join() === '-/sword,torch,-/sword', [r, bow, seen]); }
   // how many strike at once: the goal's own number, one more on Hard; the real tick gives no more turns than that
   { const turns = (params) => { const men = Array.from({ length: 6 }, (_, i) => ({ id: 'm' + i, pos: V(Math.sin(i) * 3, 0, Math.cos(i) * 3), task: 'fight_player', tac: { engaged: true, state: 'circle', kind: 'soldier', cd: 0, waitT: 0, d: 3, band: 'b', K: {} } }));
       const g = { npcs: new Map(men.map((m) => [m.id, m])), army: { on: true, state: 'clash' }, heroF0: () => V(), sceneOf: (x) => x.clone(), runner: { ctx: { def: { id: 'ch14_x' } } }, sys: { foes: () => men, activeDefeat: () => [{ def: { id: 'o', params } }] } };
