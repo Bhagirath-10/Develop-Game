@@ -178,7 +178,7 @@ async function partDesktop() {
   await P.toCard('the card (night)');
   before = (await M()).dharma;
   await page.keyboard.press('Digit1');
-  await waitFor('the night climb begins', async () => (await M()).stage === 'the_hill_fort', 30000);
+  await waitFor('the night climb begins', async () => { const x = await M(); return x.stage === 'the_hill_fort' && x.hour > 20; }, 30000);          // (the screen darkens first, then the hour is set)
   m = await M();
   check('By night: the night climb as before (22:00), +2 Dharma', m.approach === 'night_climb' && m.hour >= 21.9 && m.hour < 23 && m.dharma - before === 2, { hour: m.hour, d: m.dharma - before });
   await P.quit();
