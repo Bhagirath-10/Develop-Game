@@ -221,7 +221,7 @@ async function run(name, opts) {
   }
   check('outside a story mission, down to 0 by a blow, by hurt or set to 0: each time he gets up with about 30', ups.every((u) => !u.mission && u.hp >= 29 && u.hp <= 40), { before: before9, ups });
   // in a story mission: 0 by a blow ends in the fail screen with Retry within 10 game seconds, with or without a
-  // "player_dead" rule in the mission, on foot and on a horse, with the start card or a talk up
+  // "player_dead" rule in the mission, on foot and on a horse, after a scene and in a talk on the way
   const downIn = async (id, how) => {
     const st = await E(async ([mid, how]) => {
       const W = window.__preview, g = W.game._game, h = W.hero._h;
@@ -236,6 +236,12 @@ async function run(name, opts) {
         if (h.mount.horse) { h.mount.horse.pos.copy(h.state.pos); h.mount.mount(); }
       }
       const up = { card: !!(g.hud.card && g.hud.card.el && g.hud.card.el.classList && g.hud.card.el.classList.contains('on')), talk: !!g.runner.dialogue.current, riding: h.mount.riding, state: g.runner.state };
+      // a scene he watches: no blow counts while it runs (systems.js watching); the first one after it does
+      if (how === 'scene') {
+        g.sys.heroHp = 30; up.watching = g.sys.watching; g.sys.hurtHero(500); up.hpInScene = g.sys.heroHp;
+        const end = performance.now() + 60000; while (g.sys.watching && performance.now() < end) { g.runner.dialogue.nextLine(); g.step(0.05); await new Promise((r) => setTimeout(r, 5)); }
+      }
+      up.stage = g.runner.ctx && g.runner.ctx.stageId; up.still = g.sys.watching;
       g.sys.heroHp = 30; g.sys.hurtHero(500); window.__down0 = g.simT;
       return up;
     }, [id, how]);
@@ -251,9 +257,10 @@ async function run(name, opts) {
     return { id, how, up: st, ...r, retry: after };
   };
   const ins = [];
-  for (const [id, how] of [['ch01_school_of_arms', 'card'], ['ch01_school_of_arms', 'talk'], ['side_re_sura_brawl', 'foot'], ['side_re_sura_brawl', 'horse']]) ins.push(await downIn(id, how));
+  for (const [id, how] of [['ch01_school_of_arms', 'scene'], ['ch04_the_cart_for_baka', 'talk'], ['side_re_sura_brawl', 'foot'], ['side_re_sura_brawl', 'horse']]) ins.push(await downIn(id, how));
   console.log('  ' + JSON.stringify(ins));
-  check('in a story mission, 0 by a blow: the fail screen within 10 game seconds (with the start card, a talk, on foot, on a horse; with and without a "player_dead" rule)', ins.every((x) => !x.error && x.fail && x.t <= 10), ins);
+  check('in a story mission, 0 by a blow: the fail screen within 10 game seconds (after a scene, in a talk on the way, on foot, on a horse; with and without a "player_dead" rule)', ins.every((x) => !x.error && x.fail && x.t <= 10 && !x.up.still) && ins[1].up.talk, ins);
+  check('while he watches a scene no blow counts', ins[0].up && ins[0].up.watching && ins[0].up.hpInScene >= 30, ins[0].up);
   check('Retry after it: the mission again, prana full', ins.every((x) => x.retry && x.retry.hp >= 100 && !x.retry.fail && x.retry.state === 'stage'), ins.map((x) => x.retry));
   check('on a horse in the mission when he fell', ins.some((x) => x.how === 'horse' && x.up && x.up.riding), ins.find((x) => x.how === 'horse'));
   };
@@ -306,7 +313,7 @@ async function run(name, opts) {
         if (L > 3) h.state.pos.addScaledVector(to.normalize(), Math.min(0.6, L - 3)); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; }, [gid, k]);
       await frames(2);
     }
-    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow, tac: !!n.tac, log: h.tactics.log.slice(-6) }; }, gid);
+    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow, tac: !!n.tac, log: h.tactics.log.slice(-8), melee: h.melee.log.slice(-4) }; }, gid);
     check('phone: sneaking up behind a calm guard to 3 m: no weapon comes out, the Sneak button stays (Stand)', calm.d <= 3.3 && !calm.drawn && calm.crouch && !calm.engaged && calm.second === 'crouch', calm);
     await shot('sneak_guard', 'phone: sneaking behind a calm guard, no weapon, Stand / Sneak in its place');
     // he turns round: seen, he comes at the hero; the weapon comes out
@@ -386,16 +393,20 @@ async function run(name, opts) {
   // with no foe near, a blow at a townsman is still a crime
   const crime = await E(async () => {
     const h = window.__preview.hero._h, g = h.game, B = window.__by; let seen = 0; const off = g.bus.on('Crime', (e) => { if (e.kind === 'strike_person') seen++; });
-    h.state.pos.copy(B.at.hero); h.state.yaw = B.at.yaw; g.despawnNpc(B.foe); B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
-    h.melee.light(); for (let k = 0; k < 2400 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));      // (a slow machine draws a picture in seconds)
+    h.state.pos.copy(B.at.hero); h.state.yaw = B.at.yaw; h.melee.lock = null; g.despawnNpc(B.foe);      // (still locked on the bandit who had walked round him, he turned to that empty place and cut the air)
+    B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
+    const T = g.npcs.get(B.t1), st = () => { const f = g.sceneOf(T.pos), m = h.melee; return { d: Math.round(f.distanceTo(h.state.pos) * 100) / 100, dy: Math.round((f.y - h.state.pos.y) * 100) / 100, gone: !!T.gone, down: !!T.down, dodge: !!m.dodge, act: h.moves.action && (h.moves.action.kind || h.moves.action.name || true), queued: !!m.queued, att: !!m.attack, bala: Math.round(h.moves.bala), lock: m.lock && m.lock.id, foes: m.foes().filter((x) => !x.down).map((x) => [x.id, Math.round(x.pos(new h.state.pos.constructor()).distanceTo(h.state.pos) * 10) / 10]).filter((x) => x[1] < 12), yaw: Math.round((h.state.yaw - B.at.yaw) * 100) / 100 }; };
+    const tr = [st()];
+    h.melee.light(); tr.push(st()); for (let k = 0; k < 2400 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));      // (a slow machine draws a picture in seconds)
+    tr.push(st());
     if (typeof off === 'function') off();
-    return { seen, log: h.melee.log.slice(-3) };
+    return { seen, log: h.melee.log.slice(-3), tr };
   });
   check('with no foe near, a blow at a townsman still lands on him and is a crime', crime.seen >= 1 && crime.log.some((l) => l.startsWith('innocent')), crime);
   await E(() => { const g = window.__preview.game._game, B = window.__by; for (const k of ['t1', 't2', 'foe']) if (g.npcs.has(B[k])) g.despawnNpc(B[k]); });
   await clear();
   };
-  if (process.env.COMBAT_PART === 'bystanders') { await partBystanders(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+  if (process.env.COMBAT_PART === 'bystanders') { await partBystanders(); if (process.env.BYSNEAK) await partSneak(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 
   const partWalls = async () => {
   // ---------------------------------------------------------------- 8. doc 21 P3: blows, aim and targets (walls, bystanders, holds)

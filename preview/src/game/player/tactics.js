@@ -272,7 +272,7 @@ export class Tactics {
       const inView = !crouch || d < 2 || this.facesHero(n, hero) > 0.5;
       const sees = (d < (crouch ? D.sneakSight : D.sight) && inView && this.seesHero(n)) || heard || n.hurt || T.alerted;
       if (!sees || heroDown) { n.speed = 0; n.faceTarget = d < D.sight * 1.5 && !crouch ? hero.clone() : null; return true; }
-      T.engaged = true; T.engagedAt = now();
+      T.engaged = true; T.engagedAt = now(); this.log.push(`sees ${n.id} ${heard ? 'heard' : n.hurt ? 'hurt' : T.alerted ? 'called' : 'seen'} ${d.toFixed(1)} m${crouch ? ' sneaking' : ''}`);
       const b = this.bandOf(n);
       // the first who sees him calls the others (unless he was struck first, or he is alone)
       if (!n.hurt && now() - b.calledAt > 8 && this.others(n).some((m) => !(m.tac && m.tac.engaged))) { b.calledAt = now(); T.state = 'call'; T.t = D.callT; this.say(n, 't_help', D.callT + 0.6); }
