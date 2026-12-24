@@ -59,7 +59,9 @@ function wayTo(m, st) {
 async function balance(R, check) {
   for (const f of (process.env.BALANCE_FIGHTS || '').split(',').filter(Boolean)) {
     const [m, st] = f.split('/'), def = JSON.parse(fs.readFileSync(new URL(`../game/missions/${m}.json`, import.meta.url), 'utf8')), stage = def.stages.find((x) => x.id === st); const o = stage && stage.objectives.find((x) => x.type === 'defeat' && (x.count || 1) > 1);
-    if (!o) throw new Error(`BALANCE_FIGHTS: ${f} has no group to fight`); FIGHTS[f] = [m, st, o.location || null, wayTo(def, st), o.id];
+    if (!o) throw new Error(`BALANCE_FIGHTS: ${f} has no group to fight`); // (where he is when it begins: the fight's own place, else another goal's of the stage, else where the stage before ended)
+    const way = wayTo(def, st), at = [stage, ...way.slice().reverse().map((id) => def.stages.find((x) => x.id === id))].map((x) => (x.objectives || []).map((q) => q.location).filter(Boolean)), place = o.location || at[0][0] || (at.slice(1).find((l) => l.length) || []).pop() || null;
+    FIGHTS[f] = [m, st, place, way, o.id];
   }
   const chs = (process.env.BALANCE || process.env.BALANCE_FIGHTS || Object.keys(FIGHTS).join(',')).split(','); const tries = Number(process.env.BALANCE_TRIES || 5);
   const diff = process.env.BALANCE_DIFF || 'normal'; const dset = { easy: 'katha', normal: 'yoddha', hard: 'maharathi' }[diff];
@@ -81,7 +83,7 @@ async function balance(R, check) {
         const at = (id) => g.runner.ctx && g.runner.ctx.stageId === id;      // (a stage the mission has gone to by itself is not entered again: its people stood there twice)
         for (const id of [].concat(bf || [])) { if (at(st)) break; if (!at(id)) W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
           for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
-        if (!at(st)) W.game.army().jump(st); g.sys.heroHp = 100;
+        if (pl) W.game.teleport(pl); if (!at(st)) W.game.army().jump(st); g.sys.heroHp = 100;
         const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw');
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
         const foes0Now = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
