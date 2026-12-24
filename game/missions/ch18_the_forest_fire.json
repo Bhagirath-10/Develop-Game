@@ -218,6 +218,7 @@
           "do": "fade_out",
           "seconds": 1.5
         },
+        { "do": "spawn_prop", "id": "obj_sacred_fire", "model": "camp_fire", "location": "loc_elders_hermitage" },
         {
           "do": "set_npc_task",
           "id": "bhima",
@@ -407,6 +408,7 @@
           "do": "fade_out",
           "seconds": 1.5
         },
+        { "do": "spawn_prop", "id": "obj_hermitage_fire", "model": "wood_on_fire_70", "location": "loc_hermitage_fire" },
         {
           "do": "set_time",
           "hour": 14
@@ -418,7 +420,7 @@
         {
           "do": "spawn_prop",
           "id": "obj_fire_line",
-          "model": "forest_fire_front",
+          "model": "wood_on_fire_110",
           "location": "loc_gangadvara_forest"
         },
         {
@@ -486,6 +488,7 @@
       "id": "escape",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_bank_fire", "model": "wood_on_fire_70", "location": "loc_ghat_fire" },
         {
           "do": "spawn_npc",
           "id": "cow",

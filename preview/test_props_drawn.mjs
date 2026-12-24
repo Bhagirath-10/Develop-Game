@@ -9,7 +9,7 @@ const HERE = import.meta.dirname, OUT = path.join(HERE, 'out', 'missions'), GAME
 const NOT_A_THING = [
   [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker)/, 'a point on the ground: the goal\'s light stands there'], [/barley_fields|chakravyuha/, 'the land and the armies draw it'],
   [/well_silted/, 'the well of the place itself'], [/^bed_of_arrows/, 'laid under Bhishma (arrow_bed.js)'],
-  [/^group_pandavas|^escort_group|group_market|^girls_group|^carter_bound|^pilgrim_group|^naga_family|^torch_bearers|^listeners|^suta_wounded|^wounded_soldier_group|^street_front/, 'people: test_carried.mjs looks at them'],
+  [/^group_pandavas|^escort_group|group_market|^girls_group|^carter_bound|^pilgrim_group|^naga_family|^torch_bearers|^listeners|^suta_wounded|^wounded_soldier_group|^street_front|^funeral_people/, 'people: test_carried.mjs looks at them'],
 ];
 const names = new Map(); for (const f of fs.readdirSync(GAME)) for (const s of JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')).stages || []) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (a.do === 'spawn_prop' && a.model) { const k = `${a.model}|`; if (!names.has(k)) names.set(k, `${f.slice(0, -5)}/${s.id}`); }
 const only = (process.env.DRAWN_ONLY || '').split(',').filter(Boolean), list = [...names.keys()].map((k) => k.split('|')).filter(([m]) => !only.length || only.some((x) => m.includes(x)));

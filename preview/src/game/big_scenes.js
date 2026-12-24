@@ -4,6 +4,7 @@
 // Fire: one draw call for all flames, sparks, smoke and the light on the ground (instanced cards that turn to the
 // camera; the vertex shader moves them, nothing is worked out on the processor).  A house on fire is 3 draw calls and
 // about 3,000 triangles, a line of fire 70 m long 2 draw calls and 1,700.  Our own shapes, no files.
+import { burns } from '../render/burning.js';
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -173,6 +174,29 @@ function lair() {
   part(P, new THREE.TorusGeometry(0.75, 0.07, 5, 18), wood, -3.6, 0.5, -5.8, -1.1, 0.4); for (let i = 0; i < 4; i++) part(P, box(1.4, 0.06, 0.06).rotateZ(i * Math.PI / 4), wood, -3.6, 0.5, -5.8, -1.1, 0.4);
   g.add(done(P, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, name: 'lair' }))); return g;
 }
+// ---------------------------------------------------------------- the pyres (chapters 12 and 17)
+// Logs laid crosswise in five layers, the lowest in the ground; on it one of the dead under his cloth, with a garland.
+function pyre(P, x, z, dead, burnt) {
+  const w = burnt ? [0x1b1410, 0x2a1c13] : [0x5a4027, 0x74532f], log = (r, l) => new THREE.CylinderGeometry(r, r, l, 6);
+  for (let j = -1; j < 4; j++) for (let i = 0; i < 5; i++) { const o = (i - 2) * 0.34, y = 0.12 + j * 0.23, c = w[(i + j + 2) % 2]; if (j % 2) part(P, log(0.12, 1.75), c, x, y, z + o * 1.25, 0, 0, Math.PI / 2); else part(P, log(0.12, 2.5), c, x + o, y, z, Math.PI / 2); }
+  if (!dead) return;
+  part(P, new THREE.SphereGeometry(0.3, 8, 5).scale(0.95, 0.6, 3.1), burnt ? 0x6d5a48 : 0xe8dfcb, x, 1.04, z); part(P, new THREE.SphereGeometry(0.14, 7, 5), burnt ? 0x6d5a48 : 0xefe6d2, x, 1.12, z - 0.86); part(P, new THREE.TorusGeometry(0.24, 0.045, 4, 10), 0xd8871c, x, 1.17, z - 0.25, Math.PI / 2 - 0.1);
+}
+const ROWS = [[0, 0], [0, -8.5], [0, 8.5], [-8.5, -4], [-8, 5], [-9, 13], [-17, 0.5], [-16, 9.5], [-16.5, -8.5]];
+const flamesOf = (x, z, k = 1) => [[x, 0.75, z, 0.55, 0.95, 1.9 * k, 3], [x, 0.3, z, 0.95, 1.2, 0.9 * k, 1]];
+//   burning_pyre: one that burns; burning_pyre_smoky: its smoke lies over the ground beside it (east of it); pyre_with_dead: not lit yet
+//   pyre_field: nine of them, the first at the place, the others west of it; pyre_field_burning: all nine burn
+function pyres(model) {
+  const g = new THREE.Group(), P = [], field = /^pyre_field/.test(model), hot = /burning/.test(model), at = field ? ROWS : [[0, 0]]; at.forEach(([x, z], i) => pyre(P, x, z, field ? i % 4 !== 3 : model === 'pyre_with_dead', hot));
+  if (field && !hot) for (let i = 0; i < 14; i++) part(P, new THREE.CylinderGeometry(0.1, 0.11, 1.9, 6), i % 2 ? 0x6b4c2c : 0x54391f, -4.4 + (i % 5) * 0.23 + Math.floor(i / 5) * 0.1, 0.1 + Math.floor(i / 5) * 0.2, -4.5, Math.PI / 2);          // (wood that is still to be laid)
+  g.add(done(P, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, name: 'pyres' })));
+  if (hot) {
+    g.add(makeFire(at.flatMap(([x, z], i) => flamesOf(x, z, 0.8 + (i * 5 % 4) * 0.13)), { flames: 34 + 12 * at.length, smoke: 8 + 3 * at.length, sparks: 12 + 5 * at.length, rise: 17, seed: at.length, glow: at.map(([x, z]) => [x, z, 6.5]) }));
+    for (const [x, z] of at.slice(0, 4)) { const o = new THREE.Object3D(); o.position.set(x, 1.4, z); g.add(burns(o, 'fire')); }
+  }
+  if (/smoky/.test(model)) g.add(makeFire([[4, 0.2, 0, 4.5, 4, 1.1, 1]], { flames: 0, smoke: 30, sparks: 0, rise: 3.2, seed: 3 }));
+  return g;
+}
 // a young tree in a man's fist (line.acts hold: 'tree')
 let torn = null;
 function tornTree() {
@@ -214,16 +238,22 @@ function crowd(glad, around) {
   const m = new THREE.InstancedMesh(geo, mat, at.length); at.forEach((x, i) => m.setMatrixAt(i, x)); m.name = 'stand_crowd'; m.frustumCulled = false; m.raycast = () => {}; m.onBeforeRender = () => { t.value = (performance.now() / 1000) % 5000; }; for (const g of P) g.dispose(); return m;
 }
 
-export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$|^baka_lair$/;
+export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$|^baka_lair$|^burning_pyre(_smoky)?$|^pyre_field(_burning)?$|^pyre_with_dead$/;
+// what is wide (a wood on fire, rows of pyres) follows the ground: up(x, z): how much higher it is there than at its place
+export function layOn(look, model, up) {
+  if (!/^wood_on_fire|^pyre_field/.test(model || '')) return;
+  look.traverse((o) => { if (!o.isMesh) { if (o !== look) o.position.y += up(o.position.x, o.position.z); return; } const a = o.geometry.attributes.at || o.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, a.getY(i) + up(a.getX(i), a.getZ(i))); a.needsUpdate = true; if (!o.geometry.attributes.at) { o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); } });
+}
 export function bigProp(model) {
   if (!BIG.test(model)) return null;
   if (model === 'baka_lair') { const g = lair(); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = [0, 0, -1.5]; return g; }
+  if (/pyre/.test(model)) { const g = pyres(model); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = /field/.test(model) ? [-7, 0.4, 2] : [0, 0.6, 0]; return g; }
   if (model === 'street_crowd') { const g = new THREE.Group(); g.add(crowd(true, true)); g.name = 'big:' + model; g.userData.big = true; return g; }
   const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
   g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev ? [0, 0, -9] : [0, 0, 0]; return g;
 }
 // how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at]
-export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
+export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : /^pyre_field/.test(model) ? [21, 4, 1.4] : /pyre/.test(model) ? [8, 2.2, 1] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
 
 // ---------------------------------------------------------------- a cutscene's line that shows a thing, not a face
 // line.view: the id of a prop, a person or a place; the camera stands back from it on the hero's side (view_m metres),

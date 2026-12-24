@@ -93,8 +93,6 @@ const S = {
   torch(P, x, z) { part(P, cyl(0.03, 1.5, 6), DARK, x, 0.75, z); P.flames.push([x, 1.46, z, 0.3]); },
   lamp(P, x, z) { part(P, lathe([[0, 0], [0.09, 0.02], [0.13, 0.06], [0.11, 0.06]]), CLAY, x, 0, z); P.flames.push([x, 0.1, z, 0.1]); },
   lampPost(P, x, z) { part(P, cyl(0.05, 1.9, 7), WOOD, x, 0.95, z); part(P, lathe([[0, 0], [0.09, 0.02], [0.14, 0.08], [0.12, 0.08]]), CLAY, x, 1.9, z); P.flames.push([x, 2.02, z, 0.16]); },
-  // a pyre that burns: logs laid crosswise in four layers, the flames out of the top and the sides
-  pyre(P, x, z) { for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const o = (i - 2) * 0.32, y = 0.12 + j * 0.23; if (j % 2) part(P, cyl(0.12, 1.7, 7), i % 2 ? DARK : 0x4a3322, x, y, z + o, 0, 0, Math.PI / 2); else part(P, cyl(0.12, 2.4, 7), i % 2 ? 0x4a3322 : DARK, x + o, y, z, Math.PI / 2); } for (const [a, y, b, h] of [[0, 0.95, 0, 1.7], [-0.45, 0.8, 0.5, 1.1], [0.45, 0.8, -0.5, 1.2], [0.3, 0.8, 0.7, 0.9], [-0.35, 0.8, -0.7, 1]]) P.flames.push([x + a, y, z + b, h]); },
   fire(P, x, z) { for (let i = 0; i < 5; i++) { const a = i * 1.257; part(P, cyl(0.06, 0.9, 6), DARK, x + Math.cos(a) * 0.2, 0.17, z + Math.sin(a) * 0.2, Math.PI / 2 - 0.35, -a - Math.PI / 2); } P.flames.push([x, 0.3, z, 0.8]); },
   altar(P, x, z) { part(P, new THREE.BoxGeometry(1.2, 0.3, 1.2), CLAY, x, 0.15, z); part(P, new THREE.BoxGeometry(0.8, 0.12, 0.8), DARK, x, 0.31, z); P.flames.push([x, 0.36, z, 0.5]); },
   body(P, x, z) { shroud(P, x, 0, z); },
@@ -143,14 +141,14 @@ const S = {
 // the name read word by word: the first line that fits (Bhishma's bed is laid under him: arrow_bed.js).  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
   [/^clay_figure_drona/, 'clayTeacher'], [/^mugger/, 'mugger', 3], [/footprints/, 'prints', 1.5], [/bronze_bowl/, 'bowl', 0.6], [/(^|_)spear(_|$)/, 'spear', 0.5], [/(^|_)seal(_|$)/, 'seal', 0.5],
-  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|wounded_soldier_group|street_front|torch_bearers|carter_bound)/, null],          // (places, and groups of people: folk_groups.js)
+  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|wounded_soldier_group|street_front|funeral_people|torch_bearers|carter_bound)/, null],          // (places, and groups of people: folk_groups.js)
   [/(^|_)well(_|$)/, 'well', 4], [/gully/, 'gully', 12], [/shed(_|$)/, 'shed', 7], [/rice_bowls|meal_mat/, 'meal', 1.8], [/sand_ring/, 'sandRing', 10], [/furrows/, 'furrows', 5], [/grain_bin/, 'bin', 1.9], [/rope_coil/, 'coil', 1.9],
   [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
   [/gold_jar/, 'goldJar', 0.5], [/umbrella/, 'umbrella', 2.2], [/brazier/, 'brazier', 1.5], [/cloth_bundle/, 'tied', 0.6], [/(^|_)hut(_|$)/, 'hut', 5],
   [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
   [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5],
   [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
-  [/burning_pyre/, 'pyre', 4], [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
+  [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
   [/target/, 'target', 1.6], [/standard|banner/, 'banner', 2], [/statue|figure/, 'statue'], [/tree/, 'tree', 4], [/bush|thorn|neem_branch|roost/, 'bush', 1.6],
   [/jar|pot|kamandalu|gourd|oil|ghee|sura|honey/, 'jar', 0.5], [/flower|garland|fruit|food|basket|nut_heap|measure/, 'basket', 0.65], [/sack|grain|barley|rice|salt/, 'sack', 0.6], [/heap|earth|drain/, 'heap', 1.5],
   [/spade|weapon|war_kit|goad|sharpened|bow_|axle_pin|linchpin|iron/, 'weapons', 0.8], [/reed|kusha|fodder|thatch|herb|brush|bundle/, 'bundle', 0.6], [/wood|log|beam|bar_heavy/, 'logs', 1.8],

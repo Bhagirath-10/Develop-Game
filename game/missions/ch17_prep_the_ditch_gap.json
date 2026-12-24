@@ -132,6 +132,7 @@
       "id": "p_dig",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_drain_lamp", "model": "oil_lamp", "location": "loc_ditch_drain" },
         {
           "do": "spawn_prop",
           "id": "obj_drain_earth",
@@ -194,6 +195,7 @@
       "id": "p_looter",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_field_dead", "model": "dead_covered_x3", "location": "loc_field_middle" },
         {
           "do": "spawn_npc",
           "id": "looter",

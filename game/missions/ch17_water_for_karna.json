@@ -73,6 +73,7 @@
       "id": "the_order",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_karna_body", "model": "king_covered_body", "location": "loc_karna_fall" },
         {
           "do": "set_time",
           "hour": 7
@@ -167,6 +168,7 @@
       "id": "the_pyre",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_pyre_rows", "model": "pyre_field", "location": "loc_pyre_rows" },
         {
           "do": "spawn_prop",
           "id": "obj_chariot_wood",
@@ -293,6 +295,9 @@
     {
       "id": "to_the_pyre",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "obj_karna_body" }
+      ],
       "objectives": [
         {
           "id": "cart",
@@ -330,6 +335,8 @@
       "id": "the_song",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "obj_karna_pyre" },
+        { "do": "spawn_prop", "id": "obj_karna_fire", "model": "burning_pyre", "location": "loc_kurukshetra_pyre_grounds" },
         {
           "do": "set_time",
           "hour": 10
@@ -692,6 +699,7 @@
         {
           "speaker": "npc_dhaumya",
           "mood": "calm",
+          "view": "obj_karna_fire",
           "text": {
             "key": "d.ch17_water_for_karna.c_pyre.1",
             "en": "Fire, carry him to the fathers.",

@@ -27,7 +27,7 @@ import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
-import { lineActs, viewShot, tallness } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
+import { lineActs, viewShot, tallness, layOn } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
@@ -506,7 +506,7 @@ export class Game {
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } } noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
-      p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
+      p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look); layOn(p.look, model, (x, z) => { const y = this.ground(p.pos.clone().add(V(x, 0, z))); return y == null ? 0 : y - p.pos.y; });
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }

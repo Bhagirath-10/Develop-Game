@@ -213,6 +213,7 @@
       "id": "p_rounds",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_cook_fires", "model": "camp_fire_x3", "location": "loc_pandava_cook_lines" },
         {
           "do": "set_time",
           "hour": 20
@@ -458,6 +459,7 @@
         }
       ],
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_field_dead", "model": "dead_covered_x3", "location": "loc_pandava_camp_ditch" },
         {
           "do": "spawn_npc",
           "id": "kritavarma",

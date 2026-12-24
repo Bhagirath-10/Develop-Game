@@ -77,6 +77,8 @@
       "id": "brief",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_pyre_rows", "model": "pyre_field", "location": "loc_pyre_rows" },
+        { "do": "spawn_prop", "id": "obj_mourners", "model": "funeral_people", "location": "loc_pyre_rows" },
         {
           "do": "set_time",
           "hour": 8
@@ -110,6 +112,9 @@
       "id": "carts",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_supply_cart_a", "model": "ox_cart_ghee", "location": "loc_field_middle" },
+        { "do": "spawn_prop", "id": "obj_supply_cart_b", "model": "ox_cart_wood", "location": "loc_field_middle" },
+        { "do": "spawn_prop", "id": "obj_supply_jars", "model": "ghee_jars_x5", "location": "loc_field_middle" },
         {
           "do": "spawn_prop",
           "id": "obj_fuel",
@@ -178,6 +183,7 @@
       "id": "smoke",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_smoking_pyre", "model": "burning_pyre_smoky", "location": "loc_pyre_smoky" },
         {
           "do": "spawn_npc",
           "id": "obj_fainted_widow",
@@ -327,7 +333,22 @@
           "params": {
             "conversation": "c_widow"
           }
-        },
+        }
+      ],
+      "next": "fires"
+    },
+    {
+      "id": "fires",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out", "seconds": 1.5 },
+        { "do": "set_time", "hour": 18.2 },
+        { "do": "despawn", "id": "obj_pyre_rows" },
+        { "do": "spawn_prop", "id": "obj_pyre_rows_burning", "model": "pyre_field_burning", "location": "loc_pyre_rows" },
+        { "do": "fade_in", "seconds": 1.5 },
+        { "do": "play_cutscene", "conversation": "c_end" }
+      ],
+      "objectives": [
         {
           "id": "watch_end",
           "type": "watch_cutscene",
@@ -400,6 +421,7 @@
         {
           "speaker": "npc_vidura",
           "mood": "neutral",
+          "view": "obj_pyre_rows",
           "text": {
             "key": "d.ch17_fuel_for_the_pyres.c_brief.2",
             "en": "There is not enough wood in all Kurukshetra. Bring the ghee and sandalwood from the carts, and learn every name the widows can give you, so the priests can call them at the fires.",
@@ -513,6 +535,7 @@
         {
           "speaker": "npc_vidura",
           "mood": "sad",
+          "view": "obj_pyre_rows_burning",
           "text": {
             "key": "d.ch17_fuel_for_the_pyres.c_end.1",
             "en": "Thousands, and three hundred names called at the fires. It is three hundred more than the fire would have known.",

@@ -3483,6 +3483,62 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_pyre_rows",
+   "name": {
+    "en": "Rows of the pyres",
+    "hi": "चिताओं की पंक्तियाँ"
+   },
+   "at": {
+    "poi": "hiranvati"
+   },
+   "offset_m": [30, 300],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "Nine pyres on the flat ground west of the pyre grounds, 30 m from their mark. [DESIGN]"
+  },
+  {
+   "id": "loc_pyre_smoky",
+   "name": {
+    "en": "The smoking pyre",
+    "hi": "धुआँ देती चिता"
+   },
+   "at": {
+    "poi": "hiranvati"
+   },
+   "offset_m": [-16, 353],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "It burns 6 m from the place where the widow faints. [DESIGN]"
+  },
+ {
+  "id": "loc_hermitage_fire",
+  "name": {
+   "en": "The burning wood above the hermitage",
+   "hi": "आश्रम के ऊपर जलता वन"
+  },
+  "at": {
+   "settlement": "gangadvara_ashrama"
+  },
+  "offset_m": [170, 125],
+  "kind": "field",
+  "chapters": [18, 18],
+  "note": "48 m north of the hermitage; the way to the river stays free. [DESIGN]"
+ },
+  {
+  "id": "loc_ghat_fire",
+  "name": {
+   "en": "The burning bank",
+   "hi": "जलता किनारा"
+  },
+  "at": {
+   "poi": "gangadvara_tirtha"
+  },
+  "offset_m": [287, -126],
+  "kind": "field",
+  "chapters": [18, 18],
+  "note": "Beside the way from the hermitage to the ghat. [DESIGN]"
+ },
+  {
   "id": "loc_pyre_smoke",
   "name": {
    "en": "In the smoke of the pyres",

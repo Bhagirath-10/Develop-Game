@@ -164,6 +164,7 @@
       "id": "dwaraka",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_families_cart", "model": "ox_cart_covered", "location": "loc_dwaraka_assembly" },
         {
           "do": "set_time",
           "hour": 16
@@ -397,6 +398,7 @@
       "id": "abhiras",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_camp_carts", "model": "caravan_carts_x4", "location": "loc_west_road_five_rivers" },
         {
           "do": "set_time",
           "hour": 17

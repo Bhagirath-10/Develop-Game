@@ -81,6 +81,7 @@
       "id": "muster",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_widows_cart", "model": "ox_cart_covered", "location": "loc_hastinapura_palace_gate" },
         {
           "do": "set_time",
           "hour": 7
@@ -317,6 +318,7 @@
       "id": "road_bandits",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_shrine_carts", "model": "caravan_carts_x3", "location": "loc_kurujangala_road_shrine" },
         {
           "do": "spawn_npc",
           "id": "obj_shrine_bandits",

@@ -15,10 +15,11 @@ const GROUPS = [
   [/^girls_group/, same(4, 'maid_young')],
   [/^torch_bearers_line/, same(4, 'torch_bearer')], [/^listeners_mats/, same(5, 'listener_prince_seated')],
   [/^wounded_soldier_group/, same(4, 'soldier_wounded', 'soldier_wounded', 'soldier_lying')],          // (they were four covered dead)
+  [/^funeral_people/, [[null, 'priest'], [null, 'widow_mourner'], [null, 'priest_old'], [null, 'mourner'], [null, 'widow_mourner_old']]],          // (round a pyre: two priests, those who mourn)
   [/^street_front/, same(10, 'townsman_crowd', 'townswoman_crowd', 'townsman_crowd_young', 'townswoman_crowd_old', 'townsman_crowd_old')],          // (the first row of a street full of people: big_scenes.js draws the ones far behind)
 ];
 export function folkOf(model) { for (const [re, who] of GROUPS) if (re.test(model || '')) return who; return null; }
-const RING = /^listeners_mats|^street_front/;          // (they sit in half a ring round the thing's place, each turned to it; the street's first row stands all round it, 10 m out)
+const RING = /^listeners_mats|^street_front|^funeral_people/;          // (they sit in half a ring round the thing's place, each turned to it; the street's first row stands all round it, 10 m out)
 // where each stands round the thing's place: two by two behind one another, never on the hero's own spot
 const slot = (i, yaw) => { const a = i % 2 ? 0.75 : -0.75, b = 0.4 + Math.floor(i / 2) * 1.25; return V(Math.cos(yaw) * a - Math.sin(yaw) * b, 0, -Math.sin(yaw) * a - Math.cos(yaw) * b); };
 
