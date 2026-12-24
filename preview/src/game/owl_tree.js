@@ -64,7 +64,7 @@ export function owlAt(t, spots) {
     if (s < GLIDE) { const k = s / GLIDE, a = p.from, b = at(a0), m = a.clone().lerp(b, 0.55).add(V(0, -1, 0)), q = (x) => a.clone().multiplyScalar((1 - x) ** 2).addScaledVector(m, 2 * x * (1 - x)).addScaledVector(b, x * x), e = 1 - (1 - k) ** 1.4; return { pos: q(e), dir: q(Math.min(1, e + 0.02)).sub(q(Math.max(0, e - 0.02))).normalize(), flap: k > 0.85 ? 1 : 0, roll: p.roll * (1 - ease(clamp((k - 0.6) / 0.4))) }; }
     s -= GLIDE; const i = Math.floor(s / HOP);
     if (i < 2 || (!p.away && i < 3)) { const k = i < 2 ? ease(clamp((s - i * HOP) / HOP * 1.5 - 0.5)) : 0, a = at([a0, a1, a2][i]), b = at([a1, a2, a2][i]); return { pos: a.clone().lerp(b, k).addScaledVector(LENS, Math.sin(k * PI) * 0.5).add(V(0, Math.sin(k * PI) * 0.4, 0)), dir: LENS.clone(), flap: k > 0 && k < 1 ? 1.4 : 0.6, roll: 0 }; }
-    if (!p.away) return s < LINE_S + 3 ? { pos: at(a2), dir: LENS.clone(), flap: 0, roll: 0, sits: true } : null;
+    if (!p.away) return t < LINE_S + 2 ? { pos: at(a2), dir: LENS.clone(), flap: 0, roll: 0, sits: true } : null;
     s -= 2 * HOP; if (s < 0.25) return { pos: at(a2), dir: LENS.clone(), flap: 1, roll: 0 };
     const k = (s - 0.25) / OFF, a = at(a2); if (k < 1) return { pos: a.clone().lerp(p.away, k * k), dir: p.away.clone().sub(a).normalize(), flap: 1.2, roll: 0 };
   }
