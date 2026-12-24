@@ -41,6 +41,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
+import { setSight } from '../render/sightcut.js';
 import { sceneShot, cameraAt, freeBack, roomFill, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
@@ -1469,7 +1470,9 @@ export class Game {
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
     const sh = this.cine && this.shot(); this.setLens(sh);
-    if (sh) { this.camera.position.copy(cameraAt(this, sh, pictured(this, this.cine.who))); this.camera.lookAt(sh.look); return true; }
+    // (what is left out between the lens and a head, render/sightcut.js: here him whom the picture shows.  It was still the player's own,
+    // as the camera behind him had it: a dotted hole in the tree or the hedge right behind the speaker's head)
+    if (sh) { const w = pictured(this, this.cine.who), x = !showsThing(this, this.cine.who) && (w.speaker || w.told); this.camera.position.copy(cameraAt(this, sh, w)); this.camera.lookAt(sh.look); setSight(this.camera, x ? this.face(x) : sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();
