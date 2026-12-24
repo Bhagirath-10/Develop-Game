@@ -104,7 +104,7 @@
         {
           "id": "hold_cloth", "type": "wait",
           "hud": { "key": "m.ch01r.o.wait", "en": "Wait on the steps.", "hi": "सीढ़ियों पर प्रतीक्षा करो।" },
-          "location": "loc_hastina_steps", "radius_m": 6, "time_limit_s": 25
+          "location": "loc_hastina_steps", "radius_m": 6, "time_limit_s": 18
         }
       ],
       "fail": [

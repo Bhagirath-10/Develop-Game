@@ -315,7 +315,7 @@
             "hi": "रात भर पवित्र अग्नि जलाए रखो।"
           },
           "params": {
-            "seconds": 45,
+            "seconds": 18,
             "tend_fire": true,
             "time_skip_to": 6
           }
@@ -327,6 +327,8 @@
       "id": "vidura_walks",
       "checkpoint": true,
       "on_enter": [
+        {"do": "fade_out", "seconds": 1},
+        {"do": "set_time", "hour": 6},
         {"do": "set_npc_task", "id": "gandhari2", "task": "walk_to", "location": "loc_elders_hermitage"},
         {"do": "set_npc_task", "id": "kunti2", "task": "walk_to", "location": "loc_elders_hermitage"},
         {
@@ -342,7 +344,8 @@
           "npc": "npc_yudhishthira",
           "model": "king_older",
           "location": "loc_vidura_tree"
-        }
+        },
+        {"do": "fade_in", "seconds": 1}
       ],
       "objectives": [
         {

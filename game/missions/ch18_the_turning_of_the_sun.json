@@ -460,7 +460,7 @@
           "location": "loc_bed_of_arrows",
           "radius_m": 20,
           "params": {
-            "seconds": 60,
+            "seconds": 18,
             "time_skip_to": 6
           }
         },

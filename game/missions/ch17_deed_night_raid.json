@@ -360,7 +360,7 @@
           "radius_m": 12,
           "params": {
             "cut_to_m": 129,
-            "seconds": 60,
+            "seconds": 18,
             "time_skip_to": 0
           }
         },
@@ -938,7 +938,7 @@
           "radius_m": 8,
           "params": {
             "cut_to_m": 129,
-            "seconds": 40,
+            "seconds": 15,
             "time_skip_to": 0
           }
         },
@@ -1008,7 +1008,7 @@
           "radius_m": 8,
           "params": {
             "cut_to_m": 129,
-            "seconds": 40,
+            "seconds": 15,
             "time_skip_to": 0
           }
         },
