@@ -75,7 +75,8 @@ async function balance(R, check) {
         if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
         await W.game.army().start(m); if (pl) W.game.teleport(pl);
-        for (const id of [].concat(bf || [])) { W.game.army().jump(id); for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
+        for (const id of [].concat(bf || [])) { W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
+          for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
         W.game.army().jump(st);
         const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, react: 0.5 };
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }

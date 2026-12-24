@@ -445,6 +445,12 @@ export class Tactics {
     }
   }
   release(n) { const T = n.tac; if (T && T.token) { T.token = false; T.tokenKind = null; } }
+  // the time from one charge to the next in a fight whose goal says so (params.charge_every_s; Easy half as long again, Hard three
+  // quarters): three riders taking turns came every 2 s, and nobody got a blow in between two of them (chapter 12)
+  chargePause(n) {
+    const sys = this.g.sys, o = sys.activeDefeat && sys.activeDefeat().find((x) => x.def.id === n.hostileFor), s = Number(o && o.def.params && o.def.params.charge_every_s) || 0;
+    return s * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.75 : 1);
+  }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : D.attackers;
     const have = this.g.sys.foes().filter((m) => m !== n && m.tac && m.tac.token && m.tac.tokenKind === kind).length;
@@ -573,8 +579,8 @@ export class Tactics {
       default: {
         // round him at 12 to 16 m, at a canter
         T.side = T.side || (Math.random() < 0.5 ? 1 : -1);
-        if (T.cd <= 0 && d > 7 && d < 30 && this.turnFree('riders', n)) {
-          T.state = 'charge'; T.passed = false; T.t = 0; T.goal = flat(hero).addScaledVector(dir, 4.5); this.counts.charges++; this.log.push('charge ' + n.id); this.hint('t_hint_charge');
+        if (T.cd <= 0 && d > 7 && d < 30 && now() - (this.chargeAt ?? -99) >= this.chargePause(n) && this.turnFree('riders', n)) {
+          this.chargeAt = now(); T.state = 'charge'; T.passed = false; T.t = 0; T.goal = flat(hero).addScaledVector(dir, 4.5); this.counts.charges++; this.log.push('charge ' + n.id); this.hint('t_hint_charge');
           break;
         }
         const ring = flat(hero).add(V(Math.sin(Math.atan2(-dir.x, -dir.z) + T.side * 0.5), 0, Math.cos(Math.atan2(-dir.x, -dir.z) + T.side * 0.5)).multiplyScalar(14));

@@ -495,7 +495,8 @@
             "from_chariot": true,
             "spare_fleeing": true,
             "on_kill_flag": "ch12.struck_fleeing",
-            "avoid_herd": true
+            "avoid_herd": true,
+            "charge_every_s": 6
           }
         },
         {

@@ -128,6 +128,9 @@ const horses = (h) => h.scene.children.length;
       Twists.prototype.reinforce.call({ g }, { id: 'o', target: 'npc_a', count: 12, params }); return [body.task, npcs.size]; };
     const r = { plain: run(null), flees: run('flee'), scared: run(null, { scare_only: true }) };
     check('twelve foes shown by one body: that body fights too, not only the two beside it; one that flees or is only to be scared off does not', r.plain[0] === 'fight_player' && r.plain[1] === 2 && r.flees[0] === 'flee' && r.scared[0] === null, r); }
+  // the time between two charges is the goal's own; without one there is none
+  { const pause = (diff, params) => Tactics.prototype.chargePause.call({ diff, g: { sys: { activeDefeat: () => [{ def: { id: 'o', params } }] } } }, { hostileFor: 'o' });
+    const r = [pause('normal', { charge_every_s: 6 }), pause('easy', { charge_every_s: 6 }), pause('hard', { charge_every_s: 6 }), pause('normal', undefined)]; check('riders of a goal with charge_every_s leave time between their charges (6, Easy 9, Hard 4.5 s); others as before', r.join() === '6,9,4.5,0', r); }
   // the next man of a group beside a wall: the free place on that side lies 4 m from the hero, he comes from the other
   { const at = (x, z) => new THREE.Vector3(x, 0, z), hero = at(0, 0), n = { pos: at(0, 2) }, me = { g: { free: (q) => (q.x < 0 ? q.clone().setLength(4) : q) } }; let near = 99;
     for (let i = 0; i < 300; i++) near = Math.min(near, Tactics.prototype.nextAt.call(me, n, hero).length()); check('beside a wall the next man of a group still comes in from 6 m or more', near >= 6, near); }
