@@ -96,6 +96,24 @@
           "npc": "npc_vidura",
           "model": "minister",
           "location": "loc_vidura_lodging_ip"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cook_fires",
+          "model": "camp_fire_x3",
+          "location": "loc_cook_row_ip"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cook_pots",
+          "model": "cooking_pot_x6",
+          "location": "loc_cook_pots_ip"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "tents",
+          "model": "guest_tents_x4",
+          "location": "loc_chedi_rows_ip"
         }
       ],
       "objectives": [
@@ -145,7 +163,10 @@
           "target": "obj_food",
           "count": 2,
           "location": "loc_cook_lines_ip",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 80
+          }
         },
         {
           "id": "bring_food",
@@ -191,6 +212,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "chedi_boy", "npc": "npc_x_chedi_boy", "model": "prince_child", "location": "loc_elephant_lines" },
+        { "do": "perform", "id": "chedi_boy", "act": "afraid", "loop": true },
         { "do": "start_timer", "timer": "boy", "seconds": 90 },
         { "do": "start_timer", "timer": "boy_fast", "seconds": 50 },
         { "do": "play_dialogue", "conversation": "c_boy" }
@@ -227,7 +249,7 @@
     },
     {
       "id": "bring_boy",
-      "on_enter": [{ "do": "set_npc_task", "id": "chedi_boy", "task": "follow_player" }],
+      "on_enter": [{ "do": "set_npc_task", "id": "chedi_boy", "task": "follow_player" }, { "do": "perform", "id": "chedi_boy", "act": "sad", "loop": true }],
       "objectives": [
         {
           "id": "walk_boy",

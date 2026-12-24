@@ -72,8 +72,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch09_gates_of_the_rajasuya.slow",
-            "en": "Elephants follow a calm man. Walk, do not run, and keep the crowd off their feet with your staff.",
-            "hi": "हाथी शांत आदमी के पीछे चलते हैं। चलो, दौड़ो मत, और लाठी से भीड़ को उनके पैरों से दूर रखो।"
+            "en": "Elephants follow a calm man. Walk, do not run. Keep the crowd off their feet with your staff.",
+            "hi": "हाथी शांत आदमी के पीछे चलते हैं। चलो, दौड़ो मत। लाठी से भीड़ को उनके पैरों से दूर रखो।"
           }
         },
         { "do": "set_npc_task", "id": "mahouts", "task": "walk_to", "location": "loc_elephant_lines" }
@@ -215,8 +215,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch09_gates_of_the_rajasuya.o.catch_thief",
-            "en": "Catch the thief in grey!",
-            "hi": "भूरे कपड़े वाले चोर को पकड़ो!"
+            "en": "Catch the thief!",
+            "hi": "चोर को पकड़ो!"
           },
           "target": "npc_x_gate_cutpurse",
           "count": 1,
@@ -745,8 +745,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.ch09_gates_of_the_rajasuya.c_thief.1",
-            "en": "My gold! The nishka for the king! That man in the grey cloth!",
-            "hi": "मेरा सोना! राजा के लिए निष्क! वह धूसर कपड़े वाला आदमी!"
+            "en": "My gold! The nishka for the king! Stop that man!",
+            "hi": "मेरा सोना! राजा के लिए निष्क! उस आदमी को रोको!"
           }
         },
         {

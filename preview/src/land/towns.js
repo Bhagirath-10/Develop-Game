@@ -188,6 +188,8 @@ function townMaterial() {
 let GEO = null;
 // what the camera looks through (open stalls and awnings, tents' open fronts, thin posts and poles)
 const SEE_THROUGH = new Set(['stall', 'post', 'banner', 'stand', 'well', 'logs', 'fire', 'rope', 'rack', 'stakes', 'canopy', 'horse', 'guard']);
+// (the cloth or thatch over the open ones, as a part of their height: a scene's camera does not look through that)
+const ROOF_AT = { stall: 0.85, canopy: 0.9, guard: 1 };
 const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]()); };
 const nearGeo = (k) => { if (!GEO) GEO = {}; return GEO['v_' + k] || (GEO['v_' + k] = VILLAGE[k]()); };
 // one village house, put in its place: no two walls and roofs quite the same colour (sun, rain and age)
@@ -231,7 +233,7 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!dry(x, y, rot, w, d)) return;
     if (!KEEP.has(k) && near.some(([px, py, , r]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + r)) return;
-    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8 });
+    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0 });
   };
   // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
   // there stands in the well), on the side away from the places
@@ -483,6 +485,13 @@ export class LandTowns {
   // the place in his sight that stands there as it was in another time of the story; and that place made anew
   outdated(km) { for (const p of this.places.values()) if (p.time !== this.time(p.s) && Math.hypot(p.s.x - km.x, p.s.y - km.y) <= CHANGE_KM + p.s.size * 0.5) return p; return null; }
   renew(p, km) { this.remove(p); this.places.delete(p.s.id); this.make(p.s, km); }
+  // all the towns whose near form belongs to km stand, their houses too (a camera that goes somewhere else waits for them)
+  there(km) {
+    return this.spec.settlements.every((s) => {
+      const d = Math.hypot(s.x - km.x, s.y - km.y); if (d >= (s.walled ? (this.phone ? 1.4 : 3.4) : (this.phone ? 0.9 : 1.9)) + s.size * 0.5 || this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y)) return true;
+      const p = this.places.get(s.id); return !!p && (!this.phone || !s.walled || Math.hypot(p.at.x - km.x, p.at.y - km.y) <= 0.17);          // (made round the camera, up to 80 m from the place it looks at, and again after 90 m)
+    });
+  }
   builtSquare(x, y) { const T = this.world.m && this.world.m.tiles; return !!(T && T.some((t) => x >= t.x && x < t.x + 1 && y >= t.y && y < t.y + 1)); }
   make(s, km) {
     const L = this.lay(s); const g = new THREE.Group(); g.name = 'town_' + s.id;
@@ -662,20 +671,25 @@ export class LandTowns {
   }
   // how far a ray from p along dir (scene, its height change by dy a metre along) runs before a wall or house of a
   // place: the follow camera pulls in before it (main.js), or Infinity
-  rayDist(p, dir, dist) {
+  // It also comes down through a roof (a camera above the thatch looked at one who stood under it).  cloth: also the cloth or
+  // thatch of the open pieces, which the follow camera looks through
+  rayDist(p, dir, dist, cloth = false) {
     const O = this.world.origin; let best = Infinity;
-    const hl = Math.hypot(dir.x, dir.z); if (hl < 1e-6) return best;
-    const dx = dir.x / hl, dy = -dir.z / hl, rise = dir.y / hl;
+    const hl = Math.max(1e-4, Math.hypot(dir.x, dir.z)), dx = dir.x / hl, dy = -dir.z / hl, rise = dir.y / hl, flat = dist * hl;
     for (const pl of this.places.values()) {
       const sx = (pl.s.x - O.x) * 1000, sz = -(pl.s.y - O.y) * 1000, lx = p.x - sx, ly = -(p.z - sz);
       if (Math.abs(lx) > pl.lay.R + dist || Math.abs(ly) > pl.lay.R + dist) continue;
       const base = pl.s.h ?? 0;
       for (const b of pl.lay.solids) {
-        if (b.ring || b.see || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
+        if (b.ring || (b.see && !(cloth && b.roof)) || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
-        const t = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.hw, b.hd);
-        if (t === null || t > dist || t >= best) continue;
-        if (p.y + rise * t > base + (b.h || 4) + 0.3) continue;          // over its roof
+        let t = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.hw, b.hd);
+        if (t === null || t > flat || t >= best) continue;
+        const top = base + (b.see ? b.roof : (b.h || 4) + 0.3);
+        if (b.see || p.y + rise * t > top) {          // over its roof: only what comes down (or up) through it within its four sides
+          if (!b.see && rise >= 0) continue; const tr = (top - p.y) / rise; if (!(tr >= t) || tr > flat || tr >= best || Math.abs(rise) < 1e-6) continue;
+          const x = lx - b.x + dx * tr, y = ly - b.y + dy * tr; if (Math.abs(x * c + y * s) > b.hw || Math.abs(-x * s + y * c) > b.hd) continue; t = tr;
+        }
         best = t;
       }
     }

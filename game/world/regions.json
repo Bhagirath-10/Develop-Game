@@ -2690,6 +2690,18 @@
      ],
      "size": 0.2,
      "basis": "DESIGN"
+    },
+    {
+     "id": "manipura",
+     "name": "Manipura",
+     "kind": "town",
+     "pos_km": [
+      21.8,
+      13.65
+     ],
+     "size": 0.35,
+     "basis": "DESIGN",
+     "note": "[DESIGN] A stand-in: the epic's Manipura lies far to the east; the town stands here for the one mission of chapter 18."
     }
    ],
    "poi": [
@@ -2718,8 +2730,8 @@
      "name": "Chaityaka peak and the drums",
      "kind": "landmark",
      "pos_km": [
-      19.0,
-      15.2
+      19.62,
+      15.48
      ],
      "basis": "EPIC",
      "note": "Hill names from Sabha Parva (mem)."
@@ -6341,7 +6353,7 @@
    "id": "t_20_12",
    "x": 20,
    "y": 12,
-   "biome": "rocky_hills_valley",
+   "biome": "riverine_farmland",
    "region": "magadha",
    "map": "far_magadha",
    "features": [],
@@ -6477,7 +6489,7 @@
    "id": "t_21_12",
    "x": 21,
    "y": 12,
-   "biome": "rocky_hills_valley",
+   "biome": "riverine_farmland",
    "region": "magadha",
    "map": "far_magadha",
    "features": [],
@@ -6487,7 +6499,7 @@
    "id": "t_21_13",
    "x": 21,
    "y": 13,
-   "biome": "rocky_hills_valley",
+   "biome": "riverine_farmland",
    "region": "magadha",
    "map": "far_magadha",
    "features": [],

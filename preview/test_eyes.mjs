@@ -152,7 +152,7 @@ const CUTS = [
   [6, 'game/game.js', ' || (this.jobs && this.jobs.run)) return null;', ') return null;'],
   [13, 'game/hud.js', 'plain(id, this.lang) ||', ''],
   [18, 'game/hud.js', '\\u00a0', ' '],
-  [21, 'game/scene_shot.js', 'if (ray.intersectObjects(carried(obj(x)), false).length) return', 'if (false) return'],
+  [21, 'game/scene_shot.js', 'if (held(x)) return', 'if (false) return'],
   [23, 'game/player/tactics.js', 'return this.nkDead.length > 0 &&', 'return false &&'],
   [29, 'game/economy.js', 'if (by && !s.by) {', 'if (false) {'],
   [25, 'game/activities.js', 'ridge(T, -2.8, -1.8, 0.5, 0x8d7550, 0x5c3b26, 3, 3.4, 1.9); grp.add(...setMeshes(T, this.g));', 'grp.add(new THREE.Mesh(new THREE.ConeGeometry(1.6, 2, 4)));'],

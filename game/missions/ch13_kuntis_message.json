@@ -137,6 +137,7 @@
       "id": "the_question",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "krishna"},
         {
           "do": "set_time",
           "hour": 21
@@ -424,19 +425,10 @@
         },
         {
           "do": "set_npc_task",
-          "id": "karna",
-          "task": "pray_at_fire"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "karna",
-          "task": "follow_player"
-        },
-        {
-          "do": "set_npc_task",
           "id": "kunti",
           "task": "follow_player"
         },
+        {"do": "set_npc_task", "id": "karna", "task": "pray_at_fire"},
         {
           "do": "play_dialogue",
           "conversation": "c_sun"

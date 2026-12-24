@@ -260,7 +260,7 @@
         {
           "do": "spawn_npc",
           "id": "horses",
-          "npc": "npc_s_ashvapala",
+          "npc": "npc_horse_riding",
           "model": "horse_string_x6",
           "location": "loc_cattle_fair"
         },
@@ -295,7 +295,7 @@
             "en": "Lead the four horses through the city to the royal stables.",
             "hi": "चारों घोड़ों को नगर से होकर राजकीय अस्तबल ले जाओ।"
           },
-          "target": "npc_s_ashvapala",
+          "target": "npc_horse_riding",
           "location": "loc_royal_stables",
           "radius_m": 10,
           "params": { "fast_travel_after_km": 2, "cut_to_m": 150 }

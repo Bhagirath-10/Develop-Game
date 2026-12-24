@@ -47,7 +47,7 @@ const ANIMALS = [
   [/(^|_)(cobra|snake)(_|$)/, { animal: 'snake' }],
 ];
 // a person whose model names his animal ("horse_master", "cowherd_elder", "arjuna_war_white_horses"): not an animal
-const PERSON = /horseman|horsemen|rider|escort|master|trader|keeper|groom|herdsm|cowherd|herder|drover|mahout|charioteer|driver|captain|king|prince|arjuna|_war_|warrior/;
+const PERSON = /horseman|horsemen|rider|escort|master|trader|keeper|charmer|groom|herdsm|cowherd|herder|drover|mahout|charioteer|driver|captain|king|prince|arjuna|_war_|warrior/;
 // no model at all yet: the audit lists them (not fixed); the body stays, plain
 export const NO_MODEL = /(^|_)(gharials?|rhino|tiger|python)(_|$)/;
 // how many the scene speaks of: "vultures_x10", "elephant_tribute_line_6", a herd, a pack, a flock

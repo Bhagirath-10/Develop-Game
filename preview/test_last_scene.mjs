@@ -48,6 +48,10 @@ for (const how of ['on_exit', 'answer']) {
   const M = play(mission(how, { next: 'b' })); check(`${how}: a scene in the middle does not hold its stage`, order(M, 'StageStarted:b', 'Finished:c_end') && n(M, 'MissionPassed') === 1, sum(M));
   const Q = play(mission(how), { at: (w, now, bus, R) => { if (R.ending) R.quit(); } }); check(`${how}: he leaves the mission in it: not passed, nothing paid`, !n(Q, 'MissionPassed') && n(Q, 'MissionEnded') === 1 && !Q.coins && !Q.R.ending, sum(Q));
 }
+// the scene of the outcome (the last words of the whole game): before the pass, once, and the outcome's other deeds after it
+{ const def = mission('none'); def.outcomes = [{ id: 'never', when: { type: 'player_dead' }, actions: [{ do: 'play_cutscene', conversation: 'c_ask' }] }, { id: 'home', actions: [{ do: 'play_cutscene', conversation: 'c_end' }, { do: 'set_flag', flag: 'm.home', value: true }] }];
+  let early = false; const W = play(def, { at: (w, now, bus, R) => { if (R.ending && R.ctx.eval({ type: 'flag', flag: 'm.home', equals: true })) early = true; } });
+  check('outcome: its scene is over before the pass, and is played once', order(W, 'Started:c_end', 'Finished:c_end') && order(W, 'Finished:c_end', 'MissionPassed') && n(W, 'Started:c_end') === 1 && n(W, 'MissionPassed') === 1 && W.result.outcome === 'home' && !early, sum(W)); }
 // a save from the middle of a mission whose last scene has become a stage of its own since: it goes on in the stage it was made
 // in, and the mission ends (what he does himself in a stage is taken as done)
 const { cpToJson, cpFromJson } = await saves();

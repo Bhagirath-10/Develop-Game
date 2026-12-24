@@ -62,7 +62,9 @@ CODE = [('e517659', 'the way back in the same stage is cut', '''ch01_raising_the
     ch18_a_month_by_the_ganga ch18_the_old_kings_vow'''.split()),
     ('532e242', 'what he brings must be gathered first', '''ch04_prep_digging_tools ch07_deed_captive_kings ch07_the_old_singer ch09_the_ladies_of_chedi ch10_the_jackal_in_the_fire_house ch11_kirmiras_road_p
     ch12_prep_drums_and_torches ch12_prep_the_stable_gate ch12_the_blood_on_the_dice ch13_prep_check_fords ch13_the_camp_ditches_p ch14_the_news_at_night
-    ch15_word_for_the_house_of_vidura ch16_the_arrow_carrier_k ch16_the_arrow_carrier_p ch16_water_for_the_womens_tents ch17_fuel_for_the_pyres ch17_prep_the_ditch_gap ch17_prep_the_sleeping_watch ch17_the_last_chariot ch18_a_month_by_the_ganga ch18_the_old_kings_vow'''.split())]
+    ch15_word_for_the_house_of_vidura ch16_the_arrow_carrier_k ch16_the_arrow_carrier_p ch16_water_for_the_womens_tents ch17_fuel_for_the_pyres ch17_prep_the_ditch_gap ch17_prep_the_sleeping_watch ch17_the_last_chariot ch18_a_month_by_the_ganga ch18_the_old_kings_vow'''.split()),
+    ('df84bf4', 'the far town stands there now', '''ch07_deed_captive_kings ch07_deed_captive_kings_scout ch07_prep_gate_servant ch07_prep_snataka_garb ch07_the_road_to_girivraja
+    ch13_the_two_guests_at_dwaraka ch18_the_caravan_from_dwaraka ch18_the_son_at_manipura'''.split())]
 def has(c, change): return subprocess.run(['git', '-C', ROOT, 'merge-base', '--is-ancestor', change, c], capture_output=True).returncode == 0
 won, lost = {}, {}          # id -> (when, commit, secs, fails, side, blob)
 def take(d, i, row):          # (a play that names no commit never takes the place of one that does)

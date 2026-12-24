@@ -342,6 +342,8 @@
       "id": "clash",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "yuyutsu"},
+        {"do": "despawn", "id": "yudhishthira"},
         {
           "do": "set_time",
           "hour": 9
