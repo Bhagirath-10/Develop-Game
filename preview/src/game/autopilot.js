@@ -334,7 +334,7 @@ export class Autopilot {
   do_go_to(o, dt) {
     const id = this.placeOf(o); const p = this.posOf(id);
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
-    const r = o.radius(5) * 0.5;
+    const r = Math.min(o.radius(5), String(id).startsWith('loc_') && this.g.wadeRing ? this.g.wadeRing(this.g.f0ToKm(p), o.radius(5)) : 1e9) * 0.5;          // (out of the water first: game.js wadeRing)
     if (this.watched(p)) { this.sneakTo(p, o.radius(5), dt, o.def.id); return; }      // someone must not see the player now
     if (!this.opts.honest && flat(p).distanceTo(flat(this.g.heroF0())) > 60) { this.near(id, r, o.def.id); return; }      // to the place in one jump
     this.travel(p, this.speedFor(o), dt, r, o.def.id);

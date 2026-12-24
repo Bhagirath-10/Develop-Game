@@ -33,7 +33,7 @@ import { PlanCard } from './approach.js';      // the plan card of a mission's a
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
 import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
-import { plainProp } from './prop_plain.js';
+import { plainProp, MUGGER_DEEP } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
 import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
@@ -82,20 +82,6 @@ const FEMALE = /queen|woman|women|wife|maid|mother|princess|girl|lady|ladies|das
 const VEHICLE = /chariot|cart|wagon|horse|boat|raft|mule|bullock|elephant|car\b/;
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.params[k] : undefined);
-
-// a crocodile lying in the water, made here: a long low body with a ridged back, the jaws, the tail (4 m, it looks to +z)
-function crocodile() {
-  const o = new THREE.Group(), skin = new THREE.MeshStandardMaterial({ color: 0x3d4229, roughness: 0.95, flatShading: true }), dark = new THREE.MeshStandardMaterial({ color: 0x272b1a, roughness: 1, flatShading: true });
-  const part = (geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; o.add(m); return m; };
-  const body = part(new THREE.SphereGeometry(0.5, 10, 7), skin, 0, 0.08, 0); body.scale.set(0.72, 0.52, 2.0);
-  const tail = part(new THREE.ConeGeometry(0.3, 1.7, 7), skin, 0, 0.05, -1.55, -Math.PI / 2); tail.scale.set(1, 1, 0.7);
-  part(new THREE.BoxGeometry(0.4, 0.24, 0.5), skin, 0, 0.14, 1.05);
-  part(new THREE.BoxGeometry(0.26, 0.09, 0.8), skin, 0, 0.24, 1.55, -0.22);        // the open jaws
-  part(new THREE.BoxGeometry(0.24, 0.07, 0.75), dark, 0, 0.05, 1.55);
-  for (const s of [-1, 1]) part(new THREE.SphereGeometry(0.065, 6, 5), dark, s * 0.14, 0.3, 1.12);
-  for (let i = 0; i < 11; i++) for (const s of [-1, 1]) part(new THREE.ConeGeometry(0.05, 0.13, 4), dark, s * 0.11, i < 6 ? 0.34 : 0.3 - (i - 6) * 0.04, 0.7 - i * 0.24);
-  return o;
-}
 
 const CLEAR_WAIT_S = 3;          // (a cut road stays dark so long at most for the houses on the ground there to go)
 // Where a place is, its name, kind and open ground: today's map data say it (regions.json), not the list that was written when
@@ -556,6 +542,19 @@ export class MissionWorld {
     this.loads.begin(d); if (!see && !drift) g.settled.aside(); if (!see && !drift) for (const p of this.pickups) if (p.objectiveId === d.id) g.settled.piece(p);          // (each piece where a man can come to it)
     void c;
   }
+  // where a goal without a place of its own is (mission.js toThing): the nearest thing still to be taken, kept until he has it; with full
+  // arms the place it goes to; the one who is chased, led or brought something.  Not a trail, nor what is counted as he drives past
+  markOf(d, placed) {
+    const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || P(d, 'spot_by')) return null;
+    if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
+    if ((d.type === 'collect' && !placed) || d.type === 'deliver') {
+      const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
+      if (mine.length) { if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; return { key: 'p' + this.pickups.indexOf(this.marked), pos: g.f0ToKm(this.marked.pos) }; }
+    }
+    const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;
+    const x = id && !placed && !id.startsWith('item_') ? this.entities(id).filter((e) => !e.gone && e.pos).sort((a, b) => m(a) - m(b))[0] : null;
+    return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null;
+  }
   // where the pieces of a trail lie: on the line from -> end, or through the corners of params.trail_way (km points: a
   // cart keeps to the streets; laid straight through the houses, a piece lay in a walled yard)
   trailSpots(d, from, end) {
@@ -828,7 +827,7 @@ export class MissionWorld {
     const dist = Number(P(d, 'distance_m')) || 14; const at = put(x, dist, 0); at.y = Math.max(at.y, WATER_Y - 0.35); this.moveThing(x, at);
     [].concat(P(d, 'beside') || []).forEach((id, i) => { for (const n of this.entities(id)) put(n, dist + 0.6, (i % 2 ? -1 : 1) * 1.5); });
     if (this.isProp(x) && /mugger|crocodile/.test(x.model)) {
-      const c = crocodile(); c.position.copy(x.pos).sub(x.obj.position); c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
+      const c = plainProp('mugger'); c.position.copy(x.pos).setY(Math.max(at.y, WATER_Y - MUGGER_DEEP)).sub(x.obj.position); c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
     }
     // the whole back of the beast is the target: three round marks along it (arrowTargets: 1.25 m up)
     this.saveStraw = g.straw; g.straw = [0, 1, -1].map((i) => {
@@ -1068,7 +1067,30 @@ export class MissionWorld {
   }
 
   // ------------------------------------------------------------ NPC tasks (called by game.updateNpcs; true = moved here)
+  // "Drive him off" (a defeat goal, its man has the task flee): he stays at what he does till the hero is near (15 m) or strikes him,
+  // then he runs, and he is driven off when he is 30 m away, when nobody has seen him for 5 s, or when he has run 60 m with the hero
+  // behind him (as fast as he is: the looters of chapter 14 were run after for nine minutes); he runs on till he is out of sight.  Not
+  // where he is to be caught (tackle, chase, a time limit): there it is 45 m, as before
+  flee(n, hero, dt, d) {
+    const foe = !n.fled && this.isFoe(n), o = foe && this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), q = (o && o.def) || {}, off = o && !P(q, 'tackle') && !P(q, 'chase') && !q.time_limit_s, F = n.flight || (n.flight = { near: false, unseen: 0, ran: 0 });
+    if (off && !F.near && !n.hurt && d > 15) { n.speed = 0; return; } F.near = true;
+    if (off ? d < 60 : d < 45) { const was = flat(n.pos); this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); F.ran += flat(n.pos).distanceTo(was); }
+    F.unseen = this.g.leavers && this.g.leavers.seen(n) ? 0 : F.unseen + dt;
+    if (!foe || !(off ? d > 30 || F.ran > 60 || (F.unseen > 5 && d > 8) : d >= 45)) return;
+    const times = this.standsFor(n); n.fled = n.down = true;
+    for (let i = 0; i < times; i++) this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false });
+  }
+  // how many of the men a goal counts he stands for: as many as he would have gone down for (damage)
+  standsFor(n) {
+    const o = this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), def = o && o.def; if (!def) return 1;
+    if (n.downFor === def.id) return Math.max(1, n.downsLeft || 1);
+    return Math.ceil(Math.max(1, (def.count || 1) - (o.n || 0)) / Math.max(1, this.defeatEntities(def).filter((e) => !e.down && !e.dead).length));
+  }
   npcTask(n, hero, dt) {
+    if (n.flight && n.fled && !n.dead && n.task === 'flee') {
+      const d = flat(n.pos).distanceTo(flat(hero)); if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) { if (!this.wantedLater(n)) this.g.despawnNpc(n.id); else n.speed = 0; } else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
+      return true;
+    }
     if (n.down || n.dead) { n.speed = 0; return true; }
     if (n.racePace != null) { n.speed = n.racePace; return true; }      // (updateRace moves him: his horse's legs go at that pace)
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
@@ -1103,9 +1125,7 @@ export class MissionWorld {
       const d = away.length();
       // (who fought him and is wanted no more, the talk goes on without him: he runs on till nobody sees him, and is gone)
       if (n.tac && !this.isFoe(n) && !this.wantedLater(n)) { if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) this.g.despawnNpc(n.id); else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); return true; }
-      if (d < 45) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
-      else if (!n.fled && this.isFoe(n)) { n.fled = true; n.down = true; this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false }); }
-      return true;
+      this.flee(n, hero, dt, d); return true;
     }
     return false;
   }
