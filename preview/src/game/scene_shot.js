@@ -142,6 +142,7 @@ function* ways(g, speaker, listener, told, kind) {
   if (over) for (const [side, up] of [[1, 0], [-1, 0], [1, 0.35], [-1, 0.35]]) yield { side, up };
   if (!over || far <= SHOULDER_M) yield* before();
   for (const a of [0.45, -0.45, 0, 1.1, -1.1]) yield { a, r: 1.7, rise: 0.8 };        // (people stand close round him on every side: over their heads)
+  for (const [r, rise] of [[1.25, 0.3], [1.25, 0.75], [1.9, 1.5]]) for (const a of [0.2, -0.2, 0.65, -0.65, 1, -1, 1.4, -1.4]) yield { a, r, rise };        // (eleven at one gate: between them, or from high up)
 }
 function place(g, way, speaker, listener, told) {
   const S = g.face(speaker), high = told ? 0.35 + Math.max(0, Math.min(0.9, g.face('hero').y - S.y)) : 0.04;        // the teller's picture: from a little above, on one who lies there most of all
