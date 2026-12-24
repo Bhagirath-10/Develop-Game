@@ -138,11 +138,12 @@
       "checkpoint": true,
       "on_enter": [
         {"do": "set_time", "hour": 22},
-        {"do": "spawn_npc", "id": "shishupala", "npc": "npc_shishupala", "model": "king_chedi", "location": "loc_chedi_council_tent"},
-        {"do": "spawn_npc", "id": "allies", "npc": "npc_s_vassal_king", "model": "king_minor", "location": "loc_chedi_council_tent"},
-        {"do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_chedi_council_tent"},
+        {"do": "spawn_npc", "id": "shishupala", "npc": "npc_shishupala", "model": "king_chedi", "location": "loc_chedi_council_seat"},
+        {"do": "spawn_npc", "id": "allies", "npc": "npc_s_vassal_king", "model": "king_minor", "location": "loc_chedi_council_seat"},
+        {"do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_chedi_council_seat"},
         {"do": "spawn_npc", "id": "watch", "npc": "npc_s_palace_guard", "model": "guard_chedi", "location": "loc_chedi_council_tent"},
-        {"do": "set_npc_task", "id": "watch", "task": "stand_guard"}
+        {"do": "set_npc_task", "id": "watch", "task": "stand_guard"},
+        {"do": "show_hint", "text": {"key": "hint.ch09_whispers_in_the_camps.round", "en": "Hide behind the cart and the wood. Go when the guard walks away.", "hi": "गाड़ी और लकड़ी के पीछे छिपो। पहरेदार हटे, तब जाओ।"}}
       ],
       "objectives": [
         {
@@ -156,8 +157,10 @@
           "location": "loc_chedi_council_tent",
           "radius_m": 3,
           "params": {
-            "watchers": ["watch", "chedi_captain"],
-            "cover": ["tent_ropes", "fodder_stack", "cart"],
+            "watchers": ["watch"],
+            "cover": ["cart", "woodpile", "tent"],
+            "comes_and_goes": {"who": "watch", "to": "loc_chedi_council_round", "gone_s": 14, "stay_s": 6},
+            "sight_m": 24,
             "detect_meter_s": 1.5,
             "seen_flag": "ch09.vasanti_seen",
             "half_seen_flag": "ch09.vasanti_half_seen"
@@ -502,7 +505,7 @@
       "id": "c_council",
       "kind": "scripted",
       "interrupt": "drop",
-      "max_distance_m": 6,
+      "max_distance_m": 14,
       "lines": [
         {
           "speaker": "npc_shishupala",

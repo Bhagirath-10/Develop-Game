@@ -276,7 +276,14 @@
           "params": {
             "conversation": "c_sanjaya"
           }
-        },
+        }
+      ],
+      "next": "walk_in"
+    },
+    {
+      "id": "walk_in",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "escort",
           "type": "escort",
