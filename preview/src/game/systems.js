@@ -30,7 +30,7 @@ import { withPlace } from './hindi.js';            // "… के पास": th
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
-import { rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
+import { cover, rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
 import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // the rivals' lanes, off the walls
@@ -553,6 +553,7 @@ export class MissionWorld {
   onObjectiveEnd(e) {
     if (this.ox && e.type === 'drive_chariot') this.logs(false);
     if (e.type === 'drive_chariot') for (const o of this.activeDefeat()) if (o.def.id !== e.objectiveId) stepDownForFight(this.g, o.def, this.ctx.stage, true);
+    const over = e.type === 'drive_chariot' && this.ox && this.ctx.stage.objectives.find((o) => o.id === e.objectiveId); if (over && P(over, 'leave_cart')) { this.standCart(); this.vehicle = null; }
     this.loads.end(e.objectiveId);
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
     for (const x of [...this.g.npcs.values(), ...this.g.props.values()]) {
@@ -723,6 +724,7 @@ export class MissionWorld {
     if (this.ox) return;
     const C = makeChariot(true), horses = []; this.ox = { C, own: m.chariot }; m.driving = false; if (m.chariot) m.chariot.state = 'waiting';
     m.chariot = { C, horses, pos: g.state.pos.clone(), yaw: g.state.yaw, speed: 0, state: 'waiting', vehicleId: v, wheelA: 0, speeds: OX_SPEED };
+    if (this.entities(v).some((x) => /covered/.test(x.model || ''))) cover(C.g);
     C.g.position.copy(m.chariot.pos); C.g.rotation.y = m.chariot.yaw; m.scene.add(C.g);
     // the two bullocks are harnessed as soon as their model is there
     const have = g.world.animals && g.world.animals.src && g.world.animals.src.get('bullock');
@@ -752,6 +754,12 @@ export class MissionWorld {
       X.C.g.add(g);
     }
     X.logs.visible = on;
+  }
+  // params.leave_cart: it was to be brought there: he steps down and it stays where it is, bullocks and all, as the thing of the mission
+  standCart() {
+    const g = this.g, X = this.ox, m = g.c.heroControls && g.c.heroControls.mount, c = m && m.chariot, p = X && c && c.C === X.C && this.entities(c.vehicleId).find((x) => this.isProp(x) && x.look); if (!p) return;
+    if (m.driving) m.leaveChariot(); const at = g.onGround(flat(c.pos).sub(flat(g.root.position)));
+    this.leaveCart(); if (this.ox) return; this.moveThing(p, at); p.obj.remove(p.look); X.C.g.position.copy(p.base); X.C.g.rotation.set(0, c.yaw, 0); p.obj.add(X.C.g); p.look = X.C.g; p.driven = false; p.obj.visible = true;
   }
   leaveCart() {
     const m = this.g.c.heroControls.mount; if (m.driving) return;
