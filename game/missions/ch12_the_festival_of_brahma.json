@@ -321,6 +321,7 @@
           "target": "npc_x_cutpurse",
           "count": 1,
           "params": {
+            "must_catch": true,
             "chase": "on_foot",
             "tackle": true,
             "nonlethal": true

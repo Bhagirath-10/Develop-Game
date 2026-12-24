@@ -596,6 +596,7 @@
           "target": "npc_x_kaurava_counter",
           "count": 1,
           "params": {
+            "must_catch": true,
             "nonlethal": true
           }
         },

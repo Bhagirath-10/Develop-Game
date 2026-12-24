@@ -221,7 +221,7 @@
           "target": "npc_x_gate_cutpurse",
           "count": 1,
           "time_limit_s": 120,
-          "params": {"chase": "on_foot", "route": ["loc_kings_camps_ip", "loc_ip_ghat"], "tackle": true}
+          "params": {"must_catch": true, "chase": "on_foot", "route": ["loc_kings_camps_ip", "loc_ip_ghat"], "tackle": true}
         }
       ],
       "fail": [

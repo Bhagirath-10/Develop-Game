@@ -249,7 +249,7 @@ export class Tactics {
   // must he go down (a kill the objective counts): he never runs
   mustStay(n) {
     const sys = this.g.sys;
-    return n.tac.kind === 'champion' || n.tac.kind === 'beast' || sys.activeDefeat().some((o) => /npc_dead|entity_destroyed/.test(JSON.stringify(o.def.done_when || '')) && sys.defeatEntities(o.def).includes(n));
+    return n.tac.kind === 'champion' || n.tac.kind === 'beast' || sys.mustCatch(n) || sys.activeDefeat().some((o) => /npc_dead|entity_destroyed/.test(JSON.stringify(o.def.done_when || '')) && sys.defeatEntities(o.def).includes(n));
   }
 
   // ---------------------------------------------------------------- one foe, one logic step (systems.npcTask)

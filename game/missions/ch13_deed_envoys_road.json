@@ -459,6 +459,7 @@
           "count": 1,
           "optional": true,
           "params": {
+            "must_catch": true,
             "only_if_flag": "ch13.spy_in_escort",
             "nonlethal": true
           }

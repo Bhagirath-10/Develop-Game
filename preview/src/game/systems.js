@@ -1023,6 +1023,8 @@ export class MissionWorld {
     const grp = P(d, 'group'); if (Array.isArray(grp)) for (const t of grp) for (const x of this.entities(t)) out.add(x);
     return [...out];
   }
+  // params.must_catch of a defeat goal: he is to be caught.  Away from the player he waits, to be found again; the clock ends it
+  mustCatch(n) { return this.activeDefeat().some((o) => P(o.def, 'must_catch') === true && this.defeatEntities(o.def).includes(n)); }
   activeDefeat() { const c = this.ctx; return c ? c.runner.tracker.active.filter((o) => o.state === 'active' && o.def.type === 'defeat') : []; }
   // does anything still to come name him, as whatever (id, target, speaker, watchers ...): a stage not reached, this one's own goals and
   // fail rules, the mission's rules, a talk or its answers?  One too many who stays does no harm.  By the kind of person he is (npcId):
@@ -1120,7 +1122,7 @@ export class MissionWorld {
       // (who fought him and is wanted no more, the talk goes on without him: he runs on till nobody sees him, and is gone)
       if (n.tac && !this.isFoe(n) && !this.wantedLater(n)) { if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) this.g.despawnNpc(n.id); else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); return true; }
       if (d < 45) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
-      else if (!n.fled && this.isFoe(n)) { n.fled = true; n.down = true; this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false }); }
+      else if (!n.fled && this.isFoe(n) && !this.mustCatch(n)) { n.fled = true; n.down = true; this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false }); }
       return true;
     }
     return false;

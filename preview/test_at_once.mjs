@@ -8,7 +8,7 @@
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '..', 'game'), J = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'once_')), out = path.join(dir, 'o.mjs'); await build({ entryPoints: [path.join(HERE, 'src/game/mission.js')], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
-const { Bus, MissionRunner } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Bus, MissionRunner, OBJECTIVES } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 // two rules (the coordinator's, 24 Dec): "Go to X" as the first goal of the first stage, given at X itself; and a "Go to X" at
 // which he stands already while the stage goes on with its next goal.  Neither for a goal that names an action.
 const ACTION = /\b(bring|pour|mount|carry|lift|catch|give|feed|cut|unbar|harness|load|fetch|lead|take (the|back|up))\b/i;
@@ -121,5 +121,12 @@ console.log(`${missions} missions, ${stages} stages, ${goals} goals; done at onc
 for (const x of left) if (!FINE[x.at] && !OPEN[x.at]) fail(`${x.at}: "${(x.o.hud || {}).en}" is done in the moment it begins`);
 for (const k of [...Object.keys(FINE), ...Object.keys(OPEN)]) if (!names.has(k)) fail(`${k} is no longer done at once: take it off the list`);
 if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked at (see above)');
+// who is to be caught is not caught when he gets away: such a defeat goal says params.must_catch (the thief of the iron was done 45 m off)
+{ const down = (must) => { const bus = new Bus(), o = new OBJECTIVES.defeat({ id: 'x', type: 'defeat', target: 'npc_x_thief', params: must ? { must_catch: true } : {} }, { hub: { bus }, matches: () => true, doneObjectives: new Set() }); let n = 0; o.checkDone = () => { n += o.ruleMet ? 1 : 0; }; o.onStart(); bus.emit('NpcDown', { npcId: 'npc_x_thief', fled: true }); const ran = n; bus.emit('NpcDown', { npcId: 'npc_x_thief' }); return [ran > 0, n > 0]; };
+  if (JSON.stringify([down(true), down(false)]) !== '[[false,true],[true,true]]') fail(`must_catch: ${JSON.stringify([down(true), down(false)])}`);
+  const CATCH = /\b(catch|chase (him|her|them) down|run (him|her|them|the \w+) down|alive)\b/i; let n = 0;
+  for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
+    for (const s of m.stages || []) for (const o of s.objectives || []) if (o.type === 'defeat' && CATCH.test(o.hud?.en || '')) { n++; if (!(o.params && o.params.must_catch === true)) fail(`${m.id}/${s.id}/${o.id}: "${o.hud.en}" counts who got away (params.must_catch)`); } }
+  if (n < 8) fail(`only ${n} goals to catch somebody in a fight looked at`); }
 const by = {}; for (const [k, w] of Object.entries(OPEN)) (by[w] = by[w] || []).push(k); for (const [w, l] of Object.entries(by)) console.log(`to be repaired by ${w}: ${l.length}`);
 console.log(bad ? `FAILED: ${bad}` : `PASSED: ${found.length - left.length} by the two rules, ${Object.keys(FINE).length} named exceptions, ${Object.keys(OPEN).length} still open`); process.exit(bad ? 1 : 0);
