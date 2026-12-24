@@ -70,6 +70,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "carpet_thief_gone": {
+      "key": "m.ch10_cushions_for_the_new_hall.tip.carpet_thief_gone",
+      "en": "Sprint. Leave the cart, catch him.",
+      "hi": "दौड़ो। गाड़ी छोड़ो, उसे पकड़ो।"
+    }
+  },
   "replay": {
     "allowed": true
   },
@@ -183,6 +190,58 @@
           "radius_m": 8
         }
       ],
+      "next": "carpet_thief"
+    },
+    {
+      "id": "carpet_thief",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "carpet_thief", "npc": "npc_x_carpet_thief", "model": "townsman", "location": "loc_market_lane" },
+        { "do": "set_npc_task", "id": "carpet_thief", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_carpet" }
+      ],
+      "objectives": [
+        {
+          "id": "carpet_thief_go",
+          "type": "wait",
+          "hud": { "key": "m.ch10_cushions_for_the_new_hall.o.carpet_thief_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "carpet_thief_run"
+    },
+    {
+      "id": "carpet_thief_run",
+      "on_enter": [
+        { "do": "start_timer", "timer": "carpet_thief", "seconds": 120 },
+        { "do": "start_timer", "timer": "carpet_thief_fast", "seconds": 60 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_carpet_thief",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.catch_carpet_thief",
+            "en": "Catch the boy with the carpet!",
+            "hi": "कालीन वाले लड़के को पकड़ो!"
+          },
+          "target": "npc_x_carpet_thief",
+          "params": { "catch_m": 2.5 }
+        }
+      ],
+      "on_exit": [{ "do": "set_npc_task", "id": "carpet_thief", "task": "idle" }],
+      "fail": [
+        {
+          "id": "carpet_thief_gone",
+          "when": { "type": "timer_expired", "timer": "carpet_thief" },
+          "reason": {
+            "key": "m.ch10_cushions_for_the_new_hall.f.carpet_thief_gone",
+            "en": "The carpet is gone. The hall will be short.",
+            "hi": "कालीन गया। सभा में कमी रहेगी।"
+          }
+        }
+      ],
       "next": "hall"
     },
     {
@@ -212,11 +271,11 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch10_cushions_for_the_new_hall.o.to_hall",
-            "en": "Drive to the main door of the new hall.",
-            "hi": "नई सभा के मुख्य द्वार तक गाड़ी ले जाओ।"
+            "en": "Drive to the steps before the new hall.",
+            "hi": "नई सभा की सीढ़ियों तक गाड़ी ले जाओ।"
           },
           "target": "obj_cart",
-          "location": "loc_sabha_hall_door",
+          "location": "loc_hastinapura_palace_gate",
           "radius_m": 12
         },
         {
@@ -484,6 +543,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_carpet",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_weaver",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_carpet.1",
+            "en": "The red one! He cut it off the cart!",
+            "hi": "लाल वाला! उसने गाड़ी से काट लिया!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -526,6 +601,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "quick_hands",
+      "text": {
+        "key": "m.ch10_cushions_for_the_new_hall.medal.quick_hands",
+        "en": "Catch the carpet thief in a minute.",
+        "hi": "एक मिनट में कालीन-चोर पकड़ो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "carpet_thief_fast" }] }
     }
   ],
   "rewards": {
@@ -563,6 +647,7 @@
     {
       "kind": "design",
       "note": "The cushions, the weavers and the steward are our invention. Bhanu sees the hall before the game but plays no part in it."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the carpet thief in the market lane is our invention." }
   ]
 }
