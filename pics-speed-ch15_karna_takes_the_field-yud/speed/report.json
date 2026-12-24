@@ -1,0 +1,859 @@
+{
+ "tier": "phone",
+ "at": "2026-12-24T18:40:45.291Z",
+ "load": {
+  "wall_ms": 64082,
+  "marks": {
+   "script": 258,
+   "manifest": 588,
+   "start_tiles": 3618,
+   "land": 4031,
+   "hero": 4047,
+   "mission": 4745,
+   "compiled": 10893,
+   "booted": 10901,
+   "title": 11067,
+   "scene_people": 11235,
+   "people": 39766,
+   "life": 54322,
+   "near_tiles": 54323,
+   "grass": 54695,
+   "tiles": 57943,
+   "all": 64076
+  },
+  "spans": {
+   "environment": {
+    "n": 2,
+    "ms": 32.1
+   },
+   "char_merge": {
+    "n": 11,
+    "ms": 51.1
+   },
+   "char_under": {
+    "n": 11,
+    "ms": 46.4
+   },
+   "char_far_body": {
+    "n": 11,
+    "ms": 525.1
+   },
+   "tile_files": {
+    "n": 4,
+    "ms": 4069.2
+   },
+   "tile_doors": {
+    "n": 4,
+    "ms": 233.2
+   },
+   "tile_dress": {
+    "n": 4,
+    "ms": 427.2
+   },
+   "tile_pieces": {
+    "n": 2294,
+    "ms": 608.4
+   },
+   "tile_roots": {
+    "n": 4,
+    "ms": 5.6
+   },
+   "shader_queue": {
+    "n": 312,
+    "ms": 160.2
+   },
+   "shader_wait": {
+    "n": 56,
+    "ms": 10781.9
+   },
+   "texture_upload": {
+    "n": 315,
+    "ms": 23265.4
+   },
+   "first_frame": {
+    "n": 1,
+    "ms": 101.2
+   },
+   "land_clear": {
+    "n": 24,
+    "ms": 4595.9
+   },
+   "tree_lod": {
+    "n": 16,
+    "ms": 100.8
+   },
+   "first_draw": {
+    "n": 2,
+    "ms": 21.8
+   },
+   "stream": {
+    "n": 1,
+    "ms": 52841
+   }
+  },
+  "programs": 60,
+  "textures": 464,
+  "geometries": 182,
+  "step": "phone-low",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "precompileMs": 5363,
+  "programList": [
+   {
+    "name": "SkyShader",
+    "used": 1,
+    "key": "0,1,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,false,false,0,,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,135168,srgb,sky-0.4-3"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "basic,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,false,false,0,,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,131074,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "SphericalGaussianBlur",
+    "used": 1,
+    "key": "2,3,n,20,CUBEUV_TEXEL_WIDTH,0.0013020833333333333,CUBEUV_TEXEL_HEIGHT,0.0009765625,CUBEUV_MAX_MIP,8.0,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,false,false,0,,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "SkyShader",
+    "used": 1,
+    "key": "0,1,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1,135171,srgb,sky-0.4-40"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "4,5,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1,4099,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 3,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,33,131075,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "terrain_ground_town",
+    "used": 10,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,uv,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,6177,2051,srgb,|ground-over-0-0m"
+   },
+   {
+    "name": "terrain_ground_grass",
+    "used": 4,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,uv,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,6177,2051,srgb,|ground-grass-0-0m"
+   },
+   {
+    "name": "terrain_ground_earth",
+    "used": 4,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,uv,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,530465,133123,srgb,|ground-base-1-0m"
+   },
+   {
+    "name": "brick",
+    "used": 62,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,uv,false,uv,false,false,uv,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,530593,133127,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "kit_timber",
+    "used": 6,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2209,131075,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "kit_rope",
+    "used": 6,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,131075,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "kit_bark",
+    "used": 2,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,33,131075,srgb,function(s,i){t&&t.call(this,s,i),s.uniforms.uSight=rh,s.fragmentShader=s.fragmentShader.replace(\"#include <common>\",`#include <common>\nuniform vec4 uSight;`).replace(\"#include <clipping_planes_fragment>\",`#include <clipping_planes_fragment>\n`+b1t)}|sight"
+   },
+   {
+    "name": "kit_blob",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,131075,srgb,function(s,i){t&&t.call(this,s,i),s.uniforms.uSight=rh,s.fragmentShader=s.fragmentShader.replace(\"#include <common>\",`#include <common>\nuniform vec4 uSight;`).replace(\"#include <clipping_planes_fragment>\",`#include <clipping_planes_fragment>\n`+b1t)}|sight"
+   },
+   {
+    "name": "kit_fig",
+    "used": 2,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,3105,133123,srgb,function(s,i){t&&t.call(this,s,i),s.uniforms.uSight=rh,s.fragmentShader=s.fragmentShader.replace(\"#include <common>\",`#include <common>\nuniform vec4 uSight;`).replace(\"#include <clipping_planes_fragment>\",`#include <clipping_planes_fragment>\n`+b1t)}|sight"
+   },
+   {
+    "name": "kit_thatch",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2209,133123,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "road_edge",
+    "used": 3,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,uv,false,uv,false,false,uv,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,6305,7,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2622497,131075,srgb,trees|sight"
+   },
+   {
+    "name": "landmarks_far",
+    "used": 1,
+    "key": "physical,STANDARD,,LANDMARK_FAR,1,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,526369,133127,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 3,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1063,133123,srgb,groundlife-sway"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,39,131079,srgb,groundlife-flat"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1063,133123,srgb,groundlife-flat"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "6,7,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1,1,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "land_water",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,33,3,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,35,131075,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1063,133123,srgb,land-far-trees"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2087,133123,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "land_road",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,3,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "land_ground",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,131075,srgb,land-ground-far|ground-base-0-0m"
+   },
+   {
+    "name": "land_ground",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,131075,srgb,land-ground|ground-base-0-0m"
+   },
+   {
+    "name": "BrowCard",
+    "used": 22,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,33,2083,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "Dhoti",
+    "used": 10,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,33,133155,srgb,function(r,l){n&&n.call(this,r,l),ext(r,s)}-under"
+   },
+   {
+    "name": "hair_0_cap",
+    "used": 23,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1057,133155,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "Human.body_glb",
+    "used": 11,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,6177,131107,srgb,skin-wrap-under"
+   },
+   {
+    "name": "Human.high-poly_glb",
+    "used": 11,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,33,133155,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "eye_cornea_glb",
+    "used": 11,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1057,133155,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "far_body",
+    "used": 10,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,133155,srgb,function(r,l){n&&n.call(this,r,l),ext(r,s)}-under"
+   },
+   {
+    "name": "joined_parts",
+    "used": 8,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,133155,srgb,joined"
+   },
+   {
+    "name": "",
+    "used": 11,
+    "key": "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1,3,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "curio_stone",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2087,131075,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "points,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,true,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1,1,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 3,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,131075,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,7,133123,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,3,133123,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "sabha_sparks",
+    "used": 1,
+    "key": "points,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,true,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2049,3,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "mud",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2083,133127,srgb,photo"
+   },
+   {
+    "name": "M_pot_stack",
+    "used": 34,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,uv,false,false,uv,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,163,133123,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "land_road",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,6177,3,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "M_horse",
+    "used": 8,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,uv,false,false,uv,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,161,133155,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "horse_hair",
+    "used": 1,
+    "key": "physical,STANDARD,,PHYSICAL,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1057,133155,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,133123,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "bullock_hair",
+    "used": 5,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1057,133155,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "Sash_glb",
+    "used": 2,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,33,133155,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 2,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,39,131075,srgb,function(s,i){t&&t.call(this,s,i),s.uniforms.uSight=rh,s.fragmentShader=s.fragmentShader.replace(\"#include <common>\",`#include <common>\nuniform vec4 uSight;`).replace(\"#include <clipping_planes_fragment>\",`#include <clipping_planes_fragment>\n`+b1t)}|sight"
+   },
+   {
+    "name": "flame",
+    "used": 1,
+    "key": "sprite,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,true,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1,3,srgb,onBeforeCompile(){}"
+   },
+   {
+    "name": "",
+    "used": 2,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,1063,133123,srgb,function(s,i){t&&t.call(this,s,i),s.uniforms.uSight=rh,s.fragmentShader=s.fragmentShader.replace(\"#include <common>\",`#include <common>\nuniform vec4 uSight;`).replace(\"#include <clipping_planes_fragment>\",`#include <clipping_planes_fragment>\n`+b1t)}|sight"
+   },
+   {
+    "name": "M_cloth_line",
+    "used": 5,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,uv,false,false,uv,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,163,133123,srgb,function(s,i){t&&t.call(this,s,i),s.uniforms.uSight=rh,s.fragmentShader=s.fragmentShader.replace(\"#include <common>\",`#include <common>\nuniform vec4 uSight;`).replace(\"#include <clipping_planes_fragment>\",`#include <clipping_planes_fragment>\n`+b1t)}|sight"
+   },
+   {
+    "name": "far_body",
+    "used": 1,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,133155,srgb,function(r,l){n&&n.call(this,r,l),ext(r,s)}-under"
+   },
+   {
+    "name": "water",
+    "used": 1,
+    "key": "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,6177,2051,srgb,water-glints"
+   },
+   {
+    "name": "joined_parts",
+    "used": 1,
+    "key": "physical,STANDARD,,RIM_LIGHT,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,1,0,0,0,1,0,0,0,0,0,0,1,5,0,0,0,2081,133155,srgb,joined-under"
+   }
+  ],
+  "long": {
+   "n": 104,
+   "total": 52819,
+   "max": 5575,
+   "worst": [
+    {
+     "start": 20142,
+     "ms": 5575,
+     "after": "scene_people"
+    },
+    {
+     "start": 30896,
+     "ms": 3395,
+     "after": "scene_people"
+    },
+    {
+     "start": 58581,
+     "ms": 3239,
+     "after": "tiles"
+    },
+    {
+     "start": 16687,
+     "ms": 3141,
+     "after": "scene_people"
+    },
+    {
+     "start": 12758,
+     "ms": 2368,
+     "after": "scene_people"
+    },
+    {
+     "start": 61838,
+     "ms": 2197,
+     "after": "tiles"
+    },
+    {
+     "start": 48470,
+     "ms": 1930,
+     "after": "people"
+    },
+    {
+     "start": 34405,
+     "ms": 1816,
+     "after": "scene_people"
+    }
+   ]
+  }
+ },
+ "frame": [
+  {
+   "k": "skin far_body | far_body",
+   "draws": 8,
+   "tris": 43300
+  },
+  {
+   "k": "skin horse_LOD0 | M_horse",
+   "draws": 5,
+   "tris": 53340
+  },
+  {
+   "k": "skin horse_LOD0 | horse_hair",
+   "draws": 5,
+   "tris": 4660
+  },
+  {
+   "k": "far_trees | MeshStandardMaterial",
+   "draws": 2,
+   "tris": 1044
+  },
+  {
+   "k": "ground_piece | terrain_ground_earth",
+   "draws": 2,
+   "tris": 3749
+  },
+  {
+   "k": "static_yard_piece | yard",
+   "draws": 2,
+   "tris": 80
+  },
+  {
+   "k": "static_brick_piece | brick",
+   "draws": 2,
+   "tris": 5859
+  },
+  {
+   "k": "static_earthwork_piece | earthwork",
+   "draws": 2,
+   "tris": 3990
+  },
+  {
+   "k": "static_lime_piece | lime",
+   "draws": 2,
+   "tris": 3235
+  },
+  {
+   "k": "static_ochre_piece | ochre",
+   "draws": 2,
+   "tris": 528
+  },
+  {
+   "k": "static_mud_piece | mud",
+   "draws": 2,
+   "tris": 6281
+  },
+  {
+   "k": "static_thatch_piece | thatch",
+   "draws": 2,
+   "tris": 7402
+  },
+  {
+   "k": "static_tile_piece | tile",
+   "draws": 2,
+   "tris": 3188
+  },
+  {
+   "k": "static_timber_piece | timber",
+   "draws": 2,
+   "tris": 10593
+  },
+  {
+   "k": "stone | hero_weapons",
+   "draws": 2,
+   "tris": 72
+  },
+  {
+   "k": "Mesh | MeshStandardMaterial",
+   "draws": 2,
+   "tris": 112
+  },
+  {
+   "k": "terrain | terrain_ground_town",
+   "draws": 2,
+   "tris": 13487
+  },
+  {
+   "k": "terrain | terrain_ground_grass",
+   "draws": 2,
+   "tris": 28968
+  },
+  {
+   "k": "land_tree | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "sky | SkyShader",
+   "draws": 1,
+   "tris": 12
+  },
+  {
+   "k": "inst ground_life_grass | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "inst ground_life_stone | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "inst ground_life_leaf | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "inst ground_life_flower | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "inst land_far_trees | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 1628
+  },
+  {
+   "k": "inst land_boats | mud",
+   "draws": 1,
+   "tris": 224
+  },
+  {
+   "k": "static_cloth_piece | cloth",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "static_cow_piece | cow",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "static_gold_piece | gold",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "static_goods_piece | goods",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "static_pot_piece | pot",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "static_road_piece | road",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "dress_thatch | kit_thatch",
+   "draws": 1,
+   "tris": 1542
+  },
+  {
+   "k": "dress_straw | kit_straw",
+   "draws": 1,
+   "tris": 2064
+  },
+  {
+   "k": "dress_mud | kit_mud",
+   "draws": 1,
+   "tris": 1024
+  },
+  {
+   "k": "dress_plinth | kit_plinth",
+   "draws": 1,
+   "tris": 444
+  },
+  {
+   "k": "dress_timber | kit_timber",
+   "draws": 1,
+   "tris": 1922
+  },
+  {
+   "k": "dress_dark | kit_dark",
+   "draws": 1,
+   "tris": 84
+  },
+  {
+   "k": "dress_stone | kit_stone",
+   "draws": 1,
+   "tris": 308
+  },
+  {
+   "k": "dress_clay | kit_clay",
+   "draws": 1,
+   "tris": 140
+  },
+  {
+   "k": "dress_rope | kit_rope",
+   "draws": 1,
+   "tris": 5368
+  },
+  {
+   "k": "dress_water | kit_water",
+   "draws": 1,
+   "tris": 18
+  },
+  {
+   "k": "dress_bark | kit_bark",
+   "draws": 1,
+   "tris": 2184
+  },
+  {
+   "k": "dress_palmbark | kit_palmbark",
+   "draws": 1,
+   "tris": 1760
+  },
+  {
+   "k": "dress_fig | kit_fig",
+   "draws": 1,
+   "tris": 8070
+  },
+  {
+   "k": "dress_frond | kit_frond",
+   "draws": 1,
+   "tris": 1936
+  },
+  {
+   "k": "dress_blob | kit_blob",
+   "draws": 1,
+   "tris": 7120
+  },
+  {
+   "k": "landmarks_far | landmarks_far",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "weapon_goad | hero_weapons",
+   "draws": 1,
+   "tris": 252
+  },
+  {
+   "k": "weapon_dagger | hero_weapons",
+   "draws": 1,
+   "tris": 88
+  },
+  {
+   "k": "pot | hero_weapons",
+   "draws": 1,
+   "tris": 160
+  },
+  {
+   "k": "inst star_stones | curio_stone",
+   "draws": 1,
+   "tris": 0
+  },
+  {
+   "k": "prop_pot | acting_props",
+   "draws": 1,
+   "tris": 384
+  },
+  {
+   "k": "prop_spear | acting_props",
+   "draws": 1,
+   "tris": 76
+  },
+  {
+   "k": "prop_hearth | acting_props",
+   "draws": 1,
+   "tris": 276
+  },
+  {
+   "k": "prop_staff | acting_props",
+   "draws": 1,
+   "tris": 60
+  },
+  {
+   "k": "inst army_foot | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 40960
+  },
+  {
+   "k": "inst army_chariot | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 18850
+  },
+  {
+   "k": "inst army_horse | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 8514
+  },
+  {
+   "k": "inst army_elephant | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 14922
+  },
+  {
+   "k": "inst army_banner | MeshStandardMaterial",
+   "draws": 1,
+   "tris": 900
+  },
+  {
+   "k": "skin hair_cap_glb_cap | hair_0_cap",
+   "draws": 1,
+   "tris": 532
+  },
+  {
+   "k": "skin mb_male | Human.body_glb",
+   "draws": 1,
+   "tris": 12000
+  },
+  {
+   "k": "skin high-poly | Human.high-poly_glb",
+   "draws": 1,
+   "tris": 1060
+  },
+  {
+   "k": "skin moustache_cards | hair_1_cards",
+   "draws": 1,
+   "tris": 2712
+  },
+  {
+   "k": "skin hair_shell | hair_0_shell",
+   "draws": 1,
+   "tris": 2524
+  },
+  {
+   "k": "skin joined_parts | joined_parts",
+   "draws": 1,
+   "tris": 49504
+  },
+  {
+   "k": "land_far | land_ground",
+   "draws": 1,
+   "tris": 32752
+  },
+  {
+   "k": "land_water | land_water",
+   "draws": 1,
+   "tris": 128
+  },
+  {
+   "k": "clouds | ShaderMaterial",
+   "draws": 1,
+   "tris": 736
+  },
+  {
+   "k": "flame | flame",
+   "draws": 1,
+   "tris": 2
+  },
+  {
+   "k": "skin brows | BrowCard",
+   "draws": 1,
+   "tris": 1248
+  },
+  {
+   "k": "land_roads | land_road",
+   "draws": 1,
+   "tris": 2408
+  },
+  {
+   "k": "foot_dust | ShaderMaterial",
+   "draws": 1,
+   "tris": 30
+  },
+  {
+   "k": "star_glint | PointsMaterial",
+   "draws": 1,
+   "tris": 0
+  }
+ ],
+ "walk": {
+  "seconds": 30,
+  "frames": 46,
+  "fps": 1.27,
+  "frame_ms": {
+   "avg": 788,
+   "p50": 33,
+   "p90": 4416,
+   "p99": 6966,
+   "max": 6966
+  },
+  "long": {
+   "n": 7,
+   "max": 6071
+  },
+  "draws": 74,
+  "triangles": 394143,
+  "js_ms": 125.3,
+  "programs": 68,
+  "textures": 294,
+  "buffer": [
+   1121,
+   468
+  ],
+  "moved_m": 0
+ },
+ "summary": {
+  "title_ms": 11067,
+  "worst_long_ms": 5575,
+  "all_ms": 64076,
+  "walk_fps": 1.27
+ }
+}
