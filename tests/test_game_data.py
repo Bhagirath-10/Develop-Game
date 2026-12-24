@@ -53,6 +53,15 @@ for f in sorted(os.listdir(mdir)):
     folk = {a.get(k) for x in m['stages'] for a in (x.get('on_enter') or []) + (x.get('on_exit') or []) if a.get('do') == 'spawn_npc' for k in ('id', 'npc')}
     who = [w for x in m['stages'] for o in x.get('objectives', []) for p in [(o.get('params') or {}).get('passenger')] if p for w in (p if isinstance(p, list) else [p])]          # on the player's chariot (preview/src/game/aboard.js)
     if who: check(all(w in folk for w in who), '%s: every passenger is a person of the mission' % f)
+    # a scene does not begin before its people are put down: "play" stood above "spawn" in one list, and the king's counsel
+    # was held by nobody, on an empty river bank (chapter 15; six lists in five missions)
+    talk = {c['id']: {l.get('speaker') for l in c.get('lines', [])} for c in m.get('dialogue', [])}; early = []
+    for x in m['stages']:
+        for when in ('on_enter', 'on_exit'):
+            L = x.get(when) or []
+            for i, a in enumerate(L):
+                if a.get('do') in ('play_cutscene', 'play_dialogue'): early += ['%s %s before %s' % (x['id'], a.get('conversation'), b['id']) for b in L[i + 1:] if b.get('do') == 'spawn_npc' and {b.get('npc'), b.get('id')} & talk.get(a.get('conversation'), set())]
+    check(not early, '%s: nobody speaks before he is put down' % f + ('' if not early else ' (%s)' % ', '.join(early)))
     refs = set(); bad = []
     for s in m['stages']:
         for k, v in walk(s):
