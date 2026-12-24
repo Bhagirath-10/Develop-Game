@@ -10,7 +10,8 @@ let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.lo
 
 const dialogueOf = (r) => r.dialogue;
 async function look(cut) {
-  const M = await code(cut), V = (x = 0, y = 0, z = 0) => new M.THREE.Vector3(x, y, z), HERO = V();
+  // (the dangers of a place are not handed out by doc21_world.mjs: they put themselves there as they are read)
+  const M = await code([...(cut || []), ['game/dangers.js', 'export class Dangers {', 'export class Dangers { static { globalThis.DANGERS = this; }']]), V = (x = 0, y = 0, z = 0) => new M.THREE.Vector3(x, y, z), HERO = V();
   const world = (stage, where) => {
     const dialogue = { queue: [], current: null }, tracker = { stage, active: (stage.objectives || []).map((def) => ({ def, state: 'active' })) }, runner = { dialogue, tracker, inScene: false };
     const s = Object.create(M.MissionWorld.prototype), g = { cine: null, runner, heroF0: () => HERO.clone(), kmToF0: (p) => V(p.x * 1000, 0, -p.y * 1000), fadeEl: null, hub: { log() {} }, bus: { emit() {} }, hud: { lang: 'en', toast() {} } };
@@ -34,6 +35,15 @@ async function look(cut) {
     const { s } = world({ objectives: [a, b] }, (id) => ({ x: id === 'loc_west' ? -1 : 3, y: 0 })); s.planCut(b); for (let t = 0; t < 80 && !s.went.length; t += 0.25) { HERO.x += mps * 0.25; s.updateCut(0.25); } return s.went.length ? Math.round(HERO.x) : null;
   };
   const own = { to_the_first: walk(-3.6), to_the_second: walk(3.6), stays: walk(0), optional: walk(3.6, true), optional_stays: walk(0, true) };
+  // he goes out and comes back in one stage: as it begins he stands where the second road ends (Sanjaya's chariot, 2.3 km on
+  // foot).  Until its turn such a road holds nobody up: the dangers of the place go on, foes come to him, a talk far off is not waited for
+  const back = (km, optional) => {
+    const a = { id: 'a', type: 'go_to', location: 'loc_out' }, b = { id: 'b', type: 'escort', location: 'loc_home', optional, params: { cut_to_m: 100 } }; HERO.set(0, 0, 0);
+    const { s, g, runner, tracker } = world({ objectives: [a, b] }, (id) => ({ x: id === 'loc_out' ? km : 0, y: 0 })), D = Object.create(globalThis.DANGERS.prototype); let burnt = 0; runner.state = 'stage'; Object.assign(D, { g, sys: s, hot: () => true, burn: () => { burnt++; }, front: null, falls: null });
+    const run = () => { for (let t = 0; t < 12; t += 0.25) s.updateCut(0.25); }, held = () => { const n = burnt; D.update(0.1); return s.cutsNow.length > 0 && burnt === n ? 1 : s.cutsNow.length || burnt === n ? 'odd' : 0; };
+    s.planCut(b); const h = [held()]; run(); const early = s.went.length; HERO.set(km * 1000, 0, 0); run(); const out = s.went.length; h.push(held()); tracker.active[0].state = 'done'; s.updateCut(0.25); h.push(held()); run(); return [early, out, s.went.length, 'held', ...h].join(' ');
+  };
+  own.back = back(2); own.back_short = back(0.15); own.back_optional = back(2, true);
   const { s, g, runner } = world({ objectives: [] }); s.race = { t: 0, next: 0, laps: 1, len: 100, rivals: [], route: [{ km: { x: 0, y: 0 } }], start: { x: 0, y: 0 }, path: [], onFoot: true }; s.raceMark = () => {}; g.c = {}; g.state = { yaw: 0 };
   const say1 = (kind) => { dialogueOf(runner).cur = { conv: { id: 'c', kind } }; };
   const step = () => { try { s.updateRace(0.5); s.hurtHero(3); } catch (e) { return [String(e).slice(0, 160)]; } return [s.race.t, s.heroHp]; }; runner.inScene = true; say1('scripted'); const h0 = s.heroHp; s.hurtHero(1); const talk = h0 - s.heroHp; s.heroHp = 100; say1('cutscene'); const held = step(); runner.inScene = false; g.cine = {}; const cine = step(); g.cine = null; const on = step();
@@ -43,6 +53,7 @@ const r = await look();
 say('a road is cut only when the goals before it in its stage are done', !r.early.length && r.later > 40, { roads: r.roads, later_goals: r.later, too_early: r.early });
 say('and then it is cut', !r.never.length, { never: r.never });
 say('who sets out for a later or an optional goal himself has its road cut, who goes to the first or stays has not', r.own.to_the_first === null && r.own.stays === null && r.own.optional_stays === null && r.own.to_the_second > 90 && r.own.to_the_second < 200 && r.own.optional > 90 && r.own.optional < 200, r.own);
+say('a way back is cut too, when he has been there and only when it is long; till then it holds up nothing', r.own.back === '0 0 1 held 0 0 1' && r.own.back_short === '0 0 0 held 0 0 0' && r.own.back_optional === '0 0 0 held 0 0 0', [r.own.back, r.own.back_short, r.own.back_optional]);
 say('while he watches a scene the race and its rivals stand, and nobody hurts him', [r.held, r.cine].every(([t, hp]) => t === 0 && hp === 100), { scene: r.held, picture: r.cine });
 say('a talk while he walks, drives or flees does not make him safe', r.talk === 1, r.talk);
 say('after it both go on', r.on[0] === 0.5 && r.on[1] === 97, r.on);

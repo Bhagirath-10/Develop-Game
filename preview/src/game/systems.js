@@ -266,6 +266,8 @@ export class MissionWorld {
     if (t === 'talk_to' || t === 'recite') this.ensureEntity(d.target, d.location, t, d);
     if ((t === 'watch_cutscene' || t === 'choose') && d.target && d.target.startsWith('npc_')) this.ensureEntity(d.target, d.location ?? P(d, 'at'), t);
     if (t === 'defeat' || t === 'defend' || t === 'survive' || t === 'escort' || t === 'follow' || t === 'hit_targets') this.ensureEntity(d.target, d.location, t, d);
+    // params.on_foot: hands or feet are needed here (a rope to hold, a man to run to), he steps down from the cart he came on
+    if ((t === 'collect' || t === 'go_to') && P(d, 'on_foot')) { const m = this.g.c.heroControls && this.g.c.heroControls.mount; if (m && m.driving) m.leaveChariot(); else if (m && m.riding) m.dismount(true); }
     if (t === 'collect') this.setupCollect(d);
     if (t === 'deliver') this.setupDeliver(d);
     if (t === 'escort') for (const x of this.entities(d.target)) { x.escort = d.id; if (Number(P(d, 'fetch_m')) > 0) this.putOut(x, d); }
@@ -308,7 +310,7 @@ export class MissionWorld {
       if (!this.isProp(x) && !x.down && !x.gone) {
         const h = this.g.heroF0(); const to = flat(x.pos).sub(flat(h)); const dist = to.length();
         // (each on his own place of an arc before him, 3 m apart: they were all brought to one spot and stood in each other)
-        if (dist > 150 && !this.cuts.length) { to.normalize(); const k = (this.broughtN = (this.broughtFor === d.id ? this.broughtN + 1 : 0)); this.broughtFor = d.id; const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.15; to.applyAxisAngle(V(0, 1, 0), a);
+        if (dist > 150 && !this.cutsNow.length) { to.normalize(); const k = (this.broughtN = (this.broughtFor === d.id ? this.broughtN + 1 : 0)); this.broughtFor = d.id; const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.15; to.applyAxisAngle(V(0, 1, 0), a);
           const at = h.clone().addScaledVector(to, 20 + (Math.ceil(k / 2) % 3) * 1.5); this.moveThing(x, this.g.onGround(this.g.world.heightAt(this.g.sceneOf(at), false) !== null ? this.g.free(at, 6, 0.8) : at)); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
       }
     }
@@ -348,7 +350,9 @@ export class MissionWorld {
   planCut(d) {
     const g = this.g, id = d.location ?? (/^loc_/.test(d.target || '') ? d.target : null); const km = id && this.ctx.resolveLocation(id); if (!km) return;
     const k = { d, id, goal: g.kmToF0(km), m: Number(P(d, 'cut_to_m')), from: g.heroF0(), t: 0, fade: null };
-    if (this.roadLeft(k) <= cutFrom(k.m)) return;
+    // (a way back is as short as nothing while he still stands at home: it waits (back) and is looked at when its turn comes,
+    // updateCut.  The envoy was brought in over 2.3 km on foot, ch13)
+    if (this.roadLeft(k) <= cutFrom(k.m)) { if (d.type === 'race' || this.cutTurn(d)) return; k.back = true; }
     if (d.type === 'race') { this.cutRoad(k); return; }
     this.cuts.push(k);
   }
@@ -357,6 +361,9 @@ export class MissionWorld {
     return all.sort((a, b) => flat(b).distanceTo(flat(k.goal)) - flat(a).distanceTo(flat(k.goal)))[0];
   }
   roadLeft(k) { return flat(this.farthest(k)).distanceTo(flat(k.goal)); }
+  // the roads that are to be cut, for all who hold still until then (dangers.js, settled.js, a talk far off): a way back
+  // counts only when its turn has come and it is long
+  get cutsNow() { return this.cuts.filter((k) => !k.back); }
   // the picture is dark (a road being cut): nothing falls on the hero and nobody hurts him, he cannot see it come
   get inDark() { return !!(this.dark || (this.cuts && this.cuts[0] && this.cuts[0].fade != null)); }
   updateCut(dt) {
@@ -372,11 +379,12 @@ export class MissionWorld {
     if (!this.cuts.length || !this.ctx) return;
     // only the road of the goal he is at: "Bring the carts home" stands in the stage with "Find the attendants", and three
     // seconds after the scene he was at the palace gate, five kilometres from them
-    const due = this.cuts.findIndex((c) => c.fade != null || this.cutTurn(c.d) || this.setOut(c)); if (due < 0) return; if (due > 0) this.cuts.unshift(this.cuts.splice(due, 1)[0]);
+    const due = this.cuts.findIndex((c) => c.fade != null || this.cutTurn(c.d) || (!c.back && this.setOut(c))); if (due < 0) return; if (due > 0) this.cuts.unshift(this.cuts.splice(due, 1)[0]);
     const k = this.cuts[0]; if (!k.due) { k.due = true; k.t = 0; k.from = this.g.heroF0(); }
     if (k.fade != null) { k.fade += dt; if (k.fade >= 0.3) { this.cuts.shift(); this.cutRoad(k); } return; }
     const hero = flat(this.g.heroF0()); k.t += dt;
     if (this.roadLeft(k) <= cutFrom(k.m)) { this.cuts.shift(); return; }
+    if (k.back && (!k.d.optional || this.setOut(k))) k.back = false;
     const talk = this.ctx.runner.dialogue; const talking = !!(this.g.cine || (talk.current && !talk.paused) || talk.queue.length);
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers
@@ -486,6 +494,7 @@ export class MissionWorld {
     const t = f && c.timers.get(f.when.timer); return t && t.running ? t : null;
   }
   onObjectiveEnd(e) {
+    if (this.ox && e.type === 'drive_chariot') this.logs(false);
     if (e.type === 'drive_chariot') for (const o of this.activeDefeat()) if (o.def.id !== e.objectiveId) stepDownForFight(this.g, o.def, this.ctx.stage, true);
     this.loads.end(e.objectiveId);
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
@@ -607,6 +616,7 @@ export class MissionWorld {
     if (!v) v = 'chariot';
     if (this.vehicle !== v) {
       this.vehicle = v; if (P(d, 'cart') === true) this.takeCart(v);
+      if (this.ox && P(d, 'load')) this.logs(true, P(d, 'load'));
       this.carHere(d);
       this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
@@ -644,6 +654,24 @@ export class MissionWorld {
     (have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(g.c.base + 'animals/bullock.glb', ok, undefined, fail))).then((src) => {
       for (const x of [-0.56, 0.56]) { const b = makeHorse(src); b.o.position.set(x, 0, CHARIOT.horseZ + 0.1 - b.minZ); C.g.add(b.o); horses.push(b); }
     }).catch(() => this.g.hub.log('no bullock model'));
+  }
+  // params.load: what lies on the cart until it is there.  'timber': logs to both sides of him; 'iron': the iron man, on his
+  // back behind him, his feet over the open end
+  logs(on, load) {
+    const X = this.ox; if (!X || (!on && !X.logs)) return;
+    if (!X.logs) {
+      const g = X.logs = new THREE.Group(), y = CHARIOT.deck, put = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, y + py, pz); m.castShadow = true; g.add(m); };
+      if (load === 'iron') {
+        const mat = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.45, metalness: 0.6 }), rod = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 8).rotateX(Math.PI / 2);
+        put(rod(0.24, 0.5), mat, 0, 0.42, -0.55); put(new THREE.SphereGeometry(0.15, 10, 8), mat, 0, 0.45, 0.02);
+        for (const x of [-1, 1]) { put(rod(0.075, 0.55), mat, 0.33 * x, 0.42, -0.55); put(rod(0.1, 0.75), mat, 0.13 * x, 0.4, -1.3); }
+      } else {
+        const mat = new THREE.MeshStandardMaterial({ color: 0x7a5430, roughness: 0.9 }), log = new THREE.CylinderGeometry(0.12, 0.13, 2.3, 9).rotateX(Math.PI / 2);
+        for (const [x, h] of [[-0.44, 0.17], [0.44, 0.17], [-0.45, 0.41], [0.45, 0.41], [-0.21, 0.17], [0.21, 0.17]]) put(log, mat, x, h, -0.62);
+      }
+      X.C.g.add(g);
+    }
+    X.logs.visible = on;
   }
   leaveCart() {
     const m = this.g.c.heroControls.mount; if (m.driving) return;
