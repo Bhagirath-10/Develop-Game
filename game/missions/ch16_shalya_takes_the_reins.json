@@ -466,7 +466,7 @@
         {
           "do": "start_timer",
           "timer": "t_cut_off",
-          "seconds": 50
+          "seconds": 75
         },
         {
           "do": "play_dialogue",
@@ -488,7 +488,7 @@
             "lost_flag": "ch16.cut_off_escaped",
             "by_chariot": true
           },
-          "location": "loc_kurukshetra_middle"
+          "location": "loc_field_pandava_front"
         }
       ],
       "fail": [
