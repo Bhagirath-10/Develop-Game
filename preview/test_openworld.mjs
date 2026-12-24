@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { stepDownForFight } from './src/game/fight_on_foot.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { MissionWorld } from './src/game/systems.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { stepDownForFight } from './src/game/fight_on_foot.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { foeKind } from './src/game/player/foe_kind.js'; export { MissionWorld } from './src/game/systems.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign, stepDownForFight, MissionWorld } = mod;
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign, stepDownForFight, MissionWorld, foeKind } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -139,9 +139,16 @@ const horses = (h) => h.scene.children.length;
   { const run = (state) => { const heard = [], n = { tac: { state }, pos: new THREE.Vector3(12, 0, 0), speed: 8 }, ctl = { mount: {}, game: { npcs: new Map([[1, n]]), sceneOf: (p) => p.clone() } };
       const H = new Hooves({ c: { ctl: () => ctl, world: () => null }, voices: [], play: (name, o) => heard.push([name, o.pos.x]) }); for (let i = 0; i < 30; i++) H.update(0.05); return heard; };
     const r = { charge: run('charge'), ride: run('ride') }; check('a rider who charges is heard coming, from his side', r.charge.length > 4 && r.charge.every(([k, x]) => /^hoof_/.test(k) && x === 12) && r.ride.length === 0, [r.charge.length, r.ride.length]); }
-  // the time between two charges is the goal's own; without one there is none
-  { const pause = (diff, params) => Tactics.prototype.chargePause.call({ diff, g: { sys: { activeDefeat: () => [{ def: { id: 'o', params } }] } } }, { hostileFor: 'o' });
-    const r = [pause('normal', { charge_every_s: 6 }), pause('easy', { charge_every_s: 6 }), pause('hard', { charge_every_s: 6 }), pause('normal', undefined)]; check('riders of a goal with charge_every_s leave time between their charges (6, Easy 9, Hard 4.5 s); others as before', r.join() === '6,9,4.5,0', r); }
+  // the time between two charges: the goal's own; else 6 s (Easy 9, Hard 4.5) for three riders or more, none for one or two
+  const pauseOf = (diff, def, riders = 0) => Tactics.prototype.chargePause.call({ diff, g: { sys: { activeDefeat: () => (def ? [{ def: { id: 'o', ...def } }] : []), foes: () => Array.from({ length: riders }, () => ({ tac: { kind: 'rider' } })) } } }, { hostileFor: def ? 'o' : undefined });
+  { const own = (s) => ({ count: 8, params: { charge_every_s: s } }), r = [...['normal', 'easy', 'hard'].map((d) => pauseOf(d, own(8))), ...['normal', 'easy', 'hard'].map((d) => pauseOf(d, { count: 3 })), pauseOf('normal', null, 3), pauseOf('normal', null, 2), pauseOf('normal', { count: 2 }), pauseOf('normal', own(0))];
+    check('three riders or more leave 6 s between their charges (Easy 9, Hard 4.5), in free roam too; what the goal says goes before; one or two as before', r.join() === '8,12,6,6,9,4.5,6,0,0,0', r); }
+  // who waits at the side joins in when the others are on him
+  { const hero = V(), man = (x, z) => ({ pos: V(x, 0, z), task: 'fight_player' }), out = man(0, 0.5), foot = man(0, 20), foes = [foot, out], bus = { on() {} };
+    const g = { bus, npcs: new Map(), runner: { state: 'stage' }, heroF0: () => hero.clone(), onGround: (v) => v, free: (v) => v, sys: { foes: () => foes, defeatEntities: () => [out], isProp: () => false, moveThing: (x, to) => x.pos.copy(to) } };
+    const T = new Twists(g); T.started({ id: 'o', type: 'defeat', target: 'x', count: 1, params: { comes_after_s: 10, comes_side_m: 25 } }); const d = out.pos.length(), side = Math.abs(out.pos.x), first = out.waits; const run = (s) => { for (let i = 0; i < s * 10; i++) T.tick(0.1); };
+    run(5); const far = out.waits; foot.pos.set(0, 0, 3); run(9); const near = out.waits; run(1.5); check('an outrider who joins later waits 25 m off at the side, and comes 10 s after the first footman is on him', d > 24 && d < 27 && side > 24 && first && far && near && out.waits === false, [d, side, first, far, near, out.waits]);
+    const still = { waits: true, pos: V(0, 0, 25), tac: { K: {}, state: 'idle', t: 0, cd: 0 } }; Tactics.prototype.drive.call({ g: { sys: { heroHp: 100 } }, h: { ready: true }, D: {} }, still, hero, 0.1); check('and he stands still until then', still.speed === 0 && !still.tac.engaged, still.speed); }
   // the next man of a group beside a wall: the free place on that side lies 4 m from the hero, he comes from the other
   { const at = (x, z) => new THREE.Vector3(x, 0, z), hero = at(0, 0), n = { pos: at(0, 2) }, me = { g: { free: (q) => (q.x < 0 ? q.clone().setLength(4) : q) } }; let near = 99;
     for (let i = 0; i < 300; i++) near = Math.min(near, Tactics.prototype.nextAt.call(me, n, hero).length()); check('beside a wall the next man of a group still comes in from 6 m or more', near >= 6, near); }
@@ -158,6 +165,18 @@ const horses = (h) => h.scene.children.length;
       for (const s of d.stages) for (const o of s.objectives || []) { if (o.type !== 'defeat') continue; const b = [...who].filter(([id, x]) => id === o.target || x.npc === o.target), fights = b.filter(([, x]) => x.tasks.has('fight_player')); if (!fights.length) continue;
         for (const [id, x] of b) if (!x.tasks.has('fight_player')) { const k = `${f.slice(0, -5)}/${s.id} ${id}`; if (WHY[k]) seen.add(k); else odd.push(k); } } }
     check('no friend of the hero is counted among the foes of a fight', !odd.length && seen.size === Object.keys(WHY).length, { odd, gone: Object.keys(WHY).filter((k) => !seen.has(k)) }); }
+  // what every foe of every mission is (foe_kind.js), printed; whoever is not a soldier or a robber stands in this list: a new mission's foe who
+  // is taken for a beast, a rider, a bowman or a champion by a word of his name is seen here
+  { const LIST = readFileSync(new URL('./foe_kinds.txt', import.meta.url), 'utf8').split('\n').filter(Boolean), kinds = new Map(), pace = [];
+    for (const f of readdirSync(new URL('../game/missions/', import.meta.url)).sort()) {
+      if (!f.endsWith('.json')) continue; const d = JSON.parse(readFileSync(new URL('../game/missions/' + f, import.meta.url), 'utf8')); if (!d.stages) continue; const who = new Map(), hit = new Set();
+      const walk = (o) => { if (!o || typeof o !== 'object') return; if (o.do === 'spawn_npc') who.set(o.id, o); if ((o.do === 'spawn_npc' || o.do === 'set_npc_task') && o.task === 'fight_player') hit.add(o.id); Object.values(o).forEach(walk); }; walk(d);
+      for (const s of d.stages) for (const o of s.objectives || []) if (o.type === 'defeat') { const b = [...who].filter(([id, x]) => id === o.target || x.npc === o.target); if (!b.length) who.set(o.target, { id: o.target }), hit.add(o.target); for (const [id, x] of b) { hit.add(id);
+        if (foeKind(x.npc, id, x.model) === 'rider' && (o.count || 1) >= 3 && !(o.params && 'charge_every_s' in o.params) && pauseOf('normal', { ...o, id: 'o' }) < 6) pace.push(f + '/' + s.id); } }
+      for (const id of hit) { const x = who.get(id) || { id }; const t = [x.npc, id, x.model].filter(Boolean).join(' '), k = foeKind(x.npc, id, x.model) || 'robber'; kinds.set(`${k}: ${t}`, true); } }
+    const all = [...kinds.keys()].sort(); for (const l of all) console.log('  ' + l); const odd = all.filter((l) => !/^(soldier|robber):/.test(l));
+    check('every foe who is a beast, a rider, a bowman or a champion is meant to be one (foe_kinds.txt)', odd.length > 20 && !odd.some((l) => !LIST.includes(l)) && !LIST.some((l) => !odd.includes(l)), { new: odd.filter((l) => !LIST.includes(l)), gone: LIST.filter((l) => !odd.includes(l)) });
+    check('no group of riders in any mission charges faster than every 6 s without its file saying so', !pace.length, pace); }
   // the night drive of chapter 13: three riders at the end of the drive
   { let down = 0; const stage = { objectives: [{ id: 'drive', type: 'drive_chariot' }, { id: 'riders', type: 'defeat' }] }, g = { npcs: new Map(), props: new Map(), root: { remove() {} }, c: { heroControls: { mount: { driving: true, leaveChariot() { down++; return true; } } } } };
     stepDownForFight(g, stage.objectives[1], stage); const onTheWay = down;
