@@ -77,7 +77,7 @@ export async function realTiles(M, ids, all = false) {
   for (const id of ids) {
     const d = path.join(at, id), [x, y] = id.split('_').slice(1).map(Number), files = fs.readdirSync(d), ter = await load(path.join(d, files.find((f) => /terrain\.glb$/.test(f)))), st = await load(path.join(d, files.find((f) => /static_pbr\.glb$/.test(f)) || files.find((f) => /static\.glb$/.test(f))));
     const flatten = (o) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(M.positions(o.geometry), 3)); g.setIndex(o.geometry.index); return g.applyMatrix4(o.matrixWorld); };
-    const place = JSON.parse(fs.readFileSync(path.join(d, `${id}_placements.json`))); if (!process.env.LANES_OLD) place.lanes = M.freeLanes(place); M.openPalace(place, st);
+    const place = JSON.parse(fs.readFileSync(path.join(d, `${id}_placements.json`))); if (!process.env.LANES_OLD && M.freeLanes) place.lanes = M.freeLanes(place); if (M.openPalace) M.openPalace(place, st);
     let ground = null; const solids = []; ter.updateMatrixWorld(true); st.updateMatrixWorld(true); ter.traverse((o) => { if (o.isMesh && !ground) ground = o; }); st.traverse((o) => { if (o.isMesh && !NOT.includes(o.material.name)) solids.push(o); });
     const mesh = (g) => new T.Mesh(g, new T.MeshBasicMaterial()), made = solids.length ? mesh(M.mergeGeometries(solids.map(flatten))) : null; let from = 0; if (made) made.userData.meshes = solids.map((o) => { const m = { at: from, flat: /^(street|sand)/.test(o.material.name) }; from += o.geometry.attributes.position.count; return m; });
     out.push({ tile: { x, y, id, grid_n: 101, grid_m: 10 }, group: new T.Group(), ground: mesh(flatten(ground)), collider: made, st, place: { trees: [], life: [], dressSolids: [], ...place } });

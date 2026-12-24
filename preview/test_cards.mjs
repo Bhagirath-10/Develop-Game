@@ -40,7 +40,7 @@ await E(() => {
 const take = () => E(() => window.__cards.take());
 
 if (PARTS.includes('start') || PARTS.includes('pass')) {
-  await E(async (i) => { const W = window.__preview, g = W.game._game; if (g.runner.busy) g.runner.quit(); W.game.campaign().jumpToMission(i, {}); await g.campaign.load(i); g.def = g.campaign.defs.get(i); if (g.ensureGiver) g.ensureGiver(g.def); W.game.teleport(g.def.giver.location, 2); window.__cards.take(); g.start(); }, ID);
+  await E(async (i) => { const W = window.__preview, g = W.game._game; if (g.runner.busy) g.runner.quit(); W.game.campaign().jumpToMission(i, {}); await g.campaign.load(i); g.def = g.campaign.defs.get(i); if (g.ensureGiver) g.ensureGiver(g.def); W.game.teleport(g.def.giver.location, 2); window.__cards.take(); g.triggers.accept(i); }, ID);
   const came = await page.waitForFunction(() => (window.__cards.on.start || 0) > 3, null, { timeout: 120000 * SLOW, polling: 100 }).then(() => true, () => false); if (came) await shot('start');
   await page.waitForFunction(() => !document.querySelector('.g-card.on'), null, { timeout: 120000 * SLOW, polling: 100 }).catch(() => {});
   const s = await take(); check('start: the start card came, and nothing written lay on its words', came && !s.hits.length, s);
@@ -50,21 +50,24 @@ if (PARTS.includes('pass')) {
   await page.waitForSelector('.g-screen.on [data-action="continue"]', { timeout: 200000 * SLOW }).catch(() => {}); await sleep(2500); await shot('pass_2');
   const p = await take(); check('pass: "Mission passed" and the card after it, one after the other, nothing on their words', (p.on.band || 0) > 0 && (p.on.pass || 0) > 0 && !p.hits.length, p);
   for (let k = 0; k < 10 && (await E(() => { const b = document.querySelector('.g-screen.on [data-action="continue"]'); if (b) b.click(); return !!b; })); k++) await sleep(300);
-  await E(() => window.__cards.take()); await E(() => { const h = window.__preview.game._game.hud; h.chapterCard({ n: 2, title: 'The House of Lac', parva: 'Adi Parva', event: 'The Pandavas leave the city' }); }); await sleep(1500 * SLOW); await shot('chapter');
+  await E(() => window.__cards.take()); await E(() => { const h = window.__preview.game._game.hud; h.toast('News from Drona', 4); }); await sleep(200); await E(() => { const h = window.__preview.game._game.hud; h.chapterCard({ n: 2, title: 'The House of Lac', parva: 'Adi Parva', event: 'The Pandavas leave the city' }); setTimeout(() => h.toast('A second note', 3), 1500); }); await sleep(1500 * SLOW); await shot('chapter');
   await sleep(3000); const c = await take(); check('pass: a new chapter\'s title stands alone', (c.on.chapter || 0) > 0 && !c.hits.length, c);
 }
 if (PARTS.includes('map')) {
   await E(() => { const P = CanvasRenderingContext2D.prototype, f = P.fillText; window.__names = []; P.fillText = function (t, x, y, ...r) { if (this.canvas.classList.contains('map-canvas')) { const m = this.getTransform(), b = this.canvas.getBoundingClientRect(), k = b.width / this.canvas.width, w = this.measureText(t).width * m.a * k, cx = b.left + (m.a * x + m.e) * k, cy = b.top + (m.d * y + m.f) * k, h = parseFloat((this.font.match(/([\d.]+)px/) || [0, 12])[1]) * m.d * k, l = this.textAlign === 'center' ? cx - w / 2 : this.textAlign === 'right' ? cx - w : cx; window.__names.push({ t, l, r: l + w, t0: cy - h / 2, b: cy + h / 2 }); } return f.call(this, t, x, y, ...r); }; });
   await E(() => { const u = window.__preview.game._game.c.ui; u.skipToPlay ? u.skipToPlay() : 0; }).catch(() => {}); await page.keyboard.press('KeyM'); await page.waitForSelector('.map-canvas'); await sleep(1500);
-  const bad = [], twice = []; let words = 0;
+  const bad = [], twice = [], over = []; let words = 0;
   for (let z = 0; z < 5; z++) {
-    await E(() => { window.__names = []; }); await page.mouse.move(320, 200); await page.mouse.wheel(0, z ? (z < 3 ? 300 : -700) : 0); await sleep(1200 * SLOW); await E(() => { window.__names = []; }); await sleep(700 * SLOW); await page.mouse.move(321, 200); await sleep(300);
-    const r = await E(() => { const B = [...document.querySelectorAll('.mp-tools button')].map((e) => { const b = e.getBoundingClientRect(); return { n: e.dataset.ui || e.textContent, l: b.left, r: b.right, t: b.top, b: b.bottom }; }).filter((b) => b.r > b.l), M = new Map(); for (const n of window.__names) M.set(`${n.t}@${Math.round(n.l / 4)},${Math.round(n.t0 / 4)}`, n); const N = [...M.values()].filter((n) => n.t.length > 3 && n.r > 0 && n.l < innerWidth && n.b > 0 && n.t0 < innerHeight);
+    const press = (id) => E((x) => document.querySelector(`[data-ui="map_${x}"]`).click(), id);
+    if (z) for (let k = 0; k < (z === 3 ? 6 : 2); k++) { await press(z < 3 ? 'zoom_out' : 'zoom_in'); await sleep(80); }
+    // (names off and on: one whole picture drawn anew, and only its words are looked at)
+    await sleep(900 * SLOW); await press('labels'); await sleep(500); await E(() => { window.__names = []; }); await press('labels'); await sleep(900 * SLOW);
+    const r = await E(() => { const B = [...document.querySelectorAll('.mp-tools button')].map((e) => { const b = e.getBoundingClientRect(); return { n: e.dataset.ui || e.textContent, l: b.left, r: b.right, t: b.top, b: b.bottom }; }).filter((b) => b.r > b.l), M = new Map(); for (const n of window.__names) M.set(`${n.t}@${Math.round(n.l / 4)},${Math.round(n.t0 / 4)}`, n); const N = [...M.values()].filter((n) => n.t.length > 3 && !/^not yet$/i.test(n.t) && n.r > 0 && n.l < innerWidth && n.b > 0 && n.t0 < innerHeight);
       const under = N.flatMap((n) => B.filter((b) => Math.min(b.r, n.r) - Math.max(b.l, n.l) > 4 && Math.min(b.b, n.b) - Math.max(b.t, n.t0) > 4).map((b) => `${n.t} under ${b.n}`)), c = {}; for (const n of N) (c[n.t.toLowerCase()] ||= []).push([Math.round(n.l), Math.round(n.t0)]);
-      return { n: N.length, buttons: B.length, under, twice: Object.entries(c).filter(([, v]) => v.length > 1) }; });
-    words += r.n; if (!r.buttons) bad.push('no buttons found'); bad.push(...r.under.map((x) => `zoom ${z}: ${x}`)); twice.push(...r.twice.map((x) => [z, ...x])); await shot('map_' + z);
+      const D = window.__preview.ui.mapDrawn() || { names: [], icons: [] }; return { drawn: D.names.length, over: D.names.flatMap((b, i) => D.icons.filter(([x, y]) => x > b[0] && x < b[2] && y > b[1] && y < b[3]).map((p) => [i, b.map(Math.round), p.map(Math.round)])), n: N.length, buttons: B.length, under, twice: Object.entries(c).filter(([, v]) => v.length > 1) }; });
+    words += r.n; over.push(...r.over.map((x) => [z, ...x])); if (!r.buttons) bad.push('no buttons found'); bad.push(...r.under.map((x) => `zoom ${z}: ${x}`)); twice.push(...r.twice.map((x) => [z, ...x])); await shot('map_' + z);
   }
-  check('map: no name under a button', words > 5 && !bad.length, { words, bad }); check('map: no name written twice', words > 5 && !twice.length, twice);
+  check('map: no name under a button', words > 5 && !bad.length, { words, bad }); check('map: no icon on a town\'s name', words > 5 && !over.length, over); check('map: no name written twice', words > 5 && !twice.length, twice);
 }
 check('no page errors', !errors.length, errors.slice(0, 4));
 await browser.close(); server.close(); console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);
