@@ -1068,12 +1068,13 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "captain",
           "mood": "neutral",
           "text": {
             "key": "d.side_job_water_after_sunset.c_last.2",
-            "en": "(Beside him lies a grey captain of the other army. One pot is left.)",
-            "hi": "(उसके पास दूसरी सेना का एक बूढ़ा नायक पड़ा है। एक ही घड़ा बचा है।)"
+            "en": "Beside the driver lies an old captain of the other army. One pot is left.",
+            "hi": "सारथी के पास दूसरी सेना का एक बूढ़ा नायक पड़ा है। एक ही घड़ा बचा है।"
           }
         },
         {

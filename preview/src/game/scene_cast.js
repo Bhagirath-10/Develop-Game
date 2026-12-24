@@ -28,11 +28,15 @@ function spot(g, at, to) {
   return g.onGround(g.free(at.clone(), 3, 0.5));
 }
 
+// who belongs in a scene: all who speak, and whom the storyteller tells of while the camera shows him (a person as the line's view)
+export function inScene(lines, find) {
+  const out = new Set(); for (const l of lines) { const id = l.speaker === 'narrator' ? l.view : /^npc_/.test(l.speaker) ? l.speaker : null, n = id && find(id); if (n && !n.arrowBed) out.add(n); }
+  return [...out];
+}
 export function gather(g, lines) {
-  const hero = g.heroF0(), people = [], seen = new Set();
-  for (const l of lines) {
-    if (seen.has(l.speaker) || !/^npc_/.test(l.speaker)) continue; seen.add(l.speaker);
-    const n = g.npcByMission(l.speaker); if (!n || n.gone || n.retired || !n.pos) continue;
+  const hero = g.heroF0(), people = [];
+  for (const n of inScene(lines, (id) => g.npcByMission(id))) {
+    if (n.gone || n.retired || !n.pos) continue;
     const p = n.leftPost && d2(n.pos, n.leftPost.at) < 2 ? n.leftPost.post : null; people.push({ n, pos: n.pos, post: p });
   }
   const list = missing(people, hero);

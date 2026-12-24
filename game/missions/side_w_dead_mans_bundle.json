@@ -752,12 +752,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.side_w_dead_mans_bundle.c_well.3",
-            "en": "(I did not see him fall. A lame man in the market lane was in his row.)",
-            "hi": "(मैंने उन्हें गिरते नहीं देखा। हाट की गली का एक लँगड़ा आदमी उनकी पंक्ति में था।)"
+            "en": "You did not see him fall. A lame man in the market lane was in his row.",
+            "hi": "तुमने उन्हें गिरते नहीं देखा। हाट की गली का एक लँगड़ा आदमी उनकी पंक्ति में था।"
           }
         }
       ],

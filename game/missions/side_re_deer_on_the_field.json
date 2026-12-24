@@ -310,12 +310,12 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "urgent",
           "text": {
             "key": "d.side_re_deer_on_the_field.c_see.1",
-            "en": "(Harness, still on the pole. And something alive in it!)",
-            "hi": "(साज अब भी बल्ली पर है। और उसमें कुछ ज़िंदा है!)"
+            "en": "A harness hangs on the pole. Something in it is alive!",
+            "hi": "साज बल्ली पर लटका है। उसमें कुछ ज़िंदा है!"
           }
         }
       ]
@@ -454,12 +454,13 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "doe",
           "mood": "calm",
           "text": {
             "key": "d.side_re_deer_on_the_field.c_herd.3",
-            "en": "(They were seed, the old hunter said. Here is the first green of it.)",
-            "hi": "(बीज हैं, बूढ़े शिकारी ने कहा था। यह रही उसकी पहली कोंपल।)"
+            "en": "\"They are seed,\" the old hunter said. Here is the first green of it.",
+            "hi": "\"ये बीज हैं,\" बूढ़े शिकारी ने कहा था। यह रही पहली कोंपल।"
           }
         }
       ]
