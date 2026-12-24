@@ -433,7 +433,11 @@ function css() {
   @media (max-height: 500px) { .nx { top: var(--top-t, 68px); width: min(290px, 38vw); padding: 4px 8px 7px; } .nx-o { min-height: 44px; } .nx-o b { font-size: 13px; } .nx-o:nth-child(n+3) { display: none; } .nx.hi .nx-o b { font-size: 14px; }
     /* (the third, a rumour, is a small button in the top row, beside Roam) */
     .nx header small { letter-spacing: 0.08em; white-space: nowrap; } .nx .nx-o.rumour:nth-child(3) { display: flex; position: absolute; top: 4px; right: 78px; min-height: 36px; padding: 0 9px; gap: 6px; border-radius: 999px; }
-    .nx-o.rumour:nth-child(3) b, .nx-o.rumour:nth-child(3) em { display: none; } .nx .nx-o.rumour:nth-child(3) small { display: block; font-size: 12px; letter-spacing: 0; text-transform: none; color: #fff; } .nx-o.rumour:nth-child(3) .nx-ic { width: 9px; height: 9px; } }
+    .nx-o.rumour:nth-child(3) b, .nx-o.rumour:nth-child(3) em { display: none; } .nx .nx-o.rumour:nth-child(3) small { display: block; font-size: 12px; letter-spacing: 0; text-transform: none; color: #fff; } .nx-o.rumour:nth-child(3) .nx-ic { width: 9px; height: 9px; }
+    /* ("Roam" keeps one width, whatever the phone's font: it grew under the rumour's button) */
+    .nx-x { width: 65px; min-width: 0; padding: 6px 2px; white-space: nowrap; } }
+  /* a narrow phone: the rumour's button lay over the end of "What next?" */
+  @media (max-height: 500px) and (max-width: 720px) { .nx header small { letter-spacing: 0; } .nx .nx-o.rumour:nth-child(3) { padding: 0 6px; } .nx .nx-o.rumour:nth-child(3) .nx-ic { display: none; } }
   body:has(.nx:not(.out)) #game-ui .g-next { display: none; }      /* (it says the same) */
   /* in the saddle: one line */
   .nx.mini { --nx: 50%; right: 50%; width: auto; top: var(--top-t, 68px); transform: translate(var(--nx, 0), 0); padding: 0; border-radius: 999px; background: rgba(14, 10, 6, 0.72); box-shadow: none; animation: none; cursor: pointer; }
