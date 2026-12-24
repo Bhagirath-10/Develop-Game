@@ -657,7 +657,7 @@ class Wait extends Objective {
   onTick(dt) {
     // work with the hands (params.activity at a place): only there, and only while he stands still (works.js shows it)
     if (this.work) { const p = this.ctx.playerPosition(), q = this.last || p; this.last = { ...p }; this.working = flatM(p, q) < 0.6 * dt + 0.002 && this.playerNear(this.placeId, Math.max(3, this.radius(5))); }
-    if (this.post.inside() && (!this.work || this.working)) this.counted += dt;
+    if (this.post.inside(dt) && (!this.work || this.working)) this.counted += dt;
     this.check();
   }
   check() {
@@ -673,19 +673,27 @@ class Wait extends Objective {
 // around its location, if it has one, else where he stood when it started: time only counts inside, and
 // being outside sets moved_flag / fail_flag. With no stay radius but a location and one of those flags: leaving the
 // location's radius_m after being inside sets the flag, and time counts everywhere.
+// A post with no named place has no mark, so nobody can be sent back to it: moved out of it (a scene, a talk, a push of
+// the crowd), he has a new one where he then stands still for STILL_S, and the time goes on from where it was (the flag
+// stays set).  A named place stays the post: its mark is on the map and in the world while the goal is open.
+const STILL_S = 1.5;
 class Post {
   constructor(o, atLocation) {
     const d = o.def; this.o = o; this.was = false;
     this.flag = PFirst(d, 'moved_flag', 'fail_flag');
     this.r = PNum(d, 'stay_in_radius_m', 0); if (this.r <= 0 && P(d, 'stay_in_radius') === true) this.r = d.location && d.radius_m > 0 ? d.radius_m : 5;
     const loc = d.location ? o.ctx.resolveLocation(d.location) : null;
-    if (this.r > 0) { this.centre = (atLocation && loc) || o.ctx.playerPosition(); this.counts = true; }
+    if (this.r > 0) { const named = atLocation && loc; this.centre = named || { ...o.ctx.playerPosition() }; this.counts = true; this.moves = !named; }
     else if (loc && this.flag) { this.centre = loc; this.r = d.radius_m > 0 ? d.radius_m : 5; this.counts = false; }
   }
   // true while the time counts; sets the flag when the player is out
-  inside() {
+  inside(dt = 0) {
     if (!this.centre) return true;
-    const inR = flatM(this.o.ctx.playerPosition(), this.centre) <= this.r;
+    const p = this.o.ctx.playerPosition(), inR = flatM(p, this.centre) <= this.r;
+    if (this.moves) {
+      const q = this.last || p; this.last = { ...p }; this.still = !inR && flatM(p, q) < 0.6 * dt + 0.002 ? (this.still || 0) + dt : 0;
+      if (this.still >= STILL_S) { this.centre = { ...p }; this.still = 0; }
+    }
     if (inR) this.was = true;
     const out = !inR && (this.counts || this.was);
     if (out && this.flag) this.o.ctx.setFlag(this.flag, true);
@@ -698,7 +706,7 @@ class Post {
 function targetLost(o) { const t = o.def.target; return !!t && !t.startsWith('loc_') && o.ctx.isGoneOrDead(t); }
 class Defend extends Objective {
   onStart() { this.held = 0; this.post = new Post(this, true); this.check(); }
-  onTick(dt) { if (this.post.inside()) this.held += dt; this.check(); }
+  onTick(dt) { if (this.post.inside(dt)) this.held += dt; this.check(); }
   check() {
     if (targetLost(this)) { this.fail(); return; }
     const need = this.durationS; const c = this.ctx;
@@ -1204,7 +1212,7 @@ export class MissionRunner {
     this.hub.bus.emit('StageStarted', { missionId: ctx.def.id, stageId, checkpoint: !!stage.checkpoint });
     this.phase = 'entering';
     this.queue.start(stage.on_enter, ctx);
-    if (this.ctx === ctx && this.state === 'stage' && this.phase === 'entering' && this.queue.idle) this.beginObjectives();
+    if (this.ctx === ctx && this.state === 'stage' && this.phase === 'entering' && this.queue.idle && !(this.hub.dark && this.hub.dark())) this.beginObjectives();
     if (this.ctx === ctx && this.state === 'stage') this.updateHudTimers();
   }
   // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
@@ -1215,11 +1223,12 @@ export class MissionRunner {
   }
   beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.tracker.startStage(this.ctx.stage, this.ctx); }
   tick(dt) {
+    let dark = !!(this.hub.dark && this.hub.dark(dt));          // (a stage that begins in the dark: no goal, no clock and no fail before he sees it, dark.js)
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    if (!this.ending) ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
+    if (!this.ending) ctx.elapsed += dt; if (!dark && !(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
-    this.queue.pump(ctx);
+    this.queue.pump(ctx); dark = !!(this.hub.dark && this.hub.dark()); if (dark) return;
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
     if (this.phase === 'running') { this.dialogue.atGoal(ctx); this.tracker.turnTo(this.dialogue.waitsFor(dt)); this.tracker.tick(dt); if (this.state !== 'stage' || this.ctx !== ctx) return; this.dialogue.atGoal(ctx); }
     this.updateHudTimers();

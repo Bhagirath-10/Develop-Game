@@ -273,11 +273,11 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "set_time",
-          "hour": 16
+          "do": "fade_out"
         },
         {
-          "do": "fade_out"
+          "do": "set_time",
+          "hour": 16
         },
         {
           "do": "fade_in"
