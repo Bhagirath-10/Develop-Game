@@ -1205,12 +1205,12 @@
   ],
   "fail_tips": {
     "cut_off_escaped": {
-      "en": "Cut across their line.",
-      "hi": "उनका रास्ता काटो।"
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
     },
     "cut_off_escaped_late": {
-      "en": "Cut across their line.",
-      "hi": "उनका रास्ता काटो।"
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
     },
     "lost": {
       "en": "Keep behind the great chariot.",

@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import { RQ } from '../render/quality.js';
 import { audio } from '../audio/audio.js';
-import { armyUniforms, armyMaterial, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
+import { armyUniforms, armyMaterial, eyeStep, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
 import { AW } from './army_words.js';
 import { Twists } from './mission_twists.js';     // carried comrades, champions (the wave-8 twists)
 import { ArmyElephants } from './army_elephants.js';   // the real war elephant (ranks instanced, the near one full)
@@ -139,9 +139,9 @@ export class Army {
       elephant: this.sides.map((s) => Math.min(Number(s.cfg.elephants ?? 0), Math.round(B.elephant * s.share * 1.2))),
       banner: this.sides.map((s) => Math.min(Number(s.cfg.banners ?? 10), Math.round(B.banner * s.share * 1.2))),
     };
-    const mk = (kind, geo, hip, near = 0, far = 0) => {
+    const mk = (kind, geo, hip, near = 0, far = 0, eye = 0.1) => {
       const total = this.counts[kind][0] + this.counts[kind][1]; if (!total) return null;
-      const g = geo(); const mat = armyMaterial(this.U, hip, near, far);
+      const g = geo(); const mat = armyMaterial(this.U, hip, near, far, eye);
       const m = new THREE.InstancedMesh(g, mat, total);
       m.name = 'army_' + kind; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -151,7 +151,7 @@ export class Army {
       this.g.root.add(m);
       return m;
     };
-    this.meshes = { foot: mk('foot', () => soldierGeometry(!!RQ.phone), 0.8, 0, 1), chariot: mk('chariot', chariotGeometry, 0.95), horse: mk('horse', horsemanGeometry, 0.95), elephant: mk('elephant', elephantGeometry, 1.4, 30), banner: mk('banner', bannerGeometry, 0) };
+    this.meshes = { foot: mk('foot', () => soldierGeometry(!!RQ.phone), 0.8, 0, 1), chariot: mk('chariot', chariotGeometry, 0.95, 0, 0, 1), horse: mk('horse', horsemanGeometry, 0.95, 0, 0, 1), elephant: mk('elephant', elephantGeometry, 1.4, 30, 0, 0.3), banner: mk('banner', bannerGeometry, 0) };
     // arrows in the air: short lines (one draw call, only while a volley flies)
     const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(new Float32Array(140 * 6), 3));
     this.arrowLines = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ color: 0x2a2016 })); this.arrowLines.frustumCulled = false; this.arrowLines.visible = false; this.arrowLines.name = 'army_arrows';
@@ -297,6 +297,9 @@ export class Army {
     this.g.hub.log(`army: ${state}${sp.volleys ? ' (volleys ' + sp.volleys + ')' : ''}`);
   }
 
+  // after the camera is set (main.js)
+  eye(dt) { if (this.on && this.F) eyeStep(this.U, this.seen || (this.seen = {}), this.g.camera.position.clone().sub(this.g.root.position), !!this.g.cine, this.sides[0].off, this.sides[1].off, dt); }
+
   // ------------------------------------------------------------ every step
   tick(dt) {
     this.twists.tick(dt);
@@ -337,6 +340,7 @@ export class Army {
     let jumped = false;
     if (this.snap) { const short = this.snapShort ?? (st === 'advance' ? 40 : 15); for (const s of this.sides) { const d = s.goal.clone().sub(s.off); if (d.length() > 40) { s.off.copy(s.goal).addScaledVector(d.normalize(), -short); jumped = true; } } this.snap = false; this.snapShort = null; }
     for (const [s, v] of [[own, vOwn], [foe, vFoe]]) {
+      if (this.g.cine && FIGHTING.has(st)) s.goal.copy(s.off);      // (in a scene the lines fight on where they are: they slid through the picture to stand round him)
       const d = s.goal.clone().sub(s.off); const len = d.length();
       const moving = len > 0.4;
       if (moving) { s.off.addScaledVector(d, Math.min(1, (v * dt) / len)); s.way = d.clone().multiplyScalar(1 / len); }

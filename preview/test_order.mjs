@@ -38,7 +38,7 @@ function world(def, before) {
 }
 
 const convOf = (o) => (o.params || {}).conversation ?? o.target, onWay = (o) => (o.params || {}).during || (o.params || {}).at != null;
-const D = path.join(HERE, '..', 'game', 'missions'); let n = 0, bad = 0, stages = 0, ways = 0, rides = 0, gone = 0;
+const D = path.join(HERE, '..', 'game', 'missions'); let n = 0, bad = 0, drives = 0, stages = 0, ways = 0, rides = 0, gone = 0;
 const ok = (yes, text) => { n++; if (!yes) { bad++; console.log('FAIL ' + text); } };
 const isGame = (o) => o.type === 'recite' || o.type === 'minigame' || (o.type === 'hit_targets' && o.minigame), isTalk = (o) => (o.type === 'choose' || o.type === 'watch_cutscene') && !(o.params || {}).from && !['approaches', 'crew'].includes(o.target);
 const toPerson = (o) => isTalk(o) && !onWay(o) && String(o.target || '').startsWith('npc_') && o.target !== convOf(o);
@@ -152,6 +152,29 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) {
     W = stay(o); for (let m = 0; m < 40; m += 0.2) put(W, m); ok(!over(W), `${type}: he walked about for 20 s, and it counted`);
     const marks = new Map(), N = stay({ ...o, location: 'loc_a', radius_m: 8 }); N.runner.ctx.hub.hud = new Proxy({}, { get: (_, k) => (k === 'setBlip' ? (id, b) => marks.set(id, b) : k === 'clearBlip' ? (id) => marks.delete(id) : () => {}) }); N.runner.tracker.blips.clear(); put(N, 30, 20);
     ok(!over(N), `${type}: a named place, and he held 30 m from it`); ok(marks.get('obj:hold') && marks.get('obj:hold').radius === 8, `${type}: a named place, and no mark of it`); put(N, 1, 11); ok(over(N), `${type}: back at his place, and the time does not run`); } }
+// a battle from the chariot (drive_chariot with params.seconds): the time runs only while he drives and is in range, of one of
+// those he has to keep in bowshot, else of the place; it is over early only when none of them stands.  (It was over in the
+// moment it began: his own chariot was the "place", chapter 11, Karna's battle with the gandharvas; chapters 14 and 18 alike)
+{ const car = (params, o = {}, foes = true) => { const W = world({ id: 'y', title: 'y', start_stage: 's', stages: [{ id: 's', objectives: [{ id: 'go', type: 'wait', hud: 'h', params: { seconds: 0.2 } }], next: 't' }, { id: 't', objectives: [{ id: 'fight', type: 'drive_chariot', hud: 'h', target: 'obj_car', params: { seconds: 10, ...params }, ...o }] }] });
+    W.places.obj_car = W.hero; if (foes) for (const id of ['band_1', 'band_2']) { W.npcs[id] = { pos: { x: 0.05, y: 0 } }; W.runner.ctx.cleanup.push({ kind: 'npc', entityId: id, localId: id, npcId: 'npc_a_foe', model: 'foe' }); } W.tick(0.5); return W; };
+  const drive = (W, on) => W.bus.emit('PlayerVehicleChanged', { vehicle: on ? 'chariot' : '' }), over = (W) => W.runner.state !== 'stage', at = (W, m) => { W.hero = { x: m / 1000, y: 0 }; W.places.obj_car = W.hero; };
+  let W = car({ range_of: 'band', range_m: [0, 60] }); W.tick(12); ok(!over(W), 'a battle from the chariot: he stands beside it, and the time runs'); drive(W, true); W.tick(5); ok(!over(W), 'a battle from the chariot: over before its time');
+  at(W, 300); W.tick(12); ok(!over(W), 'a battle from the chariot: he drove off, and the time went on'); at(W, 0); W.tick(6); ok(over(W), 'a battle from the chariot: its seconds are over, and it is not');
+  W = car({ range_of: ['band'], range_m: [0, 60] }); drive(W, true); W.tick(1); ok(!over(W), 'a list of foes: over at once'); delete W.npcs.band_1; W.tick(1); ok(!over(W), 'one of them is gone, and it is over'); delete W.npcs.band_2; W.tick(0.5); ok(over(W), 'none of them stands, and he drives on');
+  W = car({}, { location: 'loc_a', radius_m: 60 }, false); drive(W, true); W.tick(5); ok(!over(W), 'seconds in a place: over before their time'); at(W, 200); W.tick(12); ok(!over(W), 'seconds in a place: they ran while he was away'); at(W, 0); W.tick(6); ok(over(W), 'seconds in a place: they are over, and it is not'); }
+// (and in the missions: who has to be kept in range is spawned, and a drive with a time names a place or such men)
+for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) { const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), ids = new Set(JSON.stringify(m).match(/"do":"spawn_npc","id":"[^"]+"/g)?.map((x) => x.split('"')[7]));
+  for (const st of m.stages) for (const o of st.objectives || []) { const p = o.params || {}; if (o.type !== 'drive_chariot' || !p.seconds) continue; const L = [p.range_of || []].flat(); drives++;
+    ok(L.length || o.location, `${f}/${st.id}/${o.id}: a battle from the chariot with nobody and no place to keep in range`); for (const id of L) ok([...ids].some((x) => x === id || x.startsWith(id + '_')), `${f}/${st.id}/${o.id}: nobody called ${id} is spawned`); } }
+ok(drives >= 3, `only ${drives} battles from the chariot found`);
+// (and in the missions: who is counted in a fight fights too, or has another task; the robber on watch of chapter 8 stood there among his
+// fighting friends, who had to fall for the goal, and nothing told the player)
+let mixed = 0; for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) { const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), body = new Map();
+  for (const st of m.stages) { const doing = (L) => { for (const a of L || []) { if (a.do === 'spawn_npc') body.set(a.id, { npc: a.npc, task: a.task || null }); else if (a.do === 'set_npc_task' && body.has(a.id)) body.get(a.id).task = a.task; else if (/^despawn/.test(a.do)) body.delete(a.id); } }; doing(st.on_enter);
+    for (const o of st.objectives || []) { if (o.type !== 'defeat') continue; const T = [o.target, ...((o.params || {}).group || [])], B = [...body].filter(([id, b]) => T.includes(id) || T.includes(b.npc)); if (!B.some(([, b]) => b.task === 'fight_player')) continue; mixed++;
+      for (const [id, b] of B) ok(b.task, `${f}/${st.id}/${o.id}: ${id} counts in the fight and only stands there`); }
+    doing(st.on_exit); } }
+ok(mixed > 20, `only ${mixed} fights found`);
 // (and in the missions: a place he has to stay at is marked, with its ring)
 for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) for (const st of JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')).stages) for (const o of st.objectives || []) { const p = o.params || {};
   if (['wait', 'defend'].includes(o.type) && o.location && (p.stay_in_radius_m || p.stay_in_radius || p.moved_flag || p.fail_flag)) ok(o.show_blip !== false && o.radius_m > 0, `${f}/${st.id}/${o.id}: he has to stay at ${o.location}, and no mark shows how near`); }
