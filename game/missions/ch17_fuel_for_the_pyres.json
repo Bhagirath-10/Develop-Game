@@ -132,7 +132,10 @@
             "hi": "मैदान के बीच रसद की गाड़ियों तक जाओ।"
           },
           "location": "loc_field_middle",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "take_fuel",
@@ -157,13 +160,111 @@
           },
           "target": "obj_fuel",
           "location": "loc_kurukshetra_pyre_grounds",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "on_exit": [
         {
           "do": "stop_timer",
           "timer": "noon"
+        }
+      ],
+      "next": "smoke"
+    },
+    {
+      "id": "smoke",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_fainted_widow",
+          "npc": "npc_x_fainted_widow",
+          "model": "widow_lying",
+          "location": "loc_pyre_smoke"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_smoke",
+          "seconds": 145
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_smoke"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "smoke_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.smoke_reach",
+            "en": "Get to her, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_pyre_smoke",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "smoke_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_smoke"
+          },
+          "reason": {
+            "key": "m.ch17_fuel_for_the_pyres.f.smoke_lost",
+            "en": "The smoke was too much for her.",
+            "hi": "धुआँ उसके लिए बहुत था।"
+          }
+        }
+      ],
+      "next": "smoke_out"
+    },
+    {
+      "id": "smoke_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "smoke_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.smoke_carry",
+            "en": "A widow fainted in the smoke. Carry her to the river.",
+            "hi": "एक विधवा धुएँ में बेहोश हो गई। उसे नदी तक ले चलो।"
+          },
+          "target": "obj_fainted_widow",
+          "location": "loc_hiranvati",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true,
+            "cut_to_m": 183
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "smoke_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_smoke"
+          },
+          "reason": {
+            "key": "m.ch17_fuel_for_the_pyres.f.smoke_lost",
+            "en": "The smoke was too much for her.",
+            "hi": "धुआँ उसके लिए बहुत था।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_smoke"
         }
       ],
       "next": "names"
@@ -419,6 +520,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_smoke",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "text": {
+            "en": "The wind turned! Get her out of the smoke!",
+            "hi": "हवा पलट गई! उसे धुएँ से निकालो!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -463,6 +579,35 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 2405700,
+      "morale": 0,
+      "chariots": 0,
+      "horse": 0,
+      "elephants": 0,
+      "banners": 0
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "line",
+      "size": 1530900,
+      "morale": 0,
+      "chariots": 0,
+      "horse": 0,
+      "elephants": 0,
+      "banners": 0
+    },
+    "stages": {
+      "carts": "fallen",
+      "smoke": "fallen",
+      "names": "fallen"
+    }
+  },
   "rewards": {
     "nishka": 2,
     "xp": 360,
@@ -496,5 +641,16 @@
       "kind": "design",
       "note": "The names called at the fires and the Trigarta widow are our invention (spoken, not written: doc 10 B5); ch17_water_for_karna follows."
     }
-  ]
+  ],
+  "fail_tips": {
+    "smoke_lost": {
+      "en": "Lift her, then go upwind.",
+      "hi": "उठाओ, फिर हवा की ओर चलो।"
+    },
+    "hurt_friend": {
+      "en": "Be gentle.",
+      "hi": "कोमल रहो।"
+    }
+  },
+  "est_minutes": 7
 }

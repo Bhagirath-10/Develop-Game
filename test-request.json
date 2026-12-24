@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "bearing-1-ch15_the_night_of_torches-",
+   "file": "test_bearing.mjs",
+   "env": {
+    "BEAR_BRIEF": "1",
+    "BEAR": "ch15_the_night_of_torches:torch_down:torch_down_out/ch16_the_arrow_carrier_p:driver_down:driver_down_out/side_job_water_after_sunset:voice_seek:voice_carry/side_w_fire_from_the_hearth:carry_her:carry_her"
+   }
+  }
+ ]
+}

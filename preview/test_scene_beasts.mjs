@@ -1,0 +1,48 @@
+// The camera of a scene and the cows, bullocks and horses of the streets (src/game/scene_shot.js): it does not look through
+// one if another side is free; do they stand on every side, it takes the picture it would take without them (never none,
+// never one behind a wall); a beast that walks in later does not move the picture.
+// And where a person of the story was set down no beast stands within 3 m (src/game/talk_room.js): it goes while
+// the player is far or as a scene begins, never before his eyes.
+//   node preview/test_scene_beasts.mjs        (no browser)
+import * as THREE from 'three';
+import { TalkRoom } from './src/game/talk_room.js';
+import { sceneShot, shotCamera, shotFault } from './src/game/scene_shot.js';
+
+let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// two people 1.8 m apart, the hero listens; wall: from this side (sign of x) nothing is seen; roof: nothing from above it
+function world(beasts, wall = 0, roof = 99) {
+  const camera = new THREE.PerspectiveCamera(55, 800 / 360, 0.1, 500), who = { npcId: 'npc_x', loaded: true, pos: V(0, 0, 0), yaw: 0, obj: new THREE.Object3D() };
+  const live = new Map(beasts.map(([x, z, yaw, id = 'cow'], i) => { const o = new THREE.Object3D(); o.position.set(x, 0, z); o.rotation.y = yaw; return ['b' + i, { id, o }]; }));
+  const g = { npcs: new Map([['n', who]]), props: new Map(), c: { hero: { obj: new THREE.Object3D() } }, sys: {}, state: { yaw: Math.PI }, camera, def: { dialogue: [] }, heroF0: () => V(0, 0, 1.8), world: { heightAt: () => 0, animals: { live } },
+    face: (x) => (x === 'hero' ? V(0, 1.6, 1.8) : V(0, 1.55, 0)), lineOfSight: (a, b) => a.y < roof && b.y < roof && (!wall || (Math.sign(a.x) !== wall && Math.sign(b.x) !== wall)) };
+  const w = { speaker: who, listener: 'hero', e: null }; g.shot = () => sceneShot(g, w); return { g, w, who, live };
+}
+const at = (m) => { const s = sceneShot(m.g, m.w); return s.pos.toArray().map((v) => +v.toFixed(3)); }, same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+const ring = (n, r) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [Math.sin(a) * r, Math.cos(a) * r, a + Math.PI / 2]; });
+
+const none = world([]), p0 = at(none); check('no beast: a picture without a fault', none.w.fault === null, p0);
+// (the cow stands across the line of that very picture)
+const d = V(p0[0], 0, p0[2]), across = [d.x * 0.45, d.z * 0.45, Math.atan2(d.x, d.z) + Math.PI / 2];
+{ const m = world([across]), old = shotFault(m.g, (() => { const c = m.g.camera.clone(); c.position.set(...p0); c.lookAt(0, 1.47, 0); c.updateMatrixWorld(true); return c; })(), m.who, 'hero'); check('that picture would show the cow', /cow covers/.test(old || ''), old);
+  const p = at(m); check('one cow before the face: another side, the face is free', m.w.fault === null && !same(p, p0) && !shotFault(m.g, shotCamera(m.g), m.who, 'hero'), p); }
+// (over the backs of cows the higher picture still sees the face; horses need the highest one, and under a low roof they close every side)
+for (const id of ['cow', 'bullock', 'horse']) { const m = world(ring(16, 0.62).map((b) => [...b, id])), p = at(m); check(`a ${id} on every side: from higher up, over their backs`, p[1] > p0[1] + 0.3 && m.w.fault === null && !shotFault(m.g, shotCamera(m.g), m.who, 'hero'), p); }
+const horses = ring(16, 0.62).map((b) => [...b, 'horse']);
+{ const m = world(horses, 0, 2.2), p = at(m); check('a horse on every side under a low roof: no side is free', /horse covers/.test(shotFault(m.g, shotCamera(m.g), m.who, 'hero') || '')); check('a horse on every side: the picture it would take without them', same(p, p0) && m.w.fault === null, p); }
+for (const wall of [1, -1]) { const q = world([], wall), pq = at(q), m = world(horses, wall, 2.2), p = at(m); check(`a wall on side ${wall} and a horse on every side: as without horses, and not on the wall's side`, same(p, pq) && Math.sign(p[0]) !== wall && m.w.fault === null, p); }
+{ const m = world([]), a = at(m); const o = new THREE.Object3D(); o.position.set(across[0], 0, across[1]); o.rotation.y = across[2]; m.live.set('late', { id: 'cow', o }); const t = performance.now(); while (performance.now() - t < 900); check('a cow that walks in later: the picture stands still', same(at(m), a) && m.g.shotPlans === 1, m.g.shotPlans); }
+// the beasts of the mission: the third of a chariot's four horses, the pair before another man's chariot, an elephant
+const inMission = (n) => { const m = world([]); n = { pos: V(across[0], 0, across[1]), yaw: across[2], obj: new THREE.Object3D(), ...n }; m.g.npcs.set('beast', n); return m; };
+const four = { animalObj: {}, animalId: 'horse', animal: { m: [-2.4, -1.2, 0, 1.2].map((x) => ({ at: V(x + 4, 0, 0) })) } }; four.animal.m[2].at.x = 0;
+const pair = { mountObj: {}, role: { mount: 'chariot' }, pos: V(across[0] - 1.55 * Math.sin(across[2]), 0, across[1] - 1.55 * Math.cos(across[2])) };
+for (const [name, n] of [['one horse of a team of four', four], ['the horses before a chariot', pair], ['an elephant', { animalObj: {}, animalId: 'elephant' }]]) {
+  const was = world([]); at(was); was.g.npcs.set('beast', inMission(n).g.npcs.get('beast')); const m = inMission(n), p = at(m);
+  check(`${name} of the mission before the face: seen, another side is taken`, /beast of/.test(shotFault(was.g, shotCamera(was.g), was.who, 'hero') || '') && m.w.fault === null && !same(p, p0), [shotFault(was.g, shotCamera(was.g), was.who, 'hero'), m.w.fault]); }
+{ const m = world([[...across, 'goat']]); check('a goat hides nobody', same(at(m), p0)); }
+// the street's beasts round a person of the story who stands at (0, 0), the player `away` metres from him
+const street = (away, cine) => { const hero = V(0, 0, away), live = new Map([[2, 0], [2.9, 0], [5, 0]].map(([x, z], i) => { const o = new THREE.Object3D(); o.position.set(x + 100, 0, z); return ['c' + i, { id: 'cow', o }]; }));
+  const g = { cine, npcs: new Map([['n', { id: 'n', home: V(0, 0, 0) }]]), heroF0: () => hero, sceneOf: (v) => v.clone().add(V(100, 0, 0)), world: { nearAt: V(), animals: { live } } }, P = new TalkRoom(g); return { g, P, hero, gone: () => { P.tick(g.world.animals); return [...live.values()].map((a) => (P.has(a.o.position.x, a.o.position.z) ? 1 : 0)).join(''); } }; };
+{ const s = street(100); check('the player far: the beasts within 3 m of him go, the one 5 m off stays', s.gone() === '110' && s.g.world.nearAt === null, s.gone()); s.hero.set(0, 0, 5); check('they stay away when he comes near', s.gone() === '110'); s.g.npcs.clear(); check('the person gone home: they may stand there again', s.gone() === '000'); }
+{ const s = street(5); check('the player near, no scene: nothing goes before his eyes', s.gone() === '000' && s.g.world.nearAt !== null); s.hero.set(0, 0, 80); check('nor from 80 m, where beasts are drawn', s.gone() === '000'); s.hero.set(0, 0, 5); s.g.cine = {}; check('a scene begins there: they go', s.gone() === '110' && s.g.world.nearAt === null); }
+console.log(bad ? `FAILED: ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
