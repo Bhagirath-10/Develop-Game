@@ -1,0 +1,13 @@
+// A fight on foot while the hero drives a chariot: when a defeat objective starts (not a mounted
+// or scare_only one, and no drive_chariot in the same stage) he steps down first, as a player would.  On a phone
+// the chariot's buttons have no Strike, so a player there was stuck in the jeering lane of ch02 (test_missions_a).
+// A goal marked from_chariot too: nobody can strike, draw or roll on a chariot, and in chapter 12 he stood on it while twelve
+// riders charged him (dead after 29 s).
+export function stepDownForFight(g, def, stage) {
+  const p = (def && def.params) || {};
+  if (p.mounted || p.scare_only || p.vehicle || p.by_chariot) return false;
+  if (stage && (stage.objectives || []).some((o) => o.type === 'drive_chariot' || o.type === 'race')) return false;
+  const m = g.c && g.c.heroControls && g.c.heroControls.mount;
+  if (!m || !m.driving) return false;
+  return m.leaveChariot();
+}
