@@ -27,8 +27,8 @@ if (tiles) {
     let none = 0, long = 0, run = 0; if (inside) for (let i = 0; i < 900; i++) { clock += 33; const k = i / 900; g.state.pos.copy(w.toLocal(at.x + (inside.x - at.x) * k * 0.5, at.y + (inside.y - at.y) * k * 0.5)); R.pump(clock, 3); if (!R.route) none++; run = R.job ? run + 1 : 0; long = Math.max(long, run); } say('B: on the way there the line stays, and every search ends', none === 0 && long < 700, { pictures_without: none, longest_search_pictures: long }); }
   // C: nobody can go there at all, or the search never comes to an end by itself
   { let R = radar(), asked = 0; const spots = [...spot].filter(([id]) => /minister_house|hastina_ghat|royal_stables|market_lane/.test(id)); for (const [id, p] of spots) if (w.tileAt(p.x, p.y)) for (const [dx, dy, side] of [[0, 0.35, 'north'], [0.35, 0, 'east'], [0, -0.35, 'south'], [-0.35, 0, 'west']]) { let a = { x: p.x + dx, y: p.y + dy }; if (!w.tileAt(a.x, a.y)) continue; a = g.f0ToKm(g.free(g.onGround(g.kmToF0(a)), 12, 0.8));
-      // (not from a yard that is closed on all sides, no man gets in there; not beside a piece that is not on this page)
-      const felt = s.ways.planner.tiles, it = felt.exit(a); let o; do o = it.next(); while (!o.done); if (!o.value || [a, p].some((k) => [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([u, v]) => !w.tileAt(k.x + u / 1000, k.y + v / 1000)))) continue; asked++; const goal = g.location(id), r = until(R, a, goal); R.route = null; if (!r.ended || r.way === null) say(`C: ${id} from the ${side} ends with a way`, false, r); else console.log(`   ${id} from the ${side}: ${r.way} m, ${r.pictures} pictures, ${r.work_ms} ms`); }
+      // (not from a yard that is closed on all sides, no man gets in there; not within 40 m of a piece that is not on this page: the way out of its lane may lead over it)
+      const felt = s.ways.planner.tiles, it = felt.exit(a); let o; do o = it.next(); while (!o.done); if (!o.value || [a, p].some((k) => [[40, 0], [-40, 0], [0, 40], [0, -40]].some(([u, v]) => !w.tileAt(k.x + u / 1000, k.y + v / 1000)))) continue; asked++; const goal = g.location(id), r = until(R, a, goal); R.route = null; if (!r.ended || r.way === null) say(`C: ${id} from the ${side} ends with a way`, false, r); else console.log(`   ${id} from the ${side}: ${r.way} m, ${r.pictures} pictures, ${r.work_ms} ms`); }
     say('C: starts asked', asked >= 8, asked);
     R = radar(); R.pump = function (now, ms) { this.target = target; if (!this.route && !this.job) this.job = (function* () { for (;;) { const t = performance.now(); while (performance.now() - t < 0.6); yield; } })(); this.search(ms); }; const r = until(R, at, to); say('C: a search that would never end is ended, with the straight line, and says so', r.ended && r.way === null && R.route.length === 2, r);
     // a gallop: 14 m a second, the search is begun again while he rides, but not for ever
@@ -52,6 +52,25 @@ async function walls() {
     w.tiles = new Map(all); put(k); for (let i = 0; i < 300; i++) { if (i === 5) s.dark = null; W.update(); } const at = g.f0ToKm(g.heroF0()); stay.push([how, Math.round(Math.hypot(at.x - k.x, at.y - k.y) * 1000), !W.to && !s.dark]);
   }
   say('D: never later: who is in a yard when the walls are in stays there', stay.length === 6 && stay.every(([, m, q]) => m === 0 && q), stay);
+}
+// E: he stands with his body against a wall: where a fine look (a quarter of a metre a step, past every wall from both sides) comes
+// 60 m away with the width of his body (a closed court is up to 40 m wide) he finds a way out, where it does not he finds none: nothing leaks through the wall he touches
+async function pressed(cut) {
+  const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), w = worldOf(M, await realTiles(M, BUILT)), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); w.m.tiles = [...w.tiles.values()].map((e) => ({ x: e.tile.x, y: e.tile.y })); const near = M.main.near({ world: w });
+  const g = Object.create(M.Game.prototype); Object.assign(g, { world: w, origin0: { x: 8, y: 9 }, root: new T.Group(), npcs: new Map(), props: new Map(), hub: { log() {} }, c: { freeSpot: near.freeSpot, wallAhead: near.wallAhead, treeAt: () => null }, state: { pos: V(), yaw: 0 } }); const s = Object.create(M.MissionWorld.prototype); Object.assign(s, { g }); g.sys = s; s.ways = new M.Ways(g);
+  const P = s.ways.planner.tiles, run = (it) => { let o; do o = it.next(); while (!o.done); return o.value; }, any = (k) => !!(run(P.exit(k)) || run(P.exit(k, null, 0.5))); for (const e of w.tiles.values()) { const N = P.nav, G = N.grid(e); while (N.make(G, e)); }
+  const F = 0.25, fine = (k, wide) => { const o = w.toLocal(k.x, k.y); o.y = w.heightAt(o, false) ?? 0; const seen = new Set(['0,0']), Q = [[0, 0, o]]; for (let n = 0; n < Q.length && n < 200000; n++) { const [i, j, p] = Q[n]; if (Math.hypot(i, j) * F > (wide ? 60 : 30)) return true;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const key = (i + a) + ',' + (j + b); if (seen.has(key)) continue; const q = V(o.x + (i + a) * F, 0, o.z + (j + b) * F), y = near.floorAt(q, p.y); if (y === null || Math.abs(y - p.y) > 0.6) continue; q.y = y; const d = V(a, 0, b), hit = (c) => near.wallAhead(V(p.x + b * c, p.y, p.z + a * c), d, F * 0.1) || near.wallAhead(V(q.x + b * c, q.y, q.z + a * c), d.clone().negate(), F * 0.1); if (hit(0) || (wide && n && (hit(0.25) || hit(-0.25)))) continue; seen.add(key); Q.push([i + a, j + b, q]); } } return false; };
+  // (found in chapter 4: the hero stood there before the storehouse and was "shut in")
+  const r = { spots: 0, open: 0, closed: 0, leaks: [], shut: [], seen: [[9.1897, 9.6742], [9.2021, 9.6746]].map(([x, y]) => (w.tileAt(x, y) ? any({ x, y }) : null)) };
+  for (let i = 0; i < 1600 && r.spots < 60; i += 3) { const k = { x: 8.6237 + (i % 40) * 0.0083, y: 9.2019 + Math.floor(i / 40) * 0.0071 }, q = w.toLocal(k.x, k.y); q.y = w.heightAt(q, false) ?? 0;
+    for (let j = 0; j < 4; j++) { const d = V(Math.sin(j * Math.PI / 2), 0, Math.cos(j * Math.PI / 2)); let m = 0; while (m < 6 && !near.wallAhead(q, d, m)) m += 0.1; if (m >= 6 || m < 0.5) continue; const at = { x: k.x + d.x * (m - 0.1) / 1000, y: k.y - d.z * (m - 0.1) / 1000 }, out = any(at), ref = fine(at, false), body = ref && fine(at, true), P4 = [+at.x.toFixed(4), +at.y.toFixed(4)]; r.spots++; r[ref ? 'open' : 'closed']++; if (out && !ref) r.leaks.push(P4); if (!out && body) r.shut.push(P4); break; } }
+  return r;
+}
+if (tiles) {
+  const r = await pressed(null), c = await pressed([['game/ways_tile.js', 'if (tried) break;', 'break;']]);
+  // (some spots were shut before as well, two on the four towns here: doc 21, S13; never one more than without the look beside him)
+  say('E: with his body against a wall he finds the way out, and none through the wall', r.open > 25 && r.closed > 3 && !r.leaks.length && r.shut.length <= c.shut.length && r.seen.every((x) => x !== false), r); say('E: without the look beside him he is shut in there', c.seen.includes(false) || c.shut.length > r.shut.length, { shut: c.shut.length, seen: c.seen });
 }
 if (tiles) await walls();
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

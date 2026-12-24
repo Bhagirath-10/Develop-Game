@@ -201,24 +201,65 @@ const CHECKS = {
     } },
   // ---- the follow camera (main.js updateCamera itself) by a wall, on foot
   CAM: { what: 'on foot, pressed against a wall at his side, he stays in the picture',
-    cut: [['game/camclear.js', 'if (straight < Math.min(NEAR_M, dist)) {', 'if (false) {']],
+    cut: [['game/camclear.js', 'if (straight < Math.min(this.to || this.up ? ENOUGH_M : NEAR_M, dist)) {', 'if (false) {']],
     async run(M, say) {
       for (const [name, w, at] of [['the made lane', made(M), [150, 102]], ['the town, the lane at 8.810, 9.638', await realWorld(M), [810.138, 638.62]]]) {
         if (!w) continue; let hid = 0, looks = 0, corners = 0, worst = 9, jump = 0; const first = [];
         for (let turn = 0; turn < 16; turn++) for (const side of [1, -1]) {
           const E = eye(M, w, at), s = E.s; s.camYaw = turn * Math.PI / 8; const d = E.V(-Math.cos(s.camYaw) * side, 0, Math.sin(s.camYaw) * side); for (let i = 0; i < 60 && !E.near.wallAhead(s.pos, d, 0.1); i++) s.pos.addScaledVector(d, 0.1);
           if (!E.near.wallAhead(s.pos, d, 0.3)) continue; s.yaw = Math.atan2(d.x, d.z); for (let i = 0; i < 60; i++) E.frame(); const r = E.see(), p = E.camera.position.clone(); E.frame(); jump = Math.max(jump, p.distanceTo(E.camera.position)); looks++;
-          // (his back in a corner: nowhere from straight behind him to 80 degrees at either side has the camera 1.5 m.  He cannot be
-          // in the picture there; what he looks at must be: the camera out of the walls, the way before it open)
-          if (!r.wall && !r.shown && E.corner()) { corners++; if (E.ahead() < 3) { hid++; first.push([turn, side, 'sees nothing before him']); } continue; }
+          // (his back in a corner, nowhere from straight behind him to 80 degrees at either side has the camera 1.5 m: it looks down past him then)
+          if (E.corner()) corners++;
           worst = Math.min(worst, r.d); if (!r.shown || r.wall) { hid++; first.push([turn, side, +r.d.toFixed(2), r.wall]); }
         }
-        say(`${name}: ${looks} ways of standing at a wall`, looks >= 8 && !hid && corners * 8 <= looks && jump < 0.01, { hidden: hid, back_in_a_corner: corners, nearest: +worst.toFixed(2), jump: +jump.toFixed(3), first: first.slice(0, 4) });
+        say(`${name}: ${looks} ways of standing at a wall`, looks >= 8 && !hid && jump < 0.01, { hidden: hid, back_in_a_corner: corners, nearest: +worst.toFixed(2), jump: +jump.toFixed(3), first: first.slice(0, 4) });
+      }
+      // the tight corners of the town: his back in one, no room behind him to either side (a wall filled the picture and he was not in it)
+      const w = await realWorld(M); if (w) {
+        const spots = [], hid = [], at = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => k * Math.PI / 4); let looks = 0, near = 9, jump = 0, corners = 0, low = 0;
+        for (let i = 0; i < 30000 && spots.length < 60; i++) {
+          // from an open spot into a corner: to a wall, then along it to the next
+          const x0 = 540 + 900 * ((i * 0.754878) % 1), y0 = 140 + 720 * ((i * 0.56984) % 1), E = eye(M, w, [x0, y0]), s = E.s, turn = (i % 9) * 0.7; if (E.inside()) continue; let met = 0;
+          for (const d of [E.V(Math.sin(turn), 0, Math.cos(turn)), E.V(Math.cos(turn), 0, -Math.sin(turn))]) for (let k = 0; k < 40; k++) { if (E.near.wallAhead(s.pos, d, 0.1)) { met++; break; } s.pos.addScaledVector(d, 0.1); }
+          const x = s.pos.x, y = -s.pos.z; s.pos.y = w.heightAt(s.pos, false); if (met < 2 || at.some((a) => E.near.wallAhead(s.pos, E.V(Math.sin(a), 0, Math.cos(a)), -0.05)) || E.inside() || spots.some((q) => Math.hypot(q[0] - x, q[1] - y) < 4)) continue;
+          const out = Math.atan2(-Math.sin(turn) - Math.cos(turn), -Math.cos(turn) + Math.sin(turn)), mine = [0, 0.35, -0.35, 0.8, -0.8, 1.6, -1.6, 3.1].map((k) => out + k); spots.push([x, y]); corners += mine.some((a) => { s.camYaw = a; return E.corner(); }) ? 1 : 0;
+          for (const a of mine) { const E2 = eye(M, w, [x, y]); E2.s.camYaw = E2.s.yaw = a; for (let k = 0; k < 90; k++) E2.frame(); const r = E2.see(), p = E2.camera.position.clone(); E2.frame(); looks++; jump = Math.max(jump, p.distanceTo(E2.camera.position)); near = Math.min(near, r.d); if (!r.breast) low++; if (!r.shown || r.wall) hid.push([+x.toFixed(1), +y.toFixed(1), +a.toFixed(2), +r.d.toFixed(2), r.shown, r.wall]); }
+        }
+        say(`${spots.length} tight corners of the town, ${looks} looks`, spots.length >= 20 && !hid.length && jump < 0.01, { no_room_to_any_side: corners, breast_behind_a_low_wall: low, hidden: hid.length, nearest: +near.toFixed(2), jump: +jump.toFixed(3), first: hid.slice(0, 6) });
+      }
+      // he walks 10 s among walls, eight ways from six places: the camera glides round (never in one jump) and does not swing to and fro
+      if (w) {
+        let walks = 0, changes = 0, soon = 0, most = 0, turn = 0; for (const [x, y] of [[806, 640], [810, 638], [827.5, 382], [1143.9, 682.4], [1153.6, 583.8], [900, 600]]) for (let h = 0; h < 8; h++) {
+          const E = eye(M, w, [x, y]), s = E.s, W = E.cam.swing, wall = (a) => E.near.wallAhead(s.pos, E.V(Math.sin(a), 0, Math.cos(a)), 0.4); let yaw = h * Math.PI / 4, sign = 0, n = 0, at = -999; s.camYaw = s.yaw = yaw; for (let i = 0; i < 60; i++) E.frame(); let was = W.a;
+          for (let i = 0; i < 300; i++) {
+            const t = wall(yaw) ? [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.4].find((t) => !wall(yaw + t)) : 0; if (t === undefined) break; yaw += t; s.yaw = yaw; s.camYaw += Math.atan2(Math.sin(yaw - s.camYaw), Math.cos(yaw - s.camYaw)) * 0.06;
+            s.pos.addScaledVector(E.V(Math.sin(yaw), 0, Math.cos(yaw)), 1.35 / 30); s.pos.y = w.heightAt(s.pos, false); E.frame(); turn = Math.max(turn, Math.abs(W.a - was)); was = W.a;
+            const g = W.a > 0.15 ? 1 : W.a < -0.15 ? -1 : 0; if (g && sign && g !== sign) { n++; if (i - at < 60) soon++; at = i; } if (g) sign = g;
+          } walks++; changes += n; most = Math.max(most, n);
+        }
+        say(`${walks} walks of 10 s among walls: changes of side`, turn < 0.16 && most <= 3 && soon <= 2, { all: changes, most_in_one: most, again_within_2_s: soon, turned_in_one_picture: +turn.toFixed(3) });
+      }
+      // and the corners of the story's rooms (scene_rooms.js), under their ceilings
+      if (w) {
+        const G = { regions: json('regions.json'), locations: json('locations.json') }, T = M.THREE, clear = await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10']), w2 = worldOf(M, clear), spec = M.makeSpec(G.regions, G.locations); clearGround(M, w2, spec); w2.m.tiles = clear.map((e) => ({ x: e.tile.x, y: e.tile.y })); const spot = new Map(spec.spots.map((q) => [q[3], { x: q[0], y: q[1] }]));
+        const g = Object.create(M.Game.prototype); Object.assign(g, { world: w2, origin0: { x: 8, y: 9 }, root: new T.Group(), npcs: new Map(), props: new Map(), locs: new Map(G.locations.locations.map((l) => [l.id, l])), locCache: new Map(), moved: new Map(), hub: { log() {}, clock: { hour: 10 }, missions: {} }, flags: { get: () => null }, progress: { chapter: 12 }, bus: { emit() {}, on() {} }, manifest: { tiles: w2.m.tiles }, params: new URLSearchParams(), state: { pos: new T.Vector3() }, c: {} });
+        g.rawLocation = (id) => spot.get(id) || null; g.ground = (v) => w2.heightAt(v, false); g.sys = { rawPlace: () => null, builtTile: (k) => !!w2.tileAt(k.x, k.y) }; const SP = (g.places = new M.ScenePlaces(g)); SP.list = [];
+        let looks = 0, rooms = 0, near = 9, jump = 0; const hid = []; for (const l of G.locations.locations) {
+          const S = l.set && M.SETS[l.set], at = spot.get(l.id); if (!S || !S.plan || !at || !w2.tileAt(at.x, at.y)) continue; SP.build(l, S, at, 'on'); const L = SP.live.get(l.id), o = L.group.position; g.root.add(L.group); g.root.updateMatrixWorld(true); SP.walls(); rooms++; const a0 = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a0), n = Math.sin(a0);
+          // (and 9 m before its door, where a wall of the town may stand)
+          for (const sx of [1, -1]) for (const sz of [1, -1, 0]) for (const k of [0, 0.6, -0.6, 2]) {
+            const x = sz ? sx * (S.plan.w / 2 - 0.6) : sx * 2, z = sz ? sz * (S.plan.d / 2 - 0.6) : S.plan.d / 2 + 9, p = [o.x + x * c + z * n, -(o.z - x * n + z * c)]; const E = eye(M, w2, p, false, g), out = Math.atan2(-(x * c + z * n), -(-x * n + z * c)) + k; E.s.camYaw = E.s.yaw = out; for (let i = 0; i < 90; i++) E.frame(); const r = E.see(), q = E.camera.position.clone(); E.frame(); looks++; jump = Math.max(jump, q.distanceTo(E.camera.position)); near = Math.min(near, r.d); if (!r.shown || r.wall) hid.push([l.set, sx, sz, k, +r.d.toFixed(2), r.shown, r.wall]);
+          }
+          g.root.remove(L.group); SP.drop(l.id);
+        }
+        say(`the corners of ${rooms} rooms of the story and the ground before their doors, ${looks} looks`, rooms >= 8 && !hid.length && jump < 0.01, { hidden: hid.length, nearest: +near.toFixed(2), jump: +jump.toFixed(3), first: hid.slice(0, 8) });
       }
     } },
   // ---- the same camera in a lane, on a horse: the rider is seen, not the thatch
   LANE: { what: 'riding through a lane the camera sees horse and rider, not the roofs',
-    cut: [['main.js', 'if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));', '']],
+    cut: [['main.js', 'if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));', ''],
+      // (and the last look of the camera, which since 23 Dec would catch it too)
+      ['main.js', 'if (!state.fast) keepSide(cast', 'if (false) keepSide(cast'], ['main.js', 'const objs = twoFaced(solidsNear(state.pos))', 'const objs = solidsNear(state.pos)']],
     async run(M, say) {
       // low eaves (2.3 m) on both sides.  The player looks along the lane and aslant over it, up to 50 degrees.  Not asked:
       // straight across the made lane (70 degrees), where the eave is 1.1 m from the horse; the camera comes no nearer than
@@ -251,13 +292,14 @@ const CHECKS = {
     } },
 };
 // the follow camera behind a hero who stands at `at` (metres in the tile), as main.js moves it
-function eye(M, w, at, riding = false) {
+function eye(M, w, at, riding = false, game = null) {
   const V = vec(M), near = M.main.near({ world: w }), p = V(at[0], 0, -at[1]); p.y = w.heightAt(p, false); const s = { pos: p, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2, speed: 0, view: 'follow' }, camera = new M.THREE.PerspectiveCamera(55, 2, 0.1, 500), hide = new M.NearHide(), obj = { visible: true };
-  w.dressBlockers = () => []; const F = M.main.follow({ state: s, camera, world: w, solidsNear: near.solidsNear, ctl: { view: { camera: () => false }, mount: { riding, driving: false }, elephants: null } }), ray = new M.THREE.Raycaster();
-  return { V, s, near, camera, frame: (dt = 1 / 30) => { clock += dt * 1000; F.updateCamera(dt); camera.updateMatrixWorld(true); hide.update(obj, V(s.pos.x, s.pos.y + 1.55, s.pos.z), camera); },
+  w.dressBlockers = () => []; const F = M.main.follow({ state: s, camera, world: w, game, solidsNear: near.solidsNear, ctl: { view: { camera: () => false }, mount: { riding, driving: false }, elephants: null } }), ray = new M.THREE.Raycaster();
+  return { cam: F.cam, V, s, near, camera, frame: (dt = 1 / 30) => { clock += dt * 1000; F.updateCamera(dt); camera.updateMatrixWorld(true); hide.update(obj, V(s.pos.x, s.pos.y + 1.55, s.pos.z), camera); },
     corner: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z); for (let a = -80; a <= 80; a += 10) { const y = s.camYaw + Math.PI + a * Math.PI / 180; ray.set(head, V(Math.sin(y) * Math.cos(s.camPitch), -Math.sin(s.camPitch), Math.cos(y) * Math.cos(s.camPitch))); ray.far = 1.5; if (!ray.intersectObjects(near.solidsNear(s.pos), false).length) return false; } return true; },
-    ahead: () => { ray.set(camera.position, camera.getWorldDirection(V())); ray.far = 60; const h = ray.intersectObjects(near.solidsNear(s.pos), false)[0]; return h ? h.distance : 60; },
-    see: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z), d = head.distanceTo(camera.position), v = camera.position.clone().sub(head).divideScalar(d); ray.set(head, v); ray.far = d; const q = head.clone().project(camera); return { d, shown: obj.visible && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95 && q.z < 1, wall: ray.intersectObjects(near.solidsNear(s.pos), false).length > 0 }; } };
+    // (inside a house's block or under its roof: no player stands there)
+    inside: () => { ray.set(V(s.pos.x, s.pos.y + 60, s.pos.z), V(0, -1, 0)); ray.far = 80; const h = ray.intersectObjects(near.solidsNear(s.pos), false)[0]; return !h || h.point.y > s.pos.y + 0.5; },
+    see: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z), d = head.distanceTo(camera.position), v = camera.position.clone().sub(head).divideScalar(d); ray.set(head, v); ray.far = d; const q = head.clone().project(camera); return { d, shown: obj.visible && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95 && q.z < 1, wall: ray.intersectObjects(M.twoFaced(near.solidsNear(s.pos)).concat(game ? game.places.blockers : []), false).length > 0, breast: (() => { const b = V(s.pos.x, s.pos.y + 1.2, s.pos.z), l = b.distanceTo(camera.position); ray.set(b, camera.position.clone().sub(b).divideScalar(l)); ray.far = l; return !ray.intersectObjects(M.twoFaced(near.solidsNear(s.pos)).concat(game ? game.places.blockers : []), false).length; })() }; } };
 }
 
 knownParts('ONLY', Object.keys(CHECKS));

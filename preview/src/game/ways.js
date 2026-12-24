@@ -26,7 +26,7 @@ const _a = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Ways {
   constructor(g) {
-    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => this.roomy(this.f0(a), this.f0(b)), (a, b) => this.clear(this.g.onGround(new THREE.Vector3(this.f0(a).x, 0, this.f0(a).z)), this.g.onGround(new THREE.Vector3(this.f0(b).x, 0, this.f0(b).z)), 0.2, true)) : null);
+    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => this.roomy(this.f0(a), this.f0(b)), (a, b) => this.leave(this.g.onGround(new THREE.Vector3(this.f0(a).x, 0, this.f0(a).z)), this.g.onGround(new THREE.Vector3(this.f0(b).x, 0, this.f0(b).z)))) : null);
     this.queue = []; this.job = null; this.t = 0;
     this.counts = { plans: 0, none: 0, held: 0, aside: 0, moved: 0, rejoined: 0, swam: 0 }; this.ms = 0; this.noWay = [];
   }
@@ -43,6 +43,11 @@ export class Ways {
     const dir = _d.set((b.x - a.x) / len, 0, (b.z - a.z) / len);
     if (this.onTile(A) && w(this.g.sceneOf(_a.set(a.x, a.y ?? 0, a.z)), dir, len)) return false;
     return !(this.onTile(B) && w(this.g.sceneOf(this.g.onGround(new THREE.Vector3(b.x, a.y ?? 0, b.z))), dir.negate(), len));          // (back too: a collider's faces are seen from one side only)
+  }
+  // from where he stands, maybe pressed against a wall, to b: nothing before him, and from half a metre on nothing either way
+  leave(a, b) {
+    if (this.clear(a, b, 0.2, true)) return true; const l = d2(a, b), w = this.g.c && this.g.c.wallAhead; if (!w || l < 0.9) return false; const k = 0.5 / l, m = this.g.onGround(new THREE.Vector3(a.x + (b.x - a.x) * k, a.y, a.z + (b.z - a.z) * k));
+    const d = new THREE.Vector3((b.x - a.x) / l, 0, (b.z - a.z) / l); return !w(this.g.sceneOf(a.clone()), d, 0.5) && !w(this.g.sceneOf(m.clone()), d.clone().negate(), 0.2) && this.clear(m, b, 0.2, true);          // (the short look back: a wall between, of which only the far face is seen)
   }
   // the same for a way felt on the tiles, with room for his shoulders: a line that brushed a corner was a way in the plan,
   // and he stood before that corner for good

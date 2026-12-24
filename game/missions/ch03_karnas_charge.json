@@ -190,6 +190,18 @@
           }
         },
         {
+          "id": "at_gate",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.at_gate",
+            "en": "Drive up to the city gate",
+            "hi": "रथ नगर-द्वार तक ले चलिए"
+          },
+          "target": "obj_bhanu_chariot",
+          "location": "loc_kampilya_gate",
+          "radius_m": 10
+        },
+        {
           "id": "pass_ashu",
           "type": "race",
           "hud": {
@@ -199,7 +211,7 @@
           },
           "target": "npc_o_ashu",
           "location": "loc_kampilya_gate",
-          "radius_m": 20,
+          "radius_m": 12,
           "optional": true,
           "params": {
             "cut_to_m": 500,

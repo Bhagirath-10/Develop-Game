@@ -26,7 +26,7 @@ async function look(cut, only) {
   Object.assign(g, { world: w, origin0: { x: 8, y: 9 }, root: new T.Group(), npcs: new Map(), props: new Map(), locs: new Map(list.map((l) => [l.id, l])), locCache: new Map(), moved: new Map(), hub: { log() {}, clock: { hour: 10 }, missions: {} }, flags: { get: () => null }, bus: { emit() {}, on() {} }, hud: { lang: 'en', toast() {} }, manifest: { tiles: w.m.tiles }, params: new URLSearchParams(), fadeEl: noEl, state: { pos: V(), yaw: 0, camYaw: 0, speed: 0 }, c: { freeSpot: near.freeSpot, wallAhead: near.wallAhead, treeAt }, camera: null });
   g.rawLocation = (id) => spot.get(id) || null; g.ground = (v) => w.heightAt(v, false);
   const s = Object.create(M.MissionWorld.prototype); Object.assign(s, { g, cuts: [], dark: null, builtTile: (k) => !!w.tileAt(k.x, k.y), rawPlace: () => null }); g.sys = s; const W = s.ways = new M.Ways(g), N = W.planner.tiles.nav, felt = W.planner.tiles;
-  const SP = g.places = new M.ScenePlaces(g); SP.walls = () => {}; SP.list = [];
+  const SP = g.places = new M.ScenePlaces(g); SP.walls = () => {}; if (SP.plans) { SP.list = list.filter((l) => M.SETS[l.set] && M.SETS[l.set].plan); g.progress = { chapter: 12 }; SP.plans(); delete g.progress; } SP.list = [];          // (the walls of the rooms are told by their plans, before they are built)
   const run = (it) => { let r; do r = it.next(); while (!r.done); return r.value; }, m = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 1000;
   // the first thing a man runs into on the straight legs of a way (a step to the side is allowed round one post): km, or null
   const meets = (P) => {
@@ -68,7 +68,7 @@ async function look(cut, only) {
     // (the goal is where the game itself puts it: Game.location, open ground beside the designed spot)
     g.locCache.clear(); const to = g.location(l.id);
     for (const [dx, dy, name] of [[0, 0.35, 'north'], [0.35, 0, 'east'], [0, -0.35, 'south'], [-0.35, 0, 'west']]) {
-      const q = g.free(g.onGround(g.kmToF0({ x: at.x + dx, y: at.y + dy })), 12, 0.8), a = W.km(q); if (!w.tileAt(a.x, a.y) || [a, to].some((k) => !w.tileAt(k.x, k.y - 0.004)) || g.ground(q) < -0.45 || !run(felt.exit(a))) continue; line.n++;
+      const q = g.free(g.onGround(g.kmToF0({ x: at.x + dx, y: at.y + dy })), 12, 0.8), a = W.km(q); if (!w.tileAt(a.x, a.y) || !w.tileAt(a.x, a.y - 0.04) || !w.tileAt(to.x, to.y - 0.004) || g.ground(q) < -0.45 || !run(felt.exit(a))) continue; line.n++;          // (a start within 40 m of a tile that is not on this page is not asked: the way out of its lane may lead over it)
       const t0 = performance.now(), r = run(felt.plan(a, { x: to.x, y: to.y })), ms = performance.now() - t0; line.most = Math.max(line.most, ms); const short = r ? m(r[r.length - 1], to) : null, say = `${l.id} from the ${name}, ${Math.round(ms)} ms${r ? '' : ', no way'}${r && short > 6 ? `, ends ${Math.round(short)} m short` : ''}${run(felt.exit(to)) ? '' : ', nobody comes out of the goal'}`;
       // (deep water lies between: no way on foot is the right answer there)
       let wet = false; for (let k = 0; k <= 60; k++) { const h = g.ground(g.kmToF0({ x: a.x + (to.x - a.x) * k / 60, y: a.y + (to.y - a.y) * k / 60 })); if (h !== null && h < -0.45) wet = true; }
