@@ -122,7 +122,7 @@ const LANCE = { armR: [0.25, -0.6, 0.6, 0, 0, 1, 1], blade: [0, -0.08, 1, 1] };
 
 const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.2] };      // the rank and file of a group (extraHp, extraDmg) in chapters 1-3, 4-9, 10-18: ch17's four bandits took 6 of 100 prana
 // a battle from the chariot (fromCar): m they shoot from, part of his way over the flight they aim ahead, m their arrows stray at 10 m, s more
-// between two arrows of a man, s at its beginning with no blow (he has to get the horses going), part of an arrow the rail of the car lets through,
+// between two arrows (or two blows) of a man, s at its beginning with no blow (he has to get the horses going), part of an arrow the rail of the car lets through,
 // m/s from which a man on foot cannot strike him any more
 const CAR_BOW = [16, 60], CAR_LEAD = 0.9, CAR_STRAY = 0.32, CAR_PAUSE = 4.5, CAR_START = 5, CAR_RAIL = 0.5, CAR_PAST = 3;
 const WAVE_PAUSE = 5, WAVE_OFF = 16;      // s from the last of a wave to the next one, m at which it waits (waveOver)
@@ -325,7 +325,7 @@ export class Tactics {
           if (T.heavy) { T.openUntil = now() + D.open; this.counts.opens++; this.hint('t_hint_open', 2.5); }
         }
         break;
-      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle && this.tierNow < 2 ? 1.4 : 1) * Math.max(PAUSE[this.tierNow || 0], this.diff === 'hard' ? 1 : 0); this.toCircle(n); } break;
+      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle && this.tierNow < 2 ? 1.4 : 1) * Math.max(PAUSE[this.tierNow || 0], this.diff === 'hard' ? 1 : 0) + (this.fromCar() ? CAR_PAUSE : 0); this.toCircle(n); } break;
       case 'guard': if (d > 2.6) g.sys.step(n, hero, dt, 1.2, 2.2); if (T.t <= 0) this.toCircle(n); break;
       case 'parry': if (T.t <= 0) this.toCircle(n); break;
       case 'dodge': {

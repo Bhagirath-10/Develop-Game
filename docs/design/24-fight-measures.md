@@ -83,7 +83,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch11_kirmiras_road_p/hold_the_carts | men | 4 | 1 | 1 | 39 | 39 | in the goal (1 try) |
 | ch11_shadow_on_the_forest_road_k/the_hunted | hold | - | 0 | 0 | - | - | never |
 | ch11_the_armour_and_the_earrings/noon | hold | - | 0 | 0 | - | - | never |
-| ch11_the_cattle_expedition/battle | drive | 40 | 3 | 2 | 7 | 80 | too hard (3 tries) |
+| ch11_the_cattle_expedition/battle | drive | 40 | 3 | 1 | 0 | 0 | too hard (3 tries) |
 | ch11_the_cattle_expedition/the_pursuit | hold | - | 0 | 0 | - | - | never |
 | ch11_the_gandharva_grove/k_looters | men | 3 | 0 | 0 | - | - | never |
 | ch11_the_gandharva_grove/p_fight | men | 8 | 0 | 0 | - | - | never |
@@ -172,7 +172,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch16_the_search_at_the_lake_k/reeds | men (optional) | 2 | 0 | 0 | - | - | never |
 | ch16_the_search_at_the_lake_k/the_rout | men | 6 | 0 | 0 | - | - | never |
 | ch16_the_search_at_the_lake_p/ring | hold | - | 0 | 0 | - | - | never |
-| ch16_the_search_at_the_lake_p/shalya | men | 12 | 0 | 0 | - | - | only an older state |
+| ch16_the_search_at_the_lake_p/shalya | men | 12 | 10 | 9 | 0 | 37 | in the goal |
 | ch16_the_search_at_the_lake_p/shalya_duel | duel | 1 | 0 | 0 | - | - | never |
 | ch16_the_search_at_the_lake_p/water | hold | - | 0 | 0 | - | - | never |
 | ch16_the_sunken_wheel/crown | hold | - | 0 | 0 | - | - | never |
@@ -227,7 +227,8 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 4 | 3 | 75 86 86 86 | 86 | 33.5 | ee44407~ | bal_9d | other player | 12-23 11:28 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 6 | 5 | 75 76 80 84 86 88 | 82 | 25.5 | 2435039~ | bal_9t | other player | 12-23 12:45 |
 | ch11_kirmiras_road_p/hold_the_carts | men | 4 | normal | 1 | 1 | 39 | 39 | 24 | ec8fe54 | b-gw2 | b7ce929e | 12-24 03:29 |
-| ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 2 | 7 80 100 | 80 | 192 | 0a24bb7 | gd_11 | bd3c1a9d | 12-24 13:54 |
+| ch11_the_cattle_expedition/battle | drive | 40 | normal | 5 | 2 | 0 7 80 100 100 | 80 | 192 | 0a24bb7 | gd_11 | bd3c1a9d | 12-24 13:54 |
+| ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 78 | 0 | 49 | d306101 | gd_11b | bd3c1a9d | 12-24 14:56 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | ca363ac~ | gf_n | other player | 12-23 23:33 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | 9f725ea~ | gi_c | 3ca0890c | 12-24 00:46 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | easy | 1 | 0 | 0 | 0 | 56 | ca363ac~ | gf_e | other player | 12-23 23:33 |
@@ -318,6 +319,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 8 | 0 0 3 7 12 24 29 43 47 53 | 18 | 74 | 7ab9ce8 | gk_sh | 687d13f9 | 12-24 10:52 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 4 9 12 16 22 27 41 | 10.5 | 60 | f76314e | gk_sh2 | 45dee939 | 12-24 11:23 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 22 38 38 41 53 54 59 | 38 | 77.5 | 0a24bb7 | gm_sh | 3c888611 | 12-24 13:54 |
+| ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 9 | 0 25 31 32 33 41 55 61 62 66 | 37 | 77 | e0f91f2 | gm_sh5 | 000ed783 | 12-24 14:32 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 4 | 4 | 90 90 94 94 | 92 | 40 | 22c635e~ | bal_17 | other player | 12-23 09:56 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 3 | 3 | 70 82 83 | 82 | 40 | b814312~ | bal_17b | other player | 12-23 10:30 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 5 | 5 | 17 67 68 69 75 | 68 | 40 | 718bee4~ | bal_17d | other player | 12-23 11:22 |
