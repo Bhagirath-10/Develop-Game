@@ -20,6 +20,13 @@ async function look(cut) {
   // the door: a room 10 m deep with its middle at 0,0, the door toward +z, steps of 2.8 m before it
   const SP = Object.create(M.ScenePlaces.prototype), g = { origin0: { x: 0, y: 0 }, root: { position: V() } }; g.kmToF0 = (k) => V(k.x * 1000, 0, -k.y * 1000); g.f0ToKm = (p) => ({ x: p.x / 1000, y: -p.z / 1000 }); SP.g = g; SP.yards = [{ at: { x: 0, y: 0 }, c: 1, s: 0, w: 5.5, d: 5.5, x: 0, step: 2.8, out: 12.4 }]; g.places = SP;
   const mt = Object.create(M.Mount.prototype); mt.h = { game: g }; const at = (a, b) => (mt.atDoor ? mt.atDoor(V(0, 0, a), V(0, 0, b)) : null);
+  // and every goal at a place in that room is done from where the horses stand (15.7 m from its middle here), on foot it is not: a race's mark, a road, a visit, a delivery, a passenger brought there
+  const S = SP.yards[0], stand = S.d + S.step + 4.2, me = { x: 0, y: -stand / 1000 }, loc = { x: 0, y: 0 }, mount = { driving: true }; g.c = { heroControls: { mount } }; Object.assign(g, { hud: { setBlip() {} }, bus: { emit() {} }, props: new Map() });
+  const hall = { ring: (p, r) => (SP.ring ? SP.ring(p, r) : r) }, ctx = (d) => ({ hub: { world: hall, npcs: {}, bus: { on: () => () => {}, emit() {} } }, def: {}, doneObjectives: new Set(), playerVehicle: 'car', positionOf: (id) => (/^loc/.test(id) ? loc : me), resolveLocation: () => loc, playerPosition: () => me, playerDistanceTo: (id) => (/^loc/.test(id) ? stand : 1), nearest: () => null, matches: () => false, setFlag() {}, runner: null });
+  const goal = (type, more = {}) => { const o = new M.OBJECTIVES[type]({ id: 'x', type, location: 'loc_hall', radius_m: 8, ...more }, ctx()); o.unfetched = () => false; try { o.onTick(0.1); } catch (e) { if (process.env.DBG) console.log(type, e.message); /* what it does once it is done needs the whole game */ } return !!o.ruleMet; };
+  const race = () => { const W = Object.create(M.MissionWorld.prototype), r = { on: true, t: 0, next: 0, laps: 1, perLap: 9, rivals: [], route: [{ km: loc, id: 'loc_hall' }, { km: { x: 9, y: 9 }, id: 'far' }], lanes: { cars: new Map() } }; W.g = g; W.race = r; Object.defineProperty(W, 'ctx', { value: ctx() }); g.state = { pos: V(), yaw: 0 }; g.heroF0 = () => V(0, 0, stand); mount.chariot = { pos: V(0, 0, stand), yaw: 0 }; W.updateRace(0.1); return r.next === 1; };
+  const all = () => ({ race: race(), drive_chariot: goal('drive_chariot'), go_to: goal('go_to'), deliver: goal('deliver'), escort: goal('escort', { target: 'npc_x', params: {} }) });
+  out.rings = { car: all() }; mount.driving = false; out.rings.foot = { go_to: goal('go_to'), escort: goal('escort', { target: 'npc_x', params: {} }) };
   out.door = { in: at(9, 8), before: at(12, 9), away: at(4, 7), beside: mt.atDoor ? mt.atDoor(V(9, 0, 0), V(8, 0, 0)) : null }; return out;
 }
 const r = await look(null);
@@ -32,6 +39,9 @@ check('at a trot he does not talk: Get off', r.fast.act === 'dismount', r.fast);
 check('4.6 m off is too far', r.far.act === 'dismount', r.far);
 check('on the keys F gets off and E talks, as before', r.keys.act === 'dismount', r.keys);
 check('a team stops before the steps of a room, drives up to them and out again, and past the house', r.door.in === 'door' && r.door.before === null && r.door.away === null && r.door.beside === null, r.door);
+check('from where his team stops before the door every goal in the room is done, a race too; on foot it is not', Object.values(r.rings.car).every(Boolean) && !Object.values(r.rings.foot).some(Boolean), r.rings);
+const mark = await look([['game/systems.js', '(this.g.places && this.g.places.ring ? this.g.places.ring(mark.km, 12) : 12)', '12']]);
+check('with the race mark at 12 m again this check fails', mark.rings.car.race === false && mark.rings.car.go_to, mark.rings);
 const old = await look([['game/player/hero.js', "(this.ui.isTouch || this.input.device === 'pad' ? this.saddleTalk() : null) || ", '']]);
 check('without the repair this check fails', old.phone.act === 'dismount' && old.phone.said === null, old.phone);
 console.log(bad ? `FAILED: ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);

@@ -742,7 +742,7 @@ export class MissionWorld {
   // the race's next mark is the objective's marker (radar, map, the ring and the distance); "Lap 2 / 3" as one ends
   raceMark(r) {
     const g = this.g; const nx = r.route[r.next];
-    if (nx) g.hud.setBlip('obj:' + r.objectiveId, { pos: nx.km, kind: 'objective', radius: 12, location: /^loc_/.test(nx.id || '') ? nx.id : null });
+    if (nx) g.hud.setBlip('obj:' + r.objectiveId, { pos: nx.km, kind: 'objective', radius: g.places && g.places.ring ? g.places.ring(nx.km, 12) : 12, location: /^loc_/.test(nx.id || '') ? nx.id : null });
     if (r.laps > 1 && r.next > 0 && r.next < r.route.length && r.next % r.perLap === 0) { g.hud.toast(mgw(g.hud.lang, 'race_lap', { n: r.next / r.perLap + 1, of: r.laps }), 2.5); audio.ui('objective'); }
   }
   updateRace(dt) {
@@ -755,7 +755,7 @@ export class MissionWorld {
     if (r.horses && !r.taken) this.takeHorse(r);
     const me = this.ctx.playerPosition();
     const mark = r.route[r.next];
-    if (mark && flatM(me, mark.km) <= 12) { r.next++; this.raceMark(r); }
+    if (mark && flatM(me, mark.km) <= (this.g.places && this.g.places.ring ? this.g.places.ring(mark.km, 12) : 12)) { r.next++; this.raceMark(r); }
     // the rivals' bodies move along the route at their pace
     // (in lanes of their own, off the walls, round the player's chariot and each other: race_lane.js)
     const L = r.lanes || (r.lanes = new Lanes(this.g, (m) => this.g.kmToF0(this.along(r, m)), r.len, cornersOf(r.start, r.path), r.onFoot, r.horses)), mt = this.g.c.heroControls && this.g.c.heroControls.mount, car = !r.onFoot && mt && mt.driving && mt.chariot, h = car ? car.pos.clone().sub(this.g.root.position) : this.g.heroF0();

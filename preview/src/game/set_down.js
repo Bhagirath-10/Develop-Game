@@ -3,6 +3,7 @@
 // with its noses against a porch, a bullock cart did not move, and a rider stood in a lake.
 import * as THREE from 'three';
 import { twoFaced } from './camclear.js';
+import { solidAt, solidHit } from './player/mountcollide.js';
 
 // metres before and behind the axle (or the horse's middle), and to each side; stood: a chariot that waits, with a way round it for a man; out, trot: a team's, a horse's free lane before its nose
 export const BODY = { team: { ahead: 5.6, behind: 1.6, half: 0.8 }, horse: { ahead: 1.7, behind: 1.1, half: 0.45 }, stood: { ahead: 4.9, behind: 2.5, half: 2 }, out: { ahead: 14, behind: 1.6, half: 1 }, trot: { ahead: 8, behind: 1.1, half: 0.6 }, foot: { ahead: 0.4, behind: 0.4, half: 0.3 } };
@@ -28,6 +29,10 @@ export function roomFor(g, p, yaw, body, wade = WADE) {
   const B = BODY[body] || BODY.foot, f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), s = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), at = (a, b) => g.onGround(p.clone().addScaledVector(f, a).addScaledVector(s, b));
   if (covered(g, at(0, 0), body === 'foot' ? 1.9 : 3)) return false;
   const wall = g.c.wallAhead, tree = g.c.treeAt, L = B.ahead + B.behind, n = Math.ceil(L / 0.6);
+  // (what a horse and a wheel stop at counts, posts, troughs, stalls and trunks, over the whole width: the lines were a metre
+  // apart, and the posts and the trough of the stables' shed stood between them)
+  const W = g.world, hard = (q) => (!W || !W.toWorldKm ? null : body === 'foot' ? solidHit(W, q, 0.12, -0.45) : solidAt(W, q, 0.25)), k = Math.max(1, Math.ceil(2 * B.half / 0.5));
+  for (let i = 0, m = Math.ceil(L / 0.5); i <= m; i++) for (let j = 0; j <= k; j++) if (hard(g.sceneOf(p.clone().addScaledVector(f, -B.behind + L * i / m).addScaledVector(s, -B.half + 2 * B.half * j / k)))) return false;
   for (const b of body === 'stood' ? [0, -1, 1, -B.half, B.half] : [0, -B.half, B.half]) {
     let was = null;
     for (let i = 0; i <= n; i++) { const q = at(-B.behind + L * i / n, b); if (!dry(g, q, wade) || (was !== null && Math.abs(q.y - was) > STEP_M)) return false; was = q.y; if (tree && tree(g.sceneOf(q), 0.12)) return false; }
