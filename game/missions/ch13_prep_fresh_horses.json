@@ -232,7 +232,8 @@
           "target": "npc_x_ashu_rider",
           "count": 3,
           "params": {
-            "from_chariot": true
+            "from_chariot": true,
+            "charge_every_s": 9
           }
         },
         {

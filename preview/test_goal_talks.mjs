@@ -148,6 +148,12 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   seek(made({ on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: G }], objectives: [talk] })); say('and such goals are found', one === 2 && two === 3 && fails.length + lost.length - had === 4, [one, two, fails.length + lost.length - had]);
   }
 }
+// the priest at the river takes the offering, though his first self still stands at the pyres (ch17_water_for_karna: nobody took it)
+{
+  const at = 'loc_hastinapura_west_gate', far = 'loc_kshetra_grama', G = place(at), W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [], stages: [{ id: 'a', on_enter: [far, at].map((l, i) => ({ do: 'spawn_npc', id: 'p' + i, npc: 'npc_dhaumya', location: l })), objectives: [{ id: 'offer', type: 'deliver', target: 'npc_dhaumya', hud: 'x' }], next: 'pass' }] });
+  W.hero = { x: G.x + 0.009, y: G.y }; W.runner.start('made'); const done = () => !!W.runner.lastResult || (W.runner.ctx && W.runner.ctx.doneObjectives.has('offer')); [...W.npcs.values()].forEach((n, i) => { n.pos = { ...place(i ? at : far) }; }); W.tick(1); const away = done(); W.hero = { x: G.x + 0.003, y: G.y }; W.tick(1);
+  say('he who stands at two places takes what is brought to the nearer one', !away && done(), { away: !!away, near: !!done() });
+}
 // one to follow who stands at the far end of a road that is still to be cut (a talk holds that back): he is not lost while
 // people speak and 20 s besides; ten seconds after the cut he is, if he is let go; and a cut that never comes saves nobody
 {

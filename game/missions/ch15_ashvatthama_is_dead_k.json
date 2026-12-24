@@ -180,11 +180,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.foot",
-            "en": "Turn back the Panchala footmen (10).",
-            "hi": "पांचाल पैदल सैनिकों को लौटाओ (10)।"
+            "en": "Turn back the Panchala footmen (7).",
+            "hi": "पांचाल पैदल सैनिकों को लौटाओ (7)।"
           },
-          "target": "npc_s_padati",
-          "count": 10
+          "target": "panchala_foot",
+          "count": 7
         },
         {
           "id": "kings",
@@ -210,7 +210,11 @@
           },
           "target": "obj_driver_hunters",
           "count": 3,
-          "optional": true
+          "optional": true,
+          "params": {
+            "comes_after_felled": 7,
+            "comes_side_m": 18
+          }
         }
       ],
       "fail": [

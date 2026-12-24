@@ -227,14 +227,15 @@
             "hi": "कालीन वाले लड़के को पकड़ो!"
           },
           "target": "npc_x_carpet_thief",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_milk_sellers_yard",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch10.ch_carpet_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "carpet_thief", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "carpet_thief", "task": "idle" }, { "do": "stop_timer", "timer": "carpet_thief_fast" }],
       "fail": [
         {
           "id": "carpet_thief_gone",
-          "when": { "type": "timer_expired", "timer": "carpet_thief" },
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "carpet_thief" }, { "type": "flag", "flag": "ch10.ch_carpet_gone", "equals": true }] },
           "reason": {
             "key": "m.ch10_cushions_for_the_new_hall.f.carpet_thief_gone",
             "en": "The carpet is gone. The hall will be short.",

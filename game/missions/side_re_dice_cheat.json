@@ -179,7 +179,7 @@
           "id": "catch_cheat",
           "type": "follow",
           "target": "npc_x_dice_cheat",
-          "location": "loc_dice_hall",
+          "location": "loc_hastina_royal_road",
           "radius_m": 4,
           "hud": {
             "key": "m.side_re_dice_cheat.o.catch_cheat",
@@ -187,6 +187,7 @@
             "hi": "वह दाँव उठाकर भागता है। पकड़ो!"
           },
           "params": {
+            "head_start_m": 40,
             "catch": true,
             "lose_distance_m": 130,
             "lost_flag": "re.dice.cheat_escaped"
@@ -228,6 +229,7 @@
             "hi": "व्यापारी को उसका दाँव लौटाओ।"
           },
           "target": "npc_x_young_trader",
+          "location": "loc_dice_hall_lane",
           "radius_m": 3
         }
       ],

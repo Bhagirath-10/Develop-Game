@@ -15,7 +15,7 @@ globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventLi
 globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
 const ENTRY = `export { plainKind, plainProp } from './src/game/prop_plain.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
-export { Tactics } from './src/game/player/tactics.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js'; export { Patra } from './src/ui/patra.js'; export { declutter } from './src/ui/label_declutter.js';`;
+export { Tactics } from './src/game/player/tactics.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js'; export { Patra } from './src/ui/patra.js'; export { declutter } from './src/ui/label_declutter.js'; export { geometry } from './src/ui/touch_layout.js'; export { Feel } from './src/game/feel.js';`;
 mkdirSync(path.join(HERE, 'out', 'eyes'), { recursive: true });
 let no = 0;
 // the game's code, with one thing in it changed (cut: [file, from, to]) or as it is
@@ -31,6 +31,25 @@ const walk = (o, f) => { if (o && typeof o === 'object') { f(o); for (const v of
 
 // ---- the checks: name -> what is wrong (empty: nothing)
 const CHECKS = {
+  // the goal "Hide from the guard!" stood in 84 px, a word a line: a window of 800 x 360 without touch buttons (a phone with a controller)
+  'the column of the goal is wide enough on every phone, with touch buttons and with a controller (goal)': (M) => {
+    const bad = []; for (const [W, H] of [[640, 360], [740, 360], [800, 360], [844, 390], [915, 412], [932, 430], [1280, 720]]) for (const touch of [true, false]) for (const hud of [1, 1.3]) for (const l of [0, 44]) {
+      const G = M.geometry({ W, H, sa: { t: 0, r: l, b: 0, l }, hud, ts: 1, touch, compass: false }), w = W - 2 * G.side, least = W < 740 && l ? 175 : 235, who = `${W} x ${H}${touch ? '' : ' controller'} hud ${hud} notch ${l}`;
+      if (w < least) bad.push(`${who}: ${Math.round(w)} px`); if (W - G.side > W - G.MR - G.R) bad.push(`${who}: under the radar`); } return bad;
+  },
+  // a rider's letter lay over the mission's title card
+  'a messenger waits until the mission is over and nobody speaks (call)': (M) => {
+    const box = (on = false) => ({ on, classList: { contains() { return this.o.on; }, add() { this.o.on = true; }, remove() { this.o.on = false; } } }), mk = (on) => { const b = box(on); b.classList.o = b; b.offsetWidth = 1; b.querySelector = () => ({}); return b; };
+    const play = (o = {}) => { const f = Object.create(M.Feel.prototype), said = [], H = { card: mk(), chapterBox: mk(), subBox: mk(), toast: (t) => said.push(t) }, g = { runner: { busy: false, dialogue: { current: null } }, hud: H, cine: null };
+      const h = { mount: { riding: true }, patra: { st: { got: [{ id: 'a' }] }, view: () => ({ from: 'x', body: { en: 'Come. We wait. ' } }), read() {}, lastToast: 'News from x' } }; for (const [k, v] of [['g', g], ['h', h]]) Object.defineProperty(f, k, { value: v });
+      Object.assign(f, { callQ: [], call: null, callEl: mk(), n: { call: 0 }, note() {}, lang: () => 'en', w: (k) => k, said }); if (o.set) o.set(g, H, h); return f; };
+    const go = (f, s) => { for (let t = 0; t < s; t += 0.1) f.tickCall(0.1); return f.callEl.on; }, bad = [];
+    const free = play(); free.onLetter({ id: 'a' }); if (!go(free, 0.3)) bad.push('none comes in free play'); go(free, 30); if (free.callEl.on || free.call) bad.push('it never goes');
+    for (const [t, set, end] of [['the mission has begun', (g) => { g.runner.busy = true; }, (g) => { g.runner.busy = false; }], ['the title card is up', (g, H) => { H.card.on = true; }, (g, H) => { H.card.on = false; }], ['somebody speaks', (g, H) => { H.subBox.on = true; }, (g, H) => { H.subBox.on = false; }], ['a new chapter', (g, H) => { H.chapterBox.on = true; }, (g, H) => { H.chapterBox.on = false; }]]) {
+      const f = play({ set }); f.onLetter({ id: 'a' }); if (go(f, 5)) bad.push(`${t}: it comes`); end(f.g, f.g.hud); if (!go(f, 0.5)) bad.push(`${t}: after it none comes`); }
+    const mid = play(); mid.onLetter({ id: 'a' }); go(mid, 1); mid.g.runner.busy = true; if (go(mid, 1)) bad.push('a mission begins under it: it stays'); mid.g.runner.busy = false; if (!go(mid, 2)) bad.push('... and is lost');
+    const off = play({ set: (g) => { g.runner.busy = true; } }); off.onLetter({ id: 'a' }); go(off, 1); off.h.mount.riding = false; off.g.runner.busy = false; if (go(off, 1) || off.said[0] !== 'News from x') bad.push('he got off: no note'); return bad;
+  },
   // the small ones under the table: "Message from A pilgrim"
   'a letter from somebody without a name: a small letter in the middle of the line (small, letters)': (M) => {
     const bad = []; for (const [n, want] of [['A pilgrim', 'a pilgrim'], ['The old nurse', 'the old nurse'], ['Drona', 'Drona'], ['Anga', 'Anga']]) {
@@ -124,6 +143,8 @@ const M = await quiet(() => code()); const names = Object.keys(CHECKS); for (con
 
 // ---- each repair taken out: its check fails
 const CUTS = [
+  ['goal', 'ui/touch_layout.js', 'Math.min(340 * hud, Math.max(150, (W - 240 * hud) / 2 - M - 8 - Math.max(sa.l, sa.r)))', '340 * hud'],
+  ['call', 'game/feel.js', 'return !r.busy && ', 'return '],
   ['small, letters', 'ui/patra.js', '.replace(/^(An?|The|Your) /, (m) => m.toLowerCase())', ''],
   ['small, toast', 'ui/label_declutter.js', '#game-ui .g-top > *, ', ''],
   [4, 'game/prop_plain.js', 'if (re.test(model)) return shape ?', "if (re.test(model)) return true ? { shape: 'sack', n: 1, gap: 1 } : shape ?"],

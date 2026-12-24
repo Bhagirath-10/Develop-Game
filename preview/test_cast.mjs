@@ -8,6 +8,7 @@
 //   riders  a man and a woman on a horse, near and some metres off, from the side and behind: the cloth over both thighs
 //           and down the sides, one hem, no tears, nothing in the horse (test_rider.mjs)
 //   sheet   (only when asked for) pictures: everybody from the front, from behind and seated, and the animals
+//   skins   (only when asked for) no pictures: the skin of every character measured in his file, as a sorted table
 //   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
 //           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
 //   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
@@ -22,7 +23,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
-import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet']);
+import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins']);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
@@ -167,7 +168,7 @@ if (PARTS.includes('riders')) {
 }
 
 let playwright = null, browser = null;
-if (['page', 'phone', 'sheet'].some((p) => PARTS.includes(p))) {
+if (['page', 'phone', 'sheet', 'skins'].some((p) => PARTS.includes(p))) {
   const require = createRequire(import.meta.url);
   try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -223,18 +224,26 @@ const SKIN = async (list) => {
     r.blouse = j.materials.some((m) => /^Choli/.test(m.name)); let body = null; const sash = [], skin = [];
     for (const nd of j.nodes) { if (nd.mesh === undefined || nd.skin === undefined) continue; for (const p of j.meshes[nd.mesh].primitives) { const m = j.materials[p.material] || {}; if (/^Human\.body/.test(m.name)) body = { p, m, joints: j.skins[nd.skin].joints.map((q) => j.nodes[q].name) }; else if (/^Sash/.test(m.name)) sash.push(acc(p.attributes.POSITION)); } }
     if (!body || !body.m.pbrMetallicRoughness.baseColorTexture) { r.noSkin = true; continue; }
-    const A = body.p.attributes, P = acc(A.POSITION), W = acc(A.WEIGHTS_0), J = acc(A.JOINTS_0), U = acc(A.TEXCOORD_0);
+    const A = body.p.attributes, C = A.COLOR_0 === undefined ? null : acc(A.COLOR_0), c4 = C ? N[j.accessors[A.COLOR_0].type] : 0, f = body.m.pbrMetallicRoughness.baseColorFactor || [], lin = (c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4), P = acc(A.POSITION), W = acc(A.WEIGHTS_0), J = acc(A.JOINTS_0), U = acc(A.TEXCOORD_0);
     const tx = j.textures[body.m.pbrMetallicRoughness.baseColorTexture.index], im = j.images[tx.source ?? tx.extensions.EXT_texture_webp.source], v = j.bufferViews[im.bufferView];
     const I = await createImageBitmap(new Blob([buf.slice(base + (v.byteOffset || 0), base + (v.byteOffset || 0) + v.byteLength)], { type: im.mimeType }));
     const cv = new OffscreenCanvas(I.width, I.height), x = cv.getContext('2d'); x.drawImage(I, 0, 0); const D = x.getImageData(0, 0, I.width, I.height).data;
-    const part = body.joints.map((b) => (/forearm/.test(b) ? 'fore' : /upper_arm/.test(b) ? 'upper' : /DEF-hand/.test(b) ? 'hand' : /spine\.00[45]/.test(b) ? 'neck' : /spine\.006/.test(b) ? 'face' : /spine\.003/.test(b) ? 'chest' : null)), L = {};
+    const part = body.joints.map((b) => (/forearm/.test(b) ? 'fore' : /upper_arm/.test(b) ? 'upper' : /DEF-hand/.test(b) ? 'hand' : /spine\.00[45]/.test(b) ? 'neck' : /spine\.006/.test(b) ? 'face' : /spine\.003/.test(b) ? 'chest' : /DEF-shin|DEF-foot/.test(b) ? 'leg' : null)), L = {}, K = {};
     for (let i = 0; i * 3 < P.length; i++) {
       let k = 0; for (let q = 1; q < 4; q++) if (W[i * 4 + q] > W[i * 4 + k]) k = q;
       const t = part[J[i * 4 + k]]; if (!t || W[i * 4 + k] < 0.6) continue;
       const u = Math.floor((((U[i * 2] % 1) + 1) % 1) * (I.width - 1)), w = Math.floor((((U[i * 2 + 1] % 1) + 1) % 1) * (I.height - 1)), o = (w * I.width + u) * 4; (L[t] = L[t] || []).push(0.3 * D[o] + 0.59 * D[o + 1] + 0.11 * D[o + 2]);
+      const v = C ? [0, 1, 2].map((e) => C[i * c4 + e]) : [1, 1, 1]; (K[t] = K[t] || [[], [], []]).forEach((a, e) => a.push(lin(D[o + e]) * v[e] * 1.8 * (f[e] ?? 1)));
     }
     const mid = (a) => (a && a.length > 8 ? a.sort((p, q) => p - q)[a.length >> 1] : null), q = (a, b) => (a && b ? +(a / b).toFixed(2) : null), M = Object.fromEntries(Object.entries(L).map(([k, a]) => [k, mid(a)]));
-    r.elbow = q(M.fore, M.upper); r.wrist = q(M.hand, M.fore); r.neck = q(M.neck, M.chest); r.chin = q(M.face, M.neck);
+    r.elbow = q(M.fore, M.upper); r.wrist = q(M.hand, M.fore); r.neck = q(M.neck, M.chest); r.chin = q(M.face, M.neck); r.shoulder = q(M.upper, M.chest || M.neck); r.leg = q(M.leg, M.chest || M.neck);
+    // the colour too, as the page shows it (1.8 times the picture, src/people.js): how far each part is from the chest, in
+    // steps of Lab (about 2 is the least an eye sees side by side), and how much paler and how much less brown it is
+    const lab = (k) => { if (!K[k] || K[k][0].length < 9) return null; const [R, G, B] = K[k].map(mid), g = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116), X = g((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.9505), Y = g(0.2126 * R + 0.7152 * G + 0.0722 * B), Z = g((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.089); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
+    const base0 = lab('chest') || lab('neck'); r.colour = {}; r.lab = base0 && base0.map((v) => +v.toFixed(1)); r.painted = !!C && C.some((v) => v < 0.98);
+    for (const k of ['upper', 'fore', 'hand', 'neck', 'leg']) { const c = lab(k); r.colour[k] = c && base0 ? +Math.hypot(c[0] - base0[0], c[1] - base0[1], c[2] - base0[2]).toFixed(1) : null; }
+    // patches: the palest and the darkest tenth of the arm against its middle
+    const arm = [...(L.upper || []), ...(L.fore || [])].sort((a, b) => a - b); if (arm.length > 50) r.patch = [0.1, 0.9].map((e) => +(arm[Math.floor(arm.length * e)] / arm[arm.length >> 1]).toFixed(2));
     let cx = 0, cz = 0, c = 0; const top = new Array(24).fill(null); for (const a of sash) for (let i = 0; i < a.length; i += 3) { cx += a[i]; cz += a[i + 2]; c++; }
     if (!c) continue; cx /= c; cz /= c;
     for (const a of sash) for (let i = 0; i < a.length; i += 3) { const k = Math.floor((Math.atan2(a[i + 2] - cz, a[i] - cx) / (2 * Math.PI) + 0.5) * 24) % 24; if (!top[k] || a[i + 1] > top[k][1]) top[k] = [a[i], a[i + 1], a[i + 2]]; }
@@ -242,6 +251,18 @@ const SKIN = async (list) => {
   }
   return out;
 };
+
+if (PARTS.includes('skins')) {
+  step('skins'); const server = await serve(0), ctx = await browser.newContext(), page = await ctx.newPage(); page.setDefaultTimeout(300000 * SLOW);
+  await page.goto(`http://127.0.0.1:${server.address().port}/assets/manifest.json`);
+  const all = manifest.characters.filter((c) => !ONLY.length || ONLY.includes(c.id)), out = [];
+  for (const c of all) out.push(...await page.evaluate(SKIN, [{ id: c.id, url: '/assets/' + c.glb }]));
+  report.skins = out; const far = (x) => Math.max(0, ...Object.values(x.colour || {}).filter((v) => v !== null)); out.sort((a, b) => far(b) - far(a));
+  console.log('  far  | upper fore hand neck leg (steps of colour from the chest) | shoulder elbow wrist neck chin leg (light) | patch | chest Lab');
+  for (const x of out) console.log(`  ${far(x).toFixed(1).padStart(5)} ${x.who.padEnd(26)} ${x.none || x.noSkin ? 'NOT MEASURED' : [...['upper', 'fore', 'hand', 'neck', 'leg'].map((k) => x.colour[k]), '|', x.shoulder, x.elbow, x.wrist, x.neck, x.chin, x.leg, '|', ...(x.patch || []), '|', ...(x.lab || []), x.painted ? 'painted corners' : ''].join(' ')}`);
+  check(`the skin of every character was measured (${out.length})`, out.length === all.length && out.every((x) => !x.none && !x.noSkin && x.shoulder), out.filter((x) => x.none || x.noSkin || !x.shoulder).map((x) => x.who));
+  await ctx.close(); server.close();
+}
 
 if (PARTS.includes('page')) {
   step('page');
@@ -257,7 +278,9 @@ if (PARTS.includes('page')) {
     await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
   }
   check('seated on the ground everybody\'s cloth is laid over his knees (the eight cloth bones of the clip)', rows.every((x) => x.lap === null || x.lap === 8), rows.filter((x) => x.lap !== null && x.lap !== 8).map((x) => [x.want, x.lap]));
-  const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
+  // (a giant of the story is made taller by the game: big_scenes.js TALL, Baka 1.42 times)
+  const giants = Object.fromEntries([...(/const TALL = \{([^}]*)\}/.exec(fs.readFileSync(path.join(HERE, 'src/game/big_scenes.js'), 'utf8')) || ['', ''])[1].matchAll(/npc_(\w+):\s*([\d.]+)/g)].map((m) => [m[1], +m[2]]));
+  const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100 * (giants[id] || 1);
   const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
   check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
   report.skins = skins; const jump = (v, a) => !v || Math.abs(Math.log(v)) > a;

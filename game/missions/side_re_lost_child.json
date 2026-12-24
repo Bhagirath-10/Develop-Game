@@ -146,7 +146,7 @@
           "id": "catch_boy",
           "type": "follow",
           "target": "npc_x_lost_boy",
-          "location": "loc_ganga_eastern_steps",
+          "location": "loc_karna_prayer_place",
           "radius_m": 3,
           "hud": {
             "key": "m.side_re_lost_child.o.catch_boy",
@@ -154,6 +154,7 @@
             "hi": "वह एक बंदर के पीछे पानी की ओर भागा!"
           },
           "params": {
+            "head_start_m": 30,
             "catch": true,
             "lose_distance_m": 90,
             "lost_flag": "re.child.in_water"
