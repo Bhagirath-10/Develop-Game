@@ -258,6 +258,7 @@ export class MissionWorld {
     if (t === 'defeat' || t === 'defend' || t === 'survive' || t === 'escort' || t === 'follow' || t === 'hit_targets') this.ensureEntity(d.target, d.location, t, d);
     // params.on_foot: hands or feet are needed here (a rope to hold, a man to run to), he steps down from the cart he came on
     if ((t === 'collect' || t === 'go_to') && P(d, 'on_foot')) { const m = this.g.c.heroControls && this.g.c.heroControls.mount; if (m && m.driving) m.leaveChariot(); else if (m && m.riding) m.dismount(true); }
+    if (t === 'defend' && P(d, 'threat')) for (const x of this.entities(P(d, 'threat'))) if (!this.isProp(x)) x.den = x.pos.clone();
     if (t === 'collect') this.setupCollect(d);
     if (t === 'deliver') this.setupDeliver(d);
     if (t === 'escort') for (const x of this.entities(d.target)) { x.escort = d.id; if (Number(P(d, 'fetch_m')) > 0) this.putOut(x, d); }
@@ -1058,6 +1059,9 @@ export class MissionWorld {
     if (x.hp == null) x.hp = 100;
     x.hp -= amount;
     if (byPlayer) { x.hurt = true; this.g.bus.emit('NpcHurt', { entityId: x.id, byPlayer: true }); }
+    // a beast that is only to be kept off (params.threat of a defend goal: the crocodile at the ford): at 40 % it has enough, and goes back to where it
+    // came from for a while; it lay there dead or senseless after three blows, with half the time to go.  Who strikes to kill kills it
+    if (x.den && (x.hp > 0 ? x.hp <= 0.4 * (x.maxHp || 100) : !lethal) && this.threat(x)) { x.hp = x.maxHp || 100; x.hurt = false; x.task = null; x.offT = 4; const T = this.g.c.heroControls && this.g.c.heroControls.tactics; if (x.tac) { if (T) T.release(x); x.tac.state = 'idle'; x.tac.engaged = false; } return; }
     if (x.hp > 0) return;
     const obj = this.activeDefeat().find((o) => this.defeatEntities(o.def).includes(x)); const def = obj?.def;
     const nonlethal = !lethal || !!(def && (P(def, 'nonlethal') || P(def, 'non_lethal') || P(def, 'scare_only') || P(def, 'tackle') || P(def, 'use_calm')));
@@ -1076,6 +1080,7 @@ export class MissionWorld {
     if (x.task === 'fight_player') x.task = null;
     if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
+  threat(x) { const c = this.ctx; return !!c && c.runner.tracker.active.some((o) => o.state === 'active' && o.def.type === 'defend' && P(o.def, 'threat') && this.entities(P(o.def, 'threat')).includes(x)); }
   // he watches or answers a scene the stage asks for: he cannot fight then, so nobody hurts him, nor does a blow already on
   // its way (the slingers of the stage before killed him while he heard the elders).  A talk while he walks, drives or flees
   // is no scene: there he is in danger as before.
@@ -1116,6 +1121,7 @@ export class MissionWorld {
     if (n.racePace != null) { n.speed = n.racePace; return true; }      // (updateRace moves him: his horse's legs go at that pace)
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.round && this.dangers.round(n, dt)) return true;
+    if (n.offT > 0) { if (!this.threat(n)) n.offT = 0; else { if (flat(n.pos).distanceTo(flat(n.den)) > 1.5) this.step(n, n.den, dt, SPEED.run, 1); else { n.speed = 0; n.offT -= dt; } if (n.offT <= 0) { n.task = 'fight_player'; if (n.tac) n.tac.alerted = true; } return true; } }
     if (n.fetch) {
       if (flat(n.pos).distanceTo(flat(hero)) > 2.6) { n.speed = 0; n.faceTarget = hero.clone(); return true; }
       n.fetch = null; this.g.hud.toast(say(this.g.hud.lang, 'got_him'), 2.5);
