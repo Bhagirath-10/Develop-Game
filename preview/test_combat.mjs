@@ -105,7 +105,8 @@ async function balance(R, check) {
           if (B.t > 300) { B.end = { win: false, why: 'time', t: 300 }; return; }
           if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
           B.hp.push(g.sys.heroHp); B.most = Math.max(B.most || 0, foes0()); for (const n of foes0Now()) B.who.add(`${n.npcId || n.id}${n.group ? '+' : ''}`);
-          const foes = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
+          // (who stands at the side and waits his turn is left alone, as long as another fights him)
+          const all = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player'), on = all.filter((n) => !n.waits), foes = on.length ? on : all;
           // (ch01: the runner with the iron is a chase of its own, played by the mission tests; here the fight is over when its fighters are down)
           if (foes.length) B.fought = true; else if (B.fought && [...g.npcs.values()].some((n) => n.task === 'flee' && !n.down && !n.gone)) { B.end = { win: true, t: Math.round(B.t) }; return; }
           if (B.t > (B.tr.length ? B.tr[B.tr.length - 1][0] : -9) + 3) B.tr.push([+B.t.toFixed(1), Math.round(g.sys.heroHp), h.melee.attack ? h.melee.attack.kind || 1 : 0, h.melee.canAct() ? 1 : 0, ...(B.bow ? [`bow ${h.weapons.selected} ${h.weapons.drawn ? 'out' : 'away'} back ${h.weapons.back} draw ${h.bow.drawing ? (h.bow.draw || 0).toFixed(1) : '-'} gap ${h.bow.gap == null ? '-' : h.bow.gap.toFixed(1)}`] : []), ...[...g.npcs.values()].filter((n) => n.tac || n.task === 'flee').map((n) => `${n.localId || n.id} ${n.task} ${n.tac ? n.tac.state + ' ' + (n.tac.d || 0).toFixed(1) + 'm hp' + Math.round(n.hp) + '/' + n.maxHp : ''}${n.down ? ' down' : ''}`)]);
