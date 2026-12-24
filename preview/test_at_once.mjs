@@ -32,10 +32,8 @@ open('the helper of the ways',
   'ch10_the_pale_prince/serve/carry_water',
   'ch08_the_abhira_wells/ride_west/mount',
   'side_re_atithi_guest/serve/food',
-  'ch12_prep_the_stable_gate/the_gate/unbar',
   'ch12_prep_the_stable_gate/lift_key/lift',
   'ch18_a_month_by_the_ganga/current_out/current_carry',
-  'ch05_the_potters_guests/at_the_wall/wall',
   'side_re_cattle_thief/calf_home/calf');
 open('the helper of the honest wins',
   'ch17_fuel_for_the_pyres/smoke/smoke_reach');
@@ -43,30 +41,6 @@ open('the helper of the late chapters',
   'ch16_water_for_the_womens_tents/river/back_up',
   'ch17_water_for_karna/the_rites/offer',
   'ch18_the_white_horse/release/mount');
-open('nobody yet',
-  'ch02_karnas_challenge/find_adhiratha/bring_father',
-  'ch03_karnas_charge/the_streets/resupply',
-  'ch05_word_of_the_bride/listen/eaves',
-  'ch06_the_half_kingdom/listen/pillar',
-  'ch06_the_half_kingdom/the_horse/loose_horse',
-  'ch08_the_western_march/the_gate_watch/open_gate',
-  'ch09_gates_of_the_rajasuya/the_return/return_gold',
-  'ch09_the_tribute_count/the_horses/take_chariot',
-  'ch10_the_doorkeeper/the_door/take_post',
-  'ch11_shadow_on_the_forest_road_k/banyan_listen/creep_close',
-  'ch11_the_kings_regret/the_lattice/window',
-  'ch12_the_cattle_raid/the_shami/hide',
-  'ch12_thirteen_days/back/to_queen',
-  'ch13_the_camp_ditches_k/arrival/march_in',
-  'ch13_the_camp_ditches_p/arrival/march_in',
-  'ch13_the_two_guests_at_dwaraka/relay_night/tend',
-  'ch14_linen_for_the_field/tear/to_maids',
-  'ch14_the_grandsires_secret_k/bed/vigil',
-  'ch14_the_grandsires_secret_p/bed/vigil',
-  'ch15_a_draught_for_the_king/king/to_chamber',
-  'side_courier_palace/return/back_to_gate',
-  'side_job_navika/pilgrims/board',
-  'side_job_virata_night_watch/home/see');
 
 // ---- the places (km), as the page finds them: a settlement or a point of interest and so many metres from it
 const at = {}; (function find(x) { if (x && typeof x === 'object') { if (!Array.isArray(x) && x.id && x.pos_km) at[x.id] = x.pos_km; for (const v of Object.values(x)) find(v); } })(J('world/regions.json'));
@@ -108,8 +82,14 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).sort()) {
         const ctx = R.ctx, isDone = (o) => o.state === 'done' || ctx.doneObjectives.has(o.def.id); for (let i = 0; i < 5; i++) { W.tick(0.1); W.quiet(); if (R.ctx !== ctx || ctx.stageId !== id) break; }
         if (!done.has(id)) { done.add(id); stages++; goals += T.length; for (const o of T) if (!o.def.optional && isDone(o)) found.push({ first: id === m.start_stage, at: `${m.id}/${id}/${o.def.id}`, o: o.def, s, hero, all: T.filter((x) => !x.def.optional).every(isDone) }); }
         // the rest of the stage as if he had done it: he stands where it was done
-        for (const o of T) { if (R.state !== 'stage' || R.ctx.stageId !== id || R.phase !== 'running') break; const goal = o.def.location && place(o.def.location), who = o.def.target && R.ctx.positionOf(o.def.target), p = goal || (who && !(o.def.type === 'defeat' && metres(who, W.hero) > 150) ? who : null); if (p) W.hero = { ...p };          // (foes far away are brought to him: systems.js)
-          if (goal && /^(escort|follow|deliver|drive_chariot)$/.test(o.def.type) && o.def.target && !o.def.target.startsWith('loc_')) for (const e of R.ctx.entitiesFor(o.def.target)) { const t = W.things.get(e.entityId); if (t) t.pos = { ...goal }; }          // (whom he brought there is there: the envoy's chariot stood at the gate, 1.4 km from the thief)
+        for (const o of T) { if (R.state !== 'stage' || R.ctx.stageId !== id || R.phase !== 'running') break; const goal = o.def.location && place(o.def.location), who = o.def.target && R.ctx.positionOf(o.def.target), chase = o.def.type === 'follow' && (P(o.def, 'catch') || P(o.def, 'chase')) || (o.def.type === 'defeat' && P(o.def, 'chase'));
+          let p = goal || (who && !(o.def.type === 'defeat' && metres(who, W.hero) > 150) ? who : null);
+          // whom he runs after he catches on the way, not at the place the man wants to reach (reached, he is lost): half way there, or at the first turn of his road
+          if (chase) { const run = (Array.isArray(P(o.def, 'route')) && place(P(o.def, 'route')[0])) || (goal && who && { x: (who.x + goal.x) / 2, y: (who.y + goal.y) / 2 }); if (run) p = run; }
+          // whom he follows unseen is near the end of his way and the goal is done: he himself is still behind him, by the gap he had to keep
+          else if (o.def.type === 'follow' && goal) { const gap = P(o.def, 'min_gap_m') || (P(o.def, 'keep_distance_m') || [])[0] || 0, back = (o.def.radius_m || 8) + gap, w = who && metres(who, goal) > 1 ? who : W.hero, l = metres(w, goal); if (gap && l > 1) p = { x: goal.x + (w.x - goal.x) * Math.min(1, back / l), y: goal.y + (w.y - goal.y) * Math.min(1, back / l) }; }
+          if (p) W.hero = { ...p };          // (foes far away are brought to him: systems.js)
+          if (goal && /^(escort|follow|deliver|drive_chariot)$/.test(o.def.type) && o.def.target && !o.def.target.startsWith('loc_')) for (const e of R.ctx.entitiesFor(o.def.target)) { const t = W.things.get(e.entityId); if (t) t.pos = { ...(chase && p ? p : goal) }; }          // (whom he brought there is there: the envoy's chariot stood at the gate, 1.4 km from the thief)
           for (const t of W.things.values()) if (t.task === 'walk_to' && t.to && place(t.to)) t.pos = { ...place(t.to) }; if (o.state !== 'done') { try { o.met(); } catch { /* */ } o.state = 'done'; } W.quiet(); }
         for (let i = 0; i < 200 && R.state === 'stage' && R.ctx.stageId === id; i++) { W.tick(0.1); W.quiet(); }
         if (R.state === 'stage' && R.ctx.stageId === id) { broken.push(`${m.id}/${id}: ${R.phase} ${R.tracker.active.map((o) => o.def.id + ' ' + o.state)}`); break; }

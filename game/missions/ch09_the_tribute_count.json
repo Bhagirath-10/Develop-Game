@@ -115,10 +115,15 @@
       "objectives": [
         {
           "id": "take_chariot",
-          "type": "go_to",
-          "hud": {"key": "m.ch09_the_tribute_count.o.take_chariot", "en": "Take the light chariot.", "hi": "हल्का रथ लो।"},
-          "location": "loc_tribute_store",
-          "radius_m": 6
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch09_the_tribute_count.o.take_chariot",
+            "en": "Take the light chariot out to the paddock.",
+            "hi": "हल्का रथ लेकर बाड़े तक जाओ।"
+          },
+          "target": "obj_light_chariot",
+          "location": "loc_tribute_paddock",
+          "radius_m": 30
         },
         {
           "id": "round_up",

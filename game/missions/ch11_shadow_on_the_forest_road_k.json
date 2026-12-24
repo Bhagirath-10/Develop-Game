@@ -295,7 +295,9 @@
               "rear_guard"
             ],
             "detect_meter_s": 2.0,
-            "cover": "reeds"
+            "cover": "reeds",
+            "start_at": "loc_pramana_reeds",
+            "start_near_m": 30
           }
         },
         {
