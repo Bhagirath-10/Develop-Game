@@ -170,11 +170,95 @@
           }
         }
       ],
+      "next": "monkey"
+    },
+    {
+      "id": "monkey",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_garland_monkey",
+          "npc": "npc_x_temple_monkey",
+          "model": "monkey",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_monkey",
+          "seconds": 75
+        },
+        {
+          "do": "set_npc_task",
+          "id": "draupadi",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_monkey"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "monkey_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_the_wedding_at_upaplavya.o.monkey_catch",
+            "en": "A monkey stole a bridal garland! Get it back!",
+            "hi": "एक बंदर दुल्हन की माला ले भागा! वापस लाओ!"
+          },
+          "target": "npc_x_temple_monkey",
+          "params": {
+            "catch_m": 3,
+            "lost_flag": "ch13.monkey_escaped"
+          },
+          "location": "loc_upaplavya_guest_house"
+        }
+      ],
+      "fail": [
+        {
+          "id": "monkey_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.monkey_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_the_wedding_at_upaplavya.f.monkey_escaped",
+            "en": "The monkey ran off with the garland.",
+            "hi": "बंदर माला लेकर भाग गया।"
+          }
+        },
+        {
+          "id": "monkey_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_monkey"
+          },
+          "reason": {
+            "key": "m.ch13_the_wedding_at_upaplavya.f.monkey_escaped_late",
+            "en": "The monkey ran off with the garland.",
+            "hi": "बंदर माला लेकर भाग गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_monkey"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_garland_monkey",
+          "task": "idle"
+        }
+      ],
       "next": "garlands"
     },
     {
       "id": "garlands",
       "checkpoint": true,
+      "on_enter": [{"do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_upaplavya_guest_house"}],
       "objectives": [
         {
           "id": "bring_garlands",
@@ -426,6 +510,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_monkey",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "text": {
+            "en": "The garland! Quick, before it is torn!",
+            "hi": "माला! जल्दी, फटने से पहले!"
+          },
+          "mood": "amused"
+        }
+      ]
     }
   ],
   "medals": [
@@ -496,5 +595,20 @@
       "kind": "design",
       "note": "Vasanti's part and Uttaraa's question are our invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "monkey_escaped": {
+      "en": "Corner him by the wall.",
+      "hi": "उसे दीवार के पास घेरो।"
+    },
+    "monkey_escaped_late": {
+      "en": "Corner him by the wall.",
+      "hi": "उसे दीवार के पास घेरो।"
+    },
+    "hurt_friend": {
+      "en": "Be gentle.",
+      "hi": "कोमल रहो।"
+    }
+  },
+  "est_minutes": 5
 }
