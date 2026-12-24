@@ -41,7 +41,7 @@ export class SolidProbe {
 
   // ---------------------------------------------------------------- the solids
   // both faces of a tile's collider (the game's own rays see front faces only: from inside a wall they see nothing)
-  twin(col) { let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, DS); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld; return m; }
+  twin(col) { let m = this.twins.get(col); if (!m || m.geometry !== col.geometry) { m = new THREE.Mesh(col.geometry, DS); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld; return m; }
   colliders(p, pad = 6) {
     const out = []; const w = this.c.world;
     for (const e of w.tiles.values()) {

@@ -49,8 +49,9 @@ export class Solid {
   // (off the built tiles: the walls and houses of the wide land's places, src/land/towns.js, asked through LAND)
   // the tiles' walls that come within 4 m, the next tile's too (near_walls.js); null: none
   collider(p) { const w = this.c.world; const near = collidersNear(w, p, 4); if (near.length) return near; const km = w.toWorldKm(p); return w.tileAt(km.x, km.y) ? null : w.land && w.land.towns && w.land.towns.rayDist ? LAND : null; }
-  // the same walls with both faces to ask
-  bothFaces(col) { return col.map((c) => { let m = this.twins.get(c); if (!m) { m = new THREE.Mesh(c.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(c, m); } m.matrixWorld = c.matrixWorld; return m; }); }
+  // the same walls with both faces to ask (made anew when a tile's houses are taken away: the old ones stood on in here, and who
+  // walked over the open ground was set back out of a house that was gone: the lost child at the arena gate)
+  bothFaces(col) { return col.map((c) => { let m = this.twins.get(c); if (!m || m.geometry !== c.geometry) { m = new THREE.Mesh(c.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(c, m); } m.matrixWorld = c.matrixWorld; return m; }); }
   // a wall within `far` of the point o (at its own height) along d: the distance, or -1
   wallT(col, o, d, far) { if (col === LAND) { const t = this.c.world.land.towns.rayDist(o, d, far); return t <= far ? t : -1; } this.ray.set(o, d); this.ray.far = far; const h = this.ray.intersectObjects(col, false)[0]; return h ? h.distance : -1; }
   // may a body at p (feet) move `len` along d (level, unit)?  rays at three heights, as far as the step and his radius

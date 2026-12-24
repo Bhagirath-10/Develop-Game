@@ -79,7 +79,9 @@ export class Feet {
     if (this.wantCar && this.seat && d2(h, p) < 130) { this.wantCar = false; const pts = carWay(g, h, p, Math.max(stop, 3)); if (pts && pts.length) { w = this.way = { to: V().copy(p), look: 0, pts, car: true, till: this.t + 60 }; this.out = null; return pts[0]; } }
     if (!w || this.t > w.look || moved > 3) {
       if (d2(h, p) < 200 && this.sees(h, p, 0.5) && !(d2(h, p) < 40 && this.ways.trunk(h, p))) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
-      else if (!w || !w.pts || moved > Math.max(3, d2(h, p) * 0.1) || w.again) { const r = this.route(h, p); w = this.way = { to: V().copy(p), look: this.t + (r.pts ? 0.4 : 5), pts: r.pts ? r.pts.slice() : null, why: r.pts ? null : r.why }; if (!r.pts) this.refuse(p, r.why, 'walking'); }
+      else if (!w || !w.pts || moved > Math.max(3, d2(h, p) * 0.1) || w.again) { const r = this.route(h, p); w = this.way = { to: V().copy(p), look: this.t + (r.pts ? 0.4 : 5), pts: r.pts ? r.pts.slice() : null, why: r.pts ? null : r.why }; if (!r.pts) this.refuse(p, r.why, 'walking');
+        // (after somebody who runs the way is made anew every moment, and its first corner is often a step behind him: he ran to and fro at the corner of a house)
+        else for (let i = 0; i < 2 && w.pts.length > 1 && this.sees(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), 0.7); i++) w.pts.shift(); }
       else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.sees(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), 0.7)) w.pts.shift(); }
     }
     if (w.pts) { const near = this.seat ? 3 : 0.7; while (w.pts.length > 1 && d2(w.pts[0], h) < near) w.pts.shift(); return w.pts.length > 1 || d2(w.pts[0], h) > near ? w.pts[0] : p; }      // (the last corner is up to a few metres beside the place itself)

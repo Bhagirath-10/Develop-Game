@@ -56,6 +56,7 @@ const KIND = {
   door: { r: 7.5, p: 0.72, y: 1.02, f: 0.17, g: 1.5, stand: 1 }, stall: { r: 8, p: 0.8, y: 1.02, f: 0.18, g: 1.6, stand: 1 }, shrine: { r: 8, p: 0.8, y: 1.02, f: 0.2, g: 1.7, stand: 1 },
   gate: { r: 13, p: 1.0, y: 1.98, f: 0.5, g: 3.4, stand: 1.85 }, hearth: { r: 7.5, p: 0.75, y: 0.28, f: 0.34, g: 1.9 }, fire: { r: 13, p: 1.0, y: 0.45, f: 0.9, g: 4.2 },
   hand: { r: 6.5, p: 0.66, y: 0, f: 0, g: 0 }, torch: { r: 9.5, p: 0.9, y: 0, f: 0, g: 2.2 },
+  room: { r: 13, p: 2.6, y: 0, f: 0, g: 2.2 },          // (a lamp in a room of the story, scene_rooms.js: its walls hold the light together, faces are read across it)
 };
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const FILL = 0.34, SEEN = 170, CELL = 48, MAX = 220, STAND = 75;

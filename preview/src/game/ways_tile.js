@@ -2,7 +2,7 @@
 // lane: the coarse cells round it are shut and the plan finds nothing.  From such an end the way out is felt in 1 m
 // steps with the hero's own wall test (open(a, b)), until ground is reached that the coarse grid knows as open.  Sliced
 // as the others (generators); a yard is a few hundred looks.  Nothing found: nobody can walk there.
-import { CELL, groundOf } from './nav.js';
+import { CELL, cellKey, groundOf } from './nav.js';
 
 const STEP = 1.0, FINE = 0.5, MOST = 2600, REACH = 48, OPEN_CELLS = 1200, LOOKS = 10;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -18,7 +18,9 @@ export class TileWays {
     if (N.fresh) N.fresh();
     // (the very seam of two tiles has no ground: one centimetre beside it)
     const off = (v) => (Math.abs(v - Math.round(v)) < 5e-6 ? Math.round(v) + 1e-5 : v), offSeam = (p) => (off(p.x) === p.x && off(p.y) === p.y ? p : { ...p, x: off(p.x), y: off(p.y) }); a = offSeam(a); b = offSeam(b);
-    let r = shut(a) || shut(b) ? null : yield* N.plan(a, b); const asked = !r && !shut(a) && !shut(b);
+    // (an end in a room of the story: the grid has it closed as a whole, the way through its door is felt)
+    const room = (p) => N.rooms().has(cellKey(Math.floor(p.x * 1000 / CELL), Math.floor(p.y * 1000 / CELL)));
+    const closed = room(a) || room(b) || shut(a) || shut(b); let r = closed ? null : yield* N.plan(a, b); const asked = !r && !closed;
     // (a goal in a shut cell: the plan ends on the nearest open one, and that may lie behind the wall it stands at)
     const last = r && r[r.length - 1], ends = () => hyp(last, b) < 1e-5 || (hyp(last, b) < 0.02 && this.open(last, b));
     if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], last) && ends()) { if (hyp(last, b) > 1e-5) r.push(b); return r; }
@@ -36,7 +38,7 @@ export class TileWays {
   // are felt each time (the line never came).  Kept until the walls change; not when the start lies so near that it is met.
   *into(b, a) {
     if (hyp(a, b) * 1000 < REACH + 5) return (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE));
-    let done = 0; for (const g of this.nav.grids.values()) if (g.done) done++; const now = groundOf(this.nav.world) + ':' + done; if (this.keptAt !== now) { this.keptAt = now; this.kept.clear(); }
+    let done = 0; for (const g of this.nav.grids.values()) if (g.done) done++; const now = groundOf(this.nav.world) + ':' + (this.nav.world.roomsAt || 0) + ':' + done; if (this.keptAt !== now) { this.keptAt = now; this.kept.clear(); }
     const k = b.x.toFixed(5) + ',' + b.y.toFixed(5); if (this.kept.has(k)) { const q = this.kept.get(k); return q && { ...q, pts: q.pts.slice() }; }
     const r = (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE)); if (this.kept.size > 30) this.kept.clear(); this.kept.set(k, r && { ...r, pts: r.pts.slice() }); return r;
   }

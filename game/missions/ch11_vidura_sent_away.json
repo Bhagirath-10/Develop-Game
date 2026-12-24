@@ -130,7 +130,8 @@
         { "do": "give_item", "item": "item_water_jar" },
         { "do": "spawn_npc", "id": "palace_guards", "npc": "npc_s_palace_guard", "model": "guard_night", "location": "loc_kings_chamber" },
         { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_raja_nivesana" },
-        { "do": "spawn_npc", "id": "sanjaya", "npc": "npc_sanjaya", "model": "suta", "location": "loc_kings_chamber" }
+        { "do": "spawn_npc", "id": "sanjaya", "npc": "npc_sanjaya", "model": "suta", "location": "loc_kings_chamber" },
+        { "do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king", "location": "loc_kings_chamber" }
       ],
       "objectives": [
         {
