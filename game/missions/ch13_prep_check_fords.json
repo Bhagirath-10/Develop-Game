@@ -167,16 +167,19 @@
         },
         {
           "id": "place",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch13_prep_check_fords.o.place",
-            "en": "Drive a stake at every safe point (6).",
-            "hi": "हर सुरक्षित जगह पर खूँटा गाड़ो (6)।"
+            "en": "Drive the stakes in at every safe point.",
+            "hi": "हर सुरक्षित जगह पर खूँटे गाड़ो।"
           },
-          "target": "obj_stake_bundle",
-          "count": 6,
           "location": "loc_khandava_reed_ford",
-          "radius_m": 40
+          "radius_m": 6,
+          "params": {
+            "after": "sound",
+            "seconds": 15,
+            "activity": "fit_wheel"
+          }
         }
       ],
       "next": "mugger"

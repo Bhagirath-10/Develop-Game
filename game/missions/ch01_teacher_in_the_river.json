@@ -104,7 +104,7 @@
         {
           "id": "hold_cloth", "type": "wait",
           "hud": { "key": "m.ch01r.o.wait", "en": "Wait on the steps.", "hi": "सीढ़ियों पर प्रतीक्षा करो।" },
-          "location": "loc_hastina_steps", "radius_m": 6, "time_limit_s": 25
+          "location": "loc_hastina_steps", "radius_m": 6, "time_limit_s": 18
         }
       ],
       "fail": [
@@ -280,7 +280,11 @@
       "id": "rumour",
       "on_enter": [
         { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_hastina_steps" },
-        { "do": "play_dialogue", "conversation": "c_rumour" }
+        { "do": "play_dialogue", "conversation": "c_rumour" },
+        { "do": "set_npc_task", "id": "retainer", "task": "follow_player" }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "retainer", "task": "idle" }
       ],
       "objectives": [
         { "id": "answer", "type": "choose", "hud": { "key": "m.ch01r.o.rumour", "en": "A servant stops you", "hi": "एक सेवक आपको रोकता है" }, "params": { "conversation": "c_rumour" } }

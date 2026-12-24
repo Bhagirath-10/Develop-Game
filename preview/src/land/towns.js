@@ -46,6 +46,9 @@ function prism(col, ridge = 1) {
 }
 // a bank along x, 1 long: half its depth at the top and at the foot, its height
 const bank = (top, foot, h) => { const g = new THREE.BoxGeometry(1, h, 2 * foot).translate(0, h / 2, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > h / 2) p.setZ(i, Math.sign(p.getZ(i)) * top); g.computeVertexNormals(); return g; };
+// half the ground a wall and a tower take, of their width and depth: the wall's sloping bank of earth and the tower's slope are
+// as solid as they look (he walked a metre and a half into the bank, and the camera saw it from the inside)
+const TAKES = { wall: [0.5, 0.78], tower: [0.72, 0.72] };
 export const PIECES = {
   // a flat-roofed house of mud: walls, a roof of beams and earth with a low parapet, a dark door
   flat: () => merge([box(1, 1, 1, 0, 0, 0, MUD), box(1.06, 0.08, 1.06, 0, 1, 0, MUD_D), box(0.18, 0.55, 0.02, 0, 0, 0.51, WOOD)]),
@@ -236,7 +239,8 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!dry(x, y, rot, w, d)) return;
     if (!KEEP.has(k) && near.some(([px, py, , r]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + r)) return;
-    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0, ...(k === 'wall' ? { foot: [w / 2, 0.78 * d, 0.4 * h] } : k === 'tower' ? { foot: [0.72 * w, 0.72 * d, h] } : {}) });          // (foot: PIECES.wall, tower: as wide as they are drawn, up to this height)
+    items.push({ k, x, y, rot, w, h, d }); if (!solid) return; const [a, b] = TAKES[k] || [0.5, 0.5];
+    solids.push({ k, x, y, hw: a * w + (TAKES[k] ? 0 : 0.15), hd: b * d + (TAKES[k] ? 0 : 0.15), rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0 });
   };
   // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
   // there stands in the well), on the side away from the places
@@ -675,9 +679,8 @@ export class LandTowns {
   // how far a ray from p along dir (scene, its height change by dy a metre along) runs before a wall or house of a
   // place: the follow camera pulls in before it (main.js), or Infinity
   // It also comes down through a roof (a camera above the thatch looked at one who stood under it).  cloth: also the cloth or
-  // thatch of the open pieces, which the follow camera looks through.  feet: also the sloping bank of earth at a town wall's
-  // foot and the slope of its towers, wider than what stops him: a driver's camera stood in them
-  rayDist(p, dir, dist, cloth = false, feet = false) {
+  // thatch of the open pieces, which the follow camera looks through
+  rayDist(p, dir, dist, cloth = false) {
     const O = this.world.origin; let best = Infinity;
     const hl = Math.max(1e-4, Math.hypot(dir.x, dir.z)), dx = dir.x / hl, dy = -dir.z / hl, rise = dir.y / hl, flat = dist * hl;
     for (const pl of this.places.values()) {
@@ -687,7 +690,6 @@ export class LandTowns {
       for (const b of pl.lay.solids) {
         if (b.ring || (b.see && !(cloth && b.roof)) || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
-        if (feet && b.foot) { const tb = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.foot[0], b.foot[1]); if (tb > 0 && tb <= flat && tb < best && p.y + rise * tb < base + b.foot[2]) best = tb; }
         let t = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.hw, b.hd);
         if (t === null || t > flat || t >= best) continue;
         const top = base + (b.see ? b.roof : (b.h || 4) + 0.3);

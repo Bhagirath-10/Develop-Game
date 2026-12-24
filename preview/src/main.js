@@ -861,10 +861,10 @@ function updateCamera(dt) {
   const objs = twoFaced(solidsNear(state.pos)).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
   if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
   const car = !!(ctl && ctl.mount.driving && !(ctl.elephants && ctl.elephants.on)) && !state.fast;
-  const solid = objs.length > 0 || (car && !!land);          // (a driver in a town of the land: its houses are in no mesh list, land/towns.js)
+  const solid = objs.length > 0 || !!land;          // (in a town of the land the houses and walls are in no mesh list: land/towns.js)
   const cast = (from, dir, far) => {
     let d1 = Infinity; if (objs.length) { ray.set(from, dir); ray.far = far; const h = ray.intersectObjects(objs, false)[0]; if (h) d1 = h.distance; }
-    if (car && land) d1 = Math.min(d1, land.towns.rayDist(from, dir, far, false, true) / Math.max(0.05, Math.hypot(dir.x, dir.z)));
+    if (land) d1 = Math.min(d1, land.towns.rayDist(from, dir, far) / Math.max(0.05, Math.hypot(dir.x, dir.z)));
     return d1 <= far ? d1 : null;
   };
   // (a driver under a low eave: his head point lay a hand's breadth under the thatch, every look from there ended in it, and the
@@ -907,11 +907,7 @@ function updateCamera(dt) {
     if (land) { const t = land.towns.rayDist(pivot, b, r + 0.3); if (t < Infinity) r = Math.min(r, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(b.x, b.z)))); }      // the land's walls and houses (src/land/towns.js)
     return r;
   };
-  if (objs.length && !state.fast) {
-    ray.set(camTarget, right); ray.far = shoulder + 0.25;
-    const hs = ray.intersectObjects(objs, false)[0];
-    if (hs) pivot.copy(camTarget).addScaledVector(right, Math.max(0, hs.distance - 0.25));
-  }
+  if (solid && !state.fast) { const hs = cast(camTarget, right, shoulder + 0.25); if (hs !== null) pivot.copy(camTarget).addScaledVector(right, Math.max(0, hs - 0.25)); }
   if (!state.fast) d = cam.swing.update(room, back, dist, dt, car ? ON_CAR : ON_FOOT);          // (pressed against a wall it comes round to the open side: camclear.js)
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
   // on a horse in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man

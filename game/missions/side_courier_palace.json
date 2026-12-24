@@ -192,7 +192,7 @@
             "hi": "गंगा की पूर्वी सीढ़ियों तक जाओ।"
           },
           "location": "loc_ganga_eastern_steps",
-          "radius_m": 8
+          "radius_m": 8, "params": { "cut_to_m": 400 }
         }
       ],
       "next": "at_the_steps"
@@ -406,7 +406,7 @@
             "hi": "फाटक बंद होने से पहले उत्तर राजमहल के फाटक तक ले जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 4
+          "radius_m": 4, "params": { "cut_to_m": 400 }
         },
         {
           "id": "say_reply",
@@ -430,12 +430,12 @@
         {
           "do": "start_timer",
           "timer": "gate",
-          "seconds": 290
+          "seconds": 190
         },
         {
           "do": "start_timer",
           "timer": "gate_half",
-          "seconds": 145
+          "seconds": 95
         },
         {
           "do": "show_hint",
