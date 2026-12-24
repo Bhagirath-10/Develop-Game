@@ -2,7 +2,11 @@
   "schema_version": "1.0",
   "id": "ch13_sanjayas_embassy_k",
   "kind": "story",
-  "title": { "key": "m.ch13_sanjayas_embassy_k.title", "en": "The Night Road", "hi": "रात का रास्ता" },
+  "title": {
+    "key": "m.ch13_sanjayas_embassy_k.title",
+    "en": "The Night Road",
+    "hi": "रात का रास्ता"
+  },
   "summary": {
     "key": "m.ch13_sanjayas_embassy_k.summary",
     "en": "Bring Sanjaya home through the thorn country by night, wake Vidura for the king, and guard the hall door.",
@@ -18,16 +22,37 @@
     "kaurava_side",
     "sainik"
   ],
-  "giver": { "npc": "npc_sanjaya", "location": "loc_upaplavya_gate", "blip": { "icon": "story", "letter": "E", "color": "gold" } },
+  "giver": {
+    "npc": "npc_sanjaya",
+    "location": "loc_upaplavya_gate",
+    "blip": {
+      "icon": "story",
+      "letter": "E",
+      "color": "gold"
+    }
+  },
   "availability": {
     "requires": [
-      { "type": "flag", "flag": "ch13_the_envoys_road_k.done", "equals": true },
-      { "type": "flag", "flag": "dharma.side", "equals": "kaurava" }
+      {
+        "type": "flag",
+        "flag": "ch13_the_envoys_road_k.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
     ],
     "repeatable": false,
     "max_kings_men": 1
   },
-  "trigger": { "type": "enter_blip", "location": "loc_upaplavya_gate", "radius_m": 8, "ask_to_start": true },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_upaplavya_gate",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
   "player": {
     "start_as": "p_sainik",
     "outfit": "guard",
@@ -38,7 +63,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "night_road",
   "stages": [
     {
@@ -98,8 +125,21 @@
           "location": "loc_envoy_road_thicket"
         },
         {
+          "do": "set_npc_task",
+          "id": "dasyu_chief",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_dasyus"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch13_sanjayas_embassy_k.hint.whistle",
+            "en": "Press Whistle and your horse comes.",
+            "hi": "सीटी बजाओ, तुम्हारा घोड़ा आ जाएगा।"
+          }
         }
       ],
       "objectives": [
@@ -116,7 +156,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "ride_ahead_m": 60
+            "ride_ahead_m": 60,
+            "cut_to_m": 160
           }
         },
         {
@@ -158,12 +199,91 @@
           }
         }
       ],
+      "next": "cutpurse"
+    },
+    {
+      "id": "cutpurse",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_gift_thief",
+          "npc": "npc_x_dasyu_boy",
+          "model": "bandit",
+          "location": "loc_envoy_road_thicket"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_gift_thief",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cutpurse",
+          "seconds": 60
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cutpurse"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cutpurse_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.cutpurse_catch",
+            "en": "A dasyu boy grabbed the envoy's gift box. Catch him!",
+            "hi": "एक दस्यु लड़का दूत की उपहार-पेटी ले भागा। उसे पकड़ो!"
+          },
+          "target": "npc_x_dasyu_boy",
+          "params": {
+            "catch_m": 4,
+            "chase": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cutpurse_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cutpurse"
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_k.f.cutpurse_escaped_late",
+            "en": "The gift box was lost in the thorns.",
+            "hi": "उपहार-पेटी झाड़ियों में खो गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cutpurse"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_gift_thief",
+          "task": "idle"
+        }
+      ],
       "next": "kings_door"
     },
     {
       "id": "kings_door",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "idle"
+        },
         {
           "do": "set_time",
           "hour": 1
@@ -196,7 +316,8 @@
           "location": "loc_kings_chamber",
           "radius_m": 8,
           "params": {
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 183
           }
         }
       ],
@@ -295,6 +416,11 @@
           "conversation": "c_hall"
         },
         {
+          "do": "set_npc_task",
+          "id": "dridha",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_dridha"
         }
@@ -325,7 +451,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_hall"
+            "conversation": "c_hall",
+            "during": true
           }
         },
         {
@@ -620,15 +747,52 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_cutpurse",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "text": {
+            "en": "The box with the king's letter! Get it!",
+            "hi": "राजा के पत्र वाली पेटी! उसे लाओ!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
-  "medals": [],
+  "medals": [
+    {
+      "id": "gift_back",
+      "text": {
+        "key": "m.ch13_sanjayas_embassy_k.medal.gift_back",
+        "en": "Caught the gift thief",
+        "hi": "उपहार चोर को पकड़ा"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "cutpurse_catch"
+      }
+    }
+  ],
   "rewards": {
     "nishka": 5,
     "xp": 220,
-    "skill_xp": { "vak": 15, "ashva": 10, "shakti": 10 },
-    "standing": { "kuru": 1 },
-    "unlocks": ["job:envoy_escort", "area:upaplavya"]
+    "skill_xp": {
+      "vak": 15,
+      "ashva": 10,
+      "shakti": 10
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "job:envoy_escort",
+      "area:upaplavya"
+    ]
   },
   "outcomes": [
     {
@@ -709,5 +873,20 @@
       "kind": "design",
       "note": "Places: loc_hastinapura_palace_gate, loc_kings_chamber, loc_vidura_house, loc_sabha_hall, loc_sabha_hall_door (all Hastinapura, existing). loc_ip_ferry and loc_ip_ghat = pois ip_ferry and ip_ghat (Indraprastha). loc_upaplavya_gate = east gate of settlement upaplavya (region matsya). loc_envoy_road_thicket = a thorn thicket on the road 1.5 km north-east of settlement upaplavya, in the low hills of region matsya."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cutpurse_escaped_late": {
+      "en": "Ride him down before the thorns.",
+      "hi": "झाड़ियों से पहले उसे पकड़ो।"
+    },
+    "sanjaya_hurt": {
+      "en": "Ride close to the chariot.",
+      "hi": "रथ के पास चलो।"
+    },
+    "left_envoy": {
+      "en": "Stay with the envoy.",
+      "hi": "दूत के साथ रहो।"
+    }
+  },
+  "est_minutes": 7
 }
