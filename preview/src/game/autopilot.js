@@ -718,9 +718,20 @@ export class Autopilot {
   }
   do_drive_chariot(o, dt) {
     if (!this.g.runner.ctx.playerVehicle) this.g.sys.mount(o.def);
+    if (Number(P(o.def, 'seconds')) > 0) { this.weave(o, dt); return; }
     // (a player drives after the ones he is to catch, where the marker is; not to the place they are going to)
     const run = P(o.def, 'chase'), p = this.opts.honest && isChase(o.def) && typeof run === 'string' && this.posOf(run); if (p) { this.travel(p, this.speedFor(o), dt, 5, `${o.def.id}: after ${run}`); return; }
     this.do_go_to(o, dt);
+  }
+  // a battle from the chariot: round the foes in bowshot, a new point every few seconds, now nearer, now farther, sometimes back
+  weave(o, dt) {
+    const g = this.g, L = [P(o.def, 'range_of') || []].flat().flatMap((id) => g.sys.entities(id)).filter((x) => !x.down && !x.gone).map((x) => x.pos), at = this.posOf(this.placeOf(o)); if (!L.length && at) L.push(at); if (!L.length) { this.why = `${o.def.id}: nobody there`; return; }
+    const R = L[0] === at ? o.radius(10) : (P(o.def, 'range_m') || [0, 120])[1], c = V(); for (const x of L) c.add(flat(x)); c.divideScalar(L.length); const h = flat(g.heroF0()), W = this.weaving && this.weaving.o === o ? this.weaving : (this.weaving = { o, side: 1, t: -9, q: null });
+    if (!W.q || this.simT - W.t > 6 || flat(W.q).distanceTo(h) < 7) {
+      W.t = this.simT; if (Math.random() < 0.3) W.side = -W.side; const a = Math.atan2(h.x - c.x, h.z - c.z);
+      for (let k = 0; k < 10; k++) { const b = a + W.side * (0.35 + Math.random() * 0.5 + k * 0.12), r = R * (0.3 + Math.random() * 0.25), q = g.onGround(c.clone().add(V(Math.sin(b) * r, 0, Math.cos(b) * r))); W.q = q; if (this.feet.reach(q).pts) break; if (k === 5) W.side = -W.side; }
+    }
+    this.travel(W.q, this.speedFor(o), dt, 5, `${o.def.id}: weaving, ${Math.round(o.held)} of ${o.durationS} s`);
   }
   do_race(o, dt) {
     const g = this.g; const r = g.sys.race;

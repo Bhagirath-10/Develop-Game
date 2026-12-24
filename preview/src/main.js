@@ -1091,6 +1091,7 @@ function frame(now) {
     if (solid) goOn(() => solid.step(dt));          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
+  if (game && game.army) game.army.eye(dt);      // (who of the ranks is too near to it)
   if (sky) sky.update(frozen ? 0 : dt, state.pos);
   // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
   nearHide.update(hero.obj, _nh.copy(hero.obj.position).setY(hero.obj.position.y + 1.55), camera, !!(ctl && ctl.view.first) || ui.mode !== 'play' || !!(game && (game.bigChoice || game.camOverride)));

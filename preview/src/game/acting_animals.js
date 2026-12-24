@@ -231,6 +231,8 @@ function gharialGeo() {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
+// how far over the ground at y it is drawn: on land on its feet, in the river 14 cm in the water, its back and eyes out of it
+export const swimsAt = (y) => Math.max(0, 0.65 - 0.14 - y);
 export function makeGharial() {
   if (!gharial) gharial = { geo: gharialGeo(), mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }) };
   const g = new THREE.Group(), o = new THREE.Mesh(gharial.geo, gharial.mat); o.name = 'gharial'; o.castShadow = !RQ.phone; o.receiveShadow = true; g.add(o); return g;
