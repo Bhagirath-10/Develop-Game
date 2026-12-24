@@ -301,6 +301,8 @@ export class MissionWorld {
       }
     }
     if (t === 'drive_chariot') this.mount(d);
+    // params.follow: whom he drives behind (the torch-bearers before Adhiratha's chariot): they go before him to the place, at his pace
+    if (t === 'drive_chariot' && P(d, 'follow')) { const goal = c.resolveLocation(d.location); if (goal) for (const x of this.entities(P(d, 'follow'))) { x.lead = { objectiveId: d.id, goal, location: d.location, speed: SPEED.walk * 1.5, back: 0 }; x.pace = { objectiveId: d.id, goal: this.g.kmToF0(goal) }; this.putAhead(x, goal, 13); } }
     if (t === 'race') this.startRace(d);
     if (t === 'hit_targets' || (t === 'minigame' && d.minigame === 'archery')) this.setupTargets(d);
     if (t === 'choose' && (P(d, 'from') ?? (d.target === 'approaches' || d.target === 'crew' ? d.target : null))) this.showBoard(d);

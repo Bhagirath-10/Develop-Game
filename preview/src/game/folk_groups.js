@@ -13,8 +13,10 @@ const GROUPS = [
   [/^naga_family_groups/, [[null, 'forest_woman'], [null, 'forest_fighter'], [null, 'forest_woman_old'], [null, 'naga_boy']]],
   [/^carter_bound/, same(3, 'carter_bound')], [/^pilgrim_group/, same(3, 'pilgrim', 'pilgrim_old', 'pilgrim_woman')],
   [/^girls_group/, same(4, 'maid_young')],
+  [/^torch_bearers_line/, same(4, 'torch_bearer')], [/^listeners_mats/, same(5, 'listener_prince_seated')],
 ];
 export function folkOf(model) { for (const [re, who] of GROUPS) if (re.test(model || '')) return who; return null; }
+const RING = /^listeners_mats/;          // (they sit in half a ring round the thing's place, each turned to it)
 // where each stands round the thing's place: two by two behind one another, never on the hero's own spot
 const slot = (i, yaw) => { const a = i % 2 ? 0.75 : -0.75, b = 0.4 + Math.floor(i / 2) * 1.25; return V(Math.cos(yaw) * a - Math.sin(yaw) * b, 0, -Math.sin(yaw) * a - Math.cos(yaw) * b); };
 
@@ -28,6 +30,7 @@ export class Folk {
       n.folk = { G, i }; n.task = null; if (!npcId) n.retired = true;          // (nobody of the story: no name over him, no talk)
       this.sys.moveThing(n, g.onGround(g.free(p.pos.clone().add(slot(i, G.yaw)), 3, 0.5))); G.who.push(n);
     });
+    if (RING.test(p.model)) G.ring = G.who.map((_, i) => { const a = G.yaw + (i - (G.who.length - 1) / 2) * 0.55; return g.onGround(g.free(p.pos.clone().add(V(Math.sin(a) * 3.4, 0, Math.cos(a) * 3.4)), 3, 0.5)); });
     if (!who.length) for (const n of g.npcs.values()) if (!n.gone && !n.down && !n.folk && !n.ai && !this.sys.isFoe(n) && far(n.pos, p.pos) < 10) { n.folk = { G, i: G.who.length, own: true }; G.who.push(n); }
   }
   // the boat they lie low in: put down beside them in the same stage
@@ -39,6 +42,7 @@ export class Folk {
       const y = G.boat.look ? G.boat.look.rotation.y : 0, s = slot(i, y), q = G.boat.pos.clone().addScaledVector(s, 0.55).add(V(Math.sin(y) * 0.7, 0.12, Math.cos(y) * 0.7));
       n.task = 'sit'; n.yaw = y; n.obj.rotation.y = y; this.sys.moveThing(n, q); return true;
     }
+    if (G.ring) { if (far(was, G.ring[i]) > 0.5) this.sys.moveThing(n, G.ring[i].clone()); n.yaw = Math.atan2(p.pos.x - n.pos.x, p.pos.z - n.pos.z); n.obj.rotation.y = n.yaw; return true; }
     const mark = G.marks && G.marks[i], to = mark ? mark.pos.clone().add(V(Math.cos(i * 2.1) * 0.7, 0, Math.sin(i * 2.1) * 0.7)) : p.pos.clone().add(slot(i, G.yaw)), d = far(was, to);
     if (d > (n.speed0 ? 0.35 : 0.9)) { this.sys.step(n, to, dt, Math.min(6.2, Math.max(1.5, d * 1.4)), 0.3); n.speed0 = true; } else n.speed0 = false;
     if (d > 45) this.sys.moveThing(n, g.onGround(g.free(to, 3, 0.5)));          // (a cut road)

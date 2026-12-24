@@ -20,7 +20,7 @@ let M; try { M = await import(out); } finally { fs.rmSync(out, { force: true });
 const { plainKind, roleOf, folkOf } = M;
 // places the player goes to or looks at, no thing: he builds, marks or finds there (the mark and the metres show them); what
 // "look_point" and "lake_clear_spot" name is the river and the lake themselves, "barley_fields_edge" the field's edge he beats out
-const PLACE = /^(clue_marker_group|look_point|cairn_spot|path_fork|lake_clear_spot|barley_fields_edge|listeners_mats)/;
+const PLACE = /^(clue_marker_group|look_point|cairn_spot|path_fork|lake_clear_spot|barley_fields_edge)/;
 // the height of the ground at a place (km): the town's real tile where there is one, else the land's own
 async function ground() {
   const { code, worldOf, realTiles } = await import('./doc21_world.mjs'), M = await code(), read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, '..', f), 'utf8')), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')), land = new M.LandFn(spec);
