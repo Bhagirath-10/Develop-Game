@@ -32,6 +32,8 @@ def source(c, seen={}):
     seen[c] = out; return out
 COMMITS = ['\t'.join(l.split('\t', 2)[:2]) for l in git('log', '--all', '--since=2026-12-21', '--format=%H%x09%cs%x09%s').splitlines() if not l.split('\t', 2)[2].startswith('Test run:')]; TREES = {}
 
+PLACES = {l['id'] for l in json.load(open(ROOT + '/game/world/locations.json', encoding='utf-8'))['locations'] if re.search(r'(pandava|kaurava)_camp', json.dumps(l.get('at')))}
+CAMP = {i for i in M if M[i]['ch'] >= 13 and PLACES & set(re.findall(r'loc_[a-z0-9_]+', open(f'{ROOT}/game/missions/{i}.json', encoding='utf-8').read()))}
 won, lost = {}, {}          # id -> (when, commit, secs, fails, side, blob)
 def take(d, i, row):
     if i in M and (i not in d or d[i][0] < row[0]): d[i] = row
@@ -57,6 +59,7 @@ for d in DIRS:
                 plays.append((x[2], x[4] == 'passed' and not (k and float(k[1]) > 0), r[1] if r else '?', '?', x[3]))
         for i, ok, secs, fails, fl in plays:
             if i not in M: continue
+            if 'HONEST=1' in env and i in CAMP and not (c and 'the land is that of the mission' in git('show', c + ':preview/test_side_late.mjs')): continue          # (before that repair the war camps were empty fields in this test: no tents to walk round)
             blob = core(git('show', f'{c}:game/missions/{i}.json')) if c else '?'
             take(won if ok else lost, i, (when, c or '?', secs, fails, side(i, fl), blob))
 rows, good, old, never = [], [], [], []

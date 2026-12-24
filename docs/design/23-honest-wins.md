@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides, drives and fights the whole mission as a player must; nothing is skipped.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**43 of 172 count.** 78 are won but too old or changed since, 51 were never won in the logs we have.
+**44 of 172 count.** 75 are won but too old or changed since, 53 were never won in the logs we have.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission file as it was played, its words left out.
 
@@ -55,7 +55,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 6 | ch06_warn_the_naga_village | - | 2026-12-23 22:05 | 266f70c | 370 | ? | 2fbeac46 | too old |
 | 7 | ch07_deed_captive_kings | - | - | - | - | - | - | never |
 | 7 | ch07_deed_captive_kings_scout | - | 2026-12-24 02:06 | fd7e765 | 439 | 0 | cb26975b | counts |
-| 7 | ch07_gifts_for_the_hall | - | 2026-12-23 16:54 | ? | 440 | 0 | ? | too old; lost since (2026-12-23 19:57) |
+| 7 | ch07_gifts_for_the_hall | - | 2026-12-24 06:40 | 9ebd56f | 433 | ? | ff13018c | counts |
 | 7 | ch07_prep_gate_servant | - | 2026-12-23 23:50 | 72bcdc1 | 338 | 0 | 1de86465 | too old |
 | 7 | ch07_prep_hill_paths | - | - | - | - | - | - | never |
 | 7 | ch07_prep_snataka_garb | - | - | - | - | - | - | never |
@@ -123,7 +123,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 13 | ch13_sanjayas_embassy_k | Kaurava | 2026-12-24 05:16 | 1b855aa | 394 | ? | 882f4f2b | counts |
 | 13 | ch13_sanjayas_embassy_p | Pandava | 2026-12-24 06:14 | 9761a40 | 1301 | ? | d4cb505f | counts |
 | 13 | ch13_the_camp_ditches_k | - | - | - | - | - | - | never |
-| 13 | ch13_the_camp_ditches_p | Pandava | 2026-12-24 06:14 | 9761a40 | 714 | ? | 66fe0c1a | counts |
+| 13 | ch13_the_camp_ditches_p | - | - | - | - | - | - | never |
 | 13 | ch13_the_envoys_road_k | - | - | - | - | - | - | never |
 | 13 | ch13_the_mother_at_the_river | - | 2026-12-24 06:22 | ? | 536 | 0 | ? | mission changed since |
 | 13 | ch13_the_plot_in_the_hall | - | 2026-12-24 05:16 | 1b855aa | 619 | ? | 8cc6d06e | counts |
@@ -139,19 +139,19 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 14 | ch14_the_healers_for_the_grandsire | - | - | - | - | - | - | never |
 | 14 | ch14_the_idle_chariot | - | - | - | - | - | - | never |
 | 14 | ch14_the_kalinga_day | - | - | - | - | - | - | never |
-| 14 | ch14_the_news_at_night | - | 2026-12-23 17:05 | ? | 443 | 0 | ? | too old |
-| 15 | ch15_a_draught_for_the_king | - | 2026-12-23 17:05 | ? | 224 | 0 | ? | too old |
+| 14 | ch14_the_news_at_night | - | 2026-12-24 06:40 | 9ebd56f | 432 | ? | 59e3cfb0 | counts |
+| 15 | ch15_a_draught_for_the_king | - | 2026-12-24 06:40 | 9ebd56f | 217 | ? | f6cdc34e | counts |
 | 15 | ch15_ashvatthama_is_dead_k | - | - | - | - | - | - | never |
 | 15 | ch15_ashvatthama_is_dead_p | - | - | - | - | - | - | never |
 | 15 | ch15_karna_takes_the_field | - | - | - | - | - | - | never |
 | 15 | ch15_outside_the_wheel_k | - | - | - | - | - | - | never |
-| 15 | ch15_outside_the_wheel_p | Pandava | 2026-12-24 04:35 | 22fcd8c | 772 | ? | f0aeef1e | counts |
+| 15 | ch15_outside_the_wheel_p | - | - | - | - | - | - | never |
 | 15 | ch15_the_elephant_screen_k | - | - | - | - | - | - | never |
 | 15 | ch15_the_elephant_screen_p | - | - | - | - | - | - | never |
 | 15 | ch15_the_horse_lines_at_night | - | - | - | - | - | - | never |
 | 15 | ch15_the_needles_eye | - | - | - | - | - | - | never |
 | 15 | ch15_the_night_of_torches | - | - | - | - | - | - | never |
-| 15 | ch15_word_for_the_house_of_vidura | - | - | - | - | - | - | played 2026-12-23 17:05, not won |
+| 15 | ch15_word_for_the_house_of_vidura | - | 2026-12-24 06:40 | 9ebd56f | 502 | ? | 5a66a63b | counts |
 | 16 | ch16_kripas_counsel | - | - | - | - | - | - | never |
 | 16 | ch16_shalya_takes_the_reins | - | - | - | - | - | - | never |
 | 16 | ch16_the_arrow_carrier_k | - | - | - | - | - | - | never |
@@ -159,7 +159,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 16 | ch16_the_road_of_the_women | - | - | - | - | - | - | never |
 | 16 | ch16_the_search_at_the_lake_k | Kaurava | 2026-12-24 03:10 | d06d925 | 649 | 0 | 9de1c4ad | counts |
 | 16 | ch16_the_search_at_the_lake_p | - | - | - | - | - | - | never |
-| 16 | ch16_the_sunken_wheel | Kaurava | 2026-12-24 04:35 | 22fcd8c | 408 | ? | 63417135 | counts |
+| 16 | ch16_the_sunken_wheel | - | - | - | - | - | - | never |
 | 16 | ch16_water_for_the_womens_tents | - | - | - | - | - | - | never |
 | 17 | ch17_deed_night_raid | - | 2026-12-24 00:59 | 334f113 | 414 | 0 | c2bba199 | counts |
 | 17 | ch17_deed_night_raid_scout | - | 2026-12-24 00:59 | 334f113 | 328 | 0 | 63bd8644 | counts |
@@ -170,7 +170,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 17 | ch17_the_guest_by_night | - | 2026-12-23 23:45 | 72bcdc1 | 435 | 0 | 83771145 | too old |
 | 17 | ch17_the_jewel_p | - | - | - | - | - | - | never |
 | 17 | ch17_the_last_chariot | - | - | - | - | - | - | never |
-| 17 | ch17_the_owl_and_the_crows | - | - | - | - | - | - | played 2026-12-24 05:47, not won |
+| 17 | ch17_the_owl_and_the_crows | - | - | - | - | - | - | never |
 | 17 | ch17_the_women_on_the_field | - | - | - | - | - | - | never |
 | 17 | ch17_water_for_karna | - | 2026-12-24 03:49 | e03616c | 375 | 0 | 58336ca2 | counts |
 | 18 | ch18_a_month_by_the_ganga | - | 2026-12-24 03:29 | 4f67784 | 251 | 0 | 72639cab | counts |
