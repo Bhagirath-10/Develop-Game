@@ -268,10 +268,6 @@
           "conversation": "c_duhshasana"
         },
         {
-          "do": "play_dialogue",
-          "conversation": "c_rout"
-        },
-        {
           "do": "spawn_npc",
           "id": "bhima",
           "npc": "npc_bhima",
@@ -284,6 +280,10 @@
           "npc": "npc_s_padati",
           "model": "kaurava_footmen_fleeing_x30",
           "location": "loc_field_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rout"
         }
       ],
       "objectives": [
