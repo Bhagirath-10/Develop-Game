@@ -37,20 +37,21 @@ export function markUnder(skin, cloth) {
 export const UPPER = /^choli/i, NEAR = 0.03;
 export function markBlouse(skin, cloth) {
   if (!skin || !cloth.length) return 0;
-  const P = skin.geometry.attributes.position, had = skin.geometry.attributes.under, out = had ? had.array : new Int8Array(P.count), v = new THREE.Vector3(), CELL = 0.035, cell = (x, y, z) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)},${Math.floor(z / CELL)}`, grid = new Map(), edge = []; let k = 0;
+  const P = skin.geometry.attributes.position, had = skin.geometry.attributes.under, out = had ? had.array : new Int8Array(P.count), v = new THREE.Vector3(), box = new THREE.Box3(), CELL = 0.035, grid = new Map(), pts = []; let k = 0;
+  const key = (x, y, z) => ((x + 4096) * 8192 + y + 4096) * 8192 + z + 4096, cell = (x, d) => Math.floor(x / CELL) + d;
   for (const o of cloth) {
     // corners that stand at one place are one; an edge with one triangle is an open edge
-    const Q = o.geometry.attributes.position, at = new Map(), id = [], pts = [], X = o.geometry.index.array, once = new Map();
-    for (let i = 0; i < Q.count; i++) { v.fromBufferAttribute(Q, i).applyMatrix4(o.bindMatrix); const w = `${Math.round(v.x * 2e3)},${Math.round(v.y * 2e3)},${Math.round(v.z * 2e3)}`; let q = at.get(w); if (q === undefined) { q = pts.length; at.set(w, q); pts.push([v.x, v.y, v.z, false]); } id.push(q); }
+    const Q = o.geometry.attributes.position, at = new Map(), id = new Uint32Array(Q.count), X = o.geometry.index.array, once = new Map(), first = pts.length;
+    for (let i = 0; i < Q.count; i++) { v.fromBufferAttribute(Q, i).applyMatrix4(o.bindMatrix); const w = key(Math.round(v.x * 2e3), Math.round(v.y * 2e3), Math.round(v.z * 2e3)); let q = at.get(w); if (q === undefined) { q = pts.length; at.set(w, q); pts.push({ x: v.x, y: v.y, z: v.z, open: false }); box.expandByPoint(v); } id[i] = q; }
     for (let i = 0; i < X.length; i += 3) for (let e = 0; e < 3; e++) { const a = id[X[i + e]], b = id[X[i + (e + 1) % 3]]; if (a === b) continue; const w = a < b ? a * 1e6 + b : b * 1e6 + a; once.set(w, (once.get(w) || 0) + 1); }
-    for (const [w, n] of once) if (n === 1) { pts[Math.floor(w / 1e6)][3] = true; pts[w % 1e6][3] = true; }
-    for (const p of pts) { const w = cell(p[0], p[1], p[2]); if (!grid.has(w)) grid.set(w, []); grid.get(w).push(p); if (p[3]) edge.push(p); }
+    for (const [w, n] of once) if (n === 1) { pts[Math.floor(w / 1e6)].open = true; pts[w % 1e6].open = true; }
+    for (let i = first; i < pts.length; i++) { const p = pts[i], w = key(cell(p.x, 0), cell(p.y, 0), cell(p.z, 0)), l = grid.get(w); if (l) l.push(p); else grid.set(w, [p]); }
   }
+  box.expandByScalar(0.02);
   for (let i = 0; i < P.count; i++) {
-    if (out[i]) continue; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); let near = null, d = CELL * CELL;
-    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const p of grid.get(cell(v.x + a * CELL, v.y + b * CELL, v.z + c * CELL)) || []) { const q = (p[0] - v.x) ** 2 + (p[1] - v.y) ** 2 + (p[2] - v.z) ** 2; if (q < d) { d = q; near = p; } }
-    if (!near || near[3]) continue; let m = NEAR * NEAR; for (const p of edge) { const q = (p[0] - v.x) ** 2 + (p[1] - v.y) ** 2 + (p[2] - v.z) ** 2; if (q < m) m = q; }
-    const u = Math.sqrt(m) / NEAR; if (u > 0.05) { out[i] = -Math.round(63 * u); k++; }
+    if (out[i]) continue; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (!box.containsPoint(v)) continue; let near = null, d = CELL * CELL, m = NEAR * NEAR;
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const l = grid.get(key(cell(v.x, a), cell(v.y, b), cell(v.z, c))); if (l) for (const p of l) { const q = (p.x - v.x) ** 2 + (p.y - v.y) ** 2 + (p.z - v.z) ** 2; if (q < d) { d = q; near = p; } if (p.open && q < m) m = q; } }
+    if (!near || near.open) continue; const u = Math.sqrt(m) / NEAR; if (u > 0.05) { out[i] = -Math.round(63 * u); k++; }
   }
   if (k && !had) skin.geometry.setAttribute('under', new THREE.BufferAttribute(out, 1, true)); return k;
 }
