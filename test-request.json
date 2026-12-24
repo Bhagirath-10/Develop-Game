@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch11_the_cattle_expedition",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_the_cattle_expedition/ch12_deed_herds_scout/ch18_the_caravan_from_dwaraka",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
