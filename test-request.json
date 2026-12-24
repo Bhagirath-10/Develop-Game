@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch12_the_festival_of_brahm",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch12_the_festival_of_brahma:0:chapter=12,dharma.side=pandava/ch12_the_night_watch:0:chapter=12,dharma.side=pandava/ch12_the_queens_brother:0:chapter=12,dharma.side=pandava/ch12_wine_from_kichakas_house:0:chapter=12,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
