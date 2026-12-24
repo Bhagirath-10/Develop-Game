@@ -19,6 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('APPROACH_PARTS', ['desktop', 'phone']);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -87,7 +88,12 @@ async function open(name, ctxOpts) {
     return { ok, stage: g.runner.ctx && g.runner.ctx.stageId, talk: g.runner.dialogue.current };
   }, { id, opts, passed: opts.passed || [] });
   // skip the briefing (talks and cutscenes) until the card is up
-  const toCard = (what) => waitFor(what, () => E(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current && !g.choice) g.bus.emit('SkipConversation', {}); return g.sys.plan.open; }), 120000);
+  // the card is measured once its 0.4 s entrance (a scale from 0.98) has ended: a slow runner measured it mid-way (39.2 px)
+  const toCard = async (what) => {
+    const r = await waitFor(what, () => E(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current && !g.choice) g.bus.emit('SkipConversation', {}); return g.sys.plan.open; }), 120000);
+    await waitFor(`${what}: settled`, () => E(() => { const c = document.querySelector('.pc'); return !!c && c.getAnimations({ subtree: true }).every((a) => a.playState !== 'running'); }), 30000);
+    return r;
+  };
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });
   // the card's layout: in view, the ways apart, nothing cut, key letters only off touch
   const layout = (tag, d, W, H, touch) => {
@@ -118,7 +124,7 @@ async function partDesktop() {
   check('three ways: By night, Storm the gate, Talk them down', d && d.ways.map((w) => w.title).join('|') === 'By night|Storm the gate|Talk them down' && d.title === 'The Hill Fort' && /Choose your way/i.test(d.head), d && d.ways.map((w) => w.title));
   check('each way: one short line of what it changes (at most 10 words)', d.ways.every((w) => w.change.length > 0 && w.change.split(/\s+/).length <= 10), d.ways.map((w) => w.change));
   check('each way: its Dharma lean (+2, −3, +4)', d.ways.map((w) => w.dharma).join('|') === 'Dharma +2|Dharma −3|Dharma +4', d.ways.map((w) => w.dharma));
-  check('Talk them down is locked by its prep: "Do first: Salt for the Hill Lord"', !d.ways[2].ok && /Do first:\s*Salt for the Hill Lord/.test(d.ways[2].prep) && d.ways[0].ok && d.ways[1].ok && d.prepBtn && /Salt for the Hill Lord/.test(d.foot || ''), { prep: d.ways[2].prep, foot: d.foot });
+  check('Talk them down is locked; what to do first stands once, below: "Do first: Salt for the Hill Lord"', !d.ways[2].ok && d.ways[2].prep === 'Locked' && d.ways[0].ok && d.ways[1].ok && d.prepBtn && (d.foot || '').match(/first/g).length === 2 && /Do first:\s*Salt for the Hill Lord/.test(d.foot || ''), { prep: d.ways[2].prep, foot: d.foot });
   P.layout('desktop', d, W, H, false);
   await P.shot('01_hillfort_card_locked');
   await page.keyboard.press('Digit3'); await P.frames(2);
@@ -195,7 +201,7 @@ async function partDesktop() {
   await P.start(NAGA);
   await P.toCard('the Naga card');
   d = await plan('dom');
-  check('the Naga village: two ways, the river locked ("Do first: Dugouts")', d.ways.length === 2 && d.ways[0].ok && !d.ways[1].ok && /Do first:\s*Dugouts/.test(d.ways[1].prep), d.ways.map((w) => [w.title, w.ok, w.prep]));
+  check('the Naga village: two ways, the river locked, below "Do first: Dugouts"', d.ways.length === 2 && d.ways[0].ok && !d.ways[1].ok && d.ways[1].prep === 'Locked' && /Do first:\s*Dugouts/.test(d.foot || ''), { ways: d.ways.map((w) => [w.title, w.ok, w.prep]), foot: d.foot });
   await page.keyboard.press('Digit1');
   await waitFor('the forest paths', async () => (await M()).stage === 'overlook', 30000);
   check('The forest paths: as before (the overlook)', (await M()).approach === 'forest_paths');
@@ -249,7 +255,7 @@ async function partPhone() {
   await P.start(NAGA);
   await P.toCard('phone: the Naga card in Hindi');
   const d = await plan('dom');
-  check('phone Hindi: "अपना रास्ता चुनो", the ways and the lean in Hindi', d.head === 'अपना रास्ता चुनो' && d.ways[0].title === 'वन की पगडंडियाँ' && /^धर्म/.test(d.ways[0].dharma) && /पहले करो/.test(d.ways[1].prep), d.ways.map((w) => [w.title, w.dharma, w.prep]));
+  check('phone Hindi: "अपना रास्ता चुनो", the ways and the lean in Hindi', d.head === 'अपना रास्ता चुनो' && d.ways[0].title === 'वन की पगडंडियाँ' && /^धर्म/.test(d.ways[0].dharma) && d.ways[1].prep === 'बंद' && /पहले करो/.test(d.foot || ''), { ways: d.ways.map((w) => [w.title, w.dharma, w.prep]), foot: d.foot });
   P.layout('phone Hindi 640x360', d, 640, 360, true);
   await P.shot('02_card_hindi_640x360');
   await page.tap('.pc-way[data-way="forest_paths"]');

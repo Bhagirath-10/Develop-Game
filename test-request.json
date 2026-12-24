@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch12_prep_the_stable_gate-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch12_prep_the_stable_gate:0:chapter=12,dharma.side=pandava/ch15_karna_takes_the_field:0:chapter=15,dharma.side=kaurava/ch18_a_month_by_the_ganga:0:chapter=18,dharma.side=pandava/ch11_the_womens_carts:0:chapter=11,dharma.side=pandava/ch11_kirmiras_road_p:0:chapter=11,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
