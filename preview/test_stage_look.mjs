@@ -1,10 +1,10 @@
 // Pictures of single stages as the player finds them: the stages before it are entered in order (their people come), then the
 // last one; the first picture when it begins, the second when he stands at the goal, the third a look round from there.
-//   LOOKS=<mission>:<stage>+<stage>:<place to stand>[:<look at place or person>][;...] node test_stage_look.mjs      pictures in out/stage_look/
+//   LOOKS=<mission>:<stage>,<stage>:<place to stand>[:<look at place or person>][;...] node test_stage_look.mjs      ('/' works like ';', GitHub's request allows no '+')      pictures in out/stage_look/
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module'; import { serve } from './serve.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/stage_look'); fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node22/lib/node_modules/playwright'); }
-const LIST = (process.env.LOOKS || '').split(/[;/]/).filter(Boolean).map((s) => { const [m, st, at, to] = s.split(':'); return { m, stages: st.split('+'), at, to }; }), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const LIST = (process.env.LOOKS || '').split(/[;/]/).filter(Boolean).map((s) => { const [m, st, at, to] = s.split(':'); return { m, stages: st.split(','), at, to }; }), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = LIST.length ? 0 : 1; const server = await serve(0), browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [n, c] of LIST.entries()) {
   const ctx = await browser.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true }), page = await ctx.newPage(); page.setDefaultTimeout(240000); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR ' + String(e).slice(0, 200)); });
