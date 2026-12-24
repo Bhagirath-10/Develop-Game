@@ -667,6 +667,9 @@ export class MissionWorld {
         const mat = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.45, metalness: 0.6 }), rod = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 8).rotateX(Math.PI / 2);
         put(rod(0.24, 0.5), mat, 0, 0.42, -0.55); put(new THREE.SphereGeometry(0.15, 10, 8), mat, 0, 0.45, 0.02);
         for (const x of [-1, 1]) { put(rod(0.075, 0.55), mat, 0.33 * x, 0.42, -0.55); put(rod(0.1, 0.75), mat, 0.13 * x, 0.4, -1.3); }
+      } else if (load === 'stone') {          // six dressed blocks, two by two
+        const mat = new THREE.MeshStandardMaterial({ color: 0xa89f8c, roughness: 0.95 }), box = new THREE.BoxGeometry(0.42, 0.34, 0.5);
+        for (const [i, z] of [0.02, -0.55, -1.12].entries()) for (const x of [-1, 1]) put(box, mat, 0.23 * x + 0.02 * i, 0.22, z + 0.03 * x);
       } else {
         const mat = new THREE.MeshStandardMaterial({ color: 0x7a5430, roughness: 0.9 }), log = new THREE.CylinderGeometry(0.12, 0.13, 2.3, 9).rotateX(Math.PI / 2);
         for (const [x, h] of [[-0.44, 0.17], [0.44, 0.17], [-0.45, 0.41], [0.45, 0.41], [-0.21, 0.17], [0.21, 0.17]]) put(log, mat, x, h, -0.62);
