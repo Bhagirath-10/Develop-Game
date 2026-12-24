@@ -126,7 +126,7 @@ for i in sorted(M, key=lambda i: (M[i]['ch'], i)):
 head = f'''# Honest wins of the main missions
 
 Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the script reads it back.
-An honest win: the robot walks, rides, drives and fights the whole mission as a player must; nothing is skipped.
+An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of {FROM} or later that has its last change.
 
 **{len(good)} of {len(M)} count.** {len(old)} are won but too old or changed since, {len(never)} were never won in the logs we have.
