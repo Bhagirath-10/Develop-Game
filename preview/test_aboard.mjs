@@ -96,6 +96,8 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json')).sort()) {
   ok(still > 0.35 && still < 0.8, `standing still: ${still}`); ok(straight > 0.2 && straight < 0.7, `straight on: ${straight}`); ok(turns < straight / 2, `turning helps: ${turns} against ${straight}`);
   const blow = (kind, car) => { let took = 0; const sys = { heroHp: 100, rathin: { o: car ? {} : null, hurt() {} }, hurtHero: (x) => { took = x; } }; Tactics.prototype.hitHero.call({ g: { sys }, D: { dmg: 1 }, diff: 'normal', log: [], fromCar: Tactics.prototype.fromCar, h: {} }, { id: 'a', tac: {} }, 10, kind); return took; };
   ok(blow('arrow', true) === 5 && blow('arrow', false) === 10 && blow('light', true) === 10, 'the rail takes half of an arrow');
+  const foot = (speed) => { let hit = 0; Tactics.prototype.strike.call({ g: { sys: { rathin: { o: {} } } }, h: { mount: { chariot: { speed } } }, log: [], fromCar: Tactics.prototype.fromCar, wallTo: () => false, hitHero: () => hit++ }, { id: 'a', tac: { K: { reach: 2, light: 9 } } }, 1.5); return hit; };
+  ok(foot(0) === 1 && foot(9) === 0, 'a sword reaches the car that stands, not the one that drives past');
   const tip = (params) => { const info = { tip: 'Block first, then strike.' }; goalTip({ hud: { lang: 'en' }, runner: { ctx: { doneObjectives: new Set(), stage: { objectives: [{ id: 'd', type: 'drive_chariot', params }] } } } }, info); return info.tip; };
   ok(tip({ seconds: 120 }) === 'Do not stop. Keep turning.' && tip({}) === 'Block first, then strike.', `the tip after a battle from the chariot: ${tip({ seconds: 120 })}`); }
 // the last piece ends the goal, and the goal's end clears its things: the count said "0 / 0" there in every mission
