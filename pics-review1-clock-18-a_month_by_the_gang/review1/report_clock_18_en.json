@@ -1,0 +1,480 @@
+{
+ "started": "2026-12-24T17:08:52.471Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch18_a_month_by_the_ganga is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_end",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch18_a_month_by_the_ganga",
+   "status": "passed",
+   "why": "watching c_end",
+   "wall_s": 13,
+   "game_s": 416,
+   "from_last_end_m": null,
+   "total": {
+    "still": 130,
+    "cutscene": 40,
+    "move": 233,
+    "still+talk": 8,
+    "move+talk": 3,
+    "answer": 0
+   },
+   "metres": 787,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 50,
+      "cutscene": 28.6
+     }
+    },
+    "camp": {
+     "metres": 428,
+     "by": {
+      "still": 19.9,
+      "move": 118.8
+     }
+    },
+    "current": {
+     "metres": 97,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 2.9,
+      "move": 36.1,
+      "still": 0.1
+     }
+    },
+    "current_out": {
+     "metres": 53,
+     "by": {
+      "move": 20.3,
+      "still": 60.1
+     }
+    },
+    "gandhari": {
+     "metres": 209,
+     "by": {
+      "move": 58.1,
+      "still+talk": 7.9,
+      "answer": 0.1,
+      "cutscene": 10.7
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 81,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "secs": 139,
+     "metres": 428,
+     "pic": true
+    },
+    {
+     "t": 223,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "secs": 175,
+     "metres": 350,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 1048
+    },
+    {
+     "t": 223,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "metres": 78
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_gandhari: little"
+   ],
+   "log": [
+    {
+     "t": 0.5,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 18 | A Month by the Ganga | Hear Kunti. | Go to V · Ghat of the water offerings"
+    },
+    {
+     "t": 2.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": null,
+     "kind": "card",
+     "text": "A Month by the Ganga | After the water offerings for the dead, the Kuru household must stay a month by the Ganga before it may enter the city. Kunti asks Vasanti to set up the women's camp at the ghat and to see what Gandhari needs, since she will not ask. Gandhari asks only one thing: does Yudhishthira eat?"
+    },
+    {
+     "t": 2.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Vasanti, a maid of the queens, and Vidura's secret eyes."
+    },
+    {
+     "t": 2.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "objective",
+     "text": "Hear Kunti."
+    },
+    {
+     "t": 52.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "We have given the water to the dead,",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 56.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "and now we stay a month by the",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 60.1,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "river before we may go into the city. That is the rule.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 65.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "A month of reed mats and river water for a hundred queens.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 70.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "Set up the women's camp at the ghat, Vasanti. And go to Gandhari.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 75.8,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "She will not ask for anything; you must see what she needs.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 80.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 80.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Fetch reed mats from the boats at the eastern steps (3)."
+    },
+    {
+     "t": 140.4,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 140.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 140.6,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "3 / 3"
+    },
+    {
+     "t": 140.7,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Lay them out at the ghat of the water offerings."
+    },
+    {
+     "t": 199,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Fill the women's water pots from the river."
+    },
+    {
+     "t": 219.6,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 219.6,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "line",
+     "text": "The child! In the water!",
+     "who": "npc_kunti",
+     "secs": 3,
+     "conv": "c_current",
+     "k": "scripted"
+    },
+    {
+     "t": 219.6,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "objective",
+     "text": "A child is in the river. Run to her!"
+    },
+    {
+     "t": 219.6,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "timer",
+     "text": "t_current 130 s"
+    },
+    {
+     "t": 222.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "toast",
+     "text": "Near: In the river below the eastern steps"
+    },
+    {
+     "t": 258.8,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current_out",
+     "kind": "objective",
+     "text": "Lift her out of the water. Carry her up to the steps."
+    },
+    {
+     "t": 258.8,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current_out",
+     "kind": "timer",
+     "text": "t_current 91 s"
+    },
+    {
+     "t": 259.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current_out",
+     "kind": "toast",
+     "text": "✓"
+    },
+    {
+     "t": 339.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 339.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "objective",
+     "text": "Go to Gandhari."
+    },
+    {
+     "t": 397.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "toast",
+     "text": "Talk: Gandhari"
+    },
+    {
+     "t": 397.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "Vasanti. Tell me about Yudhishthira. My sons are ashes, and he is king.",
+     "who": "npc_gandhari",
+     "secs": 5.4,
+     "conv": "c_gandhari",
+     "k": "choice"
+    },
+    {
+     "t": 397.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "objective",
+     "text": "Answer her."
+    },
+    {
+     "t": 402.8,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "Does he eat?",
+     "who": "npc_gandhari",
+     "secs": 2.4,
+     "conv": "c_gandhari",
+     "k": "choice"
+    },
+    {
+     "t": 405.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "choice",
+     "text": "Little, queen, and he speaks less. He sits by the water at night. || They say he wants to give it all up and go to the forest, queen. || He is a king now, queen. Kings eat when they must."
+    },
+    {
+     "t": 405.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "feed",
+     "text": "+1 Dharma"
+    },
+    {
+     "t": 405.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "Then take him this, from me:",
+     "who": "npc_gandhari",
+     "secs": 3.3,
+     "conv": "c_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 405.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "objective",
+     "text": "Gandhari's message."
+    },
+    {
+     "t": 408.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "the dead do not need him to starve.",
+     "who": "npc_gandhari",
+     "secs": 3.9,
+     "conv": "c_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 412.4,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "Say it was Gandhari who said it.",
+     "who": "npc_gandhari",
+     "secs": 3.6,
+     "conv": "c_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 416,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch18_a_month_by_the_ganga passed"
+    },
+    {
+     "t": 416,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 416,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 416.3,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Turning of the Sun"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 32
+}
