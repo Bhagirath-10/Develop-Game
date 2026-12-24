@@ -424,12 +424,13 @@
           "type": "collect",
           "params": {
             "late_after_s": 120,
-            "late_flag": "ch15.ow_wounded_late"
+            "late_flag": "ch15.ow_wounded_late",
+            "spread_m": 8
           },
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.clear",
-            "en": "Inside the wheel: drag the wounded out of the chariots' path (4).",
-            "hi": "चक्र के भीतर: घायलों को रथों के मार्ग से बाहर खींचो (4)।"
+            "en": "Inside the wheel: help the wounded out of the chariots' path (4).",
+            "hi": "चक्र के भीतर: घायलों को रथों के मार्ग से बाहर निकालो (4)।"
           },
           "target": "obj_wounded",
           "count": 4
@@ -1131,8 +1132,8 @@
       "id": "wounded",
       "text": {
         "key": "m.ch15_outside_the_wheel_k.medal.wounded",
-        "en": "Drag all four wounded clear within two minutes.",
-        "hi": "दो मिनट में चारों घायलों को बाहर खींचो।"
+        "en": "Help all four wounded clear within two minutes.",
+        "hi": "दो मिनट में चारों घायलों को बाहर निकालो।"
       },
       "check": {
         "type": "not",

@@ -554,7 +554,7 @@ export class MissionWorld {
       const on = P(d, 'on') && ents.length === 1 && this.entities(P(d, 'on')).find((x) => this.isProp(x) && x.look), per = Math.ceil(n / ents.length);
       // params.on (a chariot): the marks are at its two wheels and at the end of its axle pole, not strewn over it
       if (on) { const y = on.look.rotation.y, W = [[1.25, 0], [-1.25, 0], [0.5, -1.35], [-0.5, -1.35], [1.25, 0.8], [-1.25, 0.8]]; for (let i = 0; i < n; i++) { const [a, b] = W[i % W.length]; spots.push({ pos: on.pos.clone().add(V(Math.cos(y) * a + Math.sin(y) * b, 0, -Math.sin(y) * a + Math.cos(y) * b)), entityId: ents[0].id, on: on.id, tag: ents[0].localId }); } }
-      else for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId });
+      else for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) { const r = Number(P(d, 'spread_m')) || (i > 0 ? 0.8 : 0); spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * r, 0, Math.cos(i * 2.4) * r)), entityId: x.id, tag: x.localId }); }          // (params.spread_m: each that far from the middle, not in one heap)
     } else {
       const placeId = d.location ?? P(d, 'from') ?? P(d, 'search') ?? P(d, 'herd_from') ?? null;
       let base = typeof placeId === 'string' ? this.entityPos(placeId) : null;

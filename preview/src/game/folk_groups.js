@@ -14,6 +14,7 @@ const GROUPS = [
   [/^carter_bound/, same(3, 'carter_bound')], [/^pilgrim_group/, same(3, 'pilgrim', 'pilgrim_old', 'pilgrim_woman')],
   [/^girls_group/, same(4, 'maid_young')],
   [/^torch_bearers_line/, same(4, 'torch_bearer')], [/^listeners_mats/, same(5, 'listener_prince_seated')],
+  [/^wounded_soldier_group/, same(4, 'soldier_wounded', 'soldier_wounded', 'soldier_lying')],          // (they were four covered dead)
 ];
 export function folkOf(model) { for (const [re, who] of GROUPS) if (re.test(model || '')) return who; return null; }
 const RING = /^listeners_mats/;          // (they sit in half a ring round the thing's place, each turned to it)
@@ -24,7 +25,7 @@ export class Folk {
   constructor(sys) { this.sys = sys; this.groups = new Map(); }
   add(p) {
     const who = folkOf(p.model), g = this.sys.g; if (!who) return;
-    const G = { p, who: [], yaw: Math.atan2(g.heroF0().x - p.pos.x, g.heroF0().z - p.pos.z), at: p.pos.clone() }; this.groups.set(p.id, G);
+    const G = { p, who: [], yaw: Math.atan2(g.heroF0().x - p.pos.x, g.heroF0().z - p.pos.z), at: p.pos.clone(), hurt: /^wounded/.test(p.model) }; this.groups.set(p.id, G);
     who.forEach(([npcId, model], i) => {
       const n = g.npcs.get(g.spawnNpc({ npcId, model, localId: `${p.localId || p.id}_folk${i + 1}`, entityId: `${p.id}_folk${i + 1}` })); if (!n) return;
       n.folk = { G, i }; n.task = null; if (!npcId) n.retired = true;          // (nobody of the story: no name over him, no talk)
@@ -42,10 +43,11 @@ export class Folk {
   carried(boat) { for (const G of this.groups.values()) if (G.boat === boat) for (const n of G.who) if (!n.gone) this.seat(n); }          // (tow.js: it has just been pulled a step on)
   task(n, hero, dt) {
     const { G, i } = n.folk, g = this.sys.g, p = G.p, was = n.pos; n.speed = 0;
-    if (n.freed) { n.freed += dt; if (n.freed > 1.5) this.sys.step(n, n.freedTo, dt, 2.4, 0.5); return true; }
+    if (n.freed) { n.freed += dt; if (n.freed > 1.5) this.sys.step(n, n.freedTo, dt, G.hurt ? 1.1 : 2.4, 0.5); return true; }          // (a wounded man limps)
     if (G.boat) { this.seat(n); return true; }
     if (G.ring) { if (far(was, G.ring[i]) > 0.5) this.sys.moveThing(n, G.ring[i].clone()); n.yaw = Math.atan2(p.pos.x - n.pos.x, p.pos.z - n.pos.z); n.obj.rotation.y = n.yaw; return true; }
     const mark = G.marks && G.marks[i], to = mark ? mark.pos.clone().add(V(Math.cos(i * 2.1) * 0.7, 0, Math.sin(i * 2.1) * 0.7)) : p.pos.clone().add(slot(i, G.yaw)), d = far(was, to);
+    if (G.hurt) { if (d > 0.6) this.sys.moveThing(n, g.onGround(to)); return true; }          // (they lie and sit where they fell)
     if (d > (n.speed0 ? 0.35 : 0.9)) { this.sys.step(n, to, dt, Math.min(6.2, Math.max(1.5, d * 1.4)), 0.3); n.speed0 = true; } else n.speed0 = false;
     if (d > 45) this.sys.moveThing(n, g.onGround(g.free(to, 3, 0.5)));          // (a cut road)
     return true;
@@ -58,7 +60,7 @@ export class Folk {
       const dx = G.p.pos.x - G.at.x, dz = G.p.pos.z - G.at.z; if (dx * dx + dz * dz > 0.25) { G.yaw = Math.atan2(dx, dz); G.at.copy(G.p.pos); }          // (the way it goes)
       if ((G.t = (G.t || 0) + 1) % 20 === 1) G.boat = G.p.escort ? null : G.boat && g.props.get(G.boat.id) === G.boat ? G.boat : this.boat(G);          // (once in it they stay in it: it is pulled away)
       const marks = this.sys.pickups.filter((k) => k.entityId === id); if (marks.length) G.marks = marks; else if (G.p.escort) G.marks = null;
-      if (G.marks && /bound/.test(G.p.model)) G.who.forEach((n, i) => { const k = G.marks[i]; if (k && k.taken && !n.freed && !n.gone) { n.freed = 0.01; n.model = 'townsman'; n.role = null; const a = i * 2.1 + 0.6; n.freedTo = g.onGround(n.pos.clone().add(V(Math.sin(a) * 9, 0, Math.cos(a) * 9))); } });
+      if (G.marks && (G.hurt || /bound/.test(G.p.model))) G.who.forEach((n, i) => { const k = G.marks[i]; if (k && k.taken && !n.freed && !n.gone) { n.freed = 0.01; n.model = G.hurt ? 'soldier' : 'townsman'; n.role = null; const a = G.hurt ? Math.atan2(n.pos.x - G.at.x, n.pos.z - G.at.z) : i * 2.1 + 0.6; n.freedTo = g.onGround(n.pos.clone().add(V(Math.sin(a) * 9, 0, Math.cos(a) * 9))); } });
     }
   }
 }
