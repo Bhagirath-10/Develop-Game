@@ -1,0 +1,1589 @@
+{
+ "started": "2026-12-24T06:09:50.866Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch11_the_armour_and_the_earrings is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_news",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch11_the_armou_00_the_dream_play.jpg",
+   "note": "the_dream, game time 4 s",
+   "wall": 25,
+   "screen": {
+    ".g-sub": {
+     "t": "Karna: Sit, Bhanu. I want to tell a dream to someoneTap: next",
+     "pct": 7.2
+    },
+    ".g-card": {
+     "t": "Chapter 11 · The Forest YearsThe Armour and the EarringsNear the end of the twelfth year, Karna dreams of a warning.About 9 min",
+     "pct": 20.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_002_ch11_the_armou_00_the_dream_scene.jpg",
+   "note": "the_dream, game time 5 s",
+   "wall": 33,
+   "screen": {
+    ".g-sub": {
+     "t": "Karna: Sit, Bhanu. I want to tell a dream to someoneTap: next",
+     "pct": 7.2
+    },
+    ".g-card": {
+     "t": "Chapter 11 · The Forest YearsThe Armour and the EarringsNear the end of the twelfth year, Karna dreams of a warning.About 9 min",
+     "pct": 20.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_003_ch11_the_armou_01_to_the_river_play.jpg",
+   "note": "to_the_river, game time 79 s",
+   "wall": 41,
+   "screen": {
+    ".g-objective": {
+     "t": "Drive Karna to the river steps for his worship of the Sun. · 498 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch11_the_armou_02_noon_play.jpg",
+   "note": "noon, game time 184 s",
+   "wall": 48,
+   "screen": {
+    ".g-objective": {
+     "t": "Keep the crowd back from the river (90 s).",
+     "pct": 2.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Drive 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch11_the_armou_03_child_in_river_play.jpg",
+   "note": "child_in_river, game time 274 s",
+   "wall": 53,
+   "screen": {
+    ".g-objective": {
+     "t": "A child slipped into the current! Run! · 88 m",
+     "pct": 3.1
+    },
+    ".g-sub": {
+     "t": "Townswoman: My boy! The current has him!",
+     "pct": 3.7
+    },
+    ".g-timers": {
+     "t": "Time1:09",
+     "pct": 0.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch11_the_armou_04_the_brahmin_play.jpg",
+   "note": "the_brahmin, game time 316 s",
+   "wall": 58,
+   "screen": {
+    ".g-sub": {
+     "t": "Old brahmin: Karna, giver of gifts.Tap: next",
+     "pct": 4.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_007_ch11_the_armou_04_the_brahmin_scene.jpg",
+   "note": "the_brahmin, game time 318 s",
+   "wall": 62,
+   "screen": {
+    ".g-sub": {
+     "t": "Old brahmin: Karna, giver of gifts.Tap: next",
+     "pct": 4.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_008_ch11_the_armou_at_the_brahmin_4.jpg",
+   "note": "the_brahmin, game time 319 s",
+   "wall": 66,
+   "screen": {
+    ".g-sub": {
+     "t": "Old brahmin: I have come a long way to ask you for something.Tap: next",
+     "pct": 8.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_009_ch11_the_armou_at_the_gift_1.jpg",
+   "note": "the_gift, game time 420 s",
+   "wall": 71,
+   "screen": {
+    ".g-sub": {
+     "t": "Karna cuts slowly, from the shoulder down. He does not cry out.Tap: next",
+     "pct": 8.6
+    },
+    ".g-feed": {
+     "t": "+2 Dharma",
+     "pct": 1.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_010_ch11_the_armou_05_the_gift_scene.jpg",
+   "note": "the_gift, game time 420 s",
+   "wall": 75,
+   "screen": {
+    ".g-sub": {
+     "t": "Karna cuts slowly, from the shoulder down. He does not cry out.Tap: next",
+     "pct": 8.6
+    },
+    ".g-feed": {
+     "t": "+2 Dharma",
+     "pct": 1.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_011_ch11_the_armou_at_the_gift_3.jpg",
+   "note": "the_gift, game time 422 s",
+   "wall": 79,
+   "screen": {
+    ".g-sub": {
+     "t": "Karna cuts slowly, from the shoulder down. He does not cry out.Tap: next",
+     "pct": 8.6
+    },
+    ".g-feed": {
+     "t": "+2 Dharma",
+     "pct": 1.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_012_ch11_the_armou_at_the_gift_6.jpg",
+   "note": "the_gift, game time 425 s",
+   "wall": 84,
+   "screen": {
+    ".g-sub": {
+     "t": "Karna: Here. Still warm. And the earrings.Tap: next",
+     "pct": 5.8
+    },
+    ".g-feed": {
+     "t": "+2 Dharma",
+     "pct": 1.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_013_ch11_the_armou_at_the_gift_10.jpg",
+   "note": "the_gift, game time 429 s",
+   "wall": 88,
+   "screen": {
+    ".g-sub": {
+     "t": "Old brahmin: No mark will be left on your body.Tap: next",
+     "pct": 6.6
+    },
+    ".g-feed": {
+     "t": "+2 Dharma",
+     "pct": 1.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_014_ch11_the_armou_06_home_play.jpg",
+   "note": "home, game time 458 s",
+   "wall": 92,
+   "screen": {
+    ".g-objective": {
+     "t": "Drive Karna home, gently. · 514 m",
+     "pct": 2.5
+    },
+    ".g-sub": {
+     "t": "Karna: Slower. I am not wounded, Bhanu. I am only lighter.",
+     "pct": 5.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_015_ch11_the_armou_at_home_3.jpg",
+   "note": "home, game time 459 s",
+   "wall": 97,
+   "screen": {
+    ".g-objective": {
+     "t": "Drive Karna home, gently. · 508 m",
+     "pct": 2.5
+    },
+    ".g-sub": {
+     "t": "Karna: Slower. I am not wounded, Bhanu. I am only lighter.",
+     "pct": 5.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_016_ch11_the_armou_07_evening_play.jpg",
+   "note": "evening, game time 582 s",
+   "wall": 106,
+   "screen": {
+    ".g-sub": {
+     "t": "Radha: What did you give away today, my son?Tap: next",
+     "pct": 6.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_017_ch11_the_armou_07_evening_scene.jpg",
+   "note": "evening, game time 584 s",
+   "wall": 112,
+   "screen": {
+    ".g-sub": {
+     "t": "Radha: What did you give away today, my son?Tap: next",
+     "pct": 6.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": []
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch11_the_armour_and_the_earrings",
+   "status": "passed",
+   "why": "watching c_news",
+   "wall_s": 100,
+   "game_s": 662,
+   "from_last_end_m": null,
+   "total": {
+    "still": 138,
+    "cutscene": 258,
+    "still+talk": 4,
+    "move+talk": 34,
+    "move": 228,
+    "answer": 0
+   },
+   "metres": 923,
+   "skippedKm": 0,
+   "spans": {
+    "the_dream": {
+     "metres": 0,
+     "by": {
+      "still": 1.3,
+      "cutscene": 74
+     }
+    },
+    "to_the_river": {
+     "metres": 391,
+     "by": {
+      "still+talk": 1.4,
+      "move+talk": 17.2,
+      "move": 62.1,
+      "still": 24.5
+     }
+    },
+    "noon": {
+     "metres": 4,
+     "by": {
+      "still": 89,
+      "move": 1.1
+     }
+    },
+    "child_in_river": {
+     "metres": 85,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 7.7,
+      "move": 34.5
+     }
+    },
+    "the_brahmin": {
+     "metres": 60,
+     "by": {
+      "move": 34.8,
+      "still": 1.3,
+      "cutscene": 64.4,
+      "still+talk": 3.2,
+      "move+talk": 0.1,
+      "answer": 0.1
+     }
+    },
+    "the_gift": {
+     "metres": 0,
+     "by": {
+      "cutscene": 37.2
+     }
+    },
+    "home": {
+     "metres": 381,
+     "by": {
+      "still+talk": 0.2,
+      "move+talk": 8.8,
+      "move": 95.1,
+      "still": 20.6
+     }
+    },
+    "evening": {
+     "metres": 2,
+     "by": {
+      "move": 0.1,
+      "still": 1.2,
+      "cutscene": 82.7
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 98,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "secs": 175,
+     "metres": 313,
+     "pic": true
+    },
+    {
+     "t": 281,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "secs": 36,
+     "metres": 59,
+     "pic": true
+    },
+    {
+     "t": 381,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "secs": 35,
+     "metres": 59,
+     "pic": true
+    },
+    {
+     "t": 465,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "secs": 117,
+     "metres": 347,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 603
+    },
+    {
+     "t": 98,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "metres": 311
+    },
+    {
+     "t": 466,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "metres": 306
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_knife: turn_crowd"
+   ],
+   "log": [
+    {
+     "t": 3.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Sit, Bhanu. I want to tell a dream to someone",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "who will not make it a song.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 11.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "I make everything a song, master.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 14.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "But I will wait until you are dead.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 18.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Good. A shining brahmin stood by my bed.",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 22.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "He said: tomorrow at noon a man will come to the river",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 27.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "and ask for the armour and the earrings you were born with.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 32.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "It is the king of the gods, for his son Arjuna. Do not give.",
+     "who": "npc_karna",
+     "secs": 5.7,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 38.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Then do not go to the river today.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 42.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Every day of my life, at noon,",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 46.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "in the water, I have given whatever was asked.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 50.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "A suta's son has only his name.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 53.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "If I refuse once, I have nothing.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 57.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "The shining one said one more thing.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 61.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "If I must give, I should ask for something in return. A weapon.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 66.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "He said it like a father.",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 69.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Harness the white pair?",
+     "who": "p_bhanu",
+     "secs": 2.7,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 72.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "The white pair. It is a fine day for giving things away.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 77.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 77.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "line",
+     "text": "Did you know that Duryodhana sent me round the world last year,",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 77.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "objective",
+     "text": "Drive Karna to the river steps for his worship of the Sun."
+    },
+    {
+     "t": 84.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "line",
+     "text": "and I came back with tribute from every king?",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 88.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "line",
+     "text": "I drove you, master. I remember every pothole of it.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 93,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "line",
+     "text": "And today I give it all back. Remember that pothole too.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 98.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Near: River steps on the Ganga"
+    },
+    {
+     "t": 149,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "objective",
+     "text": "Line up the askers by the wall (5)."
+    },
+    {
+     "t": 178.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 179.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 180.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 181.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 182.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 182.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "noon",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 182.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "noon",
+     "kind": "hint",
+     "text": "Stand in their way. Do not shove: someone may fall in."
+    },
+    {
+     "t": 182.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "noon",
+     "kind": "objective",
+     "text": "Keep the crowd back from the river (90 s)."
+    },
+    {
+     "t": 272.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 272.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "line",
+     "text": "My boy! The current has him!",
+     "who": "npc_a_townswoman",
+     "secs": 3.3,
+     "conv": "c_child",
+     "k": "scripted"
+    },
+    {
+     "t": 272.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "objective",
+     "text": "A child slipped into the current! Run!"
+    },
+    {
+     "t": 272.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "timer",
+     "text": "child 70 s"
+    },
+    {
+     "t": 276.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "line",
+     "text": "Bhanu, go! I may not leave the water till noon.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_child",
+     "k": "scripted"
+    },
+    {
+     "t": 315.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 315.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "objective",
+     "text": "A tall brahmin comes down the steps."
+    },
+    {
+     "t": 316.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Karna, giver of gifts.",
+     "who": "npc_indra_brahmin",
+     "secs": 2.7,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 319.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I have come a long way to ask you for something.",
+     "who": "npc_indra_brahmin",
+     "secs": 4.8,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 323.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Ask, brahmin. Land, cows, gold, a village with its women and its fields.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 329.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "It is noon and I am in the water.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 333.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I do not want land or cows.",
+     "who": "npc_indra_brahmin",
+     "secs": 3.6,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 337.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I want the armour that was born on your body,",
+     "who": "npc_indra_brahmin",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 341.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "and the earrings that were born in your ears.",
+     "who": "npc_indra_brahmin",
+     "secs": 4.199999999999999,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 345.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I know who you are. You know that I know.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 350.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Ask for something else,",
+     "who": "npc_karna",
+     "secs": 2.7,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 353,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "and I will give you the whole kingdom of Anga.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 357.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I asked for the armour.",
+     "who": "npc_indra_brahmin",
+     "secs": 3,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 360.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Then give me one thing in return,",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 364.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "so that it is a gift and not a theft.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 368.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "The spear that never misses.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 371.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "It is yours. It will kill one enemy, whoever he is,",
+     "who": "npc_indra_brahmin",
+     "secs": 4.8,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 376.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "and then it will come back to me. Only one.",
+     "who": "npc_indra_brahmin",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 380.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Bhanu. The people on the steps.",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_knife",
+     "k": "choice"
+    },
+    {
+     "t": 380.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "objective",
+     "text": "Karna draws his knife."
+    },
+    {
+     "t": 419,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "choice",
+     "text": "Turn the crowd's eyes away: start the old song of the river, loudly, facing them. || Wade in and hold up your upper cloth between him and the crowd. || Shout: \"Master, no!\" and run down the steps."
+    },
+    {
+     "t": 419.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "feed",
+     "text": "+2 Dharma"
+    },
+    {
+     "t": 419.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 419.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Karna cuts slowly, from the shoulder down. He does not cry out.",
+     "who": "narrator",
+     "secs": 5.1,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 419.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "objective",
+     "text": "Look at his face. Only his face."
+    },
+    {
+     "t": 424.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Here. Still warm. And the earrings.",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 427.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "No mark will be left on your body.",
+     "who": "npc_indra_brahmin",
+     "secs": 3.9,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 431.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "You will not be ugly for this.",
+     "who": "npc_indra_brahmin",
+     "secs": 3.6,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 435,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Men will call you Vaikartana, the one who cut,",
+     "who": "npc_indra_brahmin",
+     "secs": 4.199999999999999,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 439.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "and they will mean it as praise.",
+     "who": "npc_indra_brahmin",
+     "secs": 3.6,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 442.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "The brahmin is gone. Karna stands alone in the river, his skin whole.",
+     "who": "narrator",
+     "secs": 5.4,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 448.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Well, Bhanu. Now you can make it a song.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 452.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Not yet, master. I said I would wait.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 456.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 456.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "line",
+     "text": "Slower. I am not wounded, Bhanu. I am only lighter.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_home",
+     "k": "scripted"
+    },
+    {
+     "t": 456.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "objective",
+     "text": "Drive Karna home, gently."
+    },
+    {
+     "t": 460.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "line",
+     "text": "With respect, master, you are as white as the horses.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_home",
+     "k": "scripted"
+    },
+    {
+     "t": 465.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "toast",
+     "text": "Near: Karna's house"
+    },
+    {
+     "t": 483.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 513.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 579.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "objective",
+     "text": "Run to the physician in the potters' lane and bring his salve."
+    },
+    {
+     "t": 581,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 581,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "objective",
+     "text": "Radha has lit the lamps."
+    },
+    {
+     "t": 582.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "What did you give away today, my son?",
+     "who": "npc_radha",
+     "secs": 3.9,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 586.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "You have the face of a boy who gave away his toy.",
+     "who": "npc_radha",
+     "secs": 5.1,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 591.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "Only what I was born with, mother. Everything after that, I still have. You.",
+     "who": "npc_karna",
+     "secs": 5.7,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 597,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "My sons. My friend.",
+     "who": "npc_karna",
+     "secs": 2.7,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 599.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "And a spear that the king of the gods himself carried.",
+     "who": "npc_vrishasena",
+     "secs": 4.8,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 604.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "For one man. I know which one.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 608,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "Karna says it to the lamp, not to any of you.",
+     "who": "narrator",
+     "secs": 4.8,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 612.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "News for the lord of Anga from the prince!",
+     "who": "npc_s_courier",
+     "secs": 4.199999999999999,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 612.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "objective",
+     "text": "A runner at the gate, out of breath."
+    },
+    {
+     "t": 617,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "The twelve years in the forest are over!",
+     "who": "npc_s_courier",
+     "secs": 3.9,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 620.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "The sons of Pandu have left Dvaita. Their huts are empty.",
+     "who": "npc_s_courier",
+     "secs": 4.8,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 625.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "Their chariots were seen going toward Dwaraka with no one in them.",
+     "who": "npc_s_courier",
+     "secs": 5.1,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 630.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "No one knows where they are.",
+     "who": "npc_s_courier",
+     "secs": 3.3,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 634.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "A bard on the road says the four younger brothers fell dead",
+     "who": "npc_s_courier",
+     "secs": 5.1,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 639.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "by a lake and rose again when the eldest answered a voice.",
+     "who": "npc_s_courier",
+     "secs": 5.1,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 644.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "The prince does not care for bards.",
+     "who": "npc_s_courier",
+     "secs": 3.6,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 647.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "The thirteenth year. If they are found before it ends,",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 652.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "they go back to the forest for twelve more.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 656.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "Tell the prince I said: send men everywhere.",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 660.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "And Bhanu. Grease the wheels. You will be driving spies.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 665,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch11_the_armour_and_the_earrings passed"
+    },
+    {
+     "t": 665,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+2 Dharma"
+    },
+    {
+     "t": 665,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 665,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: The city"
+    },
+    {
+     "t": 665.1,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The New Sairandhri"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 113
+}
