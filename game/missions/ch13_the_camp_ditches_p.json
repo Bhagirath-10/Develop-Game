@@ -69,7 +69,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "arrival",
   "stages": [
     {
@@ -202,6 +204,11 @@
           "model": "thorn_bush_group_4",
           "location": "loc_pandava_camp_ditch"
         },
+        { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
+        { "do": "set_npc_task", "id": "patti_archers", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
+        { "do": "set_npc_task", "id": "patti_horse", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
         {
           "do": "play_dialogue",
           "conversation": "c_dig"
@@ -234,13 +241,16 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.earth",
-            "en": "Carry earth from the ditch up to the bank yourself (10 baskets). Men dig harder when the leader carries.",
-            "hi": "खाई से किनारे तक स्वयं मिट्टी ढोओ (10 टोकरियाँ)। जब नेता ढोता है तो लोग अधिक मन से खोदते हैं।"
+            "en": "Men dig harder when the leader carries. Carry earth from the ditch up to the bank yourself (10 baskets).",
+            "hi": "जब नेता ढोता है तो लोग अधिक मन से खोदते हैं। खाई से किनारे तक स्वयं मिट्टी ढोओ (10 टोकरियाँ)।"
           },
           "target": "obj_earth_baskets",
           "count": 10,
           "location": "loc_pandava_camp_ditch",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "stakes",
@@ -255,6 +265,90 @@
           "location": "loc_pandava_camp_ditch",
           "radius_m": 20,
           "optional": true
+        }
+      ],
+      "next": "bank_slip"
+    },
+    {
+      "id": "bank_slip",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_mudslide_diggers",
+          "npc": "npc_x_panicked_digger",
+          "model": "soldier",
+          "location": "loc_pandava_camp_ditch"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_mudslide_diggers",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_bank_slip",
+          "seconds": 85
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_bank_slip"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bank_slip_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.bank_slip_hold",
+            "en": "The bank slips. Hold the diggers together.",
+            "hi": "किनारा धँस रहा है। खुदाई वालों को साथ रखो।"
+          },
+          "location": "loc_pandava_camp_ditch",
+          "radius_m": 30,
+          "params": {
+            "seconds": 40
+          }
+        },
+        {
+          "id": "bank_slip_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.bank_slip_foes",
+            "en": "Calm the panicking men (3).",
+            "hi": "घबराए आदमियों को शांत करो (3)।"
+          },
+          "target": "obj_mudslide_diggers",
+          "count": 3,
+          "params": {
+            "nonlethal": true,
+            "use_calm": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bank_slip_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_bank_slip"
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_p.f.bank_slip_broke",
+            "en": "The bank fell in on the diggers.",
+            "hi": "किनारा खुदाई वालों पर गिर पड़ा।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_bank_slip"
         }
       ],
       "next": "water"
@@ -282,6 +376,16 @@
           "location": "loc_hiranvati"
         },
         {
+          "do": "set_npc_task",
+          "id": "matsya_men",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala_men",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_water"
         }
@@ -296,7 +400,10 @@
             "hi": "हिरण्वती तक जाओ: दो पत्तियाँ जल-स्थान को लेकर झगड़ रही हैं।"
           },
           "location": "loc_hiranvati",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "settle",
@@ -394,7 +501,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_uluka"
+            "conversation": "c_uluka",
+            "during": true
           }
         },
         {
@@ -409,7 +517,8 @@
           "location": "loc_pandava_camp_ditch",
           "radius_m": 10,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -518,7 +627,11 @@
             "en": "He got away with his count.",
             "hi": "वह अपनी गिनती लेकर भाग गया।"
           },
-          "warn_first": { "key": "m.ch13_the_camp_ditches_p.w.boy_escaped", "en": "You are falling behind. Get closer.", "hi": "तुम पीछे छूट रहे हो। पास आओ।" },
+          "warn_first": {
+            "key": "m.ch13_the_camp_ditches_p.w.boy_escaped",
+            "en": "You are falling behind. Get closer.",
+            "hi": "तुम पीछे छूट रहे हो। पास आओ।"
+          },
           "warn_seconds": 10
         }
       ],
@@ -563,7 +676,12 @@
           "npc": "npc_shikhandi",
           "model": "warrior",
           "location": "loc_pandava_camp"
-        }
+        },
+        { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti_archers", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti_horse", "task": "walk_to", "location": "loc_pandava_camp" }
       ],
       "objectives": [
         {
@@ -577,7 +695,8 @@
           "location": "loc_pandava_camp",
           "radius_m": 25,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         },
         {
@@ -1143,6 +1262,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_bank_slip",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "text": {
+            "en": "The bank is going! Keep them from running into it!",
+            "hi": "किनारा गिर रहा है! उन्हें उसमें भागने से रोको!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -1178,6 +1312,40 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_pandava_camp",
+      "ahead_m": 0,
+      "formation": "camp",
+      "size": 1530900,
+      "morale": 70,
+      "chariots": 16,
+      "horse": 20,
+      "elephants": 6,
+      "banners": 14
+    },
+    "foe": {
+      "side": "kuru",
+      "at": "loc_kaurava_camp",
+      "formation": "camp",
+      "size": 2405700,
+      "morale": 70,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 12,
+      "banners": 20
+    },
+    "gap_m": 1200,
+    "stages": {
+      "arrival": "camp",
+      "dig": "camp",
+      "water": "camp",
+      "uluka": "camp",
+      "night_ditch": "camp",
+      "dawn": "form"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 500,
@@ -1280,5 +1448,20 @@
       "kind": "design",
       "note": "Places: loc_pandava_camp = settlement pandava_camp (region kurukshetra); loc_pandava_camp_ditch = the ditch on the east side of the camp facing the field; loc_pandava_council_tent = Yudhishthira's council tent in the middle of the camp; loc_hiranvati = poi hiranvati."
     }
-  ]
+  ],
+  "fail_tips": {
+    "bank_slip_broke": {
+      "en": "Stay at the ditch and calm them.",
+      "hi": "खाई पर रहो, उन्हें शांत करो।"
+    },
+    "boy_killed": {
+      "en": "Catch him. Do not kill.",
+      "hi": "पकड़ो। मारो मत।"
+    },
+    "boy_escaped": {
+      "en": "Cut him off at the bank.",
+      "hi": "किनारे पर उसका रास्ता काटो।"
+    }
+  },
+  "est_minutes": 12
 }
