@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch16_shalya_takes_the_rein",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:0:dharma.side=kaurava/ch15_karna_takes_the_field:0:dharma.side=kaurava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "900"
+   }
+  }
+ ]
+}
