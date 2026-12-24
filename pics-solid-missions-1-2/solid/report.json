@@ -1,0 +1,554 @@
+{
+ "started": "2026-12-24T13:02:04.927Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch01_school_of_arms": {
+    "status": "passed",
+    "stage": "the_shove",
+    "sim_s": 29,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 266,
+     "hidden": 1
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch02_crowd_guard": {
+    "status": "passed",
+    "stage": "the_stranger",
+    "sim_s": 256,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 2562,
+     "dark": 4
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch04_escort_to_varanavata": {
+    "status": "passed",
+    "stage": "contact",
+    "sim_s": 114,
+    "total": 2,
+    "bodies": 0,
+    "measured": 0,
+    "by": {
+     "feet over ground": {
+      "count": 2,
+      "seconds": 15.6,
+      "worstCm": 12.5,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc2",
+       "b": "ground",
+       "cm": 12.5,
+       "s": 0.1,
+       "from": 16.6,
+       "mission": "ch04_escort_to_varanavata",
+       "stage": "vidura_man",
+       "cine": true,
+       "where": {
+        "x_km": 8.9088,
+        "y_km": 9.5556,
+        "y": 5
+       },
+       "names": [
+        "npc_o_kshema",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1131,
+     "hidden": 30,
+     "dark": 10
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch06_picket_at_the_fire": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 189,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1789,
+     "dark": 88,
+     "hidden": 4
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch08_the_tribute_column": {
+    "status": "passed",
+    "stage": "night_raid",
+    "sim_s": 150,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1464,
+     "dark": 78
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch10_the_doorkeeper": {
+    "status": "passed",
+    "stage": "courier_chase",
+    "sim_s": 216,
+    "total": 12,
+    "bodies": 0,
+    "measured": 0,
+    "by": {
+     "feet over ground": {
+      "count": 12,
+      "seconds": 1390.57,
+      "worstCm": 179.9,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc21",
+       "b": "ground",
+       "cm": 179.9,
+       "s": 3.9,
+       "from": 165.9,
+       "mission": "ch10_the_doorkeeper",
+       "stage": "the_push",
+       "cine": false,
+       "where": {
+        "x_km": 9,
+        "y_km": 9.4702,
+        "y": 6.21
+       },
+       "names": [
+        "npc_x_hall_retainer_young",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2164,
+     "hidden": 79
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch12_the_cattle_raid": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 102,
+    "total": 1,
+    "bodies": 0,
+    "measured": 1,
+    "by": {
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 8.5,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc8",
+       "b": "chariot",
+       "cm": 8.5,
+       "s": 0.1,
+       "from": 65.7,
+       "mission": "ch12_the_cattle_raid",
+       "stage": "the_slingers",
+       "cine": false,
+       "where": {
+        "x_km": 2.1761,
+        "y_km": 2.9931,
+        "y": 7.82
+       },
+       "names": [
+        "npc_x_matsya_slinger_young",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 226,
+     "riding": 764,
+     "hidden": 103,
+     "passenger": 777,
+     "robots mount": 3,
+     "dark": 3
+    },
+    "events": [
+     {
+      "type": "person/mount",
+      "a": "mission:npc8",
+      "b": "chariot",
+      "cm": 8.5,
+      "s": 0.1,
+      "from": 65.7,
+      "mission": "ch12_the_cattle_raid",
+      "stage": "the_slingers",
+      "cine": false,
+      "where": {
+       "x_km": 2.1761,
+       "y_km": 2.9931,
+       "y": 7.82
+      },
+      "names": [
+       "npc_x_matsya_slinger_young",
+       "the hero's chariot"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch14_linen_for_the_field": {
+    "status": "passed",
+    "stage": "tear",
+    "sim_s": 82,
+    "total": 4,
+    "bodies": 0,
+    "measured": 0,
+    "by": {
+     "feet over ground": {
+      "count": 4,
+      "seconds": 86,
+      "worstCm": 40.7,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc2",
+       "b": "ground",
+       "cm": 40.7,
+       "s": 10.4,
+       "from": 14.6,
+       "mission": "ch14_linen_for_the_field",
+       "stage": "caught",
+       "cine": false,
+       "where": {
+        "x_km": 9.0814,
+        "y_km": 9.2683,
+        "y": 5.03
+       },
+       "names": [
+        "npc_x_weaver_woman",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 799
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch16_kripas_counsel": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 44,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 463,
+     "dark": 2
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch18_a_month_by_the_ganga": {
+    "status": "passed",
+    "stage": "gandhari",
+    "sim_s": 37,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 382
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_act_chariot_race": {
+    "status": "passed",
+    "stage": "results",
+    "sim_s": 395,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 103,
+     "hidden": 285,
+     "riding": 3829,
+     "passenger": 679
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_re_deserter": {
+    "status": "passed",
+    "stage": "river_path",
+    "sim_s": 58,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 508,
+     "dark": 78
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_tale_banyan_vow": {
+    "status": "passed",
+    "stage": "dawn",
+    "sim_s": 234,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 2339
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch03_the_second_assault": {
+    "status": "passed",
+    "stage": "stop_looters",
+    "sim_s": 195,
+    "total": 1,
+    "bodies": 0,
+    "measured": 0,
+    "by": {
+     "fallen/under ground": {
+      "count": 1,
+      "seconds": 0.4,
+      "worstCm": 20,
+      "worst": {
+       "type": "fallen/under ground",
+       "a": "mission:npc8",
+       "b": "ground",
+       "cm": 20,
+       "s": 0.4,
+       "from": 188.7,
+       "mission": "ch03_the_second_assault",
+       "stage": "stop_looters",
+       "cine": false,
+       "where": {
+        "x_km": 13.0006,
+        "y_km": 3.4699,
+        "y": 3.11
+       },
+       "names": [
+        "npc_s_padati",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1921,
+     "dark": 2
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 0
+ },
+ "checks": [
+  {
+   "name": "m_ch01_school_of_arms: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch02_crowd_guard: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch04_escort_to_varanavata: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch06_picket_at_the_fire: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch08_the_tribute_column: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch10_the_doorkeeper: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch12_the_cattle_raid: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch14_linen_for_the_field: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch16_kripas_counsel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_a_month_by_the_ganga: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_act_chariot_race: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_re_deserter: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_tale_banyan_vow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_the_second_assault: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 14 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 588,
+ "passes": 17,
+ "failed": false
+}
