@@ -193,10 +193,6 @@
           "hour": 8
         },
         {
-          "do": "play_cutscene",
-          "conversation": "c_counsel"
-        },
-        {
           "do": "spawn_npc",
           "id": "krishna",
           "npc": "npc_krishna",
@@ -243,6 +239,10 @@
           "do": "set_npc_task",
           "id": "obj_malava_mahout",
           "task": "fight_player"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_counsel"
         }
       ],
       "objectives": [

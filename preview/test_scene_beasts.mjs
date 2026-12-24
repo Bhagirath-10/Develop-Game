@@ -39,6 +39,19 @@ const pair = { mountObj: {}, role: { mount: 'chariot' }, pos: V(across[0] - 1.55
 for (const [name, n] of [['one horse of a team of four', four], ['the horses before a chariot', pair], ['an elephant', { animalObj: {}, animalId: 'elephant' }]]) {
   const was = world([]); at(was); was.g.npcs.set('beast', inMission(n).g.npcs.get('beast')); const m = inMission(n), p = at(m);
   check(`${name} of the mission before the face: seen, another side is taken`, /beast of/.test(shotFault(was.g, shotCamera(was.g), was.who, 'hero') || '') && m.w.fault === null && !same(p, p0), [shotFault(was.g, shotCamera(was.g), was.who, 'hero'), m.w.fault]); }
+// a line that shows a beast (its "view": the white horse, of which Vyasa speaks): not from behind the men and the riders who
+// stand between, nor past a head that fills the picture; a wall is looked up where the scene is, not where the land's zero is
+{ const { build } = await import('esbuild'), fs = await import('node:fs'), out = new URL('./zz_big.mjs', import.meta.url).pathname; await build({ entryPoints: [new URL('./src/game/big_scenes.js', import.meta.url).pathname], outfile: out, bundle: true, format: 'esm', platform: 'node', external: ['three'], loader: { '.json': 'json' }, logLevel: 'error' });
+  const { viewShot } = await import(out); fs.rmSync(out); const { viewFault } = await import('./src/game/scene_shot.js');
+  const man = (id, x, z) => ({ npcId: id, loaded: true, pos: V(x, 0, z), yaw: Math.PI, obj: new THREE.Object3D() }), off = V(1000, 0, -500);
+  const make = (people, wall) => { const white = { npcId: 'npc_horse_ashvamedha', localId: 'horse', loaded: true, animalObj: {}, animalId: 'horse', pos: V(0, 0, 0), yaw: 0, obj: new THREE.Object3D() }; const m = world([]), g = m.g; g.npcs = new Map([['w', white], ...people.map((n, i) => ['p' + i, n])]);
+    Object.assign(g, { sceneOf: (v) => v.clone().add(off), heroF0: () => V(0, 0, 7), npcByMission: (id) => (id === 'horse' ? white : null), ground: () => 0, def: { dialogue: [{ id: 'c', lines: [{ speaker: 'npc_vyasa', view: 'horse' }] }] }, face: (x) => (x === 'hero' ? V(0, 1.6, 7) : x.pos.clone().add(V(0, x.mountObj ? 2.4 : 1.6, 0))).add(off), lineOfSight: (a, b) => a.x > 500 && b.x > 500 && !(wall && a.z - off.z > 1) });
+    const w = { e: { conversation: 'c', index: 0 } }, s = viewShot(g, w); return { g, white, p: s.pos, fault: viewFault(g, s.pos, white, true) }; };
+  const free = make([]); check('the white horse alone: from the player\'s side', !free.fault && free.p.z - off.z > 3, free.p.clone().sub(off).toArray().map((v) => +v.toFixed(2)));
+  const rider = { ...man('npc_s_cavalry', 1.4, 3.4), mountObj: {}, role: { mount: 'horse' } }, men = [man('npc_arjuna', 0.1, 1.6), rider, { ...rider, pos: V(-1.5, 0, 3.4) }, man('npc_vyasa', 0.9, 1.2)];
+  const was = make([]).p, m = make(men); check('men and riders before it: that picture would be covered, another side is free', !!viewFault(m.g, was, m.white) && !m.fault, [viewFault(m.g, was, m.white), m.fault, m.p.clone().sub(off).toArray().map((v) => +v.toFixed(2))]);
+  const h = make([], true); check('a wall on the player\'s side: from another', h.p.z - off.z <= 1.01, h.p.clone().sub(off).toArray().map((v) => +v.toFixed(2)));
+  const all = make(Array.from({ length: 40 }, (_, i) => man('npc_x' + i, Math.sin(i * Math.PI / 20) * 2, Math.cos(i * Math.PI / 20) * 2))); check('people all round it: from higher up, or as before; never none', all.p && Number.isFinite(all.p.x), all.p.clone().sub(off).toArray().map((v) => +v.toFixed(2))); }
 { const m = world([[...across, 'goat']]); check('a goat hides nobody', same(at(m), p0)); }
 // the street's beasts round a person of the story who stands at (0, 0), the player `away` metres from him
 const street = (away, cine) => { const hero = V(0, 0, away), live = new Map([[2, 0], [2.9, 0], [5, 0]].map(([x, z], i) => { const o = new THREE.Object3D(); o.position.set(x + 100, 0, z); return ['c' + i, { id: 'cow', o }]; }));

@@ -47,7 +47,7 @@ import { clueHidesMarker } from '../ui/guidance.js';
 import { ScenePlaces } from './scene_places.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock, onlyOnce, standTwice } from './comings.js';
-import { standAt, besideCars } from './set_down.js';
+import { standAt, besideCars, noteCar, whereNow } from './set_down.js';
 import { Settled } from './settled.js'; import { CampTurn } from './story_chapter.js';
 import { WalledIn } from './walled_in.js';
 import { BowLesson } from './bow_lesson.js';
@@ -488,7 +488,7 @@ export class Game {
       if (this.places) this.places.ensure(this.f0ToKm(p.pos), 90);          // (the stables and yards round it first: it was stood on open ground, and their posts and troughs came up round it)
       // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
       if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.spot(p.pos, 8, 1.6)); p.car = true;
-      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } }       // a chariot or a cart (prop_looks.js)
+      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } } noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
       p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
@@ -498,6 +498,7 @@ export class Game {
     this.root.add(p.obj); this.props.set(id, p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
+  whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)
   clearDropped() { for (const p of [...this.props.values()]) if (p.item) this.despawnProp(p.id); }
   despawnProp(id) { const p = this.props.get(id); if (!p) return false; this.root.remove(p.obj); this.props.delete(id); if (this.spent === p) this.spent = null; if (this.bird === p) this.bird = null; return true; }
 

@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { inPicture } from './comings.js';
 import { darken } from './dark.js';
-import { roomFor, lane, standAt, turnAt, dry } from './set_down.js';
+import { roomFor, lane, standAt, turnAt, dry, noteCar } from './set_down.js';
 
 export const LOOK_S = 8, DARK_S = 0.45;          // (so long he waits for the player to look away; the short dark)
 const PICK_M = 0.6, OUT_M = 7, CELL = 0.5, ASIDE_M = 6.5;          // (a piece is taken from 1.3 m, he shall come close to it from any side he likes; so far out the ground is open; the step of the look)
@@ -67,7 +67,7 @@ export class Settled {
     const busy = !!(g.cine || g.choice || g.failInfo || (g.runner.dialogue && g.runner.dialogue.current));
     for (const [x, L] of this.list) {
       if (this.gone(x, L)) { this.list.delete(x); continue; } if (g.beingCleared(x.pos) || (x.car && this.away(x.pos))) continue; if (x.car && g.places) g.places.ensure(g.f0ToKm(x.pos), 90);
-      if (!L.asked) { L.asked = true; if (this.fits(x, L)) { this.counts.fitted++; this.list.delete(x); continue; } }
+      if (!L.asked) { L.asked = true; if (x.car) noteCar(g, 'looked at', x.pos, x.look.rotation.y); if (this.fits(x, L)) { this.counts.fitted++; this.list.delete(x); continue; } }
       if (this.seen(x)) { L.t += dt; if (L.t > LOOK_S && !busy && !sys.dark && !sys.cutsNow.length) { sys.dark = { t: 0, km: null, snap: false, least: DARK_S }; darken(g, 'road', true); this.counts.dark++; } continue; }
       this.list.delete(x); this.counts.moved++; this.move(x, L);
     }
@@ -76,6 +76,7 @@ export class Settled {
     const g = this.g, car = x.car && g.solid && g.solid.on && standAt(g, x.pos, x.look.rotation.y), to = (car && car.at) || (g.solid && g.solid.on && this.near(x.pos, L.kind === 'piece' ? PICK_M : L.room + 1.2, L.room, x)) || g.onGround(g.free(x.pos, 8, L.room)), by = to.clone().sub(x.pos);
     g.hub.log(`${x.localId || x.tag || x.id}: a house stood there when it was put down; now ${flatD(to, x.pos).toFixed(1)} m on, clear of what stands there`);
     if (L.kind === 'pickup' || L.kind === 'piece') { x.pos.copy(to); x.mesh.position.add(by); return; }
+    if (x.car) noteCar(g, car ? 'moved to' : 'moved, no place found', to, car ? car.yaw : x.look.rotation.y);
     if (car) x.look.rotation.y = car.yaw; g.sys.moveThing(x, to); if (x.home && flatD(x.home, L.was) < 1) x.home.copy(to);
     for (const p of g.sys.pickups || []) if ((p.on ? p.on === x.id : p.entityId === x.id) && !p.taken) { p.pos.add(by); g.onGround(p.pos); p.mesh.position.add(by); const M = this.list.get(p); if (M) M.was.copy(p.pos); }          // (what lies by it goes along)
   }
