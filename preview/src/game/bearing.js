@@ -13,12 +13,12 @@ import { applyPose, skipped } from './player/body.js';
 export const REACH = 1.7, LIFT_S = 0.9;          // m: so near he takes him up; s: from the ground to the shoulder
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const _a = V(), _b = V(), _c = V();
-// over the shoulder: folded at the hips, the arms hang down behind the hero's back, the legs before him
-export const LIMP = { spine: [0, 1.75, 0], armR: [0.16, -1, 0.05, 0.05, -1, 0.1, 1], armL: [-0.16, -1, 0.05, -0.05, -1, 0.1, 1], legs: [0.05, -0.93, 0.36, 0.02, -1, -0.1, 1] };
+// over the shoulder: he faces the hero's back, folded at the hips; the arms hang down behind, the legs before him
+export const LIMP = { spine: [0, 1.75, 0], armR: [0.16, -1, 0.05, 0.05, -1, 0.1, 1], armL: [-0.16, -1, 0.05, -0.05, -1, 0.1, 1], legs: [0.03, -0.45, -0.9, 0.02, -1, -0.12, 1] };
 // the hero: both arms before him; the right arm round the legs, his back a little to the other side; a pole in the right hand
 export const ARMS = { armR: [0.22, -0.72, 0.62, -0.2, 0.05, 0.98, 1], armL: [-0.22, -0.72, 0.62, 0.2, 0.05, 0.98, 1], spine: [0, -0.06, 0] };
 const POLE = /standard|banner|flag|dhvaja|pennant/i;
-export const HOLDS = { armR: [0.32, -0.42, 0.85, -0.55, 0.1, 0.83, 1], spine: [0, 0.1, -0.1] };
+export const HOLDS = { armR: [0.25, -0.72, 0.65, -0.35, 0.12, 0.93, 1], spine: [0, 0.1, -0.1] };
 const MOVE_POLE = { armR: [0.35, -0.75, 0.5, 0.1, 0.35, 0.9, 1] };
 const smooth = (k) => k * k * (3 - 2 * k);
 
@@ -50,7 +50,7 @@ export class Bearing {
     b.t += dt; this.gear(false); const hero = g.heroF0(); if (b.thing) { this.before(b, hero); return; } n.pos.copy(hero); n.yaw = h.state.yaw + Math.PI; n.speed = 0; n.obj.visible = true;
     const rig = n.rig, B = h.hero.rig.bones, s = B['DEF-upper_arm.R'], neck = B['DEF-spine.004'] || B['DEF-spine.003']; if (!rig || !s) { n.obj.position.copy(hero); return; }
     const k = smooth(Math.max(0, (this.k - 0.35) / 0.65)); if (k <= 0) return;          // (he bends down to him first)
-    h.hero.obj.updateMatrixWorld(true); s.getWorldPosition(_a); if (neck) _a.lerp(neck.getWorldPosition(_b), 0.3); const tall = (n.height || 1.75) / 1.75; _a.y += 0.05 + 0.13 * tall;
+    h.hero.obj.updateMatrixWorld(true); s.getWorldPosition(_a); if (neck) _a.lerp(neck.getWorldPosition(_b), 0.18); const tall = (n.height || 1.75) / 1.75; _a.y += 0.05 + 0.13 * tall; _a.x += Math.sin(h.state.yaw) * 0.06; _a.z += Math.cos(h.state.yaw) * 0.06;          // (his hips on top of the shoulder, not behind it)
     n.obj.rotation.y = n.yaw; rig.root.rotation.x = Math.PI / 2; if (!skipped(rig)) applyPose(rig, n.obj, LIMP);
     n.obj.updateMatrixWorld(true); const hip = rig.bones['DEF-spine'] || rig.root; hip.getWorldPosition(_b); g.root.getWorldPosition(_c);
     const to = n.obj.position.clone().add(_a).sub(_b); n.obj.position.lerpVectors(b.from, to, k); if (k >= 1) b.from.copy(to); n.obj.updateMatrixWorld(true);

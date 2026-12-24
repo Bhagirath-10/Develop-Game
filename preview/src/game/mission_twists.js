@@ -71,7 +71,7 @@ export class Twists {
   body(target) { return this.g.sys.entities(target).find((x) => !x.gone) || null; }
   layDown() { const B = this.bear; if (B && B.on) B.lay(); }
   // the goal of a carry: has he him on his shoulder?  null: nobody and nothing is there to be carried
-  bears(id) { const c = this.carry.get(id), x = c && (c.body || this.body(c.target)); return x ? { on: !!c.on, who: x.id } : null; }
+  bears(id) { const c = this.carry.get(id), x = c && (c.body || this.body(c.target)); return x ? { on: !!c.on && this.bear.k >= 1, who: x.id } : null; }
   tick(dt) {
     const g = this.g, sys = g.sys; if (!sys || !g.runner || g.runner.state !== 'stage') return;
     const hero = g.heroF0();

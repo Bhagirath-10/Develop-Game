@@ -484,6 +484,6 @@ export const NAMES_PLAIN = {
   npc_x_mahout_boy: { en: "Mahout's boy", hi: 'महावत का लड़का' },
   npc_x_nakula_driver: { en: "Nakula's driver", hi: 'नकुल का सारथी' },
   npc_x_fainted_widow: { en: 'Widow', hi: 'विधवा' },
-  npc_x_river_child: { en: 'Little girl', hi: 'छोटी बच्ची' },
+  npc_x_torch_bearer: { en: 'Torch-bearer', hi: 'मशालची' },
   npc_x_still_soldier: { en: 'Wounded soldier', hi: 'घायल सैनिक' },
 };
