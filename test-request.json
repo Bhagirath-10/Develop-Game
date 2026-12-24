@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-kaurava-16-the_search_",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_SIDE": "kaurava",
+    "REVIEW_CH": "16",
+    "REVIEW_ONLY": "the_search_at_the_lake_k",
+    "REVIEW_SHOTS": "shalya:2,shalya:8,shalya:20"
+   }
+  }
+ ]
+}
