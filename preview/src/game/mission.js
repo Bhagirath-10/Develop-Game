@@ -742,6 +742,7 @@ export function routeEnd(def, ctx) {
   for (const e of ctx.entitiesFor(def.target)) { const t = e.lastTaskAction; if (t && t.task === 'walk_to' && t.location) return t.location; }
   return null;
 }
+const CUT_WAIT_S = 20;
 class TargetReachesPlace extends Objective {
   onStart() {
     const d = this.def; const c = this.ctx;
@@ -780,7 +781,9 @@ class TargetReachesPlace extends Objective {
     }
     if (limit <= 0 || this.lost) return;
     // (his road is still to be cut, a talk holds it back: he cannot be near yet.  "Walk in behind Shona" was lost in ten seconds, she stood 2 km off)
-    if (c.hub.world.roadToCut && c.hub.world.roadToCut(d.id)) { this.farFor = 0; this.farNote(null); return; }
+    // It waits while people speak and CUT_WAIT_S besides, no longer: a cut that never comes does not switch the rule off
+    const say = c.runner && c.runner.dialogue, heard = !!(say && !say.paused && (say.current || say.queue.length)) || !!(c.runner && c.runner.inScene);
+    if ((this.cutFor || 0) < CUT_WAIT_S && c.hub.world.roadToCut && c.hub.world.roadToCut(d.id)) { if (!heard) this.cutFor = (this.cutFor || 0) + dt; this.farFor = 0; this.farNote(null); return; }
     if (dist !== null && dist > limit) { if (!(c.runner && c.runner.inScene)) this.farFor += dt; } else this.farFor = 0;          // (not while he watches the scene before it)
     // told while there is still time to close up: the mission failed after ten quiet seconds
     const left = PNum(d, 'lost_after_s', 10) - this.farFor;

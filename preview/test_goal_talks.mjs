@@ -148,15 +148,16 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   seek(made({ on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: G }], objectives: [talk] })); say('and such goals are found', one === 2 && two === 3 && fails.length + lost.length - had === 4, [one, two, fails.length + lost.length - had]);
   }
 }
-// one to follow who stands at the far end of a road that is still to be cut (a talk holds that back): he is not lost meanwhile,
-// and ten seconds after the cut he is, if he is let go
+// one to follow who stands at the far end of a road that is still to be cut (a talk holds that back): he is not lost while
+// people speak and 20 s besides; ten seconds after the cut he is, if he is let go; and a cut that never comes saves nobody
 {
-  const at = 'loc_hastinapura_west_gate', far = 'loc_kshetra_grama', run = (rule, spans) => {
-    const W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [], stages: [{ id: 'a', on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: far }], objectives: [{ id: 'g', type: 'follow', target: 'npc_o_kshema', location: 'loc_hastinapura_palace_gate', hud: 'x', params: { max_distance_m: 10, cut_to_m: 150 } }], next: 'pass' }] });
+  const at = 'loc_hastinapura_west_gate', far = 'loc_kshetra_grama', L = { speaker: 'hero', text: { en: 'One two three four five six seven eight nine ten.', hi: 'एक दो तीन चार पाँच छह सात आठ नौ दस।' } }, run = (rule, spans, lines = 0) => {
+    const W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [{ id: 'c', kind: 'scripted', lines: Array(lines).fill(L) }], stages: [{ id: 'a', on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: far }, ...(lines ? [{ do: 'play_dialogue', conversation: 'c' }] : [])], objectives: [{ id: 'g', type: 'follow', target: 'npc_o_kshema', location: 'loc_hastinapura_palace_gate', hud: 'x', params: { max_distance_m: 10, cut_to_m: 150 } }], next: 'pass' }] });
     let cut = true, lost = 0; if (rule) W.runner.hub.world.roadToCut = (id) => cut && id === 'g'; W.runner.failMission = () => { lost++; }; W.hero = { ...place(at) }; W.runner.start('made');
     return spans.map(([c, secs]) => { cut = c; lost = 0; for (let t = 0; t < secs; t += DT) W.runner.tick(DT); return !!lost; }).join();
   };
-  const is = { waits: run(true, [[true, 40], [false, 9], [false, 3]]), old: run(false, [[true, 12]]) }; say('whoever he follows is not lost while the road to him is still to be cut', is.waits === 'false,false,true' && is.old === 'true', is);
+  const is = { waits: run(true, [[true, 18], [false, 9], [false, 3]]), never: run(true, [[true, 28], [true, 4]]), talk: run(true, [[true, 40], [false, 9]], 10), old: run(false, [[true, 12]]) };
+  say('whoever he follows is not lost while the road to him is still to be cut, but a cut that never comes saves nobody', is.waits === 'false,false,true' && is.never === 'false,true' && is.talk === 'false,false' && is.old === 'true', is);
 }
 // one whom he walks away from in the middle of a talk: the marker of the goal is at him until he is heard again
 {
