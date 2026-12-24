@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2 } from './noise.js';
+import { seenOnly, unseen } from '../render/in_view.js';
 import { photoTexture, staticMaterial } from '../materials.js';
 import { WATER_Y } from './spec.js';
 
@@ -193,6 +194,8 @@ function townMaterial() {
 
 let GEO = null;
 // what the camera looks through (open stalls and awnings, tents' open fronts, thin posts and poles)
+// the small things of a camp: farther off than 230 times their height (a fire 230 m, a cart 370 m) they are two points high on a phone and not drawn there
+const SMALL = new Set(['fire', 'rack', 'cart', 'stakes']);
 const SEE_THROUGH = new Set(['stall', 'post', 'banner', 'stand', 'well', 'logs', 'fire', 'rope', 'rack', 'stakes', 'canopy', 'horse', 'guard']);
 // (the cloth or thatch over the open ones, as a part of their height: a scene's camera does not look through that)
 const ROOF_AT = { stall: 0.85, canopy: 0.9, guard: 1 };
@@ -525,13 +528,15 @@ export class LandTowns {
       list.forEach((it, i) => m.setMatrixAt(i, at(it)));
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;
       m.computeBoundingSphere(); g.add(m);
+      // (a war camp's 4,000 tents, stakes and fires were 124,000 triangles in every picture, wherever the camera looked)
+      if (this.phone) { const G = m.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); const b = G.boundingSphere, big = list.reduce((a, it) => Math.max(a, it.w, it.h, it.d), 1); seenOnly(m, big * (b.radius + b.center.length()), { step: 6, far: SMALL.has(k) ? 230 * Math.max(...list.map((it) => it.h)) : 0 }); }
     }
     if (few.length) { const fg = mergeGeometries(few); for (const q of few) q.dispose(); const m = new THREE.Mesh(fg, this.mat); m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_few'; g.add(m); }
     const p = { s, group: g, lay: L, time: this.time(s), at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
     this.place(p); this.group.add(g); this.places.set(s.id, p);
   }
   place(p) { const O = this.world.origin; p.group.position.set((p.s.x - O.x) * 1000, 0, -(p.s.y - O.y) * 1000); }
-  remove(p) { this.group.remove(p.group); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); }
+  remove(p) { this.group.remove(p.group); const all = []; p.group.traverse((o) => all.push(o)); for (const o of all) unseen(o); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); }
   // the things by the roads near him (spec.roadside): one instanced mesh a kind, made again after 150 m
   updateRoadside(km) {
     if (this.rsAt && Math.hypot(this.rsAt.x - km.x, this.rsAt.y - km.y) < 0.15 && this.rsO === this.O) return;
@@ -662,6 +667,13 @@ export class LandTowns {
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
         const rx = (lx - b.x) * c + (ly - b.y) * s, ry = -(lx - b.x) * s + (ly - b.y) * c;
         const ux = dx * c + dy * s, uy = -dx * s + dy * c;
+        // he stands nearer than his own width already, or in it (a push of the crowd, a cut road, a house that came in round him): out he
+        // may, by the nearest side, and along it; only further in he may not.  (Every way was shut, also the one straight off the wall)
+        const ox = b.hw + 0.3 - Math.abs(rx), oy = b.hd + 0.3 - Math.abs(ry);
+        if (ox > 0 && oy > 0) {
+          const nxL = ox < oy ? Math.sign(rx) || 1 : 0, nyL = nxL ? 0 : Math.sign(ry) || 1; if (ux * nxL + uy * nyL >= -1e-4) continue;
+          bt = 0; best = new THREE.Vector3(nxL * c - nyL * s, 0, -(nxL * s + nyL * c)); continue;
+        }
         const t = slab(rx, ry, ux, uy, b.hw + 0.3, b.hd + 0.3);
         if (t !== null && t < bt) {
           bt = t;
@@ -703,7 +715,7 @@ export class LandTowns {
     return best;
   }
   // the places made now (the test)
-  testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { inst += o.count; draws++; } else if (o.isMesh) { inst += o.geometry.attributes.position.count / 36 | 0; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
+  testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { if (!o.name.endsWith('_seen')) { inst += o.count; draws++; } } else if (o.isMesh) { inst += o.geometry.attributes.position.count / 36 | 0; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
 }
 // a ray from (x, y) along (u, v) against the box |x| < hw, |y| < hd: the distance to its face, or null (0 when inside)
 function slab(x, y, u, v, hw, hd) {

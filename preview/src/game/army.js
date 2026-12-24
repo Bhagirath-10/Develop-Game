@@ -18,6 +18,7 @@
 // army (it is the look of the field, not a rule of the mission: no objective depends on it).
 import * as THREE from 'three';
 import { RQ } from '../render/quality.js';
+import { seenOnly } from '../render/in_view.js';
 import { audio } from '../audio/audio.js';
 import { armyUniforms, armyMaterial, eyeStep, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
 import { AW } from './army_words.js';
@@ -148,7 +149,7 @@ export class Army {
       m.geometry.setAttribute('aA', new THREE.InstancedBufferAttribute(new Float32Array(total * 4), 4));
       m.geometry.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array(total * 4), 4));
       m.setColorAt(0, new THREE.Color());
-      this.g.root.add(m);
+      this.g.root.add(m); if (RQ.phone) this.onlySeen(m, { banner: 6, chariot: 5, elephant: 6 }[kind] || 3.5, far);
       return m;
     };
     this.meshes = { foot: mk('foot', () => soldierGeometry(!!RQ.phone), 0.8, 0, 1), chariot: mk('chariot', chariotGeometry, 0.95, 0, 0, 1), horse: mk('horse', horsemanGeometry, 0.95, 0, 0, 1), elephant: mk('elephant', elephantGeometry, 1.4, 30, 0, 0.3), banner: mk('banner', bannerGeometry, 0) };
@@ -357,8 +358,12 @@ export class Army {
     const heroR = this.heroR = FIGHTING.has(st) || st === 'rout' ? 12 : 6;
     B[k++].set(hero.x, hero.y, hero.z, heroR);
     const near = [];
-    for (const n of this.g.npcs.values()) { if (n.gone) continue; const d = flat(n.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, n]); }
+    for (const n of this.g.npcs.values()) { if (n.gone) continue; const d = flat(n.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, n, (n.tac && n.tac.mounted) || n.mountObj ? 2.2 : 0]); }
     for (const p of this.g.props.values()) { if (p.gone || !p.pos) continue; const d = flat(p.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, p, 3.2]); }
+    // (horses without a rider are nobody of the mission: one stood in a man of the ranks, whose shield came out of its flank.  A fallen foe's, and his own that waits)
+    const him = this.g.c && this.g.c.heroControls, M = him && him.mount, free = him && him.tactics ? him.tactics.horses.filter((r) => r.loose && r.H.o.parent).map((r) => r.H.o.position) : [];
+    if (M && M.horse && !M.riding) free.push(M.horse.pos.clone().sub(this.g.root.position));
+    for (const pos of free) { const d = flat(pos).distanceTo(flat(hero)); if (d < 90) near.push([d, { pos }, 2]); }
     near.sort((a, b) => a[0] - b[0]);
     for (const q of this.eleph.tick(dt)) if (k < BUBBLES) B[k++].set(q.x, q.y, q.z, 2.6);        // the near elephant is the full model
     for (const [, n, r] of near) { if (k >= BUBBLES) break; B[k++].set(n.pos.x, n.pos.y, n.pos.z, r || 1.5); }
@@ -382,6 +387,16 @@ export class Army {
     this.sound(FIGHTING.has(st) || st === 'rout');
     this.drawBar();
   }
+  // on a phone the figures behind the camera are not given to the graphics card (render/in_view.js), nor those that the shader would hide anyway
+  onlySeen(m, r, far) {
+    const S = this.sides, U = this.U;
+    seenOnly(m, r, { key: () => `${S.map((s) => s.off.x.toFixed(0) + ' ' + s.off.y.toFixed(0) + ' ' + s.off.z.toFixed(0)).join(' ')} ${U.uHideAlive.value > 0.5}`,
+      shift: (i, out) => {
+        const A = m.geometry.attributes.aA.array, B = m.geometry.attributes.aB.array, alive = B[i * 4] < 0.5;
+        if (far && B[i * 4 + 1] > 0.5 || alive && (B[i * 4 + 2] > 0.5 || U.uHideAlive.value > 0.5)) return null;
+        if (alive) { const o = S[A[i * 4 + 1] > 0.5 ? 1 : 0].off; out.x = o.x; out.y = o.y; out.z = o.z; } return out;
+      } });
+  }
   // ------------------------------------------------------------ the near men (army_men.js): the real body within ~30 m
   wantMen() {
     const B = nearBudget(); if (!B.n || !this.meshes.foot) return;
@@ -395,7 +410,7 @@ export class Army {
       const m = new THREE.InstancedMesh(geo, armyMaterial(this.U, men.hip, 0, 0), n);
       m.name = 'army_near_men'; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.count = 0;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color()); m.visible = this.meshes.foot.visible;
-      this.g.root.add(m); this.meshes.near = m; this.nearR = B.r; this.nearSet = new Set(); this.pickT = 0;
+      this.g.root.add(m); if (RQ.phone) this.onlySeen(m, 3.5, 0); this.meshes.near = m; this.nearR = B.r; this.nearSet = new Set(); this.pickT = 0;
     }).catch(() => {});
   }
   // the men of the ranks within nearR of the hero (standing or fallen; not in his clearing), nearest first: the near mesh
