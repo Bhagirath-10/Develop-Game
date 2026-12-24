@@ -26,7 +26,7 @@ let squares = new Map();
 const drawn = (x, y, segs = 32) => { const i = Math.floor(x), j = Math.floor(y), k = `${i},${j},${segs}`; let c = squares.get(k); if (!c) { if (squares.size > 80) squares = new Map(); squares.set(k, (c = buildChunk(land, i, j, 1, segs))); } return gridHeight(c, x, y); };
 let failed = 0; const check = (what, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d) : ''}`); };
 
-const flat = (v) => v.setY(0), shore = { men: 0, gone: 0, come: 0, jump: 0, wet: 0, halted: 0, set_down: 0 }, KINDS = ['foot', 'near', 'chariot', 'horse', 'elephant', 'banner'], sum = { missions: 0, looks: 0, figures: 0, wet: 0, moving: 0, movingWet: 0, fallenWet: 0, near: 0, flips: 0, big: 0, inRing: 0, onWay: 0, atHero: 0 }, ringBy = {}, wetBy = {}, thin = [], lost = [];
+const flat = (v) => v.setY(0), shore = { men: 0, gone: 0, come: 0, jump: 0, wet: 0, halted: 0, set_down: 0 }, KINDS = ['foot', 'near', 'chariot', 'horse', 'elephant', 'banner'], sum = { missions: 0, looks: 0, figures: 0, wet: 0, moving: 0, movingWet: 0, fallenWet: 0, near: 0, flips: 0, big: 0, inRing: 0, onWay: 0, atHero: 0 }, riders = { looks: 0, near: 0, most: 0, twice: 0, moved: 0, wrong: 0 }, ringBy = {}, wetBy = {}, thin = [], lost = [];
 for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) => /^ch1[3-8]_.*\.json$/.test(x)).sort()) {
   const def = json('missions/' + f); if (!def.army || !def.army.own || !def.army.foe || (process.env.ARMY_ONLY && !f.includes(process.env.ARMY_ONLY))) continue;
   const O = spots.get(def.army.own.at); if (!O) { lost.push(def.id); continue; }
@@ -40,12 +40,17 @@ for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) =
   { // the near men (army_men.js), with a plain body: the same men, drawn by the other mesh
     const n = 28, geo = new THREE.BoxGeometry(); geo.setAttribute('aA', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); geo.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4));
     const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), n); m.count = 0; m.setColorAt(0, new THREE.Color()); g.root.add(m); a.meshes.near = m; a.men = { hand: { x: 0, y: 1, z: 0 } }; a.nearR = 28; a.nearSet = new Set(); a.pickT = 0; }
+  { // the near horsemen and chariots (army_riders.js), with plain boxes for their bodies
+    const box = () => { const q = new THREE.BoxGeometry().toNonIndexed(); for (const k of ['aPart', 'aCloth']) q.setAttribute(k, new THREE.BufferAttribute(new Float32Array(q.attributes.position.count), 1)); return q; }; a.riders.put({ horse: box(), chariot: box() }); }
+  const once = () => { for (const k of ['horse', 'chariot']) { const m = a.riders.m[k], fm = a.meshes[k]; if (!m || !fm || !fm.visible) continue; const B = fm.geometry.attributes.aB.array, set = m.userData.set; let hid = 0; for (let i = 0; i < fm.count; i++) if (B[i * 4 + 1] > 0.5) hid++;
+      riders.looks++; riders.near += m.count; riders.most = Math.max(riders.most, m.count); if (hid !== m.count || m.count > m.instanceMatrix.count) riders.twice++;
+      set.forEach((i, n) => { for (let j = 0; j < 16; j++) if (m.instanceMatrix.array[n * 16 + j] !== fm.instanceMatrix.array[i * 16 + j]) { riders.moved++; break; } if (m.geometry.attributes.aB.array[n * 4 + 1] || m.geometry.attributes.aB.array[n * 4 + 2] !== B[i * 4 + 2]) riders.wrong++; }); } };
   // elephants, war carts and horsemen: none in the ring of a goal of the stage, on the way there or at the hero himself
   const free = (figs) => { const st = g.runner.ctx.stage, O2 = ((st && st.objectives) || []).filter((o) => o.location && spots.has(o.location)).map((o) => ({ at: F0(spots.get(o.location)), r: Math.min(40, o.radius_m || 8), opt: o.optional })), way = O2.find((q) => !q.opt), u = way && flat(way.at.clone().sub(hero)), L = u ? u.length() : 0; if (L > 1) u.normalize();
     for (const q of figs) { if (!['elephant', 'chariot', 'horse'].includes(q.k)) continue; sum.big++; const d = flat(q.p.clone().sub(hero)); let bad = 0;
       if (O2.some((o) => flat(q.p.clone().sub(o.at)).length() < o.r)) { sum.inRing++; bad = 1; } if (L > 1) { const t = d.dot(u); if (t > 0 && t < L && Math.sqrt(Math.max(0, d.lengthSq() - t * t)) < 4) { sum.onWay++; bad = 1; } } if (d.length() < 5) { sum.atHero++; bad = 1; }
       if (bad) ringBy[`${def.id}/${st.id}`] = (ringBy[`${def.id}/${st.id}`] || 0) + 1; } };
-  const look = (still) => { let wet = 0; const figs = a.figures(KINDS); for (const q of figs) { if (q.k === 'near') sum.near++; if (g.ground(q.p) < LINE) wet++; } if (still) { free(figs); sum.looks++; sum.figures += figs.length; sum.wet += wet; if (wet) wetBy[def.id] = Math.max(wetBy[def.id] || 0, wet); } else { sum.moving += figs.length; sum.movingWet += wet; } return figs.length; };
+  const look = (still) => { once(); let wet = 0; const figs = a.figures(KINDS); for (const q of figs) { if (q.k === 'near') sum.near++; if (g.ground(q.p) < LINE) wet++; } if (still) { free(figs); sum.looks++; sum.figures += figs.length; sum.wet += wet; if (wet) wetBy[def.id] = Math.max(wetBy[def.id] || 0, wet); } else { sum.moving += figs.length; sum.movingWet += wet; } return figs.length; };
   let at = F0(O); hero.copy(g.onGround(at.clone()));
   for (const st of def.stages || []) {
     g.runner.ctx.stageId = st.id; g.runner.ctx.stage = st; on.StageStarted({ stageId: st.id });
@@ -80,6 +85,7 @@ for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) =
 }
 const worst = Object.entries(wetBy).sort((p, q) => q[1] - p[1]);
 console.log('INFO', JSON.stringify(sum)); console.log('INFO fewer than half of the men drawn:', thin.length, thin.slice(0, process.env.ARMY_THIN ? 99 : 6).join('; '));
+check('a horseman or a chariot near the hero is drawn once, by the near mesh, where the far one has him', riders.near > 0 && !riders.twice && !riders.moved && !riders.wrong, riders);
 check('the armies of chapters 13 to 18 are looked at, near men among them', sum.missions >= (process.env.ARMY_ONLY ? 1 : 25) && sum.near > 0 && !lost.length, { place_not_known: lost, missions: sum.missions, looks: sum.looks });
 check('nobody of an army, no standard, no war cart stands in water', sum.wet === 0, { figures: sum.figures, wet: sum.wet, missions: worst.length, most_at_once: worst.slice(0, 6) });
 check('no elephant, war cart or horseman of the ranks in the ring of a goal, on the way there or at the hero', sum.inRing + sum.onWay + sum.atHero === 0 && sum.big > 1000, { seen: sum.big, in_a_ring: sum.inRing, on_the_way: sum.onWay, at_the_hero: sum.atHero, most: Object.entries(ringBy).sort((p, q) => q[1] - p[1]).slice(0, 6) });
