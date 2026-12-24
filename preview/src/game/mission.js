@@ -516,8 +516,10 @@ class Deliver extends Objective {
   // what he is to bring is still to be gathered (a collect goal before this one in the stage): standing at the place does
   // not count yet.  The fuel for the pyres was "brought" as the stage began, he stood at the pyres; then a widow fainted
   // there while he was at the carts, 1 km off (ch17_fuel_for_the_pyres/smoke, lost three times)
-  unfetched() { const t = this.ctx.runner && this.ctx.runner.tracker; for (const o of (t && t.active) || []) { if (o === this) return false; if (o.def.type === 'collect' && !o.def.optional && (o.state === 'active' || o.state === 'waiting')) return true; } return false; }
-  whom() { const d = this.def; return !this.placeId && P(d, 'deliver_to') == null && String(d.target).startsWith('npc_') ? this.nextOf(d.target) : null; }
+  unfetched() { const b = this.body(); if (b && !b.on) return true; const t = this.ctx.runner && this.ctx.runner.tracker; for (const o of (t && t.active) || []) { if (o === this) return false; if (o.def.type === 'collect' && !o.def.optional && (o.state === 'active' || o.state === 'waiting')) return true; } return false; }
+  // who is carried there over the shoulder (bearing.js): until he has him the mark is at him, and nothing counts
+  body() { const w = this.ctx.hub.world; return P(this.def, 'carry') && w.bears ? w.bears(this.def.id) : null; }
+  whom() { const d = this.def, b = this.body(); if (b) return b.on ? null : b.who; return !this.placeId && P(d, 'deliver_to') == null && String(d.target).startsWith('npc_') ? this.nextOf(d.target) : null; }
   onTick() {
     const d = this.def; const isItem = (id) => id && id.startsWith('item_');
     let place = this.placeId ?? P(d, 'deliver_to');

@@ -629,6 +629,8 @@ export class Controls {
       // swimming: no weapons (the stick swims; at its edge he swims harder)
     } else if (arch) {
       // the mission's archery round has its own AIM and DRAW buttons
+    } else if (c === 'bear') {
+      delete L.weapon; delete L.quick; delete L.satchel; delete L.whistle; L.second = ['drop', 'down', this.t('put_down')];          // somebody on his shoulder (bearing.js)
     } else if (c === 'carry') {
       Object.assign(L, { attack: ['attack', 'throw', this.t('throw')], second: ['drop', 'down', this.t('drop')], third: ['jump', 'jump', ob ? this.t(ob.kind) : this.t('jump')] });
     } else if (c === 'bow') {
@@ -651,7 +653,7 @@ export class Controls {
     const small = !!(g && g.sys && g.sys.mg && !g.sys.mgHidden);           // a small game ("Say it back" too) has its own buttons: nothing else but Pause
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
-    if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
+    if (qid && c !== 'bear') L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
     else delete L.quick;
     if (h.acts) h.acts.layout(L, ctxAct, this);          // the view button, the gesture wheel, the silent kill (acts.js)
     if (h.wheelOpen) { for (const k of Object.keys(L)) if (k !== 'weapon') delete L[k]; }

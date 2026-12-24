@@ -314,9 +314,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_naga_rider_down",
-          "model": "suta_wounded",
+          "npc": "npc_x_naga_rider",
+          "model": "naga_warrior_lying",
           "location": "loc_field_arrow_carts_k"
         },
         {

@@ -26,6 +26,7 @@ import { wearRiding, swayRiding, astride } from './riding.js';
 import { Rides } from './rides.js';
 import { attachElephants } from './elephant.js';
 import { Satchel, Carry } from './satchel.js';
+import { Bearing } from '../bearing.js';
 import { Social } from './social.js';
 import { Acts } from './acts.js';
 import { View } from './view.js';
@@ -57,7 +58,7 @@ export class HeroControl {
     this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
     this.input = new Input();
     this.moves = new Moves(this); this.melee = new Melee(this); this.tactics = new Tactics(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
-    this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.social = new Social(this);
+    this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.bear = new Bearing(this); this.social = new Social(this);
     this.rides = new Rides(this);        // other people's horses and carts (rides.js)
     this.acts = new Acts(this); this.view = new View(this);      // sit, pray, drink, gestures, shove, takedown; first person
     this.counts = { jump: 0, vault: 0, climb: 0, dodge: 0, strike: 0, shot: 0 };      // done since the start (the test reads them)
@@ -206,6 +207,7 @@ export class HeroControl {
     if (this.mount.riding) return 'horse';
     if (this.mount.driving) return 'chariot';
     if (this.moves.swim) return 'water';
+    if (this.bear.on) return 'bear';          // somebody on his shoulder (bearing.js)
     if (this.carry.held) return 'carry';
     if (this.weapons.bowReady || this.bow.aiming || (this.game && this.game.arch)) return 'bow';
     if (this.weapons.melee && this.weapons.drawn) return 'melee';
@@ -218,7 +220,7 @@ export class HeroControl {
   // (otherAt: when the button last did something else than a journey or a gesture; game.js travelNow)
   contextAction() { const a = this.contextNow(); if (a && a !== 'gesture' && a !== 'mission') this.otherAt = performance.now(); return a; }
   contextNow() {
-    const m = this.mount, g = this.game;
+    const m = this.mount, g = this.game; if (this.bear.on) return null;          // (both hands are at him)
     if (m.riding) return 'dismount';
     if (m.driving) return 'leave_chariot';
     const first = this.acts.contextFirst(); if (first) return first;       // stand up, close the gestures, a takedown
@@ -382,7 +384,7 @@ export class HeroControl {
       let cap = g && !s.fast ? g.speedCap(S) : Infinity;
       if (this.melee.attack || this.melee.blocking) cap = Math.min(cap, 1.0);
       if (this.weapons.shieldOn && this.melee.blocking) cap = Math.min(cap, S.walk * 0.6);
-      if (this.carry.held && this.carry.held.kind === 'pot') cap = Math.min(cap, S.run);
+      if ((this.carry.held && this.carry.held.kind === 'pot') || this.bear.on) cap = Math.min(cap, this.bear.on && this.bear.k < 1 ? 0.01 : S.run);
       this.moves.update(dt, { f: this.melee.flinch > 0 ? 0 : f, r: this.melee.flinch > 0 ? 0 : r, run: D('k:ShiftLeft') || D('k:ShiftRight') || D('p:0') || (inp.stick.on && Math.hypot(inp.stick.x, inp.stick.y) > 0.92),
         sprintTap: P('k:ShiftLeft') || P('k:ShiftRight') || P('p:0'), sprintHeld: D('k:ShiftLeft') || D('k:ShiftRight') || D('p:0'), sprintEdge: inp.stick.edge, sprintAlways: false,
         jump: this.jumpNow, crouchToggle: this.crouchNow, speedCap: cap, keepYaw: lockYaw || this.bow.aiming || this.view.first });
@@ -424,6 +426,9 @@ export class HeroControl {
   // the buttons by context (doc 11 C12)
   actions(ctx, f, r, P, D, T, Rl) {
     const inp = this.input, g = this.game, mel = this.melee, wpn = this.weapons, bow = this.bow, m = this.mount;
+    if (this.bear.on) {          // nothing else with a body on the shoulder: Strike and Put down lay him down
+      mel.setBlock(false); if (P('t:drop') || P('t:attack') || P('k:KeyG') || P('k:KeyR') || P('p:1') || P('p:5') || (Rl('m:0') && inp.mouse.drag < 8)) this.bear.drop(); return;
+    }
     const arch = !!(g && g.arch);
     // ---- the deeds on foot and the views (acts.js, view.js): a wheel open or a deed under way takes the buttons
     if (this.acts.actions(ctx, f, r, P, D, T, Rl)) return;
@@ -513,6 +518,7 @@ export class HeroControl {
     const at = this.melee.attack; const base = this.weapons.current === 'spear' ? 0.85 : 0.5;
     this.weapons.setTilt(this.debugTilt ?? (at ? Math.max(base, Math.sin(Math.min(1, at.t / at.dur) * Math.PI)) : base));
     const e = this.satchel.pose(); if (e) ps.push(track(MOVES.eat, e.t));
+    const bp = this.bear.pose(); if (bp) ps.push(bp);
     if (this.carry.held && !this.throwAnim) ps.push(MOVES.carryR);
     if (this.throwAnim) { this.throwAnim.t += dt; ps.push(track(MOVES.throwR, Math.min(1, this.throwAnim.t / 0.45))); if (this.throwAnim.t > 0.45) this.throwAnim = null; }
     if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }
@@ -552,7 +558,7 @@ export class HeroControl {
     this.tactics.safe('frame', () => { this.tactics.frame(dt); this.tactics.pose(); });       // the fight's signs, auto-draw, the foes' bodies (tactics.js)
     this.melee.posePeople(); this.social.poseDt = real; this.social.pose(); this.acts.posePeople();
     if (this.fair) this.fair.update(dt);
-    this.beaten(dt);
+    this.beaten(dt); if (this.bear.on && g && g.sys.heroHp <= 0) this.bear.lay(); this.bear.follow(dt);
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
     if (g) for (const w of g.stealthWatchers().keys()) if (w.lookAtNoise && performance.now() > w.lookAtNoise) { w.faceTarget = null; w.lookAtNoise = 0; }

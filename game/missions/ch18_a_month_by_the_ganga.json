@@ -201,9 +201,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_child_in_river",
-          "model": "suta_wounded",
+          "npc": "npc_x_river_child",
+          "model": "girl_child_lying",
           "location": "loc_ganga_eastern_steps"
         },
         {

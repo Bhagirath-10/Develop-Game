@@ -475,4 +475,15 @@ export const NAMES_PLAIN = {
   npc_x_young_elephant: { en: 'Young elephant', hi: 'छोटा हाथी' },
   npc_x_young_suta: { en: 'Young charioteer', hi: 'युवा सारथी' },
   npc_x_young_trader: { en: 'Young trader', hi: 'युवा व्यापारी' },
+  // who are lifted and carried (bearing.js), and who asks the way to the healers
+  npc_x_stranded_driver: { en: 'Kalinga driver', hi: 'कलिंग सारथी' },
+  npc_x_dhruva: { en: 'Dhruva', hi: 'ध्रुव' },
+  npc_x_wounded_kaurava: { en: 'Wounded soldier', hi: 'घायल सैनिक' },
+  npc_x_young_archer: { en: 'Young archer', hi: 'युवा धनुर्धर' },
+  npc_x_pinned_archer: { en: 'Pinned archer', hi: 'घिरा हुआ धनुर्धर' },
+  npc_x_mahout_boy: { en: "Mahout's boy", hi: 'महावत का लड़का' },
+  npc_x_nakula_driver: { en: "Nakula's driver", hi: 'नकुल का सारथी' },
+  npc_x_fainted_widow: { en: 'Widow', hi: 'विधवा' },
+  npc_x_river_child: { en: 'Little girl', hi: 'छोटी बच्ची' },
+  npc_x_still_soldier: { en: 'Wounded soldier', hi: 'घायल सैनिक' },
 };
