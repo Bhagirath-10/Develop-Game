@@ -5,7 +5,7 @@
 //   LOOK_TAG=before LOOK_SITE=<site folder> node test_look.mjs   (that copy's pictures named _before, for a later run to pair with)
 // Env: LOOK_TIERS=high,phone0 (which tiers; phone0 / phone1: the phone tier at that step, phone: the step the GPU gets), LOOK_SHOTS=start,field,huts (which shots), LOOK_TIME=afternoon|morning|noon|evening|night
 // (each shot's time of day is its own unless this is set).  The HUD is hidden in the pictures (only the world counts).
-//      LOOK_AT=name/x/y/deg/time[/scan],...  (spots of your own instead of the shots; scan: turns a full round there and takes the heaviest
+//      LOOK_AT=name/x/y/deg/time[/scan|/air],...  (spots of your own instead of the shots; air: from 120 m up; scan: turns a full round there and takes the heaviest
 //      look; each line also has the textures, geometries, script memory and the seconds until the ground, houses and trees were there)
 // Fails (exit 1) on a page error.
 import fs from 'node:fs';
@@ -27,7 +27,7 @@ const SHOTS = {
   field: { x: 8.66, y: 9.24, deg: 200, time: 'evening' },
   huts: { x: 8.70, y: 9.30, deg: 60, time: 'morning' },
 };
-for (const a of (process.env.LOOK_AT || '').split(',').filter(Boolean)) { const [n, x, y, deg, time, scan] = a.split('/'); SHOTS[n] = { x: +x, y: +y, deg: +deg, time: time || 'afternoon', scan: !!scan, own: true }; }
+for (const a of (process.env.LOOK_AT || '').split(',').filter(Boolean)) { const [n, x, y, deg, time, scan] = a.split('/'); SHOTS[n] = { x: +x, y: +y, deg: +deg, time: time || 'afternoon', scan: scan === 'scan', air: scan === 'air', own: true }; }
 if (process.env.LOOK_AT) for (const n of Object.keys(SHOTS)) if (!SHOTS[n].own) delete SHOTS[n];
 const NAMES = (process.env.LOOK_SHOTS || Object.keys(SHOTS).join(',')).split(',');
 let failed = false;
@@ -66,7 +66,7 @@ for (const [tag, dir] of sites) {
       await page.evaluate(({ s, time }) => {
         const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening', 'night'].indexOf(time);
         if (i >= 0) P.setTime(i);
-        P.placeKm(s.x, s.y, null, s.deg); P.setView('follow');
+        P.placeKm(s.x, s.y, null, s.deg); P.setView(s.air ? 'aerial' : 'follow');
       }, { s, time: process.env.LOOK_TIME || s.time });
       // the tiles and the near trees round the new place, then the camera settled
       const t1 = Date.now(); let load = null;
