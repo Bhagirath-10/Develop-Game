@@ -1,0 +1,2635 @@
+{
+ "started": "2026-12-24T02:09:11.604Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch03_karnas_charge is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "answer: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch09_the_tribute_count is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "how_to_tell: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch11_the_cattle_expedition is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_105",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch03_karnas_charge",
+   "status": "passed",
+   "why": "answer: waiting for the choice",
+   "wall_s": 24,
+   "game_s": 678,
+   "from_last_end_m": null,
+   "total": {
+    "still": 170,
+    "cutscene": 41,
+    "move": 354,
+    "still+talk": 21,
+    "fight": 103,
+    "move+talk": 0,
+    "answer": 0
+   },
+   "metres": 2148,
+   "skippedKm": 0,
+   "spans": {
+    "eager": {
+     "metres": 3,
+     "by": {
+      "still": 100,
+      "cutscene": 41.1
+     }
+    },
+    "drive_in": {
+     "metres": 497,
+     "by": {
+      "still": 1.2,
+      "move": 91.9
+     }
+    },
+    "the_streets": {
+     "metres": 92,
+     "by": {
+      "still+talk": 0.3,
+      "fight": 45.5,
+      "move": 7.1,
+      "still": 47.2
+     }
+    },
+    "the_roofs": {
+     "metres": 152,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 0.1,
+      "fight": 53.4
+     }
+    },
+    "fallen_driver": {
+     "metres": 434,
+     "by": {
+      "fight": 0.1,
+      "move": 111.2,
+      "still": 21.8
+     }
+    },
+    "chase": {
+     "metres": 968,
+     "by": {
+      "fight": 3.5,
+      "move": 143.5
+     }
+    },
+    "blame": {
+     "metres": 2,
+     "by": {
+      "move+talk": 0.2,
+      "still+talk": 20.8,
+      "still": 0.1,
+      "move": 0.3,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 142,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "secs": 93,
+     "metres": 497,
+     "pic": true
+    },
+    {
+     "t": 280,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "secs": 54,
+     "metres": 26,
+     "pic": true
+    },
+    {
+     "t": 388,
+     "m": "ch03_karnas_charge",
+     "s": "fallen_driver",
+     "secs": 133,
+     "metres": 434,
+     "pic": true
+    },
+    {
+     "t": 525,
+     "m": "ch03_karnas_charge",
+     "s": "chase",
+     "secs": 143,
+     "metres": 962,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "metres": 5516
+    },
+    {
+     "t": 142,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "metres": 1357
+    },
+    {
+     "t": 235,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "metres": 353
+    },
+    {
+     "t": 525,
+     "m": "ch03_karnas_charge",
+     "s": "chase",
+     "metres": 895
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_blame: silent"
+   ],
+   "log": [
+    {
+     "t": 100.4,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "Why wait for the teacher's favourite? We are the king's sons.",
+     "who": "npc_duryodhana",
+     "secs": 4.8,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 105.3,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "Drupada is ours to take.",
+     "who": "npc_duryodhana",
+     "secs": 3,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 108.2,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "Then let us take him before the sun is high. Bhanu!",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 113,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "You drive the second car behind mine. Keep my quivers full.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 117.8,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "As long as the horses stand, your quivers will be full.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 122.6,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "Hear your father, son.",
+     "who": "npc_o_dyuman",
+     "secs": 2.7,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 125.3,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "In the lanes of a city a chariot is only a cart.",
+     "who": "npc_o_dyuman",
+     "secs": 5.1,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 130.4,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "Do not race. Come back alive.",
+     "who": "npc_o_dyuman",
+     "secs": 3.3,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 133.7,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "The old man is right. Leave the racing to Gandhara horses.",
+     "who": "npc_o_ashu",
+     "secs": 4.8,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 138.5,
+     "m": "ch03_karnas_charge",
+     "s": "eager",
+     "kind": "line",
+     "text": "Enough talk. Blow the conches!",
+     "who": "npc_duhshasana",
+     "secs": 3,
+     "conv": "c_eager",
+     "k": "cutscene"
+    },
+    {
+     "t": 141.5,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 141.5,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "kind": "hint",
+     "text": "Stay near Karna, but not too close."
+    },
+    {
+     "t": 141.5,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "kind": "toast",
+     "text": "Near: North gate of Kampilya"
+    },
+    {
+     "t": 141.5,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "kind": "objective",
+     "text": "Drive behind Karna to the city gate"
+    },
+    {
+     "t": 141.5,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "kind": "toast",
+     "text": "Go! Follow the marks"
+    },
+    {
+     "t": 144.4,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "kind": "toast",
+     "text": "Found: Kampilya"
+    },
+    {
+     "t": 219.8,
+     "m": "ch03_karnas_charge",
+     "s": "drive_in",
+     "kind": "objective",
+     "text": "Drive up to the city gate"
+    },
+    {
+     "t": 234.6,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 234.6,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "Arrows, Bhanu! Closer!",
+     "who": "npc_karna",
+     "secs": 2.4,
+     "conv": "c_streets",
+     "k": "scripted"
+    },
+    {
+     "t": 234.6,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "objective",
+     "text": "Bring arrows to Karna (3 times)"
+    },
+    {
+     "t": 234.7,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "objective",
+     "text": "Keep the chariot whole in the streets."
+    },
+    {
+     "t": 237,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "They are throwing pots from the roofs! The whole city is fighting!",
+     "who": "npc_o_ashu",
+     "secs": 5.1,
+     "conv": "c_streets",
+     "k": "scripted"
+    },
+    {
+     "t": 242.2,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "Hold! Hold the line, I said!",
+     "who": "npc_duryodhana",
+     "secs": 3.3,
+     "conv": "c_streets",
+     "k": "scripted"
+    },
+    {
+     "t": 245.4,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "There is no line, prince. Turn the cars.",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_streets",
+     "k": "scripted"
+    },
+    {
+     "t": 249.3,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "We go out the way we came.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_streets",
+     "k": "scripted"
+    },
+    {
+     "t": 252.9,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "A driver is down by the well. I can take him.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_streets",
+     "k": "scripted"
+    },
+    {
+     "t": 257.7,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "line",
+     "text": "Then take him. A suta does not leave a suta in the street.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_streets",
+     "k": "scripted"
+    },
+    {
+     "t": 268.4,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 268.6,
+     "m": "ch03_karnas_charge",
+     "s": "the_streets",
+     "kind": "hint",
+     "text": "An archer aims. Keep moving, or raise the shield."
+    },
+    {
+     "t": 334.7,
+     "m": "ch03_karnas_charge",
+     "s": "the_roofs",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 334.7,
+     "m": "ch03_karnas_charge",
+     "s": "the_roofs",
+     "kind": "line",
+     "text": "Archers in the lane to the well! Clear it, Bhanu!",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_roofs",
+     "k": "scripted"
+    },
+    {
+     "t": 334.7,
+     "m": "ch03_karnas_charge",
+     "s": "the_roofs",
+     "kind": "objective",
+     "text": "Archers above! Bring them down (3)"
+    },
+    {
+     "t": 339.2,
+     "m": "ch03_karnas_charge",
+     "s": "the_roofs",
+     "kind": "line",
+     "text": "Then the driver by the well waits a little longer.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_roofs",
+     "k": "scripted"
+    },
+    {
+     "t": 388.3,
+     "m": "ch03_karnas_charge",
+     "s": "fallen_driver",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 388.3,
+     "m": "ch03_karnas_charge",
+     "s": "fallen_driver",
+     "kind": "objective",
+     "text": "Pull up the driver by the well"
+    },
+    {
+     "t": 420.4,
+     "m": "ch03_karnas_charge",
+     "s": "fallen_driver",
+     "kind": "objective",
+     "text": "Get out before the gate shuts"
+    },
+    {
+     "t": 428.1,
+     "m": "ch03_karnas_charge",
+     "s": "fallen_driver",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 521.4,
+     "m": "ch03_karnas_charge",
+     "s": "chase",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 521.4,
+     "m": "ch03_karnas_charge",
+     "s": "chase",
+     "kind": "hint",
+     "text": "Do not stop. Keep to open road."
+    },
+    {
+     "t": 521.4,
+     "m": "ch03_karnas_charge",
+     "s": "chase",
+     "kind": "objective",
+     "text": "Outrun the Panchala chariots to the camp"
+    },
+    {
+     "t": 521.4,
+     "m": "ch03_karnas_charge",
+     "s": "chase",
+     "kind": "timer",
+     "text": "caught_by_cars 200 s"
+    },
+    {
+     "t": 524.6,
+     "m": "ch03_karnas_charge",
+     "s": "chase",
+     "kind": "toast",
+     "text": "Near: Levy camp near Kampilya"
+    },
+    {
+     "t": 668.4,
+     "m": "ch03_karnas_charge",
+     "s": "blame",
+     "kind": "line",
+     "text": "Who turned first?",
+     "who": "npc_duryodhana",
+     "secs": 2.4,
+     "conv": "c_blame",
+     "k": "choice"
+    },
+    {
+     "t": 668.4,
+     "m": "ch03_karnas_charge",
+     "s": "blame",
+     "kind": "objective",
+     "text": "Duryodhana wants to know who turned first."
+    },
+    {
+     "t": 670.8,
+     "m": "ch03_karnas_charge",
+     "s": "blame",
+     "kind": "line",
+     "text": "Someone turned first, and the rest ran after him like goats.",
+     "who": "npc_duryodhana",
+     "secs": 4.8,
+     "conv": "c_blame",
+     "k": "choice"
+    },
+    {
+     "t": 675.6,
+     "m": "ch03_karnas_charge",
+     "s": "blame",
+     "kind": "line",
+     "text": "The Anga car turned, prince. I saw it with my own eyes.",
+     "who": "npc_o_ashu",
+     "secs": 5.1,
+     "conv": "c_blame",
+     "k": "choice"
+    },
+    {
+     "t": 680.8,
+     "m": "ch03_karnas_charge",
+     "s": "blame",
+     "kind": "line",
+     "text": "My driver turned because I told him to. Ask me, not him.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_blame",
+     "k": "choice"
+    },
+    {
+     "t": 686.3,
+     "m": "ch03_karnas_charge",
+     "s": "blame",
+     "kind": "line",
+     "text": "I am asking your driver, my friend.",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_blame",
+     "k": "choice"
+    },
+    {
+     "t": 689.8,
+     "m": "ch03_karnas_charge",
+     "s": "blame",
+     "kind": "choice",
+     "text": "I drive, prince. I do not count who turns. || Ask the Gandhara car where it was when the pots fell."
+    },
+    {
+     "t": 689.9,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch03_karnas_charge passed"
+    },
+    {
+     "t": 689.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: The city"
+    },
+    {
+     "t": 690,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 3"
+    }
+   ]
+  },
+  {
+   "id": "ch09_the_tribute_count",
+   "status": "passed",
+   "why": "how_to_tell: waiting for the choice",
+   "wall_s": 26,
+   "game_s": 845,
+   "from_last_end_m": 6028,
+   "total": {
+    "still": 52,
+    "cutscene": 54,
+    "move": 660,
+    "move+talk": 21,
+    "minigame": 2,
+    "still+talk": 53,
+    "answer": 0
+   },
+   "metres": 2244,
+   "skippedKm": 0,
+   "spans": {
+    "orders": {
+     "metres": 0,
+     "by": {
+      "still": 2.3,
+      "cutscene": 53.7
+     }
+    },
+    "the_landing": {
+     "metres": 1589,
+     "by": {
+      "still": 37.9,
+      "move": 491.8
+     }
+    },
+    "the_horses": {
+     "metres": 480,
+     "by": {
+      "move+talk": 21.3,
+      "move": 112.1
+     }
+    },
+    "the_count": {
+     "metres": 147,
+     "by": {
+      "minigame": 2.2,
+      "still": 0.1,
+      "move": 40.9,
+      "still+talk": 17.3,
+      "answer": 0.1
+     }
+    },
+    "pearl_runner": {
+     "metres": 0,
+     "by": {
+      "still+talk": 3
+     }
+    },
+    "pearl_run": {
+     "metres": 0,
+     "by": {
+      "still+talk": 1.1
+     }
+    },
+    "report": {
+     "metres": 28,
+     "by": {
+      "still+talk": 31.6,
+      "still": 11.7,
+      "move": 15,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 749,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "secs": 530,
+     "metres": 1589,
+     "pic": true
+    },
+    {
+     "t": 1278,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "secs": 27,
+     "metres": 96,
+     "pic": true
+    },
+    {
+     "t": 1347,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "secs": 65,
+     "metres": 233,
+     "pic": true
+    },
+    {
+     "t": 1414,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "secs": 41,
+     "metres": 147,
+     "pic": true
+    },
+    {
+     "t": 1476,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "secs": 27,
+     "metres": 28,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 691,
+     "m": null,
+     "s": null,
+     "metres": 6028
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_kanaka: refuse",
+    "c_report: truth"
+   ],
+   "log": [
+    {
+     "t": 690.8,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 9 | The Tribute Count | Hear the prince. | Go to U · Storehouse of the tribute"
+    },
+    {
+     "t": 692.5,
+     "m": "ch09_the_tribute_count",
+     "s": null,
+     "kind": "card",
+     "text": "The Tribute Count | Yudhishthira has made Duryodhana the receiver of the kings' tribute, and Duryodhana makes Bhanu his driver and his eyes. Run the gift carts up from the Yamuna landing before the sun is high, chase down a string of Kamboja horses that bolts at the drums, deal with Shakuni's man who wants the count first, and tell the prince how rich his cousin has become."
+    },
+    {
+     "t": 692.5,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "objective",
+     "text": "Hear the prince."
+    },
+    {
+     "t": 694.8,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "toast",
+     "text": "Found: Indraprastha"
+    },
+    {
+     "t": 694.8,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Do you know what my cousin has given me to do, suta?",
+     "who": "npc_duryodhana",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 700,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "I am to stand at his door and",
+     "who": "npc_duryodhana",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 703.8,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "take his tribute with my own hands.",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 707.4,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "It is an honour, friend.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 710.4,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "He gave it to the one he trusts with wealth.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 714.9,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "An honour. I will hold out my hands all",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 719.1,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "day while kings fill them for him.",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 722.7,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Bhanu. The boats are at the landing and the carts are slow.",
+     "who": "npc_duryodhana",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 727.8,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Bring everything up before the sun is high. Then count it. All of it.",
+     "who": "npc_duryodhana",
+     "secs": 5.7,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 733.5,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Every bowl, prince?",
+     "who": "p_bhanu",
+     "secs": 2.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 735.9,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "Every bowl. I want to know what a rajasuya is worth.",
+     "who": "npc_duryodhana",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 740.7,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "The prince's uncle would like to know too.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 744.6,
+     "m": "ch09_the_tribute_count",
+     "s": "orders",
+     "kind": "line",
+     "text": "We will count side by side, little suta.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 748.5,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 748.5,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "hint",
+     "text": "A loaded cart turns slowly and the jars crack on hard bumps. Take the long bend by the moat, not the steps."
+    },
+    {
+     "t": 748.5,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "objective",
+     "text": "Bring the Kamboja wool and skins from the landing to the store."
+    },
+    {
+     "t": 870.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "Too deep to go on"
+    },
+    {
+     "t": 899.8,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "Too deep to go on"
+    },
+    {
+     "t": 927.7,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "Put away"
+    },
+    {
+     "t": 960.1,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "1 / 1"
+    },
+    {
+     "t": 960.1,
+     "m": "ch09_the_tribute_count",
+     "s": "the_landing",
+     "kind": "toast",
+     "text": "1 / 1"
+    },
+    {
+     "t": 1278.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1278.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "The drums! They have never heard drums like that.",
+     "who": "npc_x_kamboja_groom",
+     "secs": 4.199999999999999,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 1278.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "objective",
+     "text": "Take the light chariot."
+    },
+    {
+     "t": 1278.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "timer",
+     "text": "horses 240 s"
+    },
+    {
+     "t": 1314,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "They are going for the burned forest!",
+     "who": "npc_x_kamboja_groom",
+     "secs": 3.6,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 1319.9,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "Get the rope ready and keep out of the way of my wheels.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 1325.3,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "If one of them breaks a leg my king",
+     "who": "npc_x_kamboja_groom",
+     "secs": 4.199999999999999,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 1340.4,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "line",
+     "text": "will have my hide for a saddle cloth.",
+     "who": "npc_x_kamboja_groom",
+     "secs": 3.9,
+     "conv": "c_horses",
+     "k": "scripted"
+    },
+    {
+     "t": 1371.1,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "objective",
+     "text": "Turn the horses back to the paddock (6)."
+    },
+    {
+     "t": 1411,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 1411.1,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 1411.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 1411.3,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 1411.3,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 1411.5,
+     "m": "ch09_the_tribute_count",
+     "s": "the_horses",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 1411.6,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1411.6,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "objective",
+     "text": "Help the clerks tally the heaps: gold, cloth, horses, elephants."
+    },
+    {
+     "t": 1413.8,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "objective",
+     "text": "Kanaka wants a word in private."
+    },
+    {
+     "t": 1454.8,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "line",
+     "text": "You count fast, suta. Faster than the clerks.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 1454.8,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "toast",
+     "text": "Talk: Kanaka"
+    },
+    {
+     "t": 1458.6,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "line",
+     "text": "Tell me the whole sum before you tell the prince.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 1463.1,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "line",
+     "text": "The prince's uncle likes to be ready for the prince's moods.",
+     "who": "npc_o_kanaka",
+     "secs": 4.8,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 1467.9,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "line",
+     "text": "There is a gold ring in it for you.",
+     "who": "npc_o_kanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 1472.1,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "choice",
+     "text": "The prince asked me, not his uncle. He hears it first. || Show me the ring."
+    },
+    {
+     "t": 1472.2,
+     "m": "ch09_the_tribute_count",
+     "s": "the_count",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 1472.2,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_runner",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1472.2,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_runner",
+     "kind": "line",
+     "text": "Your clerk has quick hands, suta. And quick feet.",
+     "who": "npc_o_kanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_pearls",
+     "k": "scripted"
+    },
+    {
+     "t": 1472.2,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_runner",
+     "kind": "objective",
+     "text": "He runs! After him!"
+    },
+    {
+     "t": 1475.2,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_run",
+     "kind": "objective",
+     "text": "Run him down with the chariot!"
+    },
+    {
+     "t": 1475.2,
+     "m": "ch09_the_tribute_count",
+     "s": "pearl_run",
+     "kind": "timer",
+     "text": "pearls 75 s"
+    },
+    {
+     "t": 1476.3,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "objective",
+     "text": "Report the count to Duryodhana."
+    },
+    {
+     "t": 1503.1,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "toast",
+     "text": "Talk: Duryodhana"
+    },
+    {
+     "t": 1503.1,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Well? What is my cousin worth tonight?",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 1503.1,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "objective",
+     "text": "Choose how to tell it."
+    },
+    {
+     "t": 1506.7,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Gold carried by the hill tribes in bags, prince.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 1510.9,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Horses of Kamboja, elephants from the east,",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 1514.5,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "pearls from the south, cloth, hides, honey.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 1518.1,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "More than the clerks have ever counted.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 1521.7,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Let it go, friend. Wealth comes to the one who holds the sacrifice.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 1527.1,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "It will come to you.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 1530.1,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "Tell me plainly, suta. Is it more than Hastinapura has?",
+     "who": "npc_duryodhana",
+     "secs": 4.5,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 1534.6,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "choice",
+     "text": "Yes, prince. More than Hastinapura has. || More than Hastinapura, prince, and they laughed while they counted it."
+    },
+    {
+     "t": 1534.7,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "feed",
+     "text": "+6 Dharma"
+    },
+    {
+     "t": 1534.7,
+     "m": "ch09_the_tribute_count",
+     "s": "report",
+     "kind": "line",
+     "text": "More. And I held out my hands for every piece of it.",
+     "who": "npc_duryodhana",
+     "secs": 5.1,
+     "conv": "c_report_truth",
+     "k": "scripted"
+    },
+    {
+     "t": 1534.7,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch09_the_tribute_count passed"
+    },
+    {
+     "t": 1534.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 1534.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    },
+    {
+     "t": 1534.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: Whispers in the Camps"
+    },
+    {
+     "t": 1534.9,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "News from Master of the arena"
+    }
+   ]
+  },
+  {
+   "id": "ch11_the_cattle_expedition",
+   "status": "passed",
+   "why": "watching c_105",
+   "wall_s": 18,
+   "game_s": 600,
+   "from_last_end_m": 4591,
+   "total": {
+    "move": 190,
+    "still": 123,
+    "cutscene": 215,
+    "move+talk": 29,
+    "still+talk": 13,
+    "fight": 39,
+    "answer": 0
+   },
+   "metres": 1060,
+   "skippedKm": 0,
+   "spans": {
+    "harness": {
+     "metres": 1,
+     "by": {
+      "move": 0.2,
+      "still": 18.2,
+      "cutscene": 54.6
+     }
+    },
+    "procession": {
+     "metres": 415,
+     "by": {
+      "move+talk": 28.8,
+      "still+talk": 0.5,
+      "move": 38.4,
+      "still": 0.2
+     }
+    },
+    "count_the_herds": {
+     "metres": 162,
+     "by": {
+      "move+talk": 0.1,
+      "move": 29.8,
+      "still": 0.2
+     }
+    },
+    "the_grove": {
+     "metres": 1,
+     "by": {
+      "still": 63.4,
+      "cutscene": 47.1
+     }
+    },
+    "battle": {
+     "metres": 0,
+     "by": {
+      "fight": 0.1
+     }
+    },
+    "the_wheel": {
+     "metres": 3,
+     "by": {
+      "fight": 31.7,
+      "cutscene": 25.2
+     }
+    },
+    "the_escape": {
+     "metres": 182,
+     "by": {
+      "fight": 6.5,
+      "move": 40.2,
+      "still": 0.1
+     }
+    },
+    "the_message": {
+     "metres": 296,
+     "by": {
+      "move": 82.3,
+      "still": 1.2,
+      "cutscene": 32.7
+     }
+    },
+    "the_ask": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 11.9,
+      "answer": 0.1,
+      "still": 40.8,
+      "cutscene": 54.9
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 1640,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "secs": 39,
+     "metres": 262,
+     "pic": true
+    },
+    {
+     "t": 1678,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "secs": 93,
+     "metres": 161,
+     "pic": true
+    },
+    {
+     "t": 1882,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_escape",
+     "secs": 41,
+     "metres": 145,
+     "pic": true
+    },
+    {
+     "t": 1956,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "secs": 82,
+     "metres": 296,
+     "pic": true
+    },
+    {
+     "t": 2051,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "secs": 41,
+     "metres": 0,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1536,
+     "m": null,
+     "s": null,
+     "metres": 4591
+    },
+    {
+     "t": 1640,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "metres": 5083
+    },
+    {
+     "t": 1681,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "metres": 454
+    },
+    {
+     "t": 1886,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_escape",
+     "metres": 391
+    },
+    {
+     "t": 1960,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "metres": 693
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_ask: kneel"
+   ],
+   "log": [
+    {
+     "t": 1555.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "The herds near Dvaita lake must be counted and the calves marked. A royal duty.",
+     "who": "npc_shakuni",
+     "secs": 6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1561.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "Your father agrees.",
+     "who": "npc_shakuni",
+     "secs": 2.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1564,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "He agrees on one condition:",
+     "who": "npc_duryodhana",
+     "secs": 3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1567,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "that we do not go near the sons of Pandu.",
+     "who": "npc_duryodhana",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1571.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "And the sons of Pandu live by Dvaita lake.",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1575.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "We will not go near them.",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1578.9,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "We will only be where they can see us.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1583.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "In silk, with music, with all of Hastinapura's wives.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1587.3,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "Bhanu. The white pair, the elephant rope on the standard.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1591.8,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "I want to be seen from the far shore.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1596,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "From the far shore, master, the bark huts will see us,",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1600.8,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "and we will see the bark huts.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1604.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "harness",
+     "kind": "line",
+     "text": "A suta who answers back. My father would have whipped you. Harness the horses.",
+     "who": "npc_karna",
+     "secs": 5.7,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1610.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1610.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "line",
+     "text": "Do you know why I asked for this, Bhanu?",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 1610.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "objective",
+     "text": "Drive behind the prince to Dvaita lake."
+    },
+    {
+     "t": 1614.3,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "line",
+     "text": "To see Arjuna in bark cloth.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 1617.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "line",
+     "text": "To make him see me in gold.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 1621.2,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "line",
+     "text": "In the arena they asked me whose son I was.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 1625.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "line",
+     "text": "Let them ask now.",
+     "who": "npc_karna",
+     "secs": 2.7,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 1628.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "line",
+     "text": "They will not ask, master. They will look away.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 1632.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "line",
+     "text": "That is what people in huts do when silk goes by.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 1637.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "line",
+     "text": "...Drive.",
+     "who": "npc_karna",
+     "secs": 2,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 1639.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "toast",
+     "text": "Near: Kaurava cattle camp"
+    },
+    {
+     "t": 1643.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "procession",
+     "kind": "toast",
+     "text": "Found: Kaurava cattle camp (ghosha-yatra)"
+    },
+    {
+     "t": 1678,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1678,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "line",
+     "text": "Sixty thousand head in the near pastures,",
+     "who": "npc_s_gopa",
+     "secs": 3.6,
+     "conv": "c_counting",
+     "k": "scripted"
+    },
+    {
+     "t": 1678,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "objective",
+     "text": "Drive round the four herds (4)."
+    },
+    {
+     "t": 1678,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "toast",
+     "text": "Go! Follow the marks"
+    },
+    {
+     "t": 1681.2,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "toast",
+     "text": "Near: Pastures of Dvaita"
+    },
+    {
+     "t": 1707.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 1707.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "toast",
+     "text": "2 / 4"
+    },
+    {
+     "t": 1707.8,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "toast",
+     "text": "3 / 4"
+    },
+    {
+     "t": 1708,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 1708.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "count_the_herds",
+     "kind": "objective",
+     "text": "Optional: race the cowherd boys round the lake shore."
+    },
+    {
+     "t": 1708.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1708.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "objective",
+     "text": "Armed men stand under the trees."
+    },
+    {
+     "t": 1771.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "Turn your builders round. Chitrasena, lord of our people,",
+     "who": "npc_x_gandharva_captain",
+     "secs": 4.199999999999999,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1775.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "has come down from the hills to bathe here with his household.",
+     "who": "npc_x_gandharva_captain",
+     "secs": 5.1,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1780.8,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "This lake lies in the land of the Kurus.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1785,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "The prince wants pleasure houses on this shore.",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1788.9,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "Then the prince can want. The lake is taken.",
+     "who": "npc_x_gandharva_captain",
+     "secs": 4.199999999999999,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1793.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "Go and tell him so.",
+     "who": "npc_x_gandharva_captain",
+     "secs": 3,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1796.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "Lord Karna! The prince says: drive them out.",
+     "who": "npc_x_kuru_runner",
+     "secs": 3.9,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1800,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "They are hill singers, not soldiers.",
+     "who": "npc_x_kuru_runner",
+     "secs": 3.3,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1803.3,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "(Hill singers. Every one of them has a bow,",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1807.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "and they are already spreading through the trees.)",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1811.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "Bhanu. Forward, at a walk.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1814.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_grove",
+     "kind": "line",
+     "text": "Then at a run when I lift my hand.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_grove",
+     "k": "cutscene"
+    },
+    {
+     "t": 1818.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "battle",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1818.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "battle",
+     "kind": "line",
+     "text": "Closer! They hide behind trees like rabbits.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_battle",
+     "k": "scripted"
+    },
+    {
+     "t": 1818.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "battle",
+     "kind": "objective",
+     "text": "Keep Karna in bowshot (120 s)."
+    },
+    {
+     "t": 1818.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1818.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "objective",
+     "text": "The axle cracks."
+    },
+    {
+     "t": 1822.2,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "Master, they are on both sides of us now!",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_battle",
+     "k": "scripted"
+    },
+    {
+     "t": 1826.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "Then turn and give me the left!",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_battle",
+     "k": "scripted"
+    },
+    {
+     "t": 1830,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "The left horse is hit! Hold on!",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_battle",
+     "k": "scripted"
+    },
+    {
+     "t": 1833.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "(A stone, a root, too many arrows.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_wheel",
+     "k": "cutscene"
+    },
+    {
+     "t": 1837.2,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "The axle cracks like a bone and the chariot drops on one side.)",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_wheel",
+     "k": "cutscene"
+    },
+    {
+     "t": 1842.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "Karna! My chariot! Jump!",
+     "who": "npc_vikarna",
+     "secs": 2.7,
+     "conv": "c_wheel",
+     "k": "cutscene"
+    },
+    {
+     "t": 1845.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "Bhanu, get out of here! That is an order!",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_wheel",
+     "k": "cutscene"
+    },
+    {
+     "t": 1849.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "(He is gone, on Vikarna's chariot, out of the grove.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_wheel",
+     "k": "cutscene"
+    },
+    {
+     "t": 1854,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "line",
+     "text": "You are alone with a broken car and two frightened horses.)",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_wheel",
+     "k": "cutscene"
+    },
+    {
+     "t": 1858.8,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_wheel",
+     "kind": "objective",
+     "text": "Cut the near horse out of the broken yoke."
+    },
+    {
+     "t": 1875.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_escape",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1875.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_escape",
+     "kind": "objective",
+     "text": "Ride out of the grove unseen."
+    },
+    {
+     "t": 1885.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_escape",
+     "kind": "toast",
+     "text": "Near: Kaurava cattle camp"
+    },
+    {
+     "t": 1922.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1922.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "objective",
+     "text": "The camp is in pieces."
+    },
+    {
+     "t": 1923.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "They have taken the prince. His brothers. The ladies.",
+     "who": "npc_x_old_kuru_minister",
+     "secs": 4.199999999999999,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1927.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "All of them, tied, up into the hills.",
+     "who": "npc_x_old_kuru_minister",
+     "secs": 3.9,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1931.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "And Karna?",
+     "who": "p_bhanu",
+     "secs": 2.1,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1933.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "Gone. Most of the army is gone.",
+     "who": "npc_x_old_kuru_minister",
+     "secs": 3.6,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1937.3,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "There is one place left where there are warriors.",
+     "who": "npc_x_old_kuru_minister",
+     "secs": 4.199999999999999,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1941.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "The far shore.",
+     "who": "p_bhanu",
+     "secs": 2.4,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1943.9,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "You are a suta. Words are your work.",
+     "who": "npc_x_old_kuru_minister",
+     "secs": 3.9,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1947.8,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "Go and ask the sons of Pandu to save",
+     "who": "npc_x_old_kuru_minister",
+     "secs": 4.199999999999999,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1952,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "line",
+     "text": "the man who came here to laugh at them.",
+     "who": "npc_x_old_kuru_minister",
+     "secs": 4.199999999999999,
+     "conv": "c_minister",
+     "k": "cutscene"
+    },
+    {
+     "t": 1956.2,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "objective",
+     "text": "Ride to the Pandavas before sunset."
+    },
+    {
+     "t": 1959.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_message",
+     "kind": "toast",
+     "text": "Near: Pandava hermitage at Dvaita"
+    },
+    {
+     "t": 2038.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2038.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "A driver of Karna's, on a bare horse, without a chariot. Brother, look.",
+     "who": "npc_bhima",
+     "secs": 5.4,
+     "conv": "c_ask",
+     "k": "choice"
+    },
+    {
+     "t": 2038.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "objective",
+     "text": "Stand before the eldest son of Pandu."
+    },
+    {
+     "t": 2044.1,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "The gods have a sense of humour.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_ask",
+     "k": "choice"
+    },
+    {
+     "t": 2047.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "Be quiet, Bhima. Speak, suta.",
+     "who": "npc_yudhishthira",
+     "secs": 3,
+     "conv": "c_ask",
+     "k": "choice"
+    },
+    {
+     "t": 2050.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "choice",
+     "text": "Kneel and tell it plainly: the prince, his brothers and the ladies are prisoners. Please help them. || Stand and say it as Karna would: the Kurus are attacked by strangers, and you are Kurus too."
+    },
+    {
+     "t": 2050.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "feed",
+     "text": "+4 Dharma"
+    },
+    {
+     "t": 2050.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "objective",
+     "text": "The eldest answers."
+    },
+    {
+     "t": 2091.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "They came to mock us in our rags,",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2095.4,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "and someone else has done our work for us.",
+     "who": "npc_bhima",
+     "secs": 4.199999999999999,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2099.6,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "Let them sit in the hills a while.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2103.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "No, Bhima. Among ourselves we may be five against a hundred.",
+     "who": "npc_yudhishthira",
+     "secs": 4.8,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2108.3,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "Against strangers, we are a hundred and five.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2112.2,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "Arjuna. Bhima. Go and bring our cousins back. Ask first.",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2116.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "Use the bow only if they will not listen.",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2120.9,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "If those are Chitrasena's people, they will listen.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2124.8,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "I learned music from him once, far from here.",
+     "who": "npc_arjuna",
+     "secs": 4.199999999999999,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2129,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "Give the suta water.",
+     "who": "npc_draupadi",
+     "secs": 2.7,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2131.7,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "He has ridden a long way to ask for something hard.",
+     "who": "npc_draupadi",
+     "secs": 4.8,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2136.5,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "(You drink. Across the lake the smoke of the camp is still rising.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2141.9,
+     "m": "ch11_the_cattle_expedition",
+     "s": "the_ask",
+     "kind": "line",
+     "text": "You will have to tell Karna who saved his friend.)",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_105",
+     "k": "cutscene"
+    },
+    {
+     "t": 2146.4,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch11_the_cattle_expedition passed"
+    },
+    {
+     "t": 2146.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 2146.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: House of Pandu"
+    },
+    {
+     "t": 2146.7,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Gandharva Grove"
+    },
+    {
+     "t": 2147.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 6"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 88
+}
