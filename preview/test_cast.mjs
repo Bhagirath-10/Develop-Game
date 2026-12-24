@@ -153,21 +153,22 @@ if (PARTS.includes('models')) {
 // garment round it is a hole in that garment
 if (PARTS.includes('arms')) {
   step('arms');
-  const { loadBody, posed, view, holes, legsOver } = await import('./cloth_view.mjs'); const POSES = [['idle', 0.4], ['idle', 2], ['walk', 0], ['walk', 0.3], ['walk', 0.6], ['talk', 1]], rows = [];
+  const { loadBody, posed, view, holes, legsOver, skinMixed } = await import('./cloth_view.mjs'); const POSES = [['idle', 0.4], ['idle', 2], ['walk', 0], ['walk', 0.3], ['walk', 0.6], ['talk', 1]], rows = [];
   const LEGS = [['idle', [0.4]], ['talk', [1]], ['walk', [0, 0.15, 0.3, 0.45, 0.6, 0.75]], ['run', [0, 0.12, 0.24, 0.36, 0.48]], ['carry', [0.3, 0.6]], ['crouch_walk', [0.2, 0.6]]], LEGS_MOST = 5000, CROUCH_MOST = 9000;
   const [k, of] = (process.env.CAST_ARMS || '1/1').split('/').map(Number);
   for (const c of manifest.characters.filter((c) => (!ONLY.length || ONLY.includes(c.id))).filter((_, i) => i % of === k - 1)) {
     const f = path.join(SITE, 'assets', c.glb); if (!fs.existsSync(f)) continue; const g = await loadBody(f), r = { id: c.id, woman: c.sex === 'f' || c.sex === 'female', blouse: 0, skirt: 0, other: 0, worst: null, wears: false }; rows.push(r); let top = 0; r.worstBlouse = null;
     for (const [clip, t] of POSES) { const T = posed(g, clip, t); if (!T) { r.none = clip; continue; } r.wears = r.wears || T.some((x) => x.part === 'blouse');
       for (let i = 0; i < 8; i++) for (const h of holes(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 520, W: 420 }))) { const w = h.part === 'blouse' || h.part === 'skirt' ? h.part : 'other'; if (w === 'blouse' && h.mm2 > r.blouse) r.worstBlouse = [clip, t, i * 45]; r[w] = Math.max(r[w], h.mm2); if (h.mm2 > top) { top = h.mm2; r.worst = [clip, t, i * 45, h.part]; } } }
-    r.legs = 0; r.crouch = 0; r.legsPlain = 0; r.worstLegs = null;
+    r.legs = 0; r.crouch = 0; r.legsPlain = 0; r.mixed = 0; r.mixedInner = 0; r.worstLegs = null;
     for (const [clip, ts] of LEGS) for (const t of ts) { const T = posed(g, clip, t); if (!T) continue; const w = clip === 'crouch_walk' ? 'crouch' : 'legs';
       for (let i = 0; i < 8; i++) { const n = legsOver(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 360, W: 290 })); if (n > r[w]) { r[w] = n; if (w === 'legs') r.worstLegs = [clip, t, i * 45]; } }
-      if (clip === 'walk') for (const i of [2, 3, 5, 6]) r.legsPlain = Math.max(r.legsPlain, legsOver(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 360, W: 290, push: 0 }))); }
+      if (clip === 'walk') for (const i of [2, 3, 4, 5, 6]) { const q = { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 360, W: 290 }, plain = view(T, { ...q, push: 0 }); r.legsPlain = Math.max(r.legsPlain, legsOver(T, plain)); r.mixed = Math.max(r.mixed, skinMixed(T, view(T, q), plain)); r.mixedInner = Math.max(r.mixedInner, skinMixed(T, view(T, { ...q, inner: false }), view(T, { ...q, push: 0, inner: false }))); } }
   }
   report.arms = rows; const bad = rows.filter((x) => x.legs > LEGS_MOST || x.crouch > CROUCH_MOST), open = rows.filter((x) => x.legsPlain > LEGS_MOST), top5 = (p) => [...rows].sort((x, y) => y[p] - x[p]).slice(0, 5).map((x) => [x.id, x[p], x.worstLegs]);
   check(`standing, talking, walking, running and carrying, no leg lies before the skirt or dhoti that hangs over it (at most ${LEGS_MOST / 100} cm2, crouched ${CROUCH_MOST / 100}; ${rows.length} people)`, rows.length > 0 && !bad.length, { over: bad.map((x) => [x.id, x.legs, x.crouch, x.worstLegs]), most: top5('legs'), crouched: top5('crouch') });
   check('and the measure sees it: without the depth of render/under_cloth.js the legs do', open.length >= rows.length / 3, { over: open.length, of: rows.length, most: top5('legsPlain') });
+  check('the depth never shows the inside of a leg or the other leg instead (at most 3 cm2); with the inner faces drawn it does', rows.every((x) => x.mixed <= 300) && rows.some((x) => x.mixedInner > 1000), { most: [...rows].sort((x, y) => y.mixed - x.mixed).slice(0, 5).map((x) => [x.id, x.mixed]), inner: Math.max(...rows.map((x) => x.mixedInner)) });
   const bl = rows.filter((x) => x.wears), over = (p, mm) => rows.filter((x) => x[p] > mm).sort((x, y) => y[p] - x[p]);
   check(`arms hanging down, walking and talking, no skin comes through a blouse (${bl.length} blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)`, bl.length > (ONLY.length ? -1 : of > 1 ? 1 : 20) && !bl.some((x) => x.blouse >= 400) && !rows.some((x) => x.none), { over: over('blouse', 399).map((x) => [x.id, x.blouse, x.worstBlouse]), no_clip: rows.filter((x) => x.none).map((x) => [x.id, x.none]) });
   console.log('  legs through the skirt or dhoti (mm2, the largest spot): ' + JSON.stringify(over('skirt', 199).map((x) => [x.id, x.skirt, x.worst])).slice(0, 6000));
@@ -334,16 +335,21 @@ if (PARTS.includes('legs')) {
   const who = ONLY.length ? ONLY : ['yudhishthira', 'o_w_gambler', 'vasudeva_elder', 'b_merchant', 'p_vasanti', 'bhagadatta'];
   const rows = await E(LINE, who.map((char) => ({ char, close: true }))), ids = rows.map((x) => x.id); check('all are there, each in his own body', rows.every((x) => x.loaded && !x.standIn), rows.map((x) => x.char));
   await E((ids) => { const g = window.__preview.game._game; for (const id of ids) { const n = g.npcs.get(id), A = n.rig.anim, m = A.mixer; n._up = m.update; m.update = function () { return n._up.call(m, 0); }; n.faceTarget = null; n._yaw0 = n.yaw; } }, ids);
-  for (const [clip, t] of [['walk', 0.15], ['walk', 0.3], ['walk', 0.6], ['run', 0.12], ['run', 0.36]]) for (const turn of [180, 270]) {
+  for (const [clip, t] of process.env.CAST_BY === 'hero' ? [] : [['walk', 0.15], ['walk', 0.3], ['walk', 0.6], ['run', 0.12], ['run', 0.36]]) for (const turn of [180, 270]) {
     await E(({ ids, clip, t, turn }) => { const g = window.__preview.game._game; for (const id of ids) { const n = g.npcs.get(id), A = n.rig.anim, m = A.mixer; if (A.by[clip]) { const a = A.act[clip] || (A.act[clip] = m.clipAction(A.by[clip])); a.reset().play(); A.override = clip; for (const k in A.w) A.w[k] = 0; A.w[clip] = 1; a.time = t; A.loco.forEach((c) => { if (c.n === clip) A.phase = t / c.d; }); } n.yaw = n._yaw0 + turn * Math.PI / 180; n.obj.rotation.y = n.yaw; n.faceTarget = null; } }, { ids, clip, t, turn });
     await P.drawn(4); for (const on of [1, 0]) { const has = await E((on) => { const U = window.__preview.underCloth; if (U) U.value = on; return !!U; }, on); if (!on && !has) continue; await shot(`legs_${clip}_${Math.round(t * 100)}_${turn}${on ? '' : '_off'}.png`, who.join(', ')); }
     await E(() => { const U = window.__preview.underCloth; if (U) U.value = 1; });
   }
+  // the hero himself, whose shadow falls on his own cloth too: from behind, the sun low behind the camera and from the side
+  await E(() => { const g = window.__preview.game._game; for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id); const rig = g.c.hero.rig, A = rig.anim, m = A.mixer, up = m.update; g.c.hero.obj.visible = true;
+    m.update = function () { const h = window.__hold; if (!h) return up.apply(m, arguments); for (const k in A.by) { const a = A.act[k] || (A.act[k] = m.clipAction(A.by[k])); a.play(); a.setEffectiveWeight(k === h[0] ? 1 : 0); if (k === h[0]) a.time = h[1]; } return up.call(m, 0); }; });
+  for (const [clip, t] of [['walk', 0.3], ['walk', 0.75], ['run', 0.24]]) for (const time of [0, 2]) { await E(([c, t, d]) => { window.__hold = [c, t]; window.__preview.setTime(d); }, [clip, t, time]); await P.drawn(6);
+    for (const on of [1, 0]) { await E((on) => { const U = window.__preview.underCloth; if (U) U.value = on; }, on); await shot(`legs_hero_${clip}_${Math.round(t * 100)}_${time}${on ? '' : '_off'}.png`, 'the hero from behind'); } }
   check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
 }
 
 if (PARTS.includes('legsby')) {
-  step('legsby'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=${process.env.CAST_TIER || 'low'}`, { viewport: { width: 1280, height: 720 } }); const { E } = P; report.legsby = [];
+  step('legsby'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=${process.env.CAST_TIER || 'low'}`, { viewport: { width: 860, height: 484 } }); const { E } = P; report.legsby = [];
   await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
   const who = ONLY.length ? ONLY : ['yudhishthira', 'p_vasanti', 'duryodhana'];
   const rows = await E(LINE, who.map((char) => ({ char, close: true }))), ids = rows.map((x) => x.id); check('all are there, each in his own body', rows.every((x) => x.loaded && !x.standIn), rows.map((x) => x.char));
@@ -369,7 +375,7 @@ if (PARTS.includes('legsby')) {
       feet: () => ns.map((n) => { const o = []; n.obj.traverse((x) => { if (x.userData.underNow) o.push(+x.userData.underNow.value.toFixed(2)); }); return o; }),
     };
   }, ids);
-  const pic = async (file) => { await P.drawn(3); const b = await P.page.screenshot({ timeout: 300000 }); if (file) { fs.writeFileSync(path.join(OUT, file), b); report.shots.push({ file: 'out/cast/' + file }); } return b.toString('base64'); };
+  const pic = async (file) => { await P.drawn(2); const b = await P.page.screenshot({ timeout: 300000 }); if (file) { fs.writeFileSync(path.join(OUT, file), b); report.shots.push({ file: 'out/cast/' + file }); } return b.toString('base64'); };
   const WALL = [0.3, 0.6, 0, 2.6, 0x8a7a66], STEPS = [[0.18, 0.48, 0, 0.16, 0x9a8a74], [0.48, 0.78, 0, 0.32, 0x8a7a66], [0.78, 1.4, 0, 0.48, 0x7a6a58]], BENCH = [-0.12, 0.45, 0, 0.43, 0x7a5a3a], HANG = { legs: [0.12, -0.12, 1, 0, -1, 0.05, 1] };
   const FENCE = [0.25, 0.33, 0, 0.75, 0x6a8a4a], BEFORE = [-0.45, -0.37, 0, 0.4, 0x6a8a4a];
   const SC = [
@@ -384,13 +390,13 @@ if (PARTS.includes('legsby')) {
   ].filter(([n]) => !process.env.CAST_BY || process.env.CAST_BY.split(',').some((x) => n.startsWith(x)));
   for (const [name, o] of SC) {
     await E(([o]) => { const M = window.__preview.MOVES, q = { ...o }; if (q.pose === 'kick') q.pose = M.kick[1][1]; else if (typeof q.pose === 'string') q.pose = M[q.pose]; const B = window.__by; B.paint(false); B.alone(-1); B.set(q); B.push(1); }, [o]);
-    await pic(`by_${name}.png`); const feet = await E(() => window.__by.feet()); await E(() => window.__by.push(0)); await pic(`by_${name}_off.png`);
+    await pic(`by_${name}.png`); const feet = await E(() => window.__by.feet()); await E(() => window.__by.push(0)); if (o.far || /near|kick|fence/.test(name)) await pic(`by_${name}_off.png`);
     if (o.far) continue; await E(() => window.__by.paint(true)); const off = await pic(), v = []; await E(() => window.__by.push(1)); const on = await pic();
     for (let i = 0; i < who.length; i++) { await E((i) => window.__by.alone(i), i); const one = await pic(); v.push(await E(async ([off, on, one]) => { const px = async (b) => { const I = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(I.width, I.height), x = c.getContext('2d'); x.drawImage(I, 0, 0); return x.getImageData(0, 0, I.width, I.height).data; };
       const [A, B, C] = [await px(off), await px(on), await px(one)], is = (D, i) => Math.min(D[i], D[i + 2]) - D[i + 1] > 60; let skin = 0, lost = 0; for (let i = 0; i < A.length; i += 4) { if (!is(C, i)) continue; skin++; if (is(A, i) && !is(B, i)) lost++; } return { skin, lost }; }, [off, on, one])); }
     report.legsby.push({ name, feet, v }); console.log(`  ${name.padEnd(18)} on his feet ${JSON.stringify(feet)}  leg gone into something else: ${v.map((x, i) => `${who[i]} ${x.lost} of ${x.skin} px`).join(', ')}`);
   }
-  const MOST_LOST = 60; check(`no leg goes into what is not his own cloth (at most ${MOST_LOST} px of a man 400 px high)`, report.legsby.length > 0 && report.legsby.every((x) => x.v.every((y) => y.skin > 500 && y.lost <= MOST_LOST)), report.legsby.filter((x) => x.v.some((y) => y.skin <= 500 || y.lost > MOST_LOST)));
+  const MOST_LOST = 40; check(`no leg goes into what is not his own cloth (at most ${MOST_LOST} px of a man 250 px high)`, report.legsby.length > 0 && report.legsby.every((x) => x.v.every((y) => y.skin > 200 && y.lost <= MOST_LOST)), report.legsby.filter((x) => x.v.some((y) => y.skin <= 200 || y.lost > MOST_LOST)));
   check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
 }
 

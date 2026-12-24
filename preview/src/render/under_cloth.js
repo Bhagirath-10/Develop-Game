@@ -104,6 +104,8 @@ export function wireUnder(root) {
     const leg = legOf(o.skeleton), mine = { value: 0 }, m = o.material; if (!leg) return;
     const own = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null, key = m.customProgramCacheKey.bind(m);
     m.onBeforeCompile = function (sh, r) { if (own) own.call(this, sh, r); deeper(sh, mine); };
+    // (the two sides of one shin do not go back by the same: seen from both sides one would look into the leg)
+    if (/^Human\.body/i.test(m.name || '')) { m.side = THREE.FrontSide; m.shadowSide = THREE.DoubleSide; }
     m.customProgramCacheKey = () => key() + UNDER_KEY; o.userData.underNow = mine;
     o.onBeforeRender = () => { mine.value = onFeet(leg); };
   });
