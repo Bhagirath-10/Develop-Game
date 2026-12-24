@@ -52,7 +52,7 @@ export class CityDraw {
     const L = this.life, W = this.who(); if (!this.things) { if (!W.length) return; this.make(); }
     this.things.mesh.visible = W.length > 0 || L.fallen.length > 0; if (this.feet) this.feet.mesh.visible = W.length > 0;
     // (a shape new to a batch goes in now: put in while three.js already draws it, its corners never reach the card)
-    for (const n of W) { this.know(n.load.mesh); this.know(n.ward.veil); this.know(n.ward.mantle); this.know(n.ward.shawl); if (n.still) this.know(n.toolM); const c = n.rig.contact; if (c) { c.layers.mask = NONE; if (this.feet && !this.flat) this.feet.id(this.flat = c.geometry); } }
+    for (const n of W) { this.know(n.load.mesh); this.know(n.ward.veil); this.know(n.ward.mantle); this.know(n.ward.shawl); if (n.still) this.know(n.toolM); const c = n.rig.contact; if (c) { c.userData.city = true; c.layers.mask = NONE; if (this.feet && !this.flat) this.feet.id(this.flat = c.geometry); } }
     for (const f of L.fallen) this.know(f.m); for (const q of L.beasts) this.know(q.rope);
     if (!crowd.on) return;
     // further off: a third of the far body's triangles, and of the led animal's (a step back before it is whole again)

@@ -22,6 +22,9 @@ import { ShaftsEffect, setRim } from './feel_look.js';     // rays toward a low 
 import { NIGHT, NIGHT_SKY, nightSkyUniforms, setNightSky, whole, EnvMix } from './night.js';
 import { makeStars } from './stars.js';
 import { Air, airOver } from './weather.js';
+import { stepInView } from './in_view.js';
+import { castSimple, drawFeet } from './crowd.js';
+import { drawHeld } from './held.js';
 
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
@@ -234,6 +237,10 @@ export class Look {
 
     this.sky = new Sky(); this.sky.scale.setScalar(8000); dimSky(this.sky.material, SKY_DIM, 40);
     this.sky.name = 'sky';
+    scene.onBeforeRender = (r, s, cam) => { drawFeet(s); drawHeld(s); stepInView(cam); };          // (only what this camera looks at)
+    // (the renderer counts its pictures between the picture's own list and the shadow map: whoever was drawn into the map counted as posed for the NEXT picture
+    // too, and stood in it as he was one picture before: a rider's body 0.2 m behind his horse at the gallop, 1.8 m on a slow phone.  Counted on once more here)
+    scene.onAfterRender = (r) => { castSimple(false); r.info.render.frame++; };
     scene.add(this.sky);
     this.SU = this.sky.material.uniforms;
     this.clouds = makeClouds();
@@ -296,6 +303,7 @@ export class Look {
     if (this.shadowsOn && T.phone) {
       const S = T.sunShadow, sh = this.sun.shadow;
       this.sun.castShadow = true;
+      if (!sh.simple) { sh.simple = true; const upd = sh.updateMatrices; sh.updateMatrices = function (...a) { castSimple(true); return upd.apply(this, a); }; }      // (called when the map begins to be drawn, after the picture's own list was made)
       if (sh.map) { sh.map.dispose(); sh.map = null; }
       sh.mapSize.set(S.map, S.map); sh.normalBias = 0.03; sh.radius = 1;
       Object.assign(sh.camera, { left: -S.box, right: S.box, top: S.box, bottom: -S.box, near: 1, far: 600 }); sh.camera.updateProjectionMatrix(); fitBias(sh);

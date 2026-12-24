@@ -13,7 +13,9 @@ import { buildChunk, buildTrees, chunkIndex, gridHeight, paintLand } from './bui
 import { GROUND_U, addGroundDetail } from '../render/terrain.js';
 import { photoTexture } from '../materials.js';
 import { span } from '../render/perf.js';
+import { onLook } from '../render/in_view.js';
 
+const FAR_NEAR = 4, FAR_WIDE = 0.3, _v = new THREE.Vector3();      // squares; radians
 export const FINE = 64;                       // squares a side of the chunk under the hero (15.6 m)
 
 // ---------------------------------------------------------------- the worker (or the same work here)
@@ -155,7 +157,7 @@ export class LandTerrain {
     this.waterMat.name = 'land_water';
     this.water = new THREE.Mesh(wg, this.waterMat); this.water.name = 'land_water'; this.water.renderOrder = -1; this.water.receiveShadow = true;
     this.group.add(this.water);
-    this.far = null;
+    this.far = null; if (this.phone) onLook((c, off) => this.lookFar(c, off));
   }
   // the low mesh of the whole land (made once, again after the first tiles came in)
   async buildFar() {
@@ -225,7 +227,7 @@ export class LandTerrain {
     // the built tiles drawn now (the world hides those past the view distance): the far mesh is cut under those only
     let sig = ''; for (const e of this.world.tiles.values()) if (e.group.visible) sig += e.tile.id;
     if (sig !== this.tileSig) { this.tileSig = sig; this.farDirty = true; }
-    if (this.farDirty && this.far) this.cutFar();
+    if (this.far) { const a = this.farAt; if (this.farDirty || !a || Math.hypot(km.x - a.x, km.y - a.y) > 0.1) this.cutFar(km); }
   }
   async build(c) {
     // only its trees missing: a trees job
@@ -253,12 +255,28 @@ export class LandTerrain {
   }
   drop(c) { if (c.mesh) { this.group.remove(c.mesh); c.mesh.geometry.dispose(); c.mesh = null; } if (c.treeList && this.onTrees) { c.treeList = null; this.onTrees(c); } }
   // the far mesh without its squares under drawn chunks and loaded tiles
-  cutFar() {
-    this.farDirty = false;
+  // (and on a phone in the order of the directions round him, the list twice over, the squares near by before it: so the part before the camera is one
+  // piece of the list, lookFar, and the hills behind his back, two thirds of 33,000 triangles in every picture, are not given to the graphics card)
+  cutFar(km) {
+    this.farDirty = false; this.farAt = { x: km.x, y: km.y };
     const f = this.far, U = f.userData, n = U.segs, per = Math.round(1 / U.cell), full = U.fullIndex;
     const covered = new Set();
     for (const c of this.chunks.values()) if (c.mesh && c.mesh.visible) covered.add(c.x + ',' + c.y);
     for (const e of this.world.tiles.values()) if (e.group.visible) covered.add(e.tile.x + ',' + e.tile.y);
+    if (this.phone) {
+      const near = [], ring = [];
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        if (covered.has((U.x0 + Math.floor(i / per)) + ',' + (U.y0 + Math.floor(j / per)))) continue;
+        const dx = U.x0 + (i + 0.5) * U.cell - km.x, dy = U.y0 + (j + 0.5) * U.cell - km.y, q = (j * n + i) * 6;
+        if (Math.hypot(dx, dy) < FAR_NEAR * U.cell) near.push(q); else ring.push({ q, a: Math.atan2(dx, dy) });
+      }
+      ring.sort((a, b) => a.a - b.a); const out = new (full.constructor)((near.length + ring.length * 2) * 6); let k = 0;
+      const put = (q) => { for (let t = 0; t < 6; t++) out[k++] = full[q + t]; };
+      near.forEach(put); for (let r = 0; r < 2; r++) for (const c of ring) put(c.q);
+      f.geometry.setIndex(new THREE.BufferAttribute(out, 1)); this.farRing = { near: near.length * 6, angles: Float32Array.from(ring, (c) => c.a) }; this.farLook = null;
+      if (!Array.isArray(f.material)) f.material = [this.farMat];      // (two pieces of one list: the near squares, the part before the camera)
+      return;
+    }
     const out = new (full.constructor)(full.length); let k = 0;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = U.x0 + Math.floor(i / per), y = U.y0 + Math.floor(j / per);
@@ -266,6 +284,18 @@ export class LandTerrain {
       const q = (j * n + i) * 6; for (let t = 0; t < 6; t++) out[k++] = full[q + t];
     }
     f.geometry.setIndex(new THREE.BufferAttribute(out.subarray(0, k), 1));
+  }
+  // which part of the far squares the camera looks at: as wide as the picture's corners, and FAR_WIDE on each side (half a square four squares away, and the
+  // steps in which this is done).  Looking down or up so far that the corners say nothing: all of them
+  lookFar(c, all) {
+    const R = this.farRing; if (!R || !this.farAt) return; const at = this.world.toWorldKm(_v.setFromMatrixPosition(c.matrixWorld)); all = all || !c.isPerspectiveCamera || Math.hypot(at.x - this.farAt.x, at.y - this.farAt.y) > 0.3;
+    c.getWorldDirection(_v); const yaw = Math.atan2(_v.x, -_v.z), key = `${all} ${Math.round(yaw * 40)} ${Math.round(_v.y * 40)} ${c.fov} ${c.aspect.toFixed(2)}`; if (key === this.farLook) return; this.farLook = key;
+    const th = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1), ch = Math.sqrt(1 - _v.y * _v.y); let w = 0;
+    for (const s of [-1, 1]) { const fw = ch - s * th * _v.y; w = Math.max(w, fw > 0.15 ? Math.atan(th * c.aspect / fw) : Math.PI); }
+    if (all) w = Math.PI; w += FAR_WIDE; const A = R.angles, n = A.length, g = this.far.geometry; g.clearGroups(); if (R.near) g.addGroup(0, R.near, 0);
+    if (w >= Math.PI || !n) { if (n) g.addGroup(R.near, n * 6, 0); return; }
+    const first = (a) => { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (A[m] < a) lo = m + 1; else hi = m; } return lo; }, T = Math.PI * 2; let a = yaw - w; while (a < -Math.PI) a += T; while (a >= Math.PI) a -= T;
+    const i = first(a), b = a + 2 * w, j = b >= Math.PI ? n + first(b - T) : first(b); if (j > i) g.addGroup(R.near + i * 6, (j - i) * 6, 0);
   }
   // the ground height at a km point off the built tiles: the chunk's own grid when its finest mesh is in, else the land
   heightKm(x, y) {
