@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides, drives and fights the whole mission as a player must; nothing is skipped.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**42 of 172 count.** 83 are won but too old or changed since, 47 were never won in the logs we have.
+**39 of 172 count.** 86 are won but too old or changed since, 47 were never won in the logs we have.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
 
@@ -111,7 +111,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 12 | ch12_the_night_watch | - | 2026-12-23 14:02 | 5ab5bb0 | 401 | 0 | 51f47149 | too old |
 | 12 | ch12_the_northern_raid | - | 2026-12-23 14:02 | 5ab5bb0 | 243 | 0 | 52de6910 | too old |
 | 12 | ch12_the_queens_brother | - | 2026-12-23 14:02 | 5ab5bb0 | 273 | 0 | 68358079 | too old |
-| 12 | ch12_the_spies_return | - | 2026-12-24 05:16 | 1b855aa | 416 | ? | 913c76db | counts |
+| 12 | ch12_the_spies_return | - | 2026-12-24 05:16 | 1b855aa | 416 | ? | 913c76db | mission changed since |
 | 12 | ch12_thirteen_days | - | 2026-12-23 14:02 | 5ab5bb0 | 367 | 0 | 223a620f | too old |
 | 12 | ch12_wine_from_kichakas_house | - | 2026-12-23 16:07 | 71ecea1 | 656 | 0 | 939ad97e | too old |
 | 13 | ch13_deed_envoys_road | - | 2026-12-24 06:45 | fd4b27e | 445 | 0 | d342be0d | counts |
@@ -125,7 +125,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 13 | ch13_the_camp_ditches_k | - | - | - | - | - | - | never |
 | 13 | ch13_the_camp_ditches_p | - | - | - | - | - | - | never |
 | 13 | ch13_the_envoys_road_k | - | - | - | - | - | - | never |
-| 13 | ch13_the_mother_at_the_river | - | 2026-12-24 06:59 | 44660e5 | 718 | 1 | 20a0523e | counts |
+| 13 | ch13_the_mother_at_the_river | - | 2026-12-24 07:05 | 045a7eb | 479 | 0 | 20a0523e | mission changed since |
 | 13 | ch13_the_plot_in_the_hall | - | 2026-12-24 05:16 | 1b855aa | 619 | ? | 2ed2e291 | counts |
 | 13 | ch13_the_two_guests_at_dwaraka | - | - | - | - | - | - | never |
 | 13 | ch13_the_wedding_at_upaplavya | - | - | - | - | - | - | never |
@@ -152,7 +152,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 15 | ch15_the_needles_eye | - | - | - | - | - | - | never |
 | 15 | ch15_the_night_of_torches | - | - | - | - | - | - | never |
 | 15 | ch15_word_for_the_house_of_vidura | - | 2026-12-24 06:40 | 9ebd56f | 502 | ? | 7ba32e24 | mission changed since |
-| 16 | ch16_kripas_counsel | Kaurava | 2026-12-24 06:57 | 6f25a5f | 250 | ? | ca280689 | counts |
+| 16 | ch16_kripas_counsel | Kaurava | 2026-12-24 06:57 | 6f25a5f | 250 | ? | ca280689 | mission changed since |
 | 16 | ch16_shalya_takes_the_reins | Kaurava | 2026-12-24 06:57 | 6f25a5f | 401 | ? | ab64e164 | mission changed since |
 | 16 | ch16_the_arrow_carrier_k | Kaurava | 2026-12-24 06:57 | 6f25a5f | 710 | ? | 052d9ae3 | counts |
 | 16 | ch16_the_arrow_carrier_p | Pandava | 2026-12-23 23:41 | 72bcdc1 | 974 | 0 | 22c4d1b6 | too old |
