@@ -640,6 +640,8 @@ export class Controls {
     } else {
       Object.assign(L, { attack: ['attack', 'fists', this.t('attack')], second: ['crouch', 'crouch', this.t(h.moves.crouch ? 'stand' : 'crouch')], third: ['jump', 'jump', ob ? this.t(ob.kind) : this.t('jump')] });
     }
+    // in the saddle or on the car, somebody to talk to: the context button talks (hero.js saddleTalk), and Get off has its own
+    if (riding && (ctxAct === 'mission' || ctxAct === 'talk')) L.third = ['getoff', 'dismount', this.t('dismount')];
     // the context action; the mission's prompt (start, talk, pick up, travel) is this same button, never a second one
     const mp = g && g.hud.lastPrompt;
     // (its sign says what it will do: doc 18 HUD4)
