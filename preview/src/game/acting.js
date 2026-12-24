@@ -507,6 +507,7 @@ export class Acting {
   testApi() {
     const A = this, g = this.g;
     const info = (n) => ({ id: n.id, npcId: n.npcId || null, model: n.model || null, act: n.act ? n.act.id : null, why: n.act ? n.act.why : null, clip: n.act ? n.act.clip : null,
+      hands: ['R', 'L'].map((k) => ['socket_hand_' + k, 'DEF-hand.' + k].flatMap((b) => ((n.rig && n.rig.bones[b]) || { children: [] }).children.filter((o) => !o.isBone && o.visible).map((o) => o.name.replace(/^(prop|weapon|foe)_/, ''))).join('+')),       // (all that is in them, the fight's weapons too)
       props: n.act ? Object.fromEntries(Object.entries(n.act.props).filter(([, v]) => v).map(([k, v]) => [k, v.id])) : {}, role: n.role ? n.role.act : null,
       mount: n.mountObj ? n.role.mount : null, horse: !!n.horse, animal: n.animalId || null, animalLoaded: !!n.animal, herd: n.animal ? n.animal.info() : null, rideOn: n.rideOn ? n.rideOn.id : null, elephant: !!n.elephant, child: !!(n.role && n.role.child),
       head: n.act ? +n.act.head.toFixed(2) : 0, lift: n.act && n.act.lift ? +n.act.lift.toFixed(2) : 0, rootY: n.rig ? +n.rig.root.position.y.toFixed(2) : null, lying: !!(n.rig && n.rig.root.rotation.x < -1.5),
