@@ -37,6 +37,9 @@ for (const [n, p] of plays.entries()) {
     // (the robot runs faster than a slow machine lays out a town: he stood on bare ground before the royal stables)
     await page.waitForFunction(() => { const G = window.__preview.game._game, k = G.f0ToKm(G.heroF0()); return !G.sys.builtTile(k) || G.world.tileAt(k.x, k.y); }, null, { timeout: 60000 }).catch(() => {});
     try {
+      // (a road is cut or he is set down as the stage begins: the picture is dark for that moment, and with the robot stopped the game's
+      // clock stands, so it stayed black.  The clock goes on till it is light, 6 s at the most: then something forgot to lift it)
+      if (!tag.startsWith('scene-')) { let dark = 0; while (dark < 6 && await page.evaluate(() => { const g = window.__preview.game._game; if (g.cine || !(g.fadeEl && g.fadeEl.classList.contains('on'))) return false; g.step(0.1); return true; })) { dark += 0.1; await sleep(100); } if (dark >= 6) errors.push(`dark for 6 s at ${tag}`); else if (dark) console.log(`      picture ${tag}: dark for ${dark.toFixed(1)} s first`); }
       // (in a scene nobody is turned: its people and its camera stay as the player sees them)
       // a wide look at the people of the scene, without the title card over them; a moment for bodies still loading
       await page.evaluate((low) => window.__preview.game.autopilot().peek((g, ap) => {
