@@ -55,6 +55,12 @@ COMMITS = ['\t'.join(l.split('\t', 2)[:2]) for l in git('log', '--all', '--since
 
 PLACES = {l['id'] for l in json.load(open(ROOT + '/game/world/locations.json', encoding='utf-8'))['locations'] if re.search(r'(pandava|kaurava)_camp', json.dumps(l.get('at')))}
 CAMP = {i for i in M if M[i]['ch'] >= 13 and PLACES & set(re.findall(r'loc_[a-z0-9_]+', open(f'{ROOT}/game/missions/{i}.json', encoding='utf-8').read()))}
+# Changes of the game's code that change how a mission is played; the file does not show them.  (commit, why, missions): a win
+# counts for these missions only when its commit has that change.  Written by hand.
+CODE = [('e517659', 'the way back in the same stage is cut', '''ch01_raising_the_arena ch07_the_old_singer ch09_the_first_honour ch13_kuntis_message ch13_sanjayas_embassy_p
+    ch14_linen_for_the_field ch14_the_news_at_night ch16_water_for_the_womens_tents ch17_deed_night_raid_scout ch17_fuel_for_the_pyres
+    ch18_a_month_by_the_ganga ch18_the_old_kings_vow'''.split())]
+def has(c, change): return subprocess.run(['git', '-C', ROOT, 'merge-base', '--is-ancestor', change, c], capture_output=True).returncode == 0
 won, lost = {}, {}          # id -> (when, commit, secs, fails, side, blob)
 def take(d, i, row):          # (a play that names no commit never takes the place of one that does)
     if i in d and row[1] == '?' and d[i][1] != '?': return
@@ -95,7 +101,8 @@ for i in sorted(M, key=lambda i: (M[i]['ch'], i)):
     if i not in won: never.append(i); rows.append(f"| {M[i]['ch']} | {i} | - | - | - | - | - | - | {'played ' + lost[i][0] + ', not won' if i in lost else 'never'} |"); continue
     when, c, secs, fails, sd, blob = won[i]; day = when[:10]
     if len(c) == 40: c, day = source(c)
-    fresh = day >= FROM and blob == M[i]['blob']; (good if fresh else old).append(i); note = 'counts' if fresh else 'commit not known' if day >= FROM and c == '?' else 'mission changed since' if day >= FROM else 'too old'
+    code = next((w for h, w, l in CODE if i in l and not has(c.strip('*'), h)), None)
+    fresh = day >= FROM and blob == M[i]['blob'] and not code; (good if fresh else old).append(i); note = 'counts' if fresh else 'code changed since: ' + code if day >= FROM and blob == M[i]['blob'] else 'commit not known' if day >= FROM and c == '?' else 'mission changed since' if day >= FROM else 'too old'
     if i in lost and lost[i][0] > when: note += f'; lost since ({lost[i][0]})'
     rows.append(f'| {M[i]["ch"]} | {i} | {sd} | {when} | {c} | {secs} | {fails} | {blob} | {note} |')
 head = f'''# Honest wins of the main missions

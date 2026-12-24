@@ -5,8 +5,8 @@
   "title": {"key": "m.ch09_the_first_honour.title", "en": "The First Honour", "hi": "प्रथम अर्घ्य"},
   "summary": {
     "key": "m.ch09_the_first_honour.summary",
-    "en": "On the day of the consecration the Sainik keeps the door of the assembly enclosure. Bhishma names Krishna for the first honour, and Shishupala of Chedi rises against it. Hold the door while the Chedi men push outside, witness the end of the king of Chedi, walk his son through an angry crowd to be crowned in his place, and decide what to do when your own side takes its anger out on a groom.",
-    "hi": "अभिषेक के दिन सैनिक सभा-मंडप के द्वार पर पहरा देता है। भीष्म प्रथम अर्घ्य के लिए कृष्ण का नाम लेते हैं, और चेदि का शिशुपाल इसके विरुद्ध खड़ा हो जाता है। बाहर चेदि के लोग धक्का दे रहे हैं, तब द्वार थामे रखो, चेदि के राजा का अंत देखो, उसके पुत्र को क्रुद्ध भीड़ के बीच से उसकी जगह राजा बनने ले चलो, और तय करो कि जब तुम्हारा अपना पक्ष एक साईस पर अपना क्रोध उतारे तब क्या करना है।"
+    "en": "On the day of the consecration the Sainik keeps the door of the assembly enclosure. Bhishma names Krishna for the first honour, and Shishupala of Chedi rises against it. Hold the door while the Chedi men push outside, witness the end of the king of Chedi, walk his son through the camps to be crowned in his place, and decide what to do when your own side takes its anger out on a groom.",
+    "hi": "अभिषेक के दिन सैनिक सभा-मंडप के द्वार पर पहरा देता है। भीष्म प्रथम अर्घ्य के लिए कृष्ण का नाम लेते हैं, और चेदि का शिशुपाल इसके विरुद्ध खड़ा हो जाता है। बाहर चेदि के लोग धक्का दे रहे हैं, तब द्वार थामे रखो, चेदि के राजा का अंत देखो, उसके पुत्र को डेरों के बीच से उसकी जगह राजा बनने ले चलो, और तय करो कि जब तुम्हारा अपना पक्ष एक साईस पर अपना क्रोध उतारे तब क्या करना है।"
   },
   "chapter": 9,
   "kingdom": "pandava",
@@ -148,8 +148,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch09_the_first_honour.escort",
-            "en": "Keep close to the prince. Men who loved Krishna and men who loved Shishupala are both looking for someone to blame.",
-            "hi": "राजकुमार के पास रहो। कृष्ण को चाहने वाले और शिशुपाल को चाहने वाले, दोनों किसी पर दोष डालने को ढूँढ रहे हैं।"
+            "en": "Keep close to the prince.",
+            "hi": "राजकुमार के पास रहो।"
           }
         }
       ],
