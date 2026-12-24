@@ -221,14 +221,15 @@
           "type": "follow",
           "hud": { "key": "m.ch08_the_abhira_wells.o.catch_calf_thief", "en": "Catch the man with the calf!", "hi": "बछड़ा ले भागे आदमी को पकड़ो!" },
           "target": "npc_x_calf_thief",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_sarasvati_tirtha_1",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch08.aw_calf_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "calf_thief", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "calf_thief", "task": "idle" }, { "do": "stop_timer", "timer": "calf_thief_fast" }],
       "fail": [
         {
           "id": "calf_thief_gone",
-          "when": { "type": "timer_expired", "timer": "calf_thief" },
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "calf_thief" }, { "type": "flag", "flag": "ch08.aw_calf_gone", "equals": true }] },
           "reason": { "key": "m.ch08_the_abhira_wells.f.calf_thief_gone", "en": "The thief got away with a calf.", "hi": "चोर एक बछड़ा लेकर भाग गया।" }
         }
       ],

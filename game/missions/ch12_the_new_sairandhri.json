@@ -399,7 +399,7 @@
           "target": "npc_o_kanaka",
           "location": "loc_virata_east_gate",
           "radius_m": 15,
-          "params": { "min_gap_m": 15, "max_gap_m": 70, "blend_with": "crowd", "seen_flag": "ch12.v_kanaka_saw_tail", "cut_to_m": 30 }
+          "params": { "after": "mislead", "min_gap_m": 15, "max_gap_m": 70, "blend_with": "crowd", "seen_flag": "ch12.v_kanaka_saw_tail", "cut_to_m": 30 }
         }
       ],
       "fail": [
@@ -451,14 +451,15 @@
             "hi": "कनक का पत्र ले जाते साईस को पकड़ो!"
           },
           "target": "npc_x_paid_groom",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_banganga_ford",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch12.ns_groom_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "paid_groom", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "paid_groom", "task": "idle" }, { "do": "stop_timer", "timer": "groom_run_fast" }],
       "fail": [
         {
           "id": "groom_run_gone",
-          "when": { "type": "timer_expired", "timer": "groom_run" },
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "groom_run" }, { "type": "flag", "flag": "ch12.ns_groom_gone", "equals": true }] },
           "reason": {
             "key": "m.ch12_the_new_sairandhri.f.groom_run_gone",
             "en": "The letter is on the road to Hastinapura.",
