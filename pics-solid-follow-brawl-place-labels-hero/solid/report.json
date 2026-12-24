@@ -1,0 +1,840 @@
+{
+ "started": "2026-12-24T22:53:35.777Z",
+ "fix": true,
+ "parts": {
+  "follow": {
+   "total": 0,
+   "seconds": 21.4,
+   "samples": 561,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "brawl_wall": {
+   "total": 0,
+   "seconds": 17.4,
+   "samples": 473,
+   "by": {},
+   "exempt": {},
+   "events": [],
+   "down": 5,
+   "lies": {
+    "counts": {
+     "eased": 19,
+     "placed": 0,
+     "laid": 6,
+     "wall": 0
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.22,
+      "boneLen": 1.66,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_3",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.56,
+      "len": 1.73
+     },
+     {
+      "id": "mission:solid_4",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_5",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.22,
+      "boneLen": 1.66,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_6",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.56,
+      "len": 1.73
+     }
+    ]
+   }
+  },
+  "brawl_lane": {
+   "total": 1,
+   "seconds": 17.5,
+   "samples": 416,
+   "by": {
+    "camera/head": {
+     "count": 1,
+     "seconds": 0.69,
+     "worstCm": 19.8,
+     "worst": {
+      "type": "camera/head",
+      "a": "camera",
+      "b": "mission:solid_4",
+      "cm": 19.8,
+      "s": 0.69,
+      "from": 2.34,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7005,
+       "y_km": 9.1618,
+       "y": 6.32
+      },
+      "names": [
+       "camera",
+       "mission:solid_4"
+      ]
+     }
+    }
+   },
+   "exempt": {
+    "hidden": 19
+   },
+   "events": [
+    {
+     "type": "camera/head",
+     "a": "camera",
+     "b": "mission:solid_4",
+     "cm": 19.8,
+     "s": 0.69,
+     "from": 2.34,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7005,
+      "y_km": 9.1618,
+      "y": 6.32
+     },
+     "names": [
+      "camera",
+      "mission:solid_4"
+     ]
+    }
+   ],
+   "down": 5,
+   "lies": {
+    "counts": {
+     "eased": 82,
+     "placed": 3,
+     "laid": 5,
+     "wall": 14,
+     "beast": 361
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.22,
+      "boneLen": 1.66,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_4",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.59,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_5",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.22,
+      "boneLen": 1.66,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_6",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.56,
+      "len": 1.73
+     }
+    ]
+   }
+  },
+  "mount": {
+   "total": 4,
+   "seconds": 140,
+   "samples": 5139,
+   "by": {
+    "mount/prop": {
+     "count": 3,
+     "seconds": 17.76,
+     "worstCm": 108.1,
+     "worst": {
+      "type": "mount/prop",
+      "a": "ride:ride2",
+      "b": "fodder_trough",
+      "cm": 108.1,
+      "s": 5.07,
+      "from": 9.8,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6434,
+       "y_km": 9.4155,
+       "y": 4.9
+      },
+      "names": [
+       "a carter's cart",
+       "fodder_trough"
+      ]
+     }
+    },
+    "mount/wall": {
+     "count": 1,
+     "seconds": 2.75,
+     "worstCm": 276.4,
+     "worst": {
+      "type": "mount/wall",
+      "a": "chariot",
+      "b": "wall",
+      "cm": 276.4,
+      "s": 2.75,
+      "from": 128.33,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6406,
+       "y_km": 9.3819,
+       "y": 4.25
+      },
+      "names": [
+       "the hero's chariot",
+       "wall"
+      ]
+     }
+    }
+   },
+   "exempt": {
+    "passenger": 4469,
+    "rider": 4658,
+    "riding": 407
+   },
+   "events": [
+    {
+     "type": "mount/wall",
+     "a": "chariot",
+     "b": "wall",
+     "cm": 276.4,
+     "s": 2.75,
+     "from": 128.33,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6406,
+      "y_km": 9.3819,
+      "y": 4.25
+     },
+     "names": [
+      "the hero's chariot",
+      "wall"
+     ]
+    },
+    {
+     "type": "mount/prop",
+     "a": "ride:ride2",
+     "b": "fodder_trough",
+     "cm": 108.1,
+     "s": 5.07,
+     "from": 9.8,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6434,
+      "y_km": 9.4155,
+      "y": 4.9
+     },
+     "names": [
+      "a carter's cart",
+      "fodder_trough"
+     ]
+    },
+    {
+     "type": "mount/prop",
+     "a": "ride:ride2",
+     "b": "fodder_trough",
+     "cm": 101.1,
+     "s": 7.62,
+     "from": 79.81,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6433,
+      "y_km": 9.4154,
+      "y": 4.9
+     },
+     "names": [
+      "a carter's cart",
+      "fodder_trough"
+     ]
+    },
+    {
+     "type": "mount/prop",
+     "a": "ride:ride2",
+     "b": "fodder_trough",
+     "cm": 50.5,
+     "s": 5.07,
+     "from": 98.73,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6443,
+      "y_km": 9.4166,
+      "y": 4.89
+     },
+     "names": [
+      "a carter's cart",
+      "fodder_trough"
+     ]
+    }
+   ]
+  },
+  "hero": {
+   "fromMan": 1.41,
+   "fromFallen": 1.41,
+   "pastFallen": 1.88,
+   "stopAtMan": 0.59,
+   "longStepAtMan": 0.6,
+   "longStepFree": 1.6,
+   "fromTrunk": 1.41,
+   "longStepAtTrunk": 0.6,
+   "props": {
+    "well": {
+     "dist": 0.96,
+     "need": 0.95,
+     "blocked": "prop"
+    },
+    "straw_heap": {
+     "dist": 1.16,
+     "need": 1.15,
+     "blocked": "prop"
+    },
+    "firewood_stack": {
+     "dist": 0.36,
+     "need": 0.35,
+     "blocked": "prop"
+    },
+    "fodder_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "water_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "shrine": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_solid": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_spoked": {
+     "dist": 2.61,
+     "need": 1.05,
+     "blocked": "wall"
+    },
+    "stall_vegetables": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_cloth": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_pottery": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_metalware": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    }
+   },
+   "freeSpot": {
+    "asked": 300,
+    "bad": 0
+   }
+  },
+  "place": {
+   "on the hero": [],
+   "in a wall": [],
+   "at a wall": [],
+   "in a tree": [],
+   "on another man": [],
+   "the hero onto a man": [],
+   "spawned on a taken spot": []
+  },
+  "labels": {
+   "tags": [
+    {
+     "text": "Wrestling bout",
+     "l": 655.1484375,
+     "r": 751.1953125,
+     "t": 127.578125,
+     "b": 148.421875
+    },
+    {
+     "text": "Bahu",
+     "l": 603.0390625,
+     "r": 649.8359375,
+     "t": 186.546875,
+     "b": 208.734375
+    },
+    {
+     "text": "Shona",
+     "l": 587.609375,
+     "r": 641.140625,
+     "t": 165,
+     "b": 187.1875
+    },
+    {
+     "text": "Groom",
+     "l": 575.15625,
+     "r": 631.5,
+     "t": 143.328125,
+     "b": 165.515625
+    }
+   ],
+   "over": 0
+  }
+ },
+ "checks": [
+  {
+   "name": "follow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "follow: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 21.4,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: a companion left 30 m behind in plain sight is never moved more than 2 m in a step, and is back within 15 s (doc 21 A9)",
+   "ok": false,
+   "detail": {
+    "maxSeen": 4,
+    "back": 5,
+    "frames": 192,
+    "seenFrames": 108,
+    "left": 4.9
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: no companion stays between the camera and the hero",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: men went down in the fight",
+   "ok": true,
+   "detail": 5,
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 17.4,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: men went down in the fight",
+   "ok": true,
+   "detail": 5,
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 1,
+    "seconds": 17.5,
+    "by": {
+     "camera/head": "1 (0.69 s, worst 19.8 cm)"
+    },
+    "exempt": {
+     "hidden": 19
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {
+    "camera/head": "1 (0.69 s, worst 19.8 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "mount: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "mount: after every get-off the hero stands free (not in the wall, the mount or a man)",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "mount: no person in a wall or a mount while mounting and getting off",
+   "ok": true,
+   "detail": {
+    "mount/prop": "3 (17.76 s, worst 108.1 cm)",
+    "mount/wall": "1 (2.75 s, worst 276.4 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "hero: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "hero: 0.2 m from a standing man he can walk away (1 m in a second)",
+   "ok": true,
+   "detail": 1.41,
+   "counted": true
+  },
+  {
+   "name": "hero: a man on the ground does not hold him",
+   "ok": true,
+   "detail": [
+    1.41,
+    1.88
+   ],
+   "counted": true
+  },
+  {
+   "name": "hero: walking at a standing man he still stops before him (0.5 m or more)",
+   "ok": true,
+   "detail": 0.59,
+   "counted": true
+  },
+  {
+   "name": "hero: 0.2 m from a trunk he can walk away",
+   "ok": true,
+   "detail": 1.41,
+   "counted": true
+  },
+  {
+   "name": "hero: steps of 1.6 m (4 frames a second) do not carry him through a man or a trunk",
+   "ok": true,
+   "detail": [
+    0.6,
+    0.6
+   ],
+   "counted": true
+  },
+  {
+   "name": "hero: a long step in the open goes the whole way (1.6 m)",
+   "ok": true,
+   "detail": 1.6,
+   "counted": true
+  },
+  {
+   "name": "hero: carts, stalls, wells and troughs stop him (12 kinds near)",
+   "ok": true,
+   "detail": {
+    "well": {
+     "dist": 0.96,
+     "need": 0.95,
+     "blocked": "prop"
+    },
+    "straw_heap": {
+     "dist": 1.16,
+     "need": 1.15,
+     "blocked": "prop"
+    },
+    "firewood_stack": {
+     "dist": 0.36,
+     "need": 0.35,
+     "blocked": "prop"
+    },
+    "fodder_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "water_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "shrine": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_solid": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_spoked": {
+     "dist": 2.61,
+     "need": 1.05,
+     "blocked": "wall"
+    },
+    "stall_vegetables": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_cloth": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_pottery": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_metalware": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "hero: the free-spot finder never answers a spot in a wall, a trunk, a prop or a person",
+   "ok": true,
+   "detail": {
+    "asked": 300,
+    "bad": 0
+   },
+   "counted": true
+  },
+  {
+   "name": "place: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put on the hero ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put in a wall ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put at a wall ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put in a tree ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put on another man ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put the hero onto a man ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put spawned on a taken spot ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "labels: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "labels: no name lies on another",
+   "ok": true,
+   "detail": [
+    [
+     "Wrestling bout",
+     655,
+     128
+    ],
+    [
+     "Bahu",
+     603,
+     187
+    ],
+    [
+     "Shona",
+     588,
+     165
+    ],
+    [
+     "Groom",
+     575,
+     143
+    ]
+   ],
+   "counted": true
+  },
+  {
+   "name": "labels: a fallen man has no name over him",
+   "ok": true,
+   "detail": [
+    "Bahu",
+    [
+     "Wrestling bout",
+     "Shona",
+     "Groom"
+    ]
+   ],
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_follow_wall.png",
+   "note": "two followers, along a wall"
+  },
+  {
+   "file": "out/solid/after_follow_back.png",
+   "note": "two followers, turned round and walked back through them"
+  },
+  {
+   "file": "out/solid/after_brawl_wall.png",
+   "note": "six foes, the hero's back to a wall"
+  },
+  {
+   "file": "out/solid/after_brawl_wall_eye.png",
+   "note": "the same at eye height"
+  },
+  {
+   "file": "out/solid/after_brawl_lane.png",
+   "note": "six foes in a narrow lane"
+  },
+  {
+   "file": "out/solid/after_brawl_lane_eye.png",
+   "note": "the same at eye height"
+  },
+  {
+   "file": "out/solid/after_mount_horse.png",
+   "note": "got off the horse beside a wall"
+  },
+  {
+   "file": "out/solid/after_mount_chariot.png",
+   "note": "got off the chariot beside a wall"
+  },
+  {
+   "file": "out/solid/after_labels.png",
+   "note": "three people close together: their names"
+  }
+ ],
+ "errors": [],
+ "seconds": 860,
+ "passes": 35,
+ "failed": true
+}
