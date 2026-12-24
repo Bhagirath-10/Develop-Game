@@ -378,7 +378,7 @@
       "id": "c_shakuni",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 8,
+      "max_distance_m": 15,
       "lines": [
         {
           "speaker": "npc_shakuni",
