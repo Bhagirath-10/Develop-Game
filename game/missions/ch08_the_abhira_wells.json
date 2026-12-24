@@ -81,15 +81,16 @@
       "objectives": [
         {
           "id": "mount",
-          "type": "go_to",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch08_the_western_march.o.mount",
-            "en": "Mount the bay horse Nakula has chosen for you.",
-            "hi": "नकुल का तुम्हारे लिए चुना कुमैत घोड़ा सँभालो।"
+            "en": "Go to the bay horse and mount.",
+            "hi": "कुमैत घोड़े के पास जाओ और चढ़ो।"
           },
           "target": "obj_your_horse",
-          "location": "loc_kshetra_grama",
-          "radius_m": 3
+          "params": {
+            "verb": "mount"
+          }
         }
       ],
       "next": "ride_out"

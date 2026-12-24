@@ -217,22 +217,23 @@
         },
         {
           "id": "lift",
-          "type": "reach_unseen",
+          "type": "wait",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.lift",
-            "en": "Slip the stable key off the ring without waking him.",
-            "hi": "उसे जगाए बिना छल्ले से अस्तबल की चाबी निकालो।"
+            "en": "Bend over him. Slip the key off the ring.",
+            "hi": "उस पर झुको। छल्ले से चाबी निकालो।"
           },
           "location": "loc_virata_palace_gate",
           "radius_m": 2,
           "params": {
+            "seconds": 5,
+            "activity": "lift_key",
+            "after": "wait_sleep",
             "watchers": [
-              "keeper",
-              "guards"
+              "keeper"
             ],
             "detect_meter_s": 2,
-            "seen_flag": "ch12.key_caught",
-            "pickpocket": true
+            "seen_flag": "ch12.key_caught"
           }
         }
       ],
@@ -355,8 +356,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.unbar",
-            "en": "In the last watch of the night, unbar the stable gate onto the parade ground.",
-            "hi": "रात के अंतिम पहर में अस्तबल का परेड-मैदान वाला द्वार खोलो।"
+            "en": "The last watch of the night. Reach the stable gate unseen.",
+            "hi": "रात का अंतिम पहर। बिना दिखे अस्तबल के फाटक तक पहुँचो।"
           },
           "location": "loc_virata_ashvashala",
           "radius_m": 3,
@@ -366,8 +367,23 @@
             ],
             "detect_meter_s": 3,
             "seen_flag": "ch12.gate_seen",
-            "start_at": "loc_virata_kitchen_store",
-            "interact": "obj_stable_bar"
+            "start_at": "loc_virata_kitchen_store"
+          }
+        },
+        {
+          "id": "lift_bar",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.lift_bar",
+            "en": "Lift the bar, slowly.",
+            "hi": "धीरे से अर्गला उठाओ।"
+          },
+          "location": "loc_virata_ashvashala",
+          "radius_m": 3,
+          "params": {
+            "seconds": 5,
+            "activity": "lift_bar",
+            "after": "unbar"
           }
         },
         {
@@ -381,6 +397,7 @@
           "location": "loc_virata_palace_gate",
           "radius_m": 2,
           "params": {
+            "after": "lift_bar",
             "watchers": [
               "keeper"
             ],
