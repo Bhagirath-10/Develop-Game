@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_w_midwife.summary",
-    "en": "Old Pushkala has brought half of Hastinapura into the world, and she says so. Tonight a ferryman's wife is in labour by the river, and the only road there passes the burning ground, where thieves strip the dead after dark. Get the midwife there before the child, keep the door, and then find out who is paying her, and with what.",
-    "hi": "बूढ़ी पुष्कला ने आधे हस्तिनापुर को जन्म दिलाया है, और वह यह कहती भी है। आज रात नदी किनारे एक मल्लाह की पत्नी को प्रसव-पीड़ा है, और वहाँ का अकेला रास्ता श्मशान से होकर जाता है, जहाँ अँधेरे में चोर मुर्दों के गहने उतारते हैं। दाई को बच्चे से पहले पहुँचाओ, द्वार पर पहरा दो, और फिर पता करो कि उसकी दक्षिणा कौन दे रहा है, और किस चीज़ से।"
+    "en": "A child is coming at the ferry hamlet. Take Pushkala there, and guard the door.",
+    "hi": "घाट-बस्ती में बच्चा होने वाला है। पुष्कला दाई को वहाँ पहुँचाओ और द्वार पर पहरा दो।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -129,12 +129,12 @@
         {
           "do": "start_timer",
           "timer": "birth",
-          "seconds": 480
+          "seconds": 620
         },
         {
           "do": "start_timer",
           "timer": "birth_half",
-          "seconds": 240
+          "seconds": 310
         },
         {
           "do": "set_npc_task",
@@ -153,15 +153,16 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_midwife.o.walk_pushkala",
-            "en": "Walk Pushkala down the road past the burning ground. Her legs are old; stay at her side.",
-            "hi": "पुष्कला को श्मशान वाले रास्ते से ले चलो। उसके पैर बूढ़े हैं; उसके साथ रहो।"
+            "en": "Her legs are old; stay at her side. Walk Pushkala down the road past the burning ground.",
+            "hi": "उसके पैर बूढ़े हैं; उसके साथ रहो। पुष्कला को श्मशान वाले रास्ते से ले चलो।"
           },
           "target": "npc_x_pushkala",
           "location": "loc_hastina_shmashana",
           "radius_m": 15,
           "params": {
             "max_gap_m": 40,
-            "fast_travel_after_km": 0.25
+            "fast_travel_after_km": 0.25,
+            "cut_to_m": 180
           }
         }
       ],
@@ -183,7 +184,6 @@
     },
     {
       "id": "thieves",
-      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_npc",
@@ -266,7 +266,6 @@
     },
     {
       "id": "road2",
-      "checkpoint": true,
       "on_enter": [
         {
           "do": "play_dialogue",
@@ -279,8 +278,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_midwife.o.walk_on",
-            "en": "On to the ferry hamlet. Pushkala says she can hear the mother from here.",
-            "hi": "आगे घाट-बस्ती तक। पुष्कला कहती है उसे यहाँ से माँ की आवाज़ सुनाई दे रही है।"
+            "en": "She says she can hear the mother from here. Go on with Pushkala to the ferry hamlet.",
+            "hi": "वह कहती है उसे यहाँ से माँ की आवाज़ सुनाई दे रही है। पुष्कला को आगे घाट-बस्ती तक ले चलो।"
           },
           "target": "npc_x_pushkala",
           "location": "loc_hastina_ghat",
@@ -331,6 +330,46 @@
         {
           "do": "play_dialogue",
           "conversation": "c_door"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_3",
+          "npc": "npc_x_pyre_robber",
+          "model": "robber_night",
+          "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_4",
+          "npc": "npc_x_pyre_robber",
+          "model": "robber_night",
+          "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_3",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_4",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_returners"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_fire",
+          "model": "camp_fire",
+          "location": "loc_birth_hut_fire"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_water",
+          "model": "water_jars_x4",
+          "location": "loc_birth_hut_water"
         }
       ],
       "objectives": [
@@ -349,6 +388,21 @@
             "stay_in_radius_m": 8,
             "moved_flag": "wan.midwife.left_door",
             "activity": "keep_door"
+          }
+        },
+        {
+          "id": "hold_door",
+          "type": "defeat",
+          "target": "npc_x_pyre_robber",
+          "count": 2,
+          "optional": true,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_w_midwife.o.hold_door",
+            "en": "The pyre thieves followed! Put them down at the door.",
+            "hi": "चिता-चोर पीछे आए! द्वार पर उन्हें गिराओ।"
           }
         }
       ],
@@ -372,6 +426,16 @@
     {
       "id": "born",
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "robber_3",
+          "task": "flee"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_4",
+          "task": "flee"
+        },
         {
           "do": "spawn_npc",
           "id": "ferryman",
@@ -482,8 +546,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_midwife.o.see_keep",
-            "en": "Pushkala looks at your pocket.",
-            "hi": "पुष्कला तुम्हारी जेब की ओर देखती है।"
+            "en": "Pushkala looks at your waist cloth.",
+            "hi": "पुष्कला तुम्हारे फेंटे की गाँठ देखती है।"
           },
           "params": {
             "conversation": "c_end_keep"
@@ -550,8 +614,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_meet.2",
-            "en": "Now, now, everybody wants now. Babies come when they like, boy. I have brought half of this city into the world.",
-            "hi": "अभी, अभी, सबको अभी चाहिए। बच्चे अपनी मर्ज़ी से आते हैं, लड़के। मैंने इस आधे नगर को जन्म दिलाया है।"
+            "en": "Now, now! Babies come when they like. Half this city is my work.",
+            "hi": "अभी, अभी, सबको अभी चाहिए! बच्चे अपनी इच्छा से आते हैं। आधा नगर मेरे ही हाथों जन्मा है।"
           },
           "mood": "amused"
         },
@@ -559,8 +623,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_meet.3",
-            "en": "I even washed the jars for the blind king's hundred sons, and not one of them has ever thanked me.",
-            "hi": "मैंने तो अंधे राजा के सौ बेटों के घड़े भी धोए थे, और उनमें से एक ने भी कभी धन्यवाद नहीं कहा।"
+            "en": "I washed the jars of the king's hundred sons. No thanks, ever.",
+            "hi": "मैंने राजा धृतराष्ट्र के सौ पुत्रों के घड़े धोए। एक ने भी कभी प्रणाम तक नहीं किया।"
           },
           "mood": "amused"
         },
@@ -568,8 +632,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_meet.4",
-            "en": "You. Soldier. The road to the ferry goes past the burning ground, and at night the burning ground has thieves who strip the dead. My old legs and my bag of herbs want a spear beside them.",
-            "hi": "तुम। सिपाही। घाट का रास्ता श्मशान से होकर जाता है, और रात में श्मशान में मुर्दों के गहने उतारने वाले चोर होते हैं। मेरे बूढ़े पैरों और जड़ी-बूटियों की थैली को एक भाला साथ चाहिए।"
+            "en": "Soldier. The ferry road passes the burning ground, and thieves. Walk with me.",
+            "hi": "तुम, सैनिक। घाट का रास्ता श्मशान से जाता है, और वहाँ चोर हैं। मेरे साथ चलो।"
           },
           "mood": "stern"
         },
@@ -602,8 +666,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_walk.1",
-            "en": "Slower. A midwife who arrives out of breath is no use to anyone. Did your mother have a midwife for you? Gauri's boy, are you not? I know those ears.",
-            "hi": "धीरे। हाँफती पहुँची दाई किसी काम की नहीं। तुम्हारी माँ के पास तुम्हारे जन्म पर दाई थी? गौरी के बेटे हो न? ये कान मैं पहचानती हूँ।"
+            "en": "Slower. You are Gauri's boy, are you not? I know those ears.",
+            "hi": "धीरे। हाँफती हुई दाई किस काम की? गौरी के बेटे हो न? ये कान मैं पहचानती हूँ।"
           },
           "mood": "amused"
         },
@@ -612,7 +676,7 @@
           "text": {
             "key": "d.side_w_midwife.c_walk.2",
             "en": "You brought me into the world too?",
-            "hi": "मुझे भी तुमने ही जन्म दिलाया?"
+            "hi": "मैं भी तुम्हारे ही हाथों जन्मा था, दादी?"
           },
           "mood": "amused"
         },
@@ -621,7 +685,7 @@
           "text": {
             "key": "d.side_w_midwife.c_walk.3",
             "en": "Feet first, and shouting. You have not changed.",
-            "hi": "पैर पहले, और चिल्लाते हुए। तुम बदले नहीं।"
+            "hi": "उलटे जन्मे थे, और चिल्लाते हुए। आज भी वैसे ही हो।"
           },
           "mood": "amused"
         }
@@ -645,8 +709,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_thieves.2",
-            "en": "It is full of herbs, you fool, and they are for a birth. Soldier!",
-            "hi": "इसमें जड़ी-बूटियाँ हैं, मूर्ख, और वे एक जन्म के लिए हैं। सिपाही!"
+            "en": "Herbs, you fool, and they are for a birth. Soldier!",
+            "hi": "इसमें जड़ी-बूटियाँ हैं, मूर्ख, एक जन्म के लिए। सैनिक!"
           },
           "mood": "angry"
         }
@@ -661,8 +725,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_after_fight.1",
-            "en": "The one who ran dropped a gold ear-ring by the pyre. A dead woman's ear-ring. Leave it. We have a living one waiting.",
-            "hi": "जो भागा उसने चिता के पास सोने की बाली गिरा दी। एक मरी स्त्री की बाली। छोड़ो। एक जीवित स्त्री हमारी राह देख रही है।"
+            "en": "He dropped a gold ear-ring, a dead woman's. Leave it. A living one waits.",
+            "hi": "उसने सोने की बाली गिराई, किसी मृत स्त्री की। छोड़ो। एक जीवित स्त्री राह देख रही है।"
           },
           "mood": "stern"
         }
@@ -677,8 +741,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_door.1",
-            "en": "Water, hot. Then stand at that door and keep the men out. Men are no use at a birth. They faint.",
-            "hi": "पानी, गरम। फिर उस द्वार पर खड़े रहो और आदमियों को बाहर रखो। जन्म के समय आदमी किसी काम के नहीं। वे बेहोश हो जाते हैं।"
+            "en": "Hot water. Then keep the men out. At a birth they only faint.",
+            "hi": "गरम पानी लाओ। फिर कोई पुरुष भीतर न आए। वे जन्म देखकर मूर्छित हो जाते हैं।"
           },
           "mood": "stern"
         }
@@ -692,8 +756,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_born.1",
-            "en": "A boy, loud as a conch. Mother and son both well. Now, who pays the midwife?",
-            "hi": "लड़का, शंख जैसा ऊँचा स्वर। माँ और बेटा दोनों ठीक। अब, दाई की दक्षिणा कौन देगा?"
+            "en": "A boy, loud as a conch! Both are well. Now, who pays me?",
+            "hi": "बेटा हुआ है, शंख जैसा स्वर! दोनों कुशल हैं। अब बताओ, दक्षिणा कौन देगा?"
           },
           "mood": "proud"
         },
@@ -710,17 +774,18 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_born.3",
-            "en": "(She turns it in the lamplight.) Gold that smells of ghee and smoke. This was on a dead woman this evening.",
-            "hi": "(वह उसे दीये की रोशनी में घुमाती है।) सोना जिसमें घी और धुएँ की गंध है। यह आज शाम एक मरी स्त्री पर था।"
+            "en": "(She turns it.) It smells of ghee and smoke. A dead woman wore this.",
+            "hi": "(वह उसे दीये के आगे घुमाती है।) इसमें घी और धुएँ की गंध है। यह किसी मृत स्त्री की थी।"
           },
           "mood": "stern"
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "ferryman",
           "text": {
             "key": "d.side_w_midwife.c_born.4",
-            "en": "(The man who ran from the pyre. The same torn sleeve. The same face.)",
-            "hi": "(वही आदमी जो चिता से भागा था। वही फटी बाँह। वही चेहरा।)"
+            "en": "The ferryman is the man who ran from the pyre. He has the same torn sleeve.",
+            "hi": "नाविक वही आदमी है जो चिता से भागा था। वही फटी बाँह है।"
           },
           "mood": "calm"
         },
@@ -728,8 +793,8 @@
           "speaker": "npc_x_ferryman",
           "text": {
             "key": "d.side_w_midwife.c_born.5",
-            "en": "The ferry has not run for nine days; the river is too high. I had nothing. Nothing! Was I to let my wife bleed with no midwife?",
-            "hi": "नौ दिन से नाव नहीं चली; नदी बहुत ऊँची है। मेरे पास कुछ नहीं था। कुछ नहीं! क्या मैं अपनी पत्नी को बिना दाई के मरने देता?"
+            "en": "No ferry for nine days. I had nothing! Was my wife to die?",
+            "hi": "नौ दिन से नाव नहीं चली, नदी चढ़ी हुई है। क्या अपनी पत्नी को मरने देता?"
           },
           "mood": "afraid"
         }
@@ -744,7 +809,7 @@
           "text": {
             "key": "d.side_w_midwife.c_fee.1",
             "en": "Well, soldier? You have already caught him once tonight.",
-            "hi": "तो, सिपाही? आज रात तुम उसे एक बार पकड़ ही चुके हो।"
+            "hi": "तो, सैनिक? आज रात तुम उसे एक बार पकड़ ही चुके हो।"
           },
           "mood": "stern"
         }
@@ -754,8 +819,8 @@
           "id": "keeper",
           "text": {
             "key": "d.side_w_midwife.c_fee.choice.keeper",
-            "en": "The keeper of the burning ground must have the ear-ring back, and he must hear who took it.",
-            "hi": "श्मशान के रखवाले को बाली वापस मिलनी चाहिए, और उसे सुनना चाहिए कि किसने ली।"
+            "en": "The ear-ring goes to the keeper. He must hear who took it.",
+            "hi": "बाली श्मशान के रखवाले को लौटेगी, और वह जानेगा कि किसने ली।"
           },
           "effects": [
             {
@@ -775,8 +840,8 @@
           "id": "pay",
           "text": {
             "key": "d.side_w_midwife.c_fee.choice.pay",
-            "en": "(Take the ear-ring, and put a nishka of your own in Pushkala's hand.) I will put it back on the pyre myself. He was never on the burning ground.",
-            "hi": "(बाली ले लो, और अपना एक निष्क पुष्कला के हाथ में रख दो।) इसे मैं ख़ुद चिता पर लौटा दूँगा। वह कभी श्मशान पर था ही नहीं।"
+            "en": "(Give Pushkala your own nishka.) I will put it back. He was never there.",
+            "hi": "(अपना एक निष्क पुष्कला को दो।) बाली मैं लौटा दूँगा। यह वहाँ कभी था ही नहीं।"
           },
           "effects": [
             {
@@ -799,8 +864,8 @@
           "id": "keep",
           "text": {
             "key": "d.side_w_midwife.c_fee.choice.keep",
-            "en": "(Pocket the ear-ring.) The dead do not need gold. Your secret is safe with me, ferryman.",
-            "hi": "(बाली जेब में रख लो।) मुर्दों को सोने की ज़रूरत नहीं। तुम्हारा रहस्य मेरे पास सुरक्षित है, मल्लाह।"
+            "en": "(Keep the ear-ring.) The dead need no gold. Your secret is safe.",
+            "hi": "(बाली फेंटे में बाँध लो।) मृतकों को सोना नहीं चाहिए। तुम्हारा भेद मेरे पास है।"
           },
           "effects": [
             {
@@ -822,11 +887,12 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_ferryman",
+          "speaker": "narrator",
+          "view": "npc_x_ferryman",
           "text": {
             "key": "d.side_w_midwife.c_end_keeper.1",
-            "en": "(He does not run this time. He looks at the hut, and goes with you.)",
-            "hi": "(इस बार वह भागता नहीं। वह झोंपड़ी की ओर देखता है, और तुम्हारे साथ चल देता है।)"
+            "en": "The ferryman does not run this time. He looks at the hut, and goes with you.",
+            "hi": "इस बार नाविक भागता नहीं। वह झोंपड़ी की ओर देखता है, और तुम्हारे साथ चल देता है।"
           },
           "mood": "sad"
         },
@@ -834,8 +900,8 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_end_keeper.2",
-            "en": "Law is law. Now I have a mother to feed and no fee. You will carry my bag home too, soldier.",
-            "hi": "नियम नियम है। अब मुझे एक माँ को खिलाना है और दक्षिणा नहीं मिली। मेरी थैली घर तक तुम ही ढोओगे, सिपाही।"
+            "en": "Right is right. But I have no fee. You carry my bag home.",
+            "hi": "धर्म तो धर्म है। पर दक्षिणा मिली नहीं। थैली घर तक तुम ही उठाओगे, सैनिक।"
           },
           "mood": "stern"
         }
@@ -849,8 +915,8 @@
           "speaker": "npc_x_ferryman",
           "text": {
             "key": "d.side_w_midwife.c_end_pay.1",
-            "en": "I will row you across the Ganga free as long as I live. And my son will row your sons.",
-            "hi": "जब तक जीवित हूँ, तुम्हें गंगा मुफ़्त पार कराऊँगा। और मेरा बेटा तुम्हारे बेटों को कराएगा।"
+            "en": "I will row you free all my life. My son will row your sons.",
+            "hi": "जब तक जीवित हूँ, बिना उतराई के गंगा पार कराऊँगा। और मेरा बेटा तुम्हारे बेटों को।"
           },
           "mood": "sad"
         },
@@ -859,7 +925,7 @@
           "text": {
             "key": "d.side_w_midwife.c_end_pay.2",
             "en": "Gauri's boy. Feet first and shouting, and still you came out right.",
-            "hi": "गौरी का बेटा। पैर पहले और चिल्लाते हुए, फिर भी ठीक निकला।"
+            "hi": "गौरी का बेटा। उलटा जन्मा, चिल्लाता हुआ आया, फिर भी मनुष्य सीधा निकला।"
           },
           "mood": "amused"
         }
@@ -873,10 +939,26 @@
           "speaker": "npc_x_pushkala",
           "text": {
             "key": "d.side_w_midwife.c_end_keep.1",
-            "en": "(She looks at your pocket for a long time.) I washed the jars of a hundred princes. I know what a boy looks like when he has learned the wrong thing.",
-            "hi": "(वह देर तक तुम्हारी जेब देखती है।) मैंने सौ राजकुमारों के घड़े धोए हैं। मुझे पता है कि ग़लत बात सीख लेने पर लड़का कैसा दिखता है।"
+            "en": "(She looks at the knot.) I know a boy who has learned wrong.",
+            "hi": "(वह देर तक गाँठ को देखती है।) जो लड़का बुराई सीख ले, उसे मैं पहचान लेती हूँ।"
           },
           "mood": "sad"
+        }
+      ]
+    },
+    {
+      "id": "c_returners",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_pyre_robber",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_midwife.c_returners.1",
+            "en": "The old woman has gold on her wrists. Move, sainik.",
+            "hi": "बुढ़िया के हाथों में सोना है। हट, सैनिक।"
+          }
         }
       ]
     }
@@ -916,14 +998,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "door_held",
+      "text": {
+        "key": "m.side_w_midwife.medal.door_held",
+        "en": "Put both returning thieves down without leaving the door.",
+        "hi": "द्वार छोड़े बिना लौटे दोनों चोरों को गिराओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "hold_door"
+      }
     }
   ],
   "rewards": {
-    "xp": 120,
+    "xp": 140,
     "skill_xp": {
       "bala": 15,
       "vak": 10
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -991,6 +1086,10 @@
     {
       "kind": "design",
       "note": "Objectives: talk, escort against a birth timer (two legs, the journey can be skipped after 250 m / 200 m), a fight with a knife-man while his partner runs, a post at the door (wait with a stay radius), and a three-way choice: the law (city standing, a nishka), pay her yourself and say nothing (Dharma +3, a free ferry later), keep the gold (three nishka, Dharma -5). Places: loc_suta_quarter, loc_hastina_shmashana, loc_hastina_ghat."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the robber who fled comes back with a friend while the child is being born; the door must be kept all the same."
     }
   ]
 }

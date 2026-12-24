@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch03_word_to_hastinapura-0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_word_to_hastinapura:0:chapter=3/ch07_gifts_for_the_hall:0:chapter=7/ch17_the_owl_and_the_crows:0:chapter=17",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
