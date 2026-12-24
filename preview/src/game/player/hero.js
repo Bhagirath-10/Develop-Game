@@ -222,6 +222,10 @@ export class HeroControl {
     if (m.driving) return 'leave_chariot';
     const first = this.acts.contextFirst(); if (first) return first;       // stand up, close the gestures, a takedown
     if (g && g.heat && g.heat.canYield()) return 'yield';            // a watchman at hand while wanted (heat.js)
+    // in the circle of a mission he can start, the button says Start, whatever stands there: with his horse (or somebody's)
+    // before him it said Mount, a tap put him into the saddle, and on a phone there is no other button.  To ride he steps out
+    // (at a keyboard E starts and F mounts: there it stays as it was)
+    if (g && g.triggers.offered && this.oneButton()) return 'mission';
     const hN = m.horseNear(3), cN = m.chariotNear();
     const tk = this.rides.contextAction(); if (tk) return tk;     // a horse or cart that is not his (nearer than his own)
     // a thing to pick up that is nearer (or the one he faces) wins over his own horse or chariot standing by: a pot at his
@@ -254,6 +258,7 @@ export class HeroControl {
     const spot = this.acts.contextLast();
     return g && (!spot || spot === 'gesture') && g.travelNow() ? 'mission' : spot;
   }
+  oneButton() { return this.input.device === 'pad' || document.body.classList.contains('hero-touch'); }
   // F (Y on a pad) in a fight: a foe within 4 m and a weapon drawn, and it is the kick; but by a horse, a chariot or an
   // elephant it gets on, as the prompt says (the weapon comes out by itself when a watchman comes near: he kicked the
   // man beside his horse, was beaten down and never got away).  The prompt asks here too (src/ui/controls.js)

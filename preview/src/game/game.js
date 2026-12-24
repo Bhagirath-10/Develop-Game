@@ -48,7 +48,7 @@ import { ScenePlaces } from './scene_places.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock, onlyOnce, standTwice } from './comings.js';
 import { standAt, besideCars } from './set_down.js';
-import { Settled } from './settled.js';
+import { Settled } from './settled.js'; import { CampTurn } from './story_chapter.js';
 import { WalledIn } from './walled_in.js';
 import { BowLesson } from './bow_lesson.js';
 import { OneText } from './one_text.js';
@@ -217,7 +217,7 @@ export class Game {
     openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
     this.places = new ScenePlaces(this); // the halls, stands and yards of the story, where the hero is near (scene_places.js)
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
-    this.settled = new Settled(this); this.walledIn = new WalledIn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
+    this.settled = new Settled(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
     this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden);
     this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
@@ -1296,7 +1296,7 @@ export class Game {
     this.hud.tickCard(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
-    if (this.world.land && this.world.land.gameTime) this.world.land.gameTime(gdt); this.settled.update(gdt); this.walledIn.update();
+    if (this.world.land && this.world.land.gameTime) this.world.land.gameTime(gdt); this.settled.update(gdt); this.walledIn.update(); this.campTurn.update();
     this.updateNpcs(gdt); this.swap.update(gdt);
     this.places.tick(gdt); this.acting.update(gdt); this.leavers.update(gdt); this.offers.tick(gdt);
     this.updateStealth(gdt);

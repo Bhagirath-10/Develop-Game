@@ -1002,6 +1002,15 @@ export class MissionWorld {
     return [...out];
   }
   activeDefeat() { const c = this.ctx; return c ? c.runner.tracker.active.filter((o) => o.state === 'active' && o.def.type === 'defeat') : []; }
+  // does anything still to come name him, as whatever (id, target, speaker, watchers ...): a stage not reached, this one's own goals and
+  // fail rules, the mission's rules, a talk or its answers?  One too many who stays does no harm.  By the kind of person he is (npcId):
+  // the stages and the talks still to come, not who is only brought in there.  (Shabara of the ferry runs from the brawl and comes back)
+  wantedLater(n) {
+    const c = this.g.runner && this.g.runner.ctx; if (!c) return false; if (n.wantedAt === c.stageId) return n.wanted;
+    const D = c.def, now = D.stages.find((s) => s.id === c.stageId), named = (o, id) => !!id && JSON.stringify(o, (k, v) => (v && v.do === 'spawn_npc' ? { ...v, npc: undefined } : v)).includes(`"${id}"`);
+    const come = D.stages.filter((s) => !c.stagesReached.has(s.id)), rest = [come, { ...now, on_enter: null }], talks = (D.dialogue || []).filter((d) => named([come, now], d.id));
+    n.wantedAt = c.stageId; n.wanted = [n.localId, n.group].some((id) => named([rest, { ...D, stages: null, cleanup: null }], id)) || named([rest, talks], n.npcId); return n.wanted;
+  }
   // can the player strike this one?  defeat targets and people who fight him
   isFoe(x) {
     if (!x || x.gone || x.dead || x.down) return false;
@@ -1086,6 +1095,8 @@ export class MissionWorld {
     if (n.task === 'flee') {
       const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(1, 0, 0);
       const d = away.length();
+      // (who fought him and is wanted no more, the talk goes on without him: he runs on till nobody sees him, and is gone)
+      if (n.tac && !this.isFoe(n) && !this.wantedLater(n)) { if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) this.g.despawnNpc(n.id); else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); return true; }
       if (d < 45) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
       else if (!n.fled && this.isFoe(n)) { n.fled = true; n.down = true; this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false }); }
       return true;

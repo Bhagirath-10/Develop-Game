@@ -426,6 +426,7 @@
             "hi": "सीढ़ियों के ऊपर खड़े रहो। किसी को नीचे मत जाने दो।"
           },
           "location": "loc_hastina_steps",
+          "radius_m": 8,
           "params": {
             "seconds": 30,
             "stay_in_radius_m": 8,
