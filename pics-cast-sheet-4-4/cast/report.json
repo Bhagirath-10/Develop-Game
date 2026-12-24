@@ -1,0 +1,131 @@
+{
+ "started": "2026-12-24T00:00:03.147Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "arjuna, b_bandit, b_farmer, b_gopa_old, b_maid, b_noble_lady: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "b_padati_2, b_prince_boy, b_townsman_old, b_vassal_king, baka, bhima: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "daruka, dhritarashtra, duhshala, ekalavya, iravan, karna: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "kripa, kunti, o_armoury_master, o_bhadra, o_gauri, o_matsya_chamberlain: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "o_sudatta, o_w_ascetic, o_w_nishada_boy, p_bhanu, purochana, sahadeva_magadha: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "shakuni, shishupala, sudeshna, town_priest_haridas, town_water_ganga, uttaraa: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "virata, yuyutsu: all are there, each in his own body",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/front_4_01.png",
+   "note": "arjuna, b_bandit, b_farmer, b_gopa_old, b_maid, b_noble_lady"
+  },
+  {
+   "file": "out/cast/behind_4_01.png",
+   "note": "arjuna, b_bandit, b_farmer, b_gopa_old, b_maid, b_noble_lady"
+  },
+  {
+   "file": "out/cast/seated_4_01.png",
+   "note": "arjuna, b_bandit, b_farmer, b_gopa_old, b_maid, b_noble_lady"
+  },
+  {
+   "file": "out/cast/front_4_02.png",
+   "note": "b_padati_2, b_prince_boy, b_townsman_old, b_vassal_king, baka, bhima"
+  },
+  {
+   "file": "out/cast/behind_4_02.png",
+   "note": "b_padati_2, b_prince_boy, b_townsman_old, b_vassal_king, baka, bhima"
+  },
+  {
+   "file": "out/cast/seated_4_02.png",
+   "note": "b_padati_2, b_prince_boy, b_townsman_old, b_vassal_king, baka, bhima"
+  },
+  {
+   "file": "out/cast/front_4_03.png",
+   "note": "daruka, dhritarashtra, duhshala, ekalavya, iravan, karna"
+  },
+  {
+   "file": "out/cast/behind_4_03.png",
+   "note": "daruka, dhritarashtra, duhshala, ekalavya, iravan, karna"
+  },
+  {
+   "file": "out/cast/seated_4_03.png",
+   "note": "daruka, dhritarashtra, duhshala, ekalavya, iravan, karna"
+  },
+  {
+   "file": "out/cast/front_4_04.png",
+   "note": "kripa, kunti, o_armoury_master, o_bhadra, o_gauri, o_matsya_chamberlain"
+  },
+  {
+   "file": "out/cast/behind_4_04.png",
+   "note": "kripa, kunti, o_armoury_master, o_bhadra, o_gauri, o_matsya_chamberlain"
+  },
+  {
+   "file": "out/cast/seated_4_04.png",
+   "note": "kripa, kunti, o_armoury_master, o_bhadra, o_gauri, o_matsya_chamberlain"
+  },
+  {
+   "file": "out/cast/front_4_05.png",
+   "note": "o_sudatta, o_w_ascetic, o_w_nishada_boy, p_bhanu, purochana, sahadeva_magadha"
+  },
+  {
+   "file": "out/cast/behind_4_05.png",
+   "note": "o_sudatta, o_w_ascetic, o_w_nishada_boy, p_bhanu, purochana, sahadeva_magadha"
+  },
+  {
+   "file": "out/cast/seated_4_05.png",
+   "note": "o_sudatta, o_w_ascetic, o_w_nishada_boy, p_bhanu, purochana, sahadeva_magadha"
+  },
+  {
+   "file": "out/cast/front_4_06.png",
+   "note": "shakuni, shishupala, sudeshna, town_priest_haridas, town_water_ganga, uttaraa"
+  },
+  {
+   "file": "out/cast/behind_4_06.png",
+   "note": "shakuni, shishupala, sudeshna, town_priest_haridas, town_water_ganga, uttaraa"
+  },
+  {
+   "file": "out/cast/seated_4_06.png",
+   "note": "shakuni, shishupala, sudeshna, town_priest_haridas, town_water_ganga, uttaraa"
+  },
+  {
+   "file": "out/cast/front_4_07.png",
+   "note": "virata, yuyutsu"
+  },
+  {
+   "file": "out/cast/behind_4_07.png",
+   "note": "virata, yuyutsu"
+  },
+  {
+   "file": "out/cast/seated_4_07.png",
+   "note": "virata, yuyutsu"
+  }
+ ]
+}
