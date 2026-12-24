@@ -68,6 +68,14 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "stuck_dusk": { "key": "m.ch11_the_womens_carts.tip.stuck_dusk", "en": "Press when the lever is up.", "hi": "जब लीवर ऊपर हो, तब दबाओ।" },
+    "rumour_gone": {
+      "key": "m.ch11_the_womens_carts.tip.rumour_gone",
+      "en": "Sprint. Cut through the gate crowd.",
+      "hi": "दौड़ो। द्वार की भीड़ में से निकलो।"
+    }
+  },
   "replay": {
     "allowed": true
   },
@@ -139,9 +147,7 @@
           "target": "npc_s_cart_driver",
           "location": "loc_pramana_banyan",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 4
-          }
+          "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
         },
         {
           "id": "water_oxen",
@@ -169,8 +175,40 @@
           "target": "npc_s_cart_driver",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 4
+          "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
+        }
+      ],
+      "next": "stuck_wheel"
+    },
+    {
+      "id": "stuck_wheel",
+      "checkpoint": true,
+      "on_enter": [{ "do": "start_timer", "timer": "mud", "seconds": 90 }, { "do": "play_dialogue", "conversation": "c_mud" }],
+      "objectives": [
+        {
+          "id": "free_wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.free_wheel",
+            "en": "A cart is stuck in the mud. Lever the wheel out.",
+            "hi": "एक गाड़ी कीचड़ में फँसी। पहिया निकालो।"
+          },
+          "target": "npc_s_cart_driver",
+          "minigame": "wheel_fitting",
+          "params": { "difficulty": 2, "variant": "lever_out", "lost_flag": "ch11.the_womens_carts_free_wheel_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "stuck_dusk",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "mud" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "free_wheel" }] }]
+          },
+          "reason": {
+            "key": "m.ch11_the_womens_carts.f.stuck_dusk",
+            "en": "Dusk caught the carts on the open road.",
+            "hi": "साँझ ने गाड़ियों को खुली राह पर पकड़ लिया।"
           }
         }
       ],
@@ -271,15 +309,64 @@
           "target": "npc_s_cart_driver",
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 6
-          }
+          "params": { "fast_travel_after_km": 6, "cut_to_m": 150 }
         }
       ],
       "on_exit": [
         {
           "do": "stop_timer",
           "timer": "dusk"
+        }
+      ],
+      "next": "rumour"
+    },
+    {
+      "id": "rumour",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "rumour_runner", "npc": "npc_x_camp_gossip", "model": "townsman", "location": "loc_hastinapura_palace_gate" },
+        { "do": "set_npc_task", "id": "rumour_runner", "task": "flee" },
+        { "do": "set_npc_task", "id": "attendant", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_rumour" }
+      ],
+      "objectives": [
+        {
+          "id": "rumour_go",
+          "type": "wait",
+          "hud": { "key": "m.ch11_the_womens_carts.o.rumour_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "rumour_run"
+    },
+    {
+      "id": "rumour_run",
+      "on_enter": [{ "do": "start_timer", "timer": "rumour", "seconds": 100 }, { "do": "start_timer", "timer": "rumour_fast", "seconds": 50 }],
+      "objectives": [
+        {
+          "id": "catch_rumour_runner",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.catch_rumour_runner",
+            "en": "Catch the man running with the story!",
+            "hi": "कहानी लेकर भागते आदमी को पकड़ो!"
+          },
+          "target": "npc_x_camp_gossip",
+          "location": "loc_market_lane",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch11.wc_rumour_gone" }
+        }
+      ],
+      "on_exit": [{ "do": "set_npc_task", "id": "rumour_runner", "task": "idle" }, { "do": "stop_timer", "timer": "rumour_fast" }],
+      "fail": [
+        {
+          "id": "rumour_gone",
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "rumour" }, { "type": "flag", "flag": "ch11.wc_rumour_gone", "equals": true }] },
+          "reason": {
+            "key": "m.ch11_the_womens_carts.f.rumour_gone",
+            "en": "He got into the market. The story is out.",
+            "hi": "वह बाज़ार पहुँच गया। बात फैल गई।"
+          }
         }
       ],
       "next": "pass"
@@ -485,6 +572,38 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_mud",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_s_cart_driver",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_mud.1",
+            "en": "The axle is down in the mud! Lift with me!",
+            "hi": "धुरा कीचड़ में धँसा! मेरे साथ उठाओ!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rumour",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_queens_attendant",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_rumour.1",
+            "en": "That one! He means to sell the story in the market!",
+            "hi": "वह! वह बाज़ार में कहानी बेचना चाहता है!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -517,6 +636,15 @@
         "flag": "ch11.wc_answer",
         "equals": "truth"
       }
+    },
+    {
+      "id": "quiet_city",
+      "text": {
+        "key": "m.ch11_the_womens_carts.medal.quiet_city",
+        "en": "Catch the gossip in under 50 seconds.",
+        "hi": "50 सेकंड से कम में अफ़वाह वाले को पकड़ो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "rumour_fast" }] }
     }
   ],
   "rewards": {
@@ -554,6 +682,7 @@
     {
       "kind": "design",
       "note": "Vasanti and the carts are our invention. Karna's vow of conquest follows in ch11_karnas_conquest."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the cart in the mud and the camp gossip who runs for the market are our invention." }
   ]
 }
