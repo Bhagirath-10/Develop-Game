@@ -41,7 +41,7 @@ const CSS = `
 .mp-card-b button:disabled{opacity:0.45}
 `;
 
-const LATE_S = 20;          // (s of the game: beingCleared)
+const LATE_S = 20;          // (s of the game: so long the walls of the houses that go wait for the phone, clearTile)
 export class Land {
   // o: { world, scene, base, phone, shadows, state, game(), ctl(), place(x, y, deg), lang(), chapter() }
   static async create(o) {
@@ -162,8 +162,9 @@ export class Land {
   // still being taken off?  (Asked in that moment, a place was moved for a house that is gone a second later, and stayed
   // there: the stable master and the cars stood in the stalls, and nobody could get to him)
   openCircles() { return this.circles || (this.circles = [...this.spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...this.spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]); }
-  // (longer than LATE_S of the game nobody waits: then what stands there counts, and nothing a mission needs stays in a house)
-  beingCleared(km, more = 0) { const e = this.world.tileAt(km.x, km.y); return !!e && !e.cleared && (this.gt || 0) - (e.inAt ?? 0) < LATE_S && this.openCircles().some(([x, y, r]) => Math.hypot(km.x - x, km.y - y) * 1000 < r + more); }
+  // (true until their walls are gone, however long it takes: nothing is ever stood between the old houses, in a yard of theirs
+  // that has no way out for a man or for his team; after LATE_S the walls go before everything else)
+  beingCleared(km, more = 0) { const e = this.world.tileAt(km.x, km.y); return !!e && !e.cleared && this.openCircles().some(([x, y, r]) => Math.hypot(km.x - x, km.y - y) * 1000 < r + more); }
   // How much of that work is done between two frames: 6 ms; more when more of the game goes by in a frame (a slow phone, the
   // tests' player: the same rule for all, 200 ms of work for a second of the game); and most while the screen is dark or loads.
   gameTime(dt) { this.gt = (this.gt || 0) + dt; }
@@ -171,7 +172,9 @@ export class Land {
   share(since) { return performance.now() - (this.hurryAt ?? -1e9) < 300 ? 60 : Math.max(6, Math.min(400, ((this.gt || 0) - since) * 200)); }
   async clearTile(e) {
     const t = e.tile, near = (x, y) => x > t.x - 0.1 && x < t.x + 1.1 && y > t.y - 0.1 && y < t.y + 1.1;
-    while (this.holdS && (this.gt || 0) - e.inAt < this.holdS) await nextFrame();          // (only for the test of a slow phone: ?slowclear=600, test_clearing.mjs)
+    // LATE_S after the tile came in the walls go at once, whatever the phone does: no more small pieces, the frames are long for
+    // a moment.  The drawn houses follow in their own time; until then he may walk through them, and nobody is locked in
+    const late = () => (this.gt || 0) - e.inAt >= LATE_S; while (this.holdS && !late()) await nextFrame();          // (holdS: only for the test of a slow phone: ?slowclear=600, test_clearing.mjs)
     const circles = this.openCircles()
       .filter(([x, y]) => near(x, y)).map(([x, y, r]) => [(x - t.x) * 1000, (y - t.y) * 1000, r]);
     if (!circles.length) return 0;
@@ -194,7 +197,7 @@ export class Land {
     let t0 = performance.now(), own = null, from = null, mine = 6;
     // (steps: how long the work took at a time, over its share, and until the ground was open; test_whole_houses.mjs)
     const steps = (e.clearSteps = { n: 0, most: 0, over: 0, tree: 0, open: 0 }), t1 = performance.now(), done = () => { const d = performance.now() - t0; steps.n++; steps.most = Math.max(steps.most, d); steps.over = Math.max(steps.over, d - mine); span('land_clear', d); };
-    const brk = async () => { if (performance.now() - t0 < mine) return; done(); const g0 = this.gt || 0; await nextFrame(); mine = this.share(g0); t0 = performance.now(); };
+    const brk = async () => { if (performance.now() - t0 < mine) return; done(); const g0 = this.gt || 0; await nextFrame(); mine = late() && !e.cleared ? 400 : this.share(g0); t0 = performance.now(); };
     // which houses go, whole ones: decided once, on the collider, and carried to the drawn meshes by their corners' numbers
     // (open_ground.js); gone[corner of the collider]: 0 stays, 1 goes, 2 cut by the circle, triangle by triangle
     const col = e.collider && e.collider.userData.meshes ? e.collider : null, of = new Map(); let gone = null, yards = null;
@@ -208,7 +211,8 @@ export class Land {
     // (the walls first: from then on the ground is open for all who ask; the drawn houses follow)
     const wall = (o) => o.name === 'collider', walls = list.filter(wall); e._mgrid = null;
     for (const o of walls.concat(list.filter((o) => !wall(o)).sort((a, b) => (a.geometry.attributes.position === b.geometry.attributes.position ? 0 : a.geometry.attributes.position.count - b.geometry.attributes.position.count)))) {
-      if (!wall(o) && !e.cleared) { e.cleared = true; steps.open = performance.now() - t1; this.world.nearAt = null; if (yards) { yards(); e._hearths = null; } }
+      if (!wall(o) && !e.cleared) { e.cleared = true; steps.open = performance.now() - t1; steps.openS = (this.gt || 0) - e.inAt; this.world.nearAt = null; if (yards) { yards(); e._hearths = null; }
+        if (this.holdS) { done(); while ((this.gt || 0) - e.inAt < this.holdS) await nextFrame(); t0 = performance.now(); } }
       const g = o.geometry, pos = g.attributes.position, n = g.index ? g.index.count : pos.count, ia = g.index ? g.index.array : null, at = o === col ? 0 : of.get(pos);
       // its corners on the map: the collider's own numbers; of what is not in it (a yard, whole or not at all) anew each
       // time, for the map's middle may move between two frames
