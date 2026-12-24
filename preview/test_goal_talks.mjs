@@ -59,7 +59,8 @@ function play(S, st, v, stop = null) {
   else if (d > 600) W.hero = { x: to.x + (W.hero.x - to.x) * 600 / d, y: to.y + (W.hero.y - to.y) * 600 / d };
   // somebody to be led or followed: to him first, then he goes along
   if (/^(escort|follow)$/.test(first.type)) { const n = [...W.npcs.values()].find((x) => x.localId === first.target || x.npcId === first.target); for (let i = 0; n && i < 3000 && metres(W.hero, n.pos) > 3; i++) { const e = metres(W.hero, n.pos), k = Math.min(1, v * DT / e); W.hero = { x: W.hero.x + (n.pos.x - W.hero.x) * k, y: W.hero.y + (n.pos.y - W.hero.y) * k }; W.tick(DT); } if (n) W.led.add(n.id); }
-  const reach = first.radius_m || 8; for (let i = 0; i < 6000 && metres(W.hero, to) > Math.min(reach, 8) && R.ctx.stageId === st.id; i++) { go(DT); W.tick(DT); const o = R.tracker.active.find((x) => x.def.id === first.id); if (metres(W.hero, to) <= reach && o && o.state === 'active') { o.state = 'done'; R.ctx.doneObjectives.add(first.id); } }
+  const reach = first.radius_m || 8, people = first.type === 'talk_to' ? (first.count || 1) - 1 : 0;          // (several people to talk to: he goes to them, and needs 2.5 s for each after the first)
+  for (let i = 0; i < 6000 && metres(W.hero, to) > Math.min(reach, 8) && R.ctx.stageId === st.id; i++) { go(DT); W.tick(DT); const o = R.tracker.active.find((x) => x.def.id === first.id); if (metres(W.hero, to) <= (people ? 8 : reach) && o && o.state === 'active') { if (people) W.tick(people * 2.5); o.state = 'done'; R.ctx.doneObjectives.add(first.id); } }
   if (stop === 'there') return;
   for (const g of goals) { const o = R.tracker.active.find((x) => x.def.id === g.id); if (o && o.state !== 'done' && !isTalk(g, (g.params || {}).conversation ?? g.target)) { W.tick(2.5); if (R.ctx.stageId !== st.id) break; o.state = 'done'; R.ctx.doneObjectives.add(g.id); } } W.tick(45);
 }

@@ -289,7 +289,19 @@
             "crouch": true,
             "cut_to_m": 129
           }
-        },
+        }
+      ],
+      "next": "watcher_runs"
+    },
+    {
+      "id": "watcher_runs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "watcher", "task": "flee" },
+        { "do": "start_timer", "timer": "watcher", "seconds": 75 }
+      ],
+      "on_exit": [{ "do": "stop_timer", "timer": "watcher" }],
+      "objectives": [
         {
           "id": "catch",
           "type": "defeat",
@@ -301,6 +313,7 @@
           "target": "npc_x_kanaka_watcher",
           "count": 1,
           "params": {
+            "must_catch": true,
             "nonlethal": true
           }
         },
@@ -321,9 +334,11 @@
         {
           "id": "watcher_escaped",
           "when": {
-            "type": "distance_greater",
-            "entity": "watcher",
-            "meters": 250
+            "type": "all",
+            "of": [
+              { "type": "any", "of": [{ "type": "timer_expired", "timer": "watcher" }, { "type": "distance_greater", "entity": "watcher", "meters": 250 }] },
+              { "type": "not", "of": [{ "type": "objective_done", "objective": "catch" }] }
+            ]
           },
           "reason": {
             "key": "m.ch13_prep_check_fords.f.watcher_escaped",

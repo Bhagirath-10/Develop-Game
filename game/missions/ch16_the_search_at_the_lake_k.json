@@ -275,7 +275,10 @@
             "hi": "सवारों को गिराओ (4)।"
           },
           "target": "obj_pandava_riders",
-          "count": 4
+          "count": 4,
+          "params": {
+            "charge_every_s": 9
+          }
         }
       ],
       "fail": [
@@ -487,6 +490,7 @@
           "count": 2,
           "optional": true,
           "params": {
+            "must_catch": true,
             "nonlethal_if_flag": "ch16.sl_hunters=caught"
           }
         }
