@@ -390,7 +390,7 @@ if (PARTS.includes('legsby')) {
     ['two_facing', { clip: 'walk', t: 0.3, turn: 180, gap: { d: 0.45, face: 1 } }], ['two_same_way', { clip: 'walk', t: 0.45, turn: 180, gap: { d: 0.5 } }], ['two_run', { clip: 'run', t: 0.24, turn: 225, gap: { d: 0.5 } }],
     ['fence_behind', { clip: 'walk', t: 0.45, turn: 135, things: [FENCE] }], ['fence_before', { clip: 'walk', t: 0.45, turn: 135, things: [BEFORE] }],
     ['kick', { clip: 'idle', t: 0.4, turn: 270, pose: 'kick', things: [] }], ['kick_front', { clip: 'idle', t: 0.4, turn: 20, pose: 'kick', things: [] }], ['roll', { clip: 'idle', t: 0.4, turn: 250, up: -0.45, pose: 'roll' }], ['jump', { clip: 'run', t: 0.12, turn: 200, up: 0.5, pose: 'tuck', things: [WALL] }],
-    ['lying', { clip: 'idle', t: 0.4, turn: 90, up: 0.14, lie: -Math.PI / 2 }], ['lying_face_down', { clip: 'walk', t: 0.3, turn: 60, up: 0.14, lie: Math.PI / 2 }],
+    ['lying', { clip: 'walk', t: 0.3, turn: 60, up: 0.14, lie: Math.PI / 2 }],
     ['near_walk', { clip: 'walk', t: 0.3, turn: 180 }], ['far_walk', { clip: 'walk', t: 0.3, turn: 180, far: true }], ['near_run', { clip: 'run', t: 0.24, turn: 225 }], ['far_run', { clip: 'run', t: 0.24, turn: 225, far: true }],
   ].filter(([n]) => !process.env.CAST_BY || process.env.CAST_BY.split(',').some((x) => n.startsWith(x)));
   for (const [name, o] of SC) {
