@@ -300,6 +300,8 @@ export class MissionWorld {
       if (goal && isChase(d) && Number(P(d, 'head_start_m')) > 0) { for (const x of led) if (x.lead) { if (Array.isArray(P(d, 'route')) && !this.isProp(x)) { if (this.chase) this.chase.clear(); this.chase = new LaneChase(this, x, d); } else this.headStart(x, d); } }
       else if (isChase(d)) for (const x of led) { if (goal && !x.lead) x.lead = { objectiveId: d.id, goal, location: where, speed, back: 0 }; this.firstStart(x, d); }
       // he keeps the player's pace, and so do the others who walk to the same place (paceOf)
+      // (whose chariot has a driver in the data goes on it, also where the player keeps his distance and the led one his own pace: Karna behind Shalya, Uttara)
+      if (P(d, 'driver')) for (const x of led) if (!this.isProp(x)) { x.carFor = d.id; this.paceCar(x, true); }
       if (goal && !isChase(d) && !(between(d, 0) > 0) && !OWN_PACE.some((k) => P(d, k) != null)) {
         for (const x of [...led, ...[...this.g.npcs.values()].filter((n) => !n.gone && same(n))]) x.pace = { objectiveId: d.id, goal: this.g.kmToF0(goal) };
       }
@@ -578,7 +580,7 @@ export class MissionWorld {
       if (x.fetch === e.objectiveId) x.fetch = null;
       if (x.chasedFor && x.chasedFor.id === e.objectiveId) x.chasedFor = null;
       if (x.lead && x.lead.objectiveId === e.objectiveId) { x.ledTo = x.lead.location; x.lead = null; if (x.glance) { x.glance = false; x.faceTarget = null; } }
-      if (x.pace && x.pace.objectiveId === e.objectiveId) { x.pace = null; this.paceCar(x, false); }
+      if ((x.pace && x.pace.objectiveId === e.objectiveId) || x.carFor === e.objectiveId) { x.pace = null; x.carFor = null; this.paceCar(x, false); }
     }
     if (this.cuts.some((k) => k.d.id === e.objectiveId)) { this.cuts = this.cuts.filter((k) => k.d.id !== e.objectiveId); if (!this.dark) this.light(); }
     if (this.race && this.race.objectiveId === e.objectiveId) this.endRace();
@@ -1344,7 +1346,7 @@ export class MissionWorld {
     this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.works.update(dt); this.dangers.update(dt); this.tow.update(dt); this.rings.update(dt); this.boat.update(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
-    for (const n of g.npcs.values()) if (n.pace) this.paceCar(n, !!seat);
+    for (const n of g.npcs.values()) if (n.pace || n.carFor) this.paceCar(n, !!seat || !!n.carFor);
     this.aboard.update(dt); this.rathin.update(dt);
     this.updatePickups(t); this.folk.tick();
     if (this.chase) { if (this.chase.ctx !== g.runner.ctx) { this.chase.clear(); this.chase = null; } else this.chase.update(dt); }      // a chase through the lanes (chase.js)
