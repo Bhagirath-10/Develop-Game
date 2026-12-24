@@ -49,6 +49,7 @@ const r = await look(null, ONLY); if (!r) { console.log('FAIL no tiles at hand (
 check('no spot round the missions\' places holds him', r.places > (ONLY ? 0 : 300) && r.spots > 500 && !r.held.length, { places: r.places, spots: r.spots, held: r.held.length, by: by(r.held), first: r.held.slice(0, 3) });
 check('hardly a spot is shut in on all sides, and out of those he is put at once', r.shut.length < r.spots / 2000, { shut: r.shut.length, by: by(r.shut) });
 check('a cell or a small room is no trap, and nobody is put out of a room, into one, or further than 4 m', (ONLY || r.rooms > 1000) && !r.shut.some(([id]) => /^loc_prison|captive/.test(id)) && !r.moved.length, { indoors: r.rooms, moved: r.moved });
+const wraps = ['game/city_life.js', 'game/wild.js'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8').match(/bumpInto = \((\w+(?:, \w+)*)\) => (\w+)\(([^)]*)\)/)); check('who hangs himself before the step says where it comes from (the city did not: then no step out of a post is free)', wraps.every((m) => m && m[1] === 'p, from' && m[3] === 'p, from'), wraps.map((m) => m && m[0]));
 check('and nobody walks into a house by it', r.tries > (ONLY ? 0 : 10000) && !r.through.length, { tries: r.tries, through: r.through.length, first: r.through.slice(0, 4) });
 if (process.env.PROVE !== '0') {
   const none = ['game/player/closed_in.js', 'this.pushed += len; if (this.pushed < this.next) return;', 'return;'];
