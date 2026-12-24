@@ -299,7 +299,7 @@ export const NAMES_PLAIN = {
   npc_x_swept_boatman: { en: 'Boatman in the river', hi: 'नदी में बहता नाविक' },
   npc_x_swept_boy: { en: 'Boy in the river', hi: 'नदी में बहता लड़का' },
   npc_x_swept_driver: { en: 'Carter in the river', hi: 'नदी में बहता गाड़ीवान' },
-  npc_x_temple_monkey: { en: 'Temple monkey', hi: 'मंदिर का बंदर' },
+  npc_x_temple_goat: { en: 'Temple goat', hi: 'मंदिर की बकरी' },
   npc_x_thirsty_deserter: { en: 'Thirsty deserter', hi: 'प्यासा भगोड़ा' },
   npc_x_timber_hireling_old: { en: 'Hired man', hi: 'भाड़े का आदमी' },
   npc_x_timber_hireling_tall: { en: 'Hired man', hi: 'भाड़े का आदमी' },
