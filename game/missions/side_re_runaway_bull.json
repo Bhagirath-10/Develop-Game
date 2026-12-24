@@ -256,7 +256,7 @@
           "radius_m": 6,
           "params": {
             "leading_rope": true,
-            "calm_meter": true
+            "calm_meter": true, "fetch_m": 45
           }
         },
         {

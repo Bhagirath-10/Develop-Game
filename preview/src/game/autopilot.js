@@ -139,7 +139,9 @@ export class Autopilot {
     if (r.phase !== 'running') { this.why = 'stage actions running (' + r.phase + ')'; return; }
     const act = r.tracker.active.filter((o) => o.state === 'active');
     const req = act.filter((o) => !o.def.optional);
-    let o = req[0] || null;
+    // opts.optional: like a curious player he first fetches what is only offered (90 s at most each), so that it is seen to be possible
+    const offered = this.opts.optional && act.find((x) => x.def.optional && x.def.type === 'collect' && (x.apTried = (x.apTried || 0) + dt) < 90);
+    let o = offered || req[0] || null;
     if (!o) { this.why = act.length ? 'only optional objectives open' : 'waiting for the stage to end'; return; }
     // an objective whose rule is met but done_when is not: try to help its condition, else wait; after 20 game
     // seconds work on another open objective meanwhile (a stage that ends on "any" objective has alternatives)

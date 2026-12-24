@@ -17,44 +17,13 @@ const rule = (x) => x.o.type === 'go_to' && !ACTION.test((x.o.hud || {}).en || '
 const page = 'the page changes the hero itself, he has nothing to do';
 const FINE = {
   'ch04_deed_the_tunnel/the_fire/switch_back': page, 'ch04_deed_tunnel_scout/choose_way/switch_back': page, 'ch08_the_treasure_home/switch_back/switch_sainik': page,
-  'ch05_the_potters_guests/at_the_wall/wall': 'he is not there yet in the page: the potter caught him on the way to the wall in three plays',
   'ch17_water_for_karna/the_rites/offer': 'the priest stands 19 m from where the cart stops: he walks there (seen in the page, 24 Dec)',
   'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'a thing not to do while he fights (the goal before it): it is lost by cows, never done by him',
 };
 // still to be repaired, by whom: a line whose goal is no longer done at once fails the test, so it is taken off here
 const OPEN = {}; const open = (who, ...l) => { for (const x of l) OPEN[x] = who; };
-open('the helper of the ways',
-  'ch06_the_half_kingdom/pour/pour_elders',
-  'ch10_the_pale_prince/serve/carry_water',
-  'side_re_atithi_guest/serve/food',
-  'ch12_prep_the_stable_gate/lift_key/lift',
-  'side_re_cattle_thief/calf_home/calf');
 open('the helper of the late chapters',
-'ch18_the_white_horse/release/mount');
-open('nobody yet',
-  'ch02_karnas_challenge/find_adhiratha/bring_father',
-  'ch03_karnas_charge/the_streets/resupply',
-  'ch05_word_of_the_bride/listen/eaves',
-  'ch06_the_half_kingdom/listen/pillar',
-  'ch06_the_half_kingdom/the_horse/loose_horse',
-  'ch08_the_western_march/the_gate_watch/open_gate',
-  'ch09_gates_of_the_rajasuya/the_return/return_gold',
-  'ch09_the_tribute_count/the_horses/take_chariot',
-  'ch10_the_doorkeeper/the_door/take_post',
-  'ch11_shadow_on_the_forest_road_k/banyan_listen/creep_close',
-  'ch11_the_kings_regret/the_lattice/window',
-  'ch12_the_cattle_raid/the_shami/hide',
-  'ch12_thirteen_days/back/to_queen',
-  'ch13_the_camp_ditches_k/arrival/march_in',
-  'ch13_the_camp_ditches_p/arrival/march_in',
-  'ch13_the_two_guests_at_dwaraka/relay_night/tend',
-  'ch14_linen_for_the_field/tear/to_maids',
-  'ch14_the_grandsires_secret_k/bed/vigil',
-  'ch14_the_grandsires_secret_p/bed/vigil',
-  'ch15_a_draught_for_the_king/king/to_chamber',
-  'side_courier_palace/return/back_to_gate',
-  'side_job_navika/pilgrims/board',
-  'side_job_virata_night_watch/home/see');
+  'ch18_the_white_horse/release/mount');
 
 // ---- the places (km), as the page finds them: a settlement or a point of interest and so many metres from it
 const at = {}; (function find(x) { if (x && typeof x === 'object') { if (!Array.isArray(x) && x.id && x.pos_km) at[x.id] = x.pos_km; for (const v of Object.values(x)) find(v); } })(J('world/regions.json'));
@@ -96,8 +65,14 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).sort()) {
         const ctx = R.ctx, isDone = (o) => o.state === 'done' || ctx.doneObjectives.has(o.def.id); for (let i = 0; i < 5; i++) { W.tick(0.1); W.quiet(); if (R.ctx !== ctx || ctx.stageId !== id) break; }
         if (!done.has(id)) { done.add(id); stages++; goals += T.length; for (const o of T) if (!o.def.optional && isDone(o)) found.push({ first: id === m.start_stage, at: `${m.id}/${id}/${o.def.id}`, o: o.def, s, hero, all: T.filter((x) => !x.def.optional).every(isDone) }); }
         // the rest of the stage as if he had done it: he stands where it was done
-        for (const o of T) { if (R.state !== 'stage' || R.ctx.stageId !== id || R.phase !== 'running') break; const goal = o.def.location && place(o.def.location), who = o.def.target && R.ctx.positionOf(o.def.target), p = goal || (who && !(o.def.type === 'defeat' && metres(who, W.hero) > 150) ? who : null); if (p) W.hero = { ...p };          // (foes far away are brought to him: systems.js)
-          if (goal && /^(escort|follow|deliver|drive_chariot)$/.test(o.def.type) && o.def.target && !o.def.target.startsWith('loc_')) for (const e of R.ctx.entitiesFor(o.def.target)) { const t = W.things.get(e.entityId); if (t) t.pos = { ...goal }; }          // (whom he brought there is there: the envoy's chariot stood at the gate, 1.4 km from the thief)
+        for (const o of T) { if (R.state !== 'stage' || R.ctx.stageId !== id || R.phase !== 'running') break; const goal = o.def.location && place(o.def.location), who = o.def.target && R.ctx.positionOf(o.def.target), chase = o.def.type === 'follow' && (P(o.def, 'catch') || P(o.def, 'chase')) || (o.def.type === 'defeat' && P(o.def, 'chase'));
+          let p = goal || (who && !(o.def.type === 'defeat' && metres(who, W.hero) > 150) ? who : null);
+          // whom he runs after he catches on the way, not at the place the man wants to reach (reached, he is lost): half way there, or at the first turn of his road
+          if (chase) { const run = (Array.isArray(P(o.def, 'route')) && place(P(o.def, 'route')[0])) || (goal && who && { x: (who.x + goal.x) / 2, y: (who.y + goal.y) / 2 }); if (run) p = run; }
+          // whom he follows unseen is near the end of his way and the goal is done: he himself is still behind him, by the gap he had to keep
+          else if (o.def.type === 'follow' && goal) { const gap = P(o.def, 'min_gap_m') || (P(o.def, 'keep_distance_m') || [])[0] || 0, back = (o.def.radius_m || 8) + gap, w = who && metres(who, goal) > 1 ? who : W.hero, l = metres(w, goal); if (gap && l > 1) p = { x: goal.x + (w.x - goal.x) * Math.min(1, back / l), y: goal.y + (w.y - goal.y) * Math.min(1, back / l) }; }
+          if (p) W.hero = { ...p };          // (foes far away are brought to him: systems.js)
+          if (goal && /^(escort|follow|deliver|drive_chariot)$/.test(o.def.type) && o.def.target && !o.def.target.startsWith('loc_')) for (const e of R.ctx.entitiesFor(o.def.target)) { const t = W.things.get(e.entityId); if (t) t.pos = { ...(chase && p ? p : goal) }; }          // (whom he brought there is there: the envoy's chariot stood at the gate, 1.4 km from the thief)
           for (const t of W.things.values()) if (t.task === 'walk_to' && t.to && place(t.to)) t.pos = { ...place(t.to) }; if (o.state !== 'done') { try { o.met(); } catch { /* */ } o.state = 'done'; } W.quiet(); }
         for (let i = 0; i < 200 && R.state === 'stage' && R.ctx.stageId === id; i++) { W.tick(0.1); W.quiet(); }
         if (R.state === 'stage' && R.ctx.stageId === id) { broken.push(`${m.id}/${id}: ${R.phase} ${R.tracker.active.map((o) => o.def.id + ' ' + o.state)}`); break; }
@@ -109,6 +84,8 @@ const left = found.filter((x) => !rule(x)), names = new Set(found.map((x) => x.a
 if (process.env.LIST) for (const x of left) { const o = x.o, p = (o.location && place(o.location)); console.log([x.at, o.type, x.all ? 'STAGE' : 'goal', (o.hud || {}).en, JSON.stringify(o.params || {})].join(' | ')); }
 console.log(`${missions} missions, ${stages} stages, ${goals} goals; done at once: ${found.length}; stages no way leads to: ${unseen.length}; not played through: ${broken.length}; places unknown: ${[...noPlace].length}`); for (const b of broken.slice(0, 15)) console.log('  stuck ' + b); if (noPlace.size) console.log('  ' + [...noPlace].slice(0, 12)); if (unseen.length) console.log('  ' + unseen.slice(0, 12));
 for (const x of left) if (!FINE[x.at] && !OPEN[x.at]) fail(`${x.at}: "${(x.o.hud || {}).en}" is done in the moment it begins`);
+// a stage of optional goals only is over as it begins: nobody can do what it offers (the harness and its medal in side_w_old_charioteer)
+for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) { const m = JSON.parse(fs.readFileSync(path.join(GAME, 'missions', f), 'utf8')); for (const st of m.stages || []) { const O = st.objectives || []; if (O.length && O.every((o) => o.optional)) fail(`${m.id}/${st.id}: only optional goals, it is over in the moment it begins`); } }
 for (const k of [...Object.keys(FINE), ...Object.keys(OPEN)]) if (!names.has(k)) fail(`${k} is no longer done at once: take it off the list`);
 if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked at (see above)');
 // who is to be caught is not caught when he gets away: such a defeat goal says params.must_catch (the thief of the iron was done 45 m off)

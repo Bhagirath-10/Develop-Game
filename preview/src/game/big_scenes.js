@@ -231,12 +231,12 @@ export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 //   near: metres; he stands that close to the target from now on (two who wrestle).  side: with his left side to the target (held by the arm); id or target 'hero': the player.  hold: 'tree': a torn-out tree in his fist while the line is said.
 export function lineActs(g, line) {
-  if (g.held) { for (const o of g.held) if (o.parent) o.parent.remove(o); g.held = null; }
+  if (g.tornTrees) { for (const o of g.tornTrees) if (o.parent) o.parent.remove(o); g.tornTrees = null; }
   for (const a of (line && line.acts) || []) {
     if (a.id === 'hero') { const hc = g.c.heroControls; if (hc && hc.heroGesture) hc.heroGesture('act_' + a.act, a.seconds || 6); continue; }
     const n = g.npcByMission(a.id); if (!n) continue; const to = a.near && a.target && (a.target === 'hero' ? { pos: g.heroF0() } : g.npcByMission(a.target));
     if (to && to !== n) { const d = n.pos.clone().sub(to.pos).setY(0); if (d.length() < 0.1) d.set(1, 0, 0); g.sys.moveThing(n, g.onGround(to.pos.clone().addScaledVector(d.normalize(), a.near))); n.yaw = Math.atan2(-d.x, -d.z) - (a.side ? Math.PI / 2 : 0); n.faceTarget = a.side ? n.pos.clone().add(V(Math.sin(n.yaw) * 3, 0, Math.cos(n.yaw) * 3)) : n.faceTarget; if (n.obj) n.obj.rotation.y = n.yaw; if (a.target === 'hero') g.state.yaw = Math.atan2(d.x, d.z); }
-    if (a.hold === 'tree' && n.obj) { const o = tornTree(); o.scale.setScalar(tallness(n.npcId)); o.position.multiplyScalar(tallness(n.npcId)); n.obj.add(o); (g.held = g.held || []).push(o); }
+    if (a.hold === 'tree' && n.obj) { const o = tornTree(); o.scale.setScalar(tallness(n.npcId)); o.position.multiplyScalar(tallness(n.npcId)); n.obj.add(o); (g.tornTrees = g.tornTrees || []).push(o); }
     g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 });
   }
 }
