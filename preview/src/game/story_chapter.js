@@ -1,4 +1,4 @@
-import { parkAt } from './set_down.js';
+import { parkAt } from './set_down.js'; import { darken } from './dark.js';
 
 // Whose time it is: the chapter of the story mission that runs (also one played again later), else the chapter the
 // story has come to.  What looks different in the war asks here (the council tents, the camps).
@@ -19,7 +19,7 @@ export class CampTurn {
     if (!p) { if (this.own) { this.own.wait = false; this.own = null; } return; }
     if (D) { if (D.t > 0.3) { T.renew(p, km); this.count++; this.stand(); } return; }          // (0.3 s: the picture is black)
     this.own = null; const R = g.runner; if (g.cine || g.choice || g.failInfo || sys.mg || (sys.cuts && sys.cuts.length) || (R && R.dialogue && R.dialogue.current)) return;
-    this.own = sys.dark = { t: 0, at: performance.now(), km: null, snap: false, wait: true }; if (g.fadeEl) g.fadeEl.classList.add('on');
+    this.own = sys.dark = { t: 0, at: performance.now(), km: null, snap: false, wait: true }; darken(g, 'road', true);
   }
   // a tent may stand now where he stood: he, his horse or his team on the nearest free ground, with those who go with him
   stand() {
