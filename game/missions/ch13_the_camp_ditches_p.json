@@ -429,6 +429,14 @@
           "hour": 17
         },
         {
+          "do": "despawn",
+          "id": "matsya_men"
+        },
+        {
+          "do": "despawn",
+          "id": "panchala_men"
+        },
+        {
           "do": "spawn_npc",
           "id": "uluka",
           "npc": "npc_uluka",
@@ -502,6 +510,7 @@
           "show_blip": false,
           "params": {
             "conversation": "c_uluka",
+            "start_at": "loc_pandava_council_tent",
             "during": true
           }
         },
