@@ -329,7 +329,7 @@ export class MissionWorld {
     if (!this.isProp(x)) x.path = null;
     this.moveThing(x, g.onGround(g.free(this.ways.before(hero, goal, m) || hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));          // (m metres on along the way he will run)
     x.lead.run = { t: 0, rides, f: Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / (rides > 1 ? 290 : 80))) };          // (a short way: slower, that he is not there before a team is under way)
-    if (rides > 1) this.makeRoom(x, hero);
+    if (rides > 1) { if (P(d, 'by_chariot') && typeof P(d, 'vehicle') === 'string') this.faceHim(x); this.makeRoom(x, g.heroF0()); }
   }
   // who of the story stands between the team and the one it is to run after steps out of its way as the chase begins (the
   // team was reined in before Karna, who called "Bring it back!", and it cost 8 seconds)
@@ -337,6 +337,15 @@ export class MissionWorld {
     const to = flat(x.pos).sub(flat(hero)), L = to.length(); if (L < 5) return; to.divideScalar(L);
     for (const n of this.g.npcs.values()) { if (n === x || n.gone || n.escort || n.lead || this.passengerOf(n)) continue; const p = flat(n.pos).sub(flat(hero)), t = p.dot(to), s = p.x * to.z - p.z * to.x; if (t < -2 || t > L || Math.abs(s) > 3) continue;
       this.moveThing(n, this.g.onGround(this.g.free(hero.clone().addScaledVector(to, t).add(V(to.z, 0, -to.x).multiplyScalar(s < 0 ? -4.5 : 4.5)), 3, 0.6))); if (n.path) n.path = null; }
+  }
+  // the team he was just put on looks at the one it is to run after (between the two carts at the store it was parked where a lane was free:
+  // away from the thief, and a third of the clock was gone before it had come round)
+  faceHim(x) {
+    const g = this.g, h = g.c.heroControls, m = h && h.mount, c = m && m.driving && m.chariot, at = c ? null : this.carAt, p = c ? flat(c.pos).sub(flat(g.root.position)) : at ? flat(at.pos).sub(flat(g.root.position)) : null; if (!p) return;
+    g.onGround(p); const yaw = Math.atan2(x.pos.x - p.x, x.pos.z - p.z), free = (q) => roomFor(g, q, yaw, 'team') && lane(g, q, yaw, 'team'); let q = free(p) ? p : null;
+    for (let r = 2; !q && r <= 14; r += 2) for (let k = 0; k < 10 && !q; k++) { const o = g.onGround(V(p.x + Math.sin(yaw + k * 0.628) * r, 0, p.z + Math.cos(yaw + k * 0.628) * r)); if (free(o)) q = o; }
+    if (!q) return; const s = g.sceneOf(q.clone()); if (!c) { at.pos = s; at.yaw = yaw; return; }
+    c.pos.copy(s); c.yaw = yaw; c.speed = 0; g.state.pos.copy(s); g.state.yaw = g.state.camYaw = yaw;
   }
   // he drives round the trunks of the open land (chase_way.js), his way made once and after every 200 m
   fleeOnWheels(n, r, goal, dt) {
