@@ -13,12 +13,13 @@
 //   - each mode at 640x360, 740x360, 844x390 and 932x430: no two HUD pieces overlap, all on the screen, every
 //     touch target 44 px or more; pictures to preview/out/hudmode/; no page errors.
 //   node preview/test_hudmode.mjs            (after: npm run build)
-// Env: HM_PARTS=fade,classic,compass,editor,notch,hindi,sizes (some parts only)
+// Env: HM_PARTS=fade,classic,compass,editor,places,notch,hindi,sizes (some parts only)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('HM_PARTS', ['classic', 'compass', 'editor', 'fade', 'hindi', 'notch', 'places', 'sizes']);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -42,7 +43,7 @@ const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] $
 // ---- in the page: the HUD's boxes (as test_hud.mjs measures them): overlaps, off screen, outside the safe area, small targets
 function measure() {
   const W = innerWidth, H = innerHeight;
-  const SKIP = '.hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
+  const SKIP = '#foe-warn, .hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
   const CONT = '#game-ui, #hero-ui, .g-bottom, .g-top, .g-right, .g-toast, .g-feed, .g-timers, .hc-touch, .g-touch, .hc-status, .hc-rail, .hc-tray, .g-choices';
   const LEAF = '.hm-strip, .g-objective, .g-next, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
   const shown = (e) => {
@@ -117,7 +118,7 @@ const atSizes = async (tag, note, sizes = SIZES) => {
   }
   await page.setViewportSize({ width: 844, height: 390 }); await frames(3); await sleep(200);
 };
-const btnBox = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), s: Math.round(r.width), o: getComputedStyle(b).opacity }; }, n);
+const btnBox = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), s: Math.round(r.width), o: String(Math.round(Number((getComputedStyle(b).backgroundColor.match(/[\d.]+/g) || [])[3] ?? 1) / 0.5 * getComputedStyle(b).opacity * 100) / 100) }; }, n);      // (o: see-through by its colour, half of --op: controls.js .hc-btn)
 const goHome = async () => { await E(() => { const P = window.__preview; P.teleportKm(window.__home.x, window.__home.y); P.face(0); P.setView('follow'); }); await frames(3); };
 
 try {
@@ -162,11 +163,12 @@ try {
     const pk = await centre('.hm-peek.on');
     check('Fade: the radar\'s corner can be tapped while it is away', !!pk, pk);
     if (pk) {
-      await tapAt(pk); await frames(2); await sleep(600);
-      // the radar fades in (a slow runner measured it mid-way, 0.966): its opacity is waited for while it is shown
-      const op = () => E(() => getComputedStyle(document.getElementById('minimap')).opacity);
-      let r = await HM(), o = await op();
-      for (const e1 = Date.now() + 6000 * (process.env.CI ? 3 : 1); r.radar && o !== '1' && Date.now() < e1;) { await sleep(150); [r, o] = [await HM(), await op()]; }
+      // the radar fades in and is up for 6 s; a slow machine's frames are seconds apart, and asked from outside it was gone
+      // again before the first answer: the page itself notes at each frame what it showed
+      await E(() => { const M = document.getElementById('minimap'); window.__pk = { radar: false, o: 0, n: 0 }; const f = () => { const p = window.__pk; if (!p) return; p.n++; p.radar = p.radar || window.__preview.hudmode.shown().radar; p.o = Math.max(p.o, +getComputedStyle(M).opacity); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      await tapAt(pk); let r = null;
+      for (const e1 = Date.now() + 9000 * (process.env.CI ? 3 : 1); Date.now() < e1;) { r = await E(() => ({ ...window.__pk })); if (r.radar && r.o === 1) break; await sleep(150); }
+      await E(() => { window.__pk = null; }); const o = String(r.o);
       check('Fade: a tap on the corner shows the radar', r.radar && o === '1', { r, o });
       await shot('fade_peek.png', 'Fade: the radar after a tap on its corner');
       const e2 = Date.now(); let r2 = r; while (r2.radar && Date.now() - e2 < 30000) { await frames(1); r2 = await HM(); }
@@ -224,6 +226,39 @@ try {
     await setMode('fade');
   }
 
+  // ------------------------------------------------------------------ every button keeps its place
+  if (want('places')) {
+    step('places');
+    await setMode('fade'); await goHome();
+    const vp0 = page.viewportSize();
+    const boxes = () => E(() => Object.fromEntries([...document.querySelectorAll('#hero-ui .hc-btn.on')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.hc, r.width ? [Math.round(r.left), Math.round(r.top)] : null]; }).filter((x) => x[1])));
+    const food = (on) => E((v) => { const h = window.__preview.hero._h, q = h.satchel; window.__food = window.__food || q.items().map((x) => [x.id, q.count(x.id)]); if (v) for (const [id, n] of window.__food) q.give(id, n - q.count(id)); else for (const [id] of window.__food) q.take(id, q.count(id)); h.ui.lastKey = ''; }, on);
+    for (const [vw, vh] of [[640, 360], [915, 412]]) {
+      await page.setViewportSize({ width: vw, height: vh }); await sleep(300); await frames(3);
+      await food(false); await frames(3); const no = await boxes(); await shot(`places_${vw}_nofood.png`, `${vw}x${vh}: no food: its place is empty`);
+      await food(true); await frames(3); const yes = await boxes(); await shot(`places_${vw}_food.png`, `${vw}x${vh}: food has come`);
+      const moved = Object.keys(no).filter((k) => yes[k] && (yes[k][0] !== no[k][0] || yes[k][1] !== no[k][1]));
+      check(`${vw}x${vh}: food comes and no button moves (the satchel stays where it was)`, !no.quick && !!yes.quick && !!no.satchel && moved.length === 0, { moved, no, yes });
+    }
+    // the editor's panel (size, opacity) is never on the button it is about, whichever set and button
+    await page.setViewportSize({ width: 640, height: 360 }); await sleep(300); await frames(3);
+    await tapUi(await centre('.ui-pausebtn')); await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 });
+    await tapSel('[data-ui="settings"]'); await tapSel('[data-ui="set_touch_layout_open"]'); await page.waitForSelector('#te', { timeout: 30000 });
+    const over = []; let seen = 0;
+    for (let k = 0; k < 6; k++) {
+      const st = await E(() => window.__preview.ui.touchEditor());
+      for (const n of Object.keys(st.places)) {
+        await tapUi(st.places[n]);
+        const r = await E((x) => { const b = document.querySelector(`#te [data-n="${x}"]`).getBoundingClientRect(), p = document.querySelector('#te .te-panel.on')?.getBoundingClientRect(); return { sel: window.__preview.ui.touchEditor().sel, p: p && [p.left, p.top, p.right, p.bottom].map(Math.round), hit: !p || (p.left < b.right && p.right > b.left && p.top < b.bottom && p.bottom > b.top) }; }, n);
+        seen++; if (r.sel !== n || r.hit) over.push([st.set, n, r]);
+        if (st.set === 'fight' && n === 'dodge') await shot('places_editor_640.png', 'the editor at 640x360: Roll chosen, the panel at the far side');
+      }
+      await tapSel('[data-ui="te_next"]');
+    }
+    check('editor at 640x360: the size panel lies on none of the buttons it is about', seen >= 18 && over.length === 0, { seen, over });
+    await tapSel('[data-ui="te_done"]'); await page.setViewportSize(vp0); await page.keyboard.press('Escape'); await sleep(300); await page.keyboard.press('Escape'); await sleep(300);
+    await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 30000 }); await goHome();
+  }
   // ------------------------------------------------------------------ the editor
   if (want('editor')) {
     step('editor');

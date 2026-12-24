@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-8-the_nishada_king-1",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "8",
+    "REVIEW_ONLY": "the_nishada_king",
+    "REVIEW_CHOICE": "1"
+   }
+  }
+ ]
+}
