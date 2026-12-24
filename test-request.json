@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "cast-arms-duhshala-kunti-o_w_gambler",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "arms",
+    "CAST_ONLY": "duhshala,kunti,o_w_gambler,vasudeva_elder,o_sumukha,b_merchant,bhagadatta,yudhishthira,draupadi,gandhari"
+   }
+  }
+ ]
+}
