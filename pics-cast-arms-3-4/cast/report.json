@@ -1,0 +1,438 @@
+{
+ "started": "2026-12-24T05:47:41.222Z",
+ "checks": [
+  {
+   "name": "arms hanging down, walking and talking, no skin comes through a blouse (5 blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)",
+   "ok": false,
+   "detail": {
+    "over": [],
+    "no_clip": []
+   }
+  }
+ ],
+ "shots": [],
+ "arms": [
+  {
+   "id": "alambusha",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "b_ascetic",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "b_driver",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "b_gopa",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 1090,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    315,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "b_horseman",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "b_navika",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "b_padati_1",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "b_porter",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "b_townsman_2",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 5488,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "b_townswoman_2",
+   "woman": true,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": true
+  },
+  {
+   "id": "babhruvahana",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 3127,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "bhanumati",
+   "woman": true,
+   "blouse": 0,
+   "skirt": 1606,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.6,
+    135,
+    "skirt"
+   ],
+   "wears": true
+  },
+  {
+   "id": "chitrasena",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 2444,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "dhrishtaketu",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "drupada",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "ekachakra_brahmin",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 839,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    225,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "indra_brahmin",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 2516,
+   "other": 264,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "jimuta",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "kirmira",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "kritavarma",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "o_arena_master",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "o_bahu",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "o_dyuman",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "o_kshema",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "o_shona",
+   "woman": true,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": true
+  },
+  {
+   "id": "o_vishvaka",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "o_w_horse_trader",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 3331,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "o_w_singing_suta",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 899,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    315,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "parikshit",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "sahadeva",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 455,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    225,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "satyaki",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "shikhandi",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 2564,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "subhadra",
+   "woman": true,
+   "blouse": 0,
+   "skirt": 2241,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.6,
+    135,
+    "skirt"
+   ],
+   "wears": true
+  },
+  {
+   "id": "town_cowherd_gopu",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false
+  },
+  {
+   "id": "town_vendor_champa",
+   "woman": true,
+   "blouse": 108,
+   "skirt": 0,
+   "other": 0,
+   "worst": [
+    "idle",
+    2,
+    45,
+    "blouse"
+   ],
+   "wears": true
+  },
+  {
+   "id": "uttara",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 3451,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "vikarna",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 2708,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  },
+  {
+   "id": "yudhishthira",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 1666,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    180,
+    "skirt"
+   ],
+   "wears": false
+  }
+ ]
+}
