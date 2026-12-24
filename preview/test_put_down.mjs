@@ -5,7 +5,8 @@
 // ground 25 m off, half a metre at a time, past walls, trunks, the stalls and sheds of the place and standing chariots.
 // Without a browser, on the town's real tiles.  Found with it and by a play: the third mark on the chariots' wheels in
 // the royal stables lay in the chariot.
-//   node test_put_down.mjs        PUT_ONLY=ch04,...   these missions        PROVE=0  without the second part
+// And the player: from every place he is brought to (params.start_at) he can walk away.
+//   node test_put_down.mjs        PUT_ONLY=ch04,...   these missions        PROVE=0  without the second part        PUT_OLD=1  as it was
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
 
@@ -36,17 +37,24 @@ async function look(cut, only) {
   const out = (p, reach) => {
     const o = V(p.x, 0, p.z); if (!w.tileAt(g.f0ToKm(o).x, g.f0ToKm(o).y)) return true; o.y = g.ground(o); if (o.y === null) return true; const put = new Map(), todo = [];
     const n = Math.ceil(reach / S); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { if (Math.hypot(i, j) * S > reach) continue; const q = V(o.x + i * S, 0, o.z + j * S); q.y = near.floorAt(q, o.y); if (q.y === null || !free(q) || !solid.clearAt(q, { r: 0.25, things: true })) continue; put.set(i * 1000 + j, q); todo.push([i, j]); }
-    while (todo.length) { const [i, j] = todo.pop(), at = put.get(i * 1000 + j); if (Math.hypot(at.x - o.x, at.z - o.z) >= OUT) return true;
+    while (todo.length) { const [i, j] = todo.pop(), at = put.get(i * 1000 + j); if (Math.hypot(at.x - o.x, at.z - o.z) >= OUT && at.y - w.heightAt(g.sceneOf(at.clone()), false) < 0.3) return true;          // (on the ground there: the walk on a town wall goes on for more than 25 m, and nobody comes down from it)
+     
       for (const [a, b] of DIR) { const k = (i + a) * 1000 + j + b; if (put.has(k)) continue; const q = V(at.x + a * S, 0, at.z + b * S); if (!w.tileAt(g.f0ToKm(q).x, g.f0ToKm(q).y)) return true; const y = near.floorAt(q, at.y); if (y === null || Math.abs(y - at.y) > 0.65) continue; q.y = y; if (!free(q)) continue; const d = V(a, 0, b); if (near.wallAhead(at, d, S) || near.wallAhead(q, d.clone().negate(), S)) continue; put.set(k, q); todo.push([i + a, j + b]); } if (put.size > 12000) return true; }
     return false;
   };
-  const bad = [], count = { people: 0, things: 0, pieces: 0 };
+  const bad = [], count = { people: 0, things: 0, pieces: 0, set_down: 0 };
   for (const f of files(path.join(GAME, 'missions'))) {
     const d = JSON.parse(fs.readFileSync(f, 'utf8')), id = path.basename(f, '.json'); if ((only && !only.some((o) => id.startsWith(o))) || !d.stages) continue;
     for (const early of [false, true]) {
       g.npcs.clear(); g.props.clear(); g.slots.clear(); g.settled.clear(); g.root.clear(); let from = d.giver && d.giver.location; g.nextId = 1; cleanup.length = 0;
       for (const st of d.stages) {
         const spawns = (st.on_enter || []).filter((a) => /^spawn_(npc|prop)$/.test(a.do) && a.location && spot.has(a.location) && after.size && w.tileAt(spot.get(a.location).x, spot.get(a.location).y)), first = (st.objectives || []).map((o) => o.location).find((l) => spot.has(l)) || ((st.on_enter || []).find((a) => /^spawn_/.test(a.do) && spot.has(a.location)) || {}).location || from;
+        // where the player himself is brought to (systems.js startAt), from the place as it is found with the houses there and without
+        for (const o of st.objectives || []) {
+          const at = o.params && o.params.start_at, k = at && spot.get(at); if (!k || !w.tileAt(k.x, k.y)) continue; hold = early; w.tiles = early ? before : after; g.locCache.clear();
+          const p = g.onGround(g.free(g.kmToF0(g.location(at)).add(V(0, 0, 3.2)), 8, 0.6)); hold = false; w.tiles = after; g.locCache.clear(); count.set_down++; if (early) for (let n = 0; n < 3; n++) g.settled.update(0.1);
+          const km = g.f0ToKm(p), up = p.y - w.heightAt(g.sceneOf(p.clone()), false); if (!out(p, 0.5)) bad.push([`${id}/${o.id}`, 'player', early ? 'early' : 'late', at, +km.x.toFixed(4), +km.y.toFixed(4), `${up.toFixed(1)} m up`]);
+        }
         from = first; if (!spot.has(first) || !w.tileAt(spot.get(first).x, spot.get(first).y)) continue;
         const hold2 = () => { hold = early; w.tiles = early ? before : after; g.locCache.clear(); }, clear = () => { hold = false; w.tiles = after; g.locCache.clear(); for (let k = 0; k < 3; k++) g.settled.update(0.1); };
         hold2(); const h = g.kmToF0(spot.get(first)); state.pos.copy(g.onGround(h.add(V(12, 0, 0)))); const mine = [];
@@ -70,14 +78,19 @@ async function look(cut, only) {
       }
     }
   }
-  return { bad, count, sets };
+  return { bad, count, sets, towns: [...after.keys()] };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
-const only = process.env.PUT_ONLY ? process.env.PUT_ONLY.split(',') : null, r = await look(null, only);
+// (before the repair of the set-down: a floor up to 2.2 m above the ground counted, with steps or without: the hero stood on the walk of
+// Varanavata's town wall, with no way to the baskets of earth)
+const OLD = [['main.js', 'return wayDown(q, y) ? y : null;', 'return y;']];
+const only = process.env.PUT_ONLY ? process.env.PUT_ONLY.split(',') : null, r = await look(process.env.PUT_OLD ? OLD : null, only);
 if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
   const bad = r.bad.filter((b) => !MEANT[b[0]]); for (const b of bad) console.log('  ', b.join(' '));
   say('a man can come to every person, thing and piece the missions put down in the built town, put down before or after its houses are gone', !bad.length && (only ? r.count.people + r.count.things + r.count.pieces > 0 : r.count.people > 400 && r.count.pieces > 100), { ...r.count, sets: r.sets.length, out_of_reach: bad.length });
+  // (only where that town is: GitHub's page has it, this machine's four pieces have no such place)
+  if (process.env.PROVE !== '0' && r.towns.includes('t_07_09')) { const c = await look(OLD, ['ch04']); say('with any raised floor good enough the check fails', c.bad.some((b) => b[1] === 'player'), c.bad.map((b) => b.join(' ')).slice(0, 12)); }
   if (process.env.PROVE !== '0') { const c = await look([['game/settled.js', '    if (!this.list.size) return; const g', '    return; const g'], ['game/settled.js', '  aside(unseen = false) {', '  aside(unseen = false) { return false;'], ['game/settled.js', '  piece(p) { ', '  piece(p) { return p; '], ['game/systems.js', "const on = P(d, 'on') &&", 'const on = false &&']], ['ch02', 'ch04', 'ch11']); say('without the second look and the look at each piece the check fails', c.bad.some((b) => b[1] !== 'error'), c.bad.map((b) => b.slice(0, 3).join(' '))); }
 }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
