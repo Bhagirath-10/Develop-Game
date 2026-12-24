@@ -788,6 +788,9 @@ class TargetReachesPlace extends Objective {
     // It waits while people speak and CUT_WAIT_S besides, no longer: a cut that never comes does not switch the rule off
     const say = c.runner && c.runner.dialogue, heard = !!(say && !say.paused && (say.current || say.queue.length)) || !!(c.runner && c.runner.inScene);
     if ((this.cutFor || 0) < CUT_WAIT_S && c.hub.world.roadToCut && c.hub.world.roadToCut(d.id)) { if (!heard) this.cutFor = (this.cutFor || 0) + dt; this.farFor = 0; this.farNote(null); return; }
+    // (whom he must fetch first is far off as the stage begins: the rule holds once he was near, or once the goals before
+    // it are done.  "Go to the Chedi camp for the prince": ten seconds later the prince was lost, 347 m away)
+    if (dist !== null && dist <= limit) this.been = true; if (!this.been && !this.itsTurn()) { this.farNote(null); return; }
     if (dist !== null && dist > limit) { if (!(c.runner && c.runner.inScene)) this.farFor += dt; } else this.farFor = 0;          // (not while he watches the scene before it)
     // told while there is still time to close up: the mission failed after ten quiet seconds
     const left = PNum(d, 'lost_after_s', 10) - this.farFor;
@@ -795,6 +798,7 @@ class TargetReachesPlace extends Objective {
     if (left > 0) return;
     this.escaped();
   }
+  itsTurn() { const t = this.ctx.runner && this.ctx.runner.tracker; for (const o of (t && t.active) || []) { if (o === this) return true; if (!o.def.optional && (o.state === 'active' || o.state === 'waiting')) return false; } return true; }
   farNote(left) { const hud = this.ctx.hub.hud; if (left === null && !this.noted) return; this.noted = left !== null; if (hud && hud.farWarning) hud.farWarning(left); }
   end() { super.end(); this.farNote(null); }
 }

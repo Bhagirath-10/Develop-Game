@@ -165,6 +165,16 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const is = { waits: run(true, [[true, 18], [false, 9], [false, 3]]), never: run(true, [[true, 28], [true, 4]]), talk: run(true, [[true, 40], [false, 9]], 10), old: run(false, [[true, 12]]) };
   say('whoever he follows is not lost while the road to him is still to be cut, but a cut that never comes saves nobody', is.waits === 'false,false,true' && is.never === 'false,true' && is.talk === 'false,false' && is.old === 'true', is);
 }
+// one he must fetch first ("Go to the Chedi camp", then "Walk the prince"): he is not lost while the player is on his way to
+// him; once he has been near him, or the goal before is done, ten seconds
+{
+  const at = 'loc_hastinapura_west_gate', far = 'loc_kshetra_grama', run = (steps) => {
+    const W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [], stages: [{ id: 'a', on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: far }], objectives: [{ id: 'fetch', type: 'go_to', location: far, radius_m: 5, hud: 'x' }, { id: 'g', type: 'escort', target: 'npc_o_kshema', location: 'loc_hastinapura_palace_gate', hud: 'x', params: { leash_m: 15 } }], next: 'pass' }] }); let lost = 0;
+    W.runner.failMission = () => { lost++; }; W.hero = { ...place(at) }; W.runner.start('made'); return steps.map(([m, secs]) => { const F = place(far); W.hero = m === null ? { ...place(at) } : { x: F.x + m / 1000, y: F.y }; lost = 0; for (let t = 0; t < secs; t += DT) W.runner.tick(DT); return !!lost; }).join();
+  };
+  const is = { on_the_way: run([[null, 40]]), near_then_gone: run([[12, 2], [60, 9], [60, 3]]), fetched_then_gone: run([[3, 2], [60, 9], [60, 3]]) };
+  say('whom he must fetch first is not lost while he is on his way to him, but once he was there', is.on_the_way === 'false' && is.near_then_gone === 'false,false,true' && is.fetched_then_gone === 'false,false,true', is);
+}
 // one whom he walks away from in the middle of a talk: the marker of the goal is at him until he is heard again
 {
   const at = 'loc_hastinapura_west_gate', goal = 'loc_hastinapura_palace_gate', P = place(at), line = (speaker) => ({ speaker, text: { en: 'One two three four five six seven eight nine ten.', hi: 'एक दो तीन चार पाँच छह सात आठ नौ दस।' } });
