@@ -1,0 +1,1294 @@
+{
+ "started": "2026-12-24T04:37:14.170Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch09_whispers_in_the_camps is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "what_to_tell: waiting for the choice",
+    "stage": null,
+    "fails": [
+     {
+      "stage": "the_council",
+      "failId": "seen",
+      "reason": "The Chedi guards caught a sairandhri behind the king's tent.",
+      "at_s": 150
+     },
+     {
+      "stage": "the_council",
+      "failId": "seen",
+      "reason": "The Chedi guards caught a sairandhri behind the king's tent.",
+      "at_s": 176
+     }
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch09_whispers__00_briefing_play.jpg",
+   "note": "briefing, game time 4 s",
+   "wall": 28,
+   "screen": {
+    ".g-sub": {
+     "t": "Vidura: Tomorrow the king is consecrated, and the first honour is given.Tap: next",
+     "pct": 9.7
+    },
+    ".g-card": {
+     "t": "Chapter 9 · The RajasuyaWhispers in the CampsHear Vidura.About 8 min",
+     "pct": 20.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_002_ch09_whispers__00_briefing_scene.jpg",
+   "note": "briefing, game time 5 s",
+   "wall": 34,
+   "screen": {
+    ".g-sub": {
+     "t": "Vidura: Tomorrow the king is consecrated, and the first honour is given.Tap: next",
+     "pct": 9.7
+    },
+    ".g-card": {
+     "t": "Chapter 9 · The RajasuyaWhispers in the CampsHear Vidura.About 8 min",
+     "pct": 20.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_003_ch09_whispers__01_to_the_camp_play.jpg",
+   "note": "to_the_camp, game time 48 s",
+   "wall": 41,
+   "screen": {
+    ".g-objective": {
+     "t": "Walk through the kings' camps to the camp of Chedi. · 302 m",
+     "pct": 6.4
+    },
+    ".g-hint": {
+     "t": "A sairandhri with a comb box may walk where a spy may not.",
+     "pct": 7.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch09_whispers__02_the_ladies_play.jpg",
+   "note": "the_ladies, game time 96 s",
+   "wall": 47,
+   "screen": {
+    ".g-objective": {
+     "t": "Dress the hair of the Chedi lady and let her talk. · 17 m",
+     "pct": 6.4
+    },
+    ".g-sub": {
+     "t": "Palace guard: Go on, then. Quickly. And keep away from the king's tent;",
+     "pct": 7.2
+    },
+    ".g-hint": {
+     "t": "keep out of sight only near the council tent.",
+     "pct": 3.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch09_whispers__03_the_council_play.jpg",
+   "note": "the_council, game time 140 s",
+   "wall": 52,
+   "screen": {
+    ".g-objective": {
+     "t": "Get to the back wall of the council tent unseen. · 25 m",
+     "pct": 3.7
+    },
+    ".g-sub": {
+     "t": "Lady of Chedi: Early? He will not sleep at all.",
+     "pct": 3.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch09_whispers__at_the_council_15.jpg",
+   "note": "the_council, game time 153 s",
+   "wall": 56,
+   "screen": {
+    ".g-objective": {
+     "t": "Get to the back wall of the council tent unseen. · 23 m",
+     "pct": 3.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch09_whispers__at_the_council_30.jpg",
+   "note": "the_council, game time 168 s",
+   "wall": 59,
+   "screen": {
+    ".g-objective": {
+     "t": "Get to the back wall of the council tent unseen. · 9 m",
+     "pct": 3.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 6
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch09_whispers__at_the_council_45.jpg",
+   "note": "the_council, game time 183 s",
+   "wall": 63,
+   "screen": {
+    ".g-objective": {
+     "t": "Get to the back wall of the council tent unseen.",
+     "pct": 3.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 6
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_009_ch09_whispers__04_the_listening_play.jpg",
+   "note": "the_listening, game time 185 s",
+   "wall": 67,
+   "screen": {
+    ".g-objective": {
+     "t": "Listen at the tent wall.",
+     "pct": 1.7
+    },
+    ".g-sub": {
+     "t": "Shishupala: The old man will name him. Watch.",
+     "pct": 3.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 6
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_010_ch09_whispers__05_the_search_play.jpg",
+   "note": "the_search, game time 235 s",
+   "wall": 71,
+   "screen": {
+    ".g-objective": {
+     "t": "A guard heard you. Slip back to the ladies' tent. · 20 m",
+     "pct": 6.4
+    },
+    ".g-sub": {
+     "t": "Palace guard: Who is behind the tent? Show yourself!",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_011_ch09_whispers__06_kanaka_play.jpg",
+   "note": "kanaka, game time 241 s",
+   "wall": 74,
+   "screen": {
+    ".g-objective": {
+     "t": "Get back to Vidura. Kanaka must not see. · 54 m",
+     "pct": 3.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 8
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_012_ch09_whispers__at_kanaka_15.jpg",
+   "note": "kanaka, game time 255 s",
+   "wall": 78,
+   "screen": {
+    ".g-objective": {
+     "t": "Get back to Vidura. Kanaka must not see. · 99 m",
+     "pct": 3.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 6
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_013_ch09_whispers__at_kanaka_40.jpg",
+   "note": "kanaka, game time 280 s",
+   "wall": 82,
+   "screen": {
+    ".g-objective": {
+     "t": "Get back to Vidura. Kanaka must not see. · 72 m",
+     "pct": 3.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_014_ch09_whispers__07_report_play.jpg",
+   "note": "report, game time 320 s",
+   "wall": 88,
+   "screen": {
+    ".g-objective": {
+     "t": "Choose what to tell him.",
+     "pct": 1.8
+    },
+    ".g-sub": {
+     "t": "Vidura: You are back, and no one behind you. Tell me.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch09_whispers_in_the_camps",
+   "status": "passed",
+   "why": "what_to_tell: waiting for the choice",
+   "wall_s": 72,
+   "game_s": 342,
+   "from_last_end_m": null,
+   "total": {
+    "still": 28,
+    "cutscene": 43,
+    "move": 142,
+    "still+talk": 109,
+    "answer": 0,
+    "move+talk": 21
+   },
+   "metres": 553,
+   "skippedKm": 0,
+   "spans": {
+    "briefing": {
+     "metres": 0,
+     "by": {
+      "still": 1.3,
+      "cutscene": 43.1
+     }
+    },
+    "to_the_camp": {
+     "metres": 159,
+     "by": {
+      "still": 0.2,
+      "move": 44.2,
+      "still+talk": 3.5,
+      "answer": 0.1
+     }
+    },
+    "the_ladies": {
+     "metres": 19,
+     "by": {
+      "still+talk": 38.1,
+      "move+talk": 5.4,
+      "answer": 0.1
+     }
+    },
+    "the_council": {
+     "metres": 142,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 11.9,
+      "move": 24.2,
+      "still": 8.9
+     }
+    },
+    "the_listening": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 39.5,
+      "still": 10.4
+     }
+    },
+    "the_search": {
+     "metres": 19,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 3.5,
+      "move": 2.8
+     }
+    },
+    "kanaka": {
+     "metres": 211,
+     "by": {
+      "move+talk": 0.1,
+      "move": 70.2,
+      "still": 8.2
+     }
+    },
+    "report": {
+     "metres": 3,
+     "by": {
+      "move": 0.7,
+      "still+talk": 26.7,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 47,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "secs": 44,
+     "metres": 159,
+     "pic": true
+    },
+    {
+     "t": 151,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "secs": 33,
+     "metres": 112,
+     "pic": true
+    },
+    {
+     "t": 223,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "secs": 10,
+     "metres": 0
+    },
+    {
+     "t": 240,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "kanaka",
+     "secs": 79,
+     "metres": 214,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 4108
+    },
+    {
+     "t": 50,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "metres": 180
+    },
+    {
+     "t": 257,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "kanaka",
+     "metres": 451
+    }
+   ],
+   "fails": [
+    {
+     "stage": "the_council",
+     "failId": "seen",
+     "reason": "The Chedi guards caught a sairandhri behind the king's tent.",
+     "at_s": 150
+    },
+    {
+     "stage": "the_council",
+     "failId": "seen",
+     "reason": "The Chedi guards caught a sairandhri behind the king's tent.",
+     "at_s": 176
+    }
+   ],
+   "choices": [
+    "c_guard: comb_box",
+    "c_ask: gossip",
+    "c_report: all"
+   ],
+   "log": [
+    {
+     "t": 3.6,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "Tomorrow the king is consecrated, and the first honour is given.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 8.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "Bhishma will name Krishna. I am sure of it.",
+     "who": "npc_vidura",
+     "secs": 4.199999999999999,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 12.5,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "And someone will not like it.",
+     "who": "p_vasanti",
+     "secs": 3.3,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 15.8,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "Shishupala of Chedi has hated Krishna since the day Rukmini left with him.",
+     "who": "npc_vidura",
+     "secs": 5.4,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 21.2,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "Tonight he laughs too loudly in his camp.",
+     "who": "npc_vidura",
+     "secs": 3.9,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 25.1,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "His queens' women came without a hairdresser. Take your combs.",
+     "who": "npc_vidura",
+     "secs": 4.5,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 29.6,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "Listen to the ladies, and if you can, listen to the king.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 34.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "And if I am seen?",
+     "who": "p_vasanti",
+     "secs": 3,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 37.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "Then you were never sent. Shakuni's merchant walks these lanes at night too.",
+     "who": "npc_vidura",
+     "secs": 5.4,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 43.1,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "briefing",
+     "kind": "line",
+     "text": "Do not lead him to my door.",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_briefing",
+     "k": "cutscene"
+    },
+    {
+     "t": 46.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 46.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "hint",
+     "text": "A sairandhri with a comb box may walk where a spy may not. Walk openly on the lanes; keep out of sight only near the council tent."
+    },
+    {
+     "t": 46.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "objective",
+     "text": "Walk through the kings' camps to the camp of Chedi."
+    },
+    {
+     "t": 49.9,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "toast",
+     "text": "Near: Camp of Chedi"
+    },
+    {
+     "t": 86,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "objective",
+     "text": "The camp guard stops you."
+    },
+    {
+     "t": 91.1,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "line",
+     "text": "Stop. Whose woman are you, this late?",
+     "who": "npc_s_palace_guard",
+     "secs": 3.6,
+     "conv": "c_guard",
+     "k": "choice"
+    },
+    {
+     "t": 91.1,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "toast",
+     "text": "Talk: Palace guard"
+    },
+    {
+     "t": 94.6,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "choice",
+     "text": "(Show the comb box.) The queens' women sent for a sairandhri. Shall I tell them you kept me waiting?"
+    },
+    {
+     "t": 94.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "to_the_camp",
+     "kind": "line",
+     "text": "Go on, then. Quickly. And keep away from the king's tent;",
+     "who": "npc_s_palace_guard",
+     "secs": 4.8,
+     "conv": "c_guard_pass",
+     "k": "scripted"
+    },
+    {
+     "t": 94.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 94.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "objective",
+     "text": "Dress the hair of the Chedi lady and let her talk."
+    },
+    {
+     "t": 99.5,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "he is in no mood for women tonight.",
+     "who": "npc_s_palace_guard",
+     "secs": 3.9,
+     "conv": "c_guard_pass",
+     "k": "scripted"
+    },
+    {
+     "t": 100.2,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "toast",
+     "text": "Talk: Lady of Chedi"
+    },
+    {
+     "t": 100.2,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "objective",
+     "text": "Ask about the king, carefully."
+    },
+    {
+     "t": 103.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "At last. Two days on a cart and my hair looks like a crow's nest.",
+     "who": "npc_x_chedi_lady",
+     "secs": 6,
+     "conv": "c_ladies",
+     "k": "scripted"
+    },
+    {
+     "t": 109.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "Gently with the comb.",
+     "who": "npc_x_chedi_lady",
+     "secs": 2.7,
+     "conv": "c_ladies",
+     "k": "scripted"
+    },
+    {
+     "t": 112.1,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "You will be the finest in the hall tomorrow, lady.",
+     "who": "p_vasanti",
+     "secs": 4.5,
+     "conv": "c_ladies",
+     "k": "scripted"
+    },
+    {
+     "t": 116.6,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "Will your king sit near the fire?",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_ladies",
+     "k": "scripted"
+    },
+    {
+     "t": 120.2,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "Near the fire? He says the cowherd will be sitting there,",
+     "who": "npc_x_chedi_lady",
+     "secs": 4.8,
+     "conv": "c_ladies",
+     "k": "scripted"
+    },
+    {
+     "t": 125,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "and all the kings will bow to a man who milks cows.",
+     "who": "npc_x_chedi_lady",
+     "secs": 5.1,
+     "conv": "c_ladies",
+     "k": "scripted"
+    },
+    {
+     "t": 130.1,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "He has been shouting at his captains since the sun went down.",
+     "who": "npc_x_chedi_lady",
+     "secs": 5.1,
+     "conv": "c_ask",
+     "k": "choice"
+    },
+    {
+     "t": 135.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "Why do you ask, girl?",
+     "who": "npc_x_chedi_lady",
+     "secs": 3,
+     "conv": "c_ask",
+     "k": "choice"
+    },
+    {
+     "t": 138.2,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "choice",
+     "text": "Only so I know when to finish. A shouting king calls his ladies early. || No reason, lady. Turn your head a little to the light."
+    },
+    {
+     "t": 138.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "line",
+     "text": "Early? He will not sleep at all.",
+     "who": "npc_x_chedi_lady",
+     "secs": 3.6,
+     "conv": "c_ask_more",
+     "k": "scripted"
+    },
+    {
+     "t": 138.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_ladies",
+     "kind": "objective",
+     "text": "Pick up the seal ring by the mirror."
+    },
+    {
+     "t": 138.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 138.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "objective",
+     "text": "Get to the back wall of the council tent unseen."
+    },
+    {
+     "t": 141.8,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "line",
+     "text": "He says that if Krishna takes the first water tomorrow,",
+     "who": "npc_x_chedi_lady",
+     "secs": 4.5,
+     "conv": "c_ask_more",
+     "k": "scripted"
+    },
+    {
+     "t": 146.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "line",
+     "text": "he will say aloud what every king thinks. I wish he would not.",
+     "who": "npc_x_chedi_lady",
+     "secs": 5.4,
+     "conv": "c_ask_more",
+     "k": "scripted"
+    },
+    {
+     "t": 150.8,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "fail",
+     "text": "The Chedi guards caught a sairandhri behind the king's tent."
+    },
+    {
+     "t": 150.9,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 150.9,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "objective",
+     "text": "Get to the back wall of the council tent unseen."
+    },
+    {
+     "t": 176.6,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "fail",
+     "text": "The Chedi guards caught a sairandhri behind the king's tent."
+    },
+    {
+     "t": 176.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 176.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_council",
+     "kind": "objective",
+     "text": "Get to the back wall of the council tent unseen."
+    },
+    {
+     "t": 183.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "The old man will name him. Watch.",
+     "who": "npc_shishupala",
+     "secs": 3.6,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 183.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "objective",
+     "text": "Listen at the tent wall."
+    },
+    {
+     "t": 187,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "A cowherd who is not even a king,",
+     "who": "npc_shishupala",
+     "secs": 3.9,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 190.9,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "and the son of Ganga will hold out the water to him.",
+     "who": "npc_shishupala",
+     "secs": 5.1,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 196,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "Then let him. We came to see a sacrifice, not to spoil one.",
+     "who": "npc_s_vassal_king",
+     "secs": 5.4,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 201.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "I came because Yudhishthira asked.",
+     "who": "npc_shishupala",
+     "secs": 3,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 204.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "I did not come to bow to the man who stole my bride.",
+     "who": "npc_shishupala",
+     "secs": 5.4,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 209.9,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "And if they will not hear you, lord?",
+     "who": "npc_x_chedi_captain",
+     "secs": 3.9,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 213.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "Then the kings who think as I do will walk out with me,",
+     "who": "npc_shishupala",
+     "secs": 5.4,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 219.2,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_listening",
+     "kind": "line",
+     "text": "and we shall see whose sacrifice is finished.",
+     "who": "npc_shishupala",
+     "secs": 3.9,
+     "conv": "c_council",
+     "k": "scripted"
+    },
+    {
+     "t": 233.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_search",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 233.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_search",
+     "kind": "line",
+     "text": "Who is behind the tent? Show yourself!",
+     "who": "npc_s_palace_guard",
+     "secs": 3.6,
+     "conv": "c_search",
+     "k": "scripted"
+    },
+    {
+     "t": 233.4,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "the_search",
+     "kind": "objective",
+     "text": "A guard heard you. Slip back to the ladies' tent."
+    },
+    {
+     "t": 239.8,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "kanaka",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 239.8,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "kanaka",
+     "kind": "line",
+     "text": "A comb girl in the Chedi lines at this hour?",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_kanaka_near",
+     "k": "scripted"
+    },
+    {
+     "t": 239.8,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "kanaka",
+     "kind": "objective",
+     "text": "Get back to Vidura. Kanaka must not see."
+    },
+    {
+     "t": 256.8,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "kanaka",
+     "kind": "toast",
+     "text": "Near: Vidura's lodging"
+    },
+    {
+     "t": 318.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "objective",
+     "text": "Tell Vidura what you heard."
+    },
+    {
+     "t": 319,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "toast",
+     "text": "Talk: Vidura"
+    },
+    {
+     "t": 319,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "line",
+     "text": "You are back, and no one behind you. Tell me.",
+     "who": "npc_vidura",
+     "secs": 4.5,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 319,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "objective",
+     "text": "Choose what to tell him."
+    },
+    {
+     "t": 323.5,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "line",
+     "text": "If Krishna is given the first water,",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 327.1,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "line",
+     "text": "Shishupala will speak against it before all the kings.",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 331.3,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "line",
+     "text": "And he hopes others will walk out with him.",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 335.5,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "line",
+     "text": "Then tomorrow will be hard. I will tell the grandsire, and Yudhishthira.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 340.6,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "line",
+     "text": "But a man who has decided to quarrel will find his quarrel.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 345.7,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "choice",
+     "text": "And Shakuni's man was in the Chedi lines tonight, asking questions. || That is all I heard."
+    },
+    {
+     "t": 345.8,
+     "m": "ch09_whispers_in_the_camps",
+     "s": "report",
+     "kind": "line",
+     "text": "Shakuni listens to every quarrel because he",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_report_all",
+     "k": "scripted"
+    },
+    {
+     "t": 345.8,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch09_whispers_in_the_camps passed"
+    },
+    {
+     "t": 345.8,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 345.9,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "News from Krita of the dice"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 88
+}
