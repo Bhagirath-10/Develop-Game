@@ -529,19 +529,7 @@
     },
     {
       "id": "handed",
-      "on_enter": [
-        {
-          "do": "despawn",
-          "id": "rider"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "rider2",
-          "npc": "npc_x_wounded_rider",
-          "model": "soldier_lying",
-          "location": "loc_field_middle"
-        }
-      ],
+      "on_enter": [],
       "objectives": [
         {
           "id": "offer",
@@ -561,19 +549,7 @@
     },
     {
       "id": "handed_sold",
-      "on_enter": [
-        {
-          "do": "despawn",
-          "id": "rider"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "rider2",
-          "npc": "npc_x_wounded_rider",
-          "model": "soldier_lying",
-          "location": "loc_field_middle"
-        }
-      ],
+      "on_enter": [],
       "objectives": [
         {
           "id": "ask",
