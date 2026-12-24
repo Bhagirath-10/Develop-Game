@@ -92,7 +92,21 @@
           "do": "spawn_npc",
           "id": "pilgrims",
           "npc": "npc_a_pilgrim",
-          "model": "pilgrim_x3",
+          "model": "pilgrim",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pilgrim_2",
+          "npc": "npc_a_pilgrim",
+          "model": "pilgrim",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pilgrim_3",
+          "npc": "npc_a_pilgrim",
+          "model": "pilgrim",
           "location": "loc_hastina_ferry"
         },
         {
@@ -132,7 +146,9 @@
             "boat_ride": {
               "boat": "obj_ferry_boat",
               "with": [
-                "pilgrims"
+                "pilgrims",
+                "pilgrim_2",
+                "pilgrim_3"
               ]
             },
             "after": "board",
@@ -215,7 +231,8 @@
           "params": {
             "fragile_counter": "pots_broken",
             "boat_ride": {
-              "boat": "obj_ferry_boat"
+              "boat": "obj_ferry_boat",
+              "load": { "kind": "pots", "count": 9, "from": "set_pots" }
             },
             "after": "who_first",
             "cut_to_m": 160
@@ -305,7 +322,8 @@
           "params": {
             "goat_jumps": true,
             "boat_ride": {
-              "boat": "obj_ferry_boat"
+              "boat": "obj_ferry_boat",
+              "load": { "kind": "goats", "count": 4, "from": "obj_goats" }
             },
             "after": "goats_in",
             "cut_to_m": 160

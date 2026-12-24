@@ -171,7 +171,7 @@ function places(n, gap) {
 }
 
 const src = new Map();
-function animal(kind, hc) {
+export function animal(kind, hc) {
   const have = hc.world && hc.world.animals && hc.world.animals.src && hc.world.animals.src.get(kind);
   if (have) return Promise.resolve(have.g);
   if (!src.has(kind)) src.set(kind, new Promise((ok, fail) => gltfLoader().load(`${hc.base}animals/${kind}.glb`, ok, undefined, fail)));

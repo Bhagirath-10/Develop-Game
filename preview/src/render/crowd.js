@@ -231,9 +231,9 @@ export function updateCrowd(camera) {
     // stands as it was posed, and one that walks moves on at its animation's pace
     root.matrixWorldAutoUpdate = seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
-    const all = LITE ? 6.5 : LOW ? 8 : 11.5;
-    setDetail(rig, rig.isHero || d < (rig.detailOn === false ? Math.min(all - 1.5, fullCut) : Math.min(all, fullCut + FULL_KEEP)));
-    if (seen && !lens && !rig.isHero && rig.far && d < all) { _near.push(rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; }
+    const all = LITE ? 6.5 : LOW ? 8 : 11.5;      // (rig.plain: always the simple body, passengers in the hero's boat, boat.js)
+    setDetail(rig, rig.isHero || !(rig.plain && rig.far) && d < (rig.detailOn === false ? Math.min(all - 1.5, fullCut) : Math.min(all, fullCut + FULL_KEEP)));
+    if (seen && !lens && !rig.isHero && !rig.plain && rig.far && d < all) { _near.push(rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; }
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
