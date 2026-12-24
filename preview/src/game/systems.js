@@ -813,7 +813,8 @@ export class MissionWorld {
     const dist = Number(P(d, 'distance_m')) || 14; const at = put(x, dist, 0); at.y = Math.max(at.y, WATER_Y - 0.35); this.moveThing(x, at);
     [].concat(P(d, 'beside') || []).forEach((id, i) => { for (const n of this.entities(id)) put(n, dist + 0.6, (i % 2 ? -1 : 1) * 1.5); });
     if (this.isProp(x) && /mugger|crocodile/.test(x.model)) {
-      const c = plainProp('mugger'); c.position.copy(x.pos).sub(x.obj.position); c.position.y -= 0.12; c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
+      const c = plainProp('mugger'); c.position.copy(x.pos).setY(Math.max(at.y, WATER_Y - 0.2)).sub(x.obj.position);      // (its back and jaws out of the water: deeper, nobody saw what to shoot)
+      c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
     }
     // the whole back of the beast is the target: three round marks along it (arrowTargets: 1.25 m up)
     this.saveStraw = g.straw; g.straw = [0, 1, -1].map((i) => {

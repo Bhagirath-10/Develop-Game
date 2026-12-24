@@ -71,6 +71,8 @@ const CHECKS = {
     for (const [n, want] of [['horse_dead', null], ['calf_scattered_x5', 'calf'], ['riding_horse_x2', 'horse']]) { const k = M.plainKind(n); if (want ? k.animal !== want : k.shape === 'sack') bad.push(`${n} is drawn as ${JSON.stringify(k)}`); } return bad;
   },
   // a new name nobody gave a shape lies there as a sack: a crocodile, a seal, a spear and footprints were sacks of grain
+  // the crocodile he shoots at floats with its back and jaws out of the water
+  'the crocodile is seen over the water (croc)': (M) => { const deep = +(src('game/systems.js').match(/setY\(Math\.max\(at\.y, WATER_Y - ([\d.]+)\)\)/) || [0, 9])[1], g = M.plainProp('mugger'); g.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(g).max.y - deep; return top > 0.2 && top < 0.5 ? [] : [`its highest part is ${top.toFixed(2)} m over the water`]; },
   'every name of a thing in the missions is known (names)': (M) => { const names = new Set(); for (const m of missions) walk(m, (o) => { if (o.do === 'spawn_prop' && o.model) names.add(o.model); }); return names.size < 150 ? ['too few names'] : [...names].filter((n) => !M.propLook(n) && !/^(wooden_bird|arrow_group_\d+)$/.test(n) && M.plainKind(n).unknown); },
   // row 5: put down with a wall at his back, the camera was pressed against his neck
   'a wall at his back: the camera turns to where it has room, and not in the open (5)': (M) => {
@@ -151,6 +153,7 @@ const CUTS = [
   ['small, toast', 'ui/label_declutter.js', '#game-ui .g-top > *, ', ''],
   [4, 'game/prop_plain.js', 'if (re.test(model)) return shape ?', "if (re.test(model)) return true ? { shape: 'sack', n: 1, gap: 1 } : shape ?"],
   ['names', 'game/prop_plain.js', "[/^mugger/, 'mugger', 3], ", ''],
+  ['croc', 'game/systems.js', 'WATER_Y - 0.2)', 'WATER_Y - 0.47)'],
   [5, 'game/openview.js', 'return yaw + t;', 'return yaw;'],
   [6, 'game/game.js', ' || (this.jobs && this.jobs.run)) return null;', ') return null;'],
   [13, 'game/hud.js', 'plain(id, this.lang) ||', ''],
