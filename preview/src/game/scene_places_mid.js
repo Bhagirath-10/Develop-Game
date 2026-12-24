@@ -501,7 +501,7 @@ export const SETS_MID = {
     },
   },
 
-  // The prison of Girivraja (ch07): a walled yard with its gate to the south, six cells with bars along its east wall.  The cell in
+  // The prison of Girivraja (ch07): a walled yard with its gate to the south, five cells with bars along its east wall.  The wide one in
   // the middle has a grate through that wall, high enough for a face: who creeps along outside speaks with the kings there.
   prison: {
     town: true, see: 130, keep: 180,
@@ -510,10 +510,10 @@ export const SETS_MID = {
       T.wall(-X, -Z, X, -Z, H, 0.5); T.wall(-X, Z, -X, -Z, H, 0.5); T.wall(-X, Z, -2, Z, H, 0.5); T.wall(2, Z, X, Z, H, 0.5);
       T.wall(X, -Z, X, -1.1, H, 0.5); T.wall(X, 1.1, X, Z, H, 0.5);          // the east wall, and the grate in it
       T.box('mud', 0.5, 1.5, 2.3, X, y - 0.5, 0); T.box('mud', 0.5, H - 2.05, 2.3, X, y + 2.05, 0); T.box('timber', 0.56, 0.12, 2.3, X, y + 0.98, 0); T.box('timber', 0.56, 0.14, 2.3, X, y + 1.98, 0); bars(X, -1.1, 1.1, y + 1, y + 2.05, 0.3); for (const z of [-0.8, 0, 0.8]) T.solids.push([X, z, 0.42]);
-      for (let i = 0; i <= 6; i++) { const z = -Z + i * 4; if (i && i < 6) T.box('mud', X - F, H, 0.3, (X + F) / 2, y - 0.3, z); T.box('timber', 0.24, H - 0.1, 0.24, F, y - 0.2, z); if (i === 6) break;
+      for (let i = 0; i <= 6; i++) { const z = -Z + i * 4; if (i && i < 6 && i !== 3) T.box('mud', X - F, H, 0.3, (X + F) / 2, y - 0.3, z); T.box('timber', 0.24, H - 0.1, 0.24, F, y - 0.2, z); if (i === 6) break;
         bars(F, z + 0.2, z + 3.8, y - 0.1, y + 2.5); for (const h of [0.5, 1.5, 2.45]) T.box('timber', 0.09, 0.09, 3.8, F, y + h, z + 2);
         for (const k of [1.3, 2.7]) T.box('timber', 0.14, 2.5, 0.14, F - 0.04, y - 0.1, z + k); T.box(C.gold, 0.1, 0.16, 0.2, F - 0.12, y + 1.05, z + 1.44);          // the door of the cell, its lock
-        T.lay(C.straw, 1.7, 2.6, X - 1.5, z + 2, 0, 0.04); T.thing('jar', F + 0.7, z + 0.7); for (let k = 0.2; k < 4; k += 0.6) T.solids.push([F, z + k, 0.34]); if (i) for (let x = F + 0.5; x < X; x += 0.6) T.solids.push([x, z, 0.32]); }
+        T.lay(C.straw, 1.7, 2.6, X - 1.5, z + 2, 0, 0.04); T.thing('jar', F + 0.7, z + 0.7); for (let k = 0.2; k < 4; k += 0.6) T.solids.push([F, z + k, 0.34]); if (i && i !== 3) for (let x = F + 0.5; x < X; x += 0.6) T.solids.push([x, z, 0.32]); }
       T.box('timber', X - F + 1.2, 0.16, 2 * Z + 0.2, (X + F) / 2 - 0.2, y + 2.55, 0); T.box('straw', X - F + 1.5, 0.18, 2 * Z + 0.4, (X + F) / 2 - 0.2, y + 2.7, 0); T.shades.push([(X + F) / 2, 0, X - F + 1.2, H, 2 * Z, 0]);
       for (const x of [-2.1, 2.1]) { T.box('timber', 0.36, 3.7, 0.36, x, T.y(x, Z) - 0.2, Z); T.solids.push([x, Z, 0.4]); } T.box('timber', 5, 0.3, 0.42, 0, T.y(0, Z) + 3.3, Z);          // the gate
       for (const k of [-1, 1]) { T.box('timber', 0.1, 2.7, 1.8, k * 1.85, T.y(0, Z), Z - 1.05); T.lamp(k * 3, Z + 1, 1.7); }
