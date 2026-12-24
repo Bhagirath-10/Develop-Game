@@ -232,9 +232,12 @@ export function aboutOf(g, line) {
 // the one a line names when the mission's own lookup found nobody (a person sent home or kept for a later scene still
 // stands there): any person of the mission with that id, not gone; else the nearest other person within 12 m of the
 // hero (the line is spoken by someone near; the camera frames the two rather than the hero alone: doc 20 #10)
+// Sanjaya, who tells the blind king of the war, and the suta who sings of it afterwards: the voices of the story.  Does
+// neither stand in the mission, nobody near speaks for him: his line is told, over the picture of those it tells of
+export const tellerOf = (id) => id === 'npc_sanjaya' || id === 'npc_o_w_singing_suta';
 export function findPerson(g, id, hero) {
   if (!id || id === 'narrator' || id === 'hero') return null;
-  let best = null, bd = 12;
+  let best = null, bd = 12; if (tellerOf(id)) hero = null;
   for (const n of g.npcs.values()) {
     if (n.gone || !n.pos) continue;
     if (n.npcId === id || n.localId === id) return n;

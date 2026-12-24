@@ -19,7 +19,7 @@ export function watchFaces({ nowait } = {}) {
         let said = 0, near = 0; const parts = [];
         conv.lines.forEach((l, index) => {
           if (!l.speaker || l.speaker === 'narrator') return;
-          g.onLine({ conversation: e.conversation, index, speaker: l.speaker, key: l.text && l.text.key }); W.lines++;
+          g.onLine({ conversation: e.conversation, index, speaker: l.speaker, key: l.text && l.text.key }); W.lines++; if (g.cine.who.tale) return;          // (a voice of the story: Sanjaya, the singing suta; nobody stands for him)
           const fault = g.cine.who.speaker ? g.sceneFault(true) : `${l.speaker} is not there`;
           const sp = g.cine.who.speaker; if (sp && sp !== 'hero' && sp.npcId !== l.speaker && sp.localId !== l.speaker) W.other.push(`${l.speaker} is not there, the picture shows ${sp.npcId || sp.id}`);
           // (all lines are looked at as the first begins; the game holds a line till its speaker's body is there, 6 s at
