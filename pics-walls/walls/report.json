@@ -1,0 +1,361 @@
+{
+ "started": "2026-12-24T15:16:11.655Z",
+ "checks": [
+  {
+   "part": "desktop",
+   "what": "the page is there with the land",
+   "ok": true,
+   "d": []
+  },
+  {
+   "part": "desktop",
+   "what": "a walled town of the land to test in",
+   "ok": true,
+   "d": {
+    "id": "indraprastha",
+    "S": 0.47300000000000003
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "the player walks to the middle of the town by himself",
+   "ok": true,
+   "d": {
+    "there": true,
+    "t": 212
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "the companion and the escorted one are with him",
+   "ok": true,
+   "d": {
+    "f1": {
+     "d": 4.7,
+     "t": 0
+    },
+    "f2": {
+     "d": 4.4,
+     "t": 0
+    }
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "and out at the other side",
+   "ok": true,
+   "d": {
+    "there": true,
+    "t": 198
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "nobody into a wall: through the town with two companions",
+   "ok": true,
+   "d": {
+    "looks": 13657,
+    "faults": [],
+    "n": 0,
+    "who": {
+     "npc_o_armoury_master": 13,
+     "the player": 4549,
+     "t_friend": 4548,
+     "t_escort": 4547
+    }
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "the companion comes round the wall to him",
+   "ok": true,
+   "d": {
+    "d": 2.6,
+    "t": 81
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "he went a longer way than straight through it",
+   "ok": true,
+   "d": {
+    "walked_m": 355,
+    "straight_m": 19
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "nobody into a wall: a companion and a watchman across the town wall",
+   "ok": true,
+   "d": {
+    "looks": 3147,
+    "faults": [],
+    "n": 0,
+    "who": {
+     "the player": 1050,
+     "t_friend": 1049,
+     "t_watch": 1048
+    }
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "the called horse comes round by the gate",
+   "ok": true,
+   "d": {
+    "d": 1.8
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "nobody into a wall: the called horse",
+   "ok": true,
+   "d": {
+    "looks": 926,
+    "faults": [],
+    "n": 0,
+    "who": {
+     "the player": 463,
+     "the horse": 463
+    }
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "a jump into a closed yard is refused and written down",
+   "ok": true,
+   "d": {
+    "jumped": false,
+    "refused": 1,
+    "got": false,
+    "nearest_m": 10,
+    "mode": "shortcuts",
+    "honest": "honest"
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "and he cannot walk into it",
+   "ok": true,
+   "d": {
+    "jumped": false,
+    "refused": 1,
+    "got": false,
+    "nearest_m": 10,
+    "mode": "shortcuts",
+    "honest": "honest"
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "the result says the mode",
+   "ok": true,
+   "d": {
+    "jumped": false,
+    "refused": 1,
+    "got": false,
+    "nearest_m": 10,
+    "mode": "shortcuts",
+    "honest": "honest"
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "on horseback in by the gate, by the horse's own tests",
+   "ok": true,
+   "d": {
+    "there": true,
+    "t": 87
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "nobody into a wall: on horseback",
+   "ok": true,
+   "d": {
+    "looks": 1038,
+    "faults": [],
+    "n": 0,
+    "who": {
+     "the player": 1028,
+     "the horse": 10
+    }
+   }
+  },
+  {
+   "part": "desktop",
+   "what": "no script error",
+   "ok": true,
+   "d": []
+  },
+  {
+   "part": "ch05_fodder_at_kampilya shortcuts",
+   "what": "the page is there with the land",
+   "ok": true,
+   "d": []
+  },
+  {
+   "part": "ch05_fodder_at_kampilya shortcuts",
+   "what": "ch05_fodder_at_kampilya played to its end (shortcuts)",
+   "ok": true,
+   "d": {
+    "id": "ch05_fodder_at_kampilya",
+    "mode": "shortcuts",
+    "status": "passed",
+    "stage": "answer",
+    "why": "skipping c_end",
+    "play_s": 135,
+    "fails": [],
+    "jumps": {
+     "made": 12,
+     "refused": [],
+     "unproven": [],
+     "blocked": {}
+    },
+    "ways": {
+     "plans": 1,
+     "none": 0,
+     "held": 0,
+     "aside": 0,
+     "moved": 0,
+     "rejoined": 0,
+     "swam": 0,
+     "waiting": 0,
+     "ms": 0.9,
+     "felt": {
+      "felt": 0,
+      "looks": 0,
+      "shut": 0
+     },
+     "noWay": []
+    },
+    "skippedKm": 0
+   }
+  },
+  {
+   "part": "ch05_fodder_at_kampilya shortcuts",
+   "what": "the result says the mode",
+   "ok": true,
+   "d": "shortcuts"
+  },
+  {
+   "part": "ch05_fodder_at_kampilya shortcuts",
+   "what": "nobody into a wall: ch05_fodder_at_kampilya (shortcuts)",
+   "ok": true,
+   "d": {
+    "looks": 6676,
+    "faults": [],
+    "n": 0,
+    "who": {
+     "npc_karna": 2059,
+     "the player": 2059,
+     "npc_x_fodder_seller": 1319,
+     "npc_x_kosala_groom": 1186,
+     "npc_x_madra_groom": 53
+    }
+   }
+  },
+  {
+   "part": "ch05_fodder_at_kampilya shortcuts",
+   "what": "no script error",
+   "ok": true,
+   "d": []
+  },
+  {
+   "part": "phone",
+   "what": "the page is there with the land",
+   "ok": true,
+   "d": []
+  },
+  {
+   "part": "phone",
+   "what": "phone: the companion comes round",
+   "ok": true,
+   "d": {
+    "d": 2.6,
+    "t": 6
+   }
+  },
+  {
+   "part": "phone",
+   "what": "phone: six people's ways cost little a frame",
+   "ok": true,
+   "d": {
+    "mean_ms": 0.24,
+    "worst_ms": 4.4
+   }
+  },
+  {
+   "part": "phone",
+   "what": "nobody into a wall: phone",
+   "ok": true,
+   "d": {
+    "looks": 575,
+    "faults": [],
+    "n": 0,
+    "who": {
+     "npc_o_armoury_master": 18,
+     "the player": 84,
+     "t_0": 82,
+     "t_1": 81,
+     "t_2": 80,
+     "t_3": 78,
+     "t_4": 77,
+     "t_5": 75
+    }
+   }
+  },
+  {
+   "part": "phone",
+   "what": "no script error",
+   "ok": true,
+   "d": []
+  }
+ ],
+ "shots": [
+  "out/walls/desktop_in_the_town.png",
+  "out/walls/desktop_across_before.png",
+  "out/walls/desktop_across_after.png",
+  "out/walls/desktop_horse.png",
+  "out/walls/desktop_on_horseback.png",
+  "out/walls/ch05_fodder_at_kampilya shortcuts_end.png",
+  "out/walls/phone_round.png"
+ ],
+ "missions": [
+  {
+   "id": "ch05_fodder_at_kampilya",
+   "mode": "shortcuts",
+   "status": "passed",
+   "stage": "answer",
+   "why": "skipping c_end",
+   "play_s": 135,
+   "fails": [],
+   "jumps": {
+    "made": 12,
+    "refused": [],
+    "unproven": [],
+    "blocked": {}
+   },
+   "ways": {
+    "plans": 1,
+    "none": 0,
+    "held": 0,
+    "aside": 0,
+    "moved": 0,
+    "rejoined": 0,
+    "swam": 0,
+    "waiting": 0,
+    "ms": 0.9,
+    "felt": {
+     "felt": 0,
+     "looks": 0,
+     "shut": 0
+    },
+    "noWay": []
+   },
+   "skippedKm": 0
+  }
+ ],
+ "passes": 27,
+ "failed": 0
+}
