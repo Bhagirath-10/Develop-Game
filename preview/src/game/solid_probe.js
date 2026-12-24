@@ -115,6 +115,11 @@ export class SolidProbe {
   sample(dt = 1 / 60) {
     const t0 = performance.now(); this.dt = dt; this.t += dt; this.samples++;
     const list = listBodies(this.c, this.range, this.bodies); const caps = list.map((b) => capsule(b, {}));
+    // the mission robot puts his chariot or horse where he wants to be, on a man too: no player can.  While it moves so, and
+    // a second and a half after (who stood there is eased out), what it touches is the robot's; what it still touches then is the game's
+    const car = list[0] && list[0].robot ? list.find((b) => b.own) : null, at = car && car.pos, p0 = this.carAt;
+    if (at && (!p0 || (at.x - p0.x) ** 2 + (at.z - p0.z) ** 2 > 4e-4)) this.carMoved = this.t; this.carAt = at ? at.clone() : null;
+    const robots = at && this.t - (this.carMoved ?? -9) < 1.5 ? car : null;
     const c1 = V(), c2 = V();
     for (let i = 0; i < list.length; i++) {
       const A = list[i], ca = caps[i];
@@ -123,7 +128,7 @@ export class SolidProbe {
         if (A.fixed && B.fixed) continue;                       // two things nobody moves (an animal and a parked cart)
         const reach = ca.r + cb.r + 4; if (Math.abs(A.pos.x - B.pos.x) > reach || Math.abs(A.pos.z - B.pos.z) > reach) continue;
         const d = segDist(ca.a, ca.b, cb.a, cb.b, c1, c2); const cm = (ca.r + cb.r - d) * 100; if (cm <= MIN_CM) continue;
-        const why = exemptPair(A, B); if (why) { this.exempt[why] = (this.exempt[why] || 0) + 1; continue; }
+        const why = exemptPair(A, B) || (robots && (A === robots || B === robots) ? 'robots mount' : null); if (why) { this.exempt[why] = (this.exempt[why] || 0) + 1; continue; }
         const mount = (x) => x.state === 'mount'; const down = (x) => x.state === 'down';
         const type = mount(A) || mount(B) ? (mount(A) && mount(B) ? 'mount/mount' : 'person/mount') : down(A) || down(B) ? (down(A) && down(B) ? 'fallen/fallen' : 'person/fallen') : 'person/person';
         this.note(type, A.id, B.id, cm, c1.clone().add(c2).multiplyScalar(0.5), { names: [A.name, B.name] });
