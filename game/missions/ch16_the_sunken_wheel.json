@@ -462,7 +462,7 @@
           "params": {
             "hurt_counter": "blows_after_sunset",
             "walk_pace": true,
-            "cut_to_m": 30
+            "cut_to_m": 90
           }
         }
       ],
@@ -477,14 +477,14 @@
           "id": "sainik_k",
           "npc": "npc_p_sainik",
           "model": "p_sainik_war",
-          "location": "loc_field_kaurava_front"
+          "location": "loc_field_middle"
         },
         {
           "do": "spawn_npc",
           "id": "sainik_patti",
           "npc": "npc_s_padati",
           "model": "soldier",
-          "location": "loc_field_kaurava_front"
+          "location": "loc_field_middle"
         },
         {
           "do": "set_npc_task",
@@ -510,7 +510,8 @@
           "radius_m": 25,
           "params": {
             "hurt_counter": "blows_after_sunset",
-            "walk_pace": true
+            "walk_pace": true,
+            "cut_to_m": 90
           }
         }
       ],

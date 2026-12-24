@@ -292,7 +292,8 @@ export class MissionWorld {
       const same = (x) => x.task === 'walk_to' && x.taskArgs && x.taskArgs.location === where;
       const led = this.entities(d.target);
       for (const x of led) { if (goal && !same(x)) { x.lead = { objectiveId: d.id, goal, location: where, speed, back: Number(P(d, 'looks_back_s')) || 0 }; if (Number(P(d, 'lead_m')) > 0) this.putAhead(x, goal, Number(P(d, 'lead_m'))); } }
-      if (goal && isChase(d) && Number(P(d, 'head_start_m')) > 0) for (const x of led) if (x.lead) { if (Array.isArray(P(d, 'route')) && !this.isProp(x)) { if (this.chase) this.chase.clear(); this.chase = new LaneChase(this, x, d); } else this.headStart(x, d); }
+      if (goal && isChase(d) && Number(P(d, 'head_start_m')) > 0) { for (const x of led) if (x.lead) { if (Array.isArray(P(d, 'route')) && !this.isProp(x)) { if (this.chase) this.chase.clear(); this.chase = new LaneChase(this, x, d); } else this.headStart(x, d); } }
+      else if (isChase(d)) for (const x of led) { if (goal && !x.lead) x.lead = { objectiveId: d.id, goal, location: where, speed, back: 0 }; this.firstStart(x, d); }
       // he keeps the player's pace, and so do the others who walk to the same place (paceOf)
       if (goal && !isChase(d) && !(between(d, 0) > 0) && !OWN_PACE.some((k) => P(d, k) != null)) {
         for (const x of [...led, ...[...this.g.npcs.values()].filter((n) => !n.gone && same(n))]) x.pace = { objectiveId: d.id, goal: this.g.kmToF0(goal) };
@@ -318,13 +319,29 @@ export class MissionWorld {
   }
   // params.head_start_m (a chase to a place): the runner is that far ahead of the player when it begins, at most a third
   // of the way.  He runs fast, then loses his breath: a sprint catches him in a few seconds, a jog in about twenty.
-  headStart(x, d) {
+  headStart(x, d, start = Number(P(d, 'head_start_m'))) {
     const g = this.g, hero = g.heroF0(), goal = g.kmToF0(x.lead.goal); const way = flat(goal).sub(flat(hero)); const L = way.length();
     const rides = this.onWheels() ? 1.7 : 1;      // after somebody on wheels: a longer start, a faster runner
-    const m = Math.min(Number(P(d, 'head_start_m')) * rides * rides, L * 0.35, (Number(P(d, 'lose_distance_m')) || Infinity) * 0.5);          // (never so far that he is nearly lost at once: 92 m of the 110, and gone when the driver stepped down)
+    const m = Math.min(start * rides * rides, L * 0.35, (Number(P(d, 'lose_distance_m')) || Infinity) * 0.5);          // (never so far that he is nearly lost at once: 92 m of the 110, and gone when the driver stepped down)
     if (!this.isProp(x)) x.path = null;
     this.moveThing(x, g.onGround(g.free(this.ways.before(hero, goal, m) || hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));          // (m metres on along the way he will run)
     x.lead.run = { t: 0, rides, f: Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / (80 * rides))) };
+  }
+  // A chase whose file gives no head start, and the runner stands within reach: it was over in the moment it began.  One who
+  // comes with this stage starts START_M before the player, on ground he can run on, where the player looks; one the player
+  // has seen beside him runs from there (no jump), and mission.js does not count him as caught in his first metres.
+  firstStart(x, d) {
+    const START_M = 25, g = this.g, hero = g.heroF0(), reach = Number(P(d, 'catch_m')) || 3, wheels = this.onWheels(); if (x.down || x.gone || flat(x.pos).distanceTo(flat(hero)) > reach + 8) return;
+    const come = ((this.ctx.stage && this.ctx.stage.on_enter) || []).some((a) => /^spawn_/.test(a.do) && a.id === x.localId), m = START_M * (wheels ? 1.7 : 1);
+    if (x.lead) { const L = flat(g.kmToF0(x.lead.goal)).distanceTo(flat(hero)); if (come) this.headStart(x, d, START_M); else x.lead.run = { t: 0, rides: wheels ? 1.7 : 1, f: Math.max(0.55, Math.min(1, L / 80)) }; }
+    else if (come) {
+      const a0 = Number.isFinite(g.state.camYaw) ? g.state.camYaw : g.state.yaw; let to = null;
+      for (const r of [m, m * 0.7, m * 0.45]) { for (const a of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5, 2, -2, 2.6, -2.6, Math.PI]) { const dir = V(Math.sin(a0 + a), 0, Math.cos(a0 + a)), q = g.onGround(hero.clone().addScaledVector(dir, r)), on = g.onGround(hero.clone().addScaledVector(dir, r + 8)); if (this.ways.clear(hero, q, 0.5) && this.ways.clear(q, on, 0.5)) { to = q; break; } } if (to) break; }
+      if (!to) return; if (!this.isProp(x)) x.path = null; x.fleeDir = null; this.moveThing(x, to);
+    }
+    const way = flat(x.pos).sub(flat(hero)); if (come && !wheels && way.length() > 1) g.state.yaw = g.state.camYaw = Math.atan2(way.x, way.z);          // (he sees him run)
+    if (x.yaw !== undefined && way.length() > 1) { x.yaw = Math.atan2(way.x, way.z); if (x.obj) x.obj.rotation.y = x.yaw; }
+    g.hub.log(`chase ${d.id}: ${x.localId || x.id} ${come ? `starts ${Math.round(way.length())} m before the player` : 'runs from where he stands'}`);
   }
   // he drives or rides now
   onWheels() { const m = this.g.c.heroControls && this.g.c.heroControls.mount; return !!(this.vehicle || (m && (m.riding || m.driving))); }

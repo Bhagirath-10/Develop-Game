@@ -34,7 +34,7 @@ check('alone on his round: he comes back too', ids([P('duryodhana', 0, 17, [0, 2
 {
   // on purpose: into the boat it is a few steps at the place itself, the maids go to the river first and come back;
   // to be looked at by who keeps those chapters: the Sainik of ch16 begins where his walk ends
-  const KNOWN = ['side_job_navika/pilgrims/board', 'ch16_water_for_the_womens_tents/river/back_up', 'ch16_the_sunken_wheel/escort_k/sainik_escort_k'];
+  const KNOWN = ['side_job_navika/pilgrims/board', 'ch16_water_for_the_womens_tents/river/back_up'];
   const D = new URL('../game/missions/', import.meta.url); let ways = 0; const wrong = [];
   for (const f of fs.readdirSync(D)) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(new URL(f, D), 'utf8'));
     for (const s of m.stages || []) for (const e of s.on_enter || []) if (e.do === 'spawn_npc' && e.location) {
