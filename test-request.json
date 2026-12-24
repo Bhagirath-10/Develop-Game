@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch17_prep_the_ditch",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch17_prep_the_ditch_gap:0:chapter=17,dharma.side=pandava/ch17_the_women_on_the_field:0:chapter=17,dharma.side=pandava"
+   }
+  }
+ ]
+}
