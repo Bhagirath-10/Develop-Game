@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch08_the_treasure_home-0-c",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch08_the_treasure_home:0:chapter=8/ch09_the_crystal_floor:0:chapter=9/ch10_the_invitation:0:chapter=10",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
