@@ -231,6 +231,16 @@ export class Solid {
               if (this.clearAt(_p, { people: false, self: an.ref })) { an.obj.position.x += (nx / nl) * k; an.obj.position.z += (nz / nl) * k; if (an.ref.base) { an.ref.base.x += (nx / nl) * k; an.ref.base.z += (nz / nl) * k; }          // (life.js sets it from its base every frame)
                 an.pos.x = _p.x; an.pos.z = _p.z; caps[an === A ? i : j] = capsule(an, caps[an === A ? i : j]); this.counts.beast = (this.counts.beast || 0) + 1; } }
           }
+          // a fallen man under the wheels or the hooves of one that came to stand on him: he slides out beside it
+          const dn = A.state === 'down' && A.ref._lie ? A : B.state === 'down' && B.ref._lie ? B : null, mt = dn === A ? B : A;
+          if (dn && mt.state === 'mount' && mt.kind !== 'animal' && !mt.hiddenBody && !cine && !exemptPair(A, B)) {
+            const cd = caps[dn === A ? i : j], cm = caps[dn === A ? j : i], d = segDist(cd.a, cd.b, cm.a, cm.b, _a, _b), over = cd.r + cm.r + GAP - d;
+            if (over > 0) {
+              // to the side of the mount his middle is on
+              const ax = cm.b.x - cm.a.x, az = cm.b.z - cm.a.z, al = Math.hypot(ax, az) || 1, mx = (cd.a.x + cd.b.x - cm.a.x - cm.b.x) / 2, mz = (cd.a.z + cd.b.z - cm.a.z - cm.b.z) / 2, k = Math.min(over, 1.5 * dt), sd = mx * az - mz * ax >= 0 ? 1 : -1; _d.set(sd * az / al, 0, -sd * ax / al);
+              if (this.wayClear(dn.pos, _d, k + 0.2)) { dn.ref._lie.x += _d.x * k; dn.ref._lie.z += _d.z * k; this.counts.fromUnder = (this.counts.fromUnder || 0) + 1; }
+            }
+          }
           continue;
         }
         if (exemptPair(A, B)) continue;

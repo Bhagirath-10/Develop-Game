@@ -281,7 +281,7 @@ function* lay(o, g, C, W, inside, extra) {
     nrm.fromArray(sum, one[i] * 3).applyMatrix3(M3.setFromMatrix4(M)).normalize().toArray(N, i * 3);
     SI.set([spine, Math.max(0, b), 0, 0], i * 4); SW.set([1 - w, w, 0, 0], i * 4);
   }
-  const out = new THREE.BufferGeometry(); for (const k of Object.keys(a)) out.setAttribute(k, a[k]);
+  const out = new THREE.BufferGeometry(); for (const k of Object.keys(a)) if (k !== 'under') out.setAttribute(k, a[k]);
   out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
   out.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4));
   if (sheet && sheet.uv) out.setAttribute('uv', sheet.uv);
