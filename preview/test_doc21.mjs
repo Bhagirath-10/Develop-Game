@@ -75,6 +75,15 @@ const CHECKS = {
         }
         for (const q of ps) { if (q.t === undefined) lost.push([q.a.id, q.b.id]); else { came++; slow = Math.max(slow, q.t / (q.d / 1.35 + 1)); } if (q.x) through.push([q.a.id, q.b.id, ...q.x]); }
       }
+      // the look ahead of middle and shoulders by itself: before a wall, close enough to touch it, nobody takes the step (the ways keep their
+      // distance now, so of all these walks only one or none still needs it, and which one changes with every new place in the list)
+      const face = game(), far = new T.Raycaster(); let stood = 0, held = 0;
+      for (const p of spots) for (let k = 0; k < 8; k++) {
+        const o = face.onGround(face.kmToF0(p)), d = V(Math.sin(k * 0.785), 0, Math.cos(k * 0.785)); cols.forEach((c) => { c.material = both; }); far.set(V(o.x, o.y + 1, o.z), d); far.far = 12; const hit = far.intersectObjects(cols, false)[0]; cols.forEach((c, i) => { c.material = was[i]; });
+        if (!hit || hit.distance < 0.6 || Math.abs(hit.face.normal.y) > 0.2 || hit.face.normal.dot(d) > -0.8) continue; const at = face.onGround(o.clone().addScaledVector(d, hit.distance - 0.4)); if (!wall(at, at.clone().addScaledVector(d, 0.7))) continue;
+        stood++; if (!face.stepClear({ id: 'x', pos: at, yaw: 0 }, d, 0.15)) held++;
+      }
+      say('nobody steps into a wall he stands before', stood > 60 && held === stood, { stood, held });
       Math.random = rnd; say(`nobody of ${list.length} went through a wall`, list.length > 100 && !through.length, { through: through.length, first: through.slice(0, 3) }); say(`all of ${list.length} came`, came === list.length, { lost, longest_by_the_straight_line: +slow.toFixed(1) });
     } },
   // ---- a king on an elephant that is somebody of its own (ch15_the_elephant_screen: Bhagadatta on Supratika): he sits on her
