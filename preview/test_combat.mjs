@@ -129,6 +129,8 @@ async function balance(R, check) {
             if (B.t >= S.look) { S.look = B.t + human.react[0] + Math.random() * (human.react[1] - human.react[0]); const yaw = h.mount.chariot ? h.mount.chariot.yaw : h.state.yaw, w = S.to ? Math.atan2(S.to.x - h.state.pos.x, S.to.z - h.state.pos.z) : yaw, k = w - h.state.camYaw; inp.stick.on = true; inp.stick.x = -Math.sin(k); inp.stick.y = -Math.cos(k); if (h.mount.gait < 3) inp.tap('t:faster'); }
             return;
           }
+          // (his hand knows only the fight on foot: on the horse of ch14 break_horse he sat still for 93 s and hit nobody; he gets off, as a player can)
+          if (h.mount.riding && foes.length) { B.off = (B.off || 0) + 1; h.mount.dismount(true); }
           if (B.stick) { h.input.stick.x = h.input.stick.y = 0; h.input.stick.on = false; B.stick = null; }
           const near = foes.filter((n) => n.tac.d < 3.2).sort((a, b) => a.tac.d - b.tac.d);
           const face = (n) => { const p = g.sceneOf(n.pos); h.state.yaw = h.state.camYaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); };
