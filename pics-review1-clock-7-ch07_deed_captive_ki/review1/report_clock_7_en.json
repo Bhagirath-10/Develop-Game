@@ -1,0 +1,1207 @@
+{
+ "started": "2026-12-24T11:24:00.275Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch07_deed_captive_kings_scout is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "choose_plan: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch07_deed_capt_at_survey_1.jpg",
+   "note": "survey, game time 194 s",
+   "wall": 33,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch07_deed_capt_at_survey_4.jpg",
+   "note": "survey, game time 197 s",
+   "wall": 39,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    ".g-toast": {
+     "t": "1 / 2",
+     "pct": 0.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch07_deed_capt_at_survey_6.jpg",
+   "note": "survey, game time 199 s",
+   "wall": 43,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    ".g-toast": {
+     "t": "Chaityaka peak and the drums",
+     "pct": 2.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch07_deed_capt_at_survey_8.jpg",
+   "note": "survey, game time 201 s",
+   "wall": 45,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    ".g-toast": {
+     "t": "2 / 4",
+     "pct": 0.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch07_deed_capt_at_survey_10.jpg",
+   "note": "survey, game time 203 s",
+   "wall": 47,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    ".g-toast": {
+     "t": "Goat path at the foot of Chaityaka",
+     "pct": 2.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch07_deed_capt_at_survey_13.jpg",
+   "note": "survey, game time 206 s",
+   "wall": 49,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    ".g-toast": {
+     "t": "2 / 2",
+     "pct": 0.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch07_deed_capt_at_survey_16.jpg",
+   "note": "survey, game time 209 s",
+   "wall": 51,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    ".g-toast": {
+     "t": "Wrestling pit of Jarasandha",
+     "pct": 2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch07_deed_capt_at_survey_19.jpg",
+   "note": "survey, game time 212 s",
+   "wall": 54,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_009_ch07_deed_capt_at_survey_23.jpg",
+   "note": "survey, game time 216 s",
+   "wall": 57,
+   "screen": {
+    ".g-objective": {
+     "t": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).",
+     "pct": 6.4
+    },
+    ".g-toast": {
+     "t": "Prison of the captive kings",
+     "pct": 2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_010_ch07_deed_capt_at_prison_wall_2.jpg",
+   "note": "prison_wall, game time 470 s",
+   "wall": 64,
+   "screen": {
+    ".g-objective": {
+     "t": "At dusk, creep along the pit wall to the prison's air grate. · 357 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_011_ch07_deed_capt_at_prison_wall_10.jpg",
+   "note": "prison_wall, game time 478 s",
+   "wall": 68,
+   "screen": {
+    ".g-objective": {
+     "t": "At dusk, creep along the pit wall to the prison's air grate. · 328 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_012_ch07_deed_capt_at_prison_wall_20.jpg",
+   "note": "prison_wall, game time 488 s",
+   "wall": 70,
+   "screen": {
+    ".g-objective": {
+     "t": "At dusk, creep along the pit wall to the prison's air grate. · 138 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_013_ch07_deed_capt_at_prison_wall_30.jpg",
+   "note": "prison_wall, game time 498 s",
+   "wall": 73,
+   "screen": {
+    ".g-objective": {
+     "t": "At dusk, creep along the pit wall to the prison's air grate. · 102 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_014_ch07_deed_capt_at_choose_way_1.jpg",
+   "note": "choose_way, game time 585 s",
+   "wall": 77,
+   "screen": {
+    ".g-objective": {
+     "t": "Get back to the house in the valley village. · 1907 m",
+     "pct": 3.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch07_deed_captive_kings_scout",
+   "status": "passed",
+   "why": "choose_plan: waiting for the choice",
+   "wall_s": 63,
+   "game_s": 651,
+   "from_last_end_m": null,
+   "total": {
+    "still": 280,
+    "cutscene": 88,
+    "still+talk": 35,
+    "move+talk": 28,
+    "move": 228,
+    "answer": 0
+   },
+   "metres": 865,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 58.3,
+      "cutscene": 47.4
+     }
+    },
+    "climb": {
+     "metres": 277,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 10.7,
+      "move": 74.1,
+      "still": 0.1
+     }
+    },
+    "survey": {
+     "metres": 19,
+     "by": {
+      "move": 5.4,
+      "still": 209.7
+     }
+    },
+    "market": {
+     "metres": 201,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 17.3,
+      "move": 38.4,
+      "still": 4.2
+     }
+    },
+    "prison_wall": {
+     "metres": 210,
+     "by": {
+      "still": 8.3,
+      "move": 67.3,
+      "cutscene": 40.5
+     }
+    },
+    "choose_way": {
+     "metres": 158,
+     "by": {
+      "still": 0.2,
+      "move": 43.9,
+      "still+talk": 34.7,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 128,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "secs": 280,
+     "metres": 225,
+     "pic": true
+    },
+    {
+     "t": 426,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "secs": 118,
+     "metres": 348,
+     "pic": true
+    },
+    {
+     "t": 584,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "secs": 44,
+     "metres": 158,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 12813
+    },
+    {
+     "t": 142,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "metres": 2275
+    },
+    {
+     "t": 426,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "metres": 1111
+    },
+    {
+     "t": 485,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "metres": 154
+    },
+    {
+     "t": 587,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "metres": 1754
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_plan: snataka"
+   ],
+   "log": [
+    {
+     "t": 60.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "You rode the road, Kuru soldier.",
+     "who": "npc_o_nila",
+     "secs": 3.3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 63.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "I walked the forest and came a day sooner.",
+     "who": "npc_o_nila",
+     "secs": 4.199999999999999,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 68,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "The builder sent me; he says you need feet that know hills.",
+     "who": "npc_o_nila",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 73.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Nila. I have never been so glad to see a Nishada.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 77.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Listen, both of you.",
+     "who": "npc_o_shona",
+     "secs": 2.7,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 80.6,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "The three will come in some days, dressed as snatakas,",
+     "who": "npc_o_shona",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 85.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "as if their studies are done and they are going home.",
+     "who": "npc_o_shona",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "What they do with the king is theirs. Ours is the prison.",
+     "who": "npc_o_shona",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 95,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "When it opens, the kings inside must live to walk out.",
+     "who": "npc_o_shona",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 99.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Then today we only look.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 102.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Today we look, and nobody looks at us. Step where I step.",
+     "who": "npc_o_nila",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 107.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 107.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "The watchman faces the road, not the rock.",
+     "who": "npc_o_nila",
+     "secs": 3.9,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 107.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "objective",
+     "text": "Follow Nila up Vaihara hill to the rocks above the city. The hill watch must not see you."
+    },
+    {
+     "t": 112.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "Men always guard the way they expect.",
+     "who": "npc_o_nila",
+     "secs": 3.6,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 120,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "Down! Wait until he turns. Now.",
+     "who": "npc_o_nila",
+     "secs": 3.3,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 142.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "toast",
+     "text": "Near: Rocks of Vaihara hill"
+    },
+    {
+     "t": 192.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 192.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "hint",
+     "text": "Go to each mark and look down at the city."
+    },
+    {
+     "t": 192.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "objective",
+     "text": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4)."
+    },
+    {
+     "t": 196.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Gate of Girivraja"
+    },
+    {
+     "t": 196.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 196.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Goat paths down the inner slope"
+    },
+    {
+     "t": 196.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "1 / 2"
+    },
+    {
+     "t": 199,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Chaityaka peak and the drums"
+    },
+    {
+     "t": 201,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "2 / 4"
+    },
+    {
+     "t": 203,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Goat path at the foot of Chaityaka"
+    },
+    {
+     "t": 206,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "2 / 2"
+    },
+    {
+     "t": 209,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Wrestling pit of Jarasandha"
+    },
+    {
+     "t": 212,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "3 / 4"
+    },
+    {
+     "t": 215.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Prison of the captive kings"
+    },
+    {
+     "t": 407.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "4 / 4"
+    },
+    {
+     "t": 408,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "line",
+     "text": "One gate, well kept. The drums high on Chaityaka.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_survey",
+     "k": "scripted"
+    },
+    {
+     "t": 408,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 408,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "objective",
+     "text": "Keep your eyes down at the gate. Walk in behind Shona as her horse-boy."
+    },
+    {
+     "t": 412.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "line",
+     "text": "The pit right under the palace. And the prison beside the pit.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_survey",
+     "k": "scripted"
+    },
+    {
+     "t": 417.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "line",
+     "text": "The goats come down that slope every evening.",
+     "who": "npc_o_nila",
+     "secs": 3.9,
+     "conv": "c_survey",
+     "k": "scripted"
+    },
+    {
+     "t": 421.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "line",
+     "text": "Where a goat walks, a quiet man can walk.",
+     "who": "npc_o_nila",
+     "secs": 4.199999999999999,
+     "conv": "c_survey",
+     "k": "scripted"
+    },
+    {
+     "t": 425.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "toast",
+     "text": "Near: Girivraja"
+    },
+    {
+     "t": 427.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "toast",
+     "text": "Found: Girivraja"
+    },
+    {
+     "t": 463.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "objective",
+     "text": "Buy a garland. Wait by the stall and count the gate watch when it changes."
+    },
+    {
+     "t": 468,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 468,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "objective",
+     "text": "At dusk, creep along the pit wall to the prison's air grate."
+    },
+    {
+     "t": 484.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "toast",
+     "text": "Near: The prison's air grate"
+    },
+    {
+     "t": 543.6,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Is someone there? Water-carrier? You are early tonight.",
+     "who": "npc_x_captive_king",
+     "secs": 3.9,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 543.6,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "objective",
+     "text": "Listen at the grate."
+    },
+    {
+     "t": 547.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Not the water-carrier. A friend of the water-carrier. How many are you?",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 552.6,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "We count each other at dawn. Eighty-six. Some cannot stand any more.",
+     "who": "npc_x_captive_king",
+     "secs": 5.1,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 557.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Tell me, is it the season of rains outside?",
+     "who": "npc_x_captive_king",
+     "secs": 4.199999999999999,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 561.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "The rains are over, lord. The month of Kartika is coming.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 566.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Kartika. I had a field of sugarcane once. Go, friend of the water-carrier.",
+     "who": "npc_x_captive_king",
+     "secs": 5.4,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 572.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "The jailers walk round at the second watch.",
+     "who": "npc_x_captive_king",
+     "secs": 3.9,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 576,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Hold on a little longer. Count each other at dawn.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 580.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Soon the count will be done outside.",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 584.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 584.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "objective",
+     "text": "Get back to the house in the valley village."
+    },
+    {
+     "t": 587.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "toast",
+     "text": "Near: Valley village"
+    },
+    {
+     "t": 627.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "objective",
+     "text": "Choose how the crew gets in."
+    },
+    {
+     "t": 628.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Two ways in. As snatakas, by the gate,",
+     "who": "npc_o_shona",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 628.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "toast",
+     "text": "Talk: Shona"
+    },
+    {
+     "t": 632,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "among the guests who come to see the king.",
+     "who": "npc_o_shona",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 636.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "We need the clothes, the garlands,",
+     "who": "npc_o_shona",
+     "secs": 3.3,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 639.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "and a gate servant who looks the other way.",
+     "who": "npc_o_shona",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 643.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Or over the hills at night, by the goat paths.",
+     "who": "npc_o_nila",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 648.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "No clothes, no garlands. But I must map every stone first,",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 653,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "and the leopards do not care whose crew we are.",
+     "who": "npc_o_nila",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 657.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Either way, the gate servant must give us the prison watch. Choose, soldier.",
+     "who": "npc_o_shona",
+     "secs": 5.4,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 662.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "choice",
+     "text": "As snatakas. We walk in through the gate like honoured guests. || Over the hills. No one checks a goat path for guests."
+    },
+    {
+     "t": 663,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch07_deed_captive_kings_scout passed"
+    },
+    {
+     "t": 663,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Magadha"
+    },
+    {
+     "t": 663.1,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Captive Kings: A Friend at the Gate"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 78
+}
