@@ -4904,6 +4904,8 @@
    "at": {
     "poi": "rajasuya_ground"
    },
+   "set": "royal_storehouse",
+   "set_turn": 180,
    "offset_m": [-100, -80],
    "kind": "other",
    "chapters": [9, 9],
