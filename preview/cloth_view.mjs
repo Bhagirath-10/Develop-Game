@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { lapCloth } from './src/render/lap.js';
-import { markBody, depthOf, farOf, onFeet, legOf } from './src/render/under_cloth.js';
+import { markBody, depthOf, farOf, nearOf, PUSH, onFeet, legOf } from './src/render/under_cloth.js';
 globalThis.self = globalThis.self || globalThis;
 export const PARTS = [[/^Human\.body/, 'skin', [190, 120, 90]], [/^(Dhoti|Sari|Lungi|Antariya)/, 'skirt', [60, 140, 90]], [/^Sash/, 'sash', [200, 60, 50]], [/^(Choli|Kavacha)/, 'blouse', [90, 90, 200]], [/^Uttariya|^Shawl/, 'upper cloth', [230, 200, 120]], [/^Human\.high-poly|cornea|Lash|Brow/i, null], [/./, 'other', [70, 60, 60]]];
 
@@ -21,17 +21,22 @@ export function posed(g, clip, time) {
   const c = g.animations.find((x) => x.name === clip); if (!c) return null;
   const m = new THREE.AnimationMixer(g.scene); m.clipAction(c).play(); m.update(time); g.scene.updateMatrixWorld(true); const out = [], v = new THREE.Vector3();
   g.scene.traverse((o) => { if (!o.isMesh) return; const p = PARTS.find(([r]) => r.test(o.material.name)); if (!p[1]) return; const P = o.geometry.attributes.position, a = new Float32Array(P.count * 3); if (o.isSkinnedMesh) o.skeleton.update();
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); a.set([v.x, v.y, v.z], i * 3); } const u = o.geometry.attributes.under; const leg = u && legOf(o.skeleton); const cloth = !!u && u.getX(0) < 0, flat = cloth ? new Float32Array(P.count * 2) : null; if (cloth) for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); flat[i * 2] = v.x; flat[i * 2 + 1] = v.z; }
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); a.set([v.x, v.y, v.z], i * 3); } const u = o.geometry.attributes.under; const leg = u && legOf(o.skeleton); const cloth = !!u && u.getX(0) < -0.75, flat = cloth ? new Float32Array(P.count * 2) : null; if (cloth) for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); flat[i * 2] = v.x; flat[i * 2 + 1] = v.z; }
     out.push({ cloth, flat, feet: leg ? onFeet(leg) : 0, rest: u ? Float32Array.from({ length: P.count }, (_, i) => v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).y) : null, under: u ? Float32Array.from({ length: P.count }, (_, i) => u.getX(i)) : null, part: p[1], colour: p[2], at: a, index: o.geometry.index.array }); });
   m.stopAllAction(); m.uncacheRoot(g.scene); return out;
 }
+// how much deeper than it is a corner is drawn (render/under_cloth.js): the legs under the skirt, the skin under a blouse
+function back(t, i, y, d, push) {
+  if (t.cloth) return t.feet * Math.min(farOf(-(t.flat[i * 2] * d.x + t.flat[i * 2 + 1] * d.z) / Math.hypot(d.x, d.z), push), 0.8 * Math.max(0, y));
+  return t.under[i] < 0 ? Math.min(nearOf(t.under[i]), 0.8 * Math.max(0, y)) : t.feet * depthOf(t.under[i], y, t.rest[i], push);
+}
 // a picture: from the direction az (0 = his front) and el (up), H pixels for `high` metres round the height y
-export function view(T, { az = 0, el = 0.1, y = 0.9, high = 1.9, W = 300, H = 420, push = 0 } = {}) {
+export function view(T, { az = 0, el = 0.1, y = 0.9, high = 1.9, W = 300, H = 420, push = PUSH } = {}) {
   const d = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), r = new THREE.Vector3(d.z, 0, -d.x).normalize(), u = new THREE.Vector3().crossVectors(d, r), k = H / high;
   const Z = new Float32Array(W * H).fill(-1e9), ZS = new Float32Array(W * H).fill(-1e9), U = new Float32Array(W * H), part = new Int8Array(W * H).fill(-1), rgb = Buffer.alloc(W * H * 3, 215);
   T.forEach((t, ti) => {
     const a = t.at, n = a.length / 3, X = new Float32Array(n), Y = new Float32Array(n), D = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const px = a[i * 3], py = a[i * 3 + 1] - y, pz = a[i * 3 + 2]; X[i] = W / 2 + (px * r.x + pz * r.z) * k; Y[i] = H / 2 - (px * u.x + py * u.y + pz * u.z) * k; D[i] = px * d.x + py * d.y + pz * d.z - (t.under && push ? t.feet * (t.cloth ? Math.min(farOf(-(t.flat[i * 2] * d.x + t.flat[i * 2 + 1] * d.z) / Math.hypot(d.x, d.z), push), 0.8 * Math.max(0, a[i * 3 + 1])) : depthOf(t.under[i], a[i * 3 + 1], t.rest[i], push)) : 0); }
+    for (let i = 0; i < n; i++) { const px = a[i * 3], py = a[i * 3 + 1] - y, pz = a[i * 3 + 2]; X[i] = W / 2 + (px * r.x + pz * r.z) * k; Y[i] = H / 2 - (px * u.x + py * u.y + pz * u.z) * k; D[i] = px * d.x + py * d.y + pz * d.z - (t.under && push ? back(t, i, a[i * 3 + 1], d, push) : 0); }
     for (let q = 0; q < t.index.length; q += 3) { const A = t.index[q], B = t.index[q + 1], C = t.index[q + 2], e = (X[B] - X[A]) * (Y[C] - Y[A]) - (X[C] - X[A]) * (Y[B] - Y[A]); if (Math.abs(e) < 1e-7) continue;
       const x0 = Math.max(0, Math.floor(Math.min(X[A], X[B], X[C]))), x1 = Math.min(W - 1, Math.ceil(Math.max(X[A], X[B], X[C]))), y0 = Math.max(0, Math.floor(Math.min(Y[A], Y[B], Y[C]))), y1 = Math.min(H - 1, Math.ceil(Math.max(Y[A], Y[B], Y[C]))); let sh = 0; const near = t.flat ? (t.flat[A * 2] + t.flat[B * 2] + t.flat[C * 2]) * d.x + (t.flat[A * 2 + 1] + t.flat[B * 2 + 1] + t.flat[C * 2 + 1]) * d.z : 1;
       for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) { const s = ((xx + 0.5 - X[A]) * (Y[C] - Y[A]) - (X[C] - X[A]) * (yy + 0.5 - Y[A])) / e, w = ((X[B] - X[A]) * (yy + 0.5 - Y[A]) - (xx + 0.5 - X[A]) * (Y[B] - Y[A])) / e; if (s < 0 || w < 0 || s + w > 1) continue;

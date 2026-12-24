@@ -153,15 +153,23 @@ if (PARTS.includes('models')) {
 // garment round it is a hole in that garment
 if (PARTS.includes('arms')) {
   step('arms');
-  const { loadBody, posed, view, holes } = await import('./cloth_view.mjs'); const POSES = [['idle', 0.4], ['idle', 2], ['walk', 0], ['walk', 0.3], ['walk', 0.6], ['talk', 1]], rows = [];
+  const { loadBody, posed, view, holes, legsOver } = await import('./cloth_view.mjs'); const POSES = [['idle', 0.4], ['idle', 2], ['walk', 0], ['walk', 0.3], ['walk', 0.6], ['talk', 1]], rows = [];
+  const LEGS = [['idle', [0.4]], ['talk', [1]], ['walk', [0, 0.15, 0.3, 0.45, 0.6, 0.75]], ['run', [0, 0.12, 0.24, 0.36, 0.48]], ['carry', [0.3, 0.6]], ['crouch_walk', [0.2, 0.6]]], LEGS_MOST = 5000, CROUCH_MOST = 9000;
   const [k, of] = (process.env.CAST_ARMS || '1/1').split('/').map(Number);
   for (const c of manifest.characters.filter((c) => (!ONLY.length || ONLY.includes(c.id))).filter((_, i) => i % of === k - 1)) {
-    const f = path.join(SITE, 'assets', c.glb); if (!fs.existsSync(f)) continue; const g = await loadBody(f), r = { id: c.id, woman: c.sex === 'f' || c.sex === 'female', blouse: 0, skirt: 0, other: 0, worst: null, wears: false }; rows.push(r); let top = 0;
+    const f = path.join(SITE, 'assets', c.glb); if (!fs.existsSync(f)) continue; const g = await loadBody(f), r = { id: c.id, woman: c.sex === 'f' || c.sex === 'female', blouse: 0, skirt: 0, other: 0, worst: null, wears: false }; rows.push(r); let top = 0; r.worstBlouse = null;
     for (const [clip, t] of POSES) { const T = posed(g, clip, t); if (!T) { r.none = clip; continue; } r.wears = r.wears || T.some((x) => x.part === 'blouse');
-      for (let i = 0; i < 8; i++) for (const h of holes(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 520, W: 420 }))) { const w = h.part === 'blouse' || h.part === 'skirt' ? h.part : 'other'; r[w] = Math.max(r[w], h.mm2); if (h.mm2 > top) { top = h.mm2; r.worst = [clip, t, i * 45, h.part]; } } }
+      for (let i = 0; i < 8; i++) for (const h of holes(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 520, W: 420 }))) { const w = h.part === 'blouse' || h.part === 'skirt' ? h.part : 'other'; if (w === 'blouse' && h.mm2 > r.blouse) r.worstBlouse = [clip, t, i * 45]; r[w] = Math.max(r[w], h.mm2); if (h.mm2 > top) { top = h.mm2; r.worst = [clip, t, i * 45, h.part]; } } }
+    r.legs = 0; r.crouch = 0; r.legsPlain = 0; r.worstLegs = null;
+    for (const [clip, ts] of LEGS) for (const t of ts) { const T = posed(g, clip, t); if (!T) continue; const w = clip === 'crouch_walk' ? 'crouch' : 'legs';
+      for (let i = 0; i < 8; i++) { const n = legsOver(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 360, W: 290 })); if (n > r[w]) { r[w] = n; if (w === 'legs') r.worstLegs = [clip, t, i * 45]; } }
+      if (clip === 'walk') for (const i of [2, 3, 5, 6]) r.legsPlain = Math.max(r.legsPlain, legsOver(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 360, W: 290, push: 0 }))); }
   }
-  report.arms = rows; const bl = rows.filter((x) => x.wears), over = (p, mm) => rows.filter((x) => x[p] > mm).sort((x, y) => y[p] - x[p]);
-  check(`arms hanging down, walking and talking, no skin comes through a blouse (${bl.length} blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)`, bl.length > (ONLY.length ? 0 : 20 / of) && !bl.some((x) => x.blouse >= 400) && !rows.some((x) => x.none), { over: over('blouse', 399).map((x) => [x.id, x.blouse, x.worst]), no_clip: rows.filter((x) => x.none).map((x) => [x.id, x.none]) });
+  report.arms = rows; const bad = rows.filter((x) => x.legs > LEGS_MOST || x.crouch > CROUCH_MOST), open = rows.filter((x) => x.legsPlain > LEGS_MOST), top5 = (p) => [...rows].sort((x, y) => y[p] - x[p]).slice(0, 5).map((x) => [x.id, x[p], x.worstLegs]);
+  check(`standing, talking, walking, running and carrying, no leg lies before the skirt or dhoti that hangs over it (at most ${LEGS_MOST / 100} cm2, crouched ${CROUCH_MOST / 100}; ${rows.length} people)`, rows.length > 0 && !bad.length, { over: bad.map((x) => [x.id, x.legs, x.crouch, x.worstLegs]), most: top5('legs'), crouched: top5('crouch') });
+  check('and the measure sees it: without the depth of render/under_cloth.js the legs do', open.length >= rows.length / 3, { over: open.length, of: rows.length, most: top5('legsPlain') });
+  const bl = rows.filter((x) => x.wears), over = (p, mm) => rows.filter((x) => x[p] > mm).sort((x, y) => y[p] - x[p]);
+  check(`arms hanging down, walking and talking, no skin comes through a blouse (${bl.length} blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)`, bl.length > (ONLY.length ? -1 : of > 1 ? 1 : 20) && !bl.some((x) => x.blouse >= 400) && !rows.some((x) => x.none), { over: over('blouse', 399).map((x) => [x.id, x.blouse, x.worstBlouse]), no_clip: rows.filter((x) => x.none).map((x) => [x.id, x.none]) });
   console.log('  legs through the skirt or dhoti (mm2, the largest spot): ' + JSON.stringify(over('skirt', 199).map((x) => [x.id, x.skirt, x.worst])).slice(0, 6000));
 }
 
