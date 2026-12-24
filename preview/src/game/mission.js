@@ -394,7 +394,7 @@ function leftToGoal(conv, c) {
 }
 // A talk of the stage's start whose speaker stands at its goal, far ahead of him ("Look at it! Forty horses in our well"): it
 // was paused, and dropped when the road was cut.  It is kept until he is there (DialoguePlayer.atGoal).
-const FAR_AHEAD_M = 150, AT_GOAL_M = 60, CALL_M = 40, HOLD_S = 20;
+const VOICE_M = 60, FAR_AHEAD_M = 150, AT_GOAL_M = 60, CALL_M = 40, HOLD_S = 20;
 const nobody = (sp) => !sp || sp === 'hero' || sp === 'narrator';
 const openGoal = (c) => c.stage && (c.stage.objectives || []).find((o) => !o.optional && !c.doneObjectives.has(o.id));
 // who comes to his side in a moment (follow_player), who rides with him
@@ -1121,7 +1121,16 @@ export class DialoguePlayer {
     let d = c.ctx.playerDistanceTo(sp); if (d === null) return false;
     // one role spawned at two places (the farmers at the banyan, the farmers at the forest): the nearest one speaks
     for (const e of c.ctx.cleanup) if (e.npcId === sp) { const m = c.ctx.playerDistanceTo(e.entityId); if (m !== null && m < d) d = m; }
-    return d > (c.reach ?? c.conv.max_distance_m ?? 25);
+    return d > (c.reach ?? c.conv.max_distance_m ?? 25) && !this.asVoice(c, sp, d);
+  }
+  // a remark beside a goal from somebody far away, not where the player is going: it is heard as a voice and goes on.  It stood
+  // still, "Too far. Go closer.", and the mark of the goal went to him: to a foot soldier 4.6 km off (ch12, the ford).  A talk the
+  // game waits for (a goal's, a question, one kept for the goal) waits for the player as before, and so does one he has just left
+  asVoice(c, sp, d) {
+    if (c.voice && c.voice.has(sp)) return true; const x = c.ctx, s = x.stage; if (c.conv.kind !== 'scripted' || c.rest || c.held != null || (c.conv.choices || []).length || d <= VOICE_M || !s) return false;
+    if ((s.objectives || []).some((o) => isTalkOf(o, c.conv.id) || P(o, 'conversation') === c.conv.id)) return false;
+    const o = openGoal(x), n = x.nearest(sp), goal = o && o.location ? x.resolveLocation(o.location) : null; if (n && o && ((goal && flatM(n.pos, goal) <= AT_GOAL_M) || (o.target && x.matches(o.target, n.id, sp, null)))) return false;
+    (c.voice = c.voice || new Set()).add(sp); return true;
   }
   // who waits for the player to come back and hear him out (an entity id), or null: his line has stood still for a second; it is
   // over when the player is 2.5 m inside his reach (no flicker at the edge).  Not one who comes after the player himself.

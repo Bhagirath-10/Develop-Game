@@ -39,12 +39,19 @@ check('at the nearest thing, then where it goes, then the next; at a speaker and
 t.active = [{ def: { id: 'ask', type: 'choose' }, state: 'active', placeId: null }]; t.turnTo('npc_a'); const q1 = blips.get('obj:ask'); t.turnTo(null); const q2 = blips.has('obj:ask');
 t.active[0].def.show_blip = false; t.turnTo('npc_a'); const q3 = blips.has('obj:ask'); t.turnTo(null);
 check('a question too: at the speaker who waits, and gone again', q1 && q1.pos.x === 7 && !q2 && !q3 && !t.blips.has('obj:ask'));
+// a remark from afar (a foot soldier 4.6 km off, ch12) is a voice and goes on; nobody has the mark.  One he has just left waits, and so
+// does one who stands at the goal he goes to, and a talk that is a goal
+const talk = (d, { obj = [{ id: 'go', type: 'go_to', location: 'loc_far' }], at = { x: d / 1000, y: 0 }, kind = 'scripted' } = {}) => { let done = 0; const hub = { bus: { on() {}, emit: (k) => { if (k === 'DialogueFinished') done++; } }, hud: { showSubtitle() {}, dialoguePaused() {} } }, D = new M.DialoguePlayer(hub);
+  const ctx = { heroId: 'npc_h', stage: { objectives: obj, on_enter: [] }, doneObjectives: new Set(), finishedConversations: new Set(), cleanup: [], text: (x) => x.en, info() {}, nearest: () => ({ id: 'e1', pos: at, d }), playerDistanceTo: () => d, resolveLocation: () => ({ x: 0, y: -3 }), matches: () => false, findSpawned: () => ({ entityId: 'e1', spawnAction: {} }) }; let who = null;
+  D.play({ id: 'c', kind, lines: [{ speaker: 'npc_s', text: { en: 'Hold the ford there!' } }] }, ctx); for (let i = 0; i < 100; i++) { D.tick(0.1); who = D.waitsFor(0.1) || who; } return `${done}${who ? ' mark' : ''}`; };
+const heard = [talk(4597), talk(40), talk(150, { at: { x: 0, y: -2.96 } }), talk(4597, { obj: [{ id: 'q', type: 'watch_cutscene', params: { conversation: 'c' } }] }), talk(10)];
+check('a remark from afar is a voice without a mark; who is near, at the goal or asked for waits with one', heard.join() === '1,0 mark,0 mark,0 mark,1', heard.join());
 // a heap at his feet is taken piece by piece (systems.js updatePickups).  The drain's eight baskets, the drums, the ropes to cut were
 // counted in one step, and the stage was over before he had read what to do
-const got = [], heap = { g: { heroF0: () => V(0, 0), root: { remove() {} }, state: { speed: 0 }, c: { heroControls: { heroGesture: (k) => got.push(k) } }, hub: { inventory: { give() {} } }, bus: { emit: () => got.push('one') }, hud: { toast() {} } }, loads: { carries: () => false }, vehicle: null, pickups: [...Array(8)].map((_, i) => ({ pos: V(0.1 * i, 0), mesh: { rotation: {} }, objectiveId: 'h', heap: true })) };
+const got = [], heap = { g: { heroF0: () => V(0, 0), root: { remove() {} }, state: { speed: 0 }, c: { heroControls: { heroGesture: (k) => got.push(k) } }, hub: { inventory: { give() {} } }, bus: { emit: () => got.push('one') }, hud: { toast() {} } }, loads: { carries: () => false }, vehicle: null, pickups: [...Array(8)].map((_, i) => ({ pos: V(0.1 * i, 0), mesh: { rotation: {} }, objectiveId: 'h', heap: 1.2 })) };
 const taken = (from, to) => { for (let s = from; s < to; s += 0.1) Sys.prototype.updatePickups.call(heap, s); return got.filter((x) => x === 'one').length; }, first = taken(0, 0.95), all = taken(1, 11);
 check('a heap is taken piece by piece, by hand', first === 1 && all === 8 && got.filter((x) => x === 'work_tend').length === 8, `${first} in the first second, ${all} after eleven`);
-heap.pickups.forEach((p) => { p.taken = false; p.heap = false; }); got.length = 0; check('single things at once, as before', taken(20, 20.05) === 8);
+heap.pickups.forEach((p) => { p.taken = false; p.heap = 0; }); got.length = 0; check('single things at once, as before', taken(20, 20.05) === 8);
 // What he is to bring can be in his hands: from his kit, given to him, taken up as that very thing ("item_..." in the collect goal), or
 // lying where the goal says (params.pick_up_at and the like), and as many as are asked for.  Karna's arrows were taken from the cart as
 // "obj_arrow_loads": counted, but not in his hands, and the mission could not be won.
