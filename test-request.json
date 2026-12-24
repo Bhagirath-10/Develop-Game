@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "idle_goals-1-2",
+   "file": "test_idle_goals.mjs",
+   "env": {
+    "PART": "1/2"
+   }
+  }
+ ]
+}
