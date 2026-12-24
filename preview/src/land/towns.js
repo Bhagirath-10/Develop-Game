@@ -208,7 +208,7 @@ export const DRY_H = WATER_Y + 0.5;
 export function layout(s, chapter = 1, spots = [], ground = null) {
   const R = (i) => hash2(Math.round(s.x * 997) + i * 13, Math.round(s.y * 991) - i * 7, 77);
   const items = [], solids = [], streets = [];
-  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000, p[2]]);
+  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000, p[2], s.kind === 'war_camp' ? Math.max(9, p[4] || 0) : 9, p[3]]);          // (a war camp's council tent needs more room than 9 m: clear_radius_m)
   const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
   // is the ground dry under a piece (its middle and corners)?  The heights are asked every 40 m first: most pieces of a
   // camp lie well above the water, and only those near it are looked at one by one
@@ -230,7 +230,7 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
   };
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!dry(x, y, rot, w, d)) return;
-    if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
+    if (!KEEP.has(k) && near.some(([px, py, , r]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + r)) return;
     items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8 });
   };
   // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
@@ -355,7 +355,7 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
     add('canopy', 0, 62, Math.PI, 12, 4.5, 8);
     return { items, solids, streets, R: 75 };
   }
-  if ((kind === 'camp' && /levy|army|host|march|siege|muster/.test(s.id)) || (kind === 'war_camp' && chapter >= 13)) return armyCamp(s, Rm, R, add, items, solids, streets, aside);
+  if ((kind === 'camp' && /levy|army|host|march|siege|muster/.test(s.id)) || (kind === 'war_camp' && chapter >= 13)) return armyCamp(s, Rm, R, add, items, solids, streets, aside, near.find((p) => /_council_tent$/.test(p[4] || '')));
   if (kind === 'war_camp') {
     if (chapter < 13) return { items, solids, streets, R: Rm };
     const nx = Math.round(Rm / 18), ny = Math.round(Rm / 14);
@@ -410,11 +410,12 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
 
 // An army's camp: streets of tents in rows (doors to the street), the chief's big tent in the middle with his banner,
 // fires between the rows, horse lines along one side, carts and weapon racks by the tents, a palisade of stakes round
-// it with a gap at each side.  (The mission places keep 9 m clear: add() leaves them out.)
-function armyCamp(s, Rm, R, add, items, solids, streets, aside) {
+// it with a gap at each side.  (The mission places keep 9 m clear: add() leaves them out.)  Where the camp has a council
+// tent of its own (game/scene_places.js council_tent_k and _p) that is the chief's tent, and none is made here.
+function armyCamp(s, Rm, R, add, items, solids, streets, aside, council) {
   const half = Math.max(45, Rm * 0.9), row = 14, col = 9;
-  const [cx, cy] = aside(0, 0, 11);
-  add('tentR', cx, cy, 0, 11, 7, 11); add('banner', cx + 7, cy + 7, 0, 1, 9, 1, false); add('banner', cx - 7, cy + 7, 0, 1, 9, 1, false);
+  const [cx, cy] = council || aside(0, 0, 11);
+  if (!council) { add('tentR', cx, cy, 0, 11, 7, 11); add('banner', cx + 7, cy + 7, 0, 1, 9, 1, false); add('banner', cx - 7, cy + 7, 0, 1, 9, 1, false); }
   for (let j = -Math.floor(half / row); j <= Math.floor(half / row); j++) {
     if (j === 0) continue;                                              // the main street east-west through the middle
     for (let i = -Math.floor(half / col); i <= Math.floor(half / col); i++) {
