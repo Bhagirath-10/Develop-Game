@@ -454,8 +454,8 @@ export class Tactics {
     return (own != null ? Number(own) || 0 : many ? RIDERS_PAUSE : 0) * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.75 : 1);
   }
   // a fight that is too hard says itself how many may strike at once, on Normal (params.strikes_at_once of its goal; one more on
-  // Hard, on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three every
-  // fight on foot that was measured was lost too often (the axemen of the elephant screen 3 of 3), with two all came right
+  // Hard, on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three
+  // the axemen of the elephant screen won 3 of 3; the six fights on foot that had to be made easier all came right with two
   strikesCap() {
     const sys = this.g.sys, own = ((sys.activeDefeat && sys.activeDefeat()) || []).map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
     return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : this.diff !== 'hard' && this.tier() >= 2 ? 2 : 99;
