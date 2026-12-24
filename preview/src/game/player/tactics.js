@@ -121,7 +121,9 @@ const SHIELD_UP = { armL: [-0.15, -0.3, 0.95, 0.75, 0.45, 0.45, 1] };
 const LANCE = { armR: [0.25, -0.6, 0.6, 0, 0, 1, 1], blade: [0, -0.08, 1, 1] };
 
 const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.2] };      // the rank and file of a group (extraHp, extraDmg) in chapters 1-3, 4-9, 10-18: ch17's four bandits took 6 of 100 prana
-const CAR_BOW = [16, 60], CAR_LEAD = 0.9;      // m, part of his way over the flight (fromCar)
+// a battle from the chariot (fromCar): m they shoot from, part of his way over the flight they aim ahead, m their arrows stray at 10 m, s more
+// between two arrows of a man, s at its beginning with no blow (he has to get the horses going), part of an arrow the rail of the car lets through
+const CAR_BOW = [16, 60], CAR_LEAD = 0.9, CAR_STRAY = 0.32, CAR_PAUSE = 4.5, CAR_START = 5, CAR_RAIL = 0.5;
 const WAVE_PAUSE = 5, WAVE_OFF = 16;      // s from the last of a wave to the next one, m at which it waits (waveOver)
 const RIDERS_PAUSE = 6;      // s between two charges of three riders or more (chargePause)
 const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below); on Hard, whose pause is short already, it stays whole
@@ -259,7 +261,7 @@ export class Tactics {
     const g = this.g; if (!g || g.coldFight || !this.h.ready) return false;
     const T = n.tac || this.init(n); const D = this.D, K = T.K;
     if (n.rig && T.dressedRig !== n.rig) { T.dressed = false; this.dress(n); }      // (a new body, game/swap.js: the weapons again)
-    T.t -= dt; T.cd -= dt;
+    T.t -= dt; T.cd -= dt; if (this.fromCar() && T.car !== this.g.sys.rathin.o) { T.car = this.g.sys.rathin.o; T.cd = Math.max(T.cd, CAR_START + Math.random() * 2); }
     const to = flat(hero).sub(flat(n.pos)); const d = to.length(); const dir = d > 1e-3 ? to.clone().divideScalar(d) : V(1, 0, 0);
     T.d = d; T.warn = null;
     if (T.state === 'gone') { n.speed = 0; return true; }
@@ -374,7 +376,7 @@ export class Tactics {
         if (T.t <= 0) this.loose(n, hero);
         break;
       }
-      case 'loosed': if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) + 0.8; this.toCircle(n); } break;
+      case 'loosed': if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) + (this.fromCar() ? 0.8 + CAR_PAUSE : 0.8); this.toCircle(n); } break;
       default: this.toCircle(n);
     }
     return true;
@@ -526,7 +528,8 @@ export class Tactics {
     const speed = 26; const chest = hero.clone().add(V(0, 1.25, 0));
     // Normal and Hard lead the hero by where he is going (a part of his speed, over the flight time)
     const vel = this.h.moves.vel ? flat(this.h.moves.vel) : V(Math.sin(this.h.state.yaw), 0, Math.cos(this.h.state.yaw)).multiplyScalar(this.h.state.speed || 0);
-    chest.addScaledVector(vel, (this.fromCar() ? CAR_LEAD : D.lead) * from.distanceTo(chest) / speed);
+    const far = from.distanceTo(chest); chest.addScaledVector(vel, (this.fromCar() ? CAR_LEAD : D.lead) * far / speed);
+    if (this.fromCar()) { const e = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2 * CAR_STRAY * far / 10; chest.x += e(); chest.z += e(); chest.y += e() * 0.3; }
     const v = chest.clone().sub(from).normalize().multiplyScalar(speed);
     const mesh = arrowMesh(0.7); mesh.position.copy(from); mesh.lookAt(from.clone().add(v)); g.root.add(mesh);
     this.arrows.push({ mesh, pos: from, vel: v, age: 0, from: n, hit: false });
@@ -614,6 +617,7 @@ export class Tactics {
   hitHero(n, base, kind) {
     const g = this.g; let dmg = base * this.D.dmg * (this.diff === 'hard' ? HARD_DMG[this.tier()] : 1) * (n.tac && n.tac.extra ? Math.min(1, this.D.extraDmg * MANY.dmg[this.tier()]) : 1);
     if (g.autopilot && g.autopilot.on && !(g.autopilot.opts && g.autopilot.opts.full)) dmg *= 0.33;         // the mission robot does not block or roll
+    if (kind === 'arrow' && this.fromCar()) dmg *= CAR_RAIL;
     const sys = g.sys; sys.hitBy = n; sys.hitKind = kind;
     const before = sys.heroHp;
     try { sys.hurtHero(Math.round(dmg * 10) / 10); } finally { sys.hitBy = null; sys.hitKind = null; }
