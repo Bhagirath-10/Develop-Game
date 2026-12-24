@@ -337,14 +337,15 @@
           "type": "follow",
           "hud": { "key": "m.ch09_the_steward_of_the_sacrifice.o.catch_store_man", "en": "Catch the man with the gold!", "hi": "सोने वाले आदमी को पकड़ो!" },
           "target": "npc_x_store_skimmer",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_rajasuya_gate",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch09.ss_store_man_gone" }
         }
       ],
       "on_exit": [{ "do": "set_npc_task", "id": "store_man", "task": "idle" }],
       "fail": [
         {
           "id": "store_thief_gone",
-          "when": { "type": "timer_expired", "timer": "store_thief" },
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "store_thief" }, { "type": "flag", "flag": "ch09.ss_store_man_gone", "equals": true }] },
           "reason": {
             "key": "m.ch09_the_steward_of_the_sacrifice.f.store_thief_gone",
             "en": "He got away with the queen's gold.",
@@ -549,11 +550,12 @@
           "mood": "afraid"
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "cook",
           "text": {
             "key": "d.ch09_the_steward_of_the_sacrifice.c_gate.3",
-            "en": "(The boy runs. The cook turns round, and sees the steward's woman.)",
-            "hi": "(लड़का भाग जाता है। रसोइया मुड़ता है और कारभारी की स्त्री को देखता है।)"
+            "en": "The boy runs. The cook turns round and sees Vasanti.",
+            "hi": "लड़का भाग जाता है। रसोइया मुड़ता है और वसंती को देखता है।"
           }
         }
       ]

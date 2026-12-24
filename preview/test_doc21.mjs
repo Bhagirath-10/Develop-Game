@@ -43,7 +43,7 @@ const CHECKS = {
       const V = vec(M), tac = (engaged, state) => ({ engaged, state });
       for (const [name, crouch, t, out] of [['sneaking, a man just set down', true, undefined, false], ['sneaking, a calm man', true, tac(false, 'idle'), false], ['sneaking, one who circles', true, tac(true, 'circle'), false], ['sneaking, one who comes', true, tac(true, 'approach'), true], ['standing, a man just set down', false, undefined, true]]) {
         const w = { drawn: false, selected: 'sword', waist: 'sword', carried: () => true, choose(k) { this.drawn = true; this.current = k; return true; } }, n = { obj: {}, pos: V(3), task: 'fight_player', tac: t };
-        const T = Object.assign(Object.create(M.Tactics.prototype), { horses: [], log: [], calmT: 0, getUp() {}, drawSigns() {}, noKill: () => false, h: { game: { sys: { foes: () => [n] }, sceneOf: (p) => p }, state: { pos: V() }, weapons: w, moves: { crouch }, melee: { flinch: 0 }, mount: {}, carry: {}, bow: {}, say() {} } });
+        const T = Object.assign(Object.create(M.Tactics.prototype), { horses: [], log: [], calmT: 0, getUp() {}, drawSigns() {}, noKill: () => false, h: { game: { npcs: new Map(), sys: { foes: () => [n] }, sceneOf: (p) => p }, state: { pos: V() }, weapons: w, moves: { crouch }, melee: { flinch: 0 }, mount: {}, carry: {}, bow: {}, say() {} } });
         T.frame(0.1); say(name + (out ? ': the sword comes' : ': no weapon'), w.drawn === out, { drawn: w.drawn });
       }
     } },

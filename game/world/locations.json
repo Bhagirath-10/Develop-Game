@@ -1731,10 +1731,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [-42, 260],
+   "offset_m": [-58, 254],
    "kind": "river",
    "chapters": [17, 18],
-   "note": "Moved to the water's edge (the point lay 1.5 m deep in the river). Just upstream of the steps. [EPIC] offerings for the dead (Stri Parva); place [DESIGN]"
+   "note": "On the dry bank, the water 8 m to the east and no tree within 7 m (at the water's edge the people stood in the river and seemed to walk on it). Just upstream of the steps. [EPIC] offerings for the dead (Stri Parva); place [DESIGN]"
   },
   {
    "id": "loc_ganga_sandbar_hastina",
@@ -2067,7 +2067,7 @@
    "at": {
     "settlement": "hastinapura"
    },
-   "offset_m": [-302.5, 122],
+   "offset_m": [-288, 119],
    "kind": "road",
    "chapters": [1, 18],
    "note": "Middle of the royal road from the west gate to the palace. [DESIGN]"

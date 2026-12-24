@@ -76,6 +76,7 @@
     {
       "id": "the_peace",
       "on_enter": [
+        { "do": "set_npc_task", "id": "obj_elephant_wave", "task": "flee" },
         { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_rhino_grass" },
         { "do": "spawn_npc", "id": "bhagadatta", "npc": "npc_bhagadatta", "model": "old_king_elephant", "location": "loc_rhino_grass" },
         { "do": "play_cutscene", "conversation": "c_peace" }

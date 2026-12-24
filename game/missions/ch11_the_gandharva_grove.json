@@ -404,6 +404,7 @@
       "id": "p_chitrasena",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "tree_archers", "task": "idle" },
         {
           "do": "spawn_npc",
           "id": "chitrasena",
@@ -794,6 +795,7 @@
           "model": "gandharva_band_x12",
           "location": "loc_kaurava_cattle_camp"
         },
+        {"do": "spawn_npc", "id": "captain", "npc": "npc_x_gandharva_captain", "model": "gandharva", "location": "loc_kaurava_cattle_camp"},
         {
           "do": "play_cutscene",
           "conversation": "c_k_attack"
@@ -1190,12 +1192,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_gandharva_grove.c_smoke.1",
-            "en": "(Smoke over the Kuru camp on the north shore. Horns, then no horns. A great many men running.)",
-            "hi": "(उत्तरी किनारे के कुरु शिविर पर धुआँ। शंख, फिर सन्नाटा। बहुत से लोग भाग रहे हैं।)"
+            "en": "Smoke rises over the Kuru camp. The horns fall silent. Many men are running.",
+            "hi": "कुरु शिविर पर धुआँ उठता है। शंख चुप हो जाते हैं। बहुत से लोग भाग रहे हैं।"
           }
         },
         {
@@ -1437,12 +1439,13 @@
           }
         },
         {
-          "speaker": "npc_duryodhana",
+          "speaker": "narrator",
+          "view": "duryodhana",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_gandharva_grove.c_p_release.2",
-            "en": "(He does not answer. He does not look up. His brothers lead him to his chariot.)",
-            "hi": "(वे उत्तर नहीं देते। ऊपर नहीं देखते। उनके भाई उन्हें रथ तक ले जाते हैं।)"
+            "en": "Duryodhana does not answer or look up. His brothers lead him to his chariot.",
+            "hi": "दुर्योधन न उत्तर देते हैं, न ऊपर देखते हैं। भाई उन्हें रथ तक ले जाते हैं।"
           }
         },
         {
@@ -1515,12 +1518,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "angry",
           "text": {
             "key": "d.ch11_the_gandharva_grove.c_k_attack.4",
-            "en": "(Too many. Bows behind every cart. Something hits you behind the ear, and the sky goes white.)",
-            "hi": "(बहुत ज़्यादा। हर गाड़ी के पीछे धनुष। कान के पीछे कुछ लगता है, और आकाश सफ़ेद हो जाता है।)"
+            "en": "There are too many of them. A blow behind the ear, and everything goes white.",
+            "hi": "वे बहुत ज़्यादा हैं। कान के पीछे एक चोट, और सब सफ़ेद हो जाता है।"
           }
         }
       ]
@@ -1609,12 +1612,13 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "chitrasena",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_gandharva_grove.c_k_rescue.4",
-            "en": "(The hill men fall back. A tall man in white comes out and embraces Arjuna. The prisoners walk out of the trees with their heads down.)",
-            "hi": "(पहाड़ी लोग पीछे हटते हैं। सफ़ेद वस्त्र में एक लंबा आदमी निकलकर अर्जुन को गले लगाता है। बंदी सिर झुकाए पेड़ों से बाहर आते हैं।)"
+            "en": "The hill men fall back. Chitrasena, their king, comes out and embraces Arjuna.",
+            "hi": "पहाड़ी लोग पीछे हटते हैं। उनके राजा चित्रसेन आकर अर्जुन को गले लगाते हैं।"
           }
         },
         {

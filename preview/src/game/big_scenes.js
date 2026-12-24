@@ -241,6 +241,7 @@ export function lineActs(g, line) {
   }
 }
 export function viewShot(g, w) {
+  if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
   const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (!line || !line.view) return null;
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;

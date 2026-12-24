@@ -362,10 +362,10 @@
           },
           "target": "npc_x_festival_bull",
           "location": "loc_west_gate",
-          "params": { "catch_m": 2.5, "lost_flag": "ch12.bull_escaped" }
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch12.bull_escaped" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "festival_bull", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "festival_bull", "task": "idle" }, { "do": "stop_timer", "timer": "the_bull_fast" }],
       "fail": [
         {
           "id": "the_bull_gone",
@@ -675,12 +675,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_festival_of_brahma.c_arrive.1",
-            "en": "(Matsya. Low red hills, cattle to the horizon, a king who likes festivals. A good place to be no one for a year.)",
-            "hi": "(मत्स्य। नीची लाल पहाड़ियाँ, क्षितिज तक मवेशी, उत्सव पसंद करने वाला राजा। एक वर्ष कोई न होने के लिए अच्छी जगह।)"
+            "en": "This is Matsya: red hills, cattle, and a king who likes festivals. Hide here for a year.",
+            "hi": "यह मत्स्य है: लाल पहाड़ियाँ, मवेशी, और उत्सव का शौक़ीन राजा। यहाँ एक वर्ष छिपना है।"
           }
         }
       ]
@@ -717,12 +717,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_the_festival_of_brahma.c_p_hire.4",
-            "en": "(A cook, a dance teacher, a horse master, a herdsman. Five. And a sairandhri. Do not count, soldier.)",
-            "hi": "(एक रसोइया, एक नृत्य-शिक्षक, एक अश्वपाल, एक ग्वाला। पाँच। और एक सैरंध्री। मत गिनो, सैनिक।)"
+            "en": "A cook, a dance teacher, a horse master, a herdsman, a sairandhri. Do not count them aloud.",
+            "hi": "रसोइया, नृत्य-शिक्षक, अश्वपाल, ग्वाला, सैरंध्री। इन्हें ज़ोर से मत गिनो।"
           }
         },
         {
@@ -877,12 +877,13 @@
           }
         },
         {
-          "speaker": "npc_yudhishthira",
+          "speaker": "narrator",
+          "view": "kanka",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_festival_of_brahma.c_jimuta.3",
-            "en": "(The king's quiet dice companion, Kanka, does not look at the cook. He only nods, very slightly.)",
-            "hi": "(राजा का शांत पासा-साथी, कंक, रसोइए की ओर नहीं देखता। बस बहुत हल्का सा सिर हिलाता है।)"
+            "en": "Kanka, the king's dice companion, does not look at the cook. He only nods.",
+            "hi": "राजा के पासा-साथी कंक रसोइए की ओर नहीं देखते। बस सिर हिलाते हैं।"
           }
         },
         {
@@ -895,21 +896,23 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "ballava",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_festival_of_brahma.c_jimuta.5",
-            "en": "(The cook steps over the rope. The way he sets his feet. You have seen those feet before, in the arena of Hastinapura, in the forest of Kamyaka.)",
-            "hi": "(रसोइया रस्सी लाँघता है। जिस तरह वह पैर जमाता है। तुमने ये पैर पहले देखे हैं, हस्तिनापुर के अखाड़े में, काम्यक के वन में।)"
+            "en": "The cook steps over the rope. You have seen those feet before, in Hastinapura's arena.",
+            "hi": "रसोइया रस्सी लाँघता है। ये पैर तुमने पहले देखे हैं, हस्तिनापुर की रंगभूमि में।"
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "ballava",
           "mood": "sad",
           "text": {
             "key": "d.ch12_the_festival_of_brahma.c_jimuta.6",
-            "en": "(It is not long. Two huge men, a roar from the crowd, then the champion does not get up again. The cook stands back and does not raise his arms.)",
-            "hi": "(देर नहीं लगती। दो विशाल आदमी, भीड़ की गर्जना, फिर चैंपियन फिर नहीं उठता। रसोइया पीछे हटता है और हाथ नहीं उठाता।)"
+            "en": "The crowd roars, and Jimuta does not get up again. The cook steps back.",
+            "hi": "भीड़ गरजती है, और जीमूत फिर नहीं उठता। रसोइया पीछे हट जाता है।"
           }
         }
       ]
@@ -1110,12 +1113,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_the_festival_of_brahma.c_k_report.2",
-            "en": "(You saw his feet. You saw who nodded to him. You know.)",
-            "hi": "(तुमने उसके पैर देखे। तुमने देखा किसने उसे इशारा किया। तुम जानते हो।)"
+            "en": "You saw the cook's feet, and you saw who nodded to him. You know.",
+            "hi": "तुमने रसोइए के पैर देखे, और देखा किसने उसे इशारा किया। तुम जानते हो।"
           }
         }
       ],

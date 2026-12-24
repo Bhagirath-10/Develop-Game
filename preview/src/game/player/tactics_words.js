@@ -6,6 +6,7 @@ import { W } from './words.js';
 const TW = {
   en: {
     t_help: ['To me!', 'Here! Help!', 'He is here!'], t_back: ['Fall back!', 'Back, back!'], t_run: ['Run!', 'Flee!', 'It is lost!'],
+    t_wait: ['Let them tire him first.', 'Not yet. He is for us later.'], t_now: ['Now it is my turn!', 'Now! At him!'],
     t_leader_down: 'Their leader fell. They lose heart.',
     t_fell: 'You fell.',
     t_hint_light: 'Gold sign: he strikes. Block as it fills.',
@@ -19,6 +20,7 @@ const TW = {
   },
   hi: {
     t_help: ['इधर आओ!', 'मदद! यहाँ!', 'वह यहाँ है!'], t_back: ['पीछे हटो!', 'हटो, हटो!'], t_run: ['भागो!', 'भाग चलो!', 'सब गया!'],
+    t_wait: ['पहले वे इसे थका दें।', 'अभी नहीं। इसकी बारी आएगी।'], t_now: ['अब मेरी बारी!', 'अब! टूट पड़ो!'],
     t_leader_down: 'उनका नायक गिरा। उनका साहस टूटा।',
     t_fell: 'आप गिर पड़े।',
     t_hint_light: 'सुनहरा निशान: वार आता है। भरते ही रोको।',

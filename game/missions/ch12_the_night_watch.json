@@ -459,6 +459,7 @@
     {
       "id": "other_road",
       "checkpoint": true,
+      "on_enter": [{ "do": "set_npc_task", "id": "draupadi", "task": "follow_player" }],
       "objectives": [
         {
           "id": "other_road",
@@ -709,12 +710,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_night_watch.c_rounds.4",
-            "en": "(The dark of the moon. The hall unbarred. You know this is not a night to sleep at your post.)",
-            "hi": "(अमावस। नृत्यशाला की कुंडी खुली। तुम जानते हो यह चौकी पर सोने की रात नहीं।)"
+            "en": "The night has no moon, and the hall is not barred. Do not sleep at your post.",
+            "hi": "रात बिना चाँद की है, और नृत्यशाला खुली है। चौकी पर सोना मत।"
           }
         }
       ]
@@ -733,12 +734,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_night_watch.c_body.2",
-            "en": "(On the floor of the dancing hall lies Kichaka. There is no wound of any weapon on him. His body is broken, like a cart run over by a herd. You look away.)",
-            "hi": "(नृत्यशाला के फ़र्श पर कीचक पड़ा है। उस पर किसी शस्त्र का घाव नहीं। उसका शरीर टूटा हुआ है, जैसे झुंड के नीचे कुचली गाड़ी। तुम नज़र फेर लेते हो।)"
+            "en": "Kichaka lies on the floor of the hall. No weapon has touched him. You look away.",
+            "hi": "कीचक नृत्यशाला के फ़र्श पर पड़ा है। किसी शस्त्र का घाव नहीं। तुम नज़र फेर लेते हो।"
           }
         },
         {
@@ -917,12 +918,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_night_watch.c_wake.1",
-            "en": "(The cook's mat is empty and still warm. Beyond the kitchen wall, a sound like someone pulling a tree out of the ground, roots and all.)",
-            "hi": "(रसोइए की चटाई ख़ाली है और अभी गर्म है। रसोई की दीवार के पार, जैसे कोई पेड़ को जड़ों समेत उखाड़ रहा हो।)"
+            "en": "The cook's mat is empty and still warm. Outside, somebody pulls up a tree by its roots.",
+            "hi": "रसोइए की चटाई ख़ाली है और अभी गर्म है। बाहर कोई पेड़ को जड़ से उखाड़ रहा है।"
           }
         }
       ]
@@ -958,12 +959,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.1",
-            "en": "(Over the cremation ground wall comes a shape as big as two men, with a whole tree in its hands. The torches go out one after another.)",
-            "hi": "(श्मशान की दीवार पर से दो आदमियों जितनी बड़ी एक आकृति आती है, हाथों में पूरा पेड़। मशालें एक के बाद एक बुझ जाती हैं।)"
+            "en": "A huge shape comes over the wall. It carries a whole tree. The torches go out.",
+            "hi": "दीवार पर से एक विशाल आकृति आती है, हाथों में पूरा पेड़। मशालें बुझ जाती हैं।"
           }
         },
         {
@@ -976,12 +977,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.3",
-            "en": "(The screaming does not last long. Then there is only the river and the smell of smoke.)",
-            "hi": "(चीख़ें ज़्यादा देर नहीं चलतीं। फिर बस नदी है और धुएँ की गंध।)"
+            "en": "The screams do not last long. Then there is only the river and the smoke.",
+            "hi": "चीख़ें ज़्यादा देर नहीं चलतीं। फिर बस नदी है और धुआँ।"
           }
         },
         {
@@ -994,12 +995,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.5",
-            "en": "(It is you he means. You saw nothing. You saw a gandharva.)",
-            "hi": "(वह तुम्हारी बात कर रहा है। तुमने कुछ नहीं देखा। तुमने एक गंधर्व देखा।)"
+            "en": "He means you. You saw nothing. You saw a gandharva.",
+            "hi": "वह तुम्हारी बात कर रहा है। तुमने कुछ नहीं देखा। तुमने एक गंधर्व देखा।"
           }
         }
       ]

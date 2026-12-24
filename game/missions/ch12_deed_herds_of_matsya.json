@@ -484,18 +484,19 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.riders",
-            "en": "The Trigarta riders are driving the herds onto the plain. Break their line (12).",
-            "hi": "त्रिगर्त सवार झुंडों को मैदान में हाँक रहे हैं। उनकी पंक्ति तोड़ो (12)।"
+            "en": "The Trigarta riders are driving the herds onto the plain. Break their line (9).",
+            "hi": "त्रिगर्त सवार झुंडों को मैदान में हाँक रहे हैं। उनकी पंक्ति तोड़ो (9)।"
           },
           "target": "npc_s_samshaptaka",
-          "count": 12,
+          "count": 9,
           "location": "loc_matsya_ghosha_1",
           "radius_m": 300,
           "params": {
             "from_chariot": true,
             "spare_fleeing": true,
             "on_kill_flag": "ch12.struck_fleeing",
-            "avoid_herd": true
+            "avoid_herd": true,
+            "charge_every_s": 9
           }
         },
         {
@@ -752,7 +753,8 @@
           "count": 8,
           "params": {
             "spare_fleeing": true,
-            "on_kill_flag": "ch12.struck_fleeing"
+            "on_kill_flag": "ch12.struck_fleeing",
+            "charge_every_s": 9
           }
         }
       ],
@@ -1126,12 +1128,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_muster.7",
-            "en": "(Four men who are not what they say. Nila has eyes like a hawk. You say nothing.)",
-            "hi": "(चार आदमी जो वह नहीं जो कहते हैं। नीला की आँखें बाज़ जैसी हैं। तुम कुछ नहीं कहते।)"
+            "en": "These four men are not what they say. Nila's eyes are sharp. You say nothing.",
+            "hi": "ये चारों वह नहीं जो कहते हैं। नीला की नज़र तेज़ है। तुम कुछ नहीं कहते।"
           }
         }
       ]
@@ -1150,12 +1152,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_k_whisper.2",
-            "en": "(Kanka, Ballava, Tantipala, Granthika. Four names that are not their names. If you say them aloud, the thirteenth year ends here.)",
-            "hi": "(कंक, बल्लव, तंतिपाल, ग्रंथिक। चार नाम जो उनके नाम नहीं। अगर तुमने उन्हें ज़ोर से कहा, तो तेरहवाँ वर्ष यहीं समाप्त।)"
+            "en": "Kanka, Ballava, Tantipala, Granthika: four false names. Say the true ones, and the hiding ends here.",
+            "hi": "कंक, बल्लव, तंतिपाल, ग्रंथिक: चार झूठे नाम। सच्चे नाम कहे, तो अज्ञातवास यहीं समाप्त।"
           }
         }
       ],
@@ -1288,12 +1290,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_stampede.1",
-            "en": "(The stolen herd comes down the pass in the grey light, sixty head, with riders before and behind.)",
-            "hi": "(भूरी रोशनी में चुराया झुंड दर्रे से नीचे आता है, साठ पशु, आगे-पीछे सवार।)"
+            "en": "The stolen herd comes down the pass, with riders before and behind.",
+            "hi": "चुराया झुंड दर्रे से नीचे आता है, आगे-पीछे सवार।"
           }
         },
         {
@@ -1330,12 +1332,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_they_knew.2",
-            "en": "(Someone did.)",
-            "hi": "(किसी ने बताया था।)"
+            "en": "Somebody told them. You do not say who.",
+            "hi": "किसी ने उन्हें बता दिया था। तुम नहीं कहते किसने।"
           }
         }
       ]
@@ -1354,12 +1356,13 @@
           }
         },
         {
-          "speaker": "npc_virata",
+          "speaker": "narrator",
+          "view": "virata",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_captured.2",
-            "en": "(Susharma leaps from his chariot to Virata's, kills the horses, and drags the king of Matsya into his own chariot. The Matsya line breaks and runs.)",
-            "hi": "(सुशर्मा अपने रथ से विराट के रथ पर कूदता है, घोड़ों को मारता है, और मत्स्य के राजा को अपने रथ में खींच लेता है। मत्स्य की पंक्ति टूटकर भागती है।)"
+            "en": "Susharma kills Virata's horses and drags him into his own chariot. The Matsya line breaks.",
+            "hi": "सुशर्मा विराट के घोड़े मारकर उन्हें अपने रथ में खींच लेता है। मत्स्य की पंक्ति टूटती है।"
           }
         },
         {
@@ -1440,12 +1443,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_susharma.1",
-            "en": "(Across the field, in the moonlight, a chariot comes back. Ballava is driving it with one hand. In the other he holds Susharma by the hair.)",
-            "hi": "(मैदान के पार, चाँदनी में, एक रथ लौटता है। बल्लव उसे एक हाथ से चला रहे हैं। दूसरे में उन्होंने सुशर्मा को बालों से पकड़ा है।)"
+            "en": "A chariot comes back in the moonlight. Ballava drives it, and holds Susharma by the hair.",
+            "hi": "चाँदनी में एक रथ लौटता है। बल्लव उसे चलाते हैं और सुशर्मा को बालों से पकड़े हैं।"
           }
         },
         {
@@ -1467,12 +1470,13 @@
           }
         },
         {
-          "speaker": "npc_susharma",
+          "speaker": "narrator",
+          "view": "susharma",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_susharma.4",
-            "en": "(He says it.)",
-            "hi": "(वह कह देता है।)"
+            "en": "Susharma says it.",
+            "hi": "सुशर्मा वह कह देता है।"
           }
         },
         {
@@ -1485,12 +1489,13 @@
           }
         },
         {
-          "speaker": "npc_susharma",
+          "speaker": "narrator",
+          "view": "susharma",
           "mood": "sad",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_susharma.6",
-            "en": "(He bows to Virata, shamed, and walks away into the dark toward the hills.)",
-            "hi": "(वह लज्जित होकर विराट को प्रणाम करता है, और अँधेरे में पहाड़ियों की ओर चला जाता है।)"
+            "en": "Susharma bows to Virata, ashamed, and walks away into the dark.",
+            "hi": "सुशर्मा लज्जित होकर विराट को प्रणाम करता है। वह अँधेरे में चला जाता है।"
           }
         }
       ]
@@ -1500,12 +1505,13 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_sahadeva",
+          "speaker": "narrator",
+          "view": "tantipala",
           "mood": "calm",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_home.1",
-            "en": "(He touches each cow on the forehead as she passes the gate, counting under his breath.)",
-            "hi": "(हर गाय के द्वार से गुज़रते समय वह उसके माथे को छूते हैं, धीरे से गिनते हुए।)"
+            "en": "Tantipala touches each cow on the forehead and counts them softly.",
+            "hi": "तंतिपाल हर गाय का माथा छूकर धीरे से गिनते हैं।"
           }
         },
         {

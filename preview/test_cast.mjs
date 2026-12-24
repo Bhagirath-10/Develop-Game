@@ -414,7 +414,9 @@ if (PARTS.includes('page')) {
     await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
   }
   check('seated on the ground everybody\'s cloth is laid over his knees (the eight cloth bones of the clip)', rows.every((x) => x.lap === null || x.lap === 8), rows.filter((x) => x.lap !== null && x.lap !== 8).map((x) => [x.want, x.lap]));
-  const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
+  // (a giant of the story is made taller by the game: big_scenes.js TALL, Baka 1.42 times)
+  const giants = Object.fromEntries([...(/const TALL = \{([^}]*)\}/.exec(fs.readFileSync(path.join(HERE, 'src/game/big_scenes.js'), 'utf8')) || ['', ''])[1].matchAll(/npc_(\w+):\s*([\d.]+)/g)].map((m) => [m[1], +m[2]]));
+  const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100 * (giants[id] || 1);
   const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
   check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
   report.skins = skins; const jump = (v, a) => !v || Math.abs(Math.log(v)) > a;

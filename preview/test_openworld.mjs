@@ -2,7 +2,7 @@
 // own code (mount.js, placed.js, camclear.js, heat.js, encounters.js, controls.js) run in node on a small flat world
 // with walls.  About two seconds.  Run: node test_openworld.mjs
 import * as THREE from 'three';
-import { readFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 
 globalThis.navigator ??= { webdriver: true }; globalThis.matchMedia ??= () => ({ matches: false }); globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720;
@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Economy } from './src/game/economy.js'; export { Bow } from './src/game/player/bow.js'; export { W as HeroWords } from './src/game/player/words.js'; export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { stepDownForFight } from './src/game/fight_on_foot.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { foeKind } from './src/game/player/foe_kind.js'; export { MissionWorld } from './src/game/systems.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Carry, MissionRunner, Bus, Campaign } = mod;
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign, stepDownForFight, MissionWorld, foeKind, Economy, Bow, HeroWords } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -123,12 +123,83 @@ const horses = (h) => h.scene.children.length;
     const h = { weapons: w, said: [], say(k) { this.said.push(k); }, mount: {}, moves: {}, carry: {}, melee: {}, bow: {} }, t = { h, g: {}, log: [], calmT: 0, noKill: () => false }, run = (near, any, s) => { for (let i = 0; i < s * 10; i++) Tactics.prototype.autoDraw.call(t, near, any, 0.1); };
     run(true, false, 20); check('a fight with the watch: the sword comes out once and stays out', w.drawn && h.said.length === 1, h.said);
     run(false, false, 6); check('the fight is over: it is put away', !w.drawn && h.said.length === 2, h.said); }
+  // a group shown by one body: the two men put beside it fight, and so does the body itself (it stands for all the others), but not what is only to be scared off or has its own task
+  { const run = (task, params) => { const body = { npcId: 'npc_a', pos: new THREE.Vector3(9, 0, 0), task }, npcs = new Map(); const g = { npcs, sys: { defeatEntities: () => [body], isProp: () => false, moveThing() {} }, heroF0: () => new THREE.Vector3(), spawnNpc: (r) => { npcs.set(r.entityId, {}); return r.entityId; }, onGround: (v) => v, free: (v) => v };
+      Twists.prototype.reinforce.call({ g }, { id: 'o', target: 'npc_a', count: 12, params }); return [body.task, npcs.size]; };
+    const r = { plain: run(null), flees: run('flee'), scared: run(null, { scare_only: true }) };
+    check('twelve foes shown by one body: that body fights too, not only the two beside it; one that flees or is only to be scared off does not', r.plain[0] === 'fight_player' && r.plain[1] === 2 && r.flees[0] === 'flee' && r.scared[0] === null, r);
+    // the hero's own man of the same kind (patti, chapter 15) stays his friend, and the men sent beside the foes look like the foes
+    const body = (id, task) => ({ npcId: 'npc_a', model: id, pos: new THREE.Vector3(9, 0, 0), task }), friend = body('friend', null), foe = body('foe', 'fight_player'), looks = [], npcs = new Map();
+    Twists.prototype.reinforce.call({ g: { npcs, sys: { defeatEntities: () => [friend, foe], isProp: () => false, moveThing() {} }, heroF0: () => new THREE.Vector3(), spawnNpc: (q) => { looks.push(q.model); npcs.set(q.entityId, {}); return q.entityId; }, onGround: (v) => v, free: (v) => v } }, { id: 'o', target: 'npc_a', count: 10 });
+    check("the hero's own man of the same name as the foes does not turn on him, and the foes' help looks like them", friend.task === null && looks.length === 2 && looks.every((x) => x === 'foe'), [friend.task, looks]);
+    const kind = (npcId, localId, model) => Tactics.prototype.kindOf.call({ g: null }, { npcId, localId, model }), k = [kind('npc_x_panchala_footman', 'obj_driver_hunters', 'soldier'), kind('npc_x_slave_catcher', 'hunter_1', 'guard'), kind('npc_s_hunter', 'hunters', 'forest_tracker'), kind('npc_s_archer', 'pandava_skirmish', 'pandava_archers_x10'),
+      kind('npc_x_kuru_standard_bearer', 'obj_kuru_standard', 'soldier'), kind('npc_s_elephant_crew', 'malava_guard', 'malava_foot_x10'), kind('npc_s_ashvapala', 'obj_chedi_grooms', 'suta'), kind('npc_x_dasyu', 'dasyus', 'bandit'), kind('npc_x_job_dasyu'), kind('npc_x_kichaka_kinsman', 'upakichakas', 'warrior_band_x12')];
+    check('who hunts a driver or slaves is no bowman; a hunter and an archer are; nor is a bearer a bear, a groom a rider, a robber a champion', k.join() === 'soldier,soldier,archer,archer,soldier,soldier,bandit,bandit,champion,soldier', k); }
+  // a charging rider is heard, from where he is; one who only rides round the hero is not
+  { const run = (state) => { const heard = [], n = { tac: { state }, pos: new THREE.Vector3(12, 0, 0), speed: 8 }, ctl = { mount: {}, game: { npcs: new Map([[1, n]]), sceneOf: (p) => p.clone() } };
+      const H = new Hooves({ c: { ctl: () => ctl, world: () => null }, voices: [], play: (name, o) => heard.push([name, o.pos.x]) }); for (let i = 0; i < 30; i++) H.update(0.05); return heard; };
+    const r = { charge: run('charge'), ride: run('ride') }; check('a rider who charges is heard coming, from his side', r.charge.length > 4 && r.charge.every(([k, x]) => /^hoof_/.test(k) && x === 12) && r.ride.length === 0, [r.charge.length, r.ride.length]); }
+  // the time between two charges: the goal's own; else 6 s (Easy 9, Hard 4.5) for three riders or more, none for one or two
+  const pauseOf = (diff, def, riders = 0) => Tactics.prototype.chargePause.call({ diff, g: { sys: { activeDefeat: () => (def ? [{ def: { id: 'o', ...def } }] : []), foes: () => Array.from({ length: riders }, () => ({ tac: { kind: 'rider' } })) } } }, { hostileFor: def ? 'o' : undefined });
+  { const own = (s) => ({ count: 8, params: { charge_every_s: s } }), r = [...['normal', 'easy', 'hard'].map((d) => pauseOf(d, own(8))), ...['normal', 'easy', 'hard'].map((d) => pauseOf(d, { count: 3 })), pauseOf('normal', null, 3), pauseOf('normal', null, 2), pauseOf('normal', { count: 2 }), pauseOf('normal', own(0))];
+    check('three riders or more leave 6 s between their charges (Easy 9, Hard 4.5), in free roam too; what the goal says goes before; one or two as before', r.join() === '8,12,6,6,9,4.5,6,0,0,0', r); }
+  // nobody fights on into a talk or a scene: in a stage with no goal to defeat them, who fights the hero is told to stop when
+  // the next stage begins with one (the robbers of the wounded traveller struck him while he read the letter)
+  { const open = [], TALK = ['watch_cutscene', 'choose', 'talk_to', 'recite', 'wait']; let seen = 0;
+    for (const f of readdirSync('../game/missions').filter((x) => x.endsWith('.json'))) { const d = JSON.parse(readFileSync('../game/missions/' + f, 'utf8')); if (!d.stages) continue;
+      for (const s of d.stages) { if (s.objectives.some((o) => o.type === 'defeat' && !o.optional)) continue; const en = s.on_enter || [], fight = en.filter((x) => x.task === 'fight_player').map((x) => x.id); if (!fight.length) continue;
+        for (const n of [s.next].flat().map((x) => (x && x.goto) || x)) { const t = d.stages.find((x) => x.id === n); if (!t || !TALK.includes(t.objectives[0].type)) continue; seen++;
+          for (const id of fight) if (![...(s.on_exit || []), ...(t.on_enter || [])].some((x) => (x.id === id || String(x.id).startsWith(id + '_')) && ['set_npc_task', 'despawn', 'spawn_npc'].includes(x.do))) open.push(`${d.id}/${s.id} > ${n}: ${id}`); } } }
+    check('nobody fights on into a talk or a scene (told to stop when it begins)', !open.length && seen >= 15, [seen, open]); }
+  // how many strike at once: the goal's own number, one more on Hard; the real tick gives no more turns than that
+  { const turns = (params) => { const men = Array.from({ length: 6 }, (_, i) => ({ id: 'm' + i, pos: V(Math.sin(i) * 3, 0, Math.cos(i) * 3), task: 'fight_player', tac: { engaged: true, state: 'circle', kind: 'soldier', cd: 0, waitT: 0, d: 3, band: 'b', K: {} } }));
+      const g = { npcs: new Map(men.map((m) => [m.id, m])), army: { on: true, state: 'clash' }, heroF0: () => V(), sceneOf: (x) => x.clone(), runner: { ctx: { def: { id: 'ch14_x' } } }, sys: { foes: () => men, activeDefeat: () => [{ def: { id: 'o', params } }] } };
+      const h = { state: { camYaw: 0, yaw: 0, pos: V() }, moves: { bala: 99, crouch: false }, melee: { flinch: 1, attack: null }, w: (k) => k, toast() {}, say() {} };
+      h.game = g; const T = new Tactics(h); T.pickLeader = T.hint = () => {}; for (let i = 0; i < 5; i++) T.tick(0.1); return men.filter((m) => m.tac.token).length; };
+    const cap = (diff) => Tactics.prototype.strikesCap.call({ diff, g: { sys: { activeDefeat: () => [{ def: { params: { strikes_at_once: 2 } } }] } } });
+    const r = [turns({}), turns({ strikes_at_once: 2 }), cap('easy'), cap('normal'), cap('hard')]; check('a fight that says how many strike at once: 2 where four came at a reeling hero; one more on Hard', r.join() === '4,2,2,2,3', r); }
+  // who waits at the side joins in when the others are on him
+  { const hero = V(), man = (x, z) => ({ pos: V(x, 0, z), task: 'fight_player' }), out = man(0, 0.5), foot = man(0, 20), foes = [foot, out], bus = { on() {} };
+    const g = { bus, npcs: new Map(), runner: { state: 'stage' }, heroF0: () => hero.clone(), onGround: (v) => v, free: (v) => v, sys: { foes: () => foes, defeatEntities: () => [out], isProp: () => false, moveThing: (x, to) => x.pos.copy(to) } };
+    const T = new Twists(g); T.started({ id: 'o', type: 'defeat', target: 'x', count: 1, params: { comes_after_s: 10, comes_side_m: 18 } }); const d = out.pos.length(), side = Math.abs(out.pos.x), first = out.waits; const run = (s) => { for (let i = 0; i < s * 10; i++) T.tick(0.1); };
+    run(5); const far = out.waits; foot.pos.set(0, 0, 3); run(9); const near = out.waits; run(1.5); check('an outrider who joins later waits 18 m off at the side of the others, and comes 10 s after the first footman is on him', d > 17 && d < 19 && side > 11 && !!first && !!far && !!near && !out.waits, [d, side, first, far, near, out.waits]);
+    const foot2 = { state: 'active', n: 0, def: { id: 'foot' } }; g.sys.activeDefeat = () => [foot2]; T.started({ id: 'p', type: 'defeat', target: 'x', count: 1, params: { comes_after_felled: 6 } }); foot2.n = 5; run(40); const five = out.waits; foot2.n = 6; run(0.1); check('or when six of the footmen have fallen', !!five && !out.waits, [five, out.waits]);
+    const still = { waits: { at: V(0, 0, 25), along: V(1, 0, 0), first: true }, pos: V(0, 0, 25), tac: { K: {}, state: 'idle', t: 0, cd: 0 } }, me = Object.create(Tactics.prototype); let said = 0, wide = 0, close = 99;
+    for (const [k, value] of Object.entries({ D: {}, g: { sys: { heroHp: 100, step: (n, to, dt, v) => { n.speed = v; n.pos.add(to.clone().sub(n.pos).setLength(v * dt)); } } }, h: { ready: true }, say: () => said++ })) Object.defineProperty(me, k, { value });
+    for (let i = 0; i < 400; i++) { me.drive(still, hero, 0.05); wide = Math.max(wide, Math.abs(still.pos.x)); close = Math.min(close, still.pos.length()); } check('until then he walks up and down there, says why, and keeps out of the fight', wide > 2 && wide < 3.5 && close > 24 && said === 2 && !still.tac.engaged, [wide, close, said]); }
   // the next man of a group beside a wall: the free place on that side lies 4 m from the hero, he comes from the other
   { const at = (x, z) => new THREE.Vector3(x, 0, z), hero = at(0, 0), n = { pos: at(0, 2) }, me = { g: { free: (q) => (q.x < 0 ? q.clone().setLength(4) : q) } }; let near = 99;
     for (let i = 0; i < 300; i++) near = Math.min(near, Tactics.prototype.nextAt.call(me, n, hero).length()); check('beside a wall the next man of a group still comes in from 6 m or more', near >= 6, near); }
   { const e = new EaveDrop(); let y = 0; for (let i = 0; i < 90; i++) y = e.update(0.06, 1.4, 1 / 30); check('close under an eave the camera sinks until there is air over it', y > 0.8 && y < 0.95, y);
     for (let i = 0; i < 90; i++) y = e.update(0.06, 0.3, 1 / 30); check('but not under his chest', Math.abs(y - 0.3) < 0.01, y);
     for (let i = 0; i < 90; i++) y = e.update(Infinity, 1.4, 1 / 30); check('in the open it is where it was', y === 0, y); }
+  // every group fight of the game, by its file: who is counted among the foes but has no order to fight him.  All others fight or are the
+  // hero's friends of the same kind: in chapter 15 he had to fell his own man ("patti") to get the ten, and stood there for ever at seven
+  { const WHY = { 'ch08_the_nishada_king/loud_way robber_rearguard': 'the robbers behind, met on another way', 'ch08_the_western_march/the_gate_watch wall_watch': 'a watch to be surprised', 'ch08_the_western_march/the_gate_watch gate_watch': 'a watch to be surprised',
+      'ch08_the_western_march/storm_gate wall_watch': 'a watch, struck where it stands', 'ch08_the_western_march/storm_gate gate_watch': 'a watch, struck where it stands', 'side_w_midwife/thieves robber_2': 'he runs away', 'side_w_midwife/door robber_2': 'he runs away' }, odd = [], seen = new Set();
+    for (const f of readdirSync(new URL('../game/missions/', import.meta.url))) {
+      if (!f.endsWith('.json')) continue; const d = JSON.parse(readFileSync(new URL('../game/missions/' + f, import.meta.url), 'utf8')); if (!d.stages) continue; const who = new Map();
+      const walk = (o) => { if (!o || typeof o !== 'object') return; if (o.do === 'spawn_npc') { if (!who.has(o.id)) who.set(o.id, { npc: o.npc, tasks: new Set() }); who.get(o.id).tasks.add(o.task); } if (o.do === 'set_npc_task' && who.has(o.id)) who.get(o.id).tasks.add(o.task); Object.values(o).forEach(walk); }; walk(d);
+      for (const s of d.stages) for (const o of s.objectives || []) { if (o.type !== 'defeat') continue; const b = [...who].filter(([id, x]) => id === o.target || x.npc === o.target), fights = b.filter(([, x]) => x.tasks.has('fight_player')); if (!fights.length) continue;
+        for (const [id, x] of b) if (!x.tasks.has('fight_player')) { const k = `${f.slice(0, -5)}/${s.id} ${id}`; if (WHY[k]) seen.add(k); else odd.push(k); } } }
+    check('no friend of the hero is counted among the foes of a fight', !odd.length && seen.size === Object.keys(WHY).length, { odd, gone: Object.keys(WHY).filter((k) => !seen.has(k)) }); }
+  // what every foe of every mission is (foe_kind.js), printed; whoever is not a soldier or a robber stands in this list: a new mission's foe who
+  // is taken for a beast, a rider, a bowman or a champion by a word of his name is seen here
+  { const LIST = readFileSync(new URL('./foe_kinds.txt', import.meta.url), 'utf8').split('\n').filter(Boolean), kinds = new Map(), pace = [];
+    for (const f of readdirSync(new URL('../game/missions/', import.meta.url)).sort()) {
+      if (!f.endsWith('.json')) continue; const d = JSON.parse(readFileSync(new URL('../game/missions/' + f, import.meta.url), 'utf8')); if (!d.stages) continue; const who = new Map(), hit = new Set();
+      const walk = (o) => { if (!o || typeof o !== 'object') return; if (o.do === 'spawn_npc') who.set(o.id, o); if ((o.do === 'spawn_npc' || o.do === 'set_npc_task') && o.task === 'fight_player') hit.add(o.id); Object.values(o).forEach(walk); }; walk(d);
+      for (const s of d.stages) for (const o of s.objectives || []) if (o.type === 'defeat') { const b = [...who].filter(([id, x]) => id === o.target || x.npc === o.target); if (!b.length) who.set(o.target, { id: o.target }), hit.add(o.target); for (const [id, x] of b) { hit.add(id);
+        if (foeKind(x.npc, id, x.model) === 'rider' && (o.count || 1) >= 3 && !(o.params && 'charge_every_s' in o.params) && pauseOf('normal', { ...o, id: 'o' }) < 6) pace.push(f + '/' + s.id); } }
+      for (const id of hit) { const x = who.get(id) || { id }; const t = [x.npc, id, x.model].filter(Boolean).join(' '), k = foeKind(x.npc, id, x.model) || 'robber'; kinds.set(`${k}: ${t}`, true); } }
+    const all = [...kinds.keys()].sort(); for (const l of all) console.log('  ' + l); const odd = all.filter((l) => !/^(soldier|robber):/.test(l));
+    check('every foe who is a beast, a rider, a bowman or a champion is meant to be one (foe_kinds.txt)', odd.length > 20 && !odd.some((l) => !LIST.includes(l)) && !LIST.some((l) => !odd.includes(l)), { new: odd.filter((l) => !LIST.includes(l)), gone: LIST.filter((l) => !odd.includes(l)) });
+    check('no group of riders in any mission charges faster than every 6 s without its file saying so', !pace.length, pace); }
+  // the night drive of chapter 13: three riders at the end of the drive
+  { let down = 0; const stage = { objectives: [{ id: 'drive', type: 'drive_chariot' }, { id: 'riders', type: 'defeat' }] }, g = { npcs: new Map(), props: new Map(), root: { remove() {} }, c: { heroControls: { mount: { driving: true, leaveChariot() { down++; return true; } } } } };
+    stepDownForFight(g, stage.objectives[1], stage); const onTheWay = down;
+    try { MissionWorld.prototype.onObjectiveEnd.call({ g, ctx: { stage }, loads: { end() {} }, pickups: [], activeDefeat: () => [{ def: stage.objectives[1] }] }, { objectiveId: 'drive', type: 'drive_chariot' }); } catch { /* (the rest of it is of no matter here) */ }
+    check('a drive with a fight at its end: he stays on the chariot on the way, and steps down when he is there', onTheWay === 0 && down === 1, [onTheWay, down]); }
   check('never under the ground', camClear({ ...g, solidsAt: () => [] }, V(0, 1.6, 0), V(0, -1, 2)).y >= 0.3);
 }
 {
@@ -179,6 +250,27 @@ const horses = (h) => h.scene.children.length;
 {
   const run = (coldOpen) => { const g = { hour: 8, coldOpen, runner: { busy: false }, setHour(h) { this.hour = h; } }, c = Object.assign(Object.create(Campaign.prototype), { g, freeT: 0, acc: -1e9, clockBucket: null, watchNumbers() {} }); for (let t = 0; t < 100; t += 0.5) c.tick(0.5); return +g.hour.toFixed(2); };
   check('the hour goes on in free play', run(false) > 9, run(false)); check('the opening stays one night, however long the fight lasts', run(true) === 8, run(true));
+}
+// ---- 9d: arrows: full at the start and at Retry of a mission that gives arrows, more is kept; none left: a word and the blade
+{
+  const none = () => {}, any = () => new Proxy({}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : none) });
+  const at = (arrows, loadout, before) => {
+    const bus = new Bus(), g = { bus, flags: new Map() }, w = { arrows, own: [], horseCarries: [], refresh: none, waist: 'sword', back: 'bow' };
+    const hub = { bus, flags: g.flags, progress: { standing: {}, skill: {} }, hud: any(), log: none, clock: { hour: 9 }, inventory: { count: () => 0, give: none, take: none, addNishka: none, nishka: () => 0, all: () => ({}), restore: none },
+      world: { heroId: 'p_sainik', playerPosition: () => ({ x: 0, y: 0 }), resolveLocation: () => null, position: () => null, spawnProp: none, despawn: none }, npcs: { spawn: none, setTask: none, position: () => null, isDead: () => false, wasHurtByPlayer: () => false, exists: () => true, despawn: none } };
+    const def = { id: 'm', start_stage: 's', dialogue: [], player: { loadout }, stages: [{ id: 's', next: 'pass', objectives: [{ id: 'o', type: 'wait', hud: { en: 'Wait' }, params: { seconds: 99 } }] }] };
+    const e = Object.assign(Object.create(Economy.prototype), { g, h: { weapons: w }, kit: null, kitStr: null }); g.flags.set('econ.kit', JSON.stringify({ arrows })); e.watchQuiver();
+    const r = g.runner = new MissionRunner(hub, { m: def }); r.start('m'); const start = w.arrows;
+    if (before) { w.arrows = 3; e.syncKit(); r.failMission('x', 'x', false); r.retry(); }
+    return [start, w.arrows, JSON.parse(g.flags.get('econ.kit')).arrows];
+  };
+  const a = at(4, ['item_bow_great', 'item_arrow_iron'], true), b = at(44, ['item_reed_arrows_20']), c = at(4, ['item_bow_great', 'item_spear']);
+  check('a mission that gives arrows: 24 at the start and at Retry', a.join() === '24,24,24', a);
+  check('who bought more keeps more', b.join() === '44,44,44', b);
+  check('a mission without arrows fills nothing', c.join() === '4,4,4', c);
+  const press = (main, back, arrows) => { const said = [], w = { arrows, main, back, took: null, choose(id) { this.took = id; } }, bow = Object.assign(Object.create(Bow.prototype), { h: { weapons: w, say: (k) => said.push(k), audioBow: none }, log: [], aiming: true, setAim(on) { this.aiming = on; } }); bow.startDraw(); return [w.took, said[0], !!bow.drawing, bow.aiming]; };
+  const p = [press('sword', 'bow', 0), press('fists', 'spear', 0), press('fists', 'bow', 0), press('sword', 'bow', 1)];
+  check('no arrow left: "No arrows left", and the sword or what he has comes out; with one arrow he draws', JSON.stringify(p) === '[["sword","no_arrows",false,false],["spear","no_arrows",false,false],["fists","no_arrows",false,false],[null,null,true,true]]' && HeroWords.en.no_arrows === 'No arrows left' && !!HeroWords.hi.no_arrows, p);
 }
 // ---- 10: the review keys are not the player's
 check('fast review travel and the views from above need the debug view', /if \(game && !document\.body\.classList\.contains\('debug'\) && e\.code !== 'Escape'\) return;\s+if \(e\.code === 'Backquote'\)/.test(readFileSync('src/main.js', 'utf8')));

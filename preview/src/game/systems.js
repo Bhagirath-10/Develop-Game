@@ -245,7 +245,7 @@ export class MissionWorld {
   entities(target) {
     const c = this.ctx; if (!c || !target) return [];
     // every spawn that answers to the id (a roster id can be several spawns: each counts for the objective, C# Matches)
-    const es = new Set(c.entitiesFor(target)); for (const e of c.cleanup) if (e.npcId === target) es.add(e);
+    const es = new Set(c.entitiesFor(target)); for (const e of c.cleanup) if (e.npcId === target && !e.past) es.add(e);
     const out = [...es].map((e) => this.g.npcs.get(e.entityId) || this.g.props.get(e.entityId)).filter((x) => x && !x.gone);
     if (!out.length) { const n = [...this.g.npcs.values()].find((x) => !x.gone && (x.npcId === target || x.id === target)); if (n) out.push(n); }
     if (!out.length) for (const x of this.g.npcs.values()) if (!x.gone && x.group === target) out.push(x);
@@ -483,6 +483,7 @@ export class MissionWorld {
     const t = f && c.timers.get(f.when.timer); return t && t.running ? t : null;
   }
   onObjectiveEnd(e) {
+    if (e.type === 'drive_chariot') for (const o of this.activeDefeat()) if (o.def.id !== e.objectiveId) stepDownForFight(this.g, o.def, this.ctx.stage, true);
     this.loads.end(e.objectiveId);
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
     for (const x of [...this.g.npcs.values(), ...this.g.props.values()]) {

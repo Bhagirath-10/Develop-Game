@@ -800,6 +800,7 @@
       "id": "judgment",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "stragglers", "task": "flee" },
         {
           "do": "set_time",
           "hour": 16
@@ -897,12 +898,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_morning.1",
-            "en": "(Twelve years is long enough to learn a forest. Long enough to forget a city. The deer here know your step now.)",
-            "hi": "(बारह वर्ष किसी वन को जानने के लिए काफ़ी हैं। किसी नगर को भूलने के लिए भी। यहाँ के हिरण अब तुम्हारे क़दम पहचानते हैं।)"
+            "en": "Twelve years are nearly over. The deer of this forest know your step now.",
+            "hi": "बारह वर्ष पूरे होने को हैं। इस वन के हिरण अब तुम्हारे क़दम पहचानते हैं।"
           }
         }
       ]
@@ -1095,12 +1096,13 @@
           }
         },
         {
-          "speaker": "npc_jayadratha",
+          "speaker": "narrator",
+          "view": "jayadratha",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_names.4",
-            "en": "(He jumps from the chariot and runs for the trees.)",
-            "hi": "(वह रथ से कूदकर पेड़ों की ओर भागता है।)"
+            "en": "Jayadratha jumps from the chariot and runs for the trees.",
+            "hi": "जयद्रथ रथ से कूदकर पेड़ों की ओर भागता है।"
           }
         },
         {
@@ -1179,12 +1181,13 @@
           }
         },
         {
-          "speaker": "npc_o_kshema",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_k_guests.3",
-            "en": "(She offers them water and food. As guests. Do they not know who she is?)",
-            "hi": "(वे उन्हें पानी और भोजन दे रही हैं। अतिथि की तरह। क्या ये नहीं जानते वे कौन हैं?)"
+            "en": "Draupadi offers them water and food, as guests. Do they not know who she is?",
+            "hi": "द्रौपदी उन्हें अतिथि मानकर पानी और भोजन देती हैं। क्या ये नहीं जानते वे कौन हैं?"
           }
         }
       ]
@@ -1212,12 +1215,13 @@
           }
         },
         {
-          "speaker": "npc_jayadratha",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "angry",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_k_seizure.3",
-            "en": "(He takes her by the arm. She pushes him so hard that he falls. His men close round her, and she is forced up onto his chariot.)",
-            "hi": "(वह उनकी बाँह पकड़ता है। वे उसे इतनी ज़ोर से धकेलती हैं कि वह गिर पड़ता है। उसके आदमी उन्हें घेर लेते हैं, और उन्हें ज़बरदस्ती रथ पर चढ़ा दिया जाता है।)"
+            "en": "Jayadratha takes Draupadi's arm. She pushes him down. His men force her onto his chariot.",
+            "hi": "जयद्रथ द्रौपदी की बाँह पकड़ता है। वे उसे गिरा देती हैं। उसके आदमी उन्हें ज़बरदस्ती रथ पर चढ़ाते हैं।"
           }
         },
         {
@@ -1477,12 +1481,13 @@
           }
         },
         {
-          "speaker": "npc_jayadratha",
+          "speaker": "narrator",
+          "view": "jayadratha",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_judgment.2",
-            "en": "(The king kneels in the dust with his head shaved, his eyes on the ground.)",
-            "hi": "(सिर मुँड़ाए राजा धूल में घुटने टेके बैठा है, नज़रें ज़मीन पर।)"
+            "en": "Jayadratha kneels in the dust. His head is shaved.",
+            "hi": "जयद्रथ धूल में घुटने टेके बैठा है। उसका सिर मुँड़ा है।"
           }
         },
         {
@@ -1513,12 +1518,13 @@
           }
         },
         {
-          "speaker": "npc_jayadratha",
+          "speaker": "narrator",
+          "view": "jayadratha",
           "mood": "angry",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_judgment.6",
-            "en": "(He walks away without a word. Those who see his face say it was not the face of a man who has been forgiven.)",
-            "hi": "(वह बिना एक शब्द कहे चला जाता है। जिन्होंने उसका चेहरा देखा, वे कहते हैं वह क्षमा पाए आदमी का चेहरा नहीं था।)"
+            "en": "Jayadratha walks away without a word. His face is not the face of a forgiven man.",
+            "hi": "जयद्रथ बिना कुछ कहे चला जाता है। उसका चेहरा क्षमा पाए आदमी का नहीं है।"
           }
         }
       ]
