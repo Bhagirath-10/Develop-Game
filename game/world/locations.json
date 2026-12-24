@@ -2045,6 +2045,62 @@
    "note": "In the stream; the water pot drifts south to the ferry. [DESIGN]"
   },
   {
+   "id": "loc_karna_noon",
+   "name": {
+    "en": "Where Karna prays at noon",
+    "hi": "जहाँ कर्ण दोपहर में पूजा करते हैं"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-14, 14],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: in the shallow water north of the steps, up to his knees. [EPIC] at noon he stands in the water and gives what a brahmin asks; the spot is [DESIGN]"
+  },
+  {
+   "id": "loc_noon_brahmin",
+   "name": {
+    "en": "The water's edge at noon",
+    "hi": "दोपहर में जल का किनारा"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-20, 13],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: the old brahmin stands here, before Karna and clear of the chariot. [DESIGN]"
+  },
+  {
+   "id": "loc_noon_bhanu",
+   "name": {
+    "en": "The bank by the steps",
+    "hi": "घाट के पास का तट"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-24, 10],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: Bhanu stands here on dry ground while the armour is given. [DESIGN]"
+  },
+  {
+   "id": "loc_karna_house_lane",
+   "name": {
+    "en": "The lane before Karna's house",
+    "hi": "कर्ण के घर के आगे की गली"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [269, -288],
+   "kind": "house",
+   "chapters": [11, 11],
+   "note": "Chapter 11: the chariot stands here, not in the room. [DESIGN]"
+  },
+  {
    "id": "loc_hastina_child",
    "name": {
     "en": "Water near the steps",
