@@ -107,7 +107,7 @@ function stepHorses(on) {
   for (const w of horses) {
     const o = w.deref(); if (!o) { horses.delete(w); continue; } if (!on) { setHorse(o, 0); continue; } if (!inScene(o)) continue;
     o.getWorldPosition(_p); _s.center.set(_p.x, _p.y + 1.1, _p.z); _s.radius = o.horseStep.r; const d = _p.distanceTo(crowd.cam);
-    setHorse(o, !_f.intersectsSphere(_s) ? 2 : d > o.horseStep.far - (o.horseStep.now === 1 ? 1.5 : 0) ? 1 : 0);
+    setHorse(o, !_f.intersectsSphere(_s) ? 2 : o !== crowd.mine && d > o.horseStep.far - (o.horseStep.now === 1 ? 1.5 : 0) ? 1 : 0);
   }
 }
 
