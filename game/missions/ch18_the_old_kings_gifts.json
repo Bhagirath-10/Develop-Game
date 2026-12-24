@@ -420,6 +420,10 @@
           "do": "set_npc_task",
           "id": "widows",
           "task": "sit"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gifts"
         }
       ],
       "objectives": [
