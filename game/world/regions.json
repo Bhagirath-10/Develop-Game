@@ -199,6 +199,7 @@
     },
     {
      "id": "arena",
+     "clear_radius_m": 75.0,
      "name": "Arena of the display of arms",
      "kind": "activity",
      "pos_km": [
@@ -251,6 +252,7 @@
     },
     {
      "id": "indra_pole_ground",
+     "clear_radius_m": 45.0,
      "name": "Indra pole festival ground",
      "kind": "activity",
      "pos_km": [
@@ -625,10 +627,7 @@
      "id": "lac_house",
      "name": "The house of lac (\"Shiva\")",
      "kind": "story_place",
-     "pos_km": [
-      7.5,
-      9.4
-     ],
+     "pos_km": [7.66, 9.4],
      "basis": "EPIC"
     },
     {
@@ -744,8 +743,8 @@
      "name": "Pool of the Nagas",
      "kind": "landmark",
      "pos_km": [
-      5.0,
-      10.1
+      6.42,
+      9.75
      ],
      "basis": "DESIGN"
     }
@@ -1575,8 +1574,8 @@
      "name": "Ganga steps of Kampilya",
      "kind": "tirtha",
      "pos_km": [
-      13.6,
-      3.5
+      13.625,
+      3.063
      ],
      "basis": "DESIGN"
     },
@@ -1585,8 +1584,8 @@
      "name": "Ganga ferry of Kampilya",
      "kind": "ferry",
      "pos_km": [
-      13.65,
-      3.65
+      13.535,
+      3.17
      ],
      "basis": "DESIGN"
     },

@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "cast-fair-skins-1-55-1-35-1-2",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "fair,skins",
+    "CAST_GAINS": "1.55,1.35,1.2"
+   }
+  }
+ ]
+}

@@ -174,8 +174,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.bout",
-            "en": "Wrestle their strongest young man, Gopala, on the threshing floor. Only a throw counts.",
-            "hi": "खलिहान पर उनके सबसे बलवान जवान, गोपाल, से कुश्ती लड़ो। केवल पटकना गिना जाएगा।"
+            "en": "Only a throw counts. Wrestle their strongest young man, Gopala, on the threshing floor.",
+            "hi": "केवल पटकना गिना जाएगा। खलिहान पर उनके सबसे बलवान जवान, गोपाल, से कुश्ती लड़ो।"
           },
           "target": "npc_x_gopala_wrestler",
           "minigame": "wrestling",
@@ -251,8 +251,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.conch",
-            "en": "Optional: borrow a conch from the shrine at the herd station. The priest will want to know why.",
-            "hi": "वैकल्पिक: गोशाला के मंदिर से शंख माँग लाओ। पुजारी जानना चाहेंगे क्यों।"
+            "en": "The priest will want to know why. Optional: borrow a conch from the shrine at the herd station.",
+            "hi": "पुजारी जानना चाहेंगे क्यों। वैकल्पिक: गोशाला के मंदिर से शंख माँग लाओ।"
           },
           "target": "obj_shrine_conch",
           "count": 1,
@@ -318,10 +318,7 @@
           "count": 3,
           "location": "loc_raiders_pass",
           "radius_m": 120,
-          "params": {
-            "unseen_from": "loc_trigarta_night_camp",
-            "seen_flag": "ch12.drums_seen"
-          }
+          "params": { "unseen_from": "loc_trigarta_night_camp", "seen_flag": "ch12.drums_seen", "cut_to_m": 150 }
         },
         {
           "id": "dry_run",
@@ -329,7 +326,7 @@
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.dry_run",
             "en": "Nila looks over the bends.",
-            "hi": "नीला मोड़ों को देखता है।"
+            "hi": "नीला मोड़ों को देखती है।"
           },
           "show_blip": false,
           "params": {
@@ -383,8 +380,7 @@
           "do": "spawn_npc",
           "id": "runner",
           "npc": "npc_x_bahu_runner",
-          "model": "townsman",
-          "location": "loc_banganga_ford"
+          "model": "townsman"
         },
         {
           "do": "play_dialogue",
@@ -397,8 +393,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.k_tell",
-            "en": "On the way back, a man steps out of the trees at the ford.",
-            "hi": "लौटते हुए, घाट पर पेड़ों से एक आदमी निकलता है।"
+            "en": "On the way back, a man steps out of the trees.",
+            "hi": "लौटते हुए, पेड़ों से एक आदमी निकलता है।"
           },
           "params": {
             "conversation": "c_k_drums"
