@@ -68,7 +68,7 @@ async function make(g, ch, tris, how = null) {
     root.traverse((o) => {
       if (!o.isMesh || o.userData.far || !o.geometry || !o.geometry.attributes.position) return;
       const mat = Array.isArray(o.material) ? o.material[0] : o.material; const name = `${o.name} ${(mat && mat.name) || ''}`;
-      if ((mat && mat.transparent && !KEEP.test(name)) || SKIP.test(name)) return;
+      if ((mat && mat.transparent && !KEEP.test(name)) || SKIP.test(name) || (how === 'car' && /spear|lance|shield/i.test(name))) return;
       let vis = true; for (let p = o; p; p = p.parent) if (p.visible === false) vis = false; if (!vis) return;
       const geo = o.geometry; if (!geo.boundingBox) geo.computeBoundingBox(); const sz = geo.boundingBox.getSize(V());
       if (Math.max(sz.x, sz.y, sz.z) < 0.12 && !KEEP.test(name)) return;

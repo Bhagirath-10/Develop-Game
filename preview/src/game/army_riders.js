@@ -14,6 +14,7 @@ import { armyMaterial, chariotGeometry, saddleGeometry, HIP } from './army_look.
 import { bakedMan, nearBudget } from './army_men.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), KEYS = ['position', 'normal', 'color', 'aPart', 'aCloth'];
+const SEAT_Z = -0.2;      // where on its back he sits (m before the middle of the horse)
 export const riderNote = { why: null, ms: 0 };
 export const riderBudget = () => (RQ.phone ? { horse: 10, chariot: 4, body: 620, hair: 110, man: 330 } : { horse: 20, chariot: 8, body: 1500, hair: 260, man: 700 });
 
@@ -64,7 +65,7 @@ export function makeRiders(g) {
     await MeshoptSimplifier.ready; const src = await loadHorse(g.c.base, g.world); if (!src || !src.scene) return null;
     const h = bakeHorse(src.scene, w); if (!h) return null;
     const [sit, stand] = [await bakedMan(g, w.man, 'sit'), await bakedMan(g, w.man, 'car')]; if (!sit || !stand) return null;
-    const horse = mergeGeometries([plain(h.geo.clone()), plain(saddleGeometry(h.seat)), plain(sit.geo.clone()).translate(0, h.seat + 0.13, -0.06)]);
+    const horse = mergeGeometries([plain(h.geo.clone()), plain(saddleGeometry(h.seat, SEAT_Z)), plain(sit.geo.clone()).translate(0, h.seat + 0.1, SEAT_Z + 0.02)]);
     const team = [-0.42, 0.42].map((x) => plain(h.geo.clone()).translate(x, 0, 2.05)), crew = [[-0.24, 0.8, 0.2], [0.24, 0.8, -0.2]].map(([x, y, z]) => plain(stand.geo.clone()).translate(x, y, z));
     const chariot = mergeGeometries([plain(chariotGeometry(true)), ...team, ...crew]); if (!horse || !chariot) return null;
     return { horse, chariot, standIn: sit.standIn || stand.standIn };

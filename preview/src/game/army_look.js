@@ -55,7 +55,7 @@ function cyl(r, len, x, y, z, rgb, seg = 8) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(n), 1)); g.setAttribute('aCloth', new THREE.BufferAttribute(new Float32Array(n), 1));
   return g.toNonIndexed();
 }
-const SKIN = [0.42, 0.27, 0.17], WOOD = [0.36, 0.25, 0.15], BRONZE = [0.62, 0.46, 0.22], HIDE = [0.48, 0.35, 0.2], WHITE = [1, 1, 1], HORSE = [0.4, 0.28, 0.18], GREY = [0.36, 0.34, 0.33];
+const SKIN = [0.42, 0.27, 0.17], WOOD = [0.36, 0.25, 0.15], BRONZE = [0.62, 0.46, 0.22], HIDE = [0.48, 0.35, 0.2], WHITE = [1, 1, 1], HORSE = [0.15, 0.062, 0.032], GREY = [0.36, 0.34, 0.33];
 
 // any shape with its part, colour and cloth share (non-indexed, no uv)
 function prim(g, rgb, part = 0, cloth = 0) {
@@ -89,7 +89,7 @@ export function soldierGeometry(light = false) {
 // a horse facing +z (legs 1 front pair / 2 back pair), used by the chariot and the horseman: a rounded barrel, a neck that tapers
 // to the jaw, a mane, tapering legs, a tail.  (These are the only ones of the ranks with no near body of their own, so
 // they are seen from five metres too: of plain boxes, one of them beside the camera was a brown crate taller than a man, ch15.)
-const MANE = [0.13, 0.09, 0.06];
+const MANE = [0.03, 0.022, 0.016];      // (HORSE and MANE: the mean of the real horse's pictures, so that he keeps his colour where army_riders.js takes over)
 const limb = (rTop, rBot, h, seg, x, y, z, rx = 0) => new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, true).rotateX(rx).translate(x, y, z);
 function horse(x, z) {
   const legs = []; for (const [dx, dz, part] of [[-0.13, 0.5, 1], [0.13, 0.5, 2], [-0.13, -0.5, 2], [0.13, -0.5, 1]]) legs.push(prim(limb(0.095, 0.045, 1.0, 4, x + dx, 0.5, z + dz), HORSE, part));
@@ -113,8 +113,8 @@ export function chariotGeometry(bare = false) {
     box(0.05, 3.2, 0.05, -0.5, 2.4, -0.4, WOOD), box(0.03, 0.55, 0.8, -0.5, 3.7, -0.82, WHITE, 4, 1),
   ]);
 }
-// a saddle cloth over a back of height y, in the side's colour, hanging down both flanks
-export const saddleGeometry = (y) => mergeGeometries([box(0.44, 0.04, 0.6, 0, y + 0.015, -0.06, WHITE, 0, 0.8), box(0.03, 0.34, 0.6, -0.26, y - 0.13, -0.06, WHITE, 0, 0.8), box(0.03, 0.34, 0.6, 0.26, y - 0.13, -0.06, WHITE, 0, 0.8)]);
+// a saddle cloth over a back of height y, in the side's colour, bent round both flanks
+export const saddleGeometry = (y, z) => mergeGeometries([prim(new THREE.CylinderGeometry(0.285, 0.275, 0.62, 8, 1, true, -1.75, 3.5).rotateX(-Math.PI / 2).scale(1, 1.05, 1).translate(0, y - 0.275, z), WHITE, 0, 0.8)]);
 // a horseman: a horse, a saddle cloth in the side's colour, a rider with a spear, his legs down its flanks
 export function horsemanGeometry() {
   return mergeGeometries([...horse(0, 0), box(0.6, 0.06, 0.56, 0, 1.46, -0.08, WHITE, 0, 0.8), ...upper(0, 1.52, -0.08), prim(limb(0.09, 0.05, 0.72, 5, -0.3, 1.2, 0.02, -0.25), SKIN), prim(limb(0.09, 0.05, 0.72, 5, 0.3, 1.2, 0.02, -0.25), SKIN),
@@ -150,8 +150,7 @@ export function armyMaterial(U, hip = 0.8, near = 0, far = 0, eye = 0.1) {
       .replace('#include <common>', `#include <common>
 attribute float aPart; attribute float aCloth; attribute vec4 aA; attribute vec4 aB;
 uniform float uTime; uniform vec3 uOff0; uniform vec3 uOff1; uniform float uMode0; uniform float uMode1; uniform float uTurn0; uniform float uTurn1;
-uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye; uniform float uEyeM; uniform float uGrain; uniform vec3 uEyeP; uniform vec3 uSee0; uniform vec3 uSee1; varying float vIn;
-vec2 rot2(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(p.x * c - p.y * s, p.x * s + p.y * c); }`)
+uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye; uniform float uEyeM; uniform float uGrain; uniform vec3 uEyeP; uniform vec3 uSee0; uniform vec3 uSee1; varying float vIn;`)
       .replace('#include <color_vertex>', `vColor = vec3(1.0);
 #ifdef USE_COLOR
 vColor = color;
@@ -165,7 +164,7 @@ float mode = mix(uMode0, uMode1, side); float turn = mix(uTurn0, uTurn1, side);
 float pace = mode < 0.5 ? 0.0 : mode < 1.5 ? 1.0 : mode < 2.5 ? 1.9 : mode > 4.5 ? 2.0 : 0.0;
 float ph = aA.x; float t = uTime * (2.4 + 0.5 * aA.w) * max(pace, 0.7) + ph;
 float sw = sin(t) * 0.5 * min(pace, 1.0) * alive;
-if (aPart > 0.5 && aPart < 2.5) { float a = aPart < 1.5 ? sw : -sw; vec2 yz = rot2(vec2(transformed.y - uHip, transformed.z), a); transformed.y = yz.x + uHip; transformed.z = yz.y; }
+if (aPart > 0.5 && aPart < 2.5) { float a = aPart < 1.5 ? sw : -sw; float dy = transformed.y - uHip; transformed.y = uHip + dy * cos(a); transformed.z += dy * sin(a); }      // (each leg swings at its own place: turned round the figure's middle, the legs of a chariot's horses, 2 m before it, flew over their backs)
 float fight = (mode > 2.5 && mode < 3.5) ? alive : 0.0;
 float front = 1.0 - smoothstep(0.15, 0.45, aA.z);
 if (aPart > 2.5 && aPart < 3.5) {
