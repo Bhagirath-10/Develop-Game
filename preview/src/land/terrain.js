@@ -1,0 +1,300 @@
+// The land's ground in the scene (src/land): square chunks of 1 km streamed round the hero, finer near him and
+// coarser farther out (each with a skirt that hides the cracks between two kinds of detail), one low mesh of the
+// whole drawn land beyond them (its squares under the chunks and the built tiles left out), and one sheet of water at
+// the rivers' level that shows wherever the ground is lower (the rivers, the moats, the fords).  The built tiles keep
+// their own ground: no chunk is drawn on a loaded tile's square, and the land next to it is blended into its edge.
+// The meshes are made in the land worker (src/workers/land.worker.js) a few at a time; the walking height comes from
+// the same numbers (heightAt), so the hero's feet are on the ground he sees.
+import { housesOn, yardsGone } from './open_ground.js';
+import * as THREE from 'three';
+import WORKER_SRC from '../workers/land.worker.gen.txt';
+import { DOMAIN, WATER_Y } from './spec.js';
+import { buildChunk, buildTrees, chunkIndex, gridHeight, paintLand } from './build.js';
+import { GROUND_U, addGroundDetail } from '../render/terrain.js';
+import { photoTexture } from '../materials.js';
+import { span } from '../render/perf.js';
+
+export const FINE = 64;                       // squares a side of the chunk under the hero (15.6 m)
+
+// ---------------------------------------------------------------- the worker (or the same work here)
+export class LandWorker {
+  constructor(fn, regions, locs) {
+    this.fn = fn; this.jobs = new Map(); this.next = 1; this.w = null; this.side = null; this.sideJobs = 0;
+    try {
+      this.url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
+      this.w = new Worker(this.url);
+      this.w.onmessage = ({ data }) => this.answer(data);
+      this.w.onerror = () => { this.fail(); };
+      this.w.postMessage({ type: 'init', regions, locs });
+    } catch { this.w = null; }
+  }
+  fail() { const w = this.w; this.w = null; if (w) try { w.terminate(); } catch { /* gone */ } for (const [id, j] of this.jobs) { this.jobs.delete(id); j({ error: 'worker' }); } }
+  answer(data) { const j = this.jobs.get(data.id); if (j) { this.jobs.delete(data.id); j(data); } }
+  // which houses give way (open_ground.js) does not wait behind the pieces of the land, seconds of work after a jump: a
+  // worker of its own, there only while it is asked
+  beside(msg) {
+    return new Promise((ok) => {
+      const w = this.side || (this.side = new Worker(this.url)), end = (d) => { this.jobs.delete(msg.id); if (--this.sideJobs <= 0 || d.error) { w.terminate(); if (this.side === w) { this.side = null; this.sideJobs = 0; } } ok(d.error ? this.here(msg) : d); };
+      this.sideJobs++; this.jobs.set(msg.id, end); w.onmessage = ({ data }) => this.answer(data);
+      w.onerror = () => { for (const id of [...(w.ids || [])]) this.answer({ id, error: 'worker' }); }; (w.ids || (w.ids = new Set())).add(msg.id); w.postMessage(msg);
+    });
+  }
+  tiles(list) { if (this.w) this.w.postMessage({ type: 'tiles', tiles: list }); }
+  // a job: in the worker, or here (a frame's pause first, so the page keeps drawing)
+  run(msg) {
+    if (this.w) {
+      const id = this.next++; if (msg.type === 'houses') return this.beside({ ...msg, id }).catch(() => { this.jobs.delete(id); return this.here(msg); });
+      return new Promise((ok) => { this.jobs.set(id, (d) => (d.error ? ok(this.here(msg)) : ok(d))); this.w.postMessage({ ...msg, id }); });
+    }
+    return new Promise((ok) => setTimeout(() => ok(this.here(msg)), 0));
+  }
+  here(m) {
+    const t0 = performance.now(); let out;
+    if (m.type === 'trees') out = { trees: buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) };
+    else if (m.type === 'chunk') out = { chunk: buildChunk(this.fn, m.x0, m.y0, m.size, m.segs, m.skirt, m.seam), trees: m.trees ? buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) : null };
+    else if (m.type === 'houses') { const { gone, plans } = housesOn(m.part, m.circles); out = { gone, yards: yardsGone(plans, m.yards) }; }
+    else if (m.type === 'paint') out = { px: paintLand(this.fn, m.box, m.w, m.h) };
+    span('land_main', performance.now() - t0);
+    return out;
+  }
+  busy() { return this.jobs.size; }
+}
+
+// ---------------------------------------------------------------- the ground's look
+// the built tiles' ground (materials.js groundMaterial: a sand photo, the slow patches and grain of render/terrain.js)
+// with the land's own: fields of other crops in plots (ploughed furrows, bunds between them), darker under the trees
+// far: the low mesh of the whole land.  On the phone (its haze closes at the view distance, render/phone.js) only its
+// high ground is drawn, through a thinner haze by height: the Himavat stands over the haze as from the plain.
+function landMaterial(far = false) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0 });
+  const sand = photoTexture('sand');
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.landPhoto = { value: sand };
+    sh.uniforms.uLandOrigin = GROUND_U.uOrigin;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nvarying float vLandH;\nuniform vec2 uLandOrigin;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uLandOrigin; vAux = aux; vLandH = lw.y; }');
+    if (far) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', THREE.ShaderChunk.opaque_fragment).replace('outgoingLight = phHazeApply( outgoingLight, vFogDir );',
+      `if ( vLandH < 230.0 ) discard;
+      outgoingLight = mix( outgoingLight, phScatter( normalize( vFogDir ) ), clamp( 0.9 - 0.5 * smoothstep( 250.0, 3000.0, vLandH ), 0.0, 1.0 ) );`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform sampler2D landPhoto;
+        varying vec4 vAux;
+        varying vec2 vLandAbs;
+        varying float vLandH;
+        float lHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        float iH(ivec2 p, int s) { uint x = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(s) * 2798796415u; x = (x ^ (x >> 16u)) * 2246822519u; x ^= x >> 13u; return float(x & 16777215u) / 16777216.0; }
+        vec2 landPlotSize(vec2 P) { ivec2 b = ivec2(floor(P / 240.0)); return vec2(46.0 + iH(b, 2) * 44.0, 30.0 + iH(b, 3) * 30.0); }
+        // the plot under P: its own coordinates (x, y m), its random (z), its crop (w: 0 barley, 1 wheat, 2 ploughed, 3 fallow, 4 mustard)
+        vec4 landPlot(vec2 P) {
+          vec2 bf = floor(P / 240.0); ivec2 b = ivec2(bf);
+          float a = (iH(b, 1) - 0.5) * 0.9, c = cos(a), sn = sin(a);
+          vec2 d = P - bf * 240.0; vec2 q = vec2(c * d.x + sn * d.y, -sn * d.x + c * d.y);
+          vec2 sz = landPlotSize(P); ivec2 id = ivec2(floor(q / sz));
+          float hs = iH(id + b * ivec2(7919, 104729), 4);
+          float k = hs < 0.3 ? 0.0 : hs < 0.52 ? (P.x > 10000.0 && hs < 0.42 ? 4.0 : 1.0) : hs < 0.76 ? 2.0 : 3.0;
+          return vec4(q, hs, k);
+        }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        // the sand photo, read by the absolute position (no seam between chunks)
+        float ph = texture2D(landPhoto, vLandAbs / 7.0).r;
+        diffuseColor.rgb *= mix(1.0, ph * 1.4, 0.85);
+        // fields: blocks of 240 m each at its own slant, cut into plots of 40-90 m; each plot its own crop
+        float farm = vAux.x;
+        // close by, a finer grain of the same photo (the 7 m one alone looks smeared at the hero's feet)
+        float vd = length(vViewPosition);
+        float ph2 = texture2D(landPhoto, vLandAbs / 1.9 + 0.31).r;
+        diffuseColor.rgb *= mix(1.0, ph2 * 1.35, 0.4 * (1.0 - smoothstep(6.0, 40.0, vd)));
+        if (farm > 0.02) {
+          // the plots (land/cover.js reads the same plots for the crops standing on them: keep the two alike)
+          vec4 pl = landPlot(vLandAbs);
+          float hs = pl.z; vec2 q = pl.xy;
+          int kind = int(pl.w);
+          vec3 crop = kind == 0 ? vec3(0.13, 0.155, 0.06) : kind == 1 ? vec3(0.28, 0.23, 0.11) : kind == 4 ? vec3(0.27, 0.25, 0.07) : kind == 2 ? vec3(0.2, 0.15, 0.1) : vec3(0.2, 0.19, 0.11);
+          crop = mix(crop, diffuseColor.rgb, 0.3);
+          float dd = length(fwidth(vLandAbs));
+          // fine rows (0.55 m) on sown plots, low ridges (0.6 m) on ploughed ones, both gone into their mean a little way off
+          float rows = kind == 2 ? 0.9 + 0.1 * sin(q.y * 10.5) : kind == 3 ? 1.0 : 0.93 + 0.07 * sin(q.y * 11.4);
+          rows = mix(rows, kind == 2 ? 0.92 : 0.96, smoothstep(0.03, 0.12, dd));
+          vec2 sz = landPlotSize(vLandAbs);
+          vec2 f = fract(q / sz); vec2 e = min(f, 1.0 - f) * sz;
+          float bund = 1.0 - smoothstep(0.5, 1.2 + dd * 3.0, min(e.x, e.y));
+          vec3 fieldC = crop * rows * (1.0 + 0.12 * (hs - 0.5)) * mix(0.9, 1.08, texture2D(landPhoto, vLandAbs / 13.0).r);
+          fieldC = mix(fieldC, vec3(0.27, 0.23, 0.15), bund * 0.65);
+          diffuseColor.rgb = mix(diffuseColor.rgb, fieldC * 1.12, smoothstep(0.05, 0.45, farm) * 0.85);
+        }
+      }`);
+  };
+  m.customProgramCacheKey = () => (far ? 'land-ground-far' : 'land-ground');
+  addGroundDetail(m, { layer: 'base' });
+  m.name = 'land_ground';
+  return m;
+}
+
+const SKIRT = (segs) => 4 + (1000 / segs) * 0.35;
+
+export class LandTerrain {
+  // o: { world, scene, fn, worker, phone, rings, onTrees(chunk, trees) }
+  constructor(o) {
+    Object.assign(this, { world: o.world, fn: o.fn, worker: o.worker, phone: !!o.phone });
+    this.group = new THREE.Group(); this.group.name = 'land'; o.scene.add(this.group);
+    this.mat = landMaterial(); this.farMat = landMaterial(true);
+    this.chunks = new Map();             // "x,y" -> { x, y, segs, mesh, data, want, busy }
+    this.R = this.phone ? 1 : 3;         // rings of chunks round the hero
+    this.onTrees = o.onTrees || null;
+    this.stats = { built: 0, ms: 0, far: 0 };
+    this.origin = { x: NaN, y: NaN };
+    this.tileKeys = '';
+    // the sheet of water
+    const D = DOMAIN, W = (D.x1 - D.x0) * 1000, Hh = (D.y1 - D.y0) * 1000;
+    const wg = new THREE.PlaneGeometry(W, Hh, 8, 8).rotateX(-Math.PI / 2); wg.translate(W / 2, 0, -Hh / 2);
+    this.waterMat = new THREE.MeshStandardMaterial({ color: 0x2e4a44, roughness: 0.07, metalness: 0, envMapIntensity: 1.1, transparent: true, opacity: 0.9,
+      polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 6 });
+    this.waterMat.name = 'land_water';
+    this.water = new THREE.Mesh(wg, this.waterMat); this.water.name = 'land_water'; this.water.renderOrder = -1; this.water.receiveShadow = true;
+    this.group.add(this.water);
+    this.far = null;
+  }
+  // the low mesh of the whole land (made once, again after the first tiles came in)
+  async buildFar() {
+    const D = DOMAIN, size = D.x1 - D.x0, segs = this.phone ? 128 : 256;
+    const t0 = performance.now();
+    const r = await this.worker.run({ type: 'chunk', x0: D.x0, y0: D.y0, size, segs, skirt: 0 });
+    const g = this.geometry(r.chunk, false);
+    if (this.far) { this.group.remove(this.far); this.far.geometry.dispose(); }
+    this.far = new THREE.Mesh(g, this.farMat); this.far.name = 'land_far'; this.far.renderOrder = 1; this.far.receiveShadow = false; this.far.frustumCulled = false;
+    this.far.userData = { x0: D.x0, y0: D.y0, segs, cell: size / segs, fullIndex: g.index.array };
+    this.group.add(this.far);
+    this.stats.far = Math.round(performance.now() - t0);
+    this.place(); this.farDirty = true;
+  }
+  geometry(c, skirt) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(c.pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(c.nrm, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(c.col, 3));
+    g.setAttribute('aux', new THREE.BufferAttribute(c.aux, 4, true));
+    const idx = chunkIndex(c.segs, skirt);
+    g.setIndex(new THREE.BufferAttribute(skirt ? idx : idx.slice(), 1));
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    return g;
+  }
+  // the chunks in place for the floating origin
+  place() {
+    const O = this.world.origin;
+    this.origin = { x: O.x, y: O.y };
+    for (const c of this.chunks.values()) if (c.mesh) c.mesh.position.set((c.x - O.x) * 1000, 0, -(c.y - O.y) * 1000);
+    if (this.far) this.far.position.set((this.far.userData.x0 - O.x) * 1000, 0, -(this.far.userData.y0 - O.y) * 1000);
+    this.water.position.set((DOMAIN.x0 - O.x) * 1000, WATER_Y, -(DOMAIN.y0 - O.y) * 1000);
+  }
+  segsFor(d) { return this.phone ? (d === 0 ? FINE : 32) : d <= 1 ? FINE : d === 2 ? 32 : 16; }
+  hasTile(x, y) { return !!this.world.tileAt(x + 0.5, y + 0.5); }
+
+  // every frame: which chunks are wanted round `km` (the hero), their builds started (two at a time), the far mesh's
+  // squares under the chunks left out (when that changed)
+  update(km, cam, viewDist) {
+    if (this.origin.x !== this.world.origin.x || this.origin.y !== this.world.origin.y) this.place();
+    const cx = Math.floor(km.x), cy = Math.floor(km.y), R = this.R;
+    const want = new Set();
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const x = cx + dx, y = cy + dy;
+      if (x < DOMAIN.x0 || y < DOMAIN.y0 || x >= DOMAIN.x1 || y >= DOMAIN.y1) continue;
+      const key = x + ',' + y; want.add(key);
+      let c = this.chunks.get(key);
+      if (!c) { c = { x, y, segs: 0, mesh: null, want: 0, busy: false, stale: false }; this.chunks.set(key, c); }
+      c.want = this.segsFor(Math.max(Math.abs(dx), Math.abs(dy)));
+      c.d = Math.hypot(x + 0.5 - km.x, y + 0.5 - km.y);
+      c.trees = Math.max(Math.abs(dx), Math.abs(dy)) <= (this.phone ? 1 : 2);
+    }
+    // gone out of range: dropped
+    for (const [key, c] of this.chunks) if (!want.has(key) && !c.busy) { this.drop(c); c.gone = true; this.chunks.delete(key); this.farDirty = true; }
+    // tiles: a chunk on a loaded tile is hidden
+    for (const c of this.chunks.values()) if (c.mesh) { const t = this.hasTile(c.x, c.y); if (c.mesh.visible === t) { c.mesh.visible = !t; this.farDirty = true; } }
+    // builds: the nearest first; a chunk built for older tile edges is made again
+    const todo = [...this.chunks.values()].filter((c) => !c.busy && (c.segs !== c.want || c.stale || (c.trees && !c.treeList)) && !this.hasTile(c.x, c.y)).sort((a, b) => a.d - b.d);
+    for (const c of todo) { if (this.worker.busy() >= 2) break; this.build(c); }
+    // the phone: chunks past the view distance are not drawn
+    if (viewDist && viewDist < 1e6 && cam) for (const c of this.chunks.values()) if (c.mesh && !this.hasTile(c.x, c.y)) {
+      const lx = cam.x - c.mesh.position.x, lz = cam.z - c.mesh.position.z;
+      const ddx = Math.max(0 - lx, 0, lx - 1000), ddz = Math.max(-1000 - lz, 0, lz - 0);
+      const v = ddx * ddx + ddz * ddz < (viewDist + 150) ** 2;
+      if (v !== c.mesh.visible) { c.mesh.visible = v; this.farDirty = true; }
+    }
+    // the built tiles drawn now (the world hides those past the view distance): the far mesh is cut under those only
+    let sig = ''; for (const e of this.world.tiles.values()) if (e.group.visible) sig += e.tile.id;
+    if (sig !== this.tileSig) { this.tileSig = sig; this.farDirty = true; }
+    if (this.farDirty && this.far) this.cutFar();
+  }
+  async build(c) {
+    // only its trees missing: a trees job
+    if (c.mesh && c.segs === c.want && !c.stale && c.trees && !c.treeList) {
+      c.busy = true;
+      const r = await this.worker.run({ type: 'trees', x0: c.x, y0: c.y, trees: { cell: this.phone ? 0.014 : 0.011, max: this.phone ? 2200 : 6500 } });
+      c.busy = false; if (!this.chunks.has(c.x + ',' + c.y) || !r.trees) return;
+      c.treeList = r.trees; if (this.onTrees) this.onTrees(c); this.stats.built++;
+      return;
+    }
+    c.busy = true; c.stale = false; const segs = c.want, t0 = performance.now();
+    // (a square with no ground yet gets its ground first, its trees in a second job: the land under him comes quickly)
+    const trees = c.trees && c.mesh ? { cell: this.phone ? 0.014 : 0.011, max: this.phone ? 2200 : 6500 } : null;
+    const r = await this.worker.run({ type: 'chunk', x0: c.x, y0: c.y, size: 1, segs, skirt: SKIRT(segs), seam: segs === 64, trees });
+    c.busy = false;
+    if (!this.chunks.has(c.x + ',' + c.y)) return;            // gone meanwhile
+    const g = this.geometry(r.chunk, true);
+    if (c.mesh) { this.group.remove(c.mesh); c.mesh.geometry.dispose(); }
+    const m = new THREE.Mesh(g, this.mat); m.name = 'land_chunk'; m.receiveShadow = true; m.castShadow = false;
+    m.userData.land = c;
+    c.mesh = m; c.segs = segs; c.data = r.chunk;
+    if (r.trees) { c.treeList = r.trees; if (this.onTrees) this.onTrees(c); }
+    this.group.add(m); this.place(); m.visible = !this.hasTile(c.x, c.y);
+    this.stats.built++; this.stats.ms += performance.now() - t0; this.farDirty = true;
+  }
+  drop(c) { if (c.mesh) { this.group.remove(c.mesh); c.mesh.geometry.dispose(); c.mesh = null; } if (c.treeList && this.onTrees) { c.treeList = null; this.onTrees(c); } }
+  // the far mesh without its squares under drawn chunks and loaded tiles
+  cutFar() {
+    this.farDirty = false;
+    const f = this.far, U = f.userData, n = U.segs, per = Math.round(1 / U.cell), full = U.fullIndex;
+    const covered = new Set();
+    for (const c of this.chunks.values()) if (c.mesh && c.mesh.visible) covered.add(c.x + ',' + c.y);
+    for (const e of this.world.tiles.values()) if (e.group.visible) covered.add(e.tile.x + ',' + e.tile.y);
+    const out = new (full.constructor)(full.length); let k = 0;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = U.x0 + Math.floor(i / per), y = U.y0 + Math.floor(j / per);
+      if (covered.has(x + ',' + y)) continue;
+      const q = (j * n + i) * 6; for (let t = 0; t < 6; t++) out[k++] = full[q + t];
+    }
+    f.geometry.setIndex(new THREE.BufferAttribute(out.subarray(0, k), 1));
+  }
+  // the ground height at a km point off the built tiles: the chunk's own grid when its finest mesh is in, else the land
+  heightKm(x, y) {
+    const c = this.chunks.get(Math.floor(x) + ',' + Math.floor(y));
+    // the drawn ground of the finest squares (where he walks); elsewhere the land's own formula.  (The drawn grid of a
+    // coarser square is not used here: where a fine square meets a coarse one the two grids differ by up to a metre,
+    // a step the walk would stop at, w9g at Indraprastha's east gate on the phone.  Things set on a coarse square for
+    // the eye use drawnHeightKm.)
+    if (c && c.data && c.segs === FINE) {
+      // (toward the square's edges the drawn grid gives way to the formula the next square is walked on: no step where
+      // the two differ, as at a moat by a gate, w9h Upaplavya's south gate on the phone)
+      const e = Math.min(x - c.x, c.x + 1 - x, y - c.y, c.y + 1 - y), k = Math.min(1, e / 0.02);
+      const g = gridHeight(c.data, x, y);
+      return k >= 1 ? g : this.fn.height(x, y) * (1 - k) + g * k;
+    }
+    return this.fn.height(x, y);
+  }
+  // the ground as it is drawn now, whatever the square's detail (for what only has to stand on it to the eye)
+  drawnHeightKm(x, y) {
+    // (asked thousands of times in a row for one square, land/roads.js: the last square is kept)
+    const i = Math.floor(x), j = Math.floor(y); let c = this.lastC;
+    if (!c || c.x !== i || c.y !== j || c.gone) { const key = i + ',' + j; c = this.chunks.get(key); if (c) c.key = key; this.lastC = c; }
+    return c && c.data && c.mesh && c.mesh.visible ? gridHeight(c.data, x, y) : this.fn.height(x, y);
+  }
+  // a built tile came in or went: the land along its edges is made again to meet it
+  dirtyNear(tx, ty) { for (const c of this.chunks.values()) if (Math.abs(c.x - tx) <= 1 && Math.abs(c.y - ty) <= 1) c.stale = true; this.farDirty = true; }
+  testApi() {
+    let tris = 0, shown = 0; const bySegs = {};
+    for (const c of this.chunks.values()) if (c.mesh && c.mesh.visible) { shown++; tris += c.mesh.geometry.index.count / 3; bySegs[c.segs] = (bySegs[c.segs] || 0) + 1; }
+    return { chunks: this.chunks.size, shown, bySegs, tris: Math.round(tris), farTris: this.far ? this.far.geometry.index.count / 3 : 0, built: this.stats.built, avgMs: this.stats.built ? Math.round(this.stats.ms / this.stats.built) : 0, farMs: this.stats.far, worker: !!this.worker.w, busy: this.worker.busy() };
+  }
+}

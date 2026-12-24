@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch04_deed_the_tunnel",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch04_deed_the_tunnel"
+   }
+  }
+ ]
+}
