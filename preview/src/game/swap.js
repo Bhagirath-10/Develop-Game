@@ -28,11 +28,7 @@ export class BodySwap {
       return;
     }
     n.obj.getWorldPosition(_w); if (n.gone || this.seen(_w)) return;
-    const rig = n.rig2; n.rig2 = null; this.put(n, rig);
-  }
-  // the new body on him, the old one away (karna_gave.js too)
-  put(n, rig) {
-    const old = n.rig;
+    const old = n.rig, rig = n.rig2; n.rig2 = null;
     n.obj.remove(old.root); this.g.wear(n, rig); releaseBody(old);
     if (n.sitting) setClip(rig, 'sit_cross');
     if (n.act) n.act = null; if (n.work) n.work = null;                // his act begins anew on the new body (acting.js, townsfolk.js)

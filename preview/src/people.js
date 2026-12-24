@@ -19,7 +19,6 @@ import { joinParts, wireJoined } from './render/joined.js';
 import { RQ } from './render/quality.js';
 import { track, skip, crowd, holdBone, unpose } from './render/crowd.js';
 import { timed, span } from './render/perf.js';
-import { bodyKey, fileOf, leaveOut } from './game/karna_gave.js';
 
 const gltf = gltfLoader();
 
@@ -458,8 +457,8 @@ function tidy() {
   }
 }
 async function readBody(url, colours) {
-  const g = await new Promise((ok, fail) => gltf.load(fileOf(url), ok, undefined, fail));
-  const root = g.scene; leaveOut(root, url);
+  const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
+  const root = g.scene;
   timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
   if (RQ.light) await lighterParts(root);
   const tf = performance.now();
@@ -505,7 +504,6 @@ export function releaseBody(rig) { if (rig && rig.root) rig.root.traverse((o) =>
 export async function prepareCharacter(url, colours) { const e = entryOf(url, colours); await e.ready; e.used = performance.now(); }
 export const bodiesKept = () => KEEP();
 function entryOf(url, colours) {
-  url = bodyKey(url);          // (Karna without the armour he gave away: game/karna_gave.js)
   let e = store.get(url);
   if (!e) {
     e = { url, copies: new Set(), used: performance.now(), body: null, ready: null }; store.set(url, e); bodies.loads++;
