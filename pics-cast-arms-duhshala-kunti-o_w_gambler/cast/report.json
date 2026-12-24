@@ -1,0 +1,432 @@
+{
+ "started": "2026-12-24T07:15:20.435Z",
+ "checks": [
+  {
+   "name": "standing, talking, walking, running and carrying, no leg lies before the skirt or dhoti that hangs over it (at most 50 cm2, crouched 90; 10 people)",
+   "ok": true,
+   "detail": {
+    "over": [],
+    "most": [
+     [
+      "b_merchant",
+      3175,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ],
+     [
+      "o_w_gambler",
+      3050,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ],
+     [
+      "o_sumukha",
+      2750,
+      [
+       "walk",
+       0.15,
+       225
+      ]
+     ],
+     [
+      "yudhishthira",
+      2750,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ],
+     [
+      "bhagadatta",
+      2650,
+      [
+       "walk",
+       0.15,
+       270
+      ]
+     ]
+    ],
+    "crouched": [
+     [
+      "o_sumukha",
+      7150,
+      [
+       "walk",
+       0.15,
+       225
+      ]
+     ],
+     [
+      "bhagadatta",
+      7025,
+      [
+       "walk",
+       0.15,
+       270
+      ]
+     ],
+     [
+      "b_merchant",
+      5300,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ],
+     [
+      "yudhishthira",
+      3450,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ],
+     [
+      "o_w_gambler",
+      3250,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "and the measure sees it: without the depth of render/under_cloth.js the legs do",
+   "ok": true,
+   "detail": {
+    "over": 6,
+    "of": 10,
+    "most": [
+     [
+      "o_sumukha",
+      30675,
+      [
+       "walk",
+       0.15,
+       225
+      ]
+     ],
+     [
+      "b_merchant",
+      28050,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ],
+     [
+      "bhagadatta",
+      27800,
+      [
+       "walk",
+       0.15,
+       270
+      ]
+     ],
+     [
+      "vasudeva_elder",
+      26850,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ],
+     [
+      "o_w_gambler",
+      25200,
+      [
+       "walk",
+       0.75,
+       90
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "the depth never shows the inside of a leg or the other leg instead (at most 3 cm2); with the inner faces drawn it does",
+   "ok": true,
+   "detail": {
+    "most": [
+     [
+      "bhagadatta",
+      25
+     ],
+     [
+      "o_sumukha",
+      25
+     ],
+     [
+      "b_merchant",
+      0
+     ],
+     [
+      "draupadi",
+      0
+     ],
+     [
+      "duhshala",
+      0
+     ]
+    ],
+    "inner": 3350
+   }
+  },
+  {
+   "name": "arms hanging down, walking and talking, no skin comes through a blouse (4 blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)",
+   "ok": false,
+   "detail": {
+    "over": [
+     [
+      "duhshala",
+      995,
+      [
+       "walk",
+       0.3,
+       225
+      ]
+     ],
+     [
+      "kunti",
+      443,
+      [
+       "idle",
+       0.4,
+       315
+      ]
+     ]
+    ],
+    "no_clip": []
+   }
+  }
+ ],
+ "shots": [],
+ "arms": [
+  {
+   "id": "b_merchant",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 539,
+   "other": 0,
+   "worst": [
+    "walk",
+    0,
+    315,
+    "skirt"
+   ],
+   "wears": false,
+   "worstBlouse": null,
+   "legs": 3175,
+   "crouch": 5300,
+   "legsPlain": 28050,
+   "mixed": 0,
+   "mixedInner": 2875,
+   "worstLegs": [
+    "walk",
+    0.75,
+    90
+   ]
+  },
+  {
+   "id": "bhagadatta",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false,
+   "worstBlouse": null,
+   "legs": 2650,
+   "crouch": 7025,
+   "legsPlain": 27800,
+   "mixed": 25,
+   "mixedInner": 2525,
+   "worstLegs": [
+    "walk",
+    0.15,
+    270
+   ]
+  },
+  {
+   "id": "draupadi",
+   "woman": true,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": true,
+   "worstBlouse": null,
+   "legs": 0,
+   "crouch": 0,
+   "legsPlain": 0,
+   "mixed": 0,
+   "mixedInner": 150,
+   "worstLegs": null
+  },
+  {
+   "id": "duhshala",
+   "woman": true,
+   "blouse": 995,
+   "skirt": 0,
+   "other": 0,
+   "worst": [
+    "walk",
+    0.3,
+    225,
+    "blouse"
+   ],
+   "wears": true,
+   "worstBlouse": [
+    "walk",
+    0.3,
+    225
+   ],
+   "legs": 0,
+   "crouch": 0,
+   "legsPlain": 875,
+   "mixed": 0,
+   "mixedInner": 300,
+   "worstLegs": null
+  },
+  {
+   "id": "gandhari",
+   "woman": true,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": true,
+   "worstBlouse": null,
+   "legs": 0,
+   "crouch": 0,
+   "legsPlain": 100,
+   "mixed": 0,
+   "mixedInner": 25,
+   "worstLegs": null
+  },
+  {
+   "id": "kunti",
+   "woman": true,
+   "blouse": 443,
+   "skirt": 0,
+   "other": 0,
+   "worst": [
+    "idle",
+    0.4,
+    315,
+    "blouse"
+   ],
+   "wears": true,
+   "worstBlouse": [
+    "idle",
+    0.4,
+    315
+   ],
+   "legs": 0,
+   "crouch": 0,
+   "legsPlain": 1800,
+   "mixed": 0,
+   "mixedInner": 25,
+   "worstLegs": null
+  },
+  {
+   "id": "o_sumukha",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false,
+   "worstBlouse": null,
+   "legs": 2750,
+   "crouch": 7150,
+   "legsPlain": 30675,
+   "mixed": 25,
+   "mixedInner": 3200,
+   "worstLegs": [
+    "walk",
+    0.15,
+    225
+   ]
+  },
+  {
+   "id": "o_w_gambler",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 72,
+   "other": 228,
+   "worst": [
+    "walk",
+    0,
+    0,
+    "upper cloth"
+   ],
+   "wears": false,
+   "worstBlouse": null,
+   "legs": 3050,
+   "crouch": 3250,
+   "legsPlain": 25200,
+   "mixed": 0,
+   "mixedInner": 2750,
+   "worstLegs": [
+    "walk",
+    0.75,
+    90
+   ]
+  },
+  {
+   "id": "vasudeva_elder",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false,
+   "worstBlouse": null,
+   "legs": 2150,
+   "crouch": 3125,
+   "legsPlain": 26850,
+   "mixed": 0,
+   "mixedInner": 3150,
+   "worstLegs": [
+    "walk",
+    0.75,
+    90
+   ]
+  },
+  {
+   "id": "yudhishthira",
+   "woman": false,
+   "blouse": 0,
+   "skirt": 0,
+   "other": 0,
+   "worst": null,
+   "wears": false,
+   "worstBlouse": null,
+   "legs": 2750,
+   "crouch": 3450,
+   "legsPlain": 24725,
+   "mixed": 0,
+   "mixedInner": 3350,
+   "worstLegs": [
+    "walk",
+    0.75,
+    90
+   ]
+  }
+ ]
+}
