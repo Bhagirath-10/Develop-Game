@@ -69,12 +69,14 @@ export function difficulty() {
   const b = typeof document !== 'undefined' ? document.body.dataset.difficulty : null;
   return FROM_SETTING[b] || 'normal';
 }
-const NAMED_FOE = /jarasandha|kichaka|champion|wrestler|malla|chief|captain|leader|commander|senapati|giant|rakshasa|hidimba|baka|kirmira|dasyu|nayaka|sardar/;
+// (what a name means, not what it has in it: a standard-bearer is no bear, the foot guards of an elephant are no beasts, a groom, ashvapala, is no
+// rider, and neither six dasyus on the road nor Kichaka's kinsmen are champions: each was fought as one)
+const NAMED_FOE = /jarasandha|(?<!upa)kichaka(?!_kinsman)|champion|wrestler|malla|chief|captain|leader|commander|senapati|giant|rakshasa|hidimba|baka|kirmira|nayaka|sardar/;
 const LEADER = /leader|captain|chief|commander|senapati|nayaka|sardar|head/;
-const BEAST = /leopard|tiger|boar|wolf|bear|elephant|bull|snake|crocodile|mugger|jackal|lion/;
+const BEAST = /leopard|tiger|boar|wolf|bear(?!er)|elephant(?!_crew)|bull|snake|crocodile|mugger|jackal|lion/;
 // (a hunter by trade; not the footmen who hunt Drona's driver, nor the slave catchers: eight arrows took 64 of his 100 prana in 14 s)
 const ARCHER = /^(?!.*slave_catcher).*(archer|bow|(?<!driver_)hunter|dhanv|kirata)/;
-const RIDER = /rider|horseman|cavalry|horsemen|ashva|sadi/;
+const RIDER = /rider|horseman|cavalry|horsemen|ashva(?!pala|tthama)|sadi/;
 const SOLDIER = /soldier|guard|footm|foot_|_foot|warrior|jailer|sentry|shield|watch|sainik|spear|lookout|gate|loyalist|scout|men\b|_men|pursuer|upakichaka|gandharva|trigarta/;
 // threats seen at the edge of the screen: within these metres
 const EDGE_M = { light: 7, heavy: 8, arrow: 30, charge: 24 };
