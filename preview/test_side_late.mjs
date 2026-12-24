@@ -3,7 +3,7 @@
 // (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening); chapter=16 sets the chapter; approach=down_river takes that way of a deed.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), WHO=1 (who stands where, in every stage).
+// another evening); chapter=16 sets the chapter; approach=down_river takes that way of a deed.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), STICK=1 (and can a player drive it out), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
 import { watchFaces, drawnFault, faceNote } from './face_check.mjs';
 import fs from 'node:fs';
@@ -114,6 +114,20 @@ for (const [n, p] of plays.entries()) {
   if (!ok && st.status === 'softlock') { const m = await page.evaluate(() => { const g = window.__preview.game._game, B = g.sys.boat; if (!B || !B.on) return ''; const h = g.heroF0(), goal = B.goalAt(), V = h.constructor, k = g.f0ToKm(h); let out = `      the river round km ${k.x.toFixed(3)}/${k.y.toFixed(3)}, ${B.aboard ? 'aboard' : B.waits ? 'waits for the boat' : 'landed'}, he stands ${B.wet(h) ? 'on water' : 'on the ground'}\n`;
     for (let z = -200; z <= 200; z += 10) { let row = '      '; for (let x = -200; x <= 200; x += 10) { const q = new V(h.x + x, 0, h.z + z), y = g.ground(q); row += !x && !z ? '@' : goal && Math.abs(goal.x - q.x) <= 5 && Math.abs(goal.z - q.z) <= 5 ? 'G' : y === null || y === undefined ? '?' : B.wet(q) ? '~' : y < 0.65 ? '-' : '.'; } out += row + '\n'; } return out; }).catch((e) => 'no map: ' + String(e).slice(0, 200)); if (m) console.log(m); }
   if (!ok && /waiting for/.test(st.why || '')) console.log('      who does not come: ' + await page.evaluate(() => { const g = window.__preview.game._game, h = g.f0ToKm(g.heroF0()), o = g.runner.tracker.active.find((x) => x.state === 'active'); return `he ${h.x.toFixed(4)}/${h.y.toFixed(4)}; ` + g.sys.entities(o.def.target).map((n) => { const k = g.f0ToKm(n.pos), w = n.way || {}; return JSON.stringify({ id: n.localId || n.id, at: [+k.x.toFixed(4), +k.y.toFixed(4)], task: n.task, escort: n.escort, held: !!n.heldDown, down: !!n.down, ai: !!n.ai, busy: n.acting || null, speed: n.speed, blocked: n.blocked, solid: g.solid && g.solid.on ? g.solid.why && g.solid.why(n) : null, way: { none: w.none, straight: w.straight, path: w.path && w.path.length, asked: !!w.asked, at: w.at, fails: w.fails, held: w.held, aside: w.aside } }); }).join(' '); }).catch((e) => String(e).slice(0, 200)));
+  // a team on a tight spot: could a player get it out?  The stick held 8 s to each of 8 sides, for 8 ways the team may stand
+  if (process.env.STICK || (!ok && st.held && st.held.seat)) console.log('      m the team gets with the stick held 8 s to each of 8 sides: ' + await page.evaluate((spot) => {
+    const g = window.__preview.game._game, m = g.c.heroControls.mount, x = m.riding ? m.horse : m.chariot; if (!x) return 'no team'; const p0 = spot ? g.sceneOf(g.onGround(g.kmToF0({ x: spot[0], y: spot[1] }))) : x.pos.clone(), y0 = x.yaw, home = x.pos.clone(), out = [];
+    for (let j = 0; j < 8; j++) {
+      const y1 = y0 + j * Math.PI / 4, row = [];
+      for (let k = 0; k < 8; k++) {
+        const a = y1 + k * Math.PI / 4, dir = p0.clone().set(Math.sin(a), 0, Math.cos(a)); x.pos.copy(p0); x.yaw = y1; x.speed = 0; m.gait = 0; m.back = 0; m.tight = 0; m.heldT = 0; let far = 0;
+        for (let i = 0; i < 240; i++) { if (m.gait < 1) m.gait = 1; g.state.blocked = ''; m.drive(1 / 30, { dir, mag: 1, hold: true }); far = Math.max(far, x.pos.distanceTo(p0)); }
+        row.push(far.toFixed(1) + (far < 3 ? ' ' + g.state.blocked : ''));
+      }
+      out.push(`yaw ${y1.toFixed(2)}: ${row.join(' | ')}`);
+    }
+    x.pos.copy(home); x.yaw = y0; return '\n        ' + out.join('\n        ');
+  }, process.env.AT ? process.env.AT.split(',').map(Number) : null).catch((e) => String(e).slice(0, 200)));
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
   await ctx.close().catch(() => {});
 }
