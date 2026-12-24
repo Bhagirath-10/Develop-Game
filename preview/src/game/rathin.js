@@ -9,13 +9,13 @@
 // Check: test_aboard.mjs.
 import * as THREE from 'three';
 import { arrowMesh } from './archery.js';
-import { audio } from '../audio.js';
+import { audio } from '../audio/audio.js';
 import { lineBlocked } from './player/sight.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z), P = (d, k) => (d && d.params ? d.params[k] : undefined);
 export const HIT = 0.75, SPEED = 42, NEAREST = 5;          // of his arrows; m/s; nearer than that they are at the wheels
 export class Rathin {
-  constructor(sys) { this.sys = sys; this.o = null; this.arrows = []; this.shots = 0; this.felled = 0; }
+  constructor(sys) { this.sys = sys; this.o = null; this.arrows = []; this.shots = 0; this.felled = 0; this.bows = new Set(); }
   goal() { const c = this.sys.ctx, t = c && c.runner.tracker; return (t && t.active.find((o) => o.state === 'active' && o.def.type === 'drive_chariot' && Number(P(o.def, 'seconds')) > 0)) || null; }
   foes() { return [P(this.o.def, 'range_of') || []].flat().flatMap((id) => this.sys.entities(id)).filter((x) => !x.down && !x.dead && !x.gone); }
   begin(o) {
@@ -25,7 +25,7 @@ export class Rathin {
   }
   end() {
     const g = this.sys.g, id = this.o.def.id; this.o = null; g.hud.hideTimer('battle:' + id); g.hud.farWarning(null);
-    for (const [n, S] of this.sys.aboard.on) { S.aim = null; g.acting.stop(n.id); } for (const A of this.arrows) if (A.mesh.parent) A.mesh.parent.remove(A.mesh); this.arrows = [];
+    for (const S of this.sys.aboard.on.values()) S.aim = null; for (const id of this.bows) g.acting.stop(id); this.bows.clear(); for (const A of this.arrows) if (A.mesh.parent) A.mesh.parent.remove(A.mesh); this.arrows = [];
   }
   update(dt) {
     const o = this.goal(), g = this.sys.g; if (this.o && o !== this.o) this.end(); if (!o) return; if (!this.o) this.begin(o);
@@ -40,8 +40,8 @@ export class Rathin {
       const list = this.foes().filter((x) => !(x.tac && x.tac.state === 'relieve') && d(x) <= far && d(x) > NEAREST).sort((a, b) => d(a) - d(b));
       S.at = list.find((x) => !lineBlocked(g, this.eye(n), g.sceneOf(x.pos).add(V(0, 1.2, 0)))) || null;
     }
-    if (!S.at) { S.aim = null; S.step = null; g.acting.stop(n.id); return; }
-    const to = flat(S.at.pos).sub(here); S.aim = Math.atan2(to.x, to.z); const a = n.act; if (!g.acting.performs.has(n.id)) g.acting.perform(n.id, 'shoot_bow', { loop: true });
+    if (!S.at) { S.aim = null; S.step = null; if (this.bows.delete(n.id)) g.acting.stop(n.id); return; }
+    const to = flat(S.at.pos).sub(here); S.aim = Math.atan2(to.x, to.z); const a = n.act; if (!g.acting.performs.has(n.id)) { this.bows.add(n.id); g.acting.perform(n.id, 'shoot_bow', { loop: true }); }
     // (the arrow leaves as his hand lets go: the third step of his act, draw, hold, loose, rest)
     const step = a && a.id === 'shoot_bow' ? a.cycle : null; if (step === 2 && S.step !== 2) this.shoot(n, S.at, g); S.step = step;
   }

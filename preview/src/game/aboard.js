@@ -54,7 +54,6 @@ export class Aboard {
       S.t += dt; const k = Math.min(1, S.t / STEP_S), p = this.at(car, S.place), y = p.y;
       if (k < 1) { p.lerpVectors(S.from, p, k); p.y = S.from.y + (y - S.from.y) * Math.min(1, k * 1.6) + 0.12 * Math.sin(Math.PI * k); }
       n.pos.copy(p); n.obj.position.copy(p); n.yaw = S.aim ?? car.yaw; n.obj.rotation.y = n.yaw; n.speed = 0;          // (he turns to whom he shoots at: rathin.js)
-     
     }
   }
 }
