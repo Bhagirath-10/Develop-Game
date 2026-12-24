@@ -454,6 +454,7 @@
       "id": "cut_off",
       "checkpoint": true,
       "on_enter": [
+        { "do": "perform", "id": "vrishasena", "act": "lie", "loop": true },
         {"do": "despawn", "id": "karna"},
         {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_field_middle"},
         {
