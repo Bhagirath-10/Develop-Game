@@ -307,15 +307,19 @@
         },
         {
           "id": "rub",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.rub",
             "en": "Salve the leg of the mare who kicked the rider.",
             "hi": "उस घोड़ी के पैर पर मरहम लगाओ जिसने सवार को लात मारी।"
           },
-          "target": "item_horse_salve",
           "location": "loc_doab_relay",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "after": "deliver_fodder",
+            "seconds": 8,
+            "activity": "salve_horse"
+          }
         },
         {
           "id": "tell",

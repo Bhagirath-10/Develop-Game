@@ -426,7 +426,7 @@
           },
           "location": "loc_great_banyan_kuru",
           "radius_m": 25,
-          "params": {
+          "params": {"cut_to_m": 500,
             "passenger": "ruru",
             "vehicle": "obj_bhanu_chariot",
             "jolt_counter": "lute_hits"
@@ -503,7 +503,7 @@
             "en": "Stand with the crowd while Ruru sings.",
             "hi": "जब रुरु गाए, भीड़ के साथ खड़े रहो।"
           },
-          "time_limit_s": 40,
+          "time_limit_s": 20,
           "show_blip": false
         }
       ],

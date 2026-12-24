@@ -346,6 +346,12 @@
         {
           "do": "play_dialogue",
           "conversation": "c_door"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sharada",
+          "task": "walk_to",
+          "location": "loc_kings_chamber"
         }
       ],
       "objectives": [
@@ -373,7 +379,7 @@
           "location": "loc_kings_chamber",
           "radius_m": 6,
           "params": {
-            "seconds": 60,
+            "seconds": 26,
             "fail_flag": "ch14.nn_left_door"
           }
         },

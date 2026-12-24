@@ -183,7 +183,15 @@
           "npc": "npc_x_woodseller_tough",
           "model": "drunk_carter",
           "location": "loc_shmashana_woodpile"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "seller",
+          "task": "follow_player"
         }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "seller", "task": "idle" }
       ],
       "objectives": [
         {
