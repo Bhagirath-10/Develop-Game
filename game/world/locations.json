@@ -1553,6 +1553,20 @@
    "note": "Toward the Dvaipayana lake. [DESIGN]"
   },
   {
+   "id": "loc_field_north_flank_east",
+   "name": {
+    "en": "East of the north flank",
+    "hi": "उत्तरी छोर के पूर्व में"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [-722, -195],
+   "kind": "field",
+   "chapters": [15, 16],
+   "note": "Beside the way from the Kaurava front to the north flank, 78 m from its middle: the Panchala chariots of ch15_ashvatthama_is_dead_k. [DESIGN]"
+  },
+  {
    "id": "loc_field_pandava_front",
    "name": {
     "en": "Pandava front line",

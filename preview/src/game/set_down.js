@@ -25,6 +25,15 @@ export function dry(g, p, wade = WADE) { const q = g.onGround(p.clone()), L = g.
 const _up = new THREE.Vector3(0, 1, 0), upRay = new THREE.Raycaster(); upRay.firstHitOnly = true;
 export function covered(g, p, h = 3, from = 0.3) { if (!g.solidsAt) return false; const q = g.sceneOf(p); q.y += from; upRay.set(q, _up); upRay.far = h - from; return upRay.intersectObjects(twoFaced(g.solidsAt(q)), false).length > 0; }
 // room for the whole of it at p (frame 0), facing yaw: no wall, trunk, stall, step or water under or in it
+// for the tests' log (test_side_late.mjs): where a car was looked at, when, and what the look said; and where he and the camera are now
+export function noteCar(g, what, p, yaw) {
+  const L = g.carNotes || (g.carNotes = []), k = g.f0ToKm(p); if (L.length > 40) return;
+  L.push({ s: Math.round(g.simT || 0), what, at: [k.x, k.y].map((v) => +v.toFixed(4)), yaw: +yaw.toFixed(2), room: roomFor(g, p, yaw, 'team'), lane: lane(g, p, yaw, 'team'), ground: !!g.world.tileAt(k.x, k.y), places: g.places ? [...g.places.live.keys()].filter((id) => { const l = g.location(id); return l && Math.hypot(l.x - k.x, l.y - k.y) < 0.09; }) : [] });
+}
+export function whereNow(g) {
+  const p = g.heroF0(), k = g.f0ToKm(p), c = g.c.camera && g.c.camera.position, m = g.c.heroControls && g.c.heroControls.mount, over = (q) => { if (!g.solidsAt) return null; const a = q.clone(); a.y += 0.3; upRay.set(a, _up); upRay.far = 12; const h = upRay.intersectObjects(twoFaced(g.solidsAt(a)), false)[0]; return h ? +(h.distance + 0.3).toFixed(1) : null; };
+  const f = c ? g.f0ToKm(c.clone().sub(g.root.position)) : null; return { at: [k.x, k.y].map((v) => +v.toFixed(4)), y: +p.y.toFixed(1), seat: m ? (m.driving ? 'car' : m.riding ? 'horse' : 'foot') : '', yaw: +g.state.yaw.toFixed(2), roof_over_him_m: over(g.sceneOf(p)), camera: f && { at: [f.x, f.y].map((v) => +v.toFixed(4)), over_ground_m: +(c.y - (g.world.heightAt(c.clone(), false) ?? 0)).toFixed(1), roof_over_m: over(c), from_him_m: +c.distanceTo(g.state.pos).toFixed(1) } };
+}
 export function roomFor(g, p, yaw, body, wade = WADE) {
   const B = BODY[body] || BODY.foot, f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), s = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), at = (a, b) => g.onGround(p.clone().addScaledVector(f, a).addScaledVector(s, b));
   if (covered(g, at(0, 0), body === 'foot' ? 1.9 : 3)) return false;
