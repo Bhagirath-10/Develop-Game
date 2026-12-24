@@ -427,6 +427,16 @@
       "id": "born",
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "robber_3",
+          "task": "flee"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_4",
+          "task": "flee"
+        },
+        {
           "do": "spawn_npc",
           "id": "ferryman",
           "npc": "npc_x_ferryman",

@@ -229,7 +229,7 @@
           "params": { "chase": "pearl_thief", "catch_m": 6 }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "pearl_thief", "task": "idle" }],
+      "on_exit": [{ "do": "stop_timer", "timer": "pearls_fast" }, { "do": "set_npc_task", "id": "pearl_thief", "task": "idle" }],
       "fail": [
         {
           "id": "pearls_gone",

@@ -242,6 +242,7 @@
       "id": "the_fires",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "pandava_soldier", "task": "idle" },
         { "do": "start_timer", "timer": "fires", "seconds": 90 },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_fires" }

@@ -525,6 +525,10 @@
     {
       "id": "indraprastha",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "abhiras", "task": "flee" },
+        { "do": "set_npc_task", "id": "obj_abhira_leader", "task": "flee" }
+      ],
       "objectives": [
         {
           "id": "vajra",

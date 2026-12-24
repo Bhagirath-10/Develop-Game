@@ -192,12 +192,20 @@
             "skill": "vak",
             "gentle": true
           }
-        }
-      ],
-      "on_exit": [
+        },
         {
-          "do": "play_dialogue",
-          "conversation": "c_kunti_bhima"
+          "id": "kunti_stays",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.kunti_stays",
+            "en": "Hear Bhima and his mother.",
+            "hi": "भीम और उनकी माता की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kunti_bhima",
+            "after": "crowd"
+          }
         }
       ],
       "next": "hermitage"
@@ -487,6 +495,16 @@
           "do": "start_timer",
           "timer": "t_fire",
           "seconds": 170
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kunti2",
+          "task": "sit"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gandhari2",
+          "task": "sit"
         }
       ],
       "objectives": [

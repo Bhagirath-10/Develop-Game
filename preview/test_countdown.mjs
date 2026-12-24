@@ -49,4 +49,14 @@ const mission = (full, spent, second = {}) => ({ id: 'm', title: { en: 'm' }, st
     objectives: [{ id: 'hear', type: 'watch_cutscene', hud: { en: 'a' }, params: { conversation: 'c' } }, { id: 'tail', type: 'follow', hud: { en: 'b' }, target: 'npc_k', location: 'loc_k', params: { max_gap_m: 60 } }], next: 'pass' }] };
   const W = run(d); W.R.ctx.playerDistanceTo = () => far; W.tick(12); ok(W.R.state === 'stage' && !!W.R.inScene, 'who hears a scene does not lose the man he is to follow afterwards');
   for (let i = 0; i < 600 && W.R.inScene; i++) W.tick(0.1); W.tick(12); ok(W.R.state === 'failed', 'after the scene he has ten seconds as before'); }
+// the clock of a medal ("catch the boy in half the time") ends with what it measures: one that nobody stopped ran on after the
+// catch and expired later in the mission, so the medal could not be won.  Here: the ones that run to the end on purpose
+{ const TO_THE_END = { 'ch04_deed_the_tunnel/dawn': 'its stage is the last', 'ch06_warn_the_naga_village/ring_fast': 'everybody out of the forest', 'ch17_prep_the_ditch_gap/moonrise': 'finished before the moon', 'side_job_suta_driver/court_early': 'at the palace, some stages later' };
+  const D = path.join(HERE, '../game/missions'), all = fs.readdirSync(D).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')));
+  const open = (m) => { const acts = m.stages.flatMap((s) => [...(s.on_enter || []), ...(s.on_exit || [])]), has = (what, t) => acts.some((a) => a.do === what && a.timer === t);
+    return [...new Set(acts.filter((a) => a.do === 'start_timer').map((a) => a.timer))].filter((t) => !has('stop_timer', t) && (m.medals || []).some((x) => JSON.stringify(x.check || 0).includes(`"${t}"`))).map((t) => `${m.id}/${t}`); };
+  const found = all.flatMap(open), wrong = found.filter((x) => !TO_THE_END[x]), old = Object.keys(TO_THE_END).filter((x) => !found.includes(x));
+  ok(!wrong.length && !old.length && all.length > 150, `the clock of a quick medal stops when the deed is done (${all.length} missions)${wrong.length ? ': never stopped: ' + wrong.join(', ') : ''}${old.length ? '; on the list for nothing: ' + old.join(', ') : ''}`);
+  const made = { id: 'm', medals: [{ id: 'q', check: { type: 'not', of: [{ type: 'timer_expired', timer: 't' }] } }], stages: [{ id: 'a', on_enter: [{ do: 'start_timer', timer: 't', seconds: 9 }] }] };
+  ok(open(made).length === 1 && !open({ ...made, stages: [{ ...made.stages[0], on_exit: [{ do: 'stop_timer', timer: 't' }] }] }).length, 'and the check finds one'); }
 console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks`); process.exit(bad ? 1 : 0);

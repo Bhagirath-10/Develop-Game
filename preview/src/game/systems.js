@@ -245,7 +245,7 @@ export class MissionWorld {
   entities(target) {
     const c = this.ctx; if (!c || !target) return [];
     // every spawn that answers to the id (a roster id can be several spawns: each counts for the objective, C# Matches)
-    const es = new Set(c.entitiesFor(target)); for (const e of c.cleanup) if (e.npcId === target) es.add(e);
+    const es = new Set(c.entitiesFor(target)); for (const e of c.cleanup) if (e.npcId === target && !e.past) es.add(e);
     const out = [...es].map((e) => this.g.npcs.get(e.entityId) || this.g.props.get(e.entityId)).filter((x) => x && !x.gone);
     if (!out.length) { const n = [...this.g.npcs.values()].find((x) => !x.gone && (x.npcId === target || x.id === target)); if (n) out.push(n); }
     if (!out.length) for (const x of this.g.npcs.values()) if (!x.gone && x.group === target) out.push(x);

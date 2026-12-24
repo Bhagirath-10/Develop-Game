@@ -167,6 +167,12 @@
           "radius_m": 10
         }
       ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "dawn_half"
+        }
+      ],
       "next": "wolves"
     },
     {
