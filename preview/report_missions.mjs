@@ -83,7 +83,7 @@ L.push('The browser preview (preview/) plays each mission of game/missions/ from
   '(preview/src/game/autopilot.js) that only goes through the real mission rules (preview/src/game/mission.js, a port of the',
   'C# runner): it walks or rides to places, talks, picks the first answer, skips cutscenes, fights through the health model,',
   'shoots the real arrows, plays the minigames. Places and people that are not built yet get stand-ins (flat ground, a body of',
-  'the same sex); those are listed apart from the logic results. Only page errors (script errors, missing files) fail the run.', '');
+  'the same sex); those are listed apart from the logic results. Every mission that is not passed fails the run, as a page error does.', '');
 L.push(`**${all.length} missions: ${STATUS.filter((s) => counts[s]).map((s) => `${counts[s]} ${s}`).join(', ')}.**`, '');
 if (pageErr.length || crashed.length) {
   L.push('## Page errors (these fail the run)', '');
