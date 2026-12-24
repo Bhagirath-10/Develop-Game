@@ -21,7 +21,17 @@ const open = async (mission) => {
   await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${mission}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
   // the drawn meshes of a person and how high they reach (m)
   await page.evaluate(() => { window.__drawn = (n) => { n.obj.updateMatrixWorld(true); let meshes = 0, lo = 1e9, hi = -1e9; const v = n.obj.position.clone(), walk = (o) => { if (o.visible === false) return; if (o.isMesh && o.geometry && o.geometry.attributes.position && o.geometry.attributes.position.count > 2 && o.material && o.material.visible !== false) { meshes++; const G = o.geometry, sk = o.isSkinnedMesh; if (sk) { for (const b of o.skeleton.bones) { b.getWorldPosition(v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } } else { if (!G.boundingBox) G.computeBoundingBox(); for (const x of [G.boundingBox.min.x, G.boundingBox.max.x]) for (const y of [G.boundingBox.min.y, G.boundingBox.max.y]) for (const z of [G.boundingBox.min.z, G.boundingBox.max.z]) { v.set(x, y, z).applyMatrix4(o.matrixWorld); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } } } o.children.forEach(walk); }; walk(n.obj); if (n.mountObj) walk(n.mountObj.isObject3D ? n.mountObj : n.obj); return { meshes, h: meshes ? +(hi - lo).toFixed(2) : 0 }; }; });
-  return { page, ctx, errors, E: (f, a) => page.evaluate(f, a), frames: async (k) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k); } };
+  return { page, ctx, errors, E: (f, a) => page.evaluate(f, a), frames: async (k) => {
+    // k frames, waited for by frames and not by seconds: a slow machine takes minutes over them.  Red only when no new one comes for 90 s (the
+    // page stands still: a fault of the game); then the test says what stood there
+    const now = () => page.evaluate(() => { const P = window.__preview, g = P.game._game, L = (P.perf && P.perf.long) || {}; return { t: performance.now(), frames: P.frames, live: P.live, hidden: document.hidden, mode: P.ui && P.ui.mode && P.ui.mode(), frozen: !!(P.ui && P.ui.frozen && P.ui.frozen()), hero: [g.heroF0().x, g.heroF0().z].map((x) => +x.toFixed(1)), mission: g.def && g.def.id, stage: g.runner.ctx && g.runner.ctx.stageId, js: P.quality().js, js_max: P.quality().jsMax, drawn: P.drawn, busy: !!g.runner.busy, scene: !!g.cine, talk: !!(g.runner.dialogue && g.runner.dialogue.current), paused: !!(P.ctl && P.ctl.paused), long_ms: L.max, screens: [...document.querySelectorAll('[role=dialog], .screen, .modal')].filter((e) => e.offsetParent).map((e) => e.className || e.id).slice(0, 5) }; });
+    const a = await now(), t0 = Date.now(); let b = a, last = a.frames, lastT = t0, stop = 0;
+    while (b.frames < a.frames + k) {
+      await new Promise((r) => setTimeout(r, 100)); b = await now(); const t = Date.now(); if (b.frames !== last) { last = b.frames; lastT = t; } stop = Math.max(stop, t - lastT);
+      if (t - lastT > 90000) throw new Error(`the page stands still: ${b.frames - a.frames} of ${k} frames, then none for ${Math.round((t - lastT) / 1000)} s; before ${JSON.stringify(a)} now ${JSON.stringify(b)}`);
+    }
+    if (process.env.PEOPLE_FRAMES) console.log(`      ${k} frames in ${((Date.now() - t0) / 1000).toFixed(1)} s, longest time without one ${(stop / 1000).toFixed(1)} s, ${b.stage}; the game's own work ${b.js} ms a frame, at most ${b.js_max}; long tasks up to ${b.long_ms} ms`);
+  } };
 };
 if (PARTS.includes('all')) {
   const list = [...asked.values()].filter((_, i) => i % of === share), bad = [], heights = [], P = await open('ch04_deed_the_tunnel'); console.log(`== ${list.length} of ${asked.size} pairs of a character and a model`);
@@ -71,7 +81,7 @@ if (PARTS.includes('groups')) for (const [mission, stage] of GROUPS) {
     // ahead a little way: those who are led come along
     const led = await E(() => { const g = window.__preview.game._game, G = [...g.sys.folk.groups.values()][0]; return !!(G && (G.p.escort || G.p.lead)); });
     if (led) { await page.keyboard.down('KeyW'); await frames(90); await page.keyboard.up('KeyW'); await frames(20); await to(0, 0); await frames(3); await page.screenshot({ path: path.join(OUT, `${mission}_${stage}_2_on_the_way.jpg`), type: 'jpeg', quality: 80 }); const t = []; for (let i = 0; i < N; i++) t.push(await see(i)); check('they come along', t.every((w) => !w.gone && w.off < 12), t.map((w) => [w.is, w.off])); }
-  } catch (e) { check('the test ran to its end', false, String(e).slice(0, 300)); await page.screenshot({ path: path.join(OUT, `${mission}_${stage}_x.jpg`), type: 'jpeg' }).catch(() => {}); }
+  } catch (e) { check('the test ran to its end', false, String(e).slice(0, 1400)); await page.screenshot({ path: path.join(OUT, `${mission}_${stage}_x.jpg`), type: 'jpeg' }).catch(() => {}); }
   check('no page errors', !P.errors.length, P.errors); await P.ctx.close();
 }
 await browser.close(); server.close(); console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

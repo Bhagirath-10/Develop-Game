@@ -133,7 +133,7 @@
           "do": "spawn_prop",
           "id": "obj_old_harness",
           "model": "harness_parts_3",
-          "location": "loc_royal_stables"
+          "location": "loc_royal_stables_yard"
         }
       ],
       "objectives": [
@@ -148,6 +148,18 @@
           "target": "obj_old_harness",
           "count": 3,
           "optional": true
+        },
+        {
+          "id": "say_ready",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_w_old_charioteer.o.say_ready",
+            "en": "Fetch the new harness if you like, then tell Dhruvaka that you are ready.",
+            "hi": "चाहो तो नया साज़ ले आओ, फिर ध्रुवक से कहो कि तुम तैयार हो।"
+          },
+          "target": "npc_x_dhruvaka",
+          "location": "loc_royal_stables",
+          "radius_m": 3
         }
       ],
       "next": "to_line"

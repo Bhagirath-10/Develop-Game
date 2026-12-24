@@ -2725,6 +2725,48 @@
    "note": "[EPIC] day 17; place [DESIGN]"
   },
   {
+   "id": "loc_kampilya_streets_lower",
+   "name": {
+    "en": "Lower end of the war street",
+    "hi": "युद्ध की गली का निचला सिरा"
+   },
+   "at": {
+    "settlement": "kampilya"
+   },
+   "offset_m": [-146, 124],
+   "kind": "road",
+   "chapters": [3, 3],
+   "note": "place [DESIGN]: forty metres on from the fight at the top of the street"
+  },
+  {
+   "id": "loc_kaurava_camp_road",
+   "name": {
+    "en": "Road into the Kaurava camp",
+    "hi": "कौरव शिविर में आने वाला मार्ग"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [196, 30],
+   "kind": "road",
+   "chapters": [13, 13],
+   "note": "place [DESIGN]"
+  },
+  {
+   "id": "loc_pandava_camp_road",
+   "name": {
+    "en": "Road into the Pandava camp",
+    "hi": "पांडव शिविर में आने वाला मार्ग"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [100, -45],
+   "kind": "road",
+   "chapters": [13, 13],
+   "note": "place [DESIGN]"
+  },
+  {
    "id": "loc_last_duel_karna",
    "name": {
     "en": "Karna's side of the last duel",
@@ -4171,6 +4213,20 @@
    "note": "[EPIC] (mem) the Pandavas halt at the banyan Pramana. ch10 says north of hastina_steps; ch11 notes say near hastina_ghat (south): north of the steps taken."
   },
   {
+   "id": "loc_pramana_reeds",
+   "name": {
+    "en": "Reeds by the great banyan",
+    "hi": "वटवृक्ष के पास के सरकंडे"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-180, 455],
+   "kind": "field",
+   "chapters": [11, 11],
+   "note": "place [DESIGN]: 75 m from the tree, where the creeping to the fire begins"
+  },
+  {
    "id": "loc_prasthala",
    "name": {
     "en": "Prasthala",
@@ -4538,7 +4594,7 @@
    },
    "offset_m": [0, -28],
    "kind": "gate",
-   "chapters": [10, 13],
+   "chapters": [6, 13],
    "note": "[DESIGN]"
   },
   {
@@ -5012,6 +5068,20 @@
    "kind": "other",
    "chapters": [9, 9],
    "note": "[EPIC] tribute lists of the Sabha Parva; place [DESIGN]"
+  },
+  {
+   "id": "loc_ip_ring_road_halt",
+   "name": {
+    "en": "Traders' halt on the ring road",
+    "hi": "घेरे वाली सड़क पर व्यापारियों का पड़ाव"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [-492, 71],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "South of Indraprastha, 420 m of open ground from the storehouse, no moat and no trunk between: the pearl thief runs there. [DESIGN]"
   },
   {
    "id": "loc_trigarta_night_camp",

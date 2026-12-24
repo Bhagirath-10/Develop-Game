@@ -108,7 +108,7 @@
             "hi": "जलपात्र सभा-भवन में राजा की मंत्रणा तक ले जाओ।"
           },
           "target": "item_water_jar",
-          "location": "loc_sabha_hall",
+          "location": "loc_sabha_hall_door",
           "radius_m": 5
         }
       ],

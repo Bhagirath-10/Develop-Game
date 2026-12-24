@@ -2,6 +2,9 @@
 // drive (player/mount.js), its own runner (systems.js headStart, chase_way.js), the open land with its trunks as a phone and
 // as a computer has it, the people of the stage where they stand.  Who drives well has him in time; one mistake (he stands
 // for 4 s, or his team looks the other way) is not the end.  Red: more than 60 % of the clock for a good drive, more than all of it for a mistake.
+// And every chase that ends by distance (catch_m, chase, catch) begins with a real start: the game gives one only to a follow goal
+// (systems.js headStart, firstStart).  The pearl thief of chapter 9 was a drive_chariot goal: 10 m off, caught in one second, and
+// not seen here, where only follow goals with a place were looked at.
 //   node test_drive_chase.mjs         ONLY=<mission>   LOG=1 every 5 s: the gap, both speeds, what held him
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 import { code, worldOf } from './doc21_world.mjs';
@@ -56,4 +59,11 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.ends
   }
   for (const d of st.objectives || []) if (d.location && !d.optional) here = d.location; }
 }
+{ const START = 12, odd = []; let all = 0;          // (metres past catch_m)
+  for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) { const m = read('missions/' + f); for (const st of m.stages) for (const d of st.objectives || []) {
+    const p = d.params || {}, reach = p.catch_m > 0 ? p.catch_m : 3; if (d.type === 'defeat' || !(p.catch_m > 0 || p.chase || p.catch)) continue; all++;          // (defeat: by hand, test_chase_end.mjs)
+    const who = [d.target, p.chase, p.catch].filter((x) => typeof x === 'string'), comes = (st.on_enter || []).some((a) => /^spawn_/.test(a.do) && (who.includes(a.id) || who.includes(a.npc)));
+    const start = p.lead_m > 0 ? p.lead_m : d.type === 'follow' && p.head_start_m > 0 && d.location ? p.head_start_m * (p.by_chariot ? 2.89 : 1) : d.type === 'follow' && comes ? 25 : d.type === 'go_to' && d.location ? 999 : 0;          // (go_to: done at the place, test_at_once.mjs)
+    if (start < reach + START && !(p.head_start_m > 0 && start >= reach + 4)) odd.push(`${m.id}/${st.id}/${d.id}: ${Math.round(start)} m ahead, caught at ${reach} m`); } }
+  check(!odd.length && all > 50, `${all} chases that end by distance: each begins with a real start ${odd.join('; ')}`); }
 console.log(bad ? `FAILED: ${bad} of ${n} checks` : `PASSED: ${n} checks of the chases by chariot`); process.exit(bad ? 1 : 0);

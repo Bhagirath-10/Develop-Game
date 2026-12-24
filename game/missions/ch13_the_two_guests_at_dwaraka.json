@@ -178,10 +178,6 @@
           "hour": 21
         },
         {
-          "do": "give_item",
-          "item": "item_barley_measure"
-        },
-        {
           "do": "spawn_npc",
           "id": "ashu",
           "npc": "npc_o_ashu",
@@ -214,15 +210,18 @@
       "objectives": [
         {
           "id": "tend",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.tend",
             "en": "Feed and rub down the horses at the relay station.",
             "hi": "पड़ाव पर घोड़ों को दाना दो और मालिश करो।"
           },
-          "target": "item_barley_measure",
           "location": "loc_west_road_relay",
-          "radius_m": 4
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "brush_horse"
+          }
         },
         {
           "id": "ashu",
