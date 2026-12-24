@@ -136,15 +136,15 @@
       "on_enter": [
         {"do": "set_time", "hour": 22},
         {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_sabha_hall_door"},
-        {"do": "spawn_npc", "id": "hall_guards", "npc": "npc_s_palace_guard", "model": "guard_kuru", "location": "loc_sabha_hall_door"},
+        {"do": "spawn_npc", "id": "hall_guards", "npc": "npc_s_palace_guard", "model": "guard_kuru", "location": "loc_sabha_hall_side_door"},
         {"do": "set_npc_task", "id": "kanaka", "task": "walk_to"},
         {"do": "set_npc_task", "id": "hall_guards", "task": "stand_guard"},
         {
           "do": "show_hint",
           "text": {
-            "key": "hint.ch10_the_eve_of_the_game.lamp",
-            "en": "The shuttered lamp shows you the floor and nothing else. Open it and every guard in the court sees a star.",
-            "hi": "ढका दीपक तुम्हें केवल फ़र्श दिखाता है। उसे खोलो तो आँगन का हर पहरेदार एक तारा देखेगा।"
+            "key": "hint.ch10_the_eve_of_the_game.gate",
+            "en": "Wait beside the palace gate. When Kanaka walks away, run through and into the hall.",
+            "hi": "महल के फाटक के पास रुको। कनक दूर जाए तो भागकर सभा में घुस जाओ।"
           }
         }
       ],
@@ -165,8 +165,10 @@
             "detect_meter_s": 1.5,
             "seen_flag": "ch10.vasanti_seen",
             "half_seen_flag": "ch10.vasanti_half_seen",
+            "sight_m": 13,
+            "comes_and_goes": {"who": "kanaka", "at": "loc_sabha_hall_door", "to": "loc_sabha_hall_side_door", "away_m": 30, "gone_s": 14, "stay_s": 5},
             "lamp": "item_shuttered_lamp",
-            "route_hint": "loc_sabha_hall_side_door"
+            "route_hint": "loc_sabha_hall_door"
           }
         }
       ],
@@ -654,6 +656,6 @@
       "kind": "design",
       "note": "The night visit, the plotters' words, Krita at the board and Vasanti's choice are our design; they show what the epic makes plain the next day and change nothing in it. New places: loc_guest_women_quarters (guest rooms of the women's quarters of poi raja_nivesana, Hastinapura), loc_gandhari_quarters (Gandhari's rooms in the same quarters), loc_sabha_hall_door (main door of poi sabha_hall), loc_sabha_hall_side_door (garden door of poi sabha_hall), loc_sabha_women_gallery (screened gallery inside poi sabha_hall), loc_dice_board_sabha (the gaming board at the centre of poi sabha_hall). Reused: loc_vidura_house, loc_sabha_hall."
     },
-    { "kind": "design", "note": "Wave 8: the gallery key on the steward's stool, and carrying the warning past Kanaka, are our invention." }
+    { "kind": "design", "note": "Wave 8: the gallery key on the steward's stool, and carrying the warning past Kanaka, are our invention. So is his round before the hall door: the only way in is the palace gate, and three men who stood nine metres behind it saw everybody." }
   ]
 }

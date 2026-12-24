@@ -191,8 +191,8 @@
       ],
       "next": "forge",
       "on_enter": [
-        { "do": "start_timer", "timer": "forge_cools", "seconds": 120 },
-        { "do": "start_timer", "timer": "forge_fast", "seconds": 60 },
+        { "do": "start_timer", "timer": "forge_cools", "seconds": 170 },
+        { "do": "start_timer", "timer": "forge_fast", "seconds": 95 },
         { "do": "show_hint", "text": { "key": "hint.ch01i.forge", "en": "The forge is hot now. Hurry.", "hi": "भट्ठी अभी गरम है। जल्दी करें।" } }
       ],
       "fail": [
@@ -381,7 +381,7 @@
     },
     {
       "id": "hot_iron",
-      "text": { "key": "m.ch01i.medal.hot", "en": "Reach the smith in 60 seconds", "hi": "60 सेकंड में लोहार तक पहुँचिए" },
+      "text": { "key": "m.ch01i.medal.hot", "en": "Reach the smith in 95 seconds", "hi": "95 सेकंड में लोहार तक पहुँचिए" },
       "check": {
         "type": "all",
         "of": [ { "type": "objective_done", "objective": "deliver_iron" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "forge_fast" } ] } ]

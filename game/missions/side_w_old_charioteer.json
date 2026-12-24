@@ -416,8 +416,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_old_charioteer.o.walk_home",
-            "en": "Walk Dhruvaka and his horses home to the sutas' quarter. He walks slowly; stay with him.",
-            "hi": "ध्रुवक और उसके घोड़ों को सूतों की बस्ती तक घर पहुँचाओ। वह धीरे चलता है; उसके साथ रहो।"
+            "en": "He walks slowly; stay with him. Walk Dhruvaka and his horses home to the sutas' quarter.",
+            "hi": "वह धीरे चलता है; उसके साथ रहो। ध्रुवक और उसके घोड़ों को सूतों की बस्ती तक घर पहुँचाओ।"
           },
           "target": "npc_x_dhruvaka",
           "location": "loc_suta_quarter",

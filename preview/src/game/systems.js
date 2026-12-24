@@ -12,6 +12,7 @@
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
 import { Aboard, notYet } from './aboard.js';
+import { Beside } from './beside.js';
 import { Ways } from './ways.js';
 import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
@@ -113,6 +114,7 @@ export class MissionWorld {
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     this.aboard = new Aboard(this);          // who rides on the player's chariot (aboard.js)
+    this.beside = new Beside(game);          // after Retry, Skip or a load his companions stand beside him (beside.js)
     const self = this;
     // the clock gets game days (wait params.game_days) and the hero can be switched (wait params.switch_to)
     Object.defineProperty(game.hub.clock, 'day', { get: () => self.day, configurable: true });
@@ -323,6 +325,8 @@ export class MissionWorld {
   // params.lead_m (a follow): he is already that far ahead of the player, on his way (at most half of it), his back to him
   putAhead(x, goalKm, m) {
     const g = this.g, hero = g.heroF0(), way = flat(g.kmToF0(goalKm)).sub(flat(hero)); const at = hero.clone().addScaledVector(way.clone().normalize(), Math.min(m, way.length() / 2));
+    // (on the way itself, not straight ahead: out of a house whose door looks the other way he came back past the player, and saw him)
+    let q = g.f0ToKm(hero), left = Math.min(m, way.length() / 2) / 1000; for (const p of this.ways.whole(q, goalKm, false) || []) { const d = Math.hypot(p.x - q.x, p.y - q.y); if (d >= left) { at.copy(g.kmToF0({ x: q.x + (p.x - q.x) * left / d, y: q.y + (p.y - q.y) * left / d })); break; } left -= d; q = p; }
     if (!this.isProp(x)) x.path = null; this.moveThing(x, g.onGround(g.free(at, 3, 0.6))); if (x.yaw !== undefined) { x.yaw = Math.atan2(way.x, way.z); if (x.obj) x.obj.rotation.y = x.yaw; } x.walkDir = way;
   }
   // params.fetch_m (an escort): the person is fetch_m from the end of the way, on the side where the mission put him (a
@@ -393,7 +397,7 @@ export class MissionWorld {
   cutRoad(k) {
     const g = this.g, was = g.heroF0(), from = this.farthest(k).clone(), { at, km } = this.putOnRoad(k, from);
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
-    const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
+    const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar() && !talk.restForGoal()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
     this.dim(km); const D = this.dark, houses = km && !D.snap && g.clearingNear(k.goal); if (houses) { D.snap = true; D.goal = k.goal; }          // (the houses on the goal's own ground still stood when the way was made)
     // (and the place itself: named before its town was in, it was the designed spot, inside a house; now it is the open ground beside it, where the mark is)
     if (D.snap) D.road = () => { const now = this.ctx && this.ctx.resolveLocation(k.id); if (now) k.goal = g.kmToF0(now); this.putOnRoad(k, from); };          // (the walls there are not known yet: once they are, the way is looked for again; he stood in a yard, 150 m of lanes from a place 80 m off)
@@ -610,7 +614,7 @@ export class MissionWorld {
   carHere(d) {
     const g = this.g, m = g.c.heroControls && g.c.heroControls.mount; if (!m || m.driving) return;
     this.carAt = this.carSpot(d); if (!m.chariot) return; const at = this.carAt;
-    m.chariot.pos.copy(at ? at.pos : g.state.pos); m.chariot.yaw = at ? at.yaw : g.state.yaw;
+    m.chariot.pos.copy(at ? at.pos : g.state.pos); m.chariot.yaw = at ? at.yaw : g.state.yaw; if (!at) m.beforeDoor(m.chariot);
   }
   // where the team stands that he gets on to (scene): where the mission stood that chariot, when it is near; else close to
   // him, facing along his way, with room for the horses.  It was put on the very spot where he stood, turned as he was: he had
@@ -619,7 +623,7 @@ export class MissionWorld {
     const g = this.g, hero = g.heroF0(), at = (p, yaw) => ({ pos: g.sceneOf(p.clone()), yaw });
     const x = this.entities(this.vehicle).find((e) => this.isProp(e) && e.look && flat(e.pos).distanceTo(flat(hero)) < 60); if (x && roomFor(g, x.pos, x.look.rotation.y, 'team')) return at(x.pos, x.look.rotation.y);
     let yaw = g.state.yaw; const to = d && d.location && this.ctx && this.ctx.resolveLocation(d.location), r = to && this.ways.planNow(g.f0ToKm(hero), to, true, 0.3), q = r && (r.path || []).find((p) => flatM(p, g.f0ToKm(hero)) > 5); if (q) { const f = this.ways.f0(q); yaw = Math.atan2(f.x - hero.x, f.z - hero.z); }
-    const s = parkAt(g, x ? x.pos : hero, yaw, 'team') || (x && parkAt(g, hero, yaw, 'team')); return s ? at(s.at, s.yaw) : null;
+    const s = parkAt(g, x ? x.pos : hero, yaw, 'team') || (x && parkAt(g, hero, yaw, 'team')); return s && !(g.places && g.places.outside(s.at)) ? at(s.at, s.yaw) : null;          // (never in a room: mount.js beforeDoor)
   }
   // params.cart: he drives the village's slow bullock cart, not a chariot (player/rides.js puts a taken cart under him the
   // same way).  His own chariot waits; it is his again when the mission is over and he has stepped down

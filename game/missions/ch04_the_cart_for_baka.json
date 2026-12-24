@@ -408,7 +408,7 @@
           "hud": {
             "key": "m.ch04b.o.slip",
             "en": "Baka's men watch the field path. Slip past them unseen",
-            "hi": "बक के आदमी खेत की राह देख रहे हैं। चुपके से निकल जाओ"
+            "hi": "बक के आदमियों से छिपकर खेत की राह से निकल जाओ"
           },
           "location": "loc_ekachakra_fields",
           "radius_m": 12,

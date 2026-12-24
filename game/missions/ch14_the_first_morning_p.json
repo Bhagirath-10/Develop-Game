@@ -378,8 +378,8 @@
           "do": "show_hint",
           "text": {
             "key": "m.ch14_the_first_morning_p.hint.rules",
-            "en": "Rules of fair war: do not strike a man who is fleeing, kneeling, disarmed, a driver, a drummer or a weapon carrier. Three great breaks and your captain sends you back.",
-            "hi": "धर्मयुद्ध के नियम: भागते, घुटने टेके, निहत्थे व्यक्ति, सारथी, ढोलवाले या शस्त्र-वाहक पर वार मत करो। तीन बड़ी भूलें और तुम्हारा नायक तुम्हें वापस भेज देगा।"
+            "en": "Rules of fair war: do not strike a man who is fleeing, kneeling, disarmed, a driver, a drummer or a weapon carrier. One break costs you the medal.",
+            "hi": "धर्मयुद्ध के नियम: भागते, घुटने टेके, निहत्थे व्यक्ति, सारथी, ढोलवाले या शस्त्र-वाहक पर वार मत करो। एक भी भूल हुई तो पदक गया।"
           }
         },
         {
@@ -831,8 +831,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.wounded",
-            "en": "Carry your wounded back to the camp (3). Men of the other side are carrying theirs beside you.",
-            "hi": "अपने घायलों को शिविर तक ढोओ (3)। दूसरी ओर के लोग तुम्हारे साथ-साथ अपने घायल ढो रहे हैं।"
+            "en": "Men of the other side are carrying theirs beside you. Carry your wounded back to the camp (3).",
+            "hi": "दूसरी ओर के लोग तुम्हारे साथ-साथ अपने घायल ढो रहे हैं। अपने घायलों को शिविर तक ढोओ (3)।"
           },
           "target": "obj_wounded",
           "count": 3,

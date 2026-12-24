@@ -103,7 +103,7 @@
         { "do": "spawn_prop", "id": "obj_lac_cart", "model": "ox_cart_jars", "location": "loc_shakuni_house" },
         { "do": "play_dialogue", "conversation": "c_buyer_cart" }
       ],
-      "objectives": [{ "id": "follow", "type": "collect", "hud": {"key": "m.ch04_the_buyers_of_lac.o.follow", "en": "His cart is gone, but it drops red lac. Follow the trail (6).", "hi": "गाड़ी चली गई, पर लाल लाख गिरती गई। उसके पीछे जाओ (6)।"}, "target": "obj_lac_trail", "count": 6, "params": { "trail_from": "loc_market_lane", "trail_to": "loc_shakuni_house", "trail_way": [[9.0953, 9.2766], [9.0953, 9.3016], [9.0109, 9.3047], [8.9922, 9.4266], [8.9016, 9.4953], [8.7766, 9.4984], [8.7766, 9.5984]], "short_m": 30, "trail_look": "lac_cakes" } }],
+      "objectives": [{ "id": "follow", "type": "collect", "hud": {"key": "m.ch04_the_buyers_of_lac.o.follow", "en": "His cart is gone, but it drops red lac. Follow the trail (6).", "hi": "गाड़ी चली गई। गिरी हुई लाल लाख के पीछे जाओ (6)।"}, "target": "obj_lac_trail", "count": 6, "params": { "trail_from": "loc_market_lane", "trail_to": "loc_shakuni_house", "trail_way": [[9.0953, 9.2766], [9.0953, 9.3016], [9.0109, 9.3047], [8.9922, 9.4266], [8.9016, 9.4953], [8.7766, 9.4984], [8.7766, 9.5984]], "short_m": 30, "trail_look": "lac_cakes" } }],
       "next": "the_wall"
     },
     {
@@ -199,7 +199,7 @@
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.count_jars",
             "en": "Look over the jars. Find what does not belong (3).",
-            "hi": "घड़ों को देखो। जो यहाँ का नहीं है उसे खोजो (3)।"
+            "hi": "घड़ों में वह खोजो जो यहाँ का नहीं है (3)।"
           },
           "target": "obj_store_clue",
           "location": "loc_royal_storehouse",

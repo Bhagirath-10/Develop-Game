@@ -65,7 +65,7 @@
         { "do": "spawn_npc", "id": "obj_elephant_wave", "npc": "npc_s_elephant_crew", "model": "war_elephant_group", "location": "loc_rhino_grass" },
         { "do": "set_npc_task", "id": "obj_elephant_wave", "task": "fight_player" },
         { "do": "spawn_npc", "id": "drummers", "npc": "npc_s_drummer", "model": "drummer", "location": "loc_rhino_grass" },
-        { "do": "show_hint", "text": { "key": "hint.ch08_the_elephant_king.torch", "en": "Light your torch. Elephants fear fire and the drums. Wave the torch to turn a charge; strike only the riders who strike at you, never the beasts.", "hi": "मशाल जलाओ। हाथी आग और ढोल से डरते हैं। धावा मोड़ने के लिए मशाल लहराओ; केवल उन सवारों पर वार करो जो तुम पर वार करें, पशुओं पर कभी नहीं।" } },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_elephant_king.torch", "en": "Stay in the line and dodge. Do not wound the elephants.", "hi": "पंक्ति में रहो और बचते रहो। हाथियों को घायल मत करो।" } },
         { "do": "play_dialogue", "conversation": "c_line" }
       ],
       "objectives": [
@@ -131,8 +131,8 @@
           "id": "ride_after", "type": "go_to",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.after",
-            "en": "A young elephant has bolted toward the terai village. Get there first.",
-            "hi": "एक युवा हाथी तराई के गाँव की ओर भाग निकला है। पहले वहाँ पहुँचो।"
+            "en": "A young elephant has bolted. Reach the terai village first.",
+            "hi": "एक युवा हाथी भाग निकला है। हाथी से पहले तराई के गाँव पहुँचो।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_terai_grama", "radius_m": 20
@@ -171,13 +171,14 @@
     {
       "id": "turn_elephant",
       "checkpoint": true,
+      "on_enter": [ { "do": "set_npc_task", "id": "young_elephant", "task": "walk_to", "location": "loc_kheda_stockade" } ],
       "objectives": [
         {
           "id": "turn_elephant", "type": "follow",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.turn",
-            "en": "Turn the elephant to the stockade.",
-            "hi": "हाथी को बाड़े की ओर मोड़ो।"
+            "en": "Stay close to the mahout, all the way to the stockade.",
+            "hi": "बाड़े तक महावत के पास रहो।"
           },
           "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12,
           "params": { "herd_target": "young_elephant", "torch_steers": true, "cut_to_m": 150 }
@@ -212,7 +213,7 @@
         { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_hurt", "location": "loc_rhino_grass" }
       ],
       "objectives": [
-        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Walk back through the battle grass. Someone is calling for water.", "hi": "युद्ध की घास से वापस चलो। कोई पानी माँग रहा है।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
+        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Someone is calling for water. Walk back through the battle grass.", "hi": "कोई पानी माँग रहा है। युद्ध की घास से वापस चलो।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch08_the_elephant_king.o.decide", "en": "A wounded driver of Bhagadatta's elephants.", "hi": "भगदत्त के हाथियों का एक घायल महावत।" }, "target": "npc_x_wounded_mahout", "params": { "conversation": "c_wounded" } }
       ],
       "next": [
@@ -290,7 +291,7 @@
       "interrupt": "drop",
       "lines": [
         { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.1", "en": "The young one! He lost his mother in the charge and he is running for the village! Help me turn him!", "hi": "छोटा वाला! धावे में इसकी माँ बिछड़ गई और यह गाँव की ओर भाग रहा है! इसे मोड़ने में मेरी मदद करो!" } },
-        { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.2", "en": "No spears! Fire on his left side, I take the right!", "hi": "भाले नहीं! उसकी बाईं ओर आग, दाईं मैं सँभालता हूँ!" } }
+        { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.2", "en": "No spears! Walk on his left side, I take the right!", "hi": "भाले नहीं! तुम उसकी बाईं ओर चलो, दाईं मैं सँभालता हूँ!" } }
       ]
     },
     {

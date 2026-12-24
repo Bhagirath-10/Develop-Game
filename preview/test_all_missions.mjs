@@ -5,7 +5,7 @@
 //   failed      the mission failed (more than the allowed retries); the stage, the fail id and the reason are kept
 //   softlock    no progress for a long time (the autopilot says what it was waiting for)
 //   timeout     the per-mission time ran out
-//   page_error  the page did not load or threw (a script error, an HTTP error): the only kind that fails the run
+//   page_error  the page did not load or threw (a script error, an HTTP error)
 // For each mission: the stage and objective it stopped at, objective types the page does not know, the stand-ins it
 // used (places not built, people not built, props, preview systems), the time, and 2-4 screenshots.
 //
@@ -15,7 +15,8 @@
 // out/missions), CHOICE (answer index the autopilot picks, default 0), SIM (game seconds per frame, default 1.5),
 // BUDGET_S (wall time for the whole shard: missions not started by then are listed as not_run, so CI keeps the results).
 // Writes <OUT>/results-<shard>.json and <OUT>/shots/*.jpg; report_missions.mjs merges shards into a README.md.
-// Exit code 1 only for page errors or a crash of the test itself.
+// Exit code 1 for every mission that was not passed (a FAIL line each: a softlock was a green job before), for page errors
+// and for a crash of the test itself; 0 only when all were played and passed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -42,7 +43,7 @@ const t00 = Date.now();
 // the missions: all files the build copied (site/assets/game/missions), this shard's share (round robin by name)
 const MDIR = path.join(HERE, 'site', 'assets', 'game', 'missions');
 let ids = fs.readdirSync(MDIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
-if (process.env.MISSIONS) { const want = process.env.MISSIONS.split(',').map((s) => s.trim()).filter(Boolean); ids = ids.filter((i) => want.includes(i)); }
+if (process.env.MISSIONS) { const want = process.env.MISSIONS.split(',').map((s) => s.trim()).filter(Boolean); const no = want.filter((i) => !ids.includes(i)); if (no.length) { console.log('FAIL no such mission:', no.join(', ')); process.exit(1); } ids = ids.filter((i) => want.includes(i)); }
 ids = ids.filter((_, i) => i % SN === SI - 1);
 const meta = (id) => { const m = JSON.parse(fs.readFileSync(path.join(MDIR, id + '.json'), 'utf8')); return { kind: m.kind, chapter: m.chapter ?? null, title: m.title && (m.title.en || m.title.key) || id, stages: (m.stages || []).length }; };
 
@@ -144,5 +145,10 @@ try {
   const by = {}; for (const r of results) by[r.status] = (by[r.status] || 0) + 1;
   const pageErr = results.filter((r) => r.page_error).map((r) => r.id);
   console.log(`shard ${SI}/${SN} done in ${Math.round((Date.now() - t00) / 1000)} s:`, JSON.stringify(by), pageErr.length ? 'PAGE ERRORS: ' + pageErr.join(', ') : 'no page errors', '->', outFile);
-  process.exit(crashed || pageErr.length ? 1 : 0);
+  const lost = results.filter((r) => r.status !== 'passed'), missing = ids.length - results.length;
+  for (const r of lost) console.log(`FAIL ${r.id}: ${r.status} at ${r.stage || '?'}${r.why ? ' - ' + String(r.why).slice(0, 160) : ''}`);
+  if (missing) console.log(`FAIL ${missing} of ${ids.length} missions were never played`);
+  const ok = !crashed && !pageErr.length && !lost.length && !missing && results.length > 0;
+  console.log(ok ? `PASS all ${results.length} missions played to the end and passed` : 'FAILED');
+  process.exit(ok ? 0 : 1);
 }

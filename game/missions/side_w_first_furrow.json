@@ -676,6 +676,7 @@
             "hi": "बूढ़ी माँ के चूल्हे के पास जाओ।"
           },
           "target": "npc_x_potter_mother",
+          "location": "loc_kshetra_grain_bin",
           "params": {
             "conversation": "c_hearth_fire"
           }
@@ -715,6 +716,7 @@
             "hi": "बूढ़ी माँ के घर जाओ।"
           },
           "target": "npc_x_potter_mother",
+          "location": "loc_kshetra_grain_bin",
           "params": {
             "conversation": "c_hearth_lie"
           }
@@ -754,6 +756,7 @@
             "hi": "भीतर जाकर उनके साथ खाओ।"
           },
           "target": "npc_x_potter_mother",
+          "location": "loc_kshetra_grain_bin",
           "params": {
             "conversation": "c_hearth_new"
           }

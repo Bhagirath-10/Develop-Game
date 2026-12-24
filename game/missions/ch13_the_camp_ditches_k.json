@@ -441,8 +441,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.ride_out",
-            "en": "Ride with Uluka across the field to the Pandava ditch. He carries the prince's message.",
-            "hi": "उलूक के साथ रणभूमि पार करके पांडवों की खाई तक जाओ। वे राजकुमार का संदेश ले जा रहे हैं।"
+            "en": "He carries the prince's message. Ride with Uluka across the field to the Pandava ditch.",
+            "hi": "वे राजकुमार का संदेश ले जा रहे हैं। उलूक के साथ रणभूमि पार करके पांडवों की खाई तक जाओ।"
           },
           "target": "npc_uluka",
           "location": "loc_pandava_camp_ditch",
@@ -540,8 +540,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.to_tent",
-            "en": "Night. On your rounds you pass Karna's tent. His chariot is being unharnessed.",
-            "hi": "रात। पहरे पर तुम कर्ण के तंबू के पास से गुज़रते हो। उनका रथ खोला जा रहा है।"
+            "en": "Night. A chariot is being unharnessed. Pass Karna's tent on your rounds.",
+            "hi": "रात। एक रथ खोला जा रहा है। पहरे पर कर्ण के तंबू के पास से जाओ।"
           },
           "location": "loc_karna_tent",
           "radius_m": 10,

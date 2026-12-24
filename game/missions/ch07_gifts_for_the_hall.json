@@ -80,7 +80,7 @@
         { "do": "play_dialogue", "conversation": "c_road" },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch07_gifts_for_the_hall.jars", "en": "The jars of ghee and honey are packed in straw. Ruts and sharp turns crack them: watch the jar meter.", "hi": "घी और मधु के घड़े पुआल में बँधे हैं। गड्ढे और तेज़ मोड़ उन्हें तोड़ते हैं: घड़ों का पैमाना देखते रहो।" }
+          "text": { "key": "hint.ch07_gifts_for_the_hall.jars", "en": "The jars of ghee and honey are packed in straw. Knocks crack them: drive gently.", "hi": "घी और मधु के घड़े पुआल में बँधे हैं। टक्कर उन्हें तोड़ती है: धीरे हाँको।" }
         }
       ],
       "objectives": [

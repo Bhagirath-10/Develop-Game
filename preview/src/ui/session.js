@@ -60,9 +60,12 @@ export class Session {
     const ok = api.teleport(g.def.giver.npc); api.face(g.def.giver.npc);
     return ok;
   }
-  startMission(id) {
+  async startMission(id) {
     const g = this.game; if (!g) return false;
     if (id && g.runner.missions[id]) g.def = g.runner.missions[id];
+    // the ground of its first scene is there before it begins (chosen from the list in another land: it began on a bare field)
+    const at = g.def.giver && g.def.giver.location && g.location(g.def.giver.location);
+    if (at && !this.c.world.tileAt(at.x, at.y) && this.c.loadAroundKm) await Promise.race([this.c.loadAroundKm(at.x, at.y), new Promise((r) => setTimeout(r, 12000))]).catch(() => {});
     this.toGiver();
     return g.triggers.accept(id || g.def.id);
   }

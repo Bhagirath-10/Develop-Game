@@ -542,6 +542,8 @@
             "en": "A drunk Kuru horse trader is shouting by the ring.",
             "hi": "नशे में धुत एक कुरु घोड़ा-व्यापारी अखाड़े के पास चिल्ला रहा है।"
           },
+          "target": "npc_x_kuru_horse_trader",
+          "location": "loc_virata_arena",
           "params": {
             "conversation": "c_p_loud"
           }
@@ -820,8 +822,8 @@
           "mood": "urgent",
           "text": {
             "key": "d.ch12_the_festival_of_brahma.c_crowd.2",
-            "en": "My purse! The man in the blue cloth!",
-            "hi": "मेरी थैली! नीले कपड़े वाला आदमी!"
+            "en": "My purse! Stop that thief!",
+            "hi": "मेरी थैली! उस चोर को रोको!"
           }
         }
       ]

@@ -11,9 +11,9 @@ import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f)));
 globalThis.self = globalThis;
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'places_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export { layout } from ${JSON.stringify(path.join(HERE, 'src/land/towns.js'))}; export { LandExplore } from ${JSON.stringify(path.join(HERE, 'src/land/explore.js'))}; export { LandRoads } from ${JSON.stringify(path.join(HERE, 'src/land/roads.js'))}; export { Group } from 'three'; export { makeSpec } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))}; export { LandFn } from ${JSON.stringify(path.join(HERE, 'src/land/height.js'))}; export { buildTrees } from ${JSON.stringify(path.join(HERE, 'src/land/build.js'))}; export { cropPlot } from ${JSON.stringify(path.join(HERE, 'src/land/cover.js'))}; export { CLEAR_KM, WATER_Y } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))};`);
+fs.writeFileSync(entry, `export { PLANS } from ${JSON.stringify(path.join(HERE, 'src/game/scene_rooms_plan.js'))}; export { layout } from ${JSON.stringify(path.join(HERE, 'src/land/towns.js'))}; export { LandExplore } from ${JSON.stringify(path.join(HERE, 'src/land/explore.js'))}; export { LandRoads } from ${JSON.stringify(path.join(HERE, 'src/land/roads.js'))}; export { Group } from 'three'; export { makeSpec } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))}; export { LandFn } from ${JSON.stringify(path.join(HERE, 'src/land/height.js'))}; export { buildTrees } from ${JSON.stringify(path.join(HERE, 'src/land/build.js'))}; export { cropPlot } from ${JSON.stringify(path.join(HERE, 'src/land/cover.js'))}; export { CLEAR_KM, WATER_Y } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))};`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text' } });
-const { layout, LandExplore, LandRoads, Group, makeSpec, LandFn, buildTrees, cropPlot, CLEAR_KM, WATER_Y } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { PLANS, layout, LandExplore, LandRoads, Group, makeSpec, LandFn, buildTrees, cropPlot, CLEAR_KM, WATER_Y } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 
 const spec = makeSpec(json('world/regions.json'), json('world/locations.json'));
 const land = new LandFn(spec);          // (it says which places have a wall, and where: spec.settlements[].walled, .wallS)
@@ -96,6 +96,22 @@ for (const [x, y, kind, id, , g] of spec.spots) {
     while (q.length && !out) { const [i, j] = q.shift(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + a, J = j + b, k = I + ',' + J; if (seen.has(k)) continue; seen.add(k); if (Math.hypot(I, J) * ST > 400) { out = true; break; } if (land.height(x + I * ST / 1000, y + J * ST / 1000) >= deep) q.push([I, J]); } if (seen.size > 30000) break; }
     if (!out && seen.size <= 30000) bad.push({ id, town: t.id, chapter: 1, why: 'lies on an island or a bank cut off by deep water (no way on foot to the land 400 m round)', at, missions: u, must: true });
   }
+}
+// The rooms of the story (halls, chambers, houses: scene_rooms_plan.js) stand on level, dry ground, in no house and no other room, and no
+// place of a mission lies in one of their walls (its people and rings would stand in it)
+{
+  const locs = json('world/locations.json').locations, at = new Map(spec.spots.filter((p) => p[3]).map((p) => [p[3], p])), rooms = [];
+  for (const l of locs) { const P = l.set && PLANS[l.set], p = at.get(l.id); if (P && p) rooms.push({ l, P, x: p[0], y: p[1], a: (l.set_turn || 0) * Math.PI / 180 }); }
+  const local = (r, x, y) => { const e = (x - r.x) * 1000, s = -(y - r.y) * 1000, c = Math.cos(r.a), n = Math.sin(r.a); return [e * c - s * n, s * c + e * n]; }, world = (r, x, z) => { const c = Math.cos(r.a), n = Math.sin(r.a); return [r.x + (x * c + z * n) / 1000, r.y - (z * c - x * n) / 1000]; };
+  for (const r of rooms) {
+    const { P, l } = r, tell = (why) => bad.push({ id: l.id, town: l.set, chapter: 1, why, at: [0, 0], missions: used.get(l.id) || [], must: true }), W = P.w / 2, D = P.d / 2, F = D + (P.porch ? 3.4 : 0.6);
+    for (const [id, p] of at) { const [x, z] = local(r, p[0], p[1]); if (Math.abs(x) > W + 0.9 || Math.abs(z) > D + 0.9 || (Math.abs(x) < W - 0.5 && Math.abs(z) < D - 0.5)) continue; if (used.has(id)) tell(`has the place ${id} in its wall (${x.toFixed(1)}, ${z.toFixed(1)})`); }
+    for (const q of rooms) if (q !== r) { const [x, z] = local(r, q.x, q.y); if (Math.abs(x) < W + q.P.w / 2 + 1 && Math.abs(z) < D + q.P.d / 2 + 1) tell(`stands in ${q.l.id}`); }
+    if (built(r.x, r.y)) continue; let lo = 1e9, hi = -1e9; const t = spec.settlements.filter((s) => Math.hypot(s.x - r.x, s.y - r.y) < s.size + 0.2).flatMap((s) => { const L = layout(s, 1, spec.spots); return L.solids.filter((b) => !b.ring).map((b) => [s, b]); });
+    const hits = new Set(); for (let x = -W - 0.5; x <= W + 0.5; x += 1) for (let z = -D - 0.5; z <= F; z += 1) { const [X, Y] = world(r, x, z), h = land.height(X, Y); lo = Math.min(lo, h); hi = Math.max(hi, h); for (const [s, b] of t) if (inside(b, (X - s.x) * 1000, (Y - s.y) * 1000, 0.3)) hits.add(b); }
+    if (process.env.PLACES_ALL) console.log(`room ${l.id} ${l.set}: ground ${lo.toFixed(2)} to ${hi.toFixed(2)}, ${hits.size} houses in it`); if (hits.size) tell(`has ${hits.size} houses of the town in it`); if (hi - lo > (P.porch ? 1.3 : 0.4)) tell(`stands on a slope of ${(hi - lo).toFixed(1)} m`); if (lo < WATER_Y + 0.1) tell('stands in water');
+  }
+  console.log(`  ${rooms.length} rooms of the story looked at`);
 }
 console.log(`  (kept among crops or trees, as meant: ${green.join(', ')})`);
 for (const b of bad) { const use = b.missions.length || /^has a /.test(b.why) || b.must;

@@ -1,6 +1,6 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
-import { NearHide, WallSwing, EaveDrop, camFloor } from './game/camclear.js';
+import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, sideRoom, twoFaced } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
@@ -684,16 +684,8 @@ const STEP_UP = 0.65;          // highest step the hero climbs without jumping (
 const DEEP = 1.1;              // water deeper than this stops him (m)
 const WATER_Y = 0.65;          // river surface height (tile_build.py)
 
-// (a building near a tile's edge is in the next tile's collider: the tiles within 60 m are all asked)
-function solidsNear(p) {
-  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y);
-  const out = e ? [e.ground, e.collider].filter(Boolean) : [];
-  for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) {
-    const n = (dx || dy) && world.tileAt(km.x + dx, km.y + dy);
-    if (n && n !== e && n.collider && !out.includes(n.collider)) out.push(n.collider);
-  }
-  return out;
-}
+// (a building may stand over its tile's edge, the palace's wall by 76 m: whose walls come within 60 m, near_walls.js)
+function solidsNear(p) { const km = world.toWorldKm(p), e = world.tileAt(km.x, km.y); return (e && e.ground ? [e.ground] : []).concat(collidersNear(world, p, 60)); }
 // highest surface under a point that is not more than STEP_UP above the feet
 const _carpet = new THREE.Vector3();
 function floorAt(p, feetY) {
@@ -876,11 +868,14 @@ function updateCamera(dt) {
   const right = _cr.set(-Math.cos(state.camYaw), 0, Math.sin(state.camYaw));
   // over the right shoulder (less when close, none in fast travel)
   const shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
-  const pivot = camTarget.clone().addScaledVector(right, shoulder);
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
-  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
+  const objs = twoFaced(solidsNear(state.pos)).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
   if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
+  const cast = (from, dir, far) => { if (!objs.length) return null; ray.set(from, dir); ray.far = far; const h = ray.intersectObjects(objs, false)[0]; return h ? h.distance : null; };
+  // (the spring is still on the other side of a corner he went round: the camera belongs on his side)
+  if (!state.fast && camTarget.distanceToSquared(want) > 0.04 && keepSide(cast, want, _cl.copy(camTarget))) { camTarget.copy(want); cam.vel.set(0, 0, 0); }
+  const pivot = camTarget.clone().addScaledVector(right, shoulder);
   // how far back the way `b` is open from the head
   const room = (b) => {
     let r = dist;
@@ -890,6 +885,8 @@ function updateCamera(dt) {
       // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
       if (hit) r = Math.min(r, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
     }
+    // (and seen from his head: the shoulder may reach round the end of a wall)
+    if (objs.length && r > 0.6) { const l = _ce.copy(pivot).addScaledVector(b, r).sub(camTarget).length(), hit = cast(camTarget, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
     if (land) { const t = land.towns.rayDist(pivot, b, r + 0.3); if (t < Infinity) r = Math.min(r, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(b.x, b.z)))); }      // the land's walls and houses (src/land/towns.js)
     return r;
   };
@@ -916,7 +913,7 @@ function updateCamera(dt) {
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
   // pulled in close by a wall: up over his head, looking down past it (not on his neck; doc 20 #5)
-  if (cam.d < 1.6 && !state.fast) camera.position.y += (1.6 - cam.d) * 0.6;
+  if (cam.d < 1.6 && !state.fast) camera.position.y += (1.6 - cam.d) * 0.6 * (1 - Math.max(0, back.y));
   // steps: a small bob and sway, more when running (not while aiming the bow or in fast travel)
   const moving = THREE.MathUtils.clamp(state.speed / S.walk, 0, 3.2) * (state.fast ? 0 : 1) * tune.shake;
   cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);
@@ -924,11 +921,17 @@ function updateCamera(dt) {
   camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
   if (objs.length && !state.fast) {
     ray.set(camera.position, _cu); ray.far = 1; const hit = ray.intersectObjects(objs, false)[0];
-    camera.position.y -= cam.eave.update(hit ? hit.distance : Infinity, camera.position.y - camTarget.y + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
+    // (close over his shoulder it does not sink into his head: 1.2 m off at least)
+    const up = camera.position.y - camTarget.y, near = Math.hypot(camera.position.x - camTarget.x, camera.position.z - camTarget.z);
+    camera.position.y -= cam.eave.update(hit ? hit.distance : Infinity, near < 1.2 ? Math.max(0, up - Math.sqrt(1.44 - near * near)) : up + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
   }
   const g = world.heightAt(camera.position, false);
   camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims
-  _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5);
+  // never on the far side of a wall from him (the shoulder's side of a post, the step up over his head under a roof)
+  if (!state.fast && objs.length) sideRoom(cast, camera.position, back);
+  if (!state.fast) keepSide(cast, _cl.set(state.pos.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z), camera.position);
+  // (close to him it looks at him, further off past him)
+  _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5 * (state.fast ? 1 : THREE.MathUtils.clamp((camera.position.distanceTo(want) - 0.9) / 0.9, 0.05, 1)));
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out

@@ -25,7 +25,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [35, 70],
+   "offset_m": [62, 55],
    "kind": "temple_grove",
    "chapters": [10, 10],
    "note": "Fire hall inside the palace. [EPIC] daily fire rite; place [DESIGN]"
@@ -141,9 +141,10 @@
     "poi": "arena"
    },
    "offset_m": [-55, 55],
+   "clear_radius_m": 20,
    "kind": "gate",
    "chapters": [1, 18],
-   "note": "Facing the city. [DESIGN]"
+   "note": "Facing the city. [DESIGN] A forecourt of 20 m: the arena's own circle ended in the middle of the houses beside the gate."
   },
   {
    "id": "loc_arena_pavilion",
@@ -156,7 +157,7 @@
    },
    "offset_m": [-30, 42],
    "kind": "arena",
-   "chapters": [1, 1],
+   "chapters": [1, 2],
    "note": "[DESIGN]"
   },
   {
@@ -459,10 +460,10 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-79, 56],
+   "offset_m": [-95, 38],
    "kind": "palace",
    "chapters": [10, 15],
-   "note": "Moved out of a yard without a gate, to the open ground beside it. [DESIGN]"
+   "note": "In the open lane beside the women's rooms: between the houses further east a woman squeezed through a gap to it. [DESIGN]"
   },
   {
    "id": "loc_bed_of_arrows",
@@ -697,6 +698,8 @@
    "at": {
     "poi": "dance_hall"
    },
+   "set": "dance_hall",
+   "set_turn": 180,
    "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [12, 12],
@@ -767,7 +770,7 @@
    "at": {
     "poi": "sabha_hall"
    },
-   "offset_m": [0, 12],
+   "offset_m": [0, 6.5],
    "kind": "hall",
    "chapters": [10, 10],
    "note": "At the head of the hall: Dhritarashtra and the elders. Wave 8: its own spot, so the people the mission puts in the hall do not stand inside each other (at most three a spot). [DESIGN]"
@@ -896,7 +899,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-150, -112],
+   "offset_m": [-150, -108],
    "kind": "road",
    "chapters": [2, 13],
    "note": "Lane behind the dice hall. [DESIGN]"
@@ -1613,7 +1616,8 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-50, 40],
+   "set": "queens_room",
+   "offset_m": [-50, 17],
    "kind": "palace",
    "chapters": [10, 17],
    "note": "Women's wing of the palace. [DESIGN]"
@@ -1907,7 +1911,8 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-75, 28],
+   "set": "queens_room",
+   "offset_m": [-85, 18],
    "kind": "palace",
    "chapters": [10, 10],
    "note": "[DESIGN]"
@@ -2062,7 +2067,7 @@
    "at": {
     "settlement": "hastinapura"
    },
-   "offset_m": [-300, 120],
+   "offset_m": [-302.5, 122],
    "kind": "road",
    "chapters": [1, 18],
    "note": "Middle of the royal road from the west gate to the palace. [DESIGN]"
@@ -2146,7 +2151,7 @@
    "at": {
     "settlement": "hastinapura"
    },
-   "offset_m": [260, -210],
+   "offset_m": [261, -207],
    "kind": "shop",
    "chapters": [3, 13],
    "note": "In the market quarter near poi arena. [DESIGN]"
@@ -2581,7 +2586,9 @@
    "at": {
     "settlement": "hastinapura"
    },
-   "offset_m": [285, -270],
+   "set": "house_karna",
+   "offset_m": [262, -278],
+   "clear_radius_m": 9,
    "kind": "house",
    "chapters": [7, 11],
    "note": "In the suta quarter, near the royal stables. [DESIGN]"
@@ -2597,7 +2604,7 @@
    },
    "offset_m": [600, 0],
    "kind": "road",
-   "chapters": [13, 13],
+   "chapters": [10, 13],
    "note": "ch13 note: 2 km west of the Hastinapura west gate on the road; put on road_hastina_indraprastha about 1 km out (map is compressed). [EPIC] Krishna talks with Karna on the road; place [DESIGN]"
   },
   {
@@ -2842,6 +2849,34 @@
    "note": "Below the overlook. [DESIGN]"
   },
   {
+   "id": "loc_khandava_reed_bundle",
+   "name": {
+    "en": "Stakes by the reed ford",
+    "hi": "सरकंडा घाट के पास खूँटे"
+   },
+   "at": {
+    "poi": "khandava_overlook"
+   },
+   "offset_m": [107, -50],
+   "kind": "river",
+   "chapters": [13, 13],
+   "note": "The bundle of stakes lies here, 3 m beside the place where the hero stands. [DESIGN]"
+  },
+  {
+   "id": "loc_khandava_reed_deep",
+   "name": {
+    "en": "Deep water by the reed ford",
+    "hi": "सरकंडा घाट के पास गहरा पानी"
+   },
+   "at": {
+    "poi": "khandava_overlook"
+   },
+   "offset_m": [110, -20],
+   "kind": "river",
+   "chapters": [13, 13],
+   "note": "The river 30 m north of the ford, where the crocodile lies. [DESIGN]"
+  },
+  {
    "id": "loc_kheda_camp",
    "name": {
     "en": "Elephant catchers' camp",
@@ -2876,6 +2911,7 @@
    "at": {
     "settlement": "viratanagara"
    },
+   "set": "house_kichaka",
    "offset_m": [145, 100],
    "kind": "house",
    "chapters": [12, 12],
@@ -2936,7 +2972,8 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [12, 20],
+   "set": "kings_room",
+   "offset_m": [24, 16],
    "kind": "palace",
    "chapters": [11, 17],
    "note": "Dhritarashtra's night chamber. [DESIGN]"
@@ -3147,7 +3184,8 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [130, -40],
+   "set": "levy_hall",
+   "offset_m": [88, 5],
    "kind": "hall",
    "chapters": [10, 18],
    "note": "Beside the palace; muster of the levy. [DESIGN]"
@@ -3333,7 +3371,7 @@
    "at": {
     "settlement": "hastinapura"
    },
-   "offset_m": [-215, -185],
+   "offset_m": [-220, -184],
    "kind": "other",
    "chapters": [1, 18],
    "note": "Well about 50 m from the Sainik's lodging. [DESIGN]"
@@ -3360,7 +3398,8 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-40, 58],
+   "set": "women_hall",
+   "offset_m": [-67, 18],
    "kind": "palace",
    "chapters": [10, 17],
    "note": "Attendants' hall in the women's wing. [DESIGN]"
@@ -3516,6 +3555,7 @@
    "at": {
     "poi": "maya_sabha"
    },
+   "set": "maya_hall",
    "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [7, 10],
@@ -3530,7 +3570,7 @@
    "at": {
     "settlement": "hastinapura"
    },
-   "offset_m": [-70, -140],
+   "offset_m": [-70, -143.5],
    "kind": "shop",
    "chapters": [1, 13],
    "note": "West end of the market lane. [DESIGN]"
@@ -3686,7 +3726,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [5, -70],
+   "offset_m": [-1, -67.5],
    "kind": "palace",
    "chapters": [14, 14],
    "note": "Between the palace gate and the king's chamber. [DESIGN]"
@@ -3718,7 +3758,7 @@
    "set": "palace_store",
    "offset_m": [70, 40],
    "kind": "other",
-   "chapters": [2, 2],
+   "chapters": [2, 10],
    "note": "Store yard a chariot can reach, beside the palace kitchens. [DESIGN] A roofed store with jars, grain and chests."
   },
   {
@@ -4029,6 +4069,8 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "set": "kings_house",
+   "set_turn": 180,
    "offset_m": [0, 0],
    "kind": "palace",
    "chapters": [6, 18],
@@ -4071,6 +4113,7 @@
    "at": {
     "poi": "rajasuya_ground"
    },
+   "set": "sadas",
    "offset_m": [0, 20],
    "kind": "hall",
    "chapters": [9, 9],
@@ -4297,7 +4340,7 @@
    "at": {
     "poi": "sabha_hall"
    },
-   "offset_m": [-16, 12],
+   "offset_m": [-14.7, 7.6],
    "kind": "hall",
    "chapters": [10, 13],
    "note": "Screened gallery inside the hall. [DESIGN]"
@@ -4481,7 +4524,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-22, 76],
+   "offset_m": [-28, 76],
    "kind": "palace",
    "chapters": [10, 17],
    "note": "Down to the palace yard. [DESIGN]"
@@ -4510,7 +4553,10 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-230, 0],
+   "set": "house_shakuni",
+   "set_turn": 90,
+   "offset_m": [-234, 0],
+   "clear_radius_m": 8,
    "kind": "house",
    "chapters": [4, 18],
    "note": "Gandhara lane west of the palace. [DESIGN]"
@@ -4524,7 +4570,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
-   "offset_m": [-230, -14],
+   "offset_m": [-235.3, -6.4],
    "kind": "other",
    "chapters": [10, 10],
    "note": "The back of the house, away from the door its guard keeps; the talk inside can be heard here. [DESIGN]"
@@ -4624,6 +4670,7 @@
    "at": {
     "settlement": "viratanagara"
    },
+   "set": "sudeshna_room",
    "offset_m": [-20, 175],
    "kind": "palace",
    "chapters": [12, 12],
@@ -4910,7 +4957,9 @@
    "at": {
     "settlement": "hastinapura"
    },
-   "offset_m": [-150, 160],
+   "set": "house_vidura",
+   "set_turn": 90,
+   "offset_m": [-89, 156],
    "kind": "house",
    "chapters": [4, 18],
    "note": "West of the palace, on a quiet lane. [DESIGN]"
@@ -4924,6 +4973,7 @@
    "at": {
     "poi": "rajasuya_ground"
    },
+   "set": "house_lodging",
    "offset_m": [-150, 100],
    "kind": "house",
    "chapters": [9, 9],
@@ -4994,6 +5044,7 @@
    "at": {
     "settlement": "viratanagara"
    },
+   "set": "royal_kitchen",
    "offset_m": [85, 150],
    "kind": "palace",
    "chapters": [12, 12],
@@ -5078,6 +5129,7 @@
    "at": {
     "settlement": "viratanagara"
    },
+   "set": "virata_court",
    "offset_m": [45, 135],
    "kind": "hall",
    "chapters": [12, 12],
@@ -6311,7 +6363,7 @@
   "at": {
    "settlement": "viratanagara"
   },
-  "offset_m": [80, 155],
+  "offset_m": [80, 157.5],
   "kind": "palace",
   "chapters": [12, 12],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"

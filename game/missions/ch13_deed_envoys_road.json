@@ -437,8 +437,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.hired",
-            "en": "Drive the hired men off the bank (8). Men who throw down their knives are not to be struck.",
-            "hi": "भाड़े के आदमियों को किनारे से भगाओ (8)। जो चाकू फेंक दें, उन्हें मारना नहीं।"
+            "en": "Men who throw down their knives are not to be struck. Drive the hired men off the bank (8).",
+            "hi": "जो चाकू फेंक दें, उन्हें मारना नहीं। भाड़े के आदमियों को किनारे से भगाओ (8)।"
           },
           "target": "npc_x_hired_ferryhand",
           "count": 8,
@@ -582,8 +582,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.unseen",
-            "en": "Keep the torches shuttered. Kanaka's last watchers are on the high bank.",
-            "hi": "मशालें ढककर रखो। कनक के आख़िरी पहरेदार ऊँचे किनारे पर हैं।"
+            "en": "Kanaka's last watchers are on the high bank. Cross the ford with the torches shuttered.",
+            "hi": "कनक के आख़िरी पहरेदार ऊँचे किनारे पर हैं। मशालें ढककर घाट पार करो।"
           },
           "location": "loc_khandava_far_bank",
           "radius_m": 15,
@@ -663,6 +663,12 @@
       "id": "vrikasthala_bhanu",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "krishna", "task": "idle" },
+        { "do": "set_npc_task", "id": "satyaki", "task": "idle" },
+        { "do": "set_npc_task", "id": "daruka", "task": "idle" },
+        { "do": "set_npc_task", "id": "kshema", "task": "idle" },
+        { "do": "set_npc_task", "id": "hired_leader", "task": "idle" },
+        { "do": "set_npc_task", "id": "boatman", "task": "idle" },
         {
           "do": "set_time",
           "hour": 19
@@ -788,14 +794,14 @@
         },
         {
           "do": "spawn_npc",
-          "id": "krishna2",
+          "id": "krishna",
           "npc": "npc_krishna",
           "model": "krishna",
           "location": "loc_vrikasthala"
         },
         {
           "do": "spawn_npc",
-          "id": "satyaki2",
+          "id": "satyaki",
           "npc": "npc_satyaki",
           "model": "warrior",
           "location": "loc_vrikasthala"
@@ -895,8 +901,8 @@
           "model": "crowd_city",
           "location": "loc_hastinapura_west_gate"
         },
-        { "do": "set_npc_task", "id": "krishna2", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
-        { "do": "set_npc_task", "id": "satyaki2", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "satyaki", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
         { "do": "set_npc_task", "id": "daruka", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
         {
           "do": "set_npc_task",

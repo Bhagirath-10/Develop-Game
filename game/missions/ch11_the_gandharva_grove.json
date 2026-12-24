@@ -973,7 +973,7 @@
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.stop_looters",
             "en": "Camp followers loot the prince's tent. Stop them (3).",
-            "hi": "शिविर के लोग राजकुमार का तंबू लूट रहे हैं। रोको (3)।"
+            "hi": "शिविर के लोग राजकुमार का तंबू लूट रहे हैं। लुटेरों को रोको (3)।"
           },
           "target": "obj_tent_looters",
           "count": 3,

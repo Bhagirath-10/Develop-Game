@@ -365,8 +365,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch17_water_for_karna.o.sing",
-            "en": "Sing the life of Karna while the fire burns. Remember it in order.",
-            "hi": "आग जलते समय कर्ण का जीवन गाओ। क्रम से याद रखो।"
+            "en": "Remember it in order. Sing the life of Karna while the fire burns.",
+            "hi": "क्रम से याद रखो। आग जलते समय कर्ण का जीवन गाओ।"
           },
           "minigame": "recite_message",
           "params": {

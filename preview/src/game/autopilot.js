@@ -358,6 +358,8 @@ export class Autopilot {
     const id = this.placeOf(o); const p = this.posOf(id);
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
     if (this.blown()) { this.travel(p, SPEED.run, dt, o.radius(3) * 0.8, `${o.def.id}: seen already (${o.unseen.seenFlag}), going on`); return; }
+    // (he set out in the last seconds of the man's way out, turned back, and was met in the open: he waits for the next time when this one is too short)
+    const R = this.opts.honest && this.g.sys.dangers.rounds.get(o.def.id); if (R && R.state === 'away') { const h = this.g.heroF0(), d = flat(h).distanceTo(flat(R.post)), m = Math.min(R.sight, 30) + 5; if (d > m - 1 && d < m + 12 && flat(p).distanceTo(flat(h)) / this.speedFor(o) > R.gone - R.t) { this.g.state.speed = 0; this.why = `${o.def.id}: he is back soon, waiting for the next time`; return; } }
     if (this.opts.honest && this.g.sys.dangers.rounds.has(o.def.id)) { this.travel(p, this.speedFor(o), dt, o.radius(3) * 0.6, `${o.def.id}: he is away, now`); return; }      // somebody who comes and goes: hide() tells when to wait
     this.sneakTo(p, o.radius(3), dt, o.def.id, true);
   }
@@ -425,13 +427,19 @@ export class Autopilot {
     }
     return null;
   }
+  // metres of the way on foot from a to b (frame 0), 0 when none is known; asked once for each 8 m of ground
+  wayM(a, b) {
+    const W = this.g.sys.ways, M = this.wayMs || (this.wayMs = new Map()), k = [a.x, a.z, b.x, b.z].map((q) => Math.round(q / 8)).join(); if (!W || !W.on) return 0;
+    if (!M.has(k)) { const p = W.whole(W.km(a), W.km(b), false); let m = 0, q = W.km(a); for (const x of p || []) { m += Math.hypot(x.x - q.x, x.y - q.y) * 1000; q = x; } M.set(k, m); if (M.size > 400) M.delete(M.keys().next().value); } return M.get(k);
+  }
   // goal: frame-0 point; R: the objective's radius (the bot stops at 0.6 R); ends: reaching the goal ends the
   // stealth (reach_unseen), so the run need not go on to cover
   sneakTo(goal, R, dt, why, ends = false) {
     const g = this.g; const hero = g.heroF0(); const d = flat(goal).distanceTo(flat(hero)); const r = R * 0.6;
     if (d <= r) return true;
-    // far: one jump to a spot about 50 m out that nobody sees (as the engine's journey skip), on the side the watchers turn their backs to
-    if (d > 60) {
+    // far (or near as the crow flies with a wall between, the way round it long: he ran to the wall and back for ever): one
+    // jump to a spot about 50 m out that nobody sees (as the engine's journey skip), on the side the watchers turn their backs to
+    if (d > 60 || this.wayM(hero, goal) > 110) {
       const ws = this.lookers(goal);
       const back = V(0, 0, 0); for (const w of ws) back.add(V(-Math.sin(w.yaw), 0, -Math.cos(w.yaw)));
       const toHero = flat(hero).sub(flat(goal)).normalize();
@@ -440,8 +448,9 @@ export class Autopilot {
         const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8);
         const dir = base.clone().applyAxisAngle(V(0, 1, 0), a);
         const q = g.onGround(goal.clone().addScaledVector(dir, 50));
-        if (this.exposure(q) === 0 && this.feet.reach(q).pts) { this.jump(q); this.face(goal); this.why = `${why}: to a hidden spot 50 m out`; return false; }
+        if (this.exposure(q) === 0 && this.feet.reach(q).pts && this.wayM(q, goal) < 100) { this.jump(q); this.face(goal); this.why = `${why}: to a hidden spot 50 m out`; return false; }
       }
+      if (this.opts.honest) { this.travel(goal, SPEED.run, dt, r, `${why}: on the way, still far`); return false; }
       this.jump(g.onGround(goal.clone().addScaledVector(toHero, 50))); this.why = `${why}: to 50 m out (no hidden spot)`; return false;
     }
     const here = this.exposure(hero);
@@ -691,6 +700,8 @@ export class Autopilot {
   }
   do_drive_chariot(o, dt) {
     if (!this.g.runner.ctx.playerVehicle) this.g.sys.mount(o.def);
+    // (a player drives after the ones he is to catch, where the marker is; not to the place they are going to)
+    const run = P(o.def, 'chase'), p = this.opts.honest && isChase(o.def) && typeof run === 'string' && this.posOf(run); if (p) { this.travel(p, this.speedFor(o), dt, 5, `${o.def.id}: after ${run}`); return; }
     this.do_go_to(o, dt);
   }
   do_race(o, dt) {

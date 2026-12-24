@@ -578,6 +578,7 @@
             "hi": "बूढ़े पहलवान के पास लौटो।"
           },
           "target": "npc_x_old_wrestler",
+          "location": "loc_river_ring",
           "params": {
             "conversation": "c_sand"
           }

@@ -182,10 +182,6 @@
           "do": "set_npc_task",
           "id": "vidura",
           "task": "follow_player"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_corridor"
         }
       ],
       "objectives": [
@@ -202,13 +198,25 @@
           "params": {
             "cut_to_m": 30
           }
-        },
+        }
+      ],
+      "next": "the_corridor"
+    },
+    {
+      "id": "the_corridor",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_corridor"
+        }
+      ],
+      "objectives": [
         {
           "id": "lead",
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_guest_by_night.o.lead",
-            "en": "Lead Krishna through the corridors to the queen. Keep the lamp high.",
+            "en": "Lead Krishna to the queen. Keep the lamp high.",
             "hi": "दीप ऊँचा रखकर कृष्ण को गलियारों से रानी तक ले चलो।"
           },
           "target": "npc_krishna",
@@ -248,6 +256,11 @@
       "id": "curtain",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "vidura",
+          "task": "idle"
+        },
         {
           "do": "spawn_npc",
           "id": "obj_door_keeper",
@@ -411,7 +424,7 @@
           "id": "mourners",
           "npc": "npc_a_priest",
           "model": "funeral_procession_x10",
-          "location": "loc_market_lane"
+          "location": "loc_hastinapura_west_gate"
         },
         {
           "do": "spawn_npc",

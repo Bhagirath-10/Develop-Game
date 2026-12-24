@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { well, peepal, datePalm } from '../render/kit.js';
 import { part, SHAPES } from './prop_plain.js';
 import { Maker, C } from './scene_places.js';
+import { court } from './scene_rooms.js';
 
 const PI = Math.PI, UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const K = { white: 0xeae2d0, red: 0x9c2f22, ochre: 0xb8862f, blue: 0x2f4a6e, green: 0x4f6b3a, plum: 0x6a3550, brick: 0xa0603e };
@@ -262,15 +263,16 @@ export const SETS_MID = {
     },
     open: (h) => h >= 6 && h < 20,
   },
-  // The well in the lane (ch05): the kit's well with its fork and rope, a trough, three houses round it, women with jars.
+  // The well in the lane (ch05): the kit's well with its fork and rope, a trough, five houses round it, women with jars.
+  // The lane goes on to the north between two of the houses, wide enough for a team (ch03: out to the gate from here).
   street_well: {
     town: true, see: 120, keep: 170, crowd: { bodies: 4, tris: 420 },
     make(T) {
-      wellAt(T, 0, -4.8); T.box('stone', 2.2, 0.55, 0.8, 3.7, T.y(3.7, -5) - 0.1, -5, 0.2); T.box(0x35505c, 1.9, 0.02, 0.5, 3.7, T.y(3.7, -5) + 0.4, -5, 0.2); T.solids.push([3, -5, 0.6], [4.3, -5, 0.6]);
-      house(T, -8.6, -10.8, 7.6, 5, 0.12, C.red); house(T, 0.6, -13, 7.4, 5, 0, C.ochre); house(T, 9.6, -10.4, 7.6, 5, -0.14, K.blue); house(T, -13.6, 0.6, 7.2, 5, PI / 2, C.ochre); house(T, 13.8, 1.4, 7.2, 5, -PI / 2, C.red); tree(T, 7.4, -5.6, 3.8, 7.6, 12);
-      for (const [x, z] of [[-2, -4], [-2.5, -4.5], [-2.2, -5.2], [1.9, -3.6]]) T.thing('jar', x, z); T.thing('bench', -7.4, -6.4, 0.2); T.lamp(-4.4, -7.4, 1.6); T.lamp(5.2, -7.6, 1.6); T.beast('goat', 8.8, -2.6, -1.6, 0);
+      wellAt(T, -2.6, -5); T.box('stone', 2.2, 0.55, 0.8, -6.8, T.y(-6.8, -5) - 0.1, -5, 0.2); T.box(0x35505c, 1.9, 0.02, 0.5, -6.8, T.y(-6.8, -5) + 0.4, -5, 0.2); T.solids.push([-7.4, -5, 0.6], [-6.2, -5, 0.6]);
+      house(T, -12.2, -10.6, 7.6, 5, 0.12, C.red); house(T, -4.4, -12.4, 7.4, 5, 0, C.ochre); house(T, 10.6, -10.4, 7.6, 5, -0.14, K.blue); house(T, -13.6, 0.6, 7.2, 5, PI / 2, C.ochre); house(T, 13.8, 1.4, 7.2, 5, -PI / 2, C.red); tree(T, 8.6, -5.4, 3.8, 7.6, 12);
+      for (const [x, z] of [[-4.6, -4.2], [-5.1, -4.7], [-4.8, -5.4], [-0.9, -3.6]]) T.thing('jar', x, z); T.thing('bench', -10, -6.6, 0.2); T.lamp(-4.8, -8.6, 1.6); T.lamp(6.4, -7.4, 1.6); T.beast('goat', 8.8, -2.6, -1.6, 0);
     },
-    people(T) { for (const [x, z, tx, tz, k] of [[0.3, -3, 0, -4.8, 'draw_water'], [-3.4, -4.6, 0, -4.8, 'carry_pot'], [-3.7, -3.4, -3.4, -4.6, 'talk'], [-7.2, -6.7, 0, 0, 'sit'], [6.4, -3.8, 5, 0, 'sit'], [10.6, 3.6, 9.8, 4.4, 'talk'], [9.7, 4.4, 10.6, 3.6, 'listen']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5.5 && h < 21,
+    people(T) { for (const [x, z, tx, tz, k] of [[-2.3, -3.2, -2.6, -5, 'draw_water'], [-5.4, -3.6, -2.6, -5, 'carry_pot'], [-6.3, -2.6, -5.4, -3.6, 'talk'], [-9.8, -6.9, 0, 0, 'sit'], [6.4, -3.8, 5, 0, 'sit'], [10.6, 3.6, 9.8, 4.4, 'talk'], [9.7, 4.4, 10.6, 3.6, 'listen']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5.5 && h < 21,
   },
   // The yard of the potter (ch05): the house where the brothers sleep, his wheel, the kiln with its smoke hole, rows of pots that dry.
   potter_yard: {
@@ -381,16 +383,9 @@ export const SETS_MID = {
       T.y = () => 0;                       // the floor of the hall is level (the ground under it is not)
       // (inside it is 43 m by 21 m: x -21.7 to 21.7, z -11.7 to 9.7; red lacquered pillars, painted cloths on all four walls
       // but before the two doorways, render/doorways.js: the south one at x 0, the east one at z -5.4)
-      const H = 5.45, LAC = 0x9a3f28, cloth = (c, x, z, ry) => { T.hang(c, 2.7, 3.3, x, 4.5, z, ry, 3); T.hang(C.gold, 2.7, 0.24, x - Math.sin(ry) * Math.sign(x) * 0.02, 1.3, z - Math.cos(ry) * Math.sign(z) * 0.02, ry, 3); };
-      // (side by side, just over the trodden earth, which lies 3 cm over the stone; `floor` tells everybody to stand on them:
-      // stacked at 9 to 12 cm over the stone, all feet were in the carpet; dark dyes: the lamps make a wide floor glare)
-      T.lay(0x6a241b, 3.44, 17.6, 0, 0.8, 0, 0.045, 8); for (const k of [-1, 1]) { T.lay(C.gold, 0.16, 17.6, k * 1.8, 0.8, 0, 0.045, 8); T.lay(0x6b4a38, 19.62, 21, k * 11.69, -1, 0, 0.045, 8); }
-      for (const z of [-8.6, -2.9, 2.8, 8.4]) for (const x of [-17.4, -12, -6.6, 6.6, 12, 17.4]) { T.pillar(x, z, H, 0.24); part(T.P, new THREE.CylinderGeometry(0.225, 0.262, 4, 10, 1, true), LAC, x, 2.72, z); }
-      for (let i = 0; i < 11; i++) { const x = -19 + i * 3.8, c = i % 2 ? C.blue : C.red; if (Math.abs(x) > 3) { cloth(c, x, -11.6, 0); cloth(c, x, 9.6, 0); } } for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (k < 0 || i !== 1) cloth(i % 2 ? C.ochre : C.red, k * 21.6, -8.6 + i * 3.8, PI / 2);
-      { const z = -10.4, y = 0; for (const [w, d, h] of [[7, 5.4, 0], [5.6, 4.2, 0.22], [4.2, 3, 0.44]]) T.box(h ? C.red : 'stone', w, 0.24, d, 0, y + h, z); T.box(C.gold, 2.4, 0.14, 1.3, 0, y + 1.12, z - 0.2); T.box(C.red, 2.2, 0.16, 1.1, 0, y + 1.25, z - 0.2); T.box(C.gold, 2.4, 1.5, 0.14, 0, y + 1.25, z - 0.85); T.box(C.red, 2, 1.2, 0.05, 0, y + 1.38, z - 0.76);
-        for (const a of [-1, 1]) for (const b of [0, 1]) part(T.P, new THREE.CylinderGeometry(0.1, 0.15, 0.5, 7), C.gold, a * 1.05, y + 0.9, z + 0.35 - b * 1.1); for (const a of [-1, 1]) { part(T.P, new THREE.SphereGeometry(0.16, 8, 6), C.gold, a * 1.2, y + 2.85, z - 0.85); for (const b of [-1, 1]) T.stick(C.gold, [a * 1.95, y + 0.6, z + b * 1.35], [a * 1.95, y + 4.1, z + b * 1.35], 0.055, 0.05, 7); }
-        T.box(C.red, 4.4, 0.12, 3.2, 0, y + 4.1, z); for (const b of [-1, 1]) T.hang(C.gold, 4.4, 0.42, 0, y + 4.12, z + b * 1.6, 0, 8); for (let r = -3.2; r <= 3.2; r += 1.1) T.solids.push([r, z + 1.6, 0.8], [r, z - 1.4, 0.8]); T.solids.push([-3, z, 0.8], [3, z, 0.8]); }
-      for (const k of [-1, 1]) { T.lay(C.blue, 2.4, 13, k * 8.5, -1.6, 0, 0.054, 8); T.lay(C.gold, 0.14, 13, k * 7.3, -1.6, 0, 0.059, 8); for (let i = 0; i < 5; i++) part(T.P, new THREE.CapsuleGeometry(0.19, 0.9, 3, 8), i % 2 ? C.ochre : C.red, k * 9.4, 0.2, -6.8 + i * 2.6, PI / 2, 0, 0); for (const z of [-5.6, 2.6, 7.6]) T.lamp(k * 5.6, z, 1.5, 'hand'); T.lamp(k * 4.4, -8.4, 1.8); }
+      // (the carpets lie just over the trodden earth, which lies 3 cm over the stone; `floor` tells everybody to stand on them: stacked at 9 to
+      // 12 cm over the stone, all feet were in the carpet)
+      court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
       T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold);
     },
     people(T) {

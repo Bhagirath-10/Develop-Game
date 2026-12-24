@@ -40,7 +40,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { sceneShot, stepApart, toldOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
+import { sceneShot, cameraAt, stepApart, toldOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
@@ -187,6 +187,8 @@ export class Game {
         heroId: 'p_sainik',
         playerPosition: () => this.f0ToKm(this.heroF0()),
         resolveLocation: (id) => this.location(id),
+        // the road of this goal is still to be cut, or being cut (systems.js planCut): whom he follows stands at its other end
+        roadToCut: (goal) => !!this.sys && (!!this.sys.dark || this.sys.cuts.some((k) => k.d.id === goal)),
         position: (id) => { const p = this.props.get(id); return p ? this.f0ToKm(p.pos) : null; },
         spawnProp: (model, pos, meta) => this.spawnProp(model, pos, meta),
         despawn: (id) => this.despawnProp(id),
@@ -195,7 +197,7 @@ export class Game {
         spawn: (req) => this.spawnNpc(req),
         setTask: (id, task, args) => { const n = this.npcs.get(id); if (n) { n.task = task; n.taskArgs = args; } },
         position: (id) => { const n = this.npcs.get(id); return n && !n.gone ? this.f0ToKm(n.pos) : null; },
-        isDead: (id) => !!(this.npcs.get(id) || {}).dead,
+        isDead: (id) => !!(this.npcs.get(id) || {}).dead, isDown: (id) => !!(this.npcs.get(id) || {}).down,
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
         exists: (id) => { const n = this.npcs.get(id); return !!n && !n.gone; },
         despawn: (id) => this.despawnNpc(id),
@@ -396,7 +398,7 @@ export class Game {
       const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.spot(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
-    return this.onGround(this.spot(p, 4, 0.5));
+    p = this.onGround(this.spot(p, 4, 0.5)); return this.places ? this.places.yard(p, req.model) : p;
   }
   async loadBody(n) {
     // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
@@ -454,7 +456,7 @@ export class Game {
   // ------------------------------------------------------------ props (IWorld.SpawnProp)
   spawnProp(model, pos, meta = {}) {
     const id = `prop${this.nextId++}`;
-    const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] };
+    const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] }; if (this.places) p.pos = this.places.yard(p.pos, model);          // (a cart does not stand in a room: scene_places.js)
     // a standard, banner or pole stands beside its place, 3.5 m to the side of the way he comes: the place is where the
     // hero goes to stand (a slot in the array), and a pole on it went up through his head, in the camera's view
     if (POLE.test(model)) {
@@ -983,7 +985,7 @@ export class Game {
     const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const d = b.clone().sub(a); const len = d.length();
     ray.set(a, d.normalize()); ray.far = len - 0.3;
     const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3) < Infinity) return false;          // a wall or a house of the big land between them
-    return ray.intersectObjects(this.solidsAt(a).concat((this.places && this.places.blockers) || []), false).length === 0;      // (and the walls of the story's halls: scene_places.js)
+    return ray.intersectObjects(this.solidsAt(a).concat((this.places && this.places.blockers) || []).filter((o) => o.name !== 'set_veil' && o.name !== 'set_front'), false).length === 0;      // (and the walls of the story's halls: scene_places.js)
   }
   solidsAt(p) {
     const out = [];
@@ -1107,7 +1109,7 @@ export class Game {
     const def = (this.def.dialogue || []).find((d) => d.id === conv), at = def && def.hero_at && this.locF0(def.hero_at);
     if (at) { const mt = this.c.heroControls && this.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true); this.flash(); const n = this.npcByMission(def.lines[0].speaker); this.placeHero(at, n ? yawTo(at, n.pos) : undefined);
       // (his car or horse waits behind him, not between those who speak)
-      const x = mt && [mt.chariot, mt.horse].find((q) => q && q.pos && q.pos.distanceTo(this.sceneOf(at)) < 14); if (x && n) { const b = at.clone().sub(n.pos).setY(0).normalize(); x.pos.copy(this.sceneOf(this.onGround(at.clone().addScaledVector(b, 9).add(V(b.z * 5, 0, -b.x * 5))))); x.yaw = Math.atan2(-b.x, -b.z); } }
+      const x = mt && [mt.chariot, mt.horse].find((q) => q && q.pos && q.pos.distanceTo(this.sceneOf(at)) < 14); if (x && n) { const b = at.clone().sub(n.pos).setY(0).normalize(); x.pos.copy(this.sceneOf(this.onGround(at.clone().addScaledVector(b, 9).add(V(b.z * 5, 0, -b.x * 5))))); x.yaw = Math.atan2(-b.x, -b.z); mt.beforeDoor(x); } }
   }
   endCine(silent) {
     if (!this.cine) return;
@@ -1431,7 +1433,7 @@ export class Game {
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
     const sh = this.cine && this.shot(); this.setLens(sh);
-    if (sh) { this.camera.position.copy(sh.over ? camClear(this, sh.over, sh.pos) : sh.pos); this.camera.lookAt(sh.look); return true; }
+    if (sh) { this.camera.position.copy(cameraAt(this, sh, this.cine.who)); this.camera.lookAt(sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();

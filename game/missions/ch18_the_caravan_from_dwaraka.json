@@ -240,8 +240,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.gather",
-            "en": "Go through the assembly and tell the families to load their carts. We leave in seven days (6).",
-            "hi": "सभा में जाओ और परिवारों से गाड़ियाँ लादने को कहो। हम सात दिन में निकलेंगे (6)।"
+            "en": "We leave in seven days. Go through the assembly and tell the families to load their carts (6).",
+            "hi": "हम सात दिन में निकलेंगे। सभा में जाओ और परिवारों से गाड़ियाँ लादने को कहो (6)।"
           },
           "target": "npc_a_widow",
           "count": 6,
@@ -470,7 +470,7 @@
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.defend",
             "en": "Defend the carts. Arjuna's arrows are running out.",
-            "hi": "गाड़ियों की रक्षा करो। अर्जुन के बाण समाप्त हो रहे हैं।"
+            "hi": "अर्जुन के बाण समाप्त हो रहे हैं। गाड़ियों की रक्षा करो।"
           },
           "location": "loc_west_road_five_rivers",
           "radius_m": 60,

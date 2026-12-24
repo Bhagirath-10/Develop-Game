@@ -122,8 +122,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_navika.o.row",
-            "en": "Row them to the far landing. Keep a straight line.",
-            "hi": "उन्हें दूसरी ओर के घाट तक ले चलो। नाव सीधी रखो।"
+            "en": "Keep a straight line. Row them to the far landing.",
+            "hi": "नाव सीधी रखो। उन्हें दूसरी ओर के घाट तक ले चलो।"
           },
           "location": "loc_ganga_far_landing",
           "radius_m": 10,
@@ -209,7 +209,7 @@
           "hud": {
             "key": "m.side_job_navika.o.row_pots",
             "en": "Row the pots across. Smoothly: every bump breaks one.",
-            "hi": "घड़ों को पार ले चलो। आराम से: हर झटका एक घड़ा तोड़ता है।"
+            "hi": "आराम से: हर झटका एक घड़ा तोड़ता है। घड़ों को पार ले चलो।"
           },
           "location": "loc_ganga_far_landing",
           "radius_m": 10,

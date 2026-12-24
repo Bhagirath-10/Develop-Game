@@ -153,8 +153,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.row",
-            "en": "Row across the current to the sandbar. Aim upstream of it.",
-            "hi": "धारा के पार रेत के टापू तक चप्पू चलाओ। उसके ऊपर की ओर निशाना साधो।"
+            "en": "Aim upstream of it. Row across the current to the sandbar.",
+            "hi": "उसके ऊपर की ओर निशाना साधो। धारा के पार रेत के टापू तक चप्पू चलाओ।"
           },
           "location": "loc_ganga_sandbar_hastina",
           "radius_m": 12,
@@ -359,6 +359,7 @@
             "hi": "मुख्य नाविक से बात करो।"
           },
           "target": "npc_x_head_boatman",
+          "location": "loc_hastina_ferry",
           "radius_m": 4,
           "params": {
             "conversation": "c_landing"

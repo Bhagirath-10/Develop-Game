@@ -73,7 +73,7 @@
         { "do": "spawn_npc", "id": "crowd", "npc": "npc_a_townsman", "model": "crowd_festival", "location": "loc_arena_gate" },
         { "do": "spawn_npc", "id": "cutpurse", "npc": "npc_x_cutpurse", "model": "townsman", "location": "loc_arena_gate" },
         { "do": "play_dialogue", "conversation": "c_gate_crowd" },
-        { "do": "show_hint", "text": { "key": "hint.ch02g.calm", "en": "Calm people first. Staff last.", "hi": "पहले शांत कीजिए। लाठी अंत में।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch02g.calm", "en": "Stay at the rope. Strike nobody.", "hi": "रस्सी पर रहिए। किसी को मत मारिए।" } }
       ],
       "objectives": [
         {
@@ -178,7 +178,7 @@
         {
           "id": "hold_field", "type": "defend",
           "hud": { "key": "m.ch02g.o.field", "en": "Keep the crowd off the field", "hi": "भीड़ को मैदान से दूर रखिए" },
-          "target": "obj_crowd_rope", "time_limit_s": 60, "params": { "pressure": "surging", "struck_counter": "struck" }
+          "target": "obj_crowd_rope", "time_limit_s": 60, "params": { "start_at": "loc_arena_gate", "pressure": "surging", "struck_counter": "struck" }
         },
         {
           "id": "stop_brawlers", "type": "defeat",
@@ -201,7 +201,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "fan_1", "npc": "npc_x_fan_shouting", "model": "townsman_rough", "location": "loc_arena_stands" },
-        { "do": "spawn_npc", "id": "fan_2", "npc": "npc_x_fan_bald", "model": "townsman_rough", "location": "loc_arena_boundary" },
+        { "do": "spawn_npc", "id": "fan_2", "npc": "npc_x_fan_bald", "model": "townsman_rough", "location": "loc_arena_pavilion" },
         { "do": "set_npc_task", "id": "fan_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "fan_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_other_side" }
@@ -221,7 +221,7 @@
           "hud": { "key": "m.ch02g.o.hold_again", "en": "Keep the rope up", "hi": "रस्सी थामे रखिए" },
           "target": "obj_crowd_rope",
           "time_limit_s": 40,
-          "params": { "pressure": "surging", "struck_counter": "struck" }
+          "params": { "start_at": "loc_arena_gate", "pressure": "surging", "struck_counter": "struck" }
         }
       ],
       "fail": [

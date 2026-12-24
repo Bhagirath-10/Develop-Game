@@ -247,7 +247,7 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_physician.o.steps",
-            "en": "A man is hurt at the river steps. Run there with the basket.",
+            "en": "A man is hurt. Run to the river steps with the basket.",
             "hi": "घाट पर एक आदमी घायल है। टोकरी लेकर वहाँ दौड़ो।"
           },
           "location": "loc_hastina_steps",
@@ -517,9 +517,10 @@
             "hi": "भिषक के पास लौटो।"
           },
           "target": "npc_o_w_physician",
+          "location": "loc_physician_lane",
           "radius_m": 3,
           "params": {
-            "conversation": "c_end"
+            "cut_to_m": 160, "conversation": "c_end"
           }
         }
       ],

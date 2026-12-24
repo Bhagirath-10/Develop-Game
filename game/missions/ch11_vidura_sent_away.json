@@ -55,8 +55,8 @@
           "id": "to_quarters", "type": "go_to",
           "hud": {
             "key": "m.ch11_the_kings_regret.o.to_quarters",
-            "en": "Go to the queen's ladies in the palace. Your comb is expected.",
-            "hi": "महल में रानी की सखियों के पास जाओ। तुम्हारी कंघी की प्रतीक्षा है।"
+            "en": "Your comb is expected. Go to the queen's ladies in the palace.",
+            "hi": "तुम्हारी कंघी की प्रतीक्षा है। महल में रानी की सखियों के पास जाओ।"
           },
           "location": "loc_gandhari_quarters", "radius_m": 4
         },
@@ -130,7 +130,8 @@
         { "do": "give_item", "item": "item_water_jar" },
         { "do": "spawn_npc", "id": "palace_guards", "npc": "npc_s_palace_guard", "model": "guard_night", "location": "loc_kings_chamber" },
         { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_raja_nivesana" },
-        { "do": "spawn_npc", "id": "sanjaya", "npc": "npc_sanjaya", "model": "suta", "location": "loc_kings_chamber" }
+        { "do": "spawn_npc", "id": "sanjaya", "npc": "npc_sanjaya", "model": "suta", "location": "loc_kings_chamber" },
+        { "do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king", "location": "loc_kings_chamber" }
       ],
       "objectives": [
         {
