@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "set_ways-loc_chedi-loc_chedi_council",
+   "file": "test_set_ways.mjs",
+   "env": {
+    "SET_ONLY": "loc_chedi",
+    "SET_MAP": "loc_chedi_council_tent",
+    "SET_ALL": "1",
+    "PROVE": "0"
+   }
+  }
+ ]
+}
