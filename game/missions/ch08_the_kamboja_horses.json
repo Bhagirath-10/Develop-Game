@@ -218,7 +218,7 @@
           "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch08.kh_stallion_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "loose_stallion", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "loose_stallion", "task": "idle" }, { "do": "stop_timer", "timer": "stallion_fast" }],
       "fail": [
         {
           "id": "stallion_gone",

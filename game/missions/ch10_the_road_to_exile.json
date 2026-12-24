@@ -234,7 +234,7 @@
           "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch10.re_jeerer_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "dung_thrower", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "dung_thrower", "task": "idle" }, { "do": "stop_timer", "timer": "jeerer_fast" }],
       "fail": [
         {
           "id": "jeerer_gone",

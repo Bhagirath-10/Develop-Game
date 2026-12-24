@@ -399,7 +399,7 @@
           "target": "npc_o_kanaka",
           "location": "loc_virata_east_gate",
           "radius_m": 15,
-          "params": { "min_gap_m": 15, "max_gap_m": 70, "blend_with": "crowd", "seen_flag": "ch12.v_kanaka_saw_tail", "cut_to_m": 30 }
+          "params": { "after": "mislead", "min_gap_m": 15, "max_gap_m": 70, "blend_with": "crowd", "seen_flag": "ch12.v_kanaka_saw_tail", "cut_to_m": 30 }
         }
       ],
       "fail": [
@@ -455,7 +455,7 @@
           "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch12.ns_groom_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "paid_groom", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "paid_groom", "task": "idle" }, { "do": "stop_timer", "timer": "groom_run_fast" }],
       "fail": [
         {
           "id": "groom_run_gone",

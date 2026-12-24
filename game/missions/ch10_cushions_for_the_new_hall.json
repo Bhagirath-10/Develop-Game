@@ -231,7 +231,7 @@
           "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch10.ch_carpet_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "carpet_thief", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "carpet_thief", "task": "idle" }, { "do": "stop_timer", "timer": "carpet_thief_fast" }],
       "fail": [
         {
           "id": "carpet_thief_gone",

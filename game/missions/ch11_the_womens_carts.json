@@ -357,7 +357,7 @@
           "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch11.wc_rumour_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "rumour_runner", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "rumour_runner", "task": "idle" }, { "do": "stop_timer", "timer": "rumour_fast" }],
       "fail": [
         {
           "id": "rumour_gone",

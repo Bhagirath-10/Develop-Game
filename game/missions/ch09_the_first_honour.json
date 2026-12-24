@@ -308,7 +308,7 @@
           "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch09.fh_arsonist_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "fire_setter", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "fire_setter", "task": "idle" }, { "do": "stop_timer", "timer": "arsonist_fast" }],
       "fail": [
         {
           "id": "arsonist_gone",

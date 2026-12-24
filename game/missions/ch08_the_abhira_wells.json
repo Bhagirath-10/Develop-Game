@@ -225,7 +225,7 @@
           "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch08.aw_calf_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "calf_thief", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "calf_thief", "task": "idle" }, { "do": "stop_timer", "timer": "calf_thief_fast" }],
       "fail": [
         {
           "id": "calf_thief_gone",
