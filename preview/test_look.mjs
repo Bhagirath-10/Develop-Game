@@ -70,8 +70,9 @@ for (const [tag, dir] of sites) {
       }, { s, time: process.env.LOOK_TIME || s.time });
       // the tiles and the near trees round the new place, then the camera settled
       const t1 = Date.now(); let load = null;
-      if (s.own) {        // (the ground, its walls, and the pieces of the map round it; then he is put there once more, on the floor that came)
-        await page.waitForFunction(() => { const P = window.__preview, q = P.state(), e = P.game._game.world.tileAt(q.x_km, q.y_km); return e && e.collider && !P.streaming; }, null, { timeout: 300000, polling: 500 }).catch(() => console.log(`  ${name}: the ground was not there after 300 s`));
+      if (s.own) {        // (the ground, built or of the land, and the pieces of the map round it; the towns come one in a quarter of a second; then he is put there once more, on the floor that came)
+        await page.evaluate(({ x, y }) => window.__preview.land && window.__preview.land.ready(x, y), s); await page.waitForTimeout(500);
+        await page.waitForFunction(() => !window.__preview.streaming, null, { timeout: 300000, polling: 500 }).catch(() => console.log(`  ${name}: the ground was not there after 300 s`));
         load = ((Date.now() - t1) / 1000).toFixed(0); await page.waitForTimeout(8000); await page.evaluate((s) => window.__preview.placeKm(s.x, s.y, null, s.deg), s);
       }
       for (let k = 0; k < 3; k++) { const d0 = await page.evaluate(() => window.__preview.drawn); await page.waitForFunction((d) => window.__preview.drawn >= d + 6, d0); }

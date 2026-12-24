@@ -1250,7 +1250,7 @@ export class Game {
   }
 
   // ------------------------------------------------------------ hooks called by main.js
-  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning); }
+  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning || (this.sys && this.sys.view && this.sys.view.on)); }
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;
@@ -1291,6 +1291,7 @@ export class Game {
   }
   // one step of the mission logic and the world's people (no drawing)
   step(gdt) {
+    if (this.sys && this.sys.view && this.sys.view.on) { this.hud.tickCard(gdt); this.sys.view.update(); return; }      // a place looked at from above: the story stands still (lookout.js)
     this.hud.tickCard(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);

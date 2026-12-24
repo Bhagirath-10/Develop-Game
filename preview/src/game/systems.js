@@ -35,6 +35,7 @@ import { Lanes, laneOf, cornersOf } from './race_lane.js';      // the rivals' l
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
+import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
 import { dryStart } from './shore.js';     // a scene's start on dry ground
 import { Rings } from './rings.js';      // a horse to calm, sparks to beat out
@@ -110,7 +111,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     this.aboard = new Aboard(this);          // who rides on the player's chariot (aboard.js)
@@ -406,7 +407,7 @@ export class MissionWorld {
     return left < k.out.left - 100 && hero.distanceTo(k.out.from) >= 100 && (!d || (near != null && near > k.out.near - 10));
   }
   cutRoad(k) {
-    const g = this.g, was = g.heroF0(), from = this.farthest(k).clone(), { at, km } = this.putOnRoad(k, from);
+    const g = this.g, was = g.heroF0(), by = P(k.d, 'cut_from') && this.ctx.resolveLocation(P(k.d, 'cut_from')), from = by ? g.kmToF0(by) : this.farthest(k).clone(), { at, km } = this.putOnRoad(k, from);          // (params.cut_from: the place he comes by. Straight from Magadha he was set down across the Ganga, 2.4 km from a bridge)
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
     const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar() && !talk.restForGoal()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
     this.dim(km); const D = this.dark, houses = km && !D.snap && g.clearingNear(k.goal); if (houses) { D.snap = true; D.goal = k.goal; }          // (the houses on the goal's own ground still stood when the way was made)
@@ -547,7 +548,7 @@ export class MissionWorld {
     const drift = P(d, 'drift');      // { from: a place, out_m, toward: a place, mps, prop }: the thing floats down the river to the objective's place
     if (drift && spots.length) this.setDrift(spots[0], drift);
     const see = P(d, 'spot_by') ? Number(P(d, 'see_m')) || 16 : 0;      // seen from a chariot, not picked up by hand
-    for (const s of spots) this.addPickup({ ...s, objectiveId: d.id, see });
+    const views = P(d, 'observe'); spots.forEach((s, i) => this.addPickup({ ...s, objectiveId: d.id, see, view: Array.isArray(views) ? views[i] : null, viewS: P(d, 'hold_focus_s') }));
     this.loads.begin(d); if (!see && !drift) g.settled.aside(); if (!see && !drift) for (const p of this.pickups) if (p.objectiveId === d.id) g.settled.piece(p);          // (each piece where a man can come to it)
     void c;
   }
@@ -602,8 +603,9 @@ export class MissionWorld {
       p.taken = true; this.g.root.remove(p.mesh);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
       const mine = this.pickups.filter((x) => x.objectiveId === p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (counted before: with the last one the goal ends and clears its things, and it said 0 / 0)
-      this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 });
-      this.g.hud.toast(n, 1.2);
+      const took = () => { this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 }); this.g.hud.toast(n, 1.2); };
+      if (p.view) { this.view.show(p.view, p.viewS, took); break; }
+      took();
     }
   }
 
@@ -1197,6 +1199,7 @@ export class MissionWorld {
     if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on') && !this.plan.open) this.drawBoard();
   }
   key(e) {
+    if (this.view.key(e)) return true;
     if (e.code === 'KeyX' && this.foes().length) { this.strike(null, e.shiftKey); return true; }
     if (this.small && !this.mgHidden && this.small.key(e)) return true;
     if (this.mg && !this.mgHidden && this.mg.kind === 'recite' && /^Digit[1-9]$/.test(e.code)) { const w = this.mg.options[Number(e.code.slice(5)) - 1]; if (w) this.answer(w); return true; }

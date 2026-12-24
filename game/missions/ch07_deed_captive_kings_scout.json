@@ -107,7 +107,7 @@
         { "do": "set_time", "hour": 19 },
         { "do": "spawn_npc", "id": "jailers", "npc": "npc_s_palace_guard", "model": "jailer", "location": "loc_captive_kings" },
         { "do": "set_npc_task", "id": "jailers", "task": "stand_guard" },
-        { "do": "spawn_npc", "id": "captive_king", "npc": "npc_x_captive_king", "model": "captive_old_king", "location": "loc_captive_kings" }
+        { "do": "spawn_npc", "id": "captive_king", "npc": "npc_x_captive_king", "model": "captive_old_king", "location": "loc_prison_cell" }
       ],
       "objectives": [
         { "id": "reach_grate", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.grate", "en": "At dusk, creep along the pit wall to the prison's air grate.", "hi": "साँझ को अखाड़े की दीवार के सहारे रेंगते हुए कारागार के हवा-झरोखे तक पहुँचो।" }, "location": "loc_prison_grate", "radius_m": 2, "params": { "half_seen_flag": "ch07.scout_half_seen", "watchers": ["jailers"], "cover": ["wall_shadow", "water_jars", "woodpile"], "detect_meter_s": 1.5, "cut_to_m": 150 } },

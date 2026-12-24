@@ -152,7 +152,7 @@
           "stamina": "horses",
           "fast_travel_between_relays": true,
           "lead_flag": { "flag": "ch08.big_lead", "meters": 500 },
-          "cut_to_m": 1500
+          "cut_from": "loc_doab_relay", "cut_to_m": 1500
         } },
         { "id": "change_horses", "type": "go_to", "optional": true, "hud": { "key": "m.ch08_word_from_anga.o.relay", "en": "Change horses at the Doab relay station.", "hi": "दोआब की दूत-पड़ाव पर घोड़े बदलो।" }, "location": "loc_doab_relay", "radius_m": 15 }
       ],
