@@ -366,7 +366,7 @@ if (PARTS.includes('legsby')) {
       set({ clip, t, turn, things: list = [], pose = null, up = 0, lie = 0, gap = null, far = false }) {
         for (const o of things.splice(0)) S.remove(o); for (const b of list) box(...b);
         ns.forEach((n, i) => { const A = n.rig.anim, m = A.mixer; n._legs = pose; if (A.by[clip]) { const a = A.act[clip] || (A.act[clip] = m.clipAction(A.by[clip])); a.reset().play(); A.override = clip; for (const k in A.w) A.w[k] = 0; A.w[clip] = 1; a.time = t; A.loco.forEach((c) => { if (c.n === clip) A.phase = t / c.d; }); }
-          n.yaw = n._yaw0 + (turn + (gap && i % 2 ? 180 * (gap.face || 0) : 0)) * Math.PI / 180; n.obj.rotation.y = n.yaw; const p = at0[i].clone(); if (gap) { const k = Math.floor(i / 2); p.copy(at0[k * 2]); if (i % 2) p.addScaledVector(f, gap.d); } g.placeNpc(n, p); n.obj.position.copy(p);
+          n.yaw = n._yaw0 + (turn + (gap && i % 2 ? 180 * (gap.face || 0) : 0)) * Math.PI / 180; n.obj.rotation.y = n.yaw; const p = mid.clone().lerp(at0[i], 1.6); p.y = at0[i].y; if (gap) { const k = Math.floor(i / 2); p.copy(mid).lerp(at0[k * 2], 1.6); if (i % 2) p.addScaledVector(f, gap.d); } g.placeNpc(n, p); n.obj.position.copy(p);
           n.rig.root.position.copy(n._root0); n.rig.root.position.y += up; n.rig.root.rotation.x = n._rx0 + lie; n._far = far; if (n.rig.far) { for (const o of n.rig.far.hide) o.visible = !far; n.rig.far.mesh.visible = far; } });
       },
       push(on) { v.underCloth.value = on; },
