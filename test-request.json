@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "cut_roads-side_w_old-ch08_the_treasu",
+   "file": "test_cut_roads.mjs",
+   "env": {
+    "CUT_ONLY": "side_w_old,ch08_the_treasure,ch09_the_tribute"
+   }
+  }
+ ]
+}
