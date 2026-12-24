@@ -84,7 +84,7 @@ async function balance(R, check) {
         for (const id of [].concat(bf || [])) { if (at(st)) break; if (!at(id)) W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
           for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
         if (!at(st)) { if (pl) W.game.teleport(pl); W.game.army().jump(st); } g.sys.heroHp = 100;
-        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw');
+        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw'); if (wp === 'bow') h.weapons.arrows = 24;
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
         const foes0Now = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
         const foes0 = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player').length;
@@ -125,7 +125,9 @@ async function balance(R, check) {
           if (light) { h.input.press('t:block'); face(light); return; }
           h.input.release('t:block');
           // BALANCE_WEAPON=bow: he shoots at whoever is nearest, a full draw, the aim held on him as a locked foe is on a phone
-          if (B.bow) {
+          // (24 arrows at the start of each fight, as he has them; when they are gone he takes the sword)
+          if (B.bow && h.weapons.arrows <= 0 && !h.bow.drawing) { if (h.weapons.selected === 'bow') { h.input.release('t:draw'); h.bow.setAim(false); h.weapons.choose(h.weapons.main); } }
+          else if (B.bow) {
             const w = h.weapons; if (!w.bowReady && !h.melee.attack) w.choose('bow'); const t = foes.filter((n) => n.tac.state !== 'relieve').sort((a, b) => a.tac.d - b.tac.d)[0]; if (!t) return;
             h.melee.lock = h.actorFor('mission', t); if (h.bow.drawing && h.bow.draw >= 0.9 && (h.bow.gap ?? 99) < 4) h.input.release('t:draw'); else if (!h.bow.drawing) { h.input.release('t:draw'); if (w.bowReady && !h.melee.dodge) h.input.press('t:draw'); } return;
           }
