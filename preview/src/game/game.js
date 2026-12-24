@@ -58,6 +58,7 @@ import { warnClosing } from './closing.js';
 import { darken, StageFade } from './dark.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const WATER_LINE = 0.65;          // the rivers' surface (player/moves.js WATER_Y)
 const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
 const POLE = /standard|banner|flag|dhvaja|pennant|pole\b|totem/i;      // (spawnProp: tall things on a pole)
@@ -121,6 +122,14 @@ export class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
+  // How near he must be to a goal at p (km, a place) that lies on dry land while he still wades or swims before it: he comes out
+  // of the water first.  (The king's fire on the landing in the Hiranvati counted twenty metres off, and the last talk of the
+  // mission was held up to the hips in the stream.)  Not for one who sits on a horse, a car or in a boat; r when all is dry
+  wadeRing(p, r) {
+    const hc = this.c.heroControls, m = hc && hc.moves; if (!p || r <= 4 || !m || !m.depthUnder || this.seated() || !(m.depthUnder() > 0.5)) return r;
+    if (this.sys && this.sys.boat && this.sys.boat.on) return r;
+    const h = this.world.heightAt(this.sceneOf(this.kmToF0(p)), false); return h === null || h === undefined || h < WATER_LINE ? r : 4;
+  }
   // the ground a person stands on: the terrain, or a floor built on it up to 2 m higher (a hall's plinth, a raised
   // court: a person put there by the terrain alone stood in the floor to the waist); off the built tiles the stand-in
   // ground (systems.js).  Cached on a 25 cm grid (people walk every frame); the cache is dropped when the origin moves.
@@ -187,7 +196,7 @@ export class Game {
       },
       world: {
         heroId: 'p_sainik',
-        playerPosition: () => this.f0ToKm(this.heroF0()), ring: (p, r) => (this.places && this.places.ring ? this.places.ring(p, r) : r),
+        playerPosition: () => this.f0ToKm(this.heroF0()), ring: (p, r) => this.wadeRing(p, this.places && this.places.ring ? this.places.ring(p, r) : r),
         resolveLocation: (id) => this.location(id),
         // the road of this goal is still to be cut, or being cut (systems.js planCut): whom he follows stands at its other end
         roadToCut: (goal) => !!this.sys && (!!this.sys.dark || this.sys.cutsNow.some((k) => k.d.id === goal)),
