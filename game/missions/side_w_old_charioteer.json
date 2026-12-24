@@ -133,7 +133,7 @@
           "do": "spawn_prop",
           "id": "obj_old_harness",
           "model": "harness_parts_3",
-          "location": "loc_royal_stables"
+          "location": "loc_royal_stables_yard"
         }
       ],
       "objectives": [
