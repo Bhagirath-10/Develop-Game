@@ -28,7 +28,7 @@ import { withPlace } from './hindi.js';            // "… के पास": th
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
-import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
+import { rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
 import { Lanes, laneOf, cornersOf } from './race_lane.js';      // the rivals' lanes, off the walls
@@ -619,7 +619,7 @@ export class MissionWorld {
       if (this.ox && P(d, 'load')) this.logs(true, P(d, 'load'));
       this.carHere(d);
       this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
-    }
+    } else takeStanding(this.entities(v).filter((x) => this.isProp(x)));
     this.gap('systems', 'vehicle', 'no driving or riding: drive_chariot puts the player on the vehicle, which moves with him');
   }
   // the chariot or cart the mission itself stood there: the one he drives when an objective names none (he drove a
@@ -720,6 +720,7 @@ export class MissionWorld {
       const v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : d.target && /^obj_/.test(d.target) && !rivalIds.includes(d.target) ? d.target : this.missionCar(rivalIds) || 'chariot';
       this.vehicle = v; this.carHere(); this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
+    if (!horses && this.vehicle && typeof P(d, 'vehicle') === 'string') takeStanding(this.entities(P(d, 'vehicle')).filter((x) => this.isProp(x)));
     this.race = { objectiveId: d.id, route, path, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), horses, horse: horses && typeof P(d, 'mount') === 'string' ? P(d, 'mount') : null, laps, perLap: Math.max(1, Math.round(route.length / laps)) };
     this.gap('systems', 'race', 'race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first');
     // params.stay_with: they ride to the same place at the player's pace (they walked, and he galloped away from them)
