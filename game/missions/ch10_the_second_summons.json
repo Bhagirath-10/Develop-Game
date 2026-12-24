@@ -79,7 +79,7 @@
         {"do": "set_npc_task", "id": "obj_followers_6", "task": "walk_to", "location": "loc_hindon_ford_east"},
         {"do": "play_dialogue", "conversation": "c_drive"},
         {"do": "start_timer", "timer": "ford", "seconds": 240},
-        {"do": "start_timer", "timer": "ford_fast", "seconds": 150},
+        {"do": "start_timer", "timer": "ford_fast", "seconds": 120},
         {
           "do": "show_hint",
           "text": {
@@ -688,8 +688,8 @@
       "id": "fast_catch",
       "text": {
         "key": "m.ch10_the_second_summons.medal.fast_catch",
-        "en": "Catch the Pandavas within 150 seconds.",
-        "hi": "150 सेकंड के भीतर पांडवों को पकड़ो।"
+        "en": "Catch the Pandavas within 120 seconds.",
+        "hi": "120 सेकंड के भीतर पांडवों को पकड़ो।"
       },
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "ford_fast"}]}
     },
