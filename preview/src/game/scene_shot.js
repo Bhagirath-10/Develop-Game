@@ -79,6 +79,53 @@ function bigBefore(g, c, f, who, skip, lens) {
   }
   return null;
 }
+// the bodies themselves, as boxes in the beast's own frame [from z, to z, half its width, from y, to y], measured on the models: an
+// elephant's head and trunk reach 2.7 m before its middle (Arjuna answered the old king from inside his elephant's head)
+const CAR = [-0.8, 0.5, 0.95, 0, 1.25], NAG = [[-1.1, 0.65, 0.25, 0, 1.6], [0.5, 1.3, 0.12, 1, 2.03]], OX = [[-1, 1.3, 0.31, 0, 1.65]];
+const BODY = { elephant: [[-1.5, 1.25, 0.83, 0, 3], [1.25, 1.75, 0.5, 1.4, 2.95], [1.75, 2.7, 0.3, 0.1, 2.45]], horse: NAG, bullock: OX, cow: OX }, LENS_IN = 0.2, FILLS = 0.3;
+// every beast and car near a face: { x, y, z, yaw, B: its boxes, id, own: the speaker sits on it, big: an elephant }
+function bodiesNear(g, f, who, streets) {
+  const out = [], add = (x, y, z, yaw, kind, id, own) => { if (BODY[kind] && Math.hypot(x - f.x, z - f.z) < FAR + 9) out.push({ x, y, z, yaw, B: BODY[kind], id, own, big: kind === 'elephant' }); };
+  const team = (x, y, z, yaw, id, own) => { if (Math.hypot(x - f.x, z - f.z) > FAR + 9) return; const s = Math.sin(yaw), k = Math.cos(yaw); out.push({ x, y, z, yaw, B: [CAR], id, own }); for (const [lx, lz] of TEAM) add(x + lx * k + lz * s, y, z - lx * s + lz * k, yaw, 'horse', id, own); };
+  for (const n of g.npcs.values()) {
+    if (n.gone || !n.pos || n.rideOn || (n.obj && n.obj.visible === false)) continue; const kind = n.animalObj ? n.animalId : n.mountObj && n.role ? n.role.mount : ''; if (!kind) continue;
+    const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos, yaw = n.yaw || 0, id = n.npcId || n.id, own = n === who; if (kind === 'chariot') { team(o.x, o.y, o.z, yaw, id, own); continue; }
+    const k = /^elephant/.test(kind) ? 'elephant' : kind, m = n.animalObj && n.animal && n.animal.m && n.animal.m.length ? n.animal.m.filter((q) => !q.left && q.at) : null;
+    if (!m) add(o.x, o.y, o.z, yaw, k, id, own); else for (const q of m) add(o.x + q.at.x * Math.cos(yaw) + q.at.z * Math.sin(yaw), o.y, o.z - q.at.x * Math.sin(yaw) + q.at.z * Math.cos(yaw), yaw + (q.o ? q.o.rotation.y : 0), k, id, own);
+  }
+  const M = mount(g), H = M.horse, on = who === 'hero'; if (M.chariot && M.chariot.pos) team(M.chariot.pos.x, M.chariot.pos.y, M.chariot.pos.z, M.chariot.yaw || 0, 'the hero', on && !!M.driving); if (H && H.pos) add(H.pos.x, H.pos.y, H.pos.z, H.yaw || 0, H.elephant ? 'elephant' : 'horse', 'the hero', on && !!M.riding);
+  const herd = streets && g.world.animals && g.world.animals.live; if (herd) for (const { o, id } of herd.values()) if (BEAST[id] && o.visible) add(o.position.x, o.position.y, o.position.z, o.rotation.y, id, `the street (${id})`, false);
+  return out;
+}
+// how far along the ray (from c, to c + d) one of its boxes begins, each `pad` wider: 0 = c stands in it; null: it is not met
+function meets(a, c, d, pad) {
+  const s = Math.sin(a.yaw), k = Math.cos(a.yaw), X = c.x - a.x, Z = c.z - a.z, o = [X * k - Z * s, c.y - a.y, X * s + Z * k], v = [d.x * k - d.z * s, d.y, d.x * s + d.z * k]; let best = null;
+  for (const [z0, z1, w, y0, y1] of a.B) {
+    let t0 = 0, t1 = 1; const lo = [-w, y0, z0], hi = [w, y1, z1];
+    for (let i = 0; i < 3 && t0 <= t1; i++) { if (Math.abs(v[i]) < 1e-9) { if (o[i] < lo[i] - pad || o[i] > hi[i] + pad) t1 = -1; continue; } const p = (lo[i] - pad - o[i]) / v[i], q = (hi[i] + pad - o[i]) / v[i]; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); }
+    if (t0 <= t1 && (best === null || t0 < best)) best = t0;
+  }
+  return best;
+}
+const GRID = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75], ray0 = new THREE.Raycaster(), CARTS = /cart|chariot|wagon|_car(_|$)/;
+const rayAt = (cam, x, y, far) => { const e = V(x, y, 0.5).unproject(cam).sub(cam.position); return e.multiplyScalar(far / e.length()); };
+// the beast in which the lens stands; or the one that fills the picture before him (`nice`), or null
+function bodyFault(g, cam, who, f, name, nice, streets) {
+  const c = cam.position, all = bodiesNear(g, f, who, streets), d = f.clone().sub(c), len = d.length();
+  for (const a of all) if (meets(a, c, V(0, 0, 0), LENS_IN) !== null) return `the camera stands in the beast of ${a.id}`;
+  for (const a of all) if (a.big && !a.own) { const t = meets(a, c, d, 0.08); if (t !== null && t * len < len - 0.35) return `the beast of ${a.id} covers ${name}`; }
+  if (!nice) return null;
+  const others = all.filter((a) => !a.own); if (others.length) { let n = 0, id; for (const x of GRID) for (const y of GRID) { const r = rayAt(cam, x, y, len * 0.85), a = others.find((b) => meets(b, c, r, 0) !== null); if (a) { n++; id = a.id; } } if (n > FILLS * GRID.length ** 2) return `the beast of ${id} fills the picture before ${name}`; }
+  return null;
+}
+// a cart or a car of the mission between: right before his chest, or a beam, a wheel across the lower half of the picture
+function cartBefore(g, cam, f) {
+  const c = cam.position, L = [...g.props.values()].filter((q) => q.obj && (q.car || CARTS.test(q.model || ''))).map((q) => q.obj); if (!L.length) return false;
+  const far = f.distanceTo(c), hit = (d, m) => { ray0.set(c, d.clone().normalize()); ray0.camera = cam; ray0.near = 0; ray0.far = m; return ray0.intersectObjects(L, true).some((h) => !h.object.isSprite); };
+  if (hit(f.clone().add(V(0, -0.4, 0)).sub(c), far - 0.35)) return true; let n = 0;
+  for (const y of [-0.7, -0.5, -0.3, -0.1]) for (const x of [-0.5, -0.1, 0.1, 0.5]) if (hit(rayAt(cam, x, y, 1), far * 0.7) && ++n > 2) return true;
+  return false;
+}
 // whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
 const NEAR_FACE = 1.2, NEAR_HEAD = 0.9, CUT_M = 8, CROWN = 0.2, BAR = 0.82;
 function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((x === 'hero' || (!x.gone && x.loaded && x.pos)) && g.face(x).distanceTo(c) < (x === who ? NEAR_FACE : NEAR_HEAD) - 0.01) return x; return null; }
@@ -136,6 +183,7 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
   if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
   for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
+  const body = bodyFault(g, cam, who, f, name, nice, beasts); if (body) return body;
   const big = bigBefore(g, c, f, who, null, nice); if (big) return `the beast of ${big.npcId || big.id} covers ${name}`;
   if (beasts) { const b = beastBefore(g, c, f); if (b) return `a ${b} covers ${name}`; }
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
@@ -144,6 +192,7 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   // (a long thing, a spear or a bow in his own hand, also close before his face; there a crown or an earring is no fault)
   const held = (x) => { const l = carried(obj(x)); if (!l.length) return false; ray.far = Math.max(0.1, len - 0.1); return ray.intersectObjects(l, false).some((h) => h.distance < len - 0.35 || longOne(h.object)); };
   for (const x of near) if (held(x)) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
+  if (nice && cartBefore(g, cam, f)) return `a cart stands before ${name}`;
   const ground = g.world.heightAt(c, false); if (ground !== null && ground !== undefined && c.y < ground + 0.15) return 'the camera is in the ground';
   if (!g.lineOfSight(c, f) || !g.lineOfSight(f, c)) return `a wall covers ${name}`;
   // (a spear held before the face: thin, so also a little to the left and right of the line)
@@ -232,13 +281,15 @@ function kindOf(g, w) {
 const see = (g, cam, sh) => { cam.fov = lensOf(g, sh); cam.updateProjectionMatrix(); cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); return cam; };
 let eye = null;
 const beastNear = (g, who) => { const L = g.world.animals && g.world.animals.live, f = L && L.size && g.face(who); return !!f && [...L.values()].some((a) => BEAST[a.id] && a.o.position.distanceTo(f) < FAR + 2); };
+// (is no side good, then not the one where the lens stands in a head or in a beast)
+const WORST = /^the camera stands in/;
 // the best way to show a line: { way, fault }
 function choose(g, w, speaker, listener, beasts) {
   let first = null, plain = null, kind;
   for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
     const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
     way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
-    if (!first) first = { way, fault }; if (fault) continue;
+    if (!first || (fault && WORST.test(first.fault) && !WORST.test(fault))) first = { way, fault }; if (fault) continue;
     if (!plain) plain = { way, fault }; if (!shotFault(g, eye, speaker, listener, true, beasts)) { plain = { way, fault }; break; }
   }
   return plain || first;

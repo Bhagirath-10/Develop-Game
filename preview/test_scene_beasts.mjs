@@ -64,6 +64,16 @@ for (const [name, mount] of [['the horses of his own car', { driving: true, char
   const was = make([]).p, m = make(men); check('men and riders before it: that picture would be covered, another side is free', !!viewFault(m.g, was, m.white) && !m.fault, [viewFault(m.g, was, m.white), m.fault, m.p.clone().sub(off).toArray().map((v) => +v.toFixed(2))]);
   const h = make([], true); check('a wall on the player\'s side: from another', h.p.z - off.z <= 1.01, h.p.clone().sub(off).toArray().map((v) => +v.toFixed(2)));
   const all = make(Array.from({ length: 40 }, (_, i) => man('npc_x' + i, Math.sin(i * Math.PI / 20) * 2, Math.cos(i * Math.PI / 20) * 2))); check('people all round it: from higher up, or as before; never none', all.p && Number.isFinite(all.p.x), all.p.clone().sub(off).toArray().map((v) => +v.toFixed(2))); }
+// the lens never stands in a beast, nor does one or a cart fill the picture before him who speaks (Arjuna answered the old king from
+// inside his elephant's head; the beam of a cart lay across the picture before Ekalavya)
+{ const L = V(p0[0], 0, p0[2]); let wrong = [], old = 0;
+  for (const kind of ['elephant_war', 'elephant', 'horse', 'bullock']) for (const rider of [false, true]) for (let i = 0; i < 12; i++) for (const ahead of kind[0] === 'e' ? [1.5, 0, -1] : [0.6, 0]) {
+    const yaw = i * Math.PI / 6, big = rider ? { mountObj: {}, role: { mount: kind.split('_')[0] } } : { animalObj: {}, animalId: kind }, n = { npcId: 'npc_k', yaw, pos: V(L.x - Math.sin(yaw) * ahead, 0, L.z - Math.cos(yaw) * ahead), obj: new THREE.Object3D(), loaded: false, ...big };
+    const was = world([]); at(was); was.g.npcs.set('k', n); if (/stands in the beast/.test(shotFault(was.g, shotCamera(was.g), was.who, 'hero') || '')) old++; const m = world([]); m.g.npcs.set('k', n); at(m); const f = shotFault(m.g, shotCamera(m.g), m.who, 'hero'); if (/stands in/.test(f || '')) wrong.push([kind, rider, i, ahead, f]); }
+  check('a beast stands where the lens would be: the lens is never in it', !wrong.length && old > 200, [old, wrong.slice(0, 3)]);
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 0.12)); beam.position.set(L.x * 0.55, 1.2, L.z * 0.55); beam.rotation.y = Math.atan2(L.x, L.z); beam.updateMatrixWorld(true);
+  const was = world([]); at(was); was.g.props.set('c', { model: 'ox_cart_heavy', obj: beam }); const f = shotFault(was.g, shotCamera(was.g), was.who, 'hero', true), m = world([]); m.g.props.set('c', { model: 'ox_cart_heavy', obj: beam }); at(m);
+  check('the beam of a cart across the picture: seen, another side is taken', /a cart stands before/.test(f || '') && m.w.fault === null && !shotFault(m.g, shotCamera(m.g), m.who, 'hero', true), [f, shotFault(m.g, shotCamera(m.g), m.who, 'hero', true)]); }
 { const m = world([[...across, 'goat']]); check('a goat hides nobody', same(at(m), p0)); }
 // the street's beasts round a person of the story who stands at (0, 0), the player `away` metres from him
 const street = (away, cine) => { const hero = V(0, 0, away), live = new Map([[2, 0], [2.9, 0], [5, 0]].map(([x, z], i) => { const o = new THREE.Object3D(); o.position.set(x + 100, 0, z); return ['c' + i, { id: 'cow', o }]; }));
