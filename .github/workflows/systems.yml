@@ -44,24 +44,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        key: [heat, crowd, economy, jobs, rides, patra, radar, echoes, moves, speed, playtest, sound, missions, text, hud, profile, mapflow, talk, look, encounters, session, opening, thermal, medals, endings, hudmode, roamqa, tales, curio, assist, roamfix, download, endcards, guide, kirti, witness, realplay, approach, mystery, padpatra, realplay3]
+        key: [heat, crowd, economy, jobs, rides, patra, lens, night, radar, echoes, moves, speed, playtest, sound, missions, text, hud, profile, mapflow, talk, look, encounters, session, opening, thermal, medals, endings, hudmode, roamqa, tales, curio, assist, roamfix, download, endcards, guide, kirti, witness, realplay, approach, mystery, padpatra, realplay3, progress, missions_a, pose, blank, acting, comings, cards, walk_places, cast, saves, sides, world, multi, missions_b, missions_c, combat, roofs, sayback, smallgames, market, feel, controls, openworld, solid, ground, landmarks, walls, moments, clearing, dark, set_ways, drive_out, whole_houses, street_lanes, reach, dry, cut_roads, walk_free, put_down, people, bearing, packed_places, old_place, line_ends, doc21, mappaint, city_rules, city_sim, sidespots, green, roadedge, crowns, go_on, chase_end, thumb_back, lens_free, props_drawn]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - name: The tested page (artifact preview-site of this run)
         if: ${{ !inputs.preview_run }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: preview-site
           path: res/site
       - name: The tested page (artifact preview-site of the given preview run)
         if: ${{ inputs.preview_run }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: preview-site
           path: res/site
           run-id: ${{ inputs.preview_run }}
           github-token: ${{ github.token }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
           cache: npm
@@ -95,7 +95,7 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "test_$KEY.mjs: exit $code" >> "$GITHUB_STEP_SUMMARY"
           exit 0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: ${{ !cancelled() }}
         with:
           name: system-${{ matrix.key }}
