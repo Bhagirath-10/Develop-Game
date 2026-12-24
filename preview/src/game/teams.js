@@ -12,12 +12,14 @@ import { gltfLoader } from '../gltf.js';
 import { makeHorse, animateHorse, CHARIOT } from './player/mount.js';
 import { roomFor, turnAt, parkAt } from './set_down.js';
 import { plainKind } from './prop_plain.js';
+import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z);
 const turnBy = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), aim = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw));
 export const GAP = 7.8, KEEP = 6.8, NEAR_M = 12, FAR_M = 150;          // m: from axle to axle in a column; from the axle to the hero it follows; the full bullock; no team is drawn further off
 const HOLD_S = 4, JUMP_M = 6;                                           // so long a cart waits for who stands before it; a step this long is no step, it was set down anew
 const GOES = new Set(['escort', 'follow']), CART = /^(ox_cart|settler_cart|caravan_carts|cart)/, NOT = /wheel|broken|torch|mule|chariot/;
+const _d = V();
 const P = (d, k) => (d.params || {})[k];
 
 // what goes on the road in this mission: id -> true, or 'later' (somebody yokes it first, a collect goal on the cart itself)
@@ -68,10 +70,12 @@ export class Teams {
     const L = T.trail; let i = L.length - 1; while (i > 1 && L[i - 1].c > u) i--; if (!i) return V(L[0].x, 0, L[0].z);
     const a = L[i - 1], b = L[i], k = Math.max(0, Math.min(1, (u - a.c) / (b.c - a.c || 1))); return V(a.x + (b.x - a.x) * k, 0, a.z + (b.z - a.z) * k);
   }
-  // does somebody stand before the team of cart i?  2: the hero, 1: another (asked before it takes a step: nobody is run over)
+  // does somebody stand before the team of cart i?  2: the hero, or another cart that goes first; 1: another man (asked before it takes a step: nobody is run over)
   inWay(T, i, hero) {
     const U = T.units[i]; if (before(U.at, U.yaw, hero)) return 2;
     for (const n of this.g.npcs.values()) if (!n.gone && !n.down && !n.dead && n.obj && !(this.sys.passengerOf && this.sys.passengerOf(n)) && !n.reins && Math.abs(n.pos.x - U.at.x) < 6 && Math.abs(n.pos.z - U.at.z) < 6 && before(U.at, U.yaw, n.pos, 0.95, 4.6)) return 1;
+    // (two carts that both follow him: the mission's first one goes first, the other waits behind it)
+    let mine = false; if (!i && T.p.escort) for (const [q, O] of this.list) if (q === T.p) mine = true; else if (q.escort && O.units.some((W) => W.room && [-0.8, 1.5, 3.2].some((a) => before(U.at, U.yaw, W.at.clone().addScaledVector(aim(W.yaw), a), 1.9, 5.4)))) return mine ? 1 : 2;
     return 0;
   }
   holds(p, hero, dt) { const T = this.list.get(p); const who = T ? this.inWay(T, 0, hero) : 0; if (!who) { if (T) T.hold = 0; return false; } T.hold += dt; return (who === 2 && !!p.escort) || T.hold < HOLD_S; }
@@ -81,7 +85,7 @@ export class Teams {
     const g = this.g, hero = g.heroF0(); for (const p of this.list.keys()) if (g.props.get(p.id) !== p) this.list.delete(p);
     for (const p of g.props.values()) {
       const T = this.list.get(p) || (p.teamless ? null : this.take(p)); if (!T) { p.teamless = p.teamless || !!(p.localId && this.def); continue; } if (p.obj.visible === false || p.driven) continue;
-      const d = flat(p.pos).sub(flat(T.last)), m = d.length(), U = T.units[0]; T.last.copy(p.pos);
+      const d = flat(p.pos).sub(flat(T.last)), m = d.length(), U = T.units[0]; T.last.copy(p.pos); if (p.car && p.look.rotation.y !== U.set) U.yaw = p.look.rotation.y;          // (another has turned it: settled.js, set_down.js)
       if (m > JUMP_M) { this.layout(T, p.escort || p.lead || !p.car ? this.toward(p) : p.look.rotation.y, false); continue; }
       if (m > 1e-4) {
         T.moved = true; const e = T.trail[T.trail.length - 1], l = Math.hypot(p.pos.x - e.x, p.pos.z - e.z); if (l > 0.35) T.trail.push({ x: p.pos.x, z: p.pos.z, c: e.c + l });
@@ -103,21 +107,22 @@ export class Teams {
   yoke(T, src) {
     if (this.list.get(T.p) !== T) return;
     for (const U of T.units) for (const x of [-0.56, 0.56]) {
-      const H = makeHorse(src), lod = [[], []]; H.o.traverse((c) => { if (c.isMesh) lod[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c); }); if (!lod[1].length) lod[1] = lod[0]; H.lod = lod; H.full = null;
+      const H = makeHorse(src), lod = [[], []]; H.o.traverse((c) => { if (c.isMesh) lod[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c); }); if (!lod[1].length) lod[1] = lod[0]; if (RQ.phone) for (const c of [...lod[0], ...lod[1]]) c.castShadow = false; H.lod = lod; H.full = null;
       H.o.position.set(x, 0, CHARIOT.horseZ + 0.1 - H.minZ); H.mixer.update(Math.abs(Math.sin(T.units.indexOf(U) * 5.1 + x * 3)) * 2); U.o.add(H.o); U.ox.push(H);
     }
   }
   // each cart to its place on the ground, its wheels and its team
   place(T, dt, still) {
-    const g = this.g, p = T.p, cam = g.c.camera ? g.c.camera.position : null, base = p.obj.position, inner = p.car ? null : p.look.position; let full = 1;
+    const g = this.g, p = T.p, cam = g.c.camera ? g.c.camera.position : null, base = p.obj.position, inner = p.car ? null : p.look.position; let full = 1; if (cam) g.c.camera.getWorldDirection(_d);
     for (const U of T.units) {
-      const s = g.sceneOf(U.at), far = cam ? s.distanceTo(cam) : 0; U.o.visible = U.room; if (!U.room) continue;
+      const s = g.sceneOf(U.at), far = cam ? s.distanceTo(cam) : 0, seen = far < FAR_M && (far < 14 || !cam || (s.x - cam.x) * _d.x + (s.z - cam.z) * _d.z > 0);          // (a team behind the lens is not drawn: beasts with bones are never sorted out by themselves)
+      U.o.visible = U.room; if (!U.room) continue;
       const y = g.onGround(U.at.clone()).y, f = aim(U.yaw), y1 = g.onGround(U.at.clone().addScaledVector(f, 3)).y; U.at.y = y;
-      U.o.position.copy(U.at).sub(base); if (inner) U.o.position.sub(inner); U.o.rotation.order = 'YXZ'; U.o.rotation.y = U.yaw; U.tip = (U.tip || 0) + (-THREE.MathUtils.clamp(Math.atan2(y1 - y, 3), -0.22, 0.22) - (U.tip || 0)) * (still ? 1 : Math.min(1, dt * 5)); U.o.rotation.x = U.tip;
+      U.o.position.copy(U.at).sub(base); if (inner) U.o.position.sub(inner); U.o.rotation.order = 'YXZ'; U.set = U.o.rotation.y = U.yaw; U.tip = (U.tip || 0) + (-THREE.MathUtils.clamp(Math.atan2(y1 - y, 3), -0.22, 0.22) - (U.tip || 0)) * (still ? 1 : Math.min(1, dt * 5)); U.o.rotation.x = U.tip;
       if (still) continue; const car = U.o.userData.car; if (car && car.wheels) car.wheels.rotation.x += U.v * dt / CHARIOT.wheelR; const v = U.v < 0.12 ? 0 : U.v;
       if (car && far < FAR_M) for (const H of car.horses) animateHorse(H, v, dt);
       if (!U.ox.length) continue; const near = far < NEAR_M && full-- > 0;
-      for (const H of U.ox) { H.o.visible = far < FAR_M; if (H.full !== near) { H.full = near; for (const c of H.lod[1]) c.visible = !near; for (const c of H.lod[0]) c.visible = near || H.lod[1] === H.lod[0]; } if (far < 60) animateHorse(H, v, dt); }
+      for (const H of U.ox) { H.o.visible = seen; if (H.full !== near) { H.full = near; for (const c of H.lod[1]) c.visible = !near; for (const c of H.lod[0]) c.visible = near || H.lod[1] === H.lod[0]; } if (far < 60) animateHorse(H, v, dt); }
     }
   }
   // the bodies on the ground, for solid_bodies.js: { at (frame 0), yaw, o }
