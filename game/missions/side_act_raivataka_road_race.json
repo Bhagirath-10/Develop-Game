@@ -662,12 +662,12 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.side_act_raivataka_road_race.c_stop.2",
-            "en": "(They roll their eyes. The Madra driver has not looked back.)",
-            "hi": "(घोड़े आँखें घुमा रहे हैं। मद्र के सारथी ने मुड़कर नहीं देखा।)"
+            "en": "The horses roll their eyes. The Madra driver has not looked back.",
+            "hi": "घोड़े आँखें घुमा रहे हैं। मद्र के सारथी ने मुड़कर नहीं देखा।"
           }
         }
       ],

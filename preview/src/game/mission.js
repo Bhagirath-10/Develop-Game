@@ -1088,7 +1088,7 @@ export class DialoguePlayer {
   waits() {
     const e = this.queue[0], there = this.hub.npcs && this.hub.npcs.bodyThere; if (!there || !e.conv || e.conv.kind !== 'cutscene') return false;
     e.since = e.since || performance.now(); if (performance.now() - e.since > 8000) return false;
-    return e.conv.lines.some((l) => l.speaker && l.speaker !== 'hero' && l.speaker !== 'narrator' && !there(l.speaker));
+    return e.conv.lines.some((l) => { const id = l.speaker === 'narrator' ? l.view : l.speaker; return id && id !== 'hero' && !there(id); });          // (whom the storyteller tells of, too)
   }
   // the scene began without a body that took longer than that: the line before his stays until he is there, 6 s more at most
   waitsForBody() {

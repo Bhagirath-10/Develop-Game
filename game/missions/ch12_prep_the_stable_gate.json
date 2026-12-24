@@ -500,12 +500,13 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "granthika",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_prep_the_stable_gate.c_granthika.7",
-            "en": "(The way he stands with the mare. The way he talks to her. No horse-keeper you have ever met talks like a prince. You say nothing.)",
-            "hi": "(जिस तरह वह घोड़ी के साथ खड़े हैं। जिस तरह उससे बात करते हैं। तुमने कोई ऐसा घोड़ों का रखवाला नहीं देखा जो राजकुमार की तरह बोले। तुम कुछ नहीं कहतीं।)"
+            "en": "Granthika talks to the mare like a prince, not like a horse-keeper. You say nothing.",
+            "hi": "ग्रंथिक घोड़ी से राजकुमार की तरह बोलते हैं, रखवाले की तरह नहीं। तुम कुछ नहीं कहतीं।"
           }
         }
       ]

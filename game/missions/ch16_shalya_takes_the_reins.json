@@ -866,12 +866,13 @@
           }
         },
         {
-          "speaker": "npc_karna",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "afraid",
           "text": {
             "key": "d.ch16_shalya_takes_the_reins.c_duhshasana.3",
-            "en": "(Karna's hands are shaking on the bow.)",
-            "hi": "(कर्ण के हाथ धनुष पर काँप रहे हैं।)"
+            "en": "Karna's hands are shaking on the bow.",
+            "hi": "कर्ण के हाथ धनुष पर काँप रहे हैं।"
           }
         },
         {

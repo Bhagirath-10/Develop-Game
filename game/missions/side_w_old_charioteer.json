@@ -765,11 +765,12 @@
           "mood": "proud"
         },
         {
-          "speaker": "npc_x_dhruvaka",
+          "speaker": "narrator",
+          "view": "dhruvaka",
           "text": {
             "key": "d.side_w_old_charioteer.c_song.2",
-            "en": "(He looks into the fire and says nothing.)",
-            "hi": "(वह आग में देखता रहता है और कुछ नहीं कहता।)"
+            "en": "Dhruvaka looks into the fire and says nothing.",
+            "hi": "ध्रुवक आग में देखता रहता है और कुछ नहीं कहता।"
           },
           "mood": "sad"
         }
@@ -828,11 +829,11 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_young_suta",
+          "speaker": "narrator",
           "text": {
             "key": "d.side_w_old_charioteer.c_truth.1",
-            "en": "(The fire is quiet for a long time.)",
-            "hi": "(देर तक आग के पास सन्नाटा रहता है।)"
+            "en": "The fire is quiet for a long time.",
+            "hi": "देर तक आग के पास सन्नाटा रहता है।"
           },
           "mood": "sad"
         },
@@ -852,11 +853,11 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_young_suta",
+          "speaker": "narrator",
           "text": {
             "key": "d.side_w_old_charioteer.c_legend.1",
-            "en": "(The young drivers cheer and beat the ground with their goads.)",
-            "hi": "(युवा सारथी जयकार करते हैं और अंकुशों से धरती पीटते हैं।)"
+            "en": "The young drivers cheer and beat the ground with their goads.",
+            "hi": "युवा सारथी जयकार करते हैं और अंकुशों से धरती पीटते हैं।"
           },
           "mood": "proud"
         },

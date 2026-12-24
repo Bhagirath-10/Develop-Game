@@ -413,12 +413,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_northern_raid.c_conch.1",
-            "en": "(The conch Devadatta. The horses of the whole Kuru line flatten their ears and scream, and some of the men sit down on the ground.)",
-            "hi": "(देवदत्त शंख। पूरी कुरु पंक्ति के घोड़े कान दबाकर हिनहिनाते हैं, और कुछ आदमी ज़मीन पर बैठ जाते हैं।)"
+            "en": "Arjuna blows Devadatta. The Kuru horses scream, and some men sit down on the ground.",
+            "hi": "अर्जुन देवदत्त शंख बजाते हैं। कुरु घोड़े चीख़ते हैं, और कुछ आदमी ज़मीन पर बैठ जाते हैं।"
           }
         },
         {
@@ -463,12 +463,13 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_northern_raid.c_karna_hurt.1",
-            "en": "(Arrows come like rain in the monsoon. One finds Karna through the armour at the shoulder, another at the thigh. He keeps shooting.)",
-            "hi": "(तीर वर्षा ऋतु की बारिश की तरह आते हैं। एक कवच के पार कंधे में लगता है, एक जाँघ में। वे तीर चलाते रहते हैं।)"
+            "en": "Arrows come like rain. One finds Karna's shoulder, another his thigh. He keeps shooting.",
+            "hi": "तीर बारिश की तरह आते हैं। कर्ण को कंधे और जाँघ में लगते हैं। वे नहीं रुकते।"
           }
         },
         {
@@ -496,12 +497,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_the_northern_raid.c_sleep.1",
-            "en": "(Arjuna lifts the bow and a sound like the wind before sleep goes over the field. One after another, the great warriors of the Kurus lower their bows and lie down where they stand.)",
-            "hi": "(अर्जुन धनुष उठाते हैं और नींद से पहले की हवा जैसी आवाज़ मैदान पर फैलती है। एक के बाद एक, कुरुओं के महारथी धनुष नीचे करते हैं और जहाँ खड़े हैं वहीं लेट जाते हैं।)"
+            "en": "Arjuna's bow sounds like a wind before sleep. The great warriors lie down where they stand.",
+            "hi": "अर्जुन का धनुष नींद की हवा जैसा गूँजता है। महारथी जहाँ खड़े हैं, वहीं लेट जाते हैं।"
           }
         },
         {
@@ -538,12 +539,12 @@
           }
         },
         {
-          "speaker": "npc_arjuna",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_northern_raid.c_bhishma.3",
-            "en": "(From far away, three arrows land at Bhishma's feet, and two by Drona's, in greeting. Then the white horses turn away.)",
-            "hi": "(दूर से, तीन तीर भीष्म के चरणों में गिरते हैं, और दो द्रोण के पास, प्रणाम में। फिर सफ़ेद घोड़े मुड़ जाते हैं।)"
+            "en": "Arjuna's arrows land at the feet of Bhishma and Drona, in greeting. Then he turns away.",
+            "hi": "अर्जुन के बाण भीष्म और द्रोण के चरणों में गिरते हैं, प्रणाम में। फिर वे मुड़ जाते हैं।"
           }
         }
       ]
@@ -589,12 +590,12 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_northern_raid.c_home.5",
-            "en": "(Behind you, the north herds of Matsya are walking home on their own, as cows do.)",
-            "hi": "(तुम्हारे पीछे, मत्स्य के उत्तरी झुंड अपने आप घर जा रहे हैं, जैसे गायें जाती हैं।)"
+            "en": "Behind you, the herds of Matsya walk home on their own.",
+            "hi": "तुम्हारे पीछे मत्स्य के झुंड अपने आप घर जा रहे हैं।"
           }
         }
       ]

@@ -313,11 +313,11 @@
           }
         },
         {
-          "speaker": "p_bhanu", "mood": "calm",
+          "speaker": "narrator", "view": "karna", "mood": "calm",
           "text": {
             "key": "d.ch12_the_northern_raid.c_orders.6",
-            "en": "(Karna does not like this errand. You can tell by how carefully he gives the order.)",
-            "hi": "(कर्ण को यह काम पसंद नहीं। जिस सावधानी से वे आदेश देते हैं उससे पता चलता है।)"
+            "en": "Karna gives the order very carefully. He does not like this errand.",
+            "hi": "कर्ण बहुत सावधानी से आदेश देते हैं। उन्हें यह काम पसंद नहीं।"
           }
         }
       ]
@@ -423,11 +423,11 @@
           }
         },
         {
-          "speaker": "p_bhanu", "mood": "afraid",
+          "speaker": "narrator", "mood": "afraid",
           "text": {
             "key": "d.ch12_the_northern_raid.c_shami.6",
-            "en": "(You are too far to hear the words. But you see the bow strung, and you hear it. You have heard that sound once before, at the tournament in Hastinapura.)",
-            "hi": "(तुम शब्द सुनने के लिए बहुत दूर हो। पर तुम धनुष चढ़ता देखते हो, और उसकी आवाज़ सुनते हो। यह आवाज़ तुमने एक बार पहले सुनी है, हस्तिनापुर की रंगभूमि में।)"
+            "en": "You are too far away for the words. But you know the sound of that bow.",
+            "hi": "तुम शब्दों के लिए बहुत दूर हो। पर उस धनुष की आवाज़ तुम पहचानते हो।"
           }
         }
       ]

@@ -633,12 +633,12 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch15_word_for_the_house_of_vidura.c_report.7",
-            "en": "(She trims the wick. Her hand is steady. Her mind is already in Vidura's house, where the boy's grandmother sleeps.)",
-            "hi": "(वह बत्ती काटती है। उसका हाथ स्थिर है। उसका मन पहले से विदुर के घर में है, जहाँ बालक की दादी सोई हैं।)"
+            "en": "Vasanti trims the wick. Her mind is in Vidura's house, where the boy's grandmother sleeps.",
+            "hi": "वसंती बत्ती काटती है। उसका मन विदुर के घर में है, जहाँ बालक की दादी सोई हैं।"
           }
         }
       ]
@@ -789,12 +789,13 @@
           }
         },
         {
-          "speaker": "npc_vidura",
+          "speaker": "narrator",
+          "view": "vidura",
           "mood": "sad",
           "text": {
             "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.6",
-            "en": "(Vidura looks at you. He knows what you know about the lady and the son of the suta. He says nothing.)",
-            "hi": "(विदुर तुम्हारी ओर देखते हैं। वे जानते हैं कि तुम देवी और सूतपुत्र के बारे में क्या जानती हो। वे कुछ नहीं कहते।)"
+            "en": "Vidura looks at you. He knows that you know Kunti's secret. He says nothing.",
+            "hi": "विदुर तुम्हें देखते हैं। तुम कुंती का रहस्य जानती हो। वे चुप रहते हैं।"
           }
         }
       ],

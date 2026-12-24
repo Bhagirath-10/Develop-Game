@@ -257,11 +257,11 @@
           }
         },
         {
-          "speaker": "p_vasanti", "mood": "calm",
+          "speaker": "narrator", "mood": "calm",
           "text": {
             "key": "d.ch11_the_kings_regret.c_quarrel.7",
-            "en": "(Keep braiding. Your fingers must not stop. A hairdresser hears nothing.)",
-            "hi": "(चोटी गूँथती रहो। उँगलियाँ रुकनी नहीं चाहिए। केश-सज्जिका कुछ नहीं सुनती।)"
+            "en": "Vasanti keeps braiding. Her fingers must not stop. A hairdresser hears nothing.",
+            "hi": "वसंती चोटी गूँथती रहती है। उँगलियाँ न रुकें। केश-सज्जिका कुछ नहीं सुनती।"
           }
         }
       ]
@@ -360,11 +360,11 @@
           }
         },
         {
-          "speaker": "p_vasanti", "mood": "sad",
+          "speaker": "narrator", "view": "dhritarashtra", "mood": "sad",
           "text": {
             "key": "d.ch11_the_kings_regret.c_sanjaya.6",
-            "en": "(The king is weeping. The guard at the door is looking at the ceiling. So should you.)",
-            "hi": "(राजा रो रहे हैं। द्वार का पहरेदार छत की ओर देख रहा है। तुम्हें भी यही करना चाहिए।)"
+            "en": "Dhritarashtra is weeping. The guard looks at the ceiling. You should look away too.",
+            "hi": "धृतराष्ट्र रो रहे हैं। पहरेदार छत की ओर देखता है। तुम भी नज़र फेर लो।"
           }
         }
       ]

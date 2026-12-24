@@ -912,12 +912,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch15_outside_the_wheel_p.c_inside.6",
-            "en": "(He lowers his spear. He does not say anything.)",
-            "hi": "(वह अपना भाला नीचे करता है। कुछ नहीं कहता।)"
+            "en": "Sainik lowers his spear. He does not say anything.",
+            "hi": "सैनिक अपना भाला नीचे करता है। वह कुछ नहीं कहता।"
           }
         }
       ]
@@ -1050,12 +1050,13 @@
           }
         },
         {
-          "speaker": "npc_krishna",
+          "speaker": "narrator",
+          "view": "krishna",
           "mood": "calm",
           "text": {
             "key": "d.ch15_outside_the_wheel_p.c_vow.4",
-            "en": "(Krishna blows the conch Panchajanya. Arjuna answers with Devadatta. Across the field the Kaurava camp falls silent.)",
-            "hi": "(कृष्ण पांचजन्य शंख बजाते हैं। अर्जुन देवदत्त से उत्तर देते हैं। मैदान के उस पार कौरव शिविर चुप हो जाता है।)"
+            "en": "Krishna and Arjuna blow their conches. Across the field the Kaurava camp falls silent.",
+            "hi": "कृष्ण और अर्जुन अपने शंख बजाते हैं। मैदान के पार कौरव शिविर चुप हो जाता है।"
           }
         },
         {

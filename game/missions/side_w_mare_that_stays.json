@@ -946,12 +946,13 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "mare",
           "mood": "neutral",
           "text": {
             "key": "d.side_w_mare_that_stays.c_offer.3",
-            "en": "(The mare stands with her chin on his shoulder.)",
-            "hi": "(घोड़ी उसके कंधे पर ठुड्डी टिकाए खड़ी है।)"
+            "en": "The mare stands with her chin on the rider's shoulder.",
+            "hi": "घोड़ी सवार के कंधे पर ठुड्डी टिकाए खड़ी है।"
           }
         }
       ],
