@@ -403,7 +403,6 @@
           "count": 12,
           "params": {
             "rule_counter": "rule_breaks",
-            "strikes_at_once": 2,
             "fair_war": true,
             "enemy_side": "kuru"
           }
