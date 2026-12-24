@@ -417,12 +417,12 @@
           "id": "obj_bolting_team",
           "npc": "npc_x_kalinga_driver",
           "model": "chariot_two_horse_pair",
-          "location": "loc_garuda_right_wing_k"
+          "location": "loc_garuda_right_wing_rear_k"
         },
         {
           "do": "start_timer",
           "timer": "t_cut_off",
-          "seconds": 60
+          "seconds": 75
         },
         {
           "do": "set_npc_task",
@@ -447,10 +447,11 @@
           "params": {
             "passenger": "rathin",
             "catch_m": 10,
+            "head_start_m": 25,
             "lost_flag": "ch14.cut_off_escaped",
             "by_chariot": true
           },
-          "location": "loc_garuda_right_wing_rear_k"
+          "location": "loc_field_pandava_front"
         }
       ],
       "fail": [
@@ -1082,12 +1083,12 @@
   ],
   "fail_tips": {
     "cut_off_escaped": {
-      "en": "Cut across. Do not follow its dust.",
-      "hi": "तिरछा काटो। धूल के पीछे मत चलो।"
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
     },
     "cut_off_escaped_late": {
-      "en": "Cut across. Do not follow its dust.",
-      "hi": "तिरछा काटो। धूल के पीछे मत चलो।"
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
     },
     "left_chariot": {
       "en": "Stay with your chariot.",
