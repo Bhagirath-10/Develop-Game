@@ -21,9 +21,12 @@ export class WalledIn {
     if (sys.dark) { this.job = null; if (!this.asked) this.key = null; else { this.note('in the dark, asked after it'); this.key = key; } return; }
     if (this.key === null) return; if (this.key !== key) { if (this.asked) this.note('on another piece now'); this.key = this.job = null; this.asked = false; return; }
     if (g.cine || (sys.cuts && sys.cuts[0] && sys.cuts[0].fade != null) || g.clearingNear(g.heroF0(), 25)) { this.job = null; return; }          // (put somewhere else just now, or houses still go)
-    if (!this.job || Math.hypot(k.x - this.at.x, k.y - this.at.y) > 0.004) { this.at = k; this.job = this.look(T, e, k); }
-    const t0 = performance.now(); let r; do r = this.job.next(); while (!r.done && performance.now() - t0 < 1.5); if (!r.done) return;
-    this.key = this.job = null; this.asked = false; this.counts.asked++; const q = r.value; this.note(q ? 'shut in' : `stays (${this.why})`); if (!q) return;
+    if (!this.job || Math.hypot(k.x - this.at.x, k.y - this.at.y) > 0.004) { this.at = k; this.job = this.look(T, e, k); this.work = { ms: 0, frames: 0, since: performance.now() }; }
+    // (a share of the time that goes by, not of the frames: the first answer in a town is half a second of work, and at 1.5 ms a
+    // frame he stood in the corner for 12 s and more.  For a save just opened a bigger share: he is shut in now)
+    const t0 = performance.now(), ms = Math.min(this.asked ? 12 : 6, Math.max(1.5, (this.asked ? 4 : 1.5) * (t0 - (this.last || t0)) / 16)), W = this.work; this.last = t0;
+    let r; do r = this.job.next(); while (!r.done && performance.now() - t0 < ms); W.ms += performance.now() - t0; W.frames++; if (!r.done) return; this.last = 0;
+    this.key = this.job = null; this.asked = false; this.counts.asked++; const q = r.value; this.note(`${q ? 'shut in' : `stays (${this.why})`}, ${Math.round(W.ms)} ms in ${W.frames} frames, ${((performance.now() - W.since) / 1000).toFixed(1)} s`); if (!q) return;
     const m = g.c.heroControls && g.c.heroControls.mount, body = m && m.driving ? 'team' : m && m.riding ? 'horse' : 'foot', p = g.kmToF0(q), fit = parkAt(g, p, g.state.yaw, body);
     this.to = { at: g.onGround(fit ? fit.at : p), yaw: fit ? fit.yaw : g.state.yaw }; sys.dark = { t: 0, at: performance.now(), km: null, snap: false }; if (g.fadeEl) g.fadeEl.classList.add('on');
     g.hub.log(`the town came in round him and shut him in at ${k.x.toFixed(4)},${k.y.toFixed(4)}: set on open ground at ${q.x.toFixed(4)},${q.y.toFixed(4)}`);
