@@ -1057,6 +1057,7 @@ export class DialoguePlayer {
     while (this.cur && !this.waitingChoice && this.lineLeft <= 0) {
       // PREVIEW: a long line is shown in pages (subpages.js); its next page before the next line
       if (this.pages && this.page < this.pages.length - 1) { this.page++; this.showPage(); continue; }
+      if (this.waitsForBody()) { this.lineLeft = 0; return; }
       this.line++; if (this.line === this.cur.rest && this.speakerTooFar() && this.restForGoal()) return;
       if (this.line < this.cur.conv.lines.length) this.showLine(); else this.endLines();
     }
@@ -1088,6 +1089,13 @@ export class DialoguePlayer {
     const e = this.queue[0], there = this.hub.npcs && this.hub.npcs.bodyThere; if (!there || !e.conv || e.conv.kind !== 'cutscene') return false;
     e.since = e.since || performance.now(); if (performance.now() - e.since > 8000) return false;
     return e.conv.lines.some((l) => l.speaker && l.speaker !== 'hero' && l.speaker !== 'narrator' && !there(l.speaker));
+  }
+  // the scene began without a body that took longer than that: the line before his stays until he is there, 6 s more at most
+  waitsForBody() {
+    const c = this.cur, l = c.conv.kind === 'cutscene' && c.conv.lines[this.line + 1], sp = l && l.speaker, there = this.hub.npcs && this.hub.npcs.bodyThere;
+    if (!there || nobody(sp) || there(sp)) { c.bodyOf = null; return false; }
+    if (c.bodyOf !== this.line) { c.bodyOf = this.line; c.bodySince = performance.now(); }
+    return performance.now() - c.bodySince < 6000;
   }
   startNext() {
     if (!this.queue.length || this.waits()) return;

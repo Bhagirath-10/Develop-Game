@@ -3,7 +3,7 @@
 // (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening); chapter=16 sets the chapter; approach=down_river takes that way of a deed.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), WHO=1 (who stands where, in every stage).
+// another evening); chapter=16 sets the chapter; approach=down_river takes that way of a deed; nishka=5 puts money in his purse, plan=c_ashu.pay gives that answer to that talk.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), STICK=1 (and can a player drive it out), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
 import { watchFaces, drawnFault, faceNote } from './face_check.mjs';
 import fs from 'node:fs';
@@ -34,6 +34,8 @@ for (const [n, p] of plays.entries()) {
   let st = {}, k = 0, face = { lines: 0, bad: [] }; const seen = [];
   const shot = async (tag) => {
     if (!PICS) return;
+    // (the robot runs faster than a slow machine lays out a town: he stood on bare ground before the royal stables)
+    await page.waitForFunction(() => { const G = window.__preview.game._game, k = G.f0ToKm(G.heroF0()); return !G.sys.builtTile(k) || G.world.tileAt(k.x, k.y); }, null, { timeout: 60000 }).catch(() => {});
     try {
       // (in a scene nobody is turned: its people and its camera stay as the player sees them)
       // a wide look at the people of the scene, without the title card over them; a moment for bodies still loading
@@ -54,7 +56,7 @@ for (const [n, p] of plays.entries()) {
   try {
     // the page starts without the robot: first the hour and the flags of this play, then the robot, which stops by itself
     // as every stage begins, for its picture
-    await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}`, { waitUntil: 'load' });
+    await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}${process.env.SLOWCLEAR ? '&slowclear=' + process.env.SLOWCLEAR : ''}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
     // (the flags before he stands there: a job that starts with "go to the cart" chose its evening in the first second)
     await page.evaluate((fl) => { const g = window.__preview.game._game; for (const [f, v] of fl) if (f !== 'chapter' && f !== 'approach') g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); }, p.flags);
@@ -62,9 +64,9 @@ for (const [n, p] of plays.entries()) {
     if (process.env.HONEST === '1') { await page.evaluate(() => { const W = window.__preview; W.game.teleport(W.game._game.def.giver.location, 2); }); await sleep(3000); }
     await page.evaluate(({ choice, honest, lose }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose } : { simPerFrame: 0.6, choice, lose }); }, { choice: p.choice, honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
-    await page.evaluate(({ fl, choice, pics }) => {
+    await page.evaluate(({ fl, choice, pics, spotKm, atYaw }) => {
       window.__preview.game.autopilot().peek((g, ap) => {
-        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
+        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else if (f === 'nishka') g.bus.on('StageStarted', () => { const I = g.hub.inventory; if (I.nishka() < Number(v)) I.addNishka(Number(v) - I.nishka()); }); else if (f === 'plan') { const [c, x] = v.split('.'); (ap.opts.plan = ap.opts.plan || {})[c] = x; } else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
         const h = g.def?.availability?.hours, at = g.hub.clock.hour; if (h && !(at >= h.from && at < h.to)) g.hub.clock.setHour(h.from + 0.25);
         window.__late = { want: null, ready: null, t: 0, seen: [] };
         g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
@@ -80,9 +82,10 @@ for (const [n, p] of plays.entries()) {
         const spent = window.__late.spent = {};      // game seconds by what the robot did (its note without the numbers)
         // no beast of the streets vanishes before his eyes to make room for two who talk (talk_room.js): only far off, or as a scene begins
         let herd = new Map(); const vanished = window.__late.vanished = []; const beasts = () => { const A = g.world.animals, h = g.sceneOf(g.heroF0()); if (!A || !A.live) return; if (!g.cine) for (const [k, a] of herd) if (!A.live.has(k)) { const d = Math.hypot(a.x - h.x, a.z - h.z); if (d < 70 && g.places.talk.has(a.x, a.z)) vanished.push(`${a.id} ${Math.round(d)} m from him`); } herd = new Map([...A.live].map(([k, a]) => [k, { id: a.id, x: a.o.position.x, z: a.o.position.z }])); };
-        ap.watch = () => { watch(); beasts(); if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        let held = spotKm && spotKm.split(',').map(Number);      // (AT: once he drives he is put there with his team, to look at one tight spot)
+        ap.watch = () => { watch(); beasts(); if (held && ap.feet && ap.feet.seat && ap.simT > 45) { const q = g.onGround(g.kmToF0({ x: held[0], y: held[1] })); held = null; ap.feet.seat.yaw = atYaw; ap.feet.put(q); } if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
-    }, { fl: p.flags, choice: p.choice, pics: PICS });
+    }, { fl: p.flags, choice: p.choice, pics: PICS, spotKm: process.env.AT || '', atYaw: Number(process.env.AT_YAW || 0) });
     for (;;) {
       st = await status(); const ready = await page.evaluate(() => { const L = window.__late, F = window.__faces; if (F.ready) { const x = 'scene-' + F.ready; F.ready = null; return x; } const r = L.ready; L.ready = null; return r; });
       for (const x of await page.evaluate(() => window.__late.seen.splice(0))) seen.push(x);
@@ -107,11 +110,39 @@ for (const [n, p] of plays.entries()) {
       if (t) { names[t[2]] = names[t[2]] || String.fromCharCode(97 + Object.keys(names).length % 26); } row += !dx && !dz ? '@' : wall(q, 0.6) ? '#' : t ? names[t[2]] : wall(q, 1.5) ? 't' : '.'; } out += row + '\n'; }
     return out + '      ' + JSON.stringify(names);
   }, { at: st.held.at }).catch((e) => 'no map: ' + String(e).slice(0, 200)));
+  // held on foot: the ground there, north up, 1 m a sign (. free, , narrow, # no step from here, @ he), and how far he could walk from it
+  if (!ok && st.status !== 'passed' && (st.held ? !st.held.seat : /walking to/.test(st.why || ''))) console.log(await page.evaluate(() => {
+    const g = window.__preview.game._game, W = g.sys.ways, H = g.heroF0(), at = (x, z) => g.onGround(H.clone().set(x, 0, z)), way = (a, b, r) => W.clear(at(a[0], a[1]), at(b[0], b[1]), r);
+    const map = (P) => { let out = ''; for (let z = -20; z <= 20; z++) { let l = '      '; for (let x = -24; x <= 24; x++) { const p = [P.x + x, P.z + z], e = [p[0] + 1, p[1]], s = [p[0], p[1] + 1]; l += !x && !z ? '@' : way(p, e, 0.1) && way(p, s, 0.1) ? (way(p, e, 0.55) && way(p, s, 0.55) ? '.' : ',') : '#'; } out += l + '\n'; } return out; };
+    const roam = (P) => { const seen = new Set(['0,0']), open = [[0, 0]]; let far = 0; while (open.length && seen.size < 3000) { const [i, j] = open.shift(); far = Math.max(far, Math.hypot(i, j)); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${i + x},${j + y}`; if (!seen.has(k) && way([P.x + i, P.z + j], [P.x + i + x, P.z + j + y], 0.1)) { seen.add(k); open.push([i + x, j + y]); } } } return `${seen.size}${seen.size < 3000 ? '' : ' or more'} m2, ${Math.round(far)} m off`; };
+    const o = g.runner.tracker.active.find((x) => x.state === 'active'), n = o && o.def.target && g.sys.entities(o.def.target)[0], k = g.f0ToKm(H), t = n && g.f0ToKm(n.pos), r = n && W.planNow(k, t, false);
+    let out = `      the ground where he was held (${H.y.toFixed(1)} m high):\n${map(H)}      from there he can walk over ${roam(H)}; learnt spots ${W.shun.length}\n`;
+    if (n) out += `      the ground round ${n.id} at ${t.x.toFixed(4)}/${t.y.toFixed(4)} (${n.pos.y.toFixed(1)} m high), who can walk over ${roam(n.pos)}:\n${map(n.pos)}      the way there: ` + JSON.stringify(r && { ok: r.ok, why: r.why, loose: r.loose, more: r.more, end: r.end, path: (r.path || []).slice(0, 12).map((p) => [+p.x.toFixed(4), +p.y.toFixed(4)]) });
+    return out;
+  }).catch((e) => 'no map: ' + String(e).slice(0, 200)));
   if (st.gaps) console.log(`      result ${JSON.stringify(st.result || {}).slice(0, 400)}`);
   { const rooms = await page.evaluate(() => window.__late.rooms).catch(() => []); if (rooms && rooms.length) console.log(`      room for the team: ${rooms.join('; ')}`); }
   // in a boat that comes no further: the river round him, north up, 10 m a sign (~ water for the boat, - too shallow, . land, @ he, G the goal)
   if (!ok && st.status === 'softlock') { const m = await page.evaluate(() => { const g = window.__preview.game._game, B = g.sys.boat; if (!B || !B.on) return ''; const h = g.heroF0(), goal = B.goalAt(), V = h.constructor, k = g.f0ToKm(h); let out = `      the river round km ${k.x.toFixed(3)}/${k.y.toFixed(3)}, ${B.aboard ? 'aboard' : B.waits ? 'waits for the boat' : 'landed'}, he stands ${B.wet(h) ? 'on water' : 'on the ground'}\n`;
     for (let z = -200; z <= 200; z += 10) { let row = '      '; for (let x = -200; x <= 200; x += 10) { const q = new V(h.x + x, 0, h.z + z), y = g.ground(q); row += !x && !z ? '@' : goal && Math.abs(goal.x - q.x) <= 5 && Math.abs(goal.z - q.z) <= 5 ? 'G' : y === null || y === undefined ? '?' : B.wet(q) ? '~' : y < 0.65 ? '-' : '.'; } out += row + '\n'; } return out; }).catch((e) => 'no map: ' + String(e).slice(0, 200)); if (m) console.log(m); }
+  if (st.status !== 'passed' && /waiting for/.test(st.why || '')) console.log('      who does not come: ' + await page.evaluate(() => { const g = window.__preview.game._game, h = g.f0ToKm(g.heroF0()), o = g.runner.tracker.active.find((x) => x.state === 'active'); return `he ${h.x.toFixed(4)}/${h.y.toFixed(4)}; ` + g.sys.entities(o.def.target).map((n) => { const k = g.f0ToKm(n.pos), w = n.way || {}; return JSON.stringify({ id: n.localId || n.id, at: [+k.x.toFixed(4), +k.y.toFixed(4)], task: n.task, escort: n.escort, held: !!n.heldDown, down: !!n.down, ai: !!n.ai, busy: n.acting || null, speed: n.speed, blocked: n.blocked, solid: g.solid && g.solid.on ? g.solid.why && g.solid.why(n) : null, way: { none: w.none, straight: w.straight, path: w.path && w.path.length, asked: !!w.asked, at: w.at, fails: w.fails, short: w.short, more: w.more, goal: w.goal && [w.goal.x, w.goal.z] } })
+    + (() => { const W = g.sys.ways, H = g.heroF0(), r = W.planNow(k, h, false), one = (r) => r && JSON.stringify({ ok: r.ok, more: r.more, why: r.why, loose: r.loose, short: r.end && Math.round(Math.hypot(r.end.x - h.x, r.end.y - h.y) * 1000), corners: r.path && r.path.map((p) => [+p.x.toFixed(4), +p.y.toFixed(4)]) }); let map = '';
+      for (let z = -12; z <= 12; z++) { let l = ''; for (let x = -14; x <= 14; x++) { const m = { x: (n.pos.x + H.x) / 2 + x, z: (n.pos.z + H.z) / 2 + z }, a = g.onGround(H.clone().set(m.x, 0, m.z)), b = g.onGround(H.clone().set(m.x + 1, 0, m.z)), c = g.onGround(H.clone().set(m.x, 0, m.z + 1)); l += Math.hypot(m.x - H.x, m.z - H.z) < 0.71 ? 'H' : Math.hypot(m.x - n.pos.x, m.z - n.pos.z) < 0.71 ? 'B' : W.clear(a, b, 0.1) && W.clear(a, c, 0.1) ? (W.clear(a, b, 0.55) && W.clear(a, c, 0.55) ? '.' : ',') : '#'; } map += '\n        ' + l; }
+      return `\n        straight ${W.clear(n.pos, H, 0.55)} / narrow ${W.clear(n.pos, H, 0.1)}; plan ${one(r)}; back ${one(W.planNow(h, k, false))}${map}`; })(); }).join(' '); }).catch((e) => String(e).slice(0, 200)));
+  // a team on a tight spot: could a player get it out?  The stick held 8 s to each of 8 sides, for 8 ways the team may stand
+  if (process.env.STICK || (!ok && st.held && st.held.seat)) console.log('      m the team gets with the stick held 8 s to each of 8 sides: ' + await page.evaluate((spot) => {
+    const g = window.__preview.game._game, m = g.c.heroControls.mount, x = m.riding ? m.horse : m.chariot; if (!x) return 'no team'; const p0 = spot ? g.sceneOf(g.onGround(g.kmToF0({ x: spot[0], y: spot[1] }))) : x.pos.clone(), y0 = x.yaw, home = x.pos.clone(), out = [];
+    for (let j = 0; j < 8; j++) {
+      const y1 = y0 + j * Math.PI / 4, row = [];
+      for (let k = 0; k < 8; k++) {
+        const a = y1 + k * Math.PI / 4, dir = p0.clone().set(Math.sin(a), 0, Math.cos(a)); x.pos.copy(p0); x.yaw = y1; x.speed = 0; m.gait = 0; m.back = 0; m.tight = 0; m.heldT = 0; let far = 0;
+        for (let i = 0; i < 240; i++) { if (m.gait < 1) m.gait = 1; g.state.blocked = ''; m.drive(1 / 30, { dir, mag: 1, hold: true }); far = Math.max(far, x.pos.distanceTo(p0)); }
+        row.push(far.toFixed(1) + (far < 3 ? ' ' + g.state.blocked : ''));
+      }
+      out.push(`yaw ${y1.toFixed(2)}: ${row.join(' | ')}`);
+    }
+    x.pos.copy(home); x.yaw = y0; return '\n        ' + out.join('\n        ');
+  }, process.env.AT ? process.env.AT.split(',').map(Number) : null).catch((e) => String(e).slice(0, 200)));
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
   await ctx.close().catch(() => {});
 }

@@ -350,6 +350,7 @@
     {
       "id": "the_fight",
       "on_enter": [
+        { "do": "set_npc_task", "id": "lookout", "task": "idle" },
         {"do": "spawn_prop", "id": "lair", "model": "baka_lair", "location": "loc_baka_lair"},
         {"do": "despawn", "id": "bhima"},
         {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "brahmin_disguise_big", "location": "loc_baka_lair"},

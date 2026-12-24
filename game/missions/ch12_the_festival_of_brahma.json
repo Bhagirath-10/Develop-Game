@@ -362,10 +362,10 @@
           },
           "target": "npc_x_festival_bull",
           "location": "loc_west_gate",
-          "params": { "catch_m": 2.5, "lost_flag": "ch12.bull_escaped" }
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch12.bull_escaped" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "festival_bull", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "festival_bull", "task": "idle" }, { "do": "stop_timer", "timer": "the_bull_fast" }],
       "fail": [
         {
           "id": "the_bull_gone",

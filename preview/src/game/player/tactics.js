@@ -272,7 +272,7 @@ export class Tactics {
       const inView = !crouch || d < 2 || this.facesHero(n, hero) > 0.5;
       const sees = (d < (crouch ? D.sneakSight : D.sight) && inView && this.seesHero(n)) || heard || n.hurt || T.alerted;
       if (!sees || heroDown) { n.speed = 0; n.faceTarget = d < D.sight * 1.5 && !crouch ? hero.clone() : null; return true; }
-      T.engaged = true; T.engagedAt = now();
+      T.engaged = true; T.engagedAt = now(); this.log.push(`sees ${n.id} ${heard ? 'heard' : n.hurt ? 'hurt' : T.alerted ? 'called' : 'seen'} ${d.toFixed(1)} m${crouch ? ' sneaking' : ''}`);
       const b = this.bandOf(n);
       // the first who sees him calls the others (unless he was struck first, or he is alone)
       if (!n.hurt && now() - b.calledAt > 8 && this.others(n).some((m) => !(m.tac && m.tac.engaged))) { b.calledAt = now(); T.state = 'call'; T.t = D.callT; this.say(n, 't_help', D.callT + 0.6); }
@@ -446,6 +446,12 @@ export class Tactics {
     const sys = this.g.sys, d = ((sys.activeDefeat && sys.activeDefeat().find((x) => x.def.id === n.hostileFor)) || {}).def, own = d && d.params && d.params.charge_every_s;
     const many = own == null && Math.max((d && d.count) || 0, sys.foes().filter((m) => m.tac && m.tac.kind === 'rider').length) >= 3;
     return (own != null ? Number(own) || 0 : many ? RIDERS_PAUSE : 0) * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.75 : 1);
+  }
+  // a fight that is too hard says itself how many may strike at once, on Normal (params.strikes_at_once of its goal; one more on
+  // Hard, on Easy never more than Easy allows): the others stay round him
+  strikesCap() {
+    const sys = this.g.sys, own = ((sys.activeDefeat && sys.activeDefeat()) || []).map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
+    return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : 99;
   }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : D.attackers;
@@ -742,7 +748,7 @@ export class Tactics {
     const reeling = h.melee.flinch > 0.15 || h.moves.bala < 5;
     const allies = this.battle(); this.inBattle = allies; const tier = this.tier(); this.tierNow = tier;
     // (his own side takes a striker's turn, except in the last chapters' battles; the last chapters bring one more)
-    const want = Math.max(1, D.attackers - (allies && tier < 2 ? 1 : 0) + (tier >= 2 && D.attackers < 3 ? 1 : 0)) + (D.pile && reeling && D.attackers < 3 && (!allies || tier >= 2) ? 1 : 0);
+    const want = Math.min(this.strikesCap(), Math.max(1, D.attackers - (allies && tier < 2 ? 1 : 0) + (tier >= 2 && D.attackers < 3 ? 1 : 0)) + (D.pile && reeling && D.attackers < 3 && (!allies || tier >= 2) ? 1 : 0));
     this.maxTokens = Math.max(this.maxTokens, holders);
     if (holders < want) {
       const free = melee.filter((n) => n.tac.state === 'circle' && n.tac.cd <= 0 && !n.tac.token);

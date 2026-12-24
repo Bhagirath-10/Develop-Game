@@ -310,6 +310,7 @@
             "hi": "उसने मुहर छीन ली! घोड़े पर उसे पकड़ो।"
           },
           "params": {
+            "head_start_m": 40,
             "catch": true,
             "catch_m": 5,
             "lose_distance_m": 200,

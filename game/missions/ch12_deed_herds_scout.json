@@ -362,6 +362,8 @@
         }
       ],
       "on_exit": [
+        {"do": "spawn_npc", "id": "rider", "npc": "npc_x_trigarta_rider", "model": "horseman", "location": "loc_trigarta_night_camp"},
+        {"do": "spawn_npc", "id": "trigarta_captain", "npc": "npc_x_trigarta_captain", "model": "captain", "location": "loc_trigarta_night_camp"},
         {
           "do": "play_cutscene",
           "conversation": "c_fire"
