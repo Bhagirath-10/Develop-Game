@@ -460,7 +460,7 @@ export class Tactics {
     return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : 99;
   }
   turnFree(kind, n) {
-    const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : D.attackers;
+    const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : this.fromCar() && this.diff !== 'hard' ? 1 : D.attackers;      // (at the wheels of his car one strikes at a time)
     const have = this.g.sys.foes().filter((m) => m !== n && m.tac && m.tac.token && m.tac.tokenKind === kind).length;
     if (have >= cap) return false;
     n.tac.token = true; n.tac.tokenKind = kind; return true;
