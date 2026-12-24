@@ -95,6 +95,7 @@ const r = await look(null, only);
 if (!r) console.log("skipped: the towns' real tiles are not at hand");
 else {
   for (const o of r.out) console.log('  ', o); for (const o of r.noWay) console.log('   nobody can go in:', o); for (const o of r.left) console.log('   something is left:', o);
+  if (only && !r.sets) { console.log(`FAIL no place matched SET_ONLY=${only}: this test knows only places with a set in the built towns (${BUILT.join(', ')}); the places on open land: test_set_ways_land.mjs`); process.exit(1); }
   say('the way to a place of the story goes round its walls and in where it is open, from all sides', !r.out.length && r.ways > (only ? 0 : 100), { sets: r.sets, ways: r.ways, wrong: r.out.length, no_way_without_it_either: r.far0 });
   say('no place of a mission is shut on all sides', !r.noWay.length, { shut: r.noWay.length });
   say('a place that goes takes its walls out of the walk grid again', !r.left.length, { left: r.left.length });

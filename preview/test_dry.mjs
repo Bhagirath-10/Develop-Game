@@ -8,6 +8,8 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
 
 const WET = {
+  loc_karna_noon: 'Karna worships the sun up to his shins in the river (chapter 11)',
+  loc_noon_brahmin: 'at the edge of the river, before Karna (chapter 11)',
   loc_hastina_current: 'in the stream: the pot drifts, the hero swims after it (chapter 1)',
   loc_hastina_child: 'in the stream: a child is swept off the steps (chapter 11)',
 };
