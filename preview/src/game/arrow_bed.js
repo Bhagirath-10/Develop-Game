@@ -63,6 +63,15 @@ function round(g, n) {
     const q = m.speed > 0.05 ? null : stepBack(m.pos, n.pos, n.yaw || 0); if (q) { const p = g.onGround(new THREE.Vector3(q.x, m.pos.y, q.z)); g.placeNpc(m, p); m.home = p.clone(); }
   }
 }
+// the camera when a line shows the bed (line.view): his head from his right side, a little behind it, low; with the water the
+// spring stands in front.  Of a few places round it the first with nobody in the way
+export function bedView(g, n) {
+  const u = n.arrowBed.userData, s = Math.sin(n.yaw || 0), c = Math.cos(n.yaw || 0), at = (x, y, z) => V(n.pos.x + x * c + z * s, n.pos.y + y, n.pos.z - x * s + z * c);
+  const [e, l] = u.water.visible ? [[-2.5, 1.25, -1.7], [-0.35, 0.72, -0.55]] : [[-1.5, 0.95, -1.75], [0, 0.6, -0.68]], look = at(...l), others = [...g.npcs.values()].filter((m) => m !== n && !m.gone && m.pos).map((m) => m.pos).concat(g.heroF0());
+  const free = (p) => others.every((o) => { const dx = look.x - p.x, dz = look.z - p.z, k = Math.max(0, Math.min(1, ((o.x - p.x) * dx + (o.z - p.z) * dz) / (dx * dx + dz * dz))); return k > 0.9 || Math.hypot(p.x + dx * k - o.x, p.z + dz * k - o.z) > 0.5; });
+  const from = (a) => { const x = e[0] - l[0], z = e[2] - l[2]; return at(l[0] + x * Math.cos(a) + z * Math.sin(a), e[1], l[2] - x * Math.sin(a) + z * Math.cos(a)); }, a = [0, 0.3, -0.3, 0.6, -0.6].find((k) => free(from(k)));
+  return { cam: from(a || 0), look };
+}
 export function bedLine(g, e) {
   for (const n of g.npcs.values()) if (n.arrowBed && !n.gone) round(g, n);
   const p = givesPillow(e), w = givesWater(e); if (!p && !w) return; if (p) g.pillowOf = g.runner && g.runner.ctx;
