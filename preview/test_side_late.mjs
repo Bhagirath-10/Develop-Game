@@ -108,6 +108,14 @@ for (const [n, p] of plays.entries()) {
       if (t) { names[t[2]] = names[t[2]] || String.fromCharCode(97 + Object.keys(names).length % 26); } row += !dx && !dz ? '@' : wall(q, 0.6) ? '#' : t ? names[t[2]] : wall(q, 1.5) ? 't' : '.'; } out += row + '\n'; }
     return out + '      ' + JSON.stringify(names);
   }, { at: st.held.at }).catch((e) => 'no map: ' + String(e).slice(0, 200)));
+  // held on foot: the ground there, north up, 1 m a sign (. free, , narrow, # no step from here, @ he), and how far he could walk from it
+  if (!ok && st.held && !st.held.seat && st.held.at) console.log(await page.evaluate(() => {
+    const g = window.__preview.game._game, W = g.sys.ways, H = g.heroF0(), at = (x, z) => g.onGround(H.clone().set(x, 0, z)), way = (a, b, r) => W.clear(at(a[0], a[1]), at(b[0], b[1]), r); let out = '      the ground where he was held:\n';
+    for (let z = -20; z <= 20; z++) { let l = '      '; for (let x = -24; x <= 24; x++) { const p = [H.x + x, H.z + z], e = [p[0] + 1, p[1]], s = [p[0], p[1] + 1]; l += !x && !z ? '@' : way(p, e, 0.1) && way(p, s, 0.1) ? (way(p, e, 0.55) && way(p, s, 0.55) ? '.' : ',') : '#'; } out += l + '\n'; }
+    const seen = new Set(['0,0']), open = [[0, 0]]; let far = 0; while (open.length && seen.size < 3000) { const [i, j] = open.shift(); far = Math.max(far, Math.hypot(i, j)); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${i + x},${j + y}`; if (!seen.has(k) && way([H.x + i, H.z + j], [H.x + i + x, H.z + j + y], 0.1)) { seen.add(k); open.push([i + x, j + y]); } } }
+    const o = g.runner.tracker.active.find((x) => x.state === 'active'), n = o && o.def.target && g.sys.entities(o.def.target)[0], k = g.f0ToKm(H), t = n && g.f0ToKm(n.pos), r = n && W.planNow(k, t, false);
+    return out + `      from there he can walk over ${seen.size} m2, ${Math.round(far)} m off; learnt spots ${W.shun.length}; to ${n && n.id} at ${t && t.x.toFixed(4)}/${t && t.y.toFixed(4)}: ` + JSON.stringify(r && { ok: r.ok, why: r.why, loose: r.loose, more: r.more, end: r.end, path: (r.path || []).slice(0, 12).map((p) => [+p.x.toFixed(4), +p.y.toFixed(4)]) });
+  }).catch((e) => 'no map: ' + String(e).slice(0, 200)));
   if (st.gaps) console.log(`      result ${JSON.stringify(st.result || {}).slice(0, 400)}`);
   { const rooms = await page.evaluate(() => window.__late.rooms).catch(() => []); if (rooms && rooms.length) console.log(`      room for the team: ${rooms.join('; ')}`); }
   // in a boat that comes no further: the river round him, north up, 10 m a sign (~ water for the boat, - too shallow, . land, @ he, G the goal)
