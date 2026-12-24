@@ -65,17 +65,18 @@
         { "do": "spawn_npc", "id": "obj_elephant_wave", "npc": "npc_s_elephant_crew", "model": "war_elephant_group", "location": "loc_rhino_grass" },
         { "do": "set_npc_task", "id": "obj_elephant_wave", "task": "fight_player" },
         { "do": "spawn_npc", "id": "drummers", "npc": "npc_s_drummer", "model": "drummer", "location": "loc_rhino_grass" },
-        { "do": "show_hint", "text": { "key": "hint.ch08_the_elephant_king.torch", "en": "Light your torch. Elephants fear fire and the drums. Wave the torch to turn a charge; strike only the riders who strike at you, never the beasts.", "hi": "मशाल जलाओ। हाथी आग और ढोल से डरते हैं। धावा मोड़ने के लिए मशाल लहराओ; केवल उन सवारों पर वार करो जो तुम पर वार करें, पशुओं पर कभी नहीं।" } },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_elephant_king.torch", "en": "Stay in the line and dodge. Do not wound the elephants.", "hi": "पंक्ति में रहो और बचते रहो। हाथियों को घायल मत करो।" } },
         { "do": "play_dialogue", "conversation": "c_line" }
       ],
       "objectives": [
-        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line in the tall grass while Arjuna's chariot fights (3 charges).", "hi": "जब तक अर्जुन का रथ लड़ रहा है, ऊँची घास में पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 150, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "count_breaks_in": "line_breaks" } }
+        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line (3 charges).", "hi": "पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 105, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "left_counter": "line_breaks" } }
       ],
       "next": "the_peace"
     },
     {
       "id": "the_peace",
       "on_enter": [
+        { "do": "set_npc_task", "id": "obj_elephant_wave", "task": "flee" },
         { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_rhino_grass" },
         { "do": "spawn_npc", "id": "bhagadatta", "npc": "npc_bhagadatta", "model": "old_king_elephant", "location": "loc_rhino_grass" },
         { "do": "play_cutscene", "conversation": "c_peace" }
@@ -83,6 +84,33 @@
       "objectives": [
         { "id": "watch_peace", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_elephant_king.o.peace", "en": "Two warriors lower their weapons.", "hi": "दो योद्धा अपने शस्त्र नीचे करते हैं।" }, "show_blip": false, "params": { "conversation": "c_peace" } }
       ],
+      "next": "the_hotheads"
+    },
+    {
+      "id": "the_hotheads",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "hot_riders_1", "npc": "npc_x_pragjyotisha_rider_tall", "model": "mahout", "location": "loc_rhino_grass" },
+        { "do": "spawn_npc", "id": "hot_riders_2", "npc": "npc_x_pragjyotisha_rider_old", "model": "mahout", "location": "loc_rhino_grass_east" },
+        { "do": "set_npc_task", "id": "hot_riders", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "hot_riders_1", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_hotheads" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_riders",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_elephant_king.o.stop_riders",
+            "en": "Stop the young riders, but kill no one (2).",
+            "hi": "युवा सवारों को रोको, पर किसी को न मारो (2)।"
+          },
+          "target": "obj_hot_riders",
+          "count": 2,
+          "params": { "nonlethal": true, "count_kills_in": "riders_killed" }
+        }
+      ],
+      "fail": [],
       "next": "runaway"
     },
     {
@@ -104,17 +132,18 @@
           "id": "ride_after", "type": "go_to",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.after",
-            "en": "A young elephant has bolted toward the terai village. Get there first.",
-            "hi": "एक युवा हाथी तराई के गाँव की ओर भाग निकला है। पहले वहाँ पहुँचो।"
+            "en": "A young elephant has bolted. Reach the terai village first.",
+            "hi": "एक युवा हाथी भाग निकला है। हाथी से पहले तराई के गाँव पहुँचो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_terai_grama", "radius_m": 20
         },
         {
           "id": "lift_child", "type": "go_to",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.child",
-            "en": "A small boy is frozen in the lane. Lift him out of the path!",
-            "hi": "गली में एक छोटा लड़का जड़ खड़ा है। उसे रास्ते से उठा लो!"
+            "en": "Lift the boy out of the path!",
+            "hi": "लड़के को रास्ते से उठाओ!"
           },
           "target": "npc_a_child", "location": "loc_terai_grama", "radius_m": 2
         }
@@ -143,16 +172,17 @@
     {
       "id": "turn_elephant",
       "checkpoint": true,
+      "on_enter": [ { "do": "set_npc_task", "id": "young_elephant", "task": "walk_to", "location": "loc_kheda_stockade" } ],
       "objectives": [
         {
           "id": "turn_elephant", "type": "follow",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.turn",
-            "en": "Ride beside the mahout and turn the elephant toward the stockade with your torch.",
-            "hi": "महावत के साथ-साथ चलो और मशाल से हाथी को बाड़े की ओर मोड़ो।"
+            "en": "Stay close to the mahout, all the way to the stockade.",
+            "hi": "बाड़े तक महावत के पास रहो।"
           },
           "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12,
-          "params": { "herd_target": "young_elephant", "torch_steers": true }
+          "params": { "herd_target": "young_elephant", "torch_steers": true, "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -184,7 +214,7 @@
         { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_hurt", "location": "loc_rhino_grass" }
       ],
       "objectives": [
-        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Walk back through the battle grass. Someone is calling for water.", "hi": "युद्ध की घास से वापस चलो। कोई पानी माँग रहा है।" }, "location": "loc_rhino_grass", "radius_m": 10 },
+        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Someone is calling for water. Walk back through the battle grass.", "hi": "कोई पानी माँग रहा है। युद्ध की घास से वापस चलो।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch08_the_elephant_king.o.decide", "en": "A wounded driver of Bhagadatta's elephants.", "hi": "भगदत्त के हाथियों का एक घायल महावत।" }, "target": "npc_x_wounded_mahout", "params": { "conversation": "c_wounded" } }
       ],
       "next": [
@@ -196,7 +226,7 @@
       "id": "carry_mahout",
       "checkpoint": true,
       "objectives": [
-        { "id": "carry", "type": "deliver", "hud": { "key": "m.ch08_the_elephant_king.o.carry", "en": "Carry the driver on your back to the healers in the elephant catchers' camp.", "hi": "महावत को पीठ पर उठाकर हाथी पकड़ने वालों के डेरे में वैद्यों तक ले चलो।" }, "target": "npc_x_wounded_mahout", "location": "loc_kheda_camp", "radius_m": 8, "params": { "carry_on_back": true, "walk_only": true } }
+        { "id": "carry", "type": "deliver", "hud": { "key": "m.ch08_the_elephant_king.o.carry", "en": "Carry the driver to the healers.", "hi": "महावत को वैद्यों तक ले चलो।" }, "target": "npc_x_wounded_mahout", "location": "loc_kheda_camp", "radius_m": 8, "params": { "carry_on_back": true, "walk_only": true, "cut_to_m": 150 } }
       ],
       "next": "load_tribute"
     },
@@ -209,8 +239,8 @@
         { "do": "spawn_prop", "id": "obj_column_carts", "model": "ox_cart_column_x6", "location": "loc_kheda_camp" }
       ],
       "objectives": [
-        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_elephant_king.o.load", "en": "Load the chests of Pragjyotisha's tribute onto the column (5). Count each one with the captain.", "hi": "प्राग्ज्योतिष के कर की पेटियाँ काफ़िले पर लादो (5)। हर एक नायक के साथ गिनो।" }, "target": "obj_tribute_chests", "count": 5, "params": { "carry_to": "obj_column_carts", "walk_only": true } },
-        { "id": "report", "type": "talk_to", "hud": { "key": "m.ch08_the_elephant_king.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "target": "npc_o_bhadra", "location": "loc_kheda_camp", "radius_m": 4 }
+        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_elephant_king.o.load", "en": "Load the tribute chests (5).", "hi": "भेंट के संदूक लादो (5)।" }, "target": "obj_tribute_chests", "count": 5, "params": { "carry_to": "obj_column_carts", "walk_only": true } },
+        { "id": "report", "type": "talk_to", "hud": { "key": "m.ch08_the_elephant_king.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_bhadra", "location": "loc_kheda_camp", "radius_m": 4 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
       "next": "pass"
@@ -262,7 +292,7 @@
       "interrupt": "drop",
       "lines": [
         { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.1", "en": "The young one! He lost his mother in the charge and he is running for the village! Help me turn him!", "hi": "छोटा वाला! धावे में इसकी माँ बिछड़ गई और यह गाँव की ओर भाग रहा है! इसे मोड़ने में मेरी मदद करो!" } },
-        { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.2", "en": "No spears! Fire on his left side, I take the right!", "hi": "भाले नहीं! उसकी बाईं ओर आग, दाईं मैं सँभालता हूँ!" } }
+        { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.2", "en": "No spears! Walk on his left side, I take the right!", "hi": "भाले नहीं! तुम उसकी बाईं ओर चलो, दाईं मैं सँभालता हूँ!" } }
       ]
     },
     {
@@ -292,8 +322,8 @@
                     "do": "show_hint",
                     "text": {
                     "key": "hint.ch08_the_elephant_king.prayaschitta.c_wounded.loot",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    "en": "To atone, see the old river priest.",
+                    "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
                     }
                     } ]
         }
@@ -307,12 +337,33 @@
         { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch08_the_elephant_king.c_report.2", "en": "And the young one?", "hi": "और वह छोटा वाला?" } },
         { "speaker": "npc_o_bhadra", "mood": "amused", "text": { "key": "d.ch08_the_elephant_king.c_report.3", "en": "Found his mother in the stockade. Even elephants come home in the end. Rest; the east is Bhima's business, and the west is ours next.", "hi": "बाड़े में अपनी माँ से मिल गया। अंत में हाथी भी घर लौट आते हैं। आराम करो; पूर्व भीम का काम है, और पश्चिम अब हमारा।" } }
       ]
+    },
+    {
+      "id": "c_hotheads",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_pragjyotisha_rider_tall",
+          "mood": "angry",
+          "text": { "key": "d.ch08_the_elephant_king.c_hotheads.1", "en": "Our king bows? Not us!", "hi": "हमारे राजा झुके? हम नहीं!" }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch08_the_elephant_king.c_hotheads.2",
+            "en": "Peace is made. Knock them down. No blood.",
+            "hi": "संधि हो गई। गिराओ उन्हें। ख़ून नहीं।"
+          }
+        }
+      ]
     }
   ],
 
   "medals": [
     { "id": "no_beast_hurt", "text": { "key": "m.ch08_the_elephant_king.medal.beasts", "en": "Hold the line without wounding a single elephant.", "hi": "एक भी हाथी को घायल किए बिना पंक्ति थामो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "elephants_wounded", "value": 1 } ] } },
-    { "id": "unbroken", "text": { "key": "m.ch08_the_elephant_king.medal.unbroken", "en": "Do not let the line break even once.", "hi": "पंक्ति को एक बार भी टूटने मत दो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "line_breaks", "value": 1 } ] } },
+    { "id": "unbroken", "text": { "key": "m.ch08_the_elephant_king.medal.unbroken", "en": "Never leave the line while the elephants charge.", "hi": "हाथी आएँ तब तक पंक्ति न छोड़ो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "line_breaks", "value": 1 } ] } },
     { "id": "carried", "text": { "key": "m.ch08_the_elephant_king.medal.carried", "en": "Carry the wounded enemy driver to the healers.", "hi": "घायल शत्रु महावत को वैद्यों तक पहुँचाओ।" }, "check": { "type": "flag", "flag": "ch08.carried_mahout", "equals": true } }
   ],
 
@@ -345,6 +396,7 @@
     { "kind": "fact", "note": "In the northern campaign Arjuna fights Bhagadatta of Pragjyotisha for eight days; Bhagadatta, saying he is a friend of Indra and was a friend of Pandu, is pleased with Arjuna and agrees to pay tribute to Yudhishthira. Sabha Parva (Ganguli section 26; from memory, to be checked). The dialogue is our paraphrase." },
     { "kind": "fact", "note": "Bhagadatta is famous for his elephants; his elephant Supratika fights in the war (Drona Parva)." },
     { "kind": "guess", "note": "Pragjyotisha lies far to the east (Assam) and is not on our map; the battle is played on the edge of the Panchala terai, where wild elephants are caught (regions.json, panchala_terai). War elephants this early are uncertain (docs/design/02 B6)." },
-    { "kind": "design", "note": "The foot line with torches and drums, the runaway young elephant, the boy in the lane, the wounded driver and the chests are our invention. The game never lets the player harm a child (docs/design/02 B7)." }
+    { "kind": "design", "note": "The foot line with torches and drums, the runaway young elephant, the boy in the lane, the wounded driver and the chests are our invention. The game never lets the player harm a child (docs/design/02 B7)." },
+    { "kind": "design", "note": "Wave 8: two young riders of Pragjyotisha who will not accept the peace are our invention." }
   ]
 }
