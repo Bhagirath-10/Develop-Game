@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch10_the_second_summons",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch10_the_second_summons"
+   }
+  }
+ ]
+}
