@@ -14,7 +14,7 @@ import { RQ } from '../render/quality.js';
 import { averageColour, releaseBody } from '../people.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export const menNote = { why: null, ms: 0 };      // (tests: why the near men are not there, and how long they took)
+export const menNote = { why: null, ms: 0, worst: 0 };      // (tests: why the near men are not there, and how long they took)
 const BUILT = new Map();          // body url -> Promise<{ geo, hip, hand } | null> (kept for the next battle)
 
 // how many near men a tier draws and how light each is
@@ -31,6 +31,10 @@ export function pickBody(manifest) {
     || list.find((c) => c.id === 'o_bahu') || list.find((c) => c.id === 'o_shona') || null;
 }
 
+// (a pause between two pieces of the work, so that no frame waits long; worst: the longest piece so far, ms)
+let pieceT = 0;
+export const pieceStart = () => { pieceT = performance.now(); };
+export async function pause() { menNote.worst = Math.max(menNote.worst, Math.round(performance.now() - pieceT)); await new Promise((ok) => setTimeout(ok, 0)); pieceT = performance.now(); }
 const sideOf = (name) => { const n = String(name).replace(/[._]?\d+$/, '').replace(/[._]/g, ''); return /left/i.test(name) || /L$/.test(n) ? 'L' : /right/i.test(name) || /R$/.test(n) ? 'R' : ''; };
 const boneName = (b) => (b.userData && b.userData.name) || b.name || '';
 const LEG = /thigh|shin|calf|knee|foot|toe/i, ARM = /shoulder|upper_?arm|fore_?arm|hand|palm|thumb|finger|f_index|f_middle|f_ring|f_pinky/i;
@@ -57,6 +61,7 @@ async function make(g, ch, tris, how = null) {
   let rig = null;
   try { rig = await g.c.loadCharacter(g.c.base + ch.glb, ch.colours); } catch { return null; }
   if (!rig || !rig.root) return null;
+  pieceStart();
   try {
     const root = rig.root; root.position.set(0, 0, 0); root.quaternion.identity(); root.scale.set(1, 1, 1);
     // standing, spear in hand: the idle clip a little way in (else the rest pose)
@@ -106,7 +111,7 @@ async function make(g, ch, tris, how = null) {
     for (let pass = 0; pass < 3; pass++) {
       let sum = 0;
       for (const pt of parts) {
-        await new Promise((ok) => setTimeout(ok, 0));          // (one part a turn: no long frame while it is made)
+        await pause();          // (one part a turn: no long frame while it is made)
         const held = KEEP.test(pt.name), n = pt.n;
         const want = held && n <= 80 ? n : Math.max(4, Math.round((k * tris * Math.sqrt(pt.area)) / areaAll));
         pt.idx = lighten(pt, want); sum += pt.idx.length / 3;
@@ -114,10 +119,11 @@ async function make(g, ch, tris, how = null) {
       if (sum <= tris * 1.1) break;
       k *= (tris / sum) * 0.95;
     }
+    await pause();
     const P = [], N = [], C = [], PA = [], CL = [], I = []; let base = 0, hasSpear = false, hasShield = false;
     const tmp = V(), col = new THREE.Color();
     for (const pt of parts) {
-      const { o, mat, name } = pt; const geo = o.geometry, pos = geo.attributes.position;
+      await pause(); const { o, mat, name } = pt; const geo = o.geometry, pos = geo.attributes.position;
       const spear = /spear|lance/i.test(name); hasSpear = hasSpear || spear; hasShield = hasShield || /shield/i.test(name);
       const idx = pt.idx; pt.F = null;
       const cloth = CLOTH.test(name) && !/dhoti/i.test(name);
@@ -141,7 +147,7 @@ async function make(g, ch, tris, how = null) {
       }
       base += remap.size;
     }
-    if (!I.length) return null;
+    await pause(); if (!I.length) return null;
     let geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('aPart', new THREE.Float32BufferAttribute(PA, 1)); geo.setAttribute('aCloth', new THREE.Float32BufferAttribute(CL, 1));

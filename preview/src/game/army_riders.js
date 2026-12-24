@@ -11,11 +11,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { RQ } from '../render/quality.js';
 import { loadHorse } from './player/mount.js';
 import { armyMaterial, chariotGeometry, saddleGeometry, HIP } from './army_look.js';
-import { bakedMan, nearBudget } from './army_men.js';
+import { bakedMan, nearBudget, menNote, pause, pieceStart } from './army_men.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), KEYS = ['position', 'normal', 'color', 'aPart', 'aCloth'];
 const SEAT_Z = -0.2;      // where on its back he sits (m before the middle of the horse)
-export const riderNote = { why: null, ms: 0 };
+export const riderNote = { why: null, ms: 0, worst: 0 };
 export const riderBudget = () => (RQ.phone ? { horse: 10, chariot: 4, body: 620, hair: 110, man: 330 } : { horse: 20, chariot: 8, body: 1500, hair: 260, man: 700 });
 
 // a picture's colours at 128 points a side, read once: (u, v) -> linear colour
@@ -28,12 +28,12 @@ function reader(mat) {
   } catch { return () => base; }
 }
 // the horse at rest facing +z, feet at 0: { geo, seat (the height of its back) }
-export function bakeHorse(scene, want) {
+export async function bakeHorse(scene, want) {
   scene.updateMatrixWorld(true); const all = []; scene.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.attributes.position) all.push(o); });
   let parts = all.filter((o) => /_LOD1(_\d+)?$/.test(o.name)); if (!parts.length) parts = all.filter((o) => !/_LOD[2-9]/.test(o.name)); if (!parts.length) return null;
   const geos = [], p = V();
   for (const o of parts) {
-    const g = o.geometry, pos = g.attributes.position, uv = g.attributes.uv, mat = Array.isArray(o.material) ? o.material[0] : o.material, hair = /hair|mane|tail/i.test(mat.name || ''), at = reader(mat);
+    await pause(); const g = o.geometry, pos = g.attributes.position, uv = g.attributes.uv, mat = Array.isArray(o.material) ? o.material[0] : o.material, hair = /hair|mane|tail/i.test(mat.name || ''), at = reader(mat);
     // (corners at one place are one corner: the seams of the picture would hold the simplifier fast)
     const P = [], C = [], id = new Map(), to = new Uint32Array(pos.count);
     for (let i = 0; i < pos.count; i++) {
@@ -42,11 +42,11 @@ export function bakeHorse(scene, want) {
       if (j === undefined) { j = P.length / 3; id.set(k, j); P.push(p.x, p.y, p.z); const c = uv ? at(uv.getX(i), uv.getY(i)) : at(0, 0); C.push(c.r, c.g, c.b); } to[i] = j;
     }
     let I = []; const n = g.index ? g.index.count : pos.count; for (let i = 0; i < n; i += 3) { const a = to[g.index ? g.index.getX(i) : i], b = to[g.index ? g.index.getX(i + 1) : i + 1], c = to[g.index ? g.index.getX(i + 2) : i + 2]; if (a !== b && b !== c && a !== c) I.push(a, b, c); }
-    const F = new Float32Array(P), T = hair ? want.hair : want.body; I = new Uint32Array(I);
+    await pause(); const F = new Float32Array(P), T = hair ? want.hair : want.body; I = new Uint32Array(I);
     if (I.length / 3 > T) { let [r] = MeshoptSimplifier.simplify(I, F, 3, T * 3, 0.06); if (r.length / 3 > T * 1.5) [r] = MeshoptSimplifier.simplifySloppy(I, F, 3, null, T * 3, 0.15); if (r.length >= 3) I = r; }
     let q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(F, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); q.setIndex(new THREE.BufferAttribute(I, 1)); q.computeVertexNormals(); geos.push(q.toNonIndexed());
   }
-  const geo = mergeGeometries(geos); if (!geo) return null; geo.computeBoundingBox(); let b = geo.boundingBox; const sz = b.getSize(V());
+  await pause(); const geo = mergeGeometries(geos); if (!geo) return null; geo.computeBoundingBox(); let b = geo.boundingBox; const sz = b.getSize(V());
   if (sz.x > sz.z * 1.15) { geo.rotateY(-Math.PI / 2); geo.computeBoundingBox(); b = geo.boundingBox; } geo.translate(0, -b.min.y, 0);
   const A = geo.attributes.position, n = A.count, part = new Float32Array(n); let seat = 0;
   for (let i = 0; i < n; i++) { const x = A.getX(i), y = A.getY(i), z = A.getZ(i); if (Math.abs(x) < 0.12 && Math.abs(z) < 0.25) seat = Math.max(seat, y); }
@@ -63,14 +63,14 @@ export function makeRiders(g) {
   const w = riderBudget(), key = JSON.stringify(w); let p = MADE.get(key); if (p) return p;
   p = (async () => {
     await MeshoptSimplifier.ready; const src = await loadHorse(g.c.base, g.world); if (!src || !src.scene) return null;
-    const h = bakeHorse(src.scene, w); if (!h) return null;
+    pieceStart(); const h = await bakeHorse(src.scene, w); if (!h) return null;
     const [sit, stand] = [await bakedMan(g, w.man, 'sit'), await bakedMan(g, w.man, 'car')]; if (!sit || !stand) return null;
-    const horse = mergeGeometries([plain(h.geo.clone()), plain(saddleGeometry(h.seat, SEAT_Z)), plain(sit.geo.clone()).translate(0, h.seat + 0.1, SEAT_Z + 0.02)]);
-    const team = [-0.42, 0.42].map((x) => plain(h.geo.clone()).translate(x, 0, 2.05)), crew = [[-0.24, 0.8, 0.2], [0.24, 0.8, -0.2]].map(([x, y, z]) => plain(stand.geo.clone()).translate(x, y, z));
+    await pause(); const horse = mergeGeometries([plain(h.geo.clone()), plain(saddleGeometry(h.seat, SEAT_Z)), plain(sit.geo.clone()).translate(0, h.seat + 0.1, SEAT_Z + 0.02)]);
+    await pause(); const team = [-0.42, 0.42].map((x) => plain(h.geo.clone()).translate(x, 0, 2.05)), crew = [[-0.24, 0.8, 0.2], [0.24, 0.8, -0.2]].map(([x, y, z]) => plain(stand.geo.clone()).translate(x, y, z));
     const chariot = mergeGeometries([plain(chariotGeometry(true)), ...team, ...crew]); if (!horse || !chariot) return null;
     return { horse, chariot, standIn: sit.standIn || stand.standIn };
   })().catch((e) => { riderNote.why = String((e && e.message) || e).slice(0, 200); return null; });
-  MADE.set(key, p); const t0 = performance.now(); p.then((r) => { riderNote.ms = Math.round(performance.now() - t0); if (!r || r.standIn) MADE.delete(key); });
+  MADE.set(key, p); const t0 = performance.now(); p.then((r) => { riderNote.ms = Math.round(performance.now() - t0); riderNote.worst = menNote.worst; if (!r || r.standIn) MADE.delete(key); });
   return p;
 }
 
