@@ -1,0 +1,4269 @@
+{
+ "started": "2026-12-24T04:45:00.697Z",
+ "checks": [
+  {
+   "name": "the skin of every character was measured (152)",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "skins": [
+  {
+   "who": "dhaumya",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.98,
+   "shoulder": 1.08,
+   "leg": 1.09,
+   "colour": {
+    "upper": 3.3,
+    "fore": 3.3,
+    "hand": 3.7,
+    "neck": 1.2,
+    "leg": 4.1
+   },
+   "lab": [
+    42.7,
+    13.3,
+    16.5
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 13
+  },
+  {
+   "who": "kripa",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.94,
+   "neck": 1.04,
+   "chin": 0.95,
+   "shoulder": 1.06,
+   "leg": 1.04,
+   "colour": {
+    "upper": 3,
+    "fore": 3.8,
+    "hand": 0.9,
+    "neck": 2.1,
+    "leg": 1.9
+   },
+   "lab": [
+    43.3,
+    13.8,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.05
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_ascetic",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.1,
+   "chin": 0.91,
+   "shoulder": 1.06,
+   "leg": 1.05,
+   "colour": {
+    "upper": 2.3,
+    "fore": 1.8,
+    "hand": 1.7,
+    "neck": 3.5,
+    "leg": 1.8
+   },
+   "lab": [
+    39.9,
+    13,
+    16.5
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_bhadra",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.04,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 1.03,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1.5,
+    "fore": 0.9,
+    "hand": 3.4,
+    "neck": 0.6,
+    "leg": 1.5
+   },
+   "lab": [
+    43.8,
+    13.6,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.06
+   ],
+   "waist": 12
+  },
+  {
+   "who": "bhagadatta",
+   "blouse": false,
+   "elbow": 1.04,
+   "wrist": 1.05,
+   "neck": 1.03,
+   "chin": 0.98,
+   "shoulder": 1,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.6,
+    "fore": 1.5,
+    "hand": 3.2,
+    "neck": 1,
+    "leg": 1.3
+   },
+   "lab": [
+    43.8,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.93,
+    1.06
+   ],
+   "waist": 13
+  },
+  {
+   "who": "indra_brahmin",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 0.98,
+   "neck": 1.06,
+   "chin": 0.96,
+   "shoulder": 1.07,
+   "leg": 1.04,
+   "colour": {
+    "upper": 3.2,
+    "fore": 2.1,
+    "hand": 1.2,
+    "neck": 2.6,
+    "leg": 2
+   },
+   "lab": [
+    48.7,
+    14.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_gauri",
+   "blouse": true,
+   "elbow": 1.03,
+   "wrist": 0.99,
+   "neck": 1.07,
+   "chin": 0.91,
+   "shoulder": 1.04,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.3,
+    "fore": 2.7,
+    "hand": 2.6,
+    "neck": 3,
+    "leg": 0.9
+   },
+   "lab": [
+    40.4,
+    12.9,
+    16.5
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 17
+  },
+  {
+   "who": "b_steward",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1,
+   "neck": 1.05,
+   "chin": 0.97,
+   "shoulder": 1.06,
+   "leg": 1.06,
+   "colour": {
+    "upper": 2.7,
+    "fore": 2.2,
+    "hand": 2.3,
+    "neck": 2,
+    "leg": 2.6
+   },
+   "lab": [
+    46,
+    14,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "draupadi",
+   "blouse": true,
+   "elbow": 0.97,
+   "wrist": 1,
+   "neck": 1.08,
+   "chin": 0.93,
+   "shoulder": 1.08,
+   "leg": 1.05,
+   "colour": {
+    "upper": 2.7,
+    "fore": 1.6,
+    "hand": 1.6,
+    "neck": 2.7,
+    "leg": 1.6
+   },
+   "lab": [
+    37.2,
+    12.8,
+    15.8
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 15
+  },
+  {
+   "who": "yuyutsu",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.03,
+   "neck": 1.03,
+   "chin": 0.98,
+   "shoulder": 1.04,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1.5,
+    "fore": 1.8,
+    "hand": 2.7,
+    "neck": 1.5,
+    "leg": 1.7
+   },
+   "lab": [
+    46.5,
+    13.9,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "b_padati_old",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.06,
+   "chin": 0.97,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.9,
+    "fore": 2.1,
+    "hand": 2.2,
+    "neck": 2.6,
+    "leg": 1.7
+   },
+   "lab": [
+    43.1,
+    13.1,
+    17.2
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "vidura",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.06,
+   "chin": 0.94,
+   "shoulder": 1.03,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.3,
+    "fore": 0.9,
+    "hand": 1.3,
+    "neck": 2.6,
+    "leg": 1.9
+   },
+   "lab": [
+    40.4,
+    12.9,
+    16.5
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 12
+  },
+  {
+   "who": "shatanika",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.02,
+   "neck": 1.01,
+   "chin": 0.97,
+   "shoulder": 1.02,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.4,
+    "fore": 0.9,
+    "hand": 2.5,
+    "neck": 0.9,
+    "leg": 0.9
+   },
+   "lab": [
+    41,
+    12.9,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "kripi",
+   "blouse": true,
+   "elbow": 0.96,
+   "wrist": 1.01,
+   "neck": 0.95,
+   "chin": 0.99,
+   "shoulder": 0.99,
+   "leg": 0.99,
+   "colour": {
+    "upper": 1.5,
+    "fore": 2.2,
+    "hand": 2,
+    "neck": 2.4,
+    "leg": 0.9
+   },
+   "lab": [
+    46,
+    13.7,
+    18.9
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.05
+   ],
+   "waist": 19
+  },
+  {
+   "who": "o_arena_master",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 0.98,
+   "shoulder": 1.05,
+   "leg": 1.02,
+   "colour": {
+    "upper": 2.1,
+    "fore": 1.8,
+    "hand": 2.4,
+    "neck": 0.9,
+    "leg": 1.2
+   },
+   "lab": [
+    46.5,
+    14.1,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 14
+  },
+  {
+   "who": "b_padati_1",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.05,
+   "chin": 0.97,
+   "shoulder": 1.04,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1,
+    "fore": 1.6,
+    "hand": 2.3,
+    "neck": 1.6,
+    "leg": 1
+   },
+   "lab": [
+    40.6,
+    13.5,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "chitrasena",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.97,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.5,
+    "fore": 1.8,
+    "hand": 2.3,
+    "neck": 1.5,
+    "leg": 1.7
+   },
+   "lab": [
+    49,
+    13.7,
+    17.2
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "dhrishtadyumna",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 0.96,
+   "neck": 1.01,
+   "chin": 0.97,
+   "shoulder": 1.02,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.1,
+    "fore": 2.3,
+    "hand": 0.8,
+    "neck": 0.5,
+    "leg": 1.1
+   },
+   "lab": [
+    40.9,
+    12.7,
+    17.2
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "gandhari",
+   "blouse": true,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.97,
+   "shoulder": 1.05,
+   "leg": 1.01,
+   "colour": {
+    "upper": 2.3,
+    "fore": 1.8,
+    "hand": 2.3,
+    "neck": 1.7,
+    "leg": 0.8
+   },
+   "lab": [
+    49.5,
+    13.7,
+    17.1
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 18
+  },
+  {
+   "who": "o_sudatta",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 0.97,
+   "shoulder": 1.02,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1,
+    "fore": 1.9,
+    "hand": 2.3,
+    "neck": 0.9,
+    "leg": 1.5
+   },
+   "lab": [
+    43.8,
+    13.6,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "sahadeva",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1,
+   "neck": 1.05,
+   "chin": 0.95,
+   "shoulder": 1.03,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1.3,
+    "fore": 0,
+    "hand": 0,
+    "neck": 2.3,
+    "leg": 1.6
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "shakuni",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.96,
+   "shoulder": 1.02,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.2,
+    "fore": 1.6,
+    "hand": 1.6,
+    "neck": 1.6,
+    "leg": 2.3
+   },
+   "lab": [
+    53.7,
+    13.9,
+    17
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "shikhandi",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.95,
+   "shoulder": 1.05,
+   "leg": 1.04,
+   "colour": {
+    "upper": 2.3,
+    "fore": 1.5,
+    "hand": 1.2,
+    "neck": 1.3,
+    "leg": 1.9
+   },
+   "lab": [
+    43.3,
+    13.6,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "shrutayu_kalinga",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.04,
+   "chin": 0.95,
+   "shoulder": 1.03,
+   "leg": 1,
+   "colour": {
+    "upper": 1.5,
+    "fore": 1.4,
+    "hand": 0.9,
+    "neck": 2.3,
+    "leg": 0
+   },
+   "lab": [
+    41,
+    12.9,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "ekachakra_brahmin",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.02,
+   "neck": 0.96,
+   "chin": 0.99,
+   "shoulder": 1,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0,
+    "fore": 0.9,
+    "hand": 0.5,
+    "neck": 2.2,
+    "leg": 0.6
+   },
+   "lab": [
+    45.5,
+    13.9,
+    18.2
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.05
+   ],
+   "waist": 13
+  },
+  {
+   "who": "p_bhanu",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.98,
+   "shoulder": 1.03,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1.9,
+    "fore": 1.9,
+    "hand": 2,
+    "neck": 1.5,
+    "leg": 2.2
+   },
+   "lab": [
+    43.7,
+    13.2,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 10
+  },
+  {
+   "who": "ashvatthama",
+   "blouse": false,
+   "elbow": 1.04,
+   "wrist": 1,
+   "neck": 1.04,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.04,
+   "colour": {
+    "upper": 0.5,
+    "fore": 2.1,
+    "hand": 2.1,
+    "neck": 1.8,
+    "leg": 1.9
+   },
+   "lab": [
+    40.4,
+    12.9,
+    16.5
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "bhima",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.97,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.7,
+    "fore": 1.7,
+    "hand": 2.1,
+    "neck": 2.1,
+    "leg": 1.3
+   },
+   "lab": [
+    40.4,
+    12.9,
+    16.5
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 13
+  },
+  {
+   "who": "bhishma",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.03,
+   "neck": 1.04,
+   "chin": 0.94,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.5,
+    "hand": 2.1,
+    "neck": 2.1,
+    "leg": 0.5
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.93,
+    1.06
+   ],
+   "waist": 11
+  },
+  {
+   "who": "jimuta",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 0.98,
+   "shoulder": 1.03,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1.3,
+    "fore": 1.7,
+    "hand": 2.1,
+    "neck": 0.5,
+    "leg": 1
+   },
+   "lab": [
+    40.6,
+    13.5,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "kunti",
+   "blouse": true,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.03,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0,
+    "hand": 0.9,
+    "neck": 2.1,
+    "leg": 1.7
+   },
+   "lab": [
+    43.7,
+    13,
+    17.2
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 18
+  },
+  {
+   "who": "town_chowki_veeru",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1.02,
+   "neck": 1.02,
+   "chin": 0.96,
+   "shoulder": 1,
+   "leg": 1.03,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.9,
+    "hand": 2.1,
+    "neck": 0.8,
+    "leg": 1.3
+   },
+   "lab": [
+    44.1,
+    12.8,
+    17.8
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "ghatotkacha",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.96,
+   "shoulder": 1.04,
+   "leg": 1.03,
+   "colour": {
+    "upper": 2,
+    "fore": 1.5,
+    "hand": 1.5,
+    "neck": 1.5,
+    "leg": 1.5
+   },
+   "lab": [
+    34.4,
+    10.9,
+    14.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 17
+  },
+  {
+   "who": "khanaka",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 0.98,
+   "shoulder": 1.02,
+   "leg": 1.04,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.5,
+    "hand": 0.9,
+    "neck": 0.5,
+    "leg": 1.9
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_w_physician",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1.04,
+   "chin": 0.94,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.9,
+    "fore": 1.7,
+    "hand": 0.9,
+    "neck": 1.3,
+    "leg": 1.3
+   },
+   "lab": [
+    44.3,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "o_w_singing_suta",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.04,
+   "neck": 1.04,
+   "chin": 0.97,
+   "shoulder": 0.99,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.7,
+    "fore": 0.9,
+    "hand": 1.3,
+    "neck": 1.9,
+    "leg": 0.9
+   },
+   "lab": [
+    44.8,
+    13.4,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 12
+  },
+  {
+   "who": "satyajit",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1.03,
+   "chin": 0.95,
+   "shoulder": 1.03,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.2,
+    "fore": 1.9,
+    "hand": 0.9,
+    "neck": 1.6,
+    "leg": 0.5
+   },
+   "lab": [
+    43.8,
+    13.6,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 14
+  },
+  {
+   "who": "satyaki",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 1,
+   "shoulder": 1.04,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.9,
+    "fore": 0.9,
+    "hand": 1.3,
+    "neck": 0.8,
+    "leg": 0.9
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "shishupala",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.98,
+   "neck": 1.02,
+   "chin": 0.96,
+   "shoulder": 1.03,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.9,
+    "fore": 1.7,
+    "hand": 1.2,
+    "neck": 1.5,
+    "leg": 1.4
+   },
+   "lab": [
+    44.2,
+    13,
+    17.1
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "ulupi",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 0.97,
+   "neck": 1.01,
+   "chin": 0.99,
+   "shoulder": 1.03,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.9,
+    "fore": 1.5,
+    "hand": 0,
+    "neck": 0.6,
+    "leg": 0.9
+   },
+   "lab": [
+    41,
+    12.9,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 18
+  },
+  {
+   "who": "vasudeva_elder",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1.01,
+   "neck": 0.99,
+   "chin": 1.03,
+   "shoulder": 1.02,
+   "leg": 1,
+   "colour": {
+    "upper": 1.2,
+    "fore": 1.3,
+    "hand": 1.9,
+    "neck": 0,
+    "leg": 0.5
+   },
+   "lab": [
+    43.8,
+    13.6,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.05
+   ],
+   "waist": 13
+  },
+  {
+   "who": "yudhishthira",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 0.97,
+   "neck": 1.03,
+   "chin": 0.96,
+   "shoulder": 1.03,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.9,
+    "fore": 1.4,
+    "hand": 0,
+    "neck": 1.5,
+    "leg": 1.5
+   },
+   "lab": [
+    43.7,
+    13,
+    17.2
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.06
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_brahmin",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 0.98,
+   "neck": 1.04,
+   "chin": 0.96,
+   "shoulder": 1.02,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1,
+    "fore": 0.5,
+    "hand": 0.6,
+    "neck": 1.7,
+    "leg": 1.8
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 10
+  },
+  {
+   "who": "b_farmer",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1.02,
+   "chin": 0.95,
+   "shoulder": 1.03,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.3,
+    "fore": 1.8,
+    "hand": 1.1,
+    "neck": 0.9,
+    "leg": 0.5
+   },
+   "lab": [
+    34.4,
+    10.7,
+    15.1
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_padati_3",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.98,
+   "shoulder": 1.03,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.3,
+    "fore": 1.8,
+    "hand": 1.8,
+    "neck": 0.9,
+    "leg": 1.8
+   },
+   "lab": [
+    34.4,
+    10.7,
+    15.1
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 13
+  },
+  {
+   "who": "b_townsman_young",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.04,
+   "chin": 0.95,
+   "shoulder": 1.03,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.3,
+    "fore": 1.8,
+    "hand": 1.8,
+    "neck": 1.7,
+    "leg": 0.8
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_townswoman_1",
+   "blouse": true,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 1.04,
+   "chin": 0.97,
+   "shoulder": 1.02,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.8,
+    "fore": 1.8,
+    "hand": 1.6,
+    "neck": 1.7,
+    "leg": 0.8
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.03
+   ],
+   "waist": 15
+  },
+  {
+   "who": "drupada",
+   "blouse": false,
+   "elbow": 0.95,
+   "wrist": 1.04,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 1.05,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.7,
+    "fore": 0.6,
+    "hand": 1.7,
+    "neck": 1.8,
+    "leg": 0.9
+   },
+   "lab": [
+    44.3,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.06
+   ],
+   "waist": 14
+  },
+  {
+   "who": "o_kshema",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.05,
+   "chin": 0.93,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.8,
+    "fore": 0.9,
+    "hand": 0.8,
+    "neck": 1.8,
+    "leg": 0.5
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_w_gambler",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.98,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.7,
+    "fore": 1.8,
+    "hand": 1.1,
+    "neck": 1.3,
+    "leg": 1.7
+   },
+   "lab": [
+    43.6,
+    12.9,
+    17.9
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 12
+  },
+  {
+   "who": "uluka",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.98,
+   "shoulder": 1.01,
+   "leg": 1,
+   "colour": {
+    "upper": 1.1,
+    "fore": 1.8,
+    "hand": 1.7,
+    "neck": 1,
+    "leg": 0.9
+   },
+   "lab": [
+    54,
+    13.1,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "abhimanyu",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.99,
+   "shoulder": 1.03,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.3,
+    "fore": 1.3,
+    "hand": 0.9,
+    "neck": 0.5,
+    "leg": 1.7
+   },
+   "lab": [
+    43.8,
+    13.6,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "b_old_woman",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.99,
+   "shoulder": 0.98,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.9,
+    "hand": 0.5,
+    "neck": 1.7,
+    "leg": 0.9
+   },
+   "lab": [
+    44.3,
+    13.5,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.06
+   ],
+   "waist": 17
+  },
+  {
+   "who": "bhanumati",
+   "blouse": true,
+   "elbow": 0.99,
+   "wrist": 1.02,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.2,
+    "fore": 1.5,
+    "hand": 1.7,
+    "neck": 0.6,
+    "leg": 0.9
+   },
+   "lab": [
+    47.2,
+    14.6,
+    16.8
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 17
+  },
+  {
+   "who": "krishna",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.93,
+   "shoulder": 1,
+   "leg": 1,
+   "colour": {
+    "upper": 0.8,
+    "fore": 0.8,
+    "hand": 0.6,
+    "neck": 1.7,
+    "leg": 0.8
+   },
+   "lab": [
+    35.3,
+    11.8,
+    15.5
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 12
+  },
+  {
+   "who": "kritavarma",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.94,
+   "shoulder": 1.01,
+   "leg": 1,
+   "colour": {
+    "upper": 0.8,
+    "fore": 0.5,
+    "hand": 1.7,
+    "neck": 1.6,
+    "leg": 0
+   },
+   "lab": [
+    44.5,
+    14.1,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "o_ashu",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.98,
+   "shoulder": 1.03,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1.2,
+    "fore": 1.7,
+    "hand": 1.5,
+    "neck": 1.2,
+    "leg": 1.2
+   },
+   "lab": [
+    49.5,
+    13.7,
+    17.1
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 10
+  },
+  {
+   "who": "o_vishvaka",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 0.95,
+   "shoulder": 1.03,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.5,
+    "fore": 0.9,
+    "hand": 1.7,
+    "neck": 0.9,
+    "leg": 0.9
+   },
+   "lab": [
+    41,
+    12.9,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_w_ascetic",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.99,
+   "shoulder": 1.01,
+   "leg": 1.04,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.9,
+    "hand": 0.5,
+    "neck": 1.2,
+    "leg": 1.7
+   },
+   "lab": [
+    38.2,
+    12.7,
+    15.7
+   ],
+   "painted": false,
+   "patch": [
+    0.93,
+    1.05
+   ],
+   "waist": 12
+  },
+  {
+   "who": "shalya",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.04,
+   "neck": 0.97,
+   "chin": 1,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.5,
+    "hand": 1.6,
+    "neck": 1.7,
+    "leg": 0.9
+   },
+   "lab": [
+    54.2,
+    13.8,
+    17
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.06
+   ],
+   "waist": 14
+  },
+  {
+   "who": "adhiratha",
+   "blouse": false,
+   "elbow": 1.04,
+   "wrist": 0.97,
+   "neck": 1,
+   "chin": 0.95,
+   "shoulder": 1,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.7,
+    "fore": 1.6,
+    "hand": 0.7,
+    "neck": 0.7,
+    "leg": 0.9
+   },
+   "lab": [
+    45,
+    13.9,
+    18.2
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.06
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_vassal_king",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.03,
+   "neck": 1.02,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.7,
+    "fore": 0.7,
+    "hand": 1.6,
+    "neck": 1.1,
+    "leg": 1
+   },
+   "lab": [
+    47.2,
+    14.4,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "babhruvahana",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.98,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.6,
+    "fore": 1.2,
+    "hand": 1.3,
+    "neck": 0.9,
+    "leg": 1.3
+   },
+   "lab": [
+    43.8,
+    13.6,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "balarama",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 0.99,
+   "chin": 0.97,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.7,
+    "fore": 1.6,
+    "hand": 1.5,
+    "neck": 1.1,
+    "leg": 0.5
+   },
+   "lab": [
+    54.1,
+    13.7,
+    17.7
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "daruka",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.04,
+   "chin": 0.93,
+   "shoulder": 1.02,
+   "leg": 1,
+   "colour": {
+    "upper": 1,
+    "fore": 1,
+    "hand": 0.5,
+    "neck": 1.6,
+    "leg": 0.8
+   },
+   "lab": [
+    38.2,
+    12.6,
+    16.5
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "duhshasana",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.03,
+   "neck": 0.97,
+   "chin": 1.01,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.8,
+    "hand": 0.8,
+    "neck": 1.6,
+    "leg": 1.2
+   },
+   "lab": [
+    48,
+    13.6,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "ekalavya",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1,
+   "neck": 1,
+   "chin": 0.97,
+   "shoulder": 1.02,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.8,
+    "hand": 0,
+    "neck": 1.6,
+    "leg": 0.5
+   },
+   "lab": [
+    35.3,
+    11.8,
+    15.5
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.03
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_krita",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.96,
+   "shoulder": 1.04,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.6,
+    "fore": 0.5,
+    "hand": 1,
+    "neck": 1.3,
+    "leg": 1
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "o_w_nishada_boy",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.97,
+   "shoulder": 1.02,
+   "leg": 1.03,
+   "colour": {
+    "upper": 0.5,
+    "fore": 1.1,
+    "hand": 1.3,
+    "neck": 1.6,
+    "leg": 1.3
+   },
+   "lab": [
+    34.8,
+    12,
+    14.8
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.03
+   ],
+   "waist": 11
+  },
+  {
+   "who": "radha",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 0.97,
+   "shoulder": 0.98,
+   "leg": 0.96,
+   "colour": {
+    "upper": 1.3,
+    "fore": 0.5,
+    "hand": 1.2,
+    "neck": 1,
+    "leg": 1.6
+   },
+   "lab": [
+    46,
+    13.8,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.06
+   ],
+   "waist": 19
+  },
+  {
+   "who": "sanjaya",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.03,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.5,
+    "hand": 0,
+    "neck": 1.6,
+    "leg": 1.2
+   },
+   "lab": [
+    44.5,
+    14.1,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "town_priest_haridas",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.93,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.7,
+    "hand": 0.5,
+    "neck": 1.6,
+    "leg": 0.7
+   },
+   "lab": [
+    47.7,
+    14.4,
+    17.5
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.06
+   ],
+   "waist": 12
+  },
+  {
+   "who": "town_water_ganga",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 1.04,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 1,
+   "leg": 1,
+   "colour": {
+    "upper": 0.6,
+    "fore": 0.6,
+    "hand": 1.6,
+    "neck": 0,
+    "leg": 0
+   },
+   "lab": [
+    44.5,
+    14.1,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 17
+  },
+  {
+   "who": "uttara",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.98,
+   "shoulder": 1.04,
+   "leg": 1.03,
+   "colour": {
+    "upper": 1.6,
+    "fore": 1,
+    "hand": 1.6,
+    "neck": 1,
+    "leg": 1.3
+   },
+   "lab": [
+    46.5,
+    13.9,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 13
+  },
+  {
+   "who": "b_girl",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1,
+   "chin": 1,
+   "shoulder": 1.01,
+   "leg": 1.03,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1.5,
+    "hand": 0.6,
+    "neck": 0,
+    "leg": 1.5
+   },
+   "lab": [
+    41,
+    12.9,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 10
+  },
+  {
+   "who": "b_groom",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.93,
+   "shoulder": 1.04,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.5,
+    "fore": 0.5,
+    "hand": 1.2,
+    "neck": 1,
+    "leg": 0.9
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_horseman",
+   "blouse": false,
+   "elbow": 1.03,
+   "wrist": 1,
+   "neck": 1.04,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.7,
+    "fore": 1.5,
+    "hand": 1.2,
+    "neck": 1.5,
+    "leg": 1.1
+   },
+   "lab": [
+    47.5,
+    13.7,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 11
+  },
+  {
+   "who": "b_maid",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.98,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.5,
+    "fore": 1.5,
+    "hand": 1.1,
+    "neck": 1.1,
+    "leg": 1.3
+   },
+   "lab": [
+    44.3,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 15
+  },
+  {
+   "who": "b_noble_lady",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.5,
+    "fore": 1.2,
+    "hand": 1.2,
+    "neck": 1.5,
+    "leg": 1
+   },
+   "lab": [
+    49.2,
+    14.2,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 15
+  },
+  {
+   "who": "b_padati_2",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.02,
+   "neck": 1.04,
+   "chin": 0.98,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.5,
+    "fore": 0.9,
+    "hand": 1.3,
+    "neck": 1.5,
+    "leg": 1.3
+   },
+   "lab": [
+    43.8,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 10
+  },
+  {
+   "who": "b_townsman_2",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.99,
+   "shoulder": 1.03,
+   "leg": 1,
+   "colour": {
+    "upper": 1.5,
+    "fore": 0.5,
+    "hand": 0.5,
+    "neck": 1.2,
+    "leg": 0.5
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "kichaka",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.98,
+   "shoulder": 1,
+   "leg": 1,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.5,
+    "hand": 1.5,
+    "neck": 1,
+    "leg": 0.9
+   },
+   "lab": [
+    44.3,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "o_bahu",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.94,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0,
+    "hand": 1.2,
+    "neck": 1.5,
+    "leg": 1.2
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "o_dirghabahu",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1.02,
+   "neck": 1.04,
+   "chin": 0.94,
+   "shoulder": 1,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.9,
+    "hand": 1.3,
+    "neck": 1.5,
+    "leg": 0.5
+   },
+   "lab": [
+    44.8,
+    13.4,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "o_dyuman",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 0.99,
+   "neck": 0.98,
+   "chin": 0.95,
+   "shoulder": 1,
+   "leg": 0.98,
+   "colour": {
+    "upper": 0.7,
+    "fore": 0.9,
+    "hand": 1.2,
+    "neck": 1.2,
+    "leg": 1.5
+   },
+   "lab": [
+    45,
+    13.9,
+    18.2
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 13
+  },
+  {
+   "who": "o_shona",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.99,
+   "shoulder": 1.03,
+   "leg": 1.03,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1.5,
+    "hand": 1.2,
+    "neck": 0.5,
+    "leg": 1.5
+   },
+   "lab": [
+    41,
+    12.9,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 17
+  },
+  {
+   "who": "o_w_cowherd_widow",
+   "blouse": true,
+   "elbow": 1.02,
+   "wrist": 1.01,
+   "neck": 1,
+   "chin": 0.97,
+   "shoulder": 0.99,
+   "leg": 1,
+   "colour": {
+    "upper": 0.6,
+    "fore": 0.9,
+    "hand": 1.5,
+    "neck": 0.5,
+    "leg": 0.9
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 16
+  },
+  {
+   "who": "p_vasanti",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 1.01,
+   "shoulder": 1.03,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.5,
+    "fore": 1.5,
+    "hand": 0.9,
+    "neck": 0,
+    "leg": 0.9
+   },
+   "lab": [
+    41,
+    12.9,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 16
+  },
+  {
+   "who": "sudeshna",
+   "blouse": true,
+   "elbow": 0.97,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.96,
+   "shoulder": 1.04,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.5,
+    "fore": 0.7,
+    "hand": 0.6,
+    "neck": 0.7,
+    "leg": 1
+   },
+   "lab": [
+    47.2,
+    14.4,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 14
+  },
+  {
+   "who": "virata",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 0.99,
+   "chin": 0.98,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1.2,
+    "hand": 1.5,
+    "neck": 1.2,
+    "leg": 0.5
+   },
+   "lab": [
+    44.3,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.07
+   ],
+   "waist": 14
+  },
+  {
+   "who": "b_navika",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 0.97,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1,
+    "hand": 1.4,
+    "neck": 0,
+    "leg": 0.9
+   },
+   "lab": [
+    35.3,
+    12,
+    14.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_nila",
+   "blouse": true,
+   "elbow": 1.03,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.94,
+   "shoulder": 0.98,
+   "leg": 0.99,
+   "colour": {
+    "upper": 1.4,
+    "fore": 0.9,
+    "hand": 0.9,
+    "neck": 0.9,
+    "leg": 0
+   },
+   "lab": [
+    35.3,
+    12,
+    14.7
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.03
+   ],
+   "waist": 14
+  },
+  {
+   "who": "b_archer",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.02,
+   "neck": 1,
+   "chin": 0.97,
+   "shoulder": 1.01,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.5,
+    "hand": 1.3,
+    "neck": 0.5,
+    "leg": 0.6
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_boy_small",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 0.98,
+   "neck": 1.02,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1,
+    "hand": 0.9,
+    "neck": 1.3,
+    "leg": 1.1
+   },
+   "lab": [
+    44.3,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 10
+  },
+  {
+   "who": "b_guard_palace",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 0.94,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.8,
+    "hand": 1.3,
+    "neck": 0.8,
+    "leg": 0.5
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 14
+  },
+  {
+   "who": "b_porter",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.98,
+   "neck": 1,
+   "chin": 0.96,
+   "shoulder": 1,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.8,
+    "fore": 0.8,
+    "hand": 1.3,
+    "neck": 0.8,
+    "leg": 0.5
+   },
+   "lab": [
+    35.3,
+    11.8,
+    15.5
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 11
+  },
+  {
+   "who": "b_townswoman_2",
+   "blouse": true,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1,
+   "chin": 0.98,
+   "shoulder": 1.01,
+   "leg": 1,
+   "colour": {
+    "upper": 0.8,
+    "fore": 1.3,
+    "hand": 1.3,
+    "neck": 0.6,
+    "leg": 0.6
+   },
+   "lab": [
+    41.8,
+    13.9,
+    16.9
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 16
+  },
+  {
+   "who": "dhritarashtra",
+   "blouse": false,
+   "elbow": 1.03,
+   "wrist": 0.99,
+   "neck": 0.98,
+   "chin": 1,
+   "shoulder": 0.99,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.5,
+    "fore": 1.2,
+    "hand": 0.8,
+    "neck": 1.3,
+    "leg": 0.5
+   },
+   "lab": [
+    47.5,
+    13.8,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.06
+   ],
+   "waist": 14
+  },
+  {
+   "who": "kirmira",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.03,
+   "neck": 1.04,
+   "chin": 0.92,
+   "shoulder": 1,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0,
+    "fore": 0.6,
+    "hand": 0.9,
+    "neck": 1.3,
+    "leg": 0.9
+   },
+   "lab": [
+    35.1,
+    11.2,
+    15.3
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.04
+   ],
+   "waist": 17
+  },
+  {
+   "who": "o_matsya_chamberlain",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.97,
+   "shoulder": 1.02,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.1,
+    "fore": 1.3,
+    "hand": 1.3,
+    "neck": 1,
+    "leg": 1.3
+   },
+   "lab": [
+    43.1,
+    13.1,
+    17.2
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 13
+  },
+  {
+   "who": "parikshit",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 1.03,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1,
+    "fore": 0.5,
+    "hand": 0.8,
+    "neck": 1.3,
+    "leg": 1.2
+   },
+   "lab": [
+    44,
+    14.2,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "subhadra",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.02,
+   "chin": 1,
+   "shoulder": 1.02,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.2,
+    "fore": 1.3,
+    "hand": 1,
+    "neck": 0.8,
+    "leg": 0.8
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.03
+   ],
+   "waist": 15
+  },
+  {
+   "who": "town_cowherd_gopu",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 0.98,
+   "chin": 0.96,
+   "shoulder": 0.99,
+   "leg": 0.99,
+   "colour": {
+    "upper": 1.3,
+    "fore": 0.6,
+    "hand": 0.9,
+    "neck": 1.3,
+    "leg": 1.3
+   },
+   "lab": [
+    41.8,
+    13.9,
+    16.9
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "town_sweeper_kamla",
+   "blouse": true,
+   "elbow": 0.99,
+   "wrist": 1.03,
+   "neck": 1.01,
+   "chin": 0.98,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.6,
+    "hand": 1.3,
+    "neck": 0.5,
+    "leg": 0.9
+   },
+   "lab": [
+    44.3,
+    13.5,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 17
+  },
+  {
+   "who": "uttaraa",
+   "blouse": true,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 1.02,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.1,
+    "fore": 0,
+    "hand": 0.7,
+    "neck": 1.3,
+    "leg": 1.2
+   },
+   "lab": [
+    47.2,
+    14.4,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 15
+  },
+  {
+   "who": "vyasa",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.95,
+   "shoulder": 1.04,
+   "leg": 1.04,
+   "colour": {
+    "upper": 1.3,
+    "fore": 1.2,
+    "hand": 0.5,
+    "neck": 1.3,
+    "leg": 1.3
+   },
+   "lab": [
+    33.9,
+    10.9,
+    14.4
+   ],
+   "painted": false,
+   "patch": [
+    0.92,
+    1.06
+   ],
+   "waist": 11
+  },
+  {
+   "who": "arjuna",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.02,
+   "neck": 1,
+   "chin": 0.97,
+   "shoulder": 1,
+   "leg": 1,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0,
+    "hand": 1.2,
+    "neck": 0.9,
+    "leg": 0
+   },
+   "lab": [
+    41.6,
+    13.4,
+    16.6
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "b_driver",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 0.99,
+   "neck": 0.99,
+   "chin": 1,
+   "shoulder": 1.03,
+   "leg": 1,
+   "colour": {
+    "upper": 1.2,
+    "fore": 0.5,
+    "hand": 0.6,
+    "neck": 0.6,
+    "leg": 0.6
+   },
+   "lab": [
+    44.5,
+    14.1,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "b_gopa_old",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.97,
+   "neck": 1,
+   "chin": 0.93,
+   "shoulder": 0.99,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0,
+    "fore": 1.2,
+    "hand": 0.5,
+    "neck": 0.6,
+    "leg": 0.5
+   },
+   "lab": [
+    42.1,
+    13.3,
+    16.6
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "b_malla",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 0.99,
+   "chin": 0.98,
+   "shoulder": 0.99,
+   "leg": 1,
+   "colour": {
+    "upper": 1.2,
+    "fore": 0.9,
+    "hand": 0.9,
+    "neck": 1.2,
+    "leg": 0.7
+   },
+   "lab": [
+    45,
+    13.9,
+    18.2
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_noble_young",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 0.99,
+   "chin": 0.98,
+   "shoulder": 1.02,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.2,
+    "fore": 0.5,
+    "hand": 1.2,
+    "neck": 0.9,
+    "leg": 0.5
+   },
+   "lab": [
+    49.7,
+    14.2,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "b_townsman_1",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.03,
+   "neck": 1.01,
+   "chin": 0.93,
+   "shoulder": 1.01,
+   "leg": 1,
+   "colour": {
+    "upper": 0.5,
+    "fore": 1.2,
+    "hand": 0.5,
+    "neck": 0.9,
+    "leg": 0.7
+   },
+   "lab": [
+    45,
+    13.9,
+    18.2
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "b_village_woman",
+   "blouse": true,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 0.98,
+   "chin": 0.98,
+   "shoulder": 0.99,
+   "leg": 0.98,
+   "colour": {
+    "upper": 0.6,
+    "fore": 0.9,
+    "hand": 0.9,
+    "neck": 1.2,
+    "leg": 0.9
+   },
+   "lab": [
+    35.8,
+    11.8,
+    15.4
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 16
+  },
+  {
+   "who": "b_widow",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.95,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.8,
+    "hand": 1,
+    "neck": 1.2,
+    "leg": 0.5
+   },
+   "lab": [
+    47.5,
+    13.8,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 17
+  },
+  {
+   "who": "chitrangada",
+   "blouse": true,
+   "elbow": 1.03,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.98,
+   "shoulder": 1,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.5,
+    "fore": 1.2,
+    "hand": 0.8,
+    "neck": 0,
+    "leg": 0.9
+   },
+   "lab": [
+    44.3,
+    13.5,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 16
+  },
+  {
+   "who": "drona",
+   "blouse": false,
+   "elbow": 0.96,
+   "wrist": 1.01,
+   "neck": 1,
+   "chin": 0.97,
+   "shoulder": 1.01,
+   "leg": 1,
+   "colour": {
+    "upper": 0.5,
+    "fore": 1.2,
+    "hand": 0.9,
+    "neck": 0.8,
+    "leg": 0.8
+   },
+   "lab": [
+    38.7,
+    12.5,
+    16.4
+   ],
+   "painted": false,
+   "patch": [
+    0.93,
+    1.07
+   ],
+   "waist": 12
+  },
+  {
+   "who": "maya",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 1,
+   "shoulder": 1.02,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.2,
+    "fore": 0.6,
+    "hand": 0,
+    "neck": 1.2,
+    "leg": 0.9
+   },
+   "lab": [
+    44.3,
+    13.5,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 12
+  },
+  {
+   "who": "nakula",
+   "blouse": false,
+   "elbow": 1.03,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.95,
+   "shoulder": 0.98,
+   "leg": 0.99,
+   "colour": {
+    "upper": 1.2,
+    "fore": 0.5,
+    "hand": 0.5,
+    "neck": 1.1,
+    "leg": 0.8
+   },
+   "lab": [
+    48,
+    13.6,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_armoury_master",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 0.98,
+   "neck": 0.98,
+   "chin": 0.98,
+   "shoulder": 0.99,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.6,
+    "fore": 0.5,
+    "hand": 1.2,
+    "neck": 1.2,
+    "leg": 0.5
+   },
+   "lab": [
+    45,
+    13.9,
+    18.2
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.05
+   ],
+   "waist": 14
+  },
+  {
+   "who": "o_w_horse_trader",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 0.99,
+   "chin": 0.96,
+   "shoulder": 1.02,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1.2,
+    "fore": 0.9,
+    "hand": 1.2,
+    "neck": 0.5,
+    "leg": 0.5
+   },
+   "lab": [
+    54.2,
+    13.8,
+    17
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 14
+  },
+  {
+   "who": "rukmini",
+   "blouse": true,
+   "elbow": 1.04,
+   "wrist": 0.98,
+   "neck": 0.99,
+   "chin": 1.01,
+   "shoulder": 0.98,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.2,
+    "fore": 0.5,
+    "hand": 0.5,
+    "neck": 0.8,
+    "leg": 0.8
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.04
+   ],
+   "waist": 17
+  },
+  {
+   "who": "shveta",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.02,
+   "chin": 0.95,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.5,
+    "fore": 1,
+    "hand": 0.8,
+    "neck": 0.5,
+    "leg": 1.2
+   },
+   "lab": [
+    47,
+    13.9,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "susharma",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 0.98,
+   "chin": 0.97,
+   "shoulder": 0.99,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.5,
+    "fore": 1.1,
+    "hand": 0.9,
+    "neck": 1.2,
+    "leg": 0.8
+   },
+   "lab": [
+    50.7,
+    14.1,
+    17.2
+   ],
+   "painted": false,
+   "patch": [
+    0.94,
+    1.05
+   ],
+   "waist": 14
+  },
+  {
+   "who": "town_vendor_champa",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 0.97,
+   "shoulder": 1,
+   "leg": 1,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1.2,
+    "hand": 0.5,
+    "neck": 1.2,
+    "leg": 0
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 17
+  },
+  {
+   "who": "vikarna",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 0.99,
+   "neck": 0.99,
+   "chin": 0.97,
+   "shoulder": 1,
+   "leg": 1,
+   "colour": {
+    "upper": 0,
+    "fore": 1.2,
+    "hand": 0,
+    "neck": 0.5,
+    "leg": 0.6
+   },
+   "lab": [
+    47.5,
+    13.8,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "alambusha",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.94,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1.1,
+    "hand": 0.9,
+    "neck": 0.9,
+    "leg": 0.5
+   },
+   "lab": [
+    35.1,
+    11.2,
+    15.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 18
+  },
+  {
+   "who": "b_prince_boy",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.8,
+    "fore": 0.8,
+    "hand": 0.8,
+    "neck": 1.1,
+    "leg": 1.1
+   },
+   "lab": [
+    49.5,
+    13.5,
+    17.8
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 9
+  },
+  {
+   "who": "baka",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.96,
+   "shoulder": 1.02,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1.1,
+    "hand": 0.9,
+    "neck": 0.5,
+    "leg": 0.9
+   },
+   "lab": [
+    35.1,
+    11.2,
+    15.3
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.03
+   ],
+   "waist": 16
+  },
+  {
+   "who": "dhrishtaketu",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.9,
+    "hand": 0.9,
+    "neck": 1.1,
+    "leg": 0.5
+   },
+   "lab": [
+    44.8,
+    13.4,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "jarasandha",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.95,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 1.1,
+    "fore": 0.8,
+    "hand": 1.1,
+    "neck": 1.1,
+    "leg": 1.1
+   },
+   "lab": [
+    41.6,
+    13.2,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 13
+  },
+  {
+   "who": "karna",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.94,
+   "shoulder": 1,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.7,
+    "fore": 1,
+    "hand": 1,
+    "neck": 1,
+    "leg": 1.1
+   },
+   "lab": [
+    49.9,
+    12.6,
+    22
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "o_kanaka",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.95,
+   "shoulder": 1.01,
+   "leg": 1,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.7,
+    "hand": 0.5,
+    "neck": 1.1,
+    "leg": 0.7
+   },
+   "lab": [
+    50.7,
+    14,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.05
+   ],
+   "waist": 12
+  },
+  {
+   "who": "o_sumukha",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.95,
+   "shoulder": 1.01,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.9,
+    "hand": 0.7,
+    "neck": 1.1,
+    "leg": 0.9
+   },
+   "lab": [
+    44.3,
+    13.4,
+    18.1
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 11
+  },
+  {
+   "who": "sahadeva_magadha",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1,
+   "neck": 1,
+   "chin": 1,
+   "shoulder": 1.01,
+   "leg": 1,
+   "colour": {
+    "upper": 0.8,
+    "fore": 1.1,
+    "hand": 1.1,
+    "neck": 0.9,
+    "leg": 0.8
+   },
+   "lab": [
+    41.6,
+    13.2,
+    17.4
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 10
+  },
+  {
+   "who": "town_smith_bhola",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 0.96,
+   "shoulder": 1.02,
+   "leg": 1.03,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.9,
+    "hand": 0.5,
+    "neck": 1.1,
+    "leg": 0.9
+   },
+   "lab": [
+    35.1,
+    11.2,
+    15.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.03
+   ],
+   "waist": 12
+  },
+  {
+   "who": "vrishasena",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 1.01,
+   "leg": 1,
+   "colour": {
+    "upper": 0.8,
+    "fore": 1.1,
+    "hand": 1.1,
+    "neck": 0.7,
+    "leg": 0.9
+   },
+   "lab": [
+    49.7,
+    12,
+    21.8
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_townsman_old",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.91,
+   "shoulder": 1,
+   "leg": 1.03,
+   "colour": {
+    "upper": 0.8,
+    "fore": 0.5,
+    "hand": 1,
+    "neck": 1,
+    "leg": 1
+   },
+   "lab": [
+    44,
+    14.2,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.93,
+    1.06
+   ],
+   "waist": 11
+  },
+  {
+   "who": "duhshala",
+   "blouse": true,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 0.99,
+   "shoulder": 1.02,
+   "leg": 1.01,
+   "colour": {
+    "upper": 1,
+    "fore": 0,
+    "hand": 0.8,
+    "neck": 0.5,
+    "leg": 0.9
+   },
+   "lab": [
+    50.2,
+    14.2,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 16
+  },
+  {
+   "who": "jayadratha",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.98,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.5,
+    "hand": 1,
+    "neck": 1,
+    "leg": 1
+   },
+   "lab": [
+    49.7,
+    14.2,
+    17.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "o_ashvajit",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0,
+    "hand": 1,
+    "neck": 0.9,
+    "leg": 0.9
+   },
+   "lab": [
+    45,
+    14.1,
+    17.5
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "o_w_old_charioteer",
+   "blouse": false,
+   "elbow": 1.04,
+   "wrist": 0.97,
+   "neck": 1.01,
+   "chin": 0.96,
+   "shoulder": 0.99,
+   "leg": 1,
+   "colour": {
+    "upper": 0.9,
+    "fore": 1,
+    "hand": 0.6,
+    "neck": 0.9,
+    "leg": 0.9
+   },
+   "lab": [
+    44.5,
+    14.1,
+    17.6
+   ],
+   "painted": false,
+   "patch": [
+    0.93,
+    1.06
+   ],
+   "waist": 11
+  },
+  {
+   "who": "b_bandit",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.96,
+   "shoulder": 1.01,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.5,
+    "hand": 0.9,
+    "neck": 0.5,
+    "leg": 0.5
+   },
+   "lab": [
+    35.1,
+    11.2,
+    15.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "b_fighter_forest",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1,
+   "chin": 0.98,
+   "shoulder": 1.02,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.9,
+    "hand": 0.9,
+    "neck": 0,
+    "leg": 0.9
+   },
+   "lab": [
+    35.1,
+    11.2,
+    15.3
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "b_gopa",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.02,
+   "chin": 0.97,
+   "shoulder": 1,
+   "leg": 1.02,
+   "colour": {
+    "upper": 0,
+    "fore": 0.9,
+    "hand": 0.6,
+    "neck": 0.9,
+    "leg": 0.9
+   },
+   "lab": [
+    41.5,
+    12.7,
+    17.1
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "b_merchant",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.95,
+   "shoulder": 0.99,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0,
+    "fore": 0.7,
+    "hand": 0.9,
+    "neck": 0.9,
+    "leg": 0.9
+   },
+   "lab": [
+    48,
+    13.6,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "iravan",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.96,
+   "shoulder": 1,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0,
+    "fore": 0.6,
+    "hand": 0.9,
+    "neck": 0.9,
+    "leg": 0.9
+   },
+   "lab": [
+    41.6,
+    13.4,
+    16.6
+   ],
+   "painted": false,
+   "patch": [
+    0.97,
+    1.04
+   ],
+   "waist": 13
+  },
+  {
+   "who": "o_dridha",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 0.95,
+   "shoulder": 1,
+   "leg": 1,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.5,
+    "hand": 0,
+    "neck": 0.7,
+    "leg": 0.9
+   },
+   "lab": [
+    44.8,
+    13.4,
+    18
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 14
+  },
+  {
+   "who": "o_sharada",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 1,
+   "shoulder": 1,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.7,
+    "fore": 0.9,
+    "hand": 0,
+    "neck": 0,
+    "leg": 0.5
+   },
+   "lab": [
+    45,
+    14.1,
+    17.5
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 17
+  },
+  {
+   "who": "o_suketu",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 1.01,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.9,
+    "fore": 0.6,
+    "hand": 0.5,
+    "neck": 0.9,
+    "leg": 0.6
+   },
+   "lab": [
+    41.1,
+    13.4,
+    16.7
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 11
+  },
+  {
+   "who": "p_sainik",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 0.99,
+   "chin": 0.99,
+   "shoulder": 0.99,
+   "leg": 1.01,
+   "colour": {
+    "upper": 0.6,
+    "fore": 0.7,
+    "hand": 0.7,
+    "neck": 0.9,
+    "leg": 0.5
+   },
+   "lab": [
+    45,
+    13.9,
+    18.2
+   ],
+   "painted": false,
+   "patch": [
+    0.96,
+    1.04
+   ],
+   "waist": 10
+  },
+  {
+   "who": "purochana",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.94,
+   "shoulder": 1,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.7,
+    "fore": 0.9,
+    "hand": 0.7,
+    "neck": 0.5,
+    "leg": 0.9
+   },
+   "lab": [
+    45,
+    13.9,
+    18.2
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.04
+   ],
+   "waist": 12
+  },
+  {
+   "who": "duryodhana",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1,
+   "chin": 0.99,
+   "shoulder": 0.99,
+   "leg": 0.99,
+   "colour": {
+    "upper": 0.5,
+    "fore": 0.5,
+    "hand": 0,
+    "neck": 0.6,
+    "leg": 0.5
+   },
+   "lab": [
+    48.2,
+    14.3,
+    17.5
+   ],
+   "painted": false,
+   "patch": [
+    0.95,
+    1.05
+   ],
+   "waist": 13
+  }
+ ]
+}
