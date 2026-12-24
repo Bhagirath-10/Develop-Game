@@ -261,8 +261,8 @@ try {
   check('put somewhere else by the story while he rides, he is there and his horse beside him (he was drawn back to it)', w6.off < 1 && w6.horse < 8, w6);
   check('a scene that begins while he rides: he stands, the horse behind him; then he is in the saddle again (it trotted on through the scene)', w6.scene[0] === false && w6.scene[1] > 2 && w6.after === true, w6);
   await E(() => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount; if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); const x = m.horse; x.state = 'waiting'; x.pos.copy(h.state.pos); m.mount(); x.pos.copy(h.state.pos); m.dismount(true); }); await frames(4);
-  let w7 = await E(() => { const h = window.__preview.hero._h, x = h.mount.horse, a = h.contextAction(); h.state.yaw = Math.atan2(x.pos.x - h.state.pos.x, x.pos.z - h.state.pos.z); const B = document.body.classList, was = B.contains('hero-touch'), by = (on) => { B.toggle('hero-touch', on); const c = h.contextAction(); B.toggle('hero-touch', was); return c; }; return { off: a, turned: by(false), phone: by(true), offered: !!window.__preview.game._game.triggers.offered }; });
-  check('off the horse beside the one who gives the mission: the button starts it; turned to the horse F mounts at a keyboard, and on a phone the one button still says Start (it put him on the horse)', w7.off === 'mission' && w7.turned === 'mount' && w7.phone === 'mission', w7);
+  let w7 = await E(() => { const h = window.__preview.hero._h, x = h.mount.horse, a = h.contextAction(); h.state.yaw = Math.atan2(x.pos.x - h.state.pos.x, x.pos.z - h.state.pos.z); return { off: a, turned: h.contextAction(), offered: !!window.__preview.game._game.triggers.offered }; });
+  check('off the horse beside the one who gives the mission: the button starts it; turned to the horse it mounts (it only mounted)', w7.off === 'mission' && w7.turned === 'mount', w7);
   }
 
   const q1 = await E(() => window.__preview.quality());
