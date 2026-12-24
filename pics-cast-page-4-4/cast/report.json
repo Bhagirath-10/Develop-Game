@@ -1,0 +1,429 @@
+{
+ "started": "2026-12-24T04:32:44.229Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the people at the start are townsfolk, no person of the epic",
+   "ok": true,
+   "detail": [
+    "town_vendor_champa",
+    "town_water_ganga",
+    "town_chowki_veeru",
+    "town_smith_bhola",
+    "town_cowherd_gopu",
+    "town_priest_haridas",
+    "town_sweeper_kamla"
+   ]
+  },
+  {
+   "name": "seated on the ground everybody's cloth is laid over his knees (the eight cloth bones of the clip)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "every character stands in the page with his body, his clips and his height (37)",
+   "ok": false,
+   "detail": [
+    [
+     "baka",
+     "baka",
+     2.87,
+     2,
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "one skin from the shoulder to the hand and from the chest to the face",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no skin comes through a blouse: what it covers is left out of the body (6 blouses)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the cloth round the waist lies on the skin all round (its upper edge within 19 mm of the nearest corner of the skin; it was 21 to 34)",
+   "ok": true,
+   "detail": {
+    "over": [],
+    "none": []
+   }
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/people_4_01.png",
+   "note": "arjuna, b_bandit, b_farmer, b_gopa_old, b_maid, b_noble_lady"
+  },
+  {
+   "file": "out/cast/people_4_02.png",
+   "note": "b_padati_2, b_prince_boy, b_townsman_old, b_vassal_king, baka, bhima"
+  },
+  {
+   "file": "out/cast/people_4_03.png",
+   "note": "daruka, dhritarashtra, duhshala, ekalavya, iravan, karna"
+  },
+  {
+   "file": "out/cast/people_4_04.png",
+   "note": "kripa, kunti, o_armoury_master, o_bhadra, o_gauri, o_matsya_chamberlain"
+  },
+  {
+   "file": "out/cast/people_4_05.png",
+   "note": "o_sudatta, o_w_ascetic, o_w_nishada_boy, p_bhanu, radha, sanjaya"
+  },
+  {
+   "file": "out/cast/people_4_06.png",
+   "note": "shalya, shrutayu_kalinga, susharma, town_smith_bhola, uluka, vasudeva_elder"
+  },
+  {
+   "file": "out/cast/people_4_07.png",
+   "note": "vrishasena"
+  }
+ ],
+ "skins": [
+  {
+   "who": "arjuna",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.02,
+   "neck": 1,
+   "chin": 0.97,
+   "waist": 13
+  },
+  {
+   "who": "b_bandit",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.96,
+   "waist": 12
+  },
+  {
+   "who": "b_farmer",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1.02,
+   "chin": 0.95,
+   "waist": 12
+  },
+  {
+   "who": "b_gopa_old",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.97,
+   "neck": 1,
+   "chin": 0.93,
+   "waist": 13
+  },
+  {
+   "who": "b_maid",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.98,
+   "waist": 15
+  },
+  {
+   "who": "b_noble_lady",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.96,
+   "waist": 15
+  },
+  {
+   "who": "b_padati_2",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.02,
+   "neck": 1.04,
+   "chin": 0.98,
+   "waist": 10
+  },
+  {
+   "who": "b_prince_boy",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 0.96,
+   "waist": 9
+  },
+  {
+   "who": "b_townsman_old",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.91,
+   "waist": 11
+  },
+  {
+   "who": "b_vassal_king",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.03,
+   "neck": 1.02,
+   "chin": 0.96,
+   "waist": 14
+  },
+  {
+   "who": "baka",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.96,
+   "waist": 16
+  },
+  {
+   "who": "bhima",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.97,
+   "waist": 13
+  },
+  {
+   "who": "daruka",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.04,
+   "chin": 0.93,
+   "waist": 11
+  },
+  {
+   "who": "dhritarashtra",
+   "blouse": false,
+   "elbow": 1.03,
+   "wrist": 0.99,
+   "neck": 0.98,
+   "chin": 1,
+   "waist": 14
+  },
+  {
+   "who": "duhshala",
+   "blouse": true,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 0.99,
+   "waist": 16
+  },
+  {
+   "who": "ekalavya",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1,
+   "neck": 1,
+   "chin": 0.97,
+   "waist": 11
+  },
+  {
+   "who": "iravan",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.96,
+   "waist": 13
+  },
+  {
+   "who": "karna",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.94,
+   "waist": 11
+  },
+  {
+   "who": "kripa",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.94,
+   "neck": 1.04,
+   "chin": 0.95,
+   "waist": 12
+  },
+  {
+   "who": "kunti",
+   "blouse": true,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.96,
+   "waist": 18
+  },
+  {
+   "who": "o_armoury_master",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 0.98,
+   "neck": 0.98,
+   "chin": 0.98,
+   "waist": 14
+  },
+  {
+   "who": "o_bhadra",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.04,
+   "neck": 1,
+   "chin": 0.99,
+   "waist": 12
+  },
+  {
+   "who": "o_gauri",
+   "blouse": true,
+   "elbow": 1.03,
+   "wrist": 0.99,
+   "neck": 1.07,
+   "chin": 0.91,
+   "waist": 17
+  },
+  {
+   "who": "o_matsya_chamberlain",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.97,
+   "waist": 13
+  },
+  {
+   "who": "o_sudatta",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 0.97,
+   "waist": 11
+  },
+  {
+   "who": "o_w_ascetic",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.99,
+   "waist": 12
+  },
+  {
+   "who": "o_w_nishada_boy",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.97,
+   "waist": 11
+  },
+  {
+   "who": "p_bhanu",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.98,
+   "waist": 10
+  },
+  {
+   "who": "radha",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 0.97,
+   "waist": 19
+  },
+  {
+   "who": "sanjaya",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.96,
+   "waist": 11
+  },
+  {
+   "who": "shalya",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.04,
+   "neck": 0.97,
+   "chin": 1,
+   "waist": 14
+  },
+  {
+   "who": "shrutayu_kalinga",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.04,
+   "chin": 0.95,
+   "waist": 14
+  },
+  {
+   "who": "susharma",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 0.98,
+   "chin": 0.97,
+   "waist": 14
+  },
+  {
+   "who": "town_smith_bhola",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 0.96,
+   "waist": 12
+  },
+  {
+   "who": "uluka",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.98,
+   "waist": 11
+  },
+  {
+   "who": "vasudeva_elder",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1.01,
+   "neck": 0.99,
+   "chin": 1.03,
+   "waist": 13
+  },
+  {
+   "who": "vrishasena",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 0.99,
+   "waist": 12
+  }
+ ]
+}
