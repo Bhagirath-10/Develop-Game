@@ -11,8 +11,8 @@ name: Every mission
 # The page is the one a passing "Review preview" run built and tested (its artifact preview-site: the world tiles,
 # characters and models), with the code (bundle, page, game data, missions) rebuilt from this commit, as the
 # "Packing a page from an earlier run" step of android.yml does.
-# Only page errors (script errors, missing files, a crashed page or test) fail the run; missions that fail, stall or
-# run out of time are content and logic gaps to fix, and are reported without failing it.
+# Every mission must be passed: one that fails, stalls, runs out of time or was not played fails the run, like a page
+# error or a crashed test (before 24 Dec only those two did, and a mission nobody could finish was a green job).
 # Nothing secret is used: only the built-in token, to read the preview run's artifact and for the publish step.
 
 on:
@@ -122,7 +122,7 @@ jobs:
       - name: Shard result
         if: ${{ steps.play.outputs.code != '0' }}
         run: |
-          echo "Page errors or a crash in this shard (see the log above and results-*.json in the artifact)."
+          echo "A mission of this shard was not passed, or the page failed (the FAIL lines above; results-*.json in the artifact)."
           exit 1
 
   report:
@@ -172,16 +172,18 @@ jobs:
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Every mission, run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-missions
-      - name: Result (fails only on page errors, a crashed test or a missing shard)
+      - name: Result (every mission passed, no page error, no crashed test, no missing shard)
         run: |
           node -e '
             const r = require(process.env.RUNNER_TEMP + "/res/results.json");
             const bad = r.results.filter((x) => x.page_error).map((x) => x.id);
+            const lost = r.results.filter((x) => x.status !== "passed");
             const crashed = r.shards.filter((s) => s.crashed || s.error);
             const want = Number(process.env.SHARDS);
             console.log(JSON.stringify(r.counts));
             if (bad.length) console.log("page errors:", bad.join(", "));
+            if (lost.length) console.log("not passed:", lost.map((x) => x.id + " (" + x.status + ")").join(", "));
             if (crashed.length) console.log("crashed shards:", crashed.map((s) => s.shard || s.file).join(", "));
             if (r.shards.length < want) console.log("only " + r.shards.length + " of " + want + " shards reported");
-            process.exit(bad.length || crashed.length || r.shards.length < want ? 1 : 0);
+            process.exit(bad.length || lost.length || !r.results.length || crashed.length || r.shards.length < want ? 1 : 0);
           '
