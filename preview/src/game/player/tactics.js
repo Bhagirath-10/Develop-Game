@@ -121,6 +121,7 @@ const SHIELD_UP = { armL: [-0.15, -0.3, 0.95, 0.75, 0.45, 0.45, 1] };
 const LANCE = { armR: [0.25, -0.6, 0.6, 0, 0, 1, 1], blade: [0, -0.08, 1, 1] };
 
 const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.2] };      // the rank and file of a group (extraHp, extraDmg) in chapters 1-3, 4-9, 10-18: ch17's four bandits took 6 of 100 prana
+const WAVE_PAUSE = 5, WAVE_OFF = 16;      // s from the last of a wave to the next one, m at which it waits (waveOver)
 const RIDERS_PAUSE = 6;      // s between two charges of three riders or more (chargePause)
 const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below); on Hard, whose pause is short already, it stays whole
 const HARD_DMG = [1, 0.9, 0.78];      // Hard's blows (1.45) with the late chapters' heavier foes: dead in 7 to 30 s in chapter 14, 0 of 5 won
@@ -342,6 +343,7 @@ export class Tactics {
         // at least 6 m off (doc 21 C6), at full strength
         n.speed = 0; n.faceTarget = null;
         if (T.t <= 0) {
+          if (T.hold) { this.stepAside(n, hero); break; }          // (the next of his wave: wavePause)
           this.landAt(n, this.nextAt(n, hero));
           if (n.obj) n.obj.rotation.z = 0; T.poise = T.K.poise; T.openUntil = 0; this.log.push('next_man ' + n.id); this.toCircle(n);
         }
@@ -698,11 +700,31 @@ export class Tactics {
   restand(n) {
     const T = n.tac; if (!T) return;
     if (T.mounted) this.dismount(n);
-    this.release(n); T.state = 'relieve'; T.t = 1.4; T.warn = null;
+    this.release(n); T.state = 'relieve'; T.t = 1.4; T.warn = null; T.hold = this.waveOver(n);
     this.felled(n);
     if (n.obj) n.obj.rotation.z = Math.PI / 2;
     const mel = this.h.melee; if (mel.lock && mel.lock.ref === n) mel.lock = null;
     this.log.push('fell ' + n.id);
+  }
+  // a goal that says in how large waves its men come (params.wave_of): is nobody left to come for this one, who fell waits 16 m off
+  // at the side, in sight; is the whole wave down, the hero gets his breath, and the next comes together (wavePause)
+  waveOver(n) {
+    const sys = this.g.sys, o = ((sys.activeDefeat && sys.activeDefeat()) || []).find((x) => sys.defeatEntities(x.def).includes(n)), w = o ? Number(o.def.params && o.def.params.wave_of) || 0 : 0; if (!w) return false;
+    const up = sys.defeatEntities(o.def).filter((x) => x !== n && !x.down && !x.dead && !(x.tac && x.tac.hold)).length; return o.n + up >= Math.ceil(o.n / w) * w;
+  }
+  stepAside(n, hero) {
+    const T = n.tac, side = this.waveSide = this.waveSide || (Math.random() < 0.5 ? 1 : -1), b = this.h.state.camYaw + side * 1.05, i = this.held().length, along = V(-Math.cos(b), 0, Math.sin(b));
+    this.landAt(n, flat(hero).addScaledVector(V(Math.sin(b), 0, Math.cos(b)), WAVE_OFF).addScaledVector(along, i * 2.4)); if (n.obj) n.obj.rotation.z = 0;
+    n.waits = { at: n.pos.clone(), along, first: !i }; n.hurt = false; T.state = 'idle'; T.engaged = false; T.poise = T.K.poise; T.openUntil = 0; this.log.push('waits ' + n.id);
+  }
+  held() { return this.g.sys.foes().filter((n) => n.tac && n.tac.hold && n.waits && !n.down); }
+  // the wave is down: some seconds, then all who wait come at once; struck out there (an arrow), they do not wait
+  wavePause(dt, foes) {
+    const on = foes.filter((n) => n.tac.hold); if (!on.length) { this.breath = 0; return; }
+    if (foes.some((n) => !n.tac.hold)) this.breath = 0; else this.breath = (this.breath || 0) + dt;
+    if (this.breath < WAVE_PAUSE * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.5 : 1) && !on.some((n) => n.waits && n.hurt)) return;
+    this.breath = 0; this.waveSide = 0; this.log.push('wave');
+    on.forEach((n, i) => { const T = n.tac; T.hold = false; if (!n.waits) return; n.waits = null; T.engaged = true; this.toCircle(n); if (!i) this.say(n, 't_now', 2); });
   }
   // a man of the foe felled: the hero gets his breath (Easy 12, Normal 6, Hard 2 prana), as between the waves of a fight
   felled(n) { const g = this.g; if (g.sys.heroHp > 0) this.h.heal(this.D.felledHeal * (this.tier() >= 1 ? 0.5 : 1)); void n; }
@@ -729,7 +751,7 @@ export class Tactics {
     const D = this.D; const h = this.h;
     this.diff = difficulty();
     const foes = g.sys.foes().filter((n) => n.tac && n.task === 'fight_player' && !n.down);
-    const hero = g.heroF0();
+    const hero = g.heroF0(); this.wavePause(dt, foes);
     // ---- bands and leaders
     const byBand = new Map(); for (const n of foes) { const k = n.tac.band; if (!byBand.has(k)) byBand.set(k, []); byBand.get(k).push(n); }
     for (const [k, list] of byBand) {

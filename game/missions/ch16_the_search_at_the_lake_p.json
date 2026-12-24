@@ -162,13 +162,14 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_p.o.foot",
-            "en": "Turn back the Madra foot (10).",
-            "hi": "मद्र पैदल सेना को लौटाओ (10)।"
+            "en": "Turn back the Madra foot (12).",
+            "hi": "मद्र पैदल सेना को लौटाओ (12)।"
           },
           "target": "madra_foot",
-          "count": 10,
+          "count": 12,
           "params": {
-            "strikes_at_once": 2
+            "strikes_at_once": 2,
+            "wave_of": 6
           }
         },
         {
