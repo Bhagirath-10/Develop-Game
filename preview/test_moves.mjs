@@ -11,6 +11,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('MOVES_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -44,20 +45,23 @@ async function run(name, opts) {
   const S = () => E(() => window.__preview.hero.state());
   const until = async (what, fn, ms = 60000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { if (touch) console.log(`  touches: ${JSON.stringify(await E(() => [window.__touches, window.__preview.frames, Math.round(performance.now())]))}`); check(what, false, { ...(await E(() => { const P = window.__preview, st = P.state(), g = P.game._game, h = g.heroF0();
+      return { at: [st.x_km, st.y_km], running: g.runner.busy, near: [...g.npcs.values()].map((n) => [n.npcId || n.localId || n.id, Math.round(n.pos.distanceTo(h) * 10) / 10]).filter((x) => x[1] < 8).slice(0, 5) }; })), first: s.first, menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(600); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
   const key = async (k) => { await page.keyboard.press(k); await frames(2); };
   const cdp = touch ? await ctx.newCDPSession(page) : null;
   const vp = page.viewportSize();
-  const btn = async (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, text: b.textContent }; }, n);
+  const btn = async (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2; const top = document.elementFromPoint(x0, y0); if (!top || !b.contains(top)) return null; return { x: x0, y: y0, text: b.textContent }; }, n);   // (shown, and a finger there meets this button)
   const touchAt = async (p) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await frames(2); };
   const tapBtn = async (n) => {
     let p = await btn(n);
     // the view button sits in the top bar's tray: "more" opens it (src/ui/controls.js)
     if (!p && n === 'view') { const m = await btn('more'); if (m) { await touchAt(m); await frames(2); p = await btn(n); } }
-    const end = Date.now() + 60000; while (!p && Date.now() < end) { await frames(1); p = await btn(n); }
+    const end = Date.now() + 60000 * (process.env.CI ? 3 : 1); while (!p && Date.now() < end) { await frames(1); p = await btn(n); }
+    // where it stands once the layout is still (a tray that slides open)
+    for (let k = 0, q; p && k < 10; k++) { await frames(1); q = await btn(n); if (q && Math.hypot(q.x - p.x, q.y - p.y) < 1) break; if (q) p = q; }
     if (!p) { check(`touch button ${n} shown`, false); return false; } await touchAt(p); return true;
   };
   const stick = async (dy, on = true) => {
@@ -69,6 +73,11 @@ async function run(name, opts) {
   const home = async () => { await E(() => { const P = window.__preview; P.teleportKm(window.__home.x, window.__home.y); P.face(0); P.setView('follow'); }); await frames(3); };
   await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; window.__crimes = []; window.__preview.game._game.bus.on('Crime', (e) => window.__crimes.push(e.kind)); });
   await frames(6);
+
+  // what the fingers met and what the game made of it, for a tap that did nothing (printed with a failed wait)
+  if (touch) await E(() => { const h = window.__preview.hero._h, L = window.__touches = [], at = () => [window.__preview.frames, Math.round(performance.now())], put = (...x) => { L.push([...x, ...at()]); if (L.length > 14) L.shift(); };
+    for (const t of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(t, (e) => put(t, (e.target.closest && e.target.closest('[data-hc]') || {}).dataset?.hc || e.target.id || e.target.tagName), true);
+    const press = h.input.press.bind(h.input); h.input.press = (n) => { put('press', n); return press(n); }; const act = h.doContext.bind(h); h.doContext = () => { const a = h.contextAction(), r = act(); put('did', a, r, window.__preview.game._game.inputLocked()); return r; }; });
 
   // ---------------------------------------------------------------- 1. the first-person view
   step('first person');
@@ -84,10 +93,10 @@ async function run(name, opts) {
   const cam2 = await E(() => window.__preview.hero.camera());
   check('the view again: over the shoulder (the camera behind, the body shown)', !s.first && cam2.dxz > 1.5 && cam2.visible, cam2);
   if (!touch) {
-    await page.keyboard.press('Shift+KeyV'); await frames(2);
-    const v = await E(() => window.__preview.state().view);
-    await page.keyboard.press('Shift+KeyV'); await frames(2);
-    check('Shift+V keeps the review flight view', v === 'aerial' && (await E(() => window.__preview.state().view)) === 'follow', v);
+    const view = () => E(() => window.__preview.state().view), press = async () => { await page.keyboard.press('Shift+KeyV'); await frames(2); return view(); };
+    const was = await E(() => document.body.classList.contains('debug')); await E(() => document.body.classList.remove('debug')); const player = await press();
+    await E(() => document.body.classList.add('debug')); const v = await press(), back = await press(); if (!was) await E(() => document.body.classList.remove('debug'));
+    check('Shift+V: nothing for a player, the flight view for the review', player === 'follow' && v === 'aerial' && back === 'follow', { player, v, back });
   }
 
   // ---------------------------------------------------------------- 2. gestures
@@ -128,6 +137,7 @@ async function run(name, opts) {
     await frames(10); await sleep(1500); await frames(4);
     const sm = await S();
     check('meditate (the wheel): he sits cross-legged and dhyana comes back', sm.busy === 'g_meditate' && sm.clip === 'sit_cross' && sm.dhyana > 20, { busy: sm.busy, clip: sm.clip, dhyana: sm.dhyana, context: sm.context });
+    { const off = await E(() => window.__preview.hero.state().shieldOff); check('sitting on the ground: the shield is on his back, not in the air over him', off === null || off < 0.4, off); }
     await shot('meditate', 'meditating (sit_cross, folded hands)');
     await page.keyboard.down('KeyW'); s = await until('up again', (x) => !x.busy); await page.keyboard.up('KeyW');
     check('walking gets him up', !s.busy, s.busy);
@@ -136,7 +146,11 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 3. sit on a cot (desktop) / a stool (phone)
   step('sit');
   const seat = touch ? 'stool' : 'charpai';
-  const at = await E((id) => window.__preview.hero.goToSpot(id), seat); await frames(3);
+  let at = null;
+  for (let k = 0; k < 4; k++) {      // somebody may walk up to him: the button says Talk then, so another free seat is chosen
+    at = await E((id) => window.__preview.hero.goToSpot(id), seat); await frames(6);
+    if (!at || (await S()).context === 'sit') break;
+  }
   if (at) {
     s = await until(`the context is "sit" by the ${seat}`, (x) => x.context === 'sit');
     const y0 = s.y;
@@ -144,6 +158,8 @@ async function run(name, opts) {
     s = await until('sitting', (x) => x.busy === 'sit');
     await frames(4); s = await S();
     check(`${touch ? 'the context button' : 'F'} by a ${seat}: he sits on it (sit_cross, on the seat)`, s.busy === 'sit' && s.clip === 'sit_cross' && s.y > y0 + 0.1 && s.context === 'stand_up', { y0, y: s.y, clip: s.clip, context: s.context, at });
+    { const drawn = await E((id) => { const P = window.__preview, h = P.game._game.state.pos, m = P.game._game.world.props.models.get(id); let best = 99; for (const { im } of m ? m.lod[0] : []) for (let i = 0; i < (im.visible ? im.count : 0); i++) { const a = im.instanceMatrix.array, k = i * 16; best = Math.min(best, Math.hypot(a[k + 12] - h.x, a[k + 14] - h.z)); } return +best.toFixed(2); }, seat); check('the seat under him is drawn (he does not sit on air)', drawn < 1.5, drawn); }
+    { const off = await E(() => window.__preview.hero.state().shieldOff); check('sitting on a seat: the shield is on his back, not in the air over him', off === null || off < 0.4, off); }
     await shot('sit', `sitting on a ${seat}`);
     if (touch) await stick(-60); else await page.keyboard.down('KeyW');
     s = await until('stood up', (x) => !x.busy);
@@ -182,8 +198,11 @@ async function run(name, opts) {
     if (riv) {
       await E((w) => { window.__preview.placeKm(w.x, w.y); window.__preview.setView('follow'); }, riv); await frames(3);
       s = await until('the context is "drink" at the river', (x) => x.context === 'drink' && x.spot === 'water', 30000);
+      const pr = () => E(() => { const g = window.__preview.game._game; g.updatePrompt(); g.tvT = -1; g.tvCache = undefined; return { prompt: g.hud.lastPrompt, go: !!g.travelNow(), far: !!(g.campaign && g.campaign.travelOffer()) }; });
+      const p1 = await pr(); check('at the river the journey waits: Drink, not "Go there"', p1.go === false && !/^(Go there|वहाँ)/.test(p1.prompt || ''), p1);
       await key('KeyF');
       s = await until('drinking from the river', (x) => x.busy === 'drink' && x.clip === 'crouch_walk', 30000);
+      const p2 = await pr(); check('nor is it offered while he drinks', p2.go === false && !/^(Go there|वहाँ)/.test(p2.prompt || ''), p2);
       await frames(4); await shot('drink_river', 'drinking from the river (crouched, a hand to the mouth)');
       s = await until('drunk', (x) => !x.busy, 60000);
       check('F at the river\'s edge: he kneels and drinks', s.acts.drink >= 2, s.acts);
@@ -201,6 +220,16 @@ async function run(name, opts) {
     await frames(4);
     const w1 = (await E(() => window.__preview.hero.walkers())).find((w) => w.name === who);
     check('G: shove the person in front (he steps back, says something)', s.acts.shove >= 1 && w1.dist > w0.dist + 0.3, { before: w0, after: w1, line: s.line, log: s.actLog });
+    // Krishna, an elder or a queen (actors.js REVERED): the same man under such an id is neither shoved nor struck, and it costs nothing
+    if (await E(() => window.__preview.hero.goToWalker(0, 1.0))) {
+      await frames(3);
+      const rv = await E(async () => { const h = window.__preview.hero._h, a = h.actorsNear(h.state.pos, 1.8).find((x) => x.kind === 'walker'); if (!a) return null; const c = a.ref.c; a.ref.c = { ...c, id: 'krishna' };
+        const p0 = a.pos().clone(), d0 = h.dharma(), n = { shove: h.acts.counts.shove, log: h.melee.log.length };
+        h.acts.shoveT = 0; const shoved = h.acts.shove(a); h.state.yaw = Math.atan2(p0.x - h.state.pos.x, p0.z - h.state.pos.z);
+        const landed = h.melee.resolve({ kind: 'light', move: 'jab', weapon: 'fists' }); const log = h.melee.log.slice(n.log);
+        a.ref.c = c; return { revered: true, shoved, landed, log, toast: h.lastToast, moved: a.pos().distanceTo(p0), dharma: h.dharma() - d0 }; });
+      check('Krishna and the elders cannot be shoved or struck; it costs nothing', rv && !rv.shoved && !rv.landed && rv.moved < 0.05 && rv.dharma === 0 && rv.log.some((l) => /^spared/.test(l)) && !rv.log.some((l) => /^innocent/.test(l)), rv);
+    }
   }
   const who2 = await E(() => window.__preview.hero.goToWalker(2, 1.3)); await frames(3);
   const sh0 = (await S()).acts.shove;
@@ -241,6 +270,9 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 8. the silent kill with a blade
   step('silent kill');
   await home(); await E(() => { window.__crimes.length = 0; });
+  // nobody after him: somebody may have seen the choke, and with a watchman within 12 m the sword comes out by itself; then
+  // the phone's sneak button is Block and the weapon button puts the sword away (0 of 5 tries; without a watchman 11 of 12)
+  await E(() => { const g = window.__preview.game._game, h = window.__preview.hero._h; if (g.heat) g.heat.clear(true); h.weapons.holster(); h.tactics.autoDrawn = null; h.tactics.declined = false; }); await frames(2);
   // sneak, then draw the sword (on the phone the melee layout has no sneak button: sneak first)
   if (touch) { await tapBtn('second'); await tapBtn('weapon'); } else { await key('ControlLeft'); await key('KeyR'); }
   await until('sneaking with the sword drawn', (x) => x.crouch && x.drawn);
@@ -273,7 +305,7 @@ async function run(name, opts) {
 
     // ---------------------------------------------------------------- 10. the camera swings back behind the horse
     step('horse camera');
-    await home();
+    await home(); await E(() => { const g = window.__preview.game._game; if (g.heat) g.heat.clear(true); }); await frames(2);      // (the watch is still after him from the silent kill)
     const horse = await E(async () => { const h = window.__preview.hero._h; if (!h.mount.horse) await h.mount.spawnHorse(); h.mount.horse.state = 'waiting'; h.mount.horse.pos.copy(h.state.pos).add({ x: 2.5, y: 0, z: 0 }); return true; }).catch((e) => String(e));
     if (horse === true) {
       await E(() => window.__preview.hero.nextTo('horse')); await frames(2);

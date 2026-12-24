@@ -40,6 +40,7 @@
   "fail_tips": {
     "hurt_people": { "key": "m.ch01_raising_the_arena.tip.hurt_people", "en": "Never strike a worker.", "hi": "मज़दूरों पर कभी वार न करें।" },
     "died": { "key": "m.ch01_raising_the_arena.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "objective_hold_cord": { "key": "m.ch01_raising_the_arena.tip.hold_cord", "en": "Stay ten steps behind Drona.", "hi": "द्रोण से दस क़दम पीछे रहें।" },
     "disturbed": { "key": "m.ch01_raising_the_arena.tip.disturbed", "en": "Stay by the fire until it ends.", "hi": "अंत तक अग्नि के पास रहें।" },
     "post_fell": { "key": "m.ch01_raising_the_arena.tip.post_fell", "en": "Guard the post and the carpenter.", "hi": "खंभे और बढ़ई की रक्षा करें।" }
   },
@@ -78,7 +79,7 @@
         {
           "id": "carry_stones", "type": "collect",
           "hud": { "key": "m.ch01a.o.stones", "en": "Clear the stones (12)", "hi": "पत्थर हटाइए (12)" },
-          "target": "obj_arena_stones", "count": 12
+          "target": "obj_arena_stones", "location": "loc_arena", "count": 12, "params": { "cut_to_m": 150 }
         },
         {
           "id": "pull_thorns", "type": "collect", "optional": true,
@@ -92,8 +93,11 @@
       "id": "measure",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "drona" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_arena" },
         { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_arena_boundary" },
         { "do": "give_item", "item": "item_measuring_cord" },
+        { "do": "show_hint", "text": { "key": "hint.ch01a.cord", "en": "Stay ten steps behind Drona", "hi": "द्रोण से दस क़दम पीछे रहिए" } },
         { "do": "play_dialogue", "conversation": "c_measure" }
       ],
       "objectives": [
@@ -101,7 +105,7 @@
           "id": "hold_cord", "type": "follow",
           "hud": { "key": "m.ch01a.o.cord", "en": "Hold the cord. Follow Drona.", "hi": "रस्सी पकड़िए। द्रोण के पीछे चलिए।" },
           "target": "npc_drona", "location": "loc_arena_boundary", "radius_m": 6,
-          "params": { "keep_between_m": [8, 14], "slack_counter": "slack" }
+          "params": { "keep_between_m": [8, 14], "settle_s": 20, "slack_counter": "slack" }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_measuring_cord" } ],
@@ -147,12 +151,12 @@
         {
           "id": "load_timber", "type": "collect",
           "hud": { "key": "m.ch01a.o.load", "en": "Load timber onto the cart", "hi": "गाड़ी पर लकड़ी लादिए" },
-          "target": "item_timber_load", "count": 1, "location": "loc_hastina_ghat"
+          "target": "item_timber_load", "count": 1, "location": "loc_hastina_ghat", "params": { "cut_to_m": 60 }
         },
         {
           "id": "bring_timber", "type": "deliver",
           "hud": { "key": "m.ch01a.o.timber", "en": "Drive the timber to the arena.", "hi": "लकड़ी रंगभूमि तक ले चलो।" },
-          "target": "item_timber_load", "location": "loc_arena", "radius_m": 15, "params": { "vehicle": "obj_timber_cart" }
+          "target": "item_timber_load", "location": "loc_arena", "radius_m": 15, "params": { "cut_to_m": 60, "vehicle": "obj_timber_cart" }
         }
       ],
       "on_exit": [
@@ -160,7 +164,7 @@
         { "do": "add_counter", "counter": "loads", "amount": 1 }
       ],
       "next": [
-        { "if": { "type": "counter_at_least", "counter": "loads", "value": 3 }, "goto": "raise_pavilion" },
+        { "if": { "type": "counter_at_least", "counter": "loads", "value": 2 }, "goto": "raise_pavilion" },
         { "goto": "haul_timber" }
       ]
     },
@@ -192,12 +196,49 @@
           "reason": { "key": "m.ch01a.f.post", "en": "The post came down.", "hi": "खंभा गिर गया।" }
         }
       ],
+      "next": "the_cut_rope"
+    },
+    {
+      "id": "the_cut_rope",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "cutter", "npc": "npc_x_rope_cutter", "model": "townsman_rough", "location": "loc_arena_pavilion" },
+        { "do": "set_npc_task", "id": "cutter", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_cut" }
+      ],
+      "objectives": [
+        {
+          "id": "catch_cutter",
+          "type": "follow",
+          "hud": { "key": "m.ch01a.o.cutter", "en": "The rope was cut! Catch that man", "hi": "रस्सी काटी गई! उस आदमी को पकड़िए" },
+          "target": "obj_cutter",
+          "location": "loc_suta_quarter",
+          "radius_m": 8,
+          "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch01_arena.cutter_lost" }
+        }
+      ],
+      "next": [ { "if": { "type": "flag", "flag": "ch01_arena.cutter_lost", "equals": true }, "goto": "the_seats" }, { "goto": "the_confession" } ]
+    },
+    {
+      "id": "the_confession",
+      "on_enter": [ { "do": "set_flag", "flag": "ch01_arena.caught_cutter", "value": true }, { "do": "set_npc_task", "id": "cutter", "task": "idle" } ],
+      "objectives": [
+        {
+          "id": "hear_cutter",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch01a.o.confess", "en": "Hear what he says", "hi": "सुनिए वह क्या कहता है" },
+          "params": { "conversation": "c_confess" },
+          "show_blip": false
+        }
+      ],
       "next": "the_seats"
     },
     {
       "id": "the_seats",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "vidura" },
+        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_arena_gate" },
         { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" },
         { "do": "play_dialogue", "conversation": "c_seats" }
       ],
@@ -258,7 +299,7 @@
         {
           "id": "walk_home", "type": "go_to",
           "hud": { "key": "m.ch01a.o.home", "en": "Go home to the potters' village.", "hi": "कुम्हारों के गाँव, अपने घर जाओ।" },
-          "location": "loc_kumbha_grama", "radius_m": 20
+          "location": "loc_kumbha_grama", "radius_m": 20, "params": { "cut_to_m": 150 }
         },
         {
           "id": "greet_mother", "type": "talk_to",
@@ -333,7 +374,7 @@
       "id": "c_seats",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches are too close. They are for Pandu's friends.", "hi": "ये बेंचें बहुत पास हैं। ये पाण्डवों के मित्रों की हैं।" } },
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches are too close. They are for Pandu's friends.", "hi": "ये बेंचें बहुत पास हैं। ये पांडवों के मित्रों की हैं।" } },
         { "speaker": "npc_x_kaurava_retainer", "mood": "stern", "text": { "key": "d.ch01a.seats.2", "en": "Move them behind the pillar, boy. A nishka for you.", "hi": "इन्हें खंभे के पीछे करो, लड़के। तुम्हें एक निष्क।" } }
       ],
       "choices": [
@@ -396,6 +437,48 @@
         { "speaker": "npc_o_gauri", "mood": "amused", "text": { "key": "d.ch01a.mother.5", "en": "Three of five. The kiln cracks two in five too, and we eat.", "hi": "पाँच में तीन। आवा भी पाँच में दो तोड़ता है, फिर भी हम खाते हैं।" } },
         { "speaker": "npc_o_gauri", "mood": "calm", "text": { "key": "d.ch01a.mother.6", "en": "Sit. Eat. Tonight you are my son.", "hi": "बैठो। खाओ। आज रात तुम मेरे बेटे हो।" } }
       ]
+    },
+    {
+      "id": "c_cut",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_takshan",
+          "mood": "angry",
+          "text": { "key": "d.ch01a.cut.1", "en": "This rope was cut! A knife did this.", "hi": "यह रस्सी काटी गई! चाकू से।" }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": { "key": "d.ch01a.cut.2", "en": "There! He runs for the sutas' quarter!", "hi": "वह! वह सूतों की बस्ती की ओर भाग रहा है!" }
+        }
+      ]
+    },
+    {
+      "id": "c_confess",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_rope_cutter",
+          "mood": "afraid", "to": "hero", "shot": "two", "anim": "held",
+          "acts": [ { "id": "cutter", "act": "held", "target": "hero", "near": 1.12, "side": true, "seconds": 24 }, { "id": "hero", "act": "grip", "seconds": 24 } ],
+          "text": {
+            "key": "d.ch01a.confess.1",
+            "en": "Let go! A man in the prince's colours paid me.",
+            "hi": "छोड़ो! राजकुमार के रंग वाले आदमी ने पैसे दिए।"
+          }
+        },
+        {
+          "speaker": "npc_x_rope_cutter",
+          "mood": "afraid", "to": "hero", "anim": "held",
+          "text": { "key": "d.ch01a.confess.2", "en": "One post down, he said. Only a show spoiled.", "hi": "बस एक खंभा गिराना था। तमाशा बिगाड़ना था।" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "angry", "to": "npc_x_rope_cutter", "anim": "grip",
+          "text": { "key": "d.ch01a.confess.3", "en": "A post on a man's head is no show.", "hi": "आदमी के सिर पर खंभा तमाशा नहीं है।" }
+        }
+      ]
     }
   ],
 
@@ -409,6 +492,11 @@
       "id": "tight_cord",
       "text": { "key": "m.ch01a.medal.cord", "en": "Keep the cord tight", "hi": "रस्सी कसी रखिए" },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "slack", "value": 1 } ] }
+    },
+    {
+      "id": "caught_cutter",
+      "text": { "key": "m.ch01a.medal.cutter", "en": "Catch the rope cutter", "hi": "रस्सी काटने वाले को पकड़िए" },
+      "check": { "type": "flag", "flag": "ch01_arena.caught_cutter", "equals": true }
     }
   ],
 
@@ -455,6 +543,7 @@
   "sources": [
     { "kind": "fact", "note": "Drona asks Dhritarashtra, before Kripa, Somadatta, Bahlika, Bhishma, Vyasa and Vidura, for leave to show the princes' skill; the king tells Vidura to make it so. Drona chooses level land without trees or thickets, with water; on a day with a favourable star he offers oblations there; the king's artisans build a stage and a hall for the ladies; the citizens build platforms. Adi Parva (Ganguli section 134/135). Dialogue is our paraphrase." },
     { "kind": "guess", "note": "The arena lies east of the city toward the river (poi 'arena' in game/world/regions.json is placed by design)." },
-    { "kind": "design", "note": "Clearing the stones, the measuring cord, the timber from the river, the slipping post, the retainer and the benches, Vidura's words to the boy, the herald's call and the evening with Gauri are our invention. The fire rite is shown quietly and with respect; the player only stands in silence." }
+    { "kind": "design", "note": "Clearing the stones, the measuring cord, the timber from the river, the slipping post, the retainer and the benches, Vidura's words to the boy, the herald's call and the evening with Gauri are our invention. The fire rite is shown quietly and with respect; the player only stands in silence." },
+    { "kind": "design", "note": "A chosen ground, a viewing hall and stands for the people are in the epic; their shape, the flags and the rope are ours." }
   ]
 }
