@@ -3966,6 +3966,20 @@
    "note": "East side, dug in ch13. [DESIGN]"
   },
   {
+   "id": "loc_pandava_ditch_south",
+   "name": {
+    "en": "South end of the ditch",
+    "hi": "खाई का दक्षिणी सिरा"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [320, -60],
+   "kind": "field",
+   "chapters": [13, 17],
+   "note": "120 m south along the same ditch: the night watch begins here (ch13). [DESIGN]"
+  },
+  {
    "id": "loc_pandava_camp_gate",
    "name": {
     "en": "Main gate of the Pandava camp",
