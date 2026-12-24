@@ -21,6 +21,8 @@ namespace Rathayuga.Missions
     /// <summary>
     /// deliver: the player is in range of the location (default 4 m) while holding the target
     /// item (count, default 1). A target that is not an item (a led animal) only needs the place.
+    /// While a collect objective before it in the stage is open, being there does not count: what
+    /// he brings is still to be gathered (he may stand at the place as the stage begins).
     /// </summary>
     public sealed class DeliverObjective : Objective
     {
@@ -28,13 +30,24 @@ namespace Rathayuga.Missions
         {
             string place = PlaceId ?? Def.P("deliver_to");
             if (place == null && Def.Target != null && !IsItem(Def.Target)) place = Def.Target;
-            if (!PlayerNear(place, Radius(4))) return;
+            if (!PlayerNear(place, Radius(4)) || Unfetched()) return;
             if (IsItem(Def.Target))
             {
                 IInventory inv = Ctx.Hub.Inventory;
                 if (inv == null || inv.Count(Ctx.HeroId, Def.Target) < Count()) return;
             }
             RuleMet();
+        }
+
+        private bool Unfetched()
+        {
+            if (Ctx.Stage == null) return false;
+            foreach (ObjectiveDef o in Ctx.Stage.Objectives)
+            {
+                if (o.Id == Def.Id) return false;
+                if (o.Type == "collect" && !o.Optional && !Ctx.DoneObjectives.Contains(o.Id)) return true;
+            }
+            return false;
         }
 
         private static bool IsItem(string id) => id != null && id.StartsWith("item_", System.StringComparison.Ordinal);
@@ -231,7 +244,9 @@ namespace Rathayuga.Missions
     /// away than that for params.lost_after_s (default 10 s) sets the lost flag (lost_flag; for
     /// escort also fail_flag), or without one the objective fails. Too close (min_distance_m,
     /// min_gap_m, min_m, keep_distance_m, keep_between_m[0] or keep_distance_m[0]): each time adds
-    /// 1 to too_close_counter / slack_counter.
+    /// 1 to too_close_counter / slack_counter. params.settle_s: neither counts until the player was
+    /// once inside the band (or keeps the distance), at most so many seconds (he may start beside
+    /// the target or behind him).
     /// Unseen: see UnseenRule (follow: params.watchers, else the target watches).
     /// </summary>
     public abstract class TargetReachesPlaceObjective : Objective
@@ -240,6 +255,9 @@ namespace Rathayuga.Missions
         private static readonly string[] NearMin = { "min_distance_m", "min_gap_m", "min_m", "keep_distance_m" };
 
         private double _farFor;
+        private bool _been;
+        private double _settleFor;
+        private bool _settled;
         private bool _lost;
         private bool _close;
         private bool _chase;
@@ -315,10 +333,46 @@ namespace Rathayuga.Missions
             return v > 0 ? v : Def.PPair("keep_distance_m", i);
         }
 
+        /// <summary>
+        /// A scene the stage asks for before this objective is still being watched: until it is over nobody
+        /// can close up, so the seconds he may be too far do not run (mission.js inScene).
+        /// </summary>
+        private bool SceneBefore()
+        {
+            if (Ctx.Dialogue == null || Ctx.Stage == null) return false;
+            foreach (ObjectiveDef o in Ctx.Stage.Objectives)
+            {
+                if (o.Id == Def.Id) return false;
+                if (o.Optional || (o.Type != "watch_cutscene" && o.Type != "choose") || o.P("at") != null || Ctx.DoneObjectives.Contains(o.Id)) continue;
+                if (Ctx.Dialogue.IsQueuedOrPlaying(o.P("conversation") ?? o.Target)) return true;
+            }
+            return false;
+        }
+
+        private bool ItsTurn()
+        {
+            if (Ctx.Stage == null) return true;
+            foreach (ObjectiveDef o in Ctx.Stage.Objectives)
+            {
+                if (o.Id == Def.Id) return true;
+                if (!o.Optional && !Ctx.DoneObjectives.Contains(o.Id)) return false;
+            }
+            return true;
+        }
+
         private void CheckDistance(float dt)
         {
             bool known = Ctx.TryPlayerDistanceTo(Def.Target, out double d);
             double min = Def.PNumFirst(Band(0), NearMin);
+            double limit = Def.PNumFirst(Band(1), Leash);
+            bool scene = SceneBefore();
+            if (!_settled)
+            {
+                if (!scene) _settleFor += dt;
+                bool inside = known && d >= min && (limit <= 0 || d <= limit);
+                if (_settleFor < Def.PNum("settle_s", 0) && !inside) return;
+                _settled = true;
+            }
             if (min > 0 && known)
             {
                 if (d < min && !_close)
@@ -328,9 +382,12 @@ namespace Rathayuga.Missions
                 }
                 else if (d >= min) _close = false;
             }
-            double limit = Def.PNumFirst(Band(1), Leash);
             if (limit <= 0 || _lost) return;
-            if (known && d > limit) _farFor += dt;
+            // Whom he must fetch first is far off as the stage begins: the rule holds once he was near, or once
+            // the objectives before this one are done.
+            if (known && d <= limit) _been = true;
+            if (!_been && !ItsTurn()) return;
+            if (known && d > limit) { if (!scene) _farFor += dt; }
             else _farFor = 0;
             if (_farFor < Def.PNum("lost_after_s", 10)) return;
             Escaped();
