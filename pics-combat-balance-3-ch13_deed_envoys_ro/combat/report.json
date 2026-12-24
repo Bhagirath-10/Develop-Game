@@ -1,0 +1,110 @@
+{
+ "started": "2026-12-24T01:30:30.534Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch13_deed_envoys_road/ferry_bank, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch13_deed_envoys_road",
+      "stage": "ferry_bank",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       93,
+       93,
+       94
+      ],
+      "median": 93
+     }
+    },
+    {
+     "name": "balance ch13_prep_fresh_horses/night_drive, normal: 0 of 3 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch13_prep_fresh_horses",
+      "stage": "night_drive",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       100
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "balance ch13_sanjayas_embassy_k/night_road, normal: 0 of 3 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch13_sanjayas_embassy_k",
+      "stage": "night_road",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch13_deed_envoys_road/ferry_bank": {
+     "mission": "ch13_deed_envoys_road",
+     "stage": "ferry_bank",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      93,
+      93,
+      94
+     ],
+     "median": 93
+    },
+    "ch13_prep_fresh_horses/night_drive": {
+     "mission": "ch13_prep_fresh_horses",
+     "stage": "night_drive",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      100
+     ],
+     "median": 0
+    },
+    "ch13_sanjayas_embassy_k/night_road": {
+     "mission": "ch13_sanjayas_embassy_k",
+     "stage": "night_road",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      0
+     ],
+     "median": 0
+    }
+   }
+  }
+ },
+ "passed": false
+}
