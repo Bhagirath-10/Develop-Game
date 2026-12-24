@@ -1,0 +1,193 @@
+{
+ "started": "2026-12-24T07:00:39.579Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "all are there, each in his own body",
+   "ok": true,
+   "detail": [
+    [
+     "yudhishthira",
+     "yudhishthira",
+     true,
+     false,
+     204686
+    ],
+    [
+     "o_w_gambler",
+     "o_w_gambler",
+     true,
+     false,
+     204686
+    ],
+    [
+     "vasudeva_elder",
+     "vasudeva_elder",
+     true,
+     false,
+     204686
+    ],
+    [
+     "b_merchant",
+     "b_merchant",
+     true,
+     false,
+     204686
+    ],
+    [
+     "p_vasanti",
+     "p_vasanti",
+     true,
+     false,
+     204686
+    ],
+    [
+     "bhagadatta",
+     "bhagadatta",
+     true,
+     false,
+     204686
+    ]
+   ]
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/legs_walk_15_180.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_15_180_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_15_270.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_15_270_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_30_180.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_30_180_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_30_270.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_30_270_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_60_180.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_60_180_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_60_270.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_walk_60_270_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_run_12_180.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_run_12_180_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_run_12_270.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_run_12_270_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_run_36_180.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_run_36_180_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_run_36_270.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_run_36_270_off.png",
+   "note": "yudhishthira, o_w_gambler, vasudeva_elder, b_merchant, p_vasanti, bhagadatta"
+  },
+  {
+   "file": "out/cast/legs_hero_walk_30_back.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_walk_30_back_off.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_walk_75_back.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_walk_75_back_off.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_run_24_back.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_run_24_back_off.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_run_50_back.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_run_50_back_off.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_run_24_front.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_run_24_front_off.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_run_50_front.png",
+   "note": "the hero from behind"
+  },
+  {
+   "file": "out/cast/legs_hero_run_50_front_off.png",
+   "note": "the hero from behind"
+  }
+ ]
+}
