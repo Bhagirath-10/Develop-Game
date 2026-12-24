@@ -10,7 +10,7 @@
   "summary": {
     "key": "m.ch12_the_new_sairandhri.summary",
     "en": "The thirteenth year: the sons of Pandu must stay hidden for twelve months. Shakuni's spy Kanaka rides for Matsya, and Vidura sends his watcher after him. In Queen Sudeshna's house Vasanti meets the other sairandhri, Malini, and must turn Kanaka round without ever saying what she knows.",
-    "hi": "तेरहवाँ वर्ष: पांडु के पुत्रों को बारह महीने छिपे रहना है। शकुनि का जासूस कनक मत्स्य की ओर जाता है, और विदुर अपनी गुप्तचर को उसके पीछे भेजते हैं। रानी सुदेष्णा के घर में वासंती दूसरी सैरंध्री, मालिनी, से मिलती है, और उसे कनक को लौटाना है बिना यह कहे कि वह क्या जानती है।"
+    "hi": "तेरहवाँ वर्ष: पांडु के पुत्रों को बारह महीने छिपे रहना है। शकुनि का जासूस कनक मत्स्य की ओर जाता है, और विदुर अपनी गुप्तचर को उसके पीछे भेजते हैं। रानी सुदेष्णा के घर में वसंती दूसरी सैरंध्री, मालिनी, से मिलती है, और उसे कनक को लौटाना है बिना यह कहे कि वह क्या जानती है।"
   },
   "chapter": 12,
   "kingdom": "matsya",
@@ -71,6 +71,14 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "search_came": {
+      "key": "m.ch12_the_new_sairandhri.tip.search_came",
+      "en": "Do not wait too long. Go now.",
+      "hi": "बहुत देर मत रुको। अभी जाओ।"
+    },
+    "groom_run_gone": { "key": "m.ch12_the_new_sairandhri.tip.groom_run_gone", "en": "Sprint. He is slow on foot.", "hi": "दौड़ो। वह पैदल धीमा है।" }
+  },
   "replay": { "allowed": true},
   "start_stage": "vidura",
   "stages": [
@@ -115,12 +123,7 @@
       "id": "the_road",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_cloth_caravan",
-          "model": "ox_cart_column_x6",
-          "location": "loc_hastinapura_west_gate"
-        },
+        { "do": "spawn_prop", "id": "obj_cloth_caravan", "model": "ox_cart_column_x6", "location": "loc_hastinapura_west_gate" },
         {
           "do": "spawn_npc",
           "id": "merchant_wife",
@@ -128,10 +131,8 @@
           "model": "village_woman",
           "location": "loc_hastinapura_west_gate"
         },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_caravan"
-        }
+        { "do": "set_npc_task", "id": "merchant_wife", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_caravan" }
       ],
       "objectives": [
         {
@@ -145,14 +146,62 @@
           "target": "obj_cloth_caravan",
           "location": "loc_viratanagara",
           "radius_m": 60,
-          "params": {
-            "road": [
-              "road_hastina_indraprastha",
-              "road_indraprastha_virata"
-            ],
-            "fast_travel_after_km": 3,
-            "ride_on_cart": true
+          "params": { "road": ["road_hastina_indraprastha", "road_indraprastha_virata"], "fast_travel_after_km": 3, "ride_on_cart": true, "cut_to_m": 150 }
+        }
+      ],
+      "next": "hill_robbers"
+    },
+    {
+      "id": "hill_robbers",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "road_robbers_1", "npc": "npc_x_road_robbers_tall", "model": "bandit", "location": "loc_virata_palace_gate" },
+        { "do": "spawn_npc", "id": "road_robbers_2", "npc": "npc_x_road_robbers_old", "model": "bandit", "location": "loc_virata_palace_gate_east" },
+        { "do": "set_npc_task", "id": "road_robbers", "task": "stand_guard" },
+        { "do": "start_timer", "timer": "robbers", "seconds": 120 },
+        { "do": "set_npc_task", "id": "merchant_wife", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_robbers" }
+      ],
+      "objectives": [
+        {
+          "id": "hide_jewels",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.hide_jewels",
+            "en": "Robbers on the gate road. Slip her jewels past them.",
+            "hi": "द्वार की राह पर लुटेरे। उसके गहने छिपाकर निकालो।"
+          },
+          "location": "loc_virata_palace_gate",
+          "radius_m": 4,
+          "params": { "watchers": ["road_robbers"], "detect_meter_s": 2.0, "seen_flag": "ch12.v_jewels_seen" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "search_came",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "robbers" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "hide_jewels" }] }]
+          },
+          "reason": {
+            "key": "m.ch12_the_new_sairandhri.f.search_came",
+            "en": "The robbers searched the carts and found them.",
+            "hi": "लुटेरों ने गाड़ियाँ खोजीं और गहने पा लिए।"
           }
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch12.v_jewels_seen", "equals": true }, "goto": "jewels_taken" }, { "goto": "rumours" }]
+    },
+    {
+      "id": "jewels_taken",
+      "on_enter": [{ "do": "play_cutscene", "conversation": "c_jewels_taken" }],
+      "objectives": [
+        {
+          "id": "see_taken",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch12_the_new_sairandhri.o.see_taken", "en": "The robbers take one box.", "hi": "लुटेरे एक डिब्बा ले जाते हैं।" },
+          "show_blip": false,
+          "params": { "conversation": "c_jewels_taken" }
         }
       ],
       "next": "rumours"
@@ -247,8 +296,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.to_palace",
-            "en": "Go to the women's gate of the palace and ask for the chamberlain.",
-            "hi": "महल के रनिवास-द्वार पर जाकर कंचुकी को पूछो।"
+            "en": "Ask for the chamberlain at the women's gate.",
+            "hi": "स्त्रियों के द्वार पर प्रबंधक को पूछो।"
           },
           "location": "loc_sudeshna_quarters",
           "radius_m": 6
@@ -320,9 +369,10 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.find",
-            "en": "Kanaka is at the sura house, buying drinks for palace grooms. Go there.",
-            "hi": "कनक मदिरालय में महल के साईसों को मदिरा पिला रहा है। वहाँ जाओ।"
+            "en": "Find Kanaka at the sura house.",
+            "hi": "सुरा-घर में कनक को ढूँढो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_virata_sura_house",
           "radius_m": 6
         },
@@ -343,18 +393,13 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.see_off",
-            "en": "Follow Kanaka at a distance and make sure he leaves by the east gate.",
-            "hi": "दूर से कनक के पीछे चलो और देखो कि वह पूर्वी द्वार से निकल जाए।"
+            "en": "See Kanaka out by the east gate.",
+            "hi": "देखो कनक पूर्वी द्वार से जाए।"
           },
           "target": "npc_o_kanaka",
           "location": "loc_virata_east_gate",
           "radius_m": 15,
-          "params": {
-            "min_gap_m": 15,
-            "max_gap_m": 70,
-            "blend_with": "crowd",
-            "seen_flag": "ch12.v_kanaka_saw_tail"
-          }
+          "params": { "after": "mislead", "min_gap_m": 15, "max_gap_m": 70, "blend_with": "crowd", "seen_flag": "ch12.v_kanaka_saw_tail", "cut_to_m": 30 }
         }
       ],
       "fail": [
@@ -369,6 +414,56 @@
             "key": "m.ch12_the_new_sairandhri.f.tail_seen",
             "en": "Kanaka saw you following and turned back into the city. Now he is curious.",
             "hi": "कनक ने तुम्हें पीछा करते देख लिया और नगर में लौट गया। अब उसे जिज्ञासा है।"
+          }
+        }
+      ],
+      "next": "groom_run"
+    },
+    {
+      "id": "groom_run",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "paid_groom", "npc": "npc_x_paid_groom", "model": "s_ashvapala", "location": "loc_virata_east_gate" },
+        { "do": "set_npc_task", "id": "paid_groom", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_groom" }
+      ],
+      "objectives": [
+        {
+          "id": "groom_run_go",
+          "type": "wait",
+          "hud": { "key": "m.ch12_the_new_sairandhri.o.groom_run_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "groom_run_run"
+    },
+    {
+      "id": "groom_run_run",
+      "on_enter": [{ "do": "start_timer", "timer": "groom_run", "seconds": 100 }, { "do": "start_timer", "timer": "groom_run_fast", "seconds": 50 }],
+      "objectives": [
+        {
+          "id": "catch_paid_groom",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.catch_paid_groom",
+            "en": "Catch the groom with Kanaka's letter!",
+            "hi": "कनक का पत्र ले जाते साईस को पकड़ो!"
+          },
+          "target": "npc_x_paid_groom",
+          "location": "loc_banganga_ford",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch12.ns_groom_gone" }
+        }
+      ],
+      "on_exit": [{ "do": "set_npc_task", "id": "paid_groom", "task": "idle" }, { "do": "stop_timer", "timer": "groom_run_fast" }],
+      "fail": [
+        {
+          "id": "groom_run_gone",
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "groom_run" }, { "type": "flag", "flag": "ch12.ns_groom_gone", "equals": true }] },
+          "reason": {
+            "key": "m.ch12_the_new_sairandhri.f.groom_run_gone",
+            "en": "The letter is on the road to Hastinapura.",
+            "hi": "पत्र हस्तिनापुर की राह पर है।"
           }
         }
       ],
@@ -472,7 +567,7 @@
           "text": {
             "key": "d.ch12_the_new_sairandhri.c_vidura.1",
             "en": "The thirteenth year has begun, Vasanti. The sons of Pandu must not be seen by anyone who would tell, for one year.",
-            "hi": "तेरहवाँ वर्ष शुरू हो गया है, वासंती। पूरे एक वर्ष पांडु के पुत्रों को कोई ऐसा न देखे जो बता दे।"
+            "hi": "तेरहवाँ वर्ष शुरू हो गया है, वसंती। पूरे एक वर्ष पांडु के पुत्रों को कोई ऐसा न देखे जो बता दे।"
           }
         },
         {
@@ -517,7 +612,7 @@
           "text": {
             "key": "d.ch12_the_new_sairandhri.c_vidura.6",
             "en": "I do not ask you to find them. I ask you to make sure he does not. And if you see something, Vasanti, you have not seen it.",
-            "hi": "मैं तुमसे उन्हें खोजने को नहीं कहता। मैं कहता हूँ कि वह न खोज पाए। और अगर तुम्हें कुछ दिखे, वासंती, तो तुमने कुछ नहीं देखा।"
+            "hi": "मैं तुमसे उन्हें खोजने को नहीं कहता। मैं कहता हूँ कि वह न खोज पाए। और अगर तुम्हें कुछ दिखे, वसंती, तो तुमने कुछ नहीं देखा।"
           }
         }
       ]
@@ -614,7 +709,7 @@
           "text": {
             "key": "d.ch12_the_new_sairandhri.c_rumours.4",
             "en": "(A gandharva-guarded sairandhri, a cook who lifts pots like cups, a dance teacher with an archer's shoulders. Hear nothing, Vasanti.)",
-            "hi": "(गंधर्वों से रक्षित सैरंध्री, पतीले कटोरों की तरह उठाने वाला रसोइया, धनुर्धर जैसे कंधों वाला नृत्य-शिक्षक। कुछ मत सुनो, वासंती।)"
+            "hi": "(गंधर्वों से रक्षित सैरंध्री, पतीले कटोरों की तरह उठाने वाला रसोइया, धनुर्धर जैसे कंधों वाला नृत्य-शिक्षक। कुछ मत सुनो, वसंती।)"
           }
         }
       ]
@@ -768,7 +863,7 @@
           "text": {
             "key": "d.ch12_the_new_sairandhri.c_kanaka.3",
             "en": "Five men and a woman, Vasanti. Big men. A dark woman with eyes like a burning field. Have you seen them in the queen's house?",
-            "hi": "पाँच पुरुष और एक स्त्री, वासंती। बड़े आदमी। जलते खेत जैसी आँखों वाली एक साँवली स्त्री। क्या रानी के घर में देखे?"
+            "hi": "पाँच पुरुष और एक स्त्री, वसंती। बड़े आदमी। जलते खेत जैसी आँखों वाली एक साँवली स्त्री। क्या रानी के घर में देखे?"
           }
         }
       ],
@@ -845,7 +940,7 @@
           "text": {
             "key": "d.ch12_the_new_sairandhri.c_night.1",
             "en": "You did not have to come so far, Vasanti.",
-            "hi": "तुम्हें इतनी दूर आने की ज़रूरत नहीं थी, वासंती।"
+            "hi": "तुम्हें इतनी दूर आने की ज़रूरत नहीं थी, वसंती।"
           }
         },
         {
@@ -903,6 +998,62 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_robbers",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_cloth_merchants_wife",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_robbers.1",
+            "en": "My mother's jewels! Hide them, quick!",
+            "hi": "मेरी माँ के गहने! छिपाओ, जल्दी!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_groom",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_groom.1",
+            "en": "Kanaka paid a groom. The letter must not leave.",
+            "hi": "कनक ने एक साईस को पैसे दिए। पत्र बाहर न जाए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_jewels_taken",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_road_robbers_tall",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_jewels_taken.1",
+            "en": "What is under the shawl, sister? Ah. Thank you.",
+            "hi": "ओढ़नी के नीचे क्या है, बहन? अहा। धन्यवाद।"
+          }
+        },
+        {
+          "speaker": "npc_x_cloth_merchants_wife",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_jewels_taken.2",
+            "en": "My mother's bangles... At least they left the rest.",
+            "hi": "मेरी माँ के कंगन... बाक़ी तो छोड़ गए।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -944,6 +1095,24 @@
         "flag": "ch12.v_malini",
         "equals": "sister"
       }
+    },
+    {
+      "id": "quick_groom",
+      "text": {
+        "key": "m.ch12_the_new_sairandhri.medal.quick_groom",
+        "en": "Catch the groom in under 50 seconds.",
+        "hi": "50 सेकंड से कम में साईस को पकड़ो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "groom_run_fast" }] }
+    },
+    {
+      "id": "jewels_kept",
+      "text": {
+        "key": "m.ch12_the_new_sairandhri.medal.jewels_kept",
+        "en": "Get all her jewels past the robbers.",
+        "hi": "उसके सारे गहने लुटेरों से बचा लाओ।"
+      },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch12.v_jewels_seen", "equals": true }] }
     }
   ],
   "rewards": {
@@ -1039,6 +1208,7 @@
     {
       "kind": "design",
       "note": "Places: loc_vidura_house (Hastinapura); loc_viratanagara = settlement viratanagara (region matsya); loc_virata_sura_house = sura house by the horse market of Viratanagara, near the east gate; loc_sudeshna_quarters = the queen's women's quarters in the palace of Viratanagara; loc_virata_east_gate = east gate of Viratanagara on road_indraprastha_virata."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the robbers on the cloth carts and Kanaka's paid groom are our invention." }
   ]
 }

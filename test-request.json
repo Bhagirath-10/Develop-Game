@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch08_the_abhira_wells-0-ch",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch08_the_abhira_wells:0/ch08_the_kamboja_horses:0/ch09_the_first_honour:0/ch09_the_steward_of_the_sacrifice:0/ch09_the_tribute_count:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640"
+   }
+  }
+ ]
+}
