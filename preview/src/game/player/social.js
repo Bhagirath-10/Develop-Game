@@ -72,12 +72,13 @@ export class Social {
   // the word of a choice (talk_words.js; else the hero's words)
   label(opt) { if (opt === 'hold' && access.taps) return aw(this.h.lang(), 'tap_again'); const L = TW[this.h.lang()] || TW.en; return L[opt] ?? TW.en[opt] ?? this.h.w(opt); }
   // the person to meet: close (2.6 m), in front first, not someone fighting the hero
+  // (from the saddle a mounted one up to 4 m off: horse beside horse they are no nearer)
   nearest(r = 2.6) {
-    const h = this.h, s = h.state; const fwd = V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+    const h = this.h, s = h.state, up = h.mount.riding || h.mount.driving; const fwd = V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
     let best = null, bs = 1e9;
-    for (const a of actorsNear(h, s.pos, r)) {
+    for (const a of actorsNear(h, s.pos, up ? Math.max(r, 4) : r)) {
       if (a.down || h.melee.isFoe(a) || !a.loaded) continue;
-      const to = a.pos(_a).sub(s.pos).setY(0); const d = to.length();
+      const to = a.pos(_a).sub(s.pos).setY(0); const d = to.length(); if (d > r && !(a.ref && a.ref.mountObj)) continue;
       const sc = d + (1 - fwd.dot(to.normalize())) * 0.8;
       if (sc < bs) { bs = sc; best = a; }
     }
@@ -90,7 +91,11 @@ export class Social {
     if (g.jobs && g.jobs.wantsInteract()) return true;                // a side activity's spot (activities.js)
     if (g.encounters && g.encounters.wantsInteract()) return true;    // a chance meeting (encounters.js)
     if (g.tales && (g.tales.offered || g.tales.telling || g.jobpost.near || g.jobpost.board)) return true;   // the suta, the job post (tales.js, jobpost.js)
-    const n = g.nearestTalkable(); if (!n) return false;
+    return this.wantsHim(g.nearestTalkable());
+  }
+  // does an objective want him to talk to this one?
+  wantsHim(n) {
+    const g = this.h.game; if (!n) return false;
     const wanted = g.talkTargets(); if (wanted.has(n.npcId) || wanted.has(n.localId)) return true;
     // any other active objective aimed at this person that talks (a choose with a conversation, a deliver ...): the mission's
     for (const o of g.runner.tracker.active || []) {

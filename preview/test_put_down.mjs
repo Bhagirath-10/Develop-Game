@@ -83,7 +83,19 @@ async function look(cut, only, moved = false) {
       }
     }
   }
-  return { bad, off, count, sets, towns: [...after.keys()] };
+  // and the test's own player (autopilot_walk.js) comes to all three marks on the chariot's wheels, round the chariot, however it stands
+  const round = { tries: 0, stuck: [] }; if (!cut && M.Feet && (!only || only.some((o) => 'ch04_horses_for_varanavata'.startsWith(o)))) {
+    w.tiles = after; hold = false; g.locCache.clear(); s.ways = new M.Ways(g); g.hud.name = (x) => x; const h = { state, world: w, wallAhead: near.wallAhead, floorAt: near.floorAt, bumpInto: (p, f) => g.bump(p, f), treeAt: () => null, freeSpot: near.freeSpot, solidsNear: near.solidsNear, hero: { obj: new T.Group(), rig: null }, game: g, input: {}, melee: {}, mount: { riding: false, driving: false } };
+    h.moves = new M.Moves(h); g.c.heroControls = h; g.state = state; solid.c.ctl = () => h; const st = JSON.parse(fs.readFileSync(path.join(GAME, 'missions/ch04_horses_for_varanavata.json'), 'utf8')).stages.find((x) => x.id === 'stables'), o = st.objectives.find((x) => x.type === 'collect');
+    for (let k = 0; k < 24; k++) {
+      g.npcs.clear(); g.props.clear(); g.slots.clear(); g.settled.clear(); g.root.clear(); cleanup.length = 0; s.pickups = []; s.loads.reset(); s.ways.shun = [];
+      for (const a of st.on_enter) if (a.do === 'spawn_npc') { const pos = g.slotFor({ location: a.location, model: a.model }), n = { id: `n${g.nextId++}`, npcId: a.npc, localId: a.id, pos, home: pos.clone(), obj: new T.Group() }; g.npcs.set(n.id, n); cleanup.push({ kind: 'npc', entityId: n.id, npcId: a.npc, localId: a.id }); g.settled.put(n, 'npc'); } else if (a.do === 'spawn_prop') cleanup.push({ kind: 'prop', entityId: g.spawnProp(a.model, g.location(a.location), { localId: a.id }), localId: a.id, model: a.model });
+      state.pos.copy(g.sceneOf(g.onGround([...g.npcs.values()][0].pos.clone().add(V(Math.sin(k) * 2, 0, Math.cos(k) * 2))))); s.setupCollect(o); const feet = new M.Feet({ g, opts: { step: 0.1 }, simT: 0 }); feet.refuse = () => {}; let t = 0; const me = () => g.heroF0(), d = (p) => Math.hypot(p.pos.x - me().x, p.pos.z - me().z);
+      for (; t < 60 && s.pickups.some((p) => !p.taken); t += 0.1) { const p = s.pickups.find((x) => !x.taken); if (d(p) > 0.35) feet.go(p.pos, 3.6, 0.1, 0.3); frame++; solid.step(0.05); for (const q of s.pickups) if (d(q) < 1.3) q.taken = true; }
+      round.tries++; if (s.pickups.some((p) => !p.taken)) round.stuck.push(+[...g.props.values()].find((p) => p.car).look.rotation.y.toFixed(2));
+    }
+  }
+  return { bad, off, count, sets, round, towns: [...after.keys()] };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 // (as it was: the page's own list of places, written when the town was built.  In chapter 4 the hero, the baskets and the ditch of the
@@ -94,6 +106,7 @@ if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
   const bad = r.bad.filter((b) => !MEANT[b[0]]); for (const b of bad) console.log('  ', b.join(' '));
   say('a man can come to every person, thing and piece the missions put down in the built town, put down before or after its houses are gone', !bad.length && (only ? r.count.people + r.count.things + r.count.pieces > 0 : r.count.people > 400 && r.count.pieces > 100), { ...r.count, sets: r.sets.length, out_of_reach: bad.length });
+  if (r.round.tries) say("the test's own player comes to all marks on the chariot's wheels, round the chariot", !r.round.stuck.length, { tries: r.round.tries, stuck: r.round.stuck.length, the_chariots_yaw: r.round.stuck });
   say('every place on these tiles is where the map data say, though the list of the page is older', !r.off.length, r.off);
   if (process.env.PROVE !== '0') { const a = await look(null, ['ch04_deed_the_tunnel'], true), c = await look(OLD, ['ch04'], true); say('a place moved since the town was built: found where it is now, and not without the repair', !a.off.length && c.off.length > 0, { now: a.off, before: c.off, out_of_reach_before: c.bad.map((b) => b.join(' ')).slice(0, 12) }); }
   if (process.env.PROVE !== '0') { const c = await look([['game/settled.js', '    if (!this.list.size) return; const g', '    return; const g'], ['game/settled.js', '  aside(unseen = false) {', '  aside(unseen = false) { return false;'], ['game/settled.js', '  piece(p) { ', '  piece(p) { return p; '], ['game/systems.js', "const on = P(d, 'on') &&", 'const on = false &&']], ['ch02', 'ch04', 'ch11']); say('without the second look and the look at each piece the check fails', c.bad.some((b) => b[1] !== 'error'), c.bad.map((b) => b.slice(0, 3).join(' '))); }

@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { inPicture } from './comings.js';
 import { darken } from './dark.js';
-import { roomFor, standAt, turnAt, dry } from './set_down.js';
+import { roomFor, lane, standAt, turnAt, dry } from './set_down.js';
 
 export const LOOK_S = 8, DARK_S = 0.45;          // (so long he waits for the player to look away; the short dark)
 const PICK_M = 0.6, OUT_M = 7, CELL = 0.5, ASIDE_M = 6.5;          // (a piece is taken from 1.3 m, he shall come close to it from any side he likes; so far out the ground is open; the step of the look)
@@ -18,13 +18,16 @@ const _w = new THREE.Vector3();
 export class Settled {
   constructor(g) { this.g = g; this.list = new Map(); this.counts = { early: 0, fitted: 0, moved: 0, dark: 0, aside: 0 }; }
   // put down just now: a person, a thing (kind 'npc', 'prop') or a pickup; room: the metres it needs round it
-  put(x, kind, room = 0.4) { if (this.g.beingCleared(x.pos)) { this.list.set(x, { kind, room, was: x.pos.clone(), t: 0, asked: false }); this.counts.early++; } return x; }
+  put(x, kind, room = 0.4) { if (this.g.beingCleared(x.pos) || (x.car && this.away(x.pos))) { this.list.set(x, { kind, room, was: x.pos.clone(), t: 0, asked: false }); this.counts.early++; } return x; }
+  // is the town's own ground there not in yet?  (a car stood on nothing then: every turn had room, and the stables came in
+  // round it; seen when he was brought there from far and the mission began at once)
+  away(p) { const g = this.g, k = g.f0ToKm(p); return !!(g.sys && g.sys.builtTile && g.sys.builtTile(k) && !g.world.tileAt(k.x, k.y)); }
   touched(id) { for (const x of this.list.keys()) if (x.id === id || x.entityId === id) this.list.delete(x); }
   clear() { this.list.clear(); }
   fits(x, L) {
     const g = this.g; if (!(g.solid && g.solid.on)) return true;
     if (L.kind === 'piece') return this.open(x.pos, PICK_M);
-    if (x.car && !roomFor(g, x.pos, x.look.rotation.y, 'stood')) return false;
+    if (x.car && !(roomFor(g, x.pos, x.look.rotation.y, 'stood') && lane(g, x.pos, x.look.rotation.y, 'team'))) return false;
     return g.solid.clearAt(g.sceneOf(x.pos), { r: L.room, self: x, people: false }) && this.open(x.pos, L.room + 1.2, x);
   }
   // the player's own chariot, kept from the road before and left close to what the mission has stood here, waits a little
@@ -63,7 +66,7 @@ export class Settled {
     if (!this.list.size) return; const g = this.g, sys = g.sys;
     const busy = !!(g.cine || g.choice || g.failInfo || (g.runner.dialogue && g.runner.dialogue.current));
     for (const [x, L] of this.list) {
-      if (this.gone(x, L)) { this.list.delete(x); continue; } if (g.beingCleared(x.pos)) continue;
+      if (this.gone(x, L)) { this.list.delete(x); continue; } if (g.beingCleared(x.pos) || (x.car && this.away(x.pos))) continue; if (x.car && g.places) g.places.ensure(g.f0ToKm(x.pos), 90);
       if (!L.asked) { L.asked = true; if (this.fits(x, L)) { this.counts.fitted++; this.list.delete(x); continue; } }
       if (this.seen(x)) { L.t += dt; if (L.t > LOOK_S && !busy && !sys.dark && !sys.cutsNow.length) { sys.dark = { t: 0, km: null, snap: false, least: DARK_S }; darken(g, 'road', true); this.counts.dark++; } continue; }
       this.list.delete(x); this.counts.moved++; this.move(x, L);

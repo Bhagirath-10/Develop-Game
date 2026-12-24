@@ -666,6 +666,30 @@
           "value": "clear_no_moon"
         },
         {
+          "do": "despawn",
+          "id": "yudhishthira"
+        },
+        {
+          "do": "despawn",
+          "id": "bhima"
+        },
+        {
+          "do": "despawn",
+          "id": "arjuna"
+        },
+        {
+          "do": "despawn",
+          "id": "krishna"
+        },
+        {
+          "do": "despawn",
+          "id": "balarama"
+        },
+        {
+          "do": "despawn",
+          "id": "followers"
+        },
+        {
           "do": "spawn_npc",
           "id": "bhanu",
           "npc": "npc_p_bhanu",

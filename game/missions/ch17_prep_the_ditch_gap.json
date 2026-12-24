@@ -314,6 +314,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 4,
           "params": {
+            "start_at": "loc_pandava_gate_reeds",
             "noise_counter": "noise_full",
             "crawl": true,
             "noise_meter": true,
