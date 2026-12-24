@@ -1,0 +1,976 @@
+{
+ "started": "2026-12-24T04:48:19.669Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch02_sons_of_the_reins is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "drive_home 12 m to go",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch02_sons_of_t_at_loose_colt_1.jpg",
+   "note": "loose_colt, game time 419 s",
+   "wall": 51,
+   "screen": {
+    ".g-objective": {
+     "t": "Catch the loose colt · 20 m",
+     "pct": 2
+    },
+    ".g-sub": {
+     "t": "Adhiratha: Hm. You own your mistakes. Good. Go fetch Karna.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch02_sons_of_t_at_loose_colt_5.jpg",
+   "note": "loose_colt, game time 423 s",
+   "wall": 61,
+   "screen": {
+    ".g-objective": {
+     "t": "Catch the loose colt · 11 m",
+     "pct": 2
+    },
+    ".g-sub": {
+     "t": "Dyuman: The young Sindhu is loose! Before he reaches the market!",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch02_sons_of_t_at_to_river_2.jpg",
+   "note": "to_river, game time 428 s",
+   "wall": 71,
+   "screen": {
+    ".g-objective": {
+     "t": "Drive to the river for Karna · 499 m",
+     "pct": 2.6
+    },
+    ".g-sub": {
+     "t": "Adhiratha: Run at his shoulder, not his tail.",
+     "pct": 5.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch02_sons_of_t_at_to_river_10.jpg",
+   "note": "to_river, game time 436 s",
+   "wall": 82,
+   "screen": {
+    ".g-objective": {
+     "t": "Drive to the river for Karna · 502 m",
+     "pct": 2.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch02_sons_of_t_at_karna_prayer_2.jpg",
+   "note": "karna_prayer, game time 597 s",
+   "wall": 91,
+   "screen": {
+    ".g-objective": {
+     "t": "Wait for Karna · 25 m",
+     "pct": 1.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch02_sons_of_t_at_karna_prayer_12.jpg",
+   "note": "karna_prayer, game time 607 s",
+   "wall": 98,
+   "screen": {
+    ".g-objective": {
+     "t": "Wait for Karna · 25 m",
+     "pct": 1.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch02_sons_of_the_reins",
+   "status": "passed",
+   "why": "drive_home 12 m to go",
+   "wall_s": 82,
+   "game_s": 806,
+   "from_last_end_m": null,
+   "total": {
+    "move": 538,
+    "still": 132,
+    "cutscene": 86,
+    "still+talk": 12,
+    "move+talk": 42,
+    "answer": 0
+   },
+   "metres": 3071,
+   "skippedKm": 0,
+   "spans": {
+    "intro": {
+     "metres": 10,
+     "by": {
+      "move": 0.1,
+      "still": 65.9,
+      "cutscene": 31.2
+     }
+    },
+    "harness": {
+     "metres": 10,
+     "by": {
+      "still": 0.1,
+      "move": 3
+     }
+    },
+    "practice_lap": {
+     "metres": 360,
+     "by": {
+      "still+talk": 2.2,
+      "move+talk": 23.6,
+      "still": 0.4,
+      "move": 32.9
+     }
+    },
+    "ashu": {
+     "metres": 1282,
+     "by": {
+      "move": 216.3,
+      "still": 18.1,
+      "cutscene": 16.8
+     }
+    },
+    "scolded": {
+     "metres": 0,
+     "by": {
+      "still+talk": 4.9,
+      "answer": 0.1
+     }
+    },
+    "loose_colt": {
+     "metres": 51,
+     "by": {
+      "move+talk": 7.4
+     }
+    },
+    "to_river": {
+     "metres": 673,
+     "by": {
+      "move+talk": 0.3,
+      "still+talk": 4.5,
+      "still": 15.1,
+      "move": 149.3
+     }
+    },
+    "karna_prayer": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 24.9
+     }
+    },
+    "drive_karna": {
+     "metres": 685,
+     "by": {
+      "cutscene": 38.4,
+      "still+talk": 0.2,
+      "move+talk": 10.6,
+      "move": 137.1,
+      "still": 8.4
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 129,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "secs": 96,
+     "metres": 539,
+     "pic": true
+    },
+    {
+     "t": 242,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "secs": 171,
+     "metres": 952,
+     "pic": true
+    },
+    {
+     "t": 431,
+     "m": "ch02_sons_of_the_reins",
+     "s": "to_river",
+     "secs": 189,
+     "metres": 673,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 570
+    },
+    {
+     "t": 129,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "metres": 400
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_after_race: own_fault"
+   ],
+   "log": [
+    {
+     "t": 68.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "Up, Bhanu. Horses do not wait for dreamers.",
+     "who": "npc_o_dyuman",
+     "secs": 3.9,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 72.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "A good dream, father. I won a race. The city shouted my name.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 78.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "New horses came from the king's stable. Sindhu horses.",
+     "who": "npc_adhiratha",
+     "secs": 4.199999999999999,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 82.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "Harness them. Take them round the post and back.",
+     "who": "npc_adhiratha",
+     "secs": 4.199999999999999,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 86.4,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "And Karna? Does he drive tomorrow?",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "Then fetch Karna from the river. He prays to the sun there.",
+     "who": "npc_adhiratha",
+     "secs": 5.1,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 94.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "intro",
+     "kind": "line",
+     "text": "Go. Sing to the horses, not to the girls at the well.",
+     "who": "npc_o_dyuman",
+     "secs": 5.1,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 99.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 99.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "hint",
+     "text": "Tap to loosen, hold to slow"
+    },
+    {
+     "t": 99.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "objective",
+     "text": "Fetch the harness parts (4)"
+    },
+    {
+     "t": 101.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 101.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "2 / 4"
+    },
+    {
+     "t": 102.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "3 / 4"
+    },
+    {
+     "t": 102.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "4 / 4"
+    },
+    {
+     "t": 102.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "objective",
+     "text": "Calm and harness the horses"
+    },
+    {
+     "t": 103,
+     "m": "ch02_sons_of_the_reins",
+     "s": "harness",
+     "kind": "toast",
+     "text": "Talk: Chariot horse"
+    },
+    {
+     "t": 103,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 103,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "Loose reins on the straight. Let them run; they want to.",
+     "who": "npc_o_dyuman",
+     "secs": 4.8,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 103,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "objective",
+     "text": "Drive round the post and back"
+    },
+    {
+     "t": 103.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 107.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "At the post, short rein inside. Show the goad. Do not use it.",
+     "who": "npc_o_dyuman",
+     "secs": 5.4,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 113.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "You say that every morning, father.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 116.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "The archer gets the songs. The driver gets him home.",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 121.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "And who sings about the driver?",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 124.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "line",
+     "text": "The driver. That is why a suta learns songs too.",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_lesson",
+     "k": "scripted"
+    },
+    {
+     "t": 127.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 129.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "practice_lap",
+     "kind": "toast",
+     "text": "Near: Arena road"
+    },
+    {
+     "t": 162.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 162.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "objective",
+     "text": "Race Ashu to the stables"
+    },
+    {
+     "t": 162.1,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "toast",
+     "text": "Go! Follow the marks"
+    },
+    {
+     "t": 225.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "line",
+     "text": "Anga sent a boy with the king's horses? Good. Someone to beat.",
+     "who": "npc_o_ashu",
+     "secs": 5.1,
+     "conv": "c_ashu",
+     "k": "cutscene"
+    },
+    {
+     "t": 230.4,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "line",
+     "text": "Ashu. Does Shakuni's stable let you out without a rope now?",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_ashu",
+     "k": "cutscene"
+    },
+    {
+     "t": 235.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "line",
+     "text": "Race you to the stables. Unless you are afraid.",
+     "who": "npc_o_ashu",
+     "secs": 4.199999999999999,
+     "conv": "c_ashu",
+     "k": "cutscene"
+    },
+    {
+     "t": 239.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "ashu",
+     "kind": "line",
+     "text": "Afraid of you? Go.",
+     "who": "p_bhanu",
+     "secs": 2.7,
+     "conv": "c_ashu",
+     "k": "cutscene"
+    },
+    {
+     "t": 413.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 413.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "line",
+     "text": "Racing the king's horses before the show? Whose idea was it?",
+     "who": "npc_adhiratha",
+     "secs": 4.8,
+     "conv": "c_after_race",
+     "k": "choice"
+    },
+    {
+     "t": 413.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "objective",
+     "text": "Adhiratha waits at the gate"
+    },
+    {
+     "t": 418.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "choice",
+     "text": "Mine. Ashu dared me, but I took the reins. || Ashu called our house cowards. Should I let that stand?"
+    },
+    {
+     "t": 418.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "feed",
+     "text": "+1 Dharma"
+    },
+    {
+     "t": 418.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "scolded",
+     "kind": "line",
+     "text": "Hm. You own your mistakes. Good. Go fetch Karna.",
+     "who": "npc_adhiratha",
+     "secs": 4.199999999999999,
+     "conv": "c_after_own",
+     "k": "scripted"
+    },
+    {
+     "t": 418.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 418.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "objective",
+     "text": "Catch the loose colt"
+    },
+    {
+     "t": 422.4,
+     "m": "ch02_sons_of_the_reins",
+     "s": "loose_colt",
+     "kind": "line",
+     "text": "The young Sindhu is loose! Before he reaches the market!",
+     "who": "npc_o_dyuman",
+     "secs": 4.5,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 425.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "to_river",
+     "kind": "objective",
+     "text": "Drive to the river for Karna"
+    },
+    {
+     "t": 426.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "to_river",
+     "kind": "line",
+     "text": "Run at his shoulder, not his tail.",
+     "who": "npc_adhiratha",
+     "secs": 3.6,
+     "conv": "c_colt",
+     "k": "scripted"
+    },
+    {
+     "t": 594.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "karna_prayer",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 594.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "karna_prayer",
+     "kind": "hint",
+     "text": "Wait until Karna finishes praying"
+    },
+    {
+     "t": 594.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "karna_prayer",
+     "kind": "objective",
+     "text": "Wait for Karna"
+    },
+    {
+     "t": 619.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "karna_prayer",
+     "kind": "line",
+     "text": "Bhanu. You waited for my prayer. Your father taught you well.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 619.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 619.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "objective",
+     "text": "Drive Karna home gently"
+    },
+    {
+     "t": 624.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "Stand back from two things: hooves, and a great man at prayer.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 629.9,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "I am no great man. A suta's son, the city says.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 634.7,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "The city also says the Gandhara horses are fastest.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 638.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "Tomorrow the princes shoot, and Drona will smile at Arjuna.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 643.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "And you?",
+     "who": "p_bhanu",
+     "secs": 2.1,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 645.4,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "I will be there. Not with the reins. With the bow.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 650.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "Father Adhiratha will not like it.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 653.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "He will come anyway. That is a father. Drive gently, Bhanu.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_karna",
+     "k": "cutscene"
+    },
+    {
+     "t": 658.3,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "Sing something, Bhanu. Not about me.",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_ride",
+     "k": "scripted"
+    },
+    {
+     "t": 661.6,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "Then I will sing of the horse that was never thanked.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_ride",
+     "k": "scripted"
+    },
+    {
+     "t": 666.4,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "line",
+     "text": "Sing the short version.",
+     "who": "npc_karna",
+     "secs": 2.7,
+     "conv": "c_ride",
+     "k": "scripted"
+    },
+    {
+     "t": 678.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 681.2,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 730.8,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 775.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 810.5,
+     "m": "ch02_sons_of_the_reins",
+     "s": "drive_karna",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 814.6,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch02_sons_of_the_reins passed"
+    },
+    {
+     "t": 814.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: The city"
+    },
+    {
+     "t": 814.7,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: Guard at the Gate"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 101
+}
