@@ -82,8 +82,8 @@
       "on_enter": [
         { "do": "fade_out" },
         { "do": "set_time", "hour": 15 },
-        { "do": "fade_in" },
         { "do": "spawn_npc", "id": "ferrymen", "npc": "npc_s_navika", "model": "ferryman", "location": "loc_kampilya_ferry" },
+        { "do": "fade_in" },
         { "do": "play_dialogue", "conversation": "c_ferry" }
       ],
       "objectives": [

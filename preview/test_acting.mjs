@@ -123,7 +123,7 @@ async function scene(P, tag) {
   void ready; await frames(20);
   const ppl = await E((ids) => ids.map((id) => window.__preview.game.acting.person(id)), ids);
   const by = (m) => ppl.find((p) => p && p.model === m) || {};
-  check(`${tag}: a fighter holds a sword and stands his guard`, by('soldier').act === 'fight' && by('soldier').props.R === 'sword', by('soldier'));
+  check(`${tag}: a fighter holds one sword and stands his guard`, by('soldier').act === 'fight' && by('soldier').hands[0] === 'sword', by('soldier'));
   check(`${tag}: a guard holds his spear upright`, by('guard_night').act === 'spear_guard' && by('guard_night').props.R === 'spear', by('guard_night'));
   check(`${tag}: an archer holds his bow`, by('archer').act === 'hold_bow' && by('archer').props.L === 'bow', by('archer'));
   check(`${tag}: a drummer drums`, by('drummer').act === 'drum' && by('drummer').props.front === 'drum', by('drummer'));

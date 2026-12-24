@@ -277,16 +277,12 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "set_time",
-          "hour": 10
-        },
-        {
           "do": "fade_out",
           "seconds": 1.5
         },
         {
-          "do": "fade_in",
-          "seconds": 1.5
+          "do": "set_time",
+          "hour": 10
         },
         {
           "do": "spawn_npc",
@@ -335,6 +331,10 @@
           "id": "obj_listeners",
           "model": "listeners_mats_x5",
           "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
         },
         {
           "do": "play_dialogue",
