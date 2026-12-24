@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "solid-missions-2-2",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_SHARD": "2/2"
+   }
+  }
+ ]
+}
