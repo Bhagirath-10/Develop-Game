@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch13_the_two_guests_at_dwa",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch13_the_two_guests_at_dwaraka:0:chapter=13,dharma.side=pandava/ch18_the_caravan_from_dwaraka:0:chapter=18,dharma.side=pandava/side_act_raivataka_road_race:0:chapter=13,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  }
+ ]
+}
