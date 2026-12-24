@@ -63,11 +63,11 @@ function setFace(rig, on, cam) {
   for (const p of f.parts) { const off = f.back || (p.fine && f.far); if (off !== p.off) { p.off = off; p.o.layers.mask = off ? 0 : 1; } }
 }
 // near: the full character; far: the small parts hidden and the big ones as their simplified version (people.js)
-function setDetail(rig, on) {
+export function setDetail(rig, on) {
   if (rig.detailOn === on) return;
   rig.detailOn = on;
-  for (const o of rig.detail || []) o.visible = on;
-  if (rig.far) { for (const o of rig.far.hide) o.visible = on; rig.far.mesh.visible = !on; }
+  for (const o of rig.detail || []) o.visible = on && !o.userData.away;
+  if (rig.far) { for (const o of rig.far.hide) o.visible = on && !o.userData.away; rig.far.mesh.visible = !on; }      // (away: put away by acting.js, his own spear while he holds a sword; it came back whenever he had been far off)
 }
 
 function inScene(o) { for (let p = o; p; p = p.parent) { if (p.isScene) return true; if (!p.visible && p !== o) return false; } return false; }
