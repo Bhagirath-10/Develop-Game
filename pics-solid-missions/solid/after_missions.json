@@ -1,0 +1,1402 @@
+{
+ "started": "2026-12-24T03:53:06.673Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch01_school_of_arms": {
+    "status": "passed",
+    "stage": "the_shove",
+    "sim_s": 32,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 309,
+     "hidden": 1
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch02_race_for_anga": {
+    "status": "passed",
+    "stage": "karna_word",
+    "sim_s": 298,
+    "total": 1,
+    "bodies": 1,
+    "by": {
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.3,
+      "worstCm": 96,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc8",
+       "b": "chariot",
+       "cm": 96,
+       "s": 0.3,
+       "from": 91.7,
+       "mission": "ch02_race_for_anga",
+       "stage": "race",
+       "cine": false,
+       "where": {
+        "x_km": 9.4993,
+        "y_km": 8.8568,
+        "y": 8.61
+       },
+       "names": [
+        "npc_o_dyuman",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 913,
+     "hidden": 618,
+     "riding": 2058,
+     "passenger": 1641
+    },
+    "events": [
+     {
+      "type": "person/mount",
+      "a": "mission:npc8",
+      "b": "chariot",
+      "cm": 96,
+      "s": 0.3,
+      "from": 91.7,
+      "mission": "ch02_race_for_anga",
+      "stage": "race",
+      "cine": false,
+      "where": {
+       "x_km": 9.4993,
+       "y_km": 8.8568,
+       "y": 8.61
+      },
+      "names": [
+       "npc_o_dyuman",
+       "the hero's chariot"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch02_crowd_guard": {
+    "status": "passed",
+    "stage": "the_stranger",
+    "sim_s": 259,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 2572
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch03_karnas_charge": {
+    "status": "passed",
+    "stage": "blame",
+    "sim_s": 261,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 671,
+     "passenger": 271,
+     "riding": 1942,
+     "hidden": 186
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch04_escort_to_varanavata": {
+    "status": "passed",
+    "stage": "contact",
+    "sim_s": 121,
+    "total": 2,
+    "bodies": 0,
+    "by": {
+     "feet over ground": {
+      "count": 2,
+      "seconds": 16.7,
+      "worstCm": 12.5,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc2",
+       "b": "ground",
+       "cm": 12.5,
+       "s": 0.1,
+       "from": 17.7,
+       "mission": "ch04_escort_to_varanavata",
+       "stage": "vidura_man",
+       "cine": true,
+       "where": {
+        "x_km": 8.9088,
+        "y_km": 9.5556,
+        "y": 5
+       },
+       "names": [
+        "npc_o_kshema",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1245,
+     "hidden": 32
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch05_the_bow_contest": {
+    "status": "passed",
+    "stage": "aftermath",
+    "sim_s": 167,
+    "total": 1,
+    "bodies": 0,
+    "by": {
+     "fallen/under ground": {
+      "count": 1,
+      "seconds": 1.1,
+      "worstCm": 20.1,
+      "worst": {
+       "type": "fallen/under ground",
+       "a": "mission:npc20",
+       "b": "ground",
+       "cm": 20.1,
+       "s": 1.1,
+       "from": 127.7,
+       "mission": "ch05_the_bow_contest",
+       "stage": "the_stampede",
+       "cine": false,
+       "where": {
+        "x_km": 13.5036,
+        "y_km": 2.5978,
+        "y": 3.49
+       },
+       "names": [
+        "npc_s_padati",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1682
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch06_picket_at_the_fire": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 190,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1890,
+     "hidden": 13
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch07_the_freed_kings": {
+    "status": "passed",
+    "stage": "the_hall",
+    "sim_s": 111,
+    "total": 8,
+    "bodies": 0,
+    "by": {
+     "feet over ground": {
+      "count": 8,
+      "seconds": 46.4,
+      "worstCm": 50.1,
+      "worst": {
+       "type": "feet over ground",
+       "a": "chariot",
+       "b": "ground",
+       "cm": 50.1,
+       "s": 2.2,
+       "from": 28.7,
+       "mission": "ch07_the_freed_kings",
+       "stage": "the_ferry",
+       "cine": false,
+       "where": {
+        "x_km": 13.5376,
+        "y_km": 3.1754,
+        "y": 1.25
+       },
+       "names": [
+        "the hero's chariot",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 276,
+     "riding": 858,
+     "passenger": 27
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch08_the_tribute_column": {
+    "status": "passed",
+    "stage": "night_raid",
+    "sim_s": 158,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1598
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch09_gates_of_the_rajasuya": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 103,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1028,
+     "hidden": 428
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch10_the_doorkeeper": {
+    "status": "passed",
+    "stage": "courier_chase",
+    "sim_s": 213,
+    "total": 10,
+    "bodies": 0,
+    "by": {
+     "feet over ground": {
+      "count": 9,
+      "seconds": 1319.82,
+      "worstCm": 180.2,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc21",
+       "b": "ground",
+       "cm": 180.2,
+       "s": 5.2,
+       "from": 161.6,
+       "mission": "ch10_the_doorkeeper",
+       "stage": "the_push",
+       "cine": false,
+       "where": {
+        "x_km": 8.9974,
+        "y_km": 9.471,
+        "y": 6.21
+       },
+       "names": [
+        "npc_x_hall_retainer_young",
+        "ground"
+       ]
+      }
+     },
+     "fallen/over ground": {
+      "count": 1,
+      "seconds": 45.99,
+      "worstCm": 179.1,
+      "worst": {
+       "type": "fallen/over ground",
+       "a": "mission:npc21",
+       "b": "ground",
+       "cm": 179.1,
+       "s": 45.99,
+       "from": 166.8,
+       "mission": "ch10_the_doorkeeper",
+       "stage": "the_usher",
+       "cine": false,
+       "where": {
+        "x_km": 8.9975,
+        "y_km": 9.4732,
+        "y": 6.41
+       },
+       "names": [
+        "npc_x_hall_retainer_young",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2126,
+     "hidden": 39
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch11_karnas_conquest": {
+    "status": "passed",
+    "stage": "home",
+    "sim_s": 78,
+    "total": 4,
+    "bodies": 1,
+    "by": {
+     "feet over ground": {
+      "count": 3,
+      "seconds": 23.7,
+      "worstCm": 10.3,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc1",
+       "b": "ground",
+       "cm": 10.3,
+       "s": 21.1,
+       "from": 1.2,
+       "mission": "ch11_karnas_conquest",
+       "stage": "vow",
+       "cine": false,
+       "where": {
+        "x_km": 9.0007,
+        "y_km": 9.6021,
+        "y": 4.99
+       },
+       "names": [
+        "npc_karna",
+        "ground"
+       ]
+      }
+     },
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 21.9,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc8",
+       "b": "chariot",
+       "cm": 21.9,
+       "s": 0.1,
+       "from": 78,
+       "mission": "ch11_karnas_conquest",
+       "stage": "home",
+       "cine": false,
+       "where": {
+        "x_km": 7.2496,
+        "y_km": 9.003,
+        "y": 5.82
+       },
+       "names": [
+        "npc_x_ford_chief",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 775,
+     "riding": 5,
+     "hidden": 110,
+     "passenger": 1
+    },
+    "events": [
+     {
+      "type": "person/mount",
+      "a": "mission:npc8",
+      "b": "chariot",
+      "cm": 21.9,
+      "s": 0.1,
+      "from": 78,
+      "mission": "ch11_karnas_conquest",
+      "stage": "home",
+      "cine": false,
+      "where": {
+       "x_km": 7.2496,
+       "y_km": 9.003,
+       "y": 5.82
+      },
+      "names": [
+       "npc_x_ford_chief",
+       "the hero's chariot"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 1,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch12_the_cattle_raid": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 96,
+    "total": 3,
+    "bodies": 3,
+    "by": {
+     "person/mount": {
+      "count": 1,
+      "seconds": 15,
+      "worstCm": 21.3,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc8",
+       "b": "chariot",
+       "cm": 21.3,
+       "s": 15,
+       "from": 59.4,
+       "mission": "ch12_the_cattle_raid",
+       "stage": "the_slingers",
+       "cine": false,
+       "where": {
+        "x_km": 2.1763,
+        "y_km": 2.9932,
+        "y": 7.82
+       },
+       "names": [
+        "npc_x_matsya_slinger_young",
+        "the hero's chariot"
+       ]
+      }
+     },
+     "person/person": {
+      "count": 2,
+      "seconds": 0.2,
+      "worstCm": 15.7,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc11",
+       "b": "mission:npc18",
+       "cm": 15.7,
+       "s": 0.1,
+       "from": 94.3,
+       "mission": "ch12_the_cattle_raid",
+       "stage": "report",
+       "cine": true,
+       "where": {
+        "x_km": 2.2009,
+        "y_km": 3.002,
+        "y": 7.31
+       },
+       "names": [
+        "npc_horse_riding",
+        "npc_karna"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 207,
+     "riding": 742,
+     "passenger": 797,
+     "hidden": 58
+    },
+    "events": [
+     {
+      "type": "person/mount",
+      "a": "mission:npc8",
+      "b": "chariot",
+      "cm": 21.3,
+      "s": 15,
+      "from": 59.4,
+      "mission": "ch12_the_cattle_raid",
+      "stage": "the_slingers",
+      "cine": false,
+      "where": {
+       "x_km": 2.1763,
+       "y_km": 2.9932,
+       "y": 7.82
+      },
+      "names": [
+       "npc_x_matsya_slinger_young",
+       "the hero's chariot"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc11",
+      "b": "mission:npc18",
+      "cm": 15.7,
+      "s": 0.1,
+      "from": 94.3,
+      "mission": "ch12_the_cattle_raid",
+      "stage": "report",
+      "cine": true,
+      "where": {
+       "x_km": 2.2009,
+       "y_km": 3.002,
+       "y": 7.31
+      },
+      "names": [
+       "npc_horse_riding",
+       "npc_karna"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc5",
+      "b": "mission:npc17",
+      "cm": 11,
+      "s": 0.1,
+      "from": 94.3,
+      "mission": "ch12_the_cattle_raid",
+      "stage": "report",
+      "cine": true,
+      "where": {
+       "x_km": 2.2014,
+       "y_km": 2.9981,
+       "y": 7.39
+      },
+      "names": [
+       "npc_s_gopa",
+       "npc_duryodhana"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch13_deed_envoys_road": {
+    "status": "passed",
+    "stage": "to_the_city",
+    "sim_s": 209,
+    "total": 1,
+    "bodies": 1,
+    "by": {
+     "person/person": {
+      "count": 1,
+      "seconds": 0.2,
+      "worstCm": 5.1,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc3",
+       "b": "mission:npc4",
+       "cm": 5.1,
+       "s": 0.2,
+       "from": 119.3,
+       "mission": "ch13_deed_envoys_road",
+       "stage": "cross",
+       "cine": false,
+       "where": {
+        "x_km": 6.197,
+        "y_km": 7.294,
+        "y": 1.27
+       },
+       "names": [
+        "npc_krishna",
+        "npc_satyaki"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2113,
+     "hidden": 859
+    },
+    "events": [
+     {
+      "type": "person/person",
+      "a": "mission:npc3",
+      "b": "mission:npc4",
+      "cm": 5.1,
+      "s": 0.2,
+      "from": 119.3,
+      "mission": "ch13_deed_envoys_road",
+      "stage": "cross",
+      "cine": false,
+      "where": {
+       "x_km": 6.197,
+       "y_km": 7.294,
+       "y": 1.27
+      },
+      "names": [
+       "npc_krishna",
+       "npc_satyaki"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 2,
+     "unseen": 2,
+     "last": 0,
+     "who": "krishna[to_the_city walk_to 1970.5m: nothing seen, blocked 0, way path] satyaki[to_the_city walk_to 1972.1m: nothing seen, blocked 0, way path]"
+    }
+   },
+   "ch14_linen_for_the_field": {
+    "status": "passed",
+    "stage": "tear",
+    "sim_s": 80,
+    "total": 4,
+    "bodies": 0,
+    "by": {
+     "feet over ground": {
+      "count": 4,
+      "seconds": 82.7,
+      "worstCm": 40.7,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc2",
+       "b": "ground",
+       "cm": 40.7,
+       "s": 6,
+       "from": 16.8,
+       "mission": "ch14_linen_for_the_field",
+       "stage": "caught",
+       "cine": false,
+       "where": {
+        "x_km": 9.0814,
+        "y_km": 9.2683,
+        "y": 5.03
+       },
+       "names": [
+        "npc_x_weaver_woman",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 777
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch15_the_horse_lines_at_night": {
+    "status": "passed",
+    "stage": "bind",
+    "sim_s": 54,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 527
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch16_kripas_counsel": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 52,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 529
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch17_the_guest_by_night": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 188,
+    "total": 3,
+    "bodies": 1,
+    "by": {
+     "feet over ground": {
+      "count": 2,
+      "seconds": 44.9,
+      "worstCm": 13.4,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc14",
+       "b": "ground",
+       "cm": 13.4,
+       "s": 1.1,
+       "from": 186.55,
+       "mission": null,
+       "stage": null,
+       "cine": false,
+       "where": {
+        "x_km": 8.9132,
+        "y_km": 9.554,
+        "y": 5
+       },
+       "names": [
+        "npc_vidura",
+        "ground"
+       ]
+      }
+     },
+     "person/prop": {
+      "count": 1,
+      "seconds": 0.5,
+      "worstCm": 7.6,
+      "worst": {
+       "type": "person/prop",
+       "a": "mission:npc10",
+       "b": "water_trough",
+       "cm": 7.6,
+       "s": 0.5,
+       "from": 161.9,
+       "mission": "ch17_the_guest_by_night",
+       "stage": "the_streets",
+       "cine": false,
+       "where": {
+        "x_km": 8.475,
+        "y_km": 9.394,
+        "y": 4.3
+       },
+       "names": [
+        "npc_daruka",
+        "water_trough"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1875,
+     "hidden": 1
+    },
+    "events": [
+     {
+      "type": "person/prop",
+      "a": "mission:npc10",
+      "b": "water_trough",
+      "cm": 7.6,
+      "s": 0.5,
+      "from": 161.9,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_streets",
+      "cine": false,
+      "where": {
+       "x_km": 8.475,
+       "y_km": 9.394,
+       "y": 4.3
+      },
+      "names": [
+       "npc_daruka",
+       "water_trough"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 2,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch18_a_month_by_the_ganga": {
+    "status": "passed",
+    "stage": "gandhari",
+    "sim_s": 42,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 427
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch08_the_elephant_king": {
+    "status": "passed",
+    "stage": "load_tribute",
+    "sim_s": 170,
+    "total": 2,
+    "bodies": 0,
+    "by": {
+     "fallen/under ground": {
+      "count": 2,
+      "seconds": 1.4,
+      "worstCm": 764.6,
+      "worst": {
+       "type": "fallen/under ground",
+       "a": "mission:npc8",
+       "b": "ground",
+       "cm": 764.6,
+       "s": 0.7,
+       "from": 144.7,
+       "mission": "ch08_the_elephant_king",
+       "stage": "load_tribute",
+       "cine": false,
+       "where": {
+        "x_km": 10.5864,
+        "y_km": 15.6149,
+        "y": 3.69
+       },
+       "names": [
+        "npc_x_pragjyotisha_rider_tall",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1666,
+     "hidden": 17
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_act_chariot_race": {
+    "status": "passed",
+    "stage": "results",
+    "sim_s": 392,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 101,
+     "hidden": 303,
+     "riding": 3810,
+     "passenger": 540
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_act_wrestling_bout": {
+    "status": "passed",
+    "stage": "done",
+    "sim_s": 45,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 409
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_re_deserter": {
+    "status": "passed",
+    "stage": "river_path",
+    "sim_s": 58,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 580
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_re_stuck_wheel": {
+    "status": "passed",
+    "stage": "thanks",
+    "sim_s": 11,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 113,
+     "hidden": 1
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_tale_banyan_vow": {
+    "status": "passed",
+    "stage": "dawn",
+    "sim_s": 233,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 2331
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch03_march_of_the_levy": {
+    "status": "passed",
+    "stage": "to_camp",
+    "sim_s": 358,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 3612
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch03_the_second_assault": {
+    "status": "passed",
+    "stage": "stop_looters",
+    "sim_s": 204,
+    "total": 2,
+    "bodies": 1,
+    "by": {
+     "fallen/under ground": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 20,
+      "worst": {
+       "type": "fallen/under ground",
+       "a": "mission:npc8",
+       "b": "ground",
+       "cm": 20,
+       "s": 0.1,
+       "from": 196.3,
+       "mission": "ch03_the_second_assault",
+       "stage": "stop_looters",
+       "cine": false,
+       "where": {
+        "x_km": 12.9975,
+        "y_km": 3.4712,
+        "y": 3.11
+       },
+       "names": [
+        "npc_s_padati",
+        "ground"
+       ]
+      }
+     },
+     "person/person": {
+      "count": 1,
+      "seconds": 0.2,
+      "worstCm": 5.2,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc6",
+       "b": "mission:npc7",
+       "cm": 5.2,
+       "s": 0.2,
+       "from": 197.6,
+       "mission": "ch03_the_second_assault",
+       "stage": "stop_looters",
+       "cine": false,
+       "where": {
+        "x_km": 12.9916,
+        "y_km": 3.4521,
+        "y": 3.35
+       },
+       "names": [
+        "npc_o_bhadra",
+        "npc_o_kshema"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2000
+    },
+    "events": [
+     {
+      "type": "person/person",
+      "a": "mission:npc6",
+      "b": "mission:npc7",
+      "cm": 5.2,
+      "s": 0.2,
+      "from": 197.6,
+      "mission": "ch03_the_second_assault",
+      "stage": "stop_looters",
+      "cine": false,
+      "where": {
+       "x_km": 12.9916,
+       "y_km": 3.4521,
+       "y": 3.35
+      },
+      "names": [
+       "npc_o_bhadra",
+       "npc_o_kshema"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch06_race_of_the_new_city": {
+    "status": "passed",
+    "stage": "the_report",
+    "sim_s": 234,
+    "total": 1,
+    "bodies": 1,
+    "by": {
+     "mount/mount": {
+      "count": 1,
+      "seconds": 0.6,
+      "worstCm": 99.4,
+      "worst": {
+       "type": "mount/mount",
+       "a": "car:npc3",
+       "b": "chariot",
+       "cm": 99.4,
+       "s": 0.6,
+       "from": 123.1,
+       "mission": "ch06_race_of_the_new_city",
+       "stage": "the_race",
+       "cine": false,
+       "where": {
+        "x_km": 4.9378,
+        "y_km": 6.8051,
+        "y": 7.56
+       },
+       "names": [
+        "the chariot of npc_o_ashu",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 696,
+     "hidden": 1025,
+     "passenger": 2248,
+     "riding": 1627
+    },
+    "events": [
+     {
+      "type": "mount/mount",
+      "a": "car:npc3",
+      "b": "chariot",
+      "cm": 99.4,
+      "s": 0.6,
+      "from": 123.1,
+      "mission": "ch06_race_of_the_new_city",
+      "stage": "the_race",
+      "cine": false,
+      "where": {
+       "x_km": 4.9378,
+       "y_km": 6.8051,
+       "y": 7.56
+      },
+      "names": [
+       "the chariot of npc_o_ashu",
+       "the hero's chariot"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 9
+ },
+ "checks": [
+  {
+   "name": "m_ch01_school_of_arms: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch02_race_for_anga: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch02_crowd_guard: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_karnas_charge: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch04_escort_to_varanavata: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch05_the_bow_contest: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch06_picket_at_the_fire: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch07_the_freed_kings: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch08_the_tribute_column: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch09_gates_of_the_rajasuya: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch10_the_doorkeeper: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch11_karnas_conquest: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch12_the_cattle_raid: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch13_deed_envoys_road: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch14_linen_for_the_field: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch15_the_horse_lines_at_night: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch16_kripas_counsel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch17_the_guest_by_night: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_a_month_by_the_ganga: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch08_the_elephant_king: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_act_chariot_race: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_act_wrestling_bout: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_re_deserter: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_re_stuck_wheel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_tale_banyan_vow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_march_of_the_levy: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_the_second_assault: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch06_race_of_the_new_city: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: 28 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch02_race_for_anga": {
+     "person/mount": 1
+    },
+    "ch11_karnas_conquest": {
+     "person/mount": 1
+    },
+    "ch12_the_cattle_raid": {
+     "person/mount": 1,
+     "person/person": 2
+    },
+    "ch13_deed_envoys_road": {
+     "person/person": 1
+    },
+    "ch17_the_guest_by_night": {
+     "person/prop": 1
+    },
+    "ch03_the_second_assault": {
+     "person/person": 1
+    },
+    "ch06_race_of_the_new_city": {
+     "mount/mount": 1
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 1309,
+ "passes": 29,
+ "failed": true
+}
