@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_job_suta_driver.summary",
-    "en": "Drive an old minister of the court to the river steps for his dawn bath and back to the palace before the court sits. He hates being shaken, and Ashu is on the road looking for a race.",
-    "hi": "सभा के एक बूढ़े मंत्री को प्रातः स्नान के लिए घाट तक ले जाओ और सभा बैठने से पहले महल वापस लाओ। उन्हें झटके से नफ़रत है, और आशु सड़क पर दौड़ ढूँढ रहा है।"
+    "en": "Drive an old minister to his dawn bath and back. He hates being shaken.",
+    "hi": "बूढ़े मंत्री को प्रातः स्नान के लिए घाट ले जाओ, और सभा से पहले लौटाओ। झटके उन्हें नहीं भाते।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -24,7 +24,7 @@
   "giver": {
     "npc": "npc_s_ashvapala",
     "office": "suta",
-    "location": "loc_royal_stables",
+    "location": "loc_royal_stables_yard",
     "blip": {
       "icon": "job",
       "letter": "S",
@@ -58,7 +58,7 @@
   "trigger": {
     "type": "talk_to_npc",
     "npc": "npc_s_ashvapala",
-    "location": "loc_royal_stables",
+    "location": "loc_royal_stables_yard",
     "radius_m": 3,
     "ask_to_start": true
   },
@@ -79,7 +79,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "yoke",
   "stages": [
     {
@@ -91,13 +93,13 @@
           "id": "groom",
           "npc": "npc_s_ashvapala",
           "model": "groom",
-          "location": "loc_royal_stables"
+          "location": "loc_royal_stables_yard"
         },
         {
           "do": "spawn_prop",
           "id": "obj_minister_chariot",
           "model": "chariot_two_horse_fine",
-          "location": "loc_royal_stables"
+          "location": "loc_royal_stables_yard"
         },
         {
           "do": "play_dialogue",
@@ -110,23 +112,24 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_job_suta_driver.o.harness",
-            "en": "Yoke the two bays to the minister's chariot. Check the linchpins.",
-            "hi": "मंत्री के रथ में दोनों कुम्मैत घोड़े जोतो। कीलें जाँचो।"
+            "en": "Optional: yoke the bays, check the pins.",
+            "hi": "चाहो तो: घोड़े स्वयं जोतो और कीलें जाँचो।"
           },
           "target": "obj_minister_chariot",
           "minigame": "wheel_fitting",
           "params": {
             "variant": "yoke_and_pins",
-            "pin_check_flag": "job.suta.pins_checked"
-          }
+            "done_flag": "job.suta.pins_checked"
+          },
+          "optional": true
         },
         {
           "id": "to_gate",
           "type": "drive_chariot",
           "hud": {
             "key": "m.side_job_suta_driver.o.to_gate",
-            "en": "Drive to the minister's house by the palace.",
-            "hi": "महल के पास मंत्री के घर तक रथ ले चलो।"
+            "en": "Drive to the minister's house.",
+            "hi": "मंत्री के घर तक रथ ले चलो।"
           },
           "location": "loc_minister_house",
           "radius_m": 10,
@@ -151,6 +154,16 @@
         {
           "do": "play_dialogue",
           "conversation": "c_ride"
+        },
+        {
+          "do": "start_timer",
+          "timer": "court",
+          "seconds": 500
+        },
+        {
+          "do": "start_timer",
+          "timer": "court_early",
+          "seconds": 320
         }
       ],
       "objectives": [
@@ -192,15 +205,16 @@
           "type": "collect",
           "hud": {
             "key": "m.side_job_suta_driver.o.water",
-            "en": "While he bathes, water the horses and rub them down.",
-            "hi": "जब वे स्नान करें, घोड़ों को पानी पिलाओ और मलो।"
+            "en": "Optional: water the horses and rub them.",
+            "hi": "चाहो तो: घोड़ों को पानी पिलाओ और मालिश करो।"
           },
           "target": "obj_minister_chariot",
           "count": 1,
           "params": {
             "action": "water_and_brush",
             "item": "item_horse_brush"
-          }
+          },
+          "optional": true
         },
         {
           "id": "wait",
@@ -218,6 +232,35 @@
         {
           "do": "take_item",
           "item": "item_horse_brush"
+        }
+      ],
+      "next": "pulled_pin"
+    },
+    {
+      "id": "pulled_pin",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pin"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "refit",
+          "type": "minigame",
+          "target": "obj_minister_chariot",
+          "minigame": "wheel_fitting",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.refit",
+            "en": "A linchpin is gone. Fit the spare before he comes back.",
+            "hi": "एक कील ग़ायब है। उसके लौटने से पहले नई लगाओ।"
+          },
+          "params": {
+            "variant": "yoke_and_pins",
+            "difficulty": 2,
+            "pin_check_flag": "job.suta.pin_refit"
+          }
         }
       ],
       "next": "ashu"
@@ -357,6 +400,18 @@
         "key": "m.side_job_suta_driver.f.hurt_minister",
         "en": "The minister is hurt.",
         "hi": "मंत्री घायल हैं।"
+      }
+    },
+    {
+      "id": "court_sat",
+      "when": {
+        "type": "timer_expired",
+        "timer": "court"
+      },
+      "reason": {
+        "key": "m.side_job_suta_driver.f.court_sat",
+        "en": "The court sat without the minister.",
+        "hi": "मंत्री के बिना सभा बैठ गई।"
       }
     }
   ],
@@ -560,6 +615,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_pin",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_suta_driver.c_pin.1",
+            "en": "Look at this wheel. Someone wants this chariot on its side.",
+            "hi": "यह पहिया देखो। कोई चाहता है, यह रथ पलट जाए।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -568,7 +639,7 @@
       "text": {
         "key": "m.side_job_suta_driver.medal.eggs",
         "en": "Finish with no more than one jolt.",
-        "hi": "एक से ज़्यादा झटके के बिना काम पूरा करो।"
+        "hi": "पूरे रास्ते में एक से अधिक झटका न लगे।"
       },
       "check": {
         "type": "not",
@@ -593,11 +664,40 @@
         "flag": "job.suta.pins_checked",
         "equals": true
       }
+    },
+    {
+      "id": "groom_care",
+      "text": {
+        "key": "m.side_job_suta_driver.medal.groom_care",
+        "en": "Water and rub down the horses while he bathes.",
+        "hi": "स्नान के समय घोड़ों को पानी पिलाओ और मलो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "water"
+      }
+    },
+    {
+      "id": "early",
+      "text": {
+        "key": "m.side_job_suta_driver.medal.early",
+        "en": "Have him at the palace with three minutes to spare.",
+        "hi": "तीन मिनट बचाकर उन्हें राजमहल पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "court_early"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "nishka": 2,
-    "xp": 35,
+    "nishka": 3,
+    "xp": 50,
     "skill_xp": {
       "ratha": 25,
       "ashva": 10
@@ -671,7 +771,18 @@
     },
     {
       "kind": "design",
-      "note": "Places: loc_royal_stables = royal stables of Hastinapura; new loc_minister_house = a minister's house on the street south of poi raja_nivesana (Hastinapura); loc_hastina_steps = poi hastina_steps."
+      "note": "Places: loc_royal_stables_yard = the open yard before the royal stables of Hastinapura (the stall itself is under a roof); new loc_minister_house = a minister's house at a crossing of the street from the main street to the river gate (Hastinapura); loc_hastina_steps = poi hastina_steps."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a linchpin pulled while the minister bathes, and the court sits on a clock."
     }
-  ]
+  ],
+  "fail_tips": {
+    "court_sat": {
+      "key": "m.side_job_suta_driver.tip.court_sat",
+      "en": "Do not stop on the way back.",
+      "hi": "लौटते समय रुको मत।"
+    }
+  }
 }
