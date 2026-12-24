@@ -5,7 +5,7 @@
 //   it turns to where it goes, its wheels roll, and the carts of a column go one behind the other in the first one's track;
 //   nobody is run over: a cart waits while somebody stands before its team, and for the hero it keeps the length of the team off;
 //   who has no room for his team where the column is put down (a wall, a tree, water) is not drawn until the road has room.
-// The bullock is the built one of the streets: the full one only within NEAR_M of the lens and never more than two, else the light one.
+// The bullock is the built one of the streets: the full one only within NEAR_M of the lens and never more than two, else the light one, further off without the hair of its tail.
 // Check: test_teams.mjs.
 import * as THREE from 'three';
 import { gltfLoader } from '../gltf.js';
@@ -122,7 +122,8 @@ export class Teams {
       if (still) continue; const car = U.o.userData.car; if (car && car.wheels) car.wheels.rotation.x += U.v * dt / CHARIOT.wheelR; const v = U.v < 0.12 ? 0 : U.v;
       if (car && far < FAR_M) for (const H of car.horses) animateHorse(H, v, dt);
       if (!U.ox.length) continue; const near = far < NEAR_M && full-- > 0;
-      for (const H of U.ox) { H.o.visible = seen; if (H.full !== near) { H.full = near; for (const c of H.lod[1]) c.visible = !near; for (const c of H.lod[0]) c.visible = near || H.lod[1] === H.lod[0]; } if (far < 60) animateHorse(H, v, dt); }
+      for (const H of U.ox) { H.o.visible = seen; const how = near ? 2 : far < NEAR_M ? 1 : 0; if (H.full !== how) { H.full = how; for (const c of H.lod[1]) c.visible = !near && (how > 0 || c.material.name !== 'bullock_hair'); for (const c of H.lod[0]) c.visible = near || H.lod[1] === H.lod[0]; }          // (the tuft of the tail is a draw of its own: a column of six was 24)
+      if (far < 60) animateHorse(H, v, dt); }
     }
   }
   // the bodies on the ground, for solid_bodies.js: { at (frame 0), yaw, o }
