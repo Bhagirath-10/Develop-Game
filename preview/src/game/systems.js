@@ -564,6 +564,19 @@ export class MissionWorld {
     this.loads.begin(d); if (!see && !drift) g.settled.aside(); if (!see && !drift) for (const p of this.pickups) if (p.objectiveId === d.id) g.settled.piece(p);          // (each piece where a man can come to it)
     void c;
   }
+  // where a goal without a place of its own is (mission.js toThing): the nearest thing still to be taken, kept until he has it; with full
+  // arms the place it goes to; the one who is chased, led or brought something.  Not a trail, nor what is counted as he drives past
+  markOf(d, placed) {
+    const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || P(d, 'spot_by')) return null;
+    if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
+    if ((d.type === 'collect' && !placed) || d.type === 'deliver') {
+      const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
+      if (mine.length) { if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; return { key: 'p' + this.pickups.indexOf(this.marked), pos: g.f0ToKm(this.marked.pos) }; }
+    }
+    const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;
+    const x = id && !placed && !id.startsWith('item_') ? this.entities(id).filter((e) => !e.gone && e.pos).sort((a, b) => m(a) - m(b))[0] : null;
+    return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null;
+  }
   // where the pieces of a trail lie: on the line from -> end, or through the corners of params.trail_way (km points: a
   // cart keeps to the streets; laid straight through the houses, a piece lay in a walled yard)
   trailSpots(d, from, end) {

@@ -151,18 +151,19 @@
       "id": "haul_water",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_water_jars", "model": "water_jar_x6", "location": "loc_sarasvati_tirtha_1" },
+        { "do": "spawn_prop", "id": "obj_water_jars", "model": "water_jar_x3", "location": "loc_abhira_water_jars" },
+        { "do": "spawn_prop", "id": "obj_thirsty_herd", "model": "cow_x3", "location": "loc_abhira_ghosha" },
         { "do": "set_npc_task", "id": "kshema", "task": "work" }
       ],
       "objectives": [
         {
           "id": "haul", "type": "collect",
           "hud": {
-            "key": "m.ch08_the_western_march.o.haul",
-            "en": "Carry river water to the herds (6).",
-            "hi": "झुंडों तक नदी का पानी लाओ (6)।"
+            "key": "m.ch08_the_abhira_wells.o.haul",
+            "en": "Carry the river water to the herd (3). Walk!",
+            "hi": "नदी का पानी झुंड तक लाओ (3)। धीरे चलो!"
           },
-          "target": "obj_water_jars", "count": 6,
+          "target": "obj_water_jars", "count": 3,
           "params": { "carry_to": "loc_abhira_ghosha", "walk_only": true, "spill_on_run": true, "count_spills_in": "jars_spilled" }
         }
       ],
@@ -175,7 +176,9 @@
       "on_enter": [
         { "do": "set_time", "hour": 15 },
         { "do": "set_weather", "value": "dust_storm" },
-        { "do": "spawn_prop", "id": "obj_scattered_calves", "model": "calf_scattered_x5", "location": "loc_abhira_ghosha" },
+        { "do": "spawn_prop", "id": "obj_calves_east", "model": "calf_x2", "location": "loc_abhira_ghosha_east" },
+        { "do": "spawn_prop", "id": "obj_calves_west", "model": "calf_x2", "location": "loc_abhira_ghosha_west" },
+        { "do": "spawn_prop", "id": "obj_calf_jars", "model": "calf", "location": "loc_abhira_water_jars" },
         { "do": "spawn_npc", "id": "herd_boy", "npc": "npc_a_abhira", "model": "abhira_boy", "location": "loc_abhira_ghosha" },
         { "do": "play_dialogue", "conversation": "c_storm" }
       ],
@@ -183,12 +186,32 @@
         {
           "id": "find_calves", "type": "collect",
           "hud": {
-            "key": "m.ch08_the_western_march.o.calves",
-            "en": "Find the lost calves by their bleating (5).",
-            "hi": "रँभाने से खोए बछड़े ढूँढो (5)।"
+            "key": "m.ch08_the_abhira_wells.o.calves_east",
+            "en": "Dust! Tie the lost calves in the east (2).",
+            "hi": "धूल! पूरब के खोए बछड़ों को बाँधो (2)।"
           },
-          "target": "obj_scattered_calves", "count": 5,
-          "params": { "lead_by_rope": "item_rope", "deliver_to": "loc_abhira_ghosha", "sound_cue": "calf_bleat", "visibility_m": 15 }
+          "target": "obj_calves_east", "count": 2,
+          "params": { "lead_by_rope": "item_rope", "visibility_m": 15 }
+        },
+        {
+          "id": "find_calves_west", "type": "collect",
+          "hud": {
+            "key": "m.ch08_the_abhira_wells.o.calves_west",
+            "en": "Two more calves strayed to the west (2).",
+            "hi": "दो और बछड़े पश्चिम में भटक गए (2)।"
+          },
+          "target": "obj_calves_west", "count": 2,
+          "params": { "after": "find_calves", "lead_by_rope": "item_rope", "visibility_m": 15 }
+        },
+        {
+          "id": "find_calf_jars", "type": "collect",
+          "hud": {
+            "key": "m.ch08_the_abhira_wells.o.calf_jars",
+            "en": "One is missing. Look by the water jars.",
+            "hi": "एक अभी भी नहीं मिला। घड़ों के पास देखो।"
+          },
+          "target": "obj_calf_jars", "count": 1,
+          "params": { "after": "find_calves_west", "lead_by_rope": "item_rope", "visibility_m": 15 }
         }
       ],
       "on_exit": [ { "do": "set_weather", "value": "clear" } ],
@@ -505,8 +528,8 @@
           "speaker": "p_sainik", "mood": "stern",
           "text": {
             "key": "d.ch08_the_abhira_wells.c_storm.2",
-            "en": "Cloth over your mouth, Kshema. Listen for them, you cannot see a spear's length.",
-            "hi": "मुँह पर कपड़ा बाँधो, क्षेम। उनकी आवाज़ सुनो, भाले भर दूर भी नहीं दिखता।"
+            "en": "Cloth over your mouth, Kshema. Stay close. You cannot see a spear's length.",
+            "hi": "मुँह पर कपड़ा बाँधो, क्षेम। पास रहो। एक भाले जितनी दूर भी नहीं दिखता।"
           }
         }
       ]
