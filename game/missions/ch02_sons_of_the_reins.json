@@ -98,7 +98,7 @@
           "id": "drive_post", "type": "drive_chariot",
           "hud": { "key": "m.ch02r.o.lap", "en": "Drive round the post and back", "hi": "स्तंभ घूमकर लौटिए" },
           "target": "obj_bhanu_chariot", "location": "loc_arena_road", "radius_m": 10,
-          "params": { "gates": 6, "turning_post": "loc_arena_road_post", "bump_counter": "lap_bumps" }
+          "params": { "gates": 6, "turning_post": "loc_arena_road_post", "bump_counter": "lap_bumps", "cut_to_m": 220 }
         }
       ],
       "next": "ashu"

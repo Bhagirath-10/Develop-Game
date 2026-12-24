@@ -250,5 +250,13 @@ for (const lane of [false, true]) {
   check('a foe is not spared', standsAhead({ actorsNear: () => [mk('mission', 0.1, 1.2, { task: 'fight_player' })], game: null }, { speed: 6, pos: nose }, fwd, nose, 0.92) === null);
   check('one beside the way does not hold it', standsAhead({ actorsNear: () => [mk('mission', 2, 1.2)], game: null }, { speed: 6, pos: nose }, fwd, nose, 0.92) === null);
 }
+// ---- a tile whose houses are taken away for a place of the story (land/land.js clearTile gives its collider a new geometry):
+// nobody is set back out of a house that is gone (ch02: the lost child stood still at the arena gate until the time was up)
+{
+  const S = scene(), n = S.npc(V(100, 0, -94)), e = S.w.tileAt(0.1, 0.1), in0 = S.solid.inSolid(V(100, 0, -100)); S.step();
+  e.collider.geometry = mergeGeometries(boxes.slice(1).map(([x, z, w, d]) => new THREE.BoxGeometry(w, 3, d).translate(x, 1.5, z)));
+  let back = 0; for (let i = 0; i < 240; i++) { const z = n.pos.z; n.pos.z -= 1.35 / 30; S.step(); if (n.pos.z > z) back++; }
+  check('the houses are gone: he walks over the open ground where one stood', in0 && !S.solid.inSolid(V(100, 0, -100)) && n.pos.z < -103 && back === 0, { was_in: in0, z: +n.pos.z.toFixed(2), back });
+}
 console.log(`${fail ? 'FAILED' : 'OK'}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

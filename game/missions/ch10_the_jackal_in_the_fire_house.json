@@ -93,7 +93,7 @@
             "hi": "सियार ने अग्नि बिखेरी। सूखी कुशा लाओ (3)।"
           },
           "target": "obj_dry_kusha",
-          "location": "loc_palace_store_room",
+          "location": "loc_palace_store",
           "count": 3,
           "params": { "carry_to": "loc_agnihotra_house" }
         }

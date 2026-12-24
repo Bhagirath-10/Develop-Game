@@ -949,7 +949,7 @@ class Ui {
     else await this.quitToTitle();
   }
   async playMission(id) {
-    const go = async () => { this.noAutosave = false; await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(async () => { const ok = this.session.startMission(id); if (this.game && this.game.heroes) await this.game.heroes.settle(); return ok; }); this.autosave(); };
+    const go = async () => { this.noAutosave = false; await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(async () => { const ok = await this.session.startMission(id); if (this.game && this.game.heroes) await this.game.heroes.settle(); return ok; }); this.autosave(); };
     if (this.mode === 'pause') this.confirm(this.t('new_q'), go); else go();
   }
   async quitToTitle() {

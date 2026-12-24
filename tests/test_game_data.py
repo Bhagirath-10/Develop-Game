@@ -289,8 +289,6 @@ def left_speakers(m, apart=False):
             act(a)
 # talks whose speakers may stand apart: mission.stage.conversation, and why
 APART_OK = {
-    'ch02_crowd_guard.both_sides.c_other_side': 'npc_o_arena_master and npc_x_fan_shouting, 87 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 02',
-    'ch02_crowd_guard.mace_bout.c_factions': 'npc_o_kshema and npc_x_brawler, 87 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 02',
     'ch08_the_abhira_wells.abhira_camp.c_angry_camp': 'npc_a_abhira and npc_o_kshema, 277 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 08',
     'ch08_the_treasure_home.the_procession.c_crowd': 'npc_a_townswoman and npc_o_kshema, 269 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 08',
     'ch09_the_first_honour.the_son.c_orders_son': 'npc_dhrishtaketu and npc_o_sudatta, 347 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 09',

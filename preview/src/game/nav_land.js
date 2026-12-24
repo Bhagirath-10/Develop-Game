@@ -25,6 +25,8 @@ export class LandNav {
       const L = l.towns.lay(s); if (!L.solids.length) continue;
       const r = (L.R + 45) / 1000; if (cut(line, s, r)) out.push({ s, L, r });
     }
+    // (the halls and houses of the story that stand alone in the open land: scene_places.js; one in a town belongs to the town's square, solids below)
+    for (const s of this.world.rooms || []) if (!s.tile && Math.hypot(s.x - me.x, s.y - me.y) < NEAR_KM && !out.some((p) => Math.max(Math.abs(p.s.x - s.x), Math.abs(p.s.y - s.y)) < p.r - s.L.R / 1000) && cut(line, s, (s.L.R + 20) / 1000)) out.push({ s, L: s.L, r: (s.L.R + 20) / 1000 });
     return out;
   }
   // the walls and houses in a place's square: its own, and those of the places beside it (a contest ground at a town's wall)
@@ -35,21 +37,25 @@ export class LandNav {
       const L = own ? pl.L : l.towns.lay(s); if (!own && Math.max(Math.abs(dx), Math.abs(dy)) > pl.r * 1000 + L.R) continue;
       for (const b of L.solids) if (!b.ring) out.push(own ? b : { x: b.x + dx, y: b.y + dy, hw: b.hw, hd: b.hd, rot: b.rot });
     }
+    if (pl.s.L) out.push(...pl.L.solids);
+    for (const s of this.world.rooms || []) { const dx = (s.x - pl.s.x) * 1000, dy = (s.y - pl.s.y) * 1000; if (s !== pl.s && Math.max(Math.abs(dx), Math.abs(dy)) < pl.r * 1000 + s.L.R) for (const b of s.L.solids) out.push({ ...b, x: b.x + dx, y: b.y + dy }); }
     return out;
   }
   *grid(pl) {
-    const id = pl.s.id + ':' + pl.L.solids.length, had = this.grids.get(id); if (had) { this.grids.delete(id); this.grids.set(id, had); return had; }
+    const id = pl.s.id + ':' + pl.L.solids.length + (this.world.rooms ? ':' + this.world.roomsAt : ''), had = this.grids.get(id); if (had) { this.grids.delete(id); this.grids.set(id, had); return had; }
     const H = Math.ceil((pl.r * 1000 + 12) / CELL_M), N = 2 * H + 1, c = new Uint8Array(N * N).fill(ASK), S = pl.s.walled ? pl.s.wallS * 1000 - 12 : 0, solids = this.solids(pl); let n = 0;
     if (S) { const k = Math.floor(S / CELL_M); for (let j = H - k; j <= H + k; j++) c.fill(FREE, j * N + H - k, j * N + H + k + 1); }      // (level and dry inside the walls)
     for (const b of solids) {
-      if (++n % 200 === 0) yield;
+      if (b.door) continue; if (++n % 200 === 0) yield;
       const cs = Math.cos(b.rot), sn = Math.sin(b.rot), hw = b.hw + PAD, hd = b.hd + PAD, rx = Math.abs(cs) * hw + Math.abs(sn) * hd, ry = Math.abs(sn) * hw + Math.abs(cs) * hd;
       for (let j = Math.max(0, Math.ceil((b.y - ry) / CELL_M) + H); j <= Math.min(N - 1, Math.floor((b.y + ry) / CELL_M) + H); j++) for (let i = Math.max(0, Math.ceil((b.x - rx) / CELL_M) + H); i <= Math.min(N - 1, Math.floor((b.x + rx) / CELL_M) + H); i++) {
         const dx = (i - H) * CELL_M - b.x, dy = (j - H) * CELL_M - b.y; if (Math.abs(dx * cs + dy * sn) < hw && Math.abs(-dx * sn + dy * cs) < hd) c[j * N + i] = WALL;
       }
     }
     // a wall thinner than a cell must not slip between two cells: its middle line is closed as well
-    for (const b of solids) { if (Math.min(b.hw, b.hd) + PAD > CELL_M / 2) continue; const long = b.hw > b.hd, L = long ? b.hw : b.hd, ux = long ? Math.cos(b.rot) : -Math.sin(b.rot), uy = long ? Math.sin(b.rot) : Math.cos(b.rot); for (let t = -L; t <= L; t += CELL_M / 2) { const i = Math.round((b.x + ux * t) / CELL_M) + H, j = Math.round((b.y + uy * t) / CELL_M) + H; if (i >= 0 && j >= 0 && i < N && j < N) c[j * N + i] = WALL; } }
+    for (const b of solids) { if (b.door || Math.min(b.hw, b.hd) + PAD > CELL_M / 2) continue; const long = b.hw > b.hd, L = long ? b.hw : b.hd, ux = long ? Math.cos(b.rot) : -Math.sin(b.rot), uy = long ? Math.sin(b.rot) : Math.cos(b.rot); for (let t = -L; t <= L; t += CELL_M / 2) { const i = Math.round((b.x + ux * t) / CELL_M) + H, j = Math.round((b.y + uy * t) / CELL_M) + H; if (i >= 0 && j >= 0 && i < N && j < N) c[j * N + i] = WALL; } }
+    // the door of a room is open, whatever the cells beside it say
+    for (const b of solids) if (b.door) for (let j = Math.floor((b.y - 5) / CELL_M) + H; j <= Math.ceil((b.y + 5) / CELL_M) + H; j++) for (let i = Math.floor((b.x - 5) / CELL_M) + H; i <= Math.ceil((b.x + 5) / CELL_M) + H; i++) { const dx = (i - H) * CELL_M - b.x, dy = (j - H) * CELL_M - b.y; if (i >= 0 && j >= 0 && i < N && j < N && Math.abs(dx * Math.cos(b.rot) + dy * Math.sin(b.rot)) <= b.hw && Math.abs(-dx * Math.sin(b.rot) + dy * Math.cos(b.rot)) <= b.hd) c[j * N + i] = FREE; }
     const g = { H, N, c, s: pl.s }; this.grids.set(id, g); if (this.grids.size > 6) this.grids.delete(this.grids.keys().next().value);
     return g;
   }

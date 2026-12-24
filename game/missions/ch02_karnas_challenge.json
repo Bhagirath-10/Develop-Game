@@ -89,7 +89,7 @@
         {
           "id": "load_things", "type": "collect",
           "hud": { "key": "m.ch02k.o.load", "en": "Load the jar, grain and garlands (3)", "hi": "घड़ा, अन्न और मालाएँ लादिए (3)" },
-          "target": "item_consecration_things", "count": 3
+          "target": "item_consecration_things", "location": "loc_palace_store", "count": 3
         }
       ],
       "fail": [

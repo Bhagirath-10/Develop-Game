@@ -131,7 +131,8 @@ function* buildTile(e, out, tiles) {
 }
 const GRIDS = new WeakMap();
 const _c = new THREE.Vector3(), _d = new THREE.Vector3();
-const cellKey = (gx, gy) => gx * 1048576 + gy, cellOf = (k) => [Math.floor(k / 1048576), k % 1048576];
+export const cellKey = (gx, gy) => gx * 1048576 + gy;
+const cellOf = (k) => [Math.floor(k / 1048576), k % 1048576];
 
 // --------------------------------------------------------------- a binary heap of cell indices by f
 class Heap {
@@ -209,7 +210,17 @@ export class Nav {
     const tx = Math.floor(gx / TILE_CELLS), ty = Math.floor(gy / TILE_CELLS);
     const e = this.world.tiles.get(tileId(tx, ty));
     if (!e) return this.overAt(gx, gy) ? 1 : 0; const g = this.grids.get(e.tile.id); if (!g || !g.done) return 0;          // (beside the last built tile its walls reach out all the same)
-    return g.blk[(gy - ty * TILE_CELLS) * TILE_CELLS + (gx - tx * TILE_CELLS)] || (this.overAt(gx, gy) ? 1 : 0);
+    return g.blk[(gy - ty * TILE_CELLS) * TILE_CELLS + (gx - tx * TILE_CELLS)] || (this.overAt(gx, gy) || this.rooms().has(cellKey(gx, gy)) ? 1 : 0);
+  }
+  // the cells under the rooms of the story (scene_places.js plans: they come and go after a tile's grid is made, and were not
+  // in it: a way led through their walls).  Closed as a whole; the way out by the door is felt (ways_tile.js)
+  rooms() {
+    const w = this.world; if (this.roomsAt === w.roomsAt && this.roomCells) return this.roomCells; this.roomsAt = w.roomsAt; const out = (this.roomCells = new Set());
+    for (const r of w.rooms || []) {
+      if (!r.tile) continue; const c = Math.cos(r.rot), s = Math.sin(r.rot), n = Math.ceil(r.hw / CELL * 2), m = Math.ceil(r.hd / CELL * 2);
+      for (let i = -n; i <= n; i++) for (let j = -m; j <= m; j++) { const x = r.hw * i / n, z = r.hd * j / m; out.add(cellKey(Math.floor((r.x * 1000 + x * c + z * s) / CELL), Math.floor((r.y * 1000 + x * s - z * c) / CELL))); }
+    }
+    return out;
   }
   // is the grid under this cell made?
   knows(gx, gy) { const e = this.world.tiles.get(tileId(Math.floor(gx / TILE_CELLS), Math.floor(gy / TILE_CELLS))), g = e && this.grids.get(e.tile.id); return !!(g && g.done); }
@@ -253,7 +264,7 @@ export class Nav {
       const ix0 = Math.max(x0, tx * TILE_CELLS), ix1 = Math.min(x0 + W, (tx + 1) * TILE_CELLS), iy0 = Math.max(y0, ty * TILE_CELLS), iy1 = Math.min(y0 + H, (ty + 1) * TILE_CELLS);
       for (let y = iy0; y < iy1; y++) { const src = (y - ty * TILE_CELLS) * TILE_CELLS - tx * TILE_CELLS; blk.set(g.blk.subarray(src + ix0, src + ix1), (y - y0) * W + (ix0 - x0)); }
     }
-    for (const g of this.grids.values()) if (g.done) for (const k of g.over) { const [x, y] = cellOf(k); if (x >= x0 && y >= y0 && x < x0 + W && y < y0 + H) blk[(y - y0) * W + (x - x0)] = 1; }
+    for (const L of [this.rooms(), ...[...this.grids.values()].filter((g) => g.done).map((g) => g.over)]) for (const k of L) { const [x, y] = cellOf(k); if (x >= x0 && y >= y0 && x < x0 + W && y < y0 + H) blk[(y - y0) * W + (x - x0)] = 1; }
     seen.fill(0, 0, n);
     // start and goal on free cells (the nearest free one round a blocked end)
     const free = (cx, cy) => {
