@@ -289,10 +289,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "play_cutscene",
-          "conversation": "c_ghatotkacha"
-        },
-        {
           "do": "spawn_npc",
           "id": "duryodhana_night",
           "npc": "npc_duryodhana",
@@ -305,6 +301,10 @@
           "npc": "npc_s_padati",
           "model": "wounded_soldier_group_4",
           "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_ghatotkacha"
         }
       ],
       "objectives": [

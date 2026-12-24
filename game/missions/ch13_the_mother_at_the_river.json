@@ -501,7 +501,7 @@
           },
           "target": "obj_covered_cart",
           "location": "loc_vidura_house",
-          "radius_m": 8,
+          "radius_m": 14,
           "params": {
             "passenger": "kunti",
             "back_lanes": true,

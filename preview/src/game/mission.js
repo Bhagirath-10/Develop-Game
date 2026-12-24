@@ -469,7 +469,7 @@ class Objective {
   get placeId() { const d = this.def; return d.location ?? (d.target && d.target.startsWith('loc_') ? d.target : null); }
   // (somebody who stands at two places of the mission: the nearer one, whom the marker is at.  Dhaumya at the Ganga took no
   // offering, for the first Dhaumya still stood at the pyres, 7 km off)
-  playerNear(id, r) { const c = this.ctx, n = id && String(id).startsWith('npc_') ? c.nearest(id) : null, d = n ? n.d : id ? c.playerDistanceTo(id) : null; return d !== null && d <= r; }
+  playerNear(id, r) { const c = this.ctx, n = id && String(id).startsWith('npc_') ? c.nearest(id) : null, d = n ? n.d : id ? c.playerDistanceTo(id) : null; return d !== null && d <= (n || !/^loc_/.test(id) || !c.hub.world.ring ? r : c.hub.world.ring(c.positionOf(id), r)); }
   radius(fb) { return this.def.radius_m > 0 ? this.def.radius_m : fb; }
   count(fb = 1) { return this.def.count > 0 ? this.def.count : fb; }
   get durationS() { return this.def.time_limit_s > 0 ? this.def.time_limit_s : PNum(this.def, 'seconds', 0); }
@@ -785,7 +785,7 @@ class TargetReachesPlace extends Objective {
       if (d.location) { const t = c.positionOf(d.target), goal = c.resolveLocation(d.location); if (t && goal && flatM(t, goal) <= this.radius(8)) this.escaped(); }
     } else {
       const end = routeEnd(d, c);
-      if (end) { const t = c.positionOf(d.target), goal = c.resolveLocation(end); if (t && goal && flatM(t, goal) <= this.radius(8)) { this.met(); return; } }
+      if (end) { const t = c.positionOf(d.target), goal = c.resolveLocation(end); const near = c.playerDistanceTo(d.target), far = t && goal && near !== null && near < 4 && c.hub.world.ring ? c.hub.world.ring(goal, this.radius(8)) : this.radius(8); if (t && goal && flatM(t, goal) <= far) { this.met(); return; } }          // (he sits beside him in the car: it stops before the door)
     }
     const dist = c.playerDistanceTo(d.target);
     const min = PNumFirst(d, NEAR_MIN, between(d, 0)), limit = PNumFirst(d, LEASH, between(d, 1));
@@ -1227,7 +1227,7 @@ export class MissionRunner {
     let dark = !!(this.hub.dark && this.hub.dark(dt));          // (a stage that begins in the dark: no goal, no clock and no fail before he sees it, dark.js)
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    if (!this.ending) ctx.elapsed += dt; if (!dark && !(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
+    if (!this.ending) ctx.elapsed += dt; if (!dark && !(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); if (!dark) this.dialogue.tick(dt);        // (held: a small game covers the count-down; no words run while it is black)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx); dark = !!(this.hub.dark && this.hub.dark()); if (dark) return;
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();

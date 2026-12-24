@@ -140,6 +140,7 @@ body.hero-touch .hc-row { min-height: 46px; }
 .hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { color: rgba(246,238,221,0.15); background: rgba(14,11,8,0.1); } }
 .hc-safe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
 .hc-btn.ico svg { width: 52%; height: 52%; margin: 0; } .hc-btn.ico > span:not(.q):not(.pt-badge) { display: none; }
+.hc-btn.one > span { white-space: nowrap; }
 .hc-btn small { font-size: 9px; font-weight: 400; opacity: 0.85; }
 .hc-btn > span:not(.q):not(.pt-badge) { max-width: 90%; overflow: hidden; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
 .hc-btn .q { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hud-ink); color: #1b140d; font: 700 11px/18px system-ui; text-align: center; }
@@ -630,7 +631,7 @@ export class Controls {
     } else if (arch) {
       // the mission's archery round has its own AIM and DRAW buttons
     } else if (c === 'bear') {
-      delete L.weapon; delete L.quick; delete L.satchel; delete L.whistle; L.second = ['drop', 'down', `<span style="white-space:nowrap">${esc(this.t('put_down'))}</span>`];          // somebody on his shoulder (bearing.js)
+      delete L.weapon; delete L.quick; delete L.satchel; delete L.whistle; L.second = ['drop', 'down', this.t('put_down')];          // somebody on his shoulder (bearing.js)
     } else if (c === 'carry') {
       Object.assign(L, { attack: ['attack', 'throw', this.t('throw')], second: ['drop', 'down', this.t('drop')], third: ['jump', 'jump', ob ? this.t(ob.kind) : this.t('jump')] });
     } else if (c === 'bow') {
@@ -642,6 +643,8 @@ export class Controls {
     } else {
       Object.assign(L, { attack: ['attack', 'fists', this.t('attack')], second: ['crouch', 'crouch', this.t(h.moves.crouch ? 'stand' : 'crouch')], third: ['jump', 'jump', ob ? this.t(ob.kind) : this.t('jump')] });
     }
+    // in the saddle or on the car, somebody to talk to: the context button talks (hero.js saddleTalk), and Get off has its own
+    if (riding && (ctxAct === 'mission' || ctxAct === 'talk')) L.third = ['getoff', 'dismount', this.t('dismount')];
     // the context action; the mission's prompt (start, talk, pick up, travel) is this same button, never a second one
     const mp = g && g.hud.lastPrompt;
     // (its sign says what it will do: doc 18 HUD4)
@@ -686,6 +689,7 @@ export class Controls {
     for (const [name, b] of Object.entries(this.btn)) {
       const v = L[name];
       b.classList.toggle('on', !!v);
+      b.classList.toggle('one', !!v && v[0] === 'drop');          // (two words on one line: "Put down" ran out of the picture)
       if (!v) continue;
       const html = (v[1] ? svg(v[1]) : '') + (name === 'quick' ? v[2] : `<span>${esc(v[2])}</span>`) + (name === 'more' ? '<i class="dot"></i>' : '');
       if (b._html !== html) { b.innerHTML = html; b._html = html; }

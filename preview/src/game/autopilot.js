@@ -334,7 +334,7 @@ export class Autopilot {
   do_go_to(o, dt) {
     const id = this.placeOf(o); const p = this.posOf(id);
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
-    const r = o.radius(5) * 0.5;
+    const r = Math.min(o.radius(5), String(id).startsWith('loc_') && this.g.wadeRing ? this.g.wadeRing(this.g.f0ToKm(p), o.radius(5)) : 1e9) * 0.5;          // (out of the water first: game.js wadeRing)
     if (this.watched(p)) { this.sneakTo(p, o.radius(5), dt, o.def.id); return; }      // someone must not see the player now
     if (!this.opts.honest && flat(p).distanceTo(flat(this.g.heroF0())) > 60) { this.near(id, r, o.def.id); return; }      // to the place in one jump
     this.travel(p, this.speedFor(o), dt, r, o.def.id);
@@ -561,7 +561,10 @@ export class Autopilot {
   }
   talkTo(n, why) {
     const g = this.g; const h = g.heroF0();
-    if (flat(n.pos).distanceTo(flat(h)) > 1.8) {
+    // (from the saddle as a player does it: the game offers the talk up to four metres off.  Not offered for 15 s: he gets off)
+    const m = g.c.heroControls && g.c.heroControls.mount, up = g.seated() && m, said = up && flat(n.pos).distanceTo(flat(h)) <= g.talkReach() - 0.2 && g.nearestTalkable() === n;
+    if (up && !said) { if (this.upFor !== n) { this.upFor = n; this.upAt = this.simT; } else if (this.simT - this.upAt > 15 && g.onFootTo(n)) { if (m.riding) m.dismount(); else m.leaveChariot(); this.upFor = null; } } else this.upFor = null;
+    if (!said && flat(n.pos).distanceTo(flat(h)) > 1.8) {
       let q = null;
       for (let k = 0; k < 12 && !q; k++) {
         const a = n.yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 6);

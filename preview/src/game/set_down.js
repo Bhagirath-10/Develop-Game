@@ -2,9 +2,11 @@
 // for what he has under him, and never in water.  He was set down facing the goal, however the way ran: Kunti's team stood
 // with its noses against a porch, a bullock cart did not move, and a rider stood in a lake.
 import * as THREE from 'three';
+import { twoFaced } from './camclear.js';
+import { solidAt, solidHit } from './player/mountcollide.js';
 
-// metres before and behind the axle (or the horse's middle), and to each side; stood: a chariot that waits, with a way round it for a man
-export const BODY = { team: { ahead: 5.6, behind: 1.6, half: 0.8 }, horse: { ahead: 1.7, behind: 1.1, half: 0.45 }, stood: { ahead: 4.9, behind: 2.5, half: 2 }, foot: { ahead: 0.4, behind: 0.4, half: 0.3 } };
+// metres before and behind the axle (or the horse's middle), and to each side; stood: a chariot that waits, with a way round it for a man; out, trot: a team's, a horse's free lane before its nose
+export const BODY = { team: { ahead: 5.6, behind: 1.6, half: 0.8 }, horse: { ahead: 1.7, behind: 1.1, half: 0.45 }, stood: { ahead: 4.9, behind: 2.5, half: 2 }, out: { ahead: 14, behind: 1.6, half: 1 }, trot: { ahead: 8, behind: 1.1, half: 0.6 }, foot: { ahead: 0.4, behind: 0.4, half: 0.3 } };
 const WATER_Y = 0.65, WADE = 0.3, FORD = 0.42, STEP_M = 0.55;          // (the rivers' level; so deep a wheel may stand; at a ford with no dry ground near; no such step under it)
 const P = (d, k) => (d.params || {})[k];
 
@@ -18,10 +20,19 @@ export function bodyOn(g, d) {
 }
 // dry: may a man, a horse or a wheel stand here?
 export function dry(g, p, wade = WADE) { const q = g.onGround(p.clone()), L = g.world.land; if (q.y < WATER_Y - wade) return false; const k = g.f0ToKm(p); return !(L && L.fn && !g.world.tileAt(k.x, k.y) && L.fn.height(k.x, k.y) < WATER_Y - wade); }
+// is there a floor or a roof close over his head at p?  The ground goes on inside the palace's great plinth, whose underside is
+// 1.7 m over it: a way over the open land ended there, he was set down in the stone and drove out through its face
+const _up = new THREE.Vector3(0, 1, 0), upRay = new THREE.Raycaster(); upRay.firstHitOnly = true;
+export function covered(g, p, h = 3, from = 0.3) { if (!g.solidsAt) return false; const q = g.sceneOf(p); q.y += from; upRay.set(q, _up); upRay.far = h - from; return upRay.intersectObjects(twoFaced(g.solidsAt(q)), false).length > 0; }
 // room for the whole of it at p (frame 0), facing yaw: no wall, trunk, stall, step or water under or in it
 export function roomFor(g, p, yaw, body, wade = WADE) {
   const B = BODY[body] || BODY.foot, f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), s = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), at = (a, b) => g.onGround(p.clone().addScaledVector(f, a).addScaledVector(s, b));
+  if (covered(g, at(0, 0), body === 'foot' ? 1.9 : 3)) return false;
   const wall = g.c.wallAhead, tree = g.c.treeAt, L = B.ahead + B.behind, n = Math.ceil(L / 0.6);
+  // (what a horse and a wheel stop at counts, posts, troughs, stalls and trunks, over the whole width: the lines were a metre
+  // apart, and the posts and the trough of the stables' shed stood between them)
+  const W = g.world, hard = (q) => (!W || !W.toWorldKm ? null : body === 'foot' ? solidHit(W, q, 0.12, -0.45) : solidAt(W, q, 0.25)), k = Math.max(1, Math.ceil(2 * B.half / 0.5));
+  for (let i = 0, m = Math.ceil(L / 0.5); i <= m; i++) for (let j = 0; j <= k; j++) if (hard(g.sceneOf(p.clone().addScaledVector(f, -B.behind + L * i / m).addScaledVector(s, -B.half + 2 * B.half * j / k)))) return false;
   for (const b of body === 'stood' ? [0, -1, 1, -B.half, B.half] : [0, -B.half, B.half]) {
     let was = null;
     for (let i = 0; i <= n; i++) { const q = at(-B.behind + L * i / n, b); if (!dry(g, q, wade) || (was !== null && Math.abs(q.y - was) > STEP_M)) return false; was = q.y; if (tree && tree(g.sceneOf(q), 0.12)) return false; }
@@ -52,14 +63,20 @@ export function onLine(g, line, m, body, beside = true) {
 }
 // the turn nearest to yaw in which the whole of it has room at p, or null
 export function turnAt(g, p, yaw, body) { for (let k = 0; k < 16; k++) { const a = yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.393; if (roomFor(g, p, a, body)) return a; } return null; }
+// can he drive or ride off from there?  A free lane of its own width before its nose (the spare car stood under the stables'
+// roof with its team before the trough between two posts: room for it, and no way out)
+export const lane = (g, p, yaw, body) => roomFor(g, p, yaw, body === 'horse' ? 'trot' : 'out');
+// the turn nearest to yaw with room at p and a lane out of it, or null
+export function laneAt(g, p, yaw, body) { for (let k = 0; k < 16; k++) { const a = yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.393; if (roomFor(g, p, a, body) && lane(g, p, a, body)) return a; } return null; }
 // the nearest spot round p with room for it: { at, yaw }, or null
-export function parkAt(g, p, yaw, body, far = 16) {
-  for (let r = 0; r <= far; r += 1.5) for (let k = 0; k < (r ? 10 : 1); k++) { const a = yaw + Math.PI + k * 0.628, q = new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r); if (!dry(g, q)) continue; const t = turnAt(g, q, yaw, body); if (t !== null) return { at: g.onGround(q), yaw: t }; }
+// (out: only with a free lane before it as well)
+export function parkAt(g, p, yaw, body, far = 16, out = false) {
+  for (let r = 0; r <= far; r += 1.5) for (let k = 0; k < (r ? 10 : 1); k++) { const a = yaw + Math.PI + k * 0.628, q = new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r); if (!dry(g, q)) continue; const t = out ? laneAt(g, q, yaw, body) : turnAt(g, q, yaw, body); if (t !== null) return { at: g.onGround(q), yaw: t }; }
   return null;
 }
 // where a mission's chariot or cart is stood: with a man's way all round it, else at least with room for its team (its turn
 // was left to chance: now and then it closed the way between the stalls, and who had to look at its wheels stuck there)
-export const standAt = (g, p, yaw) => parkAt(g, p, yaw, 'stood', 14) || parkAt(g, p, yaw, 'team', 9);
+export const standAt = (g, p, yaw) => parkAt(g, p, yaw, 'stood', 14, true) || parkAt(g, p, yaw, 'team', 22, true) || parkAt(g, p, yaw, 'stood', 14) || parkAt(g, p, yaw, 'team', 9);
 // a scene stands him on the very spot where the mission has stood a chariot or a cart (he stood in the horses till the scene
 // was over): beside it then, on the side he is nearer to and where there is room
 export function besideCars(g, p) {
