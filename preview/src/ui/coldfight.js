@@ -11,6 +11,8 @@
 import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
 import { ow } from './opening_words.js';
+import { glow } from './glow.js';
+import { inputMode } from './padmode.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -53,7 +55,9 @@ export class ColdFight {
   get hc() { const g = this.g; return g && g.c.heroControls; }
   lang() { return this.ui.lang === 'hi' ? 'hi' : 'en'; }
   w(k, o) { return ow(this.lang(), k, o); }
-  touch() { const h = this.hc; return (h && h.input.device === 'touch') || this.ui.device === 'touch'; }
+  // what he plays with now: a controller first (its buttons are named), else touch or keys
+  dev() { const h = this.hc; return inputMode() === 'pad' ? 'pad' : (h && h.input.device === 'touch') || this.ui.device === 'touch' ? 'touch' : 'kb'; }
+  skipWord() { const d = this.dev(); return this.w(d === 'touch' ? 'skip' : 'skip_' + d); }
 
   // ---------------------------------------------------------------- start: the spear, the HUD, the first man
   start() {
@@ -70,11 +74,15 @@ export class ColdFight {
     if (s.kripa) { const p = g.onGround(g.free(s.gate.clone().addScaledVector(s.side, 4.2).addScaledVector(s.inward, -0.4), 3, 0.4)); g.placeNpc(s.kripa, p); s.kripa.faceTarget = s.gate.clone().addScaledVector(s.inward, 20); }
     // the overlay: a fire-lit edge and hold-to-skip
     const box = this.box = document.createElement('div'); box.id = 'cold-fight';
-    box.innerHTML = `<div class="cf-glow"></div><div class="cf-skip" data-ui="cold_skip"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><span>${this.w('skip')}</span></div>`;
+    box.innerHTML = `<div class="cf-glow"></div><div class="cf-skip" data-ui="cold_skip"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><span>${this.skipWord()}</span></div>`;
     document.body.appendChild(box); document.body.classList.add('cold-fight');
     const sk = box.querySelector('.cf-skip');
     sk.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.skipT = performance.now(); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) sk.addEventListener(ev, () => { this.skipT = null; this.ring(0); });
+    // keys and a controller skip too: Enter (or Esc) or the Menu button held
+    const key = (e) => { if (!this.on || !['Enter', 'NumpadEnter', 'Escape'].includes(e.code)) return; if (e.type === 'keyup') { this.skipT = null; this.ring(0); } else if (this.skipT == null) this.skipT = performance.now(); };
+    addEventListener('keydown', key, true); addEventListener('keyup', key, true);
+    this.unkey = () => { removeEventListener('keydown', key, true); removeEventListener('keyup', key, true); };
     g.hud.setObjective(this.w('hold_gate'));
     this.say('npc_kripa', this.w('kripa_come'), 3);
     // the camp burns beyond the gate
@@ -85,7 +93,7 @@ export class ColdFight {
   say(who, text, secs) { const g = this.g; g.hud.showSubtitle(who, text, secs, { kind: 'cold' }); clearTimeout(this.subT); this.subT = setTimeout(() => { if (g.hud.render.sub && g.hud.render.sub.text === text) g.hud.showSubtitle(null); }, secs * 1000); }
   hint(k) {
     if (this.hints.has(k)) return; this.hints.add(k);
-    this.g.hud.showHint(this.w(`hint_${k}_${this.touch() ? 'touch' : 'kb'}`) || this.w('hint_' + k), 8);
+    this.g.hud.showHint(this.w(`hint_${k}_${this.dev()}`), 8);
     const h = this.hc; this.hintNow = { k, landed: this.landed, dodge: h ? h.counts.dodge || 0 : 0 };
     this.log.push('hint ' + k);
   }
@@ -127,7 +135,8 @@ export class ColdFight {
     if (this.wave === 2 && near) this.hint('heavy');
     // a hint goes as soon as it is done (OB4): the first blow that lands, the first roll, the first hard blow
     const hn = this.hintNow;
-    if (hn && ((hn.k === 'strike' && this.landed > hn.landed) || (hn.k === 'roll' && (h.counts.dodge || 0) > hn.dodge) || (hn.k === 'heavy' && h.melee.attack && h.melee.attack.kind === 'heavy'))) { g.hud.showHint(null); this.hintNow = null; this.log.push('done ' + hn.k); }
+    if (hn && ((hn.k === 'strike' && this.landed > hn.landed) || (hn.k === 'roll' && (h.counts.dodge || 0) > hn.dodge) || (hn.k === 'heavy' && h.melee.attack && h.melee.attack.kind === 'heavy'))) { g.hud.showHint(null); this.hintNow = null; glow(h.ui, null); this.log.push('done ' + hn.k); }
+    if (this.hintNow && !this.endWhy) glow(h.ui, this.hintNow.k === 'roll' ? 'dodge' : 'attack');       // its button glows until it was used (glow.js)
     if (this.minHp <= FIGHT.floor + 0.5 && !this.hints.has('hurt')) { this.hints.add('hurt'); g.hud.showHint(this.w('hint_hurt'), 4); }
     // the next wave: two breaths after this one is down, or after its time
     if (up.length) this.clearAt = null; else if (this.clearAt == null) this.clearAt = this.t;
@@ -137,6 +146,8 @@ export class ColdFight {
     // the end: every wave down, or the time is up (the rest run back into the dark)
     const wallS = (performance.now() - this.wall0) / 1000;
     if (!this.endWhy && (this.t > FIGHT.maxS || wallS > FIGHT.wallS)) this.finish('time');
+    { const p = navigator.getGamepads ? [...navigator.getGamepads()].find((x) => x && x.connected && x.buttons[9]) : null, on = !!(p && p.buttons[9].pressed); if (on && this.skipT == null) this.skipT = performance.now(); else if (!on && this.padHeld) { this.skipT = null; this.ring(0); } this.padHeld = on; }
+    { const s = this.box && this.box.querySelector('.cf-skip span'), t = this.skipWord(); if (s && s.textContent !== t) s.textContent = t; }
     if (this.skipT != null) { const k = Math.min(1, (performance.now() - this.skipT) / 1200); this.ring(k); if (k >= 1) { this.skipT = null; this.finish('skipped'); } }
     if (this.endWhy && this.t - this.endT > (this.endWhy === 'skipped' ? 0 : 2.6)) this.stop();
   }
@@ -154,6 +165,7 @@ export class ColdFight {
     if (!this.on) return;
     this.on = false;
     const g = this.g, h = this.hc;
+    if (h) glow(h.ui, null);
     if (h) { h.melee.unlock(); h.melee.attack = null; h.melee.dodge = null; h.melee.blocking = false; }
     if (g) {
       g.sys.hpFloor = 0; g.sys.heroHp = 100; g.coldFight = false;
@@ -161,7 +173,7 @@ export class ColdFight {
       g.hud.setObjective(null); g.hud.showHint(null); g.hud.showSubtitle(null);
     }
     try { if (this.fireV) audio.stop(this.fireV, 1.2); } catch { /* */ }
-    this.fireV = null;
+    this.fireV = null; if (this.unkey) { this.unkey(); this.unkey = null; }
     if (this.box) { this.box.remove(); this.box = null; }
     document.body.classList.remove('cold-fight');
     this.result = { why: this.endWhy || 'stopped', t: Math.round(this.t * 10) / 10, waves: this.wave + 1, downs: this.foes.filter((f) => f.down || f.dead).length, landed: this.landed, minHp: Math.round(this.minHp) };
