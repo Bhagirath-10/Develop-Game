@@ -20,7 +20,7 @@ export function armyUniforms() {
   return {
     uTime: { value: 0 }, uOff0: { value: new THREE.Vector3() }, uOff1: { value: new THREE.Vector3() },
     uMode0: { value: 0 }, uMode1: { value: 0 }, uTurn0: { value: 0 }, uTurn1: { value: 0 },
-    uHideAlive: { value: 0 }, uBub: { value: bub },
+    uHideAlive: { value: 0 }, uBub: { value: bub }, uEyeM: { value: 10 },
   };
 }
 
@@ -80,7 +80,7 @@ const MANE = [0.13, 0.09, 0.06];
 const limb = (rTop, rBot, h, seg, x, y, z, rx = 0) => new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, true).rotateX(rx).translate(x, y, z);
 function horse(x, z) {
   const legs = []; for (const [dx, dz, part] of [[-0.13, 0.5, 1], [0.13, 0.5, 2], [-0.13, -0.5, 2], [0.13, -0.5, 1]]) legs.push(prim(limb(0.095, 0.045, 1.0, 4, x + dx, 0.5, z + dz), HORSE, part));
-  return [prim(new THREE.SphereGeometry(0.27, 6, 4).scale(0.92, 1.05, 1).translate(x, 1.2, z + 0.42), HORSE), prim(new THREE.SphereGeometry(0.29, 6, 4).scale(0.95, 1.05, 1).translate(x, 1.22, z - 0.42), HORSE), prim(limb(0.265, 0.27, 0.86, 6, x, 1.2, z, Math.PI / 2), HORSE),
+  return [prim(new THREE.SphereGeometry(0.27, 6, 3).scale(0.92, 1.05, 1).translate(x, 1.2, z + 0.42), HORSE), prim(new THREE.SphereGeometry(0.29, 6, 3).scale(0.95, 1.05, 1).translate(x, 1.22, z - 0.42), HORSE), prim(limb(0.265, 0.27, 0.86, 6, x, 1.2, z, Math.PI / 2), HORSE),
     prim(limb(0.11, 0.2, 0.72, 5, x, 1.62, z + 0.74, 0.62), HORSE), prim(new THREE.BoxGeometry(0.05, 0.66, 0.12).rotateX(0.62).translate(x, 1.72, z + 0.62), MANE), prim(new THREE.CylinderGeometry(0.115, 0.065, 0.5, 4).rotateX(-0.95).translate(x, 1.8, z + 1.1), HORSE),
     prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x - 0.06, 2.0, z + 0.93), HORSE), prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x + 0.06, 2.0, z + 0.93), HORSE), prim(limb(0.05, 0.02, 0.75, 4, x, 1.02, z - 0.76, 0.2), MANE), ...legs];
 }
@@ -90,7 +90,7 @@ const upper = (x, y, z, arm = 1) => [prim(tube(0.19, 0.15, 0.46, 5, x, y + 0.36,
 // a war chariot: an open car (floor, woven front and sides, a rail) on two spoked wheels, a pair of horses under the yoke, the driver, the
 // warrior with his bow, the standard
 export function chariotGeometry() {
-  const wheel = (x) => [prim(new THREE.TorusGeometry(0.58, 0.05, 3, 10).rotateY(Math.PI / 2).translate(x, 0.62, 0), WOOD), prim(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 5).rotateZ(Math.PI / 2).translate(x, 0.62, 0), BRONZE), ...[0, 1, 2].map((k) => box(0.04, 1.12, 0.05, 0, 0, 0, WOOD, 0, 0, k * Math.PI / 3).translate(x, 0.62, 0))];
+  const wheel = (x) => [prim(new THREE.TorusGeometry(0.58, 0.055, 3, 9).rotateY(Math.PI / 2).translate(x, 0.62, 0), WOOD), prim(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 4).rotateZ(Math.PI / 2).translate(x, 0.62, 0), BRONZE), ...[0, 1, 2].map((k) => box(0.04, 1.12, 0.05, 0, 0, 0, WOOD, 0, 0, k * Math.PI / 3).translate(x, 0.62, 0))];
   return mergeGeometries([
     box(1.2, 0.08, 1.0, 0, 0.76, 0, WOOD), box(1.2, 0.5, 0.04, 0, 1.04, 0.48, HIDE), box(0.04, 0.5, 0.96, -0.58, 1.04, 0, HIDE), box(0.04, 0.5, 0.96, 0.58, 1.04, 0, HIDE), box(1.26, 0.06, 0.07, 0, 1.31, 0.48, BRONZE), box(0.07, 0.06, 1.0, -0.59, 1.31, 0, BRONZE), box(0.07, 0.06, 1.0, 0.59, 1.31, 0, BRONZE),
     ...wheel(-0.72), ...wheel(0.72), box(1.5, 0.07, 0.07, 0, 0.62, 0, WOOD), box(0.08, 0.08, 2.4, 0, 0.98, 1.6, WOOD, 0, 0, -0.16), box(1.15, 0.06, 0.06, 0, 1.45, 2.72, WOOD), ...horse(-0.36, 2.2), ...horse(0.36, 2.2),
@@ -121,9 +121,11 @@ export function bannerGeometry() {
 // legs, the weapon arm and the flag by the side's mode, adds the side's offset, lays the fallen down (army.js writes
 // their matrices) and hides the living inside a bubble.  hip: the height the legs swing from.
 // far: 1 for the far figures of the foot (an instance the near men draw, aB.y 1, is hidden here)
-// eye: metres round the camera in which none is drawn (its body filled a third of the picture)
-export function armyMaterial(U, hip = 0.8, near = 0, far = 0, eye = 1) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.userData.near = near;
+// eye: 1 for the kinds that have no real body near by (horseman, chariot): none is drawn nearer to the camera than U.uEyeM (army.js: 10 m in
+// play, 14 m in a scene), and over the next 2.5 m it comes in as a grain, so that nobody is gone at a step; a part of it for the others
+// (a standard material, not a Lambert one: only that one gets the light of the sky; without it the side away from the sun was black)
+export function armyMaterial(U, hip = 0.8, near = 0, far = 0, eye = 0.1) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }); m.userData.near = near;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, { uHip: { value: hip }, uNear: { value: near }, uFar: { value: far }, uEye: { value: eye } });
     m.userData.shader = sh;
@@ -131,7 +133,7 @@ export function armyMaterial(U, hip = 0.8, near = 0, far = 0, eye = 1) {
       .replace('#include <common>', `#include <common>
 attribute float aPart; attribute float aCloth; attribute vec4 aA; attribute vec4 aB;
 uniform float uTime; uniform vec3 uOff0; uniform vec3 uOff1; uniform float uMode0; uniform float uMode1; uniform float uTurn0; uniform float uTurn1;
-uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye;
+uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye; uniform float uEyeM; varying float vIn;
 vec2 rot2(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(p.x * c - p.y * s, p.x * s + p.y * c); }`)
       .replace('#include <color_vertex>', `vColor = vec3(1.0);
 #ifdef USE_COLOR
@@ -166,11 +168,13 @@ vec3 io = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + off;
 float hide = max(max(uHideAlive, step(0.5, aB.z)) * alive, uFar * step(0.5, aB.y));      // (aB.z: his place is in the water)
 { vec2 dh = io.xz - uBub[0].xz; if (uNear > 0.0 && dot(dh, dh) < uNear * uNear) hide = max(hide, alive); }      // (a stand-in shape is kept off the hero's shoulder)
 for (int i = 0; i < ${BUBBLES}; i++) { vec4 b = uBub[i]; vec2 d = io.xz - b.xz; if (b.w > 0.0 && dot(d, d) < b.w * b.w) hide = max(hide, alive); }
-{ vec3 e = (modelMatrix * vec4(io, 1.0)).xyz - cameraPosition; if (dot(e.xz, e.xz) < uEye * uEye && abs(e.y) < 7.0) hide = 1.0; }
+{ vec3 e = (modelMatrix * vec4(io, 1.0)).xyz - cameraPosition; float m = length(e.xz) - uEye * uEyeM; vIn = abs(e.y) < 9.0 ? clamp(m / 2.5, 0.0, 1.0) : 1.0; if (vIn <= 0.0) hide = 1.0; }
 { vec2 d0 = io.xz - uBub[0].xz; if (alive < 0.5 && dot(d0, d0) < 6.25) hide = 1.0; }      // (no body of the ranks lies under the hero's feet)
 ip.xyz = mix(ip.xyz, io - vec3(0.0, 80.0, 0.0), hide);
 vec4 mvPosition = modelViewMatrix * ip;
 gl_Position = projectionMatrix * mvPosition;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vIn;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vIn < 0.999 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > vIn) discard;');
   };
   m.customProgramCacheKey = () => 'army' + hip + '_' + near + '_' + far;
   return m;
