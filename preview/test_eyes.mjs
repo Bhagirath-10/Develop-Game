@@ -190,7 +190,7 @@ const CUTS = [
   ['croc', 'game/prop_plain.js', 'MUGGER_DEEP = 0.2', 'MUGGER_DEEP = 0.47'],
   ['horse', 'render/crowd.js', "!_f.intersectsSphere(_s) ? 2 : ", ''],
   ['horse', 'render/crowd.js', 'HORSE_M = 12', 'HORSE_M = 1e9'],
-  ['inview', 'render/in_view.js', 'WIDE = 0.1, SLACK_M = 2', 'WIDE = 0, SLACK_M = -1.5'],
+  ['inview', 'render/in_view.js', 'step + SLACK_M + _w.distanceTo(cam) * WIDE', '0'],
   ['inview', 'render/in_view.js', 's.dir.dot(_d) > TURN) continue;', 's.dir.dot(_d) > -2) continue;'],
   ['inview', 'render/in_view.js', '< -r) { out = true;', '< -r) { out = false;'],
   ['hills', 'land/terrain.js', 'FAR_WIDE = 0.3', 'FAR_WIDE = -0.1'],

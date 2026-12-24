@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2 } from './noise.js';
+import { seenOnly, unseen } from '../render/in_view.js';
 import { photoTexture, staticMaterial } from '../materials.js';
 import { WATER_Y } from './spec.js';
 
@@ -518,13 +519,15 @@ export class LandTowns {
       list.forEach((it, i) => m.setMatrixAt(i, at(it)));
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;
       m.computeBoundingSphere(); g.add(m);
+      // (a war camp's 4,000 tents, stakes and fires were 124,000 triangles in every picture, wherever the camera looked)
+      if (this.phone) { const G = m.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); const b = G.boundingSphere, big = list.reduce((a, it) => Math.max(a, it.w, it.h, it.d), 1); seenOnly(m, big * (b.radius + b.center.length()), { step: 6 }); }
     }
     if (few.length) { const fg = mergeGeometries(few); for (const q of few) q.dispose(); const m = new THREE.Mesh(fg, this.mat); m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_few'; g.add(m); }
     const p = { s, group: g, lay: L, time: this.time(s), at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
     this.place(p); this.group.add(g); this.places.set(s.id, p);
   }
   place(p) { const O = this.world.origin; p.group.position.set((p.s.x - O.x) * 1000, 0, -(p.s.y - O.y) * 1000); }
-  remove(p) { this.group.remove(p.group); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); }
+  remove(p) { this.group.remove(p.group); const all = []; p.group.traverse((o) => all.push(o)); for (const o of all) unseen(o); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); }
   // the things by the roads near him (spec.roadside): one instanced mesh a kind, made again after 150 m
   updateRoadside(km) {
     if (this.rsAt && Math.hypot(this.rsAt.x - km.x, this.rsAt.y - km.y) < 0.15 && this.rsO === this.O) return;
@@ -696,7 +699,7 @@ export class LandTowns {
     return best;
   }
   // the places made now (the test)
-  testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { inst += o.count; draws++; } else if (o.isMesh) { inst += o.geometry.attributes.position.count / 36 | 0; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
+  testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { if (!o.name.endsWith('_seen')) { inst += o.count; draws++; } } else if (o.isMesh) { inst += o.geometry.attributes.position.count / 36 | 0; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
 }
 // a ray from (x, y) along (u, v) against the box |x| < hw, |y| < hd: the distance to its face, or null (0 when inside)
 function slab(x, y, u, v, hw, hd) {
