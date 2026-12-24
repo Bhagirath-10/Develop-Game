@@ -1,0 +1,1039 @@
+{
+ "started": "2026-12-24T07:03:36.935Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch13_the_mother_at_the_river is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_last",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch13_the_mother_at_the_river",
+   "status": "passed",
+   "why": "watching c_last",
+   "wall_s": 47,
+   "game_s": 479,
+   "from_last_end_m": null,
+   "total": {
+    "move+talk": 34,
+    "move": 191,
+    "still": 46,
+    "still+talk": 31,
+    "cutscene": 165,
+    "answer": 0,
+    "fight": 9
+   },
+   "metres": 1030,
+   "skippedKm": 0,
+   "spans": {
+    "farewell": {
+     "metres": 100,
+     "by": {
+      "move+talk": 4.1,
+      "move": 23.6,
+      "still": 0.2
+     }
+    },
+    "the_wait": {
+     "metres": 3,
+     "by": {
+      "move+talk": 0.2,
+      "still": 4,
+      "move": 0.5,
+      "still+talk": 16,
+      "cutscene": 76
+     }
+    },
+    "drive_home": {
+     "metres": 375,
+     "by": {
+      "still": 3.1,
+      "move": 71.2,
+      "still+talk": 0.2,
+      "move+talk": 2.2,
+      "answer": 0.1
+     }
+    },
+    "the_bank": {
+     "metres": 173,
+     "by": {
+      "move+talk": 25.8,
+      "move": 15.3,
+      "still": 10.4,
+      "fight": 8.5
+     }
+    },
+    "the_lady": {
+     "metres": 96,
+     "by": {
+      "still+talk": 14.7,
+      "still": 0.1,
+      "move": 26.7,
+      "move+talk": 0.1,
+      "answer": 0.1
+     }
+    },
+    "the_meeting": {
+     "metres": 24,
+     "by": {
+      "still": 28.4,
+      "move": 6.7,
+      "cutscene": 66
+     }
+    },
+    "the_cart": {
+     "metres": 258,
+     "by": {
+      "move+talk": 2.2,
+      "still+talk": 0.1,
+      "move": 45.7,
+      "still": 0.5
+     }
+    },
+    "the_last": {
+     "metres": 1,
+     "by": {
+      "cutscene": 23.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "farewell",
+     "secs": 24,
+     "metres": 85,
+     "pic": true
+    },
+    {
+     "t": 134,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "secs": 71,
+     "metres": 348,
+     "pic": true
+    },
+    {
+     "t": 231,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "secs": 15,
+     "metres": 53,
+     "pic": true
+    },
+    {
+     "t": 254,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "secs": 10,
+     "metres": 0
+    },
+    {
+     "t": 265,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "secs": 27,
+     "metres": 96,
+     "pic": true
+    },
+    {
+     "t": 376,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "secs": 31,
+     "metres": 10,
+     "pic": true
+    },
+    {
+     "t": 410,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_cart",
+     "secs": 46,
+     "metres": 249,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 661
+    },
+    {
+     "t": 7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "farewell",
+     "metres": 1341
+    },
+    {
+     "t": 131,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "metres": 1045
+    },
+    {
+     "t": 231,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "metres": 376
+    },
+    {
+     "t": 410,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_cart",
+     "metres": 657
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_drive: silent",
+    "c_lady: let_pass"
+   ],
+   "log": [
+    {
+     "t": 0.8,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 13 | The Mother at the River | Krishna leaves Hastinapura and takes Karna up into his own chariot. | Go to A · Sutas' quarter"
+    },
+    {
+     "t": 2.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": null,
+     "kind": "card",
+     "text": "The Mother at the River | Krishna leaves Hastinapura and takes Karna up into his own chariot. Follow at a distance you can see but not hear, drive your silent lord home, keep the bank quiet while he prays to the sun the next morning, and stand at the top of the steps when a veiled lady comes down to the water."
+    },
+    {
+     "t": 2.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Bhanu of Anga, a charioteer who grew up beside Karna."
+    },
+    {
+     "t": 2.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "farewell",
+     "kind": "line",
+     "text": "Krishna himself asked for my son to ride",
+     "who": "npc_adhiratha",
+     "secs": 3.9,
+     "conv": "c_morning",
+     "k": "scripted"
+    },
+    {
+     "t": 2.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "farewell",
+     "kind": "objective",
+     "text": "Krishna has taken Karna up into his own chariot. Follow with the empty chariot, at a respectful distance."
+    },
+    {
+     "t": 6.7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "farewell",
+     "kind": "line",
+     "text": "with him to the edge of the city.",
+     "who": "npc_adhiratha",
+     "secs": 3.9,
+     "conv": "c_morning",
+     "k": "scripted"
+    },
+    {
+     "t": 7.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "farewell",
+     "kind": "toast",
+     "text": "Near: Where Krishna's chariot stops"
+    },
+    {
+     "t": 30.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 30.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "(walking over to you, leaving the two alone) They will be a while.",
+     "who": "npc_daruka",
+     "secs": 5.4,
+     "conv": "c_wait",
+     "k": "scripted"
+    },
+    {
+     "t": 30.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "objective",
+     "text": "Krishna's chariot has stopped by the road. Wait with the horses."
+    },
+    {
+     "t": 36.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Have you water? My master forgets that drivers drink.",
+     "who": "npc_daruka",
+     "secs": 4.199999999999999,
+     "conv": "c_wait",
+     "k": "scripted"
+    },
+    {
+     "t": 41.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "What do they talk about?",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_wait",
+     "k": "scripted"
+    },
+    {
+     "t": 44,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "I did not ask. Neither will you.",
+     "who": "npc_daruka",
+     "secs": 3.6,
+     "conv": "c_wait",
+     "k": "scripted"
+    },
+    {
+     "t": 51.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "You know the law, Karna. A son born to a maiden is counted",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 57,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "the son of the man she marries.",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 60.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "You are the first son of Kunti.",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 64.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "You are the eldest of the sons of Pandu.",
+     "who": "npc_krishna",
+     "secs": 4.199999999999999,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 68.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Come with me. The five will touch your feet. Draupadi will honour you.",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 73.7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "You will be king, and Yudhishthira will hold the white umbrella over you.",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 79.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "I know it, Keshava. I have known it for a long time.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 84.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "She cast me away on the water. Adhiratha took me up,",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "and Radha's breasts filled with milk for love of me.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 90.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "objective",
+     "text": "From far away, two men talk in a chariot."
+    },
+    {
+     "t": 93.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "For thirteen years I have eaten Duryodhana's bread and lived by his friendship.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 99,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "I will not leave him now for a kingdom, or for fear.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 104.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Do not tell Yudhishthira. If he knew I was his elder brother,",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 109.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "he would give the kingdom to me,",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 112.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "and I would give it to Duryodhana. Let it stay with him.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 117.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Then the earth will be emptied of kings, Karna. Go.",
+     "who": "npc_krishna",
+     "secs": 4.5,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 122.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Tell Drona and Bhishma that this month is good for the war.",
+     "who": "npc_krishna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 127.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 127.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "objective",
+     "text": "Karna comes back on foot. Drive him home."
+    },
+    {
+     "t": 130.7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "toast",
+     "text": "Near: Sutas' quarter"
+    },
+    {
+     "t": 130.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "line",
+     "text": "Drive, Bhanu. Slowly.",
+     "who": "npc_karna",
+     "secs": 2.4,
+     "conv": "c_drive",
+     "k": "choice"
+    },
+    {
+     "t": 133.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "choice",
+     "text": "(Drive slowly. Say nothing.) || Did he offer you something, my lord?"
+    },
+    {
+     "t": 204.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 204.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "Is the lord of Anga at his prayers? We will wait.",
+     "who": "npc_a_mendicant",
+     "secs": 4.8,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 204.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "objective",
+     "text": "Next dawn. Go to Karna at his place of prayer on the Ganga."
+    },
+    {
+     "t": 209.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "He gives to anyone who asks, they say,",
+     "who": "npc_a_mendicant",
+     "secs": 3.9,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 213.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "while the sun is on his back.",
+     "who": "npc_a_mendicant",
+     "secs": 3.6,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 217.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "He does. Sit in the shade. He will come to you.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 222,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "(seeing a face in the reeds) Kanaka.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 225.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "Shakuni's house watches my lord now, because he rode in Krishna's chariot.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 231,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "toast",
+     "text": "Near: Karna's place of prayer"
+    },
+    {
+     "t": 249.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "objective",
+     "text": "He never refuses a man who asks. Keep the bank quiet while Karna prays, but let them come."
+    },
+    {
+     "t": 264.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 264.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "(low) Bhanu. The lady wishes to go down to the water. No one else.",
+     "who": "npc_p_vasanti",
+     "secs": 5.7,
+     "conv": "c_lady",
+     "k": "choice"
+    },
+    {
+     "t": 264.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "objective",
+     "text": "Speak with the veiled lady on the steps."
+    },
+    {
+     "t": 296.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "(low) Vasanti? What are you doing here, and who...",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_lady",
+     "k": "choice"
+    },
+    {
+     "t": 301.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "(low) Do not say a name. Not even in your head.",
+     "who": "npc_p_vasanti",
+     "secs": 4.8,
+     "conv": "c_lady",
+     "k": "choice"
+    },
+    {
+     "t": 305.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "choice",
+     "text": "(Step aside and bow your head.) || My lord is at his prayers. I must ask him first."
+    },
+    {
+     "t": 306,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "objective",
+     "text": "Stand at the top of the steps. Let no one go down."
+    },
+    {
+     "t": 310,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "I am Karna, son of Radha and Adhiratha.",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 313.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "What can I do for you, lady?",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 317.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "You are not the son of Radha.",
+     "who": "npc_kunti",
+     "secs": 3.6,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 321.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "You are my son, born of the Sun before I was married.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 326.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "I was a girl, and afraid, and I put you on the water.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 331.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Come to your brothers. Do not fight them.",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 335.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Let the world see Karna and Arjuna side by side.",
+     "who": "npc_kunti",
+     "secs": 4.5,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 340,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "You cast me away, and no mother's rite was done for me.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 345.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Now, when war is near,",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 348.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "you come for your sons' sake, not for mine.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 352.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "But no one leaves me empty-handed at this hour.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 356.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "I will not kill Yudhishthira, Bhima, Nakula or Sahadeva,",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 360.7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "even if I have them under my bow. Only Arjuna.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 365.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "Either he falls or I do, and you will still have five sons.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 370.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_meeting",
+     "kind": "line",
+     "text": "(touching his head, then turning away) Be well, my son. Remember the four.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 407.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_cart",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 407.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_cart",
+     "kind": "line",
+     "text": "Left at the potters' lane. The market is full this hour.",
+     "who": "npc_p_vasanti",
+     "secs": 4.8,
+     "conv": "c_cart",
+     "k": "scripted"
+    },
+    {
+     "t": 407.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_cart",
+     "kind": "objective",
+     "text": "Take the lady back to Vidura's house in the covered cart, by the back lanes."
+    },
+    {
+     "t": 407.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_cart",
+     "kind": "timer",
+     "text": "t_cart 160 s"
+    },
+    {
+     "t": 410.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_cart",
+     "kind": "toast",
+     "text": "Near: Vidura's house"
+    },
+    {
+     "t": 455.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_last",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 455.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_last",
+     "kind": "line",
+     "text": "You saw a lady come to ask",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_last",
+     "k": "cutscene"
+    },
+    {
+     "t": 455.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_last",
+     "kind": "objective",
+     "text": "Back at the bank, Karna is waiting."
+    },
+    {
+     "t": 459.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_last",
+     "kind": "line",
+     "text": "a gift of Karna at his prayers. Many do.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_last",
+     "k": "cutscene"
+    },
+    {
+     "t": 463.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_last",
+     "kind": "line",
+     "text": "That is all you saw.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_last",
+     "k": "cutscene"
+    },
+    {
+     "t": 466.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_last",
+     "kind": "line",
+     "text": "That is all I saw, my lord.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_last",
+     "k": "cutscene"
+    },
+    {
+     "t": 470,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_last",
+     "kind": "line",
+     "text": "Good. Now go home and tell my father the left wheel squeaks.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_last",
+     "k": "cutscene"
+    },
+    {
+     "t": 475.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_last",
+     "kind": "line",
+     "text": "He will be happy to be right.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_last",
+     "k": "cutscene"
+    },
+    {
+     "t": 478.7,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch13_the_mother_at_the_river passed"
+    },
+    {
+     "t": 478.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+4 Dharma"
+    },
+    {
+     "t": 478.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 479,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 4"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 66
+}
