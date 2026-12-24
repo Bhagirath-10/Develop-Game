@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { camClear, openSky, sweepFrom, sweepSide } from './src/game/camclear.js';
 import { LandTowns } from './src/land/towns.js';
-import { sceneShot, cameraAt, stepApartTwo, shotFault, pictured, headPart } from './src/game/scene_shot.js';
+import { sceneShot, cameraAt, stepApartTwo, shotFault, pictured, headPart, freeBack } from './src/game/scene_shot.js';
 
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), box = (x, y, z, w, h, d, a = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.rotation.y = a; m.updateMatrixWorld(true); return m; };
@@ -24,6 +24,10 @@ for (const lies of [false, true]) { const name = lies ? 'one who lies there' : '
   { const wrong = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = look(world([turn(a, 0.6), turn(a + Math.PI / 2, 0.6)], { lies })); if (!fine(q)) wrong.push([i, show(q)]); } check(`${name}, in a corner, each way`, !wrong.length, wrong.length ? wrong.slice(0, 3) : undefined); }
   { const wrong = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = look(world([turn(a, 0.6), turn(a + Math.PI / 2, 0.6), turn(a - Math.PI / 2, 0.6)], { lies, hero: V(Math.sin(a + Math.PI) * 1.8, 1.6, Math.cos(a + Math.PI) * 1.8) })); if (!fine(q)) wrong.push([i, show(q)]); } check(`${name}, only one side open, each way`, !wrong.length, wrong.length ? wrong.slice(0, 3) : undefined); }
 }
+// nobody's face is shown (Sanjaya tells of the armies), the hero stands under a banyan: the camera goes round until no trunk is before it
+{ const go = (trees, crowns = []) => { const m = world([]), g = m.g; g.state = { camYaw: 0, camDist: 4.2 }; g.world.land = { flora: { treeAt: (p, pad) => (trees.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r + pad) ? 'tree' : null), crowns: { get: () => crowns } } }; const a = freeBack(g); return [a, g.state.camYaw]; };
+  const none = go([]), left = go([[0.9, -1.4, 0.4]]), ring = go(Array.from({ length: 40 }, (_, i) => [Math.sin(i * 0.157) * 3, 1.8 + Math.cos(i * 0.157) * 3, 0.4])), leaf = go([], [{ x: 0, y: 3, z: -2.4, rh: 1.5, rv: 1.5 }]);
+  check('told, nobody shown: nothing in the way, it stays; a trunk or a crown before it, round to the free side; trees all round, no error', none[0] === 0 && left[0] !== 0 && left[0] === left[1] && Math.abs(left[0]) <= 1.6 && leaf[0] !== 0 && Number.isFinite(ring[0]), [none, left, leaf, ring]); }
 // between two tents: no room for the close picture of the second and third line; his face is as large all the same
 { const parts = []; for (const r of [1.62, 1.7, 1.85]) for (const index of [0, 1, 2]) { const m = world([0, 1, 2, 3, 4, 5, 6, 7].map((i) => turn(i * Math.PI / 4, r))); m.g.def.dialogue = [{ id: 'c', lines: [{}, {}, {}] }]; m.w.e = { conversation: 'c', index };
     const sh = sceneShot(m.g, m.w), cam = m.g.camera.clone(); cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.fov = sh.fov || 55; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); parts.push(+(headPart(m.g, cam, m.w.speaker) || 0).toFixed(3)); }

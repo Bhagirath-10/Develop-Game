@@ -250,6 +250,18 @@ export function cameraAt(g, sh, w) {
 // the picture of a line as a camera, for the tests
 export function shotCamera(g) { const sh = g.shot(); return sh && see(g, g.camera.clone(), sh); }
 
+// a scene that shows nobody's face (Sanjaya tells of the armies): the walking camera stays behind the hero.  Is a trunk before
+// it, or does it hang in a crown (a banyan filled the left third), it goes round to the side with the freest view, the least turn
+export function freeBack(g) {
+  const S = g.state, H = g.face('hero'), d = S.camDist || 4.2, F = g.world.land && g.world.land.flora, trunk = (p) => !!((F && F.treeAt && F.treeAt(p, 0.15)) || (g.solid && g.solid.trunkAt && g.solid.trunkAt(p, 0)));
+  const leaves = (p) => { if (F && F.crowns) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const c of F.crowns.get((Math.floor(p.x / 8) + i) * 4096 + Math.floor(p.z / 8) + j) || []) if (((p.x - c.x) ** 2 + (p.z - c.z) ** 2) / c.rh ** 2 + (p.y - c.y) ** 2 / c.rv ** 2 < 1) return true; return false; };
+  const cost = (a) => { const y = S.camYaw + a, f = V(Math.sin(y), 0, Math.cos(y)), side = V(f.z, 0, -f.x), c = H.clone().addScaledVector(f, -d).add(V(0, d * 0.3, 0)); let n = leaves(c) ? 1 : 0; if (!g.lineOfSight(H, c)) n += 3;
+    for (const t of [0.4, 0.8, 1.3, 2, 3]) for (const k of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]) if (trunk(c.clone().addScaledVector(f, t).addScaledVector(side, k * t * 1.1))) n += 0.6 / Math.max(0.6, t); return n; };
+  const now = cost(0); if (now < 0.2) return 0; let best = 0, least = now;
+  for (const a of [0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2]) { const n = cost(a) + Math.abs(a) * 0.15; if (n < least - 0.1) { least = n; best = a; } }
+  S.camYaw += best; return best;
+}
+
 // a line the teller speaks (nobody in the scene says it): the picture shows the one it is about, not the hero's back: who
 // spoke last, else who speaks next, else who stands nearest; nobody near: the walking camera stays
 export function toldOf(g, lines, index, ent) {
