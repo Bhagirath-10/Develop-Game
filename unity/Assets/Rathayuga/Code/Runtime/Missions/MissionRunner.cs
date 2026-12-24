@@ -45,7 +45,7 @@ namespace Rathayuga.Missions
     /// Call Tick(realSeconds) every frame (the Unity glue does it from Update), also when no
     /// mission runs: the conversations a passed mission started last still play out.
     /// </summary>
-    public sealed class MissionRunner : ISaveable, IDisposable
+    public sealed class MissionRunner : ISaveable, ISaveFrame, IDisposable
     {
         private enum Phase
         {
@@ -94,6 +94,16 @@ namespace Rathayuga.Missions
         private bool _failWasGlobal;
         private bool _resuming;
         private string _vehicle;
+        /// <summary>How long the last scene may hold the pass beyond the time its words take.</summary>
+        public const float LastSceneExtraSeconds = 15f;
+        // The last scene (LastScene): how long it plays, and at most (0 = none plays); the outcome chosen for it.
+        private double _endT, _endMax;
+        private bool _outcomeChosen;
+        private OutcomeDef _outcome;
+        private readonly HashSet<string> _outcomeScenes = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>True while the scene that ends the mission plays: no clock runs, nothing fails.</summary>
+        public bool InLastScene => _endMax > 0;
         private readonly bool _ownsDialogue;
 
         public MissionRunner(ServiceHub hub, MissionDb db, MissionLog log = null,
@@ -233,6 +243,7 @@ namespace Rathayuga.Missions
             ctx.StagesReached.Add(stageId);
             _warnLeft.Clear();
             HideHudTimers();
+            ClearLastScene();
 
             if (stage.Checkpoint || ctx.CheckpointStage == null)
             {
@@ -269,8 +280,11 @@ namespace Rathayuga.Missions
                 return;
             }
             MissionCtx ctx = Ctx;
-            ctx.ElapsedSeconds += realDt;
-            ctx.TickTimers(realDt);
+            if (!InLastScene)
+            {
+                ctx.ElapsedSeconds += realDt;
+                ctx.TickTimers(realDt);
+            }
             Dialogue.Tick(realDt);
             if (State != MissionState.Stage || Ctx != ctx) return;
 
@@ -291,7 +305,7 @@ namespace Rathayuga.Missions
                 }
                 if (Tracker.IsComplete) BeginExit();
             }
-            if (_phase == Phase.Exiting && _queue.Idle && State == MissionState.Stage && Ctx == ctx) GoNext();
+            if (_phase == Phase.Exiting && _queue.Idle && State == MissionState.Stage && Ctx == ctx && !LastScene(realDt)) GoNext();
         }
 
         private void BeginExit()
@@ -301,21 +315,98 @@ namespace Rathayuga.Missions
             _queue.Start(Ctx.Stage.OnExit, Ctx);
         }
 
-        private void GoNext()
+        // The scene that ends the mission (the last stage's on_exit begins it, his last answer leads to it, or it is the
+        // outcome's own): the mission is passed when it is over, not in its first moment, which took the scene's camera and
+        // its people away. Until then no clock runs and nothing fails; it ends with the scene or its skip, and at the latest
+        // LastSceneExtraSeconds after the time its words take. The ending he saw is the one he gets: Pass takes this outcome.
+        private bool LastScene(float dt)
         {
-            StageDef stage = Ctx.Stage;
-            string target = stage.Next;
-            if (target == null)
+            MissionCtx ctx = Ctx;
+            if (ExitTo() != "pass")
             {
-                foreach (BranchDef b in stage.Branches)
+                _endT = _endMax = 0;
+                return false;
+            }
+            if (!_outcomeChosen)
+            {
+                _outcome = OutcomeOf(ctx);
+                _outcomeChosen = true;
+                if (_outcome != null)
                 {
-                    if (b.If == null || Ctx.Eval(b.If))
+                    foreach (JToken t in _outcome.Actions)
                     {
-                        target = b.Goto;
-                        break;
+                        if (!(t is JObject a) || (string)a["do"] != "play_cutscene") continue;
+                        _outcomeScenes.Add((string)a["conversation"]);
+                        Actions.Run(a, ctx);
                     }
                 }
             }
+
+            double words = 0;
+            bool plays = false;
+            foreach (ConversationDef c in ctx.Def.Conversations.Values)
+            {
+                if (c.Kind != "cutscene" || !Dialogue.IsQueuedOrPlaying(c.Id) || !EndsMission(c.Id)) continue;
+                plays = true;
+                foreach (LineDef l in c.Lines) words += Dialogue is SubtitleDialoguePlayer p ? p.LineSeconds(ctx.Text(l.Text)) : 8;
+            }
+            if (!plays)
+            {
+                _endT = _endMax = 0;
+                return false;
+            }
+            if (_endMax <= 0) _endMax = LastSceneExtraSeconds + words;
+            if ((_endT += dt) < _endMax) return true;
+            Dialogue.StopAll();
+            _endT = _endMax = 0;
+            return false;
+        }
+
+        private bool EndsMission(string conversation)
+        {
+            if (_outcomeScenes.Contains(conversation)) return true;
+            foreach (JToken t in Ctx.Stage.OnExit)
+            {
+                if (t is JObject a && ((string)a["do"] ?? "").StartsWith("play_", StringComparison.Ordinal) && (string)a["conversation"] == conversation) return true;
+            }
+            foreach (ConversationDef d in Ctx.Def.Conversations.Values)
+            {
+                if (!Ctx.Choices.TryGetValue(d.Id, out string taken)) continue;
+                foreach (ChoiceDef c in d.Choices) if (c.Id == taken && c.Then == conversation) return true;
+            }
+            return false;
+        }
+
+        private void ClearLastScene()
+        {
+            _endT = _endMax = 0;
+            _outcomeChosen = false;
+            _outcome = null;
+            _outcomeScenes.Clear();
+        }
+
+        private static OutcomeDef OutcomeOf(MissionCtx ctx)
+        {
+            foreach (OutcomeDef oc in ctx.Def.Outcomes)
+            {
+                if (oc.When == null || ctx.Eval(oc.When)) return oc;
+            }
+            return null;
+        }
+
+        // Where the stage goes: "next", else the first branch whose "if" is true; null when none fits.
+        private string ExitTo()
+        {
+            StageDef stage = Ctx.Stage;
+            if (stage.Next != null) return stage.Next;
+            foreach (BranchDef b in stage.Branches) if (b.If == null || Ctx.Eval(b.If)) return b.Goto;
+            return null;
+        }
+
+        private void GoNext()
+        {
+            StageDef stage = Ctx.Stage;
+            string target = ExitTo();
             if (target == null)
             {
                 FailMission("no_branch", "Mission error: no branch of stage " + stage.Id + " fits", false);
@@ -380,6 +471,7 @@ namespace Rathayuga.Missions
 
         private void FailMission(string failId, string reason, bool global)
         {
+            if (InLastScene) return; // he has done it all: the last scene plays
             MissionCtx ctx = Ctx;
             State = MissionState.Failed;
             Tracker.Stop();
@@ -497,7 +589,7 @@ namespace Rathayuga.Missions
             CanSkip = false;
             _warnLeft.Clear();
             BeginExit();
-            if (_queue.Idle) GoNext();
+            if (_queue.Idle && !LastScene(0)) GoNext();
             return true;
         }
 
@@ -554,22 +646,18 @@ namespace Rathayuga.Missions
             {
                 if (md.Check != null && ctx.Eval(md.Check)) result.Medals.Add(md.Id);
             }
-            OutcomeDef outcome = null;
-            foreach (OutcomeDef oc in def.Outcomes)
-            {
-                if (oc.When == null || ctx.Eval(oc.When))
-                {
-                    outcome = oc;
-                    break;
-                }
-            }
+            OutcomeDef outcome = _outcomeChosen ? _outcome : OutcomeOf(ctx);
             result.OutcomeId = outcome?.Id;
 
             ApplyRewards(def.Rewards, ctx);
             if (outcome != null)
             {
                 ApplyRewards(outcome.Rewards, ctx);
-                Actions.RunAll(outcome.Actions, ctx);
+                foreach (JToken t in outcome.Actions)
+                {
+                    // Its scene was played before the pass (LastScene).
+                    if (t is JObject a && !((string)a["do"] == "play_cutscene" && _outcomeScenes.Contains((string)a["conversation"] ?? ""))) Actions.Run(a, ctx);
+                }
             }
 
             GameClock clock = Hub.Clock;
@@ -636,6 +724,7 @@ namespace Rathayuga.Missions
         {
             MissionCtx ctx = Ctx;
             State = MissionState.Cleanup;
+            ClearLastScene();
             Tracker.Stop();
             // A pass lets the conversations it started finish (the final stage's on_exit and the
             // outcome actions play them right before the pass; stopping them here cut them off
@@ -747,6 +836,18 @@ namespace Rathayuga.Missions
                 missions["active"] = active;
             }
             else missions["active"] = null;
+        }
+
+        /// <summary>
+        /// Lets a save see the hero as he was at the checkpoint it goes on from (or before the replay, which is not saved):
+        /// with the numbers of now, what the stage gave before the save was given twice.
+        /// </summary>
+        public void AsSaved(Action capture)
+        {
+            MissionCheckpoint cp = Ctx == null || (State != MissionState.Stage && State != MissionState.Failed) ? null
+                : Ctx.IsReplay ? _replayCp : _cp ?? _startCp;
+            if (cp == null) capture();
+            else Ctx.AsAtCheckpoint(cp, capture);
         }
 
         /// <summary>Reads body.missions. If a mission was active, it continues from its checkpoint.</summary>

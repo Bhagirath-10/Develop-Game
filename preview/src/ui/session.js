@@ -77,7 +77,8 @@ export class Session {
   }
 
   // ------------------------------------------------------------ a save of now (header and body of doc 11 C11.5)
-  snapshot(extra = {}) {
+  snapshot(extra = {}) { const r = this.missionNow(); return r ? r.atCheckpoint(() => this.saveNow(extra)) : this.saveNow(extra); }
+  saveNow(extra) {
     const g = this.game, st = this.c.state, w = this.c.world;
     const km = w.toWorldKm(st.pos);
     let position = { region: null, x_km: +km.x.toFixed(5), y_km: +km.y.toFixed(5), z_m: +st.pos.y.toFixed(2), heading_deg: +yawToDeg(st.yaw).toFixed(1) };

@@ -135,12 +135,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
-          "id": "obj_course_posts",
-          "model": "gate_markers_4",
-          "location": "loc_upaplavya_parade_ground"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_course"
         }

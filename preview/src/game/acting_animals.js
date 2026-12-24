@@ -38,6 +38,33 @@ async function source(g, id) {
   return null;
 }
 
+// a white coat out of a dark one: the same hair and shade, light (each picture once)
+const coats = new Map();
+function whiteCoat(tex) {
+  if (coats.has(tex)) return coats.get(tex); let out = tex;
+  try {
+    const I = tex.image, c = document.createElement('canvas'); c.width = I.width; c.height = I.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(I, 0, 0);
+    const D = x.getImageData(0, 0, c.width, c.height), d = D.data; let sum = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i] + d[i + 1] + d[i + 2] > 12) { sum += d[i] + d[i + 1] + d[i + 2]; n++; }
+    const mid = sum / Math.max(1, n); for (let i = 0; i < d.length; i += 4) { const v = Math.min(224, 206 * Math.max(0.35, (d[i] + d[i + 1] + d[i + 2]) / (mid + 1)) ** 0.5); d[i] = v; d[i + 1] = v * 0.965; d[i + 2] = v * 0.89; }
+    x.putImageData(D, 0, 0); out = tex.clone(); out.source = new THREE.Source(c); out.needsUpdate = true;
+  } catch { /* the picture cannot be read: the dark coat */ }
+  coats.set(tex, out); return out;
+}
+// What stays dark on a white horse is laid on by its place on the body (metres, as the model stands): the eyes, the nostrils, a
+// grey-pink muzzle, the inside of the ears, grey hooves; its lower legs and all that looks down are a little darker, so the sun
+// does not take its form.  (In the picture of the brown one these places are hardly darker than the coat.)
+const step = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, shaded = new Map();
+function whiteShades(geo) {
+  if (shaded.has(geo)) return shaded.get(geo); const g = geo.clone(), P = g.attributes.position, N = g.attributes.normal, C = new Float32Array(P.count * 3), mix = (c, to, k) => { for (let j = 0; j < 3; j++) c[j] += (to[j] - c[j]) * k; };
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), form = (0.5 + 0.5 * step(-0.9, 0.7, N.getY(i))) * (0.72 + 0.28 * step(0.15, 0.75, y)), c = [form, form * 0.98, form * 0.95];
+    mix(c, [0.3, 0.23, 0.22], 0.9 * step(0.17, 0.05, Math.hypot(y - 1.36, z - 1.28))); if (y > 1.93 && N.getZ(i) > 0.3) mix(c, [0.34, 0.26, 0.24], 0.8);
+    mix(c, [0.13, 0.12, 0.11], step(0.12, 0.085, y)); if (Math.hypot(y - 1.378, z - 1.27) < 0.016) mix(c, [0.05, 0.04, 0.04], 1); if (Math.hypot(y - 1.766, z - 1.0775) < 0.024 && Math.abs(x) > 0.03) mix(c, [0.02, 0.014, 0.01], 1);
+    C.set(c, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3)); shaded.set(geo, g); return g;
+}
+
 const live = new Set();                                                          // herds in the world (their skeletons are given back when they leave)
 export function animalCount(id, want) { const c = CAP[BIG.test(id) ? 'big' : BIRD.test(id) ? 'bird' : 'other']; return Math.max(1, Math.min(want || 1, c[RQ.phone ? 1 : 0])); }
 
@@ -59,10 +86,11 @@ export class Herd {
     return true;
   }
   member(s, i) {
-    const o = cloneSkinned(s.g.scene); const lod = [[], []]; const { line, scale = 1, tint } = this.o;
+    const o = cloneSkinned(s.g.scene); const lod = [[], []]; const { line, scale = 1, tint, white } = this.o;
     o.traverse((c) => {
       if (!c.isMesh) return;
       c.frustumCulled = false; c.castShadow = !RQ.phone; c.receiveShadow = true; lod[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c);
+      if (white) { const skin = !/hair/.test([].concat(c.material)[0].name), w = (x) => { const m = x.clone(); if (x.map) m.map = whiteCoat(x.map); if (skin) m.vertexColors = true; return m; }; if (skin) c.geometry = whiteShades(c.geometry); c.material = Array.isArray(c.material) ? c.material.map(w) : w(c.material); }
       if (tint) { c.material = Array.isArray(c.material) ? c.material.map((x) => x.clone()) : c.material.clone(); for (const x of [].concat(c.material)) if (x.color) x.color.multiply(new THREE.Color(...tint)); }
     });
     o.updateMatrixWorld(true); for (const c of lod[1]) c.visible = false; for (const c of lod[0]) c.visible = true;
