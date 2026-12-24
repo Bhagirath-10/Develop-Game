@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch16_the_road_of_the_women",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_road_of_the_women/ch12_the_new_sairandhri/ch09_the_first_honour",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
