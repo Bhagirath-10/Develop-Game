@@ -13,6 +13,8 @@ import { Land } from './land/land.js';
 import { Green } from './render/green.js';
 import { landRoom } from './game/ways_land.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept, farBody } from './people.js';
+import { applyPose, MOVES } from './game/player/body.js';
+import { underCloth } from './render/under_cloth.js';       // (the legs under the dhoti: a switch for the tests)
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
@@ -1213,6 +1215,7 @@ Object.assign(api, {
   qualityMode: (m) => setQualityMode(m),
   look,
   three: { scene, camera, renderer, look: looks, dynres },
+  underCloth, bodyPose: applyPose, MOVES,       // (for the tests: test_cast part legsby)
   setTime, setHour, setMoon,
   // the time of day as it is shown now (test_night.mjs)
   light: () => ({ ...day.state(), field: lamps && lamps.state() }),
