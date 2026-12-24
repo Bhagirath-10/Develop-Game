@@ -227,6 +227,7 @@
     },
     {
       "id": "pour",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "play_dialogue",
@@ -236,22 +237,47 @@
       "objectives": [
         {
           "id": "pour_elders",
-          "type": "deliver",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.pour_elders",
-            "en": "Pour water for the grandsire and the teacher while the elders speak. Do not spill.",
-            "hi": "जब बड़े बोलें, पितामह और आचार्य को जल दो। छलकाना मत।"
+            "en": "Pour water for Bhishma. Walk: do not spill.",
+            "hi": "भीष्म को जल दो। चलकर जाओ: छलकाना मत।"
           },
-          "target": "item_water_jar",
-          "location": "loc_sabha_hall",
-          "radius_m": 2,
+          "target": "npc_bhishma",
           "params": {
-            "serve": [
-              "bhishma",
-              "drona"
-            ],
+            "verb": "pour",
             "spill_counter": "spills",
             "walk_only": true
+          }
+        },
+        {
+          "id": "pour_teacher",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.pour_teacher",
+            "en": "Now pour for Drona. Walk: do not spill.",
+            "hi": "अब द्रोण को जल दो। चलकर जाओ: छलकाना मत।"
+          },
+          "target": "npc_drona",
+          "params": {
+            "verb": "pour",
+            "after": "pour_elders",
+            "spill_counter": "spills",
+            "walk_only": true
+          }
+        },
+        {
+          "id": "hear_second",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.hear_second",
+            "en": "Listen to the elders.",
+            "hi": "बड़ों को सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_council_2",
+            "after": "pour_teacher"
           }
         }
       ],
