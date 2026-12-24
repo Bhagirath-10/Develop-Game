@@ -696,12 +696,12 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "amused",
           "text": {
             "key": "d.ch12_the_blood_on_the_dice.c_streets.2",
-            "en": "(Alone. With a dancing-master driving. You hang the garlands and say nothing.)",
-            "hi": "(अकेले। एक नृत्य-शिक्षक को सारथी बनाकर। तुम मालाएँ टाँगती हो और कुछ नहीं कहतीं।)"
+            "en": "Alone, with a dancing teacher as his driver! Vasanti hangs the garlands and says nothing.",
+            "hi": "अकेले, और सारथी एक नृत्य-शिक्षक! वसंती मालाएँ टाँगती है और कुछ नहीं कहती।"
           }
         }
       ]
@@ -747,21 +747,23 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "kanka",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_blood_on_the_dice.c_dice.5",
-            "en": "(The king throws the die into Kanka's face. Blood runs from his nose. Kanka does not move. He cups his hand under it so it does not fall.)",
-            "hi": "(राजा पासा कंक के मुँह पर मारते हैं। उनकी नाक से रक्त बहता है। कंक नहीं हिलते। वे हाथ नीचे लगाते हैं ताकि वह गिरे नहीं।)"
+            "en": "Virata throws the die into Kanka's face. Kanka catches the blood in his hand.",
+            "hi": "विराट पासा कंक के मुँह पर मारते हैं। कंक रक्त को हाथ में थाम लेते हैं।"
           }
         },
         {
-          "speaker": "npc_draupadi",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_blood_on_the_dice.c_dice.6",
-            "en": "(She is there at once, with a golden bowl of water, and catches every drop. She does not look at the king.)",
-            "hi": "(वे तुरंत वहाँ होती हैं, पानी का सोने का कटोरा लिए, और हर बूँद थाम लेती हैं। वे राजा की ओर नहीं देखतीं।)"
+            "en": "Malini comes at once with a golden bowl and catches every drop.",
+            "hi": "मालिनी सोने का कटोरा लाती हैं और हर बूँद थाम लेती हैं।"
           }
         },
         {
@@ -1066,12 +1068,13 @@
           }
         },
         {
-          "speaker": "npc_uttaraa",
+          "speaker": "narrator",
+          "view": "uttaraa",
           "mood": "amused",
           "text": {
             "key": "d.ch12_the_blood_on_the_dice.c_reveal.9",
-            "en": "(She hides her smile behind her sleeve and runs to tell her dolls about it, still wearing the Kurus' cloths.)",
-            "hi": "(वह आस्तीन के पीछे मुस्कान छिपाती है और अपनी गुड़ियों को बताने दौड़ जाती है, जो अब भी कुरुओं के वस्त्र पहने हैं।)"
+            "en": "Uttaraa hides her smile behind her sleeve and runs to tell her dolls.",
+            "hi": "उत्तरा आस्तीन के पीछे मुस्कराती है। वह गुड़ियों को बताने दौड़ती है।"
           }
         }
       ]
@@ -1090,12 +1093,12 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_the_blood_on_the_dice.c_choice.2",
-            "en": "(Hastinapura, Vidura's house, the court where she was dragged. Or the road with her.)",
-            "hi": "(हस्तिनापुर, विदुर का घर, वह सभा जहाँ उन्हें घसीटा गया। या उनके साथ का रास्ता।)"
+            "en": "Go back to Vidura's house, or go on the road with Draupadi?",
+            "hi": "विदुर के घर लौटना है, या द्रौपदी के साथ जाना है?"
           }
         }
       ],

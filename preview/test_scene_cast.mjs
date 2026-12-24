@@ -1,6 +1,6 @@
 // Who speaks in a scene is there (src/game/scene_cast.js): the rule who is fetched.   node preview/test_scene_cast.mjs
 import fs from 'node:fs';
-import { missing } from './src/game/scene_cast.js';
+import { missing, inScene } from './src/game/scene_cast.js';
 import { onlyOnce } from './src/game/comings.js';
 import { cast, partOf, pickBody } from './src/game/cast.js';
 let bad = 0; const check = (n, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + n); if (!ok) bad++; };
@@ -12,6 +12,11 @@ check('all far away: the scene plays over there', ids([P('a', 900, 0), P('b', 90
 check('the one on his round comes back to his post', ids([P('king', 2, 3), P('duryodhana', 0, 17, [0, 2])]) === 'duryodhana');
 check('the one on his round who stands at his post stays', ids([P('duryodhana', 0, 3, [0, 2])]) === '');
 check('alone on his round: he comes back too', ids([P('duryodhana', 0, 17, [0, 2])]) === 'duryodhana');
+{
+  const all = { npc_karna: { id: 'karna' }, karna: null, npc_x_young_groom: { id: 'groom' }, npc_bhishma: { id: 'bhishma', arrowBed: {} } }; all.karna = all.npc_karna; const who = (l) => inScene(l, (id) => all[id] || null).map((n) => n.id).join(',');
+  check('one the storyteller tells of and shows belongs to the scene, once', who([{ speaker: 'narrator', view: 'karna' }, { speaker: 'npc_karna' }, { speaker: 'p_bhanu' }]) === 'karna');
+  check('a thing or a place that is shown is nobody, nor is one who lies on his arrows moved', who([{ speaker: 'narrator', view: 'obj_wheel' }, { speaker: 'narrator' }, { speaker: 'narrator', view: 'npc_bhishma' }]) === '');
+}
 // brought again by a later stage (comings.js onlyOnce): the one the player has just followed there is never lifted before his
 // eyes, he goes the last steps on foot; after Retry, or far from the player, he is set at the place
 {

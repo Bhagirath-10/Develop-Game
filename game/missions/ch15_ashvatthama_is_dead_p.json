@@ -957,12 +957,13 @@
           }
         },
         {
-          "speaker": "npc_drona",
+          "speaker": "narrator",
+          "view": "drona",
           "mood": "calm",
           "text": {
             "key": "d.ch15_ashvatthama_is_dead_p.c_end.4",
-            "en": "(He lays down his bow and sits in his chariot, his eyes closed.)",
-            "hi": "(वे अपना धनुष रख देते हैं और रथ में बैठ जाते हैं, आँखें बंद।)"
+            "en": "Drona lays down his bow and sits in his chariot with closed eyes.",
+            "hi": "द्रोण अपना धनुष रख देते हैं। वे आँखें बंद करके रथ में बैठते हैं।"
           }
         },
         {

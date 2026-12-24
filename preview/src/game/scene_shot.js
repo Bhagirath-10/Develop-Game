@@ -212,6 +212,13 @@ export function toldOf(g, lines, index, ent) {
   return best;
 }
 
+// whom the storyteller tells of, when his line's view names a person (no view_m: then the camera stands back, viewShot): his face,
+// as when he spoke himself.  From 4 m back on the player's side it was the back of the player's own head
+export function aboutOf(g, line) {
+  const n = line && line.speaker === 'narrator' && line.view && !line.view_m ? g.npcByMission(line.view) : null;
+  return n && n.pos && n.loaded && !n.gone && !n.arrowBed ? n : null;
+}
+
 // the one a line names when the mission's own lookup found nobody (a person sent home or kept for a later scene still
 // stands there): any person of the mission with that id, not gone; else the nearest other person within 12 m of the
 // hero (the line is spoken by someone near; the camera frames the two rather than the hero alone: doc 20 #10)

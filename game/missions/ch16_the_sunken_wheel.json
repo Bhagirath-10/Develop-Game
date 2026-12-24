@@ -831,12 +831,13 @@
           }
         },
         {
-          "speaker": "npc_karna",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.4",
-            "en": "(He does not answer. He puts his shoulder to the wheel.)",
-            "hi": "(वे उत्तर नहीं देते। वे पहिए पर कंधा लगाते हैं।)"
+            "en": "Karna does not answer. He puts his shoulder to the wheel.",
+            "hi": "कर्ण उत्तर नहीं देते। वे पहिए पर कंधा लगाते हैं।"
           }
         },
         {
@@ -858,12 +859,12 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.7",
-            "en": "(Bhanu stands with the reins in his hands. He does not let go of them for a long time.)",
-            "hi": "(भानु लगामें हाथ में लिए खड़ा है। बहुत देर तक उन्हें नहीं छोड़ता।)"
+            "en": "Bhanu holds the reins. He does not let go of them for a long time.",
+            "hi": "भानु लगामें थामे खड़ा है, और बहुत देर तक उन्हें नहीं छोड़ता।"
           }
         }
       ]
@@ -1046,12 +1047,12 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_secret.1",
-            "en": "(You know whose son Karna was. Bhishma said it. The lady at the river said it. Karna made you promise.)",
-            "hi": "(तुम जानते हो कि कर्ण किसके पुत्र थे। भीष्म ने कहा था। नदी पर उस देवी ने कहा था। कर्ण ने तुमसे वचन लिया था।)"
+            "en": "You know whose son Karna was. But he made you promise to say nothing.",
+            "hi": "तुम जानते हो कि कर्ण किसके पुत्र थे। पर उन्होंने चुप रहने का वचन लिया था।"
           }
         }
       ],

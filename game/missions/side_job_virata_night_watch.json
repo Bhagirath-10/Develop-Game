@@ -1017,12 +1017,13 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "groom",
           "mood": "neutral",
           "text": {
             "key": "d.side_job_virata_night_watch.c_groom.2",
-            "en": "(His hands are burned. He pulled two horses out alone.)",
-            "hi": "(उसके हाथ जले हैं। उसने अकेले दो घोड़े निकाले।)"
+            "en": "The young groom's hands are burned. He pulled two horses out alone.",
+            "hi": "युवा साईस के हाथ जले हैं। उसने अकेले दो घोड़े निकाले।"
           }
         }
       ],
