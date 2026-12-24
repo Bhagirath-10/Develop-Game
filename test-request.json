@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-13-ch13_deed_envoys_ro",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "13",
+    "REVIEW_ONLY": "ch13_deed_envoys_road,ch13_the_mother_at_the_river",
+    "REVIEW_TRACE": "forest_track,vrikasthala_bhanu,night_camp,the_lady",
+    "REVIEW_SHOTS": "forest_track:5,forest_track:60,vrikasthala_bhanu:1,vrikasthala_bhanu:8,vrikasthala_bhanu:30,vrikasthala_bhanu:60,vrikasthala_bhanu:120,vrikasthala_bhanu:200,night_camp:1,night_camp:8,night_camp:30,the_lady:3,the_lady:40"
+   }
+  }
+ ]
+}

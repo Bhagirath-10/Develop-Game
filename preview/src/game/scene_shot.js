@@ -1,0 +1,216 @@
+// Where the camera of a scene stands while somebody speaks.  One rule for all missions: the FACE of the speaker is in the
+// picture; it is not covered by the hero, his shield, the crowd, a thing or a wall, and it is not turned away.
+// Over the listener's shoulder when that shows it (right, left, higher); else in front of the speaker alone (he is far
+// away, the hero sits on a cart, a crowd stands between).  The first line is such a wide picture, so one sees who stands
+// where; of the next lines two are close (a longer lens, the head about a fifth of the picture's height: it is read on a
+// phone), then one is wide again.  A line may say it itself: "shot": "wide" | "close" | "low" (from the knee up, the sun
+// behind him: somebody comes who changes everything).  shotFault() says what is wrong with a picture: the camera
+// chooses with it, and the play tests (preview/face_check.mjs) measure with it.
+import * as THREE from 'three';
+import { camClear } from './camclear.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const flat = (v) => V(v.x, 0, v.z), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const FAR = 6.5;          // a face further from the camera than this (m) is not to be read on a phone
+const mount = (g) => (g.c.heroControls && g.c.heroControls.mount) || {};
+export const heroSits = (g) => !!(g.sys.vehicle || mount(g).riding || mount(g).driving);
+const LENS = 36, CLOSE_M = 2.0, LOW_LENS = 42, LOW_M = 2.35;     // degrees of the picture's height at 800x360, metres from the face
+export const HEAD_M = 0.24, HEAD_PART = 1 / 6;       // the height of a head; what a close picture shows of it at least
+// the picture angle of a shot (a phone held upright sees wider: main.js cam.baseFov; never the wider picture of one who ran a moment ago)
+export const lensOf = (g, sh) => { const base = g.camera.aspect < 1 ? 68 : 55; return sh && sh.fov ? sh.fov * base / 55 : base; };
+// how much of the picture's height the head of `who` takes
+export const headPart = (g, cam, who) => HEAD_M / (2 * g.face(who).distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360));
+const BEAST = { cow: 1.62, bullock: 1.62, horse: 1.75 };          // how high a beast stands with its hump (m)
+const yawOf = (g, x) => (x === 'hero' ? g.state.yaw : x.yaw);
+
+// what somebody carries or wears stiffly (a spear, a bundle of bows, a shield), not his skinned body
+function carried(o) { const out = []; if (o) o.traverse((m) => { if (m.isMesh && !m.isSkinnedMesh && m.visible) out.push(m); }); return out; }
+
+// does somebody's head or trunk lie on the line from the camera to a face?  He is a post of the width of a head above
+// the shoulders and of a trunk below; the nearer he stands to the face, the more room the face itself needs
+function covers(at, cam, f, seated, wide = 0) {
+  const dx = f.x - cam.x, dz = f.z - cam.z, l2 = dx * dx + dz * dz || 1e-4, t = ((at.x - cam.x) * dx + (at.z - cam.z) * dz) / l2;
+  if (t < 0.02 || t > 0.97) return false;
+  const off = Math.hypot(cam.x + dx * t - at.x, cam.z + dz * t - at.z), y = cam.y + (f.y - cam.y) * t;
+  if (y > at.y + 0.17 + 0.05 * t || y < at.y - (seated ? 1.1 : 1.75)) return false;
+  return off < (y > at.y - 0.2 ? 0.12 : 0.27) + wide + 0.08 * t;
+}
+// a cow, a bullock or a horse of the streets (life.js) between the camera and a face: its trunk is three posts in a row
+// (the physician spoke from behind a cow).  Its name, or null
+function beastBefore(g, c, f) {
+  const herd = g.world.animals && g.world.animals.live; if (!herd) return null;
+  for (const { o, id } of herd.values()) { const h = BEAST[id]; if (h && o.visible && o.position.distanceTo(f) < FAR + 2) for (const k of [-0.8, 0, 0.8]) if (covers({ x: o.position.x + Math.sin(o.rotation.y) * k, y: o.position.y + h - 0.17, z: o.position.z + Math.cos(o.rotation.y) * k }, c, f, false, 0.12)) return id; }
+  return null;
+}
+// whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
+const NEAR_FACE = 1.2, NEAR_HEAD = 0.9;
+function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((x === 'hero' || (!x.gone && x.loaded && x.pos)) && g.face(x).distanceTo(c) < (x === who ? NEAR_FACE : NEAR_HEAD) - 0.01) return x; return null; }
+// null: the face of `who` is well seen by this camera (a THREE camera, in place); else the reason, in words
+// `nice`: also when a second head looks out behind his (the camera then takes another side, if there is one)
+// `beasts`: false leaves the beasts of the streets out of it
+export function shotFault(g, cam, who, listener, nice, beasts = true) {
+  const name = who === 'hero' ? 'the hero' : who.npcId || who.id;
+  if (who !== 'hero' && !who.loaded) return `${name} has no body yet`;
+  const f = g.face(who), c = cam.position, p = f.clone().project(cam);
+  if (p.z > 1 || Math.abs(p.x) > 0.8 || p.y > 0.72 || p.y < -0.42) return `the face of ${name} is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`;
+  if (f.distanceTo(c) > FAR) return `${name} is ${f.distanceTo(c).toFixed(0)} m away`;
+  if (Math.abs(wrap(Math.atan2(c.x - f.x, c.z - f.z) - yawOf(g, who))) > 1.75) return `${name} has turned away`;
+  const at = headAt(g, c, who); if (at) return `the camera stands in the face of ${at === 'hero' ? 'the hero' : at.npcId || at.id}`;
+  // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
+  if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
+  for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
+  if (beasts) { const b = beastBefore(g, c, f); if (b) return `a ${b} covers ${name}`; }
+  const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
+  for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
+  const obj = (x) => (x === 'hero' ? g.c.hero.obj : x && x.obj), near = [...new Set([who, listener])].filter(Boolean);
+  for (const x of near) if (ray.intersectObjects(carried(obj(x)), false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
+  const ground = g.world.heightAt(c, false); if (ground !== null && ground !== undefined && c.y < ground + 0.15) return 'the camera is in the ground';
+  if (!g.lineOfSight(c, f) || !g.lineOfSight(f, c)) return `a wall covers ${name}`;
+  // (a spear held before the face: thin, so also a little to the left and right of the line)
+  if (nice) for (const x of near) { const parts = carried(obj(x)); if (parts.length) for (const s of [-0.07, 0.07]) { const q = d.clone().multiplyScalar(len).add(V(-d.z, 0, d.x).multiplyScalar(s)); ray.set(c, q.normalize()); if (ray.intersectObjects(parts, false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries stands before the face of ${name}`; } }
+  if (nice) for (const n of ['hero', ...g.npcs.values()]) {
+    if (n === who || (n !== 'hero' && (n.gone || !n.loaded || !n.pos))) continue;
+    const h = g.face(n); if (h.distanceTo(c) < f.distanceTo(c) || h.distanceTo(f) > 7) continue;
+    h.project(cam); if (Math.abs(h.x - p.x) < 0.1 && Math.abs(h.y - p.y) < 0.3) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} looks out behind ${name}`;
+  }
+  return null;
+}
+// the pictures to choose from, the best first
+function* ways(g, speaker, listener, told, kind) {
+  if (told) { for (const r of [3.2, 2.4]) for (const a of [0.6, -0.6, 1.05, -1.05, 0.2, 1.5, -1.5]) yield { a, r }; return; }
+  if (kind === 'low') {
+    // from the side where the sun stands behind him, as near to it as his face is still seen
+    const s = g.c.looks && g.c.looks.sunDir, back = s ? wrap(Math.atan2(-s.x, -s.z) - yawOf(g, speaker)) : 0, a0 = Math.max(-0.8, Math.min(0.8, back));
+    for (const d of [0, 0.25, -0.25, 0.5, -0.5]) yield { a: a0 + d, r: LOW_M, low: true };
+  }
+  // from the side, both in the picture: he who speaks turned to it, the other beside him
+  if (kind === 'two' && listener) for (const side of [1, -1]) for (const up of [-0.12, 0.25]) yield { two: side, up };
+  if (kind) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1]) yield { a, r: CLOSE_M, close: true };
+  const S = g.face(speaker), L = listener && g.face(listener);
+  if (L && flat(S).distanceTo(flat(L)) < 5 && !(listener === 'hero' && heroSits(g))) for (const [side, up] of [[1, 0], [-1, 0], [1, 0.35], [-1, 0.35]]) yield { side, up };
+  for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1.25]) for (const r of [1.9, 1.3]) yield { a, r };
+}
+function place(g, way, speaker, listener, told) {
+  const S = g.face(speaker), high = told ? 0.35 + Math.max(0, Math.min(0.9, g.face('hero').y - S.y)) : 0.04;        // the teller's picture: from a little above, on one who lies there most of all
+  if (way.two) {
+    const L = g.face(listener), m = S.clone().add(L).multiplyScalar(0.5), d = flat(L.clone().sub(S)), r = Math.max(2.1, d.length() * 1.7), out = V(-d.z, 0, d.x).normalize(), f = Math.sin(way.yaw) * out.x + Math.cos(way.yaw) * out.z;
+    out.multiplyScalar((f < 0 ? -1 : 1) * way.two); m.lerp(S, 0.2);
+    return { pos: m.clone().addScaledVector(out, r).addScaledVector(d.normalize(), 0.35).add(V(0, way.up, 0)), look: m.add(V(0, -0.32, 0)), fov: 42, over: S };
+  }
+  if (way.a !== undefined) {
+    const y = way.yaw + way.a;
+    if (way.low) return { pos: S.clone().add(V(Math.sin(y) * way.r, -1.1, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.3, 0)), fov: LOW_LENS, over: S };
+    if (way.close) return { pos: S.clone().add(V(Math.sin(y) * way.r, 0.03, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.13, 0)), fov: LENS, over: S };
+    return { pos: S.clone().add(V(Math.sin(y) * way.r, high, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)), over: S };
+  }
+  const L = g.face(listener), d = flat(S.clone().sub(L)).normalize(), right = V(-d.z, 0, d.x);
+  const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));      // he sits at the listener's feet: further out and higher, past the shoulder and the shield
+  return { pos: L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, way.side * (0.55 + 0.3 * low)).add(V(0, 0.12 + 0.25 * low + way.up, 0)), look: S.clone().add(V(0, -0.08, 0)), over: L };        // over: from whom the camera is drawn in when a wall comes between (game.js camClear)
+}
+const lineOf = (g, w) => { const conv = w.e && g.def.dialogue.find((d) => d.id === w.e.conversation); return (conv && conv.lines[w.e.index]) || null; };
+// this line shows a thing, a place or a hand, not the face of the one who speaks
+export const showsThing = (g, w) => { const l = lineOf(g, w); return !!(l && (l.view || l.hand)); };
+// a hand and what is in it, from close by (the line's "hand": his left, acts fist and palm), slowly closer
+export function handShot(g, w) {
+  const l = lineOf(g, w), n = l && l.hand && g.npcByMission(l.hand), b = n && n.rig && n.rig.bones && n.rig.bones['DEF-hand.L']; if (!b) return null;
+  const p = b.getWorldPosition(V()), f = V(Math.sin(n.yaw), 0, Math.cos(n.yaw)); p.addScaledVector(f, 0.07); w.t0 = w.t0 || performance.now(); const k = Math.min(1, (performance.now() - w.t0) / 4000);
+  w.handAt = w.handAt && w.handAt.distanceTo(p) < 0.4 ? w.handAt.lerp(p, 0.15) : p.clone();
+  const from = (a, up) => w.handAt.clone().add(V(Math.sin(n.yaw + a) * 0.72, up, Math.cos(n.yaw + a) * 0.72).multiplyScalar(1.12 - 0.22 * k)), look = w.handAt.clone().add(V(0, 0.03, 0));
+  // from the side where nobody sits between, nor in the camera: across the arm of the one who sits next to him first
+  if (!w.hand) {
+    let by = null; for (const x of g.npcs.values()) if (x !== n && !x.gone && x.loaded && x.pos && x.pos.distanceTo(n.pos) < 1.8 && (!by || x.pos.distanceTo(n.pos) < by.pos.distanceTo(n.pos))) by = x;
+    const b = by && wrap(Math.atan2(by.pos.x - p.x, by.pos.z - p.z) - n.yaw), beside = by ? [Math.PI / 2, -Math.PI / 2, 2, -2].map((q) => wrap(b + q)).sort((q, r) => Math.abs(q) - Math.abs(r)).map((a) => [a, 0.72]) : [];
+    w.hand = [...beside, ...[0.75, 0.3, 1.2, -0.1, -0.5, -0.9, 1.6].flatMap((a) => [[a, 0.52], [a, 0.8]])].find(([a, up]) => { const c = from(a, up); return ['hero', ...g.npcs.values()].every((x) => x === n || (x !== 'hero' && (x.gone || !x.loaded || !x.pos)) || clearOf(g.face(x), c, look)) && open(g, c, look, 0.12); }) || [0.2, 1.05];
+  }
+  return { pos: from(...w.hand), look, fov: 34 };
+}
+// the trunk of somebody (his face given) is neither at the camera nor between it and what it looks at
+function clearOf(f, c, at) { if (f.y < Math.min(c.y, at.y) - 0.1) return true; for (let i = 0; i < 5; i++) { const q = c.clone().lerp(at, i / 5); if (Math.hypot(q.x - f.x, q.z - f.z) < 0.42 - 0.03 * i) return false; } return true; }
+// nothing stands between, also not a pillar a little beside the line (half: how far beside, in metres)
+export function open(g, c, at, half) { const d = flat(at.clone().sub(c)).normalize(), side = V(-d.z, 0, d.x); return [0, -half, half].every((s) => g.lineOfSight(c.clone().addScaledVector(side, s * 0.4), at.clone().addScaledVector(side, s))); }
+// a wide, a close, a low picture or one from the side for this line
+function kindOf(g, w) {
+  const line = lineOf(g, w); if (!line) return null;
+  return line.shot ? (line.shot === 'wide' ? null : line.shot) : w.e.index % 3 ? 'close' : null;
+}
+const see = (g, cam, sh) => { cam.fov = lensOf(g, sh); cam.updateProjectionMatrix(); cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); return cam; };
+let eye = null;
+const beastNear = (g, who) => { const L = g.world.animals && g.world.animals.live, f = L && L.size && g.face(who); return !!f && [...L.values()].some((a) => BEAST[a.id] && a.o.position.distanceTo(f) < FAR + 2); };
+// the best way to show a line: { way, fault }
+function choose(g, w, speaker, listener, beasts) {
+  let first = null, plain = null, kind;
+  for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
+    const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
+    way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
+    if (!first) first = { way, fault }; if (fault) continue;
+    if (!plain) plain = { way, fault }; if (!shotFault(g, eye, speaker, listener, true, beasts)) { plain = { way, fault }; break; }
+  }
+  return plain || first;
+}
+// the picture for a line (w: speaker, listener); chosen once for a line, so it stands still, and once more a moment later
+// when people had still to come or to turn
+export function sceneShot(g, w) {
+  const speaker = w.speaker || w.told, { listener } = w, now = performance.now();
+  if (!w.way || (w.fault && !w.again && now - w.since > 700)) {
+    eye = eye || g.camera.clone(); eye.aspect = g.camera.aspect;
+    w.again = !!w.way; w.since = now; g.shotPlans = (g.shotPlans || 0) + 1;
+    // the beasts of the streets are asked too, once, as the picture is chosen (they walk on: it does not jump); do they stand
+    // on every side, then the picture is the one it would be without them
+    let first = choose(g, w, speaker, listener, true); if (first.fault && beastNear(g, speaker)) first = choose(g, w, speaker, listener, false);
+    if (!w.way || !first.fault) { w.way = first.way; w.fault = first.fault; }
+  }
+  return place(g, w.way, speaker, listener, !w.speaker);
+}
+// where the camera of a line stands in the end: drawn in when a wall comes between (camclear.js), but never into a face.
+// (A dead man lay close under something: the camera was drawn in to 0.3 m and showed his teeth from within.)  With less room
+// than that it takes the nearest other side of him, higher if it must, and keeps it while it is good
+export function cameraAt(g, sh, w) {
+  if (!sh.over) return sh.pos; const who = w.speaker || w.told, S = g.face(who), far = sh.pos.clone(), p = camClear(g, sh.over, sh.pos.clone()), bad = (c) => headAt(g, c, who) || S.distanceTo(c) < NEAR_FACE - 0.01;
+  if (!bad(p) && !w.fault) { w.aside = null; return p; }
+  const d = far.clone().sub(S), a0 = Math.atan2(d.x, d.z), from = ([a, e, r]) => camClear(g, S, S.clone().add(V(Math.sin(a0 + a) * Math.cos(e), Math.sin(e), Math.cos(a0 + a) * Math.cos(e)).multiplyScalar(r))), good = (c) => !bad(c) && g.lineOfSight(S, c) && g.lineOfSight(c, S);
+  if (!bad(p) && good(p)) { w.aside = null; return p; }
+  if (w.aside && !w.aside.none) { const c = from(w.aside); if (good(c)) return c; w.aside = null; }
+  if (!w.aside) for (const r of [1.9, 1.3]) for (const e of [0.05, 0.5, 0.95, 1.35]) for (const a of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]) { const c = from([a, e, r]); if (good(c)) { w.aside = [a, e, r]; return c; } }
+  // (shut in on every side: from outside, the wall's back is not drawn; asked once)
+  w.aside = { none: true }; return !bad(p) ? p : bad(far) ? S.clone().addScaledVector(d.normalize(), 1.9) : far;
+}
+// the picture of a line as a camera, for the tests
+export function shotCamera(g) { const sh = g.shot(); return sh && see(g, g.camera.clone(), sh); }
+
+// a line the teller speaks (nobody in the scene says it): the picture shows the one it is about, not the hero's back: who
+// spoke last, else who speaks next, else who stands nearest; nobody near: the walking camera stays
+export function toldOf(g, lines, index, ent) {
+  const here = (x) => x && x !== 'hero' && x.loaded && !x.gone && flat(g.heroF0().sub(x.pos)).length() < 9;
+  for (let i = index - 1; i >= 0; i--) { const x = ent(lines[i].speaker); if (here(x)) return x; }
+  for (let i = index + 1; i < lines.length; i++) { const x = ent(lines[i].speaker); if (here(x)) return x; }
+  let best = null, bd = 9;
+  for (const n of g.npcs.values()) if (here(n) && !n.retired) { const d = flat(g.heroF0().sub(n.pos)).length(); if (d < bd) { bd = d; best = n; } }
+  return best;
+}
+
+// the one a line names when the mission's own lookup found nobody (a person sent home or kept for a later scene still
+// stands there): any person of the mission with that id, not gone; else the nearest other person within 12 m of the
+// hero (the line is spoken by someone near; the camera frames the two rather than the hero alone: doc 20 #10)
+export function findPerson(g, id, hero) {
+  if (!id || id === 'narrator' || id === 'hero') return null;
+  let best = null, bd = 12;
+  for (const n of g.npcs.values()) {
+    if (n.gone || !n.pos) continue;
+    if (n.npcId === id || n.localId === id) return n;
+    if (hero) { const d = Math.hypot(n.pos.x - hero.x, n.pos.z - hero.z); if (d < bd && !(g.sys && g.sys.isFoe(n))) { bd = d; best = n; } }
+  }
+  return best;
+}
+
+// before the first words: the two who talk do not stand in each other (a player may walk right into a man, and a mission
+// may put both on one spot); the hero takes the step, unless he sits on a cart or a horse
+export function stepApart(g, n) {
+  if (g.staged || heroSits(g) || !n || n === 'hero' || !n.pos) return;
+  const h = g.heroF0(), away = flat(h.clone().sub(n.pos)), d = away.length(); if (d > 1.15 || Math.abs(h.y - n.pos.y) > 1.2) return;
+  if (d < 0.1) away.set(-Math.sin(g.state.yaw), 0, -Math.cos(g.state.yaw)); away.normalize();
+  for (const a of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2, Math.PI]) {
+    const to = g.onGround(n.pos.clone().add(V(away.x * Math.cos(a) + away.z * Math.sin(a), 0, away.z * Math.cos(a) - away.x * Math.sin(a)).multiplyScalar(1.45)));
+    const free = g.onGround(g.free(to.clone(), 1, 0.35)); if (flat(free).distanceTo(flat(to)) > 0.1 || Math.abs(to.y - n.pos.y) > 0.8) continue;
+    g.state.pos.copy(g.sceneOf(to)); g.state.vy = 0; g.state.speed = 0; return;
+  }
+}
