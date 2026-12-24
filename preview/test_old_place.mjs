@@ -26,13 +26,16 @@ for (const [id, stage, dx, dy, stays] of cases) {
     if (R.ctx) { R.dialogue.stopAll(); R.quit(); } R.start(id); G.endCine(true); R.enterStage(stage); await wait(() => G.cpHero && G.cpHero.stage === stage, 20000);
     if (!G.cpHero || G.cpHero.stage !== stage) return { why: 'no checkpoint' }; G.cpHero.pos = G.onGround(G.kmToF0({ x, y })); const saved = await P.ui.saveTo('manual_03'); R.dialogue.stopAll(); R.quit(); P.placeKm(7.7, 9.3, null, 0);
     const n0 = G.walledIn.counts.moved; P.ui.loadSlot('manual_03'); await sleep(1500);
-    await wait(() => P.ui.mode() === 'play' && R.ctx && R.ctx.stageId === stage, 90000); await sleep(1500); await wait(() => G.walledIn.key === null && !G.walledIn.to && !G.sys.dark, 30000); await sleep(1500); if (G.cine) G.endCine(true); await sleep(500);
+    await wait(() => P.ui.mode() === 'play' && R.ctx && R.ctx.stageId === stage, 90000); await sleep(1500);
+    // (the question waits until a scene is over, as in play: the scene is ended here, and what held the question is written down)
+    const held = {}; await wait(() => { if (G.cine) { held.scene = 1; G.endCine(true); } if (G.walledIn.key !== null && G.clearingNear(G.heroF0(), 25)) held.houses = 1; return G.walledIn.key === null && !G.walledIn.to && !G.sys.dark; }, 60000); const answered = G.walledIn.key === null; await sleep(2000);
     const W = G.sys.ways, me = W.km(G.heroF0()); let ways = 0; for (let k = 0; k < 8; k++) { const w = W.planNow(me, { x: me.x + Math.cos(k * 0.785) * 0.06, y: me.y + Math.sin(k * 0.785) * 0.06 }, false); if (w && w.ok && !w.loose) ways++; }
-    return { saved, stage: R.ctx && R.ctx.stageId, at: [+me.x.toFixed(4), +me.y.toFixed(4)], moved_m: +(Math.hypot(me.x - x, me.y - y) * 1000).toFixed(1), clear: G.solid ? G.solid.clearAt(G.state.pos, { self: G.state }) : null, ways, set_free: G.walledIn.counts.moved - n0, trace: G.walledIn.trace.slice() };
+    return { saved, stage: R.ctx && R.ctx.stageId, at: [+me.x.toFixed(4), +me.y.toFixed(4)], moved_m: +(Math.hypot(me.x - x, me.y - y) * 1000).toFixed(1), clear: G.solid ? G.solid.clearAt(G.state.pos, { self: G.state }) : null, ways, set_free: G.walledIn.counts.moved - n0, answered, held: Object.keys(held).join(' '), trace: G.walledIn.trace.slice() };
   }, [id, stage, ...at]);
   out.push([id.slice(5), stage, dx, dy, stays, r]); console.log('   ', JSON.stringify(out[out.length - 1])); fs.writeFileSync(path.join(OUT, `old_${stage}_${dx}_${dy}.png`), await page.screenshot());
 }
 check('every save made at the old place of the house of lac opens in the stage it was made in', out.every(([, st, , , , r]) => r.saved && r.stage === st), out.map(([m, , x, y, , r]) => [m, x, y, r.stage]));
+check('the question whether he is shut in there was answered', out.every((o) => o[5].answered), out.map(([m, , x, y, , r]) => [m, x, y, r.answered, r.held]));
 check('where the stage puts him nowhere he stands near the spot of the save, each on his own', out.every(([, , , , stays, r]) => !stays || r.moved_m < 50) && new Set(out.filter((o) => o[1] === 'the_house').map((o) => String(o[5].at))).size === spots.length, out.map(([m, , x, y, , r]) => [m, x, y, r.at, r.moved_m]));
 check('and he can walk away from there: free, with a way out', out.every((o) => o[5].clear !== false && o[5].ways > 0), out.map(([m, , x, y, , r]) => [m, x, y, r.clear, r.ways, r.set_free]));
 // and one of free play, with no mission that sets him down anew: he stands free, and gets 60 m away in some direction
