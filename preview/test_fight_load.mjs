@@ -39,14 +39,16 @@ async function ownHorse(st) {
       const count = async (u, ref, none) => { const a = await px(u), b = await px(ref), z = await px(none); let all = 0, bad = 0; for (let i = 0; i < b.d.length; i += 4) if (off(b, z, i) > 24) { all++; if (off(a, b, i) > 90) bad++; } return [bad, all]; };
       const rowsLive = []; for (const L of live) rowsLive.push({ points: await count(L.u, L.ref, L.none), late: L.late, now: L.now });
       const away = []; for (const x of [...g.sys.foes(), ...g.npcs.values()]) if (x && x.obj && x.obj !== me && x.obj !== o && x.obj.visible && !away.includes(x.obj)) { x.obj.visible = false; away.push(x.obj); }
-      for (const name of ['behind', 'side']) {      // (the game goes on while the pictures are read: where he is now, and all pictures of one view in one go)
+      for (const x of [...Object.values(g.army.meshes || {}), ...P.hero._h.tactics.horses.map((q) => q.H.o)]) if (x && x.isObject3D && x !== o && x.visible) { x.visible = false; away.push(x); }      // (the ranks and loose horses too: they stood before him)
+      for (const name of ['behind', 'side', 'other side']) { if (name === 'other side' && out[1].points[1] >= 500) break;      // (the game goes on while the pictures are read: where he is now, and all pictures of one view in one go)
         const c0 = cam.position.clone(), q0 = cam.quaternion.clone(), at = o.getWorldPosition(new V()), mid = at.clone(); mid.y += 1.2;
-        if (name === 'side') { cam.position.copy(at).add(new V(Math.cos(H.yaw), 0, -Math.sin(H.yaw)).multiplyScalar(6)).setY(at.y + 2); cam.lookAt(mid); } cam.updateMatrixWorld(true);
+        if (name !== 'behind') { cam.position.copy(at).add(new V(Math.cos(H.yaw), 0, -Math.sin(H.yaw)).multiplyScalar(name === 'side' ? 6 : -6)).setY(at.y + 2); cam.lookAt(mid); } cam.updateMatrixWorld(true);
         const camera_m = +cam.position.distanceTo(mid).toFixed(1), [a] = anew(true), none = without(), [b, now] = anew(false);  let ground = 0, wide = [1, 1, 0, 0];
         for (const x of [-5, 5]) for (const z of [-5, 5]) { const q = new V(at.x + x, at.y, at.z + z).project(cam); wide[0] = Math.min(wide[0], (q.x + 1) / 2); wide[2] = Math.max(wide[2], (q.x + 1) / 2); wide[1] = Math.min(wide[1], (1 - q.y) / 2); wide[3] = Math.max(wide[3], (1 - q.y) / 2); }
         cam.position.copy(c0); cam.quaternion.copy(q0); cam.updateMatrixWorld(true); const A = await px(a), B = await px(b), Z = await px(none);
         for (let y = Math.max(0, Math.floor(wide[1] * A.h)); y < Math.min(A.h, wide[3] * A.h); y++) for (let x = Math.max(0, Math.floor(wide[0] * A.w)); x < Math.min(A.w, wide[2] * A.w); x++) { const i = (y * A.w + x) * 4; if (off(A, Z, i) <= 24 && off(A, B, i) > 60) ground++; }
         out.push({ name, points: await count(b, a, none), ground, now, camera_m, pics: [a, b] }); }
+      if (out[2] && out[2].points[1] > out[1].points[1]) out.splice(1, 1); else out.length = 2; out[1].name = 'side';      // (the side from which more of him is seen)
       for (const x of away) x.visible = true;
       return { live: rowsLive, out, pics: live.map((L) => [L.u, L.ref]) }; });
     if (r.none) { check(`${st}: his own horse is found`, false); return; }
@@ -61,7 +63,7 @@ async function ownHorse(st) {
     for (let i = 0; i < 140; i++) { const k = Math.floor(i / 14) % 2 ? 'now' : 'as_it_was'; let f = 0; T.scene.onAfterRender = function (r) { f = r.info.render.frame; was.apply(this, arguments); r.info.render.frame = f + (k === 'now' ? 1 : 0); }; n = ms = 0; const t = performance.now(); T.look.render(0, P.hero._h.state.pos, P.hero._h.state.pos.y); const d = performance.now() - t; if (i % 14 > 1) { res[k].js.push(d); res[k].posed += n / 60; res[k].posing_ms += ms / 60; } }
     T.scene.onAfterRender = was; proto.update = upd; for (const k in res) { const r = res[k]; res[k] = { js_ms_a_picture: +med(r.js).toFixed(2), bodies_posed: +r.posed.toFixed(1), posing_ms: +r.posing_ms.toFixed(3) }; } return { step: P.quality().step, ...res }; });
   console.log(`INFO ${st}: what the posing costs, a picture (half of them with the sun's map on step 0): ${JSON.stringify(cost)}`);
-  const same = ([bad, all]) => all > 200 && bad < 0.05 * all;
+  const same = ([bad, all]) => all >= 500 && bad < 0.05 * all;      // (fewer points of him: not looked at, and that is red)
   check(`${st}: at the gallop he and his horse are drawn where they are, none a picture behind (m, name)`, rows.every((r) => r.live.every((v) => v.late[0] < 0.02)), rows.map((r) => r.live.map((v) => v.late.slice(0, 2))));
   check(`${st}: nor is any of the others and their horses (m, name)`, rows.every((r) => r.live.every((v) => v.late[2] < 0.02)), rows.map((r) => r.live.map((v) => v.late.slice(2))));
   check(`${st}: at the gallop the picture of the game shows him and his horse as the same instant drawn anew does [points that differ, points of them]`, rows.every((r) => r.live.every((v) => same(v.points))), rows.map((r) => r.live.map((v) => v.points)));
