@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch07_gifts_for_the_hall-ch",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_gifts_for_the_hall/ch14_the_news_at_night/ch15_word_for_the_house_of_vidura/ch15_a_draught_for_the_king",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
