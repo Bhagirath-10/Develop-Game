@@ -256,10 +256,6 @@
           "seconds": 270
         },
         {
-          "do": "play_dialogue",
-          "conversation": "c_cry"
-        },
-        {
           "do": "spawn_npc",
           "id": "runner",
           "npc": "npc_x_kaurava_runner_k",
@@ -294,6 +290,10 @@
           "model": "panchala_chariots_x6",
           "location": "loc_field_north_flank_east",
           "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cry"
         }
       ],
       "objectives": [

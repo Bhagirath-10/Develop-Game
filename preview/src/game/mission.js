@@ -1224,7 +1224,7 @@ export class MissionRunner {
     let dark = !!(this.hub.dark && this.hub.dark(dt));          // (a stage that begins in the dark: no goal, no clock and no fail before he sees it, dark.js)
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    if (!this.ending) ctx.elapsed += dt; if (!dark && !(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
+    if (!this.ending) ctx.elapsed += dt; if (!dark && !(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); if (!dark) this.dialogue.tick(dt);        // (held: a small game covers the count-down; no words run while it is black)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx); dark = !!(this.hub.dark && this.hub.dark()); if (dark) return;
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
