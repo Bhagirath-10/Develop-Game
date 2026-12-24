@@ -1,0 +1,184 @@
+{
+ "started": "2026-12-24T03:45:05.661Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "fight ch15_outside_the_wheel_k/hold_door, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch15_outside_the_wheel_k",
+      "stage": "hold_door",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       33
+      ],
+      "median": 33
+     }
+    },
+    {
+     "name": "fight ch15_ashvatthama_is_dead_k/dawn, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch15_ashvatthama_is_dead_k",
+      "stage": "dawn",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       33
+      ],
+      "median": 33
+     }
+    },
+    {
+     "name": "fight ch15_ashvatthama_is_dead_p/elephant, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch15_ashvatthama_is_dead_p",
+      "stage": "elephant",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       66
+      ],
+      "median": 66
+     }
+    },
+    {
+     "name": "fight ch15_the_elephant_screen_p/elephant, normal: won once in 3 (3 tries at most)",
+     "ok": false,
+     "detail": {
+      "mission": "ch15_the_elephant_screen_p",
+      "stage": "elephant",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "fight ch14_the_first_morning_p/clash, normal: won once in 3 (3 tries at most)",
+     "ok": false,
+     "detail": {
+      "mission": "ch14_the_first_morning_p",
+      "stage": "clash",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "fight ch16_the_search_at_the_lake_p/shalya, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch16_the_search_at_the_lake_p",
+      "stage": "shalya",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       52
+      ],
+      "median": 52
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch15_outside_the_wheel_k/hold_door": {
+     "mission": "ch15_outside_the_wheel_k",
+     "stage": "hold_door",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      33
+     ],
+     "median": 33
+    },
+    "ch15_ashvatthama_is_dead_k/dawn": {
+     "mission": "ch15_ashvatthama_is_dead_k",
+     "stage": "dawn",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      33
+     ],
+     "median": 33
+    },
+    "ch15_ashvatthama_is_dead_p/elephant": {
+     "mission": "ch15_ashvatthama_is_dead_p",
+     "stage": "elephant",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      66
+     ],
+     "median": 66
+    },
+    "ch15_the_elephant_screen_p/elephant": {
+     "mission": "ch15_the_elephant_screen_p",
+     "stage": "elephant",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      0
+     ],
+     "median": 0
+    },
+    "ch14_the_first_morning_p/clash": {
+     "mission": "ch14_the_first_morning_p",
+     "stage": "clash",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      0
+     ],
+     "median": 0
+    },
+    "ch16_the_search_at_the_lake_p/shalya": {
+     "mission": "ch16_the_search_at_the_lake_p",
+     "stage": "shalya",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      52
+     ],
+     "median": 52
+    }
+   }
+  }
+ },
+ "passed": false
+}
