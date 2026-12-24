@@ -155,6 +155,20 @@
           "location": "loc_karna_krishna_halt"
         },
         {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_krishna_halt"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_karna_krishna_halt"
+        },
+        {
           "do": "set_npc_task",
           "id": "daruka",
           "task": "follow_player"
