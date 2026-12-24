@@ -96,6 +96,24 @@
           "npc": "npc_vidura",
           "model": "minister",
           "location": "loc_vidura_lodging_ip"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cook_fires",
+          "model": "camp_fire_x3",
+          "location": "loc_cook_row_ip"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cook_pots",
+          "model": "cooking_pot_x6",
+          "location": "loc_cook_pots_ip"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "tents",
+          "model": "guest_tents_x4",
+          "location": "loc_chedi_rows_ip"
         }
       ],
       "objectives": [
@@ -145,7 +163,10 @@
           "target": "obj_food",
           "count": 2,
           "location": "loc_cook_lines_ip",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 80
+          }
         },
         {
           "id": "bring_food",

@@ -705,6 +705,48 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_cook_row_ip",
+   "name": {
+    "en": "Row of cook fires",
+    "hi": "रसोई की आग की कतार"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [40, 159],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "Scenery: the fires themselves, a few steps from the baskets and the cook. [DESIGN]"
+  },
+  {
+   "id": "loc_cook_pots_ip",
+   "name": {
+    "en": "Pots by the cook fires",
+    "hi": "रसोई के बर्तन"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [47, 154],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "Scenery: the ghee jars and pots of the cooks. [DESIGN]"
+  },
+  {
+   "id": "loc_chedi_rows_ip",
+   "name": {
+    "en": "Tents of the Chedi camp",
+    "hi": "चेदि शिविर के तंबू"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [68, 350],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "Scenery: tents beside the place of the ladies. [DESIGN]"
+  },
+  {
    "id": "loc_cook_lines_ip",
    "name": {
     "en": "Cook fires of the sacrifice",
