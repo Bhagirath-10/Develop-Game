@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_re_cattle_thief-0-cha",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_re_cattle_thief:0:chapter=8/ch18_the_old_kings_gifts:0:chapter=18/side_re_runaway_bull:0:chapter=5/side_re_pot_thief:0:chapter=5/ch01_teacher_in_the_river:0:chapter=1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
