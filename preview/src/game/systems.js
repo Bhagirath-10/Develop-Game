@@ -31,7 +31,7 @@ import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
 import { rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
-import { Lanes, laneOf, cornersOf } from './race_lane.js';      // the rivals' lanes, off the walls
+import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
@@ -353,7 +353,7 @@ export class MissionWorld {
     // (a way back is as short as nothing while he still stands at home: it waits (back) and is looked at when its turn comes,
     // updateCut.  The envoy was brought in over 2.3 km on foot, ch13)
     if (this.roadLeft(k) <= cutFrom(k.m)) { if (d.type === 'race' || this.cutTurn(d)) return; k.back = true; }
-    if (d.type === 'race') { this.cutRoad(k); return; }
+    if (d.type === 'race') { this.cutRoad(k); this.raceCut = d.id; return; }
     this.cuts.push(k);
   }
   farthest(k) {
@@ -699,8 +699,9 @@ export class MissionWorld {
     const via = [P(d, 'checkpoints'), P(d, 'relays'), P(d, 'route_via')].find(Array.isArray) || [];
     const end = finish || { x: start.x + 0.4, y: start.y };
     if (!finish) this.gap('systems', 'race:' + d.id, `race ${d.id}: no finish place, finish 400 m east`);
+    const marks = via.map((v) => ({ km: typeof v === 'string' ? c.resolveLocation(v) : null, id: v })).filter((x) => x.km), rest = this.raceCut === d.id ? stillAhead(start, marks, end) : marks; this.raceCut = null;          // (his road was cut: the relay stations of the part he skipped lie behind him; he was sent eight kilometres back to them)
     for (let l = 0; l < laps; l++) {
-      for (const v of via) { const k = typeof v === 'string' ? c.resolveLocation(v) : null; if (k) route.push({ km: k, id: v }); }
+      route.push(...rest);
       if (postKm) route.push({ km: postKm, id: post });
       route.push({ km: end, id: d.location || 'finish' });
     }

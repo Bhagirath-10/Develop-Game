@@ -119,3 +119,5 @@ export function cornersOf(start, path) {
   for (let i = 1; i < P.length; i++) { m += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y) * 1000; if (i + 1 >= P.length) { out.push(m); break; } const a = Math.atan2(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y), b = Math.atan2(P[i + 1].x - P[i].x, P[i + 1].y - P[i].y); if (Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))) > 0.44) out.push(m); }
   return out;
 }
+// the marks { km } of a race that are nearer to the finish than he who starts at `start` (a road that was cut: the rest of it)
+export const stillAhead = (start, marks, end) => { const d = (p) => Math.hypot(p.x - end.x, p.y - end.y), s = d(start); return marks.filter((k) => d(k.km) < s); };
