@@ -38,6 +38,19 @@ async function source(g, id) {
   return null;
 }
 
+// a white coat out of a dark one: the same hair and shade, light (each picture once)
+const coats = new Map();
+function whiteCoat(tex) {
+  if (coats.has(tex)) return coats.get(tex); let out = tex;
+  try {
+    const I = tex.image, c = document.createElement('canvas'); c.width = I.width; c.height = I.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(I, 0, 0);
+    const D = x.getImageData(0, 0, c.width, c.height), d = D.data; let sum = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { sum += d[i] + d[i + 1] + d[i + 2]; n++; }
+    const mid = sum / Math.max(1, n); for (let i = 0; i < d.length; i += 4) { const v = 132 + 104 * Math.min(1, (d[i] + d[i + 1] + d[i + 2]) / (mid * 1.8 + 1)) ** 0.6; d[i] = v; d[i + 1] = v * 0.98; d[i + 2] = v * 0.93; }
+    x.putImageData(D, 0, 0); out = tex.clone(); out.source = new THREE.Source(c); out.needsUpdate = true;
+  } catch { /* the picture cannot be read: the dark coat */ }
+  coats.set(tex, out); return out;
+}
+
 const live = new Set();                                                          // herds in the world (their skeletons are given back when they leave)
 export function animalCount(id, want) { const c = CAP[BIG.test(id) ? 'big' : BIRD.test(id) ? 'bird' : 'other']; return Math.max(1, Math.min(want || 1, c[RQ.phone ? 1 : 0])); }
 
@@ -59,10 +72,11 @@ export class Herd {
     return true;
   }
   member(s, i) {
-    const o = cloneSkinned(s.g.scene); const lod = [[], []]; const { line, scale = 1, tint } = this.o;
+    const o = cloneSkinned(s.g.scene); const lod = [[], []]; const { line, scale = 1, tint, white } = this.o;
     o.traverse((c) => {
       if (!c.isMesh) return;
       c.frustumCulled = false; c.castShadow = !RQ.phone; c.receiveShadow = true; lod[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c);
+      if (white) { const w = (x) => { const m = x.clone(); if (x.map) m.map = whiteCoat(x.map); return m; }; c.material = Array.isArray(c.material) ? c.material.map(w) : w(c.material); }
       if (tint) { c.material = Array.isArray(c.material) ? c.material.map((x) => x.clone()) : c.material.clone(); for (const x of [].concat(c.material)) if (x.color) x.color.multiply(new THREE.Color(...tint)); }
     });
     o.updateMatrixWorld(true); for (const c of lod[1]) c.visible = false; for (const c of lod[0]) c.visible = true;
