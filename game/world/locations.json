@@ -2691,6 +2691,27 @@
    "note": "Flat roof near the storehouse. [DESIGN]"
   },
   {
+   "id": "loc_ip_rooftop_horses",
+   "name": {
+    "en": "By the wall of the royal road",
+    "hi": "राजमार्ग की दीवार के पास"
+   },
+   "at": {
+    "poi": "maya_sabha"
+   },
+   "spot": true,
+   "offset_m": [
+    -66,
+    -35
+   ],
+   "kind": "road",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "The pair of horses Bhanu has brought stands here, clear of Kanaka's cart. [DESIGN]"
+  },
+  {
    "id": "loc_ip_royal_road",
    "name": {
     "en": "Royal road of Indraprastha",

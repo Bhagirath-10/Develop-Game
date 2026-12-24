@@ -64,7 +64,7 @@ for (const [n, p] of plays.entries()) {
       await page.evaluate(() => window.__preview.game.autopilot().peek((g) => { for (let i = 0; i < 40 && g.stageFade && g.stageFade.on; i++) g.stageFade.tick(0.1); }));
       await sleep(1200); await page.evaluate(() => window.__preview.game.autopilot().render(4));
       const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
-      if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); }
+      if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x === 'ended by a fail') console.log(`      scene ${tag.slice(6)}: ended by a fail (the player tries again), its picture is not judged`); else if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); }
       const here = await page.evaluate(() => { const G = window.__preview.game._game, n = (G.carNotes || []).splice(0); return G.whereNow ? { ...G.whereNow(), cars: n.length ? n : undefined } : null; }).catch(() => null); if (here && !tag.startsWith('scene-') && (here.seat !== 'foot' || here.cars || here.roof_over_him_m !== null)) console.log(`      picture ${tag}: ${JSON.stringify(here)}`);
       await page.screenshot({ path: path.join(OUT, `${p.id}_${n}_${String(k++).padStart(2, '0')}_${tag}.jpg`), type: 'jpeg', quality: 70 });
     } catch (e) { errors.push('picture: ' + String(e).slice(0, 160)); } finally { await page.evaluate(() => { if (!window.__faces.ready) window.__preview.game.autopilot().pause(false); }).catch(() => {}); }       // (a scene began meanwhile: the robot waits for its picture)

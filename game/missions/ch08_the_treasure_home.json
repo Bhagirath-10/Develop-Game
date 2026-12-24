@@ -153,7 +153,7 @@
         { "do": "set_npc_task", "id": "kshema", "task": "idle" },
         { "do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_driver", "location": "loc_ip_rooftop" },
         { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_ip_rooftop" },
-        { "do": "spawn_npc", "id": "gift_horses", "npc": "npc_horse_chariot", "model": "chariot_horse_pair_white", "location": "loc_ip_rooftop" },
+        { "do": "spawn_npc", "id": "gift_horses", "npc": "npc_horse_chariot", "model": "chariot_horse_pair_white", "location": "loc_ip_rooftop_horses" },
         { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.switch", "en": "Switch to Bhanu. Duryodhana has sent him to Indraprastha with a pair of horses as a cousin's greeting, and with orders to count.", "hi": "भानु पर जाओ। दुर्योधन ने उसे भाई के अभिवादन के रूप में घोड़ों की एक जोड़ी के साथ इंद्रप्रस्थ भेजा है, और गिनने का आदेश देकर।" } }
       ],
       "objectives": [
