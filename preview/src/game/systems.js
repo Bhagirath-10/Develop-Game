@@ -546,6 +546,8 @@ export class MissionWorld {
     this.loads.end(e.objectiveId);
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
     for (const x of [...this.g.npcs.values(), ...this.g.props.values()]) {
+      // (who was caught runs no more: the cattle thief ran on from his own judgment, and the talk waited till the player had him again)
+      if (e.type === 'follow' && x.task === 'flee' && ((x.lead && x.lead.objectiveId === e.objectiveId) || (x.chasedFor && x.chasedFor.id === e.objectiveId)) && flat(x.pos).distanceTo(flat(this.g.heroF0())) < 8) { x.task = null; x.flight = null; }
       if (x.escort === e.objectiveId) x.escort = null;
       if (x.fetch === e.objectiveId) x.fetch = null;
       if (x.chasedFor && x.chasedFor.id === e.objectiveId) x.chasedFor = null;

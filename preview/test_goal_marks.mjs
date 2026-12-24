@@ -40,6 +40,10 @@ check('at the nearest thing, then where it goes, then the next; at a speaker and
 { let toast = 0; const calf = { id: 7, pos: V(50, 0), fetch: 'lead', escort: 'lead', model: 'calf' }, g = { hud: { lang: 'en', toast: () => toast++ }, f0ToKm: (v) => ({ x: v.x, y: v.z }), heroF0: () => V(0, 0) }, s = { g, pickups: [], loads: { def: null }, entities: () => [calf] }, d = { id: 'lead', type: 'escort', target: 'obj_calf', location: 'loc_pen', params: { fetch_m: 50 } };
   const far = Sys.prototype.waits.call(s, calf, V(0, 0)), mark = Sys.prototype.markOf.call(s, d, true), near = Sys.prototype.waits.call(s, calf, V(48, 0)), after = Sys.prototype.markOf.call(s, d, true);
   const src = String(Sys.prototype.update); check('who is fetched waits for him, thing or person, with the mark at him; then he comes along', far && mark && mark.pos.x === 50 && !near && !calf.fetch && toast === 1 && after === null && /props\.values\(\)\)[^;]*waits\(/.test(src.replace(/\n/g, ' ')) && /waits\(/.test(String(Sys.prototype.npcTask)), JSON.stringify([far, mark, near, calf.fetch, toast, after])); }
+// Who was caught in a chase runs no more; who got away does
+{ const run = (dist) => { const x = { task: 'flee', pos: V(dist, 0), lead: { objectiveId: 'run_down', location: 'loc_ghat' } }, s = { ox: null, g: { heroF0: () => V(0, 0), npcs: new Map([[1, x]]), props: new Map(), root: { remove() {} } }, loads: { end() {} }, pickups: [], activeDefeat: () => [], paceCar() {} };
+    try { Sys.prototype.onObjectiveEnd.call(s, { objectiveId: 'run_down', type: 'follow' }); } catch { /* (the rest of it wants the whole game) */ } return x.task; };
+  check('who was caught runs no more, who got away does', run(2) === null && run(120) === 'flee', JSON.stringify([run(2), run(120)])); }
 // What he is to bring can be in his hands: from his kit, given to him, taken up as that very thing ("item_..." in the collect goal), or
 // lying where the goal says (params.pick_up_at and the like), and as many as are asked for.  Karna's arrows were taken from the cart as
 // "obj_arrow_loads": counted, but not in his hands, and the mission could not be won.
