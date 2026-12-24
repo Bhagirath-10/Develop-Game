@@ -3,7 +3,7 @@
 //   node preview/test_scene_near.mjs        (no browser)
 import * as THREE from 'three';
 import { camClear, openSky } from './src/game/camclear.js';
-import { sceneShot, cameraAt } from './src/game/scene_shot.js';
+import { sceneShot, cameraAt, stepApartTwo, shotFault } from './src/game/scene_shot.js';
 
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), box = (x, y, z, w, h, d, a = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.rotation.y = a; m.updateMatrixWorld(true); return m; };
@@ -53,4 +53,11 @@ for (const lies of [false, true]) { const name = lies ? 'one who lies there' : '
   check('the opening from above: in the open, yes, also beside a wall', at([]) && at([turn(0.6, 1)]));
   check('the opening from above: in a room of ours, no; under a ceiling 5 m high, no', !at([], true) && !at([box(0, 5, 0, 20, 0.2, 20)]));
 }
+// two on one spot: the one who stands steps before the one who sits, not into the river; a guard's spear before the face
+{ const at = (deep, river = false) => { const m = world([]), one = (id, h) => ({ id, npcId: id, loaded: true, pos: V(0, 2, 0), yaw: 0, obj: new THREE.Group(), h }), sits = one('sits', 1), up = one('up', 1.6);
+    Object.assign(m.g, { onGround: (p) => V(p.x, river && p.z > 0 ? 0 : 2, p.z), free: (p) => p.clone(), sceneOf: (p) => p.clone(), face: (n) => n.pos.clone().add(V(0, n.h, 0)), placeNpc: (n, p) => n.pos.copy(p) }); if (river) for (const n of [sits, up]) n.pos.y = 0.5; if (deep) up.pos.x = 1; stepApartTwo(m.g, up, sits); return { sits, up, d: Math.hypot(up.pos.x - sits.pos.x, up.pos.z - sits.pos.z) }; };
+  const a = at(false), far = at(true); check('two on one spot: she who stands steps away, he who sits stays', a.d > 1.3 && a.sits.pos.x === 0 && a.sits.pos.z === 0 && a.up.pos.z > 0, a.d); check('two a metre apart: nobody moves', far.d === 1, far.d); }
+{ const m = world([]), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.4), new THREE.MeshBasicMaterial()), n = { id: 'guard', npcId: 'guard', loaded: true, pos: V(0.6, 0, 1.2), yaw: 0, obj: new THREE.Group() }, of = m.g.face; n.obj.add(pole); pole.position.set(0, 1.2, 1); n.obj.updateMatrixWorld(true); m.g.face = (x) => (x === n ? V(0.6, 1.55, 1.2) : of(x));
+  const c = new THREE.PerspectiveCamera(55, 800 / 360, 0.1, 500); c.position.set(0, 1.55, 3); c.lookAt(0, 1.55, 0); c.updateMatrixWorld(true); m.g.heroF0 = () => V(9, 0, 9); const h = m.g.face; m.g.face = (x) => (x === 'hero' ? V(9, 1.6, 9) : h(x));
+  const free = shotFault(m.g, c, m.w.speaker, 'hero'); m.g.npcs.set('guard', n); check('the spear of a guard beside them stands before his face: seen', free === null && /guard carries/.test(shotFault(m.g, c, m.w.speaker, 'hero') || ''), [free, shotFault(m.g, c, m.w.speaker, 'hero')]); }
 console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);

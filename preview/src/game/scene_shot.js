@@ -8,6 +8,7 @@
 // chooses with it, and the play tests (preview/face_check.mjs) measure with it.
 import * as THREE from 'three';
 import { camClear } from './camclear.js';
+import { WATER_Y } from './player/moves.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -28,6 +29,9 @@ export const liesThere = (x) => !!(x && x !== 'hero' && x.rig && x.rig.root && x
 // what somebody carries or wears stiffly (a spear, a bundle of bows, a shield), not his skinned body
 function carried(o) { const out = []; if (o) o.traverse((m) => { if (m.isMesh && !m.isSkinnedMesh && m.visible) out.push(m); }); return out; }
 
+// how far somebody stands from the line between the camera and a face: a spear in his hand may cross it (a guard's spear
+// stood before Yudhishthira's face, and the guard was neither the speaker nor the listener)
+const besides = (a, c, f) => { const dx = f.x - c.x, dz = f.z - c.z, t = Math.min(1, Math.max(0, ((a.x - c.x) * dx + (a.z - c.z) * dz) / (dx * dx + dz * dz || 1e-4))); return Math.hypot(c.x + dx * t - a.x, c.z + dz * t - a.z); };
 const longOne = (o) => { const G = o.geometry; if (!G) return false; if (!G.boundingSphere) G.computeBoundingSphere(); return G.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > 0.55; };
 // does somebody's head or trunk lie on the line from the camera to a face?  He is a post of the width of a head above
 // the shoulders and of a trunk below; the nearer he stands to the face, the more room the face itself needs
@@ -75,7 +79,7 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   if (beasts) { const b = beastBefore(g, c, f); if (b) return `a ${b} covers ${name}`; }
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
   for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
-  const obj = (x) => (x === 'hero' ? g.c.hero.obj : x && x.obj), near = [...new Set([who, listener])].filter(Boolean);
+  const obj = (x) => (x === 'hero' ? g.c.hero.obj : x && x.obj), near = [...new Set([who, listener, ...[...g.npcs.values()].filter((n) => !n.gone && n.loaded && n.pos && n.obj && besides(g.face(n), c, f) < 1.1)])].filter(Boolean);
   // (a long thing, a spear or a bow in his own hand, also close before his face; there a crown or an earring is no fault)
   const held = (x) => { const l = carried(obj(x)); if (!l.length) return false; ray.far = Math.max(0.1, len - 0.1); return ray.intersectObjects(l, false).some((h) => h.distance < len - 0.35 || longOne(h.object)); };
   for (const x of near) if (held(x)) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
@@ -256,5 +260,15 @@ export function stepApart(g, n) {
     const to = g.onGround(n.pos.clone().add(V(away.x * Math.cos(a) + away.z * Math.sin(a), 0, away.z * Math.cos(a) - away.x * Math.sin(a)).multiplyScalar(1.45)));
     const free = g.onGround(g.free(to.clone(), 1, 0.35)); if (flat(free).distanceTo(flat(to)) > 0.1 || Math.abs(to.y - n.pos.y) > 0.8) continue;
     g.state.pos.copy(g.sceneOf(to)); g.state.vy = 0; g.state.speed = 0; return;
+  }
+}
+// two others on one spot as well: Kunti stood in Karna, who sat at his prayer.  The one who stands takes the step, not into
+// the water, first to a place before the other
+export function stepApartTwo(g, a, b) {
+  if (g.staged || !a || !b || a === 'hero' || b === 'hero' || a === b || !a.pos || !b.pos || flat(a.pos).distanceTo(flat(b.pos)) > 0.85 || Math.abs(a.pos.y - b.pos.y) > 1.2) return;
+  const still = (n) => !!(n.mountObj || n.arrowBed || n.rideOn || liesThere(n)), up = (n) => (still(n) ? -9 : g.face(n).y - g.sceneOf(n.pos).y), n = up(a) > up(b) ? a : b, o = n === a ? b : a; if (still(n)) return;
+  for (const k of [0.5, -0.5, 1, -1, 0, 1.6, -1.6, 2.4, -2.4]) {
+    const y = (o.yaw || 0) + k, to = g.onGround(o.pos.clone().add(V(Math.sin(y) * 1.45, 0, Math.cos(y) * 1.45))), free = g.onGround(g.free(to.clone(), 1, 0.35)); if (flat(free).distanceTo(flat(to)) > 0.1 || Math.abs(to.y - o.pos.y) > 0.6 || (to.y < WATER_Y - 0.1 && to.y < o.pos.y - 0.05)) continue;
+    g.placeNpc(n, to); n.home = to.clone(); return;
   }
 }
