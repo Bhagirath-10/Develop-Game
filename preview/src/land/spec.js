@@ -223,7 +223,7 @@ export function makeSpec(regions, locs) {
     const r = onRoad(s.x, s.y); if (!r || r.d < 0.12 || r.d > 9) continue;
     const mx = (s.x + r.x) / 2 + (hash2(s.x * 100, s.y * 100, 5) - 0.5) * r.d * 0.25, my = (s.y + r.y) / 2 + (hash2(s.x * 100, s.y * 100, 6) - 0.5) * r.d * 0.25;
     const cls = s.kind === 'ashrama' ? 'pilgrim_path' : s.made ? 'track' : 'village_track';
-    spec.roads.push({ id: 'track_' + s.id, name: null, cls, pts: chaikin(inFar(r) ? fromGate(inFar(r), s) : [[r.x, r.y], [mx, my], [s.x, s.y]], 2), to: s.id, ...(s.x >= 17 && { far: true }) });
+    spec.roads.push({ id: 'track_' + s.id, name: null, cls, pts: chaikin(inFar(r) ? fromGate(inFar(r), s) : s.from && walled.includes(s) ? toGates([[r.x, r.y], [s.x, s.y]]) : [[r.x, r.y], [mx, my], [s.x, s.y]], 2), to: s.id, ...(s.x >= 17 && { far: true }) });
   }
 
   // a ring road round each walled capital, a little outside its moat (the race of ch06 goes twice round the walls)

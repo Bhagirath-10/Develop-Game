@@ -38,7 +38,7 @@ export const PLACE_HI = {
   viratanagara: 'विराटनगर', upaplavya: 'उपप्लव्य', matsya_ghosha_1: 'राजकीय गोशाला', matsya_ghosha_2: 'दक्षिण गोशाला', hill_hamlet_m1: 'पहाड़ी गोपों का पुरवा',
   hill_fort_m: 'सीमा दुर्ग', exile_ashrama: 'पांडवों का वनवास आश्रम', kaurava_cattle_camp: 'कौरव गोशाला डेरा', pilgrim_camp: 'तीर्थयात्री डेरा',
   pandava_camp: 'पांडव शिविर', kaurava_camp: 'कौरव शिविर', kshetra_grama: 'क्षेत्र गाँव', prasthala: 'प्रस्थल',
-  girivraja: 'गिरिव्रज', magadha_grama: 'घाटी का गाँव', dwaraka: 'द्वारका', fisher_grama: 'मछुआरों का गाँव', takshashila: 'तक्षशिला', shakala: 'शाकल (मद्र)', kamboja_camp: 'घोड़ा-व्यापारियों का डेरा',
+  girivraja: 'गिरिव्रज', magadha_grama: 'घाटी का गाँव', manipura: 'मणिपुर', dwaraka: 'द्वारका', fisher_grama: 'मछुआरों का गाँव', takshashila: 'तक्षशिला', shakala: 'शाकल (मद्र)', kamboja_camp: 'घोड़ा-व्यापारियों का डेरा',
 };
 // the far lands of the Bharata view (real places, by their old names) and where the four roads go
 export const FAR_PLACES = [

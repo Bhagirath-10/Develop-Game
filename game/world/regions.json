@@ -2690,6 +2690,18 @@
      ],
      "size": 0.2,
      "basis": "DESIGN"
+    },
+    {
+     "id": "manipura",
+     "name": "Manipura",
+     "kind": "town",
+     "pos_km": [
+      21.8,
+      13.65
+     ],
+     "size": 0.35,
+     "basis": "DESIGN",
+     "note": "[DESIGN] A stand-in: the epic's Manipura lies far to the east; the town stands here for the one mission of chapter 18."
     }
    ],
    "poi": [

@@ -3427,7 +3427,7 @@
    "at": {
     "poi": "hot_springs"
    },
-   "offset_m": [1200, 300],
+   "offset_m": [1200, 255],
    "kind": "gate",
    "chapters": [18, 18],
    "note": "STAND-IN, see loc_manipura_river_ford. [EPIC] Babhruvahana meets Arjuna; place [DESIGN]"
