@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-kaurava-16-18-the_sear",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_SIDE": "kaurava",
+    "REVIEW_CH": "16,18",
+    "REVIEW_ONLY": "the_search_at_the_lake_k,the_old_kings_gifts",
+    "REVIEW_SHOTS": "shalya:4,shalya:5,shalya:6,brief:1,brief:3,the_ghat:2,the_ghat:7,the_ghat:12,the_ghat:20,the_ghat:26,the_ghat:29,the_ghat:31"
+   }
+  }
+ ]
+}
