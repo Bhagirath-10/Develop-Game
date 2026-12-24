@@ -96,6 +96,15 @@ function crocodile() {
 }
 
 const CLEAR_WAIT_S = 3;          // (a cut road stays dark so long at most for the houses on the ground there to go)
+// Where a place is, its name, kind and open ground: today's map data say it (regions.json), not the list that was written when
+// the towns were built.  A place moved since then stood in two spots, the open ground on the new one and the mission on the old
+// (the house of lac, 160 m: the hero, the baskets and the ditch between houses nobody had taken away).  Those new on a built
+// tile come in, those gone go out; test_packed_places.mjs names each difference of a page
+export function placesOfNow(manifest, regions) {
+  if (!manifest || !manifest.pois || !regions) return; const was = new Map(manifest.pois.map((p) => [p.id, p])), built = new Set((manifest.tiles || []).map((t) => t.x + ',' + t.y));
+  const all = (regions.regions || []).flatMap((r) => r.poi || []).filter((p) => p.pos_km && built.has(Math.floor(p.pos_km[0]) + ',' + Math.floor(p.pos_km[1])));
+  manifest.pois.splice(0, manifest.pois.length, ...all.map((p) => Object.assign(was.get(p.id) || {}, { id: p.id, name: p.name, kind: p.kind, pos_km: [...p.pos_km], clear_m: p.clear_radius_m ?? (was.get(p.id) || {}).clear_m ?? 0 })));
+}
 export class MissionWorld {
   constructor(game) {
     this.g = game;
@@ -119,6 +128,7 @@ export class MissionWorld {
       for (const p of r.poi || []) this.pois.set(p.id, p.pos_km);
       for (const s of r.settlements || []) this.settlements.set(s.id, s.pos_km);
     }
+    placesOfNow(this.g.manifest, regions);
     this.roster = new Map();
     for (const k of ['characters', 'ambient', 'animals']) for (const c of (roster && roster[k]) || []) this.roster.set(c.id, c);
     const g = this.g, b = g.bus;
