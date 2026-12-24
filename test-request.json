@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch13_the_mother_at_the_riv",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch13_the_mother_at_the_river:0:chapter=13/ch18_the_old_kings_gifts:0:chapter=18/ch04_the_buyers_of_lac:0:chapter=4",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "LINES": "c_meeting,c_rites,c_brief"
+   }
+  }
+ ]
+}
