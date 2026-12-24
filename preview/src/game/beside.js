@@ -10,6 +10,8 @@ const BIG = /chariot|cart|wagon|elephant|horse|cattle|herd|_x\d+$/;          // 
 // ways round him, from where he looks: at his sides first, then behind to either side; never between him and the camera
 const ROUND = [1.6, -1.6, 2.1, -2.1, 1.25, -1.25, 2.5, -2.5];
 
+const ROOM = 0.35;          // from his middle to a wall (m); in the built towns 0.3 more (main.js wallAhead)
+
 // the people and things of the mission (its own list) who are with the player at a checkpoint
 export function companions(ctx) {
   const before = [...ctx.stagesReached].filter((id) => id !== ctx.stageId).pop(), stage = ctx.def.stages.find((s) => s.id === before);
@@ -38,12 +40,19 @@ export class Beside {
       x.path = null; x.way = null; x.farT = 0; x.yaw = g.state.yaw; g.sys.moveThing(x, at); taken.push([at, big]); this.count++;
     }
   }
+  // is a wall, all round him, nearer than a man's own room?
+  atWall(p) {
+    const g = this.g; if (!g.c.wallAhead) return false; const o = g.sceneOf(p);
+    for (let k = 0; k < 8; k++) if (g.c.wallAhead(o, new THREE.Vector3(Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4)), ROOM)) return true;
+    return false;
+  }
   // free, dry ground 2 to 4 m from him (5 to 6 m for a chariot) with no wall between, apart from who stands there already
   spot(hero, big, taken) {
     const g = this.g, low = (p) => Math.min(0.6, g.world.heightAt(g.sceneOf(p), false) ?? 0.6), deep = low(hero) - 0.1; if (deep < 0) return null;          // (the water is at 0.65: dry, or no deeper than he stands himself; he swims: nobody is put into the water)
     for (const r of big ? [5, 6] : [2.4, 3.2, 4]) for (const a of ROUND) {
       const w = g.state.yaw + a, d = new THREE.Vector3(Math.sin(w), 0, Math.cos(w)), p = g.onGround(g.free(hero.clone().addScaledVector(d, r), big ? 1.5 : 0.8, big ? 2.2 : 0.5));
       const m = flat(p).distanceTo(flat(hero)); if (m < (big ? 4 : 1.8) || m > (big ? 7.5 : 4.8) || Math.abs(p.y - hero.y) > 1.6 || low(p) < deep) continue;
+      if (this.atWall(p)) continue;          // (free() found nothing open there: it gives the asked spot itself back)
       if (taken.some(([q, b]) => flat(q).distanceTo(flat(p)) < (big || b ? 3.2 : 1.1))) continue;
       const way = flat(p).sub(flat(hero)).normalize(); if (g.c.wallAhead && g.c.wallAhead(g.sceneOf(hero), way, m)) continue;
       return p;
