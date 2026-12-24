@@ -247,12 +247,13 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.gandhara",
-            "en": "Break the Gandhara horse (8). Horse fights horse.",
-            "hi": "गांधार घुड़सेना को तोड़ो (8)। घोड़ा घोड़े से लड़े।"
+            "en": "Break the Gandhara horse (6). Horse fights horse.",
+            "hi": "गांधार घुड़सेना को तोड़ो (6)। घोड़ा घोड़े से लड़े।"
           },
           "target": "obj_gandhara_horse",
-          "count": 8,
+          "count": 6,
           "params": {
+            "charge_every_s": 9,
             "rule_counter": "rule_breaks",
             "fair_war": true,
             "enemy_side": "gandhara",
@@ -269,7 +270,11 @@
           },
           "target": "obj_gandhara_captain",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "params": {
+            "comes_after_felled": 4,
+            "comes_side_m": 18
+          }
         }
       ],
       "fail": [
