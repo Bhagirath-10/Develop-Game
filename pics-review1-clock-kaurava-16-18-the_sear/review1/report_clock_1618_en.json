@@ -1,0 +1,2114 @@
+{
+ "started": "2026-12-24T03:07:03.444Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch16_the_search_at_the_lake_k is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "friend: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch18_the_old_kings_gifts is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_rites",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch16_the_searc_at_shalya_4.jpg",
+   "note": "shalya, game time 7 s",
+   "wall": 33,
+   "screen": {
+    ".g-objective": {
+     "t": "Advance with Shalya's last army. · 62 m",
+     "pct": 2.8
+    },
+    ".g-sub": {
+     "t": "Bhadra: Shalya leads us now.",
+     "pct": 2.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch16_the_searc_at_shalya_5.jpg",
+   "note": "shalya, game time 8 s",
+   "wall": 43,
+   "screen": {
+    ".g-objective": {
+     "t": "Advance with Shalya's last army. · 65 m",
+     "pct": 2.8
+    },
+    ".g-sub": {
+     "t": "Bhadra: Shalya leads us now.",
+     "pct": 2.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch16_the_searc_at_shalya_6.jpg",
+   "note": "shalya, game time 9 s",
+   "wall": 46,
+   "screen": {
+    ".g-objective": {
+     "t": "Advance with Shalya's last army. · 69 m",
+     "pct": 2.8
+    },
+    ".g-sub": {
+     "t": "Bhadra: Madra, Kuru, what is left of Gandhara: one army, the last.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch18_the_old_k_at_brief_1.jpg",
+   "note": "brief, game time 660 s",
+   "wall": 68,
+   "screen": {
+    ".g-sub": {
+     "t": "Gandhari: The king will go to the forest, Vasanti, and I with him.Tap: next",
+     "pct": 8.7
+    },
+    ".g-card": {
+     "t": "Chapter 18 · The Horse and the SeaThe Old King's GiftsHear Queen Gandhari in the old king's rooms.About 6 min",
+     "pct": 20.8
+    },
+    ".g-feed": {
+     "t": "Respect +1: Kuru court+3 Dharma",
+     "pct": 4.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_005_ch18_the_old_k_at_brief_3.jpg",
+   "note": "brief, game time 662 s",
+   "wall": 73,
+   "screen": {
+    ".g-sub": {
+     "t": "Gandhari: The king will go to the forest, Vasanti, and I with him.Tap: next",
+     "pct": 8.7
+    },
+    ".g-card": {
+     "t": "Chapter 18 · The Horse and the SeaThe Old King's GiftsHear Queen Gandhari in the old king's rooms.About 6 min",
+     "pct": 20.8
+    },
+    ".g-feed": {
+     "t": "Respect +1: Kuru court",
+     "pct": 2.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_006_ch18_the_old_k_at_the_ghat_2.jpg",
+   "note": "the_ghat, game time 1021 s",
+   "wall": 90,
+   "screen": {
+    ".g-objective": {
+     "t": "At the ghat, the line of those who have come for the gifts is long.",
+     "pct": 6.4
+    },
+    ".g-sub": {
+     "t": "Steward of the gifts: Brahmins first, and the king's name on every gift.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch18_the_old_k_at_the_ghat_7.jpg",
+   "note": "the_ghat, game time 1026 s",
+   "wall": 99,
+   "screen": {
+    ".g-objective": {
+     "t": "At the ghat, the line of those who have come for the gifts is long.",
+     "pct": 6.4
+    },
+    ".g-sub": {
+     "t": "Steward of the gifts: Those women at the back? Soldiers' widows.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch18_the_old_k_at_the_ghat_12.jpg",
+   "note": "the_ghat, game time 1031 s",
+   "wall": 105,
+   "screen": {
+    ".g-sub": {
+     "t": "Dhritarashtra: For Bhishma, who was a father to me. For Drona.Tap: next",
+     "pct": 8.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_009_ch18_the_old_k_at_the_ghat_20.jpg",
+   "note": "the_ghat, game time 1039 s",
+   "wall": 110,
+   "screen": {
+    ".g-sub": {
+     "t": "Dhritarashtra: For Duryodhana and all my sons. For Karna, whom my son loved.Tap: next",
+     "pct": 15.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_010_ch18_the_old_k_at_the_ghat_26.jpg",
+   "note": "the_ghat, game time 1045 s",
+   "wall": 119,
+   "screen": {
+    ".g-sub": {
+     "t": "Gandhari: Now we can go.Tap: next",
+     "pct": 3.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": []
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch16_the_search_at_the_lake_k",
+   "status": "passed",
+   "why": "friend: waiting for the choice",
+   "wall_s": 41,
+   "game_s": 649,
+   "from_last_end_m": null,
+   "total": {
+    "still": 202,
+    "move": 150,
+    "move+talk": 22,
+    "still+talk": 42,
+    "fight": 31,
+    "cutscene": 206,
+    "answer": 0
+   },
+   "metres": 609,
+   "skippedKm": 0,
+   "spans": {
+    "shalya": {
+     "metres": 46,
+     "by": {
+      "still": 0.2,
+      "move": 10.7,
+      "move+talk": 7.1,
+      "still+talk": 0.3,
+      "fight": 5.2,
+      "cutscene": 32.8
+     }
+    },
+    "the_rout": {
+     "metres": 24,
+     "by": {
+      "fight": 16,
+      "still": 74.1
+     }
+    },
+    "last_stand": {
+     "metres": 56,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 3.2,
+      "move": 6.8,
+      "fight": 9.5,
+      "still": 20.4
+     }
+    },
+    "sanjaya": {
+     "metres": 0,
+     "by": {
+      "still": 55.7,
+      "cutscene": 44.8
+     }
+    },
+    "bank": {
+     "metres": 162,
+     "by": {
+      "still": 5,
+      "move": 46.2,
+      "cutscene": 21.9
+     }
+    },
+    "reeds": {
+     "metres": 0,
+     "by": {
+      "still+talk": 11.4,
+      "answer": 0.1
+     }
+    },
+    "hide": {
+     "metres": 128,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 11.9,
+      "move": 28.6
+     }
+    },
+    "the_duel": {
+     "metres": 149,
+     "by": {
+      "move": 41.2,
+      "still": 0.1,
+      "cutscene": 74.1
+     }
+    },
+    "night": {
+     "metres": 44,
+     "by": {
+      "still": 44,
+      "move": 16
+     }
+    },
+    "appoint": {
+     "metres": 0,
+     "by": {
+      "still": 2.6,
+      "cutscene": 31.5
+     }
+    },
+    "friend": {
+     "metres": 0,
+     "by": {
+      "still+talk": 30.9,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 76,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_rout",
+     "secs": 74,
+     "metres": 0,
+     "pic": true
+    },
+    {
+     "t": 166,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "last_stand",
+     "secs": 80,
+     "metres": 13,
+     "pic": true
+    },
+    {
+     "t": 290,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "secs": 51,
+     "metres": 162,
+     "pic": true
+    },
+    {
+     "t": 389,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "hide",
+     "secs": 68,
+     "metres": 225,
+     "pic": true
+    },
+    {
+     "t": 531,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "night",
+     "secs": 63,
+     "metres": 44,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 5107
+    },
+    {
+     "t": 7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "metres": 1413
+    },
+    {
+     "t": 294,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "metres": 1410
+    },
+    {
+     "t": 419,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "metres": 941
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_hunters: let_go",
+    "c_kshema: go"
+   ],
+   "log": [
+    {
+     "t": 9.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "line",
+     "text": "Madra, Kuru, what is left of Gandhara: one army, the last.",
+     "who": "npc_o_bhadra",
+     "secs": 4.8,
+     "conv": "c_shalya_leads",
+     "k": "scripted"
+    },
+    {
+     "t": 25.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 26.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "line",
+     "text": "O king, Yudhishthira took up a spear that day and threw it,",
+     "who": "npc_sanjaya",
+     "secs": 5.1,
+     "conv": "c_shalya",
+     "k": "cutscene"
+    },
+    {
+     "t": 26.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "objective",
+     "text": "The last commander."
+    },
+    {
+     "t": 32,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "line",
+     "text": "and Shalya of Madra fell.",
+     "who": "npc_sanjaya",
+     "secs": 3,
+     "conv": "c_shalya",
+     "k": "cutscene"
+    },
+    {
+     "t": 34.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "line",
+     "text": "Sahadeva found Uluka, and then his father Shakuni, who had thrown the dice.",
+     "who": "npc_sanjaya",
+     "secs": 5.4,
+     "conv": "c_shalya",
+     "k": "cutscene"
+    },
+    {
+     "t": 40.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "line",
+     "text": "And your army, O king, was no longer an army.",
+     "who": "npc_sanjaya",
+     "secs": 4.5,
+     "conv": "c_shalya",
+     "k": "cutscene"
+    },
+    {
+     "t": 44.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "line",
+     "text": "Where is the king? Bhadra, where is the king?",
+     "who": "npc_o_kshema",
+     "secs": 4.199999999999999,
+     "conv": "c_shalya",
+     "k": "cutscene"
+    },
+    {
+     "t": 49,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "line",
+     "text": "Gone. Alone, on foot, with his mace. I saw him go north.",
+     "who": "npc_o_bhadra",
+     "secs": 5.1,
+     "conv": "c_shalya",
+     "k": "cutscene"
+    },
+    {
+     "t": 54.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "shalya",
+     "kind": "line",
+     "text": "Get the men off the field. Whoever stays here now dies for nothing.",
+     "who": "npc_o_bhadra",
+     "secs": 5.4,
+     "conv": "c_shalya",
+     "k": "cutscene"
+    },
+    {
+     "t": 59.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_rout",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 59.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_rout",
+     "kind": "objective",
+     "text": "The army breaks. Get your patti off the field alive."
+    },
+    {
+     "t": 60.1,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_rout",
+     "kind": "hint",
+     "text": "A rider charges. Roll aside as he comes."
+    },
+    {
+     "t": 66.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_rout",
+     "kind": "hint",
+     "text": "Red sign: a heavy blow. Roll away, then strike."
+    },
+    {
+     "t": 149.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_rout",
+     "kind": "objective",
+     "text": "Optional: drag a wounded man along."
+    },
+    {
+     "t": 149.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "last_stand",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 149.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "last_stand",
+     "kind": "line",
+     "text": "Make them pay for every step!",
+     "who": "npc_o_bhadra",
+     "secs": 3.3,
+     "conv": "c_last_stand",
+     "k": "scripted"
+    },
+    {
+     "t": 149.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "last_stand",
+     "kind": "objective",
+     "text": "Shield the runners at the ditch."
+    },
+    {
+     "t": 149.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "last_stand",
+     "kind": "timer",
+     "text": "t_last_stand 85 s"
+    },
+    {
+     "t": 165.1,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "last_stand",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 189.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 189.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "objective",
+     "text": "Sanjaya, and the last three."
+    },
+    {
+     "t": 245.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "Soldier. Do not be afraid; I am only Sanjaya.",
+     "who": "npc_sanjaya",
+     "secs": 4.199999999999999,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 249.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "Satyaki took me, and Vyasa came and asked them to let me go.",
+     "who": "npc_sanjaya",
+     "secs": 5.4,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 255.1,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "Lord Sanjaya, have you seen the king?",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 258.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "I saw him. Alone, wounded, his mace on his shoulder, his eyes full of tears.",
+     "who": "npc_sanjaya",
+     "secs": 6,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 264.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "He said: tell my father I have gone into the lake.",
+     "who": "npc_sanjaya",
+     "secs": 4.8,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 269.5,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "Then we go to him. Kritavarma, Ashvatthama. Soldier, you too, and your men.",
+     "who": "npc_kripa",
+     "secs": 5.4,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 274.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "Keep watch on the bank.",
+     "who": "npc_kripa",
+     "secs": 3,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 277.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "My father killed by a lie, and now the king in a pond.",
+     "who": "npc_ashvatthama",
+     "secs": 5.4,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 283.3,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "What is left?",
+     "who": "npc_ashvatthama",
+     "secs": 2.4,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 285.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "sanjaya",
+     "kind": "line",
+     "text": "We are left. Three of us, and a patti. Walk.",
+     "who": "npc_kritavarma",
+     "secs": 4.5,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 290.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 290.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "objective",
+     "text": "Walk with Kripa, Ashvatthama and Kritavarma to the lake."
+    },
+    {
+     "t": 293.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "toast",
+     "text": "Near: Dvaipayana lake"
+    },
+    {
+     "t": 336.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "objective",
+     "text": "A voice from the water."
+    },
+    {
+     "t": 341.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "line",
+     "text": "King! Come out. We three are alive.",
+     "who": "npc_ashvatthama",
+     "secs": 3.6,
+     "conv": "c_bank",
+     "k": "cutscene"
+    },
+    {
+     "t": 345,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "line",
+     "text": "We will fight them tonight, now, and win it back for you!",
+     "who": "npc_ashvatthama",
+     "secs": 5.1,
+     "conv": "c_bank",
+     "k": "cutscene"
+    },
+    {
+     "t": 350.1,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "line",
+     "text": "(from the water) Not tonight. Tomorrow. I am wounded and you are tired.",
+     "who": "npc_duryodhana",
+     "secs": 5.4,
+     "conv": "c_bank",
+     "k": "cutscene"
+    },
+    {
+     "t": 355.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "line",
+     "text": "Tomorrow I will come out and we will fight together.",
+     "who": "npc_duryodhana",
+     "secs": 4.5,
+     "conv": "c_bank",
+     "k": "cutscene"
+    },
+    {
+     "t": 360.1,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "bank",
+     "kind": "line",
+     "text": "As you say, king. We wait.",
+     "who": "npc_kripa",
+     "secs": 3.3,
+     "conv": "c_bank",
+     "k": "cutscene"
+    },
+    {
+     "t": 363.3,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "line",
+     "text": "In the reeds! Men with nets. Hunters. They heard everything.",
+     "who": "npc_o_kshema",
+     "secs": 4.5,
+     "conv": "c_hunters",
+     "k": "choice"
+    },
+    {
+     "t": 363.3,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "objective",
+     "text": "Kshema sees something in the reeds."
+    },
+    {
+     "t": 367.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "line",
+     "text": "They are running towards the Pandava camp.",
+     "who": "npc_o_kshema",
+     "secs": 3.6,
+     "conv": "c_hunters",
+     "k": "choice"
+    },
+    {
+     "t": 371.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "line",
+     "text": "Kill them before they get there!",
+     "who": "npc_ashvatthama",
+     "secs": 3.3,
+     "conv": "c_hunters",
+     "k": "choice"
+    },
+    {
+     "t": 374.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "choice",
+     "text": "(Do nothing.) They are hunters, not soldiers. They carry nets, not spears. || (Run them down and bind them.) Nobody dies. They stay here till morning. || (Chase them with your spear.)"
+    },
+    {
+     "t": 374.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 374.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "feed",
+     "text": "Respect −1: Kuru court"
+    },
+    {
+     "t": 374.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 374.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "reeds",
+     "kind": "objective",
+     "text": "If you chose to: run the hunters down (no killing if you meant to bind them)."
+    },
+    {
+     "t": 374.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "hide",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 374.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "hide",
+     "kind": "line",
+     "text": "Conches! The Pandavas! All of them, coming here!",
+     "who": "npc_o_kshema",
+     "secs": 3.9,
+     "conv": "c_pandavas",
+     "k": "scripted"
+    },
+    {
+     "t": 374.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "hide",
+     "kind": "objective",
+     "text": "The Pandavas are coming. Hide in the reeds with your men."
+    },
+    {
+     "t": 378.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "hide",
+     "kind": "line",
+     "text": "We cannot fight five brothers and an army. Scatter. Hide.",
+     "who": "npc_kripa",
+     "secs": 4.5,
+     "conv": "c_pandavas",
+     "k": "scripted"
+    },
+    {
+     "t": 383.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "hide",
+     "kind": "line",
+     "text": "We come back when they are gone.",
+     "who": "npc_kripa",
+     "secs": 3.6,
+     "conv": "c_pandavas",
+     "k": "scripted"
+    },
+    {
+     "t": 415.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 415.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "objective",
+     "text": "Take off your armour and follow the crowd to Samantapanchaka as a camp follower."
+    },
+    {
+     "t": 418.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "toast",
+     "text": "Near: Samantapanchaka pools"
+    },
+    {
+     "t": 429.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "toast",
+     "text": "Put away"
+    },
+    {
+     "t": 456.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "O king, your son came up out of",
+     "who": "npc_sanjaya",
+     "secs": 3.9,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 456.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "objective",
+     "text": "The last duel."
+    },
+    {
+     "t": 460.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "the water with his mace on his shoulder,",
+     "who": "npc_sanjaya",
+     "secs": 3.9,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 464.5,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "and Balarama, his teacher, came walking from the Sarasvati at that very hour.",
+     "who": "npc_sanjaya",
+     "secs": 5.4,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 469.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "Not here by a muddy lake.",
+     "who": "npc_balarama",
+     "secs": 3.3,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 473.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "Go to Samantapanchaka, the holy ground, if you must do this.",
+     "who": "npc_balarama",
+     "secs": 4.8,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 478,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "They fought like two bulls, O king,",
+     "who": "npc_sanjaya",
+     "secs": 3.6,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 481.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "and your son was the more skilled.",
+     "who": "npc_sanjaya",
+     "secs": 3.6,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 485.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "Then Arjuna, at a word from Keshava,",
+     "who": "npc_sanjaya",
+     "secs": 3.6,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 488.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "struck his own thigh, and Bhima remembered the hall of dice.",
+     "who": "npc_sanjaya",
+     "secs": 4.8,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 493.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "The mace came down below the navel, where no blow may fall,",
+     "who": "npc_sanjaya",
+     "secs": 5.1,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 498.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "and Duryodhana went down with his thighs broken.",
+     "who": "npc_sanjaya",
+     "secs": 3.9,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 502.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "Below the navel! Is this how my pupil Bhima keeps the rules of the mace? I will...!",
+     "who": "npc_balarama",
+     "secs": 6.6,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 509.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "Brother, he swore it in the hall of dice,",
+     "who": "npc_krishna",
+     "secs": 4.199999999999999,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 513.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "before all the kings, when this man insulted Draupadi.",
+     "who": "npc_krishna",
+     "secs": 4.199999999999999,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 517.6,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "A vow kept is not a rule broken. Be calm.",
+     "who": "npc_krishna",
+     "secs": 4.5,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 522.1,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "Bhima! Take your foot from his head.",
+     "who": "npc_yudhishthira",
+     "secs": 3.6,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 525.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "the_duel",
+     "kind": "line",
+     "text": "He is a king, and our brother, and he is beaten. Enough.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_duel",
+     "k": "cutscene"
+    },
+    {
+     "t": 530.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "night",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 530.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "night",
+     "kind": "objective",
+     "text": "Night. The Pandavas have gone. Go back to the fallen king."
+    },
+    {
+     "t": 544.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "night",
+     "kind": "objective",
+     "text": "Keep watch for Pandava pickets while the three come back to the king on Bhanu's chariot."
+    },
+    {
+     "t": 590.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "objective",
+     "text": "The last command."
+    },
+    {
+     "t": 593.4,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "line",
+     "text": "Kripa. Bring water in a pot.",
+     "who": "npc_duryodhana",
+     "secs": 3.3,
+     "conv": "c_commander",
+     "k": "cutscene"
+    },
+    {
+     "t": 596.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "line",
+     "text": "Karna's suta has filled it at the lake, clean, from beyond the blood.",
+     "who": "npc_kripa",
+     "secs": 5.4,
+     "conv": "c_commander",
+     "k": "cutscene"
+    },
+    {
+     "t": 602.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "line",
+     "text": "Ashvatthama, son of Drona.",
+     "who": "npc_duryodhana",
+     "secs": 2.7,
+     "conv": "c_commander",
+     "k": "cutscene"
+    },
+    {
+     "t": 604.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "line",
+     "text": "With this water I make you commander of my army.",
+     "who": "npc_duryodhana",
+     "secs": 4.5,
+     "conv": "c_commander",
+     "k": "cutscene"
+    },
+    {
+     "t": 609.3,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "line",
+     "text": "Whatever army there is.",
+     "who": "npc_duryodhana",
+     "secs": 2.7,
+     "conv": "c_commander",
+     "k": "cutscene"
+    },
+    {
+     "t": 612,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "line",
+     "text": "Before the sun rises, king, you will hear of it.",
+     "who": "npc_ashvatthama",
+     "secs": 4.5,
+     "conv": "c_commander",
+     "k": "cutscene"
+    },
+    {
+     "t": 616.5,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "line",
+     "text": "(He says nothing. He looks towards the Pandava camp,",
+     "who": "npc_kritavarma",
+     "secs": 4.199999999999999,
+     "conv": "c_commander",
+     "k": "cutscene"
+    },
+    {
+     "t": 620.7,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "appoint",
+     "kind": "line",
+     "text": "where the lamps are going out one by one.)",
+     "who": "npc_kritavarma",
+     "secs": 4.199999999999999,
+     "conv": "c_commander",
+     "k": "cutscene"
+    },
+    {
+     "t": 624.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "line",
+     "text": "Hear me, soldier. Tonight I am commander of the Kuru army.",
+     "who": "npc_ashvatthama",
+     "secs": 4.8,
+     "conv": "c_kshema",
+     "k": "choice"
+    },
+    {
+     "t": 624.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "objective",
+     "text": "Kshema pulls you aside."
+    },
+    {
+     "t": 629.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "line",
+     "text": "Three men and a patti. We are not finished.",
+     "who": "npc_ashvatthama",
+     "secs": 4.199999999999999,
+     "conv": "c_kshema",
+     "k": "choice"
+    },
+    {
+     "t": 633.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "line",
+     "text": "(low) Did you see his eyes?",
+     "who": "npc_o_kshema",
+     "secs": 3.3,
+     "conv": "c_kshema",
+     "k": "choice"
+    },
+    {
+     "t": 637.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "line",
+     "text": "Whatever he does tonight, I do not want to be there.",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_kshema",
+     "k": "choice"
+    },
+    {
+     "t": 642,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "line",
+     "text": "I am going home. My mother is in Hastinapura.",
+     "who": "npc_o_kshema",
+     "secs": 4.199999999999999,
+     "conv": "c_kshema",
+     "k": "choice"
+    },
+    {
+     "t": 646.2,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "line",
+     "text": "Come with me. Or tell me to stay, and I will stay with you.",
+     "who": "npc_o_kshema",
+     "secs": 5.7,
+     "conv": "c_kshema",
+     "k": "choice"
+    },
+    {
+     "t": 651.9,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "line",
+     "text": "You have always been the one who decides.",
+     "who": "npc_o_kshema",
+     "secs": 3.9,
+     "conv": "c_kshema",
+     "k": "choice"
+    },
+    {
+     "t": 655.8,
+     "m": "ch16_the_search_at_the_lake_k",
+     "s": "friend",
+     "kind": "choice",
+     "text": "Go home, Kshema. Tonight. Do not look back. || Stay with me. One more night."
+    },
+    {
+     "t": 655.9,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch16_the_search_at_the_lake_k passed"
+    },
+    {
+     "t": 655.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    }
+   ]
+  },
+  {
+   "id": "ch18_the_old_kings_gifts",
+   "status": "passed",
+   "why": "watching c_rites",
+   "wall_s": 64,
+   "game_s": 387,
+   "from_last_end_m": 6176,
+   "total": {
+    "still": 28,
+    "cutscene": 53,
+    "move": 228,
+    "move+talk": 11,
+    "still+talk": 60,
+    "answer": 0,
+    "fight": 7
+   },
+   "metres": 872,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 1.1,
+      "cutscene": 37.1
+     }
+    },
+    "the_hall": {
+     "metres": 343,
+     "by": {
+      "still": 0.1,
+      "move": 95.4
+     }
+    },
+    "listen": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 47.9,
+      "still": 2
+     }
+    },
+    "treasury": {
+     "metres": 330,
+     "by": {
+      "still": 0.2,
+      "move": 91.7
+     }
+    },
+    "the_road": {
+     "metres": 187,
+     "by": {
+      "still": 1.7,
+      "move": 41.2,
+      "move+talk": 11.1,
+      "answer": 0.1
+     }
+    },
+    "grabbers": {
+     "metres": 12,
+     "by": {
+      "move+talk": 0.1,
+      "fight": 7,
+      "still": 22.9
+     }
+    },
+    "the_ghat": {
+     "metres": 0,
+     "by": {
+      "still+talk": 11.7,
+      "answer": 0.1,
+      "cutscene": 16.4
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 697,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "secs": 95,
+     "metres": 343,
+     "pic": true
+    },
+    {
+     "t": 841,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "secs": 105,
+     "metres": 362,
+     "pic": true
+    },
+    {
+     "t": 958,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "secs": 31,
+     "metres": 111,
+     "pic": true
+    },
+    {
+     "t": 996,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "secs": 23,
+     "metres": 0,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 657,
+     "m": null,
+     "s": null,
+     "metres": 6176
+    },
+    {
+     "t": 938,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "metres": 574
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_bhima: saw",
+    "c_gifts: list"
+   ],
+   "log": [
+    {
+     "t": 660,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "chapter",
+     "text": "17 The Night Raid | Sauptika and Stri Parvas | Ashvatthama kills the sleeping camp. The women mourn on the field."
+    },
+    {
+     "t": 660,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "teaser",
+     "text": "New mission · Chapter 18 | The Old King's Gifts | Hear Queen Gandhari in the old king's rooms. | Go to V · Royal palace of Hastinapura"
+    },
+    {
+     "t": 660,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "The king will go to the forest, Vasanti, and I with him.",
+     "who": "npc_gandhari",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 665.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "But first he wants to give gifts for his sons,",
+     "who": "npc_gandhari",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 669.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "and for Bhishma and Drona,",
+     "who": "npc_gandhari",
+     "secs": 3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 672.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "and for all the friends who died for him.",
+     "who": "npc_gandhari",
+     "secs": 4.199999999999999,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 676.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "He has nothing of his own to give.",
+     "who": "npc_gandhari",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 680.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "Vidura has gone to ask Yudhishthira for it.",
+     "who": "npc_dhritarashtra",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 684.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "Go and stand at the back of the hall, child.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 689,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "I want to know how the sons of Pandu answer,",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 693.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "all of them, not only the eldest.",
+     "who": "npc_dhritarashtra",
+     "secs": 3.6,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 697.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 697.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "kind": "objective",
+     "text": "Go to the assembly hall, where Vidura has gone to ask the king."
+    },
+    {
+     "t": 792.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "The king asks for wealth to give in memory of Bhishma, of Drona,",
+     "who": "npc_vidura",
+     "secs": 5.4,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 792.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "objective",
+     "text": "Stand at the back of the hall with the other attendants and listen."
+    },
+    {
+     "t": 798.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "of his sons and his friends, before he goes to the forest.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 803.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "For Duryodhana? From our treasury?",
+     "who": "npc_bhima",
+     "secs": 3,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 806.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "He gave us a house of lac and a forest.",
+     "who": "npc_bhima",
+     "secs": 4.5,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 810.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give them nothing, and remember why.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 814.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Brother, the old man is our father now.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 818.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give what he likes, and let it be said that the",
+     "who": "npc_arjuna",
+     "secs": 5.4,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 823.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "sons of Pandu did not count it.",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 827.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Tell my father that all I have is his,",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 831.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Vidura, and Bhima's share too, whatever Bhima says.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 835.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give as much as he wants, for whom he wants.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 842.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 842.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "objective",
+     "text": "Take the king's order to the treasurer."
+    },
+    {
+     "t": 933.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 934.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "Talk: Old treasurer"
+    },
+    {
+     "t": 934.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "objective",
+     "text": "Count the gifts onto the carts: cloth, gold, and the tally of the cows (3)."
+    },
+    {
+     "t": 934.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 934.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 934.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 934.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "Lead the gift carts down the royal road to the rites ghat."
+    },
+    {
+     "t": 937.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Near: Ghat of the water offerings"
+    },
+    {
+     "t": 945.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Vasanti. You were in the gallery that day.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 949.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "You saw what they did to her.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 952.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "And now carts of gold for them.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 957.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "choice",
+     "text": "I saw it, lord. I also saw a hundred pyres on one field. || (Say nothing, bow, and walk on beside the carts.)"
+    },
+    {
+     "t": 988.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 988.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "line",
+     "text": "They are taking the widows' share!",
+     "who": "npc_x_old_treasurer",
+     "secs": 3.3,
+     "conv": "c_grabbers",
+     "k": "scripted"
+    },
+    {
+     "t": 988.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "objective",
+     "text": "Keep the crowd off the gift carts."
+    },
+    {
+     "t": 988.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "timer",
+     "text": "t_grabbers 75 s"
+    },
+    {
+     "t": 989.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 1018.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1018.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Brahmins first, and the king's name on every gift.",
+     "who": "npc_x_gift_steward",
+     "secs": 4.199999999999999,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 1018.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "objective",
+     "text": "At the ghat, the line of those who have come for the gifts is long."
+    },
+    {
+     "t": 1020.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "toast",
+     "text": "Put away"
+    },
+    {
+     "t": 1022.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Those women at the back? Soldiers' widows.",
+     "who": "npc_x_gift_steward",
+     "secs": 3.6,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 1026.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "There is nothing in the list for them.",
+     "who": "npc_x_gift_steward",
+     "secs": 3.9,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 1030.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "choice",
+     "text": "Then follow the list, steward. || The list is the king's, but the dead are everyone's. (Take one cart to the women at the back.) || (Let the steward pass you a bolt of the good cloth for your trouble.)"
+    },
+    {
+     "t": 1030.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 1030.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For Bhishma, who was a father to me. For Drona.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 1030.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "objective",
+     "text": "Stand behind the old king as he gives the water to his dead."
+    },
+    {
+     "t": 1034.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For Duryodhana and all my sons. For Karna, whom my son loved.",
+     "who": "npc_dhritarashtra",
+     "secs": 5.1,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 1040,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For every man who died for my son's pride.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.199999999999999,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 1044.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Now we can go.",
+     "who": "npc_gandhari",
+     "secs": 2.7,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 1046.8,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch18_the_old_kings_gifts passed"
+    },
+    {
+     "t": 1046.8,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 1047,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 4"
+    },
+    {
+     "t": 1047,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Forest Fire"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 123
+}
