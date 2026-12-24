@@ -80,7 +80,7 @@ function bigBefore(g, c, f, who, skip, lens) {
   return null;
 }
 // whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
-const NEAR_FACE = 1.2, NEAR_HEAD = 0.9, CUT_M = 3.6;
+const NEAR_FACE = 1.2, NEAR_HEAD = 0.9, CUT_M = 6, CUT_BEHIND = 3, CROWN = 0.2, BAR = 0.82;
 function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((x === 'hero' || (!x.gone && x.loaded && x.pos)) && g.face(x).distanceTo(c) < (x === who ? NEAR_FACE : NEAR_HEAD) - 0.01) return x; return null; }
 // the picture of a line that shows a person or a beast from some metres off (big_scenes.js viewShot), the camera at c: what is
 // wrong with it, or null.  `nice`: also when somebody stands large in front beside him (Vyasa spoke of the white horse: it
@@ -96,6 +96,29 @@ export function viewFault(g, c, n, nice) {
   }
   for (const f of seen) { const x = bigBefore(g, c, f, null, n); if (x) return `the beast of ${x.npcId || x.id} covers it`; const y = beastBefore(g, c, f); if (y) return `a ${y} covers it`; }
   return null;
+}
+// everybody in the picture is in it up to the crown, or not at all.  One sits and speaks, the lens is as low as he; another stands
+// beside him (f: the face of him who speaks), and only an arm and a hip are to be seen, or a man up to his eyes, his head above
+// the picture or under the dark bar over it; the listener as well
+function cutOff(g, cam, f, n) {
+  const h = g.face(n), c = cam.position, off = Math.hypot(h.x - c.x, h.z - c.z); if (off > CUT_M || off > Math.hypot(f.x - c.x, f.z - c.z) + CUT_BEHIND) return false;
+  const b = h.clone().setY(Math.min(h.y - 0.35, c.y)).project(cam); return b.z < 1 && Math.abs(b.x) < 1 && h.clone().setY(h.y + CROWN).project(cam).y > BAR;
+}
+// is there no side from which he is not cut off, he goes some steps back (as the line begins, in the cut): beside and behind
+// him who speaks, seen from the lens.  Not the listener, and nobody who sits, lies or rides
+const BACK_M = [2.7, 3.4];
+function stepsBack(g, cam, who, listener) {
+  if (g.staged || who === 'hero' || !g.placeNpc) return false; const f = g.face(who), o = who.pos, C = g.sceneOf(o).sub(cam.position), a0 = Math.atan2(C.x, C.z); let went = false;
+  for (const n of g.npcs.values()) {
+    if (n === who || n === listener || n.gone || !n.loaded || !n.pos || n.animalObj || n.mountObj || n.rideOn || n.arrowBed || liesThere(n) || !cutOff(g, cam, f, n)) continue;
+    const d = g.sceneOf(n.pos).sub(cam.position), s = Math.sign(wrap(Math.atan2(d.x, d.z) - a0)) || 1;
+    way: for (const r of BACK_M) for (const k of [0.8, 1.2, 0.45, -0.8, -1.2]) {
+      const y = a0 + s * k, to = g.onGround(o.clone().add(V(Math.sin(y) * r, 0, Math.cos(y) * r))), free = g.onGround(g.free(to.clone(), 1, 0.35));
+      if (flat(free).distanceTo(flat(to)) > 0.1 || Math.abs(to.y - o.y) > 0.6 || (to.y < WATER_Y - 0.1 && to.y < o.y - 0.05) || [...g.npcs.values()].some((m) => m !== n && !m.gone && m.pos && flat(m.pos).distanceTo(flat(to)) < 0.8)) continue;
+      g.placeNpc(n, to); n.home = to.clone(); went = true; break way;
+    }
+  }
+  return went;
 }
 // null: the face of `who` is well seen by this camera (a THREE camera, in place); else the reason, in words
 // `nice`: also when a second head looks out behind his (the camera then takes another side, if there is one)
@@ -126,8 +149,7 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   if (nice) for (const n of ['hero', ...g.npcs.values()]) {
     if (n === who || (n !== 'hero' && (n.gone || !n.loaded || !n.pos))) continue;
     const h = g.face(n), nearer = h.distanceTo(c) < f.distanceTo(c); if (h.distanceTo(f) > 7) continue;
-    // (he stands beside one who sits, so near that only an arm and a hip are to be seen, his head above the picture; the listener as well)
-    const off = Math.hypot(h.x - c.x, h.z - c.z); if (off < CUT_M && off < Math.hypot(f.x - c.x, f.z - c.z) + 0.6) { const b = h.clone().setY(Math.min(h.y - 0.35, c.y)).project(cam); if (b.z < 1 && Math.abs(b.x) < 1 && h.clone().project(cam).y > 0.95) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands cut off before ${name}`; }
+    if (cutOff(g, cam, f, n)) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands cut off before ${name}`;
     h.project(cam);
     // (a third one stands in the picture before him: backs in a row, and he small behind them)
     if (nearer) { if (n !== listener && h.z < 1 && Math.abs(h.x) < 0.7 && h.y > -0.8) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands before ${name}`; continue; }
@@ -230,6 +252,7 @@ export function sceneShot(g, w) {
     // the beasts of the streets are asked too, once, as the picture is chosen (they walk on: it does not jump); do they stand
     // on every side, then the picture is the one it would be without them
     let first = choose(g, w, speaker, listener, true); w.beasts = true; if (first.fault && beastNear(g, speaker)) { first = choose(g, w, speaker, listener, false); w.beasts = false; }
+    if (!first.fault && !w.way && w.speaker) { see(g, eye, place(g, first.way, speaker, listener, false)); if (stepsBack(g, eye, speaker, listener)) { const next = choose(g, w, speaker, listener, w.beasts); if (!next.fault) first = next; } }
     if (!w.way || !first.fault) { w.way = first.way; w.fault = first.fault; }
   }
   const p = place(g, w.way, speaker, listener, !w.speaker);
