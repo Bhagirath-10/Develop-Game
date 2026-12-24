@@ -24,10 +24,17 @@ export function propLook(model, hc) {
 
 // the mission's vehicle is now the hero's: the standing copy goes (it comes back when the mission lets it go)
 export function hideDriven(game) {
+  let last = null;
   game.bus.on('PlayerVehicleChanged', (e) => {
-    for (const p of game.props.values()) if (p.look) p.obj.visible = !(e.vehicle && p.localId === e.vehicle);
+    // (once driven it stays away: he keeps the reins of his own chariot when the mission lets the vehicle go, and the
+    // copy came back on the very spot, two chariots in one, solid.js)
+    for (const p of game.props.values()) if (p.look) { if (e.vehicle && p.localId === e.vehicle) p.driven = true; p.obj.visible = !p.driven; }
   });
 }
+
+// the same when nobody lets go of the reins: a race tried again (Retry stands the copy there afresh), or one he drives up to in
+// his own chariot.  The copy stood in his chariot at the start, 1.4 m deep, and he drove out of it
+export function takeStanding(list) { for (const p of list) if (p.look) { p.driven = true; p.obj.visible = false; } }
 
 // A race's rivals drive chariots (systems.js updateRace moves their bodies along the route): a player saw men run
 // along the arena road at a chariot's speed.  The body stands on the car's floor and looks down the road.
