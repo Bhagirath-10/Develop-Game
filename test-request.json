@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "river_edges-1",
+   "file": "test_river_edges.mjs",
+   "env": {
+    "RIVER_PICS": "1"
+   }
+  }
+ ]
+}
