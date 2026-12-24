@@ -1,0 +1,57 @@
+archer: hunters
+archer: npc_s_archer kaurava_archers kaurava_archers_x10
+archer: npc_s_archer panchala_archers panchala_archer
+archer: npc_s_archer panchala_archers panchala_archers_x8
+archer: npc_s_archer pandava_archers pandava_archers_x10
+archer: npc_s_archer pandava_skirmish pandava_archers_x10
+archer: npc_s_archer sindhu_archers sindhu_archers_x8
+archer: npc_s_hunter hunter_1 huntsman_kuru
+archer: npc_s_hunter hunter_2 huntsman_kuru
+archer: npc_s_hunter hunter_3 huntsman_kuru
+archer: npc_s_hunter hunters forest_tracker
+archer: npc_x_archer_old roof_1 panchala_archer
+archer: npc_x_archer_red roof_3 panchala_archer
+archer: npc_x_archer_young roof_2 panchala_archer
+archer: npc_x_panchala_archer early_1 panchala_scout
+archer: obj_wall_archers
+archer: tree_archers
+beast: npc_jackal dogs jackal_pack_x4
+beast: npc_jackal jackals jackal_pack_x4
+beast: npc_mugger mugger mugger
+beast: npc_s_elephant_crew obj_elephant_wave war_elephant_group
+beast: npc_wild_boar boar wild_boar
+beast: npc_x_leopard obj_leopard leopard
+beast: obj_boar
+champion: npc_x_arena_tough tough_1 wrestler_young
+champion: npc_x_arena_tough tough_2 wrestler_heavy
+champion: npc_x_field_looter_chief obj_corpse_robber soldier
+champion: npc_x_ford_chief ford_chief chief_chariot
+champion: npc_x_madra_champion obj_madra_champion soldier
+champion: npc_x_panchala_rathin obj_champion_wheel_cutter soldier
+champion: npc_x_panchala_wrestler foe_a levy_staff_heavy
+champion: npc_x_pandava_axe_captain obj_axe_captain soldier
+champion: npc_x_pragjyotisha_captain obj_guard_captain soldier
+champion: npc_x_robber_chief chief ravine_robber_chief
+rider: hot_riders
+rider: npc_a_naga naga_horse horseman_group
+rider: npc_s_cavalry kaurava_riders horseman_group
+rider: npc_s_cavalry obj_gandhara_horse gandhara_rider
+rider: npc_s_cavalry obj_trigartas trigarta_riders_x14
+rider: npc_s_cavalry pandava_riders horseman_group
+rider: npc_s_cavalry rider gandhara
+rider: npc_s_cavalry sindhu sindhu_riders_x12
+rider: npc_s_samshaptaka flankers trigarta_riders_x10
+rider: npc_s_samshaptaka raiders_ford trigarta_riders_x16
+rider: npc_x_abhira_leader obj_abhira_leader horseman
+rider: npc_x_ashu_rider ashu_riders gandhara_rider
+rider: npc_x_gandhara_captain obj_gandhara_captain horseman
+rider: npc_x_naga_rider obj_naga_breakers horseman
+rider: npc_x_panchala_rider obj_panchala_rider horseman
+rider: npc_x_pandava_horseman obj_pandava_riders horseman
+rider: npc_x_pragjyotisha_rider_tall hot_riders_1 mahout
+rider: npc_x_rider_lance blocker_2 gandhara
+rider: npc_x_rider_suvarna suvarna horseman
+rider: npc_x_rider_whip blocker_1 gandhara
+rider: npc_x_vrishni_outrider obj_outrider horseman
+rider: obj_hot_riders
+rider: trigarta_riders
