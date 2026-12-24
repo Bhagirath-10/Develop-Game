@@ -54,7 +54,7 @@
         },
         {
           "id": "orders", "type": "watch_cutscene",
-          "hud": { "key": "m.ch12_the_northern_raid.o.orders", "en": "Karna is already armed.", "hi": "कर्ण पहले से कवच में हैं।" },
+          "hud": { "key": "m.ch12_the_northern_raid.o.orders", "en": "Karna is already armed.", "hi": "कर्ण पहले से शस्त्र लिए तैयार हैं।" },
           "show_blip": false,
           "params": { "conversation": "c_orders" }
         }

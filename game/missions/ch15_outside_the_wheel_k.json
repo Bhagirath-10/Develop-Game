@@ -485,7 +485,7 @@
           "id": "bearers",
           "npc": "npc_s_stretcher",
           "model": "stretcher_pair_white_cloth",
-          "location": "loc_field_middle"
+          "location": "loc_chakravyuha_inner"
         },
         {
           "do": "spawn_npc",
@@ -550,6 +550,7 @@
           "radius_m": 20,
           "params": {
             "walk_only": true,
+            "after": "jeer",
             "cut_to_m": 30
           }
         }
