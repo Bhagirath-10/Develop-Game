@@ -56,11 +56,17 @@ export class Aboard {
     b.castShadow = true; b.position.set(0, 0, 0); m.position.set(0, 0.02, 0); m.scale.x = 0.72; g.add(b, m); g.position.set(-0.31, y, -0.55); g.name = 'cargo'; to.add(g);
   }
   leave() { for (const n of [...this.on.keys()]) this.down(n); this.off(); }
+  // a scene in which somebody of that chariot speaks: he steps down for it.  In one that only looks at it they stay on ("One chariot. A
+  // boy in armour too big for him": the boy came without his driver)
+  talking(d) {
+    const g = this.sys.g; if (!g.cine) return false; const c = ((g.def && g.def.dialogue) || []).find((x) => x.id === g.cine.conv); if (!c) return true;
+    const on = [d.target, d.params.driver, ...(d.params.riders || [])].flatMap((id) => (id ? this.sys.entities(id) : [])); return c.lines.some((l) => on.includes(g.npcByMission(l.speaker)));
+  }
   // who holds the reins of a chariot that goes with him, and who stands on it (params.driver, params.riders of a follow or an escort).
   // "Behind Shalya and Karna": Karna had a chariot under him, and Shalya, who drives it, went on foot behind; Krishna's chariot
   // rolled empty beside Krishna.  The driver stands at the front of the floor, the warrior a step behind him at the other side
   crew() {
-    const g = this.sys.g, T = this.sys.ctx && this.sys.ctx.runner.tracker, o = T && !g.cine && T.active.find((x) => x.state === 'active' && /^(follow|escort)$/.test(x.def.type) && x.def.params && (x.def.params.driver || x.def.params.riders)), P = o && o.def.params;
+    const g = this.sys.g, T = this.sys.ctx && this.sys.ctx.runner.tracker, o = T && T.active.find((x) => x.state === 'active' && /^(follow|escort)$/.test(x.def.type) && x.def.params && (x.def.params.driver || x.def.params.riders) && !this.talking(x.def)), P = o && o.def.params;
     const who = o ? this.sys.entities(o.def.target).filter((x) => !x.gone) : [], lead = who.find((x) => x.raceCar && x.rig) || null, prop = lead ? null : who.find((x) => x.look && x.obj.visible !== false && this.sys.teams && this.sys.teams.of(x)) || null, on = lead || prop, D = this.held;
     if (D && D.on !== on) this.off(); if (!on) return; const U = prop && this.sys.teams.of(prop).units[0], at = lead ? lead.pos : U.at, yaw = lead ? lead.yaw : U.yaw, s = Math.sin(yaw), c = Math.cos(yaw);
     if (!this.held) { this.held = { on, lead, at, yaw, men: new Map() }; if (lead) { const r = lead.rig.root.position; r.x += WARRIOR[0]; r.z += WARRIOR[1]; } }
