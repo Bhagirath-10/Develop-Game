@@ -37,7 +37,7 @@ export const ENDING_IDS = ['dharma', 'kuru', 'soldier', 'shadow'];
 export function foundEndings() { try { const v = JSON.parse(localStorage.getItem(scopeKey(ENDINGS_KEY)) || '[]'); return Array.isArray(v) ? v.filter((x) => ENDING_IDS.includes(x)) : []; } catch { return []; } }
 export function addEnding(id) { const f = foundEndings(); if (!f.includes(id)) { f.push(id); try { localStorage.setItem(scopeKey(ENDINGS_KEY), JSON.stringify(f)); } catch { /* no storage */ } } return f; }
 export function reachedChapter() { try { return Math.max(1, Number(localStorage.getItem(scopeKey(REACHED_KEY))) || 1); } catch { return 1; } }
-function noteReached(n) { try { if (n > reachedChapter()) localStorage.setItem(scopeKey(REACHED_KEY), String(n)); } catch { /* no storage */ } }
+export function noteReached(n) { try { if (n > reachedChapter()) localStorage.setItem(scopeKey(REACHED_KEY), String(n)); } catch { /* no storage */ } }
 
 // The trigger manager of the campaign: the same offer / accept as mission.js TriggerManager, for the missions the
 // campaign shows.  PREVIEW: every trigger type starts at its place (a runner's message, "talk to", "after the last
@@ -51,6 +51,12 @@ export class CampaignTriggers extends TriggerManager {
     if (this.runner.busy) { this.hideAll(); this.offered = null; return; }
     this.acc += dt; if (this.acc < 0.5 && !this.offered) return; this.acc = 0;
     const cam = this.campaign;
+    // several missions on one spot (ch07's preps and their deed at the village, the camps, Vidura's house): the one
+    // the Next line names keeps the Start button, then a story one, then side work.  (Before, the last one looked at
+    // took it every time: ch07's prep could never be started, its deed always came instead.)
+    const nextId = cam.next()?.id ?? null;
+    const rank = (def) => (def.id === nextId ? 0 : STORYISH.has(def.kind) ? 1 : 2);
+    let best = null;
     for (const def of Object.values(this.missions)) {
       const ok = this.isAvailable(def); const id = 'giver:' + def.id;
       const place = this.place(def);
@@ -58,21 +64,24 @@ export class CampaignTriggers extends TriggerManager {
         const p = this.ctxFor(def).resolveLocation(place);
         if (p) this.hub.hud.setBlip(id, { pos: p, kind: cam.blipKind(def), letter: def.giver?.blip?.letter, color: def.giver?.blip?.color, missionId: def.id, location: place });
         this.available.add(def.id);
-        // standing in it already (the next mission at the same giver): offered only after a step out
+        // standing in it already (the next mission at the same giver): offered after a step out, or a moment of free
+        // play there (progress.js)
         const d0 = this.ctxFor(def).playerDistanceTo(place);
         if (d0 !== null && d0 <= cam.startRadius(def)) this.declined.add(def.id);
       } else if (!ok && this.available.has(def.id)) { this.hub.hud.clearBlip(id); this.available.delete(def.id); if (this.offered === def.id) this.offered = null; }
       if (!ok) continue;
       const d = this.ctxFor(def).playerDistanceTo(place);
       const inside = d !== null && d <= cam.startRadius(def);
-      // two blips on one spot (a side job at the story's giver, ch10's chamberlain): the story keeps the Start button
-      const cur = inside && this.offered && this.offered !== def.id ? (this.missions[this.offered] || this.runner.missions[this.offered]) : null;
-      if (cur && STORYISH.has(cur.kind) && !STORYISH.has(def.kind)) continue;
-      if (inside && this.offered !== def.id && !this.declined.has(def.id)) {
-        if (def.trigger?.ask_to_start === false) this.accept(def.id);
-        else { this.offered = def.id; this.hub.bus.emit('MissionOffered', { missionId: def.id }); }
-      } else if (!inside) { if (this.offered === def.id) { this.offered = null; this.hub.bus.emit('MissionOfferWithdrawn', { missionId: def.id }); } this.declined.delete(def.id); }
-      if (this.runner.busy) return;
+      if (!inside) { if (this.offered === def.id) { this.offered = null; this.hub.bus.emit('MissionOfferWithdrawn', { missionId: def.id }); } this.declined.delete(def.id); continue; }
+      if (this.declined.has(def.id)) continue;
+      if (!best || rank(def) < rank(best)) best = def;
+    }
+    // a job is on (a bout, the archery contest, the courier's run): no mission is offered.  The contest's line lies in the ring
+    // of a side mission: its Start stood beside Draw, and a tap gave the contest and the bet away
+    if (cam.g.jobs && cam.g.jobs.run) { if (this.offered) { this.hub.bus.emit('MissionOfferWithdrawn', { missionId: this.offered }); this.offered = null; } return; }
+    if (best && this.offered !== best.id) {
+      if (best.trigger?.ask_to_start === false) this.accept(best.id);
+      else { this.offered = best.id; this.hub.bus.emit('MissionOffered', { missionId: best.id }); }
     }
   }
   accept(id) {
@@ -101,7 +110,7 @@ export class Campaign {
     this.freeT = 0; this.checkT = 0; this.live = null; this.lastEventT = -1e9; this.recentDone = new Map();
     this.shown.clear(); this.teased.clear(); this.endingPending = null; this.lastReason = null;
     this.shownDharma = this.g.progress ? this.g.progress.dharma : 0; this.shownStanding = { ...(this.g.progress?.standing || {}) };
-    this.clockBucket = null; this.travelling = false; this.acc = 1;
+    this.clockBucket = null; this.travelling = false; this.acc = 1; this.prefer = null;
   }
   toJson() { return JSON.parse(JSON.stringify({ ...this.st })); }
   fromJson(j) {
@@ -139,7 +148,12 @@ export class Campaign {
     for (const m of this.order) if (CHAIN.has(m.kind) && !this.passed(m.id) && this.requiresMet(m)) out.push(m);
     return out;
   }
-  next() { return this.openChain()[0] || null; }
+  // the first in story order; a prep the plan card sent the player to ("Prep first", approach.js) while it is open
+  next() {
+    const open = this.openChain();
+    if (this.prefer) { const p = open.find((m) => m.id === this.prefer); if (p) return p; this.prefer = null; }
+    return open[0] || null;
+  }
   openSide() {
     const out = [];
     for (const m of this.order) {
@@ -149,6 +163,14 @@ export class Campaign {
       if (this.requiresMet(m) && this.hoursOk(m) && !(m.availability.max_kings_men != null && this.hub.progress.kingsMen > m.availability.max_kings_men)) out.push(m);
     }
     return out;
+  }
+
+  // the side work whose conditions hold now, at any hour (the mission card shows what a mission opened: "New on your map").
+  // The chapter's number follows its flag only a moment later: taken as it will be.
+  sideMet() {
+    const p = this.g.progress, ch = p.chapter; p.chapter = Math.max(ch, this.chapterNow());
+    const first = (m) => (m.kind === 'activity' ? 0 : m.kind === 'job' ? 1 : 2);          // contests, work, then people with a story
+    try { return new Set(this.order.filter((m) => SIDE.has(m.kind) && !this.passed(m.id) && this.requiresMet(m)).sort((a, b) => first(a) - first(b)).map((m) => m.id)); } finally { p.chapter = ch; }
   }
 
   // ---------------------------------------------------------------- mission files (fetched when their blip is shown)
@@ -188,7 +210,7 @@ export class Campaign {
   // ---------------------------------------------------------------- each logic step (game.step)
   tick(dt) {
     const g = this.g; const r = this.runner;
-    const idle = !r.busy && !g.cine && !g.passResult && !g.endingRunning;
+    const idle = !r.busy && !g.cine && !g.passResult && !g.endingRunning && !g.coldOpen;          // (the opening is one night: a fight of 90 s took the hour from 8 to 9, and day broke over it)
     if (idle) { this.freeT += dt; this.advanceClock(dt); }
     this.watchNumbers();
     this.acc += dt; if (this.acc < 0.5) return; this.acc = 0;
@@ -201,7 +223,7 @@ export class Campaign {
     const chain = this.openChain(); const side = this.openSide();
     this.show([...chain.map((m) => m.id), ...side.map((m) => m.id)]);
     // a teaser for each new story mission (the first one only, once)
-    const nx = chain[0];
+    const nx = this.prefer ? this.next() : chain[0];
     if (nx && !this.teased.has(nx.id) && this.defs.has(nx.id) && idle && !g.choice) { this.teased.add(nx.id); this.emit('Teaser', { mission: nx }); }
     if (idle) this.tickEvents(0.5);
   }
@@ -228,7 +250,7 @@ export class Campaign {
   // ---------------------------------------------------------------- free-roam clock: an hour every 90 s of free play
   advanceClock(dt) {
     const g = this.g; let h = g.hour + dt / 90; if (h >= 24) { h -= 24; if (g.sys) g.sys.day++; }
-    const bucket = (x) => (x >= 5 && x < 9 ? 'morning' : x >= 9 && x < 13 ? 'noon' : x >= 13 && x < 17 ? 'afternoon' : 'evening');
+    const bucket = (x) => (x >= 5 && x < 9 ? 'morning' : x >= 9 && x < 13 ? 'noon' : x >= 13 && x < 17 ? 'afternoon' : x >= 17 && x < 19 ? 'evening' : 'night');
     if (this.clockBucket === null) this.clockBucket = bucket(g.hour);
     if (bucket(h) !== this.clockBucket) { this.clockBucket = bucket(h); g.setHour(h); } else g.hour = h;
   }
@@ -293,11 +315,13 @@ export class Campaign {
     if (this.live) {
       const L = this.live; L.age += dt;
       const p = g.location(L.m.place); const d = p ? flatM(this.hub.world.playerPosition(), p) : 1e9;
+      if (d < 40) L.near = true;           // he came near enough to hear the call (doc 21 E4: only then is walking past a slight)
       if (!L.started && (d > Math.max(Math.max(L.m.radius || 60, 60) + 260, (L.d0 || 0) + 150) || L.age > 180)) this.ignoreEvent(L);
       return;
     }
     this.checkT += dt;
     if (!force && (this.checkT < 4 || this.freeT - this.lastEventT < 75 || this.freeT < 45)) return;
+    if (!force && g.offers && !g.offers.may('event')) return;              // one clock for every offer (comings.js, doc 21 E3)
     this.checkT = 0;
     const list = this.eventCandidates(!!force); if (!list.length) return null;
     const pickOne = force && force.id ? list.find((x) => x.m.id === force.id) : list[0];
@@ -311,6 +335,7 @@ export class Campaign {
     this.live = { id: m.id, m, age: 0, started: false, colour: m.colour || 'blue', d0: at ? flatM(this.hub.world.playerPosition(), at) : 0 };
     this.show([...this.shown, m.id]);
     this.emit('EventSpawned', { mission: m, colour: this.eventColour(m) });
+    if (this.g.offers) this.g.offers.took('event');
     return m.id;
   }
   eventColour(m) { return m.colour === 'red' ? 'red' : m.colour === 'white' ? 'white' : 'blue'; }
@@ -319,7 +344,7 @@ export class Campaign {
     this.live = null; this.lastEventT = this.freeT; this.st.events[L.id] = this.freeT; this.st.ignored++;
     this.shown.delete(L.id); delete this.g.triggers.missions[L.id]; this.g.hud.clearBlip('giver:' + L.id); this.g.triggers.available.delete(L.id);
     const colour = this.eventColour(L.m);
-    if (colour === 'blue') { this.lastReason = { kind: 'ignored', title: L.m.title }; this.g.progress.dharma = Math.max(-100, this.g.progress.dharma - 1); this.watchNumbers(); }
+    if (colour === 'blue' && L.near) { this.lastReason = { kind: 'ignored', title: L.m.title }; this.g.progress.dharma = Math.max(-100, this.g.progress.dharma - 1); this.watchNumbers(); }
     this.emit('EventIgnored', { mission: L.m, colour });
   }
 
