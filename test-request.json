@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "bearing-side_w_mare_that_stays-near-",
+   "file": "test_bearing.mjs",
+   "env": {
+    "BEAR": "side_w_mare_that_stays:near:carry",
+    "BEAR_BRIEF": "1"
+   }
+  }
+ ]
+}
