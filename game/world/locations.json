@@ -490,7 +490,7 @@
    },
    "offset_m": [-600, 0],
    "kind": "field",
-   "chapters": [14, 14],
+   "chapters": [14, 15],
    "note": "[DESIGN]"
   },
   {
@@ -5644,6 +5644,21 @@
   "chapters": [7, 7],
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_abhira_water_jars",
+  "name": {
+   "en": "Abhira herders' water jars",
+   "hi": "आभीरों के पानी के घड़े"
+  },
+  "at": {
+   "settlement": "pilgrim_camp"
+  },
+  "offset_m": [290, -192],
+  "kind": "camp",
+  "chapters": [8, 8],
+  "clear_radius_m": 6,
+  "note": "On the river side of the camp, 44 m from the herd: near enough to carry a jar over by hand. [DESIGN]"
  },
  {
   "id": "loc_abhira_ghosha_east",
