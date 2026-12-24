@@ -80,8 +80,9 @@ for (const [n, p] of plays.entries()) {
     // the land is that of the mission's own chapter before he comes there: the camps of the war have their tents from
     // chapter 13 on, and a camp once made without them stayed an empty field (the page itself starts in chapter 1)
     await page.evaluate((c) => { const g = window.__preview.game._game, n = c || (/^(story|prep|deed)$/.test(g.def.kind) ? g.def.chapter : 0); if (n) g.progress.chapter = Number(n); }, (p.flags.find(([f]) => f === 'chapter') || [])[1] || 0);
-    // the honest player takes the mission where it is given (the page puts the hero into the school of Hastinapura, hours of road away)
-    if (process.env.HONEST === '1') { await page.evaluate(() => { const W = window.__preview; W.game.teleport(W.game._game.def.giver.location, 2); }); await sleep(3000); }
+    // the honest player takes the mission where it is given (the page puts the hero into the school of Hastinapura, hours of road away): where its
+    // Start button is, trigger.location before giver.location as in campaign.js.  From the giver's own place he ran 1613 m to the muster of the herds
+    if (process.env.HONEST === '1') { await page.evaluate(() => { const W = window.__preview; const d = W.game._game.def; W.game.teleport((d.trigger && d.trigger.location) || d.giver.location, 2); }); await sleep(3000); }
     await page.evaluate(({ choice, honest, lose, optional }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose, optional } : { simPerFrame: 0.6, choice, lose, optional }); }, { choice: p.choice, optional: process.env.OPTIONAL === '1', honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
     await page.evaluate(({ fl, choice, pics, spotKm, atYaw, trace }) => {

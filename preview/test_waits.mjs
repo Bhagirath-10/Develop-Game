@@ -11,7 +11,7 @@ const MOST = 8, WATCH = 20, STAND_S = 4;
 const watch = 'he keeps a watch or his post, and that is the scene', hides = 'he hides and may not stir', prays = 'a prayer or an offering, in silence', pause = 'a pause before what comes';
 const QUIET = {
   'ch01_raising_the_arena/the_rite/stand_silent': prays, 'ch01_teacher_in_the_river/wait_bath/hold_cloth': prays, 'ch02_sons_of_the_reins/karna_prayer/wait_prayer': prays, 'side_act_prayaschitta/stand_in_water/stand': prays,
-  'ch03_the_new_border/crossing/cross': 'the raft crosses the river', 'ch07_the_freed_kings/the_ferry/calm_horse': 'the boat, and his hand on the horse; two people speak when he gets there',
+  'ch03_the_new_border/crossing/cross': 'the raft crosses the river',
   'ch04_prep_digging_tools/wait_sleep/hide_wait': hides, 'ch12_prep_the_stable_gate/lift_key/wait_sleep': hides,
   'ch07_deed_captive_kings_scout/market/count_watch': 'he counts the guards at the gate', 'ch10_the_doorkeeper/the_usher/let_usher': 'the usher walks out to the women, and he keeps the door',
   'ch13_the_camp_ditches_k/ditch_wait/wait': watch, 'ch14_the_grandsires_secret_k/night/watch': watch, 'ch14_the_grandsires_secret_k/the_visit/stand': watch, 'ch14_the_grandsires_secret_k/night_watch/vigil': watch, 'ch14_the_grandsires_secret_p/night_watch/vigil': watch,
@@ -24,15 +24,15 @@ const LIMIT = { 'ch01_teacher_in_the_river/one_arrow/too_late': 'his one arrow a
 // still to be repaired, by whom
 const OPEN = { 'ch17_the_owl_and_the_crows/the_watch/watch': 'the helper of the owl mission makes it shorter' };
 // what happens to him while he waits, and who does it; a name nobody reads any more does not count
-const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js' };
+const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js', press: 'press.js' };
 let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
 for (const [k, f] of Object.entries(COMES)) if (!SRC(f).includes(`'${k}'`)) fail(`${f} does not read ${k} any more`);
 const rule = SRC('mission.js').match(/lineSeconds\(text\) \{ (.*) \}\n/), line = rule ? new Function('text', rule[1]) : fail('mission.js has another rule for the seconds of a line'), still = SRC('mission.js').match(/STAND_S = (\d+)/); if (!still || Number(still[1]) !== STAND_S) fail('a talk "during" begins at another second');
 const spoken = (c, g) => (c ? c.lines.reduce((s, l) => s + subtitlePages((l.text || {})[g] || '').reduce((q, t) => q + line(t), 0), 0) : 0), rows = [], quiet = new Set(); let n = 0;
 for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
-  const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), C = new Map((m.dialogue || []).map((c) => [c.id, c])), P = (o, k) => (o.params || {})[k];
+  const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), C = new Map((m.dialogue || []).map((c) => [c.id, c])), P = (o, k) => (o.params || {})[k], T = new Map(); for (const st of m.stages || []) for (const a of [...(st.on_enter || []), ...(st.on_exit || [])]) if (a.do === 'start_timer') T.set(a.timer, a.seconds);          // (a wait "until_timer": found at once, he stood by the garland seller for 59 s)
   for (const st of m.stages || []) for (const o of st.objectives || []) {
-    const s = Number(P(o, 'seconds') || o.time_limit_s || 0); if (o.type !== 'wait' || o.optional || !s) continue; n++;
+    const s = Number(P(o, 'seconds') || o.time_limit_s || T.get(P(o, 'until_timer')) || 0); if (o.type !== 'wait' || o.optional || !s) continue; n++;
     const at = `${m.id}/${st.id}/${o.id}`, one = (g) => {
       const id = (x) => P(x, 'conversation') ?? x.target, during = (st.objectives || []).filter((x) => /^(watch_cutscene|choose)$/.test(x.type) && P(x, 'during')), first = [...new Set((st.on_enter || []).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))].filter((c) => !during.some((x) => id(x) === c));
       let t = first.reduce((x, c) => x + spoken(C.get(c), g), 0); const talks = P(o, 'after') || !t ? [] : [[0, t]]; if (P(o, 'after')) t = 0;

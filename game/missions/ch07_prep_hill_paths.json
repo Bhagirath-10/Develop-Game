@@ -69,7 +69,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_prep_hill_paths.cairn", "en": "At each turn of the path, stack three stones the way Nila shows you: big, small, pointing. In daylight nobody will notice them.", "hi": "पगडंडी के हर मोड़ पर नील के बताए ढंग से तीन पत्थर रखो: बड़ा, छोटा, दिशा दिखाता। दिन में इन पर किसी का ध्यान नहीं जाएगा।" } }
       ],
       "objectives": [
-        { "id": "build_cairns", "type": "collect", "hud": { "key": "m.ch07_prep_hill_paths.o.cairns", "en": "Build the small cairns at the turns of the goat path (5).", "hi": "बकरी की पगडंडी के मोड़ों पर छोटे पत्थर-ढेर बनाओ (5)।" }, "target": "obj_cairn_spots", "count": 5, "params": { "action": "stack_stones", "quiet": true, "count_noise_in": "loose_stones" } }
+        { "id": "build_cairns", "type": "collect", "hud": { "key": "m.ch07_prep_hill_paths.o.cairns", "en": "Build the small cairns at the turns of the goat path (5).", "hi": "बकरी की पगडंडी के मोड़ों पर छोटे पत्थर-ढेर बनाओ (5)।" }, "target": "obj_cairn_spots", "count": 5, "params": { "action": "stack_stones", "quiet": true, "count_noise_in": "loose_stones", "apart_m": 36, "apart_to": "loc_chaityaka_inner_slope", "apart_look": "stone_pile", "apart_done": "cairn" } }
       ],
       "next": "drum_fire"
     },

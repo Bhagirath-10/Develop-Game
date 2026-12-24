@@ -91,7 +91,7 @@
             "hi": "अंकुश से झुंड मोड़ो (4)।"
           },
           "target": "obj_herd_group", "count": 4, "location": "loc_matsya_north_pastures", "radius_m": 300,
-          "params": { "herding": true, "hurt_herder_flag": "ch12.bhanu_hurt_gopa" }
+          "params": { "herding": true, "hurt_herder_flag": "ch12.bhanu_hurt_gopa", "apart_m": 50, "apart_look": "herd_group_x3", "apart_done": "herd_group_x3", "spot_by": "drive_round", "see_m": 12 }
         },
         {
           "id": "cowherds_run", "type": "watch_cutscene",
