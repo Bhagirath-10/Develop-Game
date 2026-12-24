@@ -1,0 +1,446 @@
+{
+ "started": "2026-12-24T00:44:33.204Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch04_deed_the_tunnel is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "carry_earth: picking up: waiting in cover till nobody looks (5 m to go)",
+    "stage": "last_earth",
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch04_deed_the__at_last_earth_3.jpg",
+   "note": "last_earth, game time 115 s",
+   "wall": 53,
+   "screen": {
+    ".g-objective": {
+     "t": "Hide from the guard!",
+     "pct": 1.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch04_deed_the__at_last_earth_20.jpg",
+   "note": "last_earth, game time 132 s",
+   "wall": 74,
+   "screen": {
+    ".g-objective": {
+     "t": "Hide from the guard!",
+     "pct": 1.6
+    },
+    ".g-sub": {
+     "t": "Khanaka: Wells, granaries, a king's drain. Never before a road out of fire.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch04_deed_the_tunnel_stopped.jpg",
+   "note": "carry_earth: picking up: waiting in cover till nobody looks (5 m to go)",
+   "wall": 143,
+   "screen": {
+    ".g-objective": {
+     "t": "Hide from the guard!",
+     "pct": 1.6
+    },
+    ".g-toast": {
+     "t": "He is coming. Out of his sight!",
+     "pct": 2.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch04_deed_the_tunnel",
+   "status": "softlock",
+   "why": "carry_earth: picking up: waiting in cover till nobody looks (5 m to go)",
+   "wall_s": 122,
+   "game_s": 522,
+   "from_last_end_m": null,
+   "total": {
+    "still": 284,
+    "cutscene": 35,
+    "still+talk": 0,
+    "move": 203,
+    "move+talk": 13
+   },
+   "metres": 691,
+   "skippedKm": 0,
+   "spans": {
+    "the_plan": {
+     "metres": 0,
+     "by": {
+      "still": 73.2,
+      "cutscene": 35.2
+     }
+    },
+    "last_earth": {
+     "metres": 691,
+     "by": {
+      "still+talk": 0.1,
+      "move": 202.8,
+      "move+talk": 13.2,
+      "still": 211
+     }
+    }
+   },
+   "quiet": [],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 1148
+    },
+    {
+     "t": 112,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "metres": 153
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "approach: under_earth (its prep missions not passed)",
+    "crew miner: npc_khanaka",
+    "crew boatman: npc_x_vidura_boatman",
+    "crew scout: npc_o_kshema"
+   ],
+   "log": [
+    {
+     "t": 76.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Tonight the queen gives a feast for the brahmins of the town.",
+     "who": "npc_o_sumukha",
+     "secs": 5.1,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 81.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Purochana will eat, and drink, and sleep at his door.",
+     "who": "npc_o_sumukha",
+     "secs": 4.5,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 86.2,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Only the last earth is left. Then the family comes out to you.",
+     "who": "npc_khanaka",
+     "secs": 5.4,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 91.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "And the house?",
+     "who": "p_sainik",
+     "secs": 2.4,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 94,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "That is for the sons of Pandu to decide, not for us.",
+     "who": "npc_o_sumukha",
+     "secs": 5.1,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 99.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "You do not go back inside. Whatever you see.",
+     "who": "npc_o_sumukha",
+     "secs": 4.199999999999999,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 103.2,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Your share is from my master's own purse. Spend it far from Varanavata.",
+     "who": "npc_khanaka",
+     "secs": 5.4,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 108.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Then let us earn it.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 111.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 111.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "line",
+     "text": "Small baskets. Many trips. A big basket spills, and spilled earth talks.",
+     "who": "npc_khanaka",
+     "secs": 5.1,
+     "conv": "c_dig",
+     "k": "scripted"
+    },
+    {
+     "t": 111.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "objective",
+     "text": "Carry the last earth to the ditch (3). Hide from the guard!"
+    },
+    {
+     "t": 124.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "line",
+     "text": "You have done this before.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_dig",
+     "k": "scripted"
+    },
+    {
+     "t": 125.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 127.3,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "line",
+     "text": "Wells, granaries, a king's drain. Never before a road out of fire.",
+     "who": "npc_khanaka",
+     "secs": 5.1,
+     "conv": "c_dig",
+     "k": "scripted"
+    },
+    {
+     "t": 163.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 177.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 215.3,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 229.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 266.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 281,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 318.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 332.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 370,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 384.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 421.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 435.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 473.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 487.2,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 524.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 538.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 143
+}
