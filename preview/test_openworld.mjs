@@ -1,6 +1,7 @@
 // The classic open-world bugs of docs/design/21-open-world-bugs.md that a rule can check without a browser: the game's
 // own code (mount.js, placed.js, camclear.js, heat.js, encounters.js, controls.js) run in node on a small flat world
 // with walls.  About two seconds.  Run: node test_openworld.mjs
+import { goOn } from './src/game/go_on.js';
 import * as THREE from 'three';
 import { readFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { buildSync } from 'esbuild';
@@ -144,12 +145,13 @@ const horses = (h) => h.scene.children.length;
   { const own = (s) => ({ count: 8, params: { charge_every_s: s } }), r = [...['normal', 'easy', 'hard'].map((d) => pauseOf(d, own(8))), ...['normal', 'easy', 'hard'].map((d) => pauseOf(d, { count: 3 })), pauseOf('normal', null, 3), pauseOf('normal', null, 2), pauseOf('normal', { count: 2 }), pauseOf('normal', own(0))];
     check('three riders or more leave 6 s between their charges (Easy 9, Hard 4.5), in free roam too; what the goal says goes before; one or two as before', r.join() === '8,12,6,6,9,4.5,6,0,0,0', r); }
   // nobody fights on into a talk or a scene: in a stage with no goal to defeat them, who fights the hero is told to stop when
+  // (an action for "grove_men" reaches grove_men_1 and _2: entitiesFor in mission.js)
   // the next stage begins with one (the robbers of the wounded traveller struck him while he read the letter)
   { const open = [], TALK = ['watch_cutscene', 'choose', 'talk_to', 'recite', 'wait']; let seen = 0;
     for (const f of readdirSync('../game/missions').filter((x) => x.endsWith('.json'))) { const d = JSON.parse(readFileSync('../game/missions/' + f, 'utf8')); if (!d.stages) continue;
       for (const s of d.stages) { if (s.objectives.some((o) => o.type === 'defeat' && !o.optional)) continue; const en = s.on_enter || [], fight = en.filter((x) => x.task === 'fight_player').map((x) => x.id); if (!fight.length) continue;
         for (const n of [s.next].flat().map((x) => (x && x.goto) || x)) { const t = d.stages.find((x) => x.id === n); if (!t || !TALK.includes(t.objectives[0].type)) continue; seen++;
-          for (const id of fight) if (![...(s.on_exit || []), ...(t.on_enter || [])].some((x) => (x.id === id || String(x.id).startsWith(id + '_')) && ['set_npc_task', 'despawn', 'spawn_npc'].includes(x.do))) open.push(`${d.id}/${s.id} > ${n}: ${id}`); } } }
+          for (const id of fight) if (![...(s.on_exit || []), ...(t.on_enter || [])].some((x) => (x.id === id || String(x.id).startsWith(id + '_') || id.startsWith(x.id + '_')) && ['set_npc_task', 'despawn', 'spawn_npc'].includes(x.do))) open.push(`${d.id}/${s.id} > ${n}: ${id}`); } } }
     check('nobody fights on into a talk or a scene (told to stop when it begins)', !open.length && seen >= 15, [seen, open]); }
   // and who ran from the fight is gone when nobody sees him; not one whom anything to come names, in whatever word
   { const run = (more, seen, z, talk = [], now = {}, def = {}) => { const gone = [], n = { id: 'a', localId: 'rob_1', group: 'rob', npcId: 'npc_robber', task: 'flee', tac: {}, pos: V(0, 0, z) }; let steps = 0;
@@ -162,6 +164,16 @@ const horses = (h) => h.scene.children.length;
       run([], false, 50, [{ id: 'c', choices: [{ effects: [{ id: 'rob' }] }] }]), run([{ id: 't', on_enter: [{ do: 'play_dialogue', conversation: 'c' }] }], false, 50, [{ id: 'c', lines: [{ speaker: 'npc_robber' }] }]),
       run([], false, 50, [], { objectives: [{ type: 'follow', target: 'rob_1' }] }), run([], false, 50, [], { fail: [{ when: { with: 'rob_1' } }] }), run([], false, 50, [], {}, { global_fail: [{ when: { entity: 'rob_1' } }] })];
     check('who ran from a fight that is over runs on and is gone when nobody sees him; one whom the mission still names stays', goes.every((x) => x === 'gone') && runs.every((x) => x === 'runs') && stays.every((x) => x === 'stands'), { goes, runs, stays }); }
+  // "Drive them off" and they flee: they stay till he is near, run, and are driven off at 30 m, unseen for 5 s, or after 60 m with him behind
+  // them; each counts for all the men he stands for; who is to be caught (a time limit, a tackle) is not let off at 30 m
+  { const run = (d0, hero, seen = true, more = {}, count = 2, max = 60) => { const at = V(), n = { id: 'a', npcId: 'npc_l', task: 'flee', pos: V(0, 0, d0) }, o = { n: 0, state: 'active', def: { id: 'g', type: 'defeat', target: 'npc_l', count, ...more } }; let downs = 0, t = 0, gone = false;
+      const sys = Object.create(MissionWorld.prototype); Object.assign(sys, { dangers: { round: () => false }, ways: { fleeTo: (x, h) => x.pos.clone().add(x.pos.clone().sub(h).normalize().multiplyScalar(5)) }, step: (x, to, dt, v) => x.pos.add(to.clone().sub(x.pos).normalize().multiplyScalar(v * dt)), passengerOf: () => null, defeatEntities: () => [n], activeDefeat: () => [o], wantedLater: () => false });
+      sys.g = { leavers: { seen: () => seen }, despawnNpc: () => { gone = true; }, bus: { emit: (e, x) => { if (e === 'NpcDown' && x.fled) { downs++; o.n++; } } }, runner: { ctx: { stageId: 's' } } };
+      for (; t < max && !downs; t += 0.1) { hero(at, n, t); sys.npcTask(n, at, 0.1); } const when = Math.round(t), z = n.pos.z; for (let k = 0; k < 400 && !gone; k++) sys.npcTask(n, at, 0.1); return { downs, when, z: Math.round(z), gone: gone || n.pos.z > z + 5 }; };
+    const still = () => {}, behind = (h, n) => { if (n.pos.z - h.z > 3) h.z = n.pos.z - 3; }, come = (h, n, t) => { h.z = Math.min(t * 3, 40); };
+    const r = { waits: run(40, still), stands: run(8, still), behind: run(8, behind), unseen: run(9, (h, n, t) => { h.z = Math.min(t * 3.5, 200); }, false), comes: run(40, come), four: run(8, still, true, {}, 4), caught: run(8, behind, true, { time_limit_s: 75 }), far: run(8, still, true, { params: { tackle: true } }) };
+    check('who is to be driven off waits till the hero is near, runs, and counts at 30 m, unseen, or after 60 m; he runs on out of sight; who is to be caught does not count so soon',
+      r.waits.downs === 0 && r.stands.downs === 2 && r.stands.z >= 30 && r.stands.z < 32 && r.stands.gone && r.behind.downs === 2 && r.behind.when < 25 && r.unseen.downs === 2 && r.unseen.when <= 7 && r.comes.downs === 2 && r.four.downs === 4 && r.caught.when >= 60 && r.far.z >= 45, r); }
   { const posed = (task, mounted) => { let n = 0; const T = Object.create(Tactics.prototype); T.h = { game: { npcs: new Map([['a', { task, rig: {}, tac: { state: 'windup', K: {}, mounted } }]]) } }; T.poseOf = () => { n++; return null; }; T.pose(); return n; };
     const r = [posed('fight_player'), posed('idle'), posed('flee')]; check('told to stop or to run, he does not hold his blow raised', r.join() === '1,0,0', r); }
   { const hands = (tac, props) => { let got = null; const A = Object.create(Acting.prototype); A.counts = { acts: {} }; A.props = (n, w) => { got = [w.R || '-', w.L || '-'].join('+'); };
@@ -174,13 +186,36 @@ const horses = (h) => h.scene.children.length;
     const n = { act: { props: {} }, role: { act: 'hold_weapon', props: { R: 'sword' } }, rig: { root: { traverse: (f) => f(own) } } }; for (const act of ['idle', 'pray', 'hold_weapon']) { A.begin(n, act); seen.push(own.visible); }
     const far = { hide: [own], mesh: { visible: true } }; n.rig.far = far; setDetail({ far }, false); setDetail({ far }, true); seen.push(own.visible); A.begin(n, 'pray'); setDetail({ far }, false); setDetail({ far }, true); seen.push(own.visible);
     check('a guard whose body has a spear in its hand puts it away while he holds a sword, also when he was far off meanwhile', seen.join() === 'false,true,false,false,true', seen); }
+  // a fault in one part of a step: the rest of the step goes on, and the fault is told once (game/go_on.js)
+  { const told = [], bad = () => { throw new Error('a man without a body'); }; let after = 0; for (let i = 0; i < 5; i++) { goOn(bad, (e) => told.push(e.message)); goOn(() => after++, () => {}); }
+    check('a fault in one part of a step does not stop the loop, and is told once', after === 5 && told.length === 1, { after, told }); }
+  // the game's first step: who follows him has a place in the row before the headway guard is there (it threw in every step, and the game stood still for good)
+  { const sys = Object.create(MissionWorld.prototype), men = ['a', 'b'].map((id) => ({ id, rig: null, escort: true, pos: V(9, 0, 0) })); sys.g = { solid: { on: true }, state: { yaw: 0 }, npcs: new Map(men.map((n) => [n.id, n])) }; let r; try { r = men.map((n) => sys.followSpot(n, V(0, 0, 0)).x); } catch (e) { r = String(e).slice(0, 90); }
+    check('the first step of the game with somebody at his side: they walk in their row', Array.isArray(r) && r[0] !== r[1], r); }
+  // the crocodile at the ford (params.threat of a defend goal): beaten off it goes back to where it came from, and comes again; struck to kill it dies
+  { const play = (dmg, lethal, name) => { const n = { id: 'm', localId: 'mug', npcId: 'npc_mug', hp: 80, maxHp: 80, task: 'fight_player', pos: V(0, 0, 0), den: V(0, 0, -20), tac: { state: 'windup', engaged: true } }, sys = Object.create(MissionWorld.prototype);
+      const o = { state: 'active', def: { id: 'keep', type: 'defend', params: { threat: name } } }, run = { tracker: { active: [o] }, dialogue: {} }, g = { bus: { emit() {} }, runner: { ctx: null }, c: {}, npcs: new Map([['m', n]]), props: new Map() };
+      Object.assign(sys, { g, dangers: { round: () => false }, passengerOf: () => false, entities: (id) => (id === 'mug' ? [n] : []), step: (x, to, dt, v) => { const d = to.clone().sub(x.pos); x.pos.add(d.clampLength(0, v * dt)); } }); Object.defineProperty(sys, 'ctx', { value: { runner: run, stageId: 's' } });
+      const seen = []; for (let i = 0; i < 4 && n.task; i++) sys.damage(n, dmg, true, lethal); seen.push(n.dead ? 'dead' : n.down ? 'down' : n.task || 'off'); if (n.task || n.down) return seen.join(); let t = 0, far = 0; for (; t < 30 && !n.task; t += 0.1) { sys.npcTask(n, V(0, 0, 1), 0.1); far = Math.min(far, n.pos.z); } seen.push(far < -18, t > 6 && t < 16, n.task, n.hp); return seen.join(); };
+    const r = [play(25, false, 'mug'), play(25, true, 'mug'), play(90, true, 'mug'), play(25, false, 'other')];
+    check('the crocodile he keeps off goes back into the river and comes again; one blow to kill kills it', r[0] === 'off,true,true,fight_player,80' && r[1] === r[0] && r[2] === 'dead' && r[3] === 'down', r); }
   // how many strike at once: the goal's own number, one more on Hard; the real tick gives no more turns than that
   { const turns = (params) => { const men = Array.from({ length: 6 }, (_, i) => ({ id: 'm' + i, pos: V(Math.sin(i) * 3, 0, Math.cos(i) * 3), task: 'fight_player', tac: { engaged: true, state: 'circle', kind: 'soldier', cd: 0, waitT: 0, d: 3, band: 'b', K: {} } }));
       const g = { npcs: new Map(men.map((m) => [m.id, m])), army: { on: true, state: 'clash' }, heroF0: () => V(), sceneOf: (x) => x.clone(), runner: { ctx: { def: { id: 'ch14_x' } } }, sys: { foes: () => men, activeDefeat: () => [{ def: { id: 'o', params } }] } };
       const h = { state: { camYaw: 0, yaw: 0, pos: V() }, moves: { bala: 99, crouch: false }, melee: { flinch: 1, attack: null }, w: (k) => k, toast() {}, say() {} };
       h.game = g; const T = new Tactics(h); T.pickLeader = T.hint = () => {}; for (let i = 0; i < 5; i++) T.tick(0.1); return men.filter((m) => m.tac.token).length; };
     const cap = (diff) => Tactics.prototype.strikesCap.call({ diff, g: { sys: { activeDefeat: () => [{ def: { params: { strikes_at_once: 2 } } }] } } });
-    const r = [turns({}), turns({ strikes_at_once: 2 }), cap('easy'), cap('normal'), cap('hard')]; check('a fight that says how many strike at once: 2 where four came at a reeling hero; one more on Hard', r.join() === '4,2,2,2,3', r); }
+    const r = [turns({}), turns({ strikes_at_once: 1 }), cap('easy'), cap('normal'), cap('hard')]; check('from chapter 10 on two strike at once, where four came at a reeling hero; a fight that says its own number has that; one more on Hard', r.join() === '2,1,2,2,3', r); }
+  // a goal in waves (wave_of 6 of twelve, three bodies): the last of a wave down, nobody comes for 5 s, then all three at once
+  { const wave = (params) => { const men = Array.from({ length: 3 }, (_, i) => ({ id: 'm' + i, pos: V(i * 2 - 2, 0, 2), hp: 100, task: 'fight_player' })), o = { n: 0, def: { id: 'o', count: 12, params } }, seen = [], hero = V();
+      const g = { npcs: new Map(men.map((m) => [m.id, m])), heroF0: () => hero.clone(), sceneOf: (x) => x.clone(), onGround: (x) => x, free: (x) => x, world: { heightAt: () => 0 }, solid: { on: true }, runner: { ctx: { def: { id: 'ch16_x' } } },
+        sys: { heroHp: 100, foes: () => men, defeatEntities: () => men, activeDefeat: () => [o], moveThing: (x, to) => x.pos.copy(to), step: (x, to, dt, v) => { const L = to.clone().sub(x.pos).setY(0); if (L.length() > 0.1) x.pos.add(L.setLength(Math.min(L.length(), v * dt))); } } };
+      const h = { state: { camYaw: 0, yaw: 0, pos: V() }, moves: { bala: 99, crouch: false }, melee: { flinch: 0, attack: null, log: [] }, w: (k) => k, toast() {}, say() {}, heal() {}, game: g, ready: true }; const T = new Tactics(h); T.pickLeader = T.hint = T.say = () => {}; let calm = 0, most = 0;
+      for (const m of men) { T.init(m); m.tac.engaged = true; m.tac.state = 'circle'; } const step = () => { T.tick(0.05); for (const m of men) { m.tac.token = false; if (m.tac.state === 'approach') m.tac.state = 'circle'; if (['relieve', 'idle'].includes(m.tac.state) || m.waits) T.drive(m, hero, 0.05); } };
+      for (let k = 0; k < 6; k++) { for (let i = 0; i < 40; i++) step(); const m = men.find((x) => x.tac.state === 'circle' && !x.waits); if (!m) return ['nobody comes', k]; o.n++; T.restand(m); seen.push(men.filter((x) => x.waits || x.tac.hold).length); }
+      for (; calm < 40 && !men.some((x) => !x.waits && x.tac.state === 'circle'); calm += 0.05) { step(); most = Math.max(most, ...men.filter((x) => x.waits).map((x) => x.pos.length())); }
+      return [seen.join(''), Math.round(calm), men.filter((x) => !x.waits && x.tac.state === 'circle').length, Math.round(most)]; };
+    const w = wave({ wave_of: 6 }), no = wave({}); check('a fight in waves: who fell last waits at the side, 5 s of rest, then all come together; without waves the next man comes at once', w[0] === '000123' && w[1] === 5 && w[2] === 3 && w[3] >= 14 && no[0] === '000000' && no[1] <= 2, [w, no]); }
   // who waits at the side joins in when the others are on him
   { const hero = V(), man = (x, z) => ({ pos: V(x, 0, z), task: 'fight_player' }), out = man(0, 0.5), foot = man(0, 20), foes = [foot, out], bus = { on() {} };
     const g = { bus, npcs: new Map(), runner: { state: 'stage' }, heroF0: () => hero.clone(), onGround: (v) => v, free: (v) => v, sys: { foes: () => foes, defeatEntities: () => [out], isProp: () => false, moveThing: (x, to) => x.pos.copy(to) } };
@@ -198,7 +233,7 @@ const horses = (h) => h.scene.children.length;
     for (let i = 0; i < 90; i++) y = e.update(Infinity, 1.4, 1 / 30); check('in the open it is where it was', y === 0, y); }
   // every group fight of the game, by its file: who is counted among the foes but has no order to fight him.  All others fight or are the
   // hero's friends of the same kind: in chapter 15 he had to fell his own man ("patti") to get the ten, and stood there for ever at seven
-  { const WHY = { 'ch08_the_nishada_king/loud_way robber_rearguard': 'the robbers behind, met on another way', 'ch08_the_western_march/the_gate_watch wall_watch': 'a watch to be surprised', 'ch08_the_western_march/the_gate_watch gate_watch': 'a watch to be surprised',
+  { const WHY = { 'ch08_the_western_march/the_gate_watch wall_watch': 'a watch to be surprised', 'ch08_the_western_march/the_gate_watch gate_watch': 'a watch to be surprised',
       'ch08_the_western_march/storm_gate wall_watch': 'a watch, struck where it stands', 'ch08_the_western_march/storm_gate gate_watch': 'a watch, struck where it stands', 'side_w_midwife/thieves robber_2': 'he runs away', 'side_w_midwife/door robber_2': 'he runs away' }, odd = [], calm = [], seen = new Set();
     for (const f of readdirSync(new URL('../game/missions/', import.meta.url))) {
       if (!f.endsWith('.json')) continue; const d = JSON.parse(readFileSync(new URL('../game/missions/' + f, import.meta.url), 'utf8')); if (!d.stages) continue; const who = new Map();

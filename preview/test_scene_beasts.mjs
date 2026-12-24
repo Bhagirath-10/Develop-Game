@@ -39,6 +39,10 @@ const pair = { mountObj: {}, role: { mount: 'chariot' }, pos: V(across[0] - 1.55
 for (const [name, n] of [['one horse of a team of four', four], ['the horses before a chariot', pair], ['an elephant', { animalObj: {}, animalId: 'elephant' }]]) {
   const was = world([]); at(was); was.g.npcs.set('beast', inMission(n).g.npcs.get('beast')); const m = inMission(n), p = at(m);
   check(`${name} of the mission before the face: seen, another side is taken`, /beast of/.test(shotFault(was.g, shotCamera(was.g), was.who, 'hero') || '') && m.w.fault === null && !same(p, p0), [shotFault(was.g, shotCamera(was.g), was.who, 'hero'), m.w.fault]); }
+// the hero's own team, his own horse (Karna spoke from behind the horses of the car the player had come on)
+for (const [name, mount] of [['the horses of his own car', { driving: true, chariot: { pos: pair.pos, yaw: across[2] } }], ['his own horse beside him', { riding: false, horse: { pos: V(across[0], 0, across[1]), yaw: across[2] } }]]) {
+  const was = world([]); at(was); was.g.c.heroControls = { mount }; const m = world([]); m.g.c.heroControls = { mount }; const p = at(m), f = shotFault(was.g, shotCamera(was.g), was.who, 'hero');
+  check(`${name} before the face: seen, another side is taken`, /beast of the hero/.test(f || '') && m.w.fault === null && !same(p, p0), [f, m.w.fault]); }
 // a line that shows a beast (its "view": the white horse, of which Vyasa speaks): not from behind the men and the riders who
 // stand between, nor past a head that fills the picture; a wall is looked up where the scene is, not where the land's zero is
 { const { build } = await import('esbuild'), fs = await import('node:fs'), out = new URL('./zz_big.mjs', import.meta.url).pathname; await build({ entryPoints: [new URL('./src/game/big_scenes.js', import.meta.url).pathname], outfile: out, bundle: true, format: 'esm', platform: 'node', external: ['three'], loader: { '.json': 'json' }, logLevel: 'error' });

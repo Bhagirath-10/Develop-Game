@@ -17,29 +17,18 @@ const rule = (x) => x.o.type === 'go_to' && !ACTION.test((x.o.hud || {}).en || '
 const page = 'the page changes the hero itself, he has nothing to do';
 const FINE = {
   'ch04_deed_the_tunnel/the_fire/switch_back': page, 'ch04_deed_tunnel_scout/choose_way/switch_back': page, 'ch08_the_treasure_home/switch_back/switch_sainik': page,
+  'ch17_water_for_karna/the_rites/offer': 'the priest stands 19 m from where the cart stops: he walks there (seen in the page, 24 Dec)',
   'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'a thing not to do while he fights (the goal before it): it is lost by cows, never done by him',
 };
 // still to be repaired, by whom: a line whose goal is no longer done at once fails the test, so it is taken off here
 const OPEN = {}; const open = (who, ...l) => { for (const x of l) OPEN[x] = who; };
-open('the helper of the fights',
-  'ch11_the_cattle_expedition/battle/keep_in_range',
-  'ch14_the_kalinga_day/clash/drive_fight',
-  'ch14_the_kalinga_day/lent/harness',
-  'ch18_the_son_at_manipura/the_battle/screen',
-  'ch18_the_son_at_manipura/bring_back/bring');
 open('the helper of the ways',
   'ch06_the_half_kingdom/pour/pour_elders',
   'ch10_the_pale_prince/serve/carry_water',
-  'ch08_the_abhira_wells/ride_west/mount',
   'side_re_atithi_guest/serve/food',
   'ch12_prep_the_stable_gate/lift_key/lift',
-  'ch18_a_month_by_the_ganga/current_out/current_carry',
   'side_re_cattle_thief/calf_home/calf');
-open('the helper of the honest wins',
-  'ch17_fuel_for_the_pyres/smoke/smoke_reach');
 open('the helper of the late chapters',
-  'ch16_water_for_the_womens_tents/river/back_up',
-  'ch17_water_for_karna/the_rites/offer',
   'ch18_the_white_horse/release/mount');
 
 // ---- the places (km), as the page finds them: a settlement or a point of interest and so many metres from it

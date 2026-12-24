@@ -221,6 +221,13 @@ export class LandFlora {
     }
   }
   // a trunk at a scene point (widened by pad m), or null
+  // the trunks within w metres of the line a -> b (scene), also far from the hero: [x, z, radius]
+  trunksAlong(a, b, w) {
+    const O = this.world.origin, L = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, out = [];
+    for (const c of this.chunks.values()) { if (this.world.tileAt(c.x + 0.5, c.y + 0.5)) continue; const ox = (c.x - O.x) * 1000 - a.x, oz = -(c.y - O.y) * 1000 - a.z, l = c.list;
+      for (let i = 0; i < l.length; i += 6) { const x = ox + l[i], z = oz + l[i + 2], t = x * ux + z * uz; if (t > -w && t < L + w && Math.abs(x * uz - z * ux) < w) out.push([x + a.x, z + a.z, TRUNK_R[l[i + 5] | 0] * l[i + 3]]); } }
+    return out;
+  }
   treeAt(p, pad = 0) {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const a = this.solid.get((Math.floor(p.x / 4) + i) + ',' + (Math.floor(p.z / 4) + j)); if (!a) continue;

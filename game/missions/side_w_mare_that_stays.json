@@ -413,16 +413,6 @@
           "id": "trader_b"
         },
         {
-          "do": "despawn",
-          "id": "rider"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "litter",
-          "model": "suta_wounded",
-          "location": "loc_mare_spot"
-        },
-        {
           "do": "spawn_npc",
           "id": "mother",
           "npc": "npc_x_water_mother",
@@ -460,7 +450,7 @@
             "en": "Carry the rider to the water cart.",
             "hi": "सवार को पानी की गाड़ी तक ले जाओ।"
           },
-          "target": "obj_litter",
+          "target": "npc_x_wounded_rider",
           "location": "loc_field_middle",
           "radius_m": 9,
           "params": {
@@ -492,16 +482,6 @@
           "id": "mare",
           "task": "walk_to",
           "location": "loc_grooms_fire"
-        },
-        {
-          "do": "despawn",
-          "id": "rider"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "litter",
-          "model": "suta_wounded",
-          "location": "loc_mare_spot"
         },
         {
           "do": "spawn_npc",
@@ -536,7 +516,7 @@
             "en": "Carry the rider to the water cart.",
             "hi": "सवार को पानी की गाड़ी तक ले जाओ।"
           },
-          "target": "obj_litter",
+          "target": "npc_x_wounded_rider",
           "location": "loc_field_middle",
           "radius_m": 9,
           "params": {
@@ -552,7 +532,7 @@
       "on_enter": [
         {
           "do": "despawn",
-          "id": "litter"
+          "id": "rider"
         },
         {
           "do": "spawn_npc",
@@ -584,7 +564,7 @@
       "on_enter": [
         {
           "do": "despawn",
-          "id": "litter"
+          "id": "rider"
         },
         {
           "do": "spawn_npc",

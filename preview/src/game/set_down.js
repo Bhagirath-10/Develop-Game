@@ -32,7 +32,7 @@ export function noteCar(g, what, p, yaw) {
 }
 export function whereNow(g) {
   const p = g.heroF0(), k = g.f0ToKm(p), c = g.c.camera && g.c.camera.position, m = g.c.heroControls && g.c.heroControls.mount, over = (q) => { if (!g.solidsAt) return null; const a = q.clone(); a.y += 0.3; upRay.set(a, _up); upRay.far = 12; const h = upRay.intersectObjects(twoFaced(g.solidsAt(a)), false)[0]; return h ? +(h.distance + 0.3).toFixed(1) : null; };
-  const f = c ? g.f0ToKm(c.clone().sub(g.root.position)) : null; return { at: [k.x, k.y].map((v) => +v.toFixed(4)), y: +p.y.toFixed(1), seat: m ? (m.driving ? 'car' : m.riding ? 'horse' : 'foot') : '', yaw: +g.state.yaw.toFixed(2), roof_over_him_m: over(g.sceneOf(p)), camera: f && { at: [f.x, f.y].map((v) => +v.toFixed(4)), over_ground_m: +(c.y - (g.world.heightAt(c.clone(), false) ?? 0)).toFixed(1), roof_over_m: over(c), from_him_m: +c.distanceTo(g.state.pos).toFixed(1) } };
+  const f = c ? g.f0ToKm(c.clone().sub(g.root.position)) : null; return { at: [k.x, k.y].map((v) => +v.toFixed(4)), y: +p.y.toFixed(1), seat: m ? (m.driving ? 'car' : m.riding ? 'horse' : 'foot') : '', yaw: +g.state.yaw.toFixed(2), team_yaw: m && m.driving && m.chariot ? +m.chariot.yaw.toFixed(2) : undefined, roof_over_him_m: over(g.sceneOf(p)), camera: f && { at: [f.x, f.y].map((v) => +v.toFixed(4)), over_ground_m: +(c.y - (g.world.heightAt(c.clone(), false) ?? 0)).toFixed(1), roof_over_m: over(c), from_him_m: +c.distanceTo(g.state.pos).toFixed(1) } };
 }
 export function roomFor(g, p, yaw, body, wade = WADE) {
   const B = BODY[body] || BODY.foot, f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), s = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), at = (a, b) => g.onGround(p.clone().addScaledVector(f, a).addScaledVector(s, b));

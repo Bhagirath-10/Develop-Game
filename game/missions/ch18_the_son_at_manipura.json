@@ -278,6 +278,10 @@
       "id": "the_battle",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "manipuris", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_1", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_2", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_3", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
         {
           "do": "spawn_npc",
           "id": "escort",
@@ -319,6 +323,9 @@
             "passenger": "vrishaketu",
             "combat_driving": true,
             "seconds": 120,
+            "range_of": ["manipuris", "field_archers"],
+            "range_m": [0, 60],
+            "band": 40,
             "arrow_cover": true
           }
         },
@@ -390,11 +397,13 @@
       "id": "the_horses",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "manipuris", "task": "stand_guard" },
+        { "do": "despawn", "id": "field_archers" },
         {
           "do": "spawn_prop",
           "id": "obj_runaway_chariot",
           "model": "chariot_arjuna_runaway",
-          "location": "loc_manipura_field"
+          "location": "loc_manipura_river_ford"
         },
         {
           "do": "start_timer",

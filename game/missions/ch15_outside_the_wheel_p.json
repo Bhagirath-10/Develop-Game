@@ -256,7 +256,8 @@
           "id": "shields",
           "type": "defeat",
           "params": {
-            "hit_counter": "wall_blows"
+            "hit_counter": "wall_blows",
+            "strikes_at_once": 1
           },
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.shields",
@@ -350,9 +351,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_pinned_archer",
-          "model": "suta_wounded",
+          "npc": "npc_x_pinned_archer",
+          "model": "archer_lying",
           "location": "loc_chakravyuha_mouth"
         },
         {

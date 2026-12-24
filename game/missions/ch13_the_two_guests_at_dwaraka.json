@@ -280,6 +280,7 @@
           },
           "target": "npc_x_relay_horses",
           "params": {
+            "on_foot": true,
             "catch_m": 5,
             "chase": true
           }

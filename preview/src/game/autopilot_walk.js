@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { carWay } from './autopilot_car.js';
 import { groundOf } from './nav.js';
+import { lane } from './set_down.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -74,6 +75,11 @@ export class Feet {
     // the walls of a town came in after the way was made (it ran straight at the gate's tower): anew, as a player steers when he sees the gate
     const built = groundOf(g.world); if (this.built !== built) { this.built = built; this.known.clear(); this.ways.shun = []; if (this.way && !this.way.car) { this.way.again = true; this.way.look = 0; } }
     let w = this.way; this.t += dt; const moved = w ? d2(w.to, p) : 1e9;
+    // he takes the reins: the first metres by the free lane before the team's nose, and from there a team's way.  (Straight at the
+    // goal he turned it on the spot, out of its lane and into the stables it stood beside)
+    const mt = this.ctl && this.ctl.mount, team = (mt && mt.driving && mt.chariot) || null;
+    if (team !== this.team) { this.team = team; this.off = null; if (team && d2(h, p) > 20 && !g.sys.race && lane(g, h, team.yaw, 'team')) this.off = { x: h.x + Math.sin(team.yaw) * 9, z: h.z + Math.cos(team.yaw) * 9, till: this.t + 8 }; }
+    if (this.off) { if (team && this.t < this.off.till && d2(this.off, h) > 2.5) return this.off; this.off = null; if (team) { this.wantCar = true; w = this.way = null; } }
     // held with the team: from here a way that is wide enough for it (autopilot_car.js), kept until he is there
     if (w && w.car) { if (moved < 3 && this.seat) { while (w.pts.length > 1 && d2(w.pts[0], h) < 3) w.pts.shift(); if (this.t < w.till && !(w.part && w.pts.length === 1 && d2(w.pts[0], h) < 4)) return w.pts[0]; } w = this.way = null; }
     // (still far from the place: the same as far as the way goes in the next 80 m, past stalls and carts the way of a man on foot leads between)
@@ -104,9 +110,27 @@ export class Feet {
     while (L.pts.length > 1 && (d2(L.pts[0], h) < 1 || ok(L.pts[1]))) L.pts.shift(); return L.pts[0];
   }
 
+  // on foot, and a chariot or a cart with its team stands across the straight way to c: to the corner of it that he sees, on the
+  // shorter side, as anybody goes who sees it.  (ways.js knows walls, not what a mission has put there: he pushed at the box between
+  // the wheels, was eased along it and back, and a mark at the wheel on the other side was never reached.)
+  // side: held on the way round (a man stands there), he takes the other side for a while
+  roundCar(h, c) {
+    const g = this.g, M = this.ctl && this.ctl.mount, cars = [...g.props.values()].filter((p) => p.car && p.look && !p.gone && p.obj.visible !== false).map((p) => ({ at: p.pos, yaw: p.look.rotation.y, end: /chariot/.test(p.model || '') ? 3.7 : 2.8 })); if (M && M.chariot && M.chariot.pos && !M.driving) cars.push({ at: M.chariot.pos.clone().sub(g.sceneOf(V())), yaw: M.chariot.yaw, end: 3.7 });
+    for (const q of cars) {
+      if (d2(q.at, h) > 9) continue; const S = Math.sin(q.yaw), C = Math.cos(q.yaw), own = (p) => { const x = p.x - q.at.x, z = p.z - q.at.z; return [x * S + z * C, x * C - z * S]; }, A = own(h), B = own(c);          // ([along it, to its side])
+      // how much of the straight way a->b lies in its body
+      const inside = (a, b) => { let t0 = 0, t1 = 1; for (const [k, lo, hi] of [[0, -1.2, q.end], [1, -1, 1]]) { const d = b[k] - a[k]; if (Math.abs(d) < 1e-6) { if (a[k] <= lo || a[k] >= hi) return 0; continue; } const u = (lo - a[k]) / d, v = (hi - a[k]) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } return t1 > t0 ? (t1 - t0) * Math.hypot(b[0] - a[0], b[1] - a[1]) : 0; };
+      const body = (p) => p[0] > -1.2 && p[0] < q.end && Math.abs(p[1]) < 1; if (inside(A, B) < 0.25 || body(B)) continue;
+      const near = Math.sign(A[1]) || 1, far = Math.sign(B[1]) || -near, W = 1.55, len = (l) => l.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
+      const ways = [-1.75, q.end + 0.55].map((a) => { const l = [A, [a, near * W], [a, far * W], B]; for (let i = 1; i + 1 < l.length;) { if (inside(l[i - 1], l[i + 1]) < 0.05) l.splice(i, 1); else i++; } return l; }).sort((a, b) => len(a) - len(b));
+      const o = this.other && this.other.till > this.t ? 1 : 0, to = ways[o].find((p, i) => i && Math.hypot(p[0] - A[0], p[1] - A[1]) > 0.35) || B; this.rounds = this.t;
+      return V(q.at.x + to[0] * S + to[1] * C, c.y || 0, q.at.z + to[0] * C - to[1] * S);
+    }
+    return c;
+  }
   // ---------------------------------------------------------------- one step toward p; stop: metres before it
   go(p, speed, dt, stop) {
-    const g = this.g, s = g.state, h = g.heroF0(), c = this.corner(p, dt, stop), x = s.pos.x, z = s.pos.z; const len = d2(h, c), last = c === p;
+    const g = this.g, s = g.state, h = g.heroF0(), c0 = this.corner(p, dt, stop), c = this.seat ? c0 : this.roundCar(h, c0), x = s.pos.x, z = s.pos.z; const len = d2(h, c), last = c === p;
     this.circle(dt, c, h, d2(h, p) - stop);
     // (shut in with the team on every side but his back: the stick pulled back for 7 s, as a player does; the team steps back and comes round)
     if (this.seat && this.rein > 0) { this.rein -= dt; const m = this.ctl.mount, a = this.reinYaw; if (m.gait < 1) m.gait = 1; m.drive(dt, { dir: V(Math.sin(a), 0, Math.cos(a)), mag: 1, hold: true }); s.camYaw = this.seat.yaw; if (this.rein <= 0) { this.wantCar = true; this.way = null; } }
@@ -125,10 +149,7 @@ export class Feet {
   hold(k, c, h) {
     const W = this.ways; W.shun = W.shun.filter((s) => s.till > this.t); if (k < 2) return; const d = d2(c, h) || 1, m = Math.min(0.8, d);
     W.shun.push({ x: h.x + (c.x - h.x) / d * m, z: h.z + (c.z - h.z) / d * m, r: 0.7, till: this.t + 60 });
-    // (a chariot stands there with its team, seven metres long: round the whole of it, as one goes who sees it; spot by spot he stayed in the corner between pole and box)
-    const g = this.g, M = this.ctl && this.ctl.mount, cars = [...g.props.values()].filter((p) => p.car && p.look && !p.gone).map((p) => ({ at: p.pos, yaw: p.look.rotation.y })); if (M && M.chariot && M.chariot.pos && !M.driving) cars.push({ at: M.chariot.pos.clone().sub(g.sceneOf(V())), yaw: M.chariot.yaw });
-    if (!this.seat) for (const q of cars) if (d2(q.at, h) < 7) for (const a of [-1, 0.6, 2.2, 3.8]) { const s = { x: q.at.x + Math.sin(q.yaw) * a, z: q.at.z + Math.cos(q.yaw) * a, r: 1.3, till: this.t + 60 }; if (d2(s, h) > s.r + 0.1) W.shun.push(s); }
-    this.known.clear(); this.way = null;
+    this.known.clear(); this.way = null; if (!this.seat && this.t - (this.rounds ?? -9) < 1) this.other = { till: this.t + (this.other && this.other.till > this.t ? 0 : 20) };
   }
   // where he stands and what holds him, for a report (null: nothing does)
   held() {
@@ -157,7 +178,7 @@ export class Feet {
   ride(dir, len, speed, dt) {
     const m = this.ctl.mount, x = this.seat, s = this.g.state; if (x.pos.distanceTo(s.pos) > 0.5) x.pos.copy(s.pos);
     let O = this.out; if (O) { dir = O.dir; len = Math.max(1, O.far - O.m); O.t += dt; if (O.m >= O.far || O.t > 16) { O = this.out = null; if (this.way) { this.way.again = true; this.way.look = 0; } } }
-    const off = Math.abs(wrap(Math.atan2(dir.x, dir.z) - x.yaw)), top = speed > 8 ? 4 : 3, gait = off > 0.9 || (off > 0.35 && len < 12) ? 0 : O || len < 7 || off > 0.5 ? 1 : len < 22 ? 2 : top;
+    const off = Math.abs(wrap(Math.atan2(dir.x, dir.z) - x.yaw)), top = speed > 8 ? 4 : 3, hunt = this.hunt && !O, gait = off > 0.9 || (off > 0.35 && len < 12) ? 0 : O || (len < 7 && !hunt) || off > 0.5 ? 1 : len < 22 && !hunt ? 2 : top; this.hunt = false;
     m.gait = Math.min(gait, m.gait + (this.t - (this.gaitT || 0) > 0.4 ? (this.gaitT = this.t, 1) : 0)); s.blocked = ''; const px = x.pos.x, pz = x.pos.z; m.drive(dt, { dir, mag: 1, hold: gait > 0 }); s.camYaw = x.yaw;
     const gone = Math.hypot(x.pos.x - px, x.pos.z - pz); if (O) O.m += gone;
     if (s.blocked && gone < 1e-3 && gait > 0) { this.blocked[s.blocked] = (this.blocked[s.blocked] || 0) + 1; if ((this.offs = (this.offs || 0) + 1) % 3 === 0) { this.wantCar = true; if (this.way) { this.way.look = 0; this.way.car = false; } } this.turnOff(dir, (O ? O.n : 0) + 1); }
