@@ -39,6 +39,8 @@ export class Hooves {
       if (s.voices.length < 12) this.horse(ch.C, p, ch.speed, dt, 1, 0.8, 0.37);
       this.wheels(ch, dt);
     } else this.stopWheel();
+    // a rider who charges is heard coming, from his side and louder as he nears (behind the camera there was only a mark at the edge)
+    if (ctl.game) for (const n of ctl.game.npcs.values()) if (n.tac && n.tac.state === 'charge' && !n.down) this.horse(n.tac, ctl.game.sceneOf(n.pos), n.speed, dt, 2, 1.3, 0);
   }
   // one horse's footfalls: key (its phase), pos (scene), speed m/s
   horse(key, pos, speed, dt, prio, loud, off) {
