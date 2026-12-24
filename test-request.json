@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch03_karnas_charge-0-chapt",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0:chapter=3/ch11_the_sindhu_kings_raid:0:chapter=11/ch18_the_caravan_from_dwaraka:0:chapter=18",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
