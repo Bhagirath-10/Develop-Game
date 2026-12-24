@@ -41,6 +41,8 @@ const LEG = /thigh|shin|calf|knee|foot|toe/i, ARM = /shoulder|upper_?arm|fore_?a
 const SKIP = /card|lash|brow|cornea|eye|tear|teeth|tongue|far_body|shadow/i, KEEP = /spear|shield|sword|bow|lance|club|mace/i;
 const CLOTH = /uttariya|sash|turban|kanchuka|coat|tunic|vest|jacket|scarf|shawl|cloth|kavacha|cap\b/i;
 
+const COAT = /spine(\.00[1-3])?$|chest|breast|pelvis|shoulder|clavicle/i;      // (not the neck, spine.004 and on)
+
 // he sits a horse, or stands in a car: his bones turned in the scene's own directions (left is +x: he faces +z), whatever
 // way the bones of his body point.  The left side of the body turns out to the left, the right one to the right
 const POSE = {
@@ -71,7 +73,7 @@ async function make(g, ch, tris, how = null) {
     root.updateMatrixWorld(true);
     const parts = [];
     root.traverse((o) => {
-      if (!o.isMesh || o.userData.far || !o.geometry || !o.geometry.attributes.position) return;
+      if (!o.isMesh || o.userData.far || o.userData.joined || !o.geometry || !o.geometry.attributes.position) return;
       const mat = Array.isArray(o.material) ? o.material[0] : o.material; const name = `${o.name} ${(mat && mat.name) || ''}`;
       if ((mat && mat.transparent && !KEEP.test(name)) || SKIP.test(name) || (how === 'car' && /spear|lance|shield/i.test(name))) return;
       let vis = true; for (let p = o; p; p = p.parent) if (p.visible === false) vis = false; if (!vis) return;
@@ -127,7 +129,8 @@ async function make(g, ch, tris, how = null) {
       const spear = /spear|lance/i.test(name); hasSpear = hasSpear || spear; hasShield = hasShield || /shield/i.test(name);
       const idx = pt.idx; pt.F = null;
       const cloth = CLOTH.test(name) && !/dhoti/i.test(name);
-      if (cloth) col.setRGB(0.92, 0.92, 0.92); else col.copy(averageColour(mat || {}));
+      if (cloth) col.setRGB(0.92, 0.92, 0.92); else if (how && spear) col.setRGB(0.36, 0.25, 0.15); else col.copy(averageColour(mat || {}));
+      const skin = !!how && !cloth && /mb_|body|skin/i.test(name) && !KEEP.test(name);
       const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, sk = o.isSkinnedMesh ? o.skeleton : null;
       // a rigid piece follows the bone it hangs on
       let pb = ''; for (let p = o.parent; p && !pb; p = p.parent) if (p.isBone) pb = boneName(p);
@@ -136,12 +139,13 @@ async function make(g, ch, tris, how = null) {
         if (!remap.has(v)) {
           remap.set(v, base + remap.size);
           if (o.isSkinnedMesh) o.getVertexPosition(v, tmp); else tmp.fromBufferAttribute(pos, v);
-          tmp.applyMatrix4(o.matrixWorld); P.push(tmp.x, tmp.y, tmp.z); N.push(0, 1, 0); C.push(col.r, col.g, col.b);
+          tmp.applyMatrix4(o.matrixWorld); P.push(tmp.x, tmp.y, tmp.z); N.push(0, 1, 0);
           let bn = pb;
           if (sk && si && sw) { let w = -1, b = 0; for (let k = 0; k < 4; k++) { const ww = sw.getComponent(v, k); if (ww > w) { w = ww; b = si.getComponent(v, k); } } bn = sk.bones[b] ? boneName(sk.bones[b]) : ''; }
           const sd = sideOf(bn);
           PA.push(spear ? 3 : !how && LEG.test(bn) ? (sd === 'L' ? 1 : sd === 'R' ? 2 : 0) : ARM.test(bn) && sd === spearSide ? 3 : 0);
-          CL.push(cloth ? 1 : 0);
+          // (a man in the saddle or in a car wears the quilted coat of the small figure he replaces, in his side's colour: bare, he changed his dress as he came near)
+          const coat = skin && COAT.test(bn); if (coat) C.push(0.92, 0.92, 0.92); else C.push(col.r, col.g, col.b); CL.push(cloth || coat ? 1 : 0);
         }
         I.push(remap.get(v));
       }

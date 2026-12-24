@@ -98,7 +98,8 @@ function horse(x, z) {
     prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x - 0.06, 2.0, z + 0.93), HORSE), prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x + 0.06, 2.0, z + 0.93), HORSE), prim(limb(0.05, 0.02, 0.75, 3, x, 1.02, z - 0.76, 0.2), MANE), ...legs];
 }
 // a man from the hips up (in a car, on a saddle), his coat in the side's colour: chest, hips, head with a cap, an arm to the front
-const upper = (x, y, z, arm = 1) => [prim(new THREE.CylinderGeometry(0.19, 0.15, 0.46, 5, 1, true).translate(x, y + 0.36, z), WHITE, 0, 1), prim(limb(0.16, 0.2, 0.22, 5, x, y + 0.06, z), WHITE, 0, 0.8), prim(new THREE.IcosahedronGeometry(0.115, 0).translate(x, y + 0.75, z), SKIN), prim(new THREE.ConeGeometry(0.13, 0.15, 5).translate(x, y + 0.88, z), BRONZE),
+const upper = (x, y, z, arm = 1) => [prim(new THREE.CylinderGeometry(0.19, 0.15, 0.46, 5, 1, true).translate(x, y + 0.36, z), WHITE, 0, 1), prim(limb(0.16, 0.2, 0.22, 5, x, y + 0.06, z), WHITE, 0, 0.8), prim(new THREE.IcosahedronGeometry(0.115, 0).translate(x, y + 0.75, z), SKIN), prim(new THREE.ConeGeometry(0.13, 0.15, 5).translate(x, y + 0.88, z), WHITE, 0, 1),      // (his turban in the side's colour, as the near ones wear it)
+ 
   prim(limb(0.05, 0.04, 0.46, 3, x - 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0), ...(arm ? [prim(limb(0.05, 0.04, 0.46, 3, x + 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0)] : [])];
 // a war chariot: an open car (floor, woven front and sides, a rail) on two spoked wheels, a pair of horses under the yoke, the driver, the
 // warrior with his bow, the standard
@@ -114,12 +115,21 @@ export function chariotGeometry(bare = false) {
     box(0.05, 3.2, 0.05, -0.5, 2.4, -0.4, WOOD), box(0.03, 0.55, 0.8, -0.5, 3.7, -0.82, WHITE, 4, 1),
   ]);
 }
-// a saddle cloth over a back of height y, in the side's colour, bent round both flanks
-export const saddleGeometry = (y, z) => mergeGeometries([prim(new THREE.CylinderGeometry(0.285, 0.275, 0.62, 8, 1, true, -1.75, 3.5).rotateX(-Math.PI / 2).scale(1, 1.05, 1).translate(0, y - 0.275, z), WHITE, 0, 0.8)]);
+// a saddle cloth over a back of height y, in the side's colour, bent round both flanks.  Laid on the horse itself (horse: its geometry): a plain half tube went
+// into its body, and one patch on the rump was all that was seen of it
+export function saddleGeometry(y, z, horse = null) {
+  const g = new THREE.CylinderGeometry(0.285, 0.275, 0.62, 8, 2, true, -1.75, 3.5).rotateX(-Math.PI / 2).scale(1, 1.05, 1).translate(0, y - 0.275, z), P = g.attributes.position;
+  if (horse) {
+    const m = new THREE.Mesh(horse, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), mid = new THREE.Vector3(), out = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) { mid.set(0, y - 0.3, P.getZ(i)); out.set(P.getX(i), P.getY(i) - mid.y, 0).normalize(); ray.set(mid.clone().addScaledVector(out, 1), out.clone().negate()); ray.far = 1; const hit = ray.intersectObject(m, false)[0]; if (hit) { mid.addScaledVector(out, 1 - hit.distance + 0.025); P.setXYZ(i, mid.x, mid.y, mid.z); } }
+    m.material.dispose(); g.computeVertexNormals();
+  }
+  return mergeGeometries([prim(g, WHITE, 0, 0.8)]);
+}
 // a horseman: a horse, a saddle cloth in the side's colour, a rider with a spear, his legs down its flanks
 export function horsemanGeometry() {
   return mergeGeometries([...horse(0, 0), box(0.6, 0.06, 0.56, 0, 1.46, -0.08, WHITE, 0, 0.8), ...upper(0, 1.52, -0.08), prim(limb(0.09, 0.05, 0.72, 3, -0.3, 1.2, 0.02, -0.25), SKIN), prim(limb(0.09, 0.05, 0.72, 3, 0.3, 1.2, 0.02, -0.25), SKIN),
-    prim(limb(0.016, 0.016, 2.4, 3, 0.32, 2.05, 0.3, 0.5), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).rotateX(0.5).translate(0.32, 3.18, 0.92), BRONZE, 3)]);
+    prim(limb(0.016, 0.016, 2.4, 3, -0.3, 2.3, 0.35, -0.06), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).rotateX(-0.06).translate(-0.3, 3.55, 0.27), BRONZE, 3)]);
 }
 // a war elephant: body, head, trunk (part 3), four legs, the howdah in the side's colour with a rider
 export function elephantGeometry() {

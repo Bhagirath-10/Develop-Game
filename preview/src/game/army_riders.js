@@ -69,7 +69,7 @@ export function makeRiders(g) {
     await MeshoptSimplifier.ready; const src = await loadHorse(g.c.base, g.world); if (!src || !src.scene) return null;
     pieceStart(); const h = await bakeHorse(src.scene, w); if (!h) return null;
     const [sit, stand] = [await bakedMan(g, w.man, 'sit'), await bakedMan(g, w.man, 'car')]; if (!sit || !stand) return null;
-    await pause(); const horse = mergeGeometries([plain(h.geo.clone()), plain(saddleGeometry(h.seat, SEAT_Z)), plain(sit.geo.clone()).translate(0, h.seat + 0.1, SEAT_Z + 0.02)]);
+    await pause(); const horse = mergeGeometries([plain(h.geo.clone()), plain(saddleGeometry(h.seat, SEAT_Z, h.geo)), plain(sit.geo.clone()).translate(0, h.seat + 0.1, SEAT_Z + 0.02)]);
     await pause(); const team = [-0.42, 0.42].map((x) => plain(h.geo.clone()).translate(x, 0, 2.05)), crew = [[-0.24, 0.8, 0.2], [0.24, 0.8, -0.2]].map(([x, y, z]) => plain(stand.geo.clone()).translate(x, y, z));
     const chariot = mergeGeometries([plain(chariotGeometry(true)), ...team, ...crew]); if (!horse || !chariot) return null;
     return { horse, chariot, standIn: sit.standIn || stand.standIn };
