@@ -11,12 +11,12 @@ const NOT = /broken|wheel|sunk|_x\d|column|group|caravan|carter|bound|torch|_\d+
 export function propLook(model, hc) {
   if (!WHOLE.test(model) || NOT.test(model)) return null;
   const chariot = /chariot/.test(model);
-  const C = makeChariot(!chariot);
+  const C = makeChariot(!chariot); C.g.userData.car = { wheels: C.wheels, horses: [] };          // (player/foe_car.js turns them)
   if (chariot && hc && hc.base && hc.world) {
     loadHorse(hc.base, hc.world).then((g) => {
       const hs = [makeHorse(g), makeHorse(g)];
       hs[0].o.position.set(-CHARIOT.horseX, 0, CHARIOT.horseZ - hs[0].minZ); hs[1].o.position.set(CHARIOT.horseX, 0, CHARIOT.horseZ - hs[1].minZ);
-      for (const x of hs) C.g.add(x.o);
+      for (const x of hs) C.g.add(x.o); C.g.userData.car.horses = hs;
     }).catch(() => {});
   }
   return C.g;
