@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch01_ekalavya-ch02_race",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch01_ekalavya,ch02_race_for_anga,ch03_the_new_border,ch05_karna_at_the_bow,ch05_the_bow_contest,ch05_word_of_the_bride,ch06_measuring_the_city,ch06_picket_at_the_fire,ch07_the_freed_kings,ch07_the_road_to_girivraja,ch08_the_nishada_king"
+   }
+  }
+ ]
+}
