@@ -317,7 +317,10 @@
             "hi": "दरार में घुसे सवारों को गिराओ (4)।"
           },
           "target": "obj_naga_breakers",
-          "count": 4
+          "count": 4,
+          "params": {
+            "charge_every_s": 9
+          }
         }
       ],
       "fail": [

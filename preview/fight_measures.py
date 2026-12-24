@@ -55,7 +55,9 @@ for d in DIRS:
         if ' try 1: {' not in t: continue
         name = os.path.basename(os.path.dirname(f)); com = commit_of(f, name, t); got = {}
         for ch, diff, js in re.findall(r'balance ch(\S+) (easy|normal|hard) try \d+: (\{.*\})', t):
-            try: got.setdefault((OLD.get(ch, ch), diff), []).append(json.loads(js))
+            try:
+                j = json.loads(js)          # (won in the first moment without a blow: the goal was over before the player stood there, no measure)
+                if j.get('t', 9) >= 3 or j.get('swings') or j.get('shots'): got.setdefault((OLD.get(ch, ch), diff), []).append(j)
             except ValueError: pass
         for (fight, diff), L in got.items():
             if '/' not in fight: continue
