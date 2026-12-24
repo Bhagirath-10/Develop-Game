@@ -64,13 +64,26 @@ CODE = [('e517659', 'the way back in the same stage is cut', '''ch01_raising_the
     ch12_prep_drums_and_torches ch12_prep_the_stable_gate ch12_the_blood_on_the_dice ch13_prep_check_fords ch13_the_camp_ditches_p ch14_the_news_at_night
     ch15_word_for_the_house_of_vidura ch16_the_arrow_carrier_k ch16_the_arrow_carrier_p ch16_water_for_the_womens_tents ch17_fuel_for_the_pyres ch17_prep_the_ditch_gap ch17_prep_the_sleeping_watch ch17_the_last_chariot ch18_a_month_by_the_ganga ch18_the_old_kings_vow'''.split()),
     ('df84bf4', 'the far town stands there now', '''ch07_deed_captive_kings ch07_deed_captive_kings_scout ch07_prep_gate_servant ch07_prep_snataka_garb ch07_the_road_to_girivraja
-    ch13_the_two_guests_at_dwaraka ch18_the_caravan_from_dwaraka ch18_the_son_at_manipura'''.split())]
+    ch13_the_two_guests_at_dwaraka ch18_the_caravan_from_dwaraka ch18_the_son_at_manipura'''.split()),
+    ('e62aa3d', 'who is chased has a start now, before he was caught in the first seconds', '''ch01_raising_the_arena ch08_the_kamboja_horses ch08_the_lame_relay_horse ch09_the_tribute_count ch10_cushions_for_the_new_hall ch13_the_camp_ditches_k
+    ch13_the_two_guests_at_dwaraka ch13_the_wedding_at_upaplavya ch14_linen_for_the_field ch14_the_news_at_night ch15_the_horse_lines_at_night
+    ch15_word_for_the_house_of_vidura ch16_shalya_takes_the_reins ch17_the_women_on_the_field ch18_the_turning_of_the_sun ch18_the_white_horse'''.split())]
 def has(c, change): return subprocess.run(['git', '-C', ROOT, 'merge-base', '--is-ancestor', change, c], capture_output=True).returncode == 0
+# A stage with something to do that took 0 s of the game's time was not played: a goal was done in the moment it began (the
+# thief stood beside him, he stood at the place).  Such a win does not count, and the table says which stage.  Named
+# exceptions with their reasons: FINE in test_at_once.mjs.
+FINE = {tuple(x.split('/')[:2]) for x in re.findall(r"'(\w+/\w+/\w+)': ", open(ROOT + '/preview/test_at_once.mjs', encoding='utf-8').read().split('const OPEN')[0])}
+def skipped(i, part):
+    t = re.search(r'game time (\d+) s; each stage from second (\{[^}]*\})', part)
+    if not t: return ''
+    at = list(json.loads(t[2]).items()) + [('', int(t[1]))]; st = {x['id']: x for x in json.load(open(f'{ROOT}/game/missions/{i}.json', encoding='utf-8'))['stages']}
+    acts = lambda x: any(o['type'] not in ('watch_cutscene', 'choose') and not o.get('optional') and not (o.get('params') or {}).get('switch_to') for o in st.get(x, {}).get('objectives', []))
+    z = [a for (a, t0), (b, t1) in zip(at, at[1:]) if t1 - t0 <= 0 and acts(a) and (i, a) not in FINE]; return ' (0 s: ' + ', '.join(z) + ')' if z else ''
 won, lost = {}, {}          # id -> (when, commit, secs, fails, side, blob)
 def take(d, i, row):          # (a play that names no commit never takes the place of one that does)
     if i in d and row[1] == '?' and d[i][1] != '?': return
     if i in d and d[i][1] == '?' and row[1] != '?': d[i] = row; return
-    if i in M and (i not in d or d[i][0] < row[0]): d[i] = row
+    if i in M and (i not in d or d[i][0] <= row[0]): d[i] = row
 if os.path.exists(DOC):
     for l in open(DOC, encoding='utf-8'):
         c = [x.strip() for x in l.strip().strip('|').split('|')]
@@ -94,7 +107,7 @@ for d in DIRS:
             for x in re.finditer(r'(ok   |FAIL ) *(\w+) \(answer \d+([^)]*)\): (\w+) in', s):
                 part = s[x.end():x.end() + 6000]; r = re.search(r'"missionId":"%s".*?"seconds":(\d+)' % x[2], part); k = re.search(r'road skipped ([\d.]+) km', part)
                 # (FAIL with "passed": he won, and the look at the drawn faces of a scene found something; that is another list)
-                plays.append((x[2], x[4] == 'passed' and not (k and float(k[1]) > 0), r[1] if r else '?', '?', x[3]))
+                plays.append((x[2], x[4] == 'passed' and not (k and float(k[1]) > 0), (r[1] if r else '?') + (skipped(x[2], part) if x[2] in M else ''), '?', x[3]))
         for i, ok, secs, fails, fl in plays:
             if i not in M: continue
             if slow and i in CAMP and not (c and 'the land is that of the mission' in git('show', c + ':preview/test_side_late.mjs')): continue          # (before that repair the war camps were empty fields in this test: no tents to walk round)
@@ -107,7 +120,7 @@ for i in sorted(M, key=lambda i: (M[i]['ch'], i)):
     when, c, secs, fails, sd, blob = won[i]; day = when[:10]
     if len(c) == 40: c, day = source(c)
     code = next((w for h, w, l in CODE if i in l and not has(c.strip('*'), h)), None)
-    fresh = day >= FROM and blob == M[i]['blob'] and not code; (good if fresh else old).append(i); note = 'counts' if fresh else 'code changed since: ' + code if day >= FROM and blob == M[i]['blob'] else 'commit not known' if day >= FROM and c == '?' else 'mission changed since' if day >= FROM else 'too old'
+    fresh = day >= FROM and blob == M[i]['blob'] and not code and '(0 s' not in secs; (good if fresh else old).append(i); note = 'counts' if fresh else 'a stage took 0 s, it was not played' if '(0 s' in secs else 'code changed since: ' + code if day >= FROM and blob == M[i]['blob'] else 'commit not known' if day >= FROM and c == '?' else 'mission changed since' if day >= FROM else 'too old'
     if i in lost and lost[i][0] > when: note += f'; lost since ({lost[i][0]})'
     rows.append(f'| {M[i]["ch"]} | {i} | {sd} | {when} | {c} | {secs} | {fails} | {blob} | {note} |')
 head = f'''# Honest wins of the main missions
@@ -117,6 +130,7 @@ An honest win: the robot walks, rides, drives and fights the whole mission as a 
 Rule before an APK is ready: every mission has an honest win on a commit of {FROM} or later that has its last change.
 
 **{len(good)} of {len(M)} count.** {len(old)} are won but too old or changed since, {len(never)} were never won in the logs we have.
+A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
 
