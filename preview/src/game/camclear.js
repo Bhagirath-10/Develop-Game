@@ -107,5 +107,17 @@ export class NearHide {
 const CEILING_M = 7;
 export function openSky(g) {
   const h = g.heroF0(); if (g.places && g.places.under(g.f0ToKm(h))) return false;
-  const a = h.clone(); a.y += 1.6; const b = a.clone(); b.y += CEILING_M; return g.lineOfSight(a, b);
+  const a = g.sceneOf(h); a.y += 1.6; const b = a.clone(); b.y += CEILING_M; return g.lineOfSight(a, b);
+}
+// where that sweep begins: turned a little to one side of the camera behind him, high above whatever stands there; and the
+// side (1 or -1) on which nothing lies between him and the camera all the way down, or 0: then there is no sweep
+export function sweepFrom(cam, head, yaw, side, world, out) {
+  let x = cam.x - head.x, z = cam.z - head.z; const l = Math.hypot(x, z); if (l < 0.01) { x = -Math.sin(yaw); z = -Math.cos(yaw); } else { x /= l; z /= l; }
+  const c = Math.cos(0.6 * side), s = Math.sin(0.6 * side); out.set(head.x + (x * c + z * s) * 13, head.y + 7.5, head.z + (z * c - x * s) * 13);
+  const top = world ? world.heightAt(out, true) : null; if (top !== null && top !== undefined && out.y < top + 2.5) out.y = top + 2.5; return out;
+}
+export function sweepSide(g, cam, yaw) {
+  if (!openSky(g)) return 0; const head = g.sceneOf(g.heroF0()); head.y += 1.5; const p = head.clone(), q = head.clone();
+  for (const side of [1, -1]) { sweepFrom(cam, head, yaw, side, g.world, p); if ([0, 0.2, 0.4, 0.6, 0.8].every((k) => g.lineOfSight(head, q.copy(p).lerp(cam, k)))) return side; }
+  return 0;
 }

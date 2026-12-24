@@ -24,6 +24,7 @@ export const ACT_IDS = [
 // acting_animals.js).  stand: a near animal stands in for one the preview has no model of (look: its size and shade).
 const ANIMALS = [
   [/(^|_)(chariot_two_horse|horse_chariot|chariot_horse)/, { animal: 'chariot' }],
+  [/(^|_)horse_white/, { animal: 'horse', look: { white: true } }],          // (the horse of the sacrifice: the model has a bay coat)
   [/(^|_)(horse|horses|pony|mare|stallion|pair_bay|pair_grey)(_|$)|spare_horse|horse_string|horse_white|horse_bay/, { animal: 'horse' }],
   [/(^|_)(bull|bullock|ox|oxen)(_|$)|bull_zebu|ox_cart/, { animal: 'bullock' }],
   [/(^|_)(cow|cows|cattle|calf)(_|$)|(^|_)herd(_x|_penned|_stolen|$)|hermitage_cow/, { animal: 'cow' }],
@@ -46,7 +47,7 @@ const ANIMALS = [
   [/(^|_)(cobra|snake)(_|$)/, { animal: 'snake' }],
 ];
 // a person whose model names his animal ("horse_master", "cowherd_elder", "arjuna_war_white_horses"): not an animal
-const PERSON = /horseman|horsemen|rider|escort|master|trader|keeper|groom|herdsm|cowherd|herder|drover|mahout|charioteer|driver|captain|king|prince|arjuna|_war_|warrior/;
+const PERSON = /horseman|horsemen|rider|escort|master|trader|keeper|charmer|groom|herdsm|cowherd|herder|drover|mahout|charioteer|driver|captain|king|prince|arjuna|_war_|warrior/;
 // no model at all yet: the audit lists them (not fixed); the body stays, plain
 export const NO_MODEL = /(^|_)(gharials?|rhino|tiger|python)(_|$)/;
 // how many the scene speaks of: "vultures_x10", "elephant_tribute_line_6", a herd, a pack, a flock

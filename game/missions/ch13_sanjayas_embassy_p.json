@@ -591,6 +591,7 @@
       "id": "farewell",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "dasyu_chief", "task": "flee"},
         {
           "do": "set_npc_task",
           "id": "sanjaya",
@@ -854,6 +855,7 @@
     },
     {
       "id": "c_hall",
+      "hero_at": "loc_upaplavya_hall",
       "kind": "cutscene",
       "lines": [
         {

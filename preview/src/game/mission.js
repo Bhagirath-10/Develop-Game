@@ -7,6 +7,7 @@
 //
 // Differences to the C# core are marked "PREVIEW:" in the comments.
 import { subtitlePages } from './subpages.js';       // PREVIEW: a long line of speech in pages on screen
+import { airOf } from '../render/weather.js';       // PREVIEW: the haze of a dust storm or of a far storm
 
 // ---------------------------------------------------------------- event bus
 export class Bus {
@@ -160,14 +161,12 @@ export class MissionCtx {
     else if (kind === 'kings_men') p.kingsMen = amount;
     this.journal.push({ kind, key, amount });
   }
-  undoJournal(mark) {
-    const p = this.progress;
-    while (this.journal.length > mark) {
-      const j = this.journal.pop();
-      if (j.kind === 'xp') p.xp -= j.amount; else if (j.kind === 'dharma') p.dharma -= j.amount;
-      else if (j.kind === 'standing') p.standing[j.key] -= j.amount; else if (j.kind === 'skill') p.skill[j.key] -= j.amount;
-    }
+  count(j, sign) {
+    const p = this.progress, n = j.amount * sign;
+    if (j.kind === 'xp') p.xp += n; else if (j.kind === 'dharma') p.dharma += n;
+    else if (j.kind === 'standing') p.standing[j.key] += n; else if (j.kind === 'skill') p.skill[j.key] += n;
   }
+  undoJournal(mark) { while (this.journal.length > mark) this.count(this.journal.pop(), -1); }
 
   // entities: mission-local id ("drona"), roster id ("npc_drona"), group ("princes" = every spawned model "prince").
   // An "obj_" id the mission did not spawn under that name means the same as the name without "obj_" (MissionCtx.Bare):
@@ -221,6 +220,7 @@ export class MissionCtx {
   }
 
   setMoon(on) { this.moon = on; const k = this.hub.clock; if (k && k.setMoon) k.setMoon(on); }
+  setAir(name, now) { this.air = name || null; const k = this.hub.clock; if (k && k.setAir) k.setAir(this.air, now); }
   // checkpoints (TakeCheckpoint / RestoreCheckpoint)
   itemsUsed() {
     if (!this._items) { const s = new Set(); JSON.stringify(this.def, (k, v) => { if (typeof v === 'string' && v.startsWith('item_')) s.add(v); return v; }); this._items = [...s]; }
@@ -229,7 +229,7 @@ export class MissionCtx {
   takeCheckpoint(stageId) {
     const inv = this.hub.inventory;
     return {
-      stageId, moon: this.moon !== false, journalMark: this.journal.length, approach: this.approach, crew: new Map(this.crew),
+      stageId, moon: this.moon !== false, air: this.air || null, journalMark: this.journal.length, approach: this.approach, crew: new Map(this.crew),
       timers: new Map([...this.timers].map(([k, t]) => [k, keptTimer(t)])),
       counters: new Map(this.counters),
       flags: new Map([...this.flagOriginals.keys()].map((f) => [f, this.hub.flags.get(f)])),
@@ -243,7 +243,7 @@ export class MissionCtx {
     this.timers = new Map([...cp.timers].map(([k, t]) => [k, { ...t }]));
     this.counters = new Map(cp.counters);
     for (const [f, orig] of this.flagOriginals) this.hub.flags.set(f, cp.flags.has(f) ? cp.flags.get(f) : orig);
-    this.setMoon(cp.moon !== false);
+    this.setMoon(cp.moon !== false); this.setAir(cp.air || null, true);
     this.approach = cp.approach; this.crew = new Map(cp.crew || []);
     this.doneObjectives = new Set(cp.done); this.stagesReached = new Set(cp.reached);
     this.finishedConversations = new Set(cp.heard); this.choices = new Map(cp.choices);
@@ -324,10 +324,10 @@ export const ACTIONS = {
   remove_blip: (a, c) => { const id = 'act:' + a.id; c.hub.hud.clearBlip(id); c.blips.delete(id); return DONE; },
   send_message: (a, c) => { c.hub.bus.emit('MessageSent', { from: a.npc ?? c.def.giver?.npc, text: c.text(a.text) }); return DONE; },
   set_time: (a, c) => { c.hub.clock.setHour(a.hour ?? 0); return DONE; },
-  // (the preview has one weather; what it shows of it is the moon: a clear_no_moon night has none, whatever the air does after)
+  // (of the weather the preview shows the moon, a clear_no_moon night has none whatever the air does after, and a haze of dust or of a far storm: render/weather.js)
   set_weather: (a, c) => {
     if (a.value === 'clear_no_moon') c.setMoon(false); else if (a.value === 'clear_night' || a.value === 'clear_full_moon') c.setMoon(true);
-    c.warnOnce('set_weather: the preview has one weather'); return DONE;
+    c.setAir(airOf(a.value)); return DONE;
   },
   open_area: (a, c) => { unlock('area:' + a.id, c); return DONE; },
   lock_area: (a, c) => { c.warnOnce('lock_area: not yet'); return DONE; },
@@ -992,7 +992,7 @@ class Tracker {
     let show = null;
     for (const o of this.active) { if (o.state !== 'active') continue; if (!show || (show.def.optional && !o.def.optional)) show = o; }
     const text = show ? this.ctx.text(show.def.hud) : null;
-    if (text !== this.hudText) { this.hudText = text; this.ctx.hub.hud.setObjective(text, show && show.def.id); }
+    if (text !== this.hudText) { this.hudText = text; this.ctx.hub.hud.setObjective(text, show && show.def.id, show && !!P(show.def, 'during')); }
     for (const o of this.active) {
       const id = 'obj:' + o.def.id;
       const want = o.state === 'active' && o.def.show_blip !== false;
@@ -1114,11 +1114,11 @@ export class DialoguePlayer {
   nextLine() { if (this.cur && !this.waitingChoice && !this.paused) this.lineLeft = 0; }
   stopAll() { this.queue = []; this.kept = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }
   unpause() { if (this.paused) { this.paused = false; this.hub.hud.dialoguePaused(false, null); } }
-  // a scene waits until the body of everyone who speaks in it is there, 8 s of the clock at most: a phone reads a new body
+  // a scene waits until the body of everyone who speaks in it is there, 15 s of the clock at most: a phone reads a new body
   // in for a moment, and the camera looked at an empty place while he spoke
   waits() {
     const e = this.queue[0], there = this.hub.npcs && this.hub.npcs.bodyThere; if (!there || !e.conv || e.conv.kind !== 'cutscene') return false;
-    e.since = e.since || performance.now(); if (performance.now() - e.since > 8000) return false;
+    e.since = e.since || performance.now(); if (performance.now() - e.since > 15000) return false;
     return e.conv.lines.some((l) => { const id = l.speaker === 'narrator' ? l.view : l.speaker; return id && id !== 'hero' && !there(id); });          // (whom the storyteller tells of, too)
   }
   // the scene began without a body that took longer than that: the line before his stays until he is there, 6 s more at most
@@ -1206,7 +1206,7 @@ export class MissionRunner {
     this.state = 'starting'; this.lastResult = null; this.cp = null;
     this.hub.bus.emit('MissionStarted', { missionId: def.id });
     for (const item of def.player?.loadout || []) if (this.hub.inventory.count(item) === 0) this.hub.inventory.give(item, 1);
-    this.ctx.setMoon(true);          // (its own night: a mission that has no moon says so)
+    this.ctx.setMoon(true); this.ctx.setAir(null, true);          // (its own night: a mission that has no moon says so; and clear air)
     this.startCp = this.ctx.takeCheckpoint(def.start_stage);
     this.enterStage(def.start_stage);
     return true;
@@ -1256,13 +1256,25 @@ export class MissionRunner {
   // when it is over.  It was passed in the same moment, that took the scene's camera away, and the last words ran over the
   // hero's back.  Until then no clock runs, nothing fails and nobody hurts him (inScene); it ends with the scene or its skip,
   // and at the latest LAST_S after the time its words take.
+  // (the outcome's own scene too: it is played here, before the pass, which would take its picture away: the last words of
+  // the whole game were read over the open field, with the buttons on.  The ending he saw is the one he gets: pass() takes this one)
   lastScene(dt) {
-    const c = this.ctx, D = this.dialogue, own = (id) => (c.stage.on_exit || []).some((a) => /^play_/.test(a.do) && a.conversation === id) || (c.def.dialogue || []).some((d) => (d.choices || []).some((x) => x.then === id && c.choices.get(d.id) === x.id));
+    const c = this.ctx, D = this.dialogue;
+    if (!c.shown && this.exitTo() === 'pass') { const o = c.outcome = this.outcomeOf(c); c.shown = new Set(); for (const a of (o && o.actions) || []) if (a.do === 'play_cutscene') { c.shown.add(a.conversation); runAction(a, c); } }
+    const own = (id) => (c.shown && c.shown.has(id)) || (c.stage.on_exit || []).some((a) => /^play_/.test(a.do) && a.conversation === id) || (c.def.dialogue || []).some((d) => (d.choices || []).some((x) => x.then === id && c.choices.get(d.id) === x.id));
     const l = [D.cur, ...D.queue].filter((e) => e && e.ctx === c && e.conv.kind === 'cutscene' && own(e.conv.id));
     if (!l.length || this.exitTo() !== 'pass') { this.ending = null; return false; }
     if (!this.ending) this.ending = { t: 0, max: LAST_S + l.reduce((s, e) => s + D.seconds(e.conv, c), 0) };
     if ((this.ending.t += dt) < this.ending.max) return true;
     D.stopAll(); this.ending = null; return false;
+  }
+  // the hero's numbers and the mission's flags as they were at the checkpoint, while fn reads them for a save: a save keeps the
+  // checkpoint and he plays the stage again.  With the numbers of now he got the Dharma of an answer twice (the page closed after it)
+  atCheckpoint(fn) {
+    const c = this.ctx, cp = this.cp || this.startCp; if (!c || !cp || (this.state !== 'stage' && this.state !== 'failed')) return fn();
+    const F = this.hub.flags, now = [...c.flagOriginals.keys()].map((f) => [f, F.has(f), F.get(f)]), later = c.journal.slice(cp.journalMark || 0), put = (f, has, v) => { if (has) F.set(f, v); else F.delete(f); };
+    for (const j of later) c.count(j, -1); for (const [f, orig] of c.flagOriginals) { const v = cp.flags.has(f) ? cp.flags.get(f) : orig; put(f, v !== undefined, v); }
+    try { return fn(); } finally { for (const j of later) c.count(j, 1); for (const x of now) put(...x); }
   }
   // next: a stage id, or (like the C# parser) a list of branches {if, goto}; else the stage's branches
   exitTo() {
@@ -1340,15 +1352,16 @@ export class MissionRunner {
     const done = new Set();
     for (const e of cp.entities) if (e.lastTaskAction && !done.has(e.lastTaskAction)) { done.add(e.lastTaskAction); runAction(e.lastTaskAction, ctx); }
   }
+  outcomeOf(ctx) { return (ctx.def.outcomes || []).find((o) => !o.when || ctx.eval(o.when)) || null; }
   pass() {
     const ctx = this.ctx; const def = ctx.def;
     this.state = 'passed';
     const result = { missionId: def.id, passed: true, medals: [], outcome: null, seconds: Math.round(ctx.elapsed) };
     for (const m of def.medals || []) if (m.check && ctx.eval(m.check)) result.medals.push(m.id);
-    const outcome = (def.outcomes || []).find((o) => !o.when || ctx.eval(o.when)) || null;
+    const outcome = ctx.shown ? ctx.outcome : this.outcomeOf(ctx);
     result.outcome = outcome ? outcome.id : null;
     this.applyRewards(def.rewards, ctx);
-    if (outcome) { this.applyRewards(outcome.rewards, ctx); for (const a of outcome.actions || []) runAction(a, ctx); }
+    if (outcome) { this.applyRewards(outcome.rewards, ctx); for (const a of outcome.actions || []) if (!(a.do === 'play_cutscene' && ctx.shown && ctx.shown.has(a.conversation))) runAction(a, ctx); }
     this.log.markPassed(def.id, { hero: ctx.heroId, medals: result.medals, outcome: result.outcome, seconds: result.seconds });
     this.lastResult = result;
     this.hub.bus.emit('MissionPassed', { missionId: def.id, outcome: result.outcome, medals: result.medals, result });
@@ -1378,6 +1391,7 @@ export class MissionRunner {
     if (!passed && this.startCp) ctx.restoreCheckpoint(this.startCp);
     if (passed && ctx.def.player && !ctx.def.player.keep_loadout_after) for (const i of ctx.def.player.loadout || []) this.hub.inventory.take(i, 1);
     if (!passed && !this.lastResult) this.lastResult = { missionId: ctx.def.id, passed: false, failId: 'quit' };
+    ctx.setAir(null);          // (won, lost for good or left: the air is clear again)
     this.lastCtx = ctx; this.ctx = null; this.cp = null; this.startCp = null; this.canSkip = false;
     this.state = 'idle';
     this.hub.bus.emit('MissionEnded', { missionId: ctx.def.id, passed });

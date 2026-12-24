@@ -79,8 +79,8 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings_scout.focus", "en": "Go to each mark and look down at the city.", "hi": "हर निशान पर जाओ और नीचे नगर को देखो।" } }
       ],
       "objectives": [
-        { "id": "learn_places", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.learn", "en": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).", "hi": "ऊपर से नगर को समझो: द्वार, चैत्यक के नगाड़े, अखाड़ा, कारागार (4)।" }, "target": "obj_city_sights", "count": 4, "params": { "observe": ["loc_girivraja_gate", "loc_chaityaka_peak", "loc_wrestling_pit", "loc_captive_kings"], "hold_focus_s": 2, "uses_core": "dhyana" } },
-        { "id": "learn_paths", "type": "collect", "optional": true, "hud": { "key": "m.ch07_deed_captive_kings_scout.o.paths", "en": "Find the goat paths down the inner slope (optional, 2).", "hi": "भीतरी ढलान की बकरी वाली पगडंडियाँ खोजो (ऐच्छिक, 2)।" }, "target": "obj_goat_paths", "count": 2, "params": { "observe": ["loc_vaihara_goat_path", "loc_chaityaka_goat_path"], "hold_focus_s": 2 } }
+        { "id": "learn_places", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.learn", "en": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).", "hi": "ऊपर से नगर को समझो: द्वार, चैत्यक के नगाड़े, अखाड़ा, कारागार (4)।" }, "target": "obj_city_sights", "count": 4, "params": { "observe": ["loc_girivraja_gate", "loc_chaityaka_peak", "loc_wrestling_pit", "loc_captive_kings"], "observe_m": [62, 26, 62, 50], "hold_focus_s": 2, "uses_core": "dhyana" } },
+        { "id": "learn_paths", "type": "collect", "optional": true, "hud": { "key": "m.ch07_deed_captive_kings_scout.o.paths", "en": "Find the goat paths down the inner slope (optional, 2).", "hi": "भीतरी ढलान की बकरी वाली पगडंडियाँ खोजो (ऐच्छिक, 2)।" }, "target": "obj_goat_paths", "count": 2, "params": { "from": "loc_vaihara_goat_path" } }
       ],
       "on_exit": [{ "do": "set_npc_task", "id": "nila", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_survey" }],
       "next": "market"
@@ -107,7 +107,7 @@
         { "do": "set_time", "hour": 19 },
         { "do": "spawn_npc", "id": "jailers", "npc": "npc_s_palace_guard", "model": "jailer", "location": "loc_captive_kings" },
         { "do": "set_npc_task", "id": "jailers", "task": "stand_guard" },
-        { "do": "spawn_npc", "id": "captive_king", "npc": "npc_x_captive_king", "model": "captive_old_king", "location": "loc_captive_kings" }
+        { "do": "spawn_npc", "id": "captive_king", "npc": "npc_x_captive_king", "model": "captive_old_king", "location": "loc_prison_cell" }
       ],
       "objectives": [
         { "id": "reach_grate", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.grate", "en": "At dusk, creep along the pit wall to the prison's air grate.", "hi": "साँझ को अखाड़े की दीवार के सहारे रेंगते हुए कारागार के हवा-झरोखे तक पहुँचो।" }, "location": "loc_prison_grate", "radius_m": 2, "params": { "half_seen_flag": "ch07.scout_half_seen", "watchers": ["jailers"], "cover": ["wall_shadow", "water_jars", "woodpile"], "detect_meter_s": 1.5, "cut_to_m": 150 } },

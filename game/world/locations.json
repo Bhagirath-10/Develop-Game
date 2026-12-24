@@ -419,7 +419,7 @@
    "at": {
     "settlement": "dwaraka"
    },
-   "offset_m": [-60, 200],
+   "offset_m": [-106, 200],
    "kind": "house",
    "chapters": [13, 13],
    "note": "[DESIGN]"
@@ -532,6 +532,7 @@
    "at": {
     "poi": "captive_kings"
    },
+   "set": "prison",
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [7, 7],
@@ -559,7 +560,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
-   "offset_m": [400, -420],
+   "offset_m": [130, -530],
    "kind": "road",
    "chapters": [7, 7],
    "note": "[DESIGN]"
@@ -573,7 +574,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
-   "offset_m": [250, -250],
+   "offset_m": [100, -280],
    "kind": "forest",
    "chapters": [7, 7],
    "note": "[DESIGN]"
@@ -587,6 +588,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
+   "set": "great_drums",
    "offset_m": [0, 0],
    "kind": "forest",
    "chapters": [7, 7],
@@ -703,6 +705,48 @@
    "kind": "camp",
    "chapters": [9, 9],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_cook_row_ip",
+   "name": {
+    "en": "Row of cook fires",
+    "hi": "रसोई की आग की कतार"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [40, 159],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "Scenery: the fires themselves, a few steps from the baskets and the cook. [DESIGN]"
+  },
+  {
+   "id": "loc_cook_pots_ip",
+   "name": {
+    "en": "Pots by the cook fires",
+    "hi": "रसोई के बर्तन"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [47, 154],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "Scenery: the ghee jars and pots of the cooks. [DESIGN]"
+  },
+  {
+   "id": "loc_chedi_rows_ip",
+   "name": {
+    "en": "Tents of the Chedi camp",
+    "hi": "चेदि शिविर के तंबू"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [68, 350],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "Scenery: tents beside the place of the ladies. [DESIGN]"
   },
   {
    "id": "loc_cook_lines_ip",
@@ -1897,10 +1941,10 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-320, -290],
+   "offset_m": [-368, 0],
    "kind": "gate",
    "chapters": [7, 7],
-   "note": "Valley road gate (south-west). [DESIGN]"
+   "note": "The west gate, where the valley road comes in. [DESIGN]"
   },
   {
    "id": "loc_girivraja_stable_yard",
@@ -3517,7 +3561,7 @@
    "at": {
     "poi": "hot_springs"
    },
-   "offset_m": [1200, 300],
+   "offset_m": [1200, 255],
    "kind": "gate",
    "chapters": [18, 18],
    "note": "STAND-IN, see loc_manipura_river_ford. [EPIC] Babhruvahana meets Arjuna; place [DESIGN]"
@@ -4090,10 +4134,25 @@
    "at": {
     "poi": "captive_kings"
    },
-   "offset_m": [10, -15],
+   "offset_m": [0, -14],
    "kind": "gate",
    "chapters": [7, 7],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_prison_cell",
+   "name": {
+    "en": "Cell of the captive kings",
+    "hi": "बंदी राजाओं की कोठरी"
+   },
+   "at": {
+    "poi": "captive_kings"
+   },
+   "offset_m": [11.9, 0],
+   "spot": true,
+   "kind": "other",
+   "chapters": [7, 7],
+   "note": "Inside, behind the grate. [DESIGN]"
   },
   {
    "id": "loc_prison_grate",
@@ -4104,10 +4163,10 @@
    "at": {
     "poi": "captive_kings"
    },
-   "offset_m": [60, -50],
+   "offset_m": [14.4, 0],
    "kind": "other",
    "chapters": [7, 7],
-   "note": "On the pit wall side. [DESIGN]"
+   "note": "Outside the east wall, before the grate of the middle cell. [DESIGN]"
   },
   {
    "id": "loc_purochana_post",
@@ -4989,7 +5048,7 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-520, 210],
+   "offset_m": [-860, 100],
    "kind": "road",
    "chapters": [7, 7],
    "note": "Named only in a note of ch07_deed_captive_kings_scout. [DESIGN]"
@@ -5003,7 +5062,7 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-650, 150],
+   "offset_m": [-1155, 40],
    "kind": "forest",
    "chapters": [7, 7],
    "note": "[EPIC] (mem) Vaihara is one of the five hills; place [DESIGN]"
@@ -5645,6 +5704,20 @@
   "chapters": [6, 8],
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_swept_driver",
+  "name": {
+   "en": "The bank below the ford",
+   "hi": "घाट के नीचे का किनारा"
+  },
+  "at": {
+   "poi": "yamuna_upper_ford"
+  },
+  "offset_m": [-108, -168],
+  "kind": "river",
+  "chapters": [8, 8],
+  "note": "Chapter 8: the river throws the swept driver ashore here, between the ford and the herders' camp. [DESIGN]"
  },
  {
   "id": "loc_ghosha_1_east",
@@ -6343,7 +6416,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [60, 245],
+  "offset_m": [-140, 40],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Side work: the start of the race on the north-west road of Dwaraka. [DESIGN]"
@@ -6357,7 +6430,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [-250, 495],
+  "offset_m": [-450, 290],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Side work: the turning post of the road race, 400 m out on the north-west road of Dwaraka. [DESIGN]"
@@ -6567,7 +6640,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [72, 238],
+  "offset_m": [-128, 33],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"

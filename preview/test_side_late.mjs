@@ -97,12 +97,12 @@ for (const [n, p] of plays.entries()) {
       if (['passed', 'failed', 'softlock'].includes(st.status) || errors.some((e) => !/^(picture|scene)/.test(e)) || Date.now() - t0 > LIMIT) break;
       await sleep(120);
     }
-    face = await page.evaluate(() => ({ lines: window.__faces.lines, bad: window.__faces.bad })); errors.push(...face.bad.map((x) => 'scene ' + x));
+    face = await page.evaluate(() => ({ lines: window.__faces.lines, bad: window.__faces.bad, late: window.__faces.lateHere || 0 })); errors.push(...face.bad.map((x) => 'scene ' + x));
     await shot('end_' + st.status);
     { const v = await page.evaluate(() => window.__late.vanished).catch(() => []); if (v && v.length) errors.push(`a beast vanished before his eyes: ${v.slice(0, 4).join(', ')}`); }
   } catch (e) { errors.push(String(e && e.message || e).slice(0, 300)); }
   const ok = st.status === 'passed' && !errors.length; if (!ok) bad++;
-  console.log(`${ok ? 'ok   ' : 'FAIL '} ${p.id} (answer ${p.choice}${p.flags.length ? ', ' + p.flags.map((f) => f.join('=')).join(' ') : ''}): ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s; ${face.lines} lines of scenes looked at for the speaker's face; stages ${seen.join(' > ')}${ok ? '' : ` | at ${st.stage}: ${st.why || ''} | fails ${JSON.stringify(st.fails || []).slice(0, 300)} | ${errors.join(' | ')}`}`);
+  console.log(`${ok ? 'ok   ' : 'FAIL '} ${p.id} (answer ${p.choice}${p.flags.length ? ', ' + p.flags.map((f) => f.join('=')).join(' ') : ''}): ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s; ${face.lines} lines of scenes looked at for the speaker's face${face.late ? ` (${face.late} with a body that came while others spoke)` : ''}; stages ${seen.join(' > ')}${ok ? '' : ` | at ${st.stage}: ${st.why || ''} | fails ${JSON.stringify(st.fails || []).slice(0, 300)} | ${errors.join(' | ')}`}`);
   if (!ok && (st.held || st.jumps)) console.log(`      held ${JSON.stringify(st.held || null).slice(0, 700)}; ways refused ${JSON.stringify((st.jumps || {}).refused || []).slice(0, 500)}`);
   // a team that was held: the ground there, north up, 2 m a sign (. room for a team, t tight, # a wall, a letter: a thing that stops it, @ where it was held)
   if (!ok && st.held && st.held.seat && st.held.at) console.log(await page.evaluate(({ at }) => {

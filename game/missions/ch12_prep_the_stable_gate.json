@@ -94,7 +94,7 @@
           "do": "spawn_npc",
           "id": "horses",
           "npc": "npc_horse_chariot",
-          "model": "stable_row_x12",
+          "model": "horse_string_x6",
           "location": "loc_virata_ashvashala"
         }
       ],
@@ -290,8 +290,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.kalaka",
-            "en": "Take it to the stable-master Kalaka in his room over the stables, \"from the queen\".",
-            "hi": "उसे अस्तबल के ऊपर कमरे में अश्वपाल कालक के पास ले जाओ, \"रानी की ओर से\"।"
+            "en": "Take it to the stable-master Kalaka at the stables, \"from the queen\".",
+            "hi": "उसे अस्तबल पर अश्वपाल कालक के पास ले जाओ, \"रानी की ओर से\"।"
           },
           "target": "npc_x_stablemaster_kalaka",
           "location": "loc_virata_ashvashala",
@@ -346,7 +346,7 @@
           "id": "guards_gate",
           "npc": "npc_s_palace_guard",
           "model": "guard_night_x2",
-          "location": "loc_virata_ashvashala"
+          "location": "loc_virata_stable_hay"
         }
       ],
       "objectives": [
@@ -366,6 +366,7 @@
             ],
             "detect_meter_s": 3,
             "seen_flag": "ch12.gate_seen",
+            "start_at": "loc_virata_kitchen_store",
             "interact": "obj_stable_bar"
           }
         },

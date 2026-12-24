@@ -302,6 +302,7 @@
     },
     {
       "id": "jar_back",
+      "on_enter": [{"do": "set_npc_task", "id": "hunter", "task": "idle"}],
       "objectives": [
         {
           "id": "return",

@@ -195,6 +195,7 @@
     {
       "id": "report",
       "on_enter": [
+        {"do": "set_npc_task", "id": "ruru", "task": "idle"},
         { "do": "set_time", "hour": 19 },
         { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" }
       ],

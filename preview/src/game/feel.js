@@ -22,7 +22,7 @@ import { PW } from '../ui/patra_words.js';
 import { kirtiOf, srcOfGame } from './kirti.js';
 import { PH } from '../render/phone.js';
 import { turnHead } from '../people.js';
-import { openSky } from './camclear.js';
+import { sweepFrom, sweepSide } from './camclear.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
@@ -99,7 +99,7 @@ export class Feel {
     // before: what the purse, Dharma and Kirti were (the passed band counts what was earned since)
     this.at0 = { money: g.money || 0, dharma: g.progress.dharma || 0, kirti: this.kirti() };
     const story = def.chapter != null;
-    if (this.playing() && this.motion() > 0 && openSky(g)) this.sweep = { t: 0 };
+    const side = this.playing() && this.motion() > 0 ? sweepSide(g, this.c.camera.position, this.c.state.yaw) : 0; if (side) this.sweep = { t: 0, side };
     this.barsT = BARS_S; this.bars.classList.add('on');
     document.body.classList.add('fx-intro'); clearTimeout(this._introT);
     this._introT = setTimeout(() => document.body.classList.remove('fx-intro'), 2600);
@@ -463,10 +463,7 @@ export class Feel {
     if (this.sweep && !this.g.cine) {
       const k = ease(this.sweep.t / SWEEP_S);
       const head = _a.set(S.pos.x, S.pos.y + 1.5, S.pos.z);
-      const back = _b.copy(cam.position).sub(head); back.y = 0; if (back.lengthSq() < 1e-4) back.set(-Math.sin(S.yaw), 0, -Math.cos(S.yaw)); back.normalize();
-      back.applyAxisAngle(_c.set(0, 1, 0), 0.6);
-      const p0 = _c.copy(head).addScaledVector(back, 13); p0.y += 7.5;
-      const w = this.c.world; const top = w ? w.heightAt(p0, true) : null; if (top != null && p0.y < top + 2.5) p0.y = top + 2.5;
+      const p0 = sweepFrom(cam.position, head, S.yaw, this.sweep.side, this.c.world, _c);
       _o.position.copy(p0); _o.lookAt(head); _q0.copy(_o.quaternion);
       _q1.copy(cam.quaternion);
       cam.position.lerpVectors(p0, cam.position, k); cam.quaternion.slerpQuaternions(_q0, _q1, k);

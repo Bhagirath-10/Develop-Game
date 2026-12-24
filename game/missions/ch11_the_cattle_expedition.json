@@ -389,6 +389,7 @@
     {
       "id": "the_escape",
       "checkpoint": true,
+      "on_enter": [{"do": "despawn", "id": "karna"}, {"do": "despawn", "id": "vikarna"}],
       "objectives": [
         {
           "id": "out",

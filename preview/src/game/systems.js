@@ -36,6 +36,7 @@ import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // t
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
+import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
 import { dryStart } from './shore.js';     // a scene's start on dry ground
 import { Rings } from './rings.js';      // a horse to calm, sparks to beat out
@@ -98,7 +99,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     this.aboard = new Aboard(this);          // who rides on the player's chariot (aboard.js)
@@ -539,7 +540,7 @@ export class MissionWorld {
     const drift = P(d, 'drift');      // { from: a place, out_m, toward: a place, mps, prop }: the thing floats down the river to the objective's place
     if (drift && spots.length) this.setDrift(spots[0], drift);
     const see = P(d, 'spot_by') ? Number(P(d, 'see_m')) || 16 : 0;      // seen from a chariot, not picked up by hand
-    for (const s of spots) this.addPickup({ ...s, objectiveId: d.id, see });
+    const views = P(d, 'observe'), behind = P(d, 'observe_to') || [], far = P(d, 'observe_m') || []; spots.forEach((s, i) => this.addPickup({ ...s, objectiveId: d.id, see, view: Array.isArray(views) ? views[i] : null, viewS: P(d, 'hold_focus_s'), behind: behind[i], viewM: far[i] }));
     this.loads.begin(d); if (!see && !drift) g.settled.aside(); if (!see && !drift) for (const p of this.pickups) if (p.objectiveId === d.id) g.settled.piece(p);          // (each piece where a man can come to it)
     void c;
   }
@@ -594,8 +595,9 @@ export class MissionWorld {
       p.taken = true; this.g.root.remove(p.mesh);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
       const mine = this.pickups.filter((x) => x.objectiveId === p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (counted before: with the last one the goal ends and clears its things, and it said 0 / 0)
-      this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 });
-      this.g.hud.toast(n, 1.2);
+      const took = () => { this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 }); this.g.hud.toast(n, 1.2); };
+      if (p.view) { this.view.show(p.view, p.viewS, took, p.behind, p.viewM); break; }
+      took();
     }
   }
 
@@ -657,6 +659,9 @@ export class MissionWorld {
         const mat = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.45, metalness: 0.6 }), rod = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 8).rotateX(Math.PI / 2);
         put(rod(0.24, 0.5), mat, 0, 0.42, -0.55); put(new THREE.SphereGeometry(0.15, 10, 8), mat, 0, 0.45, 0.02);
         for (const x of [-1, 1]) { put(rod(0.075, 0.55), mat, 0.33 * x, 0.42, -0.55); put(rod(0.1, 0.75), mat, 0.13 * x, 0.4, -1.3); }
+      } else if (load === 'stone') {          // six dressed blocks, two by two
+        const mat = new THREE.MeshStandardMaterial({ color: 0xa89f8c, roughness: 0.95 }), box = new THREE.BoxGeometry(0.42, 0.34, 0.5);
+        for (const [i, z] of [0.02, -0.55, -1.12].entries()) for (const x of [-1, 1]) put(box, mat, 0.23 * x + 0.02 * i, 0.22, z + 0.03 * x);
       } else {
         const mat = new THREE.MeshStandardMaterial({ color: 0x7a5430, roughness: 0.9 }), log = new THREE.CylinderGeometry(0.12, 0.13, 2.3, 9).rotateX(Math.PI / 2);
         for (const [x, h] of [[-0.44, 0.17], [0.44, 0.17], [-0.45, 0.41], [0.45, 0.41], [-0.21, 0.17], [0.21, 0.17]]) put(log, mat, x, h, -0.62);
@@ -1224,6 +1229,7 @@ export class MissionWorld {
     if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on') && !this.plan.open) this.drawBoard();
   }
   key(e) {
+    if (this.view.key(e)) return true;
     if (e.code === 'KeyX' && this.foes().length) { this.strike(null, e.shiftKey); return true; }
     if (this.small && !this.mgHidden && this.small.key(e)) return true;
     if (this.mg && !this.mgHidden && this.mg.kind === 'recite' && /^Digit[1-9]$/.test(e.code)) { const w = this.mg.options[Number(e.code.slice(5)) - 1]; if (w) this.answer(w); return true; }

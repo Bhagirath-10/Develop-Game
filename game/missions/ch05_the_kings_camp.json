@@ -295,7 +295,7 @@
     {
       "id": "raise_tents",
       "checkpoint": true,
-      "on_enter": [ {"do": "despawn", "id": "kshema"}, {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_kings_camp_kampilya"}, {"do": "despawn", "id": "dirghabahu"}, {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_kings_camp_kampilya"}, { "do": "spawn_prop", "id": "obj_tent_poles", "model": "tent_pole_group_6", "location": "loc_kings_camp_kampilya" }, { "do": "start_timer", "timer": "tents_fast", "seconds": 50 }, { "do": "play_dialogue", "conversation": "c_camp_talk" } ],
+      "on_enter": [ {"do": "set_npc_task", "id": "ox", "task": "idle"}, {"do": "despawn", "id": "kshema"}, {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_kings_camp_kampilya"}, {"do": "despawn", "id": "dirghabahu"}, {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_kings_camp_kampilya"}, { "do": "spawn_prop", "id": "obj_tent_poles", "model": "tent_pole_group_6", "location": "loc_kings_camp_kampilya" }, { "do": "start_timer", "timer": "tents_fast", "seconds": 50 }, { "do": "play_dialogue", "conversation": "c_camp_talk" } ],
       "objectives": [
         {
           "id": "poles",

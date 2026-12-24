@@ -204,6 +204,7 @@
     {
       "id": "the_order",
       "checkpoint": true,
+      "on_enter": [{"do": "set_npc_task", "id": "shrutayu", "task": "walk_to", "location": "loc_kalinga_king_chariot"}],
       "objectives": [
         {
           "id": "order",
@@ -257,6 +258,7 @@
       "id": "clash",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "runner", "task": "idle"},
         {
           "do": "set_time",
           "hour": 9
@@ -410,6 +412,7 @@
       "id": "cut_off",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "shrutayu"},
         {
           "do": "spawn_npc",
           "id": "obj_bolting_team",
@@ -545,6 +548,7 @@
       "id": "evening",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "rathin"},
         {
           "do": "set_time",
           "hour": 19

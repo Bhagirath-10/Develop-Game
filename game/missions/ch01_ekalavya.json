@@ -237,9 +237,13 @@
           "id": "lead_princes", "type": "escort",
           "hud": { "key": "m.ch01e.o.lead", "en": "Lead the princes to the archer", "hi": "राजकुमारों को धनुर्धर तक ले जाइए" },
           "target": "npc_arjuna", "location": "loc_ekalavya_ground", "radius_m": 10, "params": { "cut_to_m": 150 }
+        },
+        {
+          "id": "watch_meet", "type": "watch_cutscene",
+          "hud": { "key": "m.ch01e.o.meet", "en": "The princes meet the archer.", "hi": "राजकुमार धनुर्धर से मिलते हैं।" },
+          "show_blip": false, "params": { "conversation": "c_meet" }
         }
       ],
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_meet" } ],
       "next": "teacher_comes"
     },
     {
