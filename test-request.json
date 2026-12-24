@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch05_the_kings_camp-0-chap",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch05_the_kings_camp:0:chapter=5/ch08_the_lame_relay_horse:0:chapter=8/ch12_the_new_sairandhri:0:chapter=12",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
