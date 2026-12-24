@@ -6,8 +6,8 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/chase_end'); fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node22/lib/node_modules/playwright'); }
 const LIST = [
-  // by chariot: once with a driver who canters (7 m/s, the test's own player), once with one who gallops (11 m/s); the gap, both speeds and what held him, every 5 s
-  { m: 'ch16_shalya_takes_the_reins', stages: ['vrishasena', 'cut_off'], who: 'obj_panchala_raider', goal: 'cut_off_catch', at: 'loc_field_middle', chapter: 16, wheels: ['canters', 'gallops'], clock: 75 },
+  // by chariot, at a gallop (11 m/s); the gap, both speeds and what held him, every 5 s (who only canters loses him: test_drive_chase.mjs)
+  { m: 'ch16_shalya_takes_the_reins', stages: ['vrishasena', 'cut_off'], who: 'obj_panchala_raider', goal: 'cut_off_catch', at: 'loc_field_middle', chapter: 16, wheels: ['gallops'], clock: 75 },
   { m: 'ch09_gates_of_the_rajasuya', stages: ['the_thief'], who: 'cutpurse', goal: 'catch_thief', at: 'loc_rajasuya_gate', chapter: 9, lost: true },
   { m: 'ch01_iron_for_the_smith', stages: ['through_market', 'ambush'], who: 'runner', goal: 'catch_runner', at: 'loc_market_lane', chapter: 1 },
   { m: 'ch12_the_festival_of_brahma', stages: ['crowd', 'the_cutpurse'], who: 'cutpurse', goal: 'thief', at: 'loc_virata_arena', chapter: 12 },
@@ -40,22 +40,22 @@ for (const [n, c] of LIST.entries()) {
       const look = () => E(() => { const G = window.__preview.game._game, x = window.__chase.man(), s = G.state; if (x) s.camYaw = s.yaw = Math.atan2(x.pos.x - s.pos.x, x.pos.z - s.pos.z) + 0.2; s.camDist = 6; s.camPitch = -0.2; return { m: window.__chase.far(), task: x && x.task, speed: x && +(x.speed || 0).toFixed(1) }; });
       await look(); await shot('1_begins');
       if (c.wheels) {
-        await E(({ gallop, stage }) => {
+        await E((stage) => {
           window.__preview.game.autopilot({ simPerFrame: 2, realMsPerFrame: 250, honest: true, choice: 0, retries: 0 });
           window.__preview.game.autopilot().peek((g, ap) => {
-            const L = window.__chase, m = g.c.heroControls.mount, w = ap.watch.bind(ap), ride = ap.feet.ride.bind(ap.feet); L.ap = ap; L.rows = []; let t = 0, was = null; if (gallop) ap.feet.ride = (d, l, v, dt) => ride(d, l, 11, dt);
+            const L = window.__chase, m = g.c.heroControls.mount, w = ap.watch.bind(ap), ride = ap.feet.ride.bind(ap.feet); L.ap = ap; L.rows = []; let t = 0, was = null; ap.feet.ride = (d, l, v, dt) => ride(d, l, 11, dt);
             ap.watch = () => {
               w(); if (ap.paused || g.cine || g.failInfo || !g.runner.ctx || g.runner.ctx.stageId !== stage) return; const x = L.man(), h = g.heroF0(); if (!x) return; if (t % 5 < 0.05 || 5 - (t % 5) < 0.05) { const p = [x.pos.x, x.pos.z], q = [h.x, h.z], v = (a, b) => +(Math.hypot(a[0] - b[0], a[1] - b[1]) / 5).toFixed(1);
                 L.rows.push({ s: Math.round(t), gap: L.far(), he: was ? v(p, was.p) : 0, me: was ? v(q, was.q) : 0, gait: m.gait, on: m.driving, by: g.state.blocked || '', held: { ...ap.feet.blocked }, near: [...g.npcs.values()].filter((n) => n !== x && !n.gone && Math.hypot(n.pos.x - h.x, n.pos.z - h.z) < 9).map((n) => n.localId || n.id).slice(0, 4).join(' ') }); was = { p, q }; }
               t += ap.opts.step; L.t = t;
             };
           });
-        }, { gallop: lost === 'gallops', stage: c.stages.at(-1) });
+        }, c.stages.at(-1));
         const t0 = Date.now(); let half = false, r = null;
         while (Date.now() - t0 < 240000) { r = await E((s) => { const G = window.__preview.game._game, L = window.__chase; return { t: +(L.t || 0).toFixed(1), fail: G.failInfo && G.failInfo.reason, stage: G.runner.ctx && G.runner.ctx.stageId, over: !G.runner.ctx || G.runner.ctx.stageId !== s }; }, c.stages.at(-1)); if (r.fail || r.over) break;
           if (!half && r.t > 8) { half = true; await E(() => { window.__chase.ap.paused = true; }); await shot('2_chase'); await E(() => { window.__chase.ap.paused = false; }); } await sleep(300); }
         for (const x of await E(() => window.__chase.rows)) console.log('     ', JSON.stringify(x)); await shot('3_end');
-        check(`${name}: he has him, with two fifths of the clock left (a canter: a tenth)`, !r.fail && r.over && r.t <= c.clock * (lost === 'gallops' ? 0.6 : 0.9), r);
+        check(`${name}: he has him, with two fifths of the clock left`, !r.fail && r.over && r.t <= c.clock * 0.6, r);
       } else if (lost) {
         let far = 0, mid = null, over = null;
         for (let t = 0; t < 200 && !over; t += 2) { const r = await E(() => { const G = window.__preview.game._game; for (let k = 0; k < 40 && !G.failInfo; k++) G.step(0.05); return { m: window.__chase.far(), fail: G.failInfo && { ...G.failInfo }, card: window.__preview.game.card.fail() }; }); far = Math.max(far, r.m || 0); if (!mid && r.m > 20) { mid = await look(); await shot('2_he_runs'); } if (r.fail) over = r; }
