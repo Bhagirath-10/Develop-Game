@@ -1,0 +1,17 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-11-800-60-the_armour_a",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "11",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "60",
+    "REVIEW_ONLY": "the_armour_and_the_earrings",
+    "REVIEW_SHOTS": "*:1.2,the_brahmin:4,the_gift:1,the_gift:3,the_gift:6,the_gift:10,home:3"
+   }
+  }
+ ]
+}
