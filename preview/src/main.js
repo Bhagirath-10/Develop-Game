@@ -26,6 +26,7 @@ import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
 import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.js';
+import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
 import { GroundLife } from './render/groundlife.js';
@@ -1215,7 +1216,7 @@ Object.assign(api, {
   // the Graphics setting as Settings sets it (auto | high | balanced | battery), without the menu
   qualityMode: (m) => setQualityMode(m),
   look,
-  three: { scene, camera, renderer, look: looks, dynres, crowd, updateCrowd },
+  three: { scene, camera, renderer, look: looks, dynres, crowd, updateCrowd, inView },
   underCloth, bodyPose: applyPose, MOVES,       // (for the tests: test_cast part legsby)
   setTime, setHour, setMoon,
   // the time of day as it is shown now (test_night.mjs)

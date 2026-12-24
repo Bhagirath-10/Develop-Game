@@ -22,6 +22,7 @@ import { ShaftsEffect, setRim } from './feel_look.js';     // rays toward a low 
 import { NIGHT, NIGHT_SKY, nightSkyUniforms, setNightSky, whole, EnvMix } from './night.js';
 import { makeStars } from './stars.js';
 import { Air, airOver } from './weather.js';
+import { stepInView } from './in_view.js';
 
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
@@ -535,7 +536,7 @@ export class Look {
   // focusPos: where the player is (shadow focus for the plain sun light); groundY: ground height there
   render(dt, focusPos, groundY) {
     this.t += dt; if (this.air && this.air.tick(dt)) this.setTime(this.time);
-    const cam = this.camera;
+    const cam = this.camera; stepInView(cam);
     this.sky.position.copy(cam.position);
     this.clouds.position.copy(cam.position); if (this.stars.visible) this.stars.userData.tick(cam, this.t, this.hour, this.renderer.getPixelRatio()); this.clouds.material.uniforms.time.value = this.t;
     const U = this.atmos.uniforms;
