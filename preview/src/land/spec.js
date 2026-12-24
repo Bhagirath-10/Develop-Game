@@ -7,8 +7,9 @@
 // 1:23 of the real land, the same directions): the Himavat to the north (the Siwalik foothills, then the snow
 // mountains, the Ganga and the Yamuna coming out of them), the desert where the Sarasvati sinks to the west, the
 // Aravalli and the Vindhya hills to the south-west and south, the Chambal ravines, the Ganga plain to the east with
-// the Yamuna meeting the Ganga at Prayaga.  The far realms of regions.json (Magadha, Anarta, Gandhara) are journeys
-// (map gates), not drawn land: their roads leave the heartland at its gates and go on to the edge of the drawn land.
+// the Yamuna meeting the Ganga at Prayaga.  The far realms of regions.json (Magadha, Anarta, Gandhara) are journeys:
+// their towns stand where regions.json puts them, x 18..22, east of the heartland (a stand-in: not the real direction);
+// the great roads leave the heartland at its gates and go on to the edge of the drawn land.
 import { hash2, clamp, vnoise } from './noise.js';
 
 export const DOMAIN = { x0: -24, y0: -20, x1: 40, y1: 44 };       // the drawn land (km)
@@ -18,7 +19,8 @@ export const WATER_Y = 0.65;                                       // the rivers
 // two beds of other colours beside each other were a straight line across the river at a tile's edge.
 export const BED = [0.11, 0.095, 0.06];
 export const bedAt = (h) => { const t = Math.min(1, Math.max(0, (WATER_Y - 0.5 - h) / 1.3)); return t * t * (3 - 2 * t); };   // 0 at half a metre of water, 1 at 1.8 m
-const FAR_REGIONS = new Set(['magadha', 'anarta', 'gandhara']);
+// the kinds of land only the far realms have, drawn as the nearest of the land's own
+const FAR_BIOME = { rocky_hills_valley: 'aravalli_scrub', coast: 'dry_grassland', sea_coast: 'dry_grassland', northwest_upland: 'dry_grassland' };
 
 // the rivers past the heartland's edge: upstream (before the first point) and downstream (after the last), [x, y, width m]
 const RIVER_EXT = {
@@ -125,7 +127,7 @@ export const greenPlace = (kind, id) => /lair|thicket|tunnel|fire_start|gangadva
 export function makeSpec(regions, locs) {
   const spec = { domain: DOMAIN, heart: HEART, rivers: [], roads: [], settlements: [], pois: [], fords: [], ferries: [], spots: [], biome: new Map() };
   // biomes of the heartland squares
-  for (const t of regions.tiles || []) if (t.map === 'heartland') spec.biome.set(t.x + ',' + t.y, t.biome);
+  for (const t of regions.tiles || []) spec.biome.set(t.x + ',' + t.y, FAR_BIOME[t.biome] || t.biome);
   spec.biomeAt = (ix, iy) => spec.biome.get(ix + ',' + iy) || outerAt(ix, iy);
   // outside the heartland the borders between countries wander (a slow noise of a few km), not along the squares
   const outerAt = (ix, iy) => {
@@ -151,10 +153,10 @@ export function makeSpec(regions, locs) {
     spec.rivers.push({ id: r.id, name: r.name, pts, outer: !!r.outer });
   });
 
-  // settlements of the heartland (the far realms are journeys), and the named places (POIs)
+  // settlements and the named places (POIs): the heartland's, and the far realms' (journeys: they stand in the land east
+  // of the heartland, `from` the chapter that opens them: explore.js, the map)
   for (const reg of regions.regions || []) {
-    if (FAR_REGIONS.has(reg.id) || reg.map !== 'heartland') continue;
-    for (const s of reg.settlements || []) spec.settlements.push({ id: s.id, name: s.name, kind: s.kind, x: s.pos_km[0], y: s.pos_km[1], size: s.size || 0.2, region: reg.id, biome: reg.biome });
+    for (const s of reg.settlements || []) spec.settlements.push({ id: s.id, name: s.name, kind: s.kind, x: s.pos_km[0], y: s.pos_km[1], size: s.size || 0.2, region: reg.id, biome: reg.biome, ...(reg.map !== 'heartland' && { from: reg.unlock_chapter || 1 }) });
     for (const p of reg.poi || []) if (p.pos_km) spec.pois.push({ id: p.id, name: p.name, kind: p.kind, x: p.pos_km[0], y: p.pos_km[1], clear: p.clear_radius_m || 0 });
   }
 
@@ -180,9 +182,9 @@ export function makeSpec(regions, locs) {
     return pts;
   };
   for (const r of feat.roads || []) {
-    if (r.points.every((p) => p[0] > 16.5)) continue;
-    const pts = toGates([...r.points.map((p) => [p[0], p[1]]), ...(ROAD_EXT[r.id] || [])]);
-    spec.roads.push({ id: r.id, name: r.name || r.id, cls: r.cls, pts: meander(chaikin(pts, 2), r.cls === 'kings_road' ? 0.02 : 0.035, r.id.length) });
+    // (one that goes on past a walled town, Gandhara's: in at one gate and out at another)
+    const P = [...r.points.map((p) => [p[0], p[1]]), ...(ROAD_EXT[r.id] || [])], mid = P[0][0] > 16.5 ? P.findIndex((p, i) => i && i < P.length - 1 && walled.some((s) => s.x === p[0] && s.y === p[1])) : -1;
+    for (const [k, leg] of (mid < 0 ? [P] : [P.slice(0, mid + 1), P.slice(mid)]).entries()) spec.roads.push({ id: r.id + (k ? '_on' : ''), name: r.name || r.id, cls: r.cls, pts: meander(chaikin(toGates(leg), 2), r.cls === 'kings_road' ? 0.02 : 0.035, r.id.length), ...(P[0][0] > 16.5 && { far: true }) });
   }
   // a quick index of the river legs (1 km cells) for the distances below
   const rgrid = new Map(), rkey = (i, j) => i * 4096 + j;
@@ -210,14 +212,18 @@ export function makeSpec(regions, locs) {
     put(spec.settlements[spec.settlements.push({ id: `hamlet_${ix}_${iy}`, name: null, kind: herd && hash2(ix, iy, 814) < 0.5 ? 'herders_camp' : 'hamlet', x, y, size: 0.12 + hash2(ix, iy, 815) * 0.06, biome: b, made: true }) - 1]);
   }
 
-  // tracks: every place not on a road gets a cart track to the nearest road (a bend in the middle)
-  const onRoad = (x, y) => { let best = null; for (const r of spec.roads) { if (r.cls === 'track') continue; for (let i = 0; i < r.pts.length - 1; i++) { const a = r.pts[i], b = r.pts[i + 1]; if (best && (Math.min(a[0], b[0]) - x > best.d || x - Math.max(a[0], b[0]) > best.d || Math.min(a[1], b[1]) - y > best.d || y - Math.max(a[1], b[1]) > best.d)) continue; const [d, t] = segDist(x, y, a[0], a[1], b[0], b[1]); if (!best || d < best.d) best = { d, x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t }; } } return best; };
+  // tracks: every place not on a road gets a cart track to the nearest road (a bend in the middle); the heartland's keep
+  // to the heartland's roads
+  const onRoad = (x, y) => { let best = null; for (const r of spec.roads) { if (r.cls === 'track' || (r.far && x < 17)) continue; for (let i = 0; i < r.pts.length - 1; i++) { const a = r.pts[i], b = r.pts[i + 1]; if (best && (Math.min(a[0], b[0]) - x > best.d || x - Math.max(a[0], b[0]) > best.d || Math.min(a[1], b[1]) - y > best.d || y - Math.max(a[1], b[1]) > best.d)) continue; const [d, t] = segDist(x, y, a[0], a[1], b[0], b[1]); if (!best || d < best.d) best = { d, x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t }; } } return best; };
+  // (the road's nearest point lies within the walls of a far city: out at its gate, not through the wall)
+  const inFar = (r) => walled.find((t) => t.x > 16.5 && Math.max(Math.abs(r.x - t.x), Math.abs(r.y - t.y)) < t.size * 0.5 * 0.86 + 0.07);
+  const fromGate = (t, s) => { const p = toGates([[t.x, t.y], [s.x, s.y]]); return p[1][1] > t.y + 0.1 ? p.slice(1) : p; };          // (the king's house stands north of the middle)
   const byDist = spec.settlements.filter((s) => s.kind !== 'war_camp').map((s) => ({ s, r: onRoad(s.x, s.y) })).sort((a, b) => a.r.d - b.r.d);
   for (const { s } of byDist) {
     const r = onRoad(s.x, s.y); if (!r || r.d < 0.12 || r.d > 9) continue;
     const mx = (s.x + r.x) / 2 + (hash2(s.x * 100, s.y * 100, 5) - 0.5) * r.d * 0.25, my = (s.y + r.y) / 2 + (hash2(s.x * 100, s.y * 100, 6) - 0.5) * r.d * 0.25;
     const cls = s.kind === 'ashrama' ? 'pilgrim_path' : s.made ? 'track' : 'village_track';
-    spec.roads.push({ id: 'track_' + s.id, name: null, cls, pts: chaikin([[r.x, r.y], [mx, my], [s.x, s.y]], 2), to: s.id });
+    spec.roads.push({ id: 'track_' + s.id, name: null, cls, pts: chaikin(inFar(r) ? fromGate(inFar(r), s) : [[r.x, r.y], [mx, my], [s.x, s.y]], 2), to: s.id, ...(s.x >= 17 && { far: true }) });
   }
 
   // a ring road round each walled capital, a little outside its moat (the race of ch06 goes twice round the walls)

@@ -21,6 +21,9 @@ export class LandExplore {
     this.ferryT = 0; this.busy = false; this.rev = 0;
   }
   idx(x, y) { const i = Math.floor((x - DOMAIN.x0) / CELL), j = Math.floor((y - DOMAIN.y0) / CELL); return i < 0 || j < 0 || i >= NX || j >= NY ? -1 : j * NX + i; }
+  // a far realm's town (spec.js `from`) is known from the chapter that opens it, and on the map once he has been there
+  open(s) { return !s.from || this.land.towns.chapter() >= s.from; }
+  onMap(s) { return !s.from || (this.open(s) && (this.found.has(s.id) || this.seenAt(s.x, s.y))); }
   seenAt(x, y) { const k = this.idx(x, y); return k >= 0 && this.seen[k] > 0; }
   reveal(x, y, r) {
     let n = 0;
@@ -43,7 +46,7 @@ export class LandExplore {
     const r = SEE + (riding ? 0.15 : 0) + Math.min(0.6, Math.max(0, (heroY - 8) / 250));
     if (!this.lastAt || Math.hypot(km.x - this.lastAt.x, km.y - this.lastAt.y) > 0.05) { this.lastAt = { x: km.x, y: km.y }; this.reveal(km.x, km.y, r); }
     for (const s of this.land.spec.settlements) {
-      if (this.found.has(s.id) || !s.name) continue;
+      if (this.found.has(s.id) || !s.name || !this.open(s)) continue;
       if (Math.hypot(s.x - km.x, s.y - km.y) < s.size * 0.5 + 0.35) { this.found.add(s.id); this.dirty = true; this.rev++; if (g && g.hud && g.hud.toast && TRAVEL_KINDS.has(s.kind)) g.hud.toast(lw(this.lang(), 'found', { p: this.name(s) }), 2.5); }
     }
     this.flagT += dt;
@@ -68,7 +71,7 @@ export class LandExplore {
     } catch { /* an old or broken flag: start again */ }
   }
   // the places one can ride to now (found, of the kinds with a stable or a camp)
-  travelPlaces() { return this.land.spec.settlements.filter((s) => s.name && TRAVEL_KINDS.has(s.kind) && (this.found.has(s.id) || this.seenAt(s.x, s.y))); }
+  travelPlaces() { return this.land.spec.settlements.filter((s) => s.name && TRAVEL_KINDS.has(s.kind) && this.open(s) && (this.found.has(s.id) || this.seenAt(s.x, s.y))); }
   // can he ride from here now?  { ok, why }
   canTravel() {
     const g = this.game(); if (this.busy) return { ok: false, why: 'travel_busy' };

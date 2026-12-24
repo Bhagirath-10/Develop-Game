@@ -419,7 +419,7 @@
    "at": {
     "settlement": "dwaraka"
    },
-   "offset_m": [-60, 200],
+   "offset_m": [-106, 200],
    "kind": "house",
    "chapters": [13, 13],
    "note": "[DESIGN]"
@@ -559,7 +559,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
-   "offset_m": [400, -420],
+   "offset_m": [130, -530],
    "kind": "road",
    "chapters": [7, 7],
    "note": "[DESIGN]"
@@ -573,7 +573,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
-   "offset_m": [250, -250],
+   "offset_m": [100, -280],
    "kind": "forest",
    "chapters": [7, 7],
    "note": "[DESIGN]"
@@ -1868,7 +1868,7 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-320, -290],
+   "offset_m": [-368, 0],
    "kind": "gate",
    "chapters": [7, 7],
    "note": "Valley road gate (south-west). [DESIGN]"
@@ -4883,7 +4883,7 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-520, 210],
+   "offset_m": [-860, 100],
    "kind": "road",
    "chapters": [7, 7],
    "note": "Named only in a note of ch07_deed_captive_kings_scout. [DESIGN]"
@@ -4897,7 +4897,7 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-650, 150],
+   "offset_m": [-1155, 40],
    "kind": "forest",
    "chapters": [7, 7],
    "note": "[EPIC] (mem) Vaihara is one of the five hills; place [DESIGN]"
@@ -6237,7 +6237,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [60, 245],
+  "offset_m": [-140, 40],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Side work: the start of the race on the north-west road of Dwaraka. [DESIGN]"
@@ -6251,7 +6251,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [-250, 495],
+  "offset_m": [-450, 290],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Side work: the turning post of the road race, 400 m out on the north-west road of Dwaraka. [DESIGN]"
@@ -6461,7 +6461,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [72, 238],
+  "offset_m": [-128, 33],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"

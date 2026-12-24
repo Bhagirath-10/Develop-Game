@@ -2718,8 +2718,8 @@
      "name": "Chaityaka peak and the drums",
      "kind": "landmark",
      "pos_km": [
-      19.0,
-      15.2
+      19.62,
+      15.48
      ],
      "basis": "EPIC",
      "note": "Hill names from Sabha Parva (mem)."
@@ -6341,7 +6341,7 @@
    "id": "t_20_12",
    "x": 20,
    "y": 12,
-   "biome": "rocky_hills_valley",
+   "biome": "riverine_farmland",
    "region": "magadha",
    "map": "far_magadha",
    "features": [],
@@ -6477,7 +6477,7 @@
    "id": "t_21_12",
    "x": 21,
    "y": 12,
-   "biome": "rocky_hills_valley",
+   "biome": "riverine_farmland",
    "region": "magadha",
    "map": "far_magadha",
    "features": [],
@@ -6487,7 +6487,7 @@
    "id": "t_21_13",
    "x": 21,
    "y": 13,
-   "biome": "rocky_hills_valley",
+   "biome": "riverine_farmland",
    "region": "magadha",
    "map": "far_magadha",
    "features": [],
