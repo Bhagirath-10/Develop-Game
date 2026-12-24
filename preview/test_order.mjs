@@ -143,6 +143,18 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) {
   { const W = play([out, back]); W.tick(0.2); W.runner.failMission('x', 'x', false); W.tick(0.2); W.runner.retry(); ok(W.black(), 'tried again: it begins in the dark again'); ok(until(W) < 1.5, 'and it is light again'); W.tick(0.3); ok(W.runner.phase === 'running', 'and goes on'); }
   { const W = play([out, back]); darken(W.g, 'road', true); W.tick(2); ok(!W.g.stageFade.on && W.black(), 'a road is still being cut: the stage does not light it'); darken(W.g, 'road', false); ok(!W.black() && !isDark(W.g), 'both are done: light'); }
   { const W = play([]); const a = {}, b = {}; darken(W.g, a, true); darken(W.g, b, true); darken(W.g, a, false); ok(W.black(), 'two flashes: the first one done lights it'); darken(W.g, b, false); ok(!W.black(), 'and the second'); } }
+// he has to stay near his post: one with no named place has no mark, so where he stands still for a moment, moved out of it, is
+// his post from then on and the time goes on (Kurukshetra, the first morning: "Hold your place" waited for ever, 15 minutes in a
+// play); the flag of one who moved stays; walking about counts nothing.  A named place stays the post, and its mark is there
+{ const stay = (o) => world({ id: 'y', title: 'y', start_stage: 's', stages: [{ id: 's', objectives: [{ id: 'hold', hud: 'h', ...o }] }] }), put = (W, m, s = DT) => { W.hero = { x: m / 1000, y: 0 }; W.tick(s); }, over = (W) => W.runner.state !== 'stage';
+  for (const type of ['wait', 'defend']) { const o = { type, params: { seconds: 10, stay_in_radius_m: 8, moved_flag: 'moved' } };
+    let W = stay(o); W.tick(5); ok(!W.flags.get('moved'), `${type}: he stayed, and is told he moved`); put(W, 30, 1); ok(W.flags.get('moved'), `${type}: 30 m away, and no flag`); W.tick(3); ok(!over(W), `${type}: over before its time`); W.tick(4); ok(over(W), `${type}: put 30 m off his post, which no mark shows, he waits for ever`);
+    W = stay(o); for (let m = 0; m < 40; m += 0.2) put(W, m); ok(!over(W), `${type}: he walked about for 20 s, and it counted`);
+    const marks = new Map(), N = stay({ ...o, location: 'loc_a', radius_m: 8 }); N.runner.ctx.hub.hud = new Proxy({}, { get: (_, k) => (k === 'setBlip' ? (id, b) => marks.set(id, b) : k === 'clearBlip' ? (id) => marks.delete(id) : () => {}) }); N.runner.tracker.blips.clear(); put(N, 30, 20);
+    ok(!over(N), `${type}: a named place, and he held 30 m from it`); ok(marks.get('obj:hold') && marks.get('obj:hold').radius === 8, `${type}: a named place, and no mark of it`); put(N, 1, 11); ok(over(N), `${type}: back at his place, and the time does not run`); } }
+// (and in the missions: a place he has to stay at is marked, with its ring)
+for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) for (const st of JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')).stages) for (const o of st.objectives || []) { const p = o.params || {};
+  if (['wait', 'defend'].includes(o.type) && o.location && (p.stay_in_radius_m || p.stay_in_radius || p.moved_flag || p.fail_flag)) ok(o.show_blip !== false && o.radius_m > 0, `${f}/${st.id}/${o.id}: he has to stay at ${o.location}, and no mark shows how near`); }
 ok(rides > 25, `only ${rides} talks on a way`); ok(n > 150, `only ${n} checks made: the stages were not played`);
 ok(ways > 250, `only ${ways} stages with a way before a talk`);
 ok(gone > 0, 'no stage found with a talk he goes to and a talk after it');
