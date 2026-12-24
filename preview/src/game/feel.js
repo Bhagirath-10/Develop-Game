@@ -99,7 +99,7 @@ export class Feel {
     // before: what the purse, Dharma and Kirti were (the passed band counts what was earned since)
     this.at0 = { money: g.money || 0, dharma: g.progress.dharma || 0, kirti: this.kirti() };
     const story = def.chapter != null;
-    const side = this.playing() && this.motion() > 0 ? sweepSide(g, this.c.camera.position, this.c.state.yaw, (a, b) => this.freeWay(a, b)) : 0; if (side) this.sweep = { t: 0, side };
+    const side = this.playing() && this.motion() > 0 ? this.sweepWay() : 0; if (side) this.sweep = { t: 0, side };
     this.barsT = BARS_S; this.bars.classList.add('on');
     document.body.classList.add('fx-intro'); clearTimeout(this._introT);
     this._introT = setTimeout(() => document.body.classList.remove('fx-intro'), 2600);
@@ -455,6 +455,7 @@ export class Feel {
     this.blk = out; return out;
   }
 
+  sweepWay() { return sweepSide(this.g, this.c.camera.position, this.c.state.yaw, (a, b) => this.freeWay(a, b)); }
   // nothing between the hero's head and that place of the camera: no wall, no roof, and no cloth, cart or stall either (those
   // the follow camera looks through or keeps out of: it knows them, the sweep and the step up for the answers did not)
   freeWay(head, to) {
