@@ -1,14 +1,14 @@
 # 22 · Audit of the two bug lists
 
 Every item of `20-visual-bugs.md` and `21-open-world-bugs.md`, looked at one by one on 24 December 2026.
-State of the code: branch `docs/gate-audit`, which holds `second/join3` 6e437d3.
+State of the code: branch `docs/gate-audit`, which holds `second/join3` d06d925.
 
 | state | meaning | count |
 |---|---|---|
-| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 85 |
+| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 86 |
 | waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 39 |
 | fixed without a check | repaired; nothing would tell us if it came back | 3 |
-| red | the check fails | 3 |
+| red | the check fails | 2 |
 | not fixed | still in the game, with the reason | 0 |
 | after the APK | small, known, left on purpose | 3 |
 | safe, with a check | our game never had it; a check looks at it | 25 |
@@ -174,8 +174,8 @@ How to read the table:
 | M8 | An update breaks old saves | waits for the big run | saves (23 Dec) | – |  |
 | M9 | His choice of weapon is forgotten | waits for the big run | saves (23 Dec) | – |  |
 | N1 | No map, or the route is wrong or missing | safe, with a check | reach (24 Dec), radar (23 Dec) | – |  |
-| N2 | The route goes through walls or closed ways | red | world (23 Dec, red), gps_land (24 Dec, green) | – | red on 23 December, the way was not there yet when the test asked; the check runs again now |
-| N3 | Names on top of each other, on the fallen, or the same twice | fixed and checked | solid (23 Dec, red), labels (24 Dec) | – |  |
+| N2 | The route goes through walls or closed ways | fixed and checked | world (23 Dec 21:14, part p7), ways (24 Dec) | – | the red one of 23 December, 19:41 was the test, it did not wait long enough; green at 21:14 on computer and phone |
+| N3 | Names on top of each other, on the fallen, or the same twice | fixed and checked | labels (24 Dec), solid (23 Dec, red) | – |  |
 | N4 | Text too small | safe, with a check | assist (before the joins, day not noted) | – |  |
 | N5 | Collectibles with no count or help | safe, with a check | kirti (before the joins, day not noted) | – |  |
 | N6 | Left-over test keys and parts of other versions | fixed and checked | openworld (24 Dec) **x** | – |  |
@@ -210,7 +210,7 @@ How to read the table:
 | S7 | A runner starts so far ahead that he is lost at once; a kept chariot closes the way to the ... | fixed and checked | chase (23 Dec), put_down (24 Dec) | – |  |
 | S8 | The ways and the gold line do not know the walls of a story's own place | fixed and checked | set_ways (24 Dec), cut_roads (24 Dec) | – |  |
 | S9 | Houses stand whole in a story's place after a long jump | fixed and checked | whole_houses (23 Dec 21:44) | – |  |
-| S10 | Outside the built towns the ways do not know the walls of a story's own place | fixed and checked | set_ways_land (24 Dec) **x** | looked at on 24 Dec: market and well, the way goes round | 10 of 29 places were wrong; repaired on 24 December. A place is known to the ways only while it is built, near the hero |
+| S10 | Outside the built towns the ways do not know the walls of a story's own place | fixed and checked | set_ways_land (24 Dec) **x**, walk_places (24 Dec) | looked at on 24 Dec: at the market and the well a person and the player go round | 10 of 29 places were wrong; repaired on 24 December. A place is known to the ways only while it is built, near the hero |
 | S11 | The gold line from far away runs through houses | fixed and checked | reach (24 Dec), line_ends (24 Dec) | – |  |
 | S12 | Houses come in round one who drives fast | fixed and checked | line_ends (24 Dec) | – |  |
 | S13 | Against a wall he counts as shut in | fixed and checked | line_ends (24 Dec) | – | two of 60 spots are left, as doc 21 says |
@@ -227,5 +227,6 @@ How to read the table:
 - "Travelled 12 km" keeps number and unit on one line (`game.js`).
 - `test_mapflow.mjs` measured the pulse that runs in the goal's ring, not the ring.
 
-New checks: `test_eyes.mjs` and `test_set_ways_land.mjs` (no browser), `test_cards.mjs` (browser, phone size); `test_openworld.mjs` and
+New checks: `test_eyes.mjs` and `test_set_ways_land.mjs` (no browser), `test_cards.mjs` (browser, phone size), `test_walk_places.mjs` (browser: a
+person and the player walk in at Kampilya's market and well); `test_openworld.mjs` and
 `test_solid_rules.mjs` each have one more.
