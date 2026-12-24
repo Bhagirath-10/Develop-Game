@@ -227,9 +227,10 @@
       "id": "the_dice_keeper",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "duryodhana", "task": "idle"},
         { "do": "set_time", "hour": 23 },
         { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_hall" },
-        { "do": "set_npc_task", "id": "shakuni", "task": "follow_player" },
+        {"do": "set_npc_task", "id": "shakuni", "task": "idle"},
         { "do": "play_dialogue", "conversation": "c_errand" }
       ],
       "objectives": [

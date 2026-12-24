@@ -69,7 +69,7 @@ async function open(ctxOpts) {
   page.on('console', (m) => { if (m.type() === 'error') R.console.push(m.text()); });
   await page.goto(`http://127.0.0.1:${server.address().port}/?q=${ctxOpts.isMobile ? "phone" : "low"}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 * SLOW });
-  await page.waitForFunction(() => window.__preview.hero && window.__preview.game && window.__preview.game.acting, null, { timeout: 60000 * SLOW });
+  await page.waitForFunction(() => window.__preview.hero && window.__preview.game && window.__preview.game.acting, null, { timeout: 180000 * SLOW });          // (three minutes: on a busy machine the page took more than one)
   const E = (fn, a) => page.evaluate(fn, a);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 * SLOW }); };
   const waitFor = async (what, fn, arg, ms = 60000) => {

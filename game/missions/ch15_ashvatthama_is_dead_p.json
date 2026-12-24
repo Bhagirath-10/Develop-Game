@@ -617,6 +617,9 @@
       "id": "dusk",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_pandava_camp"},
+        {"do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_pandava_camp"},
+        {"do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_pandava_camp"},
         {
           "do": "set_time",
           "hour": 18.5

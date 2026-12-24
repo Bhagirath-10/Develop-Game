@@ -149,5 +149,6 @@ export function cpFromJson(j) {
   if (!j) return null;
   const out = {};
   for (const [k, v] of Object.entries(j)) out[k] = v && v.$map ? new Map(v.$map) : v && v.$set ? new Set(v.$set) : v;
+  out.journalMark = 0;          // (the mission's list of what it gave begins anew after a load: the save's numbers are those of the checkpoint)
   return out;
 }

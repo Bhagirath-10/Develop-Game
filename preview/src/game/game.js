@@ -41,7 +41,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { sceneShot, cameraAt, stepApart, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
+import { sceneShot, cameraAt, roomFill, tellerOf, pictured, stepApart, stepApartTwo, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
@@ -988,7 +988,7 @@ export class Game {
   lineOfSight(a, b) {
     const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const d = b.clone().sub(a); const len = d.length();
     ray.set(a, d.normalize()); ray.far = len - 0.3;
-    const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3) < Infinity) return false;          // a wall or a house of the big land between them
+    const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3, true) < Infinity) return false;          // a wall or a house of the big land between them
     return ray.intersectObjects(this.solidsAt(a).concat((this.places && this.places.blockers) || []).filter((o) => o.name !== 'set_veil' && o.name !== 'set_front'), false).length === 0;      // (and the walls of the story's halls: scene_places.js)
   }
   solidsAt(p) {
@@ -1202,14 +1202,14 @@ export class Game {
     if (!listener) listener = findPerson(this, (lines.find((l) => l.speaker !== e.speaker && l.speaker !== 'narrator') || {}).speaker, this.heroF0());
     if (e.key === 'd.ch01.test.9') this.arjunaShoots();
     const pair = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
-    if (pair) stepApart(this, pair);
+    if (pair) stepApart(this, pair); else stepApartTwo(this, speaker, listener);
     if (speaker && speaker !== 'hero') speaker.faceTarget = listener === 'hero' ? this.heroF0() : listener ? listener.pos.clone() : null;
     if (listener && listener !== 'hero' && speaker) listener.faceTarget = speaker === 'hero' ? this.heroF0() : speaker.pos.clone();
     const other = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
     // the picture cuts to him: he looks at the listener already, and is not seen to turn
     for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
-    const about = aboutOf(this, lines[e.index]); this.cine.who = { speaker, listener, e, about, told: speaker ? null : about || toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
+    const about = aboutOf(this, lines[e.index]); this.cine.who = { speaker, listener, e, about, tale: !speaker && tellerOf(e.speaker), told: speaker ? null : about || toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
   }
   // for the play tests: what is wrong with the picture of the one who speaks now (null: his face is well seen)
   sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker && !showsThing(this, w) ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }
@@ -1242,7 +1242,7 @@ export class Game {
       // no clear place near the tree: the wide shot from behind the princes
       return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, 2), look: bird.clone().add(V(0, -1.2, 0)) };
     }
-    return speaker || w.told ? sceneShot(this, w) : null;       // the face of the one who speaks, seen (scene_shot.js)
+    const at = pictured(this, w); return at.speaker || at.told ? sceneShot(this, at) : null;       // the face of the one who speaks, seen (scene_shot.js)
   }
   arjunaShoots() {
     const n = this.npcByMission('arjuna'); if (!n || !this.bird || this.headOff) return;
@@ -1254,7 +1254,7 @@ export class Game {
   }
 
   // ------------------------------------------------------------ hooks called by main.js
-  inputLocked() { return !!(this.cine || this.stageFade.on || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning); }
+  inputLocked() { return !!(this.cine || this.stageFade.on || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning || (this.sys && this.sys.view && this.sys.view.on)); }
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;
@@ -1282,7 +1282,7 @@ export class Game {
     this.updateTags();
     this.updatePlaceLabel();
     this.updateStoryHud();
-    const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
+    const objBlip = this.hud.metresOf();
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
@@ -1295,6 +1295,7 @@ export class Game {
   }
   // one step of the mission logic and the world's people (no drawing)
   step(gdt) {
+    if (this.sys && this.sys.view && this.sys.view.on) { this.hud.tickCard(gdt); this.sys.view.update(gdt); return; }      // a place looked at from above: the story stands still (lookout.js)
     this.hud.tickCard(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
@@ -1426,7 +1427,7 @@ export class Game {
 
   // ------------------------------------------------------------ camera (true = the game placed it)
   cameraUpdate(dt) {
-    if (this.lens && (!this.cine || this.camOverride)) this.setLens(null);
+    if (this.lens && (!this.cine || this.camOverride)) this.setLens(null); if (this.c.looks && this.c.looks.fillFaces) this.c.looks.fillFaces(this.cine ? roomFill(this) : 1);
     if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
     if (this.bigChoice && this.bigChoice.ang != null) {
       // close on the hero's face, slowly in: the moment is his (the face in the upper half, over the answers)
@@ -1437,7 +1438,7 @@ export class Game {
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
     const sh = this.cine && this.shot(); this.setLens(sh);
-    if (sh) { this.camera.position.copy(cameraAt(this, sh, this.cine.who)); this.camera.lookAt(sh.look); return true; }
+    if (sh) { this.camera.position.copy(cameraAt(this, sh, pictured(this, this.cine.who))); this.camera.lookAt(sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();

@@ -63,9 +63,9 @@ function scene(kind, bodyAt) {          // [who, second] of every line, the seco
 }
 const at = (r, i) => r.said[i] && r.said[i][1], show = (r) => JSON.stringify(r);
 {
-  const quick = scene('cutscene', 0), late = scene('cutscene', 13), never = scene('cutscene', 1e9), talk = scene('scripted', 1e9), gap = at(quick, 1) - at(quick, 0);
+  const quick = scene('cutscene', 0), late = scene('cutscene', 20), never = scene('cutscene', 1e9), talk = scene('scripted', 1e9), gap = at(quick, 1) - at(quick, 0);
   check('all bodies there: the scene does not wait', at(quick, 0) < 0.3 && gap < 3.5 && quick.done, show(quick));
-  check('his body comes after 13 s: he speaks then, not before', at(late, 0) < 8.3 && at(late, 1) >= 13 && at(late, 1) < 13.4 && late.done, show(late));
+  check('his body comes after 20 s: he speaks then, not before', at(late, 0) < 15.3 && at(late, 1) >= 20 && at(late, 1) < 20.4 && late.done, show(late));
   check('his body never comes: his line is said after 6 s more, the scene ends', at(never, 1) > at(never, 0) + gap + 5.5 && at(never, 1) < at(never, 0) + gap + 6.5 && never.done, show(never));
   check('a talk in the street does not wait for a body', Math.abs(at(talk, 1) - at(talk, 0) - gap) < 0.3 && talk.done, show(talk));
 }

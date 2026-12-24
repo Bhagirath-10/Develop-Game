@@ -1053,33 +1053,11 @@
       "lines": [
         {
           "speaker": "narrator",
-          "mood": "stern",
-          "view": "kirmira",
-          "view_m": 6,
-          "shake": true,
-          "acts": [
-            {"id": "bhima", "act": "wrestle", "target": "kirmira", "near": 1.1, "hold": "tree"},
-            {"id": "kirmira", "act": "wrestle", "target": "bhima"}
-          ],
+          "mood": "sad",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_end.1",
-            "en": "Bhima tears up a young tree. The two fight chest to chest.",
-            "hi": "भीम एक नया पेड़ उखाड़ लेते हैं। दोनों छाती से छाती भिड़ते हैं।"
-          }
-        },
-        {
-          "speaker": "narrator",
-          "mood": "sad",
-          "view": "kirmira",
-          "view_m": 5,
-          "acts": [
-            {"id": "kirmira", "act": "dead"},
-            {"id": "bhima", "act": "proud"}
-          ],
-          "text": {
-            "key": "d.ch11_kirmiras_road_p.c_end.1b",
-            "en": "Kirmira does not rise again.",
-            "hi": "किर्मीर फिर नहीं उठता।"
+            "en": "Bhima and Kirmira break young trees as they fight. Kirmira does not rise again.",
+            "hi": "भीम और किर्मीर की लड़ाई में नए पेड़ टूट जाते हैं। किर्मीर फिर नहीं उठता।"
           }
         },
         {

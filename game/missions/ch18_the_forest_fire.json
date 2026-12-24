@@ -327,6 +327,8 @@
       "id": "vidura_walks",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "gandhari2", "task": "walk_to", "location": "loc_elders_hermitage"},
+        {"do": "set_npc_task", "id": "kunti2", "task": "walk_to", "location": "loc_elders_hermitage"},
         {
           "do": "spawn_npc",
           "id": "vidura2",

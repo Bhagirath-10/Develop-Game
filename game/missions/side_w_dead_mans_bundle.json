@@ -297,6 +297,7 @@
     },
     {
       "id": "next_door",
+      "on_enter": [{"do": "set_npc_task", "id": "soldier", "task": "idle"}],
       "objectives": [
         {
           "id": "breath",

@@ -419,7 +419,7 @@
    "at": {
     "settlement": "dwaraka"
    },
-   "offset_m": [-60, 200],
+   "offset_m": [-106, 200],
    "kind": "house",
    "chapters": [13, 13],
    "note": "[DESIGN]"
@@ -490,7 +490,7 @@
    },
    "offset_m": [-600, 0],
    "kind": "field",
-   "chapters": [14, 14],
+   "chapters": [14, 15],
    "note": "[DESIGN]"
   },
   {
@@ -532,6 +532,7 @@
    "at": {
     "poi": "captive_kings"
    },
+   "set": "prison",
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [7, 7],
@@ -559,7 +560,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
-   "offset_m": [400, -420],
+   "offset_m": [130, -530],
    "kind": "road",
    "chapters": [7, 7],
    "note": "[DESIGN]"
@@ -573,7 +574,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
-   "offset_m": [250, -250],
+   "offset_m": [100, -280],
    "kind": "forest",
    "chapters": [7, 7],
    "note": "[DESIGN]"
@@ -587,6 +588,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
+   "set": "great_drums",
    "offset_m": [0, 0],
    "kind": "forest",
    "chapters": [7, 7],
@@ -1939,10 +1941,10 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-320, -290],
+   "offset_m": [-368, 0],
    "kind": "gate",
    "chapters": [7, 7],
-   "note": "Valley road gate (south-west). [DESIGN]"
+   "note": "The west gate, where the valley road comes in. [DESIGN]"
   },
   {
    "id": "loc_girivraja_stable_yard",
@@ -2097,7 +2099,7 @@
    },
    "offset_m": [-14, 14],
    "kind": "river",
-   "chapters": [11, 18],
+   "chapters": [11, 11],
    "note": "Chapter 11: in the shallow water north of the steps, up to his knees. [EPIC] at noon he stands in the water and gives what a brahmin asks; the spot is [DESIGN]"
   },
   {
@@ -3559,7 +3561,7 @@
    "at": {
     "poi": "hot_springs"
    },
-   "offset_m": [1200, 300],
+   "offset_m": [1200, 255],
    "kind": "gate",
    "chapters": [18, 18],
    "note": "STAND-IN, see loc_manipura_river_ford. [EPIC] Babhruvahana meets Arjuna; place [DESIGN]"
@@ -4132,10 +4134,25 @@
    "at": {
     "poi": "captive_kings"
    },
-   "offset_m": [10, -15],
+   "offset_m": [0, -14],
    "kind": "gate",
    "chapters": [7, 7],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_prison_cell",
+   "name": {
+    "en": "Cell of the captive kings",
+    "hi": "बंदी राजाओं की कोठरी"
+   },
+   "at": {
+    "poi": "captive_kings"
+   },
+   "offset_m": [11.9, 0],
+   "spot": true,
+   "kind": "other",
+   "chapters": [7, 7],
+   "note": "Inside, behind the grate. [DESIGN]"
   },
   {
    "id": "loc_prison_grate",
@@ -4146,10 +4163,10 @@
    "at": {
     "poi": "captive_kings"
    },
-   "offset_m": [60, -50],
+   "offset_m": [14.4, 0],
    "kind": "other",
    "chapters": [7, 7],
-   "note": "On the pit wall side. [DESIGN]"
+   "note": "Outside the east wall, before the grate of the middle cell. [DESIGN]"
   },
   {
    "id": "loc_purochana_post",
@@ -5033,7 +5050,7 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-520, 210],
+   "offset_m": [-860, 100],
    "kind": "road",
    "chapters": [7, 7],
    "note": "Named only in a note of ch07_deed_captive_kings_scout. [DESIGN]"
@@ -5047,7 +5064,7 @@
    "at": {
     "settlement": "girivraja"
    },
-   "offset_m": [-650, 150],
+   "offset_m": [-1155, 40],
    "kind": "forest",
    "chapters": [7, 7],
    "note": "[EPIC] (mem) Vaihara is one of the five hills; place [DESIGN]"
@@ -6416,7 +6433,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [60, 245],
+  "offset_m": [-140, 40],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Side work: the start of the race on the north-west road of Dwaraka. [DESIGN]"
@@ -6430,7 +6447,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [-250, 495],
+  "offset_m": [-450, 290],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Side work: the turning post of the road race, 400 m out on the north-west road of Dwaraka. [DESIGN]"
@@ -6640,7 +6657,7 @@
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [72, 238],
+  "offset_m": [-128, 33],
   "kind": "road",
   "chapters": [7, 9],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"

@@ -204,7 +204,7 @@
           "do": "spawn_prop",
           "id": "obj_child_in_river",
           "model": "suta_wounded",
-          "location": "loc_karna_noon"
+          "location": "loc_ganga_eastern_steps"
         },
         {
           "do": "start_timer",
@@ -222,10 +222,10 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_a_month_by_the_ganga.o.current_reach",
-            "en": "Run to the child in the water!",
-            "hi": "पानी में बच्ची तक दौड़ो!"
+            "en": "Run to the eastern steps!",
+            "hi": "पूर्वी सीढ़ियों तक दौड़ो!"
           },
-          "location": "loc_karna_noon",
+          "location": "loc_ganga_eastern_steps",
           "radius_m": 4,
           "params": {
             "cut_to_m": 78
@@ -258,12 +258,12 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch18_a_month_by_the_ganga.o.current_carry",
-            "en": "Carry her out, up the eastern steps!",
-            "hi": "उसे उठाकर पूर्वी सीढ़ियों पर ले जाओ!"
+            "en": "A child slipped into the current. Pull her out!",
+            "hi": "एक बच्ची धारा में फिसल गई। उसे निकालो!"
           },
           "target": "obj_child_in_river",
           "location": "loc_ganga_eastern_steps",
-          "radius_m": 5,
+          "radius_m": 15,
           "count": 1,
           "params": {
             "carry": true

@@ -800,6 +800,7 @@
       "id": "judgment",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "kotikasya"},
         { "do": "set_npc_task", "id": "stragglers", "task": "flee" },
         {
           "do": "set_time",

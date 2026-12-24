@@ -544,6 +544,7 @@
       "id": "carry_home",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "jeerer", "task": "idle"},
         { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp" },
         { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_pandava_camp" },
         { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp" }

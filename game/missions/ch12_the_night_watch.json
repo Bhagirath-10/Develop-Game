@@ -493,6 +493,7 @@
       "id": "p_question",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "draupadi"},
         {
           "do": "set_time",
           "hour": 6
@@ -529,6 +530,7 @@
       "id": "k_ford",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "draupadi"},
         {
           "do": "set_time",
           "hour": 5

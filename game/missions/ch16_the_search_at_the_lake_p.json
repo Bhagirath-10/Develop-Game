@@ -154,7 +154,7 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
-            "seconds": 120
+            "seconds": 45
           }
         },
         {
@@ -335,6 +335,7 @@
       "id": "water",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "hunter_chief", "task": "walk_to", "location": "loc_hunters_hut"},
         { "do": "despawn", "id": "yudhishthira" },
         { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_dvaipayana_lake" },
         { "do": "despawn", "id": "bhima" },

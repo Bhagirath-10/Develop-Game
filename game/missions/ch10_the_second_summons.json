@@ -259,6 +259,7 @@
     {
       "id": "the_last_throw",
       "on_enter": [
+        {"do": "set_npc_task", "id": "usher", "task": "idle"},
         {"do": "set_time", "hour": 18},
         {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_dice_board_sabha"},
         {"do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_hall"},

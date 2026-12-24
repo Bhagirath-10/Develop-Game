@@ -311,11 +311,7 @@
       ],
       "next": "the_gap",
       "on_enter": [
-        {
-          "do": "set_npc_task",
-          "id": "lookout",
-          "task": "follow_player"
-        }
+        {"do": "set_npc_task", "id": "lookout", "task": "idle"}
       ]
     },
     {

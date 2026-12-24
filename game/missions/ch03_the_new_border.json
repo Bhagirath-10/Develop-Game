@@ -478,6 +478,7 @@
     {
       "id": "handover",
       "on_enter": [
+        {"do": "set_npc_task", "id": "ashvatthama", "task": "idle"},
         {
           "do": "spawn_npc",
           "id": "drona",
