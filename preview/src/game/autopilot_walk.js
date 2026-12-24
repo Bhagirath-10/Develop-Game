@@ -52,7 +52,8 @@ export class Feet {
     if (r.unproven && this.jumps.unproven.length < 30) { const a = W.km(g.heroF0()), b = W.km(q); this.jumps.unproven.push(`${why || ''} ${a.x.toFixed(3)},${a.y.toFixed(3)} -> ${b.x.toFixed(3)},${b.y.toFixed(3)}`); }
     this.put(q); this.jumps.made++; return true;
   }
-  put(q) { const g = this.g, s = g.state; s.pos.copy(g.sceneOf(q)); s.vy = 0; s.speed = 0; if (this.seat) this.seat.pos.copy(s.pos); this.way = null; this.stuck = null; this.out = null; }
+  put(q) { const g = this.g, s = g.state; this.puts = (this.puts || 0) + 1;          // (the overlap detector looks away for a moment: solid_probe.js)
+    s.pos.copy(g.sceneOf(q)); s.vy = 0; s.speed = 0; if (this.seat) this.seat.pos.copy(s.pos); this.way = null; this.stuck = null; this.out = null; }
   refuse(q, reason, why) { const b = this.ways.km(q), at = `no way to ${b.x.toFixed(2)},${b.y.toFixed(2)}`, t = `${why || ''}: ${at} (${b.x.toFixed(4)},${b.y.toFixed(4)}: ${reason})`; if (!this.jumps.refused.some((x) => x.includes(at)) && this.jumps.refused.length < 30) { this.jumps.refused.push(t); this.g.hub.log('autopilot: jump refused, ' + t); } }
   // over a long road: to the point `left` metres before its end, on the way itself; is that in a river, then to this side of it
   skip(p, left) {
