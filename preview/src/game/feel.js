@@ -29,7 +29,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), _c = V(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _o = new THREE.PerspectiveCamera();      // (a camera: lookAt turns its -z to the point)
 const JOB_KINDS = ['courier', 'malla', 'archery', 'race', 'bounty'];
 const CHEER_KINDS = new Set(['malla', 'archery', 'race', 'bounty']);
-const SWEEP_S = 2.4, BARS_S = 2.6;
+const SWEEP_S = 2.4, BARS_S = 2.6, STAMP_M = 150;          // the name of a place is shown so near it
 
 export function attachFeel(g, ctl, c) { const f = new Feel(g, ctl, c); g.feel = f; return f; }
 
@@ -279,7 +279,12 @@ export class Feel {
   // ------------------------------------------------------------ a letter while riding: a call
   onLetter(e) {
     const h = this.h; if (!h || !h.mount || !(h.mount.riding || h.mount.driving)) return;
-    this.callQ.push(e); if (!this.call) this.nextCall();
+    this.callQ.push(e);          // (tickCall brings it: at once in free play)
+  }
+  // may a call come up now?  Not in a mission, nor while anybody speaks or a card or a title is up (it lay over the mission's title card)
+  callFree(up1 = false) {
+    const g = this.g, r = g.runner, H = g.hud, up = (e) => !!e && e.classList.contains('on');
+    return !r.busy && !(r.dialogue && r.dialogue.current) && !g.cine && !g.choice && !g.passShown && !g.passResult && !g.failInfo && !g.bigChoice && !up(H.card) && !up(H.chapterBox) && (up1 || !up(H.subBox));          // (up1: one that is up already stays when somebody in the street says a word)
   }
   nextCall() {
     const e = this.callQ.shift(); if (!e) { this.call = null; this.callEl.classList.remove('on'); return; }
@@ -295,7 +300,14 @@ export class Feel {
   }
   showPage() { const c = this.call; const p = this.callEl.querySelector('p'); if (c && p) p.textContent = c.pages[c.i] || ''; }
   tickCall(dt) {
-    const c = this.call; if (!c) return;
+    const c = this.call;
+    if (!c) {
+      if (!this.callQ.length || (this.callWait = Math.max(0, (this.callWait || 0) - dt)) > 0 || !this.callFree()) return;
+      const m = this.h && this.h.mount; if (m && (m.riding || m.driving)) { this.nextCall(); return; }
+      // (he got off while it waited: a note, as for one who walks; the letters lie in his satchel)
+      this.callQ.length = 0; const p = this.h && this.h.patra; if (p && p.lastToast) this.g.hud.toast(p.lastToast, 4); return;
+    }
+    if (!this.callFree(true)) { this.callQ.unshift({ id: c.id }); this.call = null; this.callEl.classList.remove('on'); this.callWait = 1.5; return; }          // (a mission began: the call waits until it is over)
     c.t += dt;
     const per = Math.max(2.6, 1.2 + 0.3 * (c.pages[c.i] || '').split(/\s+/).length);
     if (c.t < per) return;
@@ -304,7 +316,7 @@ export class Feel {
     // heard: read (a letter that names a place sets its way mark), then the next call
     try { const p = this.h.patra; p.read(c.id, true); if (!p.open) p.reading = null; } catch { /* gone */ }
     this.callEl.classList.remove('on'); this.call = null;
-    setTimeout(() => { if (!this.call) this.nextCall(); }, 600);
+    this.callWait = 0.6;
   }
 
   // ------------------------------------------------------------ side jobs
@@ -359,9 +371,15 @@ export class Feel {
 
   showStamp() {
     if (this.passShown || this.failShown) return;
+    if (this.stampDef && this.stampFar(this.stampDef)) return;
     if (this.stampDef) this.stampWords(this.stampDef);
     this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
     clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4200);
+  }
+  // he is no longer there: his road was cut, or he rode off while they talked ("Vidura's house, Hastinapura" stood over Varanavata)
+  stampFar(def) {
+    const g = this.g, loc = def.trigger?.location ?? def.giver?.location, at = loc && g.location && g.location(loc); if (!at) return false;
+    const h = g.f0ToKm(g.heroF0()); return Math.hypot(h.x - at.x, h.y - at.y) * 1000 > STAMP_M;
   }
   panelUp() { const S = this.g.sys; return !!(S && (S.board || S.small)); }          // the choice of a way or a small game fills the screen: the stamp lay over its words
   heroCard() { const c = document.querySelector('.hs-card'); return !!c && c.classList.contains('on'); }          // ui/hero_wheel.js card
@@ -376,6 +394,7 @@ export class Feel {
     }
     // the hero's own card ("You are Bhanu of Anga ...") has the same corner: the name of the place waits, or gives way
     const who = this.heroCard() || this.panelUp(); if (who && this.stampEl.classList.contains('on')) { this.dropStamp(); this.stampWait = 0.4; this.stampAge = 0; }
+    if (this.stampDef && this.stampEl.classList.contains('on') && !this.hold && this.stampFar(this.stampDef)) this.dropStamp();
     if (this.stampWait != null) {
       this.stampAge = (this.stampAge || 0) + dt;
       if (this.stampAge > 20 && !this.hold) { this.stampWait = null; this.stampAge = 0; }          // (the scene was long: too late now)

@@ -110,6 +110,9 @@ export class Ways {
         if (end && !w.none && !w.more && off > 1.5 && p.length < 16 && far < 160 && this.clear({ x: end.x, y: pos.y, z: end.z }, goal, 0.55, w.swim)) { p.push({ x: goal.x, z: goal.z }); w.goal = { x: goal.x, z: goal.z }; w.short = 0; }
         else if ((!p || off > Math.max(2.5, far * 0.12)) && !w.asked && w.since > 1.4 && !(w.none && off < 12 && this.t - w.failAt < FAIL_S)) this.ask(n, pos, goal, w.swim);
         else if (!p && w.none && !w.asked && this.t - w.failAt > FAIL_S * Math.min(5, w.fails || 1)) this.ask(n, pos, goal, w.swim);
+        // (one who comes with the player and whose way ended metres short of him looks again after a while: the led bull stood
+        // round the corner for good while the player stood and waited for him)
+        else if (w.at && w.short > 2.5 && (n.escort || n.task === 'follow_player') && !w.asked && this.t - w.failAt > FAIL_S) this.ask(n, pos, goal, w.swim);
         if (p && p.length > 1 && this.clear(pos, { x: p[1].x, y: pos.y, z: p[1].z }, 0.7, w.swim)) p.shift();
       }
     }

@@ -372,7 +372,7 @@ export class PauseMap {
         const y0 = y - (big ? 0 : 16);
         const hits = (X, Y) => marks.filter((o) => o.x + o.r > X - hw && o.x - o.r < X + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
         let bx = x, best = y0, bn = hits(x, y0);
-        for (const [dx, dy] of [[0, -26], [0, 26], [0, -48], [0, 48], [hw, -14], [hw, 14], [-hw, -14], [-hw, 14], [0, -70], [0, 70]]) { if (!bn) break; const n = hits(x + dx, y0 + dy); if (n < bn) { bn = n; bx = x + dx; best = y0 + dy; } }
+        for (const [dx, dy] of [[0, -26], [0, 26], [0, -48], [0, 48], [hw, -14], [hw, 14], [-hw, -14], [-hw, 14], [0, -70], [0, 70], [hw + 18, 0], [-hw - 18, 0], [hw + 18, -26], [-hw - 18, -26], [hw + 18, 26], [-hw - 18, 26], [0, -92], [0, 92]]) { if (!bn) break; const n = hits(x + dx, y0 + dy); if (n < bn) { bn = n; bx = x + dx; best = y0 + dy; } }
         if (marks.some((o) => o.ui && o.x + o.r > bx - hw && o.x - o.r < bx + hw && o.y + o.r > best - hh && o.y - o.r < best + hh)) continue;     // (not under the map's buttons)
         shown.push([bx, best]); names.push([bx - hw, best - hh, bx + hw, best + hh]);
         ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
@@ -425,6 +425,7 @@ export class PauseMap {
       ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, b.kind, 1.15, b); ctx.restore();
       if (b.label && this.labels && s > 600) words.push({ text: b.label, x: at[0], y: at[1], r: 13, rank: /^(objective|giver|waypoint)$/.test(b.kind) ? 0 : 2, ink: '#cfe2ff' });
     }
+    this.drawn = { names: names.slice(), icons: [...placesAt, ...landAt, ...blipsAt].map((q) => q.at).filter(Boolean) };          // (for test_cards.mjs)
     this.drawWords(ctx, words, marks, names);
     if (wpAt) { ctx.save(); ctx.translate(wpAt[0], wpAt[1]); drawIcon(ctx, 'waypoint', 1.3); ctx.restore(); }
     if (me) { ctx.save(); ctx.translate(meAt[0], meAt[1]); drawIcon(ctx, 'you', 1.35, { rot: Math.PI - me.yaw }); ctx.restore(); }

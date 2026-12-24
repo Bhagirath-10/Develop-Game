@@ -8,12 +8,12 @@
 const ROW = 22;             // a tag's height and the gap over it (px)
 const EDGE = 6;             // the room to the screen's edge (px)
 const boxes = [];
-const HUD = '#minimap, #hero-ui .hc-bars, #hero-ui .hc-status, #game-ui .g-heat, #game-ui .g-dharma, .ui-pausebtn, #hero-ui .hc-btn.on, #game-ui .g-top > *, #game-ui .g-sub.on';
-let hud = [], hudAt = -1e9, sub = null, said = '';
+const HUD = '#minimap, #hero-ui .hc-bars, #hero-ui .hc-status, #game-ui .g-heat, #game-ui .g-dharma, .ui-pausebtn, #hero-ui .hc-btn.on, #game-ui .g-top > *, #game-ui .g-sub.on, #game-ui .g-chapter.on > *';
+let hud = [], hudAt = -1e9, sub = null, title = null, said = '';
 function hudBoxes() {
   if (typeof document === 'undefined') return hud;                                // the rules' tests run without a page
   // (a new line of speech at once: the speaker's own name lay under the words)
-  if (!sub || !sub.isConnected) sub = document.querySelector('#game-ui .g-sub'); const line = sub ? sub.className + sub.textContent : '';
+  if (!sub || !sub.isConnected) sub = document.querySelector('#game-ui .g-sub'); if (!title || !title.isConnected) title = document.querySelector('#game-ui .g-chapter'); const line = (sub ? sub.className + sub.textContent : '') + (title ? title.className : '');          // (and a new chapter's title: a man's name ran through it)
   const now = performance.now(); if (now - hudAt < 500 && line === said) return hud; hudAt = now; said = line;
   hud = [...document.querySelectorAll(HUD)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4 && r.height > 4);
   return hud;

@@ -28,4 +28,10 @@ ok(both === 0, 'never both at once');
 { let time = 'night'; const e = cls(); const g = Object.create(Feel.prototype); Object.defineProperty(e, 'textContent', { get: () => String(e.innerHTML).replace(/<[^>]*>/g, ' ') }); e.offsetWidth = 1;
   Object.assign(g, { hold: true, c: { timeName: () => time }, g: { hud: { lang: 'en' }, locs: new Map([['loc_x', { name: { en: 'The camp' } }]]) }, stampEl: e, lang: () => 'en' });
   g.stamp({ giver: { location: 'loc_x' } }); time = 'morning'; g.showStamp(); ok(/Morning/i.test(g.lastStamp) && !/night/i.test(g.lastStamp), `the hour is the one of the moment it is shown: ${g.lastStamp.trim()}`); } clearTimeout(f._stampT);
+// the name goes with the place: his road was cut, or he rode off, before it was shown or while it stood there
+{ let me = { x: 9, y: 9.4 }; const e = cls(); e.offsetWidth = 1; const g = Object.create(Feel.prototype), def = { giver: { location: 'loc_x' } }, card = cls();
+  const run2 = (s) => { for (let t = 0; t < s; t += 0.1) g.tickCard(0.1); };
+  Object.assign(g, { c: { timeName: () => 'morning' }, g: { hud: { lang: 'en', card, render: {} }, locs: new Map([['loc_x', { name: { en: 'The camp' } }]]), location: () => ({ x: 9, y: 9.4 }), f0ToKm: () => me, heroF0: () => null }, stampEl: e, lang: () => 'en', talking: () => false });
+  g.stamp(def); run2(1); ok(on(e), 'at the place its name is shown'); me = { x: 9.1, y: 9.4 }; run2(0.3); ok(on(e), '100 m off it stays'); me = { x: 7.6, y: 9.4 }; run2(0.3); ok(!on(e), 'his road is cut while it stands there: it goes');
+  me = { x: 9, y: 9.4 }; card.classList.add('on'); g.stamp(def); run2(3); me = { x: 7.6, y: 9.4 }; card.classList.remove('on'); run2(10); ok(!on(e), 'he is elsewhere when the start card goes: the name of the start is not said there'); clearTimeout(g._stampT); }
 console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks`); process.exit(bad ? 1 : 0);

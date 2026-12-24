@@ -200,6 +200,9 @@ const horses = (h) => h.scene.children.length;
   check('the watch: a spot in plain sight is never taken', /if \(this\.inView\(q\) && this\.plain\(q\)\) continue;/.test(heat) && !/k < 10 && this\.inView/.test(heat));
   check('chance meetings: a fallback spot is one hidden by a house', /!fallback && !g\.lineOfSight\(/.test(enc));
   check('the touch stick lets go when the app is put away', /addEventListener\('blur', drop\)/.test(ctl) && /'hidden'\) drop\(\)/.test(ctl));
+  // (and run: a finger is on the stick, the app goes away, no lift comes)
+  const body = ctl.match(/const drop = \(\) => \{([\s\S]*?)\n    \};/); const st = { x: 0.7, y: -0.7, edge: true, on: true }, pad = { h: { input: { stick: st } }, touches: new Map([[1, {}]]), swipe: {}, home: 0, stickHome() { this.home++; } };
+  if (body) new Function(body[1]).call(pad); check('... it is let go: he stands, no finger is held on, the next one is a stick again', !!body && st.x === 0 && st.y === 0 && !st.on && !st.edge && !pad.touches.size && !pad.swipe && pad.home === 1, st);
 }
 // ---- 8: beaten outside a mission he gets up again (player/tactics.js)
 {
