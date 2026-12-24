@@ -636,10 +636,6 @@
           "npc": "npc_gandhari",
           "model": "queen_blindfold",
           "location": "loc_gandhari_quarters"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_gandhari"
         }
       ],
       "objectives": [

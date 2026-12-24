@@ -934,6 +934,7 @@
     {
       "id": "c_night",
       "kind": "cutscene",
+      "hero_at": "loc_sudeshna_quarters",
       "lines": [
         {
           "speaker": "npc_draupadi",
