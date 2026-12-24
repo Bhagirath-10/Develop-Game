@@ -222,8 +222,16 @@ export function toldOf(g, lines, index, ent) {
   for (let i = index - 1; i >= 0; i--) { const x = ent(lines[i].speaker); if (here(x)) return x; }
   for (let i = index + 1; i < lines.length; i++) { const x = ent(lines[i].speaker); if (here(x)) return x; }
   let best = null, bd = 9;
-  for (const n of g.npcs.values()) if (here(n) && !n.retired) { const d = flat(g.heroF0().sub(n.pos)).length(); if (d < bd) { bd = d; best = n; } }
+  for (const n of g.npcs.values()) if (here(n) && !n.retired && !n.animalObj) { const d = flat(g.heroF0().sub(n.pos)).length(); if (d < bd) { bd = d; best = n; } }
   return best;
+}
+
+// whose picture it is: the one who speaks; while his body is still being read (a slow phone) the listener or who stands
+// near, never the empty place, where a horse behind him seemed to speak
+export function pictured(g, w) {
+  if (!w || !w.speaker || w.speaker === 'hero' || w.speaker.loaded) return w;
+  const l = w.listener; if (!w.till || !w.till.told) w.till = { speaker: null, listener: 'hero', e: w.e, told: l && l !== 'hero' && l.loaded && !l.gone && !l.animalObj ? l : toldOf(g, [], 0, () => null) };
+  return w.till;
 }
 
 // whom the storyteller tells of, when his line's view names a person (no view_m: then the camera stands back, viewShot): his face,
