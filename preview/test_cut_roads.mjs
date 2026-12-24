@@ -108,11 +108,11 @@ async function look(cut, only) {
     // every place a stage can be entered from: the last place of each stage before it, or the start
     const into = new Map([[d.start_stage, new Map([[startOf(d), spot.get(startOf(d))]])]]), todo = [d.start_stage]; let guard = 0;
     while (todo.length && guard++ < 4000) { const s = S.get(todo.shift()); if (!s) continue; for (const [name, from0] of into.get(s.id)) { let from = from0, at = name;
-      for (const o of s.objectives || []) { const p = o.params || {}, q = to(o); if (!q || o.optional) continue; const a = spot.get(p.start_at) || from; if (spot.get(p.start_at)) at = p.start_at;
+      for (const o of s.objectives || []) { const p = o.params || {}, lay = !p.carry && o.type === 'collect' && layAt(d, s, o.target), q = to(o) || spot.get(lay); if (!q || o.optional) continue; const a = spot.get(p.start_at) || from; if (spot.get(p.start_at)) at = p.start_at;
         if (a && !(Number(p.cut_to_m) > 0) && !/^(race|defeat|defend|survive|minigame)$/.test(o.type) && !p.trail_to && !(o.type === 'follow' && (p.catch || p.catch_m || p.chase || p.lose_distance_m))) { const L = Math.hypot(q.x - a.x, q.y - a.y) * 1000, body = M.setDown.bodyOn(g, { type: o.type, id: o.id, target: o.target, params: p }); if (L > (body === 'foot' ? 400 : 600)) whole.push({ id: `${id}/${s.id}/${o.id}`, type: o.type, from: at, m: Math.round(L), body }); }
         // whom or what he is to carry lies where he is, not over a road that is skipped only with the load on his shoulder (systems.js toLift): 150 m at most
         const lies = p.carry && spot.get(layAt(d, s, o.target)); if (lies && a) { lifts.n++; const L = Math.hypot(lies.x - a.x, lies.y - a.y) * 1000; if (L > 150) lifts.far.push(`${id}/${s.id}/${o.id}: ${Math.round(L)} m from ${at} to ${layAt(d, s, o.target)}`); }
-        from = q; at = o.location || o.target || p.start_at; }
+        from = q; at = o.location || lay || o.target || p.start_at; }
       const nx = [].concat(s.next || []).map((n) => (typeof n === 'string' ? n : n && n.goto)).concat((s.branches || []).map((b) => b.goto)).filter(Boolean); for (const n of nx) { const I = into.get(n) || into.set(n, new Map()).get(n); if (!I.has(at) && I.size < 6) { I.set(at, from); todo.push(n); } } } }
   }
   // the goals on foot no cut shortens: how long is the walk for a man on foot, against the straight line the goal shows him?  Behind the

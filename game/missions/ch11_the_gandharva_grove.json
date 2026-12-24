@@ -822,7 +822,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_k_attack"
+            "conversation": "c_k_attack",
+            "start_at": "loc_kaurava_cattle_camp"
           }
         }
       ],
