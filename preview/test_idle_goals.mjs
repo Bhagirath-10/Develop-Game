@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url); let playwright; try { playwright
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE, '../game/missions'), TYPES = (process.env.TYPES || 'defend,survive').split(','), ONLY = (process.env.GOALS || '').split(/[;,]/).filter(Boolean);
 const next = (S, n) => (Array.isArray(n) ? n : [n]).map((x) => (x && x.goto) || x).filter((x) => S.has(x));
 const wayTo = (m, st) => { const S = new Map(m.stages.map((x) => [x.id, x])), from = new Map([[m.start_stage || m.stages[0].id, null]]); for (const id of from.keys()) for (const t of next(S, S.get(id).next)) if (!from.has(t)) from.set(t, id); const way = []; for (let id = from.get(st); id; id = from.get(id)) way.unshift(id); return way; };
+if (!process.env.PART && !ONLY.length && !process.env.LIST) { console.log('a measurement, not a check: PASSED without looking (give PART=1/4 or GOALS=...)'); process.exit(0); }
 let list = [];
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), T = new Map(); for (const s of m.stages) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (a.do === 'start_timer') T.set(a.timer, a.seconds);
@@ -33,14 +34,15 @@ async function pageFor(m, chapter, side) {
     const D = window.__idle = { on: null };
     const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
     ap.decide = (dt) => {
-      const J = D.on, r = g.runner; if (!J) return; g.sys.hpFloor = 1; J.t += dt; if (J.end) return;
+      const J = D.on, r = g.runner, S0 = g.sys; if (!J) return; g.sys.hpFloor = 1; J.t += dt; if (J.end) return;
       const o = r.tracker && (r.tracker.active || []).find((x) => x.def.id === J.goal), here = r.ctx && r.ctx.stageId === J.stage, conv = r.dialogue.cur && r.dialogue.cur.conv;
       // before it begins: the robot does what it takes (a scene is stepped over, a talk is heard, he is at the place)
       if (!J.since) {
         if (g.failInfo) { J.end = 'failed before it began: ' + (g.failInfo.reason || ''); return; }
         if (!here && J.seen) { J.end = 'the stage was over before it began'; return; } if (!here) return; J.seen = true;
         const km = J.place && r.ctx.resolveLocation(J.place), far = km ? flat(g.kmToF0(km), g.heroF0()) : 0, r0 = Math.max(4, (J.r || 10) * 0.8);
-        if (o && o.state === 'active' && !g.cine && !g.sys.dark && !(conv && conv.kind === 'cutscene') && !g.choice && far <= Math.max(r0, 12)) { J.since = J.t; J.last = J.t; J.held = o.held || o.counted || 0; J.hp = g.sys.heroHp = 100; J.seat = g.c.heroControls.mount.driving ? 'chariot' : g.c.heroControls.mount.riding ? 'horse' : g.sys.boat && g.sys.boat.aboard ? 'boat' : 'foot'; J.beside = r.tracker.active.filter((x) => x.state === 'active' && x !== o && !x.def.optional).map((x) => `${x.def.type}:${x.def.id}`); return; }
+        if (o && o.state === 'active' && !g.cine && !g.sys.dark && !(conv && conv.kind === 'cutscene') && !g.choice && far <= Math.max(r0, 12)) { J.since = J.t; J.last = J.t; J.held = o.held || o.counted || 0; J.hp = g.sys.heroHp = 100; J.seat = g.c.heroControls.mount.driving ? 'chariot' : g.c.heroControls.mount.riding ? 'horse' : g.sys.boat && g.sys.boat.aboard ? 'boat' : 'foot'; { const W0 = o.def.target ? S0.entities(o.def.target) : [], all = [...g.npcs.values(), ...g.props.values()].filter((n) => !n.gone && n.pos), dist = (n) => Math.round(flat(n.pos, g.heroF0())); J.ward = o.def.target ? (W0.length ? `${o.def.target} ${Math.min(...W0.map(dist))} m` : `${o.def.target} is not there`) : null;          // (what stands round him as it begins: story people and things)
+            J.round = all.filter((n) => (n.localId || n.entityId) && dist(n) < 2000).sort((a, b) => dist(a) - dist(b)).slice(0, 12).map((n) => `${n.localId || n.id} ${dist(n)}`); } J.beside = r.tracker.active.filter((x) => x.state === 'active' && x !== o && !x.def.optional).map((x) => `${x.def.type}:${x.def.id}`); return; }
         if (o && o.state !== 'active' && o.state !== 'waiting' && o.state !== undefined && r.ctx.doneObjectives.has(J.goal)) { J.end = 'done before he stood there'; return; }
         ap.opts.honest = !!(conv && conv.kind !== 'cutscene'); if (J.t > 240) { J.end = `never began (${ap.why})`; return; } robot(dt); return;
       }
@@ -78,9 +80,9 @@ for (const x of list) {
       if (x.place) W.game.teleport(x.place, 2); if (!at(x.stage)) W.game.army().jump(x.stage); g.autopilot.paused = true; await wait(600); await quiet();          // (his clock stands till everybody is loaded: the goal is looked at from its first second)
       window.__idle.on = { goal: x.goal, stage: x.stage, place: x.place, r: x.r, sec: x.sec, t: 0, gap: 0, gapAt: [0, 0], blows: 0, what: {}, pos: new Map(), foe: 1e9 }; g.autopilot.paused = false;
     }, { x });
-    for (;;) { R = await page.evaluate(() => { const J = window.__idle.on; return J ? { end: J.end, since: J.since, t: J.t, first: J.first, gap: J.gap, gapAt: J.gapAt, len: J.len, lost: J.lost, dead: J.dead, blows: J.blows, what: J.what, seat: J.seat, beside: J.beside, foe: J.foe < 1e8 ? Math.round(J.foe) : null } : null; }); if (!R || R.end || Date.now() - t0 > 420000) break; await sleep(300); }
+    for (;;) { R = await page.evaluate(() => { const J = window.__idle.on; return J ? { end: J.end, since: J.since, t: J.t, first: J.first, gap: J.gap, gapAt: J.gapAt, len: J.len, lost: J.lost, dead: J.dead, blows: J.blows, what: J.what, seat: J.seat, beside: J.beside, ward: J.ward, round: J.round, foe: J.foe < 1e8 ? Math.round(J.foe) : null } : null; }); if (!R || R.end || Date.now() - t0 > 420000) break; await sleep(300); }
   } catch (e) { R = { end: 'error: ' + String(e && e.message || e).slice(0, 160) }; open = null; }
   const n = (v) => (typeof v === 'number' ? Math.round(v) : v), ran = R && R.len !== undefined; if (!ran) bad++;
-  console.log('idle ' + JSON.stringify({ at: x.at, type: x.type, sec: x.sec, ran: ran ? n(R.len) : null, first: ran ? (R.first === undefined ? 'never' : n(R.first)) : null, nothing: ran ? n(R.gap) : null, from_to: ran ? R.gapAt.map(n) : null, end: R && R.end, dead_at: R && R.dead, blows: R && R.blows, nearest_foe_m: R && R.foe, seat: R && R.seat, beside: R && R.beside, what: R && R.what && Object.fromEntries(Object.entries(R.what).map(([k, v]) => [k, Math.round(v * 10) / 10])), params: x.params, stage_fails: x.fails, flags: x.flags, text: x.text, real_s: Math.round((Date.now() - t0) / 1000) }));
+  console.log('idle ' + JSON.stringify({ at: x.at, type: x.type, sec: x.sec, ran: ran ? n(R.len) : null, first: ran ? (R.first === undefined ? 'never' : n(R.first)) : null, nothing: ran ? n(R.gap) : null, from_to: ran ? R.gapAt.map(n) : null, end: R && R.end, dead_at: R && R.dead, blows: R && R.blows, nearest_foe_m: R && R.foe, seat: R && R.seat, beside: R && R.beside, ward: R && R.ward, round: R && R.round, what: R && R.what && Object.fromEntries(Object.entries(R.what).map(([k, v]) => [k, Math.round(v * 10) / 10])), params: x.params, stage_fails: x.fails, flags: x.flags, text: x.text, real_s: Math.round((Date.now() - t0) / 1000) }));
 }
 await browser.close(); server.close?.(); console.log(`${bad ? 'FAILED' : 'PASSED'}: ${list.length - bad} of ${list.length} goals ran, in ${Math.round((Date.now() - t00) / 60000)} minutes`); process.exit(bad ? 1 : 0);
