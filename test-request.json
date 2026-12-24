@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "bearing-1-side_w_mare_that_stays-nea",
+   "file": "test_bearing.mjs",
+   "env": {
+    "BEAR_BRIEF": "1",
+    "BEAR": "side_w_mare_that_stays:near:carry/side_job_gate_steward:carry:carry/side_w_first_furrow:under:under/side_re_supper_for_the_wrong_side:found:carry"
+   }
+  }
+ ]
+}
