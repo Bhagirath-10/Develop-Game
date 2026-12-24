@@ -26,7 +26,7 @@ export function joinParts(root) {
   if (!parts || parts.length < 2) return null;
   parts.length = Math.min(parts.length, MOST);
   let nv = 0, ni = 0; for (const o of parts) { nv += o.geometry.attributes.position.count; ni += o.geometry.index.count; }
-  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3).fill(1), W = new Float32Array(nv * 4), S = new Uint16Array(nv * 4), K = new Uint8Array(nv), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3).fill(1), W = new Float32Array(nv * 4), S = new Uint16Array(nv * 4), K = new Uint8Array(nv), U = new Int8Array(nv), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
   let v = 0, i = 0;
   parts.forEach((o, k) => {
     const g = o.geometry, { position: p, normal: n, skinIndex: s, skinWeight: w, color: c } = g.attributes, x = g.index.array;
@@ -36,12 +36,12 @@ export function joinParts(root) {
       S[v * 4] = s.getX(j); S[v * 4 + 1] = s.getY(j); S[v * 4 + 2] = s.getZ(j); S[v * 4 + 3] = s.getW(j);
       W[v * 4] = w.getX(j); W[v * 4 + 1] = w.getY(j); W[v * 4 + 2] = w.getZ(j); W[v * 4 + 3] = w.getW(j);
       if (c && o.material.vertexColors) { C[v * 3] = c.getX(j); C[v * 3 + 1] = c.getY(j); C[v * 3 + 2] = c.getZ(j); }
-      K[v] = k;
+      K[v] = k; if (g.attributes.under) U[v] = g.attributes.under.array[j];       // (the cloth over the legs: under_cloth.js)
     }
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
-  geo.setAttribute('skinIndex', new THREE.BufferAttribute(S, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); geo.setAttribute('part', new THREE.BufferAttribute(K, 1));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(S, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); geo.setAttribute('part', new THREE.BufferAttribute(K, 1)); if (parts.some((o) => o.geometry.attributes.under)) geo.setAttribute('under', new THREE.BufferAttribute(U, 1, true));
   geo.setIndex(new THREE.BufferAttribute(I, 1));
   const a = parts[0];
   const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial());
