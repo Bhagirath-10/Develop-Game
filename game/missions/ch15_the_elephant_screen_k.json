@@ -233,7 +233,8 @@
           "id": "axemen",
           "type": "defeat",
           "params": {
-            "wave_of": 3, "hit_counter": "axe_blows"
+            "wave_of": 3,
+            "hit_counter": "axe_blows"
           },
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.axemen",
