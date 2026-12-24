@@ -162,7 +162,10 @@
             "hi": "सभा-भवन जाओ, जहाँ विदुर राजा से माँगने गए हैं।"
           },
           "location": "loc_sabha_hall",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 130
+          }
         }
       ],
       "next": "listen"
@@ -227,7 +230,10 @@
           },
           "target": "npc_x_old_treasurer",
           "location": "loc_raja_nivesana",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {
+            "cut_to_m": 130
+          }
         },
         {
           "id": "load_gifts",

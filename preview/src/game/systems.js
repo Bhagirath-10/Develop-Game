@@ -353,7 +353,7 @@ export class MissionWorld {
     const k = { d, id, goal: g.kmToF0(km), m: Number(P(d, 'cut_to_m')), from: g.heroF0(), t: 0, fade: null };
     // (a way back is as short as nothing while he still stands at home: it waits (back) and is looked at when its turn comes,
     // updateCut.  The envoy was brought in over 2.3 km on foot, ch13)
-    if (this.roadLeft(k) <= cutFrom(k.m)) { if (d.type === 'race' || this.cutTurn(d)) return; k.back = true; }
+    if (!this.far(k)) { if (d.type === 'race' || this.cutTurn(d)) return; k.back = true; }
     if (d.type === 'race') { this.cutRoad(k); this.raceCut = d.id; return; }
     this.cuts.push(k);
   }
@@ -362,6 +362,15 @@ export class MissionWorld {
     return all.sort((a, b) => flat(b).distanceTo(flat(k.goal)) - flat(a).distanceTo(flat(k.goal)))[0];
   }
   roadLeft(k) { return flat(this.farthest(k)).distanceTo(flat(k.goal)); }
+  // is it still so far that the road is cut?  By the straight line; on foot also by the walk: a goal 100 m off behind a wall or a moat
+  // is 350 m of lanes away (looked at again every 2 s)
+  far(k) {
+    const line = this.roadLeft(k); if (line > cutFrom(k.m)) return true;
+    if (line < 40 || !this.ways || !this.ways.on || bodyOn(this.g, k.d) !== 'foot') return false;
+    const now = performance.now(); if (k.walk && now - k.walk.at < 2000) return k.walk.m > cutFrom(k.m);
+    const W = this.ways, a = W.km(this.farthest(k)), c = W.whole(a, W.km(k.goal), true); let m = 0, q = a; for (const r of c || []) { m += Math.hypot(r.x - q.x, r.y - q.y) * 1000; q = r; }
+    k.walk = { at: now, m }; return m > cutFrom(k.m);
+  }
   // the roads that are to be cut, for all who hold still until then (dangers.js, settled.js, a talk far off): a way back
   // counts only when its turn has come and it is long
   get cutsNow() { return this.cuts.filter((k) => !k.back); }
@@ -384,7 +393,7 @@ export class MissionWorld {
     const k = this.cuts[0]; if (!k.due) { k.due = true; k.t = 0; k.from = this.g.heroF0(); }
     if (k.fade != null) { k.fade += dt; if (k.fade >= 0.3) { this.cuts.shift(); this.cutRoad(k); } return; }
     const hero = flat(this.g.heroF0()); k.t += dt;
-    if (this.roadLeft(k) <= cutFrom(k.m)) { this.cuts.shift(); return; }
+    if (!this.far(k)) { this.cuts.shift(); return; }
     if (k.back && (!k.d.optional || this.setOut(k))) k.back = false;
     const talk = this.ctx.runner.dialogue; const talking = !!(this.g.cine || (talk.current && !talk.paused) || talk.queue.length);
     const gone = hero.distanceTo(flat(k.from));

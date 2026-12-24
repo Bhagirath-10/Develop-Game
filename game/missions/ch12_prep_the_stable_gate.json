@@ -94,7 +94,7 @@
           "do": "spawn_npc",
           "id": "horses",
           "npc": "npc_horse_chariot",
-          "model": "stable_row_x12",
+          "model": "horse_string_x6",
           "location": "loc_virata_ashvashala"
         }
       ],

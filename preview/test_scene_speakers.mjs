@@ -43,6 +43,9 @@ function beasts(m, k = {}) {
 }
 { const k = {}, list = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map(read).flatMap((m) => beasts(m, k));
   check(`whoever speaks is drawn as a person (${k.speak} called in who speak, of ${k.spawned})`, k.speak > 1000 && !list.length, list.join(' | '));
+  // and the other way round: a horse was a man in white ("Chariot horse" over his head), the temple monkey a man with a garland (no monkey is modelled)
+  const BEAST = /^npc_horse_|_(horse|mare|colt|stallion|goat|calf|cow|bull|ox|dog|jackal|monkey|boar|deer|mugger|snake|cobra|elephant)s?$/, men = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map(read).flatMap((m) => { const o = []; walk(m, (a) => { if (a.do === 'spawn_npc' && BEAST.test(a.npc || '')) { k.beasts = (k.beasts || 0) + 1; if (!roleOf(a.model, a.id, a.npc).animal) o.push(`${m.id}: ${a.npc} (${a.model})`); } }); return o; });
+  check(`an animal is drawn as an animal (${k.beasts})`, k.beasts > 20 && !men.length, men.join(' | '));
   const m = read('ch11_the_womens_carts.json'); walk(m, (a) => { if (a.npc === 'npc_s_cart_driver' && a.do === 'spawn_npc') a.model = 'ox_cart_covered'; }); check('the check finds the carter who was an ox', beasts(m).length === 1); }
 
 // ---- the line of one whose body is still being read in: the line before it stays, 6 s at most
