@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "oath",
   "stages": [
     {
@@ -132,6 +134,12 @@
           "id": "obj_samshaptaka_fires",
           "model": "oath_fire_group_6",
           "location": "loc_field_south_flank"
+        },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_kaurava_front" },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
         }
       ],
       "objectives": [
@@ -146,7 +154,8 @@
           "location": "loc_field_kaurava_front",
           "radius_m": 25,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         },
         {
@@ -167,6 +176,10 @@
         {
           "do": "play_cutscene",
           "conversation": "c_orders"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rally"
         }
       ],
       "next": "screen"
@@ -176,17 +189,17 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "play_dialogue",
-          "conversation": "c_rally"
-        },
-        {
           "do": "spawn_npc",
           "id": "obj_pandava_axes",
           "npc": "npc_s_padati",
           "model": "panchala_footmen_axes_x12",
           "location": "loc_field_middle",
           "task": "fight_player"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "mahout", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "bhagadatta", "task": "walk_to", "location": "loc_field_middle" }
       ],
       "objectives": [
         {
@@ -194,17 +207,19 @@
           "type": "follow",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.keep_legs",
-            "en": "Walk at Supratika's left legs as she advances. Stay within fifteen paces.",
-            "hi": "सुप्रतीक के आगे बढ़ने पर उसकी बाईं टाँगों के पास चलो। पंद्रह कदम के भीतर रहो।"
+            "en": "Stay within fifteen paces. Walk at Supratika's left legs as she advances.",
+            "hi": "पंद्रह कदम के भीतर रहो। सुप्रतीक के आगे बढ़ने पर उसकी बाईं टाँगों के पास चलो।"
           },
           "target": "npc_elephant_supratika",
           "location": "loc_field_middle",
           "radius_m": 20,
           "params": {
+            "left_counter": "legs_left",
             "keep_distance_m": [
               3,
               15
-            ]
+            ],
+            "cut_to_m": 30
           }
         }
       ],
@@ -217,13 +232,18 @@
         {
           "id": "axemen",
           "type": "defeat",
+          "params": {
+            "wave_of": 2,
+            "strikes_at_once": 1,
+            "hit_counter": "axe_blows"
+          },
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.axemen",
-            "en": "Stop the Pandava footmen trying to reach the legs (10).",
-            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको (10)।"
+            "en": "Stop the Pandava footmen trying to reach the legs (4).",
+            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको (4)।"
           },
           "target": "obj_pandava_axes",
-          "count": 10
+          "count": 4
         },
         {
           "id": "satyajit",
@@ -237,6 +257,22 @@
           "params": {
             "conversation": "c_satyajit"
           }
+        },
+        {
+          "id": "axe_captain",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.axe_captain",
+            "en": "Optional: bring down the axe captain.",
+            "hi": "वैकल्पिक: कुल्हाड़ी वालों के नायक को गिराओ।"
+          },
+          "target": "obj_axe_captain",
+          "count": 1,
+          "optional": true,
+          "params": {
+            "comes_after_felled": 3,
+            "comes_side_m": 18
+          }
         }
       ],
       "on_exit": [
@@ -245,7 +281,21 @@
           "conversation": "c_satyajit"
         }
       ],
-      "next": "bhima"
+      "next": "bhima",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_axe_captain",
+          "npc": "npc_x_pandava_axe_captain",
+          "model": "soldier",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_axe_captain",
+          "task": "fight_player"
+        }
+      ]
     },
     {
       "id": "bhima",
@@ -316,6 +366,109 @@
           }
         }
       ],
+      "next": "the_boy"
+    },
+    {
+      "id": "the_boy",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_mahout_boy",
+          "npc": "npc_x_mahout_boy",
+          "model": "mahout_boy_lying",
+          "location": "loc_chakravyuha_mouth"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_boy",
+          "seconds": 150
+        },
+        {
+          "do": "set_npc_task",
+          "id": "mahout",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_boy"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_boy_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.the_boy_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_boy_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_boy"
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_k.f.the_boy_lost",
+            "en": "The boy was trampled.",
+            "hi": "लड़का कुचल गया।"
+          }
+        }
+      ],
+      "next": "the_boy_out"
+    },
+    {
+      "id": "the_boy_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "the_boy_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.the_boy_carry",
+            "en": "The mahout's boy fell under the elephant. Get him out.",
+            "hi": "महावत का लड़का हाथी के नीचे गिरा। उसे निकालो।"
+          },
+          "target": "obj_mahout_boy",
+          "location": "loc_field_middle",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true,
+            "cut_to_m": 129
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_boy_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_boy"
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_k.f.the_boy_lost",
+            "en": "The boy was trampled.",
+            "hi": "लड़का कुचल गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_boy"
+        }
+      ],
       "next": "mercy"
     },
     {
@@ -328,6 +481,11 @@
           "npc": "npc_x_pinned_padati",
           "model": "soldier_wounded",
           "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhadra",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -390,6 +548,8 @@
           "model": "stretcher_pair",
           "location": "loc_field_middle"
         },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_kaurava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_camp" },
         {
           "do": "play_cutscene",
           "conversation": "c_arjuna"
@@ -433,7 +593,8 @@
           "location": "loc_kaurava_camp",
           "radius_m": 20,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         }
       ],
@@ -769,13 +930,16 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch15_the_elephant_screen_k.prayaschitta.c_mercy.kill",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -865,6 +1029,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_the_boy",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_s_mahout",
+          "text": {
+            "en": "My boy! He fell from the ropes!",
+            "hi": "मेरा लड़का! वह रस्सियों से गिर गया!"
+          },
+          "mood": "afraid"
+        }
+      ]
     }
   ],
   "medals": [
@@ -872,16 +1051,16 @@
       "id": "no_losses",
       "text": {
         "key": "m.ch15_the_elephant_screen_k.medal.no_losses",
-        "en": "Lose no more than two men of your patti.",
-        "hi": "अपनी पत्ति के दो से अधिक आदमी मत खोओ।"
+        "en": "Beat the axemen; take at most seven blows.",
+        "hi": "कुल्हाड़ी वालों को हराओ; सात से ज़्यादा वार न खाओ।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "patti_lost",
-            "value": 3
+            "counter": "axe_blows",
+            "value": 8
           }
         ]
       }
@@ -903,21 +1082,76 @@
       "id": "clean_legs",
       "text": {
         "key": "m.ch15_the_elephant_screen_k.medal.clean_legs",
-        "en": "No Pandava footman touches Supratika's legs.",
-        "hi": "कोई पांडव पैदल सैनिक सुप्रतीक की टाँगों को न छुए।"
+        "en": "Stay by Supratika's legs all the way.",
+        "hi": "पूरे रास्ते सुप्रतीक के पैरों के पास रहो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "legs_touched",
+            "counter": "legs_left",
             "value": 1
           }
         ]
       }
+    },
+    {
+      "id": "axe_captain",
+      "text": {
+        "key": "m.ch15_the_elephant_screen_k.medal.axe_captain",
+        "en": "Brought down the axe captain",
+        "hi": "कुल्हाड़ी नायक को गिराया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "axe_captain"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pragjyotisha",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 1749600,
+      "morale": 64,
+      "chariots": 20,
+      "horse": 30,
+      "elephants": 22,
+      "banners": 12
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 1312200,
+      "morale": 60,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "stages": {
+      "oath": "form",
+      "screen": "advance",
+      "the_axes": "clash",
+      "bhima": {
+        "state": "push",
+        "own_morale": 80
+      },
+      "the_boy": {
+        "state": "hold",
+        "volleys": "hero"
+      },
+      "mercy": "hold",
+      "arjuna": {
+        "state": "fall_back",
+        "foe_morale": 85
+      },
+      "dusk": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 650,
@@ -1041,5 +1275,20 @@
       "kind": "design",
       "note": "Places: loc_kaurava_camp = settlement kaurava_camp; loc_field_kaurava_front = the Kaurava front line before kaurava_camp; loc_field_pandava_front = the Pandava front line before pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_south_flank = the south of the field where the Samshaptakas fight (all region kurukshetra)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_boy_lost": {
+      "en": "Go now. Arrows fall where you stand.",
+      "hi": "अभी जाओ। खड़े रहोगे तो बाण गिरेंगे।"
+    },
+    "mahout_dead": {
+      "en": "Stay by the mahout.",
+      "hi": "महावत के पास रहो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }
