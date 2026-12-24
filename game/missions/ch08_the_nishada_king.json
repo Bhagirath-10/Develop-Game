@@ -37,6 +37,13 @@
 
   "kings_men": { "allowed": false, "max_level": 0, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "drivers_dead": {
+      "key": "m.ch08_the_nishada_king.tip.drivers_dead",
+      "en": "Go straight for the pens. Fight there.",
+      "hi": "सीधे बाड़ों की ओर जाओ। वहीं लड़ो।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "meet_sahadeva",
@@ -67,10 +74,15 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "gharials", "npc": "npc_gharial", "model": "gharial_group", "location": "loc_gharial_bank" },
         { "do": "spawn_prop", "id": "obj_ford_stakes", "model": "ford_stake_line", "location": "loc_charmanvati_ford" },
-        { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.ford", "en": "Walk at the lead ox's head and keep it between the stakes. Downstream is the sandbank where the gharials lie; they will not trouble a cart that keeps moving.", "hi": "आगे वाले बैल के सिर के पास चलो और उसे खूँटों के बीच रखो। नीचे की ओर वह रेतीला टापू है जहाँ घड़ियाल पड़े रहते हैं; चलती गाड़ी को वे परेशान नहीं करेंगे।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.ford", "en": "Walk at the lead ox's head and keep it between the stakes. Downstream is the sandbank where the gharials lie; they will not trouble a cart that keeps moving.", "hi": "आगे वाले बैल के सिर के पास चलो और उसे खूँटों के बीच रखो। नीचे की ओर वह रेतीला टापू है जहाँ घड़ियाल पड़े रहते हैं; चलती गाड़ी को वे परेशान नहीं करेंगे।" } },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "nila", "task": "walk_to", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "drivers", "task": "walk_to", "location": "loc_ravine_ruts" }
       ],
       "objectives": [
-        { "id": "lead_across", "type": "escort", "hud": { "key": "m.ch08_the_nishada_king.o.ford", "en": "Lead the six carts and the covered cart of pearls across the Charmanvati ford.", "hi": "छह गाड़ियों और मोतियों की ढकी गाड़ी को चर्मण्वती के घाट से पार ले चलो।" }, "target": "obj_pearl_cart", "location": "loc_ravine_ruts", "radius_m": 25, "params": { "lead_animal": "npc_ox_draught", "stay_in": "obj_ford_stakes", "count_off_line_in": "off_line" } }
+        { "id": "lead_across", "type": "escort", "hud": { "key": "m.ch08_the_nishada_king.o.ford", "en": "Lead the carts across the ford.", "hi": "गाड़ियों को घाट के पार ले चलो।" }, "target": "obj_pearl_cart", "location": "loc_ravine_ruts", "radius_m": 25, "params": { "lead_animal": "npc_ox_draught", "stay_in": "obj_ford_stakes", "count_off_line_in": "off_line", "cut_to_m": 150 } }
       ],
       "next": "dusk_raid"
     },
@@ -81,12 +93,19 @@
         { "do": "set_time", "hour": 18 },
         { "do": "spawn_npc", "id": "robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_ravine_ruts" },
         { "do": "set_npc_task", "id": "robbers", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "bhadra", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_raid" }
       ],
       "objectives": [
         { "id": "defend_carts", "type": "defend", "hud": { "key": "m.ch08_the_nishada_king.o.defend", "en": "Robbers out of the gullies! Defend the carts.", "hi": "खड्डों से लुटेरे! गाड़ियों की रक्षा करो।" }, "target": "obj_south_carts", "time_limit_s": 90, "params": { "enemy_waves": 2, "scripted_loss": "obj_pearl_cart" } }
       ],
-      "on_exit": [ { "do": "despawn", "id": "obj_pearl_cart" }, { "do": "play_dialogue", "conversation": "c_gone" } ],
+      "on_exit": [
+        { "do": "despawn", "id": "obj_pearl_cart" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_gone" }
+      ],
       "next": "the_ruts"
     },
     {
@@ -98,7 +117,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.track", "en": "A loaded cart cuts deep ruts and its oxen drop dung. Where the ruts go shallow, the robbers have unloaded something.", "hi": "भरी गाड़ी गहरी लीकें छोड़ती है और उसके बैल गोबर गिराते हैं। जहाँ लीकें उथली हों, वहाँ लुटेरों ने कुछ उतारा है।" } }
       ],
       "objectives": [
-        { "id": "track_cart", "type": "minigame", "minigame": "tracking", "hud": { "key": "m.ch08_the_nishada_king.o.track", "en": "Follow the ruts of the stolen cart into the ravines with Nila.", "hi": "नीला के साथ चुराई गई गाड़ी की लीकों के पीछे बीहड़ में जाओ।" }, "location": "loc_robber_fort", "radius_m": 120, "params": { "signs": ["deep_ruts", "ox_dung", "dropped_cloth", "shallow_ruts"], "light": "torch", "count_wrong_turns_in": "wrong_turns" } }
+        { "id": "track_cart", "type": "minigame", "minigame": "tracking", "hud": { "key": "m.ch08_the_nishada_king.o.track", "en": "Follow the ruts of the stolen cart into the ravines with Nila.", "hi": "नीला के साथ चुराई गई गाड़ी की लीकों के पीछे बीहड़ में जाओ।" }, "location": "loc_robber_fort", "radius_m": 120, "params": { "signs": ["deep_ruts", "ox_dung", "dropped_cloth", "shallow_ruts"], "light": "torch", "count_wrong_turns_in": "wrong_turns", "lost_flag": "ch08.the_nishada_king_track_cart_lost" } }
       ],
       "next": "the_hunters"
     },
@@ -127,11 +146,31 @@
         { "do": "spawn_npc", "id": "fort_robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_robber_fort" },
         { "do": "set_npc_task", "id": "fort_robbers", "task": "fight_player" },
         { "do": "spawn_npc", "id": "bound_drivers", "npc": "npc_s_cart_driver", "model": "carter_bound", "location": "loc_robber_fort_pens" },
+        { "do": "set_npc_task", "id": "ekalavya", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_loud" }
       ],
       "objectives": [
-        { "id": "storm_gully", "type": "defeat", "hud": { "key": "m.ch08_the_nishada_king.o.storm", "en": "Go in through the gully mouth while the Nishada archers shoot from the rim (8).", "hi": "जब निषाद धनुर्धर ऊपर किनारे से बाण चलाएँ, खड्ड के मुहाने से भीतर घुसो (8)।" }, "target": "npc_a_bandit", "location": "loc_robber_fort", "count": 8, "params": { "ally_archers_on_rim": "hunters" } },
-        { "id": "reach_pens", "type": "go_to", "hud": { "key": "m.ch08_the_nishada_king.o.pens", "en": "Get to the captured drivers before the robbers turn on them.", "hi": "लुटेरे पकड़े गए गाड़ीवानों पर टूटें उससे पहले उन तक पहुँचो।" }, "location": "loc_robber_fort_pens", "radius_m": 5 }
+        { "id": "storm_gully", "type": "defeat", "hud": { "key": "m.ch08_the_nishada_king.o.storm", "en": "Storm the gully with the archers (8).", "hi": "धनुर्धरों के साथ नाले पर धावा (8)।" }, "target": "npc_a_bandit", "location": "loc_robber_fort", "count": 8, "params": { "ally_archers_on_rim": "hunters" } },
+        { "id": "reach_pens", "type": "go_to", "hud": { "key": "m.ch08_the_nishada_king.o.pens", "en": "Get to the captured drivers before the robbers turn on them.", "hi": "लुटेरे पकड़े गए गाड़ीवानों पर टूटें उससे पहले उन तक पहुँचो।" }, "location": "loc_robber_fort_pens", "radius_m": 5 },
+        {
+          "id": "keep_drivers",
+          "type": "defend",
+          "hud": { "key": "m.ch08_the_nishada_king.o.keep_drivers", "en": "Keep the bound drivers alive.", "hi": "बँधे गाड़ीवानों को जीवित रखो।" },
+          "target": "bound_drivers",
+          "params": { "seconds": 60, "until_objective": "storm_gully" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "drivers_dead",
+          "when": { "type": "npc_dead", "npc": "npc_s_cart_driver" },
+          "reason": {
+            "key": "m.ch08_the_nishada_king.f.drivers_dead",
+            "en": "The robbers killed the drivers before you came.",
+            "hi": "तुम्हारे पहुँचने से पहले लुटेरों ने गाड़ीवान मार दिए।"
+          }
+        }
       ],
       "next": "robber_chief"
     },
@@ -149,8 +188,8 @@
           "id": "creep_in", "type": "reach_unseen",
           "hud": {
             "key": "m.ch08_the_nishada_king.o.creep",
-            "en": "Ekalavya's dog will bark on the far side. Creep down to the pens behind the robbers' fire.",
-            "hi": "एकलव्य का कुत्ता दूसरी ओर भौंकेगा। लुटेरों की आग के पीछे बाड़ों तक दबे पाँव उतरो।"
+            "en": "Creep down to the robbers' pens.",
+            "hi": "लुटेरों के बाड़ों तक रेंगो।"
           },
           "location": "loc_robber_fort_pens", "radius_m": 5,
           "params": { "distraction": "ekalavya_dog", "count_spotted_in": "spotted" }
@@ -164,26 +203,22 @@
             "key": "m.ch08_the_nishada_king.f.seen",
             "en": "The robbers saw you and put their knives to the drivers' throats.",
             "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.",
-            "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "free_drivers"
     },
     {
       "id": "free_drivers",
+      "on_enter": [{ "do": "spawn_prop", "id": "pearl_seal", "model": "clay_seal", "location": "loc_robber_fort" }],
       "checkpoint": true,
       "objectives": [
         {
           "id": "cut_ropes", "type": "collect",
           "hud": {
             "key": "m.ch08_the_nishada_king.o.ropes",
-            "en": "Cut the drivers loose and send them up the rope to the rim (3).",
-            "hi": "गाड़ीवानों के बंधन काटो और उन्हें रस्सी से ऊपर किनारे पर भेजो (3)।"
+            "en": "Cut the drivers loose (3).",
+            "hi": "गाड़ीवानों के बंधन काटो (3)।"
           },
           "target": "obj_bound_drivers", "count": 3,
           "params": { "exit_to": "loc_nishada_fire" }
@@ -197,6 +232,16 @@
           },
           "target": "npc_x_robber_chief", "count": 1,
           "params": { "non_lethal": true }
+        },
+        {
+          "id": "find_seal",
+          "type": "collect",
+          "hud": { "key": "m.ch08_the_nishada_king.o.find_seal", "en": "Find the pearl cart's seal.", "hi": "मोती-गाड़ी की मुहर ढूँढो।" },
+          "target": "obj_pearl_seal",
+          "location": "loc_robber_fort",
+          "count": 1,
+          "optional": true,
+          "show_blip": false
         }
       ],
       "fail": [
@@ -207,12 +252,7 @@
             "key": "m.ch08_the_nishada_king.f.seen",
             "en": "The robbers saw you and put their knives to the drivers' throats.",
             "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.",
-            "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "robber_chief"
@@ -245,7 +285,7 @@
             "hi": "आग की रोशनी में एकलव्य के साथ लौकियों पर निशाना लगाओ (5 बाण)।"
           },
           "target": "obj_fire_targets", "location": "loc_nishada_fire", "radius_m": 10, "count": 3,
-          "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits" }
+          "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits", "lost_flag": "ch08.the_nishada_king_shoot_lost" }
         }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_night" } ],
@@ -264,6 +304,7 @@
         {
           "id": "report_sahadeva", "type": "talk_to",
           "hud": { "key": "m.ch08_the_nishada_king.o.report", "en": "Report to Sahadeva.", "hi": "सहदेव को सूचना दो।" },
+          "params": { "cut_to_m": 150 },
           "target": "npc_sahadeva", "location": "loc_charmanvati_ford", "radius_m": 4
         }
       ],
@@ -396,8 +437,8 @@
                     "do": "show_hint",
                     "text": {
                     "key": "hint.ch08_the_nishada_king.prayaschitta.c_chief.kill",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    "en": "To atone, see the old river priest.",
+                    "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
                     }
                     } ]
         }
@@ -437,9 +478,18 @@
   ],
 
   "medals": [
-    { "id": "on_the_line", "text": { "key": "m.ch08_the_nishada_king.medal.line", "en": "Take every cart across without leaving the stakes.", "hi": "खूँटों से हटे बिना हर गाड़ी पार कराओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "off_line", "value": 1 } ] } },
+    { "id": "on_the_line", "text": { "key": "m.ch08_the_nishada_king.medal.line", "en": "Lead the pearl cart straight across the ford.", "hi": "मोती की गाड़ी सीधे घाट पार ले जाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "off_line", "value": 1 } ] } },
     { "id": "true_tracker", "text": { "key": "m.ch08_the_nishada_king.medal.track", "en": "Follow the ruts without a wrong turn.", "hi": "बिना ग़लत मोड़ लिए लीकों का पीछा करो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "wrong_turns", "value": 1 } ] } },
-    { "id": "five_gourds", "text": { "key": "m.ch08_the_nishada_king.medal.gourds", "en": "Hit all five gourds in the firelight.", "hi": "आग की रोशनी में पाँचों लौकियों पर निशाना लगाओ।" }, "check": { "type": "counter_at_least", "counter": "fire_hits", "value": 5 } }
+    { "id": "five_gourds", "text": { "key": "m.ch08_the_nishada_king.medal.gourds", "en": "Hit all five gourds in the firelight.", "hi": "आग की रोशनी में पाँचों लौकियों पर निशाना लगाओ।" }, "check": { "type": "counter_at_least", "counter": "fire_hits", "value": 5 } },
+    {
+      "id": "the_seal",
+      "text": {
+        "key": "m.ch08_the_nishada_king.medal.the_seal",
+        "en": "Find the pearl cart's seal in the robbers' fort.",
+        "hi": "लुटेरों के दुर्ग में मोती-गाड़ी की मुहर ढूँढो।"
+      },
+      "check": { "type": "objective_done", "objective": "find_seal" }
+    }
   ],
 
   "rewards": {
@@ -477,6 +527,7 @@
     { "kind": "fact", "note": "In the digvijaya Sahadeva conquers the south. Among his campaigns: a hard fight with Vinda and Anuvinda of Avanti, and at Mahishmati, where the fire god Agni protects King Nila, Sahadeva worships the fire and Agni lets the army pass. Sabha Parva (Ganguli section 31; from memory, to be checked). The words are our paraphrase; Agni is not shown, only spoken of." },
     { "kind": "fact", "note": "Ekalavya, son of Hiranyadhanus, king of the Nishadas, gives his right thumb to Drona as the teacher's fee (Adi Parva; ch01_ekalavya.json). The Pandya country is famous for pearls (general knowledge of ancient South India; the exact items of Sahadeva's tribute are not checked)." },
     { "kind": "guess", "note": "Ekalavya as a grown king shooting with two fingers follows the roster ([OURS] note). Whether he meets Sahadeva's column, or brings a gift to the rajasuya, is not checked against the text: treat his promise to come as our design ([CHECK] before release). The Charmanvati ravines as robber country follows regions.json." },
-    { "kind": "design", "note": "The ford, the dusk raid, the stolen cart of pearls, the tracking, the robbers' gully fort, the robber chief, the Nishada honey gatherers, the forest law of work for the families, and the archery at the fire are our invention. The forest people are shown with their own law and dignity (docs/design/03 Part 8, rule 6). New places: loc_ravine_ruts = the cart track on the far (south) bank of the Charmanvati ford where the gullies begin (charmanvati_ravines); loc_robber_fort_pens = animal pens behind the poi robber_fort; loc_nishada_fire = Nishada hunters' camp fire on the ravine rim above robber_fort." }
+    { "kind": "design", "note": "The ford, the dusk raid, the stolen cart of pearls, the tracking, the robbers' gully fort, the robber chief, the Nishada honey gatherers, the forest law of work for the families, and the archery at the fire are our invention. The forest people are shown with their own law and dignity (docs/design/03 Part 8, rule 6). New places: loc_ravine_ruts = the cart track on the far (south) bank of the Charmanvati ford where the gullies begin (charmanvati_ravines); loc_robber_fort_pens = animal pens behind the poi robber_fort; loc_nishada_fire = Nishada hunters' camp fire on the ravine rim above robber_fort." },
+    { "kind": "design", "note": "Wave 8: the robbers turning on the bound drivers, and the hidden seal, are our invention." }
   ]
 }
