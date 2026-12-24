@@ -401,7 +401,8 @@
           "target": "item_arrow_bundles_6",
           "location": "loc_jayadratha_rear",
           "count": 3,
-          "optional": true
+          "optional": true,
+          "params": {"after": "resupply", "pick_up_at": "loc_bhishma_division_slot_k"}
         }
       ],
       "fail": [

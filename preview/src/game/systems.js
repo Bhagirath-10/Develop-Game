@@ -1085,7 +1085,7 @@ export class MissionWorld {
 
   // ------------------------------------------------------------ NPC tasks (called by game.updateNpcs; true = moved here)
   npcTask(n, hero, dt) {
-    if (n.down || n.dead || n.borne) { n.speed = 0; return true; }        // (borne: on the hero's shoulders, thing_people.js)
+    if (n.down || n.dead) { n.speed = 0; return true; }
     if (n.racePace != null) { n.speed = n.racePace; return true; }      // (updateRace moves him: his horse's legs go at that pace)
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.round && this.dangers.round(n, dt)) return true;

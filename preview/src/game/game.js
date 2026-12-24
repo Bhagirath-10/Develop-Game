@@ -21,7 +21,6 @@ import { plainClothes } from './townsfolk.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { openView } from './openview.js';
-import { givePeople, takePeople } from './thing_people.js';      // a wounded man put down as a thing has a body
 import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
@@ -497,11 +496,11 @@ export class Game {
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
-    this.root.add(p.obj); this.props.set(id, p); givePeople(this, p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
+    this.root.add(p.obj); this.props.set(id, p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
   clearDropped() { for (const p of [...this.props.values()]) if (p.item) this.despawnProp(p.id); }
-  despawnProp(id) { const p = this.props.get(id); if (!p) return false; takePeople(this, p); this.root.remove(p.obj); this.props.delete(id); if (this.spent === p) this.spent = null; if (this.bird === p) this.bird = null; return true; }
+  despawnProp(id) { const p = this.props.get(id); if (!p) return false; this.root.remove(p.obj); this.props.delete(id); if (this.spent === p) this.spent = null; if (this.bird === p) this.bird = null; return true; }
 
   // ------------------------------------------------------------ carried things
   carryMesh(item) {

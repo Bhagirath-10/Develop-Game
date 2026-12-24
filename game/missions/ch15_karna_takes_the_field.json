@@ -396,7 +396,7 @@
             "en": "Karna's quivers run dry. Take arrow bundles from the carts (3).",
             "hi": "कर्ण के तरकश खाली हो रहे हैं। गाड़ियों से बाणों के गट्ठर लो (3)।"
           },
-          "target": "obj_arrow_loads",
+          "target": "item_arrow_bundles_6",
           "count": 3,
           "location": "loc_field_arrow_carts_k",
           "radius_m": 8,
