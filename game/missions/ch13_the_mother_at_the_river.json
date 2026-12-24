@@ -61,7 +61,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "farewell",
   "stages": [
     {
@@ -135,7 +137,8 @@
           "params": {
             "min_m": 60,
             "max_m": 200,
-            "drive": true
+            "drive": true,
+            "cut_to_m": 160
           }
         }
       ],
@@ -150,6 +153,11 @@
           "id": "obj_milestone",
           "model": "sal_post_tall",
           "location": "loc_karna_krishna_halt"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "daruka",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -180,7 +188,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_chariot"
+            "conversation": "c_chariot",
+            "during": true
           }
         }
       ],
@@ -209,7 +218,8 @@
           "radius_m": 10,
           "params": {
             "passenger": "karna",
-            "gentle": true
+            "gentle": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -221,7 +231,8 @@
             "hi": "कर्ण ने एक शब्द भी नहीं कहा।"
           },
           "params": {
-            "conversation": "c_drive"
+            "conversation": "c_drive",
+            "during": true
           }
         }
       ],
@@ -266,6 +277,11 @@
           "location": "loc_karna_prayer_place"
         },
         {
+          "do": "set_npc_task",
+          "id": "petitioners",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_bank"
         }
@@ -276,19 +292,22 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.to_bank",
-            "en": "Next dawn. Walk with Karna to his place of prayer on the Ganga.",
-            "hi": "अगली भोर। कर्ण के साथ गंगा पर उनके प्रार्थना-स्थल तक चलो।"
+            "en": "Next dawn. Go to Karna at his place of prayer on the Ganga.",
+            "hi": "अगली भोर। गंगा पर कर्ण के पास उनके प्रार्थना-स्थल तक जाओ।"
           },
           "location": "loc_karna_prayer_place",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "petitioners",
           "type": "defend",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.petitioners",
-            "en": "While he prays facing the sun, keep the bank quiet. Karna never refuses a man who asks, so let them wait, but let them come.",
-            "hi": "जब वे सूर्य की ओर मुख करके प्रार्थना करें, किनारे को शांत रखो। कर्ण माँगने वाले को कभी मना नहीं करते, इसलिए उन्हें प्रतीक्षा कराओ, पर आने दो।"
+            "en": "He never refuses a man who asks. Keep the bank quiet while Karna prays, but let them come.",
+            "hi": "वे माँगने वाले को कभी मना नहीं करते। जब कर्ण प्रार्थना करें, किनारे को शांत रखो, पर लोगों को आने दो।"
           },
           "location": "loc_karna_prayer_place",
           "radius_m": 30,
@@ -341,6 +360,10 @@
         {
           "do": "despawn",
           "id": "petitioners"
+        },
+        {
+          "do": "despawn",
+          "id": "kanaka"
         }
       ],
       "objectives": [
@@ -364,6 +387,7 @@
             "en": "Stand at the top of the steps. Let no one go down.",
             "hi": "सीढ़ियों के ऊपर खड़े रहो। किसी को नीचे मत जाने दो।"
           },
+          "location": "loc_hastina_steps",
           "params": {
             "seconds": 30,
             "stay_in_radius_m": 8,
@@ -380,7 +404,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_meeting"
+            "conversation": "c_meeting",
+            "during": true
           }
         }
       ],
@@ -412,6 +437,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_cart"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cart",
+          "seconds": 240
         }
       ],
       "objectives": [
@@ -428,7 +458,8 @@
           "radius_m": 8,
           "params": {
             "passenger": "kunti",
-            "back_lanes": true
+            "back_lanes": true,
+            "cut_to_m": 265
           }
         },
         {
@@ -463,9 +494,27 @@
             "en": "A gossip at the market saw the queen mother's face in your cart.",
             "hi": "बाज़ार के एक गपोड़ी ने तुम्हारी गाड़ी में राजमाता का चेहरा देख लिया।"
           }
+        },
+        {
+          "id": "dawn_came",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cart"
+          },
+          "reason": {
+            "key": "m.ch13_the_mother_at_the_river.f.dawn_came",
+            "en": "The city woke. The lady was seen.",
+            "hi": "नगर जाग गया। देवी को देख लिया गया।"
+          }
         }
       ],
-      "next": "the_last"
+      "next": "the_last",
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cart"
+        }
+      ]
     },
     {
       "id": "the_last",
@@ -1008,8 +1057,8 @@
       "id": "quiet_wheels",
       "text": {
         "key": "m.ch13_the_mother_at_the_river.medal.quiet_wheels",
-        "en": "Drive the cart without a single disturbance.",
-        "hi": "एक भी बाधा के बिना गाड़ी हाँको।"
+        "en": "Keep the bank quiet while Karna prays.",
+        "hi": "कर्ण की पूजा तक घाट को शांत रखो।"
       },
       "check": {
         "type": "not",
@@ -1126,5 +1175,16 @@
       "kind": "design",
       "note": "Places: loc_suta_quarter (Hastinapura suta quarter, existing); loc_hastinapura_west_gate (existing); loc_karna_krishna_halt = a milestone on the road 2 km west of the gate where Krishna's chariot stops; loc_karna_prayer_place (existing, Karna's place of prayer on the Ganga bank by poi hastina_steps); loc_hastina_steps = poi hastina_steps; loc_market_lane and loc_vidura_house (existing)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cart_seen": {
+      "en": "Take the back lanes.",
+      "hi": "पिछली गलियों से चलो।"
+    },
+    "dawn_came": {
+      "en": "Keep moving. Do not stop the cart.",
+      "hi": "चलते रहो। गाड़ी मत रोको।"
+    }
+  },
+  "est_minutes": 9
 }

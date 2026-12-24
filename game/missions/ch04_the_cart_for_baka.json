@@ -87,11 +87,12 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.go_ekachakra",
-            "en": "Go to Ekachakra dressed as a farmer.",
+            "en": "Go to Ekachakra, dressed as a farmer.",
             "hi": "किसान के वेश में एकचक्रा जाओ।"
           },
           "location": "loc_ekachakra",
-          "radius_m": 40
+          "radius_m": 40,
+          "params": {"cut_to_m": 110, "settle_s": 16}
         }
       ],
       "next": "the_turn"
@@ -156,7 +157,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_village"
+            "conversation": "c_village",
+            "after": "meet_brahmin"
           }
         }
       ],
@@ -196,11 +198,13 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.load_rice",
             "en": "Load the pots of rice onto the cart (6).",
-            "hi": "चावल की हाँडियाँ गाड़ी पर लादो (6)।"
+            "hi": "चावल के घड़े गाड़ी पर लादो (6)।"
           },
           "target": "obj_rice_pots",
           "count": 6,
           "params": {
+            "late_after_s": 50,
+            "late_flag": "ch04.load_slow",
             "carry_to": "obj_baka_cart"
           }
         },
@@ -213,7 +217,8 @@
             "hi": "दोनों भैंसों को जोतो।"
           },
           "target": "obj_buffaloes",
-          "count": 2
+          "count": 2,
+          "params": {"after": "load_rice"}
         }
       ],
       "next": "push"
@@ -238,15 +243,17 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.to_forest",
-            "en": "Push the cart with the big guest to the edge of Baka's forest. Put your shoulder to it on the slopes.",
-            "hi": "भारी-भरकम अतिथि के साथ गाड़ी को बक के जंगल के किनारे तक धकेलो। चढ़ाई पर कंधा लगाओ।"
+            "en": "Take the cart and the big guest to Baka's forest.",
+            "hi": "गाड़ी और बड़े अतिथि को बक के वन तक ले चलो।"
           },
           "target": "obj_baka_cart",
           "location": "loc_baka_lair",
           "radius_m": 40,
           "params": {
             "push_points": 2,
-            "max_gap_m": 15
+            "max_gap_m": 15,
+            "cut_to_m": 130,
+            "settle_s": 22
           }
         }
       ],
@@ -274,8 +281,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.to_ridge",
-            "en": "Bhima sent you back. Creep up to the ridge instead, to see what happens.",
-            "hi": "भीम ने तुम्हें लौटा दिया। फिर भी चुपके से टीले पर चढ़ो, देखने को कि क्या होता है।"
+            "en": "Bhima sent you back. Creep up the ridge and watch!",
+            "hi": "भीम ने लौटा दिया। छिपकर टीले पर चढ़ो और देखो!"
           },
           "location": "loc_baka_ridge",
           "radius_m": 6,
@@ -284,7 +291,8 @@
               "lookout"
             ],
             "detect_meter_s": 2.0,
-            "seen_flag": "ch04.lookout_saw_sainik"
+            "seen_flag": "ch04.lookout_saw_sainik",
+            "sight_m": 26
           }
         }
       ],
@@ -342,6 +350,9 @@
     {
       "id": "the_fight",
       "on_enter": [
+        {"do": "spawn_prop", "id": "lair", "model": "baka_lair", "location": "loc_baka_lair"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "brahmin_disguise_big", "location": "loc_baka_lair"},
         {
           "do": "spawn_npc",
           "id": "baka",
@@ -376,6 +387,42 @@
           }
         }
       ],
+      "next": "slip_away"
+    },
+    {
+      "id": "slip_away",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 3 },
+        { "do": "spawn_npc", "id": "hunter_1", "npc": "npc_x_hunter_torch", "model": "forest_clan_warrior", "location": "loc_ekachakra_fields" },
+        { "do": "spawn_npc", "id": "hunter_2", "npc": "npc_x_hunter_bow", "model": "forest_clan_warrior", "location": "loc_ekachakra_fields" },
+        { "do": "set_npc_task", "id": "hunter_1", "task": "stand_guard" },
+        { "do": "set_npc_task", "id": "hunter_2", "task": "stand_guard" },
+        { "do": "play_dialogue", "conversation": "c_hunt" },
+        { "do": "show_hint", "text": { "key": "hint.ch04b.hunt", "en": "Crouch. Move when they look away.", "hi": "झुको। वे मुड़ें तब चलो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "off_ridge",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04b.o.slip",
+            "en": "Baka's men watch the field path. Slip past them unseen",
+            "hi": "बक के आदमियों से छिपकर खेत की राह से निकल जाओ"
+          },
+          "location": "loc_ekachakra_fields",
+          "radius_m": 12,
+          "params": { "watchers": ["hunter_1", "hunter_2"], "detect_meter_s": 1.6, "seen_flag": "ch04.clan_saw_sainik", "half_seen_flag": "ch04.clan_half", "cut_to_m": 80, "settle_s": 6, "sight_m": 18 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "clan_saw",
+          "when": { "type": "flag", "flag": "ch04.clan_saw_sainik", "equals": true },
+          "reason": { "key": "m.ch04b.f.clan", "en": "The clan saw the farmhand come from the forest.", "hi": "कबीले ने किसान को जंगल से आते देख लिया।" }
+        }
+      ],
+      "on_exit": [ { "do": "despawn", "id": "hunter_1" }, { "do": "despawn", "id": "hunter_2" } ],
       "next": "home"
     },
     {
@@ -404,8 +451,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.back_village",
-            "en": "Get back to the village before dawn, by the field paths.",
-            "hi": "खेतों की पगडंडियों से भोर से पहले गाँव लौटो।"
+            "en": "You are past them. Run home before the sky grows light!",
+            "hi": "तुम निकल आए। उजाला होने से पहले घर दौड़ो!"
           },
           "location": "loc_ekachakra",
           "radius_m": 30
@@ -419,7 +466,8 @@
             "hi": "कुएँ पर गाँव वाले सवाल पूछ रहे हैं।"
           },
           "params": {
-            "conversation": "c_secret"
+            "conversation": "c_secret",
+            "after": "back_village"
           }
         }
       ],
@@ -461,8 +509,8 @@
       },
       "reason": {
         "key": "m.ch04_the_cart_for_baka.f.child",
-        "en": "You harmed a child. There is no coming back from that.",
-        "hi": "तुमने एक बच्चे को चोट पहुँचाई। इसके बाद कोई लौटना नहीं।"
+        "en": "You harmed a child. Nothing washes that away.",
+        "hi": "तुमने एक बच्चे को चोट पहुँचाई। यह दाग नहीं धुलेगा।"
       }
     },
     {
@@ -547,8 +595,8 @@
           "mood": "sad",
           "text": {
             "key": "d.ch04_the_cart_for_baka.c_village.4",
-            "en": "I will go myself. My wife, my daughter, my little son: each of them offers to go. I will not let them.",
-            "hi": "मैं खुद जाऊँगा। मेरी पत्नी, मेरी बेटी, मेरा छोटा बेटा: हर कोई जाने को कहता है। मैं उन्हें नहीं जाने दूँगा।"
+            "en": "My wife, my daughter, my son: each offers to go. I will go.",
+            "hi": "पत्नी, बेटी, छोटा बेटा: हर कोई जाने को कहता है। पर मैं ही जाऊँगा।"
           }
         },
         {
@@ -600,7 +648,7 @@
           "text": {
             "key": "d.ch04_the_cart_for_baka.c_load.1",
             "en": "Have you heard? Across the Ganga a forest chief called Hidimba is dead. A big brahmin killed him with his bare hands, they say.",
-            "hi": "सुना तुमने? गंगा पार हिडिंब नाम का एक वन-सरदार मारा गया। कहते हैं एक भारी-भरकम ब्राह्मण ने उसे खाली हाथों मार डाला।"
+            "hi": "सुना तुमने? गंगा पार हिडिंब नाम का एक वन-मुखिया मारा गया। कहते हैं एक भारी-भरकम ब्राह्मण ने उसे खाली हाथों मार डाला।"
           }
         },
         {
@@ -667,6 +715,7 @@
     },
     {
       "id": "c_baka",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {
@@ -676,15 +725,17 @@
             "key": "d.ch04_the_cart_for_baka.c_baka.1",
             "en": "Who eats my rice? Who sits in my cart and eats my rice?",
             "hi": "मेरा चावल कौन खा रहा है? मेरी गाड़ी में बैठकर मेरा चावल कौन खा रहा है?"
-          }
+          },
+          "view": "lair",
+          "view_m": 11
         },
         {
           "speaker": "npc_bhima",
           "mood": "calm",
           "text": {
             "key": "d.ch04_the_cart_for_baka.c_baka.2",
-            "en": "A guest of Ekachakra. Wait. I am nearly finished.",
-            "hi": "एकचक्रा का एक अतिथि। रुको। बस खत्म होने वाला हूँ।"
+            "en": "A guest of Ekachakra. Wait. Two mouthfuls are left.",
+            "hi": "एकचक्रा का अतिथि। ठहरो, बस दो कौर बचे हैं।"
           }
         },
         {
@@ -692,8 +743,8 @@
           "mood": "angry",
           "text": {
             "key": "d.ch04_the_cart_for_baka.c_baka.3",
-            "en": "Then finish in the ground!",
-            "hi": "तो धरती में खत्म करो!"
+            "en": "Then finish it in the house of Yama!",
+            "hi": "तो बाकी यमलोक में खाना!"
           }
         },
         {
@@ -703,15 +754,18 @@
             "key": "d.ch04_the_cart_for_baka.c_baka.4",
             "en": "He tears up a young tree. And Bhima goes on eating, with his back turned.",
             "hi": "उसने एक नया पेड़ उखाड़ लिया। और भीम पीठ फेरे खाते जा रहे हैं।"
-          }
+          },
+          "view": "baka",
+          "view_m": 6.5,
+          "acts": [{"id": "bhima", "act": "sit"}, {"id": "baka", "act": "angry", "target": "bhima", "hold": "tree"}]
         },
         {
           "speaker": "npc_bhima",
           "mood": "stern",
           "text": {
             "key": "d.ch04_the_cart_for_baka.c_baka.5",
-            "en": "Now I am finished.",
-            "hi": "अब खत्म हुआ।"
+            "en": "Now I am full. Come.",
+            "hi": "अब पेट भर गया। आओ।"
           }
         },
         {
@@ -719,9 +773,13 @@
           "mood": "sad",
           "text": {
             "key": "d.ch04_the_cart_for_baka.c_baka.6",
-            "en": "They wrestle until the ground shakes. Then it is quiet.",
-            "hi": "वे तब तक लड़ते हैं जब तक धरती काँपती है। फिर सन्नाटा।"
-          }
+            "en": "They wrestled until the earth shook. Then, silence.",
+            "hi": "दोनों ऐसे भिड़े कि धरती काँप उठी। फिर सन्नाटा।"
+          },
+          "view": "lair",
+          "view_m": 7.5,
+          "shake": true,
+          "acts": [{"id": "bhima", "act": "wrestle", "target": "baka", "near": 1.05}, {"id": "baka", "act": "wrestle", "target": "bhima"}]
         },
         {
           "speaker": "npc_bhima",
@@ -729,8 +787,11 @@
           "text": {
             "key": "d.ch04_the_cart_for_baka.c_baka.7",
             "en": "People of Baka's clan! Your chief is dead. Swear that you will never again take a man from the villages, and you will live.",
-            "hi": "बक के कबीले वालो! तुम्हारा सरदार मारा गया। शपथ लो कि अब कभी गाँवों से कोई आदमी नहीं लोगे, और तुम जीवित रहोगे।"
-          }
+            "hi": "बक के कबीले वालो! तुम्हारा मुखिया मारा गया। शपथ लो कि अब कभी गाँवों से कोई आदमी नहीं लोगे, और तुम जीवित रहोगे।"
+          },
+          "view": "lair",
+          "view_m": 9,
+          "acts": [{"id": "baka", "act": "dead"}, {"id": "bhima", "act": "proud"}]
         },
         {
           "speaker": "npc_a_rakshasa_clan",
@@ -805,7 +866,7 @@
           "text": {
             "key": "d.ch04_the_cart_for_baka.c_secret.choice.boast",
             "en": "I helped. Who do you think held the buffaloes?",
-            "hi": "मैंने मदद की। तुम्हें क्या लगता है भैंसे किसने थामे थे?"
+            "hi": "मैंने सहायता की। तुम्हें क्या लगता है भैंसे किसने थामे थे?"
           },
           "effects": [
             {
@@ -844,15 +905,27 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_hunt",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_hunter_torch",
+          "mood": "angry",
+          "text": { "key": "d.ch04b.hunt.1", "en": "Someone pushed that cart. Watch who comes back.", "hi": "किसी ने वह गाड़ी धकेली थी। देखो कौन लौटता है।" }
+        }
+      ],
+      "max_distance_m": 3000
     }
   ],
   "medals": [
     {
       "id": "unseen_ridge",
       "text": {
-        "key": "m.ch04_the_cart_for_baka.medal.ridge",
+        "key": "m.ch04_the_cart_for_baka.medal.unseen_ridge",
         "en": "Reach the ridge without the lookout seeing you.",
-        "hi": "पहरेदार की नज़र में आए बिना टीले तक पहुँचो।"
+        "hi": "पहरेदार को दिखे बिना टीले तक पहुँचो।"
       },
       "check": {
         "type": "not",
@@ -869,8 +942,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_the_cart_for_baka.medal.load",
-        "en": "Load the cart with half the time to spare.",
-        "hi": "आधा समय बचा रहते गाड़ी लादो।"
+        "en": "Load the rice pots in 50 seconds.",
+        "hi": "50 सेकंड में चावल के घड़े लादो।"
       },
       "check": {
         "type": "not",
@@ -882,6 +955,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "ghost_ridge",
+      "text": { "key": "m.ch04_the_cart_for_baka.medal.ghost_ridge", "en": "Pass the clan without a glance", "hi": "कबीले के पास से अनदेखे निकलो" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch04.clan_half", "equals": true } ] }
     }
   ],
   "rewards": {
@@ -945,8 +1023,8 @@
           "do": "send_message",
           "text": {
             "key": "m.ch04_the_cart_for_baka.msg.risk",
-            "en": "A runner from the steward: my master hears that a farmhand of Ekachakra talks too much. He is not pleased.",
-            "hi": "कारिंदे का एक धावक: मेरे स्वामी ने सुना है कि एकचक्रा का एक खेतिहर बहुत बोलता है। वे प्रसन्न नहीं हैं।"
+            "en": "From the steward: my master hears a farmhand of Ekachakra talks too much.",
+            "hi": "प्रबंधक का संदेश: स्वामी ने सुना है, एकचक्रा का एक खेतिहर बहुत बोलता है।"
           }
         }
       ]
@@ -988,5 +1066,6 @@
       "kind": "design",
       "note": "The Sainik as a farmhand sent by Vidura, the lookout, the ridge and the choice at the well are our own invention (roster note: the villager Sainik pushes the cart). The player never fights Baka: that is Bhima's deed in the epic."
     }
-  ]
+  ],
+  "fail_tips": { "clan_saw": { "key": "m.ch04_the_cart_for_baka.tip.clan_saw", "en": "Stay low. Go when they look away.", "hi": "झुककर चलो। वे मुँह फेरें, तब बढ़ो।" } }
 }
