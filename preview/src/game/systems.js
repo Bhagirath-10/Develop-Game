@@ -357,7 +357,7 @@ export class MissionWorld {
   updateCut(dt) {
     if (this.dark) {          // until the ground at the new place is there
       this.dark.t += dt; const { t, km } = this.dark;
-      const there = km && this.g.world.tileAt(km.x, km.y);
+      const T = this.g.world, also = this.dark.also, there = km && T.tileAt(km.x, km.y) && (!also || T.tileAt(also.x, also.y));          // (also: the goal lies on the next tile, whose houses and ground come later)
       // (the houses are still being taken off the ground there: that is waited for, at most CLEAR_WAIT_S on the wall's clock or the game's)
       const now = performance.now(), D = this.dark, land = this.g.world.land; if (land && land.hurry) land.hurry();
       if (there && !D.in) { D.in = now; D.inT = t; } const wait = there && (this.g.clearingNear(this.g.kmToF0(km)) || (D.goal && this.g.clearingNear(D.goal))) && now - D.in < CLEAR_WAIT_S * 1000 && t - D.inT < CLEAR_WAIT_S;
@@ -397,7 +397,8 @@ export class MissionWorld {
     const g = this.g, was = g.heroF0(), from = this.farthest(k).clone(), { at, km } = this.putOnRoad(k, from);
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
     const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar() && !talk.restForGoal()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
-    this.dim(km); const D = this.dark, houses = km && !D.snap && g.clearingNear(k.goal); if (houses) { D.snap = true; D.goal = k.goal; }          // (the houses on the goal's own ground still stood when the way was made)
+    this.dim(km); { const q = g.f0ToKm(k.goal); if (km && flat(at).distanceTo(flat(k.goal)) < 330 && this.builtTile(q) && !g.world.tileAt(q.x, q.y)) { this.dark.also = q; this.dark.snap = true; } }          // (he drove into the palace's ground before it was there, and stood a metre under it.  Further off than a small phone loads it comes on his way there)
+    const D = this.dark, houses = km && !D.snap && g.clearingNear(k.goal); if (houses) { D.snap = true; D.goal = k.goal; }          // (the houses on the goal's own ground still stood when the way was made)
     // (and the place itself: named before its town was in, it was the designed spot, inside a house; now it is the open ground beside it, where the mark is)
     if (D.snap) D.road = () => { const now = this.ctx && this.ctx.resolveLocation(k.id); if (now) k.goal = g.kmToF0(now); this.putOnRoad(k, from); };          // (the walls there are not known yet: once they are, the way is looked for again; he stood in a yard, 150 m of lanes from a place 80 m off)
     g.hub.log(`road of ${k.d.id} cut: ${Math.round(flat(was).distanceTo(flat(at)))} m, on to ${k.id} from ${k.m} m`);
