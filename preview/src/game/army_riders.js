@@ -20,7 +20,7 @@ export const riderBudget = () => (RQ.phone ? { horse: 10, chariot: 4, body: 620,
 
 // On a phone the picture itself says how many of them there is room for (load): its triangles without them, a mean of each second, and up to ROOM.most
 // is theirs.  Less room at once when it is too much; more only when the last ten seconds all had ROOM.gap to spare; never two changes within ROOM.every s
-const ROOM = { most: 440000, gap: 10000, every: 5, means: 10, men: 12 };
+const ROOM = { most: 440000, gap: 10000, every: 5, means: 10, men: 4 };
 
 // a picture's colours at 128 points a side, read once: (u, v) -> linear colour
 function reader(mat) {
@@ -106,8 +106,8 @@ export class ArmyRiders {
     L.sum += I.triangles - own; L.n++; if (now - L.from < 1) return;
     L.means.push(L.sum / L.n); if (L.means.length > ROOM.means) L.means.shift(); L.sum = 0; L.n = 0; L.from = now; if (now - L.at < ROOM.every) return;
     const free = Math.max(0, ROOM.most - L.means[L.means.length - 1]), sure = Math.max(0, ROOM.most - Math.max(...L.means)), total = free < own ? free : sure > this.total + ROOM.gap ? sure : this.total;
-    // (the foot soldiers of the near row are in the same room: with riders before him they take half of it, in steps of four men, never fewer than ROOM.men; without riders all of them stand there as before)
-    const cap = this.seen && one ? Math.min(most, Math.max(ROOM.men, Math.floor(total / 2 / one / 4) * 4)) : most, room = Math.max(0, total - Math.min(cap, here) * one);
+    // (the foot soldiers of the near row are in the same room: all of it without riders before him, half of it with them, in steps of four men, never fewer than ROOM.men)
+    const cap = one ? Math.min(most, Math.max(ROOM.men, Math.floor(total / (this.seen ? 2 : 1) / one / 4) * 4)) : most, room = Math.max(0, total - Math.min(cap, here) * one);
     if (total !== this.total || cap !== (a.nearCap ?? most) || Math.abs(room - this.room) > ROOM.gap) { this.total = total; this.room = room; a.nearCap = cap; L.at = now; }
   }
   // the nearest of the far meshes inside r, those before the camera first, as many as there is room for; the far mesh hides them

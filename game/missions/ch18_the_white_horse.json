@@ -467,13 +467,13 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch18_the_white_horse.o.hold",
-            "en": "Hold the pass. Unhorse and disarm the Trigarta riders (10). Kill no king.",
-            "hi": "दर्रा थामो। त्रिगर्त सवारों को घोड़ों से गिराओ और निःशस्त्र करो (10)। किसी राजा को मत मारो।"
+            "en": "Hold the pass. Unhorse and disarm the Trigarta riders (7). Kill no king.",
+            "hi": "दर्रा थामो। त्रिगर्त सवारों को घोड़ों से गिराओ और निःशस्त्र करो (7)। किसी राजा को मत मारो।"
           },
           "target": "obj_trigartas",
-          "count": 10,
+          "count": 7,
           "params": {
-            "kill_counter": "killed_on_pass",
+            "charge_every_s": 9, "kill_counter": "killed_on_pass",
             "nonlethal_bonus": true
           }
         }

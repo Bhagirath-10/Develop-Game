@@ -16,6 +16,7 @@ import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
 import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
+import { seenOnly } from './render/in_view.js';
 import { roadEdge } from './render/roadedge.js';
 import { softShore } from './render/waterside.js';
 import { sameBed } from './land/edge_colour.js';
@@ -200,6 +201,8 @@ class NearTrees {
           im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NEAR_MAX * 3).fill(1), 3);
           im.onBeforeShadow = shadowCountOn; im.onAfterShadow = shadowCountOff;
           this.group.add(im); row.push(im);
+          if (!geo.boundingSphere) geo.computeBoundingSphere(); const bs = geo.boundingSphere;
+          if (RQ.phone) seenOnly(im, 1.6 * (bs.radius + bs.center.length()), { first: () => (im.castShadow ? im.userData.nShadow || 0 : 0) });      // (1.6: the largest of them)
         }
         this.meshes.push(row);
       }
