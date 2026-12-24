@@ -1,0 +1,137 @@
+{
+ "started": "2026-12-23T23:52:27.633Z",
+ "checks": [
+  {
+   "name": "G4: no talk with a person before his body is in",
+   "ok": true,
+   "detail": {
+    "talk": null
+   }
+  },
+  {
+   "name": "G3: a mission person in view is not taken away at once: he walks off",
+   "ok": true,
+   "detail": {
+    "ret": {
+     "there": true,
+     "retired": true
+    },
+    "walks": "walk_to"
+   }
+  },
+  {
+   "name": "G3: out of the picture, he goes",
+   "ok": true,
+   "detail": {
+    "kept": 1,
+    "gone": 1,
+    "atOnce": 0,
+    "now": 0
+   }
+  },
+  {
+   "name": "G5: three stand-ins near each other: three bodies",
+   "ok": true,
+   "detail": [
+    "b_townsman_2",
+    "b_farmer",
+    "b_porter"
+   ]
+  },
+  {
+   "name": "doc 20 #12: a wrestler, a groom, a stable boy: no king's body, no white beard, nothing of the epic's people in hand or on the head",
+   "ok": true,
+   "detail": [
+    {
+     "model": "wrestler",
+     "body": "b_malla",
+     "plain": true,
+     "epic": []
+    },
+    {
+     "model": "groom",
+     "body": "b_driver",
+     "plain": true,
+     "epic": []
+    },
+    {
+     "model": "stable_boy",
+     "body": "town_cowherd_gopu",
+     "plain": true,
+     "epic": []
+    }
+   ]
+  },
+  {
+   "name": "G2: a walker in front of the camera is seen (he will not vanish there); behind it he is not",
+   "ok": true,
+   "detail": {
+    "front": true,
+    "back": false
+   }
+  },
+  {
+   "name": "E4: a call far off runs out: Dharma unchanged (heard and passed by: -1)",
+   "ok": true,
+   "detail": {
+    "d0": 0,
+    "d1": 0,
+    "d2": -1
+   }
+  },
+  {
+   "name": "E3: just after another offer, no chance meeting starts",
+   "ok": true,
+   "detail": {
+    "id": null,
+    "why": "cooldown",
+    "clock": {
+     "t": 26,
+     "last": 26,
+     "sinceLast": 0,
+     "sinceMission": 1000000026,
+     "log": [
+      {
+       "kind": "letter",
+       "t": 21
+      },
+      {
+       "kind": "test",
+       "t": 26
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "D16: the start card of the gambler's tale says \"Open until chapter 9\"",
+   "ok": true,
+   "detail": {
+    "html": "WandererThe Gambler's LamentKitava lost his wife's three cows at dice.About 11 minOpen until chapter 9",
+    "until": "Open until chapter 9",
+    "inView": true
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "file": "out/comings/desk_villagers.png",
+   "note": "three villagers, three bodies"
+  },
+  {
+   "file": "out/comings/desk_plain_people.png",
+   "note": "a wrestler, a groom, a stable boy in plain bodies"
+  },
+  {
+   "file": "out/comings/desk_card_until.png",
+   "note": "a closing tale's start card"
+  }
+ ],
+ "passed": 10
+}
