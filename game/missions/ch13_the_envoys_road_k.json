@@ -393,7 +393,7 @@
             "hi": "जब तक संजय सभा में हैं, घोड़ों के साथ द्वार पर प्रतीक्षा करो।"
           },
           "params": {
-            "seconds": 90,
+            "seconds": 20,
             "stay_in_radius_m": 25,
             "moved_flag": "ch13.sk_left_gate"
           }
@@ -408,7 +408,7 @@
           },
           "params": {
             "conversation": "c_jeers",
-            "during": 20
+            "during": 6
           }
         }
       ],

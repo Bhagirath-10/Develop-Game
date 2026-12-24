@@ -20,6 +20,9 @@ const WOMEN = [woman('madder', 'turmeric', 'cotton', 'indigo'), woman('indigo', 
 const MEN = [man('cotton', 'madder', 'turmeric'), man('ochre', 'indigo', 'cotton'), man('sky', 'bark', 'saffron'), man('cotton', 'leaf', 'rose'), man('slate', 'ochre', 'cotton'), man('turmeric', 'lac', 'slate'), man('bark', 'saffron', 'sky'), man('cotton', 'teal', 'madder'), man('rose', 'slate', 'cotton'), man('leaf', 'cotton', 'ochre')];
 // (a soldier keeps the colours of his house on the head and at the waist; his dhoti is older or newer)
 const SOLDIERS = [{ Dhoti: D.cotton }, { Dhoti: D.ochre }, { Dhoti: [0.5, 0.42, 0.28] }, { Dhoti: [0.3, 0.25, 0.18] }, { Dhoti: [0.58, 0.5, 0.42] }];
+// (the men of the woods and hills, and the Rakshasas: bark, ochre and leaf.  In the common list three dhotis of ten are undyed cotton,
+// and by night a band in the wood stood there in white: 7.6 times as bright as the ground, 1.1 times by day)
+const WILD = /forest|rakshasa|naga|nishada|kirata|hill_(warrior|archer)/, WOODS = [man('bark', 'ochre', 'slate'), man('ochre', 'bark', 'leaf'), man('slate', 'ochre', 'bark'), man('leaf', 'bark', 'ochre'), man('bark', 'leaf', 'ochre')];
 const SKINS = [1, 0.86, 1.08, 0.78, 0.94, 1.02];
 const FIXED = /widow|ascetic|brahmin|priest|vassal|noble|prince|bandit/;                   // white, ochre and gold are what they are
 const TROOP = /padati|guard|archer|horseman/;
@@ -64,14 +67,14 @@ const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.
 // worn: the people about; key: his name, so he looks the same when he comes back.  The look is kept on him (n.look)
 export function dressOne(n, rig, body, key, worn) {
   n.look = null; const same = worn.filter((x) => x !== n && !x.gone).map((x) => ({ look: x.look || (x.rig && x.rig.look) })).filter((x) => x.look && x.look.body === body.id);
-  n.look = rig.look = { body: body.id, ...choose(body.id, body.sex, key, same) };
+  n.look = rig.look = { body: body.id, ...choose(body.id, body.sex, key, same, n.model) };
   return dyeRig(rig, n.look.dye, n.look.skin);
 }
-export function choose(id, sex, key, worn) {
+export function choose(id, sex, key, worn, model = '') {
   if (id.startsWith('town_')) return { i: 0, dye: null, skin: 1 };             // (made for one person)
   if (FIXED.test(id)) return { i: 0, dye: null, skin: SKINS[(hash(key) >>> 4) % 2 ? 0 : 4] };
-  const list = TROOP.test(id) ? SOLDIERS : sex === 'female' ? WOMEN : MEN; const h = hash(key), n = list.length + 1;      // 0: as he was made
+  const wild = sex !== 'female' && WILD.test(model), list = wild ? WOODS : TROOP.test(id) ? SOLDIERS : sex === 'female' ? WOMEN : MEN; const h = hash(key), n = list.length + 1;      // 0: as he was made
   const use = new Array(n).fill(0); for (const w of worn) if (w.look) use[w.look.i % n]++;
-  let best = 0, bs = 1e9; for (let j = 0; j < n; j++) { const i = (h + j) % n; if (use[i] < bs) { bs = use[i]; best = i; } }
+  let best = 0, bs = 1e9; for (let j = 0; j < n; j++) { const i = (h + j) % n; if (wild && !i) continue; if (use[i] < bs) { bs = use[i]; best = i; } }
   return { i: best, dye: best ? list[best - 1] : null, skin: SKINS[(h >>> 7) % SKINS.length] };
 }
