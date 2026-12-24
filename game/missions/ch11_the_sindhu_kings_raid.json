@@ -722,7 +722,7 @@
             "hi": "स्थिर खड़े रहो। भाला नीचे।"
           },
           "params": {
-            "seconds": 10,
+            "seconds": 8,
             "pose": "spear_down"
           }
         },

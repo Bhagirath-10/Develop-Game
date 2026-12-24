@@ -503,7 +503,7 @@
             "en": "Stand with the crowd while Ruru sings.",
             "hi": "जब रुरु गाए, भीड़ के साथ खड़े रहो।"
           },
-          "time_limit_s": 40,
+          "time_limit_s": 20,
           "show_blip": false
         }
       ],

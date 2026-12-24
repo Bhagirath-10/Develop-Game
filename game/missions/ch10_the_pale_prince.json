@@ -107,8 +107,16 @@
         {
           "id": "stand",
           "type": "wait",
-          "hud": { "key": "m.ch10_the_pale_prince.o.stand", "en": "Stand by the pillar and listen. Do not move.", "hi": "खंभे के पास खड़ी होकर सुनो। हिलो मत।" },
-          "params": { "seconds": 55, "stay_in_radius_m": 4, "moved_flag": "ch10.pp_moved" }
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.stand",
+            "en": "Stand by the pillar and listen. Do not move.",
+            "hi": "खंभे के पास खड़ी होकर सुनो। हिलो मत।"
+          },
+          "params": {
+            "seconds": 62,
+            "stay_in_radius_m": 4,
+            "moved_flag": "ch10.pp_moved"
+          }
         }
       ],
       "next": "shakuni_house"
@@ -164,9 +172,17 @@
         {
           "id": "hear",
           "type": "wait",
-          "hud": { "key": "m.ch10_the_pale_prince.o.hear", "en": "Listen.", "hi": "सुनो।" },
-          "location": "loc_shakuni_house_window", "radius_m": 4,
-          "params": { "seconds": 40, "stay_in_radius_m": 4 }
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.hear",
+            "en": "Listen.",
+            "hi": "सुनो।"
+          },
+          "location": "loc_shakuni_house_window",
+          "radius_m": 4,
+          "params": {
+            "seconds": 21,
+            "stay_in_radius_m": 4
+          }
         }
       ],
       "next": "lose_kanaka"

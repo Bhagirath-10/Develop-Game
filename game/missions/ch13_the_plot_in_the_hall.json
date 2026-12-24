@@ -540,9 +540,10 @@
             "en": "Comb and braid the queen's hair, as if you had never left.",
             "hi": "रानी के बाल सँवारो और गूँथो, जैसे तुम कभी गई ही न थीं।"
           },
+          "location": "loc_gandhari_quarters", "radius_m": 5,
           "params": {
             "activity": "braid_hair",
-            "seconds": 30,
+            "seconds": 20,
             "uses_item": "item_comb_of_ivory",
             "steady_hands_prompts": 4
           }

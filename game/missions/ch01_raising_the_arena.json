@@ -126,7 +126,7 @@
         {
           "id": "stand_silent", "type": "wait",
           "hud": { "key": "m.ch01a.o.rite", "en": "Stand in silence during the offering.", "hi": "आहुति के समय शांत खड़े रहो।" },
-          "location": "loc_arena_fire", "radius_m": 25, "time_limit_s": 30
+          "location": "loc_arena_fire", "radius_m": 25, "time_limit_s": 18
         }
       ],
       "fail": [

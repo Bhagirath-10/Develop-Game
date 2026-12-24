@@ -490,7 +490,7 @@
             "hi": "जब तक उलूक भीतर हैं, खाई पर प्रतीक्षा करो। किनारे के आदमियों को उत्तर मत दो।"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 18,
             "stay_in_radius_m": 20,
             "taunt_counter": "answered_taunts"
           }
