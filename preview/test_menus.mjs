@@ -70,7 +70,10 @@ const latin = (T) => T.E(() => { const out = []; for (const e of document.queryS
 async function phone() {
   const T = await open('phone', PHONE); const { check, E, press, page } = T;
   await page.addStyleTag({ content: `:root{--safe-l:${NOTCH.l}px !important;--safe-r:${NOTCH.r}px !important}` });
-  const look = async (what) => { const r = await rows(T); check(`${what}: buttons 44 px high, beside the cut-out`, r.n > 0 && !r.low.length && !r.under.length, r); };
+  // (a tap on the title puts a shield over the menu for two frames and 0.4 s, 4 s at most, so that a second tap presses nothing: the
+  // count begins when it is gone.  How long it stood is printed: a player's taps do nothing that long)
+  const look = async (what) => { const w = await T.E(async () => { const t0 = performance.now(), on = () => document.querySelector('.ui-shield') || document.querySelector('.ui-fade.on'), a = on(), first = a && a.className; while (on() && performance.now() - t0 < 8000) await new Promise((r) => setTimeout(r, 50)); return first ? [first, Math.round(performance.now() - t0)] : null; });
+    if (w) console.log('  over the screen:', JSON.stringify(w)); const r = await rows(T); check(`${what}: buttons 44 px high, beside the cut-out`, r.n > 0 && !r.low.length && !r.under.length, r.n ? r : { ...r, ...await T.E(() => { const b = document.querySelector('.ui-layer button'), q = b && b.getBoundingClientRect(), t = q && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { mode: window.__preview.ui.mode(), shield: !!document.querySelector('.ui-shield'), curtain: !!document.querySelector('.ui-fade.on'), buttons: document.querySelectorAll('.ui-layer button').length, over: t && (t.className || t.tagName) }; }) }); };
   await look('who is playing');
   await press('who_lang_hi'); await press('who_play'); await T.waitMode('title'); await sleep(500);
   await page.touchscreen.tap(300, 200); await T.waitMode('menu'); await sleep(900);

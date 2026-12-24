@@ -18,7 +18,7 @@ export class TileWays {
     if (N.fresh) N.fresh();
     // (the very seam of two tiles has no ground: one centimetre beside it)
     const off = (v) => (Math.abs(v - Math.round(v)) < 5e-6 ? Math.round(v) + 1e-5 : v), offSeam = (p) => (off(p.x) === p.x && off(p.y) === p.y ? p : { ...p, x: off(p.x), y: off(p.y) }); a = offSeam(a); b = offSeam(b);
-    let r = shut(a) || shut(b) ? null : yield* N.plan(a, b);
+    let r = shut(a) || shut(b) ? null : yield* N.plan(a, b); const asked = !r && !shut(a) && !shut(b);
     // (a goal in a shut cell: the plan ends on the nearest open one, and that may lie behind the wall it stands at)
     const last = r && r[r.length - 1], ends = () => hyp(last, b) < 1e-5 || (hyp(last, b) < 0.02 && this.open(last, b));
     if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], last) && ends()) { if (hyp(last, b) > 1e-5) r.push(b); return r; }
@@ -27,7 +27,9 @@ export class TileWays {
     // nobody can walk there: to the nearest place he can reach, not into the wall
     if (!inn) { this.stats.shut++; r = yield* N.plan(out.end, b); if (!r || !this.open(r[0], r[1] || r[0])) { const q = this.beside(b); r = q && (yield* N.plan(out.end, q)); } if (!r) return null; return [...out.pts, ...r.slice(1)]; }
     if (inn.met) return [a, ...inn.pts.slice().reverse()].filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
-    r = yield* N.plan(out.end, inn.end); if (!r) return null;
+    // (asked already from just these two spots: not twice.  The player's line, N.far: once more in a window of 3 km, a town's
+    // only gate on that side may lie a kilometre away; the road's own line ran through the wall there)
+    r = asked && hyp(out.end, a) < 1e-6 && hyp(inn.end, b) < 1e-6 ? null : yield* N.plan(out.end, inn.end); if (!r && N.far) r = yield* N.search(out.end, inn.end, 'far'); if (!r) { this.stats.none = [out.end, inn.end]; return null; }
     const line = [...out.pts, ...r.slice(1, -1), ...inn.pts.slice().reverse()]; return line.filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
   }
   // the way out of the goal, felt once: the gold line asks again every 1.5 s, and round a goal nobody can come to 10 000 spots
@@ -50,10 +52,14 @@ export class TileWays {
     const back = (i, j, met) => { const pts = []; let k = key(i, j); while (k !== -1) { const u = Math.floor(k / 1024) - 512, v = (k % 1024) - 512; pts.push(u || v ? at(u, v) : p); k = from.get(k); } pts.reverse(); if (met) pts.push(to); const s = this.pull(pts); return { pts: s, end: s[s.length - 1], met: !!met }; };
     let looks = 0;
     // p itself is in something that stands about (the middle of a hall is a man's seat, a cart stands on the spot): from the nearest free spots beside it
-    if (this.wall && !DIRS.some(([dx, dy]) => this.open(p, at(dx, dy)))) for (let r = Math.max(1, Math.round(1 / step)), R = 4 / step; r <= R; r++) { let n = 0; for (let k = 0; k < 12; k++) {
-      const u = Math.round(Math.sin(k * 0.5236) * r), v = Math.round(Math.cos(k * 0.5236) * r), q = at(u, v), k2 = key(u, v); if (from.has(k2) || this.wall(p, q) === false || !DIRS.some(([dx, dy]) => this.open(q, at(u + dx, v + dy)))) continue; from.set(k2, key(0, 0)); Q.push([u, v]); n++; }
-      yield; if (n) break; }
-    for (let n = 0; n < Q.length && n < MOST / step / step; n++) {
+    const self = this, seed = function* () { for (let r = Math.max(1, Math.round(1 / step)), R = 4 / step; r <= R; r++) { let n = 0; for (let k = 0; k < 12; k++) {
+      const u = Math.round(Math.sin(k * 0.5236) * r), v = Math.round(Math.cos(k * 0.5236) * r), q = at(u, v), k2 = key(u, v); if (from.has(k2) || self.wall(p, q) === false || !DIRS.some(([dx, dy]) => self.open(q, at(u + dx, v + dy)))) continue; from.set(k2, key(0, 0)); Q.push([u, v]); n++; }
+      yield; if (n) return true; } return false; };
+    let tried = !this.wall; if (!tried && !DIRS.some(([dx, dy]) => this.open(p, at(dx, dy)))) { tried = true; yield* seed(); }
+    // (pressed against a wall he can go only along it, the look back from each step away from it meets the wall behind him: from the
+    // free spots beside him then.  A man there was "shut in" in the open street)
+    for (let n = 0; n < MOST / step / step; n++) {
+      if (n >= Q.length) { if (tried) break; tried = true; if (!(yield* seed())) break; }
       const [i, j] = Q[n], a = at(i, j);
       if (to && hyp(a, to) < 0.02 && this.open(a, to)) return back(i, j, true);
       if (this.wide(Math.floor(a.x * 1000 / CELL), Math.floor(a.y * 1000 / CELL), known)) return back(i, j);

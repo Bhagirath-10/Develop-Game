@@ -602,13 +602,14 @@ export class LandTowns {
     if (!this.boats) {
       this.boats = new THREE.InstancedMesh(geo('boat'), this.mat, 64); this.boats.count = 0; this.boats.frustumCulled = false; this.boats.name = 'land_boats'; this.group.add(this.boats);
     }
-    if (this.boatAt && Math.hypot(this.boatAt.x - km.x, this.boatAt.y - km.y) < 0.2 && this.boatO === this.O) return;
+    if (this.boatAt && Math.hypot(this.boatAt.x - km.x, this.boatAt.y - km.y) < 0.1 && this.boatO === this.O) return;
     this.boatAt = { x: km.x, y: km.y }; this.boatO = this.O;
     const O = this.world.origin; let n = 0;
     for (const f of this.spec.ferries) {
-      if (Math.hypot(f.x - km.x, f.y - km.y) > (this.phone ? 1.2 : 2.5) || this.world.tileAt(f.x, f.y)) continue;
-      for (const side of f.landings || []) {
+      if (Math.hypot(f.x - km.x, f.y - km.y) > (this.phone ? 1.2 : 2.5)) continue;
+      for (const l of f.landings || []) {
         if (n >= 64) break;
+        const side = this.world.land ? this.world.land.bank(l) : l; if (side === l && this.world.tileAt(l.x, l.y)) continue;       // (on a built tile only where its own shore is known)
         const ang = Math.atan2(side.ny, side.nx);
         _p.set((side.x - O.x) * 1000 + side.nx * 9, 0.55, -(side.y - O.y) * 1000 - side.ny * 9); _q.setFromAxisAngle(_up, ang); _s.set(11, 2.2, 7);
         this.boats.setMatrixAt(n++, _m.compose(_p, _q, _s));

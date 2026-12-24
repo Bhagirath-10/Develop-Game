@@ -163,7 +163,7 @@ export class Tales {
       }),
       spots: () => SPOTS.map((s) => ({ loc: s.loc, from: s.from, to: s.to })),
       spotAt: (h) => { const s = T.spotAt(h); return s ? s.loc : null; },
-      tales: () => TALES.map((t) => ({ id: t.id, mission: t.mission, place: t.place, lines: t.lines.length, words: Math.max(...[...t.lines, t.seek].map((l) => l[0].split(/\s+/).length)) })),
+      tales: () => TALES.map((t) => ({ id: t.id, mission: t.mission, place: t.place, lines: t.lines.length, words: Math.max(...[...t.lines, t.seek].flatMap((l) => l.slice(0, 2).map((x) => x.split(/\s+/).length))) })),
       // stand by him (a step in front, facing him)
       goTo: () => {
         const s = T.spot || T.spotAt(g.hour); if (!s) return false; const at = T.spotF0(s); if (!at) return false;

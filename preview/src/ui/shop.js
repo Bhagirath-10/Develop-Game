@@ -20,6 +20,7 @@ const CSS = `
 .hc-shop .sh-row { min-height: 44px; }
 .hc-shop .sh-row span { display: flex; flex-direction: column; } .hc-shop .sh-row span i { font-style: normal; font-size: 11px; color: #c9b896; }
 .hc-shop .sh-row b { margin-left: auto; color: #f3d08a; font-weight: 600; white-space: nowrap; }
+.hc-shop .sh-do { margin-left: 12px; padding: 5px 14px; border-radius: 4px; background: #d9a441; color: #1b140d; font-style: normal; font-weight: 600; font-size: 14px; }
 .hc-shop .sh-row.off { opacity: 0.45; } .hc-shop .sh-row.off b { color: #c9b896; }
 .hc-shop .sh-empty { padding: 12px; color: #c9b896; font-size: 14px; }
 .hc-shop .sh-line { min-height: 20px; margin-top: 6px; font-size: 14px; color: #fff3cf; font-style: italic; }
@@ -39,6 +40,7 @@ export class ShopPanel {
   fresh() { return performance.now() - this.openedAt < 350; }
   hide() { this.box.classList.remove('on'); this.box.innerHTML = ''; this.key = ''; }
   // v: { title, place, purseLabel, purse, deal: {text, bad} | null, tabs: [{id, label, sel, off}], rows: [{id, name, note, price, off}], sel, empty, line, help,
+  //    act: the word on the chosen row by touch (Buy, Sell: a second tap; the gold tab above was taken for the button),
   //    why: {text, bad} | null (the price moved by what the town saw, with the reason: src/game/memory.js) }
   show(v) {
     const key = JSON.stringify(v); if (key === this.key && this.open) return; this.key = key;
@@ -57,7 +59,7 @@ export class ShopPanel {
     const list = box.querySelector('.sh-list');
     if (!v.rows.length) el('div', 'sh-empty', list, esc(v.empty || ''));
     v.rows.forEach((r, i) => {
-      const b = el('button', 'hc-row sh-row' + (i === v.sel ? ' sel' : '') + (r.off ? ' off' : ''), list, `${keyCap(i < 9 ? String(i + 1) : '·', i === v.sel ? 'A' : null)}<span>${esc(r.name)}${r.note ? `<i>${esc(r.note)}</i>` : ''}</span><b>${esc(r.price)}</b>`);
+      const b = el('button', 'hc-row sh-row' + (i === v.sel ? ' sel' : '') + (r.off ? ' off' : ''), list, `${keyCap(i < 9 ? String(i + 1) : '·', i === v.sel ? 'A' : null)}<span>${esc(r.name)}${r.note ? `<i>${esc(r.note)}</i>` : ''}</span><b>${esc(r.price)}</b>${i === v.sel && v.act && !r.off ? `<em class="sh-do">${esc(v.act)}</em>` : ''}`);
       b.type = 'button'; b.dataset.hc = 'row_' + r.id;
       b.addEventListener('click', () => { if (!this.fresh()) this.on.row(i); });
     });

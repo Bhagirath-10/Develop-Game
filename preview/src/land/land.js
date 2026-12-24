@@ -91,6 +91,19 @@ export class Land {
       }
     }
   }
+  // where the bank really meets the water: on a built tile the shore is not the one of the map data (at the capital the
+  // landing lay 40 m from the river, in a meadow: no boat, and no ferryman at the water).  Looked for once the ground is there
+  bank(l) {
+    if (l.bank) return l.bank;
+    const w = this.world, now = performance.now(); if (!w.tileAt(l.x, l.y) || now < (l.bankT || 0)) return l;
+    l.bankT = now + 3000;
+    for (let d = 0; d < 0.12; d += 0.003) {
+      const x = l.x + l.nx * d, y = l.y + l.ny * d, h = w.heightAt(w.toLocal(x, y));
+      if (h === null) return l;
+      if (h < 0.8) return (l.bank = { x, y, nx: l.nx, ny: l.ny });
+    }
+    return l;
+  }
   // ---------------------------------------------------------------- the hooks of the walking
   heightAt(v) { const km = this.world.toWorldKm(v); return this.terrain.heightKm(km.x, km.y); }
   heightKm(x, y) { return this.terrain.heightKm(x, y); }
@@ -277,7 +290,7 @@ export class Land {
       spec: () => ({ rivers: this.spec.rivers.length, roads: this.spec.roads.length, settlements: this.spec.settlements.length, named: this.spec.settlements.filter((s) => s.name).length, fords: this.spec.fords.length, ferries: this.spec.ferries.length, domain: DOMAIN, initMs: this.initMs }),
       height: (x, y) => this.fn.height(x, y), heightKm: (x, y) => this.terrain.heightKm(x, y),
       place: (id) => { const s = this.spec.settlements.find((q) => q.id === id); return s ? { id: s.id, name: s.name, kind: s.kind, x: s.x, y: s.y, size: s.size, walled: !!s.walled, wallS: s.wallS, h: s.h } : null; },
-      ferries: () => this.spec.ferries.map((f) => ({ x: f.x, y: f.y, river: f.riverName, landings: f.landings })),
+      ferries: () => this.spec.ferries.map((f) => ({ x: f.x, y: f.y, river: f.riverName, landings: f.landings, shore: (f.landings || []).map((l) => { const b = this.bank(l); return { x: b.x, y: b.y, nx: b.nx, ny: b.ny, moved: b !== l }; }) })),
       fords: () => this.spec.fords.map((f) => ({ x: f.x, y: f.y, river: f.river, w: f.w })),
       route: (a, b) => this.roads.route(a, b),
       travel: (id) => { const s = this.spec.settlements.find((q) => q.id === id); const km = this.world.toWorldKm(this.o.state.pos); return s ? this.explore.travel(s, km) : null; },

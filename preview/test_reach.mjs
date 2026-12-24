@@ -10,7 +10,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
-const S = 0.5, BODY = 0.25, DEEP = 0.65 - 1.1, CELLS = 400000, DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const SWIM_M = 150, S = 0.5, BODY = 0.25, DEEP = 0.65 - 1.1, CELLS = 400000, DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // who names which place
 const used = new Map(); const walk = (o, f) => { if (typeof o === 'string') { if (o.startsWith('loc_')) used.set(o, (used.get(o) || new Set()).add(f)); } else if (o && typeof o === 'object') for (const v of Object.values(o)) walk(v, f); };
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : e.name.endsWith('.json') ? [path.join(d, e.name)] : []));
@@ -39,7 +39,14 @@ async function look(cut, quiet) {
     }
     return { ok: false, cells: seen.size, ext: Math.round(ext), open: heap.length > 0 };
   };
-  const known = new Set(), out = []; for (const p of places) { const from = snap(p), r = feel(from, known); if (!r.ok) { r.swim = feel(from, new Set(known), true).ok; out.push({ ...p, ...r, y: from.y }); if (!quiet) console.log(`  out of reach: ${p.id} at ${(8 + p.x / 1000).toFixed(4)}, ${(9 - p.z / 1000).toFixed(4)}: a closed piece of ${r.cells} steps, ${r.ext} m wide${r.swim ? ' (by swimming he gets there)' : ''}; missions: ${[...used.get(p.id)].join(', ')}`); } }
+  // swimming from p, nearest first and through no wall: how far to ground from where he walks on to the others; null: none within SWIM_M
+  const bank = (from, known) => {
+    const seen = new Set([key(from)]), no = new Set(); let Q = [from], d = (p) => Math.hypot(p.x - from.x, p.z - from.z);
+    while (Q.length) { const next = []; for (const p of Q) { if (p.y >= DEEP && !no.has(key(p))) { if (feel(p, known).ok) return Math.round(d(p)); no.add(key(p)); }
+      for (const [a, b] of DIR) { const q = go(p, a, b, true); if (!q || d(q) > SWIM_M || seen.has(key(q))) continue; seen.add(key(q)); next.push(q); } } Q = next; }
+    return null;
+  };
+  const known = new Set(), out = []; for (const p of places) { const from = snap(p), r = feel(from, known); if (!r.ok) { r.swimM = bank(from, known); r.swim = r.swimM !== null; out.push({ ...p, ...r, y: from.y }); if (!quiet) console.log(`  out of reach: ${p.id} at ${(8 + p.x / 1000).toFixed(4)}, ${(9 - p.z / 1000).toFixed(4)}: a closed piece of ${r.cells} steps, ${r.ext} m wide${r.swim ? ` (by swimming he gets there, ${r.swimM} m from ground he walks on)` : ''}; missions: ${[...used.get(p.id)].join(', ')}`); } }
   const by = {}; for (const id of w.tiles.keys()) by[id] = 0; for (const p of places) by[w.tileAt(8 + p.x / 1000, 9 - p.z / 1000).tile.id]++;
   if (quiet) return { all: places.length, out };
   // the way the radar draws (the grid of nav.js, the last metres felt: ways_tile.js; as ui/radar.js asks for it): no leg through a wall, and its end a short walk from the place
@@ -64,10 +71,10 @@ async function look(cut, quiet) {
       if (Math.abs(y - at.y) > 0.65 || near.wallAhead(at, d, Math.max(0, m - 0.3)) || near.wallAhead(q, d.clone().negate(), Math.max(0, m - 0.3))) return [+k.x.toFixed(4), +k.y.toFixed(4), +(y - at.y).toFixed(2)]; at = q; } return null; };
     for (const id of w.tiles.keys()) {
       const here = places.filter((p) => !out.some((q) => q.id === p.id) && w.tileAt(km(p).x, km(p).y).tile.id === id), J = joint[id] = { lines: 0, wrong: [], ms: 0 }; for (const p of [0, 0.5, 1].map((t) => here[Math.round(t * (here.length - 1))]).filter((p, i, l) => p && l.indexOf(p) === i)) for (const [dx, dy, side] of [[0, 1.6, 'north'], [1.6, 0, 'east'], [0, -1.6, 'south'], [-1.6, 0, 'west']]) {
-        const b = km(p), a = { x: b.x + dx, y: b.y + dy }; if (fn.height(a.x, a.y) < 0.2 || (w.tileAt(a.x, a.y) && near.wallAhead(V(F(a).x, g.ground(F(a)), F(a).z), V(1, 0, 0), 1))) continue;
+        const b = km(p), a = { x: b.x + dx, y: b.y + dy }; if (fn.height(a.x, a.y) < 0.2 || (w.tileAt(a.x, a.y) && near.wallAhead(V(F(a).x, g.ground(F(a)), F(a).z), V(1, 0, 0), 1))) continue; if (w.tileAt(a.x, a.y) && !run(nav.exit(a)) && !run(nav.exit(a, null, 0.5))) continue;          // (nobody stands in a yard that is closed on all sides)
         const R = Object.create(M.Radar.prototype), pos = w.toLocal(a.x, a.y), game = { hud: null, sys: g.sys }; Object.assign(R, { o: { world: w, state: { pos }, game: () => game, waypoint: () => b, phone: true }, nav: new M.Nav(w), landNav: new M.LandNav(w), felt: null, route: null, job: null, target: null, planAt: { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN }, planMs: 0, jobMs: 0 });
         const t0 = performance.now(); let n = 0; do R.pump(1e6 + n * 500, 100); while (R.job && ++n < 400); J.lines++; J.ms = Math.max(J.ms, Math.round(R.jobMs));
-        if (!R.routeOk) J.wrong.push([p.id, side, 'no way', Math.round(performance.now() - t0)]); else { const bad = through(R.route.slice(0, -1)); if (bad) J.wrong.push([p.id, side, 'through a wall at', ...bad]); }
+        if (!R.routeOk) J.wrong.push([p.id, side, 'no way', Math.round(performance.now() - t0)]); else { const bad = through(R.route.slice(0, -1)); if (bad) { const i = R.route.findIndex((q, i, l) => i + 1 < l.length && Math.abs(Math.hypot(q.x - bad[0], q.y - bad[1]) + Math.hypot(l[i + 1].x - bad[0], l[i + 1].y - bad[1]) - Math.hypot(q.x - l[i + 1].x, q.y - l[i + 1].y)) < 1e-5); J.wrong.push([p.id, side, 'through a wall at', ...bad, 'no way between', ...((R.felt && R.felt.stats.none) || []).map((q) => `${q.x.toFixed(4)},${q.y.toFixed(4)}`), 'leg', i, ...R.route.slice(Math.max(0, i), i + 2).map((q) => `${q.x.toFixed(4)},${q.y.toFixed(4)}`)]); } }
       }
     }
     w.land = had;
@@ -77,15 +84,27 @@ async function look(cut, quiet) {
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 // (reached by water only, and meant so: an island, a ferry's middle; each with its reason)
-const WATER = { loc_hastina_current: 'the stream itself: the swept men and the drifting pot' };
+// places in the water that are meant so, each with its reason: from the bank he swims there, not farther than so many metres and through no wall
+const WATER = { loc_hastina_child: [80, 'the child is swept off the steps, he swims to it'], loc_hastina_current: [SWIM_M, 'the middle of the stream: where the swept men and the pot drift to'] };
 const r = await look(null);
 if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
-  const bad = r.out.filter((p) => !(p.swim && WATER[p.id])); say('every place of the missions in the built town is reached on foot', !bad.length && r.all > 100, { places: r.all, in_tile: r.by, out: bad.map((p) => p.id) });
+  const bad = r.out.filter((p) => !(p.swim && WATER[p.id] && p.swimM <= WATER[p.id][0])); say('every place of the missions in the built town is reached on foot', !bad.length && r.all > 100, { places: r.all, in_tile: r.by, out: bad.map((p) => p.id) });
   say('the way on the radar goes there, and through no wall', !r.lines.length && r.away.length < 12, { wrong: r.lines, over_the_wide_land: r.away, asked_from_nearer: r.far });
   for (const [id, J] of Object.entries(r.joint)) say(`from far away into ${id}: by the land's roads and through its streets, no wall`, J.lines > 0 && !J.wrong.length, J);
   say('from the street the way to the throne goes through the south door, from the garden through the east door', r.doors.street[0] && !r.doors.street[1] && r.doors.garden[1] && !r.doors.garden[0], r.doors);
-  if (process.env.PROVE !== '0') { const c = await look([['ui/radar.js', 'return p && tiles ? yield* overTiles(this.o.world, tiles, p) : p;', 'return p;']]), n = Object.values(c.joint).reduce((k, J) => k + J.wrong.length, 0); say('by the roads alone the line from far away runs through walls', n > 0, { wrong: n }); }
+  // no tree with its foot inside the city wall or the palace's terrace (a crown hung on the wall without a trunk)
+  { const M = await code(null), T = await realTiles(M, ['t_08_09', 't_09_09']); T[0].place.trees.push({ pos: [510.7, 259.2], z: 4.1, size: 1.26, model: 3 });          // (one of school.js's own)
+    const n = T.map((e) => { e.collider.geometry.computeBoundsTree(); return M.freeRoots(e.place.trees, e.collider.geometry.boundsTree); }), again = T.map((e) => M.freeRoots(e.place.trees, e.collider.geometry.boundsTree));
+    say('trees whose foot was inside something built: lifted onto the terrace, or taken out of the wall', n[0][1] === 1 && n[0][0] === 0 && n[1][0] >= 17 && n[1][1] === 0 && !again.flat().some(Boolean), { lifted_out: n, again, trees: T.map((e) => e.place.trees.length) }); }
+  // the grids are made before there is a goal, between two pictures: also on a phone, where the radar is drawn on every third
+  // picture only (its own gap was taken for a slow page, and nothing was made ahead)
+  { const M = await code(null), w = worldOf(M, await realTiles(M, ['t_08_09', 't_09_09'])), pos = w.toLocal(8.68, 9.28), turns = [], R = Object.create(M.Radar.prototype), now = performance.now; let add = 0, k = 0, slow = 0;
+    Object.assign(R, { o: { world: w, state: { pos }, game: () => null, waypoint: () => null, phone: true }, nav: new M.Nav(w), route: null, job: null, foes: [], planAt: { t: -1e9 } }); globalThis.requestIdleCallback = (f) => turns.push(f); performance.now = () => now.call(performance) + add;
+    const pictures = (most, ms) => { while (R.nav.stats.built < 2 && k++ < most) { add += ms; if (k % 3) R.hurry(performance.now()); else { R.picture(); R.idle(); } if (turns.length) turns.shift()({ timeRemaining: () => 9 }); } };
+    pictures(300, 60); slow = R.nav.stats.built; k = 0; pictures(5000, 33); performance.now = now; delete globalThis.requestIdleCallback;
+    say('the walk grids are made ahead between two pictures of a phone in time, not of one that is late', slow === 0 && R.nav.stats.built === 2 && k < 5000, { pictures: k, built: R.nav.stats.built, late: slow }); }
+  if (process.env.PROVE !== '0') { const c = await look([['ui/radar.js', 'if (!p || !tiles) return p;', 'return p;']]), n = Object.values(c.joint).reduce((k, J) => k + J.wrong.length, 0); say('by the roads alone the line from far away runs through walls', n > 0, { wrong: n }); }
   if (process.env.PROVE !== '0') for (const [what, a, b] of [['without the doors', 'const w = cut(o, door, cx, cy); if (!w) continue;', 'continue; const w = null;'], ['without the lower step', 'if (!built && hi - lo > STEP.first) {', 'if (false) {']]) {
     const c = await look([['render/doorways.js', a, b]], true); say(`${what} the check fails`, c.out.some((p) => p.id === 'loc_sabha_throne'), c.out.map((p) => p.id));
   }
