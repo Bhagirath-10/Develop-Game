@@ -3,6 +3,8 @@
 // devtools socket (debug builds only) with plain CDP over Node's built-in WebSocket, and drives the game with real
 // touch input (adb shell input), the way a player's finger would.
 //
+// The saves go to a file and come back through Android's own file pickers, tapped as a player taps them (doc 21 M6).
+//
 // Checks: the app starts; the page loads with no errors; it picked the phone quality tier itself; frames keep coming;
 // a drag on the left half of the screen walks the hero; the hero's Sneak button crouches him (or RUN runs, ?controls=0); the app did not crash. Pictures of the phone screen and
 // report.json go to the folder given as the first argument.
@@ -13,6 +15,9 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const OUT = process.argv[2] || 'phone';
+const APP = process.env.APP_ID || 'com.rathayuga.preview';          // the store build has its own id (release.yml)
+const START = `${APP}/com.rathayuga.preview.MainActivity`;
+const WHOLE = process.env.WHOLE === '1';                             // the store build: every file came with the app
 fs.mkdirSync(OUT, { recursive: true });
 const sh = (c) => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -22,9 +27,9 @@ const front = () => {
   // the activity that is really in front (the window focus can still name a home app that was switched off)
   let top = '';
   try { top = sh(`adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'`); } catch { /* none */ }
-  if (top && !top.includes('com.rathayuga.preview')) {
+  if (top && !top.includes(APP)) {
     console.log(`  another app is in front (${top.trim()}): bringing the game back`);
-    try { sh('adb shell am start -n com.rathayuga.preview/.MainActivity'); } catch { /* retried next time */ }
+    try { sh(`adb shell am start -n ${START}`); } catch { /* retried next time */ }
     return false;
   }
   return true;
@@ -46,7 +51,7 @@ for (let i = 0; i < 90 && !sock; i++) {
   try { sock = sh(`adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | head -1`); } catch { /* not yet */ }
   if (!sock) await sleep(2000);
 }
-let pid = ''; try { pid = sh('adb shell pidof com.rathayuga.preview'); } catch { /* not running */ }
+let pid = ''; try { pid = sh(`adb shell pidof ${APP}`); } catch { /* not running */ }
 check('the app starts (process and WebView up)', pid && sock, { pid, sock });
 if (!sock) { try { shot('00_no_webview', 'the screen when the WebView did not come up'); } catch { /* no screen */ } finish(); }
 sh(`adb forward tcp:9222 localabstract:${sock}`);
@@ -64,7 +69,7 @@ for (let i = 0; i < 135 && !pages.some((p) => p.url.includes('appassets.androidp
     restarted = true;
     console.log(`  [${secs()} s] no game page after 90 s: starting the app afresh`);
     try { shot('00_before_restart', 'the screen when the page had not come after 90 s'); } catch { /* no screen */ }
-    try { sh('adb shell am force-stop com.rathayuga.preview'); await sleep(2000); sh('adb shell am start -W -n com.rathayuga.preview/.MainActivity'); } catch (e) { console.log('  restart failed: ' + e); }
+    try { sh(`adb shell am force-stop ${APP}`); await sleep(2000); sh(`adb shell am start -W -n ${START}`); } catch (e) { console.log('  restart failed: ' + e); }
     let s2 = ''; for (let k = 0; k < 30 && !s2; k++) { s2 = findSock(); if (!s2) await sleep(2000); }
     if (s2) { try { sh('adb forward --remove tcp:9222'); } catch { /* none */ } sh(`adb forward tcp:9222 localabstract:${s2}`); }
   }
@@ -131,7 +136,8 @@ check('no errors while loading', st && !st.errors.length, st && st.errors);
 // the APK holds the first pack; the rest is listed for the app's downloader, and the page asks the app how far it is
 // (window.RathayugaContent, ContentBridge.java). phone_test.sh turns the network off: the first run is played offline.
 const cs = await ev(`(() => { const c = window.__preview.content && window.__preview.content(); return c && { split: c.split, bridge: c.bridge, ready: c.ready, online: c.online, packs: c.packs.map((p) => p.id + ':' + p.state), tiles: c.world && c.world.tiles }; })()`);
-check('the first pack plays; the page asks the app about the rest (offline: it waits)', cs && cs.split && cs.bridge && cs.packs.length > 0, cs);
+if (WHOLE) check('the whole game came with the app: nothing is left to download', cs && !cs.split && cs.packs.length === 0, cs);
+else check('the first pack plays; the page asks the app about the rest (offline: it waits)', cs && cs.split && cs.bridge && cs.packs.length > 0, cs);
 if (!st || !st.ready) { shot('01_not_loaded', 'the screen when the game did not load'); finish(); }
 
 // 3. frames keep coming (the game is running, not frozen)
@@ -285,6 +291,51 @@ if (heroCtl) {
   }
 }
 
+// 6b. all saves to a file and back through Android's own pickers (SaveFiles.java, preview/src/ui/saves_safe.js).  The
+// picker is another app: its buttons are found in the window list Android keeps (uiautomator) and tapped.
+{
+  const topApp = () => { try { return sh(`adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'`); } catch { return ''; } };
+  const node = (re) => {               // the first node whose text or label fits, and its middle
+    let x = ''; try { sh('adb shell uiautomator dump /sdcard/window.xml'); x = sh('adb shell cat /sdcard/window.xml'); } catch { return null; }
+    for (const m of x.matchAll(/<node [^>]*>/g)) {
+      const at = (k) => (m[0].match(new RegExp(`${k}="([^"]*)"`)) || [])[1] || '';
+      const b = at('bounds').match(/\d+/g); if (!b || !(re.test(at('text')) || re.test(at('content-desc')))) continue;
+      return { x: (Number(b[0]) + Number(b[2])) / 2, y: (Number(b[1]) + Number(b[3])) / 2, text: at('text') };
+    }
+    return null;
+  };
+  const until = async (fn, s) => { for (let k = 0; k < s / 2; k++) { const r = await fn(); if (r) return r; await sleep(2000); } return null; };
+  const inPicker = () => until(() => /documentsui/i.test(topApp()), 60);
+  const tapNode = async (re, s = 60) => { const n = await until(() => node(re), s); if (n) sh(`adb shell input tap ${Math.round(n.x)} ${Math.round(n.y)}`); return n; };
+  const onPage = (sel) => ev(`(() => { const e = document.querySelector('${sel}'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return r.width < 1 ? null : { x: (r.left + r.width / 2) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio }; })()`);
+  const tapPage = async (sel) => { const p = await until(() => onPage(sel), 40); if (!p) return false; await inFront(); const q2 = (await onPage(sel)) || p; sh(`adb shell input tap ${Math.round(q2.x)} ${Math.round(q2.y)}`); return true; };
+  const modalText = (re) => until(async () => { const t = await ev(`document.querySelector('.ui-modal p')?.textContent || ''`); return t && re.test(t) ? t : null; }, 90);
+  const pic = (name, note) => { try { execSync(`adb exec-out screencap -p > ${OUT}/${name}.png`); console.log(`  [${secs()} s] ${name}.png (${note})`); } catch { /* no picture */ } };
+  const saved = () => ev(`(() => { const r = window.__preview.ui.saves2.raw('manual_01'); return r ? JSON.parse(r).header.saved_at : null; })()`);
+  closeDialogs(); await inFront();
+  await ev(`window.__preview.ui.saveTo('manual_01')`); const at0 = await saved();
+  await ev(`window.__preview.ui.pause('load')`); await sleep(3000);
+  const t1 = await tapPage('[data-ui="saves_to_file"]'); const p1 = t1 && (await inPicker());
+  const s1b = p1 ? await tapNode(/^save$/i) : null; pic('05_save_picker', 'Android asks where the saves go');
+  const said = s1b ? await modalText(/in the file/) : null;
+  let onDisk = ''; try { onDisk = sh(`adb shell "find /sdcard/ -name 'rathayuga-saves-*' -size +0 2>/dev/null"`); } catch { /* none */ }
+  check('To a file: Android\'s own picker opens, and the saves are written where it says', at0 && said && /rathayuga-saves-/.test(onDisk), { saved_at: at0, button: t1, picker: !!p1, save: s1b, said, onDisk, top: said ? undefined : topApp().trim() });
+  if (said) {
+    await tapPage('.ui-modal [data-ui="modal_yes"]'); await sleep(1500);
+    await ev(`(() => { for (const k of window.__preview.ui.saves2.keys()) localStorage.removeItem(k); })()`); const gone = await saved();
+    const t2 = await tapPage('[data-ui="saves_from_file"]'); const p2 = t2 && (await inPicker());
+    await sleep(2000); pic('05_open_picker', 'Android asks which file');
+    let f = p2 ? await tapNode(/^rathayuga-saves-/, 30) : null;
+    const ask = f ? await modalText(/Replace saves/) : null;
+    if (ask) await tapPage('.ui-modal [data-ui="modal_yes"]');
+    const done = ask ? await modalText(/read from the file/) : null; const back = await saved();
+    if (done) { shot('05_saves_back', 'the saves came back from the file'); await tapPage('.ui-modal [data-ui="modal_yes"]'); }
+    check('From a file: the file is picked in Android\'s own picker, and the deleted save is back', gone === null && done && back === at0, { gone, picker: !!p2, file: f, ask, done, back, top: done ? undefined : topApp().trim() });
+  }
+  if (!front()) await sleep(4000);
+  await ev(`window.__preview.ui.resume()`); await sleep(2000);
+}
+
 // 7. still no errors and no crash
 const lost = await ev('window.__preview.three.renderer.getContext().isContextLost()');
 check('the 3D graphics are still running (WebGL context not lost)', lost === false, { lost });
@@ -292,8 +343,8 @@ const end = await status();
 check('no errors while playing', end && !end.errors.length, end && end.errors);
 let crash = ''; try { crash = sh('adb logcat -d -b crash'); } catch { /* none */ }
 // only the game's own crashes count (the emulator's system screens crash now and then on their own); those are listed
-const ours = crash.split(/(?=FATAL EXCEPTION|\*\*\* \*\*\* \*\*\*)/).filter((b) => b.includes('com.rathayuga.preview'));
-const others = [...new Set([...crash.matchAll(/Process: ([\w.:]+)/g)].map((m) => m[1]))].filter((p) => !p.startsWith('com.rathayuga.preview'));
+const ours = crash.split(/(?=FATAL EXCEPTION|\*\*\* \*\*\* \*\*\*)/).filter((b) => b.includes(APP));
+const others = [...new Set([...crash.matchAll(/Process: ([\w.:]+)/g)].map((m) => m[1]))].filter((p) => !p.startsWith(APP));
 if (others.length) console.log(`  other apps crashed on the emulator (not counted): ${others.join(', ')}`);
 check('the app did not crash', ours.length === 0, ours.length ? ours.join('').slice(0, 400) : (others.length ? { other_apps: others } : ''));
 shot('04_end', 'the end of the test');

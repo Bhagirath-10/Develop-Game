@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "stage_look-ch16_the_sunken_wheel-due",
+   "file": "test_stage_look.mjs",
+   "env": {
+    "LOOKS": "ch16_the_sunken_wheel:duel_ground:loc_karna_arjuna_ground:loc_last_duel_karna/ch16_the_search_at_the_lake_k:hide+the_duel+night:loc_samantapanchaka/ch16_the_arrow_carrier_p:carry+spare:loc_field_middle"
+   }
+  }
+ ]
+}
