@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-2-13-ch02_sons_of_the_",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "2,13",
+    "REVIEW_ONLY": "ch02_sons_of_the_reins,ch13_kuntis_message,ch13_the_mother_at_the_river,ch13_deed_envoys_road",
+    "REVIEW_SHOTS": "karna_prayer:2,karna_prayer:12,the_steps:2,the_path:3,the_spy:3,the_bank:2,the_bank:12,the_bank:30,vrikasthala_bhanu:3,vrikasthala_bhanu:20,night_camp:3,night_camp:20,vrikasthala:3,vrikasthala:15"
+   }
+  }
+ ]
+}

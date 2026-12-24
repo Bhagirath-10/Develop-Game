@@ -63,6 +63,26 @@ namespace Rathayuga.Tests.Missions
 
         private const string Thief = "{ 'do': 'spawn_npc', 'id': 'thief', 'npc': 'npc_x_thief', 'model': 'townsman_rough', 'location': 'loc_a' }";
 
+        // ------------------------------------------------------------ one person at two places
+
+        // the priest still stands at the pyres when his second self takes the offering at the river
+        [Fact]
+        public void Deliver_ToSomebodyAtTwoPlaces_CountsTheNearerOne()
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ { 'do': 'spawn_npc', 'id': 'priest', 'npc': 'npc_x_priest', 'location': 'loc_b' }, " +
+                "{ 'do': 'spawn_npc', 'id': 'priest2', 'npc': 'npc_x_priest', 'location': 'loc_a' } ], 'objectives': [ " +
+                "{ 'id': 'offer', 'type': 'deliver', 'hud': { 'en': 'Give the sesame.' }, 'target': 'npc_x_priest' } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 9, 0);
+                r.Tick(0.5);
+                Assert.False(r.Done("offer"));
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(0.5);
+                Assert.True(r.Passed);
+            }
+        }
+
         // ------------------------------------------------------------ catch_m (chases)
 
         [Fact]
@@ -188,6 +208,52 @@ namespace Rathayuga.Tests.Missions
                 r.Tick(1);
                 Assert.False(r.Failed);
                 r.Tick(1.5);
+                Assert.True(r.Failed);
+            }
+        }
+
+        [Fact]
+        public void FollowLeash_StandsWhileTheSceneBeforeItIsWatched()
+        {
+            string lines = string.Join(", ", System.Linq.Enumerable.Repeat("{ 'speaker': 'npc_x_tester', 'text': { 'en': 'One two three four five six seven eight nine ten.' } }", 4));
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + ", { 'do': 'play_cutscene', 'conversation': 'c' } ], 'objectives': [ " +
+                "{ 'id': 'w', 'type': 'watch_cutscene', 'hud': { 'en': 'Watch.' }, 'params': { 'conversation': 'c' } }, " +
+                "{ 'id': 'f', 'type': 'follow', 'hud': { 'en': 'Follow.' }, 'target': 'thief', 'location': 'loc_b', 'params': { 'keep_between_m': [8, 30], 'lost_after_s': 2 } } ], 'next': 'pass' }",
+                "'dialogue': [ { 'id': 'c', 'kind': 'cutscene', 'lines': [ " + lines + " ] } ],"))
+            {
+                r.W.PlayerPosition = new WorldPos(5.2, 5.0);
+                r.Start();
+                r.Tick(4);
+                Assert.False(r.Done("w"));
+                Assert.False(r.Failed);                        // 200 m off, but he is watching
+                for (int i = 0; i < 400 && !r.Done("w"); i++) r.Tick(0.25);
+                Assert.True(r.Done("w"));
+                Assert.False(r.Failed);
+                r.Tick(3);
+                Assert.True(r.Failed);                         // after it the seconds run as before
+            }
+        }
+
+        [Fact]
+        public void FollowSettle_NothingCountsBeforeThePlayerWasInsideTheBand_ForAtMostSettleS()
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
+                "{ 'id': 'f', 'type': 'follow', 'hud': { 'en': 'Follow.' }, 'target': 'thief', 'location': 'loc_b', 'params': { 'keep_between_m': [8, 14], 'lost_after_s': 2, 'settle_s': 10, 'slack_counter': 'slack' } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(1);
+                Assert.Equal(0, r.Ctx.GetCounter("slack"));    // he starts beside the target
+                r.W.MovePlayerTo("loc_a", 30, 0);
+                r.Tick(4);
+                Assert.False(r.Failed);                        // not inside the band yet
+                r.W.MovePlayerTo("loc_a", 10, 0);
+                r.Tick(0.5);
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.Tick(0.5);
+                Assert.Equal(1, r.Ctx.GetCounter("slack"));    // now both count
+                r.W.MovePlayerTo("loc_a", 30, 0);
+                r.Tick(2.5);
                 Assert.True(r.Failed);
             }
         }
