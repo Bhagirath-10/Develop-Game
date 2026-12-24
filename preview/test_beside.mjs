@@ -152,6 +152,10 @@ function endWays(def) {
   R.failMission('t', 't', false); R.retry(); W.g.leavers.update(0.1); const r1 = W.who(); W.go('c'); R.failMission('t', 't', false); R.retry(); W.g.leavers.update(0.1); const r2 = W.who(); R.failMission('t', 't', false); R.restart(); const r3 = W.who();
   say('Retry in the stage that makes him, Retry at the next checkpoint: only the new one; the whole mission again: only the first', r1 === 'k2' && r2 === 'k2' && r3 === 'k', { r1, r2, r3 });
   W = run(def()); W.go('b'); W.go('c'); R = W.runner; const cp = JSON.stringify(R.cp.entities.map((e) => e.localId)); R.failMission('t', 't', false); R.canSkip = true; W.runner.retry(); say('a save in the later stage holds only the new one', cp === '["k2"]' && W.who() === 'k2', { cp });
+  // a loaded save goes on in the same way (ui/session.js: its checkpoint, restoreTo, enterStage); one from before the rule holds both
+  W = run(def()); W.go('b'); W.go('c'); R = W.runner; R.cp = JSON.parse(JSON.stringify(R.cp, (k, v) => (v instanceof Map || v instanceof Set ? [...v] : v))); for (const k of ['timers', 'counters', 'flags', 'choices', 'items', 'crew']) R.cp[k] = new Map(R.cp[k]);
+  R.cp.entities.unshift({ localId: 'k', kind: 'npc', npcId: 'npc_o_kshema', model: 'soldier', spawnAction: made('k', 'loc_abhira_ghosha'), lastTaskAction: null }); R.failMission('t', 't', false); R.retry(); W.g.leavers.update(0.1);
+  say('an old save that holds both: only the new one comes back', W.who() === 'k2', { who: W.who() });
   // he speaks as the stage ends: he stays until his words are over, but his name means the new one at once
   W = run(def({ exit: [{ do: 'play_dialogue', conversation: 'c' }] })); R = W.runner; W.hero.copy([...W.npcs.values()][0].pos); W.go('b'); const during = W.who(), means = R.ctx.findSpawned('npc_o_kshema').localId, near = R.ctx.nearest('npc_o_kshema').d; for (let i = 0; i < 200; i++) { R.dialogue.tick(0.1); W.g.leavers.update(0.1); }
   say('in the middle of his words he stays until they are over', during === 'k,k2' && means === 'k2' && near < 5 && W.who() === 'k2', { during, means, near, after: W.who() });
