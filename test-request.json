@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-kaurava-12-prep_chario",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_SIDE": "kaurava",
+    "REVIEW_CH": "12",
+    "REVIEW_ONLY": "prep_chariot_wheels,prep_drums_and_torches",
+    "REVIEW_SHOTS": "k_count:1,k_count:4,k_drums:1,k_drums:4"
+   }
+  }
+ ]
+}
