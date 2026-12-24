@@ -1,0 +1,1378 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_gate_steward",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_gate_steward.title",
+    "en": "Who Goes In First",
+    "hi": "पहले कौन जाए"
+  },
+  "summary": {
+    "key": "m.side_job_gate_steward.summary",
+    "en": "Sudatta needs a second pair of eyes at the great gate. Kings, hunters and thieves all bring gifts.",
+    "hi": "महाद्वार पर सुदत्त को दूसरी आँखें चाहिए। राजा, शिकारी और चोर, सब भेंट लाते हैं।"
+  },
+  "kingdom": "pandava",
+  "tags": [
+    "job",
+    "indraprastha",
+    "rajasuya",
+    "choice",
+    "repeatable"
+  ],
+  "giver": {
+    "npc": "npc_o_sudatta",
+    "office": "kshattri",
+    "location": "loc_gift_table",
+    "blip": {
+      "icon": "job",
+      "letter": "G",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 9
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 17
+    },
+    "repeatable": true,
+    "cooldown_hours": 20,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_sudatta",
+    "location": "loc_gift_table",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "gate",
+  "stages": [
+    {
+      "id": "gate",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sudatta",
+          "npc": "npc_o_sudatta",
+          "model": "steward",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "jars",
+          "model": "jars_x4",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "tents",
+          "model": "guest_tents_x4",
+          "location": "loc_gift_tents"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "banners",
+          "model": "royal_banner_x4",
+          "location": "loc_gift_line"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "gifts",
+          "model": "gift_carpet_x3",
+          "location": "loc_gift_heap"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guest_a",
+          "npc": "npc_a_townsman",
+          "model": "townsman_bearer",
+          "location": "loc_gift_line"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guest_b",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_gift_line"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cookfire",
+          "model": "camp_fire_x3",
+          "location": "loc_gift_cook_fires"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cookpot",
+          "model": "cooking_pot",
+          "location": "loc_gift_cook_fires"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "cook",
+          "npc": "npc_x_old_cook",
+          "model": "cook_old",
+          "location": "loc_gift_cook_fires"
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.gate.end",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.gate.lost",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.gate.jar",
+          "value": ""
+        }
+      ],
+      "objectives": [
+        {
+          "id": "post",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.post",
+            "en": "Take your place at the gate.",
+            "hi": "द्वार पर अपनी जगह लो।"
+          },
+          "location": "loc_gift_table",
+          "radius_m": 8
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.gate.known",
+            "equals": true
+          },
+          "goto": "second_meet"
+        },
+        {
+          "goto": "meet"
+        }
+      ]
+    },
+    {
+      "id": "meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "steward_k",
+          "npc": "npc_x_vassal_steward",
+          "model": "steward",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hunter",
+          "npc": "npc_x_old_hunter",
+          "model": "hunter_old",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "umbrella",
+          "model": "royal_umbrella",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "gold",
+          "model": "gold_jars_x9",
+          "location": "loc_gift_heap"
+        },
+        {
+          "do": "despawn",
+          "id": "gifts"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.hear",
+            "en": "Speak with Sudatta.",
+            "hi": "सुदत्त से बात करो।"
+          },
+          "target": "npc_o_sudatta",
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "first"
+    },
+    {
+      "id": "first",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "line",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.line",
+            "en": "Two men want to go in first.",
+            "hi": "दो लोग पहले जाना चाहते हैं।"
+          },
+          "target": "npc_x_vassal_steward",
+          "params": {
+            "conversation": "c_first"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.gate.first",
+            "equals": "hunter"
+          },
+          "goto": "walk_hunter"
+        },
+        {
+          "goto": "jar"
+        }
+      ]
+    },
+    {
+      "id": "walk_hunter",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hunter",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_honey"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.walk",
+            "en": "Walk the hunter to the cook fires.",
+            "hi": "शिकारी को रसोई तक ले चलो।"
+          },
+          "target": "npc_x_old_hunter",
+          "location": "loc_gift_cook_fires",
+          "radius_m": 12
+        }
+      ],
+      "next": "jar_back"
+    },
+    {
+      "id": "jar_back",
+      "objectives": [
+        {
+          "id": "return",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.return",
+            "en": "Back to the gate.",
+            "hi": "द्वार पर लौटो।"
+          },
+          "location": "loc_gift_table",
+          "radius_m": 8
+        }
+      ],
+      "next": "jar"
+    },
+    {
+      "id": "jar",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "jar",
+          "model": "gold_jar",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_gate_steward.hint.jar",
+            "en": "Lift one of the gold jars.",
+            "hi": "सोने का एक घड़ा उठाकर देखो।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lift",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.lift",
+            "en": "Lift one of the nine gold jars.",
+            "hi": "नौ में से एक स्वर्ण-घड़ा उठाओ।"
+          },
+          "target": "obj_jar",
+          "count": 1
+        },
+        {
+          "id": "light",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.light",
+            "en": "It is too light.",
+            "hi": "यह बहुत हल्का है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_jar"
+          }
+        }
+      ],
+      "next": "slip"
+    },
+    {
+      "id": "slip",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "girl",
+          "npc": "npc_x_village_girl",
+          "model": "village_girl",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "girl",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_slip"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.catch",
+            "en": "A child runs in! Catch her.",
+            "hi": "एक बच्ची भीतर भागी! पकड़ो।"
+          },
+          "target": "npc_x_village_girl",
+          "location": "loc_gift_cook_fires",
+          "radius_m": 4,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 130,
+            "lost_flag": "job.gate.lost",
+            "head_start_m": 32
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost",
+          "when": {
+            "type": "flag",
+            "flag": "job.gate.lost",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_job_gate_steward.f.lost",
+            "en": "She is lost among ten thousand guests, and Sudatta looks at you.",
+            "hi": "वह दस हज़ार अतिथियों में खो गई, और सुदत्त तुम्हें देख रहे हैं।"
+          }
+        }
+      ],
+      "next": "girl"
+    },
+    {
+      "id": "girl",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "girl",
+          "task": "idle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "why",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.why",
+            "en": "Ask her what she wants.",
+            "hi": "पूछो, उसे क्या चाहिए।"
+          },
+          "target": "npc_x_village_girl",
+          "params": {
+            "conversation": "c_girl"
+          }
+        }
+      ],
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "objectives": [
+        {
+          "id": "report",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.report",
+            "en": "Go back to Sudatta.",
+            "hi": "सुदत्त के पास लौटो।"
+          },
+          "target": "npc_o_sudatta",
+          "location": "loc_gift_table",
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "second_meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "drv_a",
+          "npc": "npc_x_kosala_driver",
+          "model": "suta_red",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drv_b",
+          "npc": "npc_x_madra_driver",
+          "model": "suta",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brahmin",
+          "npc": "npc_x_old_brahmin",
+          "model": "brahmin_old",
+          "location": "loc_gift_table"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear2",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.hear2",
+            "en": "Speak with Sudatta.",
+            "hi": "सुदत्त से बात करो।"
+          },
+          "target": "npc_o_sudatta",
+          "params": {
+            "conversation": "c_second"
+          }
+        }
+      ],
+      "next": "tally"
+    },
+    {
+      "id": "tally",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "list",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.list",
+            "en": "Call the gifts to the counter.",
+            "hi": "गिनने वाले को भेंट गिनाओ।"
+          },
+          "minigame": "recite_message",
+          "params": {
+            "words": ["twelve carts of barley", "four of ghee", "two of hides"],
+            "mistakes_counter": "wrong_counts",
+            "max_mistakes": 4
+          }
+        }
+      ],
+      "next": "drivers"
+    },
+    {
+      "id": "drivers",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "drv_a",
+          "act": "angry",
+          "target": "drv_b"
+        },
+        {
+          "do": "perform",
+          "id": "drv_b",
+          "act": "angry",
+          "target": "drv_a"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gate2",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.gate2",
+            "en": "Two drivers block the gate.",
+            "hi": "दो सारथी द्वार रोके खड़े हैं।"
+          },
+          "target": "npc_x_kosala_driver",
+          "params": {
+            "conversation": "c_drivers"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.gate.end",
+            "equals": "foot"
+          },
+          "goto": "feet"
+        },
+        {
+          "goto": "carry"
+        }
+      ]
+    },
+    {
+      "id": "feet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "drv_a",
+          "task": "walk_to",
+          "location": "loc_gift_cook_fires"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "drv_b",
+          "task": "walk_to",
+          "location": "loc_gift_cook_fires"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "run",
+          "type": "race",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.run",
+            "en": "Foot race to the cook fires.",
+            "hi": "रसोई तक पैदल दौड़ लगाओ।"
+          },
+          "location": "loc_gift_cook_fires",
+          "radius_m": 10,
+          "params": {
+            "on_foot": true,
+            "rivals": [
+              "npc_x_kosala_driver",
+              "npc_x_madra_driver"
+            ],
+            "rival_count": 2,
+            "win_flag": "job.gate.won",
+            "lost_flag": "job.gate.slower"
+          }
+        }
+      ],
+      "next": "carry"
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "basket",
+          "model": "rice_sack",
+          "location": "loc_gift_table"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_brahmin"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sack",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.sack",
+            "en": "Carry the old man's rice to the cooks.",
+            "hi": "बूढ़े का चावल रसोइयों तक ले जाओ।"
+          },
+          "target": "obj_basket",
+          "location": "loc_gift_cook_fires",
+          "radius_m": 9,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "next": "end2"
+    },
+    {
+      "id": "end2",
+      "objectives": [
+        {
+          "id": "report2",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_gate_steward.o.report2",
+            "en": "Go back to Sudatta.",
+            "hi": "सुदत्त के पास लौटो।"
+          },
+          "target": "npc_o_sudatta",
+          "location": "loc_gift_table",
+          "params": {
+            "conversation": "c_end2"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_girl",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_village_girl"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_old_hunter"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_old_brahmin"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_job_gate_steward.f.hurt_girl",
+        "en": "You struck a guest of the sacrifice.",
+        "hi": "तुमने यज्ञ के अतिथि को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_gate_steward.c_meet.1",
+            "en": "Three gates, eleven kings since sunrise, and my eyes are fifty years old.",
+            "hi": "तीन द्वार, सुबह से ग्यारह राजा, और मेरी आँखें पचास बरस की।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gate_steward.c_meet.2",
+            "en": "What do I look for?",
+            "hi": "मैं क्या देखूँ?"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gate_steward.c_meet.3",
+            "en": "For what is heavy and should be light. And for what is light and should be heavy.",
+            "hi": "जो भारी है पर हल्का होना चाहिए। और जो हल्का है पर भारी होना चाहिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_first",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_vassal_steward",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_job_gate_steward.c_first.1",
+            "en": "Make way! My king sends nine jars of gold. He sits under nine umbrellas and does not wait.",
+            "hi": "रास्ता दो! मेरे राजा ने सोने के नौ घड़े भेजे हैं। वे नौ छत्रों के नीचे बैठते हैं, राह नहीं देखते।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gate_steward.c_first.2",
+            "en": "I can wait. I walked from Dvaita, eleven days. It is only honey.",
+            "hi": "मैं रुक सकता हूँ। द्वैत वन से आया हूँ, ग्यारह दिन पैदल। बस शहद है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "hunter",
+          "text": {
+            "key": "d.side_job_gate_steward.c_first.hunter",
+            "en": "The hunter came first. The hunter goes first.",
+            "hi": "शिकारी पहले आया। शिकारी पहले जाएगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.first",
+              "value": "hunter"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "king",
+          "text": {
+            "key": "d.side_job_gate_steward.c_first.king",
+            "en": "Gold first. The honey will not spoil.",
+            "hi": "पहले सोना। शहद ख़राब नहीं होगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.first",
+              "value": "king"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -2
+            }
+          ]
+        },
+        {
+          "id": "both",
+          "text": {
+            "key": "d.side_job_gate_steward.c_first.both",
+            "en": "Together. The gate is wide enough for a king and a comb of honey.",
+            "hi": "साथ-साथ। द्वार राजा और एक छत्ते, दोनों के लिए चौड़ा है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.first",
+              "value": "both"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_honey",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gate_steward.c_honey.1",
+            "en": "They all stare. Is it the smell?",
+            "hi": "सब घूर रहे हैं। क्या गंध के कारण?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gate_steward.c_honey.2",
+            "en": "It is the honey. They have only gold.",
+            "hi": "शहद के कारण। उनके पास तो बस सोना है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_jar",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gate_steward.c_jar.1",
+            "en": "Under the gold, the scratch is red. The jar is copper, washed with gold.",
+            "hi": "सोने के नीचे खरोंच लाल है। घड़ा ताँबे का है, ऊपर सोने का पानी।"
+          }
+        },
+        {
+          "speaker": "npc_x_vassal_steward",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_gate_steward.c_jar.2",
+            "en": "Quietly, please. The harvest failed. My king could not come with empty hands.",
+            "hi": "धीरे बोलिए। फ़सल मारी गई। मेरे राजा ख़ाली हाथ नहीं आ सकते थे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiet",
+          "text": {
+            "key": "d.side_job_gate_steward.c_jar.quiet",
+            "en": "I count nine jars. I did not count the metal.",
+            "hi": "मैं नौ घड़े गिनता हूँ। धातु मैंने नहीं गिनी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.jar",
+              "value": "quiet"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "sudatta",
+          "text": {
+            "key": "d.side_job_gate_steward.c_jar.sudatta",
+            "en": "Sudatta must know. He can be kinder than you think.",
+            "hi": "सुदत्त को बताना होगा। वे तुम्हारी सोच से ज़्यादा दयालु हैं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.jar",
+              "value": "told"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "price",
+          "text": {
+            "key": "d.side_job_gate_steward.c_jar.price",
+            "en": "Two nishka, and it is all gold.",
+            "hi": "दो निष्क दो, तो सब सोना है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.jar",
+              "value": "bribe"
+            },
+            {
+              "do": "add_nishka",
+              "amount": 2
+            },
+            {
+              "do": "add_dharma",
+              "amount": -8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_slip",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_gate_steward.c_slip.1",
+            "en": "The child! Under the ropes!",
+            "hi": "वह बच्ची! रस्सियों के नीचे से!"
+          },
+          "anim": "point"
+        }
+      ]
+    },
+    {
+      "id": "c_girl",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_village_girl",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_job_gate_steward.c_girl.1",
+            "en": "My brother says kings eat gold. I came to see.",
+            "hi": "मेरा भाई कहता है राजा सोना खाते हैं। मैं देखने आई हूँ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gate_steward.c_girl.2",
+            "en": "And what do they eat?",
+            "hi": "और वे क्या खाते हैं?"
+          }
+        },
+        {
+          "speaker": "npc_x_village_girl",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_gate_steward.c_girl.3",
+            "en": "Rice! The same as us! Only more.",
+            "hi": "चावल! हमारे जैसा! बस ज़्यादा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "feed",
+          "text": {
+            "key": "d.side_job_gate_steward.c_girl.feed",
+            "en": "Then sit. Today everyone eats, the king has said so.",
+            "hi": "तो बैठो। आज सब खाएँगे, राजा ने कहा है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.end",
+              "value": "fed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "text": {
+            "key": "d.side_job_gate_steward.c_girl.home",
+            "en": "Your mother is counting children. Come.",
+            "hi": "तुम्हारी माँ बच्चे गिन रही होगी। चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.end",
+              "value": "home"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gate_steward.c_end.1",
+            "en": "Nobody cut, nobody crushed, nothing stolen. I have known worse sacrifices.",
+            "hi": "न कोई घायल, न कोई कुचला, न कुछ चोरी। इससे बुरे यज्ञ देखे हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gate_steward.c_end.2",
+            "en": "What do you tell the king of the gifts?",
+            "hi": "राजा को भेंटों का क्या बताते हैं?"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gate_steward.c_end.3",
+            "en": "What they weigh. And, if he asks, what they cost.",
+            "hi": "उनका भार। और पूछें तो यह भी, कि किसे कितनी महँगी पड़ीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_second",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gate_steward.c_second.1",
+            "en": "You came back. Good. Today the gifts come faster than the counters can write in their heads.",
+            "hi": "तुम लौट आए। अच्छा। आज भेंटें इतनी तेज़ आ रही हैं कि गिनने वाले याद नहीं रख पाते।"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gate_steward.c_second.2",
+            "en": "Call them out. Clearly. A wrong cart today is a war in ten years.",
+            "hi": "पुकारकर गिनाओ। साफ़। आज एक गाड़ी की भूल, दस साल बाद युद्ध।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_drivers",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_kosala_driver",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_job_gate_steward.c_drivers.1",
+            "en": "Kosala goes first! We have the older house!",
+            "hi": "कोसल पहले जाएगा! हमारा कुल पुराना है!"
+          }
+        },
+        {
+          "speaker": "npc_x_madra_driver",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_job_gate_steward.c_drivers.2",
+            "en": "Madra goes first! We have the better horses!",
+            "hi": "मद्र पहले जाएगा! हमारे घोड़े अच्छे हैं!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "foot",
+          "text": {
+            "key": "d.side_job_gate_steward.c_drivers.foot",
+            "en": "Leave the horses. The three of us run. I win, you both wait.",
+            "hi": "घोड़े छोड़ो। हम तीनों दौड़ेंगे। मैं जीता तो दोनों रुकोगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.end",
+              "value": "foot"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "bala",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "old_man",
+          "text": {
+            "key": "d.side_job_gate_steward.c_drivers.old_man",
+            "en": "First goes the oldest man here. That one, with the sack.",
+            "hi": "यहाँ जो सबसे बूढ़ा है वह पहले जाएगा। वह, बोरे वाला।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.end",
+              "value": "old_man"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "toss",
+          "text": {
+            "key": "d.side_job_gate_steward.c_drivers.toss",
+            "en": "Side by side, wheel to wheel. Whoever scratches the gate goes home.",
+            "hi": "साथ-साथ, पहिये से पहिया। जिसने द्वार छुआ वह घर जाएगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gate.end",
+              "value": "side"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_brahmin",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_old_brahmin",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gate_steward.c_brahmin.1",
+            "en": "My own rice, from my own field. They say the king feeds everyone. Who feeds the king?",
+            "hi": "मेरा अपना चावल, अपने खेत का। कहते हैं राजा सबको खिलाते हैं। राजा को कौन खिलाता है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gate_steward.c_brahmin.2",
+            "en": "Today, you do. Let me carry it.",
+            "hi": "आज आप। लाइए, मैं उठाता हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end2",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gate_steward.c_end2.1",
+            "en": "The cooks say your old man stays to tell them how to boil it.",
+            "hi": "रसोइये कहते हैं, तुम्हारा बूढ़ा वहीं बैठकर पकाना सिखा रहा है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gate_steward.c_end2.2",
+            "en": "Is he right?",
+            "hi": "क्या वह ठीक कहता है?"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gate_steward.c_end2.3",
+            "en": "Of course he is right. That is why they are angry.",
+            "hi": "बिलकुल ठीक। इसीलिए तो वे नाराज़ हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "honey",
+      "text": {
+        "key": "m.side_job_gate_steward.medal.honey",
+        "en": "Let the honey in before the gold.",
+        "hi": "सोने से पहले शहद को भीतर जाने दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "job.gate.first",
+        "equals": "hunter"
+      }
+    },
+    {
+      "id": "clean_hands",
+      "text": {
+        "key": "m.side_job_gate_steward.medal.clean_hands",
+        "en": "Take no price at the gate.",
+        "hi": "द्वार पर कोई मोल मत लो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.gate.jar",
+            "equals": "quiet"
+          },
+          {
+            "type": "flag",
+            "flag": "job.gate.jar",
+            "equals": "told"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clear_voice",
+      "text": {
+        "key": "m.side_job_gate_steward.medal.clear_voice",
+        "en": "Call every cart right, the first time.",
+        "hi": "हर गाड़ी पहली बार में सही गिनाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "job.gate.end",
+                "equals": "foot"
+              },
+              {
+                "type": "flag",
+                "flag": "job.gate.end",
+                "equals": "old_man"
+              },
+              {
+                "type": "flag",
+                "flag": "job.gate.end",
+                "equals": "side"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "wrong_counts",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "skill_xp": {
+      "vak": 15
+    },
+    "krishnala": 70
+  },
+  "outcomes": [
+    {
+      "id": "bribe",
+      "when": {
+        "type": "flag",
+        "flag": "job.gate.jar",
+        "equals": "bribe"
+      },
+      "rewards": {
+        "standing": {
+          "pandava": -1
+        },
+        "flags": {
+          "job.gate.known": true
+        }
+      }
+    },
+    {
+      "id": "told",
+      "when": {
+        "type": "flag",
+        "flag": "job.gate.jar",
+        "equals": "told"
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        },
+        "flags": {
+          "job.gate.known": true
+        }
+      }
+    },
+    {
+      "id": "quiet",
+      "when": {
+        "type": "flag",
+        "flag": "job.gate.jar",
+        "equals": "quiet"
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "job.gate.known": true
+        }
+      }
+    },
+    {
+      "id": "later_day",
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        },
+        "flags": {
+          "job.gate.known": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Sabha Parva: kings and people of every kind bring gifts to the rajasuya of Yudhishthira; everyone is fed; Duryodhana later speaks of the crowds that waited at the gate with their tribute."
+    },
+    {
+      "kind": "design",
+      "note": "Sudatta the gate steward is a person of our roster. The hunter with the honey, the false jars, the child, the drivers and the old man with the rice are our invention. Remembered later: job.gate.first = hunter, and the old hunter knows the Sainik again in side_w_last_deer."
+    }
+  ]
+}
