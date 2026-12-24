@@ -1,0 +1,902 @@
+{
+ "started": "2026-12-24T01:47:44.771Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch10_the_second_summons is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "kanaka_share: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch10_the_second_summons",
+   "status": "passed",
+   "why": "kanaka_share: waiting for the choice",
+   "wall_s": 47,
+   "game_s": 769,
+   "from_last_end_m": null,
+   "total": {
+    "move": 339,
+    "still": 231,
+    "cutscene": 131,
+    "still+talk": 24,
+    "move+talk": 18,
+    "fight": 30,
+    "minigame": 7,
+    "answer": 0
+   },
+   "metres": 1816,
+   "skippedKm": 0,
+   "spans": {
+    "stable_yard": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 106,
+      "cutscene": 38.1
+     }
+    },
+    "the_chase": {
+     "metres": 1193,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 1.6,
+      "move": 171.9,
+      "still": 0.7
+     }
+    },
+    "the_message": {
+     "metres": 4,
+     "by": {
+      "move": 0.1,
+      "still": 80.9,
+      "cutscene": 38.1
+     }
+    },
+    "angry_road": {
+     "metres": 14,
+     "by": {
+      "fight": 29.5,
+      "move": 2,
+      "still": 13.5
+     }
+    },
+    "lead_back": {
+     "metres": 170,
+     "by": {
+      "still+talk": 6.4,
+      "move+talk": 16.4,
+      "move": 40.9,
+      "still": 5.4
+     }
+    },
+    "the_wheel": {
+     "metres": 9,
+     "by": {
+      "move": 2.1,
+      "minigame": 6.8,
+      "still": 0.1
+     }
+    },
+    "the_last_throw": {
+     "metres": 0,
+     "by": {
+      "still": 3.2,
+      "cutscene": 55.1
+     }
+    },
+    "the_share": {
+     "metres": 426,
+     "by": {
+      "still": 20.8,
+      "move": 121.5,
+      "still+talk": 17.9,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 148,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "secs": 254,
+     "metres": 1185,
+     "pic": true
+    },
+    {
+     "t": 469,
+     "m": "ch10_the_second_summons",
+     "s": "angry_road",
+     "secs": 15,
+     "metres": 2,
+     "pic": true
+    },
+    {
+     "t": 508,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "secs": 48,
+     "metres": 142,
+     "pic": true
+    },
+    {
+     "t": 621,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "secs": 142,
+     "metres": 426,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 570
+    },
+    {
+     "t": 150,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "metres": 974
+    },
+    {
+     "t": 508,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "metres": 1659
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_share: take"
+   ],
+   "log": [
+    {
+     "t": 108.4,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "You said hard words in the hall today.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 112.3,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "I said what I said. A suta harnesses horses, Bhanu. Harness them.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 117.4,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "Karna, your horses. The fastest in the city.",
+     "who": "npc_duryodhana",
+     "secs": 3.9,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 121.3,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "My father has agreed: one more game,",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 124.9,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "one throw, and the loser goes to the forest.",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 129.1,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "They will come back for their revenge anyway.",
+     "who": "npc_duhshasana",
+     "secs": 3.9,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 133,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "Better they come back now, for dice.",
+     "who": "npc_duhshasana",
+     "secs": 3.6,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 136.6,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "Take them, Bhanu. Take the usher. Do what the prince asks.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 141.4,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "Again. They send me again. Drive, brother, before I lose my nerve.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.1,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 146.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 146.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Look at them all. Half the city is walking after the Pandavas, weeping.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 146.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "hint",
+     "text": "Half the city is walking after the Pandavas. Slow down through them; call out and ring the chariot bells, and keep the whip still."
+    },
+    {
+     "t": 146.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "objective",
+     "text": "Catch the Pandavas' chariots before they reach the Hindon ford."
+    },
+    {
+     "t": 146.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "timer",
+     "text": "ford 240 s"
+    },
+    {
+     "t": 149.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "Near: Hindon ford"
+    },
+    {
+     "t": 209.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "Found: Varanavata"
+    },
+    {
+     "t": 320.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "objective",
+     "text": "The king's message."
+    },
+    {
+     "t": 401.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "King, your uncle Dhritarashtra says: the hall is ready again.",
+     "who": "npc_x_pratikamin",
+     "secs": 4.5,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 406.3,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "Come back, son of Pandu, and play once more.",
+     "who": "npc_x_pratikamin",
+     "secs": 4.199999999999999,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 410.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "Again? Brother, there is no game. There is only Shakuni.",
+     "who": "npc_bhima",
+     "secs": 4.5,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 415,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "I know it will ruin us.",
+     "who": "npc_yudhishthira",
+     "secs": 3.3,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 418.3,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "Creatures go to good or evil as the Maker wills.",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 422.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "But I cannot refuse the old king's call.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 426.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "Then we turn back.",
+     "who": "npc_arjuna",
+     "secs": 2.7,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 429.4,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "We turn back. All of us.",
+     "who": "npc_draupadi",
+     "secs": 3.3,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 432.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "You are Karna's driver. Drive ahead, suta.",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 436.3,
+     "m": "ch10_the_second_summons",
+     "s": "the_message",
+     "kind": "line",
+     "text": "We know the way to that hall.",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_recall",
+     "k": "cutscene"
+    },
+    {
+     "t": 439.9,
+     "m": "ch10_the_second_summons",
+     "s": "angry_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 439.9,
+     "m": "ch10_the_second_summons",
+     "s": "angry_road",
+     "kind": "line",
+     "text": "Again? You call them back to lose again?",
+     "who": "npc_x_angry_follower_tall",
+     "secs": 3.9,
+     "conv": "c_stones",
+     "k": "scripted"
+    },
+    {
+     "t": 439.9,
+     "m": "ch10_the_second_summons",
+     "s": "angry_road",
+     "kind": "objective",
+     "text": "The followers stone the usher. Hold them off."
+    },
+    {
+     "t": 443.8,
+     "m": "ch10_the_second_summons",
+     "s": "angry_road",
+     "kind": "line",
+     "text": "Let the man speak. Then we will see.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_stones",
+     "k": "scripted"
+    },
+    {
+     "t": 484.9,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 484.9,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "line",
+     "text": "We are both sutas, you and I. We carry what kings say.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.1,
+     "conv": "c_usher",
+     "k": "scripted"
+    },
+    {
+     "t": 484.9,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "objective",
+     "text": "Drive ahead of the Pandavas' chariots back to the hall."
+    },
+    {
+     "t": 490.1,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "line",
+     "text": "Not what we think.",
+     "who": "npc_x_pratikamin",
+     "secs": 2.7,
+     "conv": "c_usher",
+     "k": "scripted"
+    },
+    {
+     "t": 492.8,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "line",
+     "text": "And what do you think?",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_usher",
+     "k": "scripted"
+    },
+    {
+     "t": 495.7,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "line",
+     "text": "I think I went three times to fetch a queen today,",
+     "who": "npc_x_pratikamin",
+     "secs": 4.8,
+     "conv": "c_usher",
+     "k": "scripted"
+    },
+    {
+     "t": 500.5,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "line",
+     "text": "and twice I came back without her.",
+     "who": "npc_x_pratikamin",
+     "secs": 3.6,
+     "conv": "c_usher",
+     "k": "scripted"
+    },
+    {
+     "t": 504.1,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "line",
+     "text": "I was proud of those two times.",
+     "who": "npc_x_pratikamin",
+     "secs": 3.6,
+     "conv": "c_usher",
+     "k": "scripted"
+    },
+    {
+     "t": 508,
+     "m": "ch10_the_second_summons",
+     "s": "lead_back",
+     "kind": "toast",
+     "text": "Near: Main door of the assembly hall"
+    },
+    {
+     "t": 554,
+     "m": "ch10_the_second_summons",
+     "s": "the_wheel",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 554,
+     "m": "ch10_the_second_summons",
+     "s": "the_wheel",
+     "kind": "objective",
+     "text": "A wheel cracks at the gate. Fit the spare."
+    },
+    {
+     "t": 554,
+     "m": "ch10_the_second_summons",
+     "s": "the_wheel",
+     "kind": "timer",
+     "text": "wheel 90 s"
+    },
+    {
+     "t": 563,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "objective",
+     "text": "One throw."
+    },
+    {
+     "t": 566.2,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "One throw, king, and this is the stake.",
+     "who": "npc_shakuni",
+     "secs": 3.9,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 570.1,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "The loser goes to the forest in deerskins for twelve years,",
+     "who": "npc_shakuni",
+     "secs": 4.8,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 574.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "and lives the thirteenth year unknown among men.",
+     "who": "npc_shakuni",
+     "secs": 3.9,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 578.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "If he is found in that year, twelve years more.",
+     "who": "npc_shakuni",
+     "secs": 4.5,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 583.3,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "I accept.",
+     "who": "npc_yudhishthira",
+     "secs": 2.1,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 585.4,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "Won.",
+     "who": "npc_shakuni",
+     "secs": 2,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 587.4,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "Look at them now!",
+     "who": "npc_duhshasana",
+     "secs": 2.7,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 590.1,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "Gone to the forest in skins, the great kings of Indraprastha!",
+     "who": "npc_duhshasana",
+     "secs": 4.8,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 594.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "Laugh now. I have said what I will do to you,",
+     "who": "npc_bhima",
+     "secs": 4.8,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 599.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "and I say it again before the same kings.",
+     "who": "npc_bhima",
+     "secs": 4.199999999999999,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 603.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "And I will kill Karna in battle,",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 607.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "who spoke as he did in this hall.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 611.4,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "And I will kill Shakuni, the gambler of Gandhara.",
+     "who": "npc_sahadeva",
+     "secs": 4.199999999999999,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 615.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_last_throw",
+     "kind": "line",
+     "text": "He said it looking at Karna. Karna did not look away. Neither did I.",
+     "who": "p_bhanu",
+     "secs": 5.7,
+     "conv": "c_last_throw",
+     "k": "cutscene"
+    },
+    {
+     "t": 621.3,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 621.3,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "objective",
+     "text": "Take Karna's horses back to the stables."
+    },
+    {
+     "t": 727.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "objective",
+     "text": "Kanaka is handing out the drivers' share."
+    },
+    {
+     "t": 763.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "line",
+     "text": "Bhanu! The prince is generous tonight. Every driver who served today gets a",
+     "who": "npc_o_kanaka",
+     "secs": 5.4,
+     "conv": "c_share",
+     "k": "choice"
+    },
+    {
+     "t": 769,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "line",
+     "text": "share of the Pandava horses and gold. Here is yours.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_share",
+     "k": "choice"
+    },
+    {
+     "t": 773.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "line",
+     "text": "Fifteen nishka. Do not look at it like that.",
+     "who": "npc_o_kanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_share",
+     "k": "choice"
+    },
+    {
+     "t": 777.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "line",
+     "text": "It spends the same as any other gold.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_share",
+     "k": "choice"
+    },
+    {
+     "t": 781.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "choice",
+     "text": "Gold is gold. Give it here. || Keep it. I was paid to drive, not to win."
+    },
+    {
+     "t": 781.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "hint",
+     "text": "To atone, see the old river priest."
+    },
+    {
+     "t": 781.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "feed",
+     "text": "−8 Dharma"
+    },
+    {
+     "t": 781.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 781.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_share",
+     "kind": "line",
+     "text": "Good boy. The uncle likes a suta who knows what gold is for.",
+     "who": "npc_o_kanaka",
+     "secs": 5.4,
+     "conv": "c_share_take",
+     "k": "scripted"
+    },
+    {
+     "t": 781.6,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch10_the_second_summons passed"
+    },
+    {
+     "t": 781.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 781.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Road to Exile"
+    },
+    {
+     "t": 782,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 4"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 70
+}
