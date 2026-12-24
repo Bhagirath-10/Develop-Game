@@ -175,7 +175,7 @@
           "location": "loc_ip_ferry",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "sanjaya", "mount": "obj_riding_horse",
             "escort_side": "left",
             "fast_travel_after_km": 3,
             "max_gap_m": 80,
@@ -367,7 +367,7 @@
           "location": "loc_upaplavya_gate",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "sanjaya", "mount": "obj_riding_horse",
             "fast_travel_after_km": 3,
             "cut_to_m": 265
           }

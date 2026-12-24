@@ -12,6 +12,7 @@
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
 import { Aboard, notYet } from './aboard.js';
+import { Teams } from './teams.js';
 import { fleePace, roundTrunks } from './chase_way.js';
 import { Rathin } from './rathin.js';
 import { Beside } from './beside.js';
@@ -105,6 +106,7 @@ export class MissionWorld {
     this.plan = new PlanCard(game); this.loads = new Loads(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
+    this.teams = new Teams(this);            // the mission's carts on the road, their bullocks, a column one behind the other (teams.js)
     this.aboard = new Aboard(this);          // who rides on the player's chariot (aboard.js)
     this.rathin = new Rathin(this);          // and shoots from it, a battle from the chariot (rathin.js)
     this.beside = new Beside(game);          // after Retry, Skip or a load his companions stand beside him (beside.js)
@@ -1234,7 +1236,7 @@ export class MissionWorld {
   keepNear(n, hero, dt, gap) {
     if (this.aboard && this.aboard.take(n)) return true;          // on the floor of the player's chariot (aboard.js)
     // (a cart or chariot that comes with him keeps its own length off: it drove in his chariot's body, solid.js)
-    if (this.g.solid && this.g.solid.on && n.look && /chariot|cart/.test(n.model || '')) gap = Math.max(gap, this.vehicle ? 6 : 3.6);
+    if (this.g.solid && this.g.solid.on && n.look && /chariot|cart/.test(n.model || '')) gap = this.teams.gap(n, Math.max(gap, this.vehicle ? 6 : 3.6));
     const d = flat(n.pos).distanceTo(flat(hero));
     if (d > 14 && this.ways.on) return this.ways.follow(n, hero, dt, gap, Math.max(this.vehicle ? SPEED.chariot : SPEED.run * 1.25, Math.min(RIDE_TOP, this.g.state.speed || 0) * 1.15));      // he runs; out of sight he has caught up
     n.farT = 0;
@@ -1314,9 +1316,11 @@ export class MissionWorld {
     this.updateMinigame(dt);
     // props that walk: escorted things, the vehicle and its load follow the player; led things go to their place
     for (const p of g.props.values()) {
+      if ((p.escort || p.lead) && this.teams.holds(p, hero, dt)) continue;
       if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, this.paceOf(p, p.lead.speed, hero), p.lead.location);
     }
+    this.teams.update(dt); if (this.aboard.held && !this.aboard.held.lead) this.aboard.crew();          // (who stands on a chariot that has just rolled on)
     const tac = g.c.heroControls?.tactics; if (tac) tac.safe('tick', () => tac.tick(dt));      // turns, slots, reactions, arrows (player/tactics.js)
     if (this.heroHp > 0 && this.heroHp < 100 && !this.rathin.o && !this.foes().some((f) => f.task === 'fight_player' && flat(f.pos).distanceTo(flat(hero)) < 6)) this.heroHp = Math.min(100, this.heroHp + dt * 4);
     if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on') && !this.plan.open) this.drawBoard();

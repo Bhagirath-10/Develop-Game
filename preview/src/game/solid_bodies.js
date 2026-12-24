@@ -14,6 +14,7 @@ export const SHAPE = {
   horse: { back: -0.75, front: 1.1, r: 0.32, mid: 1.0 },
   chariot: { back: -0.8, front: 3.3, r: 0.72, mid: 0.9 },
   cart: { back: -0.8, front: 2.4, r: 0.7, mid: 0.8 },
+  oxcart: { back: -0.7, front: 3.2, r: 0.8, mid: 0.8 },             // with its two bullocks in the yoke (teams.js)
   elephant: { back: -0.9, front: 0.95, r: 0.8, mid: 1.5 },          // elephant_rules.js BODY
 };
 
@@ -61,6 +62,9 @@ export function listBodies(c, range = 45, out = []) {
       if (n.raceCar && n.obj.visible !== false) out.push({ id: 'car:' + n.id, kind: 'chariot', name: 'the chariot of ' + (n.npcId || n.localId || n.id), pos: _v.clone(), yaw: n.yaw || 0, shape: SHAPE.chariot, state: 'mount', obj: n.raceCar, ref: n.raceCar, owner: n, ownerOn: true, fixed: true });
     }
     for (const p of g.props.values()) {
+      // the carts of a mission on the road, one or a column: each with its team
+      const U = p.obj && p.obj.visible !== false && !p.driven && g.sys.teams ? g.sys.teams.bodies(p) : null;
+      if (U && !/chariot/.test(p.model)) { U.forEach((u, i) => { _v.copy(u.at).add(g.root.position); if (near(_v)) out.push({ id: `prop:${p.id}:${i}`, kind: 'cart', name: p.model, pos: _v.clone(), yaw: u.yaw, shape: u.ox.length ? SHAPE.oxcart : SHAPE.cart, state: 'mount', obj: u.o, ref: p, fixed: true }); }); continue; }
       // a mission's standing chariot or cart (prop_looks.js); every other thing (a jar, a pin, a pyre) is no body
       if (!p.look || !p.obj || p.obj.visible === false || !/chariot|cart/.test(p.model) || /broken|wheel|sunk|_x\d|column|group|caravan|carter|bound|torch|_\d+$/.test(p.model)) continue;
       p.look.getWorldPosition(_v); if (!near(_v)) continue;
