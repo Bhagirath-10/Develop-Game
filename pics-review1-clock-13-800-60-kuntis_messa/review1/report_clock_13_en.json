@@ -1,0 +1,877 @@
+{
+ "started": "2026-12-24T04:57:01.400Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch13_kuntis_message is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "the_spy_catch: following npc_x_kanaka_runner",
+    "stage": "the_spy",
+    "fails": [
+     {
+      "stage": "the_spy",
+      "failId": "the_spy_escaped",
+      "reason": "He ran off to tell Duryodhana.",
+      "at_s": 317
+     },
+     {
+      "stage": "the_spy",
+      "failId": "the_spy_escaped",
+      "reason": "He ran off to tell Duryodhana.",
+      "at_s": 382
+     },
+     {
+      "stage": "the_spy",
+      "failId": "the_spy_escaped",
+      "reason": "He ran off to tell Duryodhana.",
+      "at_s": 447
+     },
+     {
+      "stage": "the_spy",
+      "failId": "the_spy_escaped",
+      "reason": "He ran off to tell Duryodhana.",
+      "at_s": 511
+     }
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch13_kuntis_me_00_the_leave_play.jpg",
+   "note": "the_leave, game time 4 s",
+   "wall": 29,
+   "screen": {
+    ".g-sub": {
+     "t": "Krishna: The Kurus would not listen, aunt. I go back to your sons tomorrow.Tap: next",
+     "pct": 10.1
+    },
+    ".g-card": {
+     "t": "Chapter 13 · The EmbassiesThe Mother's MessageKrishna's peace has failed, and he takes leave of Kunti in Vidura's house.About 6 min",
+     "pct": 23.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_002_ch13_kuntis_me_00_the_leave_scene.jpg",
+   "note": "the_leave, game time 5 s",
+   "wall": 38,
+   "screen": {
+    ".g-sub": {
+     "t": "Krishna: The Kurus would not listen, aunt. I go back to your sons tomorrow.Tap: next",
+     "pct": 10.1
+    },
+    ".g-card": {
+     "t": "Chapter 13 · The EmbassiesThe Mother's MessageKrishna's peace has failed, and he takes leave of Kunti in Vidura's house.About 6 min",
+     "pct": 23.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_003_ch13_kuntis_me_01_the_question_play.jpg",
+   "note": "the_question, game time 49 s",
+   "wall": 47,
+   "screen": {
+    ".g-objective": {
+     "t": "Kunti calls you back when the guest has gone.",
+     "pct": 3.2
+    },
+    ".g-sub": {
+     "t": "Kunti: Vasanti. You know the city at night better than anyone in this house.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch13_kuntis_me_02_suta_quarter_play.jpg",
+   "note": "suta_quarter, game time 64 s",
+   "wall": 54,
+   "screen": {
+    ".g-objective": {
+     "t": "Go to the quarter of the sutas, where Karna's father lives. · 620 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch13_kuntis_me_03_the_path_play.jpg",
+   "note": "the_path, game time 127 s",
+   "wall": 60,
+   "screen": {
+    ".g-objective": {
+     "t": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it. · 536 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch13_kuntis_me_at_the_path_15.jpg",
+   "note": "the_path, game time 141 s",
+   "wall": 65,
+   "screen": {
+    ".g-objective": {
+     "t": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it. · 489 m",
+     "pct": 6.4
+    },
+    ".g-hint": {
+     "t": "as long as she is not seen creeping.",
+     "pct": 2.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch13_kuntis_me_at_the_path_30.jpg",
+   "note": "the_path, game time 156 s",
+   "wall": 69,
+   "screen": {
+    ".g-objective": {
+     "t": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it. · 140 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch13_kuntis_me_at_the_path_60.jpg",
+   "note": "the_path, game time 186 s",
+   "wall": 74,
+   "screen": {
+    ".g-objective": {
+     "t": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it. · 47 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_009_ch13_kuntis_me_04_the_veil_play.jpg",
+   "note": "the_veil, game time 204 s",
+   "wall": 81,
+   "screen": {
+    ".g-objective": {
+     "t": "Go back to Vidura's house for the queen. · 810 m",
+     "pct": 3.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_010_ch13_kuntis_me_05_the_spy_play.jpg",
+   "note": "the_spy, game time 255 s",
+   "wall": 87,
+   "screen": {
+    ".g-objective": {
+     "t": "Kanaka's runner saw the queen. Catch him! · 814 m",
+     "pct": 3.6
+    },
+    ".g-timers": {
+     "t": "Time1:29",
+     "pct": 0.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch13_kuntis_message",
+   "status": "failed",
+   "why": "the_spy_catch: following npc_x_kanaka_runner",
+   "wall_s": 77,
+   "game_s": 508,
+   "from_last_end_m": null,
+   "total": {
+    "still": 3,
+    "cutscene": 45,
+    "move": 437,
+    "still+talk": 23,
+    "answer": 0
+   },
+   "metres": 2324,
+   "skippedKm": 0,
+   "spans": {
+    "the_leave": {
+     "metres": 0,
+     "by": {
+      "still": 1.3,
+      "cutscene": 44.6
+     }
+    },
+    "the_question": {
+     "metres": 1,
+     "by": {
+      "still": 0.1,
+      "move": 0.2,
+      "still+talk": 14.4,
+      "answer": 0.1
+     }
+    },
+    "suta_quarter": {
+     "metres": 189,
+     "by": {
+      "still": 1.2,
+      "move": 52.4,
+      "still+talk": 9.3,
+      "answer": 0.1
+     }
+    },
+    "the_path": {
+     "metres": 248,
+     "by": {
+      "still": 0.2,
+      "move": 76.3
+     }
+    },
+    "the_veil": {
+     "metres": 183,
+     "by": {
+      "move": 50.7,
+      "still": 0.1
+     }
+    },
+    "the_spy": {
+     "metres": 1703,
+     "by": {
+      "move": 258,
+      "still": 0.5
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 63,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "secs": 54,
+     "metres": 189,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 360
+    },
+    {
+     "t": 66,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "metres": 458
+    },
+    {
+     "t": 144,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "metres": 360
+    },
+    {
+     "t": 206,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "metres": 710
+    },
+    {
+     "t": 318,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "metres": 400
+    },
+    {
+     "t": 383,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "metres": 400
+    },
+    {
+     "t": 447,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "metres": 399
+    }
+   ],
+   "fails": [
+    {
+     "stage": "the_spy",
+     "failId": "the_spy_escaped",
+     "reason": "He ran off to tell Duryodhana.",
+     "at_s": 317
+    },
+    {
+     "stage": "the_spy",
+     "failId": "the_spy_escaped",
+     "reason": "He ran off to tell Duryodhana.",
+     "at_s": 382
+    },
+    {
+     "stage": "the_spy",
+     "failId": "the_spy_escaped",
+     "reason": "He ran off to tell Duryodhana.",
+     "at_s": 447
+    },
+    {
+     "stage": "the_spy",
+     "failId": "the_spy_escaped",
+     "reason": "He ran off to tell Duryodhana.",
+     "at_s": 511
+    }
+   ],
+   "choices": [
+    "c_question: ask",
+    "c_adhiratha: flowers"
+   ],
+   "log": [
+    {
+     "t": 3.6,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "The Kurus would not listen, aunt. I go back to your sons tomorrow.",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 9,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "What shall I tell them from you?",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 12.6,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "Tell Yudhishthira that his dharma is not growing old in recitation.",
+     "who": "npc_kunti",
+     "secs": 4.8,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 17.4,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "Tell him the story of Vidula,",
+     "who": "npc_kunti",
+     "secs": 3.3,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 20.6,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "who shamed her beaten son until he rose and fought again.",
+     "who": "npc_kunti",
+     "secs": 4.8,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 25.4,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "Tell Arjuna and Bhima that the time has",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 29.3,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "come for which a kshatriya woman bears sons.",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 33.2,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "And tell Draupadi that she has been the best of them all.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 38.3,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "I will tell them every word. And tomorrow I will speak once more,",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 43.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "to one man, on the road out of the city.",
+     "who": "npc_krishna",
+     "secs": 4.5,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 48.2,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 48.2,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "objective",
+     "text": "Kunti calls you back when the guest has gone."
+    },
+    {
+     "t": 48.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "line",
+     "text": "Vasanti. You know the city at night better than anyone in this house.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_question",
+     "k": "choice"
+    },
+    {
+     "t": 48.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "toast",
+     "text": "Talk: Kunti"
+    },
+    {
+     "t": 53.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "line",
+     "text": "There is someone I must see, alone, before the armies march.",
+     "who": "npc_kunti",
+     "secs": 4.8,
+     "conv": "c_question",
+     "k": "choice"
+    },
+    {
+     "t": 58.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "line",
+     "text": "Where does Karna of Anga pray in the morning?",
+     "who": "npc_kunti",
+     "secs": 4.199999999999999,
+     "conv": "c_question",
+     "k": "choice"
+    },
+    {
+     "t": 62.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "choice",
+     "text": "I will find out, mother, and no one will know who asked. || Karna, mother? Of all the men in Hastinapura?"
+    },
+    {
+     "t": 63,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 63,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "objective",
+     "text": "Go to the quarter of the sutas, where Karna's father lives."
+    },
+    {
+     "t": 66.2,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "toast",
+     "text": "Near: Sutas' quarter"
+    },
+    {
+     "t": 113.6,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "objective",
+     "text": "Ask old Adhiratha where his son prays."
+    },
+    {
+     "t": 116.6,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "line",
+     "text": "Vidura's girl, at the sutas' fire after dark.",
+     "who": "npc_adhiratha",
+     "secs": 3.9,
+     "conv": "c_adhiratha",
+     "k": "choice"
+    },
+    {
+     "t": 116.6,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "toast",
+     "text": "Talk: Adhiratha"
+    },
+    {
+     "t": 120.4,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "line",
+     "text": "What does the minister's house want with my son, now of all days?",
+     "who": "npc_adhiratha",
+     "secs": 5.4,
+     "conv": "c_adhiratha",
+     "k": "choice"
+    },
+    {
+     "t": 125.9,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "choice",
+     "text": "Nothing, father. The household wants to send flowers for the sun, and I do not know where he bathes. || (Put a silver piece by his fire.) Only the place, father. Nothing more."
+    },
+    {
+     "t": 126,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 126,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "kind": "hint",
+     "text": "Kanaka's men watch everyone who goes near Karna in these days. A woman fetching river water is no one, as long as she is not seen creeping."
+    },
+    {
+     "t": 126,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "kind": "objective",
+     "text": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it."
+    },
+    {
+     "t": 143.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "kind": "toast",
+     "text": "Near: Karna's place of prayer"
+    },
+    {
+     "t": 202.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 202.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "kind": "objective",
+     "text": "Go back to Vidura's house for the queen."
+    },
+    {
+     "t": 205.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "kind": "toast",
+     "text": "Near: Vidura's house"
+    },
+    {
+     "t": 253.3,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 253.3,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "objective",
+     "text": "Kanaka's runner saw the queen. Catch him!"
+    },
+    {
+     "t": 253.3,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "timer",
+     "text": "t_the_spy 90 s"
+    },
+    {
+     "t": 317.8,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "fail",
+     "text": "He ran off to tell Duryodhana."
+    },
+    {
+     "t": 317.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 317.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "objective",
+     "text": "Kanaka's runner saw the queen. Catch him!"
+    },
+    {
+     "t": 317.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "timer",
+     "text": "t_the_spy 90 s"
+    },
+    {
+     "t": 382.4,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "fail",
+     "text": "He ran off to tell Duryodhana."
+    },
+    {
+     "t": 382.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 382.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "objective",
+     "text": "Kanaka's runner saw the queen. Catch him!"
+    },
+    {
+     "t": 382.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "timer",
+     "text": "t_the_spy 90 s"
+    },
+    {
+     "t": 446.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "fail",
+     "text": "He ran off to tell Duryodhana."
+    },
+    {
+     "t": 447,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 447,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "objective",
+     "text": "Kanaka's runner saw the queen. Catch him!"
+    },
+    {
+     "t": 447,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "timer",
+     "text": "t_the_spy 90 s"
+    },
+    {
+     "t": 511.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "fail",
+     "text": "He ran off to tell Duryodhana."
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 91
+}
