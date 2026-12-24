@@ -124,7 +124,7 @@ const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.2] };      // the rank and f
 // a battle from the chariot (fromCar): m they shoot from, part of his way over the flight they aim ahead, m their arrows stray at 10 m, s more
 // between two arrows (or two blows) of a man, s at its beginning with no blow (he has to get the horses going), part of an arrow the rail of the car lets through,
 // m/s from which a man on foot cannot strike him any more
-const CAR_BOW = [16, 60], CAR_LEAD = 0.9, CAR_STRAY = 0.32, CAR_PAUSE = 4.5, CAR_START = 5, CAR_RAIL = 0.5, CAR_PAST = 3;
+const CAR_BOW = [16, 60], CAR_LEAD = 0.9, CAR_STRAY = 0.32, CAR_PAUSE = 8, CAR_START = 5, CAR_RAIL = 0.5, CAR_PAST = 3;
 const WAVE_PAUSE = 5, WAVE_OFF = 16;      // s from the last of a wave to the next one, m at which it waits (waveOver)
 const RIDERS_PAUSE = 6;      // s between two charges of three riders or more (chargePause)
 const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below); on Hard, whose pause is short already, it stays whole

@@ -266,7 +266,11 @@
           },
           "target": "obj_axe_captain",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "params": {
+            "comes_after_felled": 6,
+            "comes_side_m": 18
+          }
         }
       ],
       "on_exit": [
