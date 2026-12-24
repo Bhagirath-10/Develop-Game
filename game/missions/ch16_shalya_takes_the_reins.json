@@ -73,33 +73,99 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "harness",
   "stages": [
     {
       "id": "harness",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 5 },
-        { "do": "set_weather", "value": "mist_pre_dawn" },
-        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_karna_tent" },
-        { "do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_kaurava_council_tent", "task": "walk_to" },
-        { "do": "spawn_prop", "id": "obj_karna_chariot", "model": "chariot_four_horse_white", "location": "loc_karna_tent" },
-        { "do": "spawn_prop", "id": "obj_reserve_chariot", "model": "chariot_two_horse_light_anga", "location": "loc_karna_tent" },
-        { "do": "spawn_npc", "id": "white_horses", "npc": "npc_horse_chariot", "model": "horse_chariot_white_x4", "location": "loc_karna_tent" },
-        { "do": "spawn_prop", "id": "obj_white_horses", "model": "harness_marker_x4", "location": "loc_karna_tent" },
-        { "do": "play_dialogue", "conversation": "c_shalya" }
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "mist_pre_dawn"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_kaurava_council_tent",
+          "task": "walk_to"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_karna_chariot",
+          "model": "chariot_four_horse_white",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_reserve_chariot",
+          "model": "chariot_two_horse_light_anga",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "white_horses",
+          "npc": "npc_horse_chariot",
+          "model": "horse_chariot_white_x4",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_white_horses",
+          "model": "harness_marker_x4",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "shalya",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shalya"
+        }
       ],
       "objectives": [
         {
-          "id": "yoke", "type": "collect",
-          "hud": { "key": "m.ch16_shalya_takes_the_reins.o.yoke", "en": "Yoke the four white horses (4).", "hi": "चार श्वेत घोड़ों को जोतो (4)।" },
-          "target": "obj_white_horses", "count": 4
+          "id": "yoke",
+          "type": "collect",
+          "params": {
+            "spook_counter": "horses_scared"
+          },
+          "hud": {
+            "key": "m.ch16_shalya_takes_the_reins.o.yoke",
+            "en": "Yoke the four white horses (4).",
+            "hi": "चार श्वेत घोड़ों को जोतो (4)।"
+          },
+          "target": "obj_white_horses",
+          "count": 4
         },
         {
-          "id": "meet", "type": "choose",
-          "hud": { "key": "m.ch16_shalya_takes_the_reins.o.meet", "en": "The king of Madra arrives.", "hi": "मद्र के राजा आते हैं।" },
-          "params": { "conversation": "c_shalya" }
+          "id": "meet",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_shalya_takes_the_reins.o.meet",
+            "en": "The king of Madra arrives.",
+            "hi": "मद्र के राजा आते हैं।"
+          },
+          "params": {
+            "conversation": "c_shalya"
+          }
         }
       ],
       "next": "drive_out"
@@ -124,6 +190,7 @@
           "do": "give_item",
           "item": "item_spare_wheel"
         },
+        {"do": "set_npc_task", "id": "shalya", "task": "walk_to", "location": "loc_field_middle"},
         {
           "do": "play_dialogue",
           "conversation": "c_crow"
@@ -146,7 +213,8 @@
               20,
               70
             ],
-            "by_chariot": true
+            "by_chariot": true,
+            "cut_to_m": 160
           }
         },
         {
@@ -159,7 +227,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_crow"
+            "conversation": "c_crow",
+            "during": true
           }
         }
       ],
@@ -199,10 +268,6 @@
           "conversation": "c_duhshasana"
         },
         {
-          "do": "play_dialogue",
-          "conversation": "c_rout"
-        },
-        {
           "do": "spawn_npc",
           "id": "bhima",
           "npc": "npc_bhima",
@@ -215,6 +280,10 @@
           "npc": "npc_s_padati",
           "model": "kaurava_footmen_fleeing_x30",
           "location": "loc_field_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rout"
         }
       ],
       "objectives": [
@@ -243,7 +312,41 @@
             "seconds": 45,
             "horses_panic": true
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "bolted",
+          "when": {
+            "type": "distance_greater",
+            "entity": "karna",
+            "meters": 300
+          },
+          "reason": {
+            "key": "m.ch16_shalya_takes_the_reins.f.bolted",
+            "en": "The horses bolted with the crowd and you lost Karna.",
+            "hi": "घोड़े भीड़ के साथ भाग गए और तुमने कर्ण को खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch16_shalya_takes_the_reins.w.bolted",
+            "en": "You are falling behind. Get closer.",
+            "hi": "तुम पीछे छूट रहे हो। पास आओ।"
+          },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "flood"
+    },
+    {
+      "id": "flood",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "karna"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_kurukshetra_middle"},
+        {"do": "despawn", "id": "shalya"},
+        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_kurukshetra_middle"}
+      ],
+      "objectives": [
         {
           "id": "through",
           "type": "drive_chariot",
@@ -252,9 +355,10 @@
             "en": "Drive against the flood of runners back to Karna.",
             "hi": "भागते लोगों की बाढ़ के विरुद्ध कर्ण तक वापस चलो।"
           },
-          "location": "loc_field_middle",
+          "location": "loc_kurukshetra_middle",
           "radius_m": 25,
           "params": {
+            "trample_counter": "own_trampled",
             "obstacles": "fleeing_crowd",
             "no_trample": true
           }
@@ -273,7 +377,11 @@
             "en": "The horses bolted with the crowd and you lost Karna.",
             "hi": "घोड़े भीड़ के साथ भाग गए और तुमने कर्ण को खो दिया।"
           },
-          "warn_first": { "key": "m.ch16_shalya_takes_the_reins.w.bolted", "en": "You are falling behind. Get closer.", "hi": "तुम पीछे छूट रहे हो। पास आओ।" },
+          "warn_first": {
+            "key": "m.ch16_shalya_takes_the_reins.w.bolted",
+            "en": "You are falling behind. Get closer.",
+            "hi": "तुम पीछे छूट रहे हो। पास आओ।"
+          },
           "warn_seconds": 10
         }
       ],
@@ -283,27 +391,142 @@
       "id": "vrishasena",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 13 },
-        { "do": "spawn_npc", "id": "vrishasena", "npc": "npc_vrishasena", "model": "warrior_young", "location": "loc_field_middle" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_field_pandava_front" },
-        { "do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_field_pandava_front" }
+        {
+          "do": "set_time",
+          "hour": 13
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishasena",
+          "npc": "npc_vrishasena",
+          "model": "warrior_young",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_field_pandava_front"
+        }
       ],
       "objectives": [
         {
-          "id": "arrows_son", "type": "race",
+          "id": "arrows_son",
+          "type": "race",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.arrows_son",
             "en": "Vrishasena rides against Arjuna. Get spare arrows to his chariot.",
-            "hi": "वृषसेन अर्जुन पर धावा करते हैं। उनके रथ तक अतिरिक्त बाण पहुँचाओ।"
+            "hi": "वृषसेन अर्जुन पर धावा करते हैं। वृषसेन के रथ तक अतिरिक्त बाण पहुँचाओ।"
           },
-          "location": "loc_field_middle", "radius_m": 12, "time_limit_s": 70,
-          "params": { "checkpoints": 5, "by_chariot": true }
+          "location": "loc_field_middle",
+          "radius_m": 12,
+          "time_limit_s": 70,
+          "params": {
+            "checkpoints": 5,
+            "by_chariot": true
+          }
         },
         {
-          "id": "fall", "type": "watch_cutscene",
-          "hud": { "key": "m.ch16_shalya_takes_the_reins.o.fall", "en": "Arjuna and Vrishasena.", "hi": "अर्जुन और वृषसेन।" },
+          "id": "fall",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_shalya_takes_the_reins.o.fall",
+            "en": "Arjuna and Vrishasena.",
+            "hi": "अर्जुन और वृषसेन।"
+          },
           "show_blip": false,
-          "params": { "conversation": "c_vrishasena" }
+          "params": {
+            "conversation": "c_vrishasena"
+          }
+        }
+      ],
+      "next": "cut_off"
+    },
+    {
+      "id": "cut_off",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "karna"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_field_middle"},
+        {
+          "do": "spawn_npc",
+          "id": "obj_panchala_raider",
+          "npc": "npc_x_panchala_rathin",
+          "model": "chariot_two_horse_pair",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cut_off",
+          "seconds": 75
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cut_off"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_off_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch16_shalya_takes_the_reins.o.cut_off_catch",
+            "en": "A Panchala chariot took Vrishasena's bow. Catch it!",
+            "hi": "एक पांचाल रथ वृषसेन का धनुष ले भागा। उसे पकड़ो!"
+          },
+          "target": "npc_x_panchala_rathin",
+          "params": {
+            "catch_m": 10,
+            "lost_flag": "ch16.cut_off_escaped",
+            "by_chariot": true
+          },
+          "location": "loc_field_pandava_front"
+        }
+      ],
+      "fail": [
+        {
+          "id": "cut_off_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch16.cut_off_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch16_shalya_takes_the_reins.f.cut_off_escaped",
+            "en": "They carried off the bow.",
+            "hi": "वे धनुष ले गए।"
+          }
+        },
+        {
+          "id": "cut_off_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cut_off"
+          },
+          "reason": {
+            "key": "m.ch16_shalya_takes_the_reins.f.cut_off_escaped_late",
+            "en": "They carried off the bow.",
+            "hi": "वे धनुष ले गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cut_off"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_panchala_raider",
+          "task": "idle"
         }
       ],
       "next": "bring_home"
@@ -313,17 +536,29 @@
       "checkpoint": true,
       "objectives": [
         {
-          "id": "bring_home", "type": "drive_chariot",
+          "id": "bring_home",
+          "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.bring_home",
             "en": "Lay Vrishasena on the reserve chariot and drive him slowly to the Kaurava tents.",
             "hi": "वृषसेन को सुरक्षित रथ पर लिटाओ और धीरे-धीरे कौरव तंबुओं तक ले चलो।"
           },
-          "location": "loc_karna_tent", "radius_m": 15,
-          "params": { "walk_pace": true, "cargo": "vrishasena_body" }
+          "location": "loc_karna_tent",
+          "radius_m": 15,
+          "params": {
+            "jolt_counter": "hard_bumps",
+            "walk_pace": true,
+            "cargo": "vrishasena_body",
+            "cut_to_m": 370
+          }
         }
       ],
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_vrishasena" } ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vrishasena"
+        }
+      ],
       "next": "charge"
     },
     {
@@ -349,7 +584,10 @@
             "hi": "मोर्चे पर कर्ण के पास वापस चलो।"
           },
           "location": "loc_field_middle",
-          "radius_m": 25
+          "radius_m": 25,
+          "params": {
+            "cut_to_m": 370
+          }
         },
         {
           "id": "words",
@@ -624,12 +862,13 @@
           }
         },
         {
-          "speaker": "npc_karna",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "afraid",
           "text": {
             "key": "d.ch16_shalya_takes_the_reins.c_duhshasana.3",
-            "en": "(Karna's hands are shaking on the bow.)",
-            "hi": "(कर्ण के हाथ धनुष पर काँप रहे हैं।)"
+            "en": "Karna's hands are shaking on the bow.",
+            "hi": "कर्ण के हाथ धनुष पर काँप रहे हैं।"
           }
         },
         {
@@ -770,6 +1009,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_cut_off",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "text": {
+            "en": "My son's bow! Bring it back, Bhanu!",
+            "hi": "मेरे पुत्र का धनुष! वापस लाओ, भानु!"
+          },
+          "mood": "angry"
+        }
+      ]
     }
   ],
   "medals": [
@@ -777,15 +1031,15 @@
       "id": "perfect_wheels",
       "text": {
         "key": "m.ch16_shalya_takes_the_reins.medal.perfect_wheels",
-        "en": "Fit the wheels with no mistake.",
-        "hi": "पहिए बिना भूल के लगाओ।"
+        "en": "Yoke the four white horses without scaring them.",
+        "hi": "चारों सफ़ेद घोड़ों को डराए बिना जोतो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "wheel_mistakes",
+            "counter": "horses_scared",
             "value": 1
           }
         ]
@@ -828,6 +1082,49 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "makara",
+      "size": 656100,
+      "morale": 58,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 6,
+      "banners": 14
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 874800,
+      "morale": 66,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 14
+    },
+    "stages": {
+      "harness": {
+        "state": "camp",
+        "formation": "camp"
+      },
+      "drive_out": "advance",
+      "duhshasana": {
+        "state": "fall_back",
+        "own_morale": 25,
+        "foe_morale": 85
+      },
+      "vrishasena": "clash",
+      "cut_off": {
+        "state": "clash",
+        "volleys": "hero"
+      },
+      "bring_home": "hold",
+      "charge": "clash"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 750,
@@ -905,5 +1202,24 @@
       "kind": "design",
       "note": "Places: loc_karna_tent and loc_kaurava_council_tent = tents in settlement kaurava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_pandava_front = the Pandava front before settlement pandava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cut_off_escaped": {
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
+    },
+    "cut_off_escaped_late": {
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
+    },
+    "lost": {
+      "en": "Keep behind the great chariot.",
+      "hi": "बड़े रथ के पीछे रहो।"
+    },
+    "bolted": {
+      "en": "Rein in. Drive against the runners slowly.",
+      "hi": "लगाम खींचो। भागने वालों के बीच धीरे चलो।"
+    }
+  },
+  "est_minutes": 12
 }

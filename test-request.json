@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-phone",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "phone"
+   }
+  }
+ ]
+}
