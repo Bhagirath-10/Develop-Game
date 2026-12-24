@@ -156,7 +156,7 @@ export const SETS = {
     make(T) {
       const H = 3.5, X = [-7, -3.5, 3.5, 7], Z = [-11, -7.2, -3.4, 0.6];
       T.lay(C.clay, 15.4, 13, 0, -5.2, 0, 0.015, 1.6);                       // the floor: beaten earth with cow dung and red clay
-      for (const z of Z) for (const x of X) if (!(z === -11)) T.pillar(x, z, H);
+      T.open(() => { for (const z of Z) for (const x of X) if (!(z === -11)) T.pillar(x, z, H); });          // (see-through between lens and hero)
       for (const z of Z) T.box('timber', 15.2, 0.24, 0.24, 0, H - 0.08, z);
       for (const x of X) T.box('timber', 0.2, 0.2, 12.4, x, H + 0.14, -5.2);
       T.bins.add('thatch', hip(17.2, 14.6, 3.1), new THREE.Matrix4().makeTranslation(0, H + 0.6, -5.2), { scale: [1, 1] }, (x, y, z, c) => { const t = Math.min(1, Math.max(0, (y - H) / 3.4)), k = 0.78 + 0.3 * t; c.setRGB(k, k * 0.99, k * 0.97); });
@@ -170,9 +170,9 @@ export const SETS = {
       // the guests' seat: a blue rug with a gold hem, a bolster, two low lamps (a living guest sits on it, so it is flat)
       T.lay(C.blue, 4.4, 2.3, 0, -9.3, 0, 0.03); T.lay(C.gold, 4.4, 0.16, 0, -8.2, 0, 0.04); T.lay(C.gold, 4.4, 0.16, 0, -10.4, 0, 0.04);
       part(T.P, new THREE.CapsuleGeometry(0.19, 1.3, 3, 8), C.red, 0, T.y(0, -10.3) + 0.2, -10.2, 0, 0, Math.PI / 2);
-      T.lamp(-1.7, -8.9, 0.8, 'hand'); T.lamp(1.7, -8.9, 0.8);
-      for (const [x, z] of [[-2.9, -6.6], [2.9, -6.6], [-3.1, -1.7], [3.1, -1.7], [-5.6, -9.9], [5.6, -9.9]]) T.lamp(x, z, 1.15, 'hand');
-      T.lamp(-3.4, 1.9, 1.9); T.lamp(3.4, 1.9, 1.9, 'hand');
+      T.open(() => { T.lamp(-1.7, -8.9, 0.8, 'hand'); T.lamp(1.7, -8.9, 0.8);
+        for (const [x, z] of [[-2.9, -6.6], [2.9, -6.6], [-3.1, -1.7], [3.1, -1.7], [-5.6, -9.9], [5.6, -9.9]]) T.lamp(x, z, 1.15, 'hand');
+        T.lamp(-3.4, 1.9, 1.9); T.lamp(3.4, 1.9, 1.9, 'hand'); });
       // the keeper's corner: his chest, jars of sura, the pledges that were lost here
       T.thing('chest', -5.4, -7.6, 1.2); T.thing('chest', -5.9, -6.4, 1.6); T.thing('jar', 5.7, -7.3); T.thing('jar', 6.2, -6.8); T.thing('jar', 5.6, -6.5, 0, null, C.dark); T.thing('rolls', 5.6, -8.6, 0.6);
       T.thing('rolls', -5.7, -8.9, 0.2); T.thing('basket', -5.0, -5.4);
