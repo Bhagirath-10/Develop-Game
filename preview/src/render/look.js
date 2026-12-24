@@ -454,6 +454,8 @@ export class Look {
 
   // ------------------------------------------------------------ time of day
   // a mood over every time of day: { sat, contrast, warm, exposure, gain: [r, g, b] } as factors (null: none)
+  // a scene in a room: the floor throws more light into the faces (they were almost black under a roof by day; by night the lamps do it).  1: as ever
+  fillFaces(k) { this.filled = k; if (this.bounceOf !== undefined) this.bounce.intensity = this.bounceOf * (1 + (k - 1) * this.byDay); }
   setMood(m) { this.mood = m || null; if (this.time) this.setTime(this.time); }
   // x east, -z north
   dirOf(el, az, v) { const e = THREE.MathUtils.degToRad(el), a = THREE.MathUtils.degToRad(az); return v.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize(); }
@@ -490,7 +492,7 @@ export class Look {
       for (const l of this.csm.lights) { l.color.copy(sc); l.intensity = sunI; }
     }
     this.bounce.color.setRGB(0.25, 0.3, 0.38); this.bounce.groundColor.setRGB(0.55, 0.42, 0.3).multiply(sc);
-    this.bounce.intensity = t.bounce;
+    this.bounceOf = t.bounce; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1);
     const A = m ? m.a : t0, B = m && m.k > 0 && m.k < 1 ? m.b : A;
     const ea = this.envOf(A), eb = B === A ? ea : this.envOf(B);
     for (const [k, rt] of this.envs) if (k !== A && k !== B) { rt.dispose(); this.envs.delete(k); }

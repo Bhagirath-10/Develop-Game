@@ -204,6 +204,22 @@
           "params": {"conversation": "c_door", "cannot_skip": true}
         }
       ],
+      "next": [
+        {"if": {"type": "flag", "flag": "ch10.door_was_barred_now", "equals": true}, "goto": "the_barred"},
+        {"goto": "the_question"}
+      ]
+    },
+    {
+      "id": "the_barred",
+      "objectives": [
+        {
+          "id": "watch_barred",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_doorkeeper.o.watch_barred", "en": "The staff across the door.", "hi": "द्वार के आर-पार लाठी।"},
+          "show_blip": false,
+          "params": {"conversation": "c_door_barred"}
+        }
+      ],
       "next": "the_question"
     },
     {
@@ -640,14 +656,14 @@
             {"do": "add_dharma", "amount": 8},
             {"do": "add_standing", "org": "kuru", "amount": -2},
             {"do": "add_standing", "org": "pandava", "amount": 1},
-            {"do": "set_flag", "flag": "ch10.sainik_barred_door", "value": true}
-          ],
-          "then": "c_door_barred"
+            {"do": "set_flag", "flag": "ch10.sainik_barred_door", "value": true},
+            {"do": "set_flag", "flag": "ch10.door_was_barred_now", "value": true}
+          ]
         },
         {
           "id": "aside",
           "text": {"key": "d.ch10_the_doorkeeper.c_door.aside", "en": "(Step aside.)", "hi": "(एक ओर हट जाओ।)"},
-          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "ch10.sainik_stepped_aside", "value": true}],
+          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "ch10.sainik_stepped_aside", "value": true}, {"do": "set_flag", "flag": "ch10.door_was_barred_now", "value": false}],
           "then": "c_door_aside"
         }
       ]
