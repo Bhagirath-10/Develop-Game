@@ -5,13 +5,14 @@
 //   CAR   a chariot in the lanes of Hastinapura and of Dwaraka: stands, drives, and the player turns his view; quick and slow phones
 //   ROOM  on foot in every room of the story: at each spot, and in and out through the door
 //   GATE  the gates of every walled town of the land are open: the bank of the wall lay 3.6 m high across them
-//   node test_lens_free.mjs      ONLY=CAR,ROOM,GATE   PROVE=0 (not once more with the repair taken out)   SPOTS=24   SEED=7919   PICS=<dir>
+//   WALL  on foot close to the walls, towers and gates of the land's towns
+//   node test_lens_free.mjs      ONLY=CAR,ROOM,GATE,WALL   PROVE=0 (not once more with the repair taken out)   SPOTS=24   SEED=7919   PICS=<dir>
 import fs from 'node:fs';
 import { code, worldOf, realTiles, clearGround } from './doc21_world.mjs';
 import { knownParts } from './part_names.mjs';
 
-knownParts('ONLY', ['CAR', 'ROOM', 'GATE']);
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : ['CAR', 'ROOM', 'GATE'], SPOTS = +(process.env.SPOTS || 24), SEED = +(process.env.SEED || 7919), PICS = process.env.PICS;
+knownParts('ONLY', ['CAR', 'ROOM', 'GATE', 'WALL']);
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : ['CAR', 'ROOM', 'GATE', 'WALL'], SPOTS = +(process.env.SPOTS || 24), SEED = +(process.env.SEED || 7919), PICS = process.env.PICS;
 const read = (f) => JSON.parse(fs.readFileSync(new URL('../game/' + f, import.meta.url), 'utf8')), real = performance.now.bind(performance), t0 = real(); let clock = 1e6; performance.now = () => clock;
 if (PICS) fs.mkdirSync(PICS, { recursive: true });
 let pass = 0, fail = 0, shots = 0; const say = (ok, text, info) => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${text} ${JSON.stringify(info)}`); };
@@ -124,9 +125,26 @@ function GATE(M, tell) {
   tell(gates >= 20 && !Object.keys(bad).length, `GATE ${gates} gates of ${towns} walled towns of the land: nothing stands in the opening, 9 m wide, up to 3 m`, { looks, bad });
 }
 
-const RUN = { CAR, ROOM, GATE }, CUT = {
+// ---- on foot at the towns' walls: he stands as near as he can come to the wall, its towers and gates (a thief was caught at the
+// Kings' gate, and the picture was the inside of the bank)
+function WALL(M, tell) {
+  const S = stage(M), { V, eye } = S, spec = M.makeSpec(...spec0), fn = new M.LandFn(spec), bad = {}, ex = []; let looks = 0, towns = 0, all = 0, spots = 0;
+  for (const s of spec.settlements.filter((q) => q.walled).filter((q, i) => i % 4 === 0 || q.id === 'indraprastha')) {
+    const { w, towns: T, town, height } = townOf(M, S, spec, fn, s), base = s.h ?? 0, X0 = (s.x - w.origin.x) * 1000, Y0 = (s.y - w.origin.y) * 1000, land = { towns: T, heightAt: height, flora: { crownLimit: (p, b, d) => d } }, X = { w, land, near: { solidsNear: () => [] } }; towns++;
+    const solids = T.places.get(s.id).lay.solids, feet = solids.filter((b) => ['wall', 'tower'].includes(b.k)), step = Math.max(1, Math.floor(feet.length / 14));
+    for (let i = 0; i < feet.length; i += step) for (const [u, v] of [[0, 1], [0, -1], [1, 0], [0.9, 1], [-0.9, -1]]) {
+      const b = feet[i], c = Math.cos(b.rot), n = Math.sin(b.rot), x = u * (b.hw + (Math.abs(u) === 1 ? 0.35 : -0.5)), y = v * (b.hd + 0.35), p = V(X0 + b.x + x * c - y * n, 0, -(Y0 + b.y + x * n + y * c)); p.y = height(p) ?? base; if (solids.some((q) => { const X1 = b.x + x * c - y * n - q.x, Y1 = b.y + x * n + y * c - q.y, k = Math.cos(q.rot), m = Math.sin(q.rot); return !q.ring && Math.abs(X1 * k + Y1 * m) < q.hw + 0.29 && Math.abs(-X1 * m + Y1 * k) < q.hd + 0.29; })) continue; spots++;
+      for (let k = 0; k < 8; k++) for (const [pi, di] of VIEWS.slice(0, 2)) { const E = eye(X, p, k * Math.PI / 4 + 0.2, pi, di, 'foot', () => [town]); for (let q = 0; q < 45; q++) E.frame(); looks++; const r = E.ask(); if (r) { all++; bad[r] = (bad[r] || 0) + 1; ex.push([s.id, r, i, u, v, k, pi]); E.shot(`wall_${s.id}_${r}_${i}_${u}_${v}_${k}`); } }
+    }
+    town.geometry.dispose();
+  }
+  tell(spots > 60 && all <= looks * 0.004, `WALL on foot at the walls, towers and gates of ${towns} towns of the land: the lens is not in the bank`, { spots, looks, bad: all, ...bad, where: ex.slice(0, 6) });
+}
+
+const RUN = { CAR, ROOM, GATE, WALL }, CUT = {
   CAR: ['main.js', 'const car = !!(ctl && ctl.mount.driving && !(ctl.elephants && ctl.elephants.on)) && !state.fast;', 'const car = false;'],
   GATE: ['land/towns.js', 'paint(bank(0.62, 0.78, 0.4), EARTH)', 'paint(new THREE.CylinderGeometry(0.62, 0.78, 0.4, 4, 1, false).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.2, 0), EARTH)'],
+  WALL: ['main.js', 'if (solid && !state.fast) { const hs', 'if (objs.length && !state.fast) { const hs'],
   ROOM: ['game/scene_places.js', 'if (l[i].boundingBox.max.y > 0.35) l[i].userData.open = true;', ''],
 };
 const M = await code(); for (const k of ONLY) await RUN[k](M, say);

@@ -197,7 +197,7 @@
             "hi": "कमर तक नदी में खड़े होकर उनके नाम लो जिनके साथ तुमने अन्याय किया।"
           },
           "params": {
-            "seconds": 40,
+            "seconds": 18,
             "stay_in_radius_m": 5,
             "moved_flag": "act.pr.moved"
           }
@@ -497,7 +497,8 @@
             "hi": "थान साफ़ करो और बूढ़ी गाय के घाव धोओ।"
           },
           "params": {
-            "seconds": 40,
+            "activity": "arrange",
+            "seconds": 18,
             "stay_in_radius_m": 8,
             "moved_flag": "act.pr.moved"
           }

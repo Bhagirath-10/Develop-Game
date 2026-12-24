@@ -721,6 +721,7 @@
     {
       "id": "c_knife",
       "kind": "choice",
+      "max_distance_m": 120,
       "lines": [
         {
           "speaker": "npc_karna",

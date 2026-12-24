@@ -253,7 +253,7 @@
         {
           "do": "start_timer",
           "timer": "squall_half",
-          "seconds": 90
+          "seconds": 112
         },
         {
           "do": "play_dialogue",

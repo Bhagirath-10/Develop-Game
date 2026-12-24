@@ -169,7 +169,7 @@
             "hi": "घोड़ों के साथ कुछ दूर प्रतीक्षा करो।"
           },
           "params": {
-            "seconds": 20,
+            "seconds": 8,
             "stay_in_radius_m": 30
           }
         }

@@ -237,7 +237,7 @@
           "location": "loc_suta_quarter",
           "radius_m": 5,
           "params": {
-            "seconds": 30,
+            "seconds": 22,
             "activity": "learn_verses"
           }
         },

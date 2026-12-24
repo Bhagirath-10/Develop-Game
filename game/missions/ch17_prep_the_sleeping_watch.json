@@ -219,7 +219,7 @@
             "hi": "दूर जाओ और बिना बताए लौटो। क्या वे जागे हैं?"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 20,
             "surprise_check": true
           }
         },
