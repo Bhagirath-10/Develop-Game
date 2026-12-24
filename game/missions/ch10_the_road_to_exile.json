@@ -22,6 +22,13 @@
   "player": {"start_as": "p_sainik", "outfit": "own", "loadout": ["item_guard_staff"], "keep_loadout_after": true},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 0, "on_death": "fail_mission"},
+  "fail_tips": {
+    "jeerer_gone": {
+      "key": "m.ch10_the_road_to_exile.tip.jeerer_gone",
+      "en": "Sprint. Do not stop for the crowd.",
+      "hi": "दौड़ो। भीड़ के लिए मत रुको।"
+    }
+  },
   "replay": { "allowed": false, "reason": "The great Dharma choice (Pandava or Kaurava side) is made once for the whole game (doc 02 B2); it is never replayed." },
   "start_stage": "the_farewell",
   "stages": [
@@ -57,6 +64,8 @@
       "id": "the_walk",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "vidura", "task": "follow_player" },
         {"do": "spawn_npc", "id": "obj_mourners", "npc": "npc_a_townsman", "model": "crowd_city_mourning", "location": "loc_market_lane"},
         {"do": "spawn_npc", "id": "jeerers", "npc": "npc_x_kaurava_retainer_balcony", "model": "s_palace_guard", "location": "loc_market_lane"},
         {"do": "spawn_npc", "id": "stone_man", "npc": "npc_x_angry_potter", "model": "s_potter", "location": "loc_market_lane"},
@@ -84,8 +93,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.keep_lane",
-            "en": "Keep a lane open for the Pandavas through the city to the west gate.",
-            "hi": "नगर से पश्चिमी द्वार तक पांडवों के लिए रास्ता खुला रखो।"
+            "en": "Keep a lane open to the west gate.",
+            "hi": "पश्चिमी द्वार तक रास्ता खुला रखो।"
           },
           "target": "yudhishthira",
           "location": "loc_hastinapura_west_gate",
@@ -95,7 +104,8 @@
             "crowd": "obj_mourners",
             "block_counter": "blocks",
             "pace": "slow",
-            "nonlethal": true
+            "nonlethal": true,
+            "cut_to_m": 150
           }
         },
         {
@@ -103,11 +113,11 @@
           "type": "choose",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.the_stone",
-            "en": "A potter has a stone in his hand and his eyes on the balcony.",
-            "hi": "एक कुम्हार के हाथ में पत्थर है और उसकी आँखें छज्जे पर हैं।"
+            "en": "A potter holds a stone.",
+            "hi": "एक कुम्हार के हाथ में पत्थर है।"
           },
           "target": "npc_x_angry_potter",
-          "params": {"conversation": "c_stone"}
+          "params": {"conversation": "c_stone", "during": true}
         }
       ],
       "next": [{"if": {"type": "flag", "flag": "ch10.stone_riot", "equals": true}, "goto": "the_riot"}, {"goto": "the_gate"}]
@@ -125,9 +135,9 @@
             "en": "Break up the fight before the king's men come with spears (5).",
             "hi": "राजा के लोग भाले लेकर आएँ, उससे पहले लड़ाई रोको (5)।"
           },
-          "target": "obj_riot",
+          "target": "jeerers",
           "count": 5,
-          "params": {"nonlethal": true, "group": ["jeerers", "stone_man"], "on_kill_flag": "ch10.riot_death"}
+          "params": {"nonlethal": true, "group": ["stone_man"], "on_kill_flag": "ch10.riot_death"}
         }
       ],
       "fail": [
@@ -155,6 +165,87 @@
           "params": {"conversation": "c_gate"}
         }
       ],
+      "next": "the_followers"
+    },
+    {
+      "id": "the_followers",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "vidura", "task": "idle" },
+        { "do": "spawn_npc", "id": "follower_1", "npc": "npc_x_follower_old_old_man", "model": "townsman_old", "location": "loc_hastinapura_west_gate" },
+        {
+          "do": "spawn_npc",
+          "id": "follower_2",
+          "npc": "npc_x_follower_old_old_woman",
+          "model": "village_woman_old",
+          "location": "loc_hastinapura_west_gate_east"
+        },
+        { "do": "spawn_npc", "id": "follower_3", "npc": "npc_x_follower_old_child", "model": "child_town", "location": "loc_hastinapura_west_gate_west" },
+        { "do": "start_timer", "timer": "followers_fast", "seconds": 60 },
+        { "do": "play_dialogue", "conversation": "c_followers" }
+      ],
+      "objectives": [
+        {
+          "id": "turn_back",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch10_the_road_to_exile.o.turn_back",
+            "en": "Turn the old and the children home (3).",
+            "hi": "बूढ़ों और बच्चों को घर लौटाओ (3)।"
+          },
+          "target": "npc_x_follower_old",
+          "location": "loc_hastinapura_west_gate",
+          "count": 3,
+          "params": { "verb": "calm", "count_in": "sent_home" }
+        }
+      ],
+      "next": "jeerer"
+    },
+    {
+      "id": "jeerer",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "dung_thrower", "npc": "npc_x_kaurava_jeerer", "model": "s_palace_guard", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "dung_thrower", "task": "flee" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_jeerer" }
+      ],
+      "objectives": [
+        {
+          "id": "jeerer_go",
+          "type": "wait",
+          "hud": { "key": "m.ch10_the_road_to_exile.o.jeerer_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "jeerer_run"
+    },
+    {
+      "id": "jeerer_run",
+      "on_enter": [{ "do": "start_timer", "timer": "jeerer", "seconds": 110 }, { "do": "start_timer", "timer": "jeerer_fast", "seconds": 55 }],
+      "objectives": [
+        {
+          "id": "catch_dung_thrower",
+          "type": "follow",
+          "hud": { "key": "m.ch10_the_road_to_exile.o.catch_dung_thrower", "en": "Catch the man who threw dung!", "hi": "गोबर फेंकने वाले को पकड़ो!" },
+          "target": "npc_x_kaurava_jeerer",
+          "location": "loc_royal_road_crossing",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch10.re_jeerer_gone" }
+        }
+      ],
+      "on_exit": [{ "do": "set_npc_task", "id": "dung_thrower", "task": "idle" }, { "do": "stop_timer", "timer": "jeerer_fast" }],
+      "fail": [
+        {
+          "id": "jeerer_gone",
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "jeerer" }, { "type": "flag", "flag": "ch10.re_jeerer_gone", "equals": true }] },
+          "reason": {
+            "key": "m.ch10_the_road_to_exile.f.jeerer_gone",
+            "en": "He got back behind the palace walls.",
+            "hi": "वह महल की दीवारों के पीछे भाग गया।"
+          }
+        }
+      ],
       "next": "the_mother"
     },
     {
@@ -173,6 +264,7 @@
             "en": "Go home to your mother in the potters' village.",
             "hi": "कुम्हारों के गाँव में अपनी माँ के पास घर जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_kumbha_grama",
           "radius_m": 10
         },
@@ -195,7 +287,6 @@
         {"do": "set_time", "hour": 18},
         {"do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_great_banyan_kuru"},
         {"do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "builder", "location": "loc_great_banyan_kuru"},
-        {"do": "spawn_npc", "id": "kshema_b", "npc": "npc_o_kshema", "model": "traveller", "location": "loc_great_banyan_kuru"},
         {"do": "spawn_npc", "id": "followers", "npc": "npc_a_brahmin_student", "model": "pilgrims_following", "location": "loc_great_banyan_kuru"}
       ],
       "objectives": [
@@ -207,6 +298,7 @@
             "en": "Go to the great banyan at the crossroads at dusk.",
             "hi": "साँझ को चौराहे के बड़े बरगद पर जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_great_banyan_kuru",
           "radius_m": 12
         },
@@ -234,12 +326,12 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.follow_column",
-            "en": "Follow the Pandavas and the people walking with them to the great banyan on the Ganga bank.",
-            "hi": "पांडवों और उनके साथ चल रहे लोगों के पीछे गंगा तट के बड़े बरगद तक जाओ।"
+            "en": "Follow the Pandavas to the great banyan.",
+            "hi": "पांडवों के पीछे बड़े बरगद तक चलो।"
           },
           "location": "loc_pramana_banyan",
           "radius_m": 20,
-          "params": {"with": ["kshema_b", "vishvaka", "followers"]}
+          "params": { "with": ["kshema", "vishvaka", "followers"], "cut_to_m": 150 }
         },
         {
           "id": "watch_first_night",
@@ -268,6 +360,7 @@
             "en": "Go with Bhadra to the levy hall by the palace.",
             "hi": "भद्र के साथ महल के पास सेना-भवन जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_kuru_levy_hall",
           "radius_m": 8
         },
@@ -823,6 +916,43 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_followers",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_followers.1",
+            "en": "Go home, mothers. The forest is no place for you.",
+            "hi": "घर जाओ, माताओ। वन तुम्हारे लिए नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_jeerer",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_kaurava_jeerer",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_jeerer.1",
+            "en": "Deer-skins! Run to your forest, deer!",
+            "hi": "मृगछाला! भागो अपने वन में, हिरनो!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "angry",
+          "text": { "key": "d.ch10_the_road_to_exile.c_jeerer.2", "en": "He threw dung at the queen!", "hi": "उसने रानी पर गोबर फेंका!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -843,6 +973,15 @@
         "hi": "पत्थर कुम्हार के हाथ से छूटने से पहले रोको।"
       },
       "check": {"type": "flag", "flag": "ch10.stopped_stone", "equals": true}
+    },
+    {
+      "id": "gentle",
+      "text": {
+        "key": "m.ch10_the_road_to_exile.medal.gentle",
+        "en": "Turn the followers home in a minute.",
+        "hi": "एक मिनट में अनुयायियों को घर लौटाओ।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "followers_fast" }] }
     }
   ],
   "rewards": {"nishka": 5, "xp": 500, "skill_xp": {"vak": 20, "bala": 20, "shakti": 15}},
@@ -891,6 +1030,10 @@
     {
       "kind": "design",
       "note": "The Sainik, Kshema, Gauri, Bhadra, Vishvaka, the potter with the stone and the oath are our own design. New places: loc_pramana_banyan (the great banyan Pramana on the Ganga bank north of poi hastina_steps, Hastinapura region), loc_kuru_levy_hall (levy hall beside poi raja_nivesana). Reused: loc_hastinapura_palace_gate, loc_hastinapura_west_gate, loc_market_lane, loc_kumbha_grama, loc_great_banyan_kuru. Extras: npc_x_city_woman (a_townswoman), npc_x_kaurava_retainer_balcony (s_palace_guard), npc_x_angry_potter (s_potter)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the old followers at the gate and the jeering retainer are our invention; the citizens who want to follow the exiles and the Kauravas' jeers are the epic's (Sabha Parva)."
     }
   ]
 }

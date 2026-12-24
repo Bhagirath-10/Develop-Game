@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-10-ch16_the_search_at",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "10",
+    "BALANCE_FIGHTS": "ch16_the_search_at_the_lake_p/shalya,ch14_the_first_morning_p/clash"
+   }
+  }
+ ]
+}
