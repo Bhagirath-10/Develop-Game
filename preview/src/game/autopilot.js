@@ -262,7 +262,7 @@ export class Autopilot {
   // (opts.honest: a step toward it at the hero's speed instead; true once he is there)
   jump(p) {
     const g = this.g; const q = p.clone(); g.onGround(q);
-    if (this.opts.honest) { const d = flat(q).distanceTo(flat(g.heroF0())); if (d > 0.35) return this.travel(q, SPEED.run, this.opts.step, 0.3, 'on foot'); }
+    if (this.opts.honest) { const d = flat(q).distanceTo(flat(g.heroF0())); return d > 0.35 ? this.travel(q, SPEED.run, this.opts.step, 0.3, 'on foot') : true; }          // (he stands there already: that is no jump)
     else if (!this.feet.jump(q, this.why || '')) { this.travel(q, SPEED.run, this.opts.step, 0.3, 'no way to jump; on foot'); return false; }
     this.teleports++; this.withMount();
     return true;

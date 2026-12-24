@@ -441,7 +441,7 @@
         {
           "do": "start_timer",
           "timer": "t_cart",
-          "seconds": 240
+          "seconds": 160
         }
       ],
       "objectives": [
