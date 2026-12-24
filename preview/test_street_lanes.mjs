@@ -52,6 +52,9 @@ for (const town of byTown.values()) {
     for (const S of M.streetsOf(e.place)) for (let i = 1; i < S.ys.length; i++) add(ox + (S.w + S.e) / 2, oy + (S.ys[i - 1] + S.ys[i]) / 2, 7);          // (28 m wide: beside a row of stalls down its middle too)
   }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (hard[j * N + i]) stamp(X0 + (i + 0.5) * C, Y0 + (j + 0.5) * C, W);
+  // (the palace's court lies across the main street: its wall stands on the ground all round and its gate has steps, so it is a
+  // place for people on foot, no street.  No mission has a team in there)
+  const courts = mine.flatMap((e) => (e.place.buildings || []).filter((b) => b.kind === 'palace' && b.pos).map((b) => [e.tile.x * 1000 + b.pos[0], e.tile.y * 1000 + b.pos[1]])), inCourt = (x, y, m = 0) => courts.some(([a, b]) => Math.abs(x - a) < 75 - m && Math.abs(y - b) < 60 - m);
   // 3. where the team can go: its axle's place in squares of 50 cm to 1 m and 32 ways it looks, on at a time; its body three discs
   const H = 32, RAD = 5, st = Math.PI * 2 / H * RAD, sin = [], cos = []; for (let h = 0; h < H; h++) { sin.push(Math.sin(h * 2 * Math.PI / H)); cos.push(Math.cos(h * 2 * Math.PI / H)); }
   const at = (x, y) => { const i = Math.floor((x - X0) / C), j = Math.floor((y - Y0) / C); return i < 0 || j < 0 || i >= N || j >= N || no[j * N + i]; }, fits = (x, y, h) => !at(x, y) && !at(x + sin[h] * 1.25, y + cos[h] * 1.25) && !at(x + sin[h] * 2.5, y + cos[h] * 2.5) && !at(x + sin[h] * 3.2, y + cos[h] * 3.2);
@@ -63,7 +66,7 @@ for (const town of byTown.values()) {
     const there = (x, y, h, r) => { for (let v = y - r; v <= y + r; v += size) for (let u = x - r; u <= x + r; u += size) { const k = (Math.floor((v - Y0) / size) * K + Math.floor((u - X0) / size)) * H; for (const d of [-1, 0, 1]) if (seen[k + (h + d + H) % H]) return true; } return false; };
     return { n, there, seen, K };
   };
-  const here = (x, y) => mine.some((e) => x >= e.tile.x * 1000 && x < e.tile.x * 1000 + 1000 && y >= e.tile.y * 1000 && y < e.tile.y * 1000 + 1000), list = streets.filter((q) => [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]].every(([a, b]) => here(q.x + a, q.y + b)));
+  const here = (x, y) => mine.some((e) => x >= e.tile.x * 1000 && x < e.tile.x * 1000 + 1000 && y >= e.tile.y * 1000 && y < e.tile.y * 1000 + 1000), list = streets.filter((q) => !inCourt(q.x, q.y) && [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]].every(([a, b]) => here(q.x + a, q.y + b)));
   // each side street from the main street, coming from the north and from the south, and out of it to both: by its own mouth
   const mouths = [], [w0, e0, ys] = (() => { let a = null; const y = []; for (const e of mine) for (const S of M.streetsOf(e.place)) if (Math.abs(e.tile.x * 1000 + (S.w + S.e) / 2 - town.x) < 3) { a = [Math.max(a ? a[0] : -1e9, e.tile.x * 1000 + S.w), Math.min(a ? a[1] : 1e9, e.tile.x * 1000 + S.e)]; for (const q of S.ys) if (!y.some((v) => Math.abs(v - q - e.tile.y * 1000) < 1)) y.push(q + e.tile.y * 1000); } return a ? [...a, y.sort((p, q) => p - q)] : [0, 0, []]; })();
   for (const y of ys) for (const [x, h] of [[w0, 24], [e0, 8]]) {
@@ -79,6 +82,7 @@ for (const town of byTown.values()) {
   const start = streets.filter((q) => Math.abs(q.x - town.x) < 3).sort((a, b) => Math.abs(a.y - town.y + 150) - Math.abs(b.y - town.y + 150))[0]; if (!start) { console.log(`   ${town.id}: only its edge is on this page`); continue; }
   const from = [0, H / 2].map((h) => [start.x, start.y, h]), to = go(from, 1, 1), back = go(from, -1, 1), out = list.filter((q) => ![[0, 16], [8, 24]].some((d) => d.every((h) => to.there(q.x, q.y, h, q.r || 2) && back.there(q.x, q.y, h, q.r || 2))));
   check(`${town.id}: a team gets from every wide street into every other`, list.length > 10 && !out.length, { streets: list.length, not: out.length, first: out.slice(0, 12).map((q) => [Math.round(q.x), Math.round(q.y)]), places: to.n }); const { seen, K } = to;
+  if (courts.length) { let n = 0, first = null; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) if (inCourt(X0 + i + 0.5, Y0 + j + 0.5, 3)) for (let h = 0; h < H; h++) if (seen[(j * K + i) * H + h]) { n++; first ||= [Math.round(X0 + i), Math.round(Y0 + j)]; break; } check(`${town.id}: no team gets into the palace's court, under a wall or through one`, !n, { squares: n, first }); }
   if (process.env.MAP) { const { writeFileSync } = await import('node:fs'); const b = Buffer.alloc(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = ((j >> 2) * K + (i >> 2)) * H; let s = 0; for (let h = 0; h < H; h++) if (seen[k + h]) { s = 1; break; } b[(N - 1 - j) * N + i] = hard[j * N + i] ? 0 : s ? 255 : no[j * N + i] ? 90 : 170; } writeFileSync(`${process.env.MAP}_${town.id}.pgm`, Buffer.concat([Buffer.from(`P5 ${N} ${N} 255\n`), b])); }
 }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
