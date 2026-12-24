@@ -25,8 +25,10 @@ export class Opening {
   // after a load: a lent horse not taken yet comes again
   fromFlags() { const f = this.g.flags; this.reset(); if (f.get('ch01.horse_lent') && !f.get('ch01.horse_taken')) this.arm(); else if (f.get('ch01.horse_taken') && !f.get('opening.town')) this.step = 'town'; }
   arm() { this.step = 'wait'; this.t = 0; this.log.push('armed'); }
-  // E (and its prompt) by the lent mare takes it, before a talk with the master who stands there too
-  wantsMount() { const h = this.hc; return this.step === 'horse' && !!h && !h.mount.riding && !h.mount.driving && h.mount.horseNear(3); }
+  // E (and its prompt) by the lent mare takes it, before a talk with the master who stands there too.  Not in the ring of a
+  // mission he can start: the button there said Mount and put him on her, and the mission could not be started (turned to
+  // her he still mounts: hero.js contextNow)
+  wantsMount() { const h = this.hc; return this.step === 'horse' && !this.g.triggers.offered && !!h && !h.mount.riding && !h.mount.driving && h.mount.horseNear(3); }
   wrap() {
     const g = this.g, h = this.hc; if (this.wrapped || !h) return; this.wrapped = true;
     const interact = g.interact.bind(g);
