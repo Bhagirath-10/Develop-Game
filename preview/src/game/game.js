@@ -55,6 +55,7 @@ import { OneText } from './one_text.js';
 import { goalTip } from './fail_tips.js';
 import { Tallies, gameSenses } from './tallies.js';
 import { warnClosing } from './closing.js';
+import { darken, StageFade } from './dark.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -171,9 +172,10 @@ export class Game {
     this.hud.promptBox.addEventListener('click', () => this.interact());
     this.hud.subBox.addEventListener('click', () => { const d = this.runner && this.runner.dialogue; if (d && d.current) d.nextLine(); });
     document.body.classList.add('game');
-    this.fadeEl = document.getElementById('g-fade');
+    this.fadeEl = document.getElementById('g-fade'); this.stageFade = new StageFade(this);
     const hub = this.hub = {
       bus: this.bus, flags: this.flags, progress: this.progress, hud: this.hud, missionLog: new MissionLog(),
+      fade: (dark, seconds) => this.stageFade.fade(dark, seconds), dark: (dt = 0) => { if (dt) this.stageFade.tick(dt); return this.stageFade.on; },          // (dark.js)
       lookup: (key, t) => (this.hud.lang === 'hi' ? HI[key] ?? t.hi ?? null : null),
       log: (m) => { this.log.push(m); if (this.log.length > 200) this.log.shift(); },
       clock: { get hour() { return game.hour; }, setHour: (h) => this.setHour(h), setMoon: (on) => this.setMoon(on) },
@@ -1172,10 +1174,10 @@ export class Game {
     placed(this.c.heroControls, s, yaw);          // his horse or chariot, his seat, a vault under way (player/placed.js)
     this.trail.push(p.clone()); if (far && this.sys && this.sys.setDown) this.sys.setDown(p);
   }
-  flash() { const f = this.fadeEl; if (!f) return; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 350); }
+  flash() { if (!this.fadeEl) return; const me = {}; darken(this, me, true); setTimeout(() => darken(this, me, false), 350); }
   fadeThen(fn) {
-    const f = this.fadeEl; if (!f) { fn(); return; }
-    f.classList.add('on'); setTimeout(() => { try { fn(); } finally { f.classList.remove('on'); } }, 260);
+    if (!this.fadeEl) { fn(); return; }
+    const me = {}; darken(this, me, true); setTimeout(() => { try { fn(); } finally { darken(this, me, false); } }, 260);
   }
   onLine(e) {
     if (!this.cine || this.cine.conv !== e.conversation) {
@@ -1250,7 +1252,7 @@ export class Game {
   }
 
   // ------------------------------------------------------------ hooks called by main.js
-  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning); }
+  inputLocked() { return !!(this.cine || this.stageFade.on || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning); }
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;

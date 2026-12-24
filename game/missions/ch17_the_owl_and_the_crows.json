@@ -454,16 +454,16 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
           "do": "set_time",
           "hour": 4
         },
         {
           "do": "set_weather",
           "value": "smoke"
-        },
-        {
-          "do": "fade_out",
-          "seconds": 1.5
         },
         {
           "do": "fade_in",

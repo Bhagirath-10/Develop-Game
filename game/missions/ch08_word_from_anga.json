@@ -79,12 +79,12 @@
       "on_enter": [
         { "do": "fade_out" },
         { "do": "set_time", "hour": 10 },
-        { "do": "fade_in" },
         { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_magadha_grama" },
         { "do": "spawn_npc", "id": "magadha_king", "npc": "npc_sahadeva_magadha", "model": "king_magadha_young", "location": "loc_magadha_grama" },
         { "do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_magadha_grama" },
         { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_magadha_grama" },
-        { "do": "spawn_npc", "id": "east_army", "npc": "npc_s_padati", "model": "soldier", "location": "loc_magadha_grama" }
+        { "do": "spawn_npc", "id": "east_army", "npc": "npc_s_padati", "model": "soldier", "location": "loc_magadha_grama" },
+        { "do": "fade_in" }
       ],
       "objectives": [
         { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the valley road to Bhima's camp below Girivraja.", "hi": "घाटी की सड़क से गिरिव्रज के नीचे भीम के डेरे तक चलो।" }, "params": { "cut_to_m": 300 }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },

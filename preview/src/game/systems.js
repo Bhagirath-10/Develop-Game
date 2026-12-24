@@ -42,6 +42,7 @@ import { Tow } from './tow.js';          // a boat pulled along the bank (params
 import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
 import { Loads } from './loads.js';      // loading by hand: one jar at a time (params.carry_to)
 import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
+import { darken } from './dark.js';
 import { wallBetween } from './player/sight.js';      // no blow through a wall (doc 21 C3)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -364,8 +365,8 @@ export class MissionWorld {
   // the roads that are to be cut, for all who hold still until then (dangers.js, settled.js, a talk far off): a way back
   // counts only when its turn has come and it is long
   get cutsNow() { return this.cuts.filter((k) => !k.back); }
-  // the picture is dark (a road being cut): nothing falls on the hero and nobody hurts him, he cannot see it come
-  get inDark() { return !!(this.dark || (this.cuts && this.cuts[0] && this.cuts[0].fade != null)); }
+  // the picture is dark (a road being cut, a stage that begins in the dark: dark.js): nothing falls on the hero and nobody hurts him, he cannot see it come
+  get inDark() { return !!(this.dark || (this.g.stageFade && this.g.stageFade.on) || (this.cuts && this.cuts[0] && this.cuts[0].fade != null)); }
   updateCut(dt) {
     if (this.dark) {          // until the ground at the new place is there
       this.dark.t += dt; const { t, km } = this.dark;
@@ -389,7 +390,7 @@ export class MissionWorld {
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers
     if (k.d.optional && !this.setOut(k)) return;          // one he need not do: only when he sets out for it himself
-    k.fade = 0; if (this.g.fadeEl) this.g.fadeEl.classList.add('on');
+    k.fade = 0; darken(this.g, 'road', true);
   }
   // is what stands before this goal in its stage done?  (all goals of a stage are open at once, the file has them in their order)
   cutTurn(d) {
@@ -485,13 +486,13 @@ export class MissionWorld {
     this.putHero(g.onGround(loaded || g.world.land ? dryStart((p) => g.ground(p), (p) => g.free(p, 3, 0.6), to, g.free(at, 8, 0.6)) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
   }
-  dim(km) { if (this.g.fadeEl) this.g.fadeEl.classList.add('on'); const D = this.dark = { t: 0, at: performance.now(), km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }, land = this.g.world.land;
+  dim(km) { darken(this.g, 'road', true); const D = this.dark = { t: 0, at: performance.now(), km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }, land = this.g.world.land;
     if (!km && land) { D.wait = true; land.ready(this.g.f0ToKm(this.g.heroF0()), 3500).catch(() => {}).then(() => { D.wait = false; }); }      // off the built tiles: until the land round him is drawn (a bank was under water for a moment)
   }
   // he was set down far from where he was (a Retry, a checkpoint, the start of a scene): dark until the houses on the open
   // ground there are gone (a room stood in the walls of the house it replaces), at most CLEAR_WAIT_S
   setDown(p) { if (!this.dark && this.g.clearingNear(p)) this.dim(this.g.f0ToKm(p)); }
-  light() { this.dark = null; if (this.g.fadeEl) this.g.fadeEl.classList.remove('on'); }
+  light() { this.dark = null; darken(this.g, 'road', false); }
   stageFailTimer() {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');
     const t = f && c.timers.get(f.when.timer); return t && t.running ? t : null;
