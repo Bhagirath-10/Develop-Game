@@ -502,10 +502,10 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [100, 250],
+   "offset_m": [46, 250],
    "kind": "camp",
    "chapters": [14, 14],
-   "note": "Head of the camp by the Drishadvati. [DESIGN]"
+   "note": "Head of the camp, on the west bank of the river that runs through it. [DESIGN]"
   },
   {
    "id": "loc_builders_yard",
@@ -1815,10 +1815,10 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [-640, -640],
+   "offset_m": [-950, -560],
    "kind": "field",
    "chapters": [14, 14],
-   "note": "As the ch14 note says (900 m south-west of the camp). [EPIC] Garuda array of day 2 (mem); place [DESIGN]"
+   "note": "About 1.1 km south-west of the camp: the chariots fight on dry plain, west of the pool. [EPIC] Garuda array of day 2 (mem); place [DESIGN]"
   },
   {
    "id": "loc_garuda_right_wing_rear_k",
@@ -1829,10 +1829,10 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [-400, -500],
+   "offset_m": [-650, -480],
    "kind": "field",
    "chapters": [14, 14],
-   "note": "300 m behind the wing. [DESIGN]"
+   "note": "300 m behind the wing, north of the pool. [DESIGN]"
   },
   {
    "id": "loc_gauri_house",
@@ -2298,6 +2298,7 @@
    "at": {
     "poi": "hiranvati"
    },
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [8, 17],
@@ -2485,7 +2486,7 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [-750, -700],
+   "offset_m": [-1040, -620],
    "kind": "field",
    "chapters": [14, 14],
    "note": "Front of the right wing. [DESIGN]"
@@ -2745,10 +2746,10 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [0, 0],
+   "offset_m": [88, 0],
    "kind": "camp",
    "chapters": [13, 17],
-   "note": "[EPIC]"
+   "note": "[EPIC] The open middle of the camp, on its main street east of the river; the river runs through the camp and the street has a ford. Place [DESIGN]"
   },
   {
    "id": "loc_kaurava_camp_ditch",
@@ -2787,10 +2788,12 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [0, 20],
+   "set": "council_tent_k",
+   "clear_radius_m": 15,
+   "offset_m": [88, 24],
    "kind": "camp",
    "chapters": [13, 16],
-   "note": "Middle of the camp. [DESIGN]"
+   "note": "North side of the main street, open to it. [DESIGN]"
   },
   {
    "id": "loc_kaurava_healers",
@@ -3799,7 +3802,7 @@
    "at": {
     "settlement": "pandava_camp"
    },
-   "offset_m": [280, 0],
+   "offset_m": [306, 0],
    "kind": "gate",
    "chapters": [14, 14],
    "note": "Resolved at run time by flag dharma.side: this is the Pandava gate; on the Kaurava side use loc_kaurava_camp_ditch (the west gate of kaurava_camp). [DESIGN]"
@@ -3899,10 +3902,10 @@
    "at": {
     "settlement": "pandava_camp"
    },
-   "offset_m": [280, 0],
+   "offset_m": [306, 0],
    "kind": "gate",
    "chapters": [17, 17],
-   "note": "East side, facing the field. [DESIGN]"
+   "note": "East side, facing the field: the gap in the palisade on the far bank of the Hiranvati. [DESIGN]"
   },
   {
    "id": "loc_pandava_cook_lines",
@@ -3927,10 +3930,12 @@
    "at": {
     "settlement": "pandava_camp"
    },
+   "set": "council_tent_p",
+   "clear_radius_m": 15,
    "offset_m": [-20, 0],
    "kind": "camp",
    "chapters": [13, 16],
-   "note": "Middle of the camp. [DESIGN]"
+   "note": "Middle of the camp, open to the main street. [DESIGN]"
   },
   {
    "id": "loc_pandava_gate_reeds",
@@ -3941,10 +3946,10 @@
    "at": {
     "settlement": "pandava_camp"
    },
-   "offset_m": [250, -150],
+   "offset_m": [285, -150],
    "kind": "river",
    "chapters": [17, 18],
-   "note": "Reed bed on the Hiranvati 150 m south of the gate. [DESIGN]"
+   "note": "Reed bed on the bank of the Hiranvati, 150 m south of the gate, inside the palisade. [DESIGN]"
   },
   {
    "id": "loc_pandava_healers",
@@ -4461,6 +4466,20 @@
    "note": "Servants' quarter; the hero's home base in the city. [DESIGN]"
   },
   {
+   "id": "loc_samantapanchaka_shore",
+   "name": {
+    "en": "Shore of the Samantapanchaka pools",
+    "hi": "समंतपंचक का किनारा"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [34, 0],
+   "kind": "river",
+   "chapters": [17, 17],
+   "note": "[DESIGN] The water nearest to the fallen king: Kripa's pot is filled here."
+  },
+  {
    "id": "loc_samantapanchaka",
    "name": {
     "en": "Samantapanchaka pools",
@@ -4469,10 +4488,10 @@
    "at": {
     "poi": "samantapanchaka"
    },
-   "offset_m": [0, 0],
+   "offset_m": [70, 0],
    "kind": "temple_grove",
    "chapters": [8, 17],
-   "note": "[EPIC] (mem)"
+   "note": "[EPIC] The dry ground on the east bank of the pools: the duel is fought on the grass, not in the water."
   },
   {
    "id": "loc_sarasvati_tirtha_1",
