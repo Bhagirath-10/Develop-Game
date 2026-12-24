@@ -207,7 +207,8 @@
           "target": "item_arrow_bundles_6",
           "location": "loc_last_duel_karna",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "params": {"after": "signal", "pick_up_at": "loc_sunken_wheel_ground"}
         }
       ],
       "next": "crown"

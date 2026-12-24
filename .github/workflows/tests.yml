@@ -104,10 +104,15 @@ jobs:
           node test_tallies.mjs
           node test_order.mjs
           node test_goal_talks.mjs
+          node test_saddle_talk.mjs
+          node test_wade.mjs
+          node test_goal_marks.mjs
           node test_scene_speakers.mjs
           node test_last_scene.mjs
           node test_countdown.mjs
           node test_weather.mjs
+          node test_lookout.mjs
+          node test_old_meadow.mjs
           node test_aboard.mjs
           node test_place_name.mjs
           node test_marker.mjs
