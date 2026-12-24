@@ -91,6 +91,8 @@ for (const f of fs.readdirSync(D).sort()) {
       W.tick(1); ok(!o.started && !W.runner.dialogue.isQueuedOrPlaying(c), `${at}: a talk on the way begins in the first second`);
       if (p.at != null) { W.places[p.at] = { x: 3, y: 3 }; W.hero = { x: 3, y: 3 }; W.tick(0.5); ok(o.started, `${at}: he is there, and the talk does not begin`); continue; }
       if (/^npc_/.test(x.target || '')) { W.npcs[x.target] = { pos: { x: 0.01, y: 0 } }; W.places[x.target] = { x: 0.005, y: 0 }; }       // (he comes by him)
+      // (params.after: one that is heard at the end of a way, over the work there: silent on the way, and it begins once that goal is done)
+      if (p.after) { const w = W.runner.tracker.active.find((q) => q.def.id === p.after); ok(!!w && O.indexOf(w.def) < O.indexOf(x), `${at}: it comes after ${p.after}, which is no goal before it`); if (!w) continue; W.tick(40); ok(!o.started && !W.runner.dialogue.isQueuedOrPlaying(c), `${at}: he is still on ${p.after}, and the talk after it begins already`); w.state = 'done'; W.runner.ctx.doneObjectives.add(p.after); }
       let t = 0; const lim = (typeof p.during === 'number' ? p.during : 20) + 40; while (!o.started && t < lim) { const cur = W.runner.dialogue.cur; if (cur && cur.conv.id !== c) W.bus.emit(W.runner.dialogue.waitingChoice ? 'PlayerChoseOption' : 'SkipConversation', W.runner.dialogue.waitingChoice ? { conversation: cur.conv.id, choiceId: cur.conv.choices[0].id } : {}); W.tick(0.5); t += 0.5; }
       ok(o.started, `${at}: a talk on the way never begins`);
     } catch (e) { ok(false, `${m.id}/${st.id}/${x.id}: ${e.stack.split('\n').slice(0, 3).join(' ')}`); }
@@ -105,6 +107,20 @@ for (const f of fs.readdirSync(D).sort()) {
   const W = world(def), left = () => W.runner.ctx.timerLeft ? W.runner.ctx.timerLeft('x') : null; void left; W.tick(8); ok(!W.runner.dialogue.current, 'on_enter names the scene at the end of the way: it waits for the way');
   W.hero = { ...W.places.loc_b }; W.tick(12); ok(W.runner.state === 'stage' && W.runner.dialogue.current === 'c', 'the scene (over 20 s) runs, and the 2 s that were left do not');
   W.tick(20); ok(W.runner.state !== 'failed', 'the scene is over: he was in time'); const L = world(def); L.tick(11); ok(L.runner.state === 'failed', 'on the way the time runs'); }
+// a scene that makes him another hero says where that hero stands (Bhanu "at Vrikasthala" stood at the ford, 1.4 km off, and
+// ran after the fire-setter through the river); a stay after another goal of its stage names its place, for without one it is
+// the place where the stage began (the lady was met 120 m from there, and the thirty seconds never ran); and
+// where a scene moves him, things to be picked up name their place too: without one they lie where the stage began (the water
+// jars lay 1.3 km from the fire)
+for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) {
+  const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), talk = new Map((m.dialogue || []).map((d) => [d.id, d]));
+  for (const st of m.stages) for (const [i, o] of (st.objectives || []).entries()) { const p = o.params || {};
+    const moved = JSON.stringify(st.on_enter || []).match(/"conversation":"(\w+)"/g)?.some((x) => talk.get(x.slice(16, -1))?.hero_at) || st.objectives.some((x) => talk.get(x.params?.conversation)?.hero_at);
+    if (o.type === 'collect' && moved && String(o.target).startsWith('item_')) ok(o.location || p.from || p.search || p.herd_from || p.trail_to, `${m.id}/${st.id}/${o.id}: a scene moves him, and no place is named for the things to pick up`);
+    if (p.switch_to && p.conversation) ok(talk.get(p.conversation)?.hero_at, `${m.id}/${st.id}/${o.id}: ${p.switch_to} is the hero now, and the scene ${p.conversation} does not say where he stands (hero_at)`);
+    if (['wait', 'defend'].includes(o.type) && (p.stay_in_radius_m || p.stay_in_radius) && !o.location && !String(o.target).startsWith('loc_')) ok(!st.objectives.slice(0, i).some((x) => !x.optional), `${m.id}/${st.id}/${o.id}: he has to stay, after another goal of the stage, and no place is named`);
+  }
+}
 ok(rides > 25, `only ${rides} talks on a way`); ok(n > 150, `only ${n} checks made: the stages were not played`);
 ok(ways > 250, `only ${ways} stages with a way before a talk`);
 ok(gone > 0, 'no stage found with a talk he goes to and a talk after it');

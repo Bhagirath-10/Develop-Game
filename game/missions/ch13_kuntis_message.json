@@ -294,11 +294,6 @@
         {
           "do": "set_time",
           "hour": 5
-        },
-        {
-          "do": "set_npc_task",
-          "id": "kunti",
-          "task": "follow_player"
         }
       ],
       "objectives": [
@@ -328,6 +323,7 @@
           "location": "loc_karna_prayer_place",
           "radius_m": 15,
           "params": {
+            "after": "back_home",
             "walk_ahead": true,
             "cut_to_m": 183
           }
@@ -363,6 +359,8 @@
           },
           "target": "npc_x_kanaka_runner",
           "params": {
+            "head_start_m": 40,
+            "lose_distance_m": 110,
             "catch_m": 3,
             "lost_flag": "ch13.the_spy_escaped"
           },
@@ -432,6 +430,11 @@
         {
           "do": "set_npc_task",
           "id": "karna",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kunti",
           "task": "follow_player"
         },
         {

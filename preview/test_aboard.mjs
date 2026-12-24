@@ -1,6 +1,7 @@
 // The player's chariot and the people of the story: who rides with him stands on its floor (src/game/aboard.js), and every
 // stage whose goal says "Drive <name>" has him as its passenger; in a scene it stands off from those who talk (ridepath.js
-// talkRoom); no hint of the fight names a button a driver does not have (tactics_words.js hintFits).  No browser.   node preview/test_aboard.mjs
+// talkRoom); no hint of the fight names a button a driver does not have (tactics_words.js hintFits); what he picks up or carries over is
+// counted out loud to the last piece (systems.js, loads.js).  No browser.   node preview/test_aboard.mjs
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,10 +10,10 @@ import { build } from 'esbuild';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'aboard_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export { Aboard, PLACES, notYet } from ${JSON.stringify(path.join(HERE, 'src/game/aboard.js'))}; export { ridden } from ${JSON.stringify(path.join(HERE, 'src/game/systems.js'))}; export { Mount } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export { talkRoom } from ${JSON.stringify(path.join(HERE, 'src/game/player/ridepath.js'))}; export { hintFits, TW } from ${JSON.stringify(path.join(HERE, 'src/game/player/tactics_words.js'))}; export { CHARIOT } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export * as THREE from 'three';`);
+fs.writeFileSync(entry, `export { Loads } from ${JSON.stringify(path.join(HERE, 'src/game/loads.js'))}; export { Aboard, PLACES, notYet } from ${JSON.stringify(path.join(HERE, 'src/game/aboard.js'))}; export { ridden, MissionWorld } from ${JSON.stringify(path.join(HERE, 'src/game/systems.js'))}; export { Mount } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export { talkRoom } from ${JSON.stringify(path.join(HERE, 'src/game/player/ridepath.js'))}; export { hintFits, TW } from ${JSON.stringify(path.join(HERE, 'src/game/player/tactics_words.js'))}; export { CHARIOT } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export * as THREE from 'three';`);
 globalThis.self = globalThis;
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], loader: { '.glsl': 'text' } });
-const { Aboard, PLACES, notYet, CHARIOT, THREE, talkRoom, hintFits, TW, ridden, Mount } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Aboard, PLACES, notYet, CHARIOT, THREE, talkRoom, hintFits, TW, ridden, Mount, MissionWorld, Loads } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 let n = 0, bad = 0;
 const ok = (yes, text) => { n++; if (!yes) bad++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${text}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -72,6 +73,14 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json')).sort()) {
     const p = (o.params || {}).passenger; if (!p && o.type !== 'drive_chariot') continue; const w = /^(?:Drive|Get) (Karna|the prince|the old king|the king)\b(?!')/.exec(o.hud.en); if (!p && !w) continue; seen++;
     if (p) for (const x of [].concat(p)) ok(ids.has(x) || [...ids.values()].includes(x), `${m.id} ${s.id}: the passenger ${x} is somebody of the mission`); else ok(false, `${m.id} ${s.id}: "${o.hud.en}" has no passenger`);
   }
+}
+// the last piece ends the goal, and the goal's end clears its things: the count said "0 / 0" there in every mission
+for (const carry of [false, true]) {
+  const said = [], hero = V(0, 0, 0), own = new THREE.Group(), mw = Object.create(MissionWorld.prototype), g = { root: new THREE.Group(), c: { hero: { obj: own } }, state: { speed: 1 }, onGround: (p) => p, heroF0: () => hero.clone(), hub: { inventory: { give() {} } }, hud: { lang: 'en', toast: (t) => said.push(t) },
+    bus: { emit: (e) => { if (e === 'ItemPicked' && ++got === 3) { mw.loads.end('c'); mw.pickups = mw.pickups.filter((p) => p.objectiveId !== 'c'); } } } }; let got = 0;
+  Object.assign(mw, { g, pickups: [1, 2, 3].map((i) => ({ objectiveId: 'c', pos: V(i * 4, 0, 0), taken: false, mesh: new THREE.Object3D() })), entities: () => [{ pos: V(0, 0, 0) }] }); mw.loads = new Loads(mw); if (carry) mw.loads.def = { id: 'c', params: { carry_to: 'obj_cart' } };
+  for (const i of [1, 2, 3]) { hero.set(i * 4, 0, 0); mw.updatePickups(0); if (carry) { hero.set(0, 0, 0); mw.loads.update(0.1); } }
+  const counts = said.filter((t) => t.includes('/')).join(); ok(counts === '1 / 3,2 / 3,3 / 3', `three things ${carry ? 'carried over' : 'picked up'} are counted: ${counts}`);
 }
 ok(rides.length === 4 && races.length > 15, `${races.length} races, on horseback: ${rides.join(', ')}`);
 ok(seen > 10, `${seen} drives with somebody on the chariot`);

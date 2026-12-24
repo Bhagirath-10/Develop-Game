@@ -149,11 +149,11 @@
         {
           "id": "catch_colt",
           "type": "follow",
-          "hud": { "key": "m.ch02r.o.colt", "en": "Catch the loose colt", "hi": "छूटे बछेड़े को पकड़िए" },
+          "hud": { "key": "m.ch02r.o.colt", "en": "Run after the loose colt and catch him", "hi": "छूटे बछेड़े के पीछे दौड़िए और पकड़िए" },
           "target": "obj_colt",
           "location": "loc_market_lane",
           "radius_m": 10,
-          "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch02_reins.colt_lost" }
+          "params": { "on_foot": true, "head_start_m": 15, "catch_m": 3, "lost_flag": "ch02_reins.colt_lost" }
         }
       ],
       "fail": [

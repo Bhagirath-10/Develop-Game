@@ -23,12 +23,14 @@ export class Feet {
 
   // ---------------------------------------------------------------- the way
   // the whole way from a to b (frame 0), or null when a player could not walk it: { pts, len, unproven }
-  route(a, b) {
+  // (with a horse or a team: a dry way first; through deep water, where a team stands still, only when there is no other)
+  route(a, b) { const r = this.seat ? this.routeBy(a, b, false) : null; return r && r.pts ? r : this.routeBy(a, b, true); }
+  routeBy(a, b, swim) {
     const W = this.ways, pts = []; let at = W.km(a), len = 0, unproven = false; const to = W.km(b), end = W.walls.free(to, 0.9, true) || to;
     for (let k = 0; k < 60; k++) {
-      const r = W.planNow(at, end, true); if (!r || !r.ok) return { pts: null, why: `${r ? r.why : 'no plan'} at ${r ? `${r.end.x.toFixed(4)},${r.end.y.toFixed(4)}` : '?'}` };
+      const r = W.planNow(at, end, swim); if (!r || !r.ok) return { pts: null, why: `${r ? r.why : 'no plan'} at ${r ? `${r.end.x.toFixed(4)},${r.end.y.toFixed(4)}` : '?'}` };
       // (the spots he learned by running against them closed the last gap: forgotten, and looked once more)
-      if (r.loose && W.shun.length) { W.shun = []; return this.route(a, b); }
+      if (r.loose && W.shun.length) { W.shun = []; return this.routeBy(a, b, swim); }
       if (r.loose) return { pts: null, why: 'shut in on the old ground' };
       for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1]; len += Math.hypot(q.x - p.x, q.y - p.y) * 1000; const f = W.f0(q); if (W.onTile(p) || W.onTile(q)) { const e = W.f0(p); if (d2(e, f) > 0.5 && !this.open(e, f)) unproven = true; } pts.push(f); }
       if (!r.more) { const miss = Math.hypot(r.end.x - end.x, r.end.y - end.y) * 1000; return miss > 6 ? { pts: null, why: `ends ${Math.round(miss)} m short` } : { pts, len, unproven }; }
