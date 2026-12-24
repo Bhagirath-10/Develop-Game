@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "cast-riders",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "riders"
+   }
+  }
+ ]
+}
