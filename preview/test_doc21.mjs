@@ -201,7 +201,7 @@ const CHECKS = {
     } },
   // ---- the follow camera (main.js updateCamera itself) by a wall, on foot
   CAM: { what: 'on foot, pressed against a wall at his side, he stays in the picture',
-    cut: [['game/camclear.js', 'if (straight < Math.min(this.to || this.up ? ENOUGH_M : NEAR_M, dist)) {', 'if (false) {']],
+    cut: [['game/camclear.js', 'if (straight < Math.min(this.to || this.up ? ENOUGH_M : NEAR_M, dist)) {', 'if (false) {']], cut2: [['main.js', 'if (!state.fast && objs.length) sideRoom(', 'if (false) sideRoom(']],
     async run(M, say) {
       for (const [name, w, at] of [['the made lane', made(M), [150, 102]], ['the town, the lane at 8.810, 9.638', await realWorld(M), [810.138, 638.62]]]) {
         if (!w) continue; let hid = 0, looks = 0, corners = 0, worst = 9, jump = 0; const first = [];
@@ -238,6 +238,14 @@ const CHECKS = {
           } walks++; changes += n; most = Math.max(most, n);
         }
         say(`${walks} walks of 10 s among walls: changes of side`, turn < 0.16 && most <= 3 && soon <= 2, { all: changes, most_in_one: most, again_within_2_s: soon, turned_in_one_picture: +turn.toFixed(3) });
+      }
+      // along a wall, close to it, looking along it, or his back to it: the edge of the picture does not cut into the stone
+      if (w) {
+        let n = 0; const cut = {}; for (const [name, a, b, f] of [['the palace, west', [924, 530], [924, 575], 0], ['the palace, west, a step off', [923.5, 530], [923.5, 575], 0], ['the palace, south', [945, 461], [985, 461], 0], ['the palace, east', [1076.8, 480], [1076.8, 530], 0]]) for (const [p, q] of [[a, b], [b, a]]) for (const off of [-1.7, -1.5, -0.4, -0.1, 0, 0.1, 0.4, 1.5, 1.7]) {
+          const E = eye(M, w, p), s = E.s; s.camDist = 7; s.camPitch = -0.16; s.yaw = Math.atan2(q[0] - p[0], -(q[1] - p[1])); s.camYaw = s.yaw + off; for (let i = 0; i < 60; i++) E.frame();
+          for (let i = 0; i <= 60; i++) { s.pos.x = p[0] + (q[0] - p[0]) * i / 60; s.pos.z = -(p[1] + (q[1] - p[1]) * i / 60); s.pos.y = w.heightAt(s.pos, false); E.frame(); n++; if (E.cuts()) cut[name] = (cut[name] || 0) + 1; }
+        }
+        const all = Object.values(cut).reduce((x, y) => x + y, 0); say(`along the palace's wall, ${n} pictures: the picture cuts into the stone`, all <= n / 200, { cut });
       }
       // and the corners of the story's rooms (scene_rooms.js), under their ceilings
       if (w) {
@@ -293,10 +301,12 @@ const CHECKS = {
 };
 // the follow camera behind a hero who stands at `at` (metres in the tile), as main.js moves it
 function eye(M, w, at, riding = false, game = null) {
-  const V = vec(M), near = M.main.near({ world: w }), p = V(at[0], 0, -at[1]); p.y = w.heightAt(p, false); const s = { pos: p, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2, speed: 0, view: 'follow' }, camera = new M.THREE.PerspectiveCamera(55, 2, 0.1, 500), hide = new M.NearHide(), obj = { visible: true };
+  const V = vec(M), near = M.main.near({ world: w }), p = V(at[0], 0, -at[1]); p.y = w.heightAt(p, false); const s = { pos: p, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2, speed: 0, view: 'follow' }, camera = new M.THREE.PerspectiveCamera(55, 2, 0.15, 500), hide = new M.NearHide(), obj = { visible: true };
   w.dressBlockers = () => []; const F = M.main.follow({ state: s, camera, world: w, game, solidsNear: near.solidsNear, ctl: { view: { camera: () => false }, mount: { riding, driving: false }, elephants: null } }), ray = new M.THREE.Raycaster();
   return { cam: F.cam, V, s, near, camera, frame: (dt = 1 / 30) => { clock += dt * 1000; F.updateCamera(dt); camera.updateMatrixWorld(true); hide.update(obj, V(s.pos.x, s.pos.y + 1.55, s.pos.z), camera); },
     corner: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z); for (let a = -80; a <= 80; a += 10) { const y = s.camYaw + Math.PI + a * Math.PI / 180; ray.set(head, V(Math.sin(y) * Math.cos(s.camPitch), -Math.sin(s.camPitch), Math.cos(y) * Math.cos(s.camPitch))); ray.far = 1.5; if (!ray.intersectObjects(near.solidsNear(s.pos), false).length) return false; } return true; },
+    // (a wall between the eye and the edge of the picture's near plane: the picture cuts into the stone)
+    cuts: () => [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, 0], [1, 0]].some(([x, y]) => { const v = V(x, y, -1).unproject(camera).sub(camera.position), l = v.length(); ray.set(camera.position, v.divideScalar(l)); ray.far = l; return ray.intersectObjects(M.twoFaced(near.solidsNear(s.pos)), false).length > 0; }),
     // (inside a house's block or under its roof: no player stands there)
     inside: () => { ray.set(V(s.pos.x, s.pos.y + 60, s.pos.z), V(0, -1, 0)); ray.far = 80; const h = ray.intersectObjects(near.solidsNear(s.pos), false)[0]; return !h || h.point.y > s.pos.y + 0.5; },
     see: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z), d = head.distanceTo(camera.position), v = camera.position.clone().sub(head).divideScalar(d); ray.set(head, v); ray.far = d; const q = head.clone().project(camera); return { d, shown: obj.visible && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95 && q.z < 1, wall: ray.intersectObjects(M.twoFaced(near.solidsNear(s.pos)).concat(game ? game.places.blockers : []), false).length > 0, breast: (() => { const b = V(s.pos.x, s.pos.y + 1.2, s.pos.z), l = b.distanceTo(camera.position); ray.set(b, camera.position.clone().sub(b).divideScalar(l)); ray.far = l; return !ray.intersectObjects(M.twoFaced(near.solidsNear(s.pos)).concat(game ? game.places.blockers : []), false).length; })() }; } };
