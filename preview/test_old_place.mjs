@@ -14,9 +14,9 @@ await page.evaluate(() => window.__preview.ui.skipToPlay()); await page.waitForF
 const here = await page.evaluate((id) => window.__preview.game._game.manifest.tiles.some((t) => t.id === id), TILE);
 if (!here) { console.log(`${process.env.CI ? 'FAIL' : 'NOT RUN'} the page has no ${TILE}`); await b.close(); process.exit(process.env.CI ? 1 : 0); }
 const spots = [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14], [24, 24], [-24, -24]], out = [];
-// which stages: five of chapter 4 begin where the one before ended, round the house of lac, and put him nowhere themselves (no
-// start_at): there a save opens on the very spot it holds.  "The Tunnel" sets him down by the new house (start_at): one is enough.
-const STAY = [['ch04_escort_to_varanavata', 'the_house', spots], ['ch04_purochanas_mule_car', 'closed_mouths', [[0, 0]]], ['ch04_prep_digging_tools', 'carry', [[0, 0]]], ['ch04_prep_guard_watches', 'report', [[0, 0]]]];
+// which stages: some of chapter 4 begin where the one before ended, round the house of lac, and put him nowhere themselves (no
+// start_at): there a save opens on the very spot it holds.  (Not the mule car's: entered here by itself it has no car and fails.)  "The Tunnel" sets him down by the new house (start_at): one is enough.
+const STAY = [['ch04_escort_to_varanavata', 'the_house', spots], ['ch04_prep_digging_tools', 'carry', [[0, 0]]], ['ch04_prep_guard_watches', 'report', [[0, 0]]]];
 const cases = STAY.flatMap(([id, stage, at]) => at.map(([dx, dy]) => [id, stage, dx, dy, true])).concat([['ch04_deed_the_tunnel', 'last_earth', 0, 0, false]]);
 for (const [id, stage, dx, dy, stays] of cases) {
   const at = [OLD[0] + dx / 1000, OLD[1] + dy / 1000];

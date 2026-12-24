@@ -20,14 +20,29 @@ export class WalledIn {
     if (g.cine || (sys.cuts && sys.cuts[0] && sys.cuts[0].fade != null) || g.clearingNear(g.heroF0(), 25)) { this.job = null; return; }          // (put somewhere else just now, or houses still go)
     if (!this.job || Math.hypot(k.x - this.at.x, k.y - this.at.y) > 0.004) { this.at = k; this.job = this.look(T, e, k); }
     const t0 = performance.now(); let r; do r = this.job.next(); while (!r.done && performance.now() - t0 < 1.5); if (!r.done) return;
-    this.key = this.job = null; this.counts.asked++; const q = r.value; if (!q) return;
+    this.key = this.job = null; this.asked = false; this.counts.asked++; const q = r.value; if (!q) return;
     const m = g.c.heroControls && g.c.heroControls.mount, body = m && m.driving ? 'team' : m && m.riding ? 'horse' : 'foot', p = g.kmToF0(q), fit = parkAt(g, p, g.state.yaw, body);
     this.to = { at: g.onGround(fit ? fit.at : p), yaw: fit ? fit.yaw : g.state.yaw }; sys.dark = { t: 0, at: performance.now(), km: null, snap: false }; if (g.fadeEl) g.fadeEl.classList.add('on');
     g.hub.log(`the town came in round him and shut him in at ${k.x.toFixed(4)},${k.y.toFixed(4)}: set on open ground at ${q.x.toFixed(4)},${q.y.toFixed(4)}`);
   }
-  // asked once more though the houses stand already: a save of free play is open (session.js).  It may be older than the
-  // town: where he stood there is a house now (the old place of the house of lac)
-  ask() { const k = this.g.f0ToKm(this.g.heroF0()); this.key = Math.floor(k.x) + ',' + Math.floor(k.y); this.job = null; }
+  // asked once more though the houses stand already: a save is open (session.js).  It may be older than the town: where he
+  // stood there is a house now (the old place of the house of lac).  In a mission he stays if a goal of it is in there with him
+  ask() { const k = this.g.f0ToKm(this.g.heroF0()); this.key = Math.floor(k.x) + ',' + Math.floor(k.y); this.job = null; this.asked = true; }
+  // where the mission wants him now (km), up to 60 m from him: the places, people and things of its open goals
+  goals(k) {
+    const g = this.g, sys = g.sys, c = g.runner && g.runner.ctx, out = []; if (!c) return out;
+    for (const o of c.runner.tracker.active) if (o.state === 'active') for (const id of [o.def.location, o.def.target]) if (id) {
+      const at = c.resolveLocation(id); if (at) out.push(at); for (const x of sys.entities(id)) if (x.pos && !x.escort && x.task !== 'follow_player') out.push(g.f0ToKm(x.pos)); }
+    return out.filter((q) => Math.hypot(q.x - k.x, q.y - k.y) < 0.06);
+  }
+  // does he come within 3 m of one of these places without going out: the closed piece he is in, felt a metre at a time
+  *inHere(T, k, goals) {
+    if (!goals.length) return false;
+    const at = (i, j) => ({ x: k.x + i / 1000, y: k.y + j / 1000 }), seen = new Set(['0,0']), q = [[0, 0]]; let n = 0;
+    while (q.length && n < 4000) { const [i, j] = q.pop(), p = at(i, j); if (goals.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 0.003 && T.open(p, o))) return true; if (++n % 40 === 0) yield;
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b, id = u + ',' + v; if (Math.hypot(u, v) > 60 || seen.has(id) || !T.open(p, at(u, v))) continue; seen.add(id); q.push([u, v]); } }
+    return false;
+  }
   // his horse or his team goes with him (putHero), and who follows him or is escorted
   move(at, yaw) {
     const g = this.g, sys = g.sys, was = g.heroF0(), with_ = [...g.npcs.values(), ...g.props.values()].filter((n) => !n.gone && !n.dead && n.pos && (n.escort || n.task === 'follow_player') && Math.hypot(n.pos.x - was.x, n.pos.z - was.z) < 40);
@@ -40,6 +55,7 @@ export class WalledIn {
     const m = this.g.c.heroControls && this.g.c.heroControls.mount;
     if (m && (m.driving || m.riding)) { if (T.wide(Math.floor(k.x * 1000 / CELL), Math.floor(k.y * 1000 / CELL), new Map())) return null; const q = T.beside(k); if (q && Math.hypot(q.x - k.x, q.y - k.y) < 0.006 && T.open(k, q)) return null; return q; }          // (close to a house in the street: he can go)
     if ((yield* T.exit(k)) || (yield* T.exit(k, null, 0.5))) return null;
+    if (this.asked && (yield* this.inHere(T, k, this.goals(k)))) return null;
     return T.beside(k);
   }
 }

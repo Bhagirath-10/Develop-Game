@@ -57,6 +57,9 @@ async function walls() {
   const old = []; for (const [kind, l] of [['yard', yards], ['street', streets]]) for (const k of l) { mount.driving = false; g.npcs = new Map(); const W = new M.WalledIn(g); s.dark = null; g.state.pos.copy(w.toLocal(k.x, k.y)); g.onGround(g.state.pos); W.ask(); for (let n = 0; n < 3000 && W.key; n++) W.update(); if (W.to) { s.dark.t = 0.35; W.update(); s.dark = null; }
     const at = g.f0ToKm(g.heroF0()); old.push([kind, Math.round(Math.hypot(at.x - k.x, at.y - k.y) * 1000), !!(run(P.exit(at)) || run(P.exit(at, null, 0.5)))]); }
   say('D: a save opened in a yard that was not there: he is set on open ground, in the street he stays', old.length === 6 && old.every(([kind, m, out]) => out && (kind === 'yard' ? m > 0 && m < 66 : m === 0)), old);
+  // the same in the middle of a mission: a goal in there with him, and he stays; a goal outside, and he is set out
+  const inside = []; for (const k of yards) for (const where of ['with him', 'outside']) { g.npcs = new Map(); const W = new M.WalledIn(g), o = where === 'outside' ? streets[0] : null; W.goals = () => [o || { x: k.x, y: k.y }]; s.dark = null; g.state.pos.copy(w.toLocal(k.x, k.y)); g.onGround(g.state.pos); W.ask(); for (let n = 0; n < 3000 && W.key; n++) W.update(); if (W.to) { s.dark.t = 0.35; W.update(); s.dark = null; } const at = g.f0ToKm(g.heroF0()); inside.push([where, Math.round(Math.hypot(at.x - k.x, at.y - k.y) * 1000)]); }
+  say('D: a save of a mission in such a yard: he is set out, but not when its goal is in there with him', inside.length === 6 && inside.every(([where, m]) => (where === 'outside' ? m > 0 && m < 66 : m === 0)), inside);
 }
 // E: he stands with his body against a wall: where a fine look (a quarter of a metre a step, past every wall from both sides) comes
 // 60 m away with the width of his body (a closed court is up to 40 m wide) he finds a way out, where it does not he finds none: nothing leaks through the wall he touches
