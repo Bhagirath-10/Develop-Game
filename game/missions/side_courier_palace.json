@@ -367,6 +367,7 @@
             "hi": "व्यापारी के आदमी ने उत्तर सुन लिया। पहले उसे पकड़ो।"
           },
           "params": {
+            "head_start_m": 50,
             "catch": true,
             "lose_distance_m": 150,
             "lost_flag": "courier.tout_escaped"

@@ -262,6 +262,7 @@
             "hi": "भेड़ियों के शोर में एक आदमी गाय खोल ले गया! पकड़ो।"
           },
           "params": {
+            "head_start_m": 45,
             "catch": true,
             "lose_distance_m": 160,
             "lost_flag": "job.gopa.rustled"

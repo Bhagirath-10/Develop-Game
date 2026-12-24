@@ -302,6 +302,7 @@
           "location": "loc_hastina_ferry",
           "radius_m": 5,
           "params": {
+            "head_start_m": 50,
             "catch": true,
             "lose_distance_m": 120,
             "lost_flag": "wan.snake.escaped"

@@ -435,6 +435,7 @@
             "hi": "बूढ़ी गाय भागी! उसकी रस्सी पकड़ो।"
           },
           "params": {
+            "head_start_m": 45,
             "catch": true,
             "lose_distance_m": 140,
             "lost_flag": "act.pr.cow_lost"
@@ -466,10 +467,29 @@
     },
     {
       "id": "sweep",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "old_cow",
+          "task": "follow_player"
+        }
+      ],
       "objectives": [
+        {
+          "id": "cow_back",
+          "type": "go_to",
+          "location": "loc_kuru_goshtha",
+          "radius_m": 5,
+          "hud": {
+            "key": "m.side_act_prayaschitta.o.cow_back",
+            "en": "Lead the old cow back to the pen.",
+            "hi": "बूढ़ी गाय को वापस गोशाला ले जाओ।"
+          }
+        },
         {
           "id": "clean",
           "type": "wait",
+          "location": "loc_kuru_goshtha",
           "hud": {
             "key": "m.side_act_prayaschitta.o.clean",
             "en": "Sweep out the stalls and wash the old cow's sores.",
