@@ -14,7 +14,7 @@ globalThis.window ??= globalThis; globalThis.self ??= globalThis; globalThis.nav
 globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventListener ??= () => {}; globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
-const ENTRY = `export { plainKind, plainProp } from './src/game/prop_plain.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
+const ENTRY = `export { plainKind, plainProp } from './src/game/prop_plain.js'; export { propLook } from './src/game/prop_looks.js'; export { horsemanGeometry, chariotGeometry } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
 export { Tactics } from './src/game/player/tactics.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js'; export { Patra } from './src/ui/patra.js'; export { declutter } from './src/ui/label_declutter.js'; export { geometry } from './src/ui/touch_layout.js'; export { Feel } from './src/game/feel.js';`;
 mkdirSync(path.join(HERE, 'out', 'eyes'), { recursive: true });
 let no = 0;
@@ -70,6 +70,12 @@ const CHECKS = {
     const bad = []; const most = Math.max(...by.values()); if (names.size < 150) bad.push(`only ${names.size} things found`); if (by.size < 25) bad.push(`${by.size} kinds of shapes for ${names.size} things`); if (most > names.size * 0.35) bad.push(`${most} of ${names.size} look the same`);
     for (const [n, want] of [['horse_dead', null], ['calf_scattered_x5', 'calf'], ['riding_horse_x2', 'horse']]) { const k = M.plainKind(n); if (want ? k.animal !== want : k.shape === 'sack') bad.push(`${n} is drawn as ${JSON.stringify(k)}`); } return bad;
   },
+  // a new name nobody gave a shape lies there as a sack: a crocodile, a seal, a spear and footprints were sacks of grain
+  'every name of a thing in the missions is known (names)': (M) => { const names = new Set(); for (const m of missions) walk(m, (o) => { if (o.do === 'spawn_prop' && o.model) names.add(o.model); }); return names.size < 150 ? ['too few names'] : [...names].filter((n) => !M.propLook(n) && !/^(wooden_bird|arrow_group_\d+)$/.test(n) && M.plainKind(n).unknown); },
+  // the ranks' horsemen and chariots are seen from a few metres too: rounded shapes, not plain boxes, and none is drawn round the camera's eye
+  'no crates among the armies (army)': (M) => { const bad = [], share = (g) => { const p = g.attributes.position, n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let flat = 0, all = 0; for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); n.crossVectors(b.sub(a), c.sub(a)); const s = n.length(); if (!s) continue; n.divideScalar(s); all += s; if (Math.max(Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)) > 0.999) flat += s; } return flat / all; };
+    for (const k of ['horsemanGeometry', 'chariotGeometry']) { const g = M[k](), s = share(g), t = g.attributes.position.count / 3; if (s > 0.45) bad.push(`${k}: ${Math.round(s * 100)} of 100 of it are the sides of boxes`); if (t > 1000) bad.push(`${k}: ${t} triangles`); }
+    const mk = src('game/army.js').match(/mk\('(chariot|horse|elephant)', \w+, [\d.]+, \d+, \d+, [\d.]+\)/g) || []; if (mk.length !== 3) bad.push('one of them is drawn round the camera itself'); return bad; },
   // row 5: put down with a wall at his back, the camera was pressed against his neck
   'a wall at his back: the camera turns to where it has room, and not in the open (5)': (M) => {
     const bad = [], at = V(0, 0, 0), wall = (p, d, far) => (d.z < 0 && 1.5 / -d.z < far && Math.abs(d.x / d.z * 1.5) < 3 ? V(0, 0, 1) : null);
@@ -148,6 +154,8 @@ const CUTS = [
   ['small, letters', 'ui/patra.js', '.replace(/^(An?|The|Your) /, (m) => m.toLowerCase())', ''],
   ['small, toast', 'ui/label_declutter.js', '#game-ui .g-top > *, ', ''],
   [4, 'game/prop_plain.js', 'if (re.test(model)) return shape ?', "if (re.test(model)) return true ? { shape: 'sack', n: 1, gap: 1 } : shape ?"],
+  ['names', 'game/prop_plain.js', "[/^mugger/, 'mugger', 3], ", ''],
+  ['army', 'game/army_look.js', "...horse(0, 0), box(0.6", "box(0.4, 0.55, 1.5, 0, 1.25, 0, HORSE), box(0.6"],
   [5, 'game/openview.js', 'return yaw + t;', 'return yaw;'],
   [6, 'game/game.js', ' || (this.jobs && this.jobs.run)) return null;', ') return null;'],
   [13, 'game/hud.js', 'plain(id, this.lang) ||', ''],

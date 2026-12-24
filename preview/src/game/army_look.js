@@ -73,26 +73,35 @@ export function soldierGeometry(light = false) {
     prim(tube(0.045, 0.04, 0.5, 4, 0.24, 1.2, 0.08), SKIN, 3), prim(tube(0.018, 0.018, 2.3, 3, 0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(0.27, 2.6, 0.22), BRONZE, 3),
   ]);
 }
-// a horse facing +z (legs 1 front pair / 2 back pair), used by the chariot and the horseman
+// a horse facing +z (legs 1 front pair / 2 back pair), used by the chariot and the horseman: a rounded barrel, a neck that tapers
+// to the jaw, a mane, tapering legs, a tail.  (These are the only ones of the ranks with no near body of their own, so
+// they are seen from five metres too: of plain boxes, one of them beside the camera was a brown crate taller than a man, ch15.)
+const MANE = [0.13, 0.09, 0.06];
+const limb = (rTop, rBot, h, seg, x, y, z, rx = 0) => new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, true).rotateX(rx).translate(x, y, z);
 function horse(x, z) {
-  return [box(0.42, 0.5, 1.3, x, 1.15, z, HORSE), box(0.26, 0.55, 0.3, x, 1.55, z + 0.7, HORSE, 0, 0, -0.5), box(0.22, 0.24, 0.45, x, 1.78, z + 0.95, HORSE),
-    box(0.34, 0.95, 0.16, x, 0.48, z + 0.5, HORSE, 1), box(0.34, 0.95, 0.16, x, 0.48, z - 0.5, HORSE, 2)];
+  const legs = []; for (const [dx, dz, part] of [[-0.13, 0.5, 1], [0.13, 0.5, 2], [-0.13, -0.5, 2], [0.13, -0.5, 1]]) legs.push(prim(limb(0.095, 0.045, 1.0, 4, x + dx, 0.5, z + dz), HORSE, part));
+  return [prim(new THREE.SphereGeometry(0.27, 6, 4).scale(0.92, 1.05, 1).translate(x, 1.2, z + 0.42), HORSE), prim(new THREE.SphereGeometry(0.29, 6, 4).scale(0.95, 1.05, 1).translate(x, 1.22, z - 0.42), HORSE), prim(limb(0.265, 0.27, 0.86, 6, x, 1.2, z, Math.PI / 2), HORSE),
+    prim(limb(0.11, 0.2, 0.72, 5, x, 1.62, z + 0.74, 0.62), HORSE), prim(new THREE.BoxGeometry(0.05, 0.66, 0.12).rotateX(0.62).translate(x, 1.72, z + 0.62), MANE), prim(new THREE.CylinderGeometry(0.115, 0.065, 0.5, 4).rotateX(-0.95).translate(x, 1.8, z + 1.1), HORSE),
+    prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x - 0.06, 2.0, z + 0.93), HORSE), prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x + 0.06, 2.0, z + 0.93), HORSE), prim(limb(0.05, 0.02, 0.75, 4, x, 1.02, z - 0.76, 0.2), MANE), ...legs];
 }
-// a war chariot: the car on two big wheels, a pair of horses, the driver, the warrior with his bow, the standard
+// a man from the hips up (in a car, on a saddle), his coat in the side's colour: chest, hips, head with a cap, an arm to the front
+const upper = (x, y, z, arm = 1) => [prim(tube(0.19, 0.15, 0.46, 5, x, y + 0.36, z), WHITE, 0, 1), prim(limb(0.16, 0.2, 0.22, 5, x, y + 0.06, z), WHITE, 0, 0.8), prim(new THREE.IcosahedronGeometry(0.115, 0).translate(x, y + 0.75, z), SKIN), prim(new THREE.ConeGeometry(0.13, 0.15, 5).translate(x, y + 0.88, z), BRONZE),
+  prim(limb(0.05, 0.04, 0.46, 4, x - 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0), ...(arm ? [prim(limb(0.05, 0.04, 0.46, 4, x + 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0)] : [])];
+// a war chariot: an open car (floor, woven front and sides, a rail) on two spoked wheels, a pair of horses under the yoke, the driver, the
+// warrior with his bow, the standard
 export function chariotGeometry() {
+  const wheel = (x) => [prim(new THREE.TorusGeometry(0.58, 0.05, 3, 10).rotateY(Math.PI / 2).translate(x, 0.62, 0), WOOD), prim(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 5).rotateZ(Math.PI / 2).translate(x, 0.62, 0), BRONZE), ...[0, 1, 2].map((k) => box(0.04, 1.12, 0.05, 0, 0, 0, WOOD, 0, 0, k * Math.PI / 3).translate(x, 0.62, 0))];
   return mergeGeometries([
-    box(1.25, 0.65, 1.0, 0, 1.0, 0, WOOD), box(1.3, 0.12, 1.05, 0, 1.36, 0, BRONZE),
-    cyl(0.62, 0.08, -0.72, 0.62, 0, WOOD, 10), cyl(0.62, 0.08, 0.72, 0.62, 0, WOOD, 10), box(1.6, 0.08, 0.08, 0, 0.62, 0, WOOD),
-    box(0.08, 0.08, 1.9, 0, 0.95, 1.3, WOOD), ...horse(-0.33, 2.2), ...horse(0.33, 2.2),
-    box(0.3, 0.6, 0.25, 0, 1.65, 0.3, WHITE, 0, 1), box(0.17, 0.2, 0.18, 0, 2.05, 0.3, SKIN),
-    box(0.34, 0.75, 0.26, 0.15, 1.75, -0.2, WHITE, 0, 1), box(0.2, 0.22, 0.2, 0.15, 2.25, -0.2, SKIN), box(0.04, 1.4, 0.04, 0.4, 1.9, -0.1, WOOD, 3),
-    box(0.05, 3.2, 0.05, -0.5, 2.6, -0.4, WOOD), box(0.03, 0.55, 0.8, -0.5, 3.9, -0.82, WHITE, 4, 1),
+    box(1.2, 0.08, 1.0, 0, 0.76, 0, WOOD), box(1.2, 0.5, 0.04, 0, 1.04, 0.48, HIDE), box(0.04, 0.5, 0.96, -0.58, 1.04, 0, HIDE), box(0.04, 0.5, 0.96, 0.58, 1.04, 0, HIDE), box(1.26, 0.06, 0.07, 0, 1.31, 0.48, BRONZE), box(0.07, 0.06, 1.0, -0.59, 1.31, 0, BRONZE), box(0.07, 0.06, 1.0, 0.59, 1.31, 0, BRONZE),
+    ...wheel(-0.72), ...wheel(0.72), box(1.5, 0.07, 0.07, 0, 0.62, 0, WOOD), box(0.08, 0.08, 2.4, 0, 0.98, 1.6, WOOD, 0, 0, -0.16), box(1.15, 0.06, 0.06, 0, 1.45, 2.72, WOOD), ...horse(-0.36, 2.2), ...horse(0.36, 2.2),
+    ...upper(-0.1, 1.2, 0.25), prim(limb(0.12, 0.12, 0.5, 5, -0.1, 1.02, 0.25), WHITE, 0, 0.7), ...upper(0.2, 1.3, -0.22, 0), prim(limb(0.13, 0.12, 0.55, 5, 0.2, 1.06, -0.22), WHITE, 0, 0.7), prim(new THREE.TorusGeometry(0.62, 0.016, 3, 6, 2.4).rotateZ(-1.2).rotateY(-Math.PI / 2).translate(0.42, 1.8, -0.1), WOOD, 3),
+    box(0.05, 3.2, 0.05, -0.5, 2.4, -0.4, WOOD), box(0.03, 0.55, 0.8, -0.5, 3.7, -0.82, WHITE, 4, 1),
   ]);
 }
-// a horseman: a horse and a rider with a spear
+// a horseman: a horse, a saddle cloth in the side's colour, a rider with a spear, his legs down its flanks
 export function horsemanGeometry() {
-  return mergeGeometries([...horse(0, 0), box(0.32, 0.55, 0.24, 0, 1.75, -0.1, WHITE, 0, 1), box(0.18, 0.22, 0.2, 0, 2.15, -0.1, SKIN), box(0.2, 0.08, 0.22, 0, 2.29, -0.1, BRONZE),
-    box(0.14, 0.5, 0.14, -0.22, 1.35, -0.1, SKIN), box(0.14, 0.5, 0.14, 0.22, 1.35, -0.1, SKIN), box(0.035, 2.4, 0.035, 0.3, 2.0, 0.2, WOOD, 3, 0, 0.5)]);
+  return mergeGeometries([...horse(0, 0), box(0.6, 0.06, 0.56, 0, 1.46, -0.08, WHITE, 0, 0.8), ...upper(0, 1.52, -0.08), prim(limb(0.09, 0.05, 0.72, 5, -0.3, 1.2, 0.02, -0.25), SKIN), prim(limb(0.09, 0.05, 0.72, 5, 0.3, 1.2, 0.02, -0.25), SKIN),
+    prim(limb(0.016, 0.016, 2.4, 3, 0.32, 2.05, 0.3, 0.5), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).rotateX(0.5).translate(0.32, 3.18, 0.92), BRONZE, 3)]);
 }
 // a war elephant: body, head, trunk (part 3), four legs, the howdah in the side's colour with a rider
 export function elephantGeometry() {
@@ -112,16 +121,17 @@ export function bannerGeometry() {
 // legs, the weapon arm and the flag by the side's mode, adds the side's offset, lays the fallen down (army.js writes
 // their matrices) and hides the living inside a bubble.  hip: the height the legs swing from.
 // far: 1 for the far figures of the foot (an instance the near men draw, aB.y 1, is hidden here)
-export function armyMaterial(U, hip = 0.8, near = 0, far = 0) {
+// eye: metres round the camera in which none is drawn (its body filled a third of the picture)
+export function armyMaterial(U, hip = 0.8, near = 0, far = 0, eye = 1) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.userData.near = near;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, { uHip: { value: hip }, uNear: { value: near }, uFar: { value: far } });
+    Object.assign(sh.uniforms, U, { uHip: { value: hip }, uNear: { value: near }, uFar: { value: far }, uEye: { value: eye } });
     m.userData.shader = sh;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
 attribute float aPart; attribute float aCloth; attribute vec4 aA; attribute vec4 aB;
 uniform float uTime; uniform vec3 uOff0; uniform vec3 uOff1; uniform float uMode0; uniform float uMode1; uniform float uTurn0; uniform float uTurn1;
-uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar;
+uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye;
 vec2 rot2(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(p.x * c - p.y * s, p.x * s + p.y * c); }`)
       .replace('#include <color_vertex>', `vColor = vec3(1.0);
 #ifdef USE_COLOR
@@ -156,6 +166,7 @@ vec3 io = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + off;
 float hide = max(max(uHideAlive, step(0.5, aB.z)) * alive, uFar * step(0.5, aB.y));      // (aB.z: his place is in the water)
 { vec2 dh = io.xz - uBub[0].xz; if (uNear > 0.0 && dot(dh, dh) < uNear * uNear) hide = max(hide, alive); }      // (a stand-in shape is kept off the hero's shoulder)
 for (int i = 0; i < ${BUBBLES}; i++) { vec4 b = uBub[i]; vec2 d = io.xz - b.xz; if (b.w > 0.0 && dot(d, d) < b.w * b.w) hide = max(hide, alive); }
+{ vec3 e = (modelMatrix * vec4(io, 1.0)).xyz - cameraPosition; if (dot(e.xz, e.xz) < uEye * uEye && abs(e.y) < 7.0) hide = 1.0; }
 { vec2 d0 = io.xz - uBub[0].xz; if (alive < 0.5 && dot(d0, d0) < 6.25) hide = 1.0; }      // (no body of the ranks lies under the hero's feet)
 ip.xyz = mix(ip.xyz, io - vec3(0.0, 80.0, 0.0), hide);
 vec4 mvPosition = modelViewMatrix * ip;

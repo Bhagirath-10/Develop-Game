@@ -138,9 +138,9 @@ export class Army {
       elephant: this.sides.map((s) => Math.min(Number(s.cfg.elephants ?? 0), Math.round(B.elephant * s.share * 1.2))),
       banner: this.sides.map((s) => Math.min(Number(s.cfg.banners ?? 10), Math.round(B.banner * s.share * 1.2))),
     };
-    const mk = (kind, geo, hip, near = 0, far = 0) => {
+    const mk = (kind, geo, hip, near = 0, far = 0, eye = 1) => {
       const total = this.counts[kind][0] + this.counts[kind][1]; if (!total) return null;
-      const g = geo(); const mat = armyMaterial(this.U, hip, near, far);
+      const g = geo(); const mat = armyMaterial(this.U, hip, near, far, eye);
       const m = new THREE.InstancedMesh(g, mat, total);
       m.name = 'army_' + kind; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -150,7 +150,7 @@ export class Army {
       this.g.root.add(m);
       return m;
     };
-    this.meshes = { foot: mk('foot', () => soldierGeometry(!!RQ.phone), 0.8, 0, 1), chariot: mk('chariot', chariotGeometry, 0.95), horse: mk('horse', horsemanGeometry, 0.95), elephant: mk('elephant', elephantGeometry, 1.4, 30), banner: mk('banner', bannerGeometry, 0) };
+    this.meshes = { foot: mk('foot', () => soldierGeometry(!!RQ.phone), 0.8, 0, 1), chariot: mk('chariot', chariotGeometry, 0.95, 0, 0, 3.2), horse: mk('horse', horsemanGeometry, 0.95, 0, 0, 2.2), elephant: mk('elephant', elephantGeometry, 1.4, 30, 0, 3), banner: mk('banner', bannerGeometry, 0) };
     // arrows in the air: short lines (one draw call, only while a volley flies)
     const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(new Float32Array(140 * 6), 3));
     this.arrowLines = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ color: 0x2a2016 })); this.arrowLines.frustumCulled = false; this.arrowLines.visible = false; this.arrowLines.name = 'army_arrows';

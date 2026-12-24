@@ -124,12 +124,19 @@ const S = {
   conch(P, x, z) { part(P, new THREE.ConeGeometry(0.09, 0.26, 10), LINEN, x, 0.09, z, Math.PI / 2.2); part(P, ball(0.09), LINEN, x, 0.09, z - 0.1); },
   weapons(P, x, z) { for (let i = 0; i < 6; i++) part(P, cyl(0.016, 1.7, 5), WOOD, x + (i - 2.5) * 0.05, 0.06 + (i % 2) * 0.05, z, Math.PI / 2, 0, (i - 2.5) * 0.03); for (const d of [-0.4, 0.4]) part(P, new THREE.BoxGeometry(0.36, 0.14, 0.07), JUTE, x, 0.08, z + d); },
   small(P, x, z) { part(P, new THREE.BoxGeometry(0.34, 0.03, 0.26), LINEN, x, 0.02, z, 0, 0.3); part(P, new THREE.TorusGeometry(0.07, 0.018, 6, 14), GOLD, x, 0.05, z, Math.PI / 2); },
+  // a mugger, the crocodile of the river: long and flat on its belly, the jaws to the front, a ridge down back and tail
+  mugger(P, x, z) { const C = 0x5b5a3e, D = 0x45452f, b = ball(0.3); b.scale(1, 0.62, 2.7); part(P, b, C, x, 0.2, z); part(P, cyl(0.2, 1.7, 7, 0.03), C, x, 0.16, z - 1.45, -Math.PI / 2 - 0.05); part(P, new THREE.BoxGeometry(0.34, 0.2, 0.4), C, x, 0.24, z + 0.85); part(P, new THREE.BoxGeometry(0.22, 0.08, 0.62), C, x, 0.24, z + 1.3, 0.04); part(P, new THREE.BoxGeometry(0.2, 0.06, 0.56), D, x, 0.14, z + 1.27);
+    for (const d of [-1, 1]) { part(P, ball(0.05), D, x + d * 0.11, 0.37, z + 0.92); for (const q of [0.5, -0.5]) part(P, new THREE.BoxGeometry(0.34, 0.09, 0.14), C, x + d * 0.36, 0.09, z + q, 0, d * 0.5, -d * 0.3); } for (let i = 0; i < 9; i++) part(P, new THREE.ConeGeometry(0.045, 0.1, 4), D, x, 0.4 - Math.max(0, i - 4) * 0.045, z + 0.5 - i * 0.28); },
+  // feet in the ash, one before the other
+  prints(P, x, z) { for (let i = 0; i < 9; i++) { const d = i % 2 ? 0.13 : -0.13, a = cyl(0.055, 0.012, 9), b = cyl(0.042, 0.012, 9); a.scale(1, 1, 1.5); part(P, a, 0x3b3733, x + d, 0.012, z + i * 0.55 + 0.09); part(P, b, 0x3b3733, x + d * 0.92, 0.012, z + i * 0.55 - 0.09); } },
+  bowl(P, x, z) { part(P, lathe([[0, 0.02], [0.09, 0.02], [0.2, 0.09], [0.25, 0.19], [0.235, 0.19], [0.17, 0.09], [0, 0.05]]), 0xa9773a, x, 0, z); },
+  spear(P, x, z) { part(P, cyl(0.02, 2.1, 6), WOOD, x, 0.05, z, Math.PI / 2, 0, 0.3); part(P, new THREE.ConeGeometry(0.045, 0.24, 4), IRON, x - Math.sin(0.3) * 1.15, 0.05, z + Math.cos(0.3) * 1.15, Math.PI / 2, 0, 0.3); },
   rope(P, x, z) { for (let i = 0; i < 3; i++) part(P, new THREE.TorusGeometry(0.2 - i * 0.02, 0.028, 6, 16), JUTE, x, 0.03 + i * 0.05, z, Math.PI / 2); },
 };
 
 // the name read word by word: the first line that fits (Bhishma's bed is laid under him: arrow_bed.js).  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
-  [/^clay_figure_drona/, 'clayTeacher'],
+  [/^clay_figure_drona/, 'clayTeacher'], [/^mugger/, 'mugger', 3], [/footprints/, 'prints', 1.5], [/bronze_bowl/, 'bowl', 0.6], [/(^|_)spear(_|$)/, 'spear', 0.5], [/(^|_)seal(_|$)/, 'small'],
   [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],
   [/(^|_)well(_|$)/, 'well', 4], [/gully/, 'gully', 12], [/shed(_|$)/, 'shed', 7], [/rice_bowls|meal_mat/, 'meal', 1.8], [/sand_ring/, 'sandRing', 10], [/furrows/, 'furrows', 5], [/grain_bin/, 'bin', 1.9], [/rope_coil/, 'coil', 1.9],
   [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
@@ -169,7 +176,7 @@ export function plainKind(model) {
   if (/^(ox_cart|caravan_carts|settler_cart|mule_car|chariot_war)/.test(model) && !/wheel/.test(model)) return { cart: true, n: Math.min(n, 4) };
   if (!/cart|dead|marker|spare/.test(model) || /horse_dead/.test(model)) for (const [re, kind] of ANIMALS) if (re.test(model) && !/horse_dead|(^|_)pen(_|$)|drum/.test(model)) return { animal: kind, n: Math.min(n, 6) };
   for (const [re, shape, gap] of RULES) if (re.test(model)) return shape ? { shape, n, gap: gap || 1.2 } : { none: true, n: 0 };
-  return { shape: 'sack', n: 1, gap: 1 };
+  return { shape: 'sack', n: 1, gap: 1, unknown: true };
 }
 
 export function plainProp(model, hc) {
