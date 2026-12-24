@@ -1,0 +1,257 @@
+{
+ "started": "2026-12-24T14:30:50.433Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch04_horses_for_varanavata is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "check_axles: picking up (3 left)",
+    "stage": "stables",
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch04_horses_for_varanava_stopped.jpg",
+   "note": "check_axles: picking up (3 left)",
+   "wall": 49,
+   "screen": {
+    ".g-objective": {
+     "t": "Look at the wheels of the chariots (3). · 14 m",
+     "pct": 3.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch04_horses_for_varanavata",
+   "status": "softlock",
+   "why": "check_axles: picking up (3 left)",
+   "wall_s": 31,
+   "game_s": 533,
+   "from_last_end_m": null,
+   "total": {
+    "still": 80,
+    "cutscene": 36,
+    "move": 421
+   },
+   "metres": 1510,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 49.3,
+      "cutscene": 28.2
+     }
+    },
+    "stables": {
+     "metres": 1510,
+     "by": {
+      "still": 31.1,
+      "move": 421.3,
+      "cutscene": 8.4
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 80,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "secs": 43,
+     "metres": 77,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 360
+    },
+    {
+     "t": 84,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "metres": 387
+    }
+   ],
+   "fails": [],
+   "choices": [],
+   "log": [
+    {
+     "t": 52.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "You are Dyuman's son, the one who drives for Karna.",
+     "who": "npc_o_sumukha",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 56.7,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "My master Vidura asks a favour of the best driver in Hastinapura.",
+     "who": "npc_o_sumukha",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 61.9,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "The sons of Pandu leave for Varanavata tomorrow.",
+     "who": "npc_o_sumukha",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 65.7,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "Look at their horses and their axles. Look the way a driver looks.",
+     "who": "npc_o_sumukha",
+     "secs": 5.4,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 71.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "And why does the wise Vidura not trust the royal stables?",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 76,
+     "m": "ch04_horses_for_varanavata",
+     "s": "brief",
+     "kind": "line",
+     "text": "My master trusts everyone. That is why he asks twice.",
+     "who": "npc_o_sumukha",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 80.4,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 80.4,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "objective",
+     "text": "Go to the royal stables."
+    },
+    {
+     "t": 83.6,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "toast",
+     "text": "Near: Royal stables of Hastinapura"
+    },
+    {
+     "t": 101.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "objective",
+     "text": "Speak to the stable master."
+    },
+    {
+     "t": 123.8,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "line",
+     "text": "The princes' chariots, all greased this morning. Look for yourself, driver.",
+     "who": "npc_x_stable_master",
+     "secs": 4.8,
+     "conv": "c_master",
+     "k": "cutscene"
+    },
+    {
+     "t": 128.7,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "line",
+     "text": "New grease can hide an old trick.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_master",
+     "k": "cutscene"
+    },
+    {
+     "t": 132.2,
+     "m": "ch04_horses_for_varanavata",
+     "s": "stables",
+     "kind": "objective",
+     "text": "Look at the wheels of the chariots (3)."
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 49
+}
