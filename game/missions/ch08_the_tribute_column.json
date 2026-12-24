@@ -142,7 +142,8 @@
       "id": "swept_away",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "swept_driver", "npc": "npc_x_swept_driver", "model": "carter", "location": "loc_ghosha_1" },
+        { "do": "spawn_npc", "id": "swept_driver", "npc": "npc_x_swept_driver", "model": "carter", "location": "loc_swept_driver" },
+        { "do": "set_npc_task", "id": "swept_driver", "task": "sleep" },
         { "do": "start_timer", "timer": "swept", "seconds": 110 },
         { "do": "start_timer", "timer": "swept_fast", "seconds": 80 },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
@@ -158,7 +159,7 @@
             "hi": "एक गाड़ीवान बह गया! नीचे की ओर दौड़ो!"
           },
           "params": { "cut_to_m": 150 },
-          "location": "loc_ghosha_1",
+          "location": "loc_swept_driver",
           "radius_m": 12
         }
       ],
@@ -191,6 +192,11 @@
       "id": "camp_fire",
       "on_enter": [
         { "do": "set_time", "hour": 21 },
+        { "do": "despawn", "id": "swept_driver" },
+        { "do": "spawn_npc", "id": "swept_driver", "npc": "npc_x_swept_driver", "model": "carter", "location": "loc_ghosha_1_north" },
+        { "do": "set_npc_task", "id": "swept_driver", "task": "sit" },
+        { "do": "despawn", "id": "obj_column_carts" },
+        { "do": "spawn_prop", "id": "obj_column_carts", "model": "ox_cart_column_x6", "location": "loc_ghosha_1_east" },
         { "do": "spawn_prop", "id": "obj_campfire", "model": "campfire_column", "location": "loc_ghosha_1" }
       ],
       "objectives": [

@@ -115,9 +115,21 @@
         {
           "do": "spawn_npc",
           "id": "horses",
-          "npc": "npc_s_ashvapala",
+          "npc": "npc_horse_riding",
           "model": "horse_string_x6",
           "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "groom",
+          "npc": "npc_s_ashvapala",
+          "model": "s_ashvapala",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "groom",
+          "task": "follow_player"
         },
         {
           "do": "set_npc_task",
@@ -138,7 +150,7 @@
             "en": "Lead Karna's horses down to the Hiranvati.",
             "hi": "कर्ण के घोड़ों को हिरण्वती तक ले जाओ।"
           },
-          "target": "npc_s_ashvapala",
+          "target": "npc_horse_riding",
           "location": "loc_hiranvati",
           "radius_m": 10,
           "params": {

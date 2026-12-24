@@ -181,7 +181,7 @@
         {
           "do": "spawn_npc",
           "id": "lame_horse",
-          "npc": "npc_s_ashvapala",
+          "npc": "npc_horse_riding",
           "model": "horse_riding_bay",
           "location": "loc_doab_relay"
         },
@@ -241,6 +241,7 @@
           "do": "play_dialogue",
           "conversation": "c_horn"
         },
+        { "do": "start_timer", "timer": "halter_fast", "seconds": 40 },
         {
           "do": "set_npc_task",
           "id": "lame_horse",
@@ -256,17 +257,18 @@
             "en": "The lame horse bolts! Catch its halter.",
             "hi": "लंगड़ा घोड़ा भागा! लगाम पकड़ो।"
           },
-          "target": "npc_s_ashvapala",
+          "target": "npc_horse_riding",
           "location": "loc_doab_road_bend",
           "radius_m": 6,
           "params": {
-            "catch": true,
-            "lose_distance_m": 150,
+            "catch_m": 3,
+            "head_start_m": 40,
+            "lose_distance_m": 110,
             "lost_flag": "ch08.lr_horse_gone"
           }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "lame_horse", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "lame_horse", "task": "idle" }, { "do": "stop_timer", "timer": "halter_fast" }],
       "fail": [
         {
           "id": "horse_gone",
@@ -296,19 +298,16 @@
       "objectives": [
         {
           "id": "walk_horse",
-          "type": "wait",
+          "type": "escort",
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.walk_horse",
-            "en": "Walk the horse slowly to the station well and back.",
-            "hi": "घोड़े को धीरे-धीरे चौकी के कुएँ तक टहलाकर लाओ।"
+            "en": "Lead the horse back to the station, slowly.",
+            "hi": "घोड़े को धीरे-धीरे वापस चौकी तक ले चलो।"
           },
-          "optional": true,
-          "location": "loc_doab_station_well",
-          "radius_m": 5,
-          "params": {
-            "seconds": 15,
-            "activity": "walk_horse"
-          }
+          "target": "npc_horse_riding",
+          "location": "loc_doab_relay",
+          "radius_m": 8,
+          "params": { "max_gap_m": 25 }
         }
       ],
       "next": "horse_thieves"
@@ -320,8 +319,6 @@
         { "do": "spawn_npc", "id": "horse_thieves_1", "npc": "npc_x_horse_thief_tall", "model": "bandit", "location": "loc_doab_relay" },
         { "do": "spawn_npc", "id": "horse_thieves_2", "npc": "npc_x_horse_thief_old", "model": "bandit", "location": "loc_doab_relay_east" },
         { "do": "set_npc_task", "id": "horse_thieves", "task": "fight_player" },
-        { "do": "despawn", "id": "master" },
-        { "do": "spawn_npc", "id": "master", "npc": "npc_x_relay_master", "model": "courier", "location": "loc_doab_road_bend" },
         { "do": "play_dialogue", "conversation": "c_horse_thieves" }
       ],
       "objectives": [
@@ -352,10 +349,17 @@
             "en": "Settle who pays for the horse.",
             "hi": "तय करो कि घोड़े का दाम कौन देगा।"
           },
+          "target": "npc_x_relay_master",
           "params": {
             "conversation": "c_master"
           }
-        },
+        }
+      ],
+      "next": "the_word"
+    },
+    {
+      "id": "the_word",
+      "objectives": [
         {
           "id": "watch_end",
           "type": "watch_cutscene",
@@ -599,16 +603,13 @@
   ],
   "medals": [
     {
-      "id": "walked",
+      "id": "quick_halter",
       "text": {
-        "key": "m.ch08_the_lame_relay_horse.medal.walked",
-        "en": "Walk the horse to the well and back.",
-        "hi": "घोड़े को कुएँ तक टहलाकर लाओ।"
+        "key": "m.ch08_the_lame_relay_horse.medal.quick_halter",
+        "en": "Catch the horse within 40 seconds.",
+        "hi": "40 सेकंड में घोड़े को पकड़ो।"
       },
-      "check": {
-        "type": "objective_done",
-        "objective": "walk_horse"
-      }
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "halter_fast" }] }
     },
     {
       "id": "own_purse",

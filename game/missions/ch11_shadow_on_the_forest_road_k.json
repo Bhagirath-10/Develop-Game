@@ -415,19 +415,6 @@
     {
       "id": "the_runner",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "clansman",
-          "npc": "npc_x_fleeing_clansman",
-          "model": "rakshasa",
-          "location": "loc_kamyaka_watch_tree"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_clansman"
-        }
-      ],
       "objectives": [
         {
           "id": "get_down",
@@ -440,7 +427,32 @@
           "location": "loc_kamyaka_forest_road",
           "radius_m": 30,
           "params": { "watchers": ["clan"], "detect_meter_s": 1.5, "cut_to_m": 150 }
+        }
+      ],
+      "next": "in_the_dark"
+    },
+    {
+      "id": "in_the_dark",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "clansman",
+          "npc": "npc_x_fleeing_clansman",
+          "model": "rakshasa",
+          "location": "loc_kamyaka_forest_road"
         },
+        {
+          "do": "set_npc_task",
+          "id": "clansman",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_clansman"
+        }
+      ],
+      "objectives": [
         {
           "id": "the_clansman",
           "type": "choose",
