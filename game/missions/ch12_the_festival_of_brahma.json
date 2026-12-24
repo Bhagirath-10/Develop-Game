@@ -527,10 +527,6 @@
           "npc": "npc_x_kuru_horse_trader",
           "model": "gandhara_townsman",
           "location": "loc_virata_arena"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_p_loud"
         }
       ],
       "objectives": [
@@ -542,6 +538,7 @@
             "en": "A drunk Kuru horse trader is shouting by the ring.",
             "hi": "नशे में धुत एक कुरु घोड़ा-व्यापारी अखाड़े के पास चिल्ला रहा है।"
           },
+          "target": "npc_x_kuru_horse_trader",
           "params": {
             "conversation": "c_p_loud"
           }
