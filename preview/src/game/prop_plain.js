@@ -174,6 +174,7 @@ function animal(kind, hc) {
 }
 
 // what a model's name is drawn as: { shape, n, gap } or { animal, n }, { cart, n }, { none } (tests read it)
+export const MUGGER_DEEP = 0.2;      // so far its feet are under the water's face when he swims: his back and jaws are out of it (deeper, nobody saw what to shoot)
 export function plainKind(model) {
   if (BIG.test(model)) return { big: true, n: 1 };
   const n = countOf(model);
