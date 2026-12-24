@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "storylines-ch11_the_armour_and_the_e",
+   "file": "test_storylines.mjs",
+   "env": {
+    "LINES": "ch11_the_armour_and_the_earrings/the_gift/c_given/0,ch12_wine_from_kichakas_house/the_court/c_court/1,ch12_the_festival_of_brahma/start/c_arrive/0,ch16_the_sunken_wheel/wheel/c_wheel/3,ch15_karna_takes_the_field/blessing/c_blessing/6,ch12_the_blood_on_the_dice/the_dice/c_dice/4,ch12_the_new_sairandhri/night/c_night/3,ch11_kirmiras_road_p/after_the_fight/c_end/0,ch12_the_night_watch/wake_cook/c_wake/0"
+   }
+  }
+ ]
+}
