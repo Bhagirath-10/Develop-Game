@@ -44,7 +44,7 @@ if (process.env.RIVER_PICS) {
   // For the measure the sheet is painted red and the tiles' water green (their places in depth stay): a red point with green beside it on both sides
   // is the sheet fighting the tile's water, and a tile's water that is all there in one step is all there in the next.  To know that the measure can go red it
   // is taken once with a sheet that writes its depth too
-  for (const [name, from, to, h] of [['ganga over the edge of a tile', [9.93, 9.20], [10.08, 8.98], 1.8], ['ganga over the edge of a tile, higher', [9.9, 9.24], [10.08, 8.98], 14], ['hindon over the edge of a tile', [7.003, 9.832], [6.96, 9.87], 1.8], ['hindon from the tile, along it', [7.0165, 8.24], [6.99, 8.285], 1.8], ['shore of the open hindon', [6.9765, 10.215], [6.955, 10.33], 1.8], ['shore of the open ganga', [10.2, 8.86], [10.42, 8.72], 1.8]]) {
+  for (const [name, from, to, h] of [['ganga over the edge of a tile', [9.93, 9.20], [10.08, 8.98], 1.8], ['ganga over the edge of a tile, higher', [9.9, 9.24], [10.08, 8.98], 14], ['hindon over the edge of a tile', [7.003, 9.832], [6.96, 9.87], 1.8], ['hindon from the tile, along it', [7.0165, 8.24], [6.99, 8.285], 1.8], ['shore of the open hindon', [6.9765, 10.215], [6.955, 10.33], 1.8], ['shore of the open ganga', [10.2, 8.86], [10.42, 8.72], 1.8]].filter(([n]) => !process.env.RIVER_ONLY || process.env.RIVER_ONLY.split(',').some((r) => n.includes(r)))) {
     const got = await page.evaluate(async ([a, l, h]) => {
       const P = window.__preview, T = P.three, g = P.game._game, fr = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); }, at = (p, up) => { const v = g.sceneOf(g.kmToF0({ x: p[0], y: p[1] })); v.y = 0.65 + up; return v; };
       let step = 0; g.placeHero(g.onGround(g.kmToF0({ x: a[0], y: a[1] })), 0); g.camOverride = () => { const p = at(a, h), q = at(l, 0), u = q.clone().sub(p).setY(0).normalize(); return { pos: p.addScaledVector(u, step * 0.07).add({ x: 0, y: step * 0.01, z: 0 }), look: q }; };
@@ -79,7 +79,8 @@ if (process.env.RIVER_PICS) {
       check(`from ${h} m above it the Hindon shows its water ${to} m away`, near.length > 8 && gone.length <= near.length * 0.15, { looked_at: near.length, without_water: gone.map(([z]) => z), farthest_seen: Math.max(0, ...got.filter(([, d]) => d >= 12).map(([z]) => z)) });
     }
   }
-  for (const { id, D, i, inside } of process.env.RIVER_PICS === 'water' ? [] : breaks) {
+  let worstOver = 0; const only = process.env.RIVER_ONLY || '';
+  for (const { id, D, i, inside } of process.env.RIVER_PICS === 'water' ? [] : breaks.filter((q) => !only || only.includes(q.id))) {
     // he stands on the bank inside the tile, 60 m before its edge, and looks along the river over the edge; the high one from behind him
     const [x, y, w] = D[i], k = Math.max(0, Math.min(D.length - 1, i + inside * 60)), a = D[k], u = [x - a[0], y - a[1]], l = Math.hypot(...u) || 1, n = [-u[1] / l, u[0] / l], half = (w / 2 + 16) / 1000, far = [x + u[0] / l * 0.12, y + u[1] / l * 0.12];
     for (const side of [1, -1]) {
@@ -95,11 +96,30 @@ if (process.env.RIVER_PICS) {
         check(`${id} at ${x.toFixed(2)} ${y.toFixed(2)}: water in the river's middle for 100 m on both sides of the tile's edge`, !dry.length, { dry: dry.length, of: line.length, where: dry.slice(0, 4) });
       }
       const name = `${id}_${x.toFixed(2)}_${y.toFixed(2)}`; await page.screenshot({ path: path.join(OUT, `${name}_bank${side > 0 ? 'A' : 'B'}.jpg`), type: 'jpeg', quality: 82 }); console.log(`   picture ${name} bank ${side}`, JSON.stringify(got));
+      // the ground under the water line shows water: a tile's upper layers and the roads are blended after the water.  The two waters in plain colours, as the game
+      // draws them: a point of water that is gone is painted over.  And once with the order taken out: that must be seen
+      const over = await page.evaluate(() => {
+        const P = window.__preview, T = P.three, g = P.game._game, X = 800, Y = 360, c = document.createElement('canvas'); c.width = X; c.height = Y; const x = c.getContext('2d', { willReadFrequently: true }), water = [], layers = [], others = {}; let D = null;
+        T.scene.traverse((o) => { if (!o.material) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (o.name === 'land_water_depth') { D = o; return; } if (o.name === 'land_water' || /^(river|water|moat)/.test(m.name || '')) { if (!Array.isArray(o.material)) water.push(o); return; }
+          if (!m.transparent) return; let q = o, under = false; while (q) { if (q.name === 'ground_layers' || q.name === 'land_roads' || q.name === 'road_edge') under = true; q = q.parent; } if (under) layers.push(o); else if (o.visible && o.renderOrder > -1 && o.renderOrder <= 0.5) others[o.name || m.name || o.type] = (others[o.name || m.name || o.type] || 0) + 1; });
+        const own = water.map((o) => o.material), plain = own.map((m) => { const k = m.clone(); k.name = 'plain'; k.fog = false; k.onBeforeCompile = (sh) => { sh.fragmentShader = 'void main() { gl_FragColor = vec4(1.0, 0.0, 1.0, 1.0); }'; }; k.customProgramCacheKey = () => 'plain_magenta'; return k; });
+        const shot = () => { water.forEach((o, i) => { o.material = plain[i]; }); T.renderer.render(T.scene, g.c.camera); water.forEach((o, i) => { o.material = own[i]; }); x.drawImage(T.renderer.domElement, 0, 0, X, Y); const d = x.getImageData(0, 0, X, Y).data, m = new Uint8Array(X * Y); for (let i = 0; i < m.length; i++) m[i] = d[i * 4] > 200 && d[i * 4 + 1] < 60 && d[i * 4 + 2] > 200 ? 1 : 0; return m; };
+        const vis = layers.map((o) => o.visible), now = shot(); layers.forEach((o) => { o.visible = false; }); const bare = shot(); layers.forEach((o, i) => { o.visible = vis[i]; }); let without = null; if (D) { D.visible = false; without = shot(); D.visible = true; }
+        // (at the shore a layer may stand a little above the water where the earth under it does not: there it is seen rightly.  So the measure is taken against the
+        // same layers drawn solid, before the water: what water is left then lies over them, and must be seen in the game)
+        const mine = layers.map((o) => o.material), solid = mine.map((m) => { const one = (q) => { const k = q.clone(); k.transparent = false; k.depthWrite = true; return k; }; return Array.isArray(m) ? m.map(one) : one(m); });
+        layers.forEach((o, i) => { o.material = solid[i]; }); const truth = shot(); layers.forEach((o, i) => { o.material = mine[i]; });
+        const lost = (m) => { let n = 0; if (m) for (let i = 0; i < m.length; i++) if (truth[i] && !m[i]) n++; return n; }; [...plain, ...solid.flat()].forEach((m) => m.dispose());
+        return { water_px: truth.reduce((a, v) => a + v, 0), water_without_layers_px: bare.reduce((a, v) => a + v, 0), painted_over: lost(now), with_the_order_taken_out: lost(without), layers: layers.length, others };
+      });
+      worstOver = Math.max(worstOver, over.with_the_order_taken_out);
+      check(`${id} at ${x.toFixed(2)} ${y.toFixed(2)}, bank ${side > 0 ? 'A' : 'B'}: the ground under the water line shows water`, over.water_px > 500 && over.painted_over <= Math.max(20, over.water_px * 0.002), over);
       if (side < 0) { await page.evaluate(async ([x, y, far, hi]) => { const P = window.__preview, g = P.game._game, f = () => new Promise((r) => requestAnimationFrame(r)), at = (p, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: p[0], y: p[1] }))); v.y += h; return v; }; const L = P.three.look, set = Object.getPrototypeOf(L).setTime, thin = new Map(), clear = (t) => { if (!thin.has(t)) thin.set(t, { ...t, fogD: 0.00004, skyHaze: 0 }); return thin.get(t); }; L.setTime = (t, m) => set.call(L, clear(t), m === undefined ? null : m); const was = L.time; L.setTime(was); Object.defineProperty(L, 'overview', { configurable: true, get: () => true, set() {} }); g.camOverride = () => ({ pos: at(hi, 90), look: at([x, y], 0) }); for (let i = 0; i < 60; i++) await f(); window.__was = was; }, [x, y, far, hi]); await page.screenshot({ path: path.join(OUT, `${name}_high.jpg`), type: 'jpeg', quality: 82 }); await page.evaluate(() => { const L = window.__preview.three.look; delete L.setTime; delete L.overview; L.overview = false; L.setTime(window.__was); }); }
     }
   }
+  if (process.env.RIVER_PICS !== 'water') check('this measure goes red when the order is taken out', worstOver > 1000, { painted_over: worstOver });
   // the places that live by the Hindon: is there water before them, and how do they look from the road
-  if (process.env.RIVER_PICS !== 'water') for (const [loc, wet] of [['loc_hindon_ford', 45], ['loc_reed_bed_hindon', 45], ['loc_hindon_river_watch', 45], ['loc_hindon_tow_start', 45], ['loc_varanavata_road', 0]]) {
+  if (process.env.RIVER_PICS !== 'water' && !only) for (const [loc, wet] of [['loc_hindon_ford', 45], ['loc_reed_bed_hindon', 45], ['loc_hindon_river_watch', 45], ['loc_hindon_tow_start', 45], ['loc_varanavata_road', 0]]) {
     const got = await page.evaluate(async (loc) => {
       const P = window.__preview, g = P.game._game, f = () => new Promise((r) => requestAnimationFrame(r)), c = g.location(loc), at = (e, n, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: c.x + e / 1000, y: c.y + n / 1000 }))); v.y += h; return v; };
       g.camOverride = null; g.placeHero(g.onGround(g.kmToF0(c)), 0); const t = performance.now(); for (let i = 0; i < 40 || (performance.now() - t < 40000 && i < 200); i++) await f();
