@@ -59,7 +59,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch08_the_lame_relay_horse/horse_thieves | men | 2 | 0 | 0 | - | - | never |
 | ch08_the_nishada_king/dusk_raid | hold | - | 0 | 0 | - | - | never |
 | ch08_the_nishada_king/free_drivers | duel | 1 | 0 | 0 | - | - | never |
-| ch08_the_nishada_king/loud_way | men | 8 | 1 | 0 | 87 | 87 | too hard (1 try) |
+| ch08_the_nishada_king/loud_way | men | 8 | 0 | 0 | - | - | only an older state |
 | ch08_the_treasure_home/the_procession | men (optional) | 2 | 0 | 0 | - | - | never |
 | ch08_the_tribute_column/night_raid | men | 4 | 0 | 0 | - | - | never |
 | ch08_the_western_march/night_alarm | men | 3 | 0 | 0 | - | - | never |
@@ -83,7 +83,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch11_kirmiras_road_p/hold_the_carts | men | 4 | 1 | 1 | 39 | 39 | in the goal (1 try) |
 | ch11_shadow_on_the_forest_road_k/the_hunted | hold | - | 0 | 0 | - | - | never |
 | ch11_the_armour_and_the_earrings/noon | hold | - | 0 | 0 | - | - | never |
-| ch11_the_cattle_expedition/battle | drive | 40 | 7 | 5 | 0 | 12 | too hard (7 tries) |
+| ch11_the_cattle_expedition/battle | drive | 40 | 10 | 7 | 0 | 8.5 | too hard |
 | ch11_the_cattle_expedition/the_pursuit | hold | - | 0 | 0 | - | - | never |
 | ch11_the_gandharva_grove/k_looters | men | 3 | 0 | 0 | - | - | never |
 | ch11_the_gandharva_grove/p_fight | men | 8 | 3 | 3 | 42 | 71 | easier than wanted (3 tries) |
@@ -150,11 +150,11 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch15_outside_the_wheel_k/hold_door | men | 7 | 10 | 9 | 0 | 50 | in the goal |
 | ch15_outside_the_wheel_k/mace | men | 4 | 0 | 0 | - | - | only an older state |
 | ch15_outside_the_wheel_p/outside | hold | - | 0 | 0 | - | - | never |
-| ch15_outside_the_wheel_p/the_wall | men | 8 | 3 | 1 | 0 | 0 | too hard (3 tries) |
+| ch15_outside_the_wheel_p/the_wall | men | 8 | 0 | 0 | - | - | only an older state |
 | ch15_outside_the_wheel_p/vow | hold | - | 0 | 0 | - | - | never |
 | ch15_the_elephant_screen_k/arjuna | hold | - | 0 | 0 | - | - | never |
 | ch15_the_elephant_screen_k/bhima | hold | - | 0 | 0 | - | - | never |
-| ch15_the_elephant_screen_k/the_axes | men | 10 | 3 | 0 | 0 | 0 | too hard (3 tries) |
+| ch15_the_elephant_screen_k/the_axes | men | 10 | 0 | 0 | - | - | only an older state |
 | ch15_the_elephant_screen_p/elephant | men | 8 | 0 | 0 | - | - | only an older state |
 | ch15_the_elephant_screen_p/guard_captain | duel | 1 | 0 | 0 | - | - | never |
 | ch15_the_elephant_screen_p/hold_gap | men | 4 | 0 | 0 | - | - | never |
@@ -164,13 +164,13 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch16_the_arrow_carrier_k/cart_fire | men | 4 | 0 | 0 | - | - | never |
 | ch16_the_arrow_carrier_k/tent | hold | - | 0 | 0 | - | - | never |
 | ch16_the_arrow_carrier_p/tent | hold | - | 0 | 0 | - | - | never |
-| ch16_the_arrow_carrier_p/wounded_king | men | 6 | 0 | 0 | - | - | never |
+| ch16_the_arrow_carrier_p/wounded_king | men | 6 | 3 | 2 | 0 | 5 | too hard (3 tries) |
 | ch16_the_road_of_the_women/raid | men | 3 | 0 | 0 | - | - | never |
 | ch16_the_search_at_the_lake_k/bank | hold | - | 0 | 0 | - | - | never |
-| ch16_the_search_at_the_lake_k/last_stand | men | 4 | 0 | 0 | - | - | never |
+| ch16_the_search_at_the_lake_k/last_stand | men | 4 | 3 | 1 | 0 | 0 | too hard (3 tries) |
 | ch16_the_search_at_the_lake_k/night | hold | - | 0 | 0 | - | - | never |
 | ch16_the_search_at_the_lake_k/reeds | men (optional) | 2 | 0 | 0 | - | - | never |
-| ch16_the_search_at_the_lake_k/the_rout | men | 6 | 0 | 0 | - | - | never |
+| ch16_the_search_at_the_lake_k/the_rout | men | 6 | 3 | 3 | 26 | 31 | in the goal (3 tries) |
 | ch16_the_search_at_the_lake_p/ring | hold | - | 0 | 0 | - | - | never |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | 10 | 9 | 0 | 37 | in the goal |
 | ch16_the_search_at_the_lake_p/shalya_duel | duel | 1 | 0 | 0 | - | - | never |
@@ -221,7 +221,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch04_purochanas_mule_car/closed_mouths | men | 2 | normal | 4 | 4 | 31 69 80 90 | 74.5 | 40 | 33e240c~ | bal_4d | other player | 12-23 11:23 |
 | ch05_the_kings_camp/the_well | men | 4 | normal | 3 | 3 | 21 54 57 | 54 | 24 | 177a5e1 | b-gfa | c522acdf | 12-24 01:24 |
 | ch05_the_kings_camp/the_well | men | 4 | normal | 1 | 1 | 92 | 92 | 10 | ec8fe54 | b-gw2 | c522acdf | 12-24 03:29 |
-| ch08_the_nishada_king/loud_way | men | 8 | normal | 1 | 0 | 87 | 87 | 300 | e560933 | fm_big | 93ee3f8f | 12-24 12:51 |
+| ch08_the_nishada_king/loud_way | men | 8 | normal | 3 | 0 | 87 87 92 | 87 | 300 | e560933 | fm_big | 93ee3f8f | 12-24 12:51 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 5 | 5 | 76 81 86 92 93 | 86 | 21 | 9ff740b | b-rcbal | other player | 12-23 19:48 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 4 | 4 | 37 38 51 84 | 44.5 | 33 | 22c635e~ | bal_9 | other player | 12-23 09:56 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 3 | 3 | 80 84 91 | 84 | 22 | 2138d17~ | bal_9b | other player | 12-23 10:53 |
@@ -232,7 +232,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 5 | 2 | 0 7 80 100 100 | 80 | 192 | 0a24bb7 | gd_11 | bd3c1a9d | 12-24 13:54 |
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 78 | 0 | 49 | d306101 | gd_11b | bd3c1a9d | 12-24 14:56 |
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 100 | 0 | 39 | aa64406 | gd_11c | bd3c1a9d | 12-24 15:16 |
-| ch11_the_cattle_expedition/battle | drive | 40 | normal | 7 | 5 | 0 0 5 12 18 29 55 | 12 | 120 | a80f213 | gd_11d | bd3c1a9d | 12-24 15:33 |
+| ch11_the_cattle_expedition/battle | drive | 40 | normal | 10 | 7 | 0 0 0 5 5 12 18 29 55 88 | 8.5 | 120 | a80f213 | gd_11d | bd3c1a9d | 12-24 15:33 |
 | ch11_the_gandharva_grove/p_fight | men | 8 | normal | 3 | 3 | 42 71 83 | 71 | 39 | e560933 | fm_big | b838982d | 12-24 12:51 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | ca363ac~ | gf_n | other player | 12-23 23:33 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | 9f725ea~ | gi_c | 3ca0890c | 12-24 00:46 |
@@ -271,6 +271,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch14_the_eighth_day_k/charge | men | 6 | normal | 3 | 3 | 7 38 49 | 38 | 43 | e267042 | b-gfc | 737f9887 | 12-24 03:07 |
 | ch14_the_eighth_day_p/break_horse | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 93 | e560933 | fm_big | f76d146e | 12-24 12:51 |
 | ch14_the_first_morning_k/clash | men | 10 | normal | 3 | 2 | 0 12 19 | 12 | 61 | e560933 | fm_big | ad3e9912 | 12-24 12:51 |
+| ch14_the_first_morning_k/clash | men | 10 | normal | 3 | 2 | 0 17 32 | 17 | 57 | 8bea5c4 | gt_1 | 3931c9f4 | 12-24 16:02 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 4 | 1 | 0 0 0 21 | 0 | 18 | b814312~ | bal_14h | other player | 12-23 10:30 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 0 | 0 0 0 0 0 | 0 | 9 | d09b437~ | bal_14i | other player | 12-23 11:20 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 2 | 0 0 0 3 16 | 0 | 16 | efbd144~ | bal_14j | other player | 12-23 11:59 |
@@ -319,9 +320,14 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch15_outside_the_wheel_k/mace | men | 4 | normal | 4 | 3 | 0 1 26 46 | 13.5 | 45 | b814312~ | bal_15 | other player | 12-23 10:30 |
 | ch15_outside_the_wheel_k/mace | men | 4 | normal | 5 | 4 | 0 8 31 42 55 | 31 | 45 | 718bee4~ | bal_15d | other player | 12-23 11:22 |
 | ch15_outside_the_wheel_p/the_wall | men | 8 | normal | 3 | 1 | 0 0 7 | 0 | 56 | e560933 | fm_big | 9b95216a | 12-24 12:51 |
+| ch15_outside_the_wheel_p/the_wall | men | 8 | normal | 3 | 1 | 0 0 32 | 0 | 55 | 8bea5c4 | gt_1 | 9b95216a | 12-24 16:02 |
 | ch15_the_elephant_screen_k/the_axes | men | 10 | normal | 3 | 0 | 0 0 0 | 0 | 18 | e560933 | fm_big | b2e7a816 | 12-24 12:51 |
+| ch15_the_elephant_screen_k/the_axes | men | 10 | normal | 3 | 0 | 0 0 0 | 0 | 17 | 8bea5c4 | gt_1 | b2e7a816 | 12-24 16:02 |
 | ch15_the_elephant_screen_p/elephant | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 19 | e2c942f | b-gw1 | 6229dfde | 12-24 03:43 |
 | ch15_the_elephant_screen_p/elephant | men | 8 | normal | 1 | 1 | 45 | 45 | 42 | be412a2~ | gi_t | 6229dfde | 12-24 03:58 |
+| ch16_the_arrow_carrier_p/wounded_king | men | 6 | normal | 3 | 2 | 0 5 15 | 5 | 43 | e560933 | fm_big | 35cdea0c | 12-24 12:51 |
+| ch16_the_search_at_the_lake_k/last_stand | men | 4 | normal | 3 | 1 | 0 0 43 | 0 | 37 | e560933 | fm_big | 3d2453f5 | 12-24 12:51 |
+| ch16_the_search_at_the_lake_k/the_rout | men | 6 | normal | 3 | 3 | 26 31 53 | 31 | 52 | e560933 | fm_big | eebd37e6 | 12-24 12:51 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 8 | 0 0 7 8 12 29 34 40 48 52 | 20.5 | 72.5 | e891ecc | b-gn1 | 48b23192 | 12-24 06:14 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 1 | 1 | 52 | 52 | 75 | e2c942f | b-gw1 | 48b23192 | 12-24 03:43 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 2 | 1 | 0 7 | 3.5 | 71.5 | 6abf53d~ | gi_i | 48b23192 | 12-24 02:32 |
