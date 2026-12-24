@@ -52,6 +52,10 @@ async function walls() {
     w.tiles = new Map(all); put(k); for (let i = 0; i < 300; i++) { if (i === 5) s.dark = null; W.update(); } const at = g.f0ToKm(g.heroF0()); stay.push([how, Math.round(Math.hypot(at.x - k.x, at.y - k.y) * 1000), !W.to && !s.dark]);
   }
   say('D: never later: who is in a yard when the walls are in stays there', stay.length === 6 && stay.every(([, m, q]) => m === 0 && q), stay);
+  // an old save of free play is opened where a yard is now (session.js asks once more): out on open ground; in the street he stays
+  const old = []; for (const [kind, l] of [['yard', yards], ['street', streets]]) for (const k of l) { mount.driving = false; g.npcs = new Map(); const W = new M.WalledIn(g); s.dark = null; g.state.pos.copy(w.toLocal(k.x, k.y)); g.onGround(g.state.pos); W.ask(); for (let n = 0; n < 3000 && W.key; n++) W.update(); if (W.to) { s.dark.t = 0.35; W.update(); s.dark = null; }
+    const at = g.f0ToKm(g.heroF0()); old.push([kind, Math.round(Math.hypot(at.x - k.x, at.y - k.y) * 1000), !!(run(P.exit(at)) || run(P.exit(at, null, 0.5)))]); }
+  say('D: a save opened in a yard that was not there: he is set on open ground, in the street he stays', old.length === 6 && old.every(([kind, m, out]) => out && (kind === 'yard' ? m > 0 && m < 66 : m === 0)), old);
 }
 // E: he stands with his body against a wall: where a fine look (a quarter of a metre a step, past every wall from both sides) comes
 // 60 m away with the width of his body (a closed court is up to 40 m wide) he finds a way out, where it does not he finds none: nothing leaks through the wall he touches

@@ -34,8 +34,8 @@ const free = [];
 for (const [dx, dy] of spots) free.push([dx, dy, await page.evaluate(async ([x, y]) => {
   const P = window.__preview, G = P.game._game, R = G.runner, sleep = (ms) => new Promise((q) => setTimeout(q, ms)); if (R.ctx) { R.dialogue.stopAll(); R.quit(); }
   const p = G.onGround(G.kmToF0({ x, y })); G.state.pos.copy(G.sceneOf(p)); const saved = await P.ui.saveTo('manual_04'); P.placeKm(7.66, 9.38, null, 0); P.ui.loadSlot('manual_04'); await sleep(1500);
-  for (let t = 0; t < 90000 && P.ui.mode() !== 'play'; t += 300) await sleep(300); await sleep(2500);
+  for (let t = 0; t < 90000 && P.ui.mode() !== 'play'; t += 300) await sleep(300); for (let t = 0; t < 30000 && (G.walledIn.key !== null || G.walledIn.to || t < 2500); t += 300) await sleep(300); await sleep(2500);
   const W = G.sys.ways, me = W.km(G.heroF0()); let ways = 0; for (let k = 0; k < 8; k++) { const w = W.planNow(me, { x: me.x + Math.cos(k * 0.785) * 0.06, y: me.y + Math.sin(k * 0.785) * 0.06 }, false); if (w && w.ok && !w.loose) ways++; }
-  return { saved, moved_m: +(Math.hypot(me.x - x, me.y - y) * 1000).toFixed(1), clear: G.solid ? G.solid.clearAt(G.state.pos, { self: G.state }) : null, ways }; }, [OLD[0] + dx / 1000, OLD[1] + dy / 1000])]);
-check('a save of free play made there opens too, near that spot, free, with a way out', free.every(([, , r]) => r.saved && r.moved_m < 40 && r.clear !== false && r.ways > 0), free);
+  return { saved, moved_m: +(Math.hypot(me.x - x, me.y - y) * 1000).toFixed(1), clear: G.solid ? G.solid.clearAt(G.state.pos, { self: G.state }) : null, ways, set_free: G.walledIn.counts.moved }; }, [OLD[0] + dx / 1000, OLD[1] + dy / 1000])]);
+check('a save of free play made there opens too, near that spot, free, with a way out', free.every(([, , r]) => r.saved && r.moved_m < 50 && r.clear !== false && r.ways > 0), free);
 check('no page errors', !errs.length, errs.slice(0, 3)); await b.close(); s.close(); console.log(bad ? `${bad} FAILED` : 'PASSED'); process.exit(bad ? 1 : 0);
