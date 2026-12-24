@@ -753,7 +753,8 @@
           "count": 8,
           "params": {
             "spare_fleeing": true,
-            "on_kill_flag": "ch12.struck_fleeing"
+            "on_kill_flag": "ch12.struck_fleeing",
+            "charge_every_s": 9
           }
         }
       ],

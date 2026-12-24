@@ -183,7 +183,7 @@
             "en": "Turn back the Panchala footmen (10).",
             "hi": "पांचाल पैदल सैनिकों को लौटाओ (10)।"
           },
-          "target": "npc_s_padati",
+          "target": "panchala_foot",
           "count": 10
         },
         {

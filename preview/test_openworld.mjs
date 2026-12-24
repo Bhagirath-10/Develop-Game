@@ -2,7 +2,7 @@
 // own code (mount.js, placed.js, camclear.js, heat.js, encounters.js, controls.js) run in node on a small flat world
 // with walls.  About two seconds.  Run: node test_openworld.mjs
 import * as THREE from 'three';
-import { readFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 
 globalThis.navigator ??= { webdriver: true }; globalThis.matchMedia ??= () => ({ matches: false }); globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720;
@@ -147,6 +147,16 @@ const horses = (h) => h.scene.children.length;
   { const e = new EaveDrop(); let y = 0; for (let i = 0; i < 90; i++) y = e.update(0.06, 1.4, 1 / 30); check('close under an eave the camera sinks until there is air over it', y > 0.8 && y < 0.95, y);
     for (let i = 0; i < 90; i++) y = e.update(0.06, 0.3, 1 / 30); check('but not under his chest', Math.abs(y - 0.3) < 0.01, y);
     for (let i = 0; i < 90; i++) y = e.update(Infinity, 1.4, 1 / 30); check('in the open it is where it was', y === 0, y); }
+  // every group fight of the game, by its file: who is counted among the foes but has no order to fight him.  All others fight or are the
+  // hero's friends of the same kind: in chapter 15 he had to fell his own man ("patti") to get the ten, and stood there for ever at seven
+  { const WHY = { 'ch08_the_nishada_king/loud_way robber_rearguard': 'the robbers behind, met on another way', 'ch08_the_western_march/the_gate_watch wall_watch': 'a watch to be surprised', 'ch08_the_western_march/the_gate_watch gate_watch': 'a watch to be surprised',
+      'ch08_the_western_march/storm_gate wall_watch': 'a watch, struck where it stands', 'ch08_the_western_march/storm_gate gate_watch': 'a watch, struck where it stands', 'side_w_midwife/thieves robber_2': 'he runs away', 'side_w_midwife/door robber_2': 'he runs away' }, odd = [], seen = new Set();
+    for (const f of readdirSync(new URL('../game/missions/', import.meta.url))) {
+      if (!f.endsWith('.json')) continue; const d = JSON.parse(readFileSync(new URL('../game/missions/' + f, import.meta.url), 'utf8')); if (!d.stages) continue; const who = new Map();
+      const walk = (o) => { if (!o || typeof o !== 'object') return; if (o.do === 'spawn_npc') who.set(o.id, { npc: o.npc, tasks: new Set([o.task]) }); if (o.do === 'set_npc_task' && who.has(o.id)) who.get(o.id).tasks.add(o.task); Object.values(o).forEach(walk); }; walk(d);
+      for (const s of d.stages) for (const o of s.objectives || []) { if (o.type !== 'defeat') continue; const b = [...who].filter(([id, x]) => id === o.target || x.npc === o.target), fights = b.filter(([, x]) => x.tasks.has('fight_player')); if (!fights.length) continue;
+        for (const [id, x] of b) if (!x.tasks.has('fight_player')) { const k = `${f.slice(0, -5)}/${s.id} ${id}`; if (WHY[k]) seen.add(k); else odd.push(k); } } }
+    check('no friend of the hero is counted among the foes of a fight', !odd.length && seen.size === Object.keys(WHY).length, { odd, gone: Object.keys(WHY).filter((k) => !seen.has(k)) }); }
   // the night drive of chapter 13: three riders at the end of the drive
   { let down = 0; const stage = { objectives: [{ id: 'drive', type: 'drive_chariot' }, { id: 'riders', type: 'defeat' }] }, g = { npcs: new Map(), props: new Map(), root: { remove() {} }, c: { heroControls: { mount: { driving: true, leaveChariot() { down++; return true; } } } } };
     stepDownForFight(g, stage.objectives[1], stage); const onTheWay = down;
