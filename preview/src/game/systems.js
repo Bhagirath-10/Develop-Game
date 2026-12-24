@@ -454,7 +454,7 @@ export class MissionWorld {
     this.farT = far ? (this.farT || 0) + dt : 0; if (this.farT > 6) { this.farT = 0; this.g.bus.emit('SkipConversation', {}); }
   }
   // the hero is put at another place, with the horse or the chariot he has
-  putHero(at, yaw, side) {
+  putHero(at, yaw = this.g.state.yaw, side = V(1, 0, 0)) {          // (no direction given: his own; a chariot without one drove to nowhere, "NaN m")
     const g = this.g, was = g.heroF0();
     g.placeHero(at.clone(), yaw);
     // the horse or the chariot under him, or the horse he left close by
