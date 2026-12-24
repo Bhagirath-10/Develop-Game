@@ -304,7 +304,8 @@ export class MissionWorld {
       // (whose chariot has a driver in the data goes on it, also where the player keeps his distance and the led one his own pace: Karna behind Shalya, Uttara)
       if (P(d, 'driver')) for (const x of led) if (!this.isProp(x)) {
         x.carFor = d.id; this.paceCar(x, true); takeStanding(this.entities(`obj_${x.localId}_chariot`).filter((p) => this.isProp(p)));      // (the mission's own copy of it goes: he drove out of it)
-        if (goal && flat(x.pos).distanceTo(flat(this.g.heroF0())) < 9) this.putAhead(x, goal, 12);          // (two teams do not stand in one another: he was 2 m off)
+        // (two teams do not stand in one another, he was 2 m off; and who has to keep a distance begins with it)
+        const least = Number(P(d, 'min_gap_m') ?? P(d, 'min_m') ?? between(d, 0)) || 0; if (goal && flat(x.pos).distanceTo(flat(this.g.heroF0())) < Math.max(9, least)) this.putAhead(x, goal, Math.max(12, least + 5));
       }
       if (goal && !isChase(d) && !(between(d, 0) > 0) && !OWN_PACE.some((k) => P(d, k) != null)) {
         for (const x of [...led, ...[...this.g.npcs.values()].filter((n) => !n.gone && same(n))]) x.pace = { objectiveId: d.id, goal: this.g.kmToF0(goal) };
