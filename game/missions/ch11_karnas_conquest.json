@@ -248,6 +248,7 @@
       "id": "tribute",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "chief_sons", "task": "idle" },
         { "do": "set_npc_task", "id": "ford_chief", "task": "idle" },
         { "do": "spawn_npc", "id": "villagers", "npc": "npc_a_farmer", "model": "villager", "location": "loc_hindon_ford" },
         { "do": "set_npc_task", "id": "villagers", "task": "sit" }

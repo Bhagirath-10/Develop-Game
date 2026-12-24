@@ -112,6 +112,7 @@
       "id": "the_ruts",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "robbers", "task": "flee" },
         { "do": "set_time", "hour": 19 },
         { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
         { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.track", "en": "A loaded cart cuts deep ruts and its oxen drop dung. Where the ruts go shallow, the robbers have unloaded something.", "hi": "भरी गाड़ी गहरी लीकें छोड़ती है और उसके बैल गोबर गिराते हैं। जहाँ लीकें उथली हों, वहाँ लुटेरों ने कुछ उतारा है।" } }

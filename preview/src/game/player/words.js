@@ -12,7 +12,7 @@ export const W = {
     interact: 'Use',
     // weapons
     fists: 'Fists', sword: 'Sword', mace: 'Mace', spear: 'Spear', bow: 'Bow', shield: 'Shield', shield_on: 'Shield up', shield_off: 'Shield away',
-    on_horse: 'on horse', call_horse_first: 'Call your horse first', holstered: 'Put away', drawn: 'in hand',
+    on_horse: 'on horse', call_horse_first: 'Call your horse first', holstered: 'Put away', no_arrows: 'No arrows left', drawn: 'in hand',
     draw_hint_touch: 'Tap the fist: draw your sword', draw_hint_kb: 'Press R: draw your sword', draw_hint_pad: 'D-pad left: draw your sword',
     fair_down: 'You are down. Get up.', fair_block: 'Block first, then strike', fair_fists: 'Fists only',
     no_weapons_water: 'No weapons in water', wheel_title: 'Weapons', wheel_help: 'Let go to pick',
@@ -59,7 +59,7 @@ export const W = {
     talk: 'बात', mount: 'चढ़ें', dismount: 'उतरें', board: 'हाँकें', leave_chariot: 'उतरें', pick_up: 'उठाएँ', vault: 'लाँघें', climb: 'चढ़ें',
     interact: 'प्रयोग',
     fists: 'मुक्के', sword: 'तलवार', mace: 'गदा', spear: 'भाला', bow: 'धनुष', shield: 'ढाल', shield_on: 'ढाल हाथ में', shield_off: 'ढाल पीठ पर',
-    on_horse: 'घोड़े पर', call_horse_first: 'पहले घोड़ा बुलाएँ', holstered: 'रख दिया', drawn: 'हाथ में',
+    on_horse: 'घोड़े पर', call_horse_first: 'पहले घोड़ा बुलाएँ', holstered: 'रख दिया', no_arrows: 'बाण नहीं बचे', drawn: 'हाथ में',
     draw_hint_touch: 'मुट्ठी छुएँ: तलवार निकालें', draw_hint_kb: 'R दबाएँ: तलवार निकालें', draw_hint_pad: 'D-pad बायाँ: तलवार निकालें',
     fair_down: 'आप गिर गए। उठिए।', fair_block: 'पहले रोकें, फिर वार करें', fair_fists: 'केवल मुक्के',
     no_weapons_water: 'पानी में शस्त्र नहीं', wheel_title: 'शस्त्र', wheel_help: 'छोड़कर चुनें',

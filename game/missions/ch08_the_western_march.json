@@ -190,6 +190,7 @@
     {
       "id": "the_young_trigarta",
       "on_enter": [
+        { "do": "set_npc_task", "id": "trigarta_warriors", "task": "flee" },
         { "do": "set_time", "hour": 23 },
         { "do": "spawn_npc", "id": "hill_lord", "npc": "npc_x_trigarta_lord", "model": "hill_lord", "location": "loc_prasthala_side_gate" },
         { "do": "spawn_npc", "id": "youth", "npc": "npc_x_trigarta_youth", "model": "hill_warrior_young", "location": "loc_prasthala_side_gate" },
@@ -269,6 +270,7 @@
     {
       "id": "storm_surrender",
       "on_enter": [
+        { "do": "set_npc_task", "id": "trigarta_warriors", "task": "flee" },
         {"do": "set_time", "hour": 7},
         {"do": "spawn_npc", "id": "hill_lord", "npc": "npc_x_trigarta_lord", "model": "hill_lord", "location": "loc_prasthala"},
         {"do": "spawn_npc", "id": "youth", "npc": "npc_x_trigarta_youth", "model": "hill_warrior_young", "location": "loc_prasthala"},

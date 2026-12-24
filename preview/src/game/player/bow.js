@@ -54,7 +54,12 @@ export class Bow {
     if (!on) { this.cancelDraw(); if (this.focus) this.endFocus(); g.aimOverride = null; this.target = null; g.hud.reticle.classList.remove('on'); }
     else { g.hud.reticle.classList.add('on'); this.h.state.yaw = this.h.state.camYaw; this.levelT = 0.35; }
   }
-  startDraw() { if (!this.aiming) this.setAim(true); if (this.h.weapons.arrows <= 0) return; this.drawing = true; this.h.audioBow('draw'); }
+  startDraw() { if (this.h.weapons.arrows <= 0) { this.empty(); return; } if (!this.aiming) this.setAim(true); this.drawing = true; this.h.audioBow('draw'); }
+  // no arrow left: a word, and the blade he has comes into his hand (he pressed Draw at a foe and nothing happened)
+  empty() {
+    const w = this.h.weapons, blade = w.main !== 'fists' ? w.main : w.back !== 'bow' && w.back ? w.back : 'fists';
+    this.setAim(false); w.choose(blade); this.h.say('no_arrows', 2); this.log.push('empty ' + blade);
+  }
   cancelDraw() { this.drawing = false; this.draw = 0; }
   release() {
     const g = this.game; if (!g || !this.drawing) return;
