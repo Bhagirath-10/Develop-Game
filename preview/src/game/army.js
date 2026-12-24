@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import { RQ } from '../render/quality.js';
 import { audio } from '../audio/audio.js';
-import { armyUniforms, armyMaterial, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
+import { armyUniforms, armyMaterial, eyeStep, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
 import { AW } from './army_words.js';
 import { Twists } from './mission_twists.js';     // carried comrades, champions (the wave-8 twists)
 import { ArmyElephants } from './army_elephants.js';   // the real war elephant (ranks instanced, the near one full)
@@ -280,11 +280,14 @@ export class Army {
     this.g.hub.log(`army: ${state}${sp.volleys ? ' (volleys ' + sp.volleys + ')' : ''}`);
   }
 
+  // after the camera is set (main.js)
+  eye(dt) { if (this.on && this.F) eyeStep(this.U, this.seen || (this.seen = {}), this.g.camera.position.clone().sub(this.g.root.position), !!this.g.cine, this.sides[0].off, this.sides[1].off, dt); }
+
   // ------------------------------------------------------------ every step
   tick(dt) {
     this.twists.tick(dt);
     if (!this.on || !this.F) return;
-    this.t += dt; const U = this.U; U.uTime.value = this.t; U.uEyeM.value = this.g.cine ? 14 : 10;
+    this.t += dt; const U = this.U; U.uTime.value = this.t;
     const F = this.F, hero = this.g.heroF0();
     // the hero along the field (0: our front); far off the field the fight stays on it
     // (a fight goes where he is, even far from the arrays: the mission's people may stand a kilometre off the slots)

@@ -14,7 +14,7 @@ globalThis.window ??= globalThis; globalThis.self ??= globalThis; globalThis.nav
 globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventListener ??= () => {}; globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
-const ENTRY = `export { plainKind, plainProp } from './src/game/prop_plain.js'; export { propLook } from './src/game/prop_looks.js'; export { horsemanGeometry, chariotGeometry } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
+const ENTRY = `export { plainKind, plainProp } from './src/game/prop_plain.js'; export { propLook } from './src/game/prop_looks.js'; export { horsemanGeometry, chariotGeometry, eyeStep, armyUniforms } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
 export { Tactics } from './src/game/player/tactics.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js'; export { Patra } from './src/ui/patra.js'; export { declutter } from './src/ui/label_declutter.js'; export { geometry } from './src/ui/touch_layout.js'; export { Feel } from './src/game/feel.js';`;
 mkdirSync(path.join(HERE, 'out', 'eyes'), { recursive: true });
 let no = 0;
@@ -75,7 +75,12 @@ const CHECKS = {
   // the ranks' horsemen and chariots are seen from a few metres too: rounded shapes, not plain boxes, and none is drawn round the camera's eye
   'no crates among the armies (army)': (M) => { const bad = [], share = (g) => { const p = g.attributes.position, n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let flat = 0, all = 0; for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); n.crossVectors(b.sub(a), c.sub(a)); const s = n.length(); if (!s) continue; n.divideScalar(s); all += s; if (Math.max(Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)) > 0.999) flat += s; } return flat / all; };
     for (const k of ['horsemanGeometry', 'chariotGeometry']) { const g = M[k](), s = share(g), t = g.attributes.position.count / 3; if (s > 0.5) bad.push(`${k}: ${Math.round(s * 100)} of 100 of it are the sides of boxes`); if (t > 1000) bad.push(`${k}: ${t} triangles`); }
-    const mk = src('game/army.js').match(/mk\('(chariot|horse|elephant)', \w+, [\d.]+, \d+, \d+, [\d.]+\)/g) || []; if (mk.length !== 3 || mk.filter((x) => / 1\)$/.test(x)).length !== 2 || !/uEyeM\.value = this\.g\.cine \? 14 : 10/.test(src('game/army.js'))) bad.push('a plain horseman or chariot is drawn nearer than 10 m, or 14 m in a scene'); if (!/MeshStandardMaterial/.test(src('game/army_look.js').split('export function armyMaterial')[1])) bad.push('the ranks get no light of the sky');  return bad; },
+    const mk = src('game/army.js').match(/mk\('(chariot|horse|elephant)', \w+, [\d.]+, \d+, \d+, [\d.]+\)/g) || []; if (mk.length !== 3 || mk.filter((x) => / 1\)$/.test(x)).length !== 2) bad.push('a plain horseman or chariot is drawn nearer than 10 m, or 14 m in a scene'); if (!/MeshStandardMaterial/.test(src('game/army_look.js').split('export function armyMaterial')[1])) bad.push('the ranks get no light of the sky');
+    // (who is drawn: in a scene decided once per shot, whole or not; in play a grain while he walks, none a second after he stands)
+    const U = M.armyUniforms(), S = {}, o = V(5, 0, 0), run = (n, scene, at, step = 0) => { const p = at.clone(); for (let i = 0; i < n; i++) { p.x += step; M.eyeStep(U, S, p, scene, o, o, 1 / 30); } return p; };
+    run(60, false, V(0, 0, 0), 0.05); if (U.uGrain.value !== 2.5 || U.uEyeM.value !== 10 || U.uEyeP.value.x < 2.9) bad.push(`walking: ${U.uGrain.value} ${U.uEyeP.value.x}`); run(60, false, V(3, 0, 0)); if (U.uGrain.value !== 0) bad.push(`he stands and somebody stays half drawn: ${U.uGrain.value}`);
+    run(1, true, V(3, 0, 0)); o.x = 9; const end = run(90, true, V(3, 0, 0), 0.05); if (U.uGrain.value !== 0 || U.uEyeM.value !== 14 || Math.abs(U.uEyeP.value.x - 3) > 0.1 || U.uSee0.value.x !== 5) bad.push(`within a shot somebody comes or goes: ${U.uEyeP.value.x} ${U.uSee0.value.x}`); end.x += 8; run(1, true, end); if (U.uEyeP.value.x !== end.x || U.uSee0.value.x !== 9) bad.push('a new shot is not decided anew');
+    if (!/army\.eye\(dt\)/.test(src('main.js'))) bad.push('nobody asks after the camera is set'); return bad; },
   // row 5: put down with a wall at his back, the camera was pressed against his neck
   'a wall at his back: the camera turns to where it has room, and not in the open (5)': (M) => {
     const bad = [], at = V(0, 0, 0), wall = (p, d, far) => (d.z < 0 && 1.5 / -d.z < far && Math.abs(d.x / d.z * 1.5) < 3 ? V(0, 0, 1) : null);
@@ -155,6 +160,8 @@ const CUTS = [
   ['small, toast', 'ui/label_declutter.js', '#game-ui .g-top > *, ', ''],
   [4, 'game/prop_plain.js', 'if (re.test(model)) return shape ?', "if (re.test(model)) return true ? { shape: 'sack', n: 1, gap: 1 } : shape ?"],
   ['names', 'game/prop_plain.js', "[/^mugger/, 'mugger', 3], ", ''],
+  ['army', 'game/army_look.js', "if (!scene || cut) {", "if (true) {"],
+  ['army', 'game/army_look.js', "S.still > 1 ? -5 : 5", "5"],
   ['army', 'game/army_look.js', "...horse(0, 0), box(0.6", "box(0.4, 0.55, 1.5, 0, 1.25, 0, HORSE), box(0.6"],
   [5, 'game/openview.js', 'return yaw + t;', 'return yaw;'],
   [6, 'game/game.js', ' || (this.jobs && this.jobs.run)) return null;', ') return null;'],
