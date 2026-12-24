@@ -497,7 +497,8 @@
             "hi": "रंगभूमि के पास वाले सुरा-घर में उस सारथी को खोजो।"
           },
           "location": "loc_hastinapura_sura_house",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": { "cut_to_m": 150 }
         },
         {
           "id": "make_pay",

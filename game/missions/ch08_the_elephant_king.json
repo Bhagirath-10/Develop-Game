@@ -239,7 +239,7 @@
         { "do": "spawn_prop", "id": "obj_column_carts", "model": "ox_cart_column_x6", "location": "loc_kheda_camp" }
       ],
       "objectives": [
-        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_elephant_king.o.load", "en": "Load the tribute chests (5).", "hi": "भेंट के संदूक लादो (5)।" }, "target": "obj_tribute_chests", "count": 5, "params": { "carry_to": "obj_column_carts", "walk_only": true } },
+        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_elephant_king.o.load", "en": "Load the tribute chests (5).", "hi": "भेंट के संदूक लादो (5)।" }, "target": "obj_tribute_chests", "location": "loc_kheda_camp", "count": 5, "params": { "carry_to": "obj_column_carts", "walk_only": true, "cut_to_m": 150 } },
         { "id": "report", "type": "talk_to", "hud": { "key": "m.ch08_the_elephant_king.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_bhadra", "location": "loc_kheda_camp", "radius_m": 4 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],

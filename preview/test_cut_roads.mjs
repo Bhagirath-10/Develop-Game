@@ -8,10 +8,21 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
+const startOf = (d) => (d.trigger && d.trigger.location) || (d.giver && d.giver.location);          // (where the Start button is: campaign.js)
+// where a mission puts the one who is carried: this stage's own spawn of him, else the last one before it in the file
+const layAt = (d, s, target) => { let at = null; for (const st of d.stages) { for (const e of st.on_enter || []) if (/^spawn_/.test(e.do) && (e.id === target || 'obj_' + e.id === target || e.npc === target)) at = e.location || at; if (st === s) return at; } return at; };
 const LONGER = 1.6, SHORT = 0.6;          // (the yard: 1.8 times)
 const files = fs.readdirSync(path.join(GAME, 'missions')).filter((f) => f.endsWith('.json')).sort();
 // known and meant so: [mission/goal, why]
 const MEANT = new Map();
+// left whole on purpose: mission/stage/goal, what happens on the way
+const WHOLE = {
+  'ch13_deed_envoys_road/vrikasthala_bhanu/fire': 'the hero changes: Bhanu begins in the village',
+  'side_job_suta_driver/to_river/drive': 'the drive is the work: smooth, against the hour of the court, and the minister speaks', 'side_job_suta_driver/drive_back/back': 'the drive is the work, as on the way out',
+  'side_courier_palace/travel_forest/reach_steps_travel_forest': 'two robbers at the stream on the way',
+  'ch02_sons_of_the_reins/to_river/drive_river': 'his first drive alone, through the town', 'ch02_karnas_challenge/fetch_rites/drive_store': 'against the clock of the rite', 'ch02_karnas_challenge/bring_rites/bring_things': 'against the clock of the rite',
+  'ch17_deed_night_raid/p_fire/wake_men': 'through the burning camp', 'ch04_the_buyers_of_lac/the_wall/reach_wall': 'the trail he followed ends at this wall', 'ch03_the_new_border/standard/raise_standard': 'the scene before it stands on the rampart',
+};
 
 async function look(cut, only) {
   const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, BUILT); if (!tiles) return null;
@@ -32,7 +43,7 @@ async function look(cut, only) {
   };
   const out = [], g = mk(), W = g.sys.ways, seen = new Set(); let n = 0;
   for (const f of files) {
-    const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.progress = { chapter: d.chapter || Number((id.match(/^ch(\d+)/) || [0, 1])[1]) }; g.def = d; let at = spot.get(d.giver && d.giver.location) || null;
+    const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.progress = { chapter: d.chapter || Number((id.match(/^ch(\d+)/) || [0, 1])[1]) }; g.def = d; let at = spot.get(startOf(d)) || null;
     for (const st of d.stages || []) for (const o of st.objectives || []) {
       const p = o.params || {}, place = o.location || (/^loc_/.test(o.target || '') ? o.target : null), to = spot.get(place), from = spot.get(p.start_at) || at, m = Number(p.cut_to_m) || 0; if (to) at = to;
       if (!to || !from || !(m > 0)) continue; g.sys.cuts = []; w.tiles = new Map(all); g.placeHero(g.onGround(g.kmToF0(from))); if (!g.sys.far({ d: { type: o.type, id: o.id, target: o.target, params: p }, goal: g.onGround(g.kmToF0(to)), m })) continue; const key = [from.x, from.y, to.x, to.y, m].join(); if (seen.has(key)) continue; seen.add(key); n++;
@@ -57,7 +68,7 @@ async function look(cut, only) {
   // the races: a team finds a dry way from each mark to the next, and from where a cut road puts him down, from whichever side he
   // comes (the race home from Magadha: he stood on the far bank of the Ganga, no ford, and nobody could win it)
   const legs = { n: 0, bad: [] }; if (!cut || cut.legs) { w.tiles = new Map(all); const done = new Set();
-    for (const f of files) { const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.def = d; let last = spot.get(d.giver && d.giver.location) || null;
+    for (const f of files) { const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.def = d; let last = spot.get(startOf(d)) || null;
       for (const st of d.stages || []) for (const o of st.objectives || []) {
         const p = o.params || {}, to = spot.get(o.location), m = Number(p.cut_to_m) || 0, was = last; if (to) last = to; if (o.type !== 'race' || !to || p.on_foot) continue;
         const marks = [p.checkpoints, p.relays, p.route_via].find(Array.isArray) || [], post = spot.get(p.turning_post), at = marks.map((x) => spot.get(x)).filter(Boolean).map((km) => ({ km })), key = [id, o.id].join('/'); if (done.has(key)) continue; done.add(key);
@@ -69,7 +80,7 @@ async function look(cut, only) {
   // who is led or followed on foot, set out from places round the goal before it (a fight ends anywhere): cut or not, his way is
   // never longer than a road that is left whole (home from the race it was 700 m round a wall, 210 as the crow flies)
   const round = { n: 0, bad: [], long: new Map() }; if (!cut || cut.round) { w.tiles = new Map(all); g.sys.brought = 0; const FROM = [[0, 0], ...[0, 1, 2, 3, 4, 5].map((i) => [i % 2 ? 90 : 190, i * Math.PI / 3])];
-    for (const f of files) { const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.def = d; let last = spot.get(d.giver && d.giver.location) || null;
+    for (const f of files) { const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.def = d; let last = spot.get(startOf(d)) || null;
       for (const st of d.stages || []) for (const o of st.objectives || []) {
         const p = o.params || {}, place = o.location || (/^loc_/.test(o.target || '') ? o.target : null), to = spot.get(place), was = spot.get(p.start_at) || last, m = Number(p.cut_to_m) || 0; if (to) last = to;
         if (!to || !was || !(m > 0) || !/^(escort|follow)$/.test(o.type) || p.boat_ride || (!process.env.LIST && ![...all.values()].some((e) => Math.floor(to.x) === e.tile.x && Math.floor(to.y) === e.tile.y))) continue;
@@ -88,18 +99,34 @@ async function look(cut, only) {
       g.placeHero(g.onGround(g.kmToF0(a))); g.sys.dark = null; g.sys.cuts = []; g.locCache.clear(); g.sys.cutRoad({ d: { type: 'race', id: 'bank', params: { cut_to_m: 900 } }, id: 'bank', goal: g.onGround(g.kmToF0(to)), m: 900, t: 9, from: g.heroF0() });
       const h = W.km(g.heroF0()); bank.push({ from: [a.x, a.y].map((v) => +v.toFixed(2)).join(), goal: [to.x, to.y].map((v) => +v.toFixed(2)).join(), way: !!W.whole(h, to, false) }); }
     w.m.tiles = own; }
+  // the ways no cut shortens, first of all the one from where the mission begins: more than 400 m on foot or 600 m with a horse or a
+  // team before the next thing is a road that is cut, or it stands in WHOLE with what happens on it (the ascetic's rope: 839 m of
+  // empty road there and back, 471 s).  A race and a chase are the way itself; a fight and a small game are
+  // done where he stands (test_goal_marks.mjs), and so is a guard: the stage sets him down there
+  const lifts = { n: 0, far: [] }, whole = []; if (!cut) for (const f of files) {
+    const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f), S = new Map((d.stages || []).map((s) => [s.id, s])), to = (o) => spot.get(o.location || (/^loc_/.test(o.target || '') ? o.target : '')) || spot.get((o.params || {}).start_at);
+    // every place a stage can be entered from: the last place of each stage before it, or the start
+    const into = new Map([[d.start_stage, new Map([[startOf(d), spot.get(startOf(d))]])]]), todo = [d.start_stage]; let guard = 0;
+    while (todo.length && guard++ < 4000) { const s = S.get(todo.shift()); if (!s) continue; for (const [name, from0] of into.get(s.id)) { let from = from0, at = name;
+      for (const o of s.objectives || []) { const p = o.params || {}, lay = !p.carry && o.type === 'collect' && layAt(d, s, o.target), q = to(o) || spot.get(lay); if (!q || o.optional) continue; const a = spot.get(p.start_at) || from; if (spot.get(p.start_at)) at = p.start_at;
+        if (a && !(Number(p.cut_to_m) > 0) && !/^(race|defeat|defend|survive|minigame)$/.test(o.type) && !p.trail_to && !(o.type === 'follow' && (p.catch || p.catch_m || p.chase || p.lose_distance_m))) { const L = Math.hypot(q.x - a.x, q.y - a.y) * 1000, body = M.setDown.bodyOn(g, { type: o.type, id: o.id, target: o.target, params: p }); if (L > (body === 'foot' ? 400 : 600)) whole.push({ id: `${id}/${s.id}/${o.id}`, type: o.type, from: at, m: Math.round(L), body }); }
+        // whom or what he is to carry lies where he is, not over a road that is skipped only with the load on his shoulder (systems.js toLift): 150 m at most
+        const lies = p.carry && spot.get(layAt(d, s, o.target)); if (lies && a) { lifts.n++; const L = Math.hypot(lies.x - a.x, lies.y - a.y) * 1000; if (L > 150) lifts.far.push(`${id}/${s.id}/${o.id}: ${Math.round(L)} m from ${at} to ${layAt(d, s, o.target)}`); }
+        from = q; at = o.location || lay || o.target || p.start_at; }
+      const nx = [].concat(s.next || []).map((n) => (typeof n === 'string' ? n : n && n.goto)).concat((s.branches || []).map((b) => b.goto)).filter(Boolean); for (const n of nx) { const I = into.get(n) || into.set(n, new Map()).get(n); if (!I.has(at) && I.size < 6) { I.set(at, from); todo.push(n); } } } }
+  }
   // the goals on foot no cut shortens: how long is the walk for a man on foot, against the straight line the goal shows him?  Behind the
   // town's moat "196 m" were 690 (the steward's cooks, chapter 9).  From the place of the goal before it, or where the stage sets him down
   const walks = [];
   if (!cut) { w.tiles = new Map(all); for (const f of files) {
-    const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.def = d; let at = spot.get(d.giver && d.giver.location) || null;
+    const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.def = d; let at = spot.get(startOf(d)) || null;
     for (const st of d.stages || []) for (const o of st.objectives || []) {
       const p = o.params || {}, to = spot.get(o.location || (/^loc_/.test(o.target || '') ? o.target : '')), from = spot.get(p.start_at) || at; if (to) at = to; if (!to || !from || Number(p.cut_to_m) > 0 || !/^(go_to|collect|deliver|talk_to|reach_unseen|follow|escort|wait|minigame|defend)$/.test(o.type)) continue;
       const L = Math.hypot(to.x - from.x, to.y - from.y) * 1000; if (L < 25 || L > 1500 || M.setDown.bodyOn(g, { type: o.type, id: o.id, target: o.target, params: p }) !== 'foot') continue;
       const c = W.whole(from, to, true); let len = 0, q = from; for (const r of c || []) { len += Math.hypot(r.x - q.x, r.y - q.y) * 1000; q = r; }
       walks.push({ id: `${id}/${o.id}`, line: Math.round(L), way: c ? Math.round(len) : null });
     } } }
-  return { n, out, legs, round, bank, walks };
+  return { n, out, legs, round, bank, walks, whole, lifts };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 const only = process.env.CUT_ONLY ? process.env.CUT_ONLY.split(',') : null, r = await look(null, only);
@@ -121,6 +148,10 @@ else {
     for (const [id, e] of by) console.log(`   SHORTER ${id}: from ${e[0]} of 7 starts, at most ${e[1]} -> ${e[2]} m${e[3] ? ', also from the usual place' : ''}`);
     console.log(`   ${by.size} walks shorter by more than 100 m, ${r.round.long.size} starts`);
   }
+  { const by = new Map(); for (const e of r.whole) if (!by.has(e.id) || by.get(e.id).m < e.m) by.set(e.id, e); const L = [...by.values()], open = L.filter((e) => !WHOLE[e.id]); for (const e of open.sort((p, q) => q.m - p.m)) console.log('   road', JSON.stringify(e));
+    say('no long empty road is left whole: 400 m on foot, 600 m with a horse or a team, from the start of the mission on', !open.length, { open: open.length, by_name: L.length - open.length });
+    const far = [...new Set(r.lifts.far)]; say('who is to be carried lies within 150 m of where the hero is', !far.length && r.lifts.n > (only ? -1 : 10), { looked: r.lifts.n, far });
+    if (!only) say('no name is left over in WHOLE', Object.keys(WHOLE).every((k) => by.has(k)), Object.keys(WHOLE).filter((k) => !by.has(k))); }
   const long = r.walks.filter((e) => e.way === null || (e.way > 200 && e.way > 2 * e.line)); for (const e of long.sort((p, q) => q.way - p.way)) console.log('   walk', JSON.stringify(e));
   console.log(`   ${r.walks.length} walks without a cut, ${long.length} more than twice the line and over 200 m; ${r.walks.filter((e) => e.way > 400).length} over 400 m`);
   if (process.env.PROVE !== '0') { const c = await look([['game/systems.js', 'if (this.dark.road) this.dark.road(); else this.putHero(', 'this.putHero(']], ['ch04_horses_for']); say('without the second look the check fails', c.out.some((e) => e.bad), c.out.map((e) => [e.id, e.m, e.way])); }

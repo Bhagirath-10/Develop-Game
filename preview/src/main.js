@@ -25,7 +25,7 @@ import { setDull } from './render/burning.js';
 import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
-import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.js';
+import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks } from './render/crowd.js';
 import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
@@ -1092,6 +1092,7 @@ function frame(now) {
   crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
   crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
   crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
+  speaks(game && game.acting && game.acting.line && game.acting.line.kind === 'scripted' ? game.acting.line : null);      // (never a simplified face that speaks)
   crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
   updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {

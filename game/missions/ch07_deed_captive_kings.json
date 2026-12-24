@@ -163,7 +163,7 @@
         }
       ],
       "objectives": [
-        { "id": "hide", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings.o.hide", "en": "Go to the crew's hiding place in the woodpile by the pit wall.", "hi": "अखाड़े की दीवार के पास लकड़ियों के ढेर में टोली की छिपने की जगह पर जाओ।" }, "location": "loc_prison_grate", "radius_m": 8 },
+        { "id": "hide", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings.o.hide", "en": "Go to the crew's hiding place in the woodpile by the pit wall.", "hi": "अखाड़े की दीवार के पास लकड़ियों के ढेर में टोली की छिपने की जगह पर जाओ।" }, "location": "loc_prison_grate", "radius_m": 8, "params": { "cut_to_m": 150 } },
         { "id": "thirteen_days", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings.o.wait", "en": "Wait while the duel goes on (thirteen days and nights).", "hi": "द्वंद्व चलने तक प्रतीक्षा करो (तेरह दिन और रातें)।" }, "params": { "game_days": 13, "rest_skips": true, "night_checks": 13 } }
       ],
       "next": "the_keys"
