@@ -134,8 +134,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.line",
-            "en": "Keep the royal road open from the west gate to the hall.",
-            "hi": "पश्चिमी फाटक से सभा तक राजमार्ग खुला रखो।"
+            "en": "Stand guard on the royal road for the new king.",
+            "hi": "नए राजा के लिए राजमार्ग पर पहरा दो।"
           },
           "location": "loc_hastina_royal_road",
           "radius_m": 40,
@@ -422,7 +422,12 @@
           "npc": "npc_gandhari",
           "model": "queen_blindfold_old",
           "location": "loc_bed_of_arrows"
-        }
+        },
+        { "do": "set_npc_task", "id": "pandavas", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "yudhishthira2", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "kunti", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_ganga_rites_ghat" }
       ],
       "objectives": [
         {

@@ -17,6 +17,7 @@ let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out', 'controls');
+const BAG_TAP = /BAG_OPENS_AT_TAP = true/.test(fs.readFileSync(path.join(HERE, 'src/game/player/satchel.js'), 'utf8'));
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = { started: new Date().toISOString(), runs: {} };
@@ -93,6 +94,8 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 1. sprint and bala
   step('sprint');
   let sprintBala = 100;
+  // (who runs into somebody shoves him aside, and that costs breath, not the running: three people in the way were 24 of it)
+  await E(() => { const c = window.__preview.hero._h.acts; window.__shoved = 0; const f = c.shove; c.shove = function (...q) { const b = this.h.moves.bala, r = f.apply(this, q); window.__shoved += Math.max(0, b - this.h.moves.bala); return r; }; });
   if (touch) {
     const st = { x: vp.width * 0.18, y: vp.height * 0.7, id: 0 };
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
@@ -100,8 +103,8 @@ async function run(name, opts) {
     const walk = await S();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 100 }] });
     const s1 = await until('sprint with the stick past its ring', (s) => s.mode === 'sprint' && s.speed > 4);
-    await frames(6); const s2 = await S(); sprintBala = s2.bala;
-    check('phone: the stick walks, past its ring it sprints; running costs no bala (as in GTA)', walk.mode !== 'stand' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { walk: walk.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
+    await frames(6); const s2 = await S(); sprintBala = s2.bala; const shoved = await E(() => window.__shoved);
+    check('phone: the stick walks, past its ring it sprints; running costs no bala (as in GTA)', walk.mode !== 'stand' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala + shoved >= 99, { shoved, walk: walk.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
     await page.keyboard.down('KeyW'); await frames(2);
@@ -112,8 +115,8 @@ async function run(name, opts) {
     // the 0.6 s two taps may be apart, on a busy machine.)
     await Promise.all([page.keyboard.down('ShiftLeft'), page.keyboard.up('ShiftLeft')]); await frames(1); await page.keyboard.down('ShiftLeft');
     const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.speed > 4);
-    await frames(6); const s2 = await S(); sprintBala = s2.bala;
-    check('Shift held jogs, a second tap held sprints; running costs no bala (as in GTA)', run.mode === 'run' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { run: run.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
+    await frames(6); const s2 = await S(); sprintBala = s2.bala; const shoved = await E(() => window.__shoved);
+    check('Shift held jogs, a second tap held sprints; running costs no bala (as in GTA)', run.mode === 'run' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala + shoved >= 99, { shoved, run: run.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
     await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW');
   }
   // (the breath waits 1 s of game time, then fills: wait for it frame by frame, up to a minute, rather than a fixed
@@ -215,7 +218,9 @@ async function run(name, opts) {
   check('light strike: the foe loses health (systems.js damage)', hp1 && hp0 && hp1.hp < hp0.hp, { before: hp0, after: hp1 });
   if (touch) await shot('fight', 'a fight on the phone: lock ring, Strike / Block / Kick / Roll / Target', 2);
   else await shot('fight', 'a fight: the lock-on ring over the foe, the sword drawn');
-  // heavy: hold
+  // heavy: hold.  (On a slow page the held button gives two, the second on his open guard: 20 + 34 + 44 of his 90, and nobody was
+  // left to strike at the guard below; he has his health back first)
+  await E(() => { for (const n of window.__preview.hero._h.game.npcs.values()) if (n.localId === 'test_bandit' && !n.down) n.hp = n.maxHp || 90; });
   if (touch) await tapBtn('attack', 6); else { await page.mouse.down(); await frames(4); await sleep(700); await frames(1); await page.mouse.up(); }
   s = await until('heavy strike', (x) => x.attack === 'chop' || x.melee.filter((m) => m.startsWith('hit ')).length >= 2, 30000);
   check('heavy strike (hold)', s.attack === 'chop' || s.melee.filter((m) => m.startsWith('hit ')).length >= 2, s.melee);
@@ -414,9 +419,13 @@ async function run(name, opts) {
   const before = await S(); const hp = before.hp;
   if (touch) {
     const p = await btn('satchel');
+    const had = await E(() => window.__preview.hero._h.satchel.items().map((x) => x.id + x.n).join());
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] });
-    await until('the satchel opens', (x) => x.satchel, 30000);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(2);
+    // (a tap or a long press, as the game's constant says; the finger is lifted late: the click of the press that opened the bag
+    // must not fall on the first row of it)
+    const lift = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); if (BAG_TAP) await lift();
+    await until(BAG_TAP ? 'the satchel opens at a tap' : 'the satchel opens at a long press', (x) => x.satchel, 30000); await page.waitForTimeout(450); if (!BAG_TAP) await lift(); await frames(2);
+    { const o = await E(() => ({ open: window.__preview.hero._h.satchelOpen, has: window.__preview.hero._h.satchel.items().map((x) => x.id + x.n).join() })); check(`the ${BAG_TAP ? 'tap' : 'long press'} that opens the bag eats nothing out of it`, o.open && o.has === had, { had, ...o }); }
     await shot('satchel', 'the satchel: food and medicine, tap to eat', 6);
     await page.tap('#hero-ui .hc-row[data-hc="item_meal_odana"]');
   } else {
@@ -435,6 +444,12 @@ async function run(name, opts) {
   if (touch) await tapBtn('quick'); else await key('Digit1');
   s = await until('quick slot eaten', (x) => (x.items.item_apupa || 0) < (q0s.items.item_apupa || 0) && /^(Eaten|खाया)/.test(x.toast || ''), 30000);
   check('quick-use slot (1 / the quick button): an apupa cake eaten', (s.items.item_apupa || 0) < (q0s.items.item_apupa || 0), { apupa: [q0s.items.item_apupa, s.items.item_apupa], hp: [q0s.hp, s.hp] });
+
+  if (touch && !BAG_TAP) {
+    await page.waitForFunction(() => !window.__preview.hero._h.satchel.eating, null, { timeout: 120000 * (process.env.CI ? 3 : 1) }).catch(() => {});
+    const q1s = await S(); await tapBtn('satchel'); s = await until('a tap on the bag eats the first quick food', (x) => (x.items.item_apupa || 0) < (q1s.items.item_apupa || 0), 30000);
+    check('a short tap on the bag eats the first quick food, the bag stays shut (BAG_OPENS_AT_TAP is false)', (s.items.item_apupa || 0) === q1s.items.item_apupa - 1 && !s.satchel, { apupa: [q1s.items.item_apupa, s.items.item_apupa], open: s.satchel });
+  }
 
   // ---------------------------------------------------------------- 11. pick up, throw (a noise where it lands), drop
   step('pick up and throw');

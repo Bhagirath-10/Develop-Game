@@ -50,6 +50,9 @@ for f in sorted(os.listdir(mdir)):
     # grandsire's last day, 150 s long, was over at once because "hold" had been done the day before)
     ids = [o['id'] for x in m['stages'] for o in x.get('objectives', [])]; twice = sorted({i for i in ids if ids.count(i) > 1})
     check(not twice, '%s: objective ids unique in the mission' % f + ('' if not twice else ' (twice: %s)' % ', '.join(twice)))
+    folk = {a.get(k) for x in m['stages'] for a in (x.get('on_enter') or []) + (x.get('on_exit') or []) if a.get('do') == 'spawn_npc' for k in ('id', 'npc')}
+    who = [w for x in m['stages'] for o in x.get('objectives', []) for p in [(o.get('params') or {}).get('passenger')] if p for w in (p if isinstance(p, list) else [p])]          # on the player's chariot (preview/src/game/aboard.js)
+    if who: check(all(w in folk for w in who), '%s: every passenger is a person of the mission' % f)
     refs = set(); bad = []
     for s in m['stages']:
         for k, v in walk(s):
@@ -232,8 +235,10 @@ def legs(m):
             if to and not o.get('optional'): hero = to
         for a in s.get('on_exit') or []: act(a)
 FAR_TALK_M = 150      # a line waits until the player is near its speaker (25 m); the places of a mission are known only roughly
-def left_speakers(m):
-    """(stage, conversation, speaker, metres) of every talk that waits for somebody the mission left behind"""
+APART_M = 60          # two who answer each other in one talk: farther apart, and the talk falls silent until the player has walked to the other
+def left_speakers(m, apart=False):
+    """(stage, conversation, speaker, metres) of every talk that waits for somebody the mission left behind;
+    apart: of every talk whose speakers stand far from each other, wherever the player is"""
     at = {}; npc = {}; near = set(); going = {}       # by spawn id: where he is, who he is; who comes to the player by himself (follows, attacks); who walks where
     hero = place_km((m.get('trigger') or {}).get('location') or (m.get('giver') or {}).get('location'))
     talk = {c['id']: c for c in m.get('dialogue') or []}
@@ -250,6 +255,16 @@ def left_speakers(m):
             elif a.get('task') == 'walk_to' and place_km(a.get('location')): going[k] = place_km(a['location'])
     def said(s, cid):
         c = talk.get(cid) or {}
+        if apart:
+            if c.get('kind') == 'cutscene': return           # (whoever is missing there is fetched: scene_cast.js)
+            rides = {}          # who rides with the player to a goal of this stage is heard there too (Karna calls to Arjuna's car as he drives at it)
+            for o in s.get('objectives', []):
+                i = (o.get('params') or {}).get('passenger')
+                for k in who(i) if i and place_km(o.get('location')) else []: rides.setdefault(npc[k], []).append(place_km(o['location']))
+            here = [(sp, rides.get(sp, []) + [hero if k in near else at[k] for k in at if npc[k] == sp and (k in near or at[k])]) for sp in sorted({l.get('speaker') for l in c.get('lines', [])})]
+            far = [(min(metres(x, y) for x in p if x for y in q if y), a, b) for a, p in here for b, q in here if a < b and any(p) and any(q)]
+            if far and max(far)[0] > max(APART_M, c.get('max_distance_m') or 0): yield s, cid, '%s and %s' % max(far)[1:], max(far)[0]
+            return
         for sp in sorted({l.get('speaker') for l in c.get('lines', [])}) if c.get('kind') != 'cutscene' and hero else []:
             ks = [k for k in at if npc[k] == sp]
             if ks and not any(k in near or not at[k] or metres(at[k], hero) <= max(FAR_TALK_M, c.get('max_distance_m') or 0) for k in ks): yield s, cid, sp, min(metres(at[k], hero) for k in ks)
@@ -262,6 +277,8 @@ def left_speakers(m):
             p = o.get('params') or {}; to = place_km(o.get('location'))
             if to and not o.get('optional'):
                 hero = to
+                for i in [p.get('passenger')] + list((p.get('boat_ride') or {}).get('with') or []):          # who rides or rows along
+                    for k in who(i) if i else []: at[k] = to
                 if o['type'] in ('follow', 'escort', 'race'):
                     for i in [o.get('target')] + list(p.get('rivals') or []):
                         for k in who(i): at[k] = to
@@ -270,7 +287,29 @@ def left_speakers(m):
         for a in s.get('on_exit') or []:
             if a.get('do') == 'play_dialogue': yield from said(s, a.get('conversation'))
             act(a)
+# talks whose speakers may stand apart: mission.stage.conversation, and why
+APART_OK = {
+    'ch02_crowd_guard.both_sides.c_other_side': 'npc_o_arena_master and npc_x_fan_shouting, 87 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 02',
+    'ch02_crowd_guard.mace_bout.c_factions': 'npc_o_kshema and npc_x_brawler, 87 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 02',
+    'ch08_the_abhira_wells.abhira_camp.c_angry_camp': 'npc_a_abhira and npc_o_kshema, 277 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 08',
+    'ch08_the_treasure_home.the_procession.c_crowd': 'npc_a_townswoman and npc_o_kshema, 269 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 08',
+    'ch09_the_first_honour.the_son.c_orders_son': 'npc_dhrishtaketu and npc_o_sudatta, 347 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 09',
+    'ch12_deed_herds_of_matsya.to_the_pass.c_pass': 'npc_o_nila and npc_x_gopa_dhenuka, 6016 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 12',
+    'ch12_deed_herds_scout.report.c_plan': 'npc_o_nila and npc_sahadeva, 1252 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 12',
+    'ch13_deed_envoys_road_scout.vrikasthala.c_headman': 'npc_o_dridha and npc_x_vrikasthala_headman, 1145 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 13',
+    'ch16_the_road_of_the_women.gate.c_gate': 'npc_s_doorkeeper and npc_yuyutsu, 1620 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 16',
+    'ch17_deed_night_raid.p_fire.c_p_fire': 'npc_s_ashvapala and npc_s_camp_follower, 519 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 17',
+    'ch17_the_guest_by_night.the_guest.c_corridor': 'npc_krishna and npc_vidura, 196 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 17',
+}
 if regions and loc_by_id:
+    split = {}
+    for f in sorted(os.listdir(mdir)):
+        if not f.endswith('.json'): continue
+        try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+        except Exception: continue
+        for s, c, n, d in left_speakers(m, True): split['%s.%s.%s' % (m['id'], s['id'], c)] = '%s, %d m apart' % (n, d)
+    for k in sorted(split): check(k in APART_OK, '%s: who speaks with each other stands together (%s)' % (k, split[k]))
+    for k in sorted(APART_OK): check(k in split, '%s is still apart, or its line in APART_OK can go' % k)
     far_talk = []
     for f in sorted(os.listdir(mdir)):
         if not f.endswith('.json'): continue
@@ -280,6 +319,31 @@ if regions and loc_by_id:
         if isinstance(ch, int) and ch <= LEG_STRICT: check(not bad, '%s: whoever speaks is where the player is' % f + ('' if not bad else ' (%s)' % '; '.join(bad)))
         else: far_talk += ['%s %s' % (f, b) for b in bad]
     for b in far_talk: warn('speaker left behind (let him follow the player, or spawn him there): ' + b)
+    # "You left ...": a rule that fails the mission when the player is too far from a place, and a goal that leads him there.
+    # And the rules with only an "entity": the distance is measured from it to an npc or a place, none is named, so they never fire.
+    def conds(c):
+        if isinstance(c, dict):
+            if c.get('type') in ('all', 'any'):
+                for x in c.get('of') or []: yield from conds(x)
+            else: yield c
+    dead = []
+    for f in sorted(os.listdir(mdir)):
+        if not f.endswith('.json'): continue
+        try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+        except Exception: continue
+        bad = []
+        for s in m.get('stages', []):
+            for x in (s.get('fail') or []) + (m.get('global_fail') or []):
+                for c in conds(x.get('when')):
+                    if c.get('type') != 'distance_greater' or not c.get('location') or c.get('entity') or c.get('npc'): continue
+                    for o in s.get('objectives', []):
+                        d = metres(place_km(o.get('location')), place_km(c['location']))
+                        if d and d > c['meters'] and not o.get('optional'): bad.append('%s.%s is %d m from %s, "%s" at %d m' % (s['id'], o['id'], d, c['location'], x['id'], c['meters']))
+        check(not bad, '%s: no goal lies farther from a place than its own fail rule allows' % f + ('' if not bad else ' (%s)' % '; '.join(bad)))
+        for x in (m.get('global_fail') or []) + [x for s in m.get('stages', []) for x in s.get('fail') or []]:
+            for c in conds(x.get('when')):
+                if c.get('type') in ('distance_greater', 'distance_less') and c.get('entity') and not c.get('npc') and not c.get('location'): dead.append('%s %s: %s %s, %s m' % (f, x['id'], c['type'], c['entity'], c.get('meters')))
+    for b in dead: warn('this fail rule never fires (it names no npc or place to measure to): ' + b)
     long_legs = []
     for f in sorted(os.listdir(mdir)):
         if not f.endswith('.json'): continue
@@ -289,7 +353,7 @@ if regions and loc_by_id:
         for s, o, d, v in legs(m):
             if is_chase(o): continue
             if d > (LEG_WHEEL_M if by_wheel(o) else LEG_M) or d / v > LEG_S: bad.append('%s %s.%s: %d m at %.1f m/s, %d s' % (o['type'], s['id'], o['id'], d, v, d / v))
-        if isinstance(ch, int) and ch <= LEG_STRICT: check(not bad, '%s: no follow or escort is longer than about %d m or 2 minutes' % (f, 300) + ('' if not bad else ' (%s)' % '; '.join(bad)))
+        if (isinstance(ch, int) and ch <= LEG_STRICT) or f.startswith('side_'): check(not bad, '%s: no follow or escort is longer than about %d m or 2 minutes' % (f, 300) + ('' if not bad else ' (%s)' % '; '.join(bad)))
         else: long_legs += ['%s %s' % (f, b) for b in bad]
     for b in long_legs: warn('long leg, to be cut (params.cut_to_m): ' + b)
 for f in sorted(os.listdir(mdir)):

@@ -79,19 +79,20 @@ function* buildTile(e, out, tiles) {
   // was a wall 0.9 to 1.8 m high, and the walls that stand on its platform began over a man's head
   const F0 = 100, FN = 1200, floor = new Uint8Array(FN * FN), T3 = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   for (let t = 0; t < triCount; t++) {
-    for (let k = 0; k < 3; k++) { const v = (idx ? idx[t * 3 + k] : t * 3 + k) * 3, p = T3[k]; p[0] = pos[v]; p[1] = pos[v + 1]; p[2] = -pos[v + 2]; } const [A, B, C] = T3;
-    const ux = B[0] - A[0], uz = B[2] - A[2], vx = C[0] - A[0], vz = C[2] - A[2], ny = ux * vz - uz * vx; if (Math.abs(ny) < 0.12) continue;
-    const uy = B[1] - A[1], vy = C[1] - A[1], nx = uy * vz - uz * vy, nz = ux * vy - uy * vx; if (ny * ny < 0.64 * (nx * nx + ny * ny + nz * nz)) continue;
-    const x0 = Math.min(A[0], B[0], C[0]), x1 = Math.max(A[0], B[0], C[0]), z0 = Math.min(A[2], B[2], C[2]), z1 = Math.max(A[2], B[2], C[2]);
-    { const g = ground((x0 + x1) / 2, (z0 + z1) / 2); if (g !== null && x1 - x0 < 30 && z1 - z0 < 30 && Math.min(A[1], B[1], C[1]) - g > FLOOR_MAX + 1) continue; }          // (a roof)
+    const a3 = (idx ? idx[t * 3] : t * 3) * 3, b3 = (idx ? idx[t * 3 + 1] : t * 3 + 1) * 3, c3 = (idx ? idx[t * 3 + 2] : t * 3 + 2) * 3, ax = pos[a3], az = -pos[a3 + 2];
+    const ux = pos[b3] - ax, uz = -pos[b3 + 2] - az, vx = pos[c3] - ax, vz = -pos[c3 + 2] - az, ny = ux * vz - uz * vx; if (ny < 0.12 && ny > -0.12) continue;
+    const ay = pos[a3 + 1], uy = pos[b3 + 1] - ay, vy = pos[c3 + 1] - ay, nx = uy * vz - uz * vy, nz = ux * vy - uy * vx; if (ny * ny < 0.64 * (nx * nx + ny * ny + nz * nz)) continue;
+    const x0 = ax + Math.min(0, ux, vx), x1 = ax + Math.max(0, ux, vx), z0 = az + Math.min(0, uz, vz), z1 = az + Math.max(0, uz, vz);
+    { const g = ground((x0 + x1) / 2, (z0 + z1) / 2); if (g !== null && x1 - x0 < 30 && z1 - z0 < 30 && ay + Math.min(0, uy, vy) - g > FLOOR_MAX + 1) continue; }          // (a roof)
     for (let j = Math.max(0, Math.ceil(z0 + F0 - 0.5)); j < Math.min(FN, z1 + F0 - 0.5); j++) for (let i = Math.max(0, Math.ceil(x0 + F0 - 0.5)); i < Math.min(FN, x1 + F0 - 0.5); i++) {
-      const x = i - F0 + 0.5, z = j - F0 + 0.5, a = ((x - A[0]) * vz - (z - A[2]) * vx) / ny, b = ((z - A[2]) * ux - (x - A[0]) * uz) / ny; if (a < 0 || b < 0 || a + b > 1) continue; work++;
-      const g = ground(x, z), up = g === null ? 0 : A[1] + uy * a + vy * b - g; if (up > 0.05 && up < FLOOR_MAX) { const c = Math.round(up * 100), k = j * FN + i; if (c > floor[k]) floor[k] = c; }
+      const x = i - F0 + 0.5, z = j - F0 + 0.5, a = ((x - ax) * vz - (z - az) * vx) / ny, b = ((z - az) * ux - (x - ax) * uz) / ny; if (a < 0 || b < 0 || a + b > 1) continue; work++;
+      const g = ground(x, z), up = g === null ? 0 : ay + uy * a + vy * b - g; if (up > 0.05 && up < FLOOR_MAX) { const c = Math.round(up * 100), k = j * FN + i; if (c > floor[k]) floor[k] = c; }
     }
     if ((work > 300 || (t & 31) === 31) && ((work = 0), performance.now() - since > SLICE_MS)) { yield; since = performance.now(); }
   }
   const floorAt = (x, z) => { const i = Math.floor(x + F0), j = Math.floor(z + F0); return i >= 0 && j >= 0 && i < FN && j < FN ? floor[j * FN + i] / 100 : 0; };
   for (let t = 0; t < triCount; t++) {
+    if ((t & 255) === 255 && performance.now() - since > SLICE_MS) { yield; since = performance.now(); }
     for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; P[k].set(pos[v * 3], pos[v * 3 + 1], -pos[v * 3 + 2]); }   // (east, up, north)
     // (high over the ground: a roof, an upper floor, no wall for one who walks)
     { const [A, B, C] = P, low = Math.min(A.y, B.y, C.y), top = hAt.top ? hAt.top(Math.min(A.x, B.x, C.x), Math.max(A.x, B.x, C.x), Math.min(A.z, B.z, C.z), Math.max(A.z, B.z, C.z)) : NaN; if (low - top >= BAND_HI + FLOOR_MAX) { work++; continue; } }

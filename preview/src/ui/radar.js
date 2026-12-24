@@ -68,6 +68,11 @@ export class Radar {
     const c = g.f0ToKm(h.lastSeen); return { x: c.x, y: c.y, r: (h.searchRadius || 60) / 1000, level: h.level };
   }
 
+  // no line yet: on with the plan in the frames between two pictures of the radar too (it is drawn ten times a second)
+  hurry(now) { this.picture(); if (this.job && !this.route) this.pump(now, 4); }
+  // how long after the last picture this one comes (a phone's radar is drawn on every third only: hurry counts the others)
+  picture() { const t = performance.now(); this.gapMs = t - (this.pictureAt ?? -1e9); this.pictureAt = t; return t; }
+
   // the route: planned again when the target moves, after 1.5 s or 10 m of the hero's moving; the plan runs a few ms
   // a call; between plans the route's start follows the hero and the points he has passed drop off
   pump(now, budgetMs, force = false) {
@@ -155,7 +160,7 @@ export class Radar {
   }
 
   draw(now = performance.now()) {
-    const t0 = performance.now(); this.gapMs = t0 - (this.drawnAt ?? -1e9); this.drawnAt = t0;
+    const t0 = this.picture();
     const o = this.o, ctx = this.ctx, W = this.cv.width, c = W / 2, rim = c - 4;
     const me = this.heroKm();
     // speed from the hero's own steps (on foot, horse or chariot alike), smoothed; the radar looks farther when fast

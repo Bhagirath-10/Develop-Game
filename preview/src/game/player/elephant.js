@@ -33,6 +33,8 @@ const near = (a, b, k) => a + (b - a) * Math.min(1, k);
 const solidAt = (w, p, pad) => { if (!w.land) return tileSolid(w, p, pad); const k = w.toWorldKm(p); return w.tileAt(k.x, k.y) ? tileSolid(w, p, pad) : w.land.treeAt(p, pad); };
 // where a keeper brings his elephant: the river steps, the roadside under the banyans, the elephant lines by the Yamuna, the catchers' camp
 const PLACES = ['loc_hastina_ghat', 'loc_banyan_road_cutting', 'loc_elephant_lines', 'loc_kheda_camp'];
+// (km) the bandit Vrika's camp is under the same banyan: the elephant stood in the middle of the fight.  65 m back toward the town
+const BESIDE = { loc_banyan_road_cutting: [0.055, -0.035] };
 const SEEN = 170, FAR = 230, SIGN = 600;               // m: he comes; he is taken away; his mark is on the map
 const UP_S = 2.5, DOWN_S = 1.5, REACH = 1.7;
 const ANGRY_S = 300;                                    // the keeper does not lend him again after people were trampled
@@ -413,6 +415,9 @@ export class Elephants {
       const x = E.x;
       if (!this.on || !this.driven) {
         // left to himself (or the test's autopilot moves the hero): he stands, eats, or walks home with his keeper
+        // (on the ground, asked twice a second: he was set down before the place had come to a slow phone, and stood 3 m under
+        // the real ground for good: nothing to see, and no Climb beside him)
+        if (!this.on && (E.groundT = (E.groundT || 0) - dt) <= 0) { E.groundT = 0.5; const gy = h.c.floorAt(x.pos, x.pos.y + 0.6); if (gy !== null && Math.abs(gy - x.pos.y) > 0.6) { x.pos.y = gy; E.y = undefined; } }
         if (!this.on) { E.R.rest(dt); x.v = 0; this.walkHome(E, dt); E.grazeT = (E.grazeT ?? 4) - dt; if (E.grazeT < -9) E.grazeT = 14; this.pushPeople(dt); this.keepHeroOut(); } else x.v = x.speed || 0;
         const seen = inPicture(h.camera, x.pos, 4, 200); E.skip = (E.skip || 0) + dt; if (this.on || seen || E.skip > 0.5) { this.show(Math.min(E.skip, 0.2)); E.skip = 0; } E.B.o.visible = true;
       } else if (this.R.mode === 'charge' || this.R.mode === 'bolt') { this.noiseT = (this.noiseT || 0) - dt; if (this.noiseT <= 0) { this.noiseT = 1.4; this.noise(13, 'coming'); this.scareBeasts(13); } }
@@ -474,7 +479,7 @@ export class Elephants {
     const L = this.h.world.land, l = this.g.locs.get(id), at = l && l.at; if (!L || !at) return null; const S = L.spec, b = S.settlements.find((q) => q.id === at.settlement) || S.pois.find((q) => q.id === at.poi); if (!b) return null;
     const o = Array.isArray(l.offset_m) ? l.offset_m : [0, 0]; return { x: b.x + o[0] / 1000, y: b.y + o[1] / 1000 };
   }
-  km(id) { const g = this.g, d = this.none.get(id); if (d !== undefined && d !== 'tried') return d; let p = null; try { p = g.rawLocation(id, 0) || this.onLand(id); } catch { /* not in this data */ } if (p && Number.isFinite(p.x) && (this.h.world.tileAt(p.x, p.y) || (this.h.world.land && this.h.world.land.inside(p.x, p.y)))) { p = { x: p.x, y: p.y, id }; this.none.set(id, p); } return p; }
+  km(id) { const g = this.g, d = this.none.get(id); if (d !== undefined && d !== 'tried') return d; let p = null; try { p = g.rawLocation(id, 0) || this.onLand(id); } catch { /* not in this data */ } if (p && BESIDE[id]) p = { ...p, x: p.x + BESIDE[id][0], y: p.y + BESIDE[id][1] }; if (p && Number.isFinite(p.x) && (this.h.world.tileAt(p.x, p.y) || (this.h.world.land && this.h.world.land.inside(p.x, p.y)))) { p = { x: p.x, y: p.y, id }; this.none.set(id, p); } return p; }
   places() {
     const h = this.h, g = this.g; if (!g || this.off) return; const s = h.state, E = this.E;
     if (E) {

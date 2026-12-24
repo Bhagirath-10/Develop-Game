@@ -158,6 +158,7 @@ async function run(name, opts) {
     s = await until('sitting', (x) => x.busy === 'sit');
     await frames(4); s = await S();
     check(`${touch ? 'the context button' : 'F'} by a ${seat}: he sits on it (sit_cross, on the seat)`, s.busy === 'sit' && s.clip === 'sit_cross' && s.y > y0 + 0.1 && s.context === 'stand_up', { y0, y: s.y, clip: s.clip, context: s.context, at });
+    { const drawn = await E((id) => { const P = window.__preview, h = P.game._game.state.pos, m = P.game._game.world.props.models.get(id); let best = 99; for (const { im } of m ? m.lod[0] : []) for (let i = 0; i < (im.visible ? im.count : 0); i++) { const a = im.instanceMatrix.array, k = i * 16; best = Math.min(best, Math.hypot(a[k + 12] - h.x, a[k + 14] - h.z)); } return +best.toFixed(2); }, seat); check('the seat under him is drawn (he does not sit on air)', drawn < 1.5, drawn); }
     { const off = await E(() => window.__preview.hero.state().shieldOff); check('sitting on a seat: the shield is on his back, not in the air over him', off === null || off < 0.4, off); }
     await shot('sit', `sitting on a ${seat}`);
     if (touch) await stick(-60); else await page.keyboard.down('KeyW');
@@ -205,6 +206,11 @@ async function run(name, opts) {
       await frames(4); await shot('drink_river', 'drinking from the river (crouched, a hand to the mouth)');
       s = await until('drunk', (x) => !x.busy, 60000);
       check('F at the river\'s edge: he kneels and drinks', s.acts.drink >= 2, s.acts);
+      const q = await E(() => {
+        const g = window.__preview.game._game, a = g.c.heroControls.acts, c = a.contextLast, l = g.heat.level, ask = () => { g.tvT = -1; g.tvCache = undefined; return !!g.travelNow(); };
+        const hc = g.c.heroControls; a.contextLast = () => null; hc.otherAt = 0; const far = !!g.campaign.travelOffer(), free = ask(); g.heat.level = 1; const hunted = ask(); g.heat.level = l; hc.otherAt = performance.now(); const just = ask(); a.contextLast = c; g.tvCache = undefined; return { far, free, hunted, just };
+      });
+      check('"Go there" is no way out of a chase, and does not take the place of a Talk of a moment ago', q.free === q.far && !q.hunted && !q.just, q);
     } else check('the river\'s edge near the bathing steps', false);
   }
 
@@ -304,7 +310,7 @@ async function run(name, opts) {
 
     // ---------------------------------------------------------------- 10. the camera swings back behind the horse
     step('horse camera');
-    await home();
+    await home(); await E(() => { const g = window.__preview.game._game; if (g.heat) g.heat.clear(true); }); await frames(2);      // (the watch is still after him from the silent kill)
     const horse = await E(async () => { const h = window.__preview.hero._h; if (!h.mount.horse) await h.mount.spawnHorse(); h.mount.horse.state = 'waiting'; h.mount.horse.pos.copy(h.state.pos).add({ x: 2.5, y: 0, z: 0 }); return true; }).catch((e) => String(e));
     if (horse === true) {
       await E(() => window.__preview.hero.nextTo('horse')); await frames(2);

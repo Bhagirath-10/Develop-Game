@@ -319,14 +319,31 @@ namespace Rathayuga.Missions
             return v > 0 ? v : Def.PPair("keep_distance_m", i);
         }
 
+        /// <summary>
+        /// A scene the stage asks for before this objective is still being watched: until it is over nobody
+        /// can close up, so the seconds he may be too far do not run (mission.js inScene).
+        /// </summary>
+        private bool SceneBefore()
+        {
+            if (Ctx.Dialogue == null || Ctx.Stage == null) return false;
+            foreach (ObjectiveDef o in Ctx.Stage.Objectives)
+            {
+                if (o.Id == Def.Id) return false;
+                if (o.Optional || (o.Type != "watch_cutscene" && o.Type != "choose") || o.P("at") != null || Ctx.DoneObjectives.Contains(o.Id)) continue;
+                if (Ctx.Dialogue.IsQueuedOrPlaying(o.P("conversation") ?? o.Target)) return true;
+            }
+            return false;
+        }
+
         private void CheckDistance(float dt)
         {
             bool known = Ctx.TryPlayerDistanceTo(Def.Target, out double d);
             double min = Def.PNumFirst(Band(0), NearMin);
             double limit = Def.PNumFirst(Band(1), Leash);
+            bool scene = SceneBefore();
             if (!_settled)
             {
-                _settleFor += dt;
+                if (!scene) _settleFor += dt;
                 bool inside = known && d >= min && (limit <= 0 || d <= limit);
                 if (_settleFor < Def.PNum("settle_s", 0) && !inside) return;
                 _settled = true;
@@ -341,7 +358,7 @@ namespace Rathayuga.Missions
                 else if (d >= min) _close = false;
             }
             if (limit <= 0 || _lost) return;
-            if (known && d > limit) _farFor += dt;
+            if (known && d > limit) { if (!scene) _farFor += dt; }
             else _farFor = 0;
             if (_farFor < Def.PNum("lost_after_s", 10)) return;
             Escaped();

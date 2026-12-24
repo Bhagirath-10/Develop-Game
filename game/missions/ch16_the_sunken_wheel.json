@@ -259,6 +259,14 @@
       "id": "wheel",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "karna"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_sunken_wheel_ground"},
+        {"do": "despawn", "id": "shalya"},
+        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_sunken_wheel_ground"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sunken_wheel_ground"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_sunken_wheel_ground"},
         {
           "do": "set_time",
           "hour": 17
@@ -283,7 +291,7 @@
             "en": "Karna's wheel is sinking! Drive the reserve chariot to him through the arrows!",
             "hi": "कर्ण का पहिया धँस रहा है! बाणों के बीच से सुरक्षित रथ उन तक ले चलो!"
           },
-          "location": "loc_karna_arjuna_ground",
+          "location": "loc_sunken_wheel_ground",
           "radius_m": 20,
           "time_limit_s": 35,
           "params": {

@@ -17,6 +17,7 @@ import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
 import { roadEdge } from './render/roadedge.js';
 import { softShore } from './render/waterside.js';
+import { sameBed } from './land/edge_colour.js';
 import { townTree, treeBatch, withRoots } from './render/crowns.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
@@ -67,6 +68,21 @@ function makeTrees(trees, castShadow) {
   });
   setFarTrees(group, null);
   return group;
+}
+
+// Trees whose foot is inside something built: three of the school's shade trees stood in the city wall (a crown hung on the wall
+// without a trunk), the palace garden's stood 1.8 m deep in its terrace.  On a flat top not much higher the tree is lifted onto it,
+// else it is taken out (far away, as land.js does).  Returns [lifted, taken out].
+export function freeRoots(trees, bvh) {
+  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0)), n = [0, 0];
+  for (const t of trees) {
+    if (t.pos[0] < -9999) continue;
+    ray.origin.set(t.pos[0], t.z + 60, -t.pos[1]);
+    const hit = bvh.raycastFirst(ray, THREE.DoubleSide); if (!hit) continue;
+    const up = hit.point.y - t.z, flat = Math.abs(hit.face.normal.y) > 0.95; if (up < 1.2) continue;                  // (0.7: the round stone seats laid about a tree)
+    if (up < 2.1 && flat) { t.z = hit.point.y; n[0]++; } else { t.pos = [-99999, -99999]; n[1]++; }
+  }
+  return n;
 }
 
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
@@ -331,6 +347,7 @@ export async function loadTile(tile, base, opts) {
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
       if (i > 0) { m.renderOrder = i; m.material.depthWrite = false; }
     });
+    sameBed(layers);
     const bvh = buildBvh(terrain.geometry);
     terrain.name = 'ground'; terrain.userData.isGround = true;
     ter.scene.name = 'ground_layers';
@@ -357,6 +374,7 @@ export async function loadTile(tile, base, opts) {
   return finishTile(group, ground, st, place, opts, bvh);
 }
 
+const FLAT_GROUND = /^(road|street|river|water|moat|yard|crop|sand)/;
 const FLAT_PBR = new Set(['road', 'yard', 'crop', 'street', 'sand']);
 const WATERS = new Set(['river', 'water', 'moat']);
 async function finishTile(group, ground, st, place, opts, groundBvh) {
@@ -402,11 +420,11 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     colliderBvh = buildBvh(cg);
     collider = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ visible: false }));
     collider.name = 'collider'; collider.visible = false;
+    // (whose corners these are: the drawn meshes', in their order; land/open_ground.js takes a house off both by them)
+    let at = 0; collider.userData.meshes = solids.map((o) => { const a = o.geometry.attributes.position, m = { at, of: a, flat: FLAT_GROUND.test(o.material.name) }; at += a.count; return m; });
     group.add(collider);
   }
 
-  const trees = makeTrees(place.trees || [], opts.shadows);
-  group.add(trees);
   // the roads' edges faded into the ground (before the road's mesh is cut in pieces)
   const edges = [];
   for (const o of st.scene.children.slice()) if (o.isMesh && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
@@ -428,6 +446,9 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     }
   }
   await groundBvh; await colliderBvh;
+  if (collider) timed('tile_roots', () => freeRoots(place.trees || [], collider.geometry.boundsTree));
+  const trees = makeTrees(place.trees || [], opts.shadows);
+  group.add(trees);
   return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene };
 }
 // A town material without a picture (cloth, gold, goods) gets plain ones, so the phone makes one shader for the whole

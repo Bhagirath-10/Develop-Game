@@ -95,7 +95,7 @@
         { "do": "spawn_npc", "id": "garland_sellers", "npc": "npc_a_garland_seller", "model": "garland_seller", "location": "loc_girivraja" }
       ],
       "objectives": [
-        { "id": "follow_shona", "type": "follow", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.follow", "en": "Walk in behind Shona as his horse-boy. Stay close and keep your eyes down at the gate.", "hi": "शोण के घोड़े वाले लड़के बनकर उसके पीछे भीतर चलो। पास रहो और द्वार पर नज़रें नीची रखो।" }, "target": "npc_o_shona", "location": "loc_girivraja", "radius_m": 8, "params": { "max_distance_m": 10, "walk_only": true, "cut_to_m": 150 } },
+        { "id": "follow_shona", "type": "follow", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.follow", "en": "Walk in behind Shona as her horse-boy. Stay close and keep your eyes down at the gate.", "hi": "शोणा के घोड़े वाले लड़के बनकर उसके पीछे भीतर चलो। पास रहो और द्वार पर नज़रें नीची रखो।" }, "target": "npc_o_shona", "location": "loc_girivraja", "radius_m": 8, "params": { "max_distance_m": 10, "walk_only": true, "cut_to_m": 150 } },
         { "id": "count_watch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.count", "en": "Buy a garland and wait by the stall. Count the gate watch when it changes.", "hi": "एक माला ख़रीदो और दुकान के पास रुको। पहरा बदले तो पहरेदार गिनो।" }, "location": "loc_girivraja_gate", "radius_m": 25, "params": { "seconds": 60, "counts_into": "gate_watch_known" } }
       ],
       "next": "prison_wall"

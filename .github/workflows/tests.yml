@@ -56,12 +56,14 @@ jobs:
           pip install -q jsonschema==4.26.0
           python tests/test_game_data.py
           python tests/test_texts.py
+          python tests/test_speech.py
       - name: The Unreal project's files (no engine; its own workflow is started by hand only)
         run: |
           pip install -q "$(grep -i '^numpy' requirements.txt)"
           python tests/test_unreal.py
           if [ -f game/characters/roster.json ]; then python tests/test_characters.py; fi
           if [ -f game/world/regions.json ]; then python tests/test_world.py; fi
+          for t in char_export items life locations medals_true mounts population save ui weather; do python tests/test_$t.py; done      # (they ran in no job: a place of chapter 12 stood as chapter 13's)
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
@@ -77,11 +79,17 @@ jobs:
           node test_gps_land.mjs
           node test_ways.mjs
           node test_doc21.mjs
+          AUDIT_ONLY=side_ AUDIT_STRICT=side_ node audit_walks.mjs
           node test_scene_cast.mjs
           node test_mappaint.mjs
           node test_roads_ground.mjs
+          node test_whole_houses.mjs
+          node test_turns.mjs
           node test_places.mjs
           node test_army_dry.mjs
+          node test_shore.mjs
+          node test_scene_beasts.mjs
+          node test_edge_colour.mjs
           node test_tallies.mjs
           node test_order.mjs
           node test_countdown.mjs

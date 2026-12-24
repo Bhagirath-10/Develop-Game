@@ -1,11 +1,12 @@
 // The land's pieces as plain arrays (src/land): a chunk's ground mesh, its trees, the painted map.  Made in the land
 // worker (src/workers/land.worker.js), or here in the page where a worker cannot be made.  No three.js.
 import { smooth, lerp, hash2, fbm, vnoise } from './noise.js';
-import { WATER_Y, CLEAR_KM } from './spec.js';
+import { WATER_Y, CLEAR_KM, BED, bedAt } from './spec.js';
 import { landPlot } from './plots.js';
 
 const SAND = [0.52, 0.43, 0.29], ROAD = [0.36, 0.29, 0.2], EARTH = [0.27, 0.22, 0.15], ROCK = [0.2, 0.18, 0.15], SNOW = [0.82, 0.84, 0.88];
 const MEADOW = [0.11, 0.13, 0.06];
+const PHOTO = 0.94;                                  // what the land's own sand photo leaves of a colour (terrain.js landMaterial; edge_colour.js)
 
 // The ground of a square: x0, y0 (km, its south-west corner), size (km), segs (squares a side); skirt: the depth (m) of
 // the curtain round its edge that hides the cracks between chunks of other detail.  Positions in metres from the
@@ -38,7 +39,7 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
     const L = look[k], x = x0 + i * step, y = y0 + j * step;
     let r = L.r, g = L.g, b = L.b;
     // under the trees: darker earth and leaf litter; open forest floor a little greener
-    const fo = L.forest * Math.max(smooth(0.35, 0.6, fbm(x * 2.2, y * 2.2, 2, 61)), smooth(0.7, 0.85, L.forest) * 0.9) * (1 - L.road);
+    const fo = L.forest * Math.max(smooth(0.35, 0.6, fbm(x * 2.2, y * 2.2, 2, 61)), smooth(0.7, 0.85, L.forest) * 0.9) * (1 - L.road) * (1 - L.tile);
     r = lerp(r, r * 0.45, fo * 0.85); g = lerp(g, g * 0.55, fo * 0.85); b = lerp(b, b * 0.38, fo * 0.85);
     // grass on the damp land by the water, meadows high up
     const mead = Math.max(L.wet * 0.55, smooth(900, 1600, h) * (1 - smooth(2600, 3200, h)) * 0.7) * (1 - L.sand);
@@ -59,8 +60,9 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
     const ro = Math.max(L.road * 0.9, L.street * 0.5, smooth(0.5, 1, L.town) * 0.3);
     const E = L.road > L.town ? ROAD : EARTH;
     r = lerp(r, E[0], ro); g = lerp(g, E[1], ro); b = lerp(b, E[2], ro);
+    const bed = bedAt(h); if (bed) { r = lerp(r, BED[0] / PHOTO, bed); g = lerp(g, BED[1] / PHOTO, bed); b = lerp(b, BED[2] / PHOTO, bed); }
     col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
-    aux[k * 4] = Math.round(L.farm * (1 - fo) * 255); aux[k * 4 + 1] = Math.round(fo * 255); aux[k * 4 + 2] = Math.round(Math.max(L.road, L.street) * 255); aux[k * 4 + 3] = Math.round(L.town * 255);
+    aux[k * 4] = Math.round(L.farm * (1 - fo) * (1 - bed) * 255); aux[k * 4 + 1] = Math.round(fo * (1 - bed) * 255); aux[k * 4 + 2] = Math.round(Math.max(L.road, L.street) * 255); aux[k * 4 + 3] = Math.round(L.town * 255);
   }
   // seam: the squares beside this one may be half as fine (always on the phone).  The corners they do not have come to the middle of
   // their neighbours' height and look, so both sides have the same edge: a corner lying lower left a gap in which the

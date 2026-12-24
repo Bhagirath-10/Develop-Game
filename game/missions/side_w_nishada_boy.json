@@ -201,12 +201,26 @@
       ],
       "objectives": [
         {
+          "id": "to_meadow",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.to_meadow",
+            "en": "Go to the deer meadow with Shabara.",
+            "hi": "शबर के साथ हिरण-मैदान तक जाओ।"
+          },
+          "location": "loc_deer_meadow",
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 160
+          }
+        },
+        {
           "id": "tracks",
           "type": "minigame",
           "hud": {
             "key": "m.side_w_nishada_boy.o.tracks",
-            "en": "Follow the chital's tracks with Shabara into the deer meadow.",
-            "hi": "शबर के साथ चीतल के पैरों के निशान का पीछा करते हुए हिरण-मैदान तक जाओ।"
+            "en": "Follow the chital's tracks.",
+            "hi": "चीतल के पैरों के निशान का पीछा करो।"
           },
           "location": "loc_deer_meadow",
           "minigame": "tracking",
@@ -214,7 +228,8 @@
             "animal": "chital",
             "trail_length_m": 600,
             "helper": "shabara",
-            "lost_flag": "wan.nishada_boy.lost_trail"
+            "lost_flag": "wan.nishada_boy.lost_trail",
+            "after": "to_meadow"
           }
         },
         {
@@ -231,7 +246,8 @@
           "params": {
             "target_animal": "chital",
             "max_shots": 3,
-            "clean_kill_flag": "wan.nishada_boy.clean_kill"
+            "clean_kill_flag": "wan.nishada_boy.clean_kill",
+            "after": "to_meadow"
           },
           "optional": true
         }
@@ -478,7 +494,8 @@
           "location": "loc_nishada_village",
           "radius_m": 15,
           "params": {
-            "max_gap_m": 40
+            "max_gap_m": 40,
+            "cut_to_m": 160
           }
         },
         {
@@ -1056,8 +1073,8 @@
   "fail_tips": {
     "boy_bitten": {
       "key": "m.side_w_nishada_boy.tip.boy_bitten",
-      "en": "Stay at his side; shout at the dogs.",
-      "hi": "उसके पास रहो; कुत्तों पर चिल्लाओ।"
+      "en": "Stay at his side and drive the dogs off.",
+      "hi": "उसके पास रहो और कुत्तों को भगाओ।"
     }
   }
 }

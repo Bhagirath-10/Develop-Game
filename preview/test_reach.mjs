@@ -93,6 +93,17 @@ else {
   say('the way on the radar goes there, and through no wall', !r.lines.length && r.away.length < 12, { wrong: r.lines, over_the_wide_land: r.away, asked_from_nearer: r.far });
   for (const [id, J] of Object.entries(r.joint)) say(`from far away into ${id}: by the land's roads and through its streets, no wall`, J.lines > 0 && !J.wrong.length, J);
   say('from the street the way to the throne goes through the south door, from the garden through the east door', r.doors.street[0] && !r.doors.street[1] && r.doors.garden[1] && !r.doors.garden[0], r.doors);
+  // no tree with its foot inside the city wall or the palace's terrace (a crown hung on the wall without a trunk)
+  { const M = await code(null), T = await realTiles(M, ['t_08_09', 't_09_09']); T[0].place.trees.push({ pos: [510.7, 259.2], z: 4.1, size: 1.26, model: 3 });          // (one of school.js's own)
+    const n = T.map((e) => { e.collider.geometry.computeBoundsTree(); return M.freeRoots(e.place.trees, e.collider.geometry.boundsTree); }), again = T.map((e) => M.freeRoots(e.place.trees, e.collider.geometry.boundsTree));
+    say('trees whose foot was inside something built: lifted onto the terrace, or taken out of the wall', n[0][1] === 1 && n[0][0] === 0 && n[1][0] >= 17 && n[1][1] === 0 && !again.flat().some(Boolean), { lifted_out: n, again, trees: T.map((e) => e.place.trees.length) }); }
+  // the grids are made before there is a goal, between two pictures: also on a phone, where the radar is drawn on every third
+  // picture only (its own gap was taken for a slow page, and nothing was made ahead)
+  { const M = await code(null), w = worldOf(M, await realTiles(M, ['t_08_09', 't_09_09'])), pos = w.toLocal(8.68, 9.28), turns = [], R = Object.create(M.Radar.prototype), now = performance.now; let add = 0, k = 0, slow = 0;
+    Object.assign(R, { o: { world: w, state: { pos }, game: () => null, waypoint: () => null, phone: true }, nav: new M.Nav(w), route: null, job: null, foes: [], planAt: { t: -1e9 } }); globalThis.requestIdleCallback = (f) => turns.push(f); performance.now = () => now.call(performance) + add;
+    const pictures = (most, ms) => { while (R.nav.stats.built < 2 && k++ < most) { add += ms; if (k % 3) R.hurry(performance.now()); else { R.picture(); R.idle(); } if (turns.length) turns.shift()({ timeRemaining: () => 9 }); } };
+    pictures(300, 60); slow = R.nav.stats.built; k = 0; pictures(5000, 33); performance.now = now; delete globalThis.requestIdleCallback;
+    say('the walk grids are made ahead between two pictures of a phone in time, not of one that is late', slow === 0 && R.nav.stats.built === 2 && k < 5000, { pictures: k, built: R.nav.stats.built, late: slow }); }
   if (process.env.PROVE !== '0') { const c = await look([['ui/radar.js', 'if (!p || !tiles) return p;', 'return p;']]), n = Object.values(c.joint).reduce((k, J) => k + J.wrong.length, 0); say('by the roads alone the line from far away runs through walls', n > 0, { wrong: n }); }
   if (process.env.PROVE !== '0') for (const [what, a, b] of [['without the doors', 'const w = cut(o, door, cx, cy); if (!w) continue;', 'continue; const w = null;'], ['without the lower step', 'if (!built && hi - lo > STEP.first) {', 'if (false) {']]) {
     const c = await look([['render/doorways.js', a, b]], true); say(`${what} the check fails`, c.out.some((p) => p.id === 'loc_sabha_throne'), c.out.map((p) => p.id));

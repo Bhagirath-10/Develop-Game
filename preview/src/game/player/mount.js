@@ -185,6 +185,18 @@ export class Mount {
     else if (c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
     this.board(true);
   }
+  // a race on horseback (systems.js startRace, params.mount / mounted): his own horse is brought to him and he is in the
+  // saddle, as soon as its model is in and no scene runs; a chariot he drives stays where it stands
+  missionHorse(on = true) { this.saddleUp = on; }
+  takeSaddle() {
+    const h = this.h, s = h.state; if (this.riding) { this.saddleUp = false; return; }
+    if (h.game.cine || h.moves.swim) return;
+    if (!this.horse) { if (!this.horseP) this.spawnHorse().catch(() => { this.saddleUp = false; }); return; }
+    if (this.driving) this.leaveChariot();
+    const x = this.horse, c = this.chariot, near = c && c.pos.distanceTo(s.pos) < 4.5; this.saddleUp = false; x.shy = null;
+    x.pos.copy(near ? this.footSpot(c, [[2.6, 0.5], [-2.6, 0.5], [0, -3.8], [3.2, 2.5], [-3.2, 2.5]]) : s.pos); x.yaw = near ? c.yaw : s.yaw;
+    if (this.mount()) this.log.push('in the saddle for the race');
+  }
   // ---- getting on and off
   horseNear(r = 3) { return !!(this.horse && this.horse.state !== 'ridden' && this.horse.pos.distanceTo(this.h.state.pos) < r) || (this.riding && r > 3); }
   chariotNear(r = 3.4) { return !!(this.chariot && !this.driving && this.chariot.pos.distanceTo(this.h.state.pos) < r); }
@@ -210,7 +222,7 @@ export class Mount {
   fallOff() {
     if (this.driving) return this.leaveChariot();
     const x = this.horse, high = !!(x && x.elephant); if (!this.dismount(true)) return false;
-    if (!high) { this.h.state.pos.copy(x.pos).add(V(Math.cos(x.yaw) * 0.45, 0, -Math.sin(x.yaw) * 0.45)); x.shy = { yaw: x.yaw, left: 5 }; }
+    if (!high) { this.h.state.pos.copy(x.pos).add(V(Math.cos(x.yaw) * 0.45, 0, -Math.sin(x.yaw) * 0.45)); const S = this.h.game && this.h.game.solid, q = S && S.fallSpot(x.pos, x.yaw); if (q) { this.h.state.pos.x = q.x; this.h.state.pos.z = q.z; this.h.state.yaw = q.yaw; } x.shy = { yaw: x.yaw, left: 5 }; }
     return true;
   }
   shyStep(x, dt) {
@@ -316,8 +328,8 @@ export class Mount {
       const blocked = (slide ? null : wall) || h.bumpInto(ahead) || beast || standsAhead(h, x, fwd, nose, isHorse ? 0.42 : 0.92) || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, slide || fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
       if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: typeof blocked === 'string' ? blocked : 'wall', vehicle: !isHorse });     // a knock (tallies.js)
       if (blocked) { x.speed = 0; if (!making) this.gait = 0; else if (fast) this.gait = Math.min(this.gait, 2); s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
-      else {          // (a race rival's chariot before him: at that one's pace, never into it: race_lane.js)
-        const L = !isHorse && h.game && h.game.sys.race && h.game.sys.race.lanes, pace = L ? L.stops(x.pos.clone().sub(h.game.root.position), x.yaw, step) : null;
+      else {          // (a race rival's chariot, or horse in a race on horseback, before him: at that one's pace, never into it: race_lane.js)
+        const R = h.game && h.game.sys.race, L = R && (!isHorse || R.horses) && R.lanes, pace = L ? L.stops(x.pos.clone().sub(h.game.root.position), x.yaw, step) : null;
         if (pace === null) x.pos.addScaledVector(slide || fwd, step); else x.speed = Math.min(x.speed, pace);
       }
       if (blocked && h.moves.waterDepth(ahead) > 0.9 && !(this.deepT > performance.now())) { this.deepT = performance.now() + 9000; h.say('too_deep', 1.6); }
@@ -358,13 +370,21 @@ export class Mount {
     });
     if (!T) return; x.pos.addScaledVector(V(T[1], 0, T[2]), T[0]); const y = h.floorAt(x.pos, x.pos.y + 0.8); if (y !== null) x.pos.y = y; h.state.pos.copy(x.pos); this.log.push('off from the talk ' + T[0]);
   }
+  // what waits stands on the ground, asked twice a second: set down before the place had come to a slow phone, it stood 3 m
+  // under the real ground (or over it) for good, and the button never said Mount.  The world's own floor (c.floorAt): in a
+  // boat the hero's floorAt says deck wherever the water is deep (boat.js), and a horse left in the river rose to it
+  footing(x, dt) {
+    if ((x.footT = (x.footT || 0) - dt) > 0 || (this.h.game && this.h.game.cine)) return; x.footT = 0.5;
+    const y = this.h.c.floorAt(x.pos, x.pos.y + 0.6); if (y !== null && Math.abs(y - x.pos.y) > 0.6) x.pos.y = y;
+  }
   update(dt) {
     const h = this.h, s = h.state;
     const cine = !!(h.game && h.game.cine); if (cine !== !!this.cineWas) { this.cineWas = cine; this.sceneStops(cine); }
+    if (this.saddleUp) this.takeSaddle();
     const x = this.horse;
     if (x) {
       if (x.state === 'coming') this.come(x, dt);
-      else if (x.state === 'waiting') { x.speed = 0; if (x.shy) this.shyStep(x, dt); else x.grazeT += dt; }
+      else if (x.state === 'waiting') { x.speed = 0; this.footing(x, dt); if (x.shy) this.shyStep(x, dt); else x.grazeT += dt; }
       x.H.o.position.copy(x.pos); x.H.o.rotation.y = x.yaw;
       // a gallop: the trot faster, the body pitching
       x.H.o.rotation.x = this.riding && this.gait === 4 ? Math.sin(performance.now() / 95) * 0.035 : 0;
@@ -394,7 +414,7 @@ export class Mount {
           } else c.pos.addScaledVector(way, go);
           const gy = h.world.heightAt(c.pos, false); if (gy !== null) c.pos.y = gy;
         }
-      } else if (c.state === 'waiting') c.speed = 0;
+      } else if (c.state === 'waiting') { c.speed = 0; this.footing(c, dt); }
       c.C.g.position.copy(c.pos); c.C.g.rotation.y = c.yaw;
       const roll = this.driving && c.backV ? -c.backV : c.speed; c.wheelA += (roll * dt) / CHARIOT.wheelR; c.C.wheels.rotation.x = c.wheelA;
       for (const hz of c.horses) animateHorse(hz, roll, dt);

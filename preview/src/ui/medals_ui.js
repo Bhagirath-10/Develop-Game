@@ -195,6 +195,7 @@ export class MedalsUi {
       else if ((after ? p.still > STILL_S || p.t > ROAM_S : p.t > 1.5) && this.free(g, riding) && !g.hud.chapterBox.classList.contains('on')) { this.pending = null; this.showNext(p.why, riding); }
     }
     const N = this.nx;
+    if (N && N.lang !== this.lang) { this.hideNext(); this.want(N.why); return; }          // (the language changed in the settings: said again in it)
     if (N && u.mode === 'play') {
       N.t += dt;
       if (riding && !N.mini && !N.opened) this.mini(true);
@@ -278,7 +279,7 @@ export class MedalsUi {
     const x = el('button', 'nx-x', head, esc(this.w('roam'))); x.type = 'button'; x.dataset.ui = 'next_close';
     x.addEventListener('pointerdown', (e) => e.stopPropagation());
     x.addEventListener('click', (e) => { e.stopPropagation(); this.hideNext(); });
-    this.nx = { el: root, opts, why, t: 0, at: this.heroKm(g) };
+    this.nx = { el: root, opts, why, t: 0, at: this.heroKm(g), lang: this.lang };
     head.addEventListener('pointerdown', (e) => e.stopPropagation());
     head.addEventListener('click', (e) => { if (this.nx && this.nx.mini) { e.stopPropagation(); this.mini(false); } }); head.dataset.tap = '1';
     if (mini) this.mini(true);

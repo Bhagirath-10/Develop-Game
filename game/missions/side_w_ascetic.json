@@ -265,19 +265,20 @@
       ],
       "objectives": [
         {
-          "id": "walk",
+          "id": "to_snake",
           "type": "escort",
           "hud": {
-            "key": "m.side_w_ascetic.o.walk",
-            "en": "Walk with him to the river. Slowly.",
-            "hi": "उनके साथ घाट तक धीरे-धीरे चलो।"
+            "key": "m.side_w_ascetic.o.to_snake",
+            "en": "Walk with him along the path. Slowly.",
+            "hi": "उनके साथ पगडंडी पर धीरे-धीरे चलो।"
           },
           "target": "npc_o_w_ascetic",
-          "location": "loc_hastina_steps",
+          "location": "loc_doab_cobra_path",
           "radius_m": 10,
           "params": {
             "speed": "slow_old",
-            "max_gap_m": 25
+            "max_gap_m": 25,
+            "cut_to_m": 140
           }
         },
         {
@@ -291,7 +292,28 @@
           "time_limit_s": 20,
           "show_blip": false,
           "location": "loc_doab_cobra_path",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "after": "to_snake"
+          }
+        },
+        {
+          "id": "walk",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_ascetic.o.walk",
+            "en": "Walk with him to the river. Slowly.",
+            "hi": "उनके साथ घाट तक धीरे-धीरे चलो।"
+          },
+          "target": "npc_o_w_ascetic",
+          "location": "loc_hastina_steps",
+          "radius_m": 10,
+          "params": {
+            "speed": "slow_old",
+            "max_gap_m": 25,
+            "after": "snake",
+            "cut_to_m": 140
+          }
         }
       ],
       "fail": [

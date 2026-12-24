@@ -125,9 +125,12 @@ async function run(name, opts, query) {
     const worst = seam.reduce((m, s) => Math.max(m, Math.abs(s.d)), 0);
     check('the land meets the built tiles\' edges (3 m apart, the step under 0.8 m)', seam.length >= 4 && worst < 0.8, { n: seam.length, worst, seam: seam.slice(0, 8) });
     // walk west off the west edge of the built tiles (the westmost loaded tile, in the middle of its west edge)
-    const edge = await E(() => { const t = window.__preview.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; return { x: t[0], y: t[1] + 0.5 }; });
+    // (and past any built tile that is not loaded yet: the phone holds fewer, he walked onto t_07_08, which came in under him, and the land there is rightly not drawn)
+    const edge = await E(() => { const P = window.__preview, t = P.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0], built = P.game._game.world.m.tiles; while (built.some((q) => q.x === t[0] - 1 && q.y === t[1])) t[0]--; return { x: t[0], y: t[1] + 0.5 }; });
     // (a line with no tree trunk on it: in w9c/w9d a tile's tree stood on y + 0.5 km 4.5 m from the edge, and he
     // walked into it; a player steps round it, the test walks a clear line)
+    // (the tile he will walk on must be in before its trees can be seen: the phone had not loaded it yet)
+    await go(edge.x + 0.02, edge.y, 270); await until('the tile at the edge', ([x, y]) => window.__preview.state().tiles.some((id) => { const [a, b] = id.slice(2).split('_').map(Number); return a === x && b === Math.floor(y); }), 120000, [edge.x, edge.y]); await frames(6);
     edge.y = await E(([ex, ey]) => {
       const h = window.__preview.hero._h, w = h.world;
       for (const dy of [0, 0.01, -0.01, 0.02, -0.02, 0.035, -0.035, 0.05, -0.05]) {
@@ -279,6 +282,21 @@ async function run(name, opts, query) {
       check('the ferry takes him to the other bank', db < da && db < 0.08, { da, db, river: f.river });
       await shot('ferry_far_bank', 'across the river by the ferry');
     }
+    // at the capital the built tile has a shore of its own: the ferryman waits there, with his boat, not 40 m inland
+    {
+      const near = (land) => land.ferries().filter((q) => q.landings && q.landings.length === 2).sort((p, q) => Math.hypot(p.x - 10, p.y - 9.15) - Math.hypot(q.x - 10, q.y - 9.15))[0];
+      const f0 = await L(near), w0 = f0.landings.findIndex((l) => l.x < 10);
+      await go(f0.landings[w0].x, f0.landings[w0].y, 90); await page.waitForTimeout(3500); await frames(10);
+      const f1 = await L(near), a = f1.shore[w0], b = f1.landings[1 - w0];
+      check('the capital: the ferry lands where the water is', a.moved && Math.hypot(a.x - f0.landings[w0].x, a.y - f0.landings[w0].y) > 0.015, { shore: a, landing: f0.landings[w0] });
+      const deg = (Math.atan2(a.nx, a.ny) * 180) / Math.PI;
+      await go(a.x - a.nx * 0.012, a.y - a.ny * 0.012, deg); await E((d) => window.__preview.face(d), deg); await frames(20);
+      await shot('ferry_capital', 'the ferry of the capital: a boat at the shore');
+      for (let i = 0; i < 8; i++) { await hold('KeyW', 20); if (await L((land) => land.explore().busy)) break; }
+      await page.waitForTimeout(4500); await frames(4);
+      const s = await E(() => window.__preview.state());
+      check('the capital: the ferry takes him over', Math.hypot(s.x_km - b.x, s.y_km - b.y) < 0.12, { at: [s.x_km, s.y_km], b });
+    }
     const fd = await L((land) => land.fords().filter((q) => q.x > 0 && q.x < 16 && q.y > 0 && q.y < 16).slice(0, 3).map((q) => ({ ...q, h: land.height(q.x, q.y) })));
     check('a ford is shallow enough to wade', fd.length && fd.every((q) => q.h > 0.65 - 1.0), fd);
   }
@@ -397,7 +415,9 @@ async function run(name, opts, query) {
       await E(() => window.__preview.radar.setWaypoint(null)); await frames(3);
       await E((t) => window.__preview.radar.setWaypoint(t), inside);
       // (the route to this goal: its target is the new way mark, planned through)
-      const rs = await E(([t, T]) => new Promise((ok) => { const t0 = performance.now(); const f = () => { const r = window.__preview.radar.state(); if (r.route && !r.planning && r.target && Math.hypot(r.target.x - t.x, r.target.y - t.y) < 1e-6 && Math.hypot(r.route[r.route.length - 1].x - t.x, r.route[r.route.length - 1].y - t.y) < 0.01) ok(r); else if (performance.now() - t0 > T) ok(null); else setTimeout(f, 200); }; f(); }), [inside, 240000 * SLOW]);
+      // (the game plans 5 ms a picture; at three seconds a picture, GitHub's desktop, 240 pictures were not enough: the plan gets 40 ms of work a turn here.
+      // A found way may end up to 25 m from the goal, the radar's own rule)
+      const rs = await E(([t, T]) => new Promise((ok) => { const t0 = performance.now(); const f = () => { window.__preview.radar.planNow(40); const r = window.__preview.radar.state(); if (r.route && !r.planning && r.target && Math.hypot(r.target.x - t.x, r.target.y - t.y) < 1e-6 && Math.hypot(r.route[r.route.length - 1].x - t.x, r.route[r.route.length - 1].y - t.y) < 0.026) ok(r); else if (performance.now() - t0 > T) ok(null); else setTimeout(f, 200); }; f(); }), [inside, 240000 * SLOW]);
       const legs = rs ? await E((rt) => { const r = window.__preview.radar; let n = 0; for (let i = 1; i < rt.length; i++) if (r.segmentHits(rt[i - 1], rt[i])) n++; return n; }, rs.route) : -1;
       check('N2: a goal no way reaches: the line is dashed (no solid line through a wall)', rs && (!rs.routeOk || legs === 0), { routeOk: rs && rs.routeOk, legs, n: rs && rs.route.length });
       await E(() => window.__preview.radar.setWaypoint(null));

@@ -1,6 +1,6 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
-import { NearHide, WallSwing, camFloor } from './game/camclear.js';
+import { NearHide, WallSwing, EaveDrop, camFloor } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
@@ -527,6 +527,7 @@ async function loadRest(rest, others, startPos, startYaw) {
 const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null), live: () => !!api.live });
 warmer.off = warmer.slow = P.get('warm') === '0';      // ?warm=0: new shaders are drawn when they are seen, all at once (to compare on a phone)
 api.warmer = warmer.stats; api.pacing = () => warmer.pacing(); api.bodies = bodies; api.gpu = () => ({ ...renderer.info.memory });
+api.RenderTarget = THREE.WebGLRenderTarget;       // the tests draw a face alone (face_check.mjs faceSeen)
 // a break for a frame when the work has had its share of the time, also under the loading screen (pause() above only
 // gives one once the world is on screen)
 async function warmPause() {
@@ -832,7 +833,7 @@ function updateHero(dt) {
 // pulls in in front of walls and roofs behind him and eases back out, and bobs and sways gently with his steps.
 function setView(v, arg = 0) { state.view = v; state.viewArg = arg; }
 const camTarget = new THREE.Vector3();
-const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false, swing: new WallSwing() };
+const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false, swing: new WallSwing(), eave: new EaveDrop() };
 // critically damped spring, implicit (stable at 1 FPS too): moves x toward `to`, returns the new velocity
 function spring(x, v, to, omega, dt) {
   const f = 1 + 2 * dt * omega, oo = omega * omega, det = 1 / (f + dt * dt * oo);
@@ -841,7 +842,7 @@ function spring(x, v, to, omega, dt) {
     v[k] = (v[k] + dt * oo * (to[k] - x[k])) * det; x[k] = nx;
   }
 }
-const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _cp = new THREE.Vector3();
+const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _cp = new THREE.Vector3(), _cu = new THREE.Vector3(0, 1, 0);
 function updateCamera(dt) {
   setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
@@ -939,6 +940,10 @@ function updateCamera(dt) {
   cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);
   const bobY = Math.sin(cam.bob * 2) * 0.012 * moving, swayX = Math.sin(cam.bob) * 0.008 * moving;
   camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
+  if (objs.length && !state.fast) {
+    ray.set(camera.position, _cu); ray.far = 1; const hit = ray.intersectObjects(objs, false)[0];
+    camera.position.y -= cam.eave.update(hit ? hit.distance : Infinity, camera.position.y - camTarget.y + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
+  }
   const g = world.heightAt(camera.position, false);
   camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims
   _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5);
@@ -1153,7 +1158,7 @@ function frame(now) {
   declutter(labels.el);           // no name on top of another (ui/label_declutter.js)
   updateHud(now);
   // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
-  if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); }
+  if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); } else if (mini) mini.hurry(now);
   stream(now);
   jsMs.push(performance.now() - t0); if (jsMs.length > 60) jsMs.shift();
   api.frames++;

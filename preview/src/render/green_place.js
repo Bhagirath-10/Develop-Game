@@ -163,8 +163,9 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
   // metres from the edge of the nearest road (under 3 m looked at; 9: none)
   road(x, z) { let best = 9; for (let k = 0; k < this.legN; k++) { const o = k * 5, L = this.legs, dx = L[o + 2], dz = L[o + 3], l2 = dx * dx + dz * dz, t = l2 > 0 ? clamp(((x - L[o]) * dx + (z - L[o + 1]) * dz) / l2, 0, 1) : 0, d = Math.hypot(L[o] + dx * t - x, L[o + 1] + dz * t - z) - L[o + 4] * 1.3; if (d < best) best = d; } return best; }
   // inside a place of people: 1 trodden ground (or a wall, a house, a pen), else 0; near one: 0..1 grazed
-  town(x, z) {
-    for (let k = 0; k < this.boxN; k++) { const q = k * 6, B = this.box, dx = x - B[q], dy = B[q + 1] - z; if (B[q + 5] < 0) { if (dx * dx + dy * dy < B[q + 4] * B[q + 4]) return 1; } else if (Math.abs(dx * B[q + 2] + dy * B[q + 3]) < B[q + 4] && Math.abs(-dx * B[q + 3] + dy * B[q + 2]) < B[q + 5]) return 1; }
+  // more: metres kept free beside a house beyond the usual (reeds and bushes: not before a tent's mouth)
+  town(x, z, more = 0) {
+    for (let k = 0; k < this.boxN; k++) { const q = k * 6, B = this.box, dx = x - B[q], dy = B[q + 1] - z; if (B[q + 5] < 0) { if (dx * dx + dy * dy < (B[q + 4] + more) ** 2) return 1; } else if (Math.abs(dx * B[q + 2] + dy * B[q + 3]) < B[q + 4] + more && Math.abs(-dx * B[q + 3] + dy * B[q + 2]) < B[q + 5] + more) return 1; }
     let near = 0;
     for (const s of this.places) {
       const dx = x - s.x * 1000, dy = -z - s.y * 1000, d = Math.hypot(dx, dy);
@@ -199,9 +200,9 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
     if (c.total) { c.y = (this.lo + this.hi) / 2; c.up = (this.hi - this.lo) / 2; }
   }
   // what every plant asks first: 0 when nothing may stand here, else how freely it grows (0..1)
-  open(G, x, z) {
+  open(G, x, z, more = 0) {
     if (!this.drawn(G, x, z)) return 0; const g = this.g, rd = this.road(x, z); if (rd < 0.25) return 0; this.rd = rd;
-    this.graze = 0; if (this.places.length) { this.graze = this.town(x, z); if (this.graze === 1) return 0; }
+    this.graze = 0; if (this.places.length) { this.graze = this.town(x, z, more); if (this.graze === 1) return 0; }
     let k = 1; if (!G.col) { k = this.fringe(x, z); if (k <= 0.01) return 0; }
     const slope = Math.hypot(g.sx, g.sz); k *= (1 - smooth(0.42, 0.8, slope)) * (1 - smooth(2500, 3150, g.h));
     // trees: nothing in a trunk; the shade counted
@@ -301,7 +302,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
   large(x0, z0, G, R) {
     const N = this.L.m;
     for (let q = 0; q < N; q++) {
-      seed = this.base + Math.imul(q, 0x9e3779b1); const x = x0 + rnd() * 25, z = z0 + rnd() * 25, r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), free = this.open(G, x, z); if (!free || this.low) continue;
+      seed = this.base + Math.imul(q, 0x9e3779b1); const x = x0 + rnd() * 25, z = z0 + rnd() * 25, r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), free = this.open(G, x, z, 1); if (!free || this.low) continue;
       const g = this.g, e = this.env(x, z); this.bund = false; if (e[FOREST] > 0.5 && this.pole(x, z)) continue; const f = this.field(x, z, e, 1.3); if (!f || r0 > f) continue; if (this.rd < 1.1) continue;
       const clump = vnoise(x / 42, z / 42, 231) * 0.6 + vnoise(x / 13, z / 13, 232) * 0.4, dune = e[DUNE], wood = smooth(0.3, 0.7, e[FOREST]), sand = e[SAND], wet = e[WET] * (1 - sand), up = g.h - WATER_Y, y = g.h - 0.06, s = 0.75 + 0.5 * r3, lush = clamp(e[LUSH] + wet * 0.7 - dune * 0.4, 0, 1), fade = R * (0.62 + 0.38 * r1), rock = e[ROCK] + 0.35 * e[GULLY];
       if (up < 0.7) { if (up > -0.4 && clump > 0.5 && r0 < 0.8) { this.tint(0.17, 0.24, 0.08, 0.1); this.put(B_, x, z, y, 1.3 * s, 1.5 + 0.7 * r2, fade * 0.9); } continue; }

@@ -557,6 +557,7 @@ export class Game {
       this.choiceBefore = null;
     });
     b.on('MinigameRequested', (e) => { if (e.minigame === 'archery') this.startArchery(e); });
+    b.on('ObjectiveEnded', (e) => { if (this.arch && !this.arch.done && this.arch.objectiveId === e.objectiveId) this.stopArchery(); });      // a shot that was only offered goes with its stage: Aim and Draw stood where the next fight needs Strike
     b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; for (const w of s.watchers) if (e.sight) w.sight = e.sight; else delete w.sight; this.postGuards(s); });
     // a session ends with its objective (objectives end with their stage; a done one no longer watches)
     const endStealth = (e) => {
@@ -1375,6 +1376,7 @@ export class Game {
   }
   updatePrompt() {
     const hud = this.hud; const t = this.triggers;
+    if (hud.lastPrompt && this.c.heroControls && !hud.lastPrompt.startsWith(hud.t('travel'))) this.c.heroControls.otherAt = performance.now();
     if (this.inputLocked()) { hud.prompt(null); return; }
     if (t.offered) { const od = t.missions[t.offered] || this.runner.missions[t.offered] || this.def; hud.prompt('E', `${hud.t('start')}: ${this.text(od.title)}`); return; }
     const jp = this.jobs && this.jobs.promptText(); if (typeof jp === 'string') { hud.prompt('E', jp || null); return; }
@@ -1387,6 +1389,9 @@ export class Game {
   }
   travelNow() {
     if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning || (this.jobs && this.jobs.run)) return null;      // (not in the middle of a job: "Go there" stood under a running clock)
+    if ((this.heat && this.heat.level > 0) || (this.c.heroControls && this.c.heroControls.melee.foes().length)) return null;      // (nor out of a fight or a chase: one tap took him away from the guards)
+    // (the button that said Talk a moment ago: the man had walked on, and the tap meant for him took the player across the town)
+    if (this.c.heroControls && performance.now() - (this.c.heroControls.otherAt || 0) < 2500) return null;
     // what is right in front of him (a seat, a shrine, a well, the river), or what he is doing there, before a journey
     const ac = this.c.heroControls && this.c.heroControls.acts; if (ac && (ac.busy || !['gesture', null].includes(ac.contextLast()))) return null;
     this.tvT = (this.tvT || 0) + 1; if (this.tvT % 10 && this.tvCache !== undefined) return this.tvCache;     // a few times a second is enough

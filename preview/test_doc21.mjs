@@ -85,11 +85,14 @@ const CHECKS = {
       const V = vec(M), D = V(0, -1, 0), all = new M.THREE.Raycaster();
       for (const [name, w, every] of [['the made tile', made(M), 1], ['the town', await realWorld(M), 9]]) {
         if (!w) continue; const g = people(M, w), cols = [...w.tiles.values()].map((e) => e.collider).filter(Boolean), under = (x, z) => { const t = w.heightAt(V(x, 0, z), false); if (t === null) return null; all.set(V(x, t + 2, z), D); all.far = 2.1; return [t, ...all.intersectObjects(cols, false).filter((h) => h.point.y - t < 0.9 || h.face.normal.y > 0.9).map((h) => h.point.y)]; };
+        // (one ray goes down into a crack narrower than a foot: the plinths of two houses side by side, 6 cm apart at 8.8321, 9.4455.
+        // A man stands over it when the floor is at his feet on BOTH sides of it, 6 cm this way and that; beside an edge it is on one)
+        const over = (p) => [[0.06, 0], [0, 0.06], [0.042, 0.042], [0.042, -0.042]].some(([a, b]) => [1, -1].every((k) => (under(p.x + a * k, p.z + b * k) || []).slice(1).some((q) => Math.abs(q - p.y) <= 0.1)));
         // every square metre of tile t_08_09 with a floor 8 to 65 cm over the ground: a man walks 2.4 m from there
         let floors = 0, steps = 0; const bad = [];
         for (let x = 0.5, i = 0; x < 1000; x++) for (let y = 0.5; y < 1000; y++) {
           const f = under(x, -y); if (!f || f.length < 2 || f[1] - f[0] < 0.08 || f[1] - f[0] > 0.65) continue; floors++; if (i++ % every) continue;
-          const n = { pos: V(x, f[1], -y) }, a = i * 2.4; for (let k = 0; k < 8; k++) { g.moveToward(n, V(n.pos.x + Math.sin(a) * 0.3, 0, n.pos.z + Math.cos(a) * 0.3), 0.2, 1.4); if (n.blocked) break; const u = under(n.pos.x, n.pos.z); if (!u) break; steps++; if (Math.min(...u.map((q) => Math.abs(q - n.pos.y))) > 0.1 || (u.length > 1 && u[1] - n.pos.y > 0.1 && u[1] - u[0] < 0.65)) bad.push([+n.pos.x.toFixed(1), +n.pos.z.toFixed(1), +n.pos.y.toFixed(2), +u[0].toFixed(2)]); }
+          const n = { pos: V(x, f[1], -y) }, a = i * 2.4; for (let k = 0; k < 8; k++) { g.moveToward(n, V(n.pos.x + Math.sin(a) * 0.3, 0, n.pos.z + Math.cos(a) * 0.3), 0.2, 1.4); if (n.blocked) break; const u = under(n.pos.x, n.pos.z); if (!u) break; steps++; if ((Math.min(...u.map((q) => Math.abs(q - n.pos.y))) > 0.1 && !over(n.pos)) || (u.length > 1 && u[1] - n.pos.y > 0.1 && u[1] - u[0] < 0.65)) bad.push([+n.pos.x.toFixed(1), +n.pos.z.toFixed(1), +n.pos.y.toFixed(2), +u[0].toFixed(2)]); }
         }
         say(`${name}: ${floors} square metres of raised floor`, floors > 20 && steps > 100 && !bad.length, { steps, bad: bad.length, first: bad.slice(0, 3) });
       }
@@ -201,12 +204,16 @@ const CHECKS = {
     cut: [['game/camclear.js', 'if (straight < Math.min(NEAR_M, dist)) {', 'if (false) {']],
     async run(M, say) {
       for (const [name, w, at] of [['the made lane', made(M), [150, 102]], ['the town, the lane at 8.810, 9.638', await realWorld(M), [810.138, 638.62]]]) {
-        if (!w) continue; let hid = 0, looks = 0, worst = 9, jump = 0; const first = [];
+        if (!w) continue; let hid = 0, looks = 0, corners = 0, worst = 9, jump = 0; const first = [];
         for (let turn = 0; turn < 16; turn++) for (const side of [1, -1]) {
           const E = eye(M, w, at), s = E.s; s.camYaw = turn * Math.PI / 8; const d = E.V(-Math.cos(s.camYaw) * side, 0, Math.sin(s.camYaw) * side); for (let i = 0; i < 60 && !E.near.wallAhead(s.pos, d, 0.1); i++) s.pos.addScaledVector(d, 0.1);
-          if (!E.near.wallAhead(s.pos, d, 0.3)) continue; s.yaw = Math.atan2(d.x, d.z); for (let i = 0; i < 60; i++) E.frame(); const r = E.see(), p = E.camera.position.clone(); E.frame(); jump = Math.max(jump, p.distanceTo(E.camera.position)); looks++; worst = Math.min(worst, r.d); if (!r.shown || r.wall) { hid++; first.push([turn, side, +r.d.toFixed(2), r.wall]); }
+          if (!E.near.wallAhead(s.pos, d, 0.3)) continue; s.yaw = Math.atan2(d.x, d.z); for (let i = 0; i < 60; i++) E.frame(); const r = E.see(), p = E.camera.position.clone(); E.frame(); jump = Math.max(jump, p.distanceTo(E.camera.position)); looks++;
+          // (his back in a corner: nowhere from straight behind him to 80 degrees at either side has the camera 1.5 m.  He cannot be
+          // in the picture there; what he looks at must be: the camera out of the walls, the way before it open)
+          if (!r.wall && !r.shown && E.corner()) { corners++; if (E.ahead() < 3) { hid++; first.push([turn, side, 'sees nothing before him']); } continue; }
+          worst = Math.min(worst, r.d); if (!r.shown || r.wall) { hid++; first.push([turn, side, +r.d.toFixed(2), r.wall]); }
         }
-        say(`${name}: ${looks} ways of standing at a wall`, looks >= 8 && !hid && jump < 0.01, { hidden: hid, nearest: +worst.toFixed(2), jump: +jump.toFixed(3), first: first.slice(0, 4) });
+        say(`${name}: ${looks} ways of standing at a wall`, looks >= 8 && !hid && corners * 8 <= looks && jump < 0.01, { hidden: hid, back_in_a_corner: corners, nearest: +worst.toFixed(2), jump: +jump.toFixed(3), first: first.slice(0, 4) });
       }
     } },
   // ---- the same camera in a lane, on a horse: the rider is seen, not the thatch
@@ -248,6 +255,8 @@ function eye(M, w, at, riding = false) {
   const V = vec(M), near = M.main.near({ world: w }), p = V(at[0], 0, -at[1]); p.y = w.heightAt(p, false); const s = { pos: p, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2, speed: 0, view: 'follow' }, camera = new M.THREE.PerspectiveCamera(55, 2, 0.1, 500), hide = new M.NearHide(), obj = { visible: true };
   w.dressBlockers = () => []; const F = M.main.follow({ state: s, camera, world: w, solidsNear: near.solidsNear, ctl: { view: { camera: () => false }, mount: { riding, driving: false }, elephants: null } }), ray = new M.THREE.Raycaster();
   return { V, s, near, camera, frame: (dt = 1 / 30) => { clock += dt * 1000; F.updateCamera(dt); camera.updateMatrixWorld(true); hide.update(obj, V(s.pos.x, s.pos.y + 1.55, s.pos.z), camera); },
+    corner: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z); for (let a = -80; a <= 80; a += 10) { const y = s.camYaw + Math.PI + a * Math.PI / 180; ray.set(head, V(Math.sin(y) * Math.cos(s.camPitch), -Math.sin(s.camPitch), Math.cos(y) * Math.cos(s.camPitch))); ray.far = 1.5; if (!ray.intersectObjects(near.solidsNear(s.pos), false).length) return false; } return true; },
+    ahead: () => { ray.set(camera.position, camera.getWorldDirection(V())); ray.far = 60; const h = ray.intersectObjects(near.solidsNear(s.pos), false)[0]; return h ? h.distance : 60; },
     see: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z), d = head.distanceTo(camera.position), v = camera.position.clone().sub(head).divideScalar(d); ray.set(head, v); ray.far = d; const q = head.clone().project(camera); return { d, shown: obj.visible && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95 && q.z < 1, wall: ray.intersectObjects(near.solidsNear(s.pos), false).length > 0 }; } };
 }
 

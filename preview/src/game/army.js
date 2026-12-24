@@ -452,8 +452,8 @@ export class Army {
     let i = 0;
     for (const d of fx.dust) {
       d.life += dt;
-      if (d.life > d.T || d.life < 0 && !fight) { d.life = fight ? 0 : -1; d.p.copy(line).addScaledVector(F.lat, (Math.random() - 0.5) * 220).addScaledVector(F.fwd, (Math.random() - 0.5) * 16); d.p.y = (this.g.ground(d.p) ?? d.p.y) + 0.5; }
-      const u = Math.max(0, d.life) / d.T, on = fight && d.life >= 0;
+      if (d.life > d.T || d.life < 0 && !fight) { d.life = fight ? 0 : -1; d.p.copy(line).addScaledVector(F.lat, (Math.random() - 0.5) * 220).addScaledVector(F.fwd, (Math.random() - 0.5) * 16); const y = this.g.ground(d.p) ?? d.p.y; d.wet = !this.anywhere && y < DRY; d.p.y = y + 0.5; }      // (no dust over water: a glow hung there at night)
+      const u = Math.max(0, d.life) / d.T, on = fight && d.life >= 0 && !d.wet;
       pos[i * 3] = d.p.x; pos[i * 3 + 1] = d.p.y + u * 5; pos[i * 3 + 2] = d.p.z;
       size[i] = on ? 6 + u * 10 : 0; col.set([0.62, 0.52, 0.38, on ? 0.32 * Math.sin(u * Math.PI) : 0], i * 4); i++;
     }

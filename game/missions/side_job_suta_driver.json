@@ -24,7 +24,7 @@
   "giver": {
     "npc": "npc_s_ashvapala",
     "office": "suta",
-    "location": "loc_royal_stables",
+    "location": "loc_royal_stables_yard",
     "blip": {
       "icon": "job",
       "letter": "S",
@@ -58,7 +58,7 @@
   "trigger": {
     "type": "talk_to_npc",
     "npc": "npc_s_ashvapala",
-    "location": "loc_royal_stables",
+    "location": "loc_royal_stables_yard",
     "radius_m": 3,
     "ask_to_start": true
   },
@@ -93,13 +93,13 @@
           "id": "groom",
           "npc": "npc_s_ashvapala",
           "model": "groom",
-          "location": "loc_royal_stables"
+          "location": "loc_royal_stables_yard"
         },
         {
           "do": "spawn_prop",
           "id": "obj_minister_chariot",
           "model": "chariot_two_horse_fine",
-          "location": "loc_royal_stables"
+          "location": "loc_royal_stables_yard"
         },
         {
           "do": "play_dialogue",
@@ -128,8 +128,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.side_job_suta_driver.o.to_gate",
-            "en": "Drive to the minister's house by the palace.",
-            "hi": "महल के पास मंत्री के घर तक रथ ले चलो।"
+            "en": "Drive to the minister's house.",
+            "hi": "मंत्री के घर तक रथ ले चलो।"
           },
           "location": "loc_minister_house",
           "radius_m": 10,
@@ -158,12 +158,12 @@
         {
           "do": "start_timer",
           "timer": "court",
-          "seconds": 420
+          "seconds": 500
         },
         {
           "do": "start_timer",
           "timer": "court_early",
-          "seconds": 240
+          "seconds": 320
         }
       ],
       "objectives": [
@@ -771,7 +771,7 @@
     },
     {
       "kind": "design",
-      "note": "Places: loc_royal_stables = royal stables of Hastinapura; new loc_minister_house = a minister's house on the street south of poi raja_nivesana (Hastinapura); loc_hastina_steps = poi hastina_steps."
+      "note": "Places: loc_royal_stables_yard = the open yard before the royal stables of Hastinapura (the stall itself is under a roof); new loc_minister_house = a minister's house at a crossing of the street from the main street to the river gate (Hastinapura); loc_hastina_steps = poi hastina_steps."
     },
     {
       "kind": "design",
