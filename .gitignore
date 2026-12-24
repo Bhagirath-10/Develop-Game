@@ -3,6 +3,7 @@ __pycache__/
 *.blend1
 pipeline/out/
 node_modules/
+/preview/node_modules
 .venv/
 venv/
 

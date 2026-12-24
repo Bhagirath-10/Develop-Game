@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_job_water_after_sunse",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_water_after_sunset:1:job.water.turn=jackals",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
