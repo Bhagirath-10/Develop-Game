@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch14_the_kalinga_day-0-cha",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch14_the_kalinga_day:0:chapter=14,dharma.side=pandava/ch13_the_mother_at_the_river:0:chapter=13/ch01_school_of_arms:0:chapter=1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
