@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-17-water_for_karna-the",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "17",
+    "REVIEW_ONLY": "water_for_karna",
+    "REVIEW_SHOTS": "the_rites:3,the_rites:12,the_rites:25,the_rites:40"
+   }
+  }
+ ]
+}
