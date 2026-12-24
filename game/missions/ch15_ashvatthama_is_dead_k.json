@@ -212,7 +212,7 @@
           "count": 3,
           "optional": true,
           "params": {
-            "comes_after_felled": 5,
+            "comes_after_felled": 7,
             "comes_side_m": 25
           }
         }
