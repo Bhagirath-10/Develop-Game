@@ -1281,7 +1281,7 @@ export class Game {
     this.updateTags();
     this.updatePlaceLabel();
     this.updateStoryHud();
-    const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
+    const objBlip = this.hud.metresOf();
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
