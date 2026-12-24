@@ -74,12 +74,13 @@ for (const f of fs.readdirSync(D).sort()) {
       }
       for (let i = 0; i < 40 && W.runner.ctx && W.runner.ctx.stageId === 's' && W.runner.state === 'stage'; i++) W.tick(0.5);
       ok(W.runner.ctx && W.runner.ctx.stageId === 'last', `${m.id}/${st.id}: every goal is done, and the stage does not end (${W.runner.state} ${W.runner.phase})`);
+      // (jolt_counter, hurt_flag: what a goal writes down it does not need; only_if_flag, ..._unless_flag, requires_flag, message_flag are read)
       // nothing waits for itself: no goal before a talk that waits needs what only that talk (or what it leads to) brings
       if (!any) for (const x of O.filter((o) => isTalk(o) && !o.optional && !onWay(o))) {
         const brings = new Set([x.id]), seen = new Set(), walk = (c) => { if (!c || seen.has(c)) return; seen.add(c); const conv = (m.dialogue || []).find((q) => q.id === c); if (!conv) return; brings.add(c); for (const ch of conv.choices || []) { for (const a of ch.effects || []) for (const k of ['flag', 'counter', 'id', 'item', 'timer']) if (typeof a[k] === 'string' && a.do !== 'despawn') brings.add(a[k]); walk(ch.then); } };
         walk(convOf(x)); const kept = JSON.stringify((st.on_enter || []).concat((def.player || {}).loadout || []));
         for (const b of O.slice(0, O.indexOf(x)).filter((q) => !q.optional && (BEFORE_TALK.has(q.type) || isGame(q)))) {
-          const { hud, id, type, ...rest } = b; void hud; void type; const needs = JSON.stringify(rest, (k, v) => (/^then_/.test(k) ? undefined : v)).match(/"[^"]+"/g).map((q) => q.slice(1, -1)), own = needs.filter((q) => brings.has(q) && !kept.includes(`"${q}"`));
+          const { hud, id, type, ...rest } = b; void hud; void type; const needs = JSON.stringify(rest, (k, v) => (/^then_|(?<!(^|_)(if|unless|requires|message))_(counter|flag)$/.test(k) ? undefined : v)).match(/"[^"]+"/g).map((q) => q.slice(1, -1)), own = needs.filter((q) => brings.has(q) && !kept.includes(`"${q}"`));
           ok(!own.length, `${m.id}/${st.id}/${id}: it needs ${own}, which only the talk after it (${x.id}) brings`);
         }
       }

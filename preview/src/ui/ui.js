@@ -25,6 +25,7 @@ import { textOf } from '../game/mission.js';
 import { lastChapter, closingWord } from '../game/closing.js';
 import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
+import { asides } from '../game/subpages.js';                // how somebody says his line: an aside, no brackets
 import { audio } from '../audio/audio.js';
 import { installTaps } from './tap.js';
 import { buildControlsPage } from './controls_page.js';
@@ -624,7 +625,7 @@ class Ui {
         const line = md ? (md.dialogue || []).find((c) => c.id === m.conv)?.lines[m.index] : null;
         if (!line) { li.remove(); continue; }
         const who = m.speaker === 'narrator' ? '' : m.speaker === 'hero' ? g.hud.name(g.hub.world.heroId) : g.hud.name(m.speaker);
-        li.innerHTML = (who ? `<b>${esc(who)}</b> ` : '') + `<span>${esc(this.text(line.text))}</span>`;
+        li.innerHTML = (who ? `<b>${esc(who)}</b> ` : '') + `<span>${asides(esc(this.text(line.text)))}</span>`;
       } else if (m.t === 'obj') {
         const md = g && g.runner.missions[m.mission];
         const o = md ? md.stages.flatMap((s) => s.objectives || []).find((x) => x.id === m.id) : null;

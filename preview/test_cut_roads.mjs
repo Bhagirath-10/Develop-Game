@@ -78,6 +78,7 @@ async function look(cut, only) {
           const goal = k ? k.goal : g.kmToF0(g.location(place)), h = g.heroF0(), long = Math.round(g.sys.wayLong(h, goal)), most = Math.max(m * LONGER, m + Math.min(80, 2 * m)) + 25; round.n++; round.long.set(`${id}/${o.id} ${r} ${(a * 57.3).toFixed(0)}`, long); if (long > most) round.bad.push(`${id}/${o.id}: ${long} m for ${m}, from ${r} m ${(a * 57.3).toFixed(0)}${k ? ' cut' : ''}`); }
       } } }
   // a goal on the other side of a river, asked directly, on the open land without the towns: the first places along the Ganga
+  // (asked here by itself: which race needs the look depends on the map's pieces.  On the full page 8 roads end elsewhere without it, none of them wrong)
   // whose two banks no team can go between.  Set down by the cut road, has it a dry way to the goal?
   const bank = []; if (!cut || cut.bank) { const own = w.m.tiles; w.tiles = new Map(); w.m.tiles = []; for (const x of [...g.places.live.keys()]) g.places.drop(x);
     const river = spec.rivers.find((r) => r.id === 'ganga'), P = river.pts; for (let i = 1; i < P.length && bank.length < 3; i++) {

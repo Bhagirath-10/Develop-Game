@@ -116,12 +116,16 @@ jobs:
           node test_lookout.mjs
           node test_old_meadow.mjs
           node test_aboard.mjs
+          node test_woods_dye.mjs
           node test_place_name.mjs
           node test_marker.mjs
           node test_chase.mjs
           node test_carried.mjs
           node test_at_once.mjs
+          node test_talk_there.mjs
           node test_drive_chase.mjs
+          node test_waits.mjs
+          node test_asides.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)
