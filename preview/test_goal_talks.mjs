@@ -208,4 +208,9 @@ say('every line of them is said, on foot and at a gallop', !lost.length, few(los
 say('none of them asks him to choose, which would stop him in a chase or a fight', !choose.length, few(choose)); say('no line of any talk is said twice', !twice.length, few(twice));
 say('after Retry they come again, once', !retried.length, few(retried));
 say('after Skip they are gone', !after.length, few(after));
+// the metres beside the goal are its own (hud.js metresOf), not the next goal's while this one is here
+{ const src = fs.readFileSync(path.join(HERE, 'src/game/hud.js'), 'utf8').match(/\n  metresOf\(\) \{(.*)\}\n/)[1], of = new Function(src), blip = (kind) => ({ kind }), read = (objId, ...b) => { const m = new Map(b), r = of.call({ objId, blips: m }); return [...m].filter(([, x]) => x === r).map(([k]) => k)[0] || null; };
+  const next = ['obj:back', blip('objective')], S = blip('giver');
+  say('a goal that is done where he stands shows no metres of the next one', read('jeer', next) === null && read('back', next) === 'obj:back', '');
+  say('a talk on the way shows the way, a job its own mark, no goal none', read(null, ['giver:x', S], next) === 'obj:back' && read('job', ['job:target', blip('objective')]) === 'job:target' && read(null, ['giver:x', S]) === null, ''); }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

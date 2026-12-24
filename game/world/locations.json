@@ -1987,7 +1987,7 @@
    "set": "queens_room",
    "offset_m": [-85, 18],
    "kind": "palace",
-   "chapters": [10, 10],
+   "chapters": [10, 17],
    "note": "[DESIGN]"
   },
   {
@@ -2691,6 +2691,34 @@
     "poi": "kshetra_view"
    },
    "offset_m": [0, -450],
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "[EPIC] day 17; place [DESIGN]"
+  },
+  {
+   "id": "loc_last_duel_karna",
+   "name": {
+    "en": "Karna's side of the last duel",
+    "hi": "अंतिम द्वंद्व में कर्ण का पक्ष"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [-10, -435],
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "[EPIC] day 17; place [DESIGN]"
+  },
+  {
+   "id": "loc_last_duel_arjuna",
+   "name": {
+    "en": "Arjuna's side of the last duel",
+    "hi": "अंतिम द्वंद्व में अर्जुन का पक्ष"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [10, -465],
    "kind": "field",
    "chapters": [16, 16],
    "note": "[EPIC] day 17; place [DESIGN]"
