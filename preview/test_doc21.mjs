@@ -75,6 +75,11 @@ const CHECKS = {
         }
         for (const q of ps) { if (q.t === undefined) lost.push([q.a.id, q.b.id]); else { came++; slow = Math.max(slow, q.t / (q.d / 1.35 + 1)); } if (q.x) through.push([q.a.id, q.b.id, ...q.x]); }
       }
+      // (and asked at once, at every place and all round it: a step is never free for his middle where a shoulder meets a wall, seen from
+      // its outside: a point of the ring may lie in a wall, and out of it he may go.  A journey shows that by luck only)
+      let steps = 0; const shoulder = []; { const n = { pos: V() }; for (const q of spots) for (let r = 0; r < 12; r += 1.5) { const u = r * 2.4 + q.x * 700, p = G.kmToF0(q); p.x += Math.cos(u) * r; p.z += Math.sin(u) * r; const y = w.heightAt(p, false); if (y === null) continue; p.y = y; n.pos.copy(p);
+        for (let k = 0; k < 8; k++) { const d = V(Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4)); if (!G.stepClear(n, d, 0.3)) continue; steps++; if ([0.2, -0.2].some((m) => { const e = p.clone(); e.x -= d.z * m; e.z += d.x * m; return !wall(p, e) && [0.75, 1.4].every((h) => { ray.set(V(e.x, e.y + h, e.z), d); ray.far = 0.3; return ray.intersectObjects(cols, false).some((x) => x.face.normal.dot(d) < -0.3); }); })) shoulder.push([q.id, k]); } } }
+      say('no step is free where a shoulder meets a wall', steps > 3000 && shoulder.length <= steps * 0.001, { steps, shoulder: shoulder.length, first: shoulder.slice(0, 3) });
       Math.random = rnd; say(`nobody of ${list.length} went through a wall`, list.length > 100 && !through.length, { through: through.length, first: through.slice(0, 3) }); say(`all of ${list.length} came`, came === list.length, { lost, longest_by_the_straight_line: +slow.toFixed(1) });
     } },
   // ---- a king on an elephant that is somebody of its own (ch15_the_elephant_screen: Bhagadatta on Supratika): he sits on her
@@ -222,7 +227,7 @@ const CHECKS = {
     } },
   // ---- the follow camera (main.js updateCamera itself) by a wall, on foot
   CAM: { what: 'on foot, pressed against a wall at his side, he stays in the picture',
-    cut: [['game/camclear.js', 'if (straight < Math.min(this.to || this.up ? ENOUGH_M : NEAR_M, dist)) {', 'if (false) {']], cut2: [['main.js', 'if (!state.fast && objs.length) sideRoom(', 'if (false) sideRoom(']],
+    cut: [['game/camclear.js', 'if (straight < Math.min(this.to || this.up ? limits.enough : limits.near, dist)) {', 'if (false) {']], cut2: [['main.js', 'if (!state.fast && solid) sideRoom(', 'if (false) sideRoom(']],
     async run(M, say) {
       for (const [name, w, at] of [['the made lane', made(M), [150, 102]], ['the town, the lane at 8.810, 9.638', await realWorld(M), [810.138, 638.62]]]) {
         if (!w) continue; let hid = 0, looks = 0, corners = 0, worst = 9, jump = 0; const first = [];
