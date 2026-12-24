@@ -156,7 +156,7 @@
         {
           "id": "bring_timber", "type": "drive_chariot",
           "hud": { "key": "m.ch01a.o.timber", "en": "Drive the timber to the arena.", "hi": "लकड़ी रंगभूमि तक ले चलो।" },
-          "target": "obj_timber_cart", "location": "loc_arena", "radius_m": 15, "params": { "after": "load_timber", "cart": true, "cut_to_m": 60 }
+          "target": "obj_timber_cart", "location": "loc_arena", "radius_m": 15, "params": { "after": "load_timber", "cart": true, "cut_to_m": 45 }
         }
       ],
       "on_exit": [
