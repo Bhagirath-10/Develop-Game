@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "cast-arms-3-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "arms",
+    "CAST_ARMS": "3/4"
+   }
+  }
+ ]
+}
