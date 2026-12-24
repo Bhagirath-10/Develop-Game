@@ -1243,8 +1243,12 @@ export class MissionRunner {
   // when it is over.  It was passed in the same moment, that took the scene's camera away, and the last words ran over the
   // hero's back.  Until then no clock runs, nothing fails and nobody hurts him (inScene); it ends with the scene or its skip,
   // and at the latest LAST_S after the time its words take.
+  // (the outcome's own scene too: it is played here, before the pass, which would take its picture away: the last words of
+  // the whole game were read over the open field, with the buttons on)
   lastScene(dt) {
-    const c = this.ctx, D = this.dialogue, own = (id) => (c.stage.on_exit || []).some((a) => /^play_/.test(a.do) && a.conversation === id) || (c.def.dialogue || []).some((d) => (d.choices || []).some((x) => x.then === id && c.choices.get(d.id) === x.id));
+    const c = this.ctx, D = this.dialogue;
+    if (!c.shown && this.exitTo() === 'pass') { const o = this.outcomeOf(c); c.shown = new Set(); for (const a of (o && o.actions) || []) if (a.do === 'play_cutscene') { c.shown.add(a.conversation); runAction(a, c); } }
+    const own = (id) => (c.shown && c.shown.has(id)) || (c.stage.on_exit || []).some((a) => /^play_/.test(a.do) && a.conversation === id) || (c.def.dialogue || []).some((d) => (d.choices || []).some((x) => x.then === id && c.choices.get(d.id) === x.id));
     const l = [D.cur, ...D.queue].filter((e) => e && e.ctx === c && e.conv.kind === 'cutscene' && own(e.conv.id));
     if (!l.length || this.exitTo() !== 'pass') { this.ending = null; return false; }
     if (!this.ending) this.ending = { t: 0, max: LAST_S + l.reduce((s, e) => s + D.seconds(e.conv, c), 0) };
@@ -1327,15 +1331,16 @@ export class MissionRunner {
     const done = new Set();
     for (const e of cp.entities) if (e.lastTaskAction && !done.has(e.lastTaskAction)) { done.add(e.lastTaskAction); runAction(e.lastTaskAction, ctx); }
   }
+  outcomeOf(ctx) { return (ctx.def.outcomes || []).find((o) => !o.when || ctx.eval(o.when)) || null; }
   pass() {
     const ctx = this.ctx; const def = ctx.def;
     this.state = 'passed';
     const result = { missionId: def.id, passed: true, medals: [], outcome: null, seconds: Math.round(ctx.elapsed) };
     for (const m of def.medals || []) if (m.check && ctx.eval(m.check)) result.medals.push(m.id);
-    const outcome = (def.outcomes || []).find((o) => !o.when || ctx.eval(o.when)) || null;
+    const outcome = this.outcomeOf(ctx);
     result.outcome = outcome ? outcome.id : null;
     this.applyRewards(def.rewards, ctx);
-    if (outcome) { this.applyRewards(outcome.rewards, ctx); for (const a of outcome.actions || []) runAction(a, ctx); }
+    if (outcome) { this.applyRewards(outcome.rewards, ctx); for (const a of outcome.actions || []) if (!(a.do === 'play_cutscene' && ctx.shown && ctx.shown.has(a.conversation))) runAction(a, ctx); }
     this.log.markPassed(def.id, { hero: ctx.heroId, medals: result.medals, outcome: result.outcome, seconds: result.seconds });
     this.lastResult = result;
     this.hub.bus.emit('MissionPassed', { missionId: def.id, outcome: result.outcome, medals: result.medals, result });
