@@ -47,6 +47,8 @@ for (const [n, p] of plays.entries()) {
         if (!document.getElementById('late-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'late-css', textContent: '.mc{display:none!important}' }));
       }), tag.startsWith('at-'));
       if (!process.env.SLOW) await page.waitForFunction(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].every((n) => n.gone || n.loaded || Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z) > 30)), null, { timeout: 30000 }).catch(() => {});
+      // (a scene behind a stage's black picture: the robot stands still at its first line, so the light would never come)
+      await page.evaluate(() => window.__preview.game.autopilot().peek((g) => { for (let i = 0; i < 40 && g.stageFade && g.stageFade.on; i++) g.stageFade.tick(0.1); }));
       await sleep(1200); await page.evaluate(() => window.__preview.game.autopilot().render(4));
       const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
       if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); }
