@@ -592,26 +592,7 @@ function openFloor(q, g) {
   const down = (x, z, from) => { ray.set(new THREE.Vector3(x, from, z), new THREE.Vector3(0, -1, 0)); ray.far = from - g; const h = ray.intersectObjects(_near, false)[0]; return h ? h.point.y : g; };
   const top = down(q.x, q.z, g + 400); if (top - g < 0.25) return g;
   const hall = inHall(q); if (top - g > 2.2 && !hall) return null;
-  const y = down(q.x, q.z, g + 2.2); for (const [a, b] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) if (Math.abs(down(q.x + a, q.z + b, g + 2.2) - y) > 0.12) return null; return wayDown(q, y) ? y : null;
-}
-// can a man walk down to the ground from the floor (height y) at q?  A court and a hall have steps; the walk on a town wall,
-// a gallery and a flat roof have none, and whoever was set down there stayed there.  Felt half a metre at a time as he goes
-// (a step of 65 cm at most, past every wall from both sides), over 100 square metres at most: a floor that goes on is a court
-// (the whole palace was 3.5 s of work); what was found is kept for two seconds, for the next spots tried
-const _down = { t: 0, of: new Map() };
-function wayDown(q, y) {
-  const S = 0.5, now = performance.now(); if (now - _down.t > 2000) _down.of.clear(); _down.t = now;
-  const o = world.toWorldKm(q), I = Math.round(o.x * 1000 / S), J = Math.round(o.y * 1000 / S), key = (i, j) => `${I + i},${J + j}`, was = _down.of.get(key(0, 0)); if (was !== undefined) return was;
-  const seen = new Set([key(0, 0)]), todo = [[0, 0, new THREE.Vector3(q.x, y, q.z)]], d = new THREE.Vector3(); let ok = false;
-  while (todo.length && !ok) {
-    const [i, j, p] = todo.pop(), g = world.heightAt(p, false); if (g === null || p.y - g < 0.25 || seen.size > 400) { ok = true; break; }
-    for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-      const k = key(i + a, j + b); if (seen.has(k)) continue; const n = new THREE.Vector3(q.x + (i + a) * S, 0, q.z - (j + b) * S), f = floorAt(n, p.y); if (f === null || Math.abs(f - p.y) > 0.65) continue; n.y = f;
-      if (wallAhead(p, d.set(a, 0, -b), S) || wallAhead(n, d.set(-a, 0, b), S)) continue;
-      const known = _down.of.get(k); if (known !== undefined) { ok = known; todo.length = 0; break; } seen.add(k); todo.push([i + a, j + b, n]);
-    }
-  }
-  for (const k of seen) _down.of.set(k, ok); return ok;
+  const y = down(q.x, q.z, g + 2.2); for (const [a, b] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) if (Math.abs(down(q.x + a, q.z + b, g + 2.2) - y) > 0.12) return null; return y;
 }
 function inHall(q) { for (const e of world.tiles.values()) for (const h of (e.place && e.place.halls) || []) if (Math.abs(q.x - e.group.position.x - h.x) < h.w / 2 && Math.abs(e.group.position.z - q.z - h.y) < h.d / 2) return true; return false; }
 function freeSpot(p, maxR = 60, room = 3) {
