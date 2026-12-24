@@ -1050,7 +1050,30 @@ export class MissionWorld {
   }
 
   // ------------------------------------------------------------ NPC tasks (called by game.updateNpcs; true = moved here)
+  // "Drive him off" (a defeat goal, its man has the task flee): he stays at what he does till the hero is near (15 m) or strikes him,
+  // then he runs, and he is driven off when he is 30 m away, when nobody has seen him for 5 s, or when he has run 60 m with the hero
+  // behind him (as fast as he is: the looters of chapter 14 were run after for nine minutes); he runs on till he is out of sight.  Not
+  // where he is to be caught (tackle, chase, a time limit): there it is 45 m, as before
+  flee(n, hero, dt, d) {
+    const foe = !n.fled && this.isFoe(n), o = foe && this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), q = (o && o.def) || {}, off = o && !P(q, 'tackle') && !P(q, 'chase') && !q.time_limit_s, F = n.flight || (n.flight = { near: false, unseen: 0, ran: 0 });
+    if (off && !F.near && !n.hurt && d > 15) { n.speed = 0; return; } F.near = true;
+    if (off ? d < 60 : d < 45) { const was = flat(n.pos); this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); F.ran += flat(n.pos).distanceTo(was); }
+    F.unseen = this.g.leavers && this.g.leavers.seen(n) ? 0 : F.unseen + dt;
+    if (!foe || !(off ? d > 30 || F.ran > 60 || (F.unseen > 5 && d > 8) : d >= 45)) return;
+    const times = this.standsFor(n); n.fled = n.down = true;
+    for (let i = 0; i < times; i++) this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false });
+  }
+  // how many of the men a goal counts he stands for: as many as he would have gone down for (damage)
+  standsFor(n) {
+    const o = this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), def = o && o.def; if (!def) return 1;
+    if (n.downFor === def.id) return Math.max(1, n.downsLeft || 1);
+    return Math.ceil(Math.max(1, (def.count || 1) - (o.n || 0)) / Math.max(1, this.defeatEntities(def).filter((e) => !e.down && !e.dead).length));
+  }
   npcTask(n, hero, dt) {
+    if (n.flight && n.fled && !n.dead && n.task === 'flee') {
+      const d = flat(n.pos).distanceTo(flat(hero)); if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) { if (!this.wantedLater(n)) this.g.despawnNpc(n.id); else n.speed = 0; } else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
+      return true;
+    }
     if (n.down || n.dead) { n.speed = 0; return true; }
     if (n.racePace != null) { n.speed = n.racePace; return true; }      // (updateRace moves him: his horse's legs go at that pace)
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
@@ -1085,9 +1108,7 @@ export class MissionWorld {
       const d = away.length();
       // (who fought him and is wanted no more, the talk goes on without him: he runs on till nobody sees him, and is gone)
       if (n.tac && !this.isFoe(n) && !this.wantedLater(n)) { if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) this.g.despawnNpc(n.id); else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); return true; }
-      if (d < 45) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
-      else if (!n.fled && this.isFoe(n)) { n.fled = true; n.down = true; this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false }); }
-      return true;
+      this.flee(n, hero, dt, d); return true;
     }
     return false;
   }

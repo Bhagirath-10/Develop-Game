@@ -542,12 +542,7 @@ export class Tactics {
     const g = this.g, sys = g.sys, T = n.tac;
     T.state = 'gone'; this.release(n);
     // he stands for as many men as he would have gone down for: they all run (systems.damage's count)
-    const obj = sys.activeDefeat().find((o) => sys.defeatEntities(o.def).includes(n)); const def = obj && obj.def;
-    let times = 1;
-    if (def) {
-      if (n.downFor !== def.id) { const left = Math.max(1, (def.count || 1) - (obj.n || 0)); const up = sys.defeatEntities(def).filter((e) => !e.down && !e.dead).length; times = Math.ceil(left / Math.max(1, up)); }
-      else times = Math.max(1, n.downsLeft || 1);
-    }
+    const times = sys.standsFor(n);
     n.down = true; n.fled = true; n.task = null; this.counts.fled++;
     for (let i = 0; i < times; i++) g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false });
     this.log.push(`fled ${n.id} x${times}`);
