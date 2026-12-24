@@ -119,6 +119,15 @@ if (!OFF && !RACES) {
   // stuck behind the town's wall: the spot he is set on lies on his way, never across the wall
   let set = 0, over = 0; for (const f of [0, 1]) { const b = person(g, a, { task: 'follow_player' }); for (let t2 = 0; t2 < 3; t2 += DT) { W.tick(DT); W.turn(b, b.pos, to, DT); } const v = W.past(b, to, 0, () => true); if (v) { set++; let at = b.pos.clone(), okc = false; for (const q of [b.way.straight ? to : null, ...(b.way.path || [])].filter(Boolean)) { if (W.clear(at, v, 0.05)) { okc = true; break; } at = V(q.x, 0, q.z); } if (!okc) over++; } b.way.none = true; if (W.past(b, to, 0, () => true)) over++; }
   check('one who is stuck is set on along his way; without a way he stays', set === 2 && over === 0, { set, over });
+  // one who comes with the player and whose way ended metres short of him, round a corner, while the player stands and waits: he
+  // looks again and comes (the led bull stood 10 m off for good), and not more often than every 6 s while there is no better way
+  const at = (p, q, m) => { const l = Math.hypot(q.x - p.x, q.y - p.y) * 1000; return l < m ? null : { x: p.x + (q.x - p.x) * m / l, y: p.y + (q.y - p.y) * m / l }; }, km0 = (k) => g.onGround(g.kmToF0(k)); let corner = null;
+  for (const { w } of tries) for (let i = 1; i + 1 < w.path.length && !corner; i++) { const c = w.path[i], p = at(c, w.path[i - 1], 6), h2 = at(c, w.path[i + 1], 6); if (p && h2 && !W.clear(km0(p), km0(h2), 0.55) && Math.hypot(p.x - h2.x, p.y - h2.y) * 1000 > 5) corner = { p, c, h: h2 }; }
+  let near2 = null, asks = [], clock = 0; const wait = (secs, short) => { const c = person(g, corner.p, { escort: 'lead' }), hero = km0(corner.h); setHero(g, corner.h, 0); let told = 0; clock = 0; asks = [];
+    W.planner.plan = function* (f, t, o) { asks.push(clock); if (told++ < short) return { ok: true, more: false, loose: false, path: [f, { ...corner.p }], end: { ...corner.p } }; return yield* P(f, t, o); };
+    for (; clock < secs; clock += DT) { W.tick(DT); g.sys.npcTask(c, hero, DT); } W.planner.plan = P; g.npcs.delete(c.id); return Math.round(c.pos.distanceTo(hero) * 10) / 10; };
+  if (corner) { near2 = wait(30, 1); const first = asks.length; const left = wait(60, 1e9), gaps = asks.slice(1).map((t, i) => t - asks[i]);
+    check('a follower whose way ended metres short of the player looks again and comes, at most every 6 s', near2 < 4 && first === 2 && left > 4 && gaps.length > 3 && Math.min(...gaps) >= 5.9, { left_m: near2, asked: first, no_better_way: { left_m: left, asked: asks.length, least_gap_s: Math.round(Math.min(...gaps) * 10) / 10 } }); } else check('a corner to wait behind is found', false, {});
 }
 // ---------------------------------------------------------------- 6. the rivals of the races on the land: the whole car, 5.5 m by 1.6 m
 if (!OFF) {
