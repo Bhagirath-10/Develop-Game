@@ -159,6 +159,8 @@ const horses = (h) => h.scene.children.length;
     const later = [{ id: 't', on_enter: [{ do: 'set_npc_task', id: 'rob_1', task: 'follow_player' }] }];
     const r = [run([], [], false, 30), run([], [], true, 60), run([], [], true, 95), run([], [], false, 10), run(later, [], false, 50), run([], [{ choices: [{ effects: [{ id: 'rob' }] }] }], false, 50)];
     check('who ran from a fight that is over runs on and is gone when nobody sees him; one the mission needs later stays', r.join() === 'gone,runs,gone,runs,stands,stands', r); }
+  { const posed = (task, mounted) => { let n = 0; const T = Object.create(Tactics.prototype); T.h = { game: { npcs: new Map([['a', { task, rig: {}, tac: { state: 'windup', K: {}, mounted } }]]) } }; T.poseOf = () => { n++; return null; }; T.pose(); return n; };
+    const r = [posed('fight_player'), posed('idle'), posed('flee')]; check('told to stop or to run, he does not hold his blow raised', r.join() === '1,0,0', r); }
   // how many strike at once: the goal's own number, one more on Hard; the real tick gives no more turns than that
   { const turns = (params) => { const men = Array.from({ length: 6 }, (_, i) => ({ id: 'm' + i, pos: V(Math.sin(i) * 3, 0, Math.cos(i) * 3), task: 'fight_player', tac: { engaged: true, state: 'circle', kind: 'soldier', cd: 0, waitT: 0, d: 3, band: 'b', K: {} } }));
       const g = { npcs: new Map(men.map((m) => [m.id, m])), army: { on: true, state: 'clash' }, heroF0: () => V(), sceneOf: (x) => x.clone(), runner: { ctx: { def: { id: 'ch14_x' } } }, sys: { foes: () => men, activeDefeat: () => [{ def: { id: 'o', params } }] } };
