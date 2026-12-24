@@ -133,6 +133,9 @@ function landMaterial(far = false) {
   return m;
 }
 
+// m from the camera: where the sheet of water has its corners
+const WATER_LINES = [30, 90, 250, 700, 2000, 6000, 20000, 70000]; WATER_LINES.unshift(...WATER_LINES.map((v) => -v).reverse(), 0);
+
 const SKIRT = (segs) => 4 + (1000 / segs) * 0.35;
 
 export class LandTerrain {
@@ -148,19 +151,28 @@ export class LandTerrain {
     this.origin = { x: NaN, y: NaN };
     this.tileKeys = '';
     // the sheet of water
-    const D = DOMAIN, W = (D.x1 - D.x0) * 1000, Hh = (D.y1 - D.y0) * 1000;
-    const wg = new THREE.PlaneGeometry(W, Hh, 8, 8).rotateX(-Math.PI / 2); wg.translate(W / 2, 0, -Hh / 2);
+    // (its squares are small round the camera and large far off, layWater.  In 8 x 8 squares of 8 km the depth close by came from corners kilometres away: looking east
+    // it lay up to 18 cm too high and covered the dry bank where Karna prays, looking north it did not)
+    const N = WATER_LINES.length, wg = new THREE.PlaneGeometry(1, 1, N - 1, N - 1).rotateX(-Math.PI / 2);
     this.waterMat = new THREE.MeshStandardMaterial({ color: 0x2e4a44, roughness: 0.07, metalness: 0, envMapIntensity: 1.1, transparent: true, opacity: 0.9,
       depthWrite: false });          // (the built tiles have water of their own at the same height, drawn after it: so it always lies over this sheet.  An offset by the slope
     // did that before and sank the sheet 2 m for every 250 m away, under the bed of a shallow river: the Hindon ended 100 m before him)
     this.waterMat.name = 'land_water';
     this.water = new THREE.Mesh(wg, this.waterMat); this.water.name = 'land_water'; this.water.renderOrder = -1; this.water.receiveShadow = true;
+    // (the order of what is see-through: a tile's upper layers of earth and grass (-19 and on), the roads (-5, their edges -4), the soft shadows at the feet (-3), this sheet (-1), the
+    // tiles' own water (0), then all that is in the air.  What is on the ground and comes after the water is painted over it: dry mud lay in the river)
     this.group.add(this.water);
-    // its depth alone, once the tiles' water (0) is drawn and before all that is blended over the ground (1 and more): a tile's upper layers of earth and grass
-    // (world.js loadTile), the roads, the soft shadow at the feet of one who wades.  Without it they are painted over the water they lie under: dry mud in the river
-    const wd = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true }); wd.name = 'land_water_depth';
-    this.waterDepth = new THREE.Mesh(wg, wd); this.waterDepth.name = 'land_water_depth'; this.waterDepth.renderOrder = 0.5; this.water.add(this.waterDepth);
+    this.water.frustumCulled = false;          // (it is all round him)
+    this.waterAt = new THREE.Vector3(NaN, 0, NaN);
     this.far = null;
+  }
+  // the sheet of water round the camera (scene metres), again when it is 15 m from where that was done; it ends where the land ends
+  layWater(cam) {
+    const w = this.waterAt; if (Math.abs(cam.x - w.x) < 15 && Math.abs(cam.z - w.z) < 15) return;
+    const O = this.world.origin, D = DOMAIN, N = WATER_LINES.length, p = this.water.geometry.attributes.position, mid = (v, a, b) => Math.min(b, Math.max(a, v)); w.set(Math.round(cam.x / 10) * 10, 0, Math.round(cam.z / 10) * 10);          // (in whole steps of 10 m)
+    const x0 = (D.x0 - O.x) * 1000 - w.x, x1 = (D.x1 - O.x) * 1000 - w.x, z0 = -(D.y1 - O.y) * 1000 - w.z, z1 = -(D.y0 - O.y) * 1000 - w.z;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) p.setXYZ(j * N + i, mid(WATER_LINES[i], x0, x1), 0, mid(WATER_LINES[j], z0, z1));
+    p.needsUpdate = true; this.water.position.set(w.x, WATER_Y, w.z);
   }
   // the low mesh of the whole land (made once, again after the first tiles came in)
   async buildFar() {
@@ -192,7 +204,7 @@ export class LandTerrain {
     this.origin = { x: O.x, y: O.y };
     for (const c of this.chunks.values()) if (c.mesh) c.mesh.position.set((c.x - O.x) * 1000, 0, -(c.y - O.y) * 1000);
     if (this.far) this.far.position.set((this.far.userData.x0 - O.x) * 1000, 0, -(this.far.userData.y0 - O.y) * 1000);
-    this.water.position.set((DOMAIN.x0 - O.x) * 1000, WATER_Y, -(DOMAIN.y0 - O.y) * 1000);
+    this.waterAt.x = NaN;          // (laid anew at the next step)
   }
   segsFor(d) { return this.phone ? (d === 0 ? FINE : 32) : d <= 1 ? FINE : d === 2 ? 32 : 16; }
   hasTile(x, y) { return !!this.world.tileAt(x + 0.5, y + 0.5); }
@@ -201,6 +213,7 @@ export class LandTerrain {
   // squares under the chunks left out (when that changed)
   update(km, cam, viewDist) {
     if (this.origin.x !== this.world.origin.x || this.origin.y !== this.world.origin.y) this.place();
+    this.layWater(cam || { x: (km.x - this.world.origin.x) * 1000, z: -(km.y - this.world.origin.y) * 1000 });
     const cx = Math.floor(km.x), cy = Math.floor(km.y), R = this.R;
     const want = new Set();
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
