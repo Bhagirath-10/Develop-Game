@@ -27,7 +27,7 @@ import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
 import { bolt, falling, rightOf } from './player/loose.js';
 import { propLook } from './prop_looks.js';
-import { Herd, makeGharial, sweep } from './acting_animals.js';
+import { Herd, makeGharial, sweep, swimsAt } from './acting_animals.js';
 import { cast } from './cast.js';
 import { LIES_ON_ARROWS, BED_Y, layOn, bedLine } from './arrow_bed.js';
 import { RQ } from '../render/quality.js';
@@ -195,7 +195,7 @@ export class Acting {
     const back = () => { if (n.gone) return; n.obj.remove(n.animalObj); n.animalObj = null; n.obj.add(n.rig.root); n.rig.root.visible = true; };     // none in this build: the man stays
     H.load().then((ok) => { if (!ok) { back(); return; } n.animal = H; n.animalObj.visible = true; n.height = Math.max(0.5, H.height); }).catch(back);
   }
-  animal(n, dt) { if (n.animal) n.animal.update(dt); }
+  animal(n, dt) { if (n.animal) n.animal.update(dt); else if (n.animalId === 'gharial') { n.animalObj.position.y = swimsAt(n.obj.position.y); n.height = 0.6 + n.animalObj.position.y; } }      // (it went on the river's bed, and nobody saw it)
   // the old king on his elephant (Bhagadatta): on the back of Supratika when that beast is a person of the mission too
   // (it carries him, whoever of the two is moved; he is on foot when it falls), else on an elephant of his own
   mountElephant(n) {
