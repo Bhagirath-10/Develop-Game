@@ -1,0 +1,1708 @@
+{
+ "started": "2026-12-24T12:20:36.074Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch09_gates_of_the_rajasuya is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "to_sudatta: talking to npc_o_sudatta",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch09_the_ladies_of_chedi is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_crown",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch09_gates_of__at_brawl_1.jpg",
+   "note": "brawl, game time 234 s",
+   "wall": 40,
+   "screen": {
+    ".g-objective": {
+     "t": "Knock down the brawlers (4).",
+     "pct": 2.1
+    },
+    ".g-sub": {
+     "t": "Chedi captain: Wait behind priests and horse-boys? Men of Chedi, open this gate!",
+     "pct": 8.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 9
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Block 620,288 56",
+     "third:Kick 728,180 56",
+     "dodge:Roll 536,286 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch09_gates_of__at_brawl_3.jpg",
+   "note": "brawl, game time 236 s",
+   "wall": 49,
+   "screen": {
+    ".g-objective": {
+     "t": "Knock down the brawlers (4).",
+     "pct": 2.1
+    },
+    ".g-sub": {
+     "t": "Chedi captain: Wait behind priests and horse-boys? Men of Chedi, open this gate!",
+     "pct": 8.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 9
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Block 620,288 56",
+     "third:Kick 728,180 56",
+     "dodge:Roll 536,286 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch09_the_ladie_at_food_15.jpg",
+   "note": "food, game time 586 s",
+   "wall": 66,
+   "screen": {
+    ".g-objective": {
+     "t": "Fetch food baskets from the cook fires (2). · 244 m",
+     "pct": 3.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch09_the_ladie_at_food_60.jpg",
+   "note": "food, game time 631 s",
+   "wall": 70,
+   "screen": {
+    ".g-objective": {
+     "t": "Fetch food baskets from the cook fires (2). · 361 m",
+     "pct": 3.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch09_the_ladie_at_food_120.jpg",
+   "note": "food, game time 691 s",
+   "wall": 76,
+   "screen": {
+    ".g-objective": {
+     "t": "Fetch food baskets from the cook fires (2). · 312 m",
+     "pct": 3.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch09_the_ladie_at_the_hidden_boy_20.jpg",
+   "note": "the_hidden_boy, game time 860 s",
+   "wall": 81,
+   "screen": {
+    ".g-objective": {
+     "t": "Find the lady's son before the soldiers do. · 91 m",
+     "pct": 3.4
+    },
+    ".g-feed": {
+     "t": "+1 Dharma",
+     "pct": 1.5
+    },
+    ".g-timers": {
+     "t": "Time1:11",
+     "pct": 0.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch09_the_ladie_at_bring_boy_10.jpg",
+   "note": "bring_boy, game time 894 s",
+   "wall": 86,
+   "screen": {
+    ".g-objective": {
+     "t": "Bring him back to his mother. · 116 m",
+     "pct": 2.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch09_the_ladie_at_crowning_20.jpg",
+   "note": "crowning, game time 945 s",
+   "wall": 90,
+   "screen": {
+    ".g-objective": {
+     "t": "Walk with the lady to the assembly enclosure. · 69 m",
+     "pct": 3.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch09_gates_of_the_rajasuya",
+   "status": "passed",
+   "why": "to_sudatta: talking to npc_o_sudatta",
+   "wall_s": 36,
+   "game_s": 480,
+   "from_last_end_m": null,
+   "total": {
+    "still": 132,
+    "cutscene": 97,
+    "still+talk": 66,
+    "move+talk": 32,
+    "move": 151,
+    "answer": 0,
+    "fight": 11
+   },
+   "metres": 577,
+   "skippedKm": 0,
+   "spans": {
+    "intro": {
+     "metres": 0,
+     "by": {
+      "still": 61.6,
+      "cutscene": 57.9
+     }
+    },
+    "the_elephants": {
+     "metres": 145,
+     "by": {
+      "still+talk": 0.2,
+      "move+talk": 4,
+      "move": 36.2,
+      "still": 0.2
+     }
+    },
+    "the_quarrel": {
+     "metres": 158,
+     "by": {
+      "move": 43.9,
+      "still": 0.1,
+      "still+talk": 26.3,
+      "answer": 0.1
+     }
+    },
+    "brawl": {
+     "metres": 7,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 0.1,
+      "fight": 9.5
+     }
+    },
+    "ekalavya": {
+     "metres": 4,
+     "by": {
+      "still": 0.1,
+      "move": 1.1,
+      "still+talk": 37.5,
+      "answer": 0.1
+     }
+    },
+    "the_thief": {
+     "metres": 3,
+     "by": {
+      "still+talk": 0.2,
+      "fight": 0.9
+     }
+    },
+    "the_return": {
+     "metres": 0,
+     "by": {
+      "fight": 0.1
+     }
+    },
+    "the_partner": {
+     "metres": 74,
+     "by": {
+      "move+talk": 28.2,
+      "still+talk": 2.4,
+      "move": 17.5,
+      "still": 2.1
+     }
+    },
+    "the_ring": {
+     "metres": 25,
+     "by": {
+      "move": 7.1
+     }
+    },
+    "report": {
+     "metres": 161,
+     "by": {
+      "still": 68.2,
+      "cutscene": 38.8,
+      "move": 44.7
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 127,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_elephants",
+     "secs": 80,
+     "metres": 288,
+     "pic": true
+    },
+    {
+     "t": 314,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "secs": 95,
+     "metres": 53,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 4147
+    },
+    {
+     "t": 127,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_elephants",
+     "metres": 340
+    },
+    {
+     "t": 166,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "metres": 525
+    },
+    {
+     "t": 314,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "metres": 293
+    },
+    {
+     "t": 450,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "metres": 431
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_quarrel: priests_first",
+    "c_ekalavya: kings_gate"
+   ],
+   "log": [
+    {
+     "t": 64.3,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "You marched with Bhadra's column and brought the tribute home. Good.",
+     "who": "npc_o_sudatta",
+     "secs": 4.8,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 69.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "Then you know how kings behave when",
+     "who": "npc_o_sudatta",
+     "secs": 3.6,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 72.7,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "they are tired and far from home.",
+     "who": "npc_o_sudatta",
+     "secs": 3.6,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 76.3,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "The king has given every man of the family a task.",
+     "who": "npc_o_sudatta",
+     "secs": 4.8,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 81.1,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "Duhshasana feeds the guests, Duryodhana takes the gifts,",
+     "who": "npc_o_sudatta",
+     "secs": 3.9,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 85,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "Sanjaya greets the kings, Vidura counts what is spent.",
+     "who": "npc_o_sudatta",
+     "secs": 4.199999999999999,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "And the gates?",
+     "who": "p_sainik",
+     "secs": 2.4,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 91.6,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "The gates are mine, and this one is yours with me.",
+     "who": "npc_o_sudatta",
+     "secs": 4.8,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 96.4,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "Every king comes in with his men and his gifts.",
+     "who": "npc_o_sudatta",
+     "secs": 4.5,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 100.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "Not one of them may feel slighted,",
+     "who": "npc_o_sudatta",
+     "secs": 3.6,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 104.5,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "and not one may carry his quarrel inside the sacred ground.",
+     "who": "npc_o_sudatta",
+     "secs": 4.8,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 109.3,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "Kings, elephants and gold all morning.",
+     "who": "npc_o_kshema",
+     "secs": 3.3,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 112.6,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "My mother will not believe a word of it.",
+     "who": "npc_o_kshema",
+     "secs": 4.199999999999999,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 116.8,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "intro",
+     "kind": "line",
+     "text": "Staffs, not spears. Weapons stay in their sheaths here, ours first of all.",
+     "who": "npc_o_sudatta",
+     "secs": 5.4,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 122.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_elephants",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 122.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_elephants",
+     "kind": "line",
+     "text": "I gave my word to Arjuna in my own country,",
+     "who": "npc_bhagadatta",
+     "secs": 4.5,
+     "conv": "c_bhagadatta",
+     "k": "scripted"
+    },
+    {
+     "t": 122.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_elephants",
+     "kind": "hint",
+     "text": "Elephants follow a calm man. Walk, do not run. Keep the crowd off their feet with your staff."
+    },
+    {
+     "t": 122.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_elephants",
+     "kind": "objective",
+     "text": "Greet King Bhagadatta at the gate."
+    },
+    {
+     "t": 122.5,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_elephants",
+     "kind": "objective",
+     "text": "Lead the elephants to their lines."
+    },
+    {
+     "t": 126.6,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_elephants",
+     "kind": "toast",
+     "text": "Near: Elephant lines by the Yamuna"
+    },
+    {
+     "t": 162.8,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 162.8,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "objective",
+     "text": "Shouting at the gate. Go back quickly."
+    },
+    {
+     "t": 166,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "toast",
+     "text": "Near: Kings' gate of the Rajasuya"
+    },
+    {
+     "t": 204.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "objective",
+     "text": "Settle who goes in first."
+    },
+    {
+     "t": 206.8,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "line",
+     "text": "The men of Chedi go in first.",
+     "who": "npc_x_chedi_captain",
+     "secs": 3.6,
+     "conv": "c_quarrel",
+     "k": "choice"
+    },
+    {
+     "t": 210.3,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "line",
+     "text": "Our king is the equal of any king here, and better than some.",
+     "who": "npc_x_chedi_captain",
+     "secs": 5.4,
+     "conv": "c_quarrel",
+     "k": "choice"
+    },
+    {
+     "t": 215.8,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "line",
+     "text": "We have walked our horses down from the cold mountains.",
+     "who": "npc_x_kamboja_groom",
+     "secs": 4.5,
+     "conv": "c_quarrel",
+     "k": "choice"
+    },
+    {
+     "t": 220.3,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "line",
+     "text": "Your king can wait behind them and smell them.",
+     "who": "npc_x_kamboja_groom",
+     "secs": 4.199999999999999,
+     "conv": "c_quarrel",
+     "k": "choice"
+    },
+    {
+     "t": 224.4,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "line",
+     "text": "Say that again, horse-boy, with your hand off that knife.",
+     "who": "npc_x_chedi_captain",
+     "secs": 4.5,
+     "conv": "c_quarrel",
+     "k": "choice"
+    },
+    {
+     "t": 228.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "line",
+     "text": "They will have the whole gate fighting. Say something.",
+     "who": "npc_o_kshema",
+     "secs": 4.199999999999999,
+     "conv": "c_quarrel",
+     "k": "choice"
+    },
+    {
+     "t": 233.1,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "choice",
+     "text": "Neither of you. The priests with the fire go first; this is a sacrifice, not a market. Both of you wait. || Chedi is the older kingdom. Chedi goes first."
+    },
+    {
+     "t": 233.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 233.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_quarrel",
+     "kind": "line",
+     "text": "Wait behind priests and horse-boys? Men of Chedi, open this gate!",
+     "who": "npc_x_chedi_captain",
+     "secs": 4.8,
+     "conv": "c_quarrel_brawl",
+     "k": "scripted"
+    },
+    {
+     "t": 233.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "brawl",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 233.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "brawl",
+     "kind": "hint",
+     "text": "Staff and shield only. Knock them down; a man killed at the gate of a sacrifice ruins the sacrifice."
+    },
+    {
+     "t": 233.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "brawl",
+     "kind": "objective",
+     "text": "Knock down the brawlers (4)."
+    },
+    {
+     "t": 234.3,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "brawl",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 234.3,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "brawl",
+     "kind": "hint",
+     "text": "The man with the flag leads them."
+    },
+    {
+     "t": 240,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "brawl",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 241.7,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "brawl",
+     "kind": "toast",
+     "text": "Their leader fell. They lose heart."
+    },
+    {
+     "t": 242.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 242.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "objective",
+     "text": "Nishadas at the kings' gate. See what the matter is."
+    },
+    {
+     "t": 244.1,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "Nishadas! The herders' gate is round the back, by the dung heaps. Go on.",
+     "who": "npc_x_ip_gate_guard",
+     "secs": 5.7,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 244.1,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "objective",
+     "text": "Decide by which gate the Nishada king comes in."
+    },
+    {
+     "t": 249.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "I am the king of the Nishadas, son of Hiranyadhanus.",
+     "who": "npc_ekalavya",
+     "secs": 4.5,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 254.4,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "I bring tribute like the others: hides, honey and reed arrows.",
+     "who": "npc_ekalavya",
+     "secs": 4.8,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 259.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "I know you, lord.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 261.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "The ravines of the Charmanvati, when you hunted the robbers.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 266.4,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "And long before that, the hunt in the Kuru forest.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 270.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "I held the dogs.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 273.5,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "Then you know what my teacher's fee was.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 277.4,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "I do not speak of it. Which gate, gatekeeper?",
+     "who": "npc_ekalavya",
+     "secs": 4.199999999999999,
+     "conv": "c_ekalavya",
+     "k": "choice"
+    },
+    {
+     "t": 281.6,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "choice",
+     "text": "This gate. The kings' gate. A king who brings tribute is a king here. || The guard is right. The back gate, by the herders."
+    },
+    {
+     "t": 281.7,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "feed",
+     "text": "+5 Dharma"
+    },
+    {
+     "t": 281.7,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "feed",
+     "text": "Respect +1: Forest folk"
+    },
+    {
+     "t": 281.7,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "ekalavya",
+     "kind": "line",
+     "text": "Your teacher's school did not teach you that. Someone else did.",
+     "who": "npc_ekalavya",
+     "secs": 4.8,
+     "conv": "c_ek_kings",
+     "k": "scripted"
+    },
+    {
+     "t": 281.7,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_thief",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 281.7,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_thief",
+     "kind": "objective",
+     "text": "Catch the thief!"
+    },
+    {
+     "t": 281.7,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_thief",
+     "kind": "timer",
+     "text": "thief 120 s"
+    },
+    {
+     "t": 282.8,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_return",
+     "kind": "objective",
+     "text": "Give the nishka back to the tribute bearer."
+    },
+    {
+     "t": 282.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 282.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "objective",
+     "text": "Follow his partner to the fence. Unseen."
+    },
+    {
+     "t": 286.5,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "line",
+     "text": "He is right, guard. Yudhishthira asked for every king of the earth,",
+     "who": "npc_o_sudatta",
+     "secs": 5.1,
+     "conv": "c_ek_kings",
+     "k": "scripted"
+    },
+    {
+     "t": 291.6,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "line",
+     "text": "not only the ones we like.",
+     "who": "npc_o_sudatta",
+     "secs": 3.3,
+     "conv": "c_ek_kings",
+     "k": "scripted"
+    },
+    {
+     "t": 294.8,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "line",
+     "text": "My gold! The nishka for the king! Stop that man!",
+     "who": "npc_x_tribute_bearer",
+     "secs": 4.5,
+     "conv": "c_thief",
+     "k": "scripted"
+    },
+    {
+     "t": 299.3,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "line",
+     "text": "He is going for the camps. Run, I will keep the gate!",
+     "who": "npc_o_kshema",
+     "secs": 5.1,
+     "conv": "c_thief",
+     "k": "scripted"
+    },
+    {
+     "t": 304.5,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "line",
+     "text": "My ring is gone too. The other one, in blue.",
+     "who": "npc_x_tribute_bearer",
+     "secs": 4.5,
+     "conv": "c_partner",
+     "k": "scripted"
+    },
+    {
+     "t": 309,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "line",
+     "text": "Let him walk. He will lead you to his buyer.",
+     "who": "npc_o_kshema",
+     "secs": 4.5,
+     "conv": "c_partner",
+     "k": "scripted"
+    },
+    {
+     "t": 313.8,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_partner",
+     "kind": "toast",
+     "text": "Near: Camps of the visiting kings"
+    },
+    {
+     "t": 333.1,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_ring",
+     "kind": "objective",
+     "text": "Take the bearer's ring from the fence's mat."
+    },
+    {
+     "t": 340.1,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "the_ring",
+     "kind": "toast",
+     "text": "1 / 1"
+    },
+    {
+     "t": 340.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 340.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "objective",
+     "text": "The Kurus arrive from Hastinapura."
+    },
+    {
+     "t": 408.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "Make way! The grandsire of the Kurus, and our cousins from Hastinapura.",
+     "who": "npc_nakula",
+     "secs": 5.1,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 413.4,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "Steward, I have seen many sacrifices.",
+     "who": "npc_bhishma",
+     "secs": 3.3,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 416.6,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "I have never seen so many kings at one gate. Keep them patient.",
+     "who": "npc_bhishma",
+     "secs": 5.4,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 422.1,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "So many gifts. Are they all for my cousin?",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 426.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "All of them, nephew.",
+     "who": "npc_shakuni",
+     "secs": 2.7,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 428.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "And you are to receive them with your own hands. A great honour.",
+     "who": "npc_shakuni",
+     "secs": 5.4,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 434.4,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "Then take them, friend, and let us be done with it.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 439.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "You did well today, soldier.",
+     "who": "npc_o_sudatta",
+     "secs": 3,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 442.1,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "line",
+     "text": "A few days more of this, and then the sacrifice itself.",
+     "who": "npc_o_sudatta",
+     "secs": 4.8,
+     "conv": "c_kurus",
+     "k": "cutscene"
+    },
+    {
+     "t": 447,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "objective",
+     "text": "Report to Sudatta."
+    },
+    {
+     "t": 450.2,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "toast",
+     "text": "Near: Kings' gate of the Rajasuya"
+    },
+    {
+     "t": 491.9,
+     "m": "ch09_gates_of_the_rajasuya",
+     "s": "report",
+     "kind": "toast",
+     "text": "Talk: Sudatta"
+    },
+    {
+     "t": 491.9,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch09_gates_of_the_rajasuya passed"
+    },
+    {
+     "t": 491.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: Forest folk"
+    },
+    {
+     "t": 491.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 492,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 4"
+    }
+   ]
+  },
+  {
+   "id": "ch09_the_ladies_of_chedi",
+   "status": "passed",
+   "why": "watching c_crown",
+   "wall_s": 36,
+   "game_s": 490,
+   "from_last_end_m": 57,
+   "total": {
+    "still": 44,
+    "cutscene": 49,
+    "move": 376,
+    "still+talk": 9,
+    "answer": 0,
+    "move+talk": 9
+   },
+   "metres": 1350,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 42,
+      "cutscene": 34.5
+     }
+    },
+    "food": {
+     "metres": 897,
+     "by": {
+      "still": 0.1,
+      "move": 260.3,
+      "still+talk": 9,
+      "answer": 0.1
+     }
+    },
+    "the_hidden_boy": {
+     "metres": 155,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 8.9,
+      "move": 34.1
+     }
+    },
+    "bring_boy": {
+     "metres": 149,
+     "by": {
+      "move": 41.4
+     }
+    },
+    "crowning": {
+     "metres": 149,
+     "by": {
+      "move": 41.1,
+      "still": 2,
+      "cutscene": 14.2
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 571,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "secs": 260,
+     "metres": 897,
+     "pic": true
+    },
+    {
+     "t": 850,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "the_hidden_boy",
+     "secs": 119,
+     "metres": 421,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 493,
+     "m": null,
+     "s": null,
+     "metres": 57
+    },
+    {
+     "t": 928,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "crowning",
+     "metres": 265
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_lady: truth"
+   ],
+   "log": [
+    {
+     "t": 492.5,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 9 | The Ladies of Chedi | Hear Vidura. | Go to V · Vidura's lodging"
+    },
+    {
+     "t": 494.5,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 494.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": null,
+     "kind": "card",
+     "text": "The Ladies of Chedi | Shishupala is dead, and the women of Chedi wait in their tents to hear what happens to them. Vidura sends Vasanti, whose face they know, with food. Answer the question of a lady you once served, and walk with her to see Yudhishthira crown the dead king's son."
+    },
+    {
+     "t": 494.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Vasanti, a maid of the queens, and Vidura's secret eyes."
+    },
+    {
+     "t": 494.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "objective",
+     "text": "Hear Vidura."
+    },
+    {
+     "t": 496.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "toast",
+     "text": "News from Krita of the dice"
+    },
+    {
+     "t": 536.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "line",
+     "text": "The king of Chedi insulted Krishna a hundred times,",
+     "who": "npc_vidura",
+     "secs": 4.199999999999999,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 540.7,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "line",
+     "text": "and at the hundred and first the discus took his head.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 545.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "line",
+     "text": "His women are in their tents,",
+     "who": "npc_vidura",
+     "secs": 3.3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 548.8,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "line",
+     "text": "waiting to be told what happens to them.",
+     "who": "npc_vidura",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 552.7,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "line",
+     "text": "Nothing happens to them. Yudhishthira crowns the dead king's son today.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 557.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "line",
+     "text": "Go to them with food, Vasanti. They know your face.",
+     "who": "npc_vidura",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 562,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "line",
+     "text": "They knew me as a woman who dressed their hair and listened.",
+     "who": "p_vasanti",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 567.1,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "brief",
+     "kind": "line",
+     "text": "Now they will know what I listened for.",
+     "who": "p_vasanti",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 571,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 571,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "objective",
+     "text": "Fetch food baskets from the cook fires (2)."
+    },
+    {
+     "t": 777.7,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "toast",
+     "text": "1 / 2"
+    },
+    {
+     "t": 777.9,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "toast",
+     "text": "2 / 2"
+    },
+    {
+     "t": 778,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "objective",
+     "text": "Take them to the tent of the Chedi ladies."
+    },
+    {
+     "t": 830.8,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "objective",
+     "text": "Speak to the lady you served before."
+    },
+    {
+     "t": 831.4,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "toast",
+     "text": "Talk: Lady of Chedi"
+    },
+    {
+     "t": 831.4,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "line",
+     "text": "You. The one with the ivory comb. Tell me how he died.",
+     "who": "npc_x_chedi_lady",
+     "secs": 5.1,
+     "conv": "c_lady",
+     "k": "choice"
+    },
+    {
+     "t": 831.4,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "objective",
+     "text": "Answer her."
+    },
+    {
+     "t": 836.6,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "line",
+     "text": "The men will only say 'as Krishna willed'.",
+     "who": "npc_x_chedi_lady",
+     "secs": 3.9,
+     "conv": "c_lady",
+     "k": "choice"
+    },
+    {
+     "t": 840.4,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "choice",
+     "text": "He stood up in the hall and would not stop. Krishna counted, and then it was over. Quickly. || He died standing, lady, with his head high. || That is for your new king to tell you, lady. I brought food."
+    },
+    {
+     "t": 840.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "food",
+     "kind": "feed",
+     "text": "+1 Dharma"
+    },
+    {
+     "t": 840.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "the_hidden_boy",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 840.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "the_hidden_boy",
+     "kind": "line",
+     "text": "My son ran when the king fell. He hides with the elephants.",
+     "who": "npc_x_chedi_lady",
+     "secs": 5.1,
+     "conv": "c_boy",
+     "k": "scripted"
+    },
+    {
+     "t": 840.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "the_hidden_boy",
+     "kind": "objective",
+     "text": "Find the lady's son before the soldiers do."
+    },
+    {
+     "t": 840.5,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "the_hidden_boy",
+     "kind": "timer",
+     "text": "boy 90 s"
+    },
+    {
+     "t": 845.7,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "the_hidden_boy",
+     "kind": "line",
+     "text": "I will bring him. Stay in the tent.",
+     "who": "p_vasanti",
+     "secs": 3.9,
+     "conv": "c_boy",
+     "k": "scripted"
+    },
+    {
+     "t": 883.6,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "bring_boy",
+     "kind": "objective",
+     "text": "Bring him back to his mother."
+    },
+    {
+     "t": 925,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "crowning",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 925,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "crowning",
+     "kind": "objective",
+     "text": "Walk with the lady to the assembly enclosure."
+    },
+    {
+     "t": 928.2,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "crowning",
+     "kind": "toast",
+     "text": "Near: Assembly enclosure (sadas)"
+    },
+    {
+     "t": 968.1,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "crowning",
+     "kind": "line",
+     "text": "Dhrishtaketu, son of Shishupala: Chedi is yours, as it was your father's. Rule it well.",
+     "who": "npc_yudhishthira",
+     "secs": 6,
+     "conv": "c_crown",
+     "k": "cutscene"
+    },
+    {
+     "t": 968.1,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "crowning",
+     "kind": "objective",
+     "text": "The son of Shishupala is crowned."
+    },
+    {
+     "t": 974.2,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "crowning",
+     "kind": "line",
+     "text": "He crowns the son of the man who cursed him.",
+     "who": "npc_x_chedi_lady",
+     "secs": 4.5,
+     "conv": "c_crown",
+     "k": "cutscene"
+    },
+    {
+     "t": 978.7,
+     "m": "ch09_the_ladies_of_chedi",
+     "s": "crowning",
+     "kind": "line",
+     "text": "Your Yudhishthira is a strange king, sairandhri.",
+     "who": "npc_x_chedi_lady",
+     "secs": 3.6,
+     "conv": "c_crown",
+     "k": "cutscene"
+    },
+    {
+     "t": 982.3,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch09_the_ladies_of_chedi passed"
+    },
+    {
+     "t": 982.3,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+1 Dharma"
+    },
+    {
+     "t": 982.3,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 982.4,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Crystal Floor"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 91
+}
