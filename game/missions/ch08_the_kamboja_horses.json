@@ -70,6 +70,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "stallion_gone": {
+      "key": "m.ch08_the_kamboja_horses.tip.stallion_gone",
+      "en": "Sprint at him. Grab the trailing rope.",
+      "hi": "उसकी ओर दौड़ो। लटकती रस्सी पकड़ो।"
+    }
+  },
   "replay": {
     "allowed": true
   },
@@ -131,9 +138,7 @@
           },
           "location": "loc_cattle_fair",
           "radius_m": 12,
-          "params": {
-            "fast_travel_after_km": 2
-          }
+          "params": { "fast_travel_after_km": 2, "cut_to_m": 150 }
         },
         {
           "id": "find_trader",
@@ -173,6 +178,77 @@
           "params": {
             "conversation": "c_trader"
           }
+        }
+      ],
+      "next": "stallion"
+    },
+    {
+      "id": "stallion",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "loose_stallion", "npc": "npc_x_kamboja_stallion", "model": "horse_kamboja_loose", "location": "loc_cattle_fair" },
+        { "do": "set_npc_task", "id": "loose_stallion", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_stallion" }
+      ],
+      "objectives": [
+        {
+          "id": "stallion_go",
+          "type": "wait",
+          "hud": { "key": "m.ch08_the_kamboja_horses.o.stallion_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "stallion_run"
+    },
+    {
+      "id": "stallion_run",
+      "on_enter": [{ "do": "start_timer", "timer": "stallion", "seconds": 120 }, { "do": "start_timer", "timer": "stallion_fast", "seconds": 60 }],
+      "objectives": [
+        {
+          "id": "catch_loose_stallion",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.catch_loose_stallion",
+            "en": "Catch the loose stallion's rope!",
+            "hi": "छूटे घोड़े की रस्सी पकड़ो!"
+          },
+          "target": "npc_x_kamboja_stallion",
+          "location": "loc_relay_station_kj",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch08.kh_stallion_gone" }
+        }
+      ],
+      "on_exit": [{ "do": "set_npc_task", "id": "loose_stallion", "task": "idle" }, { "do": "stop_timer", "timer": "stallion_fast" }],
+      "fail": [
+        {
+          "id": "stallion_gone",
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "stallion" }, { "type": "flag", "flag": "ch08.kh_stallion_gone", "equals": true }] },
+          "reason": { "key": "m.ch08_the_kamboja_horses.f.stallion_gone", "en": "The stallion ran off into the fields.", "hi": "घोड़ा खेतों में भाग गया।" }
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch08.kh_deal", "equals": "haggle" }, "goto": "paktha_men" }, { "goto": "home" }]
+    },
+    {
+      "id": "paktha_men",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "paktha_grooms_1", "npc": "npc_x_paktha_groom_tall", "model": "groom", "location": "loc_cattle_fair" },
+        { "do": "spawn_npc", "id": "paktha_grooms_2", "npc": "npc_x_paktha_groom_old", "model": "groom", "location": "loc_cattle_fair_east" },
+        { "do": "set_npc_task", "id": "paktha_grooms", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_grooms" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_grooms",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.stop_grooms",
+            "en": "Stop Paktha's grooms taking a horse back (2).",
+            "hi": "पक्थ के साईसों को घोड़ा लौटाने से रोको (2)।"
+          },
+          "target": "obj_paktha_grooms",
+          "count": 2,
+          "params": { "nonlethal_ok": true }
         }
       ],
       "next": "home"
@@ -222,9 +298,7 @@
           "target": "npc_s_ashvapala",
           "location": "loc_royal_stables",
           "radius_m": 10,
-          "params": {
-            "fast_travel_after_km": 2
-          }
+          "params": { "fast_travel_after_km": 2, "cut_to_m": 150 }
         },
         {
           "id": "to_prince",
@@ -234,6 +308,7 @@
             "en": "Report to Duryodhana.",
             "hi": "दुर्योधन को सूचना दो।"
           },
+          "params": { "cut_to_m": 60 },
           "location": "loc_raja_nivesana",
           "radius_m": 6
         },
@@ -475,6 +550,43 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_stallion",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_stallion.1",
+            "en": "The grey! A drum spooked him. Get his rope!",
+            "hi": "सलेटी घोड़ा! ढोल से डर गया। रस्सी पकड़ो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_grooms",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_paktha_groom_tall",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_grooms.1",
+            "en": "Twenty-five for the grey? Our master was robbed.",
+            "hi": "सलेटी के पच्चीस? हमारा मालिक लुट गया।"
+          }
+        },
+        {
+          "speaker": "hero",
+          "mood": "stern",
+          "text": { "key": "d.ch08_the_kamboja_horses.c_grooms.2", "en": "A deal is a deal. Hands off.", "hi": "सौदा सौदा है। हाथ हटाओ।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -507,6 +619,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "fast_rope",
+      "text": { "key": "m.ch08_the_kamboja_horses.medal.fast_rope", "en": "Catch the stallion in a minute.", "hi": "एक मिनट में घोड़ा पकड़ो।" },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "stallion_fast" }] }
     }
   ],
   "rewards": {
@@ -566,6 +683,7 @@
     {
       "kind": "design",
       "note": "Duryodhana's errand, Paktha's horses and the deal are our invention."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the loose stallion at the fair and Paktha's grooms after a hard bargain are our invention." }
   ]
 }

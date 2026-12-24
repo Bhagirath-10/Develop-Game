@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-2-13-ch02_sons_of_the_",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "2,13",
+    "REVIEW_ONLY": "ch02_sons_of_the_reins,ch13_deed_envoys_road,ch13_the_mother_at_the_river",
+    "REVIEW_TRACE": "loose_colt,the_cart",
+    "REVIEW_SHOTS": "loose_colt:5,the_lady:50,the_cart:60"
+   }
+  }
+ ]
+}
