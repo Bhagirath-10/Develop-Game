@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-4-800-100-tunnel_scout",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "4",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "100",
+    "REVIEW_ONLY": "tunnel_scout,deed_the_tunnel,mule_car,escort_to,digging_tools"
+   }
+  }
+ ]
+}
