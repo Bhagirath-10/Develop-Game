@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides, drives and fights the whole mission as a player must; nothing is skipped.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**80 of 172 count.** 79 are won but too old or changed since, 13 were never won in the logs we have.
+**79 of 172 count.** 83 are won but too old or changed since, 10 were never won in the logs we have.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
 
@@ -30,7 +30,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 4 | ch04_deed_the_tunnel | - | 2026-12-24 03:21 | 41b6402 | 534 | 0 | 55c160fa | counts |
 | 4 | ch04_deed_tunnel_scout | - | 2026-12-24 03:21 | 41b6402 | 221 | 0 | 074b0171 | counts |
 | 4 | ch04_escort_to_varanavata | - | 2026-12-24 13:38 | 3369656 | 379 | 0 | 525fffb8 | counts |
-| 4 | ch04_horses_for_varanavata | - | 2026-12-24 01:24 | ae6324f | 261 | 0 | cf6b5542 | mission changed since; lost since (2026-12-24 14:05) |
+| 4 | ch04_horses_for_varanavata | - | 2026-12-24 01:24 | ae6324f | 261 | 0 | cf6b5542 | mission changed since; lost since (2026-12-24 14:30) |
 | 4 | ch04_prep_digging_tools | - | 2026-12-24 03:21 | 41b6402 | 203 | 1 | 7c5762a6 | code changed since: what he brings must be gathered first |
 | 4 | ch04_prep_guard_watches | - | 2026-12-24 02:29 | 6074396 | 166 | 0 | 31bfc101 | counts |
 | 4 | ch04_prep_hide_the_boat | - | 2026-12-24 01:24 | ae6324f | 215 | 0 | 1cf0e458 | counts |
@@ -50,7 +50,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 6 | ch06_measuring_the_city | - | 2026-12-23 21:04 | ? | 378 | 0 | ? | too old |
 | 6 | ch06_picket_at_the_fire | - | 2026-12-23 12:32 | ? | 404 | 0 | ? | too old |
 | 6 | ch06_prep_dugouts_for_the_nagas | - | 2026-12-23 22:05 | 266f70c | 88 | ? | 33307077 | too old |
-| 6 | ch06_race_of_the_new_city | - | 2026-12-24 13:24 | c59c324 | 503 | ? | ac95aac3 | counts |
+| 6 | ch06_race_of_the_new_city | - | 2026-12-24 14:08 | f4f7a61 | 682 | ? | 27592cea | mission changed since |
 | 6 | ch06_the_half_kingdom | - | 2026-12-24 03:07 | 59e88c4 | 421 | ? | bbeb1d86 | counts |
 | 6 | ch06_warn_the_naga_village | - | 2026-12-23 22:05 | 266f70c | 370 | ? | b12c88c3 | too old |
 | 7 | ch07_deed_captive_kings | - | 2026-12-24 11:55 | b95d745 | 830 | 0 | 13e3e288 | counts |
@@ -72,7 +72,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 8 | ch08_the_treasure_home | - | 2026-12-24 05:35 | 9af4e2b | 566 | ? | e675b8e5 | mission changed since |
 | 8 | ch08_the_tribute_column | - | 2026-12-24 13:01 | 392fee1 | 447 | ? | 0fdd4f25 | counts |
 | 8 | ch08_the_western_march | - | 2026-12-24 11:22 | b2674e5 | 372 | ? | b88e2113 | mission changed since |
-| 8 | ch08_word_from_anga | - | 2026-12-24 13:24 | c59c324 | 551 | ? | 776c4be5 | counts |
+| 8 | ch08_word_from_anga | - | 2026-12-24 13:24 | c59c324 | 551 | ? | 776c4be5 | counts; lost since (2026-12-24 14:08) |
 | 9 | ch09_gates_of_the_rajasuya | - | 2026-12-24 12:23 | 9a9fc9a | 480 | 0 | 5481fe6e | counts |
 | 9 | ch09_the_crystal_floor | - | 2026-12-24 13:30 | 3195d11 | 325 | 0 | 08e30e25 | mission changed since |
 | 9 | ch09_the_first_honour | - | 2026-12-24 12:18 | 63033a4 | 442 | ? | 6be48ffb | counts |
@@ -89,7 +89,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 10 | ch10_the_road_to_exile | - | 2026-12-24 14:01 | 3369656 | 547 | ? | dea45f7a | counts |
 | 10 | ch10_the_second_summons | - | 2026-12-24 02:06 | fd7e765 | 677 | 0 | 519b3d9c | mission changed since |
 | 11 | ch11_karnas_conquest | Kaurava | 2026-12-24 11:31 | b2674e5 | 395 | ? | db054e5c | counts |
-| 11 | ch11_kirmiras_road_p | Pandava | 2026-12-24 12:30 | 91841b1 | 518 | ? | ecd5a72b | counts |
+| 11 | ch11_kirmiras_road_p | Pandava | 2026-12-24 14:25 | 77eabcb | 524 | ? | 89269aec | mission changed since |
 | 11 | ch11_shadow_on_the_forest_road_k | Kaurava | 2026-12-24 12:30 | 91841b1 | 731 | ? | 046e88f1 | mission changed since |
 | 11 | ch11_the_armour_and_the_earrings | - | 2026-12-24 10:36 | ac3bbbc* | 625 | 0 | 1f2eb6cf | counts |
 | 11 | ch11_the_cattle_expedition | - | 2026-12-24 11:34 | da695b3 | 593 | ? | 08c7a405 | mission changed since |
@@ -97,13 +97,13 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 11 | ch11_the_golden_plough | Kaurava | 2026-12-24 12:30 | 91841b1 | 373 | ? | e4fc59cb | counts |
 | 11 | ch11_the_kings_regret | - | 2026-12-24 08:34 | 5ee5060 | 440 | ? | 87d77013 | counts |
 | 11 | ch11_the_sindhu_kings_raid | - | 2026-12-24 12:18 | 2be237b | 323 | ? | 948b2d23 | mission changed since |
-| 11 | ch11_the_womens_carts | Kaurava | 2026-12-24 12:30 | 91841b1 | 244 | ? | 3b97e167 | mission changed since |
+| 11 | ch11_the_womens_carts | Pandava | 2026-12-24 14:25 | 77eabcb | 269 | ? | eadac107 | counts |
 | 11 | ch11_vidura_sent_away | - | 2026-12-24 07:36 | 17068b7 | 288 | ? | e37387f9 | counts |
 | 12 | ch12_deed_herds_of_matsya | - | 2026-12-23 11:40 | ? | 1177 | 1 | ? | too old |
 | 12 | ch12_deed_herds_scout | - | 2026-12-24 11:34 | da695b3 | 328 | ? | d08aa584 | counts |
 | 12 | ch12_prep_chariot_wheels | Kaurava | 2026-12-24 02:30 | 7be37b1 | 412 | 0 | d2b5d6c6 | counts |
 | 12 | ch12_prep_drums_and_torches | Kaurava | 2026-12-24 02:30 | 7be37b1 | 151 | 0 | be7fa791 | code changed since: what he brings must be gathered first |
-| 12 | ch12_prep_the_stable_gate | Pandava | 2026-12-24 13:01 | 392fee1 | 274 | ? | c3a9b812 | mission changed since |
+| 12 | ch12_prep_the_stable_gate | Pandava | 2026-12-24 14:25 | 77eabcb | 275 | ? | 430b7282 | mission changed since |
 | 12 | ch12_the_blood_on_the_dice | - | 2026-12-23 16:07 | 71ecea1 | 688 | 0 | c4364440 | too old |
 | 12 | ch12_the_cattle_raid | - | 2026-12-23 16:07 | 71ecea1 | 484 | 0 | ccab311a | too old |
 | 12 | ch12_the_festival_of_brahma | Pandava | 2026-12-24 13:30 | 91841b1 | 224 | ? | 02e75826 | counts |
@@ -141,22 +141,22 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 14 | ch14_the_kalinga_day | - | - | - | - | - | - | never |
 | 14 | ch14_the_news_at_night | - | 2026-12-24 14:03 | 3369656 | 426 | ? | a1b36086 | counts |
 | 15 | ch15_a_draught_for_the_king | - | 2026-12-24 06:40 | 9ebd56f | 217 | ? | 1d4466a9 | counts |
-| 15 | ch15_ashvatthama_is_dead_k | - | - | - | - | - | - | never |
-| 15 | ch15_ashvatthama_is_dead_p | - | - | - | - | - | - | never |
-| 15 | ch15_karna_takes_the_field | Kaurava | 2026-12-24 12:47 | 2be237b | 904 | ? | bd9b8c86 | mission changed since |
+| 15 | ch15_ashvatthama_is_dead_k | - | - | - | - | - | - | played 2026-12-24 14:27, not won |
+| 15 | ch15_ashvatthama_is_dead_p | Pandava | 2026-12-24 14:27 | fc2a37e | 424 | ? | f54c8c22 | mission changed since |
+| 15 | ch15_karna_takes_the_field | Kaurava | 2026-12-24 12:47 | 2be237b | 904 | ? | bd9b8c86 | mission changed since; lost since (2026-12-24 14:25) |
 | 15 | ch15_outside_the_wheel_k | - | - | - | - | - | - | never |
 | 15 | ch15_outside_the_wheel_p | - | - | - | - | - | - | never |
 | 15 | ch15_the_elephant_screen_k | - | - | - | - | - | - | never |
 | 15 | ch15_the_elephant_screen_p | Pandava | 2026-12-24 11:50 | 2be237b | 457 | ? | b349b86d | counts |
 | 15 | ch15_the_horse_lines_at_night | - | - | - | - | - | - | never |
-| 15 | ch15_the_needles_eye | - | - | - | - | - | - | never |
-| 15 | ch15_the_night_of_torches | - | - | - | - | - | - | never |
+| 15 | ch15_the_needles_eye | - | 2026-12-24 14:27 | fc2a37e | 365 | ? | 680865ef | counts |
+| 15 | ch15_the_night_of_torches | - | 2026-12-24 14:27 | fc2a37e | 445 | ? | a301fbf1 | mission changed since |
 | 15 | ch15_word_for_the_house_of_vidura | - | 2026-12-24 06:40 | 9ebd56f | 502 | ? | 7ba32e24 | mission changed since |
 | 16 | ch16_kripas_counsel | Kaurava | 2026-12-24 08:51 | ec2c773 | 247 | ? | 064f8fd3 | counts |
 | 16 | ch16_shalya_takes_the_reins | Kaurava | 2026-12-24 11:51 | c3a80b8 | 393 | ? | 35b9ae8b | mission changed since |
 | 16 | ch16_the_arrow_carrier_k | Kaurava | 2026-12-24 11:51 | c3a80b8 | 366 | ? | ea45a010 | counts |
 | 16 | ch16_the_arrow_carrier_p | Pandava | 2026-12-24 12:56 | bebf718 | 519 | ? | 0342ff8f | counts |
-| 16 | ch16_the_road_of_the_women | - | 2026-12-24 12:18 | 63033a4 | 474 | ? | 86d2b12e | counts |
+| 16 | ch16_the_road_of_the_women | - | 2026-12-24 12:18 | 63033a4 | 474 | ? | 86d2b12e | mission changed since |
 | 16 | ch16_the_search_at_the_lake_k | Kaurava | 2026-12-24 12:56 | bebf718 | 587 | ? | e1bfc858 | counts |
 | 16 | ch16_the_search_at_the_lake_p | Pandava | 2026-12-24 12:56 | bebf718 | 659 | ? | 37b191c7 | mission changed since |
 | 16 | ch16_the_sunken_wheel | Kaurava | 2026-12-24 12:56 | bebf718 | 400 | ? | d131bb6d | counts |
@@ -173,7 +173,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 17 | ch17_the_owl_and_the_crows | Kaurava | 2026-12-24 12:04 | c3a80b8 | 625 | ? | 83b0046f | mission changed since |
 | 17 | ch17_the_women_on_the_field | Pandava | 2026-12-24 12:04 | c3a80b8 | 272 | ? | efd8ffcc | counts |
 | 17 | ch17_water_for_karna | - | 2026-12-24 13:41 | f725b5c | 333 | ? | b4eca873 | counts |
-| 18 | ch18_a_month_by_the_ganga | - | 2026-12-24 03:29 | 4f67784 | 251 | 0 | 2a7e4e6f | code changed since: the way back in the same stage is cut |
+| 18 | ch18_a_month_by_the_ganga | Pandava | 2026-12-24 14:25 | 77eabcb | 256 | ? | e3c8fa33 | mission changed since |
 | 18 | ch18_the_caravan_from_dwaraka | - | 2026-12-24 12:59 | 47364e2 | 773 | ? | 4af3cbc8 | code changed since: the far town stands there now |
 | 18 | ch18_the_forest_fire | - | 2026-12-23 23:21 | 3ccda3c | 652 | 0 | 3de60e5a | too old |
 | 18 | ch18_the_old_kings_gifts | - | 2026-12-24 14:01 | 3369656 | 399 | ? | 2a6af471 | counts |
