@@ -588,6 +588,7 @@
    "at": {
     "poi": "chaityaka_peak"
    },
+   "set": "great_drums",
    "offset_m": [0, 0],
    "kind": "forest",
    "chapters": [7, 7],

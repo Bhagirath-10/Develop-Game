@@ -548,7 +548,7 @@ export class MissionWorld {
     const drift = P(d, 'drift');      // { from: a place, out_m, toward: a place, mps, prop }: the thing floats down the river to the objective's place
     if (drift && spots.length) this.setDrift(spots[0], drift);
     const see = P(d, 'spot_by') ? Number(P(d, 'see_m')) || 16 : 0;      // seen from a chariot, not picked up by hand
-    const views = P(d, 'observe'), behind = P(d, 'observe_to') || []; spots.forEach((s, i) => this.addPickup({ ...s, objectiveId: d.id, see, view: Array.isArray(views) ? views[i] : null, viewS: P(d, 'hold_focus_s'), behind: behind[i] }));
+    const views = P(d, 'observe'), behind = P(d, 'observe_to') || [], far = P(d, 'observe_m') || []; spots.forEach((s, i) => this.addPickup({ ...s, objectiveId: d.id, see, view: Array.isArray(views) ? views[i] : null, viewS: P(d, 'hold_focus_s'), behind: behind[i], viewM: far[i] }));
     this.loads.begin(d); if (!see && !drift) g.settled.aside(); if (!see && !drift) for (const p of this.pickups) if (p.objectiveId === d.id) g.settled.piece(p);          // (each piece where a man can come to it)
     void c;
   }
@@ -604,7 +604,7 @@ export class MissionWorld {
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
       const mine = this.pickups.filter((x) => x.objectiveId === p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (counted before: with the last one the goal ends and clears its things, and it said 0 / 0)
       const took = () => { this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 }); this.g.hud.toast(n, 1.2); };
-      if (p.view) { this.view.show(p.view, p.viewS, took, p.behind); break; }
+      if (p.view) { this.view.show(p.view, p.viewS, took, p.behind, p.viewM); break; }
       took();
     }
   }

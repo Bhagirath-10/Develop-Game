@@ -487,6 +487,20 @@ export const SETS_MID = {
     },
   },
 
+  // The great drums on Chaityaka (ch07), before Bhima breaks them.  The critical edition: a holy place on the peak and three
+  // drums with the hide of the bull-shaped man-eater.  Their frames and the awning are ours.
+  great_drums: {
+    see: 160, keep: 210, state: only('ch07_deed_captive_kings_scout', 'ch07_prep_hill_paths', 'ch07_prep_snataka_garb', 'ch07_prep_gate_servant', 'ch07_the_road_to_girivraja'),
+    make(T) {
+      for (const [x, z, a] of [[-4.4, -0.6, 0.35], [0, -1.6, 0], [4.4, -0.6, -0.35]]) {
+        const y = T.y(x, z), c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
+        part(T.P, new THREE.CylinderGeometry(1.25, 1.25, 1.7, 18, 1, true), C.red, x, y + 2, z, PI / 2, a, 0); for (const k of [-0.87, 0.87]) { const [p, q] = at(0, k); part(T.P, new THREE.CylinderGeometry(1.2, 1.2, 0.05, 18), C.linen, p, y + 2, q, PI / 2, a, 0); part(T.P, new THREE.TorusGeometry(1.24, 0.09, 6, 20), C.dark, p, y + 2, q, 0, a, 0); }
+        for (const u of [-1.5, 1.5]) for (const v of [-0.7, 0.7]) { const [p, q] = at(u, v), [p2, q2] = at(u * 0.92, 0); T.stick('timber', [p, T.y(p, q) - 0.2, q], [p2, y + 3.7, q2], 0.1, 0.08, 6); } { const [p, q] = at(-1.7, 0), [p2, q2] = at(1.7, 0); T.stick('timber', [p, y + 3.55, q], [p2, y + 3.55, q2], 0.1, 0.1, 6); } T.solids.push([x, z, 1.5]);
+      }
+      T.flag(-7.6, -2, 7, C.red, 2.2); T.flag(7.6, -2, 7, C.ochre, 2.2); T.fire(0, 3.6, 0.7); T.lamp(-3, 2.6, 1.6); T.lamp(3, 2.6, 1.6); T.thing('jar', 6.4, 1.2); T.thing('basket', -6.2, 1.4); T.thing('bench', -5.2, 3.4, 0.6);
+    },
+  },
+
   // The prison of Girivraja (ch07): a walled yard with its gate to the south, six cells with bars along its east wall.  The cell in
   // the middle has a grate through that wall, high enough for a face: who creeps along outside speaks with the kings there.
   prison: {
@@ -504,7 +518,7 @@ export const SETS_MID = {
       for (const x of [-2.1, 2.1]) { T.box('timber', 0.36, 3.7, 0.36, x, T.y(x, Z) - 0.2, Z); T.solids.push([x, Z, 0.4]); } T.box('timber', 5, 0.3, 0.42, 0, T.y(0, Z) + 3.3, Z);          // the gate
       for (const k of [-1, 1]) { T.box('timber', 0.1, 2.7, 1.8, k * 1.85, T.y(0, Z), Z - 1.05); T.lamp(k * 3, Z + 1, 1.7); }
       T.shed(-9.4, -8.6, 5, 3.6, 0, { h: 2.4 }); T.thing('bench', -9.4, -5.6, 0); T.arms(-11.8, -2, PI / 2, 5); T.fire(-5.4, 4.4, 0.6); T.thing('bench', -7.2, 5.4, 0.9); T.thing('jar', -11.6, 6.4); T.thing('jar', -11.2, 7); T.lamp(5.6, -6, 1.6); T.lamp(5.6, 6, 1.6);
-      cover(T, 'woodpile', 17.6, -4.2); cover(T, 'woodpile', 18.4, 4.6);          // where the crew hides, by the grate
+      cover(T, 'woodpile', 20, -5.6); cover(T, 'woodpile', 20, 6);          // where the crew hides, by the grate
     },
   },
 
