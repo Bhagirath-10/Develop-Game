@@ -402,7 +402,7 @@ if (PARTS.includes('legsby')) {
 }
 
 if (PARTS.includes('legscost')) {
-  step('legscost'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=${process.env.CAST_TIER || 'phone'}`, { viewport: { width: 800, height: 360 } }); const { E } = P;
+  step('legscost'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=${process.env.CAST_TIER || 'low'}`, { viewport: { width: 800, height: 360 } }); const { E } = P;
   const pool = (ONLY.length ? ONLY : manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero).slice(0, 12)); await E(LINE, Array.from({ length: 24 }, (_, i) => ({ char: pool[i % pool.length] })));
   await E(() => { for (const n of window.__preview.game._game.npcs.values()) if (n.rig && n.rig.anim) n.rig.anim.override = 'walk'; }); await P.drawn(8);
   const c = await E(() => { const v = window.__preview, { renderer, scene, camera } = v.three, gl = renderer.getContext(), px = new Uint8Array(4), med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
