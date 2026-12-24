@@ -384,7 +384,7 @@
           "target": "obj_bier",
           "location": "loc_virata_shmashana",
           "radius_m": 40,
-          "params": { "min_gap_m": 40, "max_gap_m": 150, "watchers": ["upakichakas"], "detect_meter_s": 2.2, "count_spotted_in": "bier_spotted", "cut_to_m": 40 }
+          "params": { "min_gap_m": 40, "max_gap_m": 150, "watchers": ["upakichakas"], "detect_meter_s": 2.2, "count_spotted_in": "bier_spotted", "cut_to_m": 140 }
         }
       ],
       "fail": [
