@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_re_stuck_wheel.summary",
-    "en": "After the rain a young suta has sunk his chariot to the hub at the side of the arena road, and his master is waiting at the arena. Put your shoulder to the wheel.",
-    "hi": "बारिश के बाद एक युवा सूत का रथ रंगमंच मार्ग के किनारे धुरी तक कीचड़ में धँस गया है, और उसका स्वामी रंगमंच पर राह देख रहा है। पहिये पर कंधा लगाओ।"
+    "en": "Rain has sunk a young suta's chariot. Put your shoulder to the wheel.",
+    "hi": "बारिश में एक युवा सूत का रथ धँस गया है। पहिए को कंधा दो।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -117,8 +117,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_re_stuck_wheel.o.heave",
-            "en": "Lift the wheel out of the mud when he calls the horses on.",
-            "hi": "जब वह घोड़ों को हाँके, पहिये को कीचड़ से उठाओ।"
+            "en": "Lift when he calls the horses.",
+            "hi": "जब वह घोड़ों को हाँके, पहिया उठाओ।"
           },
           "target": "obj_chariot",
           "minigame": "wheel_fitting",
@@ -134,6 +134,79 @@
         {
           "do": "play_dialogue",
           "conversation": "c_free"
+        }
+      ],
+      "next": "mud_trap"
+    },
+    {
+      "id": "mud_trap",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "robber_1",
+          "npc": "npc_a_bandit",
+          "model": "forest",
+          "location": "loc_arena_road_stand"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_2",
+          "npc": "npc_a_bandit",
+          "model": "forest",
+          "location": "loc_arena_road_stand"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "trap_fast",
+          "seconds": 45
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_trap"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_robbers",
+          "type": "defeat",
+          "target": "npc_a_bandit",
+          "count": 2,
+          "hud": {
+            "key": "m.side_re_stuck_wheel.o.beat_robbers",
+            "en": "The pit was dug! Robbers come.",
+            "hi": "गड्ढा खोदा गया था! लुटेरे रथ लूटने आए।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "suta_hurt",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_young_suta"
+          },
+          "reason": {
+            "key": "m.side_re_stuck_wheel.f.suta_hurt",
+            "en": "The young suta lies dead by his wheel.",
+            "hi": "युवा सूत अपने पहिए के पास मरा पड़ा है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "trap_fast"
         }
       ],
       "next": "thanks"
@@ -187,8 +260,8 @@
           "mood": "urgent",
           "text": {
             "key": "d.side_re_stuck_wheel.c_call.1",
-            "en": "You there! Put your back to it with me, or my master drives a cart to the arena today and has my hide for a whip.",
-            "hi": "अरे, तुम! मेरे साथ ज़ोर लगाओ, नहीं तो आज मेरा स्वामी रंगमंच तक बैलगाड़ी में जाएगा और मेरी खाल का चाबुक बनाएगा।"
+            "en": "You there! Push with me, or my master will have my hide!",
+            "hi": "अरे, तुम! मेरे साथ ज़ोर लगाओ, नहीं तो स्वामी मेरी खाल उधेड़ देंगे!"
           }
         },
         {
@@ -287,6 +360,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_trap",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_young_suta",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_stuck_wheel.c_trap.1",
+            "en": "This hole was not here yesterday! Behind you!",
+            "hi": "यह गड्ढा कल नहीं था! तुम्हारे पीछे!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -320,10 +409,27 @@
         "flag": "re.wheel.no_pay",
         "equals": true
       }
+    },
+    {
+      "id": "trap_fast",
+      "text": {
+        "key": "m.side_re_stuck_wheel.medal.trap_fast",
+        "en": "Beat the robbers within 45 seconds.",
+        "hi": "लुटेरों को 45 सेकंड में हराओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "trap_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 30,
+    "xp": 45,
     "dharma": 2,
     "skill_xp": {
       "bala": 15,
@@ -331,7 +437,8 @@
     },
     "standing": {
       "city": 1
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -359,6 +466,17 @@
     {
       "kind": "design",
       "note": "Places: loc_arena_road_stand = the stand by the start line of the arena road."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the mud hole was dug as a trap; robbers come once the wheel is out."
     }
-  ]
+  ],
+  "fail_tips": {
+    "suta_hurt": {
+      "key": "m.side_re_stuck_wheel.tip.suta_hurt",
+      "en": "Stay between them and the suta.",
+      "hi": "लुटेरों और सूत के बीच रहो।"
+    }
+  }
 }
