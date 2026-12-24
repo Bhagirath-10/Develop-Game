@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Carry, MissionRunner, Bus, Campaign } = mod;
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -128,6 +128,10 @@ const horses = (h) => h.scene.children.length;
       Twists.prototype.reinforce.call({ g }, { id: 'o', target: 'npc_a', count: 12, params }); return [body.task, npcs.size]; };
     const r = { plain: run(null), flees: run('flee'), scared: run(null, { scare_only: true }) };
     check('twelve foes shown by one body: that body fights too, not only the two beside it; one that flees or is only to be scared off does not', r.plain[0] === 'fight_player' && r.plain[1] === 2 && r.flees[0] === 'flee' && r.scared[0] === null, r); }
+  // a charging rider is heard, from where he is; one who only rides round the hero is not
+  { const run = (state) => { const heard = [], n = { tac: { state }, pos: new THREE.Vector3(12, 0, 0), speed: 8 }, ctl = { mount: {}, game: { npcs: new Map([[1, n]]), sceneOf: (p) => p.clone() } };
+      const H = new Hooves({ c: { ctl: () => ctl, world: () => null }, voices: [], play: (name, o) => heard.push([name, o.pos.x]) }); for (let i = 0; i < 30; i++) H.update(0.05); return heard; };
+    const r = { charge: run('charge'), ride: run('ride') }; check('a rider who charges is heard coming, from his side', r.charge.length > 4 && r.charge.every(([k, x]) => /^hoof_/.test(k) && x === 12) && r.ride.length === 0, [r.charge.length, r.ride.length]); }
   // the time between two charges is the goal's own; without one there is none
   { const pause = (diff, params) => Tactics.prototype.chargePause.call({ diff, g: { sys: { activeDefeat: () => [{ def: { id: 'o', params } }] } } }, { hostileFor: 'o' });
     const r = [pause('normal', { charge_every_s: 6 }), pause('easy', { charge_every_s: 6 }), pause('hard', { charge_every_s: 6 }), pause('normal', undefined)]; check('riders of a goal with charge_every_s leave time between their charges (6, Easy 9, Hard 4.5 s); others as before', r.join() === '6,9,4.5,0', r); }
