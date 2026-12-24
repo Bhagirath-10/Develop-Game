@@ -630,7 +630,7 @@ export class Controls {
     } else if (arch) {
       // the mission's archery round has its own AIM and DRAW buttons
     } else if (c === 'bear') {
-      delete L.weapon; delete L.quick; delete L.satchel; delete L.whistle; L.second = ['drop', 'down', this.t('put_down')];          // somebody on his shoulder (bearing.js)
+      delete L.weapon; delete L.quick; delete L.satchel; delete L.whistle; L.second = ['drop', 'down', `<span style="white-space:nowrap">${esc(this.t('put_down'))}</span>`];          // somebody on his shoulder (bearing.js)
     } else if (c === 'carry') {
       Object.assign(L, { attack: ['attack', 'throw', this.t('throw')], second: ['drop', 'down', this.t('drop')], third: ['jump', 'jump', ob ? this.t(ob.kind) : this.t('jump')] });
     } else if (c === 'bow') {
@@ -651,6 +651,7 @@ export class Controls {
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
     if (g && g.choice) delete L.context;           // answers are up: no Talk, Trade or Use button beside or under them
     const small = !!(g && g.sys && g.sys.mg && !g.sys.mgHidden);           // a small game ("Say it back" too) has its own buttons: nothing else but Pause
+    if (c === 'bear') delete L.context;
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid && c !== 'bear') L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];

@@ -6,7 +6,7 @@ export const W = {
     why_struck_a_person: 'you struck a person', why_namaskara: 'a namaskara', why_alms: 'alms given', why_offered_help: 'help offered', why_intimidated: 'you threatened someone',
     // touch buttons and prompts (one word)
     attack: 'Strike', heavy: 'Hold: heavy', block: 'Block', kick: 'Kick', dodge: 'Roll', target: 'Target', jump: 'Jump', crouch: 'Sneak', stand: 'Stand',
-    draw: 'Draw', aim: 'Aim', dhyana: 'Focus', throw: 'Throw', drop: 'Drop', put_down: 'Put\u00a0down', faster: 'Faster', slower: 'Slower', lean: 'Lean',
+    draw: 'Draw', aim: 'Aim', dhyana: 'Focus', throw: 'Throw', drop: 'Drop', put_down: 'Put down', faster: 'Faster', slower: 'Slower', lean: 'Lean',
     weapon: 'Weapon', satchel: 'Bag', whistle: 'Whistle', sprint: 'Run', c_patra: 'Patra (letters)', c_view: 'First person',
     talk: 'Talk', mount: 'Mount', dismount: 'Get off', board: 'Drive', leave_chariot: 'Get off', pick_up: 'Pick up', vault: 'Vault', climb: 'Climb',
     interact: 'Use',
@@ -54,7 +54,7 @@ export const W = {
   hi: {
     why_struck_a_person: 'किसी को मारा', why_namaskara: 'नमस्कार', why_alms: 'दान दिया', why_offered_help: 'सहायता की', why_intimidated: 'किसी को धमकाया',
     attack: 'वार', heavy: 'दबाएँ: भारी', block: 'रोकें', kick: 'लात', dodge: 'लुढ़कें', target: 'लक्ष्य', jump: 'कूदें', crouch: 'चुपके', stand: 'खड़े',
-    draw: 'खींचें', aim: 'साधें', dhyana: 'ध्यान', throw: 'फेंकें', drop: 'गिराएँ', put_down: 'नीचे\u00a0रखें', faster: 'तेज़', slower: 'धीमे', lean: 'झुकें',
+    draw: 'खींचें', aim: 'साधें', dhyana: 'ध्यान', throw: 'फेंकें', drop: 'गिराएँ', put_down: 'नीचे रखें', faster: 'तेज़', slower: 'धीमे', lean: 'झुकें',
     weapon: 'शस्त्र', satchel: 'झोला', whistle: 'सीटी', sprint: 'दौड़', c_patra: 'पत्र (चिट्ठियाँ)', c_view: 'अपनी आँखों से',
     talk: 'बात', mount: 'चढ़ें', dismount: 'उतरें', board: 'हाँकें', leave_chariot: 'उतरें', pick_up: 'उठाएँ', vault: 'लाँघें', climb: 'चढ़ें',
     interact: 'प्रयोग',
