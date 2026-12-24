@@ -1,7 +1,8 @@
 // The preview's side of the wave-8 mission twists (ch13-18): what the mission files ask with plain params, the
 // browser shows here (the C# runtime needs none of it; its robot plays the same objectives).
-//   deliver params.carry   a comrade (a prop: the wounded, the banner, a child) is carried: once the hero reaches him,
-//                          he goes with the hero (the escort walk of systems.js) until the objective ends
+//   deliver params.carry   a comrade is carried.  A person (the wounded, a child, the widow in the smoke): over the hero's
+//                          shoulder (bearing.js), lifted when he comes to him, laid down as the goal ends; the goal does
+//                          not count without him.  A thing (the banner, a sack) he bears in his hands in the same way
 //   defeat (any)          a group the file spawns as one body standing for many ("break the foot soldiers (12)"):
 //                          two more real fighters stand with it, so the fight has men in it
 //   defeat params.comes_after_felled / comes_after_s (comes_side_m)  these foes wait in sight at the side and join in later (holdBack)
@@ -18,9 +19,9 @@ export class Twists {
   constructor(g) {
     this.g = g; this.carry = new Map(); this.champs = new Set(); this.held = new Map();
     g.bus.on('ObjectiveStarted', (e) => this.started(e.def));
-    const ended = (e) => { this.held.delete(e.objectiveId); this.carry.delete(e.objectiveId); for (const x of [...g.npcs.values()]) if (x.extraFor === e.objectiveId && !x.gone) g.despawnNpc(x.id); };
+    const ended = (e) => { this.held.delete(e.objectiveId); if (this.carry.has(e.objectiveId)) this.layDown(); this.carry.delete(e.objectiveId); for (const x of [...g.npcs.values()]) if (x.extraFor === e.objectiveId && !x.gone) g.despawnNpc(x.id); };
     g.bus.on('ObjectiveEnded', ended); g.bus.on('ObjectiveCompleted', ended);
-    const reset = () => { this.held.clear(); this.carry.clear(); this.champs.clear(); if (this.mark) this.mark.visible = false; this.markOn = null; };
+    const reset = () => { this.held.clear(); this.layDown(); this.carry.clear(); this.champs.clear(); if (this.mark) this.mark.visible = false; this.markOn = null; };
     g.bus.on('MissionEnded', reset); g.bus.on('MissionRetry', reset);
   }
   started(d) {
@@ -66,6 +67,11 @@ export class Twists {
       x.group = d.target; x.task = 'fight_player'; x.hp = 100; x.hostileFor = d.id; x.extraFor = d.id;
     }
   }
+  get bear() { return (this.g.c && this.g.c.heroControls && this.g.c.heroControls.bear) || null; }
+  body(target) { return this.g.sys.entities(target).find((x) => !x.gone) || null; }
+  layDown() { const B = this.bear; if (B && B.on) B.lay(); }
+  // the goal of a carry: has he him on his shoulder?  null: nobody and nothing is there to be carried
+  bears(id) { const c = this.carry.get(id), x = c && (c.body || this.body(c.target)); return x ? { on: !!c.on && this.bear.k >= 1, who: x.id } : null; }
   tick(dt) {
     const g = this.g, sys = g.sys; if (!sys || !g.runner || g.runner.state !== 'stage') return;
     const hero = g.heroF0();
@@ -76,13 +82,12 @@ export class Twists {
       if (sys.foes().some((x) => !H.own.includes(x) && flat(x.pos).distanceTo(flat(hero)) < 5)) H.on = true;
       H.most -= dt; if (H.on) H.left -= dt; if (H.left <= 0 || H.most <= 0 || H.own.some((x) => x.hurt)) this.release(id);
     }
-    // the carried one: picked up within 4.2 m, then he goes with the hero
+    // who or what is carried: taken up when he comes to it
     for (const [oid, c] of this.carry) {
-      if (c.on) continue;
-      for (const x of sys.entities(c.target)) {
-        // (4.2 m: a standard stands 3.5 m beside its place, game.js spawnProp, and he is at the place)
-        if (flat(x.pos).distanceTo(flat(hero)) < 4.2) { x.escort = oid; c.on = true; g.hud.toast('✓', 0.8); }
-      }
+      const B = this.bear, x = B && this.body(c.target); if (!x) continue;
+      const thing = sys.isProp(x); c.body = x; c.on = !!B.on && B.on.n === x; if (c.on || g.cine || !B.near(x, thing)) continue;
+      if (B.h.mount.riding || B.h.mount.driving) { if (!c.told) { c.told = true; g.hud.toast(g.hud.lang === 'hi' ? 'उतरो और उठाओ।' : thing ? 'Get down and lift it.' : 'Get down and lift.', 2.5); } continue; }
+      if (B.lift(x, thing)) { c.on = true; g.hud.toast('✓', 0.8); }
     }
     // the champion's heavy blow: a flash, then the blow if the hero is still in reach
     for (const x of this.champs) {

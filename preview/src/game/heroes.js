@@ -85,7 +85,7 @@ export class Heroes {
     if (m.riding) m.dismount(true); if (m.driving) m.leaveChariot();
     if (m.horse) { h.scene.remove(m.horse.H.o); m.horse = null; }
     if (m.chariot) { h.scene.remove(m.chariot.C.g); m.chariot = null; }
-    if (h.carry.held) h.carry.drop();
+    if (h.carry.held) h.carry.drop(); if (h.bear && h.bear.on) h.bear.lay();
     if (h.bow.aiming) h.bow.setAim(false); h.bow.focus = false; h.melee.unlock(); h.melee.setBlock(false); h.melee.attack = null; h.melee.dodge = null; h.melee.flinch = 0;
     if (h.acts.busy) h.acts.stop(); h.acts.wheel.show(false); if (h.social.menu) h.social.close(); if (h.wheelOpen) h.closeWheel(null); if (h.satchelOpen) h.toggleSatchel(false);
     h.moves.crouch = false; this.setFocus(false); this.wheel.show(false);
