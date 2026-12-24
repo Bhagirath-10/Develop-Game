@@ -44,8 +44,9 @@ if (process.env.RIVER_PICS) {
   // For the measure the sheet is painted red and the tiles' water green (their places in depth stay): a red point with green beside it on both sides
   // is the sheet fighting the tile's water, and a tile's water that is all there in one step is all there in the next.  To know that the measure can go red it
   // is taken once with a sheet that writes its depth too
-  // (single points are allowed: 5 on the bare water, 20 with the plants, a lotus stalk is cut by the two waters a hair apart.  An offset by the slope takes them away and with
-  // them the river: from the height of his eyes the Hindon then ended 97 m off, the looks from 1.5 to 40 m further down go red)
+  // (what is judged is the sheet: measured without the plants, no point at all may fight.  With them it is told for information, red only above 40: a lotus stalk is cut by the
+  // two waters a hair apart, 6 points by the Hindon on GitHub's page and all of them on that flower.  An offset by the slope takes them away and with them the river: from the
+  // height of his eyes the Hindon then ended 97 m off, the looks from 1.5 to 40 m further down go red)
   for (const [name, from, to, h] of [['ganga over the edge of a tile', [9.93, 9.20], [10.08, 8.98], 1.8], ['ganga over the edge of a tile, higher', [9.9, 9.24], [10.08, 8.98], 14], ['hindon over the edge of a tile', [7.003, 9.832], [6.96, 9.87], 1.8], ['hindon from the tile, along it', [7.0165, 8.24], [6.99, 8.285], 1.8], ['shore of the open hindon', [6.9765, 10.215], [6.955, 10.33], 1.8], ['shore of the open ganga', [10.2, 8.86], [10.42, 8.72], 1.8]].filter(([n]) => !process.env.RIVER_ONLY || process.env.RIVER_ONLY.split(',').some((r) => n.includes(r)))) {
     const got = await page.evaluate(async ([a, l, h]) => {
       const P = window.__preview, T = P.three, g = P.game._game, fr = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); }, at = (p, up) => { const v = g.sceneOf(g.kmToF0({ x: p[0], y: p[1] })); v.y = 0.65 + up; return v; };
@@ -64,7 +65,7 @@ if (process.env.RIVER_PICS) {
     }, [from, to, h]).catch((e) => ({ error: String(e).slice(0, 200) }));
     if (got.colours) { fs.writeFileSync(path.join(OUT, `sheet_${name.replace(/[^a-z]+/g, '_')}_colours.png`), Buffer.from(got.colours.split(',')[1], 'base64')); delete got.colours; }
     await page.screenshot({ path: path.join(OUT, `sheet_${name.replace(/[^a-z]+/g, '_')}.jpg`), type: 'jpeg', quality: 85 });
-    check(`${name}: the sheet of water does not flicker`, !got.error && got.now.sheet_px + got.now.tile_water_px > 2000 && got.now.fighting_px <= 20 && got.without_the_plants.fighting_px <= 5 && got.now.tile_water_least_most[0] > got.now.tile_water_least_most[1] * 0.9 - 50 && got.now.changed_a_step < 6000, got);
+    check(`${name}: the sheet of water does not flicker`, !got.error && got.now.sheet_px + got.now.tile_water_px > 2000 && got.without_the_plants.fighting_px === 0 && got.now.fighting_px <= 40 && got.now.tile_water_least_most[0] > got.now.tile_water_least_most[1] * 0.9 - 50 && got.now.changed_a_step < 6000, got);
   }
   // the water lies at its own height whatever way one looks: low over a bank that is 7 to 100 cm above it (Karna's place of prayer by the Ganga; Kunti comes to him
   // there), in eight directions.  The two waters in plain colours; the points of the picture whose ground stands more than 5 cm out of the water may show none.
