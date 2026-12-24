@@ -22,7 +22,6 @@ beast: npc_s_elephant_crew obj_elephant_wave war_elephant_group
 beast: npc_wild_boar boar wild_boar
 beast: npc_x_leopard obj_leopard leopard
 beast: obj_boar
-champion: npc_jarasandha jarasandha king_magadha
 champion: npc_x_arena_tough tough_1 wrestler_young
 champion: npc_x_arena_tough tough_2 wrestler_heavy
 champion: npc_x_field_looter_chief obj_corpse_robber soldier
