@@ -116,9 +116,9 @@ async function partDesktop() {
   await E((id) => window.__preview.game.campaign().jumpToMission(id), HILL);
   const cs = await waitFor('the prep giver comes on the map', async () => { const s = await E(() => window.__preview.game.campaign().state()); return s.shown.includes(SALT) && s.blips.some((b) => b.mission === SALT) ? s : null; }, 60000);
   check('the prep is on the map (a P in his hero\'s colour), the Hill Fort stays Next', cs && cs.next === HILL && cs.shown.includes(HILL) && cs.blips.some((b) => b.mission === SALT && b.kind === 'giver' && /^#/.test(b.color || '')), cs && { next: cs.next, salt: cs.blips.filter((b) => b.mission === SALT) });
-  let s0 = await P.start(HILL);
-  let m = await M();
-  check('the mission starts with Nakula\'s council; no card over it', s0.ok && m.stage === 'the_plan' && m.talk === 'c_ways' && !m.card && m.board === 'approaches', { s0, m: { ...m, npcs: undefined } });
+  let s0 = await P.start(HILL), early = false;          // (the stage opens in the dark: the scene begins a moment later, and no card before it)
+  let m = (await waitFor('the council begins', async () => { const x = await M(); if (x.card) early = true; return x.talk === 'c_ways' ? x : null; }, 30000)) || (await M());
+  check('the mission starts with Nakula\'s council; no card over it', s0.ok && m.stage === 'the_plan' && m.talk === 'c_ways' && !m.card && !early && m.board === 'approaches', { s0, m: { ...m, npcs: undefined } });
   await P.toCard('the card after the council');
   let d = await plan('dom');
   check('three ways: By night, Storm the gate, Talk them down', d && d.ways.map((w) => w.title).join('|') === 'By night|Storm the gate|Talk them down' && d.title === 'The Hill Fort' && /Choose your way/i.test(d.head), d && d.ways.map((w) => w.title));
