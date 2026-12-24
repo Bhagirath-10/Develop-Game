@@ -118,6 +118,7 @@ jobs:
           node test_place_name.mjs
           node test_marker.mjs
           node test_chase.mjs
+          node test_carried.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)
