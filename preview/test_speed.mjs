@@ -60,7 +60,7 @@ const report = { tier: Q, at: new Date().toISOString() };
   const E = (fn, a) => page.evaluate(fn, a);
   const t0 = Date.now();
   // ?title=1: the title as on the phone (a test driver goes straight into play otherwise); ?stream=1: the rest after it
-  await page.goto(`http://127.0.0.1:${port}/?q=${Q}&title=1&stream=1${process.env.SPEED_STEP ? '&step=' + process.env.SPEED_STEP : ''}`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${port}/?q=${Q}&title=1&stream=1${process.env.SPEED_MISSION ? '&mission=' + process.env.SPEED_MISSION.split('/')[0] : ''}${process.env.SPEED_STEP ? '&step=' + process.env.SPEED_STEP : ''}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 900000, polling: 500 });
   const wall = Date.now() - t0;
   const r = await E(() => {
@@ -88,7 +88,7 @@ const report = { tier: Q, at: new Date().toISOString() };
   await E(() => window.__preview.ui.skipToPlay());
   await page.waitForFunction(() => window.__preview.ui.mode() === 'play');
   if (process.env.SPEED_MODE) { report.mode = await E((m) => window.__preview.qualityMode(m), process.env.SPEED_MODE); console.log('Graphics: ' + report.mode); }
-  if (process.env.SPEED_MISSION) { const [m, st] = process.env.SPEED_MISSION.split('/'); const at = await E(async ([m, st]) => { const G = window.__preview.game, g = G._game; await G.army().start(m); const o = g.runner.ctx.def.stages.find((x) => x.id === st).objectives.find((x) => x.location); if (o) G.teleport(o.location); G.army().jump(st); await new Promise((ok) => setTimeout(ok, 20000)); return g.runner.ctx && g.runner.ctx.stageId; }, [m, st]); check(`${m}: its stage ${st} is on`, at === st, at); }
+  if (process.env.SPEED_MISSION) { const [m, st] = process.env.SPEED_MISSION.split('/'); const at = await E(async ([m, st]) => { const G = window.__preview.game, g = G._game; for (let i = 0; i < 60 && !g.runner.ctx; i++) { await G.army().start(m); await new Promise((ok) => setTimeout(ok, 1000)); } const o = g.runner.ctx.def.stages.find((x) => x.id === st).objectives.find((x) => x.location); if (o) G.teleport(o.location); G.army().jump(st); await new Promise((ok) => setTimeout(ok, 20000)); return g.runner.ctx && g.runner.ctx.stageId; }, [m, st]); check(`${m}: its stage ${st} is on`, at === st, at); }
   const d0 = await E(() => window.__preview.drawn);
   await page.waitForFunction((d) => window.__preview.drawn >= d + 5, d0);
   // what one frame draws: draws and triangles by kind of object (the top of the list), for tuning
