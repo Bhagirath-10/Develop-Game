@@ -95,6 +95,10 @@ function crocodile() {
 }
 
 const CLEAR_WAIT_S = 3;          // (a cut road stays dark so long at most for the houses on the ground there to go)
+// Where a place is, the map data say (regions.json), not the list that was written when the town was built: a place moved since
+// then stood in two spots, the open ground on the new one and the mission on the old (the house of lac, 160 m: the hero, the
+// baskets and the ditch between houses nobody had taken away)
+export function placesOfNow(manifest, pois) { for (const p of (manifest && manifest.pois) || []) { const q = pois.get(p.id); if (q) p.pos_km = [q[0], q[1]]; } }
 export class MissionWorld {
   constructor(game) {
     this.g = game;
@@ -117,6 +121,7 @@ export class MissionWorld {
       for (const p of r.poi || []) this.pois.set(p.id, p.pos_km);
       for (const s of r.settlements || []) this.settlements.set(s.id, s.pos_km);
     }
+    placesOfNow(this.g.manifest, this.pois);
     this.roster = new Map();
     for (const k of ['characters', 'ambient', 'animals']) for (const c of (roster && roster[k]) || []) this.roster.set(c.id, c);
     const g = this.g, b = g.bus;
