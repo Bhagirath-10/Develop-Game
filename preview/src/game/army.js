@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { RQ } from '../render/quality.js';
 import { seenOnly } from '../render/in_view.js';
 import { audio } from '../audio/audio.js';
-import { armyUniforms, armyMaterial, eyeStep, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
+import { armyUniforms, armyMaterial, eyeStep, dressAs, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
 import { AW } from './army_words.js';
 import { Twists } from './mission_twists.js';     // carried comrades, champions (the wave-8 twists)
 import { ArmyRiders, riderNote } from './army_riders.js';      // the near horsemen and chariots: the game's own horse, the men of the ranks
@@ -51,7 +51,7 @@ function lying(m4, u) {
 // out of it waits until he looks away.
 const DRY = WATER_Y + 0.5;
 const BEAST = 4;      // half the length of an elephant or a war cart, and a step (m)
-const HAND_FAR = { x: 0.27, y: 1.3, z: 0.22 };      // the far figure's spear hand (army_look.js soldierGeometry)
+const HAND_FAR = { x: -0.27, y: 1.3, z: 0.22 };      // the far figure's spear hand (army_look.js soldierGeometry)
 const STATES = new Set(['none', 'camp', 'form', 'advance', 'clash', 'push', 'hold', 'fall_back', 'rout', 'withdraw', 'night', 'fallen']);
 const FIGHTING = new Set(['clash', 'push', 'hold', 'fall_back']);
 // how many figures a tier draws at most (both sides together): the phone and its lighter steps far fewer
@@ -404,7 +404,7 @@ export class Army {
     const want = this.def && this.def.id;
     nearMen(this.g).then((men) => {
       if (!men || !this.on || !this.meshes.foot || this.meshes.near || !this.def || this.def.id !== want) return;
-      this.men = men; const n = B.n;
+      this.men = men; const n = B.n; for (const k of ['foot', 'horse', 'chariot']) if (this.meshes[k]) dressAs(this.meshes[k].geometry, men.look);
       const geo = men.geo.clone();
       geo.setAttribute('aA', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4));
       geo.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4));

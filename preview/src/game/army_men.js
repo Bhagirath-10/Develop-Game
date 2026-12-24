@@ -123,14 +123,14 @@ async function make(g, ch, tris, how = null) {
     }
     await pause();
     const P = [], N = [], C = [], PA = [], CL = [], I = []; let base = 0, hasSpear = false, hasShield = false;
-    const tmp = V(), col = new THREE.Color();
+    const tmp = V(), col = new THREE.Color(), look = {};      // (look: his skin and his dhoti, for the small figures: army_look.js dressAs)
     for (const pt of parts) {
       await pause(); const { o, mat, name } = pt; const geo = o.geometry, pos = geo.attributes.position;
       const spear = /spear|lance/i.test(name); hasSpear = hasSpear || spear; hasShield = hasShield || /shield/i.test(name);
       const idx = pt.idx; pt.F = null;
       const cloth = CLOTH.test(name) && !/dhoti/i.test(name);
-      if (cloth) col.setRGB(0.92, 0.92, 0.92); else if (how && spear) col.setRGB(0.36, 0.25, 0.15); else col.copy(averageColour(mat || {}));
-      const skin = !!how && !cloth && /mb_|body|skin/i.test(name) && !KEEP.test(name);
+      if (cloth) col.setRGB(0.92, 0.92, 0.92); else if (/spearwood|lance/i.test(name)) col.setRGB(0.36, 0.25, 0.15); else col.copy(averageColour(mat || {}));
+      const skin = !cloth && /mb_|body|skin/i.test(name) && !KEEP.test(name); if (skin && !look.skin) look.skin = [col.r, col.g, col.b]; if (/dhoti/i.test(name) && !look.dhoti) look.dhoti = [col.r, col.g, col.b];
       const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, sk = o.isSkinnedMesh ? o.skeleton : null;
       // a rigid piece follows the bone it hangs on
       let pb = ''; for (let p = o.parent; p && !pb; p = p.parent) if (p.isBone) pb = boneName(p);
@@ -144,8 +144,8 @@ async function make(g, ch, tris, how = null) {
           if (sk && si && sw) { let w = -1, b = 0; for (let k = 0; k < 4; k++) { const ww = sw.getComponent(v, k); if (ww > w) { w = ww; b = si.getComponent(v, k); } } bn = sk.bones[b] ? boneName(sk.bones[b]) : ''; }
           const sd = sideOf(bn);
           PA.push(spear ? 3 : !how && LEG.test(bn) ? (sd === 'L' ? 1 : sd === 'R' ? 2 : 0) : ARM.test(bn) && sd === spearSide ? 3 : 0);
-          // (a man in the saddle or in a car wears the quilted coat of the small figure he replaces, in his side's colour: bare, he changed his dress as he came near)
-          const coat = skin && COAT.test(bn); if (coat) C.push(0.92, 0.92, 0.92); else C.push(col.r, col.g, col.b); CL.push(cloth || coat ? 1 : 0);
+          // (he wears the quilted coat of the small figure he replaces, in his side's colour: bare, he was another man as he came near)
+          const coat = skin && COAT.test(bn); if (coat) C.push(0.78, 0.78, 0.78); else C.push(col.r, col.g, col.b); CL.push(cloth || coat ? 1 : 0);
         }
         I.push(remap.get(v));
       }
@@ -168,9 +168,9 @@ async function make(g, ch, tris, how = null) {
     }
     // feet on the ground, his middle on the spot
     // (in the saddle: his seat on the spot)
-    if (seat) { geo.translate(-seat.x, -seat.y, -seat.z); return { geo, hip: 0, hand, tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, body: ch.id, standIn: !!rig.wants }; }
+    if (seat) { geo.translate(-seat.x, -seat.y, -seat.z); return { geo, hip: 0, hand, tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, body: ch.id, look, standIn: !!rig.wants }; }
     geo.computeBoundingBox(); const b = geo.boundingBox; geo.translate(0, -b.min.y, 0);
-    return { geo, hip: hip - b.min.y, hand: hand.clone().setY(hand.y - b.min.y), tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, body: ch.id, standIn: !!rig.wants };
+    return { geo, hip: hip - b.min.y, hand: hand.clone().setY(hand.y - b.min.y), tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, body: ch.id, look, standIn: !!rig.wants };
   } catch (e) {
     menNote.why = 'make: ' + String(e && e.message || e).slice(0, 200);
     return null;

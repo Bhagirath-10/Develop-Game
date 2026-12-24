@@ -55,7 +55,9 @@ function cyl(r, len, x, y, z, rgb, seg = 8) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(n), 1)); g.setAttribute('aCloth', new THREE.BufferAttribute(new Float32Array(n), 1));
   return g.toNonIndexed();
 }
-const SKIN = [0.42, 0.27, 0.17], WOOD = [0.36, 0.25, 0.15], BRONZE = [0.62, 0.46, 0.22], HIDE = [0.48, 0.35, 0.2], WHITE = [1, 1, 1], HORSE = [0.15, 0.062, 0.032], GREY = [0.36, 0.34, 0.33];
+// (what he wears is what the real foot soldier wears who takes his place near by, army_men.js: a coat and a turban in the side's colour, his dhoti, the lance in the
+// right hand.  SKIN and DHOTI only stand for the real body's own colours: dressAs puts those in when it is loaded)
+const SKIN = [0.27, 0.12, 0.066], DHOTI = [0.5, 0.42, 0.28], COAT = [0.78, 0.78, 0.78], WOOD = [0.36, 0.25, 0.15], BRONZE = [0.62, 0.46, 0.22], HIDE = [0.48, 0.35, 0.2], WHITE = [1, 1, 1], HORSE = [0.15, 0.062, 0.032], GREY = [0.36, 0.34, 0.33];
 
 // any shape with its part, colour and cloth share (non-indexed, no uv)
 function prim(g, rgb, part = 0, cloth = 0) {
@@ -65,6 +67,11 @@ function prim(g, rgb, part = 0, cloth = 0) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aPart', new THREE.BufferAttribute(pa, 1)); g.setAttribute('aCloth', new THREE.BufferAttribute(cl, 1));
   return g.index ? g.toNonIndexed() : g;
 }
+export function dressAs(geo, look) {
+  const C = geo.attributes.color, was = geo.userData.own || (geo.userData.own = new Float32Array(C.array)); if (!look) return;
+  for (let i = 0; i < C.count; i++) for (const [k, to] of [[SKIN, look.skin], [DHOTI, look.dhoti]]) if (to && Math.abs(was[i * 3] - k[0]) + Math.abs(was[i * 3 + 1] - k[1]) + Math.abs(was[i * 3 + 2] - k[2]) < 1e-4) C.setXYZ(i, ...to);
+  C.needsUpdate = true;
+}
 const tube = (rTop, rBot, h, seg, x, y, z) => new THREE.CylinderGeometry(rTop, rBot, h, seg, 1).translate(x, y, z);
 // a foot soldier facing +z (about 180 triangles): round limbs tapering to the ankle, a wrapped dhoti and a quilted coat
 // in the side's colour, a round hide shield like the hero's, a bronze cap, a long bamboo spear
@@ -72,18 +79,18 @@ export function soldierGeometry(light = false) {
   // (light, the phone: fewer sides, no ends on the limbs and the spear: about 140 triangles; the near ranks are the
   // real body, army_men.js, so this one is only ever seen from 25 m and more)
   if (light) return mergeGeometries([
-    prim(new THREE.CylinderGeometry(0.075, 0.05, 0.82, 4, 1, true).translate(-0.1, 0.41, 0), SKIN, 1), prim(new THREE.CylinderGeometry(0.075, 0.05, 0.82, 4, 1, true).translate(0.1, 0.41, 0), SKIN, 2),
-    prim(tube(0.17, 0.2, 0.34, 5, 0, 0.86, 0), WHITE, 0, 1), prim(tube(0.19, 0.16, 0.5, 5, 0, 1.25, 0), [0.78, 0.78, 0.78], 0, 1),
-    prim(new THREE.IcosahedronGeometry(0.115, 0).translate(0, 1.63, 0.01), SKIN), prim(new THREE.ConeGeometry(0.13, 0.16, 5).translate(0, 1.76, 0), BRONZE),
-    prim(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 6).rotateZ(Math.PI / 2).translate(-0.29, 1.18, 0.12), HIDE),
-    prim(new THREE.CylinderGeometry(0.045, 0.04, 0.5, 3, 1, true).translate(0.24, 1.2, 0.08), SKIN, 3), prim(new THREE.CylinderGeometry(0.018, 0.018, 2.3, 3, 1, true).translate(0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(0.27, 2.6, 0.22), BRONZE, 3),
+    prim(new THREE.CylinderGeometry(0.075, 0.05, 0.82, 4, 1, true).translate(-0.1, 0.41, 0), DHOTI, 1), prim(new THREE.CylinderGeometry(0.075, 0.05, 0.82, 4, 1, true).translate(0.1, 0.41, 0), DHOTI, 2),
+    prim(tube(0.17, 0.2, 0.34, 5, 0, 0.86, 0), DHOTI, 0, 0), prim(tube(0.19, 0.16, 0.5, 5, 0, 1.25, 0), COAT, 0, 1),
+    prim(new THREE.IcosahedronGeometry(0.115, 0).translate(0, 1.63, 0.01), SKIN), prim(new THREE.ConeGeometry(0.13, 0.16, 5).translate(0, 1.76, 0), WHITE, 0, 1),
+    prim(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 6).rotateZ(Math.PI / 2).translate(0.29, 1.18, 0.12), HIDE, 5),
+    prim(new THREE.CylinderGeometry(0.045, 0.04, 0.5, 3, 1, true).translate(-0.24, 1.2, 0.08), SKIN, 3), prim(new THREE.CylinderGeometry(0.018, 0.018, 2.3, 3, 1, true).translate(-0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(-0.27, 2.6, 0.22), BRONZE, 3),
   ]);
   return mergeGeometries([
-    prim(tube(0.075, 0.05, 0.82, 5, -0.1, 0.41, 0), SKIN, 1), prim(tube(0.075, 0.05, 0.82, 5, 0.1, 0.41, 0), SKIN, 2),
-    prim(tube(0.17, 0.2, 0.34, 6, 0, 0.86, 0), WHITE, 0, 1), prim(tube(0.19, 0.16, 0.5, 6, 0, 1.25, 0), [0.78, 0.78, 0.78], 0, 1),
-    prim(new THREE.IcosahedronGeometry(0.115, 0).translate(0, 1.63, 0.01), SKIN), prim(new THREE.ConeGeometry(0.13, 0.16, 6).translate(0, 1.76, 0), BRONZE),
-    prim(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 8).rotateZ(Math.PI / 2).translate(-0.29, 1.18, 0.12), HIDE),
-    prim(tube(0.045, 0.04, 0.5, 4, 0.24, 1.2, 0.08), SKIN, 3), prim(tube(0.018, 0.018, 2.3, 3, 0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(0.27, 2.6, 0.22), BRONZE, 3),
+    prim(tube(0.075, 0.05, 0.82, 5, -0.1, 0.41, 0), DHOTI, 1), prim(tube(0.075, 0.05, 0.82, 5, 0.1, 0.41, 0), DHOTI, 2),
+    prim(tube(0.17, 0.2, 0.34, 6, 0, 0.86, 0), DHOTI, 0, 0), prim(tube(0.19, 0.16, 0.5, 6, 0, 1.25, 0), COAT, 0, 1),
+    prim(new THREE.IcosahedronGeometry(0.115, 0).translate(0, 1.63, 0.01), SKIN), prim(new THREE.ConeGeometry(0.13, 0.16, 6).translate(0, 1.76, 0), WHITE, 0, 1),
+    prim(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 8).rotateZ(Math.PI / 2).translate(0.29, 1.18, 0.12), HIDE, 5),
+    prim(tube(0.045, 0.04, 0.5, 4, -0.24, 1.2, 0.08), SKIN, 3), prim(tube(0.018, 0.018, 2.3, 3, -0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(-0.27, 2.6, 0.22), BRONZE, 3),
   ]);
 }
 // a horse facing +z (legs 1 front pair / 2 back pair), used by the chariot and the horseman: a rounded barrel, a neck that tapers
@@ -98,7 +105,7 @@ function horse(x, z) {
     prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x - 0.06, 2.0, z + 0.93), HORSE), prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x + 0.06, 2.0, z + 0.93), HORSE), prim(limb(0.05, 0.02, 0.75, 3, x, 1.02, z - 0.76, 0.2), MANE), ...legs];
 }
 // a man from the hips up (in a car, on a saddle), his coat in the side's colour: chest, hips, head with a cap, an arm to the front
-const upper = (x, y, z, arm = 1) => [prim(new THREE.CylinderGeometry(0.19, 0.15, 0.46, 5, 1, true).translate(x, y + 0.36, z), WHITE, 0, 1), prim(limb(0.16, 0.2, 0.22, 5, x, y + 0.06, z), WHITE, 0, 0.8), prim(new THREE.IcosahedronGeometry(0.115, 0).translate(x, y + 0.75, z), SKIN), prim(new THREE.ConeGeometry(0.13, 0.15, 5).translate(x, y + 0.88, z), WHITE, 0, 1),      // (his turban in the side's colour, as the near ones wear it)
+const upper = (x, y, z, arm = 1) => [prim(new THREE.CylinderGeometry(0.19, 0.15, 0.46, 5, 1, true).translate(x, y + 0.36, z), COAT, 0, 1), prim(limb(0.16, 0.2, 0.22, 5, x, y + 0.06, z), DHOTI), prim(new THREE.IcosahedronGeometry(0.115, 0).translate(x, y + 0.75, z), SKIN), prim(new THREE.ConeGeometry(0.13, 0.15, 5).translate(x, y + 0.88, z), WHITE, 0, 1),      // (his turban in the side's colour, as the near ones wear it)
  
   prim(limb(0.05, 0.04, 0.46, 3, x - 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0), ...(arm ? [prim(limb(0.05, 0.04, 0.46, 3, x + 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0)] : [])];
 // a war chariot: an open car (floor, woven front and sides, a rail) on two spoked wheels, a pair of horses under the yoke, the driver, the
@@ -111,7 +118,7 @@ export function chariotGeometry(bare = false) {
     box(1.2, 0.08, 1.0, 0, 0.76, 0, WOOD), box(1.2, 0.5, 0.04, 0, 1.04, 0.48, HIDE), box(0.04, 0.5, 0.96, -0.58, 1.04, 0, HIDE), box(0.04, 0.5, 0.96, 0.58, 1.04, 0, HIDE), ...(bare ? [box(1.26, 0.06, 0.07, 0, 1.31, 0.48, BRONZE), box(0.07, 0.06, 1.0, -0.59, 1.31, 0, BRONZE), box(0.07, 0.06, 1.0, 0.59, 1.31, 0, BRONZE)] : []),      // (the rail and the hubs: only near by)
    
     ...wheel(-0.72), ...wheel(0.72), box(1.5, 0.07, 0.07, 0, 0.62, 0, WOOD), box(0.08, 0.08, 2.4, 0, 0.98, 1.6, WOOD, 0, 0, -0.16), box(1.15, 0.06, 0.06, 0, 1.45, 2.72, WOOD), ...(bare ? [] : [...horse(-0.36, 2.2), ...horse(0.36, 2.2),
-    ...upper(-0.1, 1.2, 0.25), prim(limb(0.12, 0.12, 0.5, 5, -0.1, 1.02, 0.25), WHITE, 0, 0.7), ...upper(0.2, 1.3, -0.22, 0), prim(limb(0.13, 0.12, 0.55, 5, 0.2, 1.06, -0.22), WHITE, 0, 0.7)]), prim(new THREE.TorusGeometry(0.62, 0.016, 3, 6, 2.4).rotateZ(-1.2).rotateY(-Math.PI / 2).translate(0.42, 1.8, -0.1), WOOD, 3),
+    ...upper(-0.1, 1.2, 0.25), prim(limb(0.12, 0.12, 0.5, 5, -0.1, 1.02, 0.25), DHOTI), ...upper(0.2, 1.3, -0.22, 0), prim(limb(0.13, 0.12, 0.55, 5, 0.2, 1.06, -0.22), DHOTI)]), prim(new THREE.TorusGeometry(0.62, 0.016, 3, 6, 2.4).rotateZ(-1.2).rotateY(-Math.PI / 2).translate(0.42, 1.8, -0.1), WOOD, 3),
     box(0.05, 3.2, 0.05, -0.5, 2.4, -0.4, WOOD), box(0.03, 0.55, 0.8, -0.5, 3.7, -0.82, WHITE, 4, 1),
   ]);
 }
