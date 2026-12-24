@@ -151,7 +151,8 @@ export class LandTerrain {
     const D = DOMAIN, W = (D.x1 - D.x0) * 1000, Hh = (D.y1 - D.y0) * 1000;
     const wg = new THREE.PlaneGeometry(W, Hh, 8, 8).rotateX(-Math.PI / 2); wg.translate(W / 2, 0, -Hh / 2);
     this.waterMat = new THREE.MeshStandardMaterial({ color: 0x2e4a44, roughness: 0.07, metalness: 0, envMapIntensity: 1.1, transparent: true, opacity: 0.9,
-      polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 6 });
+      depthWrite: false });          // (the built tiles have water of their own at the same height, drawn after it: so it always lies over this sheet.  An offset by the slope
+    // did that before and sank the sheet 2 m for every 250 m away, under the bed of a shallow river: the Hindon ended 100 m before him)
     this.waterMat.name = 'land_water';
     this.water = new THREE.Mesh(wg, this.waterMat); this.water.name = 'land_water'; this.water.renderOrder = -1; this.water.receiveShadow = true;
     this.group.add(this.water);

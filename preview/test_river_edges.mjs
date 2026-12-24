@@ -40,7 +40,46 @@ if (process.env.RIVER_PICS) {
   fs.mkdirSync(OUT, { recursive: true }); const { serve } = await import('./serve.mjs'), require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
   const s = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await (await b.newContext({ viewport: { width: 800, height: 360 } })).newPage(), errors = []; page.setDefaultTimeout(400000); page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
   await page.goto(`http://127.0.0.1:${s.address().port}/?q=phone&skipintro=1&encounters=0&dynres=0`); await page.waitForFunction(() => window.__preview && window.__preview.ready, null, { polling: 300 });
-  for (const { id, D, i, inside } of breaks) {
+  // the sheet of water against the built tiles' own water at the same height, and against the ground at the shore: low over it, the camera moving.
+  // For the measure the sheet is painted red and the tiles' water green (their places in depth stay): a red point with green beside it on both sides
+  // is the sheet fighting the tile's water, and a tile's water that is all there in one step is all there in the next.  To know that the measure can go red it
+  // is taken once with a sheet that writes its depth too
+  for (const [name, from, to, h] of [['ganga over the edge of a tile', [9.93, 9.20], [10.08, 8.98], 1.8], ['ganga over the edge of a tile, higher', [9.9, 9.24], [10.08, 8.98], 14], ['hindon over the edge of a tile', [7.003, 9.832], [6.96, 9.87], 1.8], ['hindon from the tile, along it', [7.0165, 8.24], [6.99, 8.285], 1.8], ['shore of the open hindon', [6.9765, 10.215], [6.955, 10.33], 1.8], ['shore of the open ganga', [10.2, 8.86], [10.42, 8.72], 1.8]]) {
+    const got = await page.evaluate(async ([a, l, h]) => {
+      const P = window.__preview, T = P.three, g = P.game._game, fr = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); }, at = (p, up) => { const v = g.sceneOf(g.kmToF0({ x: p[0], y: p[1] })); v.y = 0.65 + up; return v; };
+      let step = 0; g.placeHero(g.onGround(g.kmToF0({ x: a[0], y: a[1] })), 0); g.camOverride = () => { const p = at(a, h), q = at(l, 0), u = q.clone().sub(p).setY(0).normalize(); return { pos: p.addScaledVector(u, step * 0.07).add({ x: 0, y: step * 0.01, z: 0 }), look: q }; };
+      const t = performance.now(); while (performance.now() - t < 40000) await fr(5); let W = null; const tile = []; T.scene.traverse((o) => { if (o.name === 'land_water') W = o; else if (o.isMesh && o.material && /^(river|water|moat)/.test(o.material.name || '')) tile.push(o); });
+      // one plain colour for each: the shader of the thing stays out, its place in depth is the same
+      const plain = (m, rgb) => { const c = m.clone(); c.name = 'plain'; c.transparent = true; c.fog = false; c.onBeforeCompile = (sh) => { sh.fragmentShader = `void main() { gl_FragColor = vec4(${rgb}, 1.0); }`; }; c.customProgramCacheKey = () => 'plain' + rgb; return c; };
+      const X = 800, Y = 360, c = document.createElement('canvas'); c.width = X; c.height = Y; const x = c.getContext('2d', { willReadFrequently: true }), R = T.renderer, red = plain(W.material, '1.0, 0.0, 0.0'), sheet = W.material, green = tile.map((o) => (Array.isArray(o.material) ? o.material : plain(o.material, '0.0, 1.0, 0.0'))), own = tile.map((o) => o.material);
+      const shot = () => { W.material = red; tile.forEach((o, i) => { o.material = green[i]; }); R.render(T.scene, g.c.camera); x.drawImage(R.domElement, 0, 0, X, Y); W.material = sheet; tile.forEach((o, i) => { o.material = own[i]; }); const d = x.getImageData(0, 0, X, Y).data, m = new Uint8Array(X * Y); for (let i = 0; i < X * Y; i++) { const r = d[i * 4], G = d[i * 4 + 1], b = d[i * 4 + 2]; m[i] = r > 200 && G < 60 && b < 60 ? 1 : G > 200 && r < 60 && b < 60 ? 2 : 0; } return m; };
+      const run = async (f, u, writes) => { red.polygonOffset = !!(f || u); red.polygonOffsetFactor = f; red.polygonOffsetUnits = u; red.depthWrite = writes; const each = []; let fight = 0, reds = 0, greens = 0, turns = 0, old = null; const N = 6;
+        for (step = 0; step < N; step++) { await fr(3); const m = shot(), g0 = greens;
+          for (let y = 1; y < Y - 1; y++) for (let q = 1; q < X - 1; q++) { const i = y * X + q; if (m[i] === 1) { reds++; if ((m[i - 1] === 2 && m[i + 1] === 2) || (m[i - X] === 2 && m[i + X] === 2)) fight++; } else if (m[i] === 2) { greens++; if ((m[i - 1] === 1 && m[i + 1] === 1) || (m[i - X] === 1 && m[i + X] === 1)) fight++; } if (old && (old[i] === 1) !== (m[i] === 1)) turns++; } old = m; each.push(greens - g0); }
+        return { fighting_px: Math.round(fight / N), sheet_px: Math.round(reds / N), tile_water_px: Math.round(greens / N), changed_a_step: Math.round(turns / (N - 1)), tile_water_least_most: [Math.min(...each), Math.max(...each)] }; };
+      const now = await run(sheet.polygonOffset ? sheet.polygonOffsetFactor : 0, sheet.polygonOffset ? sheet.polygonOffsetUnits : 0, sheet.depthWrite), slope = await run(2, 6, true), writes = await run(0, 0, true); step = 0; await fr(3); return { tile: !!g.world.tileAt(a[0], a[1]), tile_waters: tile.length, now, slope_offset: slope, if_it_writes_depth: writes };
+    }, [from, to, h]).catch((e) => ({ error: String(e).slice(0, 200) }));
+    await page.screenshot({ path: path.join(OUT, `sheet_${name.replace(/[^a-z]+/g, '_')}.jpg`), type: 'jpeg', quality: 85 });
+    check(`${name}: the sheet of water does not flicker`, !got.error && got.now.sheet_px + got.now.tile_water_px > 2000 && got.now.fighting_px <= 5 && got.now.tile_water_least_most[0] > got.now.tile_water_least_most[1] * 0.9 - 50 && got.now.changed_a_step < 6000, got);
+  }
+  // how far off does a shallow river still show its water?  Over the middle of the Hindon on the open land: the picture with and without the sheet
+  {
+    const R = spec.rivers.find((r) => r.id === 'hindon').pts, L = []; let k0 = R.findIndex((p, k) => k > 2 && p[1] > 10.15 && p[0] < 7), dir = R[k0 + 1][1] > R[k0][1] ? 1 : -1; for (let k = k0; L.length < 100 && R[k + dir]; k += dir) { const a = R[k], b = R[k + dir], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * 200)); for (let j = 0; j < n; j++) L.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); }
+    for (const [h, to] of [[4, 170], [12, 185], [40, 200]]) {
+      const got = await page.evaluate(async ([L, h, first]) => {
+        const P = window.__preview, g = P.game._game, fr = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); }, at = (p, up) => { const v = g.sceneOf(g.kmToF0({ x: p[0], y: p[1] })); v.y = 0.65 + up; return v; };
+        if (first) { g.placeHero(g.onGround(g.kmToF0({ x: L[0][0] + 0.06, y: L[0][1] })), 0); const t = performance.now(); while (performance.now() - t < 60000) await fr(5); }
+        g.camOverride = () => ({ pos: at(L[0], h), look: at(L[60], 0) }); await fr(12); let W = null; P.three.scene.traverse((o) => { if (o.name === 'land_water') W = o; });
+        const grab = async () => { await fr(3); const c = document.createElement('canvas'); c.width = 800; c.height = 360; const x = c.getContext('2d'); x.drawImage(P.three.renderer.domElement, 0, 0, 800, 360); return x.getImageData(0, 0, 800, 360).data; };
+        const A = await grab(); W.visible = false; const B = await grab(); W.visible = true; await fr(2); const cam = g.c.camera, out = [];
+        for (const p of L.slice(12)) { const v = at(p, 0), z = v.distanceTo(cam.position); v.project(cam); if (Math.abs(v.x) > 0.98 || Math.abs(v.y) > 0.98 || v.z > 1) continue; const q = (Math.round((1 - v.y) * 180) * 800 + Math.round((v.x + 1) * 400)) * 4; out.push([Math.round(z), Math.abs(A[q] - B[q]) + Math.abs(A[q + 1] - B[q + 1]) + Math.abs(A[q + 2] - B[q + 2])]); }
+        return out;
+      }, [L, h, h === 4]);
+      const near = got.filter(([z]) => z < to), gone = near.filter(([, d]) => d < 12); await page.screenshot({ path: path.join(OUT, `far_water_from_${h}m.jpg`), type: 'jpeg', quality: 82 });
+      check(`from ${h} m above it the Hindon shows its water ${to} m away`, near.length > 8 && gone.length <= near.length * 0.15, { looked_at: near.length, without_water: gone.map(([z]) => z), farthest_seen: Math.max(0, ...got.filter(([, d]) => d >= 12).map(([z]) => z)) });
+    }
+  }
+  for (const { id, D, i, inside } of process.env.RIVER_PICS === 'water' ? [] : breaks) {
     // he stands on the bank inside the tile, 60 m before its edge, and looks along the river over the edge; the high one from behind him
     const [x, y, w] = D[i], k = Math.max(0, Math.min(D.length - 1, i + inside * 60)), a = D[k], u = [x - a[0], y - a[1]], l = Math.hypot(...u) || 1, n = [-u[1] / l, u[0] / l], half = (w / 2 + 16) / 1000, far = [x + u[0] / l * 0.12, y + u[1] / l * 0.12];
     for (const side of [1, -1]) {
@@ -60,7 +99,7 @@ if (process.env.RIVER_PICS) {
     }
   }
   // the places that live by the Hindon: is there water before them, and how do they look from the road
-  for (const [loc, wet] of [['loc_hindon_ford', 45], ['loc_reed_bed_hindon', 45], ['loc_hindon_river_watch', 45], ['loc_hindon_tow_start', 45], ['loc_varanavata_road', 0]]) {
+  if (process.env.RIVER_PICS !== 'water') for (const [loc, wet] of [['loc_hindon_ford', 45], ['loc_reed_bed_hindon', 45], ['loc_hindon_river_watch', 45], ['loc_hindon_tow_start', 45], ['loc_varanavata_road', 0]]) {
     const got = await page.evaluate(async (loc) => {
       const P = window.__preview, g = P.game._game, f = () => new Promise((r) => requestAnimationFrame(r)), c = g.location(loc), at = (e, n, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: c.x + e / 1000, y: c.y + n / 1000 }))); v.y += h; return v; };
       g.camOverride = null; g.placeHero(g.onGround(g.kmToF0(c)), 0); const t = performance.now(); for (let i = 0; i < 40 || (performance.now() - t < 40000 && i < 200); i++) await f();
