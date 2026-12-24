@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { CHARIOT } from './player/mount.js';
 import { plainProp } from './prop_plain.js';
 export const PLACES = [[0.33, -0.3], [-0.33, -0.3], [0, -0.42]], FULL = [[0.38, -0.1], [-0.38, -0.1], [0, -0.42]], REACH = 4.5, STEP_S = 0.45;          // [to the side, forward] on the floor; metres; seconds
+const DRIVER = [0.24, 0.24], WARRIOR = [-0.22, -0.24];          // on the chariot of the one who is followed (params.driver)
 const STAYS = new Set([null, undefined, '', 'idle', 'follow_player']);          // the tasks of one who has nothing else to do
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -54,10 +55,24 @@ export class Aboard {
     if (!to || this.dead) return; const g = this.dead = new THREE.Group(), y = CHARIOT.deck + 0.06, b = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 1.95), new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.9 })), m = plainProp(o.def.params.cargo);
     b.castShadow = true; b.position.set(0, 0, 0); m.position.set(0, 0.02, 0); m.scale.x = 0.72; g.add(b, m); g.position.set(-0.31, y, -0.55); g.name = 'cargo'; to.add(g);
   }
-  leave() { for (const n of [...this.on.keys()]) this.down(n); }
+  leave() { for (const n of [...this.on.keys()]) this.down(n); this.off(); }
+  // params.driver of a follow: who holds the reins for the one he follows ("behind Shalya and Karna": Karna had a chariot under him, and
+  // Shalya, who drives it, went on foot behind).  The driver stands at the front of the floor, the warrior a step behind him at the other side
+  reins() {
+    const g = this.sys.g, T = this.sys.ctx && this.sys.ctx.runner.tracker, o = T && !g.cine && T.active.find((x) => x.state === 'active' && x.def.type === 'follow' && (x.def.params || {}).driver);
+    const lead = o ? this.sys.entities(o.def.target).find((x) => x.raceCar && x.rig && !x.gone) : null, n = lead ? this.sys.entities(o.def.params.driver).find((x) => x.rig && !x.gone && !x.down && !x.dead) : null, D = this.held;
+    if (D && (D.n !== n || D.lead !== lead)) this.off(); if (!n) return;
+    if (!this.held) { this.held = { n, lead, task: n.task }; n.task = null; n.reins = true; if (n.path) n.path = null; const r = lead.rig.root.position; r.x += WARRIOR[0]; r.z += WARRIOR[1]; if (g.acting) g.acting.perform(n.id, 'drive', { loop: true }); }
+    const s = Math.sin(lead.yaw), c = Math.cos(lead.yaw), [x, z] = DRIVER; n.pos.copy(lead.pos).add(V(c * x + s * z, CHARIOT.deck + 0.04, -s * x + c * z)); n.obj.position.copy(n.pos); n.yaw = lead.yaw; n.obj.rotation.y = n.yaw; n.speed = 0;
+  }
+  off() {
+    const D = this.held; if (!D) return; this.held = null; const { n, lead } = D, g = this.sys.g; n.reins = false; if (n.task === null) n.task = D.task; if (g.acting) g.acting.stop(n.id);
+    if (lead.rig) { const r = lead.rig.root.position; r.x -= WARRIOR[0]; r.z -= WARRIOR[1]; } if (n.gone) return;
+    this.sys.moveThing(n, g.onGround(g.free(lead.pos.clone().add(V(Math.cos(lead.yaw) * 1.9, 0, -Math.sin(lead.yaw) * 1.9)), 3, 0.4)));
+  }
   // every logic step, after the people and the chariot have moved
   update(dt) {
-    const car = this.car(); this.body(car); if (!this.on.size) return;
+    this.reins(); const car = this.car(); this.body(car); if (!this.on.size) return;
     for (const [n, S] of [...this.on]) {
       if (!car || !this.stays(n)) { this.down(n); continue; }
       S.t += dt; const k = Math.min(1, S.t / STEP_S), p = this.at(car, S.place), y = p.y;

@@ -150,6 +150,7 @@
       "id": "drive_in",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "karna_driver", "npc": "npc_s_sarathi", "model": "suta", "location": "loc_levy_camp"},
         {
           "do": "spawn_prop",
           "id": "obj_bhanu_chariot",
@@ -183,7 +184,7 @@
           "location": "loc_kampilya_gate",
           "radius_m": 20,
           "params": {
-            "cut_to_m": 500,
+            "driver": "karna_driver", "cut_to_m": 500,
             "min_gap_m": 8,
             "max_gap_m": 45,
             "vehicle": "obj_bhanu_chariot"
@@ -218,7 +219,7 @@
             "place": 1
           }
         }
-      ],
+      ], "on_exit": [{"do": "despawn", "id": "karna_driver"}],
       "fail": [
         {
           "id": "lost_karna",

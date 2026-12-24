@@ -322,7 +322,7 @@
           "location": "loc_field_middle",
           "radius_m": 30,
           "params": {
-            "keep_distance_m": [
+            "driver": "karna_driver", "keep_distance_m": [
               30,
               90
             ],
