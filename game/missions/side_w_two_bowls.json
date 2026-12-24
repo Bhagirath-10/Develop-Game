@@ -1,0 +1,1262 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_two_bowls",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_two_bowls.title",
+    "en": "Two Bowls of Rice",
+    "hi": "भात के दो कटोरे"
+  },
+  "summary": {
+    "key": "m.side_w_two_bowls.summary",
+    "en": "A mother walks the field with two bowls of rice for two sons. The priests have only one name.",
+    "hi": "एक माँ दो बेटों के लिए भात के दो कटोरे लिए मैदान में घूमती है। पुरोहितों के पास एक ही नाम है।"
+  },
+  "tags": [
+    "wanderer",
+    "after_the_war",
+    "kurukshetra",
+    "family",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_soldier_mother",
+    "office": "wanderer",
+    "location": "loc_kshetra_river_path",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 17
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 17
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_soldier_mother",
+    "location": "loc_kshetra_river_path",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "path",
+  "stages": [
+    {
+      "id": "path",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "mother",
+          "npc": "npc_x_soldier_mother",
+          "model": "village_woman_old",
+          "location": "loc_kshetra_river_path"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "pots",
+          "model": "rice_pot_x2",
+          "location": "loc_mothers_basket"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "bowls",
+          "model": "rice_bowls",
+          "location": "loc_mothers_mat"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.bowls.end",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.bowls.lost",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.bowls.scared",
+          "value": false
+        }
+      ],
+      "objectives": [
+        {
+          "id": "mother",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.mother",
+            "en": "Speak with the woman.",
+            "hi": "उस स्त्री से बात करो।"
+          },
+          "target": "npc_x_soldier_mother",
+          "params": {
+            "conversation": "c_bowls"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.deserter.choice",
+            "equals": "hide"
+          },
+          "goto": "you_know"
+        },
+        {
+          "goto": "ask_round"
+        }
+      ]
+    },
+    {
+      "id": "you_know",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "sit"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_you_know"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cloak",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.cloak",
+            "en": "Follow the path you showed him.",
+            "hi": "उसी रास्ते चलो जो तुमने उसे दिखाया था।"
+          },
+          "location": "loc_reed_hut",
+          "radius_m": 30
+        }
+      ],
+      "next": "hut_known"
+    },
+    {
+      "id": "ask_round",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "porter",
+          "npc": "npc_x_pyre_porter",
+          "model": "porter_old",
+          "location": "loc_kshetra_river_path"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ask_porter",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.ask_porter",
+            "en": "Ask the pyre porter.",
+            "hi": "चिता के भारवाहक से पूछो।"
+          },
+          "target": "npc_x_pyre_porter",
+          "params": {
+            "conversation": "c_porter"
+          }
+        },
+        {
+          "id": "prints",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.prints",
+            "en": "Look for one man's footprints.",
+            "hi": "एक अकेले आदमी के पैर खोजो।"
+          },
+          "minigame": "tracking",
+          "params": {
+            "rounds": 3,
+            "need_wins": 2,
+            "difficulty": 1,
+            "wins_counter": "prints_read",
+            "lost_flag": "wan.bowls.lost"
+          }
+        }
+      ],
+      "next": "to_hut"
+    },
+    {
+      "id": "to_hut",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "sit"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_smoke"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reeds",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.reeds",
+            "en": "Follow the prints to the reeds.",
+            "hi": "निशानों के पीछे सरकंडों तक जाओ।"
+          },
+          "location": "loc_reed_hut",
+          "radius_m": 26
+        }
+      ],
+      "next": "hut_strange"
+    },
+    {
+      "id": "hut_known",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "sit"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "hut",
+          "model": "reed_hut",
+          "location": "loc_reed_hut_back"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "son",
+          "npc": "npc_x_young_deserter",
+          "model": "padati_young",
+          "location": "loc_reed_hut"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "hut_fire",
+          "model": "camp_fire",
+          "location": "loc_reed_hut"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fish",
+          "model": "fish_basket",
+          "location": "loc_reed_hut"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "son",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "son_known",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.son_known",
+            "en": "Go in alone first.",
+            "hi": "पहले अकेले भीतर जाओ।"
+          },
+          "target": "npc_x_young_deserter",
+          "params": {
+            "conversation": "c_son_known"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.bowls.end",
+            "equals": "dead"
+          },
+          "goto": "tell_dead"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.bowls.end",
+            "equals": "table"
+          },
+          "goto": "table"
+        },
+        {
+          "goto": "bring"
+        }
+      ]
+    },
+    {
+      "id": "hut_strange",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "hut",
+          "model": "reed_hut",
+          "location": "loc_reed_hut_back"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "son",
+          "npc": "npc_x_young_deserter",
+          "model": "padati_young",
+          "location": "loc_reed_hut"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "hut_fire",
+          "model": "camp_fire",
+          "location": "loc_reed_hut"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fish",
+          "model": "fish_basket",
+          "location": "loc_reed_hut"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "son",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_runs"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.catch",
+            "en": "He runs. Catch him, do not strike.",
+            "hi": "वह भागता है। पकड़ो, मारो मत।"
+          },
+          "target": "npc_x_young_deserter",
+          "location": "loc_pandava_gate_reeds",
+          "radius_m": 4,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 130,
+            "lost_flag": "wan.bowls.gone"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "gone",
+          "when": {
+            "type": "flag",
+            "flag": "wan.bowls.gone",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_two_bowls.f.gone",
+            "en": "He is gone into the reeds. She still waits with two bowls.",
+            "hi": "वह सरकंडों में खो गया। वह अब भी दो कटोरे लिए बैठी है।"
+          }
+        }
+      ],
+      "next": "son_strange"
+    },
+    {
+      "id": "son_strange",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "son",
+          "task": "sit"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.bowls.scared",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "son",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.son",
+            "en": "Hear why he ran.",
+            "hi": "सुनो, वह क्यों भागा।"
+          },
+          "target": "npc_x_young_deserter",
+          "params": {
+            "conversation": "c_son"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.bowls.end",
+            "equals": "dead"
+          },
+          "goto": "tell_dead"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.bowls.end",
+            "equals": "table"
+          },
+          "goto": "table"
+        },
+        {
+          "goto": "bring"
+        }
+      ]
+    },
+    {
+      "id": "bring",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "son",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.walk",
+            "en": "Walk him back to his mother.",
+            "hi": "उसे उसकी माँ के पास ले चलो।"
+          },
+          "target": "npc_x_young_deserter",
+          "location": "loc_kshetra_river_path",
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 130
+          }
+        }
+      ],
+      "next": "met"
+    },
+    {
+      "id": "met",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "idle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "meet",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.meet",
+            "en": "Step back. Let them meet.",
+            "hi": "पीछे हटो। उन्हें मिलने दो।"
+          },
+          "target": "npc_x_soldier_mother",
+          "params": {
+            "conversation": "c_met"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "table",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "fetch",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.fetch",
+            "en": "Go back to the mother.",
+            "hi": "माँ के पास लौटो।"
+          },
+          "location": "loc_kshetra_river_path",
+          "radius_m": 9
+        }
+      ],
+      "next": "table_walk"
+    },
+    {
+      "id": "table_walk",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "mother",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_supper"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.lead",
+            "en": "Lead her to the hut. Say nothing.",
+            "hi": "उसे झोंपड़ी तक ले चलो। कुछ मत कहो।"
+          },
+          "target": "npc_x_soldier_mother",
+          "location": "loc_reed_hut",
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 130
+          }
+        }
+      ],
+      "next": "table_end"
+    },
+    {
+      "id": "table_end",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "table",
+          "model": "rice_bowls",
+          "location": "loc_hut_mat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "son_b",
+          "npc": "npc_x_young_deserter",
+          "model": "padati_young",
+          "location": "loc_reed_hut"
+        },
+        {
+          "do": "despawn",
+          "id": "son"
+        },
+        {
+          "do": "perform",
+          "id": "mother",
+          "act": "kneel",
+          "target": "son_b",
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bowls",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.bowls",
+            "en": "Sit down with them.",
+            "hi": "उनके साथ बैठो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_table"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "tell_dead",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "return",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_two_bowls.o.return",
+            "en": "Go back and tell her.",
+            "hi": "लौटकर उसे बताओ।"
+          },
+          "target": "npc_x_soldier_mother",
+          "location": "loc_kshetra_river_path",
+          "params": {
+            "conversation": "c_dead"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_son",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_young_deserter"
+      },
+      "reason": {
+        "key": "m.side_w_two_bowls.f.hurt_son",
+        "en": "You struck him. He has had enough of blows.",
+        "hi": "तुमने उसे मारा। वह बहुत मार खा चुका है।"
+      }
+    },
+    {
+      "id": "hurt_mother",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_soldier_mother"
+      },
+      "reason": {
+        "key": "m.side_w_two_bowls.f.hurt_mother",
+        "en": "You struck a grieving woman.",
+        "hi": "तुमने शोक में डूबी स्त्री को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_bowls",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_bowls.1",
+            "en": "You are a soldier. Then you know my sons. One is tall. One eats too fast.",
+            "hi": "तुम सैनिक हो। तो मेरे बेटों को जानते होगे। एक लंबा है। एक बहुत जल्दी-जल्दी खाता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_bowls.2",
+            "en": "Mother, there were so many.",
+            "hi": "माँ, इतने सारे लोग थे।"
+          }
+        },
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_bowls.3",
+            "en": "The priests called the tall one's name at the pyre. I heard it. I put a bowl there.",
+            "hi": "पुरोहितों ने चिता पर बड़े का नाम पुकारा। मैंने सुना। वहाँ कटोरा रख दिया।"
+          }
+        },
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_two_bowls.c_bowls.4",
+            "en": "They did not call the other. So he is hungry somewhere.",
+            "hi": "छोटे का नाम नहीं पुकारा। तो वह कहीं भूखा बैठा है।"
+          },
+          "anim": "give"
+        }
+      ]
+    },
+    {
+      "id": "c_you_know",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_two_bowls.c_you_know.1",
+            "en": "A thin boy? He carried water for the third rank?",
+            "hi": "दुबला-सा लड़का? तीसरी पंक्ति का पानी ढोता था?"
+          }
+        },
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_two_bowls.c_you_know.2",
+            "en": "You saw him!",
+            "hi": "तुमने उसे देखा है!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_you_know.3",
+            "en": "I gave him my cloak one night. I showed him this path.",
+            "hi": "एक रात मैंने उसे अपनी चादर दी थी। यही रास्ता दिखाया था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_porter",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_pyre_porter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_porter.1",
+            "en": "I carried nine days. I did not see him. I would tell you, mother.",
+            "hi": "मैंने नौ दिन ढोया। वह नहीं दिखा। होता तो बताता, माँ।"
+          }
+        },
+        {
+          "speaker": "npc_x_pyre_porter",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_two_bowls.c_porter.2",
+            "en": "But somebody takes fish from the bank at night. Bare feet. A soldier's stride.",
+            "hi": "पर रात को कोई किनारे से मछली ले जाता है। नंगे पैर। सैनिक जैसी चाल।"
+          },
+          "anim": "point"
+        }
+      ]
+    },
+    {
+      "id": "c_smoke",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_smoke.1",
+            "en": "Go on ahead. I will keep the rice warm.",
+            "hi": "तुम आगे चलो। मैं भात गरम रखती हूँ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_two_bowls.c_smoke.2",
+            "en": "Smoke, down in the reeds.",
+            "hi": "नीचे सरकंडों में धुआँ है।"
+          },
+          "anim": "point"
+        }
+      ]
+    },
+    {
+      "id": "c_runs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_two_bowls.c_runs.1",
+            "en": "No! I am nobody! There is nobody here!",
+            "hi": "नहीं! मैं कोई नहीं हूँ! यहाँ कोई नहीं है!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_two_bowls.c_runs.2",
+            "en": "Wait! The war is over!",
+            "hi": "रुको! युद्ध ख़त्म हो गया!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_son_known",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son_known.1",
+            "en": "You! Look, I still have your cloak. I kept it dry.",
+            "hi": "तुम! देखो, तुम्हारी चादर अब भी मेरे पास है। सूखी रखी है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son_known.2",
+            "en": "Your mother is on the path.",
+            "hi": "तुम्हारी माँ रास्ते पर है।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son_known.3",
+            "en": "My brother stood. I ran. How do I say that to her?",
+            "hi": "भाई डटा रहा। मैं भाग गया। यह मैं उससे कैसे कहूँ?"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son_known.4",
+            "en": "Tell her I fell beside him. Then she has two sons to be proud of.",
+            "hi": "कहना मैं उसके पास ही गिरा। तब उसके पास गर्व करने को दो बेटे होंगे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "table",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son_known.table",
+            "en": "I will say nothing. I will bring her, and you will eat.",
+            "hi": "मैं कुछ नहीं कहूँगा। उसे लाता हूँ, और तुम खाओगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bowls.end",
+              "value": "table"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "bring",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son_known.bring",
+            "en": "She has a bowl for you, not for a hero. Come.",
+            "hi": "उसके पास तुम्हारे लिए कटोरा है, वीर के लिए नहीं। चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bowls.end",
+              "value": "bring"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "dead",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son_known.dead",
+            "en": "If that is what you want. I will tell her you fell.",
+            "hi": "यही चाहते हो तो ठीक। कह दूँगा कि तुम वीरगति को प्राप्त हुए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bowls.end",
+              "value": "dead"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_son",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son.1",
+            "en": "Your mother is on the path. She has rice for you.",
+            "hi": "तुम्हारी माँ रास्ते पर है। तुम्हारे लिए भात लाई है।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son.2",
+            "en": "My brother stood. I ran. How do I say that to her?",
+            "hi": "भाई डटा रहा। मैं भाग गया। यह मैं उससे कैसे कहूँ?"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son.3",
+            "en": "Tell her I fell beside him. Then she has two sons to be proud of.",
+            "hi": "कहना मैं उसके पास ही गिरा। तब उसके पास गर्व करने को दो बेटे होंगे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "table",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son.table",
+            "en": "I will say nothing. I will bring her, and you will eat.",
+            "hi": "मैं कुछ नहीं कहूँगा। उसे लाता हूँ, और तुम खाओगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bowls.end",
+              "value": "table"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "bring",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son.bring",
+            "en": "She has a bowl for you, not for a hero. Come.",
+            "hi": "उसके पास तुम्हारे लिए कटोरा है, वीर के लिए नहीं। चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bowls.end",
+              "value": "bring"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "dead",
+          "text": {
+            "key": "d.side_w_two_bowls.c_son.dead",
+            "en": "If that is what you want. I will tell her you fell.",
+            "hi": "यही चाहते हो तो ठीक। कह दूँगा कि तुम वीरगति को प्राप्त हुए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bowls.end",
+              "value": "dead"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_met",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_two_bowls.c_met.1",
+            "en": "You are thin.",
+            "hi": "तुम दुबले हो गए।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_two_bowls.c_met.2",
+            "en": "Mother, I ran. He stood and I ...",
+            "hi": "माँ, मैं भाग गया। वह डटा रहा और मैं ..."
+          }
+        },
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_met.3",
+            "en": "(She puts the bowl in his hands.) I had two sons to feed. I will not feed one of them to that field also.",
+            "hi": "(कटोरा उसके हाथ में रखती है।) मुझे दो बेटों को खिलाना था। दूसरा भी उस मैदान को नहीं खिलाऊँगी।"
+          },
+          "anim": "give"
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_met.4",
+            "en": "(He eats too fast.)",
+            "hi": "(वह बहुत जल्दी-जल्दी खाता है।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_supper",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_two_bowls.c_supper.1",
+            "en": "You found something. Your face is closed like a door.",
+            "hi": "तुम्हें कुछ मिला है। चेहरा बंद दरवाज़े जैसा है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_supper.2",
+            "en": "Bring the rice, mother.",
+            "hi": "भात ले चलो, माँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_table",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_table.1",
+            "en": "She looks at him for a long time. Then she sets the bowl down and sits.",
+            "hi": "वह देर तक उसे देखती है। फिर कटोरा रखकर बैठ जाती है।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_table.2",
+            "en": "Mother, I have to tell you what I did.",
+            "hi": "माँ, मुझे बताना है मैंने क्या किया।"
+          }
+        },
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_table.3",
+            "en": "Yes. After you eat.",
+            "hi": "हाँ। खाने के बाद।"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_table.4",
+            "en": "There are three of them, and one bowl. It is enough.",
+            "hi": "वे तीन हैं, और कटोरा एक। इतना काफ़ी है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dead",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_two_bowls.c_dead.1",
+            "en": "He fell beside his brother. He did not suffer.",
+            "hi": "वह अपने भाई के पास ही गिरा। उसे कष्ट नहीं हुआ।"
+          }
+        },
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_dead.2",
+            "en": "(She sets the second bowl on the ground, very straight.) So.",
+            "hi": "(दूसरा कटोरा बिलकुल सीधा ज़मीन पर रखती है।) अच्छा।"
+          }
+        },
+        {
+          "speaker": "npc_x_soldier_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_two_bowls.c_dead.3",
+            "en": "Thank you for looking. Sit. Somebody must eat this.",
+            "hi": "ढूँढने के लिए धन्यवाद। बैठो। किसी को तो यह खाना होगा।"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_two_bowls.c_dead.4",
+            "en": "In the reeds, a thin line of smoke goes out.",
+            "hi": "सरकंडों में धुएँ की पतली रेखा बुझ जाती है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "one_table",
+      "text": {
+        "key": "m.side_w_two_bowls.medal.one_table",
+        "en": "Bring mother and son together.",
+        "hi": "माँ और बेटे को मिलाओ।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.bowls.end",
+            "equals": "table"
+          },
+          {
+            "type": "flag",
+            "flag": "wan.bowls.end",
+            "equals": "bring"
+          }
+        ]
+      }
+    },
+    {
+      "id": "say_nothing",
+      "text": {
+        "key": "m.side_w_two_bowls.medal.say_nothing",
+        "en": "Let him tell it himself.",
+        "hi": "उसे खुद बताने दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.bowls.end",
+        "equals": "table"
+      }
+    },
+    {
+      "id": "never_lost",
+      "text": {
+        "key": "m.side_w_two_bowls.medal.never_lost",
+        "en": "Reach him without losing the track.",
+        "hi": "निशान खोए बिना उस तक पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.bowls.lost",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 130,
+    "skill_xp": {
+      "mriga": 15,
+      "vak": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "table",
+      "when": {
+        "type": "flag",
+        "flag": "wan.bowls.end",
+        "equals": "table"
+      },
+      "rewards": {
+        "dharma": 3,
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_w_two_bowls.done": true,
+          "wan.bowls.son_home": true
+        }
+      }
+    },
+    {
+      "id": "bring",
+      "when": {
+        "type": "flag",
+        "flag": "wan.bowls.end",
+        "equals": "bring"
+      },
+      "rewards": {
+        "dharma": 2,
+        "flags": {
+          "side_w_two_bowls.done": true,
+          "wan.bowls.son_home": true
+        }
+      }
+    },
+    {
+      "id": "dead",
+      "rewards": {
+        "flags": {
+          "side_w_two_bowls.done": true,
+          "wan.bowls.son_home": false
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Stri Parva: the women walk over the field to find their dead, and Yudhishthira has the dead of both armies burned, those with kin and those without."
+    },
+    {
+      "kind": "design",
+      "note": "The mother and her two sons are our invention. The younger son is the boy of side_re_deserter (chapter 14): if the Sainik hid him there (re.deserter.choice = hide) he knows the path and the boy knows him; else the boy runs from him."
+    },
+    {
+      "kind": "design",
+      "note": "Remembered later: wan.bowls.son_home = true, and he sows behind the plough in side_w_first_furrow (chapter 18)."
+    }
+  ]
+}

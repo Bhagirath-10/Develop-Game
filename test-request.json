@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-12-prep_chariot_wheels",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "12",
+    "REVIEW_ONLY": "prep_chariot_wheels,prep_drums_and_torches,the_festival_of_brahma"
+   }
+  }
+ ]
+}
