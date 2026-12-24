@@ -372,13 +372,37 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.lady",
-            "en": "A veiled lady comes down the steps with one attendant. Her attendant is Vasanti.",
-            "hi": "एक घूँघट वाली स्त्री एक सेविका के साथ सीढ़ियाँ उतरती हैं। उनकी सेविका वसंती है।"
+            "en": "Speak with the veiled lady on the steps.",
+            "hi": "सीढ़ियों पर घूँघट वाली स्त्री से बात कीजिए।"
           },
           "params": {
             "conversation": "c_lady"
           }
+        }
+      ],
+      "next": "the_meeting"
+    },
+    {
+      "id": "the_meeting",
+      "checkpoint": false,
+      "on_enter": [
+        {
+          "do": "fade_out",
+          "seconds": 0.6
         },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "queen_mother",
+          "location": "loc_karna_prayer_place"
+        },
+        {
+          "do": "fade_in",
+          "seconds": 0.6
+        }
+      ],
+      "objectives": [
         {
           "id": "keep_away",
           "type": "wait",
@@ -421,6 +445,13 @@
       "id": "the_cart",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "queen_mother",
+          "location": "loc_hastina_steps"
+        },
         {
           "do": "spawn_prop",
           "id": "obj_covered_cart",

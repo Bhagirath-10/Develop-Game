@@ -52,7 +52,9 @@ for d in DIRS:
         for x in re.finditer(r'CLOCK (\w+): (\w+) (\d+) s.*?fails (\d+)', s): plays.append((x[1], x[2] == 'passed', x[3], x[4], 'dharma.side=' + both[1] if both else ''))
         if 'HONEST=1' in env:
             for x in re.finditer(r'(ok   |FAIL ) *(\w+) \(answer \d+([^)]*)\): (\w+) in', s):
-                r = re.search(r'"missionId":"%s".*?"seconds":(\d+)' % x[2], s[x.end():x.end() + 3000]); plays.append((x[2], x[1].strip() == 'ok', r[1] if r else '?', '?', x[3]))
+                part = s[x.end():x.end() + 6000]; r = re.search(r'"missionId":"%s".*?"seconds":(\d+)' % x[2], part); k = re.search(r'road skipped ([\d.]+) km', part)
+                # (FAIL with "passed": he won, and the look at the drawn faces of a scene found something; that is another list)
+                plays.append((x[2], x[4] == 'passed' and not (k and float(k[1]) > 0), r[1] if r else '?', '?', x[3]))
         for i, ok, secs, fails, fl in plays:
             if i not in M: continue
             blob = core(git('show', f'{c}:game/missions/{i}.json')) if c else '?'
