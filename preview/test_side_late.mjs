@@ -3,7 +3,7 @@
 // (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening); chapter=16 sets the chapter; approach=down_river takes that way of a deed.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), STICK=1 (and can a player drive it out), WHO=1 (who stands where, in every stage).
+// another evening); chapter=16 sets the chapter; approach=down_river takes that way of a deed; nishka=5 puts money in his purse.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), STICK=1 (and can a player drive it out), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
 import { watchFaces, drawnFault, faceNote } from './face_check.mjs';
 import fs from 'node:fs';
@@ -64,7 +64,7 @@ for (const [n, p] of plays.entries()) {
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
     await page.evaluate(({ fl, choice, pics, spotKm, atYaw }) => {
       window.__preview.game.autopilot().peek((g, ap) => {
-        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
+        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else if (f === 'nishka') g.hub.inventory.addNishka(Number(v)); else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
         const h = g.def?.availability?.hours, at = g.hub.clock.hour; if (h && !(at >= h.from && at < h.to)) g.hub.clock.setHour(h.from + 0.25);
         window.__late = { want: null, ready: null, t: 0, seen: [] };
         g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
