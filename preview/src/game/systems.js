@@ -638,6 +638,8 @@ export class MissionWorld {
     if (!v) { const e = c.cleanup.find((x) => x.kind === 'prop' && VEHICLE.test(x.model || '')); if (e) v = e.localId; }
     if (!v) v = 'chariot';
     if (this.vehicle !== v) {
+      // (from the bullock cart onto a chariot in the same mission: the cart goes, and his team is his again.  He would have hunted the king's horses with oxen)
+      const M = this.g.c.heroControls && this.g.c.heroControls.mount; if (this.ox && P(d, 'cart') !== true && M) { if (M.driving) M.leaveChariot(); this.leaveCart(); }
       this.vehicle = v; if (P(d, 'cart') === true) this.takeCart(v);
       if (this.ox && P(d, 'load')) this.logs(true, P(d, 'load'));
       this.carHere(d);
@@ -692,6 +694,8 @@ export class MissionWorld {
       } else if (load === 'stone') {          // six dressed blocks, two by two
         const mat = new THREE.MeshStandardMaterial({ color: 0xa89f8c, roughness: 0.95 }), box = new THREE.BoxGeometry(0.42, 0.34, 0.5);
         for (const [i, z] of [0.02, -0.55, -1.12].entries()) for (const x of [-1, 1]) put(box, mat, 0.23 * x + 0.02 * i, 0.22, z + 0.03 * x);
+      } else if (load === 'gifts') {          // bales of wool, and jars with the pearls
+        for (const [m, x, z] of [['sack', -0.26, -0.35], ['sack', 0.27, -0.5], ['jar_sealed', -0.24, -1.05], ['jar_sealed', 0.26, -1.15]]) { const q = plainProp(m, null); q.position.set(x, y, z); q.scale.setScalar(0.85); g.add(q); }
       } else {
         const mat = new THREE.MeshStandardMaterial({ color: 0x7a5430, roughness: 0.9 }), log = new THREE.CylinderGeometry(0.12, 0.13, 2.3, 9).rotateX(Math.PI / 2);
         for (const [x, h] of [[-0.44, 0.17], [0.44, 0.17], [-0.45, 0.41], [0.45, 0.41], [-0.21, 0.17], [0.21, 0.17]]) put(log, mat, x, h, -0.62);
