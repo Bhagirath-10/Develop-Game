@@ -539,6 +539,7 @@
             "hi": "नशे में धुत एक कुरु घोड़ा-व्यापारी अखाड़े के पास चिल्ला रहा है।"
           },
           "target": "npc_x_kuru_horse_trader",
+          "location": "loc_virata_arena",
           "params": {
             "conversation": "c_p_loud"
           }
