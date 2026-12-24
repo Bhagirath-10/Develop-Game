@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-pandava-12-the_festiva",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_SIDE": "pandava",
+    "REVIEW_CH": "12",
+    "REVIEW_ONLY": "the_festival_of_brahma",
+    "REVIEW_SHOTS": "p_secret:2,p_secret:8,p_secret:14"
+   }
+  }
+ ]
+}
