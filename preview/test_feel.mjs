@@ -106,10 +106,10 @@ async function partFight() {
   check('fight: no hint about the sword', !/sword|तलवार/i.test(await P.E(() => window.__preview.game._game.hud.lastHint || '')), await P.E(() => window.__preview.game._game.hud.lastHint));
   const play = async (how) => {
     await P.E((x) => { Object.assign(window.__bot, { how: x, t: 0, tap: 0, hp: [], end: null, fail: false, both: 0, stopped: 0, downs0: window.__preview.hero.fair().downs }); }, how);
-    // (90 s of the game: tapping alone wins in 34 to 57; by the clock on the wall a busy machine was stopped at 37, the men at 5 and 3 health)
+    // (180 s of the game for tapping alone: it wins in 34 to 57, but who falls three times in it had one man down and the other at 7 health after 91; 90 s for the lesson; by the clock on the wall a busy machine was stopped at 37, the men at 5 and 3 health)
     const till = Date.now() + 600000 * SLOW; let seen = false, B;
     for (;;) { await sleep(250); B = await P.E(() => { const b = window.__bot, f = window.__preview.hero.fair(); return { t: Math.round(b.t), end: b.end, fail: b.fail, both: b.both, armed: b.armed, min: Math.min(...b.hp), downs: f.downs - b.downs0, down: f.down, stopped: b.stopped, st: b.state && b.state.men }; });
-      if (B.down && !seen) { seen = true; await P.frames(1); await P.shot(how + '_down', 'on the ground'); } if (B.end || B.fail || B.t > 90 || Date.now() > till) break; }
+      if (B.down && !seen) { seen = true; await P.frames(1); await P.shot(how + '_down', 'on the ground'); } if (B.end || B.fail || B.t > (how === 'mash' ? 180 : 90) || Date.now() > till) break; }
     console.log('FIGHT', how, JSON.stringify(B)); await P.shot(how + '_end', 'the end'); return B;
   };
   const learn = await play('learn');
