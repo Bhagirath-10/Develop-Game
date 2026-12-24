@@ -1,0 +1,710 @@
+{
+ "started": "2026-12-24T15:54:30.615Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch04_purochanas_mule_car is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "talk_vasanti: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch04_purochanas_mule_car",
+   "status": "passed",
+   "why": "talk_vasanti: waiting for the choice",
+   "wall_s": 13,
+   "game_s": 396,
+   "from_last_end_m": null,
+   "total": {
+    "still": 99,
+    "cutscene": 62,
+    "move": 212,
+    "still+talk": 14,
+    "move+talk": 3,
+    "fight": 6,
+    "answer": 0
+   },
+   "metres": 1080,
+   "skippedKm": 0,
+   "spans": {
+    "hire": {
+     "metres": 0,
+     "by": {
+      "still": 60,
+      "cutscene": 44.1
+     }
+    },
+    "load": {
+     "metres": 91,
+     "by": {
+      "still": 0.2,
+      "move": 39.1
+     }
+    },
+    "drive": {
+     "metres": 580,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 1.2,
+      "move": 102.6,
+      "still": 2.5
+     }
+    },
+    "the_site": {
+     "metres": 142,
+     "by": {
+      "move": 23.6,
+      "still": 1,
+      "cutscene": 17.8
+     }
+    },
+    "closed_mouths": {
+     "metres": 20,
+     "by": {
+      "move+talk": 2.4,
+      "fight": 5.5,
+      "still+talk": 0.2,
+      "still": 31.9
+     }
+    },
+    "home": {
+     "metres": 247,
+     "by": {
+      "move": 45.7,
+      "still": 3.4,
+      "move+talk": 0.1,
+      "still+talk": 14.4,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 0,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "secs": 60,
+     "metres": 0,
+     "pic": true
+    },
+    {
+     "t": 104,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "secs": 39,
+     "metres": 91,
+     "pic": true
+    },
+    {
+     "t": 147,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "secs": 128,
+     "metres": 705,
+     "pic": true
+    },
+    {
+     "t": 300,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "secs": 81,
+     "metres": 246,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "metres": 661
+    },
+    {
+     "t": 107,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "metres": 592
+    },
+    {
+     "t": 147,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "metres": 1335
+    },
+    {
+     "t": 253,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "metres": 321
+    },
+    {
+     "t": 336,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "metres": 1453
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_vasanti: tell"
+   ],
+   "log": [
+    {
+     "t": 0,
+     "m": "ch04_purochanas_mule_car",
+     "s": null,
+     "kind": "card",
+     "text": "Purochana's Mule Car | Duryodhana's builder needs the fastest driver in Hastinapura and a closed mouth. Load his sealed jars, drive his mule car to Varanavata without breaking one, and decide what to do with what you heard on the road."
+    },
+    {
+     "t": 0,
+     "m": "ch04_purochanas_mule_car",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Bhanu of Anga, a charioteer who grew up beside Karna."
+    },
+    {
+     "t": 0,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "objective",
+     "text": "Purochana has work for you."
+    },
+    {
+     "t": 60,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "You are the Anga driver?",
+     "who": "npc_purochana",
+     "secs": 3,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 63,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "They say you brought news from Kampilya faster than the wind.",
+     "who": "npc_purochana",
+     "secs": 4.8,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 67.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "I need that, and a closed mouth.",
+     "who": "npc_purochana",
+     "secs": 3.6,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 71.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Mules, sir? I drive horses.",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 74.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Mules do not tire, and they do not talk. Neither will you.",
+     "who": "npc_purochana",
+     "secs": 5.1,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 79.5,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Prince Duryodhana pays well for both.",
+     "who": "npc_purochana",
+     "secs": 3.3,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 82.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "I ride with you.",
+     "who": "npc_o_kanaka",
+     "secs": 2.7,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 85.5,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Think of me as a sack of grain that listens.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 90,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Where to?",
+     "who": "p_bhanu",
+     "secs": 2.1,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 92.1,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "Varanavata. A fine house is being built there for",
+     "who": "npc_purochana",
+     "secs": 4.199999999999999,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 96.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "the sons of Pandu, for the festival.",
+     "who": "npc_purochana",
+     "secs": 3.6,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 99.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "hire",
+     "kind": "line",
+     "text": "It must be ready before the moon is full.",
+     "who": "npc_purochana",
+     "secs": 4.199999999999999,
+     "conv": "c_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 104.1,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 104.1,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "hint",
+     "text": "Take one jar at a time to the car. If you run, it slips."
+    },
+    {
+     "t": 104.1,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "objective",
+     "text": "Load the six jars. Walk: they break if you run!"
+    },
+    {
+     "t": 107.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "Near: Royal storehouse"
+    },
+    {
+     "t": 115.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "Carry it over"
+    },
+    {
+     "t": 120.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 124.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 129,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 133.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 138.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 143.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "load",
+     "kind": "toast",
+     "text": "6 / 6"
+    },
+    {
+     "t": 143.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 143.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "line",
+     "text": "Careful with the jars, suta. Ghee is dear this year.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 143.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "objective",
+     "text": "Drive the mule car to Varanavata. Go easy: the jars!"
+    },
+    {
+     "t": 146.6,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "toast",
+     "text": "Near: Varanavata"
+    },
+    {
+     "t": 146.7,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "toast",
+     "text": "Found: Varanavata"
+    },
+    {
+     "t": 194.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "drive",
+     "kind": "toast",
+     "text": "Something cracked!"
+    },
+    {
+     "t": 249.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 249.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "objective",
+     "text": "Bring the car to the new house outside the town."
+    },
+    {
+     "t": 251,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "toast",
+     "text": "Something cracked!"
+    },
+    {
+     "t": 253,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "toast",
+     "text": "Near: The yard before the house of lac"
+    },
+    {
+     "t": 274.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "line",
+     "text": "Unload here. The workmen will mix it into the plaster tonight.",
+     "who": "npc_purochana",
+     "secs": 4.8,
+     "conv": "c_site",
+     "k": "cutscene"
+    },
+    {
+     "t": 274.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "objective",
+     "text": "Watch the workmen."
+    },
+    {
+     "t": 279.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "line",
+     "text": "More lac? The walls already drink it like a thirsty ox.",
+     "who": "npc_s_takshan",
+     "secs": 4.8,
+     "conv": "c_site",
+     "k": "cutscene"
+    },
+    {
+     "t": 284.1,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "line",
+     "text": "Then give them more to drink. Five nishka for the suta. Go home.",
+     "who": "npc_purochana",
+     "secs": 5.4,
+     "conv": "c_site",
+     "k": "cutscene"
+    },
+    {
+     "t": 289.5,
+     "m": "ch04_purochanas_mule_car",
+     "s": "the_site",
+     "kind": "line",
+     "text": "You were never here.",
+     "who": "npc_purochana",
+     "secs": 2.7,
+     "conv": "c_site",
+     "k": "cutscene"
+    },
+    {
+     "t": 292.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 292.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "line",
+     "text": "Kanaka pays for closed mouths. This way is cheaper.",
+     "who": "npc_x_thug_knife",
+     "secs": 4.199999999999999,
+     "conv": "c_thugs",
+     "k": "scripted"
+    },
+    {
+     "t": 292.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "objective",
+     "text": "Kanaka's men want you silent! Fight (2)"
+    },
+    {
+     "t": 294.7,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 295.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 296.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "line",
+     "text": "Five nishka, and a knife after. Fine builders.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_thugs",
+     "k": "scripted"
+    },
+    {
+     "t": 297.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "closed_mouths",
+     "kind": "objective",
+     "text": "Keep the mule car"
+    },
+    {
+     "t": 332.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 332.2,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "objective",
+     "text": "Drive home to the sutas' quarter."
+    },
+    {
+     "t": 335.4,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "toast",
+     "text": "Near: Sutas' quarter"
+    },
+    {
+     "t": 381.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "line",
+     "text": "Bhanu! Gone six days and back with mules. Has Karna sold his horses?",
+     "who": "npc_p_vasanti",
+     "secs": 5.4,
+     "conv": "c_vasanti",
+     "k": "choice"
+    },
+    {
+     "t": 381.3,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "objective",
+     "text": "Vasanti is waiting at the stables."
+    },
+    {
+     "t": 386.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "line",
+     "text": "A job for Duryodhana's builder. Jars to Varanavata.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_vasanti",
+     "k": "choice"
+    },
+    {
+     "t": 390.7,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "line",
+     "text": "Varanavata. Where the sons of Pandu are to go for the festival.",
+     "who": "npc_p_vasanti",
+     "secs": 5.1,
+     "conv": "c_vasanti",
+     "k": "choice"
+    },
+    {
+     "t": 395.8,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "choice",
+     "text": "Lac, resin and ghee in the walls, and the man from Gandhara laughed about fire. Tell it to whoever you tell things to. || Only jars, Vasanti. Only jars."
+    },
+    {
+     "t": 395.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "feed",
+     "text": "+5 Dharma"
+    },
+    {
+     "t": 395.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "feed",
+     "text": "Respect −1: Gandhara"
+    },
+    {
+     "t": 395.9,
+     "m": "ch04_purochanas_mule_car",
+     "s": "home",
+     "kind": "line",
+     "text": "Then I never heard it from you.",
+     "who": "npc_p_vasanti",
+     "secs": 3.6,
+     "conv": "c_vasanti_told",
+     "k": "scripted"
+    },
+    {
+     "t": 395.9,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch04_purochanas_mule_car passed"
+    },
+    {
+     "t": 395.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 31
+}
