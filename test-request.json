@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-side_w_physician-0-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "side_w_physician:0/ch12_prep_drums_and_torches:0:chapter=12"
+   }
+  }
+ ]
+}

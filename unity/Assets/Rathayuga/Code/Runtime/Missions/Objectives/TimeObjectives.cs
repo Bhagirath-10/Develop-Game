@@ -18,18 +18,26 @@ namespace Rathayuga.Missions
     {
         private double _counted;
         private StayPost _post;
+        private bool _work;
+        private WorldPos _last;
         private int _startDay;
 
         protected override void OnStart()
         {
-            _post = new StayPost(Def, Ctx, false);
+            _post = new StayPost(Def, Ctx, true);
+            _work = Def.P("activity") != null && PlaceId != null;
+            _last = Ctx.PlayerPosition;
             _startDay = Ctx.Hub.Clock != null ? Ctx.Hub.Clock.Day : 0;
             Check();
         }
 
         protected override void OnTick(float dt)
         {
-            if (_post.Inside()) _counted += dt;
+            // Work with the hands (params.activity at a place): only there, and only while the player stands still.
+            WorldPos now = Ctx.PlayerPosition;
+            bool working = !_work || (now.FlatDistanceM(_last) < 0.6 * dt + 0.002 && PlayerNear(PlaceId, Math.Max(3, Radius(5))));
+            _last = now;
+            if (_post.Inside(dt) && working) _counted += dt;
             Check();
         }
 
@@ -53,27 +61,37 @@ namespace Rathayuga.Missions
     /// one): time only counts inside, and being outside sets params.moved_flag / fail_flag. With no
     /// stay radius but a location and one of those flags: leaving the location's radius_m (default
     /// 5 m) after being inside sets the flag, and time counts everywhere.
+    /// A post with no named place has no mark, so nobody can be sent back to it: moved out of it (a
+    /// scene, a talk, a push of the crowd), the player has a new one where he then stands still for
+    /// StillS, and the time goes on from where it was (the flag stays set). A named place stays.
     /// </summary>
     public sealed class StayPost
     {
         private readonly MissionCtx _ctx;
         private readonly string _flag;
         private readonly bool _hasCentre;
-        private readonly WorldPos _centre;
         private readonly double _r;
         private readonly bool _counts;
+        private readonly bool _moves;
+        private WorldPos _centre;
+        private WorldPos _last;
+        private double _still;
         private bool _was;
+
+        private const double StillS = 1.5;
 
         public StayPost(ObjectiveDef def, MissionCtx ctx, bool atLocation)
         {
             _ctx = ctx;
             _flag = def.PFirst("moved_flag", "fail_flag");
             _r = def.PNum("stay_in_radius_m", 0);
-            if (_r <= 0 && def.PBool("stay_in_radius")) _r = 5;
+            if (_r <= 0 && def.PBool("stay_in_radius")) _r = def.Location != null && def.RadiusM > 0 ? def.RadiusM : 5;
             bool hasLoc = def.Location != null && ctx.TryResolveLocation(def.Location, out _centre);
             if (_r > 0)
             {
-                if (!(atLocation && hasLoc)) _centre = ctx.PlayerPosition;
+                _moves = !(atLocation && hasLoc);
+                if (_moves) _centre = ctx.PlayerPosition;
+                _last = ctx.PlayerPosition;
                 _hasCentre = true;
                 _counts = true;
             }
@@ -86,10 +104,17 @@ namespace Rathayuga.Missions
         }
 
         /// <summary>True while the time counts; sets the flag when the player is out.</summary>
-        public bool Inside()
+        public bool Inside(double dt)
         {
             if (!_hasCentre) return true;
-            bool inR = _ctx.PlayerPosition.FlatDistanceM(_centre) <= _r;
+            WorldPos now = _ctx.PlayerPosition;
+            bool inR = now.FlatDistanceM(_centre) <= _r;
+            if (_moves)
+            {
+                _still = !inR && now.FlatDistanceM(_last) < 0.6 * dt + 0.002 ? _still + dt : 0;
+                _last = now;
+                if (_still >= StillS) { _centre = now; _still = 0; }
+            }
             if (inR) _was = true;
             bool outside = !inR && (_counts || _was);
             if (outside && _flag != null) _ctx.SetFlag(_flag, true);
@@ -116,7 +141,7 @@ namespace Rathayuga.Missions
 
         protected override void OnTick(float dt)
         {
-            if (_post.Inside()) _held += dt;
+            if (_post.Inside(dt)) _held += dt;
             Check();
         }
 
