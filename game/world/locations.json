@@ -4350,10 +4350,82 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
+   "set": "raiders_banyan",
+   "clear_radius_m": 20,
    "offset_m": [650, 230],
    "kind": "forest",
    "chapters": [17, 17],
    "note": "[EPIC] the owl and the crows; about 0.7 km north-east of the lake (notes: 1 km), kept inside region kurukshetra. Place [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_trunk",
+   "name": {
+    "en": "At the trunk of the lone banyan",
+    "hi": "अकेले बरगद का तना"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [650.3, 236.7],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Drona's son sits here awake, his back to the trunk. [EPIC] he lay awake and looked at the tree; the exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_left",
+   "name": {
+    "en": "Under the lone banyan, west",
+    "hi": "अकेले बरगद के नीचे, पश्चिम"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [645.8, 234.4],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Kripa sleeps here on the bare ground (Sauptika Parva: on the ground, under the banyan). The exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_right",
+   "name": {
+    "en": "Under the lone banyan, east",
+    "hi": "अकेले बरगद के नीचे, पूर्व"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [654.4, 234.8],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Kritavarma sleeps here on the bare ground. The exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_fire",
+   "name": {
+    "en": "By the low fire under the banyan",
+    "hi": "बरगद के नीचे धीमी आग के पास"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [648.6, 233],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "The low fire of the night. Our invention. [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_watch",
+   "name": {
+    "en": "The night watch under the banyan",
+    "hi": "बरगद के नीचे रात का पहरा"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [651.9, 233.4],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Where Bhanu keeps the watch. [DESIGN]"
   },
   {
    "id": "loc_raiders_pass",

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { open as openTo, viewFault } from './scene_shot.js';
+import { owlRoost } from './owl_tree.js';
 
 const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
@@ -214,16 +215,17 @@ function crowd(glad, around) {
   const m = new THREE.InstancedMesh(geo, mat, at.length); at.forEach((x, i) => m.setMatrixAt(i, x)); m.name = 'stand_crowd'; m.frustumCulled = false; m.raycast = () => {}; m.onBeforeRender = () => { t.value = (performance.now() / 1000) % 5000; }; for (const g of P) g.dispose(); return m;
 }
 
-export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$|^baka_lair$/;
+export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$|^baka_lair$|^owl_and_crows_roost$/;
 export function bigProp(model) {
   if (!BIG.test(model)) return null;
+  if (model === 'owl_and_crows_roost') return owlRoost();
   if (model === 'baka_lair') { const g = lair(); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = [0, 0, -1.5]; return g; }
   if (model === 'street_crowd') { const g = new THREE.Group(); g.add(crowd(true, true)); g.name = 'big:' + model; g.userData.big = true; return g; }
   const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
   g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev ? [0, 0, -9] : [0, 0, 0]; return g;
 }
 // how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at]
-export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
+export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : model === 'owl_and_crows_roost' ? [7.4, -2.5, 0.15] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
 
 // ---------------------------------------------------------------- a cutscene's line that shows a thing, not a face
 // line.view: the id of a prop, a person or a place; the camera stands back from it on the hero's side (view_m metres),
@@ -255,7 +257,7 @@ export function viewShot(g, w) {
     const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a); return n.animalObj || Math.abs(Math.atan2(Math.sin(Math.atan2(v.x, v.z) - (n.yaw || 0)), Math.cos(Math.atan2(v.x, v.z) - (n.yaw || 0)))) < 1.6; };
     const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice));
     const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || [0, 0];
-    w.view = { cam: from(...way), look: eye, t: performance.now() };
+    w.view = { cam: from(...way), look: eye, t: performance.now() }; if (p && p.look && p.look.userData.seen) p.look.userData.seen(performance.now());          // (what waits for the eyes: the owl)
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
   if (line.shake) { const t = performance.now() / 1000, b = Math.max(0, Math.sin(t * 2.6)) ** 6 * 0.13; pos.y += Math.sin(t * 47) * b; pos.x += Math.sin(t * 39) * b; }      // line.shake: the earth shakes

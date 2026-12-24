@@ -147,6 +147,18 @@
     {
       "id": "the_watch",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out", "seconds": 0.6 },
+        { "do": "set_time", "hour": 22 },
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "old_acharya_warrior", "location": "loc_raiders_banyan_left" },
+        { "do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "yadava_warrior", "location": "loc_raiders_banyan_right" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "warrior_brahmin", "location": "loc_raiders_banyan_trunk" },
+        { "do": "spawn_prop", "id": "low_fire", "model": "camp_fire", "location": "loc_raiders_banyan_fire" },
+        { "do": "set_npc_task", "id": "kripa", "task": "sleep" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "sleep" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "sit" },
+        { "do": "fade_in", "seconds": 0.6 }
+      ],
       "objectives": [
         {
           "id": "watch",
@@ -157,7 +169,7 @@
             "hi": "वृद्ध योद्धाओं के सोते समय रात का पहरा दो।"
           },
           "params": {
-            "seconds": 90,
+            "seconds": 22,
             "time_skip_to": 23
           }
         },
@@ -180,6 +192,37 @@
           "do": "play_cutscene",
           "conversation": "c_owl"
         }
+      ],
+      "next": "waking"
+    },
+    {
+      "id": "waking",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 23 }
+      ],
+      "objectives": [
+        {
+          "id": "wake",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_the_owl_and_the_crows.o.wake",
+            "en": "Wake Kripa and Kritavarma for Drona's son.",
+            "hi": "द्रोणपुत्र के लिए कृप और कृतवर्मा को जगाओ।"
+          },
+          "target": "npc_kripa",
+          "params": {
+            "also": [
+              "npc_kritavarma"
+            ],
+            "whisper": true
+          }
+        }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "kripa", "task": "idle" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "idle" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "idle" }
       ],
       "next": "council"
     },
@@ -206,22 +249,6 @@
         }
       ],
       "objectives": [
-        {
-          "id": "wake",
-          "type": "talk_to",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.wake",
-            "en": "Wake Kripa and Kritavarma for Drona's son.",
-            "hi": "द्रोणपुत्र के लिए कृप और कृतवर्मा को जगाओ।"
-          },
-          "target": "npc_kripa",
-          "params": {
-            "also": [
-              "npc_kritavarma"
-            ],
-            "whisper": true
-          }
-        },
         {
           "id": "hear",
           "type": "watch_cutscene",
@@ -554,11 +581,14 @@
   "dialogue": [
     {
       "id": "c_owl",
+      "hero_at": "loc_raiders_banyan_watch",
       "kind": "cutscene",
       "lines": [
         {
           "speaker": "npc_o_w_singing_suta",
           "mood": "calm",
+          "view": "kripa",
+          "view_m": 5,
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_owl.1",
             "en": "Under a great banyan the two old warriors slept. Drona's son did not. Neither did the suta, who had the horses to watch.",
@@ -568,6 +598,7 @@
         {
           "speaker": "npc_o_w_singing_suta",
           "mood": "calm",
+          "view": "owl",
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_owl.2",
             "en": "In the branches thousands of crows were sleeping. Then an owl came without a sound and killed them one by one in their sleep.",
@@ -1170,6 +1201,10 @@
     {
       "kind": "design",
       "note": "Places: loc_kaurava_camp = settlement kaurava_camp (region kurukshetra); loc_samantapanchaka = poi samantapanchaka, where the last duel was fought and the king lies (Shalya Parva; same place as ch16_the_search_at_the_lake_p/_k; the king hid in the Dvaipayana lake before the duel); loc_raiders_banyan = a lone great banyan in the scrub forest about 1 km north-east of poi dvaipayana_lake; loc_pandava_camp_gate = the main gate on the east side of settlement pandava_camp; loc_pandava_gate_reeds = reed bed on poi hiranvati about 150 m south of that gate; loc_field_middle = near poi kshetra_view."
+    },
+    {
+      "kind": "design",
+      "note": "The night under the banyan: that the two sleep on the bare ground, that Drona's son lies awake, the crows by the thousand in the huge banyan and the big tawny owl are the epic's (Sauptika Parva). Ours: he sits against the trunk, the low fire, Bhanu's 22 seconds of watch, 26 crows seen on two limbs, the owl takes nine before the eyes of the player and flies up into the crown. Nothing bloody is shown."
     },
     {
       "kind": "design",
