@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Rathayuga.Core;
 
@@ -16,6 +17,17 @@ namespace Rathayuga.Missions
         public bool Expired => Left <= 0;
 
         public MissionTimer Copy() => new MissionTimer { Seconds = Seconds, Left = Left, Running = Running };
+
+        /// <summary>
+        /// The copy a checkpoint keeps. Retry gives a countdown that runs on over the checkpoint what was left when
+        /// the stage began, but never less than half of its full time: who came with 5 seconds could not win.
+        /// </summary>
+        public MissionTimer ForCheckpoint()
+        {
+            MissionTimer t = Copy();
+            if (t.Running) t.Left = Math.Max(t.Left, t.Seconds / 2);
+            return t;
+        }
     }
 
     /// <summary>
@@ -411,7 +423,7 @@ namespace Rathayuga.Missions
         public MissionCheckpoint TakeCheckpoint(string stageId)
         {
             var cp = new MissionCheckpoint { StageId = stageId, JournalMark = _journal.Count, Approach = Approach };
-            foreach (var kv in Timers) cp.Timers[kv.Key] = kv.Value.Copy();
+            foreach (var kv in Timers) cp.Timers[kv.Key] = kv.Value.ForCheckpoint();
             foreach (var kv in Counters) cp.Counters[kv.Key] = kv.Value;
             foreach (string f in _flagOriginals.Keys) cp.Flags[f] = Flags.Get(f)?.DeepClone();
             foreach (var kv in Crew) cp.Crew[kv.Key] = kv.Value;
@@ -511,6 +523,20 @@ namespace Rathayuga.Missions
             };
         }
 
+        /// <summary>The seconds the mission starts this timer with (0 when no stage starts it).</summary>
+        private double FullTime(string timer)
+        {
+            double full = 0;
+            foreach (StageDef stage in Def.Stages)
+            {
+                foreach (JToken t in stage.OnEnter.Concat(stage.OnExit))
+                {
+                    if (t is JObject a && (string)a["do"] == "start_timer" && (string)a["timer"] == timer) full = Math.Max(full, (double?)a["seconds"] ?? 0);
+                }
+            }
+            return full;
+        }
+
         /// <summary>Reads timers and counters back from body.missions.active (resume after loading a save).</summary>
         public void ApplyActiveJson(JObject active)
         {
@@ -520,7 +546,8 @@ namespace Rathayuga.Missions
                 foreach (JProperty p in t.Properties())
                 {
                     double left = p.Value.Type == JTokenType.Integer || p.Value.Type == JTokenType.Float ? (double)p.Value : 0;
-                    Timers[p.Name] = new MissionTimer { Seconds = left, Left = left, Running = left > 0 };
+                    // the file keeps only the seconds left; the full time stands in the mission
+                    Timers[p.Name] = new MissionTimer { Seconds = Math.Max(left, FullTime(p.Name)), Left = left, Running = left > 0 }.ForCheckpoint();
                 }
             }
             Counters.Clear();
