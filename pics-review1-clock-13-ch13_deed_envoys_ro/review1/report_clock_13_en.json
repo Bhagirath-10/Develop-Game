@@ -1,0 +1,3093 @@
+{
+ "started": "2026-12-24T04:35:31.360Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch13_deed_envoys_road_scout is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "plan: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch13_deed_envoys_road is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_share",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch13_the_mother_at_the_river is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "keep_away: waiting",
+    "stage": "the_lady",
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch13_deed_envo_at_vrikasthala_bhanu_1.jpg",
+   "note": "vrikasthala_bhanu, game time 704 s",
+   "wall": 52,
+   "screen": {
+    ".g-sub": {
+     "t": "Bhanu: (at Vrikasthala, waiting with the Kuru welcome party) Lamps of ghee,Tap: next",
+     "pct": 10.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_002_ch13_deed_envo_at_vrikasthala_bhanu_8.jpg",
+   "note": "vrikasthala_bhanu, game time 711 s",
+   "wall": 54,
+   "screen": {
+    ".g-sub": {
+     "t": "Bhanu: carpets from the south. The prince does nothing small, not even a welcome.Tap: next",
+     "pct": 15.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_003_ch13_deed_envo_at_vrikasthala_bhanu_30.jpg",
+   "note": "vrikasthala_bhanu, game time 732 s",
+   "wall": 57,
+   "screen": {
+    ".g-objective": {
+     "t": "Chase him with the chariot.",
+     "pct": 2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Drink 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra2 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch13_deed_envo_at_vrikasthala_bhanu_60.jpg",
+   "note": "vrikasthala_bhanu, game time 762 s",
+   "wall": 62,
+   "screen": {
+    ".g-objective": {
+     "t": "Chase him with the chariot.",
+     "pct": 2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Drink 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra2 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch13_deed_envo_at_vrikasthala_bhanu_120.jpg",
+   "note": "vrikasthala_bhanu, game time 823 s",
+   "wall": 65,
+   "screen": {
+    ".g-objective": {
+     "t": "Chase him with the chariot.",
+     "pct": 2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Drink 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra2 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch13_deed_envo_at_vrikasthala_bhanu_200.jpg",
+   "note": "vrikasthala_bhanu, game time 903 s",
+   "wall": 69,
+   "screen": {
+    ".g-objective": {
+     "t": "Chase him with the chariot.",
+     "pct": 2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra2 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch13_deed_envo_at_night_camp_1.jpg",
+   "note": "night_camp, game time 1715 s",
+   "wall": 81,
+   "screen": {
+    ".g-sub": {
+     "t": "Headman of Vrikasthala: Keshava in our village! Come, the halls are, ah, mostly standing...Tap: next",
+     "pct": 15.8
+    },
+    "people60": {
+     "town": 1,
+     "mission": 0
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_008_ch13_deed_envo_at_night_camp_8.jpg",
+   "note": "night_camp, game time 1722 s",
+   "wall": 84,
+   "screen": {
+    ".g-sub": {
+     "t": "Krishna: I will rest under your trees tonight,Tap: next",
+     "pct": 6.1
+    },
+    "people60": {
+     "town": 1,
+     "mission": 0
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_009_ch13_deed_envo_at_night_camp_30.jpg",
+   "note": "night_camp, game time 1743 s",
+   "wall": 88,
+   "screen": {
+    ".g-sub": {
+     "t": "Sainik: Kanaka's second bag of gold. And there is the man who paid it.Tap: next",
+     "pct": 9.5
+    },
+    "people60": {
+     "town": 1,
+     "mission": 0
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_010_ch13_the_mothe_at_the_lady_3.jpg",
+   "note": "the_lady, game time 2731 s",
+   "wall": 113,
+   "screen": {
+    ".g-objective": {
+     "t": "Her attendant is Vasanti.",
+     "pct": 1.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra2 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_011_ch13_the_mothe_at_the_lady_40.jpg",
+   "note": "the_lady, game time 2768 s",
+   "wall": 121,
+   "screen": {
+    ".g-objective": {
+     "t": "Her attendant is Vasanti.",
+     "pct": 1.9
+    },
+    ".g-sub": {
+     "t": "Vasanti: (low) Do not say a name. Not even in your head.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra2 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_012_ch13_the_mother_at_the_r_stopped.jpg",
+   "note": "keep_away: waiting",
+   "wall": 129,
+   "screen": {
+    ".g-objective": {
+     "t": "Stand at the top of the steps.",
+     "pct": 2.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra2 358,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch13_deed_envoys_road_scout",
+   "status": "passed",
+   "why": "plan: waiting for the choice",
+   "wall_s": 18,
+   "game_s": 478,
+   "from_last_end_m": null,
+   "total": {
+    "still+talk": 63,
+    "cutscene": 83,
+    "move+talk": 58,
+    "move": 277,
+    "still": 0,
+    "minigame": 3,
+    "answer": 0
+   },
+   "metres": 961,
+   "skippedKm": 0,
+   "spans": {
+    "word_from_court": {
+     "metres": 0,
+     "by": {
+      "still+talk": 34.1,
+      "cutscene": 39.3
+     }
+    },
+    "the_ferry": {
+     "metres": 234,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 16.7,
+      "move": 70.5,
+      "still": 0.2,
+      "minigame": 3
+     }
+    },
+    "watchers": {
+     "metres": 163,
+     "by": {
+      "still": 0.2,
+      "move": 51.9,
+      "cutscene": 44.4
+     }
+    },
+    "reed_ford": {
+     "metres": 243,
+     "by": {
+      "still+talk": 0.1,
+      "move": 71.8,
+      "move+talk": 22.4,
+      "still": 0.1
+     }
+    },
+    "vrikasthala": {
+     "metres": 321,
+     "by": {
+      "move": 81.9,
+      "still": 0.1,
+      "move+talk": 18.9,
+      "still+talk": 28.5,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 93,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "secs": 71,
+     "metres": 174,
+     "pic": true
+    },
+    {
+     "t": 167,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "secs": 52,
+     "metres": 162,
+     "pic": true
+    },
+    {
+     "t": 286,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "secs": 117,
+     "metres": 295,
+     "pic": true
+    },
+    {
+     "t": 434,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "secs": 25,
+     "metres": 84,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 7796
+    },
+    {
+     "t": 93,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "metres": 4591
+    },
+    {
+     "t": 184,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "metres": 280
+    },
+    {
+     "t": 287,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "metres": 1106
+    },
+    {
+     "t": 361,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "metres": 1036
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_plan: kings_road"
+   ],
+   "log": [
+    {
+     "t": 11.1,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "\"Kanaka, the man of Shakuni's house,",
+     "who": "npc_s_courier",
+     "secs": 3.3,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 14.4,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "left the city by the west gate with",
+     "who": "npc_s_courier",
+     "secs": 3.9,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 18.3,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "two bags of gold and no merchandise.",
+     "who": "npc_s_courier",
+     "secs": 3.6,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 21.9,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "He asked the grooms which day Keshava rides.\"",
+     "who": "npc_s_courier",
+     "secs": 3.9,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 25.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "\"Watch the river. Rivers are where men are made to wait.\" That is all.",
+     "who": "npc_s_courier",
+     "secs": 5.7,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 31.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "A woman of the palace with no name. We know one like that.",
+     "who": "npc_o_kshema",
+     "secs": 5.4,
+     "conv": "c_runner",
+     "k": "message"
+    },
+    {
+     "t": 36.9,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "Krishna goes to Hastinapura as the envoy of the Pandavas.",
+     "who": "npc_o_dridha",
+     "secs": 4.5,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 36.9,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "objective",
+     "text": "Hear Dridha's plan."
+    },
+    {
+     "t": 41.4,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "Last chance for peace, they say.",
+     "who": "npc_o_dridha",
+     "secs": 3.3,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 44.7,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "The Kuru king has ordered the road made",
+     "who": "npc_o_dridha",
+     "secs": 3.9,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 48.6,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "ready and the elders will meet him.",
+     "who": "npc_o_dridha",
+     "secs": 3.6,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 52.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "So who wants him late, or angry,",
+     "who": "npc_o_dridha",
+     "secs": 3.6,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 55.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "or arriving with blood on his escort? Someone who does not want peace.",
+     "who": "npc_o_dridha",
+     "secs": 5.4,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 61.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "We will ride the road before he does.",
+     "who": "npc_o_dridha",
+     "secs": 3.9,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 65.1,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "As travellers, or as the escort?",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 68.4,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "As two horse dealers and a fool. Kshema is the fool.",
+     "who": "npc_o_dridha",
+     "secs": 4.8,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 73.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "word_from_court",
+     "kind": "line",
+     "text": "I have practised for years.",
+     "who": "npc_o_kshema",
+     "secs": 3,
+     "conv": "c_dridha",
+     "k": "cutscene"
+    },
+    {
+     "t": 76.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 76.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "line",
+     "text": "Indraprastha. I helped raise that wall.",
+     "who": "npc_o_kshema",
+     "secs": 3.3,
+     "conv": "c_ride",
+     "k": "scripted"
+    },
+    {
+     "t": 76.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "hint",
+     "text": "Press Whistle and your horse comes."
+    },
+    {
+     "t": 76.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "objective",
+     "text": "Ride the king's road to the Yamuna ferry below Indraprastha."
+    },
+    {
+     "t": 79.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "line",
+     "text": "Now there is a Kuru governor in the hall of Maya.",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_ride",
+     "k": "scripted"
+    },
+    {
+     "t": 84.3,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "line",
+     "text": "Look at the ferry, not at the wall. What is new there?",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_ride",
+     "k": "scripted"
+    },
+    {
+     "t": 89.4,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "line",
+     "text": "Ferrymen with soft hands. I see it.",
+     "who": "npc_o_kshema",
+     "secs": 3.6,
+     "conv": "c_ride",
+     "k": "scripted"
+    },
+    {
+     "t": 93.3,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Near: Yamuna ferry of Indraprastha"
+    },
+    {
+     "t": 93.4,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Found: Indraprastha"
+    },
+    {
+     "t": 158,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "objective",
+     "text": "Look over the ferry like a passer-by: find what is new here (3)."
+    },
+    {
+     "t": 163.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 163.4,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 163.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "3 / 3"
+    },
+    {
+     "t": 163.6,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "the_ferry",
+     "kind": "objective",
+     "text": "Follow the strangers' tracks up the bank."
+    },
+    {
+     "t": 166.7,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 166.7,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "objective",
+     "text": "Creep through the tamarisk close enough to hear their camp."
+    },
+    {
+     "t": 183.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "toast",
+     "text": "Near: Watchers' camp in the tamarisk"
+    },
+    {
+     "t": 218.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "When the canopy chariot reaches the bank,",
+     "who": "npc_x_hired_leader",
+     "secs": 3.6,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 218.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "objective",
+     "text": "Listen."
+    },
+    {
+     "t": 222.4,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "the ropes go, the big raft drifts,",
+     "who": "npc_x_hired_leader",
+     "secs": 3.6,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 226,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "and Keshava sits on the wrong side of",
+     "who": "npc_x_hired_leader",
+     "secs": 3.9,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 229.9,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "the Yamuna for a day, eating dust.",
+     "who": "npc_x_hired_leader",
+     "secs": 3.6,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 233.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "And if his riders fight us?",
+     "who": "npc_x_hired_ferryhand",
+     "secs": 3.3,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 236.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "Then better. Blood at the ferry, blood on the envoy's escort, on Kuru land.",
+     "who": "npc_x_hired_leader",
+     "secs": 5.7,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 242.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "The prince's uncle pays double for that.",
+     "who": "npc_x_hired_leader",
+     "secs": 3.6,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 246.1,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "And the second bag is for the halls at Vrikasthala.",
+     "who": "npc_x_hired_leader",
+     "secs": 4.5,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 250.6,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "Fire at night, a Pandava spear left in the ashes.",
+     "who": "npc_x_hired_leader",
+     "secs": 4.5,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 255.1,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "Let the elders explain that.",
+     "who": "npc_x_hired_leader",
+     "secs": 3,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 258.1,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "watchers",
+     "kind": "line",
+     "text": "(whispering) Fire in the prince's own halls, to blame us. Shakuni's house.",
+     "who": "npc_o_kshema",
+     "secs": 5.1,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 263.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 263.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "line",
+     "text": "The Nishadas crossed here before the fire. Nobody uses it now.",
+     "who": "npc_o_dridha",
+     "secs": 4.8,
+     "conv": "c_ford",
+     "k": "scripted"
+    },
+    {
+     "t": 263.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "objective",
+     "text": "Ride north along the river to the old reed ford below the Khandava overlook."
+    },
+    {
+     "t": 268.7,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "line",
+     "text": "Reeds, sand, and the old stakes rotted away.",
+     "who": "npc_o_dridha",
+     "secs": 3.9,
+     "conv": "c_ford",
+     "k": "scripted"
+    },
+    {
+     "t": 272.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "line",
+     "text": "Chest deep here. Deeper past the bar.",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_ford",
+     "k": "scripted"
+    },
+    {
+     "t": 276.1,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "line",
+     "text": "A chariot could cross if someone marked the line.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_ford",
+     "k": "scripted"
+    },
+    {
+     "t": 280.3,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "line",
+     "text": "And if someone knew the mud. A mugger lives in the deep bend. Remember that.",
+     "who": "npc_o_dridha",
+     "secs": 6,
+     "conv": "c_ford",
+     "k": "scripted"
+    },
+    {
+     "t": 286.6,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "toast",
+     "text": "Near: Old reed ford of the Yamuna"
+    },
+    {
+     "t": 354.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "reed_ford",
+     "kind": "objective",
+     "text": "Wade in to the first sandbank and look at the water."
+    },
+    {
+     "t": 357.6,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 357.6,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "objective",
+     "text": "Ride on to Vrikasthala, where the embassy will halt."
+    },
+    {
+     "t": 360.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "toast",
+     "text": "Near: Vrikasthala"
+    },
+    {
+     "t": 403.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "Keshava will halt here, in our village!",
+     "who": "npc_x_vrikasthala_headman",
+     "secs": 3.6,
+     "conv": "c_headman",
+     "k": "scripted"
+    },
+    {
+     "t": 403.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "objective",
+     "text": "Look at the new rest halls the prince has built by the road."
+    },
+    {
+     "t": 406.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "The prince built these halls in ten days,",
+     "who": "npc_x_vrikasthala_headman",
+     "secs": 3.9,
+     "conv": "c_headman",
+     "k": "scripted"
+    },
+    {
+     "t": 411.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "with carpets from the south and lamps of ghee.",
+     "who": "npc_x_vrikasthala_headman",
+     "secs": 4.199999999999999,
+     "conv": "c_headman",
+     "k": "scripted"
+    },
+    {
+     "t": 419.4,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "Who guards the halls at night?",
+     "who": "npc_o_dridha",
+     "secs": 3.3,
+     "conv": "c_headman",
+     "k": "scripted"
+    },
+    {
+     "t": 422.7,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "Guard? From what? Who would burn a gift?",
+     "who": "npc_x_vrikasthala_headman",
+     "secs": 3.9,
+     "conv": "c_headman",
+     "k": "scripted"
+    },
+    {
+     "t": 440.7,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "objective",
+     "text": "Speak to the headman of Vrikasthala."
+    },
+    {
+     "t": 458.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "toast",
+     "text": "Talk: Headman of Vrikasthala"
+    },
+    {
+     "t": 458.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "Two ways. The king's road and the ferry, open,",
+     "who": "npc_o_dridha",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 458.5,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "objective",
+     "text": "Choose how the escort will bring the embassy across the Yamuna."
+    },
+    {
+     "t": 462.7,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "with enough riders to hold the bank.",
+     "who": "npc_o_dridha",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 466.3,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "Or the old reed ford in the dark,",
+     "who": "npc_o_dridha",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 470.2,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "so they wait at an empty ferry.",
+     "who": "npc_o_dridha",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 473.8,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "For the first I need riders I can trust.",
+     "who": "npc_o_dridha",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 478,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "For the second, the ford must be marked.",
+     "who": "npc_o_dridha",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 481.9,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "line",
+     "text": "For both, fresh horses at the relays. You choose. You saw them.",
+     "who": "npc_o_dridha",
+     "secs": 5.1,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 487,
+     "m": "ch13_deed_envoys_road_scout",
+     "s": "vrikasthala",
+     "kind": "choice",
+     "text": "The king's road. The envoy of peace does not sneak. We hold the ferry in daylight. || The reed ford. Let them wait at an empty ferry with their knives."
+    },
+    {
+     "t": 487.1,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch13_deed_envoys_road_scout passed"
+    },
+    {
+     "t": 487.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: The city"
+    }
+   ]
+  },
+  {
+   "id": "ch13_deed_envoys_road",
+   "status": "passed",
+   "why": "watching c_share",
+   "wall_s": 58,
+   "game_s": 1974,
+   "from_last_end_m": 5754,
+   "total": {
+    "move": 1656,
+    "still": 53,
+    "cutscene": 155,
+    "move+talk": 38,
+    "fight": 44,
+    "still+talk": 25,
+    "answer": 0
+   },
+   "metres": 5577,
+   "skippedKm": 0,
+   "spans": {
+    "the_plan": {
+     "metres": 1,
+     "by": {
+      "move": 0.2,
+      "still": 41.7,
+      "cutscene": 51.6
+     }
+    },
+    "ferry_bank": {
+     "metres": 209,
+     "by": {
+      "move+talk": 6.3,
+      "move": 40.7,
+      "still": 0.1,
+      "fight": 44
+     }
+    },
+    "cross": {
+     "metres": 83,
+     "by": {
+      "still+talk": 0.1,
+      "still": 3.2,
+      "move": 8.2,
+      "move+talk": 16.4
+     }
+    },
+    "vrikasthala_bhanu": {
+     "metres": 3621,
+     "by": {
+      "move": 991.9,
+      "still": 1.1,
+      "cutscene": 18
+     }
+    },
+    "night_camp": {
+     "metres": 1485,
+     "by": {
+      "still": 1.3,
+      "cutscene": 30.5,
+      "move": 575.4,
+      "still+talk": 24.9,
+      "answer": 0.1
+     }
+    },
+    "to_the_city": {
+     "metres": 178,
+     "by": {
+      "still+talk": 0.1,
+      "still": 5.5,
+      "move": 40.4,
+      "move+talk": 15.8,
+      "cutscene": 54.3
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 591,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "secs": 40,
+     "metres": 69,
+     "pic": true
+    },
+    {
+     "t": 692,
+     "m": "ch13_deed_envoys_road",
+     "s": "cross",
+     "secs": 12,
+     "metres": 22
+    },
+    {
+     "t": 722,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "secs": 993,
+     "metres": 3620,
+     "pic": true
+    },
+    {
+     "t": 1745,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "secs": 576,
+     "metres": 1485,
+     "pic": true
+    },
+    {
+     "t": 2362,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "secs": 45,
+     "metres": 143,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 488,
+     "m": null,
+     "s": null,
+     "metres": 5754
+    },
+    {
+     "t": 591,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "metres": 4628
+    },
+    {
+     "t": 692,
+     "m": "ch13_deed_envoys_road",
+     "s": "cross",
+     "metres": 344
+    },
+    {
+     "t": 1745,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "metres": 3448
+    },
+    {
+     "t": 1812,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "metres": 105
+    },
+    {
+     "t": 2363,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "metres": 1988
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "approach: kings_road",
+    "crew scout: npc_o_kshema",
+    "crew suta_driver: npc_o_w_old_charioteer",
+    "crew boatman: npc_s_navika",
+    "crew spearman: npc_s_padati",
+    "c_kanaka: to_vidura"
+   ],
+   "log": [
+    {
+     "t": 487.8,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 13 | The Envoy's Road | Krishna rides from Upaplavya to Hastinapura as the last envoy of peace. | Go to E · East gate of Upaplavya"
+    },
+    {
+     "t": 489.9,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 489.9,
+     "m": "ch13_deed_envoys_road",
+     "s": null,
+     "kind": "card",
+     "text": "The Envoy's Road | Deed finale. Krishna rides from Upaplavya to Hastinapura as the last envoy of peace. Hold the Yamuna ferry against Kanaka's hired men without blood, or slip the embassy over the marked reed ford at night; then, as Bhanu, save the prince's halls at Vrikasthala from a fire meant to blame the Pandavas, and bring the envoy to the elders at the city gate."
+    },
+    {
+     "t": 489.9,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "objective",
+     "text": "Dawn at the gate of Upaplavya. The embassy is ready."
+    },
+    {
+     "t": 490,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "choice",
+     "text": "scout: Kshema (skill 50) || scout: Spy (skill 72)"
+    },
+    {
+     "t": 490.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "choice",
+     "text": "suta_driver: Old charioteer (skill 78) || suta_driver: Charioteer (skill 50)"
+    },
+    {
+     "t": 490.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "choice",
+     "text": "boatman: Boatman (skill 60) || boatman: Fisher (skill 35)"
+    },
+    {
+     "t": 490.9,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "choice",
+     "text": "spearman: Foot soldier (skill 45) || spearman: Palace guard (skill 65)"
+    },
+    {
+     "t": 531.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Lord Keshava, the escort rides ahead.",
+     "who": "npc_o_dridha",
+     "secs": 3.3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 535.1,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Shakuni's man has bought men at the Yamuna.",
+     "who": "npc_o_dridha",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 539,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "We know where, and we know what for.",
+     "who": "npc_o_dridha",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 542.9,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Then let me ride ahead with ten chariots and",
+     "who": "npc_satyaki",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 547.1,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "there will be no men at the Yamuna.",
+     "who": "npc_satyaki",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 551,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "No, Satyaki. I go to Hastinapura to ask for peace.",
+     "who": "npc_krishna",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 555.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "I will not arrive with blood on the road behind me.",
+     "who": "npc_krishna",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 560.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Captain, take whichever road you judge best.",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 563.9,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "I will be in Hastinapura when I am meant to be.",
+     "who": "npc_krishna",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 568.7,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "(to you) He says that before every journey. He is always right.",
+     "who": "npc_daruka",
+     "secs": 5.1,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 573.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "It is very tiring.",
+     "who": "npc_daruka",
+     "secs": 2.7,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 576.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Is he not afraid?",
+     "who": "npc_o_kshema",
+     "secs": 2.7,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 579.2,
+     "m": "ch13_deed_envoys_road",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Then we will be afraid for him. Mount up.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 583.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 583.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "line",
+     "text": "Riders! Cut the ropes, now, now!",
+     "who": "npc_x_hired_leader",
+     "secs": 3.3,
+     "conv": "c_ferry_fight",
+     "k": "scripted"
+    },
+    {
+     "t": 583.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "hint",
+     "text": "Press Whistle and your horse comes."
+    },
+    {
+     "t": 583.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "objective",
+     "text": "Ride ahead with the riders and take the ferry before the embassy arrives."
+    },
+    {
+     "t": 587.9,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "line",
+     "text": "Hold the posts! Spear shafts, not points! Let them run!",
+     "who": "npc_o_dridha",
+     "secs": 4.5,
+     "conv": "c_ferry_fight",
+     "k": "scripted"
+    },
+    {
+     "t": 591.1,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "toast",
+     "text": "Near: Yamuna ferry of Indraprastha"
+    },
+    {
+     "t": 635.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 655.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "objective",
+     "text": "Kanaka's men run for the rope posts. Hold the ropes."
+    },
+    {
+     "t": 657.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "toast",
+     "text": "Stay at your post!"
+    },
+    {
+     "t": 657.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 673.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "objective",
+     "text": "Men who throw down their knives are not to be struck. Drive the hired men off the bank (8)."
+    },
+    {
+     "t": 674.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "ferry_bank",
+     "kind": "objective",
+     "text": "Suvarna has turned his horse toward the rope posts. Stop him."
+    },
+    {
+     "t": 674.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "cross",
+     "kind": "line",
+     "text": "Steady the horses on the raft.",
+     "who": "npc_daruka",
+     "secs": 3.3,
+     "conv": "c_crossing",
+     "k": "scripted"
+    },
+    {
+     "t": 674.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "cross",
+     "kind": "objective",
+     "text": "Take the embassy's chariots over on the raft."
+    },
+    {
+     "t": 678.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "cross",
+     "kind": "line",
+     "text": "They do not like water they cannot see the bottom of. Nor do I.",
+     "who": "npc_daruka",
+     "secs": 5.7,
+     "conv": "c_crossing",
+     "k": "scripted"
+    },
+    {
+     "t": 684.2,
+     "m": "ch13_deed_envoys_road",
+     "s": "cross",
+     "kind": "line",
+     "text": "Not one dead, and the ropes whole.",
+     "who": "npc_satyaki",
+     "secs": 3.6,
+     "conv": "c_crossing",
+     "k": "scripted"
+    },
+    {
+     "t": 687.7,
+     "m": "ch13_deed_envoys_road",
+     "s": "cross",
+     "kind": "line",
+     "text": "Your captain fights like a merchant, Sainik. Cleverly.",
+     "who": "npc_satyaki",
+     "secs": 3.9,
+     "conv": "c_crossing",
+     "k": "scripted"
+    },
+    {
+     "t": 691.9,
+     "m": "ch13_deed_envoys_road",
+     "s": "cross",
+     "kind": "toast",
+     "text": "Near: Yamuna steps of Indraprastha"
+    },
+    {
+     "t": 702.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 702.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "objective",
+     "text": "Switch to Bhanu at Vrikasthala."
+    },
+    {
+     "t": 703.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "line",
+     "text": "(at Vrikasthala, waiting with the Kuru welcome party) Lamps of ghee,",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_switch_bhanu",
+     "k": "cutscene"
+    },
+    {
+     "t": 708.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "line",
+     "text": "carpets from the south. The prince does nothing small, not even a welcome.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_switch_bhanu",
+     "k": "cutscene"
+    },
+    {
+     "t": 713.7,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "line",
+     "text": "Smoke! Smoke from the long hall!",
+     "who": "npc_x_vrikasthala_headman",
+     "secs": 3.3,
+     "conv": "c_switch_bhanu",
+     "k": "cutscene"
+    },
+    {
+     "t": 717,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "line",
+     "text": "Water! Every jar in the village! You, hold my horses!",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_switch_bhanu",
+     "k": "cutscene"
+    },
+    {
+     "t": 721.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "You are Bhanu of Anga, a charioteer who grew up beside Karna."
+    },
+    {
+     "t": 721.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "objective",
+     "text": "Fire in the prince's halls! Bring water from the village tank (6 jars)."
+    },
+    {
+     "t": 723.2,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 723.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 724.7,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 725.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 727.1,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 728.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "6 / 6"
+    },
+    {
+     "t": 728.7,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "objective",
+     "text": "A man runs from the fire with an empty oil flask. Chase him with the chariot."
+    },
+    {
+     "t": 1078.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "objective",
+     "text": "Pick up the Pandava spear he left in the ashes."
+    },
+    {
+     "t": 1450.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "Found: Cattle pens of the Kurus"
+    },
+    {
+     "t": 1713.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "vrikasthala_bhanu",
+     "kind": "toast",
+     "text": "1 / 12"
+    },
+    {
+     "t": 1713.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1713.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "objective",
+     "text": "The embassy comes into Vrikasthala."
+    },
+    {
+     "t": 1714.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "Keshava in our village! Come, the halls are, ah, mostly standing...",
+     "who": "npc_x_vrikasthala_headman",
+     "secs": 4.8,
+     "conv": "c_arrival",
+     "k": "cutscene"
+    },
+    {
+     "t": 1719.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "I will rest under your trees tonight,",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_arrival",
+     "k": "cutscene"
+    },
+    {
+     "t": 1722.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "friend, as my people do on the road.",
+     "who": "npc_krishna",
+     "secs": 3.9,
+     "conv": "c_arrival",
+     "k": "cutscene"
+    },
+    {
+     "t": 1726.7,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "Give the halls to the travellers who come after me.",
+     "who": "npc_krishna",
+     "secs": 4.5,
+     "conv": "c_arrival",
+     "k": "cutscene"
+    },
+    {
+     "t": 1731.2,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "(to the Sainik, holding up the spear) This was in the ashes.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_arrival",
+     "k": "cutscene"
+    },
+    {
+     "t": 1736.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "A Pandava mark on the blade.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_arrival",
+     "k": "cutscene"
+    },
+    {
+     "t": 1739.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "Kanaka's second bag of gold. And there is the man who paid it.",
+     "who": "p_sainik",
+     "secs": 5.4,
+     "conv": "c_arrival",
+     "k": "cutscene"
+    },
+    {
+     "t": 1745,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "objective",
+     "text": "Kanaka has come to look at the ashes. Face him."
+    },
+    {
+     "t": 2320.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "toast",
+     "text": "Talk: Kanaka"
+    },
+    {
+     "t": 2320.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "A sad accident, the fire. Careless lamps.",
+     "who": "npc_o_kanaka",
+     "secs": 3.6,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 2320.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "objective",
+     "text": "What do you do with Shakuni's man?"
+    },
+    {
+     "t": 2324.2,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "I came only to see the great Keshava, like everyone.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 2328.7,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "Your fire-setter is tied to my chariot wheel, Kanaka.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 2332.9,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "He talks a lot when the horses move.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 2336.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "And who will believe a ferry rat and a",
+     "who": "npc_o_kanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 2341,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "line",
+     "text": "suta against the uncle of the crown prince? Think, soldier.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 2345.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "choice",
+     "text": "Bind him. Vidura will hear the fire-setter and the spear, and the king will hear Vidura. || Go back to your master and tell him his fire went out. Next time it will be his name in the hall. || (Knock him down in front of the village.)"
+    },
+    {
+     "t": 2345.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 2345.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "night_camp",
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 2345.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2345.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "Look at them. The whole city is on the road.",
+     "who": "npc_o_kshema",
+     "secs": 4.5,
+     "conv": "c_road_city",
+     "k": "scripted"
+    },
+    {
+     "t": 2345.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "objective",
+     "text": "Morning. Bring the embassy to the west gate of Hastinapura."
+    },
+    {
+     "t": 2350.7,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "They climbed the walls to see him.",
+     "who": "npc_o_kshema",
+     "secs": 3.6,
+     "conv": "c_road_city",
+     "k": "scripted"
+    },
+    {
+     "t": 2354.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "Keep the crowd off the horses.",
+     "who": "npc_o_dridha",
+     "secs": 3.3,
+     "conv": "c_road_city",
+     "k": "scripted"
+    },
+    {
+     "t": 2357.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "A happy crowd kills more people than an angry one.",
+     "who": "npc_o_dridha",
+     "secs": 4.5,
+     "conv": "c_road_city",
+     "k": "scripted"
+    },
+    {
+     "t": 2362.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "toast",
+     "text": "Near: West gate of Hastinapura"
+    },
+    {
+     "t": 2405,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "objective",
+     "text": "The elders of the Kurus come out to meet the envoy."
+    },
+    {
+     "t": 2407.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "Welcome, Janardana. The Kurus come out to meet you:",
+     "who": "npc_bhishma",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 2411.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "the old, the teachers, and all who still hope.",
+     "who": "npc_bhishma",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 2415.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "I greet you, grandsire, and you, teacher.",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 2419.4,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "I go first to the king, then to my aunt Kunti,",
+     "who": "npc_krishna",
+     "secs": 4.8,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 2424.2,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "and I will stay in Vidura's house.",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 2427.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "My house is poor, Keshava, but it is open.",
+     "who": "npc_vidura",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 2432,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "(to Bhishma, low) Not the prince's palace.",
+     "who": "npc_drona",
+     "secs": 3.6,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 2435.6,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "He has already said one thing without saying it.",
+     "who": "npc_drona",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 2439.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "The embassy is in the city, the ropes are whole,",
+     "who": "npc_o_dridha",
+     "secs": 4.5,
+     "conv": "c_share",
+     "k": "cutscene"
+    },
+    {
+     "t": 2439.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "objective",
+     "text": "Dridha pays the escort."
+    },
+    {
+     "t": 2444.3,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "the halls still stand, and no envoy's man has blood on him.",
+     "who": "npc_o_dridha",
+     "secs": 5.1,
+     "conv": "c_share",
+     "k": "cutscene"
+    },
+    {
+     "t": 2449.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "Here is your share.",
+     "who": "npc_o_dridha",
+     "secs": 2.7,
+     "conv": "c_share",
+     "k": "cutscene"
+    },
+    {
+     "t": 2452.1,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "And the peace?",
+     "who": "p_sainik",
+     "secs": 2.4,
+     "conv": "c_share",
+     "k": "cutscene"
+    },
+    {
+     "t": 2454.5,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "That is not ours to carry.",
+     "who": "npc_o_dridha",
+     "secs": 3.3,
+     "conv": "c_share",
+     "k": "cutscene"
+    },
+    {
+     "t": 2457.8,
+     "m": "ch13_deed_envoys_road",
+     "s": "to_the_city",
+     "kind": "line",
+     "text": "We only carried the man who carries it.",
+     "who": "npc_o_dridha",
+     "secs": 3.9,
+     "conv": "c_share",
+     "k": "cutscene"
+    },
+    {
+     "t": 2461.7,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch13_deed_envoys_road passed"
+    },
+    {
+     "t": 2461.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+11 Dharma"
+    },
+    {
+     "t": 2461.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: The city"
+    },
+    {
+     "t": 2461.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: Kuru court"
+    },
+    {
+     "t": 2461.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: Vrishni league"
+    },
+    {
+     "t": 2461.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 2461.8,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 7"
+    },
+    {
+     "t": 2462.1,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Plot in the Hall"
+    }
+   ]
+  },
+  {
+   "id": "ch13_the_mother_at_the_river",
+   "status": "softlock",
+   "why": "keep_away: waiting",
+   "wall_s": 28,
+   "game_s": 771,
+   "from_last_end_m": 995,
+   "total": {
+    "move+talk": 32,
+    "move": 136,
+    "still": 430,
+    "still+talk": 31,
+    "cutscene": 142,
+    "answer": 0,
+    "fight": 9
+   },
+   "metres": 749,
+   "skippedKm": 0,
+   "spans": {
+    "farewell": {
+     "metres": 102,
+     "by": {
+      "move+talk": 3.6,
+      "move": 24.5,
+      "still": 0.2
+     }
+    },
+    "the_wait": {
+     "metres": 3,
+     "by": {
+      "move+talk": 0.2,
+      "still": 7.2,
+      "move": 0.5,
+      "still+talk": 16,
+      "cutscene": 76
+     }
+    },
+    "drive_home": {
+     "metres": 375,
+     "by": {
+      "still": 5.3,
+      "move": 67.5,
+      "still+talk": 0.1,
+      "move+talk": 2.3,
+      "answer": 0.1
+     }
+    },
+    "the_bank": {
+     "metres": 173,
+     "by": {
+      "move+talk": 25.8,
+      "move": 15.3,
+      "still": 10.4,
+      "fight": 8.5
+     }
+    },
+    "the_lady": {
+     "metres": 96,
+     "by": {
+      "still+talk": 14.7,
+      "still": 408.1,
+      "move": 26.6,
+      "move+talk": 0.1,
+      "answer": 0.1,
+      "cutscene": 66
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 2468,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "farewell",
+     "secs": 25,
+     "metres": 88,
+     "pic": true
+    },
+    {
+     "t": 2598,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "secs": 70,
+     "metres": 349,
+     "pic": true
+    },
+    {
+     "t": 2694,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "secs": 15,
+     "metres": 53,
+     "pic": true
+    },
+    {
+     "t": 2718,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "secs": 10,
+     "metres": 0
+    },
+    {
+     "t": 2728,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "secs": 27,
+     "metres": 96,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 2463,
+     "m": null,
+     "s": null,
+     "metres": 995
+    },
+    {
+     "t": 2468,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "farewell",
+     "metres": 1332
+    },
+    {
+     "t": 2596,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "metres": 1039
+    },
+    {
+     "t": 2695,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "metres": 381
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_drive: silent",
+    "c_lady: let_pass"
+   ],
+   "log": [
+    {
+     "t": 2492.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2492.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "(walking over to you, leaving the two alone) They will be a while.",
+     "who": "npc_daruka",
+     "secs": 5.4,
+     "conv": "c_wait",
+     "k": "scripted"
+    },
+    {
+     "t": 2492.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "objective",
+     "text": "Krishna's chariot has stopped by the road. Wait with the horses."
+    },
+    {
+     "t": 2498.7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Have you water? My master forgets that drivers drink.",
+     "who": "npc_daruka",
+     "secs": 4.199999999999999,
+     "conv": "c_wait",
+     "k": "scripted"
+    },
+    {
+     "t": 2502.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "What do they talk about?",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_wait",
+     "k": "scripted"
+    },
+    {
+     "t": 2505.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "I did not ask. Neither will you.",
+     "who": "npc_daruka",
+     "secs": 3.6,
+     "conv": "c_wait",
+     "k": "scripted"
+    },
+    {
+     "t": 2516.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "You know the law, Karna. A son born to a maiden is counted",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2522,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "the son of the man she marries.",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2525.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "You are the first son of Kunti.",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2529.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "You are the eldest of the sons of Pandu.",
+     "who": "npc_krishna",
+     "secs": 4.199999999999999,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2533.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Come with me. The five will touch your feet. Draupadi will honour you.",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2538.7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "You will be king, and Yudhishthira will hold the white umbrella over you.",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2544.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "I know it, Keshava. I have known it for a long time.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2549.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "She cast me away on the water. Adhiratha took me up,",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2552.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "objective",
+     "text": "From far away, two men talk in a chariot."
+    },
+    {
+     "t": 2554.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "and Radha's breasts filled with milk for love of me.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2558.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "For thirteen years I have eaten Duryodhana's bread and lived by his friendship.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2564,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "I will not leave him now for a kingdom, or for fear.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2569.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Do not tell Yudhishthira. If he knew I was his elder brother,",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2574.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "he would give the kingdom to me,",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2577.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "and I would give it to Duryodhana. Let it stay with him.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2582.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Then the earth will be emptied of kings, Karna. Go.",
+     "who": "npc_krishna",
+     "secs": 4.5,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2587.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_wait",
+     "kind": "line",
+     "text": "Tell Drona and Bhishma that this month is good for the war.",
+     "who": "npc_krishna",
+     "secs": 5.1,
+     "conv": "c_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2592.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2592.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "objective",
+     "text": "Karna comes back on foot. Drive him home."
+    },
+    {
+     "t": 2595.7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "toast",
+     "text": "Near: Sutas' quarter"
+    },
+    {
+     "t": 2595.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "line",
+     "text": "Drive, Bhanu. Slowly.",
+     "who": "npc_karna",
+     "secs": 2.4,
+     "conv": "c_drive",
+     "k": "choice"
+    },
+    {
+     "t": 2598.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "drive_home",
+     "kind": "choice",
+     "text": "(Drive slowly. Say nothing.) || Did he offer you something, my lord?"
+    },
+    {
+     "t": 2667.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2667.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "Is the lord of Anga at his prayers? We will wait.",
+     "who": "npc_a_mendicant",
+     "secs": 4.8,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 2667.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "objective",
+     "text": "Next dawn. Go to Karna at his place of prayer on the Ganga."
+    },
+    {
+     "t": 2673.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "He gives to anyone who asks, they say,",
+     "who": "npc_a_mendicant",
+     "secs": 3.9,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 2677.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "while the sun is on his back.",
+     "who": "npc_a_mendicant",
+     "secs": 3.6,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 2680.7,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "He does. Sit in the shade. He will come to you.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 2685.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "(seeing a face in the reeds) Kanaka.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 2689.1,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "line",
+     "text": "Shakuni's house watches my lord now, because he rode in Krishna's chariot.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_bank",
+     "k": "scripted"
+    },
+    {
+     "t": 2694.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "toast",
+     "text": "Near: Karna's place of prayer"
+    },
+    {
+     "t": 2713.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_bank",
+     "kind": "objective",
+     "text": "He never refuses a man who asks. Keep the bank quiet while Karna prays, but let them come."
+    },
+    {
+     "t": 2727.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2727.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "(low) Bhanu. The lady wishes to go down to the water. No one else.",
+     "who": "npc_p_vasanti",
+     "secs": 5.7,
+     "conv": "c_lady",
+     "k": "choice"
+    },
+    {
+     "t": 2727.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "objective",
+     "text": "A veiled lady comes down the steps with one attendant. Her attendant is Vasanti."
+    },
+    {
+     "t": 2760.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "(low) Vasanti? What are you doing here, and who...",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_lady",
+     "k": "choice"
+    },
+    {
+     "t": 2764.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "(low) Do not say a name. Not even in your head.",
+     "who": "npc_p_vasanti",
+     "secs": 4.8,
+     "conv": "c_lady",
+     "k": "choice"
+    },
+    {
+     "t": 2769.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "choice",
+     "text": "(Step aside and bow your head.) || My lord is at his prayers. I must ask him first."
+    },
+    {
+     "t": 2769.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "objective",
+     "text": "Stand at the top of the steps. Let no one go down."
+    },
+    {
+     "t": 2773.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "I am Karna, son of Radha and Adhiratha.",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2777.2,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "What can I do for you, lady?",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2780.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "You are not the son of Radha.",
+     "who": "npc_kunti",
+     "secs": 3.6,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2784.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "You are my son, born of the Sun before I was married.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2789.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "I was a girl, and afraid, and I put you on the water.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2794.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "Come to your brothers. Do not fight them.",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2798.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "Let the world see Karna and Arjuna side by side.",
+     "who": "npc_kunti",
+     "secs": 4.5,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2803.3,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "You cast me away, and no mother's rite was done for me.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2808.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "Now, when war is near,",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2811.4,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "you come for your sons' sake, not for mine.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2815.6,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "But no one leaves me empty-handed at this hour.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2819.8,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "I will not kill Yudhishthira, Bhima, Nakula or Sahadeva,",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2824,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "even if I have them under my bow. Only Arjuna.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2828.5,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "Either he falls or I do, and you will still have five sons.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    },
+    {
+     "t": 2833.9,
+     "m": "ch13_the_mother_at_the_river",
+     "s": "the_lady",
+     "kind": "line",
+     "text": "(touching his head, then turning away) Be well, my son. Remember the four.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_meeting",
+     "k": "cutscene"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 129
+}
