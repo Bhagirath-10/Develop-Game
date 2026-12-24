@@ -132,7 +132,7 @@
       ],
       "objectives": [
         { "id": "watch_hunters", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_nishada_king.o.hunters", "en": "Arrows from the dark.", "hi": "अँधेरे से बाण।" }, "show_blip": false, "params": { "conversation": "c_ekalavya" } },
-        { "id": "choose_plan", "type": "choose", "hud": { "key": "m.ch08_the_nishada_king.o.plan", "en": "Go to Ekalavya at his fire and plan the way in.", "hi": "एकलव्य की आग के पास जाकर योजना बनाओ।" }, "target": "npc_ekalavya", "location": "loc_nishada_fire", "params": { "conversation": "c_plan" } }
+        { "id": "choose_plan", "type": "choose", "hud": { "key": "m.ch08_the_nishada_king.o.plan", "en": "Ekalavya asks how you want to go in.", "hi": "एकलव्य पूछते हैं कि तुम भीतर कैसे जाना चाहते हो।" }, "target": "npc_ekalavya", "location": "loc_nishada_fire", "params": { "conversation": "c_plan" } }
       ],
       "next": [
         { "if": { "type": "flag", "flag": "ch08.south_plan", "equals": "quiet" }, "goto": "quiet_way" },
@@ -151,7 +151,7 @@
         { "do": "play_dialogue", "conversation": "c_loud" }
       ],
       "objectives": [
-        { "id": "storm_gully", "type": "defeat", "hud": { "key": "m.ch08_the_nishada_king.o.storm", "en": "Storm the gully with the archers (8).", "hi": "धनुर्धरों के साथ नाले पर धावा (8)।" }, "target": "npc_a_bandit", "location": "loc_robber_fort", "count": 8, "params": { "ally_archers_on_rim": "hunters" } },
+        { "id": "storm_gully", "type": "defeat", "hud": { "key": "m.ch08_the_nishada_king.o.storm", "en": "Storm the gully with the archers (8).", "hi": "धनुर्धरों के साथ नाले पर धावा (8)।" }, "target": "npc_a_bandit", "location": "loc_robber_fort", "count": 8, "params": { "cut_to_m": 183, "ally_archers_on_rim": "hunters" } },
         { "id": "reach_pens", "type": "go_to", "hud": { "key": "m.ch08_the_nishada_king.o.pens", "en": "Get to the captured drivers before the robbers turn on them.", "hi": "लुटेरे पकड़े गए गाड़ीवानों पर टूटें उससे पहले उन तक पहुँचो।" }, "location": "loc_robber_fort_pens", "radius_m": 5 },
         {
           "id": "keep_drivers",
@@ -192,7 +192,7 @@
             "hi": "लुटेरों के बाड़ों तक रेंगो।"
           },
           "location": "loc_robber_fort_pens", "radius_m": 5,
-          "params": { "distraction": "ekalavya_dog", "count_spotted_in": "spotted" }
+          "params": { "cut_to_m": 183, "distraction": "ekalavya_dog", "count_spotted_in": "spotted" }
         }
       ],
       "fail": [
