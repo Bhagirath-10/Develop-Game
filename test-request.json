@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "speed-ch15_karna_takes_the_field-yud",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_MISSION": "ch15_karna_takes_the_field/yudhishthira_push"
+   }
+  }
+ ]
+}
