@@ -167,6 +167,14 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) { const m 
   for (const st of m.stages) for (const o of st.objectives || []) { const p = o.params || {}; if (o.type !== 'drive_chariot' || !p.seconds) continue; const L = [p.range_of || []].flat(); drives++;
     ok(L.length || o.location, `${f}/${st.id}/${o.id}: a battle from the chariot with nobody and no place to keep in range`); for (const id of L) ok([...ids].some((x) => x === id || x.startsWith(id + '_')), `${f}/${st.id}/${o.id}: nobody called ${id} is spawned`); } }
 ok(drives >= 3, `only ${drives} battles from the chariot found`);
+// (and in the missions: who is counted in a fight fights too, or has another task; the robber on watch of chapter 8 stood there among his
+// fighting friends, who had to fall for the goal, and nothing told the player)
+let mixed = 0; for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) { const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), body = new Map();
+  for (const st of m.stages) { const doing = (L) => { for (const a of L || []) { if (a.do === 'spawn_npc') body.set(a.id, { npc: a.npc, task: a.task || null }); else if (a.do === 'set_npc_task' && body.has(a.id)) body.get(a.id).task = a.task; else if (/^despawn/.test(a.do)) body.delete(a.id); } }; doing(st.on_enter);
+    for (const o of st.objectives || []) { if (o.type !== 'defeat') continue; const T = [o.target, ...((o.params || {}).group || [])], B = [...body].filter(([id, b]) => T.includes(id) || T.includes(b.npc)); if (!B.some(([, b]) => b.task === 'fight_player')) continue; mixed++;
+      for (const [id, b] of B) ok(b.task, `${f}/${st.id}/${o.id}: ${id} counts in the fight and only stands there`); }
+    doing(st.on_exit); } }
+ok(mixed > 20, `only ${mixed} fights found`);
 // (and in the missions: a place he has to stay at is marked, with its ring)
 for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) for (const st of JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')).stages) for (const o of st.objectives || []) { const p = o.params || {};
   if (['wait', 'defend'].includes(o.type) && o.location && (p.stay_in_radius_m || p.stay_in_radius || p.moved_flag || p.fail_flag)) ok(o.show_blip !== false && o.radius_m > 0, `${f}/${st.id}/${o.id}: he has to stay at ${o.location}, and no mark shows how near`); }
