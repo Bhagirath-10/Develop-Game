@@ -1,0 +1,108 @@
+{
+ "started": "2026-12-24T05:56:48.931Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch15_outside_the_wheel_k/hold_door, normal: 5 of 10 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch15_outside_the_wheel_k",
+      "stage": "hold_door",
+      "diff": "normal",
+      "wins": 5,
+      "tries": 10,
+      "lows": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       11,
+       12,
+       31,
+       34,
+       39
+      ],
+      "median": 5.5
+     }
+    },
+    {
+     "name": "balance ch15_ashvatthama_is_dead_k/dawn, normal: 9 of 10 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch15_ashvatthama_is_dead_k",
+      "stage": "dawn",
+      "diff": "normal",
+      "wins": 9,
+      "tries": 10,
+      "lows": [
+       0,
+       2,
+       6,
+       10,
+       13,
+       19,
+       24,
+       25,
+       30,
+       33
+      ],
+      "median": 16
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch15_outside_the_wheel_k/hold_door": {
+     "mission": "ch15_outside_the_wheel_k",
+     "stage": "hold_door",
+     "diff": "normal",
+     "wins": 5,
+     "tries": 10,
+     "lows": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      11,
+      12,
+      31,
+      34,
+      39
+     ],
+     "median": 5.5
+    },
+    "ch15_ashvatthama_is_dead_k/dawn": {
+     "mission": "ch15_ashvatthama_is_dead_k",
+     "stage": "dawn",
+     "diff": "normal",
+     "wins": 9,
+     "tries": 10,
+     "lows": [
+      0,
+      2,
+      6,
+      10,
+      13,
+      19,
+      24,
+      25,
+      30,
+      33
+     ],
+     "median": 16
+    }
+   }
+  }
+ },
+ "passed": false
+}
