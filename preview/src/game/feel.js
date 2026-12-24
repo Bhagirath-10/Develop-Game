@@ -22,6 +22,7 @@ import { PW } from '../ui/patra_words.js';
 import { kirtiOf, srcOfGame } from './kirti.js';
 import { PH } from '../render/phone.js';
 import { turnHead } from '../people.js';
+import { openSky } from './camclear.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
@@ -98,7 +99,7 @@ export class Feel {
     // before: what the purse, Dharma and Kirti were (the passed band counts what was earned since)
     this.at0 = { money: g.money || 0, dharma: g.progress.dharma || 0, kirti: this.kirti() };
     const story = def.chapter != null;
-    if (this.playing() && this.motion() > 0) this.sweep = { t: 0 };
+    if (this.playing() && this.motion() > 0 && openSky(g)) this.sweep = { t: 0 };
     this.barsT = BARS_S; this.bars.classList.add('on');
     document.body.classList.add('fx-intro'); clearTimeout(this._introT);
     this._introT = setTimeout(() => document.body.classList.remove('fx-intro'), 2600);
