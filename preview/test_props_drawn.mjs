@@ -1,5 +1,5 @@
 // Everything a mission puts down (spawn_prop) is there to be seen: every model name of all missions is put down in the page, and at
-// least one mesh of it is drawn and higher than 2 cm.  Rows of them are photographed: out/missions/drawn_<n>.jpg.  (Who is carried and
+// least one mesh of it is drawn and higher than 2 cm (footprints lie flat: 0.5 cm).  Rows of them are photographed: out/missions/drawn_<n>.jpg.  (Who is carried and
 // whole groups of people: test_carried.mjs, folk_groups.js.)
 //   node preview/test_props_drawn.mjs      DRAWN_ONLY=girls,suta   parts of names      (locally with FULL=1: the animals come with a later pack)
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { serve } from './serve.mjs';
@@ -26,7 +26,7 @@ for (let i = 0; i < list.length; i += 8) {
   const part = list.slice(i, i + 8), r = await page.evaluate(async (part) => { const G = window.__preview.game._game, ids = window.ids = part.map(([m, id], k) => window.put(m, id, (k % 4) * 9 - 13, 9 + Math.floor(k / 4) * 9)), end = performance.now() + 25000; let r;
     do { await new Promise((q) => setTimeout(q, 400)); await window.wait(1); r = ids.map((id) => { try { return window.seen(id); } catch (e) { return { meshes: 0, err: e.message }; } }); } while (r.some((x) => !(x.meshes > 0)) && performance.now() < end - (r.filter((x) => !(x.meshes > 0)).length < 3 ? 12000 : 0)); return r; }, part);
   if (i % 24 === 0 || r.some((x) => !(x.meshes > 0))) await page.screenshot({ path: path.join(OUT, `drawn_${String(i / 8).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 80 }); await page.evaluate(() => { for (const id of window.ids) window.__preview.game._game.despawnProp(id); });
-  part.forEach(([m, id], k) => { const x = r[k], why = NOT_A_THING.find(([re]) => re.test(m)), line = `${m}${id ? ` (${id})` : ''} in ${names.get(`${m}|${id}`)}: ${JSON.stringify(x)}`; if (x.meshes > 0 && x.high > 0.02) ok.push(line); else if (why) meant.push(line); else none.push(line); });
+  part.forEach(([m, id], k) => { const x = r[k], why = NOT_A_THING.find(([re]) => re.test(m)), line = `${m}${id ? ` (${id})` : ''} in ${names.get(`${m}|${id}`)}: ${JSON.stringify(x)}`; if (x.meshes > 0 && x.high > (/footprints/.test(m) ? 0.005 : 0.02)) ok.push(line); else if (why) meant.push(line); else none.push(line); });
 }
 check(`every thing of the missions is drawn: ${ok.length} of ${list.length} names, ${meant.length} meant so`, ok.length > 0 && !none.length, none.length ? '\n   ' + none.join('\n   ') : '');
 if (!only.length) check('the list of what is meant to draw nothing has no old line', meant.length > 0);

@@ -1,7 +1,7 @@
 # Honest wins of the main missions
 
 Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the script reads it back.
-An honest win: the robot walks, rides, drives and fights the whole mission as a player must; nothing is skipped.
+An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
 **76 of 172 count.** 93 are won but too old or changed since, 3 were never won in the logs we have.
