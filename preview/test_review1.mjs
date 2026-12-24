@@ -8,7 +8,7 @@
 //          one fight a chapter and one drive are done by touch.
 //   open   New game by touch to the first freedom, nothing skipped: every card of the opening, the fight, chapter 1's
 //          first walk on the stick, a straight walk to the tree without sneaking, the horse, the town.
-// Env: REVIEW_PARTS=clock,pics,open  REVIEW_CH=1,2,3  REVIEW_LANG=en|hi  REVIEW_VP=800|640  REVIEW_MIN=130 (stop after)  REVIEW_ONLY=ekalavya,arena (parts of mission ids)  REVIEW_SHOTS=one_arrow:1,panic:20 or *:1.2 for every stage (clock: a picture so many game seconds into a stage; one_arrow:4h holds the autopilot's shot or minigame until then)
+// Env: REVIEW_PARTS=clock,pics,open  REVIEW_CH=1,2,3  REVIEW_LANG=en|hi  REVIEW_VP=800|640  REVIEW_MIN=130 (stop after)  REVIEW_ONLY=ekalavya,arena (parts of mission ids)  REVIEW_CHOICE=1 (which answer he gives, from 0)  REVIEW_SHOTS=one_arrow:1,panic:20 or *:1.2 for every stage (clock: a picture so many game seconds into a stage; one_arrow:4h holds the autopilot's shot or minigame until then)
 //   node preview/test_review1.mjs     (after: npm run build)      Pictures, report.json: preview/out/review1/
 // It only fails when a mission cannot be played to its end or the page throws: what it finds is judged by a person.
 import fs from 'node:fs';
@@ -166,7 +166,7 @@ async function partClock() {
     const t0 = Date.now();
     const at0 = await P.E((a) => { const W = window.__preview, g = W.game._game; const me = g.heroF0(); W.game.campaign().jumpToMission(a.id, {}); const p = a.place && g.location(a.place); const q = p && g.kmToF0(p); return { fromLast: a.prev && q ? Math.round(Math.hypot(q.x - me.x, q.z - me.z)) : null, hour: Math.round(g.hour * 10) / 10 }; }, { id: m.id, place: m.place, prev });
     await P.E(async (a) => { const W = window.__preview, g = W.game._game; await g.campaign.load(a.id); g.def = g.campaign.defs.get(a.id); W.game.teleport(g.def.giver.location, 2); W.game.autopilot({ honest: true, simPerFrame: 4, realMsPerFrame: 350, stuckSimS: 400, retries: 3, choice: a.ch }); const ap = g.autopilot;
-      Object.assign(ap, { status: 'starting', started: false, startT: 0, why: null, simT: 0, fails: [], choices: [], skippedKm: 0, progressT: 0, sig: '', stageAt: {}, paused: false, oldResult: g.runner.lastResult, cool: new Map() }); ap.configure({ on: true }); }, { id: m.id, ch: 0 });
+      Object.assign(ap, { status: 'starting', started: false, startT: 0, why: null, simT: 0, fails: [], choices: [], skippedKm: 0, progressT: 0, sig: '', stageAt: {}, paused: false, oldResult: g.runner.lastResult, cool: new Map() }); ap.configure({ on: true }); }, { id: m.id, ch: Number(process.env.REVIEW_CHOICE || 0) });
     // a player cannot skip a road inside a mission: the autopilot's own cut (roads over 1.5 km) is taken out here, so the
     // hero, and whoever he follows, go every metre (REVIEW_SKIP=1 leaves the cut in)
     if (process.env.REVIEW_SKIP !== '1') await P.E(() => { const g = window.__preview.game._game, ap = g.autopilot; if (ap.whole) return; ap.whole = true;
