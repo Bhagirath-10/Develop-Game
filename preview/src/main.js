@@ -1,6 +1,6 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
-import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, twoFaced } from './game/camclear.js';
+import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, sideRoom, twoFaced } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
@@ -928,6 +928,7 @@ function updateCamera(dt) {
   const g = world.heightAt(camera.position, false);
   camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims
   // never on the far side of a wall from him (the shoulder's side of a post, the step up over his head under a roof)
+  if (!state.fast && objs.length) sideRoom(cast, camera.position, back);
   if (!state.fast) keepSide(cast, _cl.set(state.pos.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z), camera.position);
   // (close to him it looks at him, further off past him)
   _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5 * (state.fast ? 1 : THREE.MathUtils.clamp((camera.position.distanceTo(want) - 0.9) / 0.9, 0.05, 1)));

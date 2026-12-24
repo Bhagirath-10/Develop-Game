@@ -84,6 +84,7 @@ jobs:
           node test_mappaint.mjs
           node test_roads_ground.mjs
           node test_whole_houses.mjs
+          node test_wall_feet.mjs
           node test_turns.mjs
           node test_places.mjs
           node test_beside.mjs
