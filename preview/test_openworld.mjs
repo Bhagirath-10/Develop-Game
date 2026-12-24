@@ -219,7 +219,7 @@ const horses = (h) => h.scene.children.length;
     for (let i = 0; i < 90; i++) y = e.update(Infinity, 1.4, 1 / 30); check('in the open it is where it was', y === 0, y); }
   // every group fight of the game, by its file: who is counted among the foes but has no order to fight him.  All others fight or are the
   // hero's friends of the same kind: in chapter 15 he had to fell his own man ("patti") to get the ten, and stood there for ever at seven
-  { const WHY = { 'ch08_the_nishada_king/loud_way robber_rearguard': 'the robbers behind, met on another way', 'ch08_the_western_march/the_gate_watch wall_watch': 'a watch to be surprised', 'ch08_the_western_march/the_gate_watch gate_watch': 'a watch to be surprised',
+  { const WHY = { 'ch08_the_western_march/the_gate_watch wall_watch': 'a watch to be surprised', 'ch08_the_western_march/the_gate_watch gate_watch': 'a watch to be surprised',
       'ch08_the_western_march/storm_gate wall_watch': 'a watch, struck where it stands', 'ch08_the_western_march/storm_gate gate_watch': 'a watch, struck where it stands', 'side_w_midwife/thieves robber_2': 'he runs away', 'side_w_midwife/door robber_2': 'he runs away' }, odd = [], calm = [], seen = new Set();
     for (const f of readdirSync(new URL('../game/missions/', import.meta.url))) {
       if (!f.endsWith('.json')) continue; const d = JSON.parse(readFileSync(new URL('../game/missions/' + f, import.meta.url), 'utf8')); if (!d.stages) continue; const who = new Map();
