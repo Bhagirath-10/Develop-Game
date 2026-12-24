@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-1-raising_the_arena-ha",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "1",
+    "REVIEW_ONLY": "raising_the_arena",
+    "REVIEW_SHOTS": "haul_timber:14,haul_timber:18,haul_timber:20,haul_timber:22,haul_timber:24,haul_timber:28,haul_timber:32,haul_timber:36,raise_pavilion:1,raise_pavilion:6,the_cut_rope:4,fetch_vidura:3"
+   }
+  }
+ ]
+}
