@@ -447,6 +447,7 @@ function armyCamp(s, Rm, R, add, items, solids, streets, aside, council) {
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 
+const CHANGE_KM = 0.8;          // (km from its edge: nearer he would see a camp come or go)
 export class LandTowns {
   // o: { world, group (the land's), fn, spec, phone, chapter() }
   constructor(o) {
@@ -459,7 +460,9 @@ export class LandTowns {
     this.t = 0;
     this.boats = null;
   }
-  lay(s) { const k = s.id + ':' + (s.kind === 'war_camp' ? (this.chapter() >= 13 ? 1 : 0) : 0); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots, (x, y) => this.fn.height(x, y)); this.cache.set(k, l); } return l; }
+  // the look of a place that hangs on the story: a war camp has its tents from chapter 13 on, before it is an empty field
+  time(s) { return s.kind === 'war_camp' && this.chapter() >= 13 ? 1 : 0; }
+  lay(s) { const k = s.id + ':' + this.time(s); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots, (x, y) => this.fn.height(x, y)); this.cache.set(k, l); } return l; }
   // every few frames: places within reach made (one a frame), those far off taken away
   update(km) {
     const O = this.world.origin;
@@ -470,13 +473,24 @@ export class LandTowns {
       const d = Math.hypot(s.x - km.x, s.y - km.y);
       const have = this.places.get(s.id);
       const built = this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y);          // a built tile has the place itself (also one still to come in)
-      if (have && (d > reach + 0.5 || built)) { this.remove(have); this.places.delete(s.id); continue; }
+      // (a camp of another time than the story's is made again: at once when he is too far to see it change, else game/story_chapter.js does it in a short dark)
+      if (have && (d > reach + 0.5 || built || (have.time !== this.time(s) && d > CHANGE_KM + s.size * 0.5))) { this.remove(have); this.places.delete(s.id); continue; }
       if (!have && d < reach && !built && made < 1) { this.make(s, km); made++; }
       // the phone: a walled town's houses only round the hero (its walls, towers and gates all), made again as he goes
       else if (have && this.phone && s.walled && made < 1 && Math.hypot(have.at.x - km.x, have.at.y - km.y) > 0.09) { this.remove(have); this.make(s, km); made++; }
     }
     this.updateBoats(km);
     this.updateRoadside(km);
+  }
+  // the place in his sight that stands there as it was in another time of the story; and that place made anew
+  outdated(km) { for (const p of this.places.values()) if (p.time !== this.time(p.s) && Math.hypot(p.s.x - km.x, p.s.y - km.y) <= CHANGE_KM + p.s.size * 0.5) return p; return null; }
+  renew(p, km) { this.remove(p); this.places.delete(p.s.id); this.make(p.s, km); }
+  // all the towns whose near form belongs to km stand, their houses too (a camera that goes somewhere else waits for them)
+  there(km) {
+    return this.spec.settlements.every((s) => {
+      const d = Math.hypot(s.x - km.x, s.y - km.y); if (d >= (s.walled ? (this.phone ? 1.4 : 3.4) : (this.phone ? 0.9 : 1.9)) + s.size * 0.5 || this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y)) return true;
+      const p = this.places.get(s.id); return !!p && (!this.phone || !s.walled || Math.hypot(p.at.x - km.x, p.at.y - km.y) <= 0.17);          // (made round the camera, up to 80 m from the place it looks at, and again after 90 m)
+    });
   }
   builtSquare(x, y) { const T = this.world.m && this.world.m.tiles; return !!(T && T.some((t) => x >= t.x && x < t.x + 1 && y >= t.y && y < t.y + 1)); }
   make(s, km) {
@@ -506,7 +520,7 @@ export class LandTowns {
       m.computeBoundingSphere(); g.add(m);
     }
     if (few.length) { const fg = mergeGeometries(few); for (const q of few) q.dispose(); const m = new THREE.Mesh(fg, this.mat); m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_few'; g.add(m); }
-    const p = { s, group: g, lay: L, at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
+    const p = { s, group: g, lay: L, time: this.time(s), at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
     this.place(p); this.group.add(g); this.places.set(s.id, p);
   }
   place(p) { const O = this.world.origin; p.group.position.set((p.s.x - O.x) * 1000, 0, -(p.s.y - O.y) * 1000); }

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { CELL } from './nav.js';
 import { parkAt } from './set_down.js';
+import { darken } from './dark.js';
 
 export const FAR_M = 45;                  // (so far beside() looks)
 export class WalledIn {
@@ -14,6 +15,7 @@ export class WalledIn {
     const g = this.g, sys = g.sys, T = sys && sys.ways && sys.ways.planner && sys.ways.planner.tiles; if (!T || !g.world.m || !g.world.m.tiles) return;
     if (this.to) { if (!sys.dark || sys.dark.t > 0.3) { const { at, yaw } = this.to; this.to = null; this.counts.moved++; this.move(at, yaw); } return; }
     const k = g.f0ToKm(g.heroF0()), key = Math.floor(k.x) + ',' + Math.floor(k.y), e = g.world.tileAt(k.x, k.y);
+    if (this.old && !e) { this.oldPlace(k); return; } this.old = false;
     if (!(e && e.collider)) { this.key = g.world.m.tiles.some((t) => t.x === Math.floor(k.x) && t.y === Math.floor(k.y)) ? key : null; this.job = null; return; }
     if (sys.dark) { this.key = this.job = null; return; }          // (a mission or a cut road has put him here: it looks for his ground itself, and one who is locked in stays)
     if (this.key === null) return; if (this.key !== key) { this.key = this.job = null; return; }
@@ -22,12 +24,22 @@ export class WalledIn {
     const t0 = performance.now(); let r; do r = this.job.next(); while (!r.done && performance.now() - t0 < 1.5); if (!r.done) return;
     this.key = this.job = null; this.counts.asked++; const q = r.value; if (!q) return;
     const m = g.c.heroControls && g.c.heroControls.mount, body = m && m.driving ? 'team' : m && m.riding ? 'horse' : 'foot', p = g.kmToF0(q), fit = parkAt(g, p, g.state.yaw, body);
-    this.to = { at: g.onGround(fit ? fit.at : p), yaw: fit ? fit.yaw : g.state.yaw }; sys.dark = { t: 0, at: performance.now(), km: null, snap: false }; if (g.fadeEl) g.fadeEl.classList.add('on');
+    this.to = { at: g.onGround(fit ? fit.at : p), yaw: fit ? fit.yaw : g.state.yaw }; sys.dark = { t: 0, at: performance.now(), km: null, snap: false }; darken(g, 'road', true);
     g.hub.log(`the town came in round him and shut him in at ${k.x.toFixed(4)},${k.y.toFixed(4)}: set on open ground at ${q.x.toFixed(4)},${q.y.toFixed(4)}`);
   }
   // asked once more though the houses stand already: a save of free play is open (session.js).  It may be older than the
   // town: where he stood there is a house now (the old place of the house of lac)
-  ask() { const k = this.g.f0ToKm(this.g.heroF0()); this.key = Math.floor(k.x) + ',' + Math.floor(k.y); this.job = null; }
+  ask() { const k = this.g.f0ToKm(this.g.heroF0()); this.key = Math.floor(k.x) + ',' + Math.floor(k.y); this.job = null; this.old = true; }
+  // the same on the open land (land/towns.js; its houses have no yards): the far towns stand where a save knew a meadow.
+  // Once they are there: is he in a house, or against its wall?
+  oldPlace(k) {
+    const g = this.g, L = g.world.land; if (!L || !L.towns || !L.towns.there) { this.old = false; return; }
+    if (g.sys.dark || g.cine || !L.towns.there(k)) return; this.old = false; this.counts.asked++;
+    const h = g.heroF0(), p = g.free(h, 40, 0.8); if (Math.hypot(p.x - h.x, p.z - h.z) < 0.5) return;
+    const m = g.c.heroControls && g.c.heroControls.mount, fit = parkAt(g, p, g.state.yaw, m && m.driving ? 'team' : m && m.riding ? 'horse' : 'foot');
+    this.to = { at: g.onGround(fit ? fit.at : p), yaw: fit ? fit.yaw : g.state.yaw }; g.sys.dark = { t: 0, at: performance.now(), km: null, snap: false }; darken(g, 'road', true);
+    g.hub.log(`a town stands now at ${k.x.toFixed(4)},${k.y.toFixed(4)}: he is set on open ground beside it`);
+  }
   // his horse or his team goes with him (putHero), and who follows him or is escorted
   move(at, yaw) {
     const g = this.g, sys = g.sys, was = g.heroF0(), with_ = [...g.npcs.values(), ...g.props.values()].filter((n) => !n.gone && !n.dead && n.pos && (n.escort || n.task === 'follow_player') && Math.hypot(n.pos.x - was.x, n.pos.z - was.z) < 40);

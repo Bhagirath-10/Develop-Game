@@ -634,7 +634,7 @@ export class Autopilot {
     const hero = P(d, 'switch_to'); if (hero && this.g.hub.world.heroId !== hero) sys.switchHero(hero);
     const days = Number(P(d, 'game_days')) || 0;
     if (days > 0 && this.ready('rest', 2)) { sys.restDay(); this.note('rest', 'wait game_days: the autopilot rests a day'); }
-    this.why = `${d.id}: waiting`;
+    const c = o.post.counts && o.post.centre; this.why = `${d.id}: waiting${c ? `, ${flatM(o.ctx.playerPosition(), c).toFixed(1)} m from his post, ${Math.round(o.counted)} of ${o.durationS} s counted` : ''}`;
   }
   guard(o, dt) {
     const d = o.def; const g = this.g;

@@ -48,6 +48,7 @@ export const SPACING = { talk: [1.2, 0.95], listen: [1.2, 0.95], give: [0.8, 0.6
   point: [1.2, 0.95], stern: [1.2, 0.95], angry: [1.1, 0.9], embrace: [0.42, 0], touch_feet: [0.6, 0], held: [1.12, 0] };
 export const CONTACT = new Set(['embrace', 'touch_feet', 'held']);
 // what a man on a horse or in a chariot can do there (else he rides or drives)
+const ARMS = new Set(['sword', 'spear', 'mace', 'bow', 'shield']);
 const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim']);                          // those this near the speaker turn to him
 
 export class Acting {
@@ -138,6 +139,7 @@ export class Acting {
       else { want = role.act; why = 'role'; }
       // who shoots at the range lowers his bow while he looks round or turns to a speaker: no drawn bow in anybody's face
       if (want === 'shoot_bow' && why === 'task' && n.model === 'prince' && g.rangeDir && (n.headTurn || Math.abs(wrap(Math.atan2(g.rangeDir.x, g.rangeDir.z) - n.yaw)) > 0.3)) want = 'hold_bow';
+      if (want === 'spear_guard' && n.tac && n.tac.blade && n.tac.K.weapon !== 'spear') want = 'hold_weapon';      // (on guard after a fight: he has a sword, no spear to lean on)
       // the speaker's gesture for his line, unless he kneels, sits or lies there (then the gesture is laid over it)
       const L = this.line; const speaking = !!(L && L.n === n);
       if (speaking && why !== 'perform' && n.task !== 'fight_player' && n.task !== 'flee' && !(ACTS[want] && ACTS[want].ground)) {
@@ -152,7 +154,7 @@ export class Acting {
         if (why === 'role' || why === 'task') { if (!(d && d.walk)) want = ACTS[role.act] && ACTS[role.act].walk ? role.act : 'idle'; }
         else if (d && d.ground) want = 'idle';
       }
-      if (want !== a.id) this.begin(n, want, why);
+      if (want !== a.id || a.armed !== !!(n.tac && n.tac.dressed)) this.begin(n, want, why);
       // a speaker who kneels, sits or lies (a perform, his task, his part) gestures from there: the line's arms over it
       a.over = speaking && why !== 'line' && ACTS[want] && ACTS[want].ground && ACTS[want].ground !== 'lie' && ACTS[L.act] && !ACTS[L.act].ground && ACTS[L.act].pose ? L.act : null;
       // the people of a talk turn to the speaker (the speaker to the one he talks to)
@@ -286,10 +288,17 @@ export class Acting {
     if (id === 'spear_guard' && role.props.R === 'torch') want.R = 'torch';
     if (role.props.L === 'shield') want.L = 'shield';
     if (n.unarmed) { want.R = null; want.L = null; }              // a fight with fists (player/fair_fight.js)
+    // who has fought him has the weapons of the fight in his hands (player/tactics.js dress): not a second sword in the same fist
+    a.armed = !!(n.tac && n.tac.dressed);
+    if (a.armed) { const T = n.tac; if ((T.blade || T.bow) && ARMS.has(want.R)) want.R = null; if ((T.shield || T.bow) && ARMS.has(want.L)) want.L = null;
+      if (!n.unarmed) { if (T.blade) T.blade.visible = !want.R; for (const x of [T.shield, T.bow]) if (x) x.visible = !want.L; } }       // (a torch or a tool in that hand: the weapon is put away meanwhile)
     this.props(n, want);
     // his own bow on his back hides while a bow is in his hand
-    if (!n.ownBow) { n.ownBow = []; n.rig.root.traverse((o) => { if (o.isMesh && /^bow$/.test(o.name)) n.ownBow.push(o); }); }
-    for (const m of n.ownBow) m.visible = !a.props.L || a.props.L.id !== 'bow';
+    if (n.ownOf !== n.rig) { n.ownOf = n.rig; n.ownBow = []; n.ownSpear = []; n.rig.root.traverse((o) => { if (!o.isMesh) return; if (/^bow$/.test(o.name)) n.ownBow.push(o); if (/^Spear(Wood|Steel)/.test((o.material && o.material.name) || '')) n.ownSpear.push(o); }); }
+    const put = (m, away) => { if (!!m.userData.away !== away) { m.userData.away = away; m.visible = !away && !(n.rig.far && n.rig.far.mesh.visible); } };      // (render/crowd.js shows his parts again when he comes near: not these)
+    for (const m of n.ownBow) put(m, !!((a.props.L && a.props.L.id === 'bow') || (n.tac && n.tac.bow)));
+    // and the spear of a guard's body, which stands in his right hand, while he holds something else there (a sword and a spear in one fist)
+    for (const m of n.ownSpear) put(m, !!(n.unarmed || a.props.R || (n.tac && n.tac.blade && n.tac.blade.visible)));
   }
   clip(n, name) {
     const A = n.rig.anim; if (!A) return;
@@ -447,7 +456,7 @@ export class Acting {
     if (def.pose) p = def.pose.keys ? track(def.pose.keys, (a.t / def.pose.period) % 1) : def.pose;
     if (a.id === 'fight') p = this.fightPose(n, dt);
     if (n.horse) p = p ? { ...p, legs: MOVES.ride.legs } : MOVES.ride;     // astride the horse whatever he does
-    const blade = def.blade && a.props.R ? a.props.R.mesh : null;
+    const blade = def.blade ? (a.props.R ? a.props.R.mesh : a.armed ? n.tac.blade : null) || null : null;
     if (n.horse) wearRiding(rig, n.saddle, p.legs);
     if (p) applyPose(rig, n.obj, p, { blade });
     if (def.hands) this.fingers(n, rig, a, def);
@@ -473,7 +482,7 @@ export class Acting {
     const a = n.act; const hit = n.hitT ?? 9;
     if (hit > a.lastHit + 0.5) a.strikeT = 0;
     a.lastHit = hit;
-    const w = a.props.R ? a.props.R.id : n.unarmed ? 'fists' : 'sword';
+    const w = a.props.R ? a.props.R.id : n.unarmed ? 'fists' : a.armed ? n.tac.K.weapon || 'fists' : 'sword';
     if (a.strikeT >= 0) {
       a.strikeT += dt;
       const k = Math.min(1, a.strikeT / 0.5); if (k >= 1) a.strikeT = -1;
@@ -499,6 +508,7 @@ export class Acting {
   testApi() {
     const A = this, g = this.g;
     const info = (n) => ({ id: n.id, npcId: n.npcId || null, model: n.model || null, act: n.act ? n.act.id : null, why: n.act ? n.act.why : null, clip: n.act ? n.act.clip : null,
+      hands: ['R', 'L'].map((k) => ['socket_hand_' + k, 'DEF-hand.' + k].flatMap((b) => ((n.rig && n.rig.bones[b]) || { children: [] }).children.filter((o) => !o.isBone && o.visible).map((o) => o.name.replace(/^(prop|weapon|foe)_/, ''))).join('+')),       // (all that is in them, the fight's weapons too)
       props: n.act ? Object.fromEntries(Object.entries(n.act.props).filter(([, v]) => v).map(([k, v]) => [k, v.id])) : {}, role: n.role ? n.role.act : null,
       mount: n.mountObj ? n.role.mount : null, horse: !!n.horse, animal: n.animalId || null, animalLoaded: !!n.animal, herd: n.animal ? n.animal.info() : null, rideOn: n.rideOn ? n.rideOn.id : null, elephant: !!n.elephant, child: !!(n.role && n.role.child),
       head: n.act ? +n.act.head.toFixed(2) : 0, lift: n.act && n.act.lift ? +n.act.lift.toFixed(2) : 0, rootY: n.rig ? +n.rig.root.position.y.toFixed(2) : null, lying: !!(n.rig && n.rig.root.rotation.x < -1.5),

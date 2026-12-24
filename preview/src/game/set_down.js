@@ -60,3 +60,13 @@ export function parkAt(g, p, yaw, body, far = 16) {
 // where a mission's chariot or cart is stood: with a man's way all round it, else at least with room for its team (its turn
 // was left to chance: now and then it closed the way between the stalls, and who had to look at its wheels stuck there)
 export const standAt = (g, p, yaw) => parkAt(g, p, yaw, 'stood', 14) || parkAt(g, p, yaw, 'team', 9);
+// a scene stands him on the very spot where the mission has stood a chariot or a cart (he stood in the horses till the scene
+// was over): beside it then, on the side he is nearer to and where there is room
+export function besideCars(g, p) {
+  for (const c of g.props.values()) {
+    if (!c.car || !c.look || c.gone || (c.obj && c.obj.visible === false)) continue;
+    const y = c.look.rotation.y, f = [Math.sin(y), Math.cos(y)], dx = p.x - c.pos.x, dz = p.z - c.pos.z, a = dx * f[0] + dz * f[1], b = dx * f[1] - dz * f[0], IN = 1.3; if (a < -2 || a > 4.6 || Math.abs(b) > IN) continue;
+    const n = b < 0 ? -1 : 1; for (const s of [n * 1.7, -n * 1.7]) for (const m of [a, 0, 2.5]) { const q = g.onGround(g.free(new THREE.Vector3(c.pos.x + f[0] * m + f[1] * s, p.y, c.pos.z + f[1] * m - f[0] * s), 1, 0.3)), ex = q.x - c.pos.x, ez = q.z - c.pos.z; if (Math.abs(ex * f[1] - ez * f[0]) > IN && dry(g, q)) return q; }
+  }
+  return p;
+}
