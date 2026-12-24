@@ -256,7 +256,8 @@
           "id": "shields",
           "type": "defeat",
           "params": {
-            "hit_counter": "wall_blows"
+            "hit_counter": "wall_blows",
+            "strikes_at_once": 1
           },
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.shields",

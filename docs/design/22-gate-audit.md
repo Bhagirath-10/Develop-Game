@@ -35,6 +35,7 @@ How to read the table:
 5. Also after the APK, found on 24 December: the skin through the sleeves of two women (duhshala 11.5 cm2, kunti 4.4 cm2; a limit of their own in
    `test_cast.mjs`; it needs their models), the fairest people a little too bright in the sun, the leg through the dhoti in a roll or a kick, the
    skin under the arm when a woman in a blouse draws a bow (26 cm2), and the sole of a runner that shows alone for a moment from straight behind.
+   And ch14_the_kalinga_day: the drive is easy, the enemy's one chariot stands still; it should move with foe_car.js (gate audit).
 
 ## Doc 20: what the pictures showed
 
@@ -237,8 +238,15 @@ How to read the table:
 - A fallen man slides out from under a chariot that came to stand on him (`solid.js`).
 - The goal keeps its width with a controller; a rider's message waits until the mission's card is gone.
 - The missions' black screen works (`dark.js`, its own branch).
+- From the saddle or the car he talks to the person of his goal; one button says Talk, Get off has its own (`social.js`, `hero.js`).
+- A mission's car stands with a free lane before its nose; the yards round it are built first (`set_down.js`, `systems.js`).
+- No horse and no car goes through the door of a room, or into the palace's outer stairs and the stone behind them (`mount.js`).
+- 23 goals that were done the moment they began ask for something now (the missions' own files).
+- An enemy's chariot passes him at 2.5 to 3 m and turns wide; it gives way when the two touch (`foe_car.js`). The page only: the other engine has no such code yet.
+- A cut road stays dark until the goal's own piece of the map is there; a horse or a team waits up to 20 s for a piece that is still coming (`systems.js`, `mount.js`).
 - `test_mapflow.mjs` measured the pulse that runs in the goal's ring, not the ring.
 
-New checks: `test_eyes.mjs` and `test_set_ways_land.mjs` (no browser), `test_cards.mjs` (browser, phone size), `test_walk_places.mjs` (browser: a
+New checks: `test_eyes.mjs` and `test_set_ways_land.mjs` (no browser), `test_cards.mjs` (browser, phone size), `test_saddle_talk.mjs`, `test_drive_out.mjs`, `test_foe_car.mjs` and `test_at_once.mjs` (no browser),
+`test_walk_places.mjs` (browser: a
 person and the player walk in at Kampilya's market and well); `test_openworld.mjs` and
 `test_solid_rules.mjs` each have one more.

@@ -9,7 +9,10 @@ const KIND = {
 };
 // a follow after somebody who runs away is a chase
 const chased = (o) => o.type === 'follow' && !!((o.params || {}).chase || (o.params || {}).catch);
+// a battle from the chariot (rathin.js): he drives, another shoots; "Block first" is no help to him
+const car = (o) => o.type === 'drive_chariot' && Number((o.params || {}).seconds) > 0;
 export function goalTip(g, info) {
+  { const c = g.runner.ctx, l = g.hud.lang, o = info && ['t_any', 't_far', 't_died'].some((k) => info.tip === sw(l, k)) && c && c.stage && c.stage.objectives.find((x) => car(x) && !c.doneObjectives.has(x.id)); if (o) { info.tip = sw(l, 'g_car'); return; } }
   const lang = g.hud.lang; if (!info || (info.tip !== sw(lang, 't_any') && info.tip !== sw(lang, 't_far'))) return;
   const ctx = g.runner.ctx, goals = (ctx && ctx.stage && ctx.stage.objectives) || [];
   const o = goals.find((x) => KIND[x.type] && !ctx.doneObjectives.has(x.id)) || goals.find((x) => KIND[x.type]);      // the goal he was at: the first not done yet

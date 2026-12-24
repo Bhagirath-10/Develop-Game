@@ -48,7 +48,7 @@ import { clueHidesMarker } from '../ui/guidance.js';
 import { ScenePlaces } from './scene_places.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock, onlyOnce, standTwice } from './comings.js';
-import { standAt, besideCars } from './set_down.js';
+import { standAt, besideCars, noteCar, whereNow } from './set_down.js';
 import { Settled } from './settled.js'; import { CampTurn } from './story_chapter.js';
 import { WalledIn } from './walled_in.js';
 import { BowLesson } from './bow_lesson.js';
@@ -503,7 +503,7 @@ export class Game {
       if (this.places) this.places.ensure(this.f0ToKm(p.pos), 90);          // (the stables and yards round it first: it was stood on open ground, and their posts and troughs came up round it)
       // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
       if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.spot(p.pos, 8, 1.6)); p.car = true;
-      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } }       // a chariot or a cart (prop_looks.js)
+      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } } noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
       p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
@@ -513,6 +513,7 @@ export class Game {
     this.root.add(p.obj); this.props.set(id, p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
+  whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)
   clearDropped() { for (const p of [...this.props.values()]) if (p.item) this.despawnProp(p.id); }
   despawnProp(id) { const p = this.props.get(id); if (!p) return false; this.root.remove(p.obj); this.props.delete(id); if (this.spent === p) this.spent = null; if (this.bird === p) this.bird = null; return true; }
 
@@ -1220,7 +1221,8 @@ export class Game {
     if (speaker && speaker !== 'hero') speaker.faceTarget = listener === 'hero' ? this.heroF0() : listener ? listener.pos.clone() : null;
     if (listener && listener !== 'hero' && speaker) listener.faceTarget = speaker === 'hero' ? this.heroF0() : speaker.pos.clone();
     const other = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
-    if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
+    // (on his chariot he looks where his team looks: turned to the speaker, the car went round with him, its horses into the stables)
+    const M = this.c.heroControls && this.c.heroControls.mount; if (other && other !== 'hero' && !(M && M.driving)) this.state.yaw = yawTo(this.heroF0(), other.pos);
     // the picture cuts to him: he looks at the listener already, and is not seen to turn
     for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
     const about = aboutOf(this, lines[e.index]); this.cine.who = { speaker, listener, e, about, tale: !speaker && tellerOf(e.speaker), told: speaker ? null : about || toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);

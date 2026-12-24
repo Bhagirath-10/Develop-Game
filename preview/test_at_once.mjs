@@ -23,12 +23,6 @@ const FINE = {
 };
 // still to be repaired, by whom: a line whose goal is no longer done at once fails the test, so it is taken off here
 const OPEN = {}; const open = (who, ...l) => { for (const x of l) OPEN[x] = who; };
-open('the helper of the fights',
-  'ch11_the_cattle_expedition/battle/keep_in_range',
-  'ch14_the_kalinga_day/clash/drive_fight',
-  'ch14_the_kalinga_day/lent/harness',
-  'ch18_the_son_at_manipura/the_battle/screen',
-  'ch18_the_son_at_manipura/bring_back/bring');
 open('the helper of the late chapters',
 'ch18_the_white_horse/release/mount');
 open('nobody yet',
