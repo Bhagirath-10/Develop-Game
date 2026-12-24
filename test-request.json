@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch02_race_for_anga-0-chapt",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_race_for_anga:0:chapter=2/ch13_prep_escort_riders:0:chapter=13/side_act_chariot_race:0:chapter=6/side_w_old_charioteer:0:chapter=6",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
