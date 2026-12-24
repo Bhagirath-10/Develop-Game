@@ -436,7 +436,10 @@ export class MissionWorld {
     const hero = flat(this.g.heroF0()); k.t += dt;
     if (this.roadLeft(k) <= cutFrom(k.m)) { this.cuts.shift(); return; }
     if (k.back && (!k.d.optional || this.setOut(k))) k.back = false;
-    const talk = this.ctx.runner.dialogue; const talking = !!(this.g.cine || (talk.current && !talk.paused) || talk.queue.length);
+    const talk = this.ctx.runner.dialogue; // (a talk in which the led one herself speaks belongs to her way, also while its first speaker still waits beside her: the
+    // queen's walk was cut in its fourth second, and nobody heard what she says on it)
+    const hers = k.d.type === 'escort' && talk.cur && talk.cur.conv.lines.some((l) => l.speaker === k.d.target);
+    const talking = !!(this.g.cine || (talk.current && (!talk.paused || hers)) || talk.queue.length);
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers
     if (k.d.optional && !this.setOut(k)) return;          // one he need not do: only when he sets out for it himself

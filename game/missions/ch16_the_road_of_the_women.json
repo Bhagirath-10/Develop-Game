@@ -234,16 +234,12 @@
         {
           "do": "give_item",
           "item": "item_gift_gold_ring"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_yuyutsu"
         }
       ],
       "objectives": [
         {
           "id": "stand_off",
-          "type": "choose",
+          "type": "choose", "target": "npc_yuyutsu",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.stand_off",
             "en": "Yuyutsu's riders arrive. The last camp guards bar the way.",

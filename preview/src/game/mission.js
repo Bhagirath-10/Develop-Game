@@ -1044,11 +1044,12 @@ class Tracker {
   turnTo(who) {
     const hud = this.ctx && this.ctx.hub.hud, t = this.turned; if (!hud || (t && t.who === who && this.blips.has(t.id)) || (!t && !who)) return;
     if (this.thing) this.thing.key = '';
-    if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); }
+    if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); else if (t.own) { hud.clearBlip(t.id); this.blips.delete(t.id); } }
     const o = who && (this.active.find((x) => x.state === 'active' && !x.def.optional) || this.active.find((x) => x.state === 'active')), id = o && 'obj:' + o.def.id;
-    if (!o || !this.blips.has(id) || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
+    if (!o || o.def.show_blip === false || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
     const pos = this.ctx.positionOf(who); if (!pos) return;
-    this.turned = { id, who, o }; hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 });
+    // (a question has no mark of its own: "Too far. Go closer.", and no word where he stands)
+    const own = !this.blips.has(id); this.turned = { id, who, o, own }; this.blips.add(id); hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 });
   }
 }
 

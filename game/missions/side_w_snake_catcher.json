@@ -362,6 +362,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_porters"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kumbhaka",
+          "task": "idle"
         }
       ],
       "objectives": [
@@ -407,7 +412,7 @@
       "objectives": [
         {
           "id": "judge_kumbhaka",
-          "type": "choose",
+          "type": "choose", "target": "npc_x_kumbhaka",
           "hud": {
             "key": "m.side_w_snake_catcher.o.judge_kumbhaka",
             "en": "Kumbhaka is on his knees in the mud of the landing.",

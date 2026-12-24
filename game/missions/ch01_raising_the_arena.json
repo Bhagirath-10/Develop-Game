@@ -236,11 +236,10 @@
       "on_enter": [
         { "do": "despawn", "id": "vidura" },
         { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_arena_gate" },
-        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" },
-        { "do": "play_dialogue", "conversation": "c_seats" }
+        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" }
       ],
       "objectives": [
-        { "id": "answer_retainer", "type": "choose", "hud": { "key": "m.ch01a.o.seats", "en": "Duryodhana's retainer wants the benches moved.", "hi": "दुर्योधन का सेवक बेंचें हटवाना चाहता है।" }, "params": { "conversation": "c_seats" } }
+        { "id": "answer_retainer", "type": "choose", "target": "npc_x_kaurava_retainer", "hud": { "key": "m.ch01a.o.seats", "en": "Duryodhana's retainer wants the benches moved.", "hi": "दुर्योधन का सेवक बेंचें हटवाना चाहता है।" }, "params": { "conversation": "c_seats" } }
       ],
       "next": [
         { "if": { "type": "flag", "flag": "ch01_arena.fetched_vidura", "equals": true }, "goto": "fetch_vidura" },

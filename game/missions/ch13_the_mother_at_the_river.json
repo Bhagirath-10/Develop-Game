@@ -383,7 +383,7 @@
       "objectives": [
         {
           "id": "lady",
-          "type": "choose",
+          "type": "choose", "target": "npc_p_vasanti",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.lady",
             "en": "Speak with the veiled lady on the steps.",
