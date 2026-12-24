@@ -1,0 +1,30 @@
+// The near horsemen and chariots of an army (src/game/army_riders.js) in the REAL page: he stands before a row of them by
+// day and in the evening.  They are there, drawn by the near meshes, and the whole picture stays inside the phone's
+// budget (450,000 triangles, 99 draws).  Pictures: out/near_riders/<hour>_<kind>.png, to be looked at.
+//   node test_near_riders.mjs        NEAR_FIGHT=<mission>/<stage>  NEAR_HOURS=10,17.6
+import { createRequire } from 'node:module';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out', 'near_riders'); fs.mkdirSync(OUT, { recursive: true });
+const [M, ST] = (process.env.NEAR_FIGHT || 'ch15_karna_takes_the_field/yudhishthira_push').split('/'), HOURS = (process.env.NEAR_HOURS || '10,17.6').split(',').map(Number), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failed = 0; const check = (what, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d) : ''}`); };
+const server = await serve(0), browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await (await browser.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: true })).newPage(); page.setDefaultTimeout(600000); const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+await page.goto(`http://127.0.0.1:${server.address().port}/?q=phone&mission=${M}`, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 900000, polling: 500 });
+const E = (fn, a) => page.evaluate(fn, a);
+await E(async ([m, st]) => { const G = window.__preview.game, g = G._game; for (let i = 0; i < 60 && !g.runner.ctx; i++) { await G.army().start(m); await new Promise((r) => setTimeout(r, 1000)); } const o = g.runner.ctx.def.stages.find((x) => x.id === st).objectives.find((x) => x.location); if (o) G.teleport(o.location); G.army().jump(st); g.sys.hpFloor = 1; }, [M, ST]);
+for (let i = 0; i < 240; i++) { const s = await E(() => { const g = window.__preview.game._game; if (g.sys.talking || g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); const t = g.army.testApi(); return { busy: !!(g.sys.talking || g.cine), in: !!t.riders.horse, why: t.riderNote.why }; }); if ((s.in && !s.busy) || s.why) break; await sleep(1000); }
+const made = await E(() => { const t = window.__preview.game._game.army.testApi(); return { riders: t.riders, note: t.riderNote }; }); check('the horse and the men of the near row are made', !!made.riders.horse && !!made.riders.chariot, made);
+for (const h of HOURS) for (const [kind, gap] of [['horse', 13], ['chariot', 14]]) {
+  // he is set down before the nearest of them, a little to the side, and looks at him
+  const at = await E(([hour, kind, gap]) => { const P = window.__preview, g = P.game._game, a = g.army, m = a.meshes[kind], mt = P.hero._h.mount; if (mt.driving) mt.leaveChariot(); g.setHour(hour); if (!m) return 'none'; const F = m.instanceMatrix.array, A = m.geometry.attributes.aA.array, B = m.geometry.attributes.aB.array, me = g.heroF0(); let best = null;
+    for (let i = 0; i < m.count; i++) { if (B[i * 4] > 0.5 || B[i * 4 + 2] > 0.5) continue; const o = a.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off, x = F[i * 16 + 12] + o.x, z = F[i * 16 + 14] + o.z, d = Math.hypot(x - me.x, z - me.z); if (!best || d < best.d) best = { d, x, z }; }
+    if (!best) return 'nobody'; const q = me.clone(); q.x = best.x + gap * 0.5; q.z = best.z - gap * 0.87; const to = g.onGround(q); g.placeHero(to, Math.atan2(best.x - to.x, best.z - to.z)); return Math.round(best.d); }, [h, kind, gap]);
+  const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 12); await sleep(2000);
+  const s = await E(() => { const P = window.__preview, q = P.quality(), g = P.game._game, t = g.army.testApi(); return { hour: +g.hour.toFixed(1), stage: g.runner.ctx && g.runner.ctx.stageId, state: t.state, near: Object.fromEntries(Object.entries(t.riders).map(([k, v]) => [k, v.now])), draws: q.calls, triangles: q.triangles }; }); s.was_m = at;
+  await page.screenshot({ path: path.join(OUT, `${h}_${kind}.png`) });
+  check(`${h} h, before a ${kind}: they are drawn near`, (s.near[kind] || 0) > 0 && Math.abs(s.hour - h) < 1.5, s); check(`${h} h, before a ${kind}: inside the phone's budget`, s.draws <= 99 && s.triangles <= 450000, { draws: s.draws, triangles: s.triangles });
+}
+check('no page errors', !errs.length, errs.slice(0, 3)); console.log(failed ? `FAILED ${failed}` : 'PASSED'); await browser.close(); server.close(); process.exit(failed ? 1 : 0);
