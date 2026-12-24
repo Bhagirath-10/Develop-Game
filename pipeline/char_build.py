@@ -14,7 +14,10 @@ CID = sys.argv[-1] if len(sys.argv) > 1 else E('CHAR_ID', '')
 
 def load_roster():
     r = json.load(open(E('ROSTER') or os.path.join(REPO, 'game', 'characters', 'roster.json'), encoding='utf-8'))
-    return {c['id']: c for c in r['characters']}
+    d = {c['id']: c for c in r['characters']}
+    b = os.path.join(REPO, 'game', 'characters', 'bodies.json')          # the ordinary people (crowd, soldiers, workers, children)
+    if not E('ROSTER') and os.path.exists(b): d.update({c['id']: c for c in json.load(open(b, encoding='utf-8'))['bodies']})
+    return d
 
 # ---------------------------------------------------------------- spec -> CharMorph settings (no Blender needed: tested in tests/)
 BODY = {   # build -> (male preset, female preset, mass, tone)
@@ -67,6 +70,9 @@ def plan(c):
     htx = hair_txt.replace('white cloth', '')
     if 'white' in htx: grey_frac = max(grey_frac, 0.9)
     elif 'grey' in htx or 'gray' in htx: grey_frac = max(grey_frac, 0.35 if any(k in htx for k in ('going grey', 'streak', 'black and grey')) else 0.6)
+    # beard and hair the same colour as the moustache: a grey-haired man of fifty had a black beard under a grey moustache
+    if grey_frac > 0.15:
+        g = 0.03 + 0.34 * grey_frac; hair_col = (g, g * 0.97, g * 0.94)
     height = float(c.get('height_cm', 165 if female else 175))
     return dict(id=c['id'], name=c.get('name', c['id']), model='mb_female' if female else 'mb_male', female=female,
                 body=fem_p if female else male_p, pheno=c.get('phenotype', 'phenotype_south_asian'), age=meta_age, mass=mass, tone=tone,
@@ -139,7 +145,7 @@ def charmorph_body(p):
 
 def build(p, out):
     import bpy
-    if E('BODY_BACKEND', 'charmorph') == 'mpfb':      # CC0 MakeHuman body through MPFB2 (body_mpfb.py)
+    if E('BODY_BACKEND', 'mpfb') == 'mpfb':      # CC0 MakeHuman body through MPFB2 (body_mpfb.py)
         import body_mpfb; body, rig = body_mpfb.make_body(p)
     else: body, rig = charmorph_body(p)
     # clothes and hair
@@ -570,7 +576,13 @@ def _skin_to_rig(objs, body, rig):
         V = np.array([v.co[:] for v in ob.data.vertices]); P = V @ Mo[:3, :3].T + Mo[:3, 3]
         cloth = ob.name.split('.')[0].startswith(SKIN_CLOTH + ('hair_long', 'hair_wild', 'hair_jata'))
         near = np.array([(kd2 if cloth else kd).find(p)[1] for p in P])
-        if cloth: Wv = W[near]
+        if cloth:
+            Wv = W[near]
+            if ob.get('ry_smooth') and len(ob.data.edges):                # a loose cloth: its own even weights, not each point its nearest skin's
+                E_ = np.array([e.vertices[:] for e in ob.data.edges]); cnt = np.bincount(E_.ravel(), minlength=len(V))[:, None].astype(np.float32)
+                for _ in range(int(ob['ry_smooth'])):
+                    S_ = np.zeros_like(Wv); np.add.at(S_, E_[:, 0], Wv[E_[:, 1]]); np.add.at(S_, E_[:, 1], Wv[E_[:, 0]]); Wv = 0.5 * Wv + 0.5 * S_ / np.maximum(cnt, 1)
+                Wv = Wv / np.maximum(Wv.sum(1, keepdims=True), 1e-6)
         else:
             j = int(np.argmax(W[near].sum(0)))
             if ob.get('ry_bone') in [g.name for g in defs]: j = [g.name for g in defs].index(ob['ry_bone'])   # hair: the head
@@ -751,6 +763,27 @@ def _arrow_mesh(skel, sk):
     am = ob.modifiers.new('rig', 'ARMATURE'); am.object = skel
     return ob
 
+def _slim_thighs(body, rig, sk):
+    """The thighs under a long lower garment are made thinner in the .glb (nobody sees them there): kneeling, squatting and
+    riding they came through the cloth.  Full size again at the knee and at the hip.  Returns what puts them back."""
+    import numpy as np, anim
+    prof = getattr(sk, 'skirt_prof', None)
+    if not prof or prof['hem'] > min(sk.knee['L'][2], sk.knee['R'][2]) - 0.05: return None          # a short wrap: the thigh shows
+    Wd = _read_weights(body); X, back = _arm_space(body, rig); old = np.array([v.co[:] for v in body.data.vertices]); Y = X.copy()
+    sm = lambda x: (lambda y: y * y * (3 - 2 * y))(np.clip(x, 0, 1))
+    for s in 'LR':
+        w = sum((v for k, v in Wd.items() if k.startswith('DEF-thigh.' + s)), np.zeros(len(X)))
+        h, k = np.asarray(sk.hip[s], float), np.asarray(sk.knee[s], float); d = k - h; L2 = float(d @ d)
+        t = (X - h) @ d / L2; f = 0.40 * sm(t / 0.22) * (1 - sm((t - 0.70) / 0.2)) * sm(w * 1.5)
+        Y += ((h + np.clip(t, 0, 1)[:, None] * d) - X) * f[:, None]
+    V = (np.c_[Y, np.ones(len(Y))] @ np.asarray(back).T)[:, :3]
+    for v, c in zip(body.data.vertices, V): v.co = c
+    body.data.update(); print('thighs under the cloth: %d vertices drawn in, at most %.1f cm' % ((np.abs(V - old).max(1) > 1e-4).sum(), 100 * np.linalg.norm(Y - X, axis=1).max()))
+    def undo():
+        for v, c in zip(body.data.vertices, old): v.co = c
+        body.data.update()
+    return undo
+
 def _game_weights(objs, rig, skel, sk, game, Drig, Dgame):
     """Skin weights of every mesh for the game skeleton: the weights of bones left out go to the bones that carry them
     (anim.game_skeleton), long lower garments get the skirt bones, the bow and its string the prop bones; at most 4
@@ -921,6 +954,8 @@ def export_glb(out, pid, body=None, rig=None):
         Dgame = {b: Pb.D(b) for b in list(game['keep']) + list(game['extras'])}
         if 'prop_arrow' in sk.rest: tmp.append(_arrow_mesh(skel, sk))
         restore = _game_weights([o for o in bpy.data.objects if o.type == 'MESH'], rig, skel, sk, game, Drig, Dgame)
+        slim = _slim_thighs(body, rig, sk)
+        if slim: back_ = restore; restore = lambda: (slim(), back_())
     sel = [o for o in bpy.data.objects if o.type in ('MESH', 'ARMATURE') and (not o.hide_render or o in tmp) and not o.name.startswith('WGT-')
            and not (skel is not None and o is rig)]
     if skel is not None and skel not in sel: sel.append(skel)

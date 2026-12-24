@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch04_words_in_a_strange_to",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_words_in_a_strange_tongue:0:chapter=4/ch07_the_freed_kings:0:chapter=7/ch12_deed_herds_of_matsya:0:chapter=12/ch15_ashvatthama_is_dead_p:0:chapter=15,dharma.side=pandava/ch18_the_old_kings_vow:0:chapter=18",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
