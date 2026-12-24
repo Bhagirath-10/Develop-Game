@@ -3,7 +3,7 @@
 // (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening); chapter=16 sets the chapter; approach=down_river takes that way of a deed.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), WHO=1 (who stands where, in every stage).
+// another evening); chapter=16 sets the chapter; approach=down_river takes that way of a deed.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
 import { watchFaces, drawnFault, faceNote } from './face_check.mjs';
 import fs from 'node:fs';
@@ -62,7 +62,7 @@ for (const [n, p] of plays.entries()) {
     if (process.env.HONEST === '1') { await page.evaluate(() => { const W = window.__preview; W.game.teleport(W.game._game.def.giver.location, 2); }); await sleep(3000); }
     await page.evaluate(({ choice, honest, lose }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose } : { simPerFrame: 0.6, choice, lose }); }, { choice: p.choice, honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
-    await page.evaluate(({ fl, choice, pics }) => {
+    await page.evaluate(({ fl, choice, pics, spotKm, atYaw }) => {
       window.__preview.game.autopilot().peek((g, ap) => {
         for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
         const h = g.def?.availability?.hours, at = g.hub.clock.hour; if (h && !(at >= h.from && at < h.to)) g.hub.clock.setHour(h.from + 0.25);
@@ -80,9 +80,10 @@ for (const [n, p] of plays.entries()) {
         const spent = window.__late.spent = {};      // game seconds by what the robot did (its note without the numbers)
         // no beast of the streets vanishes before his eyes to make room for two who talk (talk_room.js): only far off, or as a scene begins
         let herd = new Map(); const vanished = window.__late.vanished = []; const beasts = () => { const A = g.world.animals, h = g.sceneOf(g.heroF0()); if (!A || !A.live) return; if (!g.cine) for (const [k, a] of herd) if (!A.live.has(k)) { const d = Math.hypot(a.x - h.x, a.z - h.z); if (d < 70 && g.places.talk.has(a.x, a.z)) vanished.push(`${a.id} ${Math.round(d)} m from him`); } herd = new Map([...A.live].map(([k, a]) => [k, { id: a.id, x: a.o.position.x, z: a.o.position.z }])); };
-        ap.watch = () => { watch(); beasts(); if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        let held = spotKm && spotKm.split(',').map(Number);      // (AT: once he drives he is put there with his team, to look at one tight spot)
+        ap.watch = () => { watch(); beasts(); if (held && ap.feet && ap.feet.seat && ap.simT > 45) { const q = g.onGround(g.kmToF0({ x: held[0], y: held[1] })); held = null; ap.feet.seat.yaw = atYaw; ap.feet.put(q); } if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
-    }, { fl: p.flags, choice: p.choice, pics: PICS });
+    }, { fl: p.flags, choice: p.choice, pics: PICS, spotKm: process.env.AT || '', atYaw: Number(process.env.AT_YAW || 0) });
     for (;;) {
       st = await status(); const ready = await page.evaluate(() => { const L = window.__late, F = window.__faces; if (F.ready) { const x = 'scene-' + F.ready; F.ready = null; return x; } const r = L.ready; L.ready = null; return r; });
       for (const x of await page.evaluate(() => window.__late.seen.splice(0))) seen.push(x);
