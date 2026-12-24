@@ -176,6 +176,24 @@
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 12,
           "params": { "after": "drivers" }
+        }
+      ],
+      "next": "lead_the_king"
+    },
+    {
+      "id": "lead_the_king",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "fetch_king",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.fetch_king",
+            "en": "The blind king waits in his room. Fetch him.",
+            "hi": "अंधे राजा अपने कक्ष में बैठे हैं। उन्हें लेने जाओ।"
+          },
+          "location": "loc_kings_chamber",
+          "radius_m": 5
         },
         {
           "id": "king",
@@ -189,6 +207,7 @@
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 5,
           "params": {
+            "after": "fetch_king",
             "stumble_counter": "king_hurried",
             "walk_only": true,
             "hand_on_arm": true
