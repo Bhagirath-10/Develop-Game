@@ -96,7 +96,7 @@
           "do": "spawn_prop",
           "id": "obj_stake_bundle",
           "model": "reed_bundle_x6",
-          "location": "loc_khandava_reed_ford"
+          "location": "loc_khandava_reed_bundle"
         },
         {
           "do": "play_cutscene",
@@ -190,7 +190,12 @@
           "id": "mugger",
           "npc": "npc_mugger",
           "model": "mugger",
-          "location": "loc_khandava_reed_ford"
+          "location": "loc_khandava_reed_deep"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "mugger",
+          "task": "fight_player"
         },
         {
           "do": "play_dialogue",
@@ -203,8 +208,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_prep_check_fords.o.scare",
-            "en": "The mugger of the deep bend comes for the boatman. Drive it off with fire.",
-            "hi": "गहरे मोड़ का मगर नाविक की ओर आता है। उसे आग से भगाओ।"
+            "en": "Keep the crocodile from the boatman (40 s). Do not kill it.",
+            "hi": "मगर को नाविक से दूर रखो (40 सेकंड)। उसे मारना मत।"
           },
           "target": "npc_x_nishada_boatman",
           "params": {
@@ -238,6 +243,14 @@
             "en": "You killed the mugger. The boatman will not cross where the river's guardian was killed.",
             "hi": "तुमने मगर को मार डाला। जहाँ नदी के रखवाले को मारा गया, वहाँ नाविक पार नहीं करेगा।"
           }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "set_npc_task",
+          "id": "mugger",
+          "task": "walk_to",
+          "location": "loc_khandava_reed_deep"
         }
       ],
       "next": "the_watcher"
@@ -480,8 +493,8 @@
           "mood": "urgent",
           "text": {
             "key": "d.ch13_prep_check_fords.c_mugger.1",
-            "en": "Fire! Fire in its face, not a spear!",
-            "hi": "आग! उसके मुँह पर आग, भाला नहीं!"
+            "en": "Keep it off me! But do not kill it!",
+            "hi": "इसे मुझसे दूर रखो! पर इसे मारना मत!"
           }
         },
         {

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { missing } from './src/game/scene_cast.js';
 import { onlyOnce } from './src/game/comings.js';
+import { cast, partOf, pickBody } from './src/game/cast.js';
 let bad = 0; const check = (n, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + n); if (!ok) bad++; };
 const P = (id, x, z, post) => ({ id, pos: { x, y: 0, z }, post: post && { x: post[0], y: 0, z: post[1] } }), H = { x: 0, y: 0, z: 0 };
 const ids = (l) => missing(l, H).map((p) => p.id).join(',');
@@ -38,5 +39,13 @@ check('alone on his round: he comes back too', ids([P('duryodhana', 0, 17, [0, 2
     } }
   for (const k of KNOWN) { const i = wrong.indexOf(k); if (i < 0) wrong.push(`${k} is no longer so: take it off the list`); else wrong.splice(i, 1); }
   check(`nobody is brought to the end of his own walk (${ways} walks) ${wrong.join(', ')}`, ways > 50 && !wrong.length);
+}
+// three people of one kind side by side wear three bodies (doc 21 G5): at least three ordinary bodies suit each common word
+{
+  const J = (f) => JSON.parse(fs.readFileSync(new URL('../game/characters/' + f, import.meta.url), 'utf8')), B = J('bodies.json'), R = J('roster.json');
+  const alike = (bodies, word) => { cast.set({ bodies }, R, { characters: [...bodies, ...R.characters] }); for (let t = 0; t < 100; t++) { const near = new Map(); for (let i = 0; i < 3; i++) { const b = pickBody(partOf({ model: word, localId: `v${t}` }), `|${word}|v${t}|e${i}`, near); near.set(b.id, (near.get(b.id) || 0) + 1); } if (near.size < 3) return true; } return false; };
+  const words = ['villager', 'citizen', 'townsman', 'crowd_festival', 'guard', 'palace_guard', 'soldier', 'archer', 'horseman_group', 'herder', 'cowherd', 'servant', 'attendant', 'groom', 'cart_driver', 'bandit', 'maid'], two = words.filter((w) => alike(B.bodies, w));
+  check(`three of a kind side by side wear three bodies ${two.join(', ')}`, !two.length);
+  check('and with two bodies for a villager this check fails', alike(B.bodies.filter((b) => !/villager/.test(b.suits) || /farmer|townsman/.test(b.id)), 'villager'));
 }
 console.log(bad ? `FAILED: ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);

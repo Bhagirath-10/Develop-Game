@@ -130,7 +130,7 @@
           "type": "follow",
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.tail",
-            "en": "Follow the captain on his round. He looks back: stand still.",
+            "en": "Follow the captain. Stand still when he looks back.",
             "hi": "सरदार के पीछे जाओ। वह मुड़े तो रुक जाओ।"
           },
           "target": "npc_s_palace_guard",
@@ -212,7 +212,7 @@
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.listen_fire",
             "en": "Listen at the guards' fire. When Kanaka comes, get away!",
-            "hi": "पहरेदारों की आग के पास सुनो। कनक आए तो दूर हट जाओ!"
+            "hi": "पहरेदारों की आग के पास सुनो। कनक आए तो हटो!"
           },
           "location": "loc_purochana_post",
           "radius_m": 9,

@@ -86,6 +86,7 @@ jobs:
           node test_whole_houses.mjs
           node test_turns.mjs
           node test_places.mjs
+          node test_beside.mjs
           node test_army_dry.mjs
           node test_shore.mjs
           node test_scene_beasts.mjs
@@ -93,6 +94,7 @@ jobs:
           node test_edge_colour.mjs
           node test_tallies.mjs
           node test_order.mjs
+          node test_goal_talks.mjs
           node test_countdown.mjs
           node test_aboard.mjs
           node test_place_name.mjs

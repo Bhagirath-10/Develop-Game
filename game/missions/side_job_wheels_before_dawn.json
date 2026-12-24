@@ -419,6 +419,7 @@
             "hi": "मिस्त्री से कहो कि धुरी चटकी है।"
           },
           "target": "npc_x_camp_wheelwright",
+          "location": "loc_kaurava_stores",
           "params": {
             "conversation": "c_crack"
           }

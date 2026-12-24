@@ -235,6 +235,7 @@
             "hi": "हाट की गली में लँगड़े आदमी को ढूँढो।"
           },
           "target": "npc_x_wounded_soldier",
+          "location": "loc_market_lane",
           "params": {
             "conversation": "c_lame"
           }

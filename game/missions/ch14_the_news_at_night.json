@@ -185,8 +185,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.light",
-            "en": "Light the lamps and set the seat for a guest. The king sits awake in the dark.",
-            "hi": "दीपक जलाओ और एक अतिथि के लिए आसन लगाओ। राजा अँधेरे में जागे बैठे हैं।"
+            "en": "The king sits awake in the dark. Light the lamps and set the seat for a guest.",
+            "hi": "राजा अँधेरे में जागे बैठे हैं। दीपक जलाओ और एक अतिथि के लिए आसन लगाओ।"
           },
           "location": "loc_kings_chamber",
           "radius_m": 5,
@@ -255,7 +255,7 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.go",
-            "en": "A chariot at the palace gate. Go down with a torch.",
+            "en": "A chariot at the gate. Go down with a torch.",
             "hi": "महल के द्वार पर एक रथ। मशाल लेकर नीचे जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
@@ -282,7 +282,7 @@
           "type": "escort",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.escort",
-            "en": "Lead Sanjaya through the palace to the king. Keep the crowd of servants and guards from stopping him.",
+            "en": "Keep the crowd of servants and guards from stopping him. Lead Sanjaya through the palace to the king.",
             "hi": "संजय को महल से होकर राजा तक ले चलो। सेवकों और पहरेदारों की भीड़ को उन्हें रोकने मत दो।"
           },
           "target": "sanjaya",
@@ -355,8 +355,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.door",
-            "en": "Keep the door. Nobody comes in while the king listens. Sanjaya will speak until dawn.",
-            "hi": "द्वार पर रहो। जब तक राजा सुनें, कोई भीतर न आए। संजय भोर तक बोलेंगे।"
+            "en": "Sanjaya will speak until dawn. Keep the door and let nobody in while the king listens.",
+            "hi": "संजय भोर तक बोलेंगे। द्वार पर रहो और राजा के सुनने तक किसी को भीतर न आने दो।"
           },
           "location": "loc_kings_chamber",
           "radius_m": 6,

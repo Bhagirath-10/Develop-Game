@@ -426,8 +426,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.drive_south",
-            "en": "Drive south with the king's column to the south herd station. Keep your place in the line.",
-            "hi": "राजा की टुकड़ी के साथ दक्षिणी गोशाला तक रथ चलाओ। पंक्ति में अपनी जगह रखो।"
+            "en": "Keep your place in the line. Drive south with the king's column to the south herd station.",
+            "hi": "पंक्ति में अपनी जगह रखो। राजा की टुकड़ी के साथ दक्षिणी गोशाला तक रथ चलाओ।"
           },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 30,
@@ -557,8 +557,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.bends",
-            "en": "Ride ahead with Nila to the bends below the pass. The cowherds are waiting there with the drums.",
-            "hi": "नीला के साथ आगे दर्रे के नीचे के मोड़ों तक जाओ। ग्वाले वहाँ ढोल लिए प्रतीक्षा कर रहे हैं।"
+            "en": "The cowherds are waiting with the drums. Ride ahead with Nila to the bends below the pass.",
+            "hi": "ग्वाले ढोल लिए प्रतीक्षा कर रहे हैं। नीला के साथ आगे दर्रे के नीचे के मोड़ों तक जाओ।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_raiders_pass",

@@ -210,8 +210,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.order",
-            "en": "A runner brings the prince's order for King Shrutayu. Carry it down the line before the conch.",
-            "hi": "एक धावक राजा श्रुतायु के लिए राजकुमार का आदेश लाता है। शंख से पहले उसे पंक्ति के साथ पहुँचाओ।"
+            "en": "A runner stops at your chariot. Carry the prince's order to King Shrutayu before the conch.",
+            "hi": "एक धावक तुम्हारे रथ पर रुकता है। शंख से पहले राजकुमार का आदेश राजा श्रुतायु तक पहुँचाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_kalinga_king_chariot",
@@ -574,8 +574,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.to_karna",
-            "en": "After the sunset conch, go to Karna's tent. He has waited all day.",
-            "hi": "सूर्यास्त के शंख के बाद कर्ण के तंबू पर जाओ। वे दिन भर प्रतीक्षा करते रहे हैं।"
+            "en": "He has waited all day. After the sunset conch, go to Karna's tent.",
+            "hi": "वे दिन भर प्रतीक्षा करते रहे हैं। सूर्यास्त के शंख के बाद कर्ण के तंबू पर जाओ।"
           },
           "location": "loc_karna_tent",
           "radius_m": 8,

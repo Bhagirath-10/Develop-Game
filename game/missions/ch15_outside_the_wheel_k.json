@@ -508,8 +508,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.the_body",
-            "en": "Sunset. The Pandava bearers come for the boy under a white cloth. Go to them.",
-            "hi": "सूर्यास्त। पांडव वाहक सफेद वस्त्र के नीचे बालक को लेने आते हैं। उनके पास जाओ।"
+            "en": "Sunset. The bearers come for the boy. Go to them.",
+            "hi": "सूर्यास्त। वाहक बालक को लेने आते हैं। उनके पास जाओ।"
           },
           "location": "loc_chakravyuha_inner",
           "radius_m": 10,

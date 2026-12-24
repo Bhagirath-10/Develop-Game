@@ -64,6 +64,8 @@
       "id": "the_walk",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "vidura", "task": "follow_player" },
         {"do": "spawn_npc", "id": "obj_mourners", "npc": "npc_a_townsman", "model": "crowd_city_mourning", "location": "loc_market_lane"},
         {"do": "spawn_npc", "id": "jeerers", "npc": "npc_x_kaurava_retainer_balcony", "model": "s_palace_guard", "location": "loc_market_lane"},
         {"do": "spawn_npc", "id": "stone_man", "npc": "npc_x_angry_potter", "model": "s_potter", "location": "loc_market_lane"},
@@ -169,6 +171,7 @@
       "id": "the_followers",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "vidura", "task": "idle" },
         { "do": "spawn_npc", "id": "follower_1", "npc": "npc_x_follower_old_old_man", "model": "townsman_old", "location": "loc_hastinapura_west_gate" },
         {
           "do": "spawn_npc",
@@ -283,7 +286,6 @@
         {"do": "set_time", "hour": 18},
         {"do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_great_banyan_kuru"},
         {"do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "builder", "location": "loc_great_banyan_kuru"},
-        {"do": "spawn_npc", "id": "kshema_b", "npc": "npc_o_kshema", "model": "traveller", "location": "loc_great_banyan_kuru"},
         {"do": "spawn_npc", "id": "followers", "npc": "npc_a_brahmin_student", "model": "pilgrims_following", "location": "loc_great_banyan_kuru"}
       ],
       "objectives": [
@@ -328,7 +330,7 @@
           },
           "location": "loc_pramana_banyan",
           "radius_m": 20,
-          "params": { "with": ["kshema_b", "vishvaka", "followers"], "cut_to_m": 150 }
+          "params": { "with": ["kshema", "vishvaka", "followers"], "cut_to_m": 150 }
         },
         {
           "id": "watch_first_night",

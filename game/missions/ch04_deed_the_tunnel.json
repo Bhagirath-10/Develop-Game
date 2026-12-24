@@ -305,7 +305,7 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.carry_earth",
-            "en": "Carry the last earth to the ditch (3). Hide from the guard!",
+            "en": "Carry earth to the ditch (3). Hide from the guard!",
             "hi": "आख़िरी मिट्टी खाई तक ले जाओ (3)। पहरेदार से छिपो!"
           },
           "target": "obj_earth_baskets",
@@ -390,6 +390,7 @@
       "id": "feast",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "miner", "task": "idle" },
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
         {
           "do": "set_time",
@@ -609,7 +610,7 @@
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.lead_wood",
             "en": "Lead the family to the Ganga. Men with torches: hide!",
-            "hi": "परिवार को गंगा तक ले चलो। मशाल वाले आएँ तो छिपो!"
+            "hi": "परिवार को गंगा तक ले चलो। मशाल दिखे तो छिपो!"
           },
           "target": "obj_pandava_family",
           "location": "loc_vidura_boat_landing",

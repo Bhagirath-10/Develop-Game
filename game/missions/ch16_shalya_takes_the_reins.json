@@ -428,7 +428,7 @@
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.arrows_son",
             "en": "Vrishasena rides against Arjuna. Get spare arrows to his chariot.",
-            "hi": "वृषसेन अर्जुन पर धावा करते हैं। उनके रथ तक अतिरिक्त बाण पहुँचाओ।"
+            "hi": "वृषसेन अर्जुन पर धावा करते हैं। वृषसेन के रथ तक अतिरिक्त बाण पहुँचाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 12,

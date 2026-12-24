@@ -349,8 +349,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.race_gate",
-            "en": "Race to the gate of Dwaraka. The prince must walk in first.",
-            "hi": "द्वारका के द्वार तक दौड़ लगाओ। राजकुमार को पहले भीतर जाना है।"
+            "en": "The prince must walk in first. Race to the gate of Dwaraka.",
+            "hi": "राजकुमार को पहले भीतर जाना है। द्वारका के द्वार तक दौड़ लगाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_dwaraka_west_arrival",

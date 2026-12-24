@@ -462,6 +462,7 @@
             "hi": "सुदत्त के पास लौटो।"
           },
           "target": "npc_o_sudatta",
+          "location": "loc_gift_table",
           "params": {
             "conversation": "c_end"
           }
@@ -667,6 +668,7 @@
             "hi": "सुदत्त के पास लौटो।"
           },
           "target": "npc_o_sudatta",
+          "location": "loc_gift_table",
           "params": {
             "conversation": "c_end2"
           }

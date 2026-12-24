@@ -277,7 +277,7 @@
           "type": "follow",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.to_village",
-            "en": "Follow Nila to the village. Keep out of the deer's way!",
+            "en": "Follow Nila to the village. Mind the running deer!",
             "hi": "नीला के पीछे गाँव चलो। भागते हिरनों से बचो!"
           },
           "target": "npc_o_nila",
@@ -487,8 +487,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.ferry",
-            "en": "Hold the bank while the boats cross. Mind the burning trees!",
-            "hi": "नावें पार हों तब तक डटे रहो। जलते पेड़ों से बचो!"
+            "en": "Hold the bank till they cross. Mind the burning trees!",
+            "hi": "नावें पार होने तक डटे रहो। जलते पेड़ों से बचो!"
           },
           "params": {
             "seconds": 45,
@@ -579,7 +579,7 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.pole_down",
-            "en": "Row up the river to the village. Steer round the fire!",
+            "en": "Row up to the village. Steer round the fire!",
             "hi": "नाव से गाँव तक जाओ। जलते तनों से बचकर निकलो!"
           },
           "location": "loc_serpent_pool",
