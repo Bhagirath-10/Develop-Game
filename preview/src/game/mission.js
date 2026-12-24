@@ -1116,6 +1116,7 @@ export class DialoguePlayer {
     const speaker = line.speaker === 'hero' ? ctx.heroId : line.speaker;
     this.hub.hud.showSubtitle(speaker, text, secs, { conversation: this.cur.conv.id, kind: this.cur.conv.kind, index: this.line, count: this.cur.conv.lines.length, mood: line.mood, textObj: pages.length > 1 ? null : line.text, page: this.page || 0, pages: pages.length });
   }
+  seconds(conv, ctx) { return conv.lines.reduce((s, l) => s + subtitlePages(ctx.text(l.text)).reduce((q, t) => q + this.lineSeconds(t), 0), 0); }
   lineSeconds(text) { const words = (text || '').split(/\s+/).filter(Boolean).length; return Math.max(2, Math.min(8, 1.5 + 0.3 * words)); }
   endLines() {
     const c = this.cur;
@@ -1153,6 +1154,7 @@ export class DialoguePlayer {
 }
 
 // ---------------------------------------------------------------- the runner (MissionRunner)
+const LAST_S = 15;          // the scene that ends a mission holds its pass for its own length and this, at most (lastScene)
 export class MissionRunner {
   constructor(hub, missions) {
     this.hub = hub; this.missions = missions; this.log = hub.missionLog || new MissionLog();
@@ -1180,7 +1182,7 @@ export class MissionRunner {
     const ctx = this.ctx; const stage = ctx.def.stages.find((s) => s.id === stageId);
     if (!stage) { this.failMission('bad_stage', 'Mission error: no stage ' + stageId, false); return; }
     this.state = 'stage'; ctx.stageId = stageId; ctx.stagesReached.add(stageId);
-    this.warnLeft.clear(); this.hideHudTimers(); this.dialogue.kept = []; this.held = false;          // (what was kept for a goal goes with its stage)
+    this.warnLeft.clear(); this.hideHudTimers(); this.dialogue.kept = []; this.held = false; this.ending = null;          // (what was kept for a goal goes with its stage)
     if (stage.checkpoint || ctx.checkpointStage == null) {
       ctx.checkpointStage = stageId;            // the first stage is always a retry point
       if (stage.checkpoint) this.cp = ctx.takeCheckpoint(stageId);
@@ -1194,14 +1196,14 @@ export class MissionRunner {
   // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
   // 100 s let him leave before he had said goodbye.  Not for a talk on the way (params.during, params.at).
   get inScene() {
-    const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
+    if (this.ending) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
     return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
   }
   beginObjectives() { this.phase = 'running'; this.tracker.startStage(this.ctx.stage, this.ctx); }
   tick(dt) {
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
+    if (!this.ending) ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
     this.queue.pump(ctx);
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
@@ -1213,14 +1215,28 @@ export class MissionRunner {
       if (f) { this.failMission('objective_' + f.def.id, ctx.text({ key: 'fail.goal', en: 'You failed: ', hi: 'विफल: ' }) + ctx.text(f.def.hud), false); return; }
       if (this.tracker.complete && !(this.held = this.dialogue.holds(dt))) this.beginExit();
     }
-    if (this.phase === 'exiting' && this.queue.idle && this.state === 'stage' && this.ctx === ctx) this.goNext();
+    if (this.phase === 'exiting' && this.queue.idle && this.state === 'stage' && this.ctx === ctx && !this.lastScene(dt)) this.goNext();
   }
   beginExit() { this.phase = 'exiting'; this.tracker.stop(); this.queue.start(this.ctx.stage.on_exit, this.ctx); }
+  // the scene that ends the mission (the last stage's on_exit begins it, or his last answer leads to it): the mission is passed
+  // when it is over.  It was passed in the same moment, that took the scene's camera away, and the last words ran over the
+  // hero's back.  Until then no clock runs, nothing fails and nobody hurts him (inScene); it ends with the scene or its skip,
+  // and at the latest LAST_S after the time its words take.
+  lastScene(dt) {
+    const c = this.ctx, D = this.dialogue, own = (id) => (c.stage.on_exit || []).some((a) => /^play_/.test(a.do) && a.conversation === id) || (c.def.dialogue || []).some((d) => (d.choices || []).some((x) => x.then === id && c.choices.get(d.id) === x.id));
+    const l = [D.cur, ...D.queue].filter((e) => e && e.ctx === c && e.conv.kind === 'cutscene' && own(e.conv.id));
+    if (!l.length || this.exitTo() !== 'pass') { this.ending = null; return false; }
+    if (!this.ending) this.ending = { t: 0, max: LAST_S + l.reduce((s, e) => s + D.seconds(e.conv, c), 0) };
+    if ((this.ending.t += dt) < this.ending.max) return true;
+    D.stopAll(); this.ending = null; return false;
+  }
+  // next: a stage id, or (like the C# parser) a list of branches {if, goto}; else the stage's branches
+  exitTo() {
+    const stage = this.ctx.stage; if (typeof stage.next === 'string') return stage.next;
+    const b = (Array.isArray(stage.next) ? stage.next : stage.branches || []).find((x) => !x.if || this.ctx.eval(x.if)); return b ? b.goto : null;
+  }
   goNext() {
-    // next: a stage id, or (like the C# parser) a list of branches {if, goto}; else the stage's branches
-    const stage = this.ctx.stage; let target = typeof stage.next === 'string' ? stage.next : null;
-    const branches = Array.isArray(stage.next) ? stage.next : stage.branches || [];
-    if (target == null) for (const b of branches) if (!b.if || this.ctx.eval(b.if)) { target = b.goto; break; }
+    const stage = this.ctx.stage, target = this.exitTo(); this.ending = null;
     if (target == null) { this.failMission('no_branch', 'Mission error: no branch of stage ' + stage.id + ' fits', false); return; }
     if (target === 'pass') this.pass(); else if (target === 'fail') this.failMission('stage_' + stage.id, 'You failed.', false); else this.enterStage(target);
   }
@@ -1243,7 +1259,7 @@ export class MissionRunner {
   }
   warnSecondsLeft(id) { return this.warnLeft.get('g:' + id) ?? this.warnLeft.get('s:' + id) ?? -1; }
   failMission(failId, reason, global) {
-    const ctx = this.ctx;
+    const ctx = this.ctx; if (this.ending) return;          // (he has done it all: the last scene plays)
     this.state = 'failed'; this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers();
     this.hub.hud.showWarning(null);
     const cpStage = ctx.checkpointStage ?? ctx.def.start_stage;
@@ -1275,7 +1291,7 @@ export class MissionRunner {
     if (this.state !== 'failed' || !this.canSkip || !this.ctx) return false;
     for (const o of this.ctx.stage.objectives || []) this.ctx.doneObjectives.add(o.id);
     this.state = 'stage'; this.canSkip = false; this.warnLeft.clear();
-    this.beginExit(); if (this.queue.idle) this.goNext();
+    this.beginExit(); if (this.queue.idle && !this.lastScene(0)) this.goNext();
     return true;
   }
   quit() { if (!this.ctx || (this.state !== 'failed' && this.state !== 'stage')) return false; this.endMission(false); return true; }
@@ -1317,7 +1333,7 @@ export class MissionRunner {
   }
   endMission(passed) {
     const ctx = this.ctx;
-    this.state = 'cleanup'; this.tracker.stop();
+    this.state = 'cleanup'; this.ending = null; this.tracker.stop();
     if (!passed) this.dialogue.stopAll();
     this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     this.hub.hud.setObjective(null); this.hub.hud.showWarning(null);
