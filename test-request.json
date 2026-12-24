@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-10-the_second_summons",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "10",
+    "REVIEW_ONLY": "the_second_summons"
+   }
+  }
+ ]
+}

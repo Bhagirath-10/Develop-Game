@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Runs inside the emulator step of .github/workflows/android.yml: install the APK, start it, run the phone test,
 # keep the logs. The result code goes to $OUT/code; the workflow fails the job on it after the pictures are kept.
+# The store build (release.yml) is tested by the same script: APP_ID=<its id>, WHOLE=1 (nothing is downloaded later), and a
+# set of split APKs (.apks, made by bundletool from the app bundle) that BUNDLETOOL=<bundletool.jar> installs as the store does.
 set -u
+export APP_ID=${APP_ID:-com.rathayuga.preview}
+export WHOLE=${WHOLE:-0}
 APK=${1:-out/rathayuga-preview.apk}
 OUT=${2:-phone}
 mkdir -p "$OUT"
@@ -19,7 +23,10 @@ adb shell settings put global anr_show_background 0
 # the home-screen app (launcher) stalls on the GPU-less emulator and its "isn't responding" box covers the game: the
 # test does not need it, so it is switched off for the test (the app is started directly with am start)
 for l in com.google.android.apps.nexuslauncher com.android.launcher3; do adb shell pm disable-user --user 0 "$l" >/dev/null 2>&1 || true; done
-adb install -r -g "$APK" 2>&1 | tail -2
+case "$APK" in
+  *.apks) java -jar "$BUNDLETOOL" install-apks --apks="$APK" 2>&1 | tail -2; adb shell pm path "$APP_ID" | tee "$OUT/installed.txt" ;;
+  *) adb install -r -g "$APK" 2>&1 | tail -2 ;;
+esac
 # the first run without a network (doc 18 MO4): the APK's first pack must play by itself; the rest would come from the
 # release, where this build's packs are only put after this test passed (adb itself does not use the phone's network)
 adb shell svc wifi disable || true
@@ -27,7 +34,7 @@ adb shell svc data disable || true
 adb logcat -c
 # no page settings: the app starts as a player's does, and the page picks its quality tier itself (the phone tier on
 # every phone, the emulator's software graphics included); phone_check.mjs checks that it did
-adb shell am start -W -n com.rathayuga.preview/.MainActivity
+adb shell am start -W -n "$APP_ID/com.rathayuga.preview.MainActivity"
 node android/test/phone_check.mjs "$OUT"
 code=$?
 # the pictures must show a drawn world, not an empty page: the middle of each game picture must not be one flat colour
