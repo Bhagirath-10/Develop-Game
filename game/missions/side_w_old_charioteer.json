@@ -436,7 +436,7 @@
           "radius_m": 10,
           "params": {
             "max_gap_m": 40,
-            "cut_to_m": 180
+            "cut_to_m": 120
           }
         }
       ],
