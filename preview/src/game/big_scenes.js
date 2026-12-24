@@ -5,6 +5,7 @@
 // camera; the vertex shader moves them, nothing is worked out on the processor).  A house on fire is 3 draw calls and
 // about 3,000 triangles, a line of fire 70 m long 2 draw calls and 1,700.  Our own shapes, no files.
 import * as THREE from 'three';
+import { bedView } from './arrow_bed.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { open as openTo } from './scene_shot.js';
 
@@ -243,6 +244,7 @@ export function viewShot(g, w) {
   const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (!line || !line.view) return null;
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
+    if (n && n.arrowBed) { w.view = { ...bedView(g, n), t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
     const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
     const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
     const from = (a) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5); return cam; };

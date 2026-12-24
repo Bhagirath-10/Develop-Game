@@ -759,7 +759,7 @@ export class Game {
     this.fadeThen(() => {
       this.placeHero(this.onGround(q), yawTo(q, to));
       this.campaign.travelling = false;
-      this.hud.toast(`${this.hud.t('travelled')}: ${this.text(offer.mission.title)} · ${offer.km.toFixed(1)} km`, 3);
+      this.hud.toast(`${this.hud.t('travelled')}: ${this.text(offer.mission.title)} · ${offer.km.toFixed(1)}\u00a0km`, 3);
     });
     return true;
   }

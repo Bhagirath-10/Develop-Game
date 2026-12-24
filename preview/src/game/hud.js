@@ -120,6 +120,7 @@ export class Hud {
     if (!text) return;
     text = String(text).replace(/\s*[:：]\s*$/, '');
     if (typeof document !== 'undefined' && document.getElementById('title2')) { this.holdFeed([esc(text), 'info', Math.max(2, secs), null]); return; }      // (a toast too, as a feed line after the card)
+    if (this.chapterBox.classList.contains('on')) { this.consequence(esc(text), 'info', Math.max(2, secs), null); return; }      // (a new chapter's title stands in its place: at the side)
     clearTimeout(this._toastT);
     this.toastBox.textContent = '';
     const d = el('div', 'g-toastline', this.toastBox); d.textContent = text;
@@ -273,6 +274,7 @@ export class Hud {
     clearTimeout(this._chapT);
     this.chapterBox.innerHTML = `<small>${esc(this.t('chapter'))} ${info.n}</small><h1>${esc(info.title)}</h1><p>${esc(info.parva)}</p><em>${esc(info.event)}</em>`;
     this.chapterBox.classList.remove('on'); void this.chapterBox.offsetWidth; this.chapterBox.classList.add('on');
+    { const t = this.toastBox.textContent; if (t) { clearTimeout(this._toastT); this.toastBox.textContent = ''; this.toast(t); } }          // (one that is up: to the side)
     if (this.teaserBox.classList.contains('on')) { this.teaserBox.classList.remove('on'); this.teaser(this._teaserInfo); }       // one up already: again after the title
     this._chapT = setTimeout(() => this.chapterBox.classList.remove('on'), (info.secs || 7) * 1000);
   }
