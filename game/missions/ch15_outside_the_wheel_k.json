@@ -274,7 +274,10 @@
             "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ (8)।"
           },
           "target": "obj_pandava_foot",
-          "count": 8
+          "count": 8,
+          "params": {
+            "strikes_at_once": 2
+          }
         },
         {
           "id": "satyaki_driver",
