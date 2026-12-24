@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_courier_palace-0-side",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_courier_palace:0/side_job_palagala_relay:0/side_w_ascetic:0/side_w_old_charioteer:0/side_w_snake_catcher:0/side_w_two_bowls:0/side_job_virata_night_watch:0/side_re_pot_thief:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640"
+   }
+  }
+ ]
+}
