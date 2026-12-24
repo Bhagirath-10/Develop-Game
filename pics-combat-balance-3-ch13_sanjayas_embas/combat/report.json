@@ -1,0 +1,110 @@
+{
+ "started": "2026-12-24T03:08:47.529Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch13_sanjayas_embassy_p/the_crowd, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch13_sanjayas_embassy_p",
+      "stage": "the_crowd",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       91,
+       93,
+       93
+      ],
+      "median": 93
+     }
+    },
+    {
+     "name": "balance ch13_sanjayas_embassy_p/dawn_road, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch13_sanjayas_embassy_p",
+      "stage": "dawn_road",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       10,
+       32,
+       69
+      ],
+      "median": 32
+     }
+    },
+    {
+     "name": "balance ch14_the_eighth_day_k/charge, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch14_the_eighth_day_k",
+      "stage": "charge",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       7,
+       38,
+       49
+      ],
+      "median": 38
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch13_sanjayas_embassy_p/the_crowd": {
+     "mission": "ch13_sanjayas_embassy_p",
+     "stage": "the_crowd",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      91,
+      93,
+      93
+     ],
+     "median": 93
+    },
+    "ch13_sanjayas_embassy_p/dawn_road": {
+     "mission": "ch13_sanjayas_embassy_p",
+     "stage": "dawn_road",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      10,
+      32,
+      69
+     ],
+     "median": 32
+    },
+    "ch14_the_eighth_day_k/charge": {
+     "mission": "ch14_the_eighth_day_k",
+     "stage": "charge",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      7,
+      38,
+      49
+     ],
+     "median": 38
+    }
+   }
+  }
+ },
+ "passed": true
+}
