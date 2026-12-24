@@ -253,7 +253,10 @@
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_field_middle",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "start_at": "loc_kurukshetra_middle"
+          }
         },
         {
           "id": "see",

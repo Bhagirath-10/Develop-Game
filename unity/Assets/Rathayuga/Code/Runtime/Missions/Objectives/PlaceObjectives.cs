@@ -61,8 +61,9 @@ namespace Rathayuga.Missions
     {
         protected override void OnTick(float dt)
         {
+            bool caught = Caught();          // (asked on foot too: who runs off while he mounts has got away)
             if (string.IsNullOrEmpty(Ctx.PlayerVehicle)) return;
-            if (Caught() || PlayerNear(PlaceId ?? Def.Target, Radius(10))) RuleMet();
+            if (caught || PlayerNear(PlaceId ?? (Def.P("chase") != null ? null : Def.Target), Radius(10))) RuleMet();          // (a chase: near the runner is not caught yet)
         }
     }
 

@@ -333,6 +333,12 @@
           "location": "loc_bed_of_arrows"
         },
         {
+          "do": "spawn_prop",
+          "id": "obj_water_jars",
+          "model": "water_jar_x5",
+          "location": "loc_bed_of_arrows"
+        },
+        {
           "do": "fade_in",
           "seconds": 1.5
         },
@@ -368,16 +374,16 @@
         },
         {
           "id": "water",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.water",
             "en": "Bring water for the princes who sit all day listening (5).",
             "hi": "दिन भर सुनते बैठे राजकुमारों के लिए जल लाओ (5)।"
           },
-          "target": "obj_listeners",
+          "target": "obj_water_jars",
           "count": 5,
           "params": {
-            "item": "item_water_jar"
+            "carry_to": "obj_listeners"
           }
         },
         {
