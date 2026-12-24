@@ -109,7 +109,7 @@ for (const [n, p] of plays.entries()) {
     return out + '      ' + JSON.stringify(names);
   }, { at: st.held.at }).catch((e) => 'no map: ' + String(e).slice(0, 200)));
   // held on foot: the ground there, north up, 1 m a sign (. free, , narrow, # no step from here, @ he), and how far he could walk from it
-  if (!ok && st.held && !st.held.seat && st.held.at) console.log(await page.evaluate(() => {
+  if (!ok && (st.held ? !st.held.seat : /walking to/.test(st.why || ''))) console.log(await page.evaluate(() => {
     const g = window.__preview.game._game, W = g.sys.ways, H = g.heroF0(), at = (x, z) => g.onGround(H.clone().set(x, 0, z)), way = (a, b, r) => W.clear(at(a[0], a[1]), at(b[0], b[1]), r);
     const map = (P) => { let out = ''; for (let z = -20; z <= 20; z++) { let l = '      '; for (let x = -24; x <= 24; x++) { const p = [P.x + x, P.z + z], e = [p[0] + 1, p[1]], s = [p[0], p[1] + 1]; l += !x && !z ? '@' : way(p, e, 0.1) && way(p, s, 0.1) ? (way(p, e, 0.55) && way(p, s, 0.55) ? '.' : ',') : '#'; } out += l + '\n'; } return out; };
     const roam = (P) => { const seen = new Set(['0,0']), open = [[0, 0]]; let far = 0; while (open.length && seen.size < 3000) { const [i, j] = open.shift(); far = Math.max(far, Math.hypot(i, j)); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${i + x},${j + y}`; if (!seen.has(k) && way([P.x + i, P.z + j], [P.x + i + x, P.z + j + y], 0.1)) { seen.add(k); open.push([i + x, j + y]); } } } return `${seen.size}${seen.size < 3000 ? '' : ' or more'} m2, ${Math.round(far)} m off`; };
