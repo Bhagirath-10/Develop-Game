@@ -288,7 +288,7 @@
           "id": "panchala_chariots",
           "npc": "npc_s_rathin",
           "model": "panchala_chariots_x6",
-          "location": "loc_field_north_flank",
+          "location": "loc_field_north_flank_east",
           "task": "fight_player"
         },
         {

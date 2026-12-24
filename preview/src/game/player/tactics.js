@@ -25,6 +25,9 @@ import { makeWeaponMesh, WEAPONS } from './weapons.js';
 import { arrowMesh } from '../archery.js';
 import { foeKind, isLeader } from './foe_kind.js';      // what a foe is, by the words of his name
 import { loadHorse, makeHorse, animateHorse } from './mount.js';
+import { onCar, driveCar, shadow, carLook, giveWay, heroBody, middle, passAt, peace } from './foe_car.js';
+import { SHAPE } from '../solid_bodies.js';
+import { roleOf } from '../acting_rules.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './riding.js';
 import { hintFits } from './tactics_words.js';
 import { wallBetween, lineBlocked } from './sight.js';
@@ -209,7 +212,7 @@ export class Tactics {
     return n >= 2;
   }
   dress(n) {
-    const T = n.tac; if (!n.rig || T.dressed) return; T.dressed = true; T.dressedRig = n.rig;
+    const T = n.tac; if (!n.rig || T.dressed) return; T.dressed = true; T.dressedRig = n.rig; if (T.K.weapon === 'sword' && !T.K.shield && roleOf(n.model, n.localId, n.npcId).mount === 'chariot') T.K = { ...T.K, weapon: 'spear' };          // (from a car a sword reaches nobody)
     const B = n.rig.bones; const hand = B.socket_hand_R || B['DEF-hand.R'], handL = B.socket_hand_L || B['DEF-hand.L'];
     const put = (bone, mesh, rot) => { if (!bone || !mesh) return null; bone.add(mesh); mesh.rotation.set(...rot); bone.updateWorldMatrix(true, false); const s = bone.getWorldScale(V()); mesh.scale.setScalar(1 / Math.max(1e-3, s.x)); return mesh; };
     if (T.K.weapon === 'bow') T.bow = put(handL, weaponFor('bow'), [0, 0, 0]);
@@ -276,6 +279,7 @@ export class Tactics {
       // (sneaking, he is seen only in front of a man (his eyes: 120 degrees) or right behind him, under 2 m)
       const inView = !crouch || d < 2 || this.facesHero(n, hero) > 0.5;
       const sees = (d < (crouch ? D.sneakSight : D.sight) && inView && this.seesHero(n)) || heard || n.hurt || T.alerted;
+      if (!sees && !heroDown && onCar(n) && shadow(this, n, hero, dt, d)) return true;
       if (!sees || heroDown) { n.speed = 0; n.faceTarget = d < D.sight * 1.5 && !crouch ? hero.clone() : null; return true; }
       T.engaged = true; T.engagedAt = now(); this.log.push(`sees ${n.id} ${heard ? 'heard' : n.hurt ? 'hurt' : T.alerted ? 'called' : 'seen'} ${d.toFixed(1)} m${crouch ? ' sneaking' : ''}`);
       const b = this.bandOf(n);
@@ -285,6 +289,7 @@ export class Tactics {
     }
     if (d > 160) { T.engaged = false; T.alerted = false;      // (systems.js brings a fight's far men to 150 m)
       this.release(n); T.state = 'idle'; n.speed = 0; return true; }
+    if (onCar(n) && T.state !== 'relieve') return driveCar(this, n, hero, dt, d, dir, now(), heroDown);          // (foe_car.js)
     n.faceTarget = hero.clone();
     if (heroDown) { this.release(n); if (d < 4) g.sys.step(n, flat(n.pos).addScaledVector(dir, -2), dt, 1.4, 0); return true; }
     if (T.mounted) return this.rider(n, hero, dt, d, dir);
@@ -571,15 +576,16 @@ export class Tactics {
       return true;
     };
     n.faceTarget = null;
+    const B = heroBody(this.h, g), wide = B.shape ? passAt(B, SHAPE.horse) : 1.3; if (B.shape) { hero = middle(B); dir = flat(hero).sub(flat(n.pos)); d = dir.length(); if (d > 1e-3) dir.divideScalar(d); }          // m to the side he passes at: a lance's reach
     switch (T.state) {
       case 'charge': {
         // he steers at the hero's side as he comes (Hard follows him more), past him, then on
         T.warn = 'charge'; T.warnK = Math.max(0, 1 - d / 16); T.held = 0;
-        const aimAt = flat(hero).addScaledVector(V(-dir.z, 0, dir.x), T.side * 0.8);
+        const aimAt = flat(hero).addScaledVector(V(-dir.z, 0, dir.x), T.side * wide * 1.35);
         if (!T.passed) T.goal.lerp(aimAt.clone().addScaledVector(dir, 4.5), Math.min(1, dt * (this.diff === 'hard' ? 2.5 : 1.2)));
         const before = d;
         if (!go(T.goal, D.charge)) { T.state = 'turn'; T.t = 1.2; T.openUntil = now() + 1.2; this.release(n); break; }
-        if (!T.passed && d < 1.6) { T.passed = true; this.hitHero(n, T.K.charge, 'charge'); }
+        if (!T.passed && d < wide + 0.7) { T.passed = true; this.hitHero(n, T.K.charge, 'charge'); }
         if (!T.passed && before < 3 && flat(n.pos).sub(flat(hero)).dot(dir) > 0) T.passed = true;
         if (flat(n.pos).distanceTo(T.goal) < 1.2 || T.t <= -6) { T.state = 'turn'; T.t = 2.2 * D.open; T.openUntil = now() + T.t; this.release(n); }
         break;
@@ -588,7 +594,7 @@ export class Tactics {
         T.warn = 'open';
         const side = V(-dir.z, 0, dir.x).multiplyScalar(T.side);
         // (he reins in a few steps past the hero and wheels the horse round, slowly: the moment to cut him down)
-        go(flat(n.pos).addScaledVector(side, 3).addScaledVector(dir, 1), 0.8);
+        go(flat(n.pos).addScaledVector(side, 3).addScaledVector(dir, B.shape ? -1 : 1), 0.8);
         if (T.t <= 0) { T.state = 'ride'; T.cd = rnd(...D.gap) + 1.5; }
         break;
       }
@@ -597,7 +603,7 @@ export class Tactics {
         // round him at 12 to 16 m, at a canter
         T.side = T.side || (Math.random() < 0.5 ? 1 : -1);
         if (T.cd <= 0 && d > 7 && d < 30 && now() - (this.chargeAt ?? -99) >= this.chargePause(n) && this.turnFree('riders', n)) {
-          this.chargeAt = now(); T.state = 'charge'; T.passed = false; T.t = 0; T.goal = flat(hero).addScaledVector(dir, 4.5); this.counts.charges++; this.log.push('charge ' + n.id); this.hint('t_hint_charge');
+          this.chargeAt = now(); T.state = 'charge'; T.passed = false; T.t = 0; T.goal = flat(hero).addScaledVector(dir, 4.5).addScaledVector(V(-dir.z, 0, dir.x), T.side * wide * 1.35); this.counts.charges++; this.log.push('charge ' + n.id); this.hint('t_hint_charge');
           break;
         }
         const ring = flat(hero).add(V(Math.sin(Math.atan2(-dir.x, -dir.z) + T.side * 0.5), 0, Math.cos(Math.atan2(-dir.x, -dir.z) + T.side * 0.5)).multiplyScalar(14));
@@ -608,6 +614,7 @@ export class Tactics {
       }
     }
     if (n.walkDir) n.yaw = Math.atan2(n.walkDir.x, n.walkDir.z);
+    giveWay(this, n, SHAPE.horse, dt);          // (he moves off, never the hero: foe_car.js)
     return true;
   }
 
@@ -794,7 +801,7 @@ export class Tactics {
     // ---- (doc 21 B5) a mission's fight with nobody coming: after 10 s with no foe of it engaged and the hero not
     // sneaking, the nearest one is told of him and comes (from any distance: systems.js brought the far ones to 150 m)
     const missionFoes = g.runner && g.runner.ctx ? g.sys.foes().filter((n) => n.tac && !n.down && n.task === 'fight_player' && !n.watch) : [];
-    if (missionFoes.length && !missionFoes.some((n) => n.tac.engaged) && !h.moves.crouch) {
+    if (missionFoes.length && !missionFoes.some((n) => n.tac.engaged) && !h.moves.crouch && !peace(g)) {
       this.farT = (this.farT || 0) + dt;
       if (this.farT > 10) { this.farT = 0; const n = missionFoes.sort((a, b) => (a.tac.d || 1e9) - (b.tac.d || 1e9))[0]; n.tac.alerted = true; this.log.push('come_on ' + n.id); }
     } else this.farT = 0;
@@ -893,6 +900,7 @@ export class Tactics {
     this.autoDraw(near, foes.length > 0, dt);
     const later = [...g.npcs.values()].filter((n) => n.waits && n.tac && !n.down); this.drawSigns(later.length ? foes.concat(later) : foes);      // (what those at the side say, who come later)
     for (const r of this.horses) { const sp = r.loose ? 0 : (r.n.tac && r.n.tac.hSpeed) || 0; animateHorse(r.H, sp, dt); if (r.n.tac) { r.n.tac.hSpeed = 0; r.n.tac.pace = sp; } }
+    for (const n of g.npcs.values()) if (n.tac && n.obj && !n.down && onCar(n)) carLook(n, dt);
   }
   // down to 0 prana outside a story mission, whatever brought him there (a foe, a beast, the watch, anything later): he
   // is knocked down and gets up after 1.5 s with 30 (a free-roam fall was a dead end: at 0 nothing healed him, the foes
@@ -1020,6 +1028,7 @@ export class Tactics {
     const lightMove = w === 'spear' ? MOVES.thrust : w === 'sword' || w === 'mace' ? MOVES.cut : MOVES.jabR;
     const ps = [];
     if (T.mounted) { ps.push(MOVES.ride); if (T.state === 'charge') ps.push(LANCE); return addPoses(...ps); }
+    if (T.state === 'charge') return addPoses(ready, LANCE);          // (from the car)
     switch (T.state) {
       case 'windup': {
         const total = T.heavy ? this.D.heavyWindup : this.D.windup; const k = Math.min(1, 1 - T.t / total);
