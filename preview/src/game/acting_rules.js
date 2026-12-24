@@ -36,7 +36,7 @@ const ANIMALS = [
   [/(^|_)vultures?(_|$)/, { animal: 'vulture' }],
   [/(^|_)crows?(_|$)/, { animal: 'crow' }],
   [/(^|_)jackals?(_|$)/, { animal: 'jackal' }],
-  [/(^|_)gharials?(_|$)/, { animal: 'gharial' }],
+  [/(^|_)(gharials?|mugger)(_|$)/, { animal: 'gharial' }],
   [/(^|_)(wild_boar|boar)(_|$)/, { animal: 'calf', stand: 'wild boar', look: { scale: 0.66, tint: [0.16, 0.13, 0.11] } }],
   [/(^|_)(dog|dogs|hunting_dog)(_|$)|dog_/, { animal: 'dog' }],
   [/(^|_)(wolf|wolves)(_|$)/, { animal: 'jackal', stand: 'wolf', look: { scale: 1.3, tint: [0.5, 0.5, 0.52] } }],

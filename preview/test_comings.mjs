@@ -95,9 +95,10 @@ if (PARTS.includes('desk') || PARTS.includes('phone')) {
       await shot('desk_villagers', 'three villagers, three bodies');
       await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); }, ids);
       // doc 20 #12, #22: a wrestler, a groom and a boy are played by plain bodies, with no crown, gold, bow or spear
+      // (a borrowed body in plain clothes, or an ordinary one of cast.js that is no king's)
       const plainIds = await E(() => { const A = window.__preview.game.acting; return ['wrestler', 'groom', 'stable_boy'].map((m, i) => A.spawn(m, { ahead: 5, side: (i - 1) * 1.6, id: 'cm_p' + i })); });
       await waitFor('the plain people are in', (ids) => ({ ok: ids.every((id) => window.__preview.game._game.npcs.get(id)?.loaded) }), plainIds, 150000);
-      const plain = await E((ids) => ids.map((id) => { const n = window.__preview.game._game.npcs.get(id); const epic = []; n.rig.root.traverse((o) => { const nm = (o.userData && o.userData.name) || o.name || ''; if (o.isMesh && /^(spear|kirita|mukuta|crown|bow|quiver|mace)/i.test(nm)) epic.push(nm); }); return { model: n.model, body: n.charId, plain: !!n.plain, epic }; }), plainIds);
+      const plain = await E(async (ids) => { const own = new Map((await (await fetch('assets/game/characters/bodies.json')).json()).bodies.map((b) => [b.id, !!b.royal])); return ids.map((id) => { const n = window.__preview.game._game.npcs.get(id); const epic = []; n.rig.root.traverse((o) => { const nm = (o.userData && o.userData.name) || o.name || ''; if (o.isMesh && /^(spear|kirita|mukuta|crown|bow|quiver|mace)/i.test(nm)) epic.push(nm); }); return { model: n.model, body: n.charId, plain: !!n.plain || (own.has(n.charId) && !own.get(n.charId)), epic }; }); }, plainIds);
       check('doc 20 #12: a wrestler, a groom, a stable boy: no king\'s body, no white beard, nothing of the epic\'s people in hand or on the head', plain.every((p) => p.plain && !['duryodhana', 'yudhishthira', 'krishna', 'jarasandha', 'karna', 'bhishma', 'drona', 'kripa', 'vyasa', 'dhritarashtra', 'bhima', 'ghatotkacha'].includes(p.body) && !p.epic.length), plain);
       await shot('desk_plain_people', 'a wrestler, a groom, a stable boy in plain bodies');
       await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); }, plainIds);

@@ -76,7 +76,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 7 },
-        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings_scout.focus", "en": "Hold your focus (dhyana) on a place to learn it. Each place you learn shows on the crew's plan.", "hi": "किसी जगह पर ध्यान टिकाकर उसे समझो। हर समझी हुई जगह टोली की योजना पर दिखेगी।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings_scout.focus", "en": "Go to each mark and look down at the city.", "hi": "हर निशान पर जाओ और नीचे नगर को देखो।" } }
       ],
       "objectives": [
         { "id": "learn_places", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.learn", "en": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).", "hi": "ऊपर से नगर को समझो: द्वार, चैत्यक के नगाड़े, अखाड़ा, कारागार (4)।" }, "target": "obj_city_sights", "count": 4, "params": { "observe": ["loc_girivraja_gate", "loc_chaityaka_peak", "loc_wrestling_pit", "loc_captive_kings"], "hold_focus_s": 2, "uses_core": "dhyana" } },
@@ -95,8 +95,8 @@
         { "do": "spawn_npc", "id": "garland_sellers", "npc": "npc_a_garland_seller", "model": "garland_seller", "location": "loc_girivraja" }
       ],
       "objectives": [
-        { "id": "follow_shona", "type": "follow", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.follow", "en": "Walk in behind Shona as her horse-boy. Stay close and keep your eyes down at the gate.", "hi": "शोणा के घोड़े वाले लड़के बनकर उसके पीछे भीतर चलो। पास रहो और द्वार पर नज़रें नीची रखो।" }, "target": "npc_o_shona", "location": "loc_girivraja", "radius_m": 8, "params": { "max_distance_m": 10, "walk_only": true, "cut_to_m": 150 } },
-        { "id": "count_watch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.count", "en": "Buy a garland and wait by the stall. Count the gate watch when it changes.", "hi": "एक माला ख़रीदो और दुकान के पास रुको। पहरा बदले तो पहरेदार गिनो।" }, "location": "loc_girivraja_gate", "radius_m": 25, "params": { "seconds": 60, "counts_into": "gate_watch_known" } }
+        { "id": "follow_shona", "type": "follow", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.follow", "en": "Keep your eyes down at the gate. Walk in behind Shona as her horse-boy.", "hi": "द्वार पर नज़रें नीची रखो। शोणा के घोड़े वाले लड़के बनकर उसके पीछे भीतर चलो।" }, "target": "npc_o_shona", "location": "loc_girivraja", "radius_m": 8, "params": { "max_distance_m": 10, "walk_only": true, "cut_to_m": 150 } },
+        { "id": "count_watch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.count", "en": "Buy a garland. Wait by the stall and count the gate watch when it changes.", "hi": "एक माला ख़रीदो। दुकान के पास रुको और पहरा बदले तो पहरेदार गिनो।" }, "location": "loc_girivraja_gate", "radius_m": 25, "params": { "seconds": 60, "counts_into": "gate_watch_known" } }
       ],
       "next": "prison_wall"
     },
@@ -122,7 +122,11 @@
     {
       "id": "choose_way",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 22 } ],
+      "on_enter": [
+        {"do": "despawn", "id": "shona"},
+        {"do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_magadha_grama"},
+        { "do": "set_time", "hour": 22 }
+      ],
       "objectives": [
         { "id": "back_house", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.back", "en": "Get back to the house in the valley village.", "hi": "घाटी के गाँव वाले घर लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_magadha_grama", "radius_m": 6 },
         { "id": "choose_plan", "type": "choose", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.plan", "en": "Choose how the crew gets in.", "hi": "तय करो कि टोली भीतर कैसे जाएगी।" }, "target": "npc_o_shona", "params": { "conversation": "c_plan" } }

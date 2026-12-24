@@ -310,7 +310,7 @@
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.to_palace",
             "en": "Bring Sanjaya to the king's chamber. It is past midnight.",
-            "hi": "संजय को राजा के कक्ष तक ले चलो। आधी रात बीत चुकी है।"
+            "hi": "आधी रात बीत चुकी है। संजय को राजा के कक्ष तक ले चलो।"
           },
           "target": "npc_sanjaya",
           "location": "loc_kings_chamber",

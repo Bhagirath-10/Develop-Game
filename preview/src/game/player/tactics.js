@@ -71,7 +71,7 @@ export function difficulty() {
 }
 const NAMED_FOE = /jarasandha|kichaka|champion|wrestler|malla|chief|captain|leader|commander|senapati|giant|rakshasa|hidimba|baka|kirmira|dasyu|nayaka|sardar/;
 const LEADER = /leader|captain|chief|commander|senapati|nayaka|sardar|head/;
-const BEAST = /leopard|tiger|boar|wolf|bear|elephant|bull|snake|crocodile|jackal|lion/;
+const BEAST = /leopard|tiger|boar|wolf|bear|elephant|bull|snake|crocodile|mugger|jackal|lion/;
 // (a hunter by trade; not the footmen who hunt Drona's driver, nor the slave catchers: eight arrows took 64 of his 100 prana in 14 s)
 const ARCHER = /^(?!.*slave_catcher).*(archer|bow|(?<!driver_)hunter|dhanv|kirata)/;
 const RIDER = /rider|horseman|cavalry|horsemen|ashva|sadi/;

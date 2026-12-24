@@ -303,7 +303,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.spot",
             "en": "One garland seller is Kanaka. Find him, before Vidura speaks!",
-            "hi": "एक मालावाला कनक है। विदुर के बोलने से पहले उसे खोजो!"
+            "hi": "मालावाला बने कनक को विदुर के बोलने से पहले खोजो!"
           },
           "target": "npc_o_kanaka",
           "location": "loc_hastinapura_west_gate",

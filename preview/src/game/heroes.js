@@ -181,7 +181,10 @@ export class Heroes {
     } else if (f.phase === 'over') {
       const k = P.pan ? ease(f.t / P.pan) : 1; const at = { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k };
       out = this.above(at, f.hero0, P.height, f.yaw);
-      if (f.t >= P.pan + (f.first ? 1.8 : 0.25) && (f.ready || f.t > 45)) { f.phase = 'down'; f.t = 0; f.marks.down = now - f.t0; f.yaw1 = s.camYaw; f.roof1 = !f.fade && !!(this.g.places && this.g.places.under(B)); if (f.fade) this.wheel.dark.classList.remove('on'); }
+      if (f.t >= P.pan + (f.first ? 1.8 : 0.25) && (f.ready || f.t > 45)) {
+        f.marks.down = now - f.t0; if (f.fade) { this.endFlight(); return null; }          // (a dark moment has no way down: the story stands still during a flight, and one saw his back for that long before the scene began)
+        f.phase = 'down'; f.t = 0; f.yaw1 = s.camYaw; f.roof1 = !!(this.g.places && this.g.places.under(B));
+      }
     } else {
       const k = f.t / P.down; if (f.roof1 && k > 0.4) this.wheel.dark.classList.add('on'); const a = this.above(B, s.pos.y, P.height, f.yaw), b = this.below();
       out = { pos: a.pos.lerp(b.pos, ease(k)), look: a.look.lerp(b.look, ease(Math.max(0, k * 1.5 - 0.5))) };

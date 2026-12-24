@@ -369,8 +369,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.guard_priest",
-            "en": "Keep Dhaumya alive. He will not stop walking toward the chariot.",
-            "hi": "धौम्य को जीवित रखो। वे रथ की ओर चलना नहीं रोकेंगे।"
+            "en": "He will not stop walking toward the chariot. Keep Dhaumya alive.",
+            "hi": "वे रथ की ओर चलना नहीं रोकेंगे। धौम्य को जीवित रखो।"
           },
           "target": "npc_dhaumya",
           "time_limit_s": 90

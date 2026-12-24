@@ -235,8 +235,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch05_the_bow_contest.o.hold",
-            "en": "Keep the crowd off the king's seat. Stand in their way!",
-            "hi": "भीड़ को राजा के आसन से दूर रखो। बीच में खड़े हो!"
+            "en": "Guard the king's seat. Stand in the crowd's way!",
+            "hi": "राजा का आसन बचाओ। भीड़ के बीच में खड़े हो!"
           },
           "target": "obj_kosala_seat",
           "time_limit_s": 60,
@@ -401,7 +401,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.break_line",
             "en": "Fight through Drupada's guards with the butt of your spear (4). No one dies today.",
-            "hi": "भाले के पिछले सिरे से द्रुपद के रक्षकों से लड़ते हुए आगे बढ़ो (4)। आज कोई नहीं मरेगा।"
+            "hi": "आज कोई नहीं मरेगा। भाले के पिछले सिरे से द्रुपद के रक्षकों को हटाओ (4)।"
           },
           "target": "obj_panchala_guards",
           "count": 4,
@@ -492,7 +492,7 @@
         {
           "id": "save_boy",
           "type": "escort",
-          "hud": { "key": "m.ch05b.o.boy", "en": "Get the boy to the east gate! Dodge the running crowd.", "hi": "लड़के को पूर्वी द्वार तक ले जाओ! भागती भीड़ से बचो।" },
+          "hud": { "key": "m.ch05b.o.boy", "en": "Get the boy to the east gate, through the crowd!", "hi": "लड़के को भागती भीड़ से बचाकर पूर्वी द्वार तक ले जाओ!" },
           "target": "obj_lost_boy",
           "location": "loc_field_east_gate",
           "radius_m": 8,

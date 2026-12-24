@@ -55,8 +55,8 @@
           "id": "to_quarters", "type": "go_to",
           "hud": {
             "key": "m.ch11_the_kings_regret.o.to_quarters",
-            "en": "Go to the queen's ladies in the palace. Your comb is expected.",
-            "hi": "महल में रानी की सखियों के पास जाओ। तुम्हारी कंघी की प्रतीक्षा है।"
+            "en": "Your comb is expected. Go to the queen's ladies in the palace.",
+            "hi": "तुम्हारी कंघी की प्रतीक्षा है। महल में रानी की सखियों के पास जाओ।"
           },
           "location": "loc_gandhari_quarters", "radius_m": 4
         },

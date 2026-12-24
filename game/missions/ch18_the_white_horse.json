@@ -206,8 +206,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch18_the_white_horse.o.follow",
-            "en": "Follow the horse. Never turn it, never drive it. It goes where it will.",
-            "hi": "घोड़े के पीछे चलो। उसे कभी मोड़ो मत, कभी हाँको मत। वह जहाँ चाहे जाता है।"
+            "en": "It goes where it will. Never turn it, never drive it. Follow the horse.",
+            "hi": "वह जहाँ चाहे जाता है। उसे कभी मोड़ो मत, कभी हाँको मत। घोड़े के पीछे चलो।"
           },
           "target": "npc_horse_ashvamedha",
           "location": "loc_kurujangala_marsh",
@@ -538,8 +538,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_white_horse.o.ride",
-            "en": "The horse goes west, into Sindhu. The Sindhu men come out to fight.",
-            "hi": "घोड़ा पश्चिम की ओर सिंधु जाता है। सिंधु के लोग लड़ने निकलते हैं।"
+            "en": "The Sindhu men come out to fight. Follow the horse west into Sindhu.",
+            "hi": "सिंधु के लोग लड़ने निकलते हैं। घोड़े के पीछे पश्चिम की ओर सिंधु जाओ।"
           },
           "location": "loc_sindhu_border_camp",
           "radius_m": 40,

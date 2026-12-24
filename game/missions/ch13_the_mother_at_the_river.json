@@ -306,8 +306,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.petitioners",
-            "en": "While he prays facing the sun, keep the bank quiet. Karna never refuses a man who asks, so let them wait, but let them come.",
-            "hi": "जब वे सूर्य की ओर मुख करके प्रार्थना करें, किनारे को शांत रखो। कर्ण माँगने वाले को कभी मना नहीं करते, इसलिए उन्हें प्रतीक्षा कराओ, पर आने दो।"
+            "en": "He never refuses a man who asks. Keep the bank quiet while Karna prays, but let them come.",
+            "hi": "वे माँगने वाले को कभी मना नहीं करते। जब कर्ण प्रार्थना करें, किनारे को शांत रखो, पर लोगों को आने दो।"
           },
           "location": "loc_karna_prayer_place",
           "radius_m": 30,

@@ -70,6 +70,14 @@ export function keepSide(cast, from, cam) {
   const hit = cast(from, _d, len + 0.1); if (hit === null || hit > len + 0.1) return false; cam.copy(from).addScaledVector(_d, Math.max(0.12, hit - 0.15)); return true;
 }
 
+// Along a wall the camera glided a hand's breadth beside it, and the edge of the picture cut into the stone: one saw the
+// wall's inside.  It keeps SIDE_M to both sides (the picture's corner reaches 0.22 m); between two walls the middle.
+const SIDE_M = 0.32;
+export function sideRoom(cast, cam, back) {
+  const l = Math.hypot(back.x, back.z); if (l < 0.05) return 0; const x = back.z / l, z = -back.x / l, a = cast(cam, _d.set(x, 0, z), SIDE_M) ?? SIDE_M, b = cast(cam, _d.set(-x, 0, -z), SIDE_M) ?? SIDE_M, m = (a - b) / (a < SIDE_M && b < SIDE_M ? 2 : 1);
+  cam.x += x * m; cam.z += z * m; return m;
+}
+
 // Close under an eave the dark underside of the roof was the upper third of the picture (beside the arena's houses it
 // looked like a hole in the sky): the camera sinks until there is ROOF_M of air over it, at most to his chest's height.
 // up(): how far it is up to a roof, or Infinity; low: the lowest it may go (m under where it is); returns the metres down.

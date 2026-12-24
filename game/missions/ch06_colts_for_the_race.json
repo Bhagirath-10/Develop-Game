@@ -224,7 +224,7 @@
       "objectives": [
         {
           "id": "lead_colts", "type": "escort", "target": "npc_s_ashvapala", "location": "loc_arena_road_start", "radius_m": 8,
-          "hud": { "key": "m.ch06_colts_for_the_race.o.lead_colts", "en": "Lead the colts home. When one shies, calm it in the ring!", "hi": "बछेड़ों को घर ले चलो। बिदके तो घेरे में शांत करो!" },
+          "hud": { "key": "m.ch06_colts_for_the_race.o.lead_colts", "en": "Lead the colts home. When one shies, calm it!", "hi": "बछेड़ों को घर ले चलो। बिदके तो शांत करो!" },
           "params": { "calm_animals": ["colts"], "cut_to_m": 130, "settle_s": 24 }
         }
       ],

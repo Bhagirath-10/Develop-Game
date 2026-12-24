@@ -57,7 +57,7 @@
         {"do": "spawn_prop", "id": "my_dugout", "model": "boat_dugout", "location": "loc_ip_ferry"}
       ],
       "objectives": [
-        {"id": "take_dugouts", "type": "go_to", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.dugouts", "en": "Row up to the reed ford. Steer round the tree trunks!", "hi": "सरकंडे वाले घाट तक नाव खेओ। पेड़ के तनों से बचो!"}, "location": "loc_khandava_reed_ford", "radius_m": 16, "params": {"by_boat": true, "cut_to_m": 260, "settle_s": 16, "boat_ride": {"boat": "my_dugout", "logs": 4}}}
+        {"id": "take_dugouts", "type": "go_to", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.dugouts", "en": "Row up to the reed ford, round the tree trunks!", "hi": "पेड़ के तनों से बचकर सरकंडे वाले घाट तक नाव खेओ!"}, "location": "loc_khandava_reed_ford", "radius_m": 16, "params": {"by_boat": true, "cut_to_m": 260, "settle_s": 16, "boat_ride": {"boat": "my_dugout", "logs": 4}}}
       ],
       "next": "pass"
     }
