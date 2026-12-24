@@ -41,7 +41,8 @@ for (const [n, p] of plays.entries()) {
     try {
       // (a road is cut or he is set down as the stage begins: the picture is dark for that moment, and with the robot stopped the game's
       // clock stands, so it stayed black.  The clock goes on till it is light, 6 s at the most: then something forgot to lift it)
-      if (!tag.startsWith('scene-')) { let dark = 0; while (dark < 6 && await page.evaluate(() => { const g = window.__preview.game._game; if (g.cine || !(g.fadeEl && g.fadeEl.classList.contains('on'))) return false; g.step(0.1); return true; })) { dark += 0.1; await sleep(100); } if (dark >= 6) errors.push(`dark for 6 s at ${tag}`); else if (dark) console.log(`      picture ${tag}: dark for ${dark.toFixed(1)} s first`); }
+      // (a scene as well: its first line is there before the light, its time stands still so long, mission.js; four scenes were only black pictures)
+      { let dark = 0; while (dark < 6 && await page.evaluate(() => { const g = window.__preview.game._game; if (!(g.fadeEl && g.fadeEl.classList.contains('on'))) return false; g.step(0.1); return true; })) { dark += 0.1; await sleep(100); } if (dark >= 6) errors.push(`dark for 6 s at ${tag}`); else if (dark) console.log(`      picture ${tag}: dark for ${dark.toFixed(1)} s first`); }
       // SWEEP=1: the camera's way down onto the hero as the mission begins, in four pictures (feel.js), as it would be from where he stands
       if (process.env.SWEEP && k === 0) for (const at of [0, 0.3, 0.6, 0.85]) {
         const side = await page.evaluate((at) => window.__preview.game.autopilot().peek((g, ap) => { ap.paused = true; ap.renderLeft = 6; if (g.cine) return 'a scene'; const f = g.feel; if (!at) window.__side = f.sweepWay(); f.sweep = window.__side ? { get t() { return at * 2.4; }, set t(v) {}, side: window.__side } : null; return window.__side; }), at);

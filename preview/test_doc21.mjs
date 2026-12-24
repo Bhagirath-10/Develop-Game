@@ -231,7 +231,7 @@ const CHECKS = {
     } },
   // ---- the follow camera (main.js updateCamera itself) by a wall, on foot
   CAM: { what: 'on foot, pressed against a wall at his side, he stays in the picture',
-    cut: [['game/camclear.js', 'if (straight < Math.min(this.to || this.up ? ENOUGH_M : NEAR_M, dist)) {', 'if (false) {']], cut2: [['main.js', 'if (!state.fast && objs.length) sideRoom(', 'if (false) sideRoom(']],
+    cut: [['game/camclear.js', 'if (straight < Math.min(this.to || this.up ? limits.enough : limits.near, dist)) {', 'if (false) {']], cut2: [['main.js', 'if (!state.fast && solid) sideRoom(', 'if (false) sideRoom(']],
     async run(M, say) {
       for (const [name, w, at] of [['the made lane', made(M), [150, 102]], ['the town, the lane at 8.810, 9.638', await realWorld(M), [810.138, 638.62]]]) {
         if (!w) continue; let hid = 0, looks = 0, corners = 0, worst = 9, jump = 0; const first = [];
