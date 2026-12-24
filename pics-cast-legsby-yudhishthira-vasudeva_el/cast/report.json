@@ -1,0 +1,285 @@
+{
+ "started": "2026-12-24T11:03:27.621Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "all are there, each in his own body",
+   "ok": true,
+   "detail": [
+    [
+     "yudhishthira",
+     "yudhishthira",
+     true,
+     false,
+     30842
+    ],
+    [
+     "vasudeva_elder",
+     "vasudeva_elder",
+     true,
+     false,
+     30843
+    ],
+    [
+     "b_merchant",
+     "b_merchant",
+     true,
+     false,
+     30843
+    ]
+   ]
+  },
+  {
+   "name": "no leg goes into what is not his own cloth (at most 60 px of a man 250 px high)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/by_two_run.png"
+  },
+  {
+   "file": "out/cast/by_fence_behind.png"
+  },
+  {
+   "file": "out/cast/by_fence_behind_off.png"
+  },
+  {
+   "file": "out/cast/by_fence_before.png"
+  },
+  {
+   "file": "out/cast/by_fence_before_off.png"
+  },
+  {
+   "file": "out/cast/by_kick_front.png"
+  },
+  {
+   "file": "out/cast/by_kick_front_off.png"
+  },
+  {
+   "file": "out/cast/by_roll.png"
+  },
+  {
+   "file": "out/cast/by_near_run.png"
+  },
+  {
+   "file": "out/cast/by_near_run_off.png"
+  }
+ ],
+ "legsby": [
+  {
+   "name": "two_run",
+   "feet": [
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ]
+   ],
+   "v": [
+    {
+     "skin": 2473,
+     "lost": 0
+    },
+    {
+     "skin": 1503,
+     "lost": 0
+    },
+    {
+     "skin": 2699,
+     "lost": 1
+    }
+   ]
+  },
+  {
+   "name": "fence_behind",
+   "feet": [
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ]
+   ],
+   "v": [
+    {
+     "skin": 2742,
+     "lost": 11
+    },
+    {
+     "skin": 2581,
+     "lost": 0
+    },
+    {
+     "skin": 2197,
+     "lost": 42
+    }
+   ]
+  },
+  {
+   "name": "fence_before",
+   "feet": [
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ]
+   ],
+   "v": [
+    {
+     "skin": 2681,
+     "lost": 0
+    },
+    {
+     "skin": 2581,
+     "lost": 0
+    },
+    {
+     "skin": 2197,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "name": "kick_front",
+   "feet": [
+    [
+     0.74,
+     0.74,
+     0
+    ],
+    [
+     0.98,
+     0.98,
+     0
+    ],
+    [
+     0.92,
+     0.92,
+     0
+    ]
+   ],
+   "v": [
+    {
+     "skin": 2678,
+     "lost": 0
+    },
+    {
+     "skin": 2051,
+     "lost": 0
+    },
+    {
+     "skin": 2737,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "name": "roll",
+   "feet": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "v": [
+    {
+     "skin": 2763,
+     "lost": 0
+    },
+    {
+     "skin": 1504,
+     "lost": 0
+    },
+    {
+     "skin": 1964,
+     "lost": 0
+    }
+   ]
+  },
+  {
+   "name": "near_run",
+   "feet": [
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ]
+   ],
+   "v": [
+    {
+     "skin": 2359,
+     "lost": 0
+    },
+    {
+     "skin": 2252,
+     "lost": 0
+    },
+    {
+     "skin": 2399,
+     "lost": 0
+    }
+   ]
+  }
+ ]
+}
