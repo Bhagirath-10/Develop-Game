@@ -83,7 +83,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch11_kirmiras_road_p/hold_the_carts | men | 4 | 1 | 1 | 39 | 39 | in the goal (1 try) |
 | ch11_shadow_on_the_forest_road_k/the_hunted | hold | - | 0 | 0 | - | - | never |
 | ch11_the_armour_and_the_earrings/noon | hold | - | 0 | 0 | - | - | never |
-| ch11_the_cattle_expedition/battle | drive | 40 | 0 | 0 | - | - | never |
+| ch11_the_cattle_expedition/battle | drive | 40 | 3 | 2 | 7 | 80 | too hard (3 tries) |
 | ch11_the_cattle_expedition/the_pursuit | hold | - | 0 | 0 | - | - | never |
 | ch11_the_gandharva_grove/k_looters | men | 3 | 0 | 0 | - | - | never |
 | ch11_the_gandharva_grove/p_fight | men | 8 | 0 | 0 | - | - | never |
@@ -93,9 +93,9 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | 3 | 3 | 12 | 36 | in the goal (3 tries) |
 | ch11_the_sindhu_kings_raid/p_bring_back | hold | - | 0 | 0 | - | - | never |
 | ch12_deed_herds_of_matsya/hold_ford | hold | - | 0 | 0 | - | - | never |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | 0 | 0 | - | - | only an older state |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | 10 | 9 | 0 | 25.5 | in the goal |
 | ch12_deed_herds_of_matsya/stampede | men | 6 | 3 | 3 | 22 | 38 | in the goal (3 tries) |
-| ch12_deed_herds_of_matsya/they_knew | men | 6 | 0 | 0 | - | - | only an older state |
+| ch12_deed_herds_of_matsya/they_knew | men | 6 | 10 | 9 | 0 | 32.5 | in the goal |
 | ch12_the_blood_on_the_dice/watch_him | hold | - | 0 | 0 | - | - | never |
 | ch12_the_cattle_raid/the_slingers | hold | - | 0 | 0 | - | - | never |
 | ch12_the_festival_of_brahma/crowd | duel | 1 | 0 | 0 | - | - | never |
@@ -128,7 +128,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch14_the_first_morning_k/the_turn | hold | - | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/the_walk | duel | 1 | 0 | 0 | - | - | never |
 | ch14_the_first_morning_p/breach | men | 4 | 10 | 10 | 6 | 52 | in the goal |
-| ch14_the_first_morning_p/clash | men | 12 | 10 | 10 | 8 | 39.5 | in the goal |
+| ch14_the_first_morning_p/clash | men | 12 | 0 | 0 | - | - | only an older state |
 | ch14_the_grandsires_secret_k/bed | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_k/day10 | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_k/day9 | men (optional) | 4 | 0 | 0 | - | - | never |
@@ -200,7 +200,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch18_the_turning_of_the_sun/the_bed | hold | - | 0 | 0 | - | - | never |
 | ch18_the_turning_of_the_sun/the_road | hold | - | 0 | 0 | - | - | never |
 | ch18_the_white_horse/sindhu | hold | - | 0 | 0 | - | - | never |
-| ch18_the_white_horse/trigarta | men | 10 | 1 | 1 | 15 | 15 | too hard (1 try) |
+| ch18_the_white_horse/trigarta | men | 10 | 0 | 0 | - | - | only an older state |
 | ch18_the_white_horse/wander | hold | - | 0 | 0 | - | - | never |
 
 Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; hold = only to stand or outlast.
@@ -227,6 +227,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 4 | 3 | 75 86 86 86 | 86 | 33.5 | ee44407~ | bal_9d | other player | 12-23 11:28 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 6 | 5 | 75 76 80 84 86 88 | 82 | 25.5 | 2435039~ | bal_9t | other player | 12-23 12:45 |
 | ch11_kirmiras_road_p/hold_the_carts | men | 4 | normal | 1 | 1 | 39 | 39 | 24 | ec8fe54 | b-gw2 | b7ce929e | 12-24 03:29 |
+| ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 2 | 7 80 100 | 80 | 192 | 0a24bb7 | gd_11 | bd3c1a9d | 12-24 13:54 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | ca363ac~ | gf_n | other player | 12-23 23:33 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | 9f725ea~ | gi_c | 3ca0890c | 12-24 00:46 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | easy | 1 | 0 | 0 | 0 | 56 | ca363ac~ | gf_e | other player | 12-23 23:33 |
@@ -243,6 +244,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 3 | 83 83 86 | 83 | 46 | 6c5c522~ | gi_o | 3846cdc9 | 12-24 03:46 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 1 | 42 87 87 | 87 | 300 | f4ade7d~ | gi_w | 3846cdc9 | 12-24 02:40 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 10 | 8 | 0 0 4 13 21 24 27 36 44 53 | 22.5 | 63.5 | 7ab9ce8 | gk_12 | 3846cdc9 | 12-24 10:52 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 10 | 9 | 0 4 13 19 21 30 36 50 60 60 | 25.5 | 57 | e59cff7 | gm_13 | 4607edc9 | 12-24 12:56 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 1 | 0 | 73 | 73 | 300 | 6881793~ | rm_b12 | other player | 12-23 21:55 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 1 | 0 | 56 | 56 | 300 | 21651b9~ | rm_b12b | other player | 12-23 22:37 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 37 | 8c9f5e1~ | rm_b12c | other player | 12-23 22:41 |
@@ -250,6 +252,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | normal | 3 | 1 | 0 0 2 | 0 | 25 | 177a5e1 | b-gfa | 33dfae05 | 12-24 01:24 |
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | normal | 1 | 1 | 23 | 23 | 68 | ec8fe54 | b-gw2 | 268b5616 | 12-24 03:29 |
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | normal | 10 | 6 | 0 0 0 0 1 8 19 21 35 47 | 4.5 | 59.5 | 7ab9ce8 | gk_12 | 268b5616 | 12-24 10:52 |
+| ch12_deed_herds_of_matsya/they_knew | men | 6 | normal | 10 | 9 | 0 10 17 26 30 35 36 43 59 67 | 32.5 | 46 | e59cff7 | gm_13 | 0145fed3 | 12-24 12:56 |
 | ch12_the_night_watch/block_gate | men | 3 | normal | 1 | 1 | 76 | 76 | 21 | ec8fe54 | b-gw2 | 7ab90dc1 | 12-24 03:29 |
 | ch13_deed_envoys_road/ferry_bank | men | 8 | normal | 3 | 3 | 93 93 94 | 93 | 49 | 6fef2fc | b-gfb | f24a3c12 | 12-24 01:28 |
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 3 | 0 | 0 0 100 | 0 | 29 | 6fef2fc | b-gfb | 9f32a1f8 | 12-24 01:28 |
@@ -314,6 +317,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 2 | 1 | 0 7 | 3.5 | 71.5 | 6abf53d~ | gi_i | 48b23192 | 12-24 02:32 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 8 | 0 0 3 7 12 24 29 43 47 53 | 18 | 74 | 7ab9ce8 | gk_sh | 687d13f9 | 12-24 10:52 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 4 9 12 16 22 27 41 | 10.5 | 60 | f76314e | gk_sh2 | 45dee939 | 12-24 11:23 |
+| ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 22 38 38 41 53 54 59 | 38 | 77.5 | 0a24bb7 | gm_sh | 3c888611 | 12-24 13:54 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 4 | 4 | 90 90 94 94 | 92 | 40 | 22c635e~ | bal_17 | other player | 12-23 09:56 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 3 | 3 | 70 82 83 | 82 | 40 | b814312~ | bal_17b | other player | 12-23 10:30 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 5 | 5 | 17 67 68 69 75 | 68 | 40 | 718bee4~ | bal_17d | other player | 12-23 11:22 |
