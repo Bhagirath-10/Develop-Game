@@ -1,0 +1,12 @@
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { serve } from './serve.mjs';
+const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const OUT = path.join(import.meta.dirname, 'out', 'missions'); fs.mkdirSync(OUT, { recursive: true });
+const s = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await (await b.newContext({ viewport: { width: 800, height: 360 } })).newPage(); page.setDefaultTimeout(400000);
+await page.goto(`http://127.0.0.1:${s.address().port}/?q=phone&encounters=0&dynres=0`); await page.waitForFunction(() => window.__preview && window.__preview.ready, null, { polling: 500 });
+for (const [n, x, y, view, yaw] of [['new_air', 7.66, 9.4, 'aerial', 0], ['new_n', 7.66, 9.385, 'follow', 0], ['new_s', 7.66, 9.415, 'follow', 3.14], ['new_w', 7.68, 9.4, 'follow', 1.57], ['old_air', 7.5, 9.4, 'aerial', 0], ['old_n', 7.5, 9.385, 'follow', 0], ['yard_air', 7.615, 9.445, 'aerial', 0], ['ditch', 7.706, 9.378, 'follow', 0]]) {
+  const r = await page.evaluate(async ([x, y, view, yaw]) => { const P = window.__preview, G = P.game._game, w = G.world; P.setView('follow'); P.teleportKm(x, y); const t0 = performance.now(); while (performance.now() - t0 < 25000) { await new Promise((q) => setTimeout(q, 300)); const e = w.tileAt(x, y); if (e && e.cleared && performance.now() - t0 > 6000) break; }
+    P.placeKm(x, y, null, yaw); if (view === 'aerial') P.setView('aerial'); const d = P.drawn; while (P.drawn < d + 12) await new Promise((q) => requestAnimationFrame(q)); const e = w.tileAt(x, y), hs = []; for (let a = -25; a <= 25; a += 5) for (let c = -25; c <= 25; c += 5) hs.push(w.heightAt(w.toLocal(x + a / 1000, y + c / 1000), false)); const G2 = G.manifest.pois.filter((p) => /lac|tunnel/.test(p.id)).map((p) => [p.id, p.pos_km, p.clear_m]);
+    return { tile: e && e.tile.id, cleared: e && e.cleared, low: Math.min(...hs).toFixed(2), high: Math.max(...hs).toFixed(2), pois: G2 }; }, [x, y, view, yaw]);
+  console.log('PASS', n, JSON.stringify(r)); fs.writeFileSync(path.join(OUT, `lac_${n}.png`), await page.screenshot());
+}
+await page.evaluate(() => { window.__preview.setView('follow'); window.__preview.placeKm(7.655, 9.38, null, 0); }); await b.close(); process.exit(0);
