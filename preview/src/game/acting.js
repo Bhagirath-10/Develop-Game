@@ -168,7 +168,7 @@ export class Acting {
   // ---------------------------------------------------------------- his part, once
   setup(n, role) {
     const rig = n.rig;
-    n.act = { id: null, t: 0, clip: null, props: {}, ground: null, cycle: -1, base: rig.root.position.y, baseH: n.height || rig.height || 1.75, lastHit: n.hitT ?? 9, strikeT: -1, head: 0, pitch: 0, why: '' };
+    n.act = { id: null, t: 0, clip: null, props: {}, ground: null, cycle: -1, base: rig.root.position.y - (n.raceLift ? CHARIOT.deck : 0), baseH: n.height || rig.height || 1.75, lastHit: n.hitT ?? 9, strikeT: -1, head: 0, pitch: 0, why: '' };
     // a child played by a grown body is made small (one with a child's own body is not: game/characters/bodies.json)
     if (role.child && (rig.height || 1.75) > 1.45 && !cast.isChild(n.charId)) { rig.root.scale.setScalar(CHILD); rig.root.position.y *= CHILD; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * CHILD; }
     if (role.animal) { this.becomeAnimal(n, role); return; }

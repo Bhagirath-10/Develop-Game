@@ -72,7 +72,7 @@ export class Aboard {
     });
   }
   off() {
-    const D = this.held; if (!D) return; this.held = null; const g = this.sys.g; if (D.lead && D.lead.rig) { const r = D.lead.rig.root.position; r.x -= WARRIOR[0]; r.z -= WARRIOR[1]; }
+    const D = this.held; if (!D) return; this.held = null; const g = this.sys.g; if (D.lead && D.lead.rig) { const r = D.lead.rig.root.position; r.x = r.z = 0; }
     let k = 1; for (const [n, task] of D.men) { n.reins = false; if (n.task === null) n.task = task; if (g.acting) g.acting.stop(n.id); if (n.gone) continue; this.sys.moveThing(n, g.onGround(g.free(D.at.clone().add(V(Math.cos(D.yaw) * 1.9 * k, 0, -Math.sin(D.yaw) * 1.9 * k)), 3, 0.4))); k = -k; }
   }
   // every logic step, after the people and the chariot have moved

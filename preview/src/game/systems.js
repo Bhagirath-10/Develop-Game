@@ -880,7 +880,7 @@ export class MissionWorld {
     for (const [ri, rv] of r.rivals.entries()) {
       const ents = this.entities(rv.id); if (!ents.length) continue;
       const q = L.drive(rv, Math.min(1, r.t / rv.time) * r.len, laneOf(ri), hero, dt), to = this.g.onGround(q.pos);
-      for (const x of ents) { if (!this.isProp(x) && r.horses) this.rivalRides(x, this.g.onGround(q.ahead), L.cars.get(rv).v, q.yaw); else if (!this.isProp(x) && !r.onFoot) { rideRival(x, this.g.onGround(q.ahead), this.g.c.heroControls); x.yaw = q.yaw; } this.moveThing(x, to.clone()); }
+      for (const x of ents) { if (!this.isProp(x) && r.horses) this.rivalRides(x, this.g.onGround(q.ahead), L.cars.get(rv).v, q.yaw); else if (!this.isProp(x) && !r.onFoot) { this.upOn(x, this.g.onGround(q.ahead)); x.yaw = q.yaw; } this.moveThing(x, to.clone()); }
     }
     if (r.next >= r.route.length) {
       r.done = true;
@@ -1286,8 +1286,11 @@ export class MissionWorld {
   paceCar(n, on) {
     if (on && n.role && n.role.mount === 'horse') { if (n.act && !n.mountObj && !n.unseated) this.g.acting.mountHorse(n); if (n.mountObj) return; }      // (a horseman keeps pace on his horse: horse and man stood on a chariot)
     if (this.isProp(n) || !!n.paceCar === on || (on && !n.rig)) return;
-    n.paceCar = on; if (on) rideRival(n, null, this.g.c.heroControls); else unrideRival(n);
+    n.paceCar = on; if (on) this.upOn(n, null); else unrideRival(n);
   }
+  // up on the floor of his own chariot.  What he did before ends first (acting.js release sets his body back to the ground: it did so a
+  // step after he was lifted, and he stood with his legs through the floor)
+  upOn(n, ahead) { if (!n.raceLift && this.g.acting && this.g.acting.release) this.g.acting.release(n); rideRival(n, ahead, this.g.c.heroControls); }
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
     if (this.aboard && this.aboard.take(n)) return true;          // on the floor of the player's chariot (aboard.js)
