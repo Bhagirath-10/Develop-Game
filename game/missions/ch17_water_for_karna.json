@@ -201,7 +201,8 @@
           "location": "loc_karna_fall",
           "radius_m": 80,
           "params": {
-            "carry": true
+            "carry": true,
+            "apart_m": 18
           }
         }
       ],

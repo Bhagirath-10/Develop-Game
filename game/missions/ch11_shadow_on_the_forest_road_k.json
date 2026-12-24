@@ -249,7 +249,10 @@
           "target": "obj_follower_group",
           "count": 3,
           "params": {
-            "by": "look_and_mark"
+            "by": "look_and_mark",
+            "apart_m": 20,
+            "spot_by": "look",
+            "see_m": 8
           }
         }
       ],
