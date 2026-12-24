@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch16_the_sunken_wheel-0-dh",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_sunken_wheel:0:dharma.side=kaurava/ch16_shalya_takes_the_reins:0:dharma.side=kaurava/ch18_the_turning_of_the_sun:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "900"
+   }
+  }
+ ]
+}
