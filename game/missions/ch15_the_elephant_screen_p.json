@@ -233,6 +233,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "drona_wave",
+          "task": "flee"
+        },
+        {
           "do": "set_time",
           "hour": 11
         },
