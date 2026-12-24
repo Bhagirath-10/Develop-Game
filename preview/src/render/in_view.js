@@ -4,9 +4,9 @@
 // camera can see.  Nobody appears or goes on the picture by this: whoever is in view, or within some degrees and metres of it, is in the list.
 import * as THREE from 'three';
 
-const _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _w = new THREE.Vector3(), _d = new THREE.Vector3();
+const _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _c = new THREE.Vector3();
 const TURN = Math.cos(4 * Math.PI / 180), MOVE_M = 1.5, WIDE = 0.1, SLACK_M = 2;      // (the list is made again after a turn of 4 degrees or 1.5 m; in it is whoever is within 2 m and a tenth of his distance of the view)
-const all = new Set();
+const all = new Set(), more = new Set();
 export const inView = { off: false };      // (off: everything drawn as before, to compare; test_fight_load.mjs)
 
 // src: an InstancedMesh.  radius: metres round an instance's place that may be drawn on.  o.shift(i, out): how far he stands from his place in the list,
@@ -27,17 +27,20 @@ function make(s) {
   src.parent.add(v);
 }
 
-// before every picture, when the camera stands where it will be drawn from
+// others that draw only what the camera looks at (land/terrain.js, the far hills): fn(camera, off)
+export function onLook(fn) { more.add(fn); return () => more.delete(fn); }
+// at the start of every picture, whichever camera it is taken with (look.js puts it to the scene)
 export function stepInView(camera) {
+  for (const fn of more) fn(camera, inView.off);
   if (!all.size) return;
-  camera.updateMatrixWorld(); camera.getWorldDirection(_d); const cam = camera.position, P = camera.projectionMatrix.elements, proj = P[0] + ' ' + P[5]; let ready = false;
+  camera.getWorldDirection(_d); const cam = _c.setFromMatrixPosition(camera.matrixWorld), P = camera.projectionMatrix.elements, proj = P[0] + ' ' + P[5]; let ready = false;
   for (const s of all) {
     const src = s.src, o = s.o;
     if (!src.parent) { if (s.view) { s.view.removeFromParent(); s.view.dispose(); } all.delete(s); continue; }
     if (!s.view || s.geo !== src.geometry || s.colour !== src.instanceColor || s.view.parent !== src.parent) make(s);
     const v = s.view; src.layers.mask = inView.off ? 1 : 0; v.visible = !inView.off && src.visible && src.count > 0; if (!v.visible) { s.ver = ''; continue; }
     v.material = src.material; v.castShadow = src.castShadow; v.receiveShadow = src.receiveShadow; v.renderOrder = src.renderOrder; v.customDepthMaterial = src.customDepthMaterial;
-    v.position.copy(src.position); v.quaternion.copy(src.quaternion); v.scale.copy(src.scale); src.updateWorldMatrix(true, false); const W = src.matrixWorld.elements;
+    v.position.copy(src.position); v.quaternion.copy(src.quaternion); v.scale.copy(src.scale); src.updateWorldMatrix(true, false); v.matrix.copy(src.matrix); v.matrixWorld.copy(src.matrixWorld); const W = src.matrixWorld.elements;
     let ver = src.count + ' ' + W[12].toFixed(1) + ' ' + W[14].toFixed(1) + ' ' + (o.key ? o.key() : ''); for (const [a] of s.own) ver += ' ' + a.version;
     if (ver === s.ver && proj === s.proj && s.cam && s.cam.distanceToSquared(cam) < MOVE_M * MOVE_M && s.dir.dot(_d) > TURN) continue;
     s.ver = ver; s.proj = proj; (s.cam || (s.cam = new THREE.Vector3())).copy(cam); s.dir.copy(_d);

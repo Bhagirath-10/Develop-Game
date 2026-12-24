@@ -97,15 +97,15 @@ function stepHorses(on) {
 }
 
 // So many whole people at once while the picture is too heavy: a whole one near the camera has some 48,000 triangles, his simplified body 5,000, and four
-// foes round the hero were over the phone's 450,000 alone.  The FULL nearest stay whole, and whoever is nearer than FULL_M.  Counted is what the picture
+// foes round the hero were over the phone's 450,000 alone.  The nearest stays whole, and whoever is nearer than FULL_M (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people).  Counted is what the picture
 // would weigh with all of them whole, so that the cut does not end itself; it holds FULL_S s at the least.  Never in a shot chosen near a face
-const FULL = 2, FULL_M = 5.5, FULL_S = 3, HEAVY = [420000, 445000], WHOLE = 43000;
+const FULL = 1, FULL_M = 4, FULL_S = 3, HEAVY = [420000, 445000], WHOLE = 43000;
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
 function fullOf() {
   const I = crowd.info, now = performance.now() / 1000; if (!I || crowd.staged || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; return; }
   const all = I.triangles + (crowd.simple || 0) * WHOLE;
   if (all > HEAVY[1] || crowd.force) { crowd.heavy = true; heavySince = now; } else if (crowd.heavy && all < HEAVY[0] && now - heavySince > FULL_S) crowd.heavy = false;
-  fullCut = Infinity; if (crowd.heavy && _near.length > FULL) { _near.sort((a, b) => a - b); fullCut = Math.max(FULL_M, _near[FULL - 1] + 0.3); } _near.length = 0; crowd.simple = 0;
+  fullCut = Infinity; if (crowd.heavy && _near.length > FULL) { _near.sort((a, b) => a - b); fullCut = Math.max(FULL_M, _near[FULL - 1] + 0.3); } if (crowd.force === 'all') fullCut = 0; _near.length = 0; crowd.simple = 0;
 }
 
 // shadows: the metres within which a person throws a sun shadow (the low tier of slow computers); without it only the hero

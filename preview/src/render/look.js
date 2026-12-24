@@ -235,6 +235,7 @@ export class Look {
 
     this.sky = new Sky(); this.sky.scale.setScalar(8000); dimSky(this.sky.material, SKY_DIM, 40);
     this.sky.name = 'sky';
+    scene.onBeforeRender = (r, s, cam) => stepInView(cam);          // (only what this camera looks at)
     scene.add(this.sky);
     this.SU = this.sky.material.uniforms;
     this.clouds = makeClouds();
@@ -536,7 +537,7 @@ export class Look {
   // focusPos: where the player is (shadow focus for the plain sun light); groundY: ground height there
   render(dt, focusPos, groundY) {
     this.t += dt; if (this.air && this.air.tick(dt)) this.setTime(this.time);
-    const cam = this.camera; stepInView(cam);
+    const cam = this.camera;
     this.sky.position.copy(cam.position);
     this.clouds.position.copy(cam.position); if (this.stars.visible) this.stars.userData.tick(cam, this.t, this.hour, this.renderer.getPixelRatio()); this.clouds.material.uniforms.time.value = this.t;
     const U = this.atmos.uniforms;
