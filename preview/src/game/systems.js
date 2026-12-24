@@ -129,7 +129,7 @@ export class MissionWorld {
     b.on('ObjectiveStarted', (e) => this.onObjective(e));
     b.on('ObjectiveEnded', (e) => this.onObjectiveEnd(e));
     // a done objective takes its board, pickups, escort and race with it at once (not only when the stage ends)
-    b.on('ObjectiveCompleted', (e) => { const o = this.ctx?.stage?.objectives?.find((x) => x.id === e.objectiveId); this.onObjectiveEnd({ objectiveId: e.objectiveId, type: o ? o.type : null }); });
+    b.on('ObjectiveCompleted', (e) => { const o = this.ctx?.stage?.objectives?.find((x) => x.id === e.objectiveId); if (o) this.caughtNow(o); this.onObjectiveEnd({ objectiveId: e.objectiveId, type: o ? o.type : null }); });
     b.on('MinigameRequested', (e) => { if (e.minigame !== 'archery') this.startMinigame(e); });
     b.on('MissionEnded', () => this.reset());
     b.on('MissionRetry', () => { this.reset(true); this.heroHp = 100; });
@@ -540,14 +540,18 @@ export class MissionWorld {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');
     const t = f && c.timers.get(f.when.timer); return t && t.running ? t : null;
   }
+  // a chase is done (never before: who is only passed close by runs on).  Whom it was after stands still, or he ran on from his own
+  // judgment and the talk waited till the player had him again (the cattle thief, 100 to 1600 s); who got away (lost_flag) is far off, and runs
+  caughtNow(d) {
+    if (!isChase(d)) return; const hero = flat(this.g.heroF0()), whom = typeof P(d, 'chase') === 'string' ? P(d, 'chase') : d.target;
+    for (const x of this.entities(whom)) if (x.task === 'flee' && flat(x.pos).distanceTo(hero) < Math.max(8, (Number(P(d, 'catch_m')) || 0) + 4)) { x.task = null; x.flight = null; }
+  }
   onObjectiveEnd(e) {
     if (this.ox && e.type === 'drive_chariot') this.logs(false);
     if (e.type === 'drive_chariot') for (const o of this.activeDefeat()) if (o.def.id !== e.objectiveId) stepDownForFight(this.g, o.def, this.ctx.stage, true);
     this.loads.end(e.objectiveId);
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
     for (const x of [...this.g.npcs.values(), ...this.g.props.values()]) {
-      // (who was caught runs no more: the cattle thief ran on from his own judgment, and the talk waited till the player had him again)
-      if (e.type === 'follow' && x.task === 'flee' && ((x.lead && x.lead.objectiveId === e.objectiveId) || (x.chasedFor && x.chasedFor.id === e.objectiveId)) && flat(x.pos).distanceTo(flat(this.g.heroF0())) < 8) { x.task = null; x.flight = null; }
       if (x.escort === e.objectiveId) x.escort = null;
       if (x.fetch === e.objectiveId) x.fetch = null;
       if (x.chasedFor && x.chasedFor.id === e.objectiveId) x.chasedFor = null;
