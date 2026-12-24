@@ -137,7 +137,10 @@
           "location": "loc_virata_palace",
           "radius_m": 150,
           "params": {
-            "lamp_oil": true
+            "lamp_oil": true,
+            "apart_at": ["loc_virata_palace_gate", "loc_virata_palace_gate_east", "loc_virata_palace_east", "loc_virata_kitchen"],
+            "apart_look": "post",
+            "apart_done": "lamp_post"
           }
         }
       ],
@@ -691,7 +694,7 @@
       "id": "c_rounds",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 15,
+      "max_distance_m": 60,
       "lines": [
         {
           "speaker": "npc_x_old_guard_danda",

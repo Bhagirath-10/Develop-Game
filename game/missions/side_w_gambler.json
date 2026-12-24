@@ -328,7 +328,8 @@
             "hi": "कितव को खाली हाथ घर छोड़ आओ।"
           },
           "location": "loc_kumbha_grama",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": { "cut_to_m": 150 }
         }
       ],
       "next": "the_wife"
@@ -384,7 +385,8 @@
             "watchers": [
               "pen_watch"
             ],
-            "seen_flag": "wan.gambler.seen_at_pen"
+            "seen_flag": "wan.gambler.seen_at_pen",
+            "cut_to_m": 150
           }
         },
         {

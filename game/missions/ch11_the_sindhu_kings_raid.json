@@ -681,7 +681,8 @@
             "hi": "मोड़ों पर टहनियाँ तोड़ो (3)।"
           },
           "target": "obj_trail_fork",
-          "count": 3
+          "count": 3,
+          "params": { "apart_m": 30, "apart_to": "loc_exile_ashrama", "apart_done": "neem_branch" }
         }
       ],
       "next": "k_meet_bhima"

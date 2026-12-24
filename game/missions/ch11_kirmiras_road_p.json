@@ -299,7 +299,8 @@
           "target": "obj_dry_wood",
           "count": 6,
           "location": "loc_pramana_banyan",
-          "radius_m": 150
+          "radius_m": 150,
+          "params": { "apart_m": 16 }
         },
         {
           "id": "water",
