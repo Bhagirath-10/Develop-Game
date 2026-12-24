@@ -109,6 +109,8 @@ jobs:
           node test_last_scene.mjs
           node test_countdown.mjs
           node test_weather.mjs
+          node test_lookout.mjs
+          node test_old_meadow.mjs
           node test_aboard.mjs
           node test_place_name.mjs
           node test_marker.mjs
