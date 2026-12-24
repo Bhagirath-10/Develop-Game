@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides, drives and fights the whole mission as a player must; nothing is skipped.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**39 of 172 count.** 86 are won but too old or changed since, 47 were never won in the logs we have.
+**34 of 172 count.** 91 are won but too old or changed since, 47 were never won in the logs we have.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
 
@@ -12,7 +12,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 |---|---|---|---|---|---|---|---|---|
 | 1 | ch01_ekalavya | - | 2026-12-22 12:21 | 474521d | 6513 | 0 | f8d91fdd | too old |
 | 1 | ch01_iron_for_the_smith | - | 2026-12-22 12:21 | 474521d | 733 | 0 | fdd36ea5 | too old |
-| 1 | ch01_raising_the_arena | - | 2026-12-24 05:47 | 9761a40 | 593 | ? | 2cdcc32d | counts |
+| 1 | ch01_raising_the_arena | - | 2026-12-24 05:47 | 9761a40 | 593 | ? | 2cdcc32d | code changed since: the way back in the same stage is cut |
 | 1 | ch01_school_of_arms | - | 2026-12-22 12:21 | 474521d | 202 | 0 | cbe3ecd2 | too old |
 | 1 | ch01_teacher_in_the_river | - | 2026-12-22 23:06 | ? | 336 | 0 | ? | too old |
 | 2 | ch02_crowd_guard | - | 2026-12-22 12:21 | 474521d | 434 | 0 | a31a4408 | too old |
@@ -91,7 +91,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 11 | ch11_karnas_conquest | - | 2026-12-23 14:23 | 5ab5bb0 | 396 | 0 | d3b05db6 | too old |
 | 11 | ch11_kirmiras_road_p | Pandava | 2026-12-23 14:23 | 5ab5bb0 | 569 | 0 | b8b7a14e | too old |
 | 11 | ch11_shadow_on_the_forest_road_k | Kaurava | 2026-12-23 23:50 | 72bcdc1 | 795 | 0 | 68c667e9 | too old |
-| 11 | ch11_the_armour_and_the_earrings | - | 2026-12-24 06:12 | 3966670 | 662 | 0 | 6af8a3c8 | counts |
+| 11 | ch11_the_armour_and_the_earrings | - | 2026-12-24 07:12 | be75450* | 615 | 0 | c41a0f6e | mission changed since |
 | 11 | ch11_the_cattle_expedition | - | 2026-12-24 02:12 | ac69272 | 600 | 0 | cd4d070b | mission changed since |
 | 11 | ch11_the_gandharva_grove | - | 2026-12-23 14:23 | 5ab5bb0 | 751 | 0 | a061f295 | too old |
 | 11 | ch11_the_golden_plough | - | 2026-12-23 14:43 | 483722f | 518 | 0 | ef147b51 | too old |
@@ -116,12 +116,12 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 12 | ch12_wine_from_kichakas_house | - | 2026-12-23 16:07 | 71ecea1 | 656 | 0 | 939ad97e | too old |
 | 13 | ch13_deed_envoys_road | - | 2026-12-24 06:45 | fd4b27e | 445 | 0 | d342be0d | counts |
 | 13 | ch13_deed_envoys_road_scout | - | 2026-12-24 06:45 | fd4b27e | 513 | 0 | e223a8a7 | counts |
-| 13 | ch13_kuntis_message | - | 2026-12-24 06:16 | 381ddb2* | 323 | 0 | d3700b8c | mission changed since |
+| 13 | ch13_kuntis_message | - | 2026-12-24 07:12 | be75450* | 338 | 0 | 52178ede | mission changed since |
 | 13 | ch13_prep_check_fords | - | - | - | - | - | - | never |
 | 13 | ch13_prep_escort_riders | - | - | - | - | - | - | never |
 | 13 | ch13_prep_fresh_horses | Pandava | 2026-12-24 06:14 | 9761a40 | 211 | ? | 55e8cdc5 | counts |
 | 13 | ch13_sanjayas_embassy_k | Kaurava | 2026-12-24 05:16 | 1b855aa | 394 | ? | e08fd684 | counts |
-| 13 | ch13_sanjayas_embassy_p | Pandava | 2026-12-24 06:14 | 9761a40 | 1301 | ? | 89efb145 | counts |
+| 13 | ch13_sanjayas_embassy_p | Pandava | 2026-12-24 06:14 | 9761a40 | 1301 | ? | 89efb145 | code changed since: the way back in the same stage is cut |
 | 13 | ch13_the_camp_ditches_k | - | - | - | - | - | - | never |
 | 13 | ch13_the_camp_ditches_p | - | - | - | - | - | - | never |
 | 13 | ch13_the_envoys_road_k | - | - | - | - | - | - | never |
@@ -162,7 +162,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 16 | ch16_the_sunken_wheel | - | - | - | - | - | - | never |
 | 16 | ch16_water_for_the_womens_tents | - | - | - | - | - | - | never |
 | 17 | ch17_deed_night_raid | - | 2026-12-24 00:59 | 334f113 | 414 | 0 | 239b8fd6 | counts |
-| 17 | ch17_deed_night_raid_scout | - | 2026-12-24 00:59 | 334f113 | 328 | 0 | f345db39 | counts |
+| 17 | ch17_deed_night_raid_scout | - | 2026-12-24 00:59 | 334f113 | 328 | 0 | f345db39 | mission changed since |
 | 17 | ch17_fuel_for_the_pyres | - | - | - | - | - | - | never |
 | 17 | ch17_prep_the_ditch_gap | - | - | - | - | - | - | never |
 | 17 | ch17_prep_the_sleeping_watch | - | 2026-12-24 00:59 | 334f113 | 217 | 0 | e921a1e9 | mission changed since |
@@ -173,7 +173,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 17 | ch17_the_owl_and_the_crows | - | 2026-12-24 06:46 | ? | 646 | 0 | ? | commit not known |
 | 17 | ch17_the_women_on_the_field | - | - | - | - | - | - | never |
 | 17 | ch17_water_for_karna | - | 2026-12-24 03:49 | e03616c | 375 | 0 | 7aa1ebf5 | counts |
-| 18 | ch18_a_month_by_the_ganga | - | 2026-12-24 03:29 | 4f67784 | 251 | 0 | 2a7e4e6f | counts |
+| 18 | ch18_a_month_by_the_ganga | - | 2026-12-24 03:29 | 4f67784 | 251 | 0 | 2a7e4e6f | code changed since: the way back in the same stage is cut |
 | 18 | ch18_the_caravan_from_dwaraka | - | - | - | - | - | - | never |
 | 18 | ch18_the_forest_fire | - | 2026-12-23 23:21 | 3ccda3c | 652 | 0 | 3de60e5a | too old |
 | 18 | ch18_the_old_kings_gifts | - | 2026-12-24 05:10 | 1b855aa | 398 | ? | 74da5a52 | mission changed since |
