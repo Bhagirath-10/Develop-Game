@@ -94,7 +94,7 @@
           "do": "spawn_npc",
           "id": "horses",
           "npc": "npc_horse_chariot",
-          "model": "stable_row_x12",
+          "model": "horse_string_x6",
           "location": "loc_virata_ashvashala"
         }
       ],
@@ -152,8 +152,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.find_old",
-            "en": "The old keeper of keys sits by the inner gate. Get the stable key from him.",
-            "hi": "चाबियों का बूढ़ा रखवाला भीतरी द्वार के पास बैठता है। उससे अस्तबल की चाबी लो।"
+            "en": "Get the stable key from the old keeper by the inner gate.",
+            "hi": "भीतरी द्वार के पास बैठे बूढ़े रखवाले से अस्तबल की चाबी लो।"
           },
           "target": "npc_s_old_chamberlain",
           "location": "loc_virata_palace_gate",
@@ -217,22 +217,23 @@
         },
         {
           "id": "lift",
-          "type": "reach_unseen",
+          "type": "wait",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.lift",
-            "en": "Slip the stable key off the ring without waking him.",
-            "hi": "उसे जगाए बिना छल्ले से अस्तबल की चाबी निकालो।"
+            "en": "Bend over him. Slip the key off the ring.",
+            "hi": "उस पर झुको। छल्ले से चाबी निकालो।"
           },
           "location": "loc_virata_palace_gate",
           "radius_m": 2,
           "params": {
+            "seconds": 5,
+            "activity": "lift_key",
+            "after": "wait_sleep",
             "watchers": [
-              "keeper",
-              "guards"
+              "keeper"
             ],
             "detect_meter_s": 2,
-            "seen_flag": "ch12.key_caught",
-            "pickpocket": true
+            "seen_flag": "ch12.key_caught"
           }
         }
       ],
@@ -290,8 +291,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.kalaka",
-            "en": "Take it to the stable-master Kalaka in his room over the stables, \"from the queen\".",
-            "hi": "उसे अस्तबल के ऊपर कमरे में अश्वपाल कालक के पास ले जाओ, \"रानी की ओर से\"।"
+            "en": "Take it to the stable-master Kalaka at the stables, \"from the queen\".",
+            "hi": "उसे अस्तबल पर अश्वपाल कालक के पास ले जाओ, \"रानी की ओर से\"।"
           },
           "target": "npc_x_stablemaster_kalaka",
           "location": "loc_virata_ashvashala",
@@ -346,7 +347,7 @@
           "id": "guards_gate",
           "npc": "npc_s_palace_guard",
           "model": "guard_night_x2",
-          "location": "loc_virata_ashvashala"
+          "location": "loc_virata_stable_hay"
         }
       ],
       "objectives": [
@@ -355,8 +356,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.unbar",
-            "en": "In the last watch of the night, unbar the stable gate onto the parade ground.",
-            "hi": "रात के अंतिम पहर में अस्तबल का परेड-मैदान वाला द्वार खोलो।"
+            "en": "The last watch of the night. Reach the stable gate unseen.",
+            "hi": "रात का अंतिम पहर। बिना दिखे अस्तबल के फाटक तक पहुँचो।"
           },
           "location": "loc_virata_ashvashala",
           "radius_m": 3,
@@ -366,7 +367,23 @@
             ],
             "detect_meter_s": 3,
             "seen_flag": "ch12.gate_seen",
-            "interact": "obj_stable_bar"
+            "start_at": "loc_virata_kitchen_store"
+          }
+        },
+        {
+          "id": "lift_bar",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.lift_bar",
+            "en": "Lift the bar, slowly.",
+            "hi": "धीरे से अर्गला उठाओ।"
+          },
+          "location": "loc_virata_ashvashala",
+          "radius_m": 3,
+          "params": {
+            "seconds": 5,
+            "activity": "lift_bar",
+            "after": "unbar"
           }
         },
         {
@@ -380,6 +397,7 @@
           "location": "loc_virata_palace_gate",
           "radius_m": 2,
           "params": {
+            "after": "lift_bar",
             "watchers": [
               "keeper"
             ],
@@ -500,12 +518,13 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "granthika",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_prep_the_stable_gate.c_granthika.7",
-            "en": "(The way he stands with the mare. The way he talks to her. No horse-keeper you have ever met talks like a prince. You say nothing.)",
-            "hi": "(जिस तरह वह घोड़ी के साथ खड़े हैं। जिस तरह उससे बात करते हैं। तुमने कोई ऐसा घोड़ों का रखवाला नहीं देखा जो राजकुमार की तरह बोले। तुम कुछ नहीं कहतीं।)"
+            "en": "Granthika talks to the mare like a prince, not like a horse-keeper. You say nothing.",
+            "hi": "ग्रंथिक घोड़ी से राजकुमार की तरह बोलते हैं, रखवाले की तरह नहीं। तुम कुछ नहीं कहतीं।"
           }
         }
       ]
