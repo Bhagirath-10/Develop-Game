@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-7-10-captive_kings_sco",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "7,10",
+    "REVIEW_ONLY": "captive_kings_scout,the_second_summons"
+   }
+  }
+ ]
+}
