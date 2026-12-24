@@ -342,9 +342,10 @@
           "location": "loc_garuda_right_wing_k"
         },
         {
-          "do": "spawn_prop",
-          "id": "obj_stranded_driver",
-          "model": "suta_wounded",
+          "do": "spawn_npc",
+          "id": "stranded",
+          "npc": "npc_x_stranded_driver",
+          "model": "suta",
           "location": "loc_garuda_right_wing_k"
         },
         {
@@ -516,14 +517,13 @@
         },
         {
           "id": "driver",
-          "type": "collect",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.driver",
-            "en": "Optional: on the way, pick up a Kalinga driver whose horses are dead.",
-            "hi": "वैकल्पिक: रास्ते में उस कलिंग सारथी को उठा लो जिसके घोड़े मर गए हैं।"
+            "en": "Optional: a Kalinga driver lost his horses. Tell him where the healers are.",
+            "hi": "वैकल्पिक: एक कलिंग सारथी के घोड़े मर गए। उसे वैद्यों का रास्ता बताओ।"
           },
-          "target": "obj_stranded_driver",
-          "count": 1,
+          "target": "npc_x_stranded_driver",
           "optional": true
         }
       ],

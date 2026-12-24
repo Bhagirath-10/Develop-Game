@@ -19,9 +19,12 @@ export class Tow {
   }
   update(dt) {
     const T = this.on; if (!T) return; const g = this.g, x = this.sys.entities(T.what)[0], hero = g.heroF0(); if (!x) return;
+    // drawn where it is: put down on the hero it was drawn some metres before him (game.js), and its first step was lost
+    if (T.drawn !== x) { T.drawn = x; if (!x.base) x.base = x.pos.clone(); if (x.look && x.look.parent === x.obj) x.look.position.copy(x.base); }
     const far = flat(x.pos).distanceTo(flat(hero)); T.t -= dt; if (T.t <= 0 || !T.goal) { T.t = 0.35; T.goal = this.water(hero, far > 28 ? hero : x.pos); }
     const to = T.goal.clone().sub(x.pos), len = flat(to).length(); if (far > 28) x.pos.copy(T.goal); else if (len > 0.05) x.pos.addScaledVector(to, Math.min(1, Math.max(1.2, Math.min(4, len)) * dt / len)); this.sys.moveThing(x, x.pos.clone());
     if (len > 0.6 && far <= 28) T.want = Math.atan2(to.x, to.z); if (T.want !== undefined && x.look) { let d = T.want - T.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); T.yaw += d * Math.min(1, dt * 1.5); x.look.rotation.y = T.yaw; }
+    if (this.sys.folk) this.sys.folk.carried(x);
     if (!this.rope) { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 3), 3)); this.rope = new THREE.Line(G, new THREE.LineBasicMaterial({ color: 0xb79a63 })); this.rope.frustumCulled = false; g.root.add(this.rope); }
     const bow = x.pos.clone().add(V(Math.sin(T.yaw) * 2.2, 0.75, Math.cos(T.yaw) * 2.2)), hand = hero.clone().add(V(0, 1.25, 0)), A = this.rope.geometry.attributes.position; this.rope.visible = true;
     for (let i = 0; i < 9; i++) { const k = i / 8, p = hand.clone().lerp(bow, k); p.y -= Math.sin(k * Math.PI) * 0.45; A.setXYZ(i, p.x, p.y, p.z); } A.needsUpdate = true;

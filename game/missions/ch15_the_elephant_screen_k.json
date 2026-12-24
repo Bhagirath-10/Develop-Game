@@ -367,9 +367,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_mahout_boy",
-          "model": "suta_wounded",
+          "npc": "npc_x_mahout_boy",
+          "model": "mahout_boy_lying",
           "location": "loc_chakravyuha_mouth"
         },
         {
