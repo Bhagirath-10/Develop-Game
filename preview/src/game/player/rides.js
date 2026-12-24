@@ -176,7 +176,9 @@ export class Rides {
         R.route = route; pos = route.a.clone(); yaw = Math.atan2(route.b.x - route.a.x, route.b.z - route.a.z);
       }
       if (h.world.heightAt(pos, false) === null || h.moves.waterDepth(pos) > 0.4) return null;
-      if (g && g.places && g.root && g.places.outside(pos.clone().sub(g.root.position))) return null;          // never in a room of the story: a pack horse stood tied in the king's hall
+      // never in a room of the story, nor in the palace's hall (render/doorways.js place.halls): a pack horse stood tied in the assembly hall
+      const hall = [...h.world.tiles.values()].some((e) => ((e.place && e.place.halls) || []).some((H) => Math.abs(pos.x - e.group.position.x - H.x) < H.w / 2 + 2 && Math.abs(e.group.position.z - pos.z - H.y) < H.d / 2 + 2));
+      if (hall || (g && g.places && g.root && g.places.outside(pos.clone().sub(g.root.position)))) return null;
       const K = KINDS[R.kind];
       if (R.kind === 'cart') {
         const [gb, C] = [await loadBullock(h.base, h.world), makeChariot(true)];
