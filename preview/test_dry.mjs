@@ -10,8 +10,6 @@ import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs'
 const WET = {
   loc_hastina_current: 'in the stream: the pot drifts, the hero swims after it (chapter 1)',
   loc_hastina_child: 'in the stream: a child is swept off the steps (chapter 11)',
-  loc_karna_prayer_place: 'TO BE MOVED onto the bank',
-  loc_vrikasthala: 'TO BE MOVED onto dry ground',
 };
 // never asked: their tile is not on the page.  This check says nothing about them
 const NOT_MEASURED = { loc_khandava_overlook: 'not measured, tile t_06_09 missing', loc_serpent_pool: 'not measured, tile t_06_09 missing' };

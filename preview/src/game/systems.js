@@ -578,8 +578,9 @@ export class MissionWorld {
       if (this.loads.carries(p)) { this.loads.take(p); continue; }
       p.taken = true; this.g.root.remove(p.mesh);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
+      const mine = this.pickups.filter((x) => x.objectiveId === p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (counted before: with the last one the goal ends and clears its things, and it said 0 / 0)
       this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 });
-      this.g.hud.toast(`${this.pickups.filter((x) => x.objectiveId === p.objectiveId && x.taken).length} / ${this.pickups.filter((x) => x.objectiveId === p.objectiveId).length}`, 1.2);
+      this.g.hud.toast(n, 1.2);
     }
   }
 

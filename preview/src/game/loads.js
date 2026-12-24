@@ -49,8 +49,8 @@ export class Loads {
     if (!to || flat(to).distanceTo(flat(hero)) > Math.max(REACH, this.def.location ? 0 : REACH)) return;
     this.on = null; g.c.hero.obj.remove(L.m); const i = this.put.length, cart = this.sys.entities(P(this.def, 'carry_to'))[0];
     if (cart && cart.look) { L.m.position.set((i % 2 - 0.5) * 0.5, 0.75, (Math.floor(i / 2) - 1) * 0.42); cart.look.add(L.m); } else { L.m.position.copy(g.onGround(to.clone().add(new THREE.Vector3(Math.cos(i * 1.3) * 0.9, 0, Math.sin(i * 1.3) * 0.9)))); g.root.add(L.m); }
-    this.put.push(L.m); g.bus.emit('ItemPicked', { entityId: L.p.entityId ?? null, itemId: L.p.itemId ?? null, tag: L.p.tag ?? null, count: 1 });
-    const mine = this.sys.pickups.filter((x) => x.objectiveId === L.p.objectiveId); g.hud.toast(`${mine.filter((x) => x.taken).length} / ${mine.length}`, 1.2);
+    const mine = this.sys.pickups.filter((x) => x.objectiveId === L.p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (before the last one ends the goal, which clears its things)
+    this.put.push(L.m); g.bus.emit('ItemPicked', { entityId: L.p.entityId ?? null, itemId: L.p.itemId ?? null, tag: L.p.tag ?? null, count: 1 }); g.hud.toast(n, 1.2);
   }
   // how fast with full arms (walk_only: he can run, and it slips)
   cap(S) { return this.on && !P(this.def, 'walk_only') ? S.walk * 1.35 : Infinity; }

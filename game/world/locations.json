@@ -2616,10 +2616,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [-28, 130],
+   "offset_m": [-41, 122],
    "kind": "river",
    "chapters": [2, 13],
-   "note": "Moved to the water's edge (the point lay 1.5 m deep in the river). Ganga bank north of the steps, facing the rising sun. [EPIC] he prays to the sun; place [DESIGN]"
+   "note": "On the dry bank, the water 5 m to the east (before it lay in the river). [EPIC] he prays on the bank of the Ganga, facing the rising sun, and Kunti waits behind him; the exact spot, north of the steps, is [DESIGN]"
   },
   {
    "id": "loc_karna_roadside_camp",
@@ -5186,10 +5186,10 @@
    "at": {
     "settlement": "doab_grama_1"
    },
-   "offset_m": [-550, 800],
+   "offset_m": [-550, 750],
    "kind": "other",
    "chapters": [13, 13],
-   "note": "[EPIC] halt of Krishna's embassy; on the king's road near the Hindon. Sits just inside region varanavata. Place [DESIGN]"
+   "note": "[EPIC] halt of Krishna's embassy; on the king's road near the Hindon. On the level bank, dry for more than 12 m around; 50 m south of the first spot, which lay in the Hindon on the edge of a tile. Place [DESIGN]"
   },
   {
    "id": "loc_vrikasthala_pavilions",
