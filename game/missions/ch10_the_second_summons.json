@@ -108,6 +108,7 @@
             "catch_m": 30,
             "cut_to_m": 1500,
             "lead_m": 450,
+            "passenger": "usher",
             "walkers": "obj_followers",
             "hurt_counter": "walkers_hurt"
           }
@@ -201,20 +202,18 @@
       "objectives": [
         {
           "id": "lead_column",
-          "type": "escort",
+          "type": "drive_chariot",
           "hud": {
             "key": "m.ch10_the_second_summons.o.lead_column",
             "en": "Drive ahead of the Pandavas' chariots back to the hall.",
             "hi": "पांडवों के रथों के आगे-आगे सभा तक लौटो।"
           },
-          "target": "obj_pandava_column",
+          "target": "obj_karna_chariot",
           "location": "loc_sabha_hall_door",
           "radius_m": 20,
           "params": {
-            "lead": true,
             "road": ["road_hastina_indraprastha"],
-            "leash_m": 120,
-            "lost_flag": "ch10.lost_column",
+            "passenger": "usher",
             "fast_travel_after_km": 3,
             "cut_to_m": 150
           }

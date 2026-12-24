@@ -700,6 +700,8 @@ export class Autopilot {
   }
   do_drive_chariot(o, dt) {
     if (!this.g.runner.ctx.playerVehicle) this.g.sys.mount(o.def);
+    // (a player drives after the ones he is to catch, where the marker is; not to the place they are going to)
+    const run = P(o.def, 'chase'), p = this.opts.honest && isChase(o.def) && typeof run === 'string' && this.posOf(run); if (p) { this.travel(p, this.speedFor(o), dt, 5, `${o.def.id}: after ${run}`); return; }
     this.do_go_to(o, dt);
   }
   do_race(o, dt) {
