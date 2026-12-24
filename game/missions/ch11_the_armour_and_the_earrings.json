@@ -70,6 +70,14 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "drowned": { "key": "m.ch11_the_armour_and_the_earrings.tip.drowned", "en": "Block them with your body. Do not shove.", "hi": "शरीर से रास्ता रोको। धक्का मत दो।" },
+    "child_lost": {
+      "key": "m.ch11_the_armour_and_the_earrings.tip.child_lost",
+      "en": "Sprint along the steps, then jump in.",
+      "hi": "सीढ़ियों पर दौड़ो, फिर कूदो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "the_dream",
   "stages": [
@@ -101,8 +109,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.to_house",
-            "en": "Go to Karna's house before dawn. He sent for you in the night.",
-            "hi": "भोर से पहले कर्ण के घर जाओ। उन्होंने रात में तुम्हें बुलाया था।"
+            "en": "Go to Karna's house before dawn.",
+            "hi": "भोर से पहले कर्ण के घर जाओ।"
           },
           "location": "loc_karna_house",
           "radius_m": 5
@@ -168,17 +176,15 @@
           "target": "obj_karna_chariot",
           "location": "loc_hastina_steps",
           "radius_m": 20,
-          "params": {
-            "gentle": false
-          }
+          "params": { "passenger": "karna", "gentle": false, "cut_to_m": 300 }
         },
         {
           "id": "line",
           "type": "talk_to",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.line",
-            "en": "The steps are full of people who come to ask him for gifts. Put them in a line along the wall (5).",
-            "hi": "सीढ़ियाँ उन लोगों से भरी हैं जो उनसे दान माँगने आए हैं। उन्हें दीवार के साथ पंक्ति में लगाओ (5)।"
+            "en": "Line up the askers by the wall (5).",
+            "hi": "माँगने वालों को दीवार के साथ कतार में लगाओ (5)।"
           },
           "target": "npc_a_mendicant",
           "count": 5,
@@ -194,10 +200,12 @@
       "id": "noon",
       "checkpoint": true,
       "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.ch11_the_armour_and_the_earrings.crowd", "en": "Stand in their way. Do not shove: someone may fall in.", "hi": "उनके रास्ते में खड़े रहो। धक्का मत दो: कोई नदी में गिर सकता है।" } },
         {
           "do": "set_time",
           "hour": 11
         },
+        { "do": "set_npc_task", "id": "karna", "task": "walk_to", "location": "loc_karna_noon" },
         {
           "do": "give_item",
           "item": "item_gift_cloth"
@@ -209,8 +217,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.hold_back",
-            "en": "Karna stands in the water until noon. Keep the crowd behind the line so no one falls into the river (90 s).",
-            "hi": "कर्ण दोपहर तक जल में खड़े हैं। भीड़ को रेखा के पीछे रखो ताकि कोई नदी में न गिरे (90 से.)।"
+            "en": "Keep the crowd back from the river (90 s).",
+            "hi": "भीड़ को नदी से पीछे रखो (90 से)।"
           },
           "target": "npc_karna",
           "time_limit_s": 90,
@@ -224,8 +232,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.gifts",
-            "en": "Optional: carry Karna's gifts of cloth to the old women at the end of the line.",
-            "hi": "वैकल्पिक: कर्ण के दान के वस्त्र पंक्ति के अंत में बैठी बूढ़ी स्त्रियों तक पहुँचाओ।"
+            "en": "Carry cloth to the old women (optional).",
+            "hi": "बूढ़ी स्त्रियों तक कपड़ा ले जाओ (वैकल्पिक)।"
           },
           "target": "item_gift_cloth",
           "location": "loc_hastina_steps",
@@ -239,7 +247,7 @@
           "when": {
             "type": "counter_at_least",
             "counter": "crowd_slips",
-            "value": 3
+            "value": 5
           },
           "reason": {
             "key": "m.ch11_the_armour_and_the_earrings.f.drowned",
@@ -248,6 +256,41 @@
           }
         }
       ],
+      "next": "child_in_river"
+    },
+    {
+      "id": "child_in_river",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "river_child", "npc": "npc_x_river_child", "model": "child_town", "location": "loc_hastina_child" },
+        { "do": "start_timer", "timer": "child", "seconds": 70 },
+        { "do": "start_timer", "timer": "child_fast", "seconds": 45 },
+        { "do": "play_dialogue", "conversation": "c_child" }
+      ],
+      "objectives": [
+        {
+          "id": "reach_child",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.reach_child",
+            "en": "A child slipped into the current! Run!",
+            "hi": "एक बच्चा धारा में फिसला! दौड़ो!"
+          },
+          "location": "loc_hastina_child",
+          "radius_m": 8
+        }
+      ],
+      "fail": [
+        {
+          "id": "child_lost",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "child" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "reach_child" }] }]
+          },
+          "reason": { "key": "m.ch11_the_armour_and_the_earrings.f.child_lost", "en": "The river took the child.", "hi": "नदी बच्चे को बहा ले गई।" }
+        }
+      ],
+      "on_exit": [{ "do": "stop_timer", "timer": "child_fast" }],
       "next": "the_brahmin"
     },
     {
@@ -263,8 +306,10 @@
           "id": "brahmin",
           "npc": "npc_indra_brahmin",
           "model": "brahmin",
-          "location": "loc_hastina_steps"
+          "location": "loc_noon_brahmin"
         },
+        { "do": "despawn", "id": "karna" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_karna_noon" },
         {
           "do": "play_cutscene",
           "conversation": "c_brahmin"
@@ -276,8 +321,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.asked",
-            "en": "A tall brahmin walks down the steps through the line, as if it were not there.",
-            "hi": "एक लंबा ब्राह्मण पंक्ति के बीच से सीढ़ियाँ उतरता है, जैसे पंक्ति हो ही नहीं।"
+            "en": "A tall brahmin comes down the steps.",
+            "hi": "एक लंबा ब्राह्मण सीढ़ियाँ उतरता है।"
           },
           "show_blip": false,
           "params": {
@@ -297,12 +342,7 @@
           }
         }
       ],
-      "on_exit": [
-        {
-          "do": "play_dialogue",
-          "conversation": "c_knife"
-        }
-      ],
+      "on_exit": [{ "do": "play_dialogue", "conversation": "c_knife" }],
       "next": "the_gift"
     },
     {
@@ -312,10 +352,6 @@
         {
           "do": "play_cutscene",
           "conversation": "c_given"
-        },
-        {
-          "do": "despawn",
-          "id": "brahmin"
         }
       ],
       "objectives": [
@@ -333,6 +369,7 @@
           }
         }
       ],
+      "on_exit": [{ "do": "despawn", "id": "brahmin" }],
       "next": "home"
     },
     {
@@ -346,6 +383,7 @@
           "model": "townsman_old",
           "location": "loc_physician_lane"
         },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
         {
           "do": "play_dialogue",
           "conversation": "c_home"
@@ -357,16 +395,13 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.drive_home",
-            "en": "Drive Karna home, gently. He says he is not hurt. He is very pale.",
-            "hi": "कर्ण को धीरे-धीरे घर ले चलो। वे कहते हैं उन्हें चोट नहीं लगी। वे बहुत पीले हैं।"
+            "en": "Drive Karna home, gently.",
+            "hi": "कर्ण को धीरे से घर ले चलो।"
           },
           "target": "obj_karna_chariot",
-          "location": "loc_karna_house",
-          "radius_m": 8,
-          "params": {
-            "gentle": true,
-            "jolt_counter": "jolts"
-          }
+          "location": "loc_karna_house_lane",
+          "radius_m": 5,
+          "params": { "passenger": "karna", "gentle": true, "jolt_counter": "jolts", "cut_to_m": 300 }
         },
         {
           "id": "physician",
@@ -399,7 +434,7 @@
           "id": "radha",
           "npc": "npc_radha",
           "model": "village_woman",
-          "location": "loc_karna_house"
+          "location": "loc_karna_house_lamps"
         },
         {
           "do": "spawn_npc",
@@ -616,6 +651,7 @@
     {
       "id": "c_brahmin",
       "kind": "cutscene",
+      "hero_at": "loc_noon_bhanu", "car_away": true,
       "lines": [
         {
           "speaker": "npc_indra_brahmin",
@@ -765,14 +801,16 @@
     {
       "id": "c_given",
       "kind": "cutscene",
+      "hero_at": "loc_noon_bhanu",
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_armour_and_the_earrings.c_given.1",
-            "en": "(He does not cry out. He cuts as a man peels bark, slowly, from the shoulder down. The water round him turns dark, then clears.)",
-            "hi": "(वे चीख़ते नहीं। ऐसे काटते हैं जैसे कोई छाल उतारता है, धीरे-धीरे, कंधे से नीचे। उनके चारों ओर का जल गहरा होता है, फिर साफ़ हो जाता है।)"
+            "en": "Karna cuts slowly, from the shoulder down. He does not cry out.",
+            "hi": "कर्ण धीरे-धीरे काटते हैं, कंधे से नीचे तक। वे चीख़ते नहीं।"
           }
         },
         {
@@ -794,12 +832,13 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_armour_and_the_earrings.c_given.4",
-            "en": "(You look away for one breath. When you look back the brahmin is gone, and only Karna stands in the river, his skin whole, his face very white.)",
-            "hi": "(तुम एक साँस भर के लिए नज़र फेरते हो। जब फिर देखते हो तो ब्राह्मण जा चुका है, और नदी में बस कर्ण खड़े हैं, त्वचा पूरी, चेहरा बहुत सफ़ेद।)"
+            "en": "The brahmin is gone. Karna stands alone in the river.",
+            "hi": "ब्राह्मण जा चुका है। नदी में कर्ण अकेले खड़े हैं।"
           }
         },
         {
@@ -849,7 +888,7 @@
       ]
     },
     {
-      "id": "c_evening",
+      "id": "c_evening", "hero_at": "loc_karna_house_door",
       "kind": "cutscene",
       "lines": [
         {
@@ -889,12 +928,13 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_armour_and_the_earrings.c_evening.5",
-            "en": "(He says it to the lamp, not to any of you.)",
-            "hi": "(वे यह दीये से कहते हैं, तुम में से किसी से नहीं।)"
+            "en": "Karna says it to the lamp, not to any of you.",
+            "hi": "कर्ण यह दीये से कहते हैं, तुम में से किसी से नहीं।"
           }
         }
       ]
@@ -949,6 +989,28 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_child",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "afraid",
+          "text": { "key": "d.ch11_the_armour_and_the_earrings.c_child.1", "en": "My boy! The current has him!", "hi": "मेरा बेटा! धारा उसे ले गई!" }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_child.2",
+            "en": "Bhanu, go! I may not leave the water till noon.",
+            "hi": "भानु, जाओ! दोपहर तक मैं जल नहीं छोड़ सकता।"
+          }
+        }
+      ],
+      "max_distance_m": 700
     }
   ],
   "medals": [
@@ -956,8 +1018,8 @@
       "id": "orderly",
       "text": {
         "key": "m.ch11_the_armour_and_the_earrings.medal.orderly",
-        "en": "Keep the crowd on the steps without anyone slipping.",
-        "hi": "सीढ़ियों पर भीड़ को सँभालो, कोई फिसले नहीं।"
+        "en": "Hold the crowd back; strike and shove no one.",
+        "hi": "भीड़ रोको; किसी को न मारो, न धकेलो।"
       },
       "check": {
         "type": "not",
@@ -999,6 +1061,15 @@
         "type": "objective_done",
         "objective": "gifts"
       }
+    },
+    {
+      "id": "quick_rescue",
+      "text": {
+        "key": "m.ch11_the_armour_and_the_earrings.medal.quick_rescue",
+        "en": "Reach the child with time to spare.",
+        "hi": "समय रहते बच्चे तक पहुँचो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "child_fast" }] }
     }
   ],
   "rewards": {
@@ -1120,6 +1191,7 @@
     {
       "kind": "design",
       "note": "Places: loc_karna_house = Karna's house in the suta quarter of Hastinapura, near the royal stables; loc_hastina_steps = poi hastina_steps; loc_physician_lane = the healers' house in the potters' lane at the edge of Hastinapura (toward settlement kumbha_grama)."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the child in the current at the river steps is our invention." }
   ]
 }
