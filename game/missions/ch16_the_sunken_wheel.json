@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch16_the_sunken_wheel.summary",
-    "en": "Day 17, afternoon. Karna and Arjuna meet while both armies stand back to watch. Wait at the edge with the reserve chariot, run in when he calls, and when the earth takes hold of Karna's wheel, race twenty paces that are too many. At sunset bring him home, and answer the king's question about the end.",
-    "hi": "सत्रहवाँ दिन, अपराह्न। कर्ण और अर्जुन आमने-सामने हैं और दोनों सेनाएँ पीछे खड़ी देखती हैं। सुरक्षित रथ के साथ किनारे पर प्रतीक्षा करो, जब वे बुलाएँ तो भीतर दौड़ो, और जब धरती कर्ण का पहिया पकड़ ले, तो उन बीस कदमों की दौड़ लगाओ जो बहुत अधिक हैं। सूर्यास्त पर उन्हें घर लाओ, और अंत के बारे में राजा के प्रश्न का उत्तर दो।"
+    "en": "Day 17, afternoon. Karna and Arjuna meet while both armies stand back to watch. Wait at the edge with the reserve chariot, run in when he calls, and when the earth takes hold of Karna's wheel, race twenty paces that are too many. At sunset the field will not give up his body: bring home his bow, mark where he lies, and answer the king's question about the end.",
+    "hi": "सत्रहवाँ दिन, अपराह्न। कर्ण और अर्जुन आमने-सामने हैं और दोनों सेनाएँ पीछे खड़ी देखती हैं। सुरक्षित रथ के साथ किनारे पर प्रतीक्षा करो, जब वे बुलाएँ तो भीतर दौड़ो, और जब धरती कर्ण का पहिया पकड़ ले, तो उन बीस कदमों की दौड़ लगाओ जो बहुत अधिक हैं। सूर्यास्त पर रणभूमि उनका शरीर नहीं लौटाती: उनका धनुष घर लाओ, याद रखो वे कहाँ पड़े हैं, और अंत के बारे में राजा के प्रश्न का उत्तर दो।"
   },
   "chapter": 16,
   "kingdom": "kuru",
@@ -65,7 +65,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "duel_ground",
   "stages": [
     {
@@ -136,6 +138,16 @@
           "item": "item_spare_wheel"
         },
         {
+          "do": "set_npc_task",
+          "id": "karna",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "shalya",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ground"
         }
@@ -150,7 +162,10 @@
             "hi": "सुरक्षित रथ को उस मैदान के किनारे ले जाओ जहाँ सेनाएँ पीछे खड़ी हैं।"
           },
           "location": "loc_karna_arjuna_ground",
-          "radius_m": 40
+          "radius_m": 40,
+          "params": {
+            "cut_to_m": 265
+          }
         },
         {
           "id": "stay",
@@ -180,8 +195,23 @@
           "location": "loc_karna_arjuna_ground",
           "radius_m": 6,
           "params": {
+            "late_after_s": 45,
+            "late_flag": "ch16.sw_bundle_late",
             "deliver_to": "karna"
           }
+        },
+        {
+          "id": "second",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch16_the_sunken_wheel.o.second",
+            "en": "Optional: run in a second bundle.",
+            "hi": "वैकल्पिक: दूसरा गट्ठर भी पहुँचाओ।"
+          },
+          "target": "item_arrow_bundles_6",
+          "location": "loc_karna_arjuna_ground",
+          "count": 2,
+          "optional": true
         }
       ],
       "next": "crown"
@@ -229,6 +259,14 @@
       "id": "wheel",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "karna"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_sunken_wheel_ground"},
+        {"do": "despawn", "id": "shalya"},
+        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_sunken_wheel_ground"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sunken_wheel_ground"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_sunken_wheel_ground"},
         {
           "do": "set_time",
           "hour": 17
@@ -253,7 +291,7 @@
             "en": "Karna's wheel is sinking! Drive the reserve chariot to him through the arrows!",
             "hi": "कर्ण का पहिया धँस रहा है! बाणों के बीच से सुरक्षित रथ उन तक ले चलो!"
           },
-          "location": "loc_karna_arjuna_ground",
+          "location": "loc_sunken_wheel_ground",
           "radius_m": 20,
           "time_limit_s": 35,
           "params": {
@@ -343,8 +381,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.lift",
-            "en": "Lift Karna onto your chariot, and his bow with him.",
-            "hi": "कर्ण को अपने रथ पर उठाओ, और उनका धनुष भी।"
+            "en": "Take up Karna's bow. Mark where he lies.",
+            "hi": "कर्ण का धनुष उठाओ। याद रखो वे कहाँ पड़े हैं।"
           },
           "target": "obj_karna_bow",
           "count": 1
@@ -360,7 +398,9 @@
           "location": "loc_field_middle",
           "radius_m": 30,
           "params": {
-            "walk_pace": true
+            "hurt_counter": "blows_after_sunset",
+            "walk_pace": true,
+            "cut_to_m": 78
           }
         }
       ],
@@ -420,11 +460,13 @@
           "location": "loc_field_kaurava_front",
           "radius_m": 25,
           "params": {
-            "walk_pace": true
+            "hurt_counter": "blows_after_sunset",
+            "walk_pace": true,
+            "cut_to_m": 30
           }
         }
       ],
-      "next": "camp"
+      "next": "the_looter"
     },
     {
       "id": "escort_k",
@@ -445,13 +487,18 @@
           "location": "loc_field_kaurava_front"
         },
         {
+          "do": "set_npc_task",
+          "id": "looters",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_sainik_k"
         }
       ],
       "objectives": [
         {
-          "id": "sainik",
+          "id": "sainik_escort_k",
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.sainik",
@@ -462,8 +509,88 @@
           "location": "loc_field_kaurava_front",
           "radius_m": 25,
           "params": {
+            "hurt_counter": "blows_after_sunset",
             "walk_pace": true
           }
+        }
+      ],
+      "next": "the_looter"
+    },
+    {
+      "id": "the_looter",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "looters",
+          "task": "idle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_sword_looter",
+          "npc": "npc_x_pandava_looter",
+          "model": "soldier",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_sword_looter",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_looter",
+          "seconds": 60
+        },
+        {
+          "do": "set_npc_task",
+          "id": "shalya",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_looter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_looter_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch16_the_sunken_wheel.o.the_looter_catch",
+            "en": "A looter grabbed Karna's sword. Get it back!",
+            "hi": "एक लुटेरा कर्ण की तलवार ले भागा। उसे वापस लाओ!"
+          },
+          "target": "npc_x_pandava_looter",
+          "params": {
+            "catch_m": 3,
+            "chase": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_looter_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_looter"
+          },
+          "reason": {
+            "key": "m.ch16_the_sunken_wheel.f.the_looter_escaped_late",
+            "en": "Karna's sword was lost.",
+            "hi": "कर्ण की तलवार खो गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_looter"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_sword_looter",
+          "task": "idle"
         }
       ],
       "next": "camp"
@@ -509,13 +636,14 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.to_king",
-            "en": "Bring Karna to Duryodhana's tent.",
-            "hi": "कर्ण को दुर्योधन के तंबू तक लाओ।"
+            "en": "Bring Karna's bow to Duryodhana's tent.",
+            "hi": "कर्ण का धनुष दुर्योधन के तंबू तक लाओ।"
           },
           "location": "loc_kaurava_council_tent",
           "radius_m": 15,
           "params": {
-            "walk_pace": true
+            "walk_pace": true,
+            "cut_to_m": 265
           }
         },
         {
@@ -760,8 +888,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_shalya_leaves.2",
-            "en": "Take him home, boy. I will take the chariot back to Duryodhana. Somebody has to tell him.",
-            "hi": "उन्हें घर ले जाओ, लड़के। मैं रथ वापस दुर्योधन के पास ले जाऊँगा। किसी को उन्हें बताना होगा।"
+            "en": "Bring his bow home, boy. The field will not give us his body tonight.",
+            "hi": "उनका धनुष घर ले जाओ, लड़के। आज रात रणभूमि हमें उनका शरीर नहीं देगी।"
           }
         }
       ]
@@ -786,8 +914,8 @@
           "mood": "stern",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_claim.2",
-            "en": "The sun has set. He is a dead man going home. Stand aside.",
-            "hi": "सूर्य अस्त हो चुका है। वे घर जाते एक मृत व्यक्ति हैं। हट जाओ।"
+            "en": "The sun has set. I came for his bow. Stand aside.",
+            "hi": "सूर्य अस्त हो चुका है। मैं उनका धनुष लेने आया हूँ। हट जाओ।"
           }
         }
       ]
@@ -964,13 +1092,16 @@
               "do": "add_dharma",
               "amount": -10
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch16_the_sunken_wheel.prayaschitta.c_secret.tell",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -992,6 +1123,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_the_looter",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_shalya",
+          "text": {
+            "en": "His sword, boy! Do not let them have it!",
+            "hi": "उसकी तलवार, लड़के! उन्हें मत लेने दो!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -999,16 +1145,16 @@
       "id": "fast_bundle",
       "text": {
         "key": "m.ch16_the_sunken_wheel.medal.fast_bundle",
-        "en": "Run the bundle in and out without a scratch on the horses.",
-        "hi": "घोड़ों पर एक खरोंच के बिना गट्ठर लेकर अंदर-बाहर दौड़ो।"
+        "en": "Run the bundle to Karna within 45 seconds.",
+        "hi": "45 सेकंड में गट्ठर कर्ण तक पहुँचाओ।"
       },
       "check": {
         "type": "not",
         "of": [
           {
-            "type": "counter_at_least",
-            "counter": "horse_hits",
-            "value": 1
+            "type": "flag",
+            "flag": "ch16.sw_bundle_late",
+            "equals": true
           }
         ]
       }
@@ -1038,13 +1184,61 @@
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "fair_war_broken",
+            "counter": "blows_after_sunset",
             "value": 1
           }
         ]
       }
+    },
+    {
+      "id": "two",
+      "text": {
+        "key": "m.ch16_the_sunken_wheel.medal.two",
+        "en": "Ran in two bundles",
+        "hi": "दो गट्ठर पहुँचाए"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "second"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 656100,
+      "morale": 55,
+      "chariots": 20,
+      "horse": 20,
+      "elephants": 4,
+      "banners": 12
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "line",
+      "size": 874800,
+      "morale": 65,
+      "chariots": 20,
+      "horse": 20,
+      "elephants": 4,
+      "banners": 12
+    },
+    "gap_m": 260,
+    "stages": {
+      "duel_ground": {
+        "state": "hold",
+        "fall": 0.2
+      },
+      "crown": "hold",
+      "wheel": "hold",
+      "take_home": {
+        "state": "withdraw"
+      }
+    }
+  },
   "rewards": {
     "nishka": 15,
     "xp": 850,
@@ -1154,5 +1348,16 @@
       "kind": "design",
       "note": "Places: loc_karna_arjuna_ground = the open ground in the middle of the field where both armies drew back to watch the duel of day 17, south of poi kshetra_view; loc_sunken_wheel_ground = the spot inside that ground where Karna's wheel sank (a small story place for later visits); loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before settlement kaurava_camp; loc_karna_tent and loc_kaurava_council_tent = tents in kaurava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_looter_escaped_late": {
+      "en": "Jump down and run him down.",
+      "hi": "नीचे कूदो और उसे पकड़ो।"
+    },
+    "hurt_arjuna": {
+      "en": "Your fight is the wheel, not Arjuna.",
+      "hi": "तुम्हारा काम पहिया है, अर्जुन नहीं।"
+    }
+  },
+  "est_minutes": 12
 }
