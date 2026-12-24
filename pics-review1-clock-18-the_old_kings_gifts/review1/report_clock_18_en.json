@@ -1,0 +1,688 @@
+{
+ "started": "2026-12-24T02:48:47.163Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch18_the_old_kings_gifts is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "the_gifts: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch18_the_old_kings_gifts",
+   "status": "passed",
+   "why": "the_gifts: waiting for the choice",
+   "wall_s": 23,
+   "game_s": 462,
+   "from_last_end_m": null,
+   "total": {
+    "still": 104,
+    "cutscene": 54,
+    "move": 232,
+    "move+talk": 11,
+    "still+talk": 60,
+    "answer": 0,
+    "fight": 7
+   },
+   "metres": 885,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 70.2,
+      "cutscene": 37.2
+     }
+    },
+    "the_hall": {
+     "metres": 352,
+     "by": {
+      "still": 4.9,
+      "move": 97.8
+     }
+    },
+    "listen": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 47.9,
+      "still": 2
+     }
+    },
+    "treasury": {
+     "metres": 331,
+     "by": {
+      "still": 0.2,
+      "move": 91.9
+     }
+    },
+    "the_road": {
+     "metres": 191,
+     "by": {
+      "still": 1.7,
+      "move": 42,
+      "move+talk": 11.1,
+      "answer": 0.1
+     }
+    },
+    "grabbers": {
+     "metres": 11,
+     "by": {
+      "fight": 7,
+      "still": 23
+     }
+    },
+    "the_ghat": {
+     "metres": 0,
+     "by": {
+      "still": 2.3,
+      "move": 0.1,
+      "cutscene": 16.5,
+      "still+talk": 11.7,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 110,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "secs": 103,
+     "metres": 352,
+     "pic": true
+    },
+    {
+     "t": 260,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "secs": 105,
+     "metres": 364,
+     "pic": true
+    },
+    {
+     "t": 378,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "secs": 31,
+     "metres": 112,
+     "pic": true
+    },
+    {
+     "t": 416,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "secs": 25,
+     "metres": 0,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 453
+    },
+    {
+     "t": 358,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "metres": 574
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_bhima: saw",
+    "c_gifts: list"
+   ],
+   "log": [
+    {
+     "t": 72.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "The king will go to the forest, Vasanti, and I with him.",
+     "who": "npc_gandhari",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 77.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "But first he wants to give gifts for his sons,",
+     "who": "npc_gandhari",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 82.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "and for Bhishma and Drona,",
+     "who": "npc_gandhari",
+     "secs": 3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 85.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "and for all the friends who died for him.",
+     "who": "npc_gandhari",
+     "secs": 4.199999999999999,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "He has nothing of his own to give.",
+     "who": "npc_gandhari",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 93.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "Vidura has gone to ask Yudhishthira for it.",
+     "who": "npc_dhritarashtra",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 97.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "Go and stand at the back of the hall, child.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 101.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "I want to know how the sons of Pandu answer,",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 106.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "all of them, not only the eldest.",
+     "who": "npc_dhritarashtra",
+     "secs": 3.6,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 109.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 109.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "kind": "objective",
+     "text": "Go to the assembly hall, where Vidura has gone to ask the king."
+    },
+    {
+     "t": 212.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "The king asks for wealth to give in memory of Bhishma, of Drona,",
+     "who": "npc_vidura",
+     "secs": 5.4,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 212.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "objective",
+     "text": "Stand at the back of the hall with the other attendants and listen."
+    },
+    {
+     "t": 217.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "of his sons and his friends, before he goes to the forest.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 223,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "For Duryodhana? From our treasury?",
+     "who": "npc_bhima",
+     "secs": 3,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 226,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "He gave us a house of lac and a forest.",
+     "who": "npc_bhima",
+     "secs": 4.5,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 230.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give them nothing, and remember why.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 234.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Brother, the old man is our father now.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 238.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give what he likes, and let it be said that the",
+     "who": "npc_arjuna",
+     "secs": 5.4,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 243.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "sons of Pandu did not count it.",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 247.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Tell my father that all I have is his,",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 251.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Vidura, and Bhima's share too, whatever Bhima says.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 255.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give as much as he wants, for whom he wants.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 262.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 262.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "objective",
+     "text": "Take the king's order to the treasurer."
+    },
+    {
+     "t": 353.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 354.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "Talk: Old treasurer"
+    },
+    {
+     "t": 354.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "objective",
+     "text": "Count the gifts onto the carts: cloth, gold, and the tally of the cows (3)."
+    },
+    {
+     "t": 354.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 354.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 354.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 354.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "Lead the gift carts down the royal road to the rites ghat."
+    },
+    {
+     "t": 357.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Near: Ghat of the water offerings"
+    },
+    {
+     "t": 365.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Vasanti. You were in the gallery that day.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 369.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "You saw what they did to her.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 372.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "And now carts of gold for them.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 378,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "choice",
+     "text": "I saw it, lord. I also saw a hundred pyres on one field. || (Say nothing, bow, and walk on beside the carts.)"
+    },
+    {
+     "t": 409.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 409.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "line",
+     "text": "They are taking the widows' share!",
+     "who": "npc_x_old_treasurer",
+     "secs": 3.3,
+     "conv": "c_grabbers",
+     "k": "scripted"
+    },
+    {
+     "t": 409.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "objective",
+     "text": "Keep the crowd off the gift carts."
+    },
+    {
+     "t": 409.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "timer",
+     "text": "t_grabbers 75 s"
+    },
+    {
+     "t": 409.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 439.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 439.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "objective",
+     "text": "At the ghat, the line of those who have come for the gifts is long."
+    },
+    {
+     "t": 441.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For Bhishma, who was a father to me. For Drona.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 446.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For Duryodhana and all my sons. For Karna, whom my son loved.",
+     "who": "npc_dhritarashtra",
+     "secs": 5.1,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 451.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For every man who died for my son's pride.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.199999999999999,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 455.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Now we can go.",
+     "who": "npc_gandhari",
+     "secs": 2.7,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 458.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Brahmins first, and the king's name on every gift.",
+     "who": "npc_x_gift_steward",
+     "secs": 4.199999999999999,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 462.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Those women at the back? Soldiers' widows.",
+     "who": "npc_x_gift_steward",
+     "secs": 3.6,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 466.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "There is nothing in the list for them.",
+     "who": "npc_x_gift_steward",
+     "secs": 3.9,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 470,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "choice",
+     "text": "Then follow the list, steward. || The list is the king's, but the dead are everyone's. (Take one cart to the women at the back.) || (Let the steward pass you a bolt of the good cloth for your trouble.)"
+    },
+    {
+     "t": 470.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 470.1,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch18_the_old_kings_gifts passed"
+    },
+    {
+     "t": 470.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 44
+}
