@@ -190,11 +190,11 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.load",
-            "en": "Take arrow bundles from the cart (2).",
-            "hi": "गाड़ी से बाणों के गट्ठर लो (2)।"
+            "en": "Take arrow bundles from the cart (4).",
+            "hi": "गाड़ी से बाणों के गट्ठर लो (4)।"
           },
           "target": "item_arrow_bundles_6",
-          "count": 2,
+          "count": 4,
           "location": "loc_field_arrow_carts_k"
         },
         {
@@ -202,8 +202,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.runs",
-            "en": "Run bundles to Bhanu's reserve chariot as it swings past (4 runs).",
-            "hi": "जब भानु का सुरक्षित रथ पास से निकले, गट्ठर उस तक पहुँचाओ (4 बार)।"
+            "en": "Run the bundles to Bhanu's reserve chariot as it swings past.",
+            "hi": "जब भानु का सुरक्षित रथ पास से निकले, गट्ठर उस तक पहुँचाओ।"
           },
           "target": "item_arrow_bundles_6",
           "count": 4,

@@ -183,11 +183,11 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.load",
-            "en": "Take arrow bundles from the cart (2).",
-            "hi": "गाड़ी से बाणों के गट्ठर लो (2)।"
+            "en": "Take arrow bundles from the cart (4).",
+            "hi": "गाड़ी से बाणों के गट्ठर लो (4)।"
           },
           "target": "item_arrow_bundles_6",
-          "count": 2,
+          "count": 4,
           "location": "loc_field_arrow_carts_p"
         },
         {
@@ -195,8 +195,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.runs",
-            "en": "Run the bundles to Nakula's chariot under the arrow-fall (4 runs).",
-            "hi": "बाणों की बौछार में गट्ठर नकुल के रथ तक पहुँचाओ (4 बार)।"
+            "en": "Run the bundles to Nakula's chariot under the arrow-fall.",
+            "hi": "बाणों की बौछार में गट्ठर नकुल के रथ तक पहुँचाओ।"
           },
           "target": "item_arrow_bundles_6",
           "count": 4,
