@@ -398,10 +398,6 @@
           "seconds": 1.5
         },
         {
-          "do": "fade_in",
-          "seconds": 1.5
-        },
-        {
           "do": "set_time",
           "hour": 9
         },
@@ -428,6 +424,10 @@
         { "do": "set_npc_task", "id": "ashvajit", "task": "walk_to", "location": "loc_trigarta_pass_road" },
         { "do": "set_npc_task", "id": "escort", "task": "walk_to", "location": "loc_trigarta_pass_road" },
         { "do": "set_npc_task", "id": "horse", "task": "walk_to", "location": "loc_trigarta_pass_road" },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
+        },
         {
           "do": "play_cutscene",
           "conversation": "c_trigarta"

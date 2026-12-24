@@ -583,6 +583,38 @@ namespace Rathayuga.Tests.Missions
             }
         }
 
+        // no mark shows a post with no named place: moved out of it, he has a new one where he stands still
+        [Theory]
+        [InlineData("wait")]
+        [InlineData("defend")]
+        public void Post_WithNoNamedPlace_IsWhereHeStandsStillAgain(string type)
+        {
+            string stage = "{ 'id': 's', 'objectives': [ { 'id': 'hold', 'type': '" + type + "', 'hud': { 'en': 'Hold.' }, " +
+                "'params': { 'seconds': 10, 'stay_in_radius_m': 8, 'moved_flag': 'test.moved' } } ], 'next': 'pass' }";
+            using (var r = new Run(stage))
+            {
+                r.Start();
+                r.Tick(4);
+                Assert.False(r.W.Flags.IsTrue("test.moved"));
+                r.W.PlayerPosition = new WorldPos(4.03, 5.0); // a scene put him 30 m away
+                r.Tick(3);
+                Assert.True(r.W.Flags.IsTrue("test.moved"));
+                Assert.False(r.Done("hold"));
+                r.Tick(7);
+                Assert.True(r.Passed);
+            }
+            using (var r = new Run(stage))
+            {
+                r.Start();
+                for (int i = 0; i < 80; i++) // he walks about for 20 s: only the first 8 m count
+                {
+                    r.W.PlayerPosition = new WorldPos(4.0 + 0.0005 * i, 5.0);
+                    r.Tick(0.25);
+                }
+                Assert.False(r.Done("hold"));
+            }
+        }
+
         // ------------------------------------------------------------ race
 
         [Fact]

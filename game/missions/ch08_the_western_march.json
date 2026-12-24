@@ -62,15 +62,15 @@
       "id": "the_hill_fort",
       "checkpoint": true,
       "on_enter": [
-        { "do": "despawn", "id": "elder" },
         { "do": "fade_out" },
+        { "do": "despawn", "id": "elder" },
         { "do": "set_time", "hour": 22 },
         { "do": "set_weather", "value": "clear_no_moon" },
-        { "do": "fade_in" },
         { "do": "spawn_npc", "id": "nakula_night", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_prasthala_goat_path" },
         { "do": "spawn_npc", "id": "kshema_night", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_prasthala_goat_path" },
         { "do": "spawn_npc", "id": "wall_watch", "npc": "npc_x_trigarta_guard", "model": "hill_warrior", "location": "loc_prasthala_side_gate" },
         { "do": "set_npc_task", "id": "wall_watch", "task": "stand_guard" },
+        { "do": "fade_in" },
         { "do": "play_cutscene", "conversation": "c_plan" }
       ],
       "objectives": [
@@ -206,13 +206,13 @@
       "id": "storm_ride",
       "checkpoint": true,
       "on_enter": [
-        {"do": "despawn", "id": "elder"},
         {"do": "fade_out"},
+        {"do": "despawn", "id": "elder"},
         {"do": "set_time", "hour": 5},
-        {"do": "fade_in"},
         {"do": "spawn_npc", "id": "nakula_dawn", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_prasthala"},
         {"do": "spawn_npc", "id": "kshema_dawn", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_prasthala"},
-        {"do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala"}
+        {"do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala"},
+        {"do": "fade_in"}
       ],
       "objectives": [
         {"id": "ride_to_gate", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_gate", "en": "Ride to the front gate with Nakula.", "hi": "नकुल के साथ सामने के द्वार तक चलो।"}, "params": { "cut_to_m": 150 }, "location": "loc_prasthala", "radius_m": 60}
@@ -286,13 +286,13 @@
       "id": "parley_ride",
       "checkpoint": true,
       "on_enter": [
-        {"do": "despawn", "id": "elder"},
         {"do": "fade_out"},
+        {"do": "despawn", "id": "elder"},
         {"do": "set_time", "hour": 9},
-        {"do": "fade_in"},
         {"do": "spawn_npc", "id": "elder_hill", "npc": "npc_x_abhira_elder", "model": "abhira_elder", "location": "loc_prasthala_goat_path"},
         {"do": "spawn_npc", "id": "gate_watch", "npc": "npc_x_trigarta_guard", "model": "hill_warrior", "location": "loc_prasthala"},
-        {"do": "set_npc_task", "id": "gate_watch", "task": "stand_guard"}
+        {"do": "set_npc_task", "id": "gate_watch", "task": "stand_guard"},
+        {"do": "fade_in"}
       ],
       "objectives": [
         {"id": "ride_to_elder", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_elder", "en": "Meet the elder at the foot of the hill.", "hi": "पहाड़ी के नीचे बुज़ुर्ग से मिलो।"}, "params": { "cut_to_m": 150 }, "location": "loc_prasthala_goat_path", "radius_m": 25}
@@ -398,9 +398,9 @@
       "on_enter": [
         { "do": "fade_out" },
         { "do": "set_time", "hour": 7 },
-        { "do": "fade_in" },
         { "do": "spawn_npc", "id": "obj_hill_ponies", "npc": "npc_pony_hill", "model": "hill_pony_herd_x8", "location": "loc_prasthala" },
         { "do": "spawn_npc", "id": "bhadra_home", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_kshetra_grama" },
+        { "do": "fade_in" },
         { "do": "show_hint", "text": { "key": "hint.ch08_the_western_march.herd", "en": "Ride behind the herd, never in front of it. Ponies that bolt come back to the lead mare; keep her calm.", "hi": "झुंड के पीछे चलो, कभी आगे नहीं। भागे हुए टट्टू अगुआ घोड़ी के पास लौट आते हैं; उसे शांत रखो।" } }
       ],
       "objectives": [
