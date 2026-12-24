@@ -1,0 +1,85 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-24T00:12:51.828Z",
+ "seconds": 212,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch04_deed_the_tunnel",
+   "kind": "deed",
+   "chapter": 4,
+   "title": "The Tunnel",
+   "stages": 9,
+   "status": "softlock",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_deed_the_tunnel_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_plan"
+    },
+    {
+     "file": "shots/ch04_deed_the_tunnel_4_end.jpg",
+     "note": "softlock: stage last_earth - carry_earth: picking up: creeping unseen, 5 m to go"
+    }
+   ],
+   "load_s": 21,
+   "stage": "last_earth",
+   "stages_reached": [
+    "the_plan",
+    "last_earth"
+   ],
+   "objectives": [
+    {
+     "id": "carry_earth",
+     "type": "collect",
+     "state": "active",
+     "optional": false
+    }
+   ],
+   "why": "carry_earth: picking up: creeping unseen, 5 m to go",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": null,
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_palace_guard": "not built: stand-in body o_matsya_chamberlain"
+    },
+    "props": {
+     "basket_earth_full_x8": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+   },
+   "choices": [
+    "approach: under_earth (its prep missions not passed)",
+    "crew miner: npc_khanaka",
+    "crew boatman: npc_x_vidura_boatman",
+    "crew scout: npc_o_kshema"
+   ],
+   "prereqs": [
+    "start: flag ch04_deed_tunnel_scout.done = true",
+    "start: ch04_prep_guard_watches counted as passed"
+   ],
+   "sim_s": 906,
+   "teleports": 1,
+   "skipped_km": 0,
+   "log": [
+    "place loc_lac_house: designed spot under a house, moved 4.5 m to open ground",
+    "place loc_lac_house_inner: designed spot under a house, moved 6.0 m to open ground",
+    "[gap] props basket_earth_full_x8: no model in the preview: a plain shape",
+    "[gap] characters s_palace_guard: not built: stand-in body o_matsya_chamberlain",
+    "the player is brought to loc_lac_house",
+    "autopilot: jump refused, walking: no way to 7.51,9.41 (7.5124,9.4060: shut in on the old ground)",
+    "autopilot: no progress for 900 s: carry_earth: picking up: creeping unseen, 5 m to go"
+   ],
+   "seconds": 211
+  }
+ ]
+}
