@@ -58,8 +58,8 @@ function wayTo(m, st) {
 }
 async function balance(R, check) {
   for (const f of (process.env.BALANCE_FIGHTS || '').split(',').filter(Boolean)) {
-    const [m, st] = f.split('/'), def = JSON.parse(fs.readFileSync(new URL(`../game/missions/${m}.json`, import.meta.url), 'utf8')), stage = def.stages.find((x) => x.id === st); const o = stage && stage.objectives.find((x) => (x.type === 'defeat' && (x.count || 1) > 1) || (x.type === 'drive_chariot' && (x.params || {}).seconds));      // (a battle from the chariot: he drives, below)
-    if (!o) throw new Error(`BALANCE_FIGHTS: ${f} has no group to fight`); // (where he is when it begins: the fight's own place, else another goal's of the stage, else where the stage before ended)
+    const [m, st] = f.split('/'), def = JSON.parse(fs.readFileSync(new URL(`../game/missions/${m}.json`, import.meta.url), 'utf8')), stage = def.stages.find((x) => x.id === st); const kinds = [(x) => x.type === 'defeat' && (x.count || 1) > 1, (x) => x.type === 'drive_chariot' && (x.params || {}).seconds, (x) => x.type === 'defeat', (x) => x.type === 'defend' || x.type === 'survive'], o = stage && kinds.map((k) => stage.objectives.find(k)).find(Boolean);      // (a group; a battle from the chariot: he drives, below; one man; only to stand or outlast: fight_measures.py lists them the same way)
+    if (!o) throw new Error(`BALANCE_FIGHTS: ${f} has no fight`); // (where he is when it begins: the fight's own place, else another goal's of the stage, else where the stage before ended)
     const way = wayTo(def, st), at = [stage, ...way.slice().reverse().map((id) => def.stages.find((x) => x.id === id))].map((x) => (x.objectives || []).map((q) => q.location).filter(Boolean)), place = o.location || at[0][0] || (at.slice(1).find((l) => l.length) || []).pop() || null;
     FIGHTS[f] = [m, st, place, way, o.id];
   }
@@ -92,7 +92,7 @@ async function balance(R, check) {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
           if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
           if (g.runner.ctx && g.runner.ctx.stageId !== B.stage0) { B.end = { win: true, t: Math.round(B.t) }; return; }
-          if (B.goal) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal); if (o) B.n = o.n || 0; if (B.fought && (!o || o.state !== 'active')) { B.end = { win: true, t: Math.round(B.t) }; return; } }
+          if (B.goal) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal); if (o) { B.n = o.n || 0; if (o.state === 'active' && (o.def.type === 'defend' || o.def.type === 'survive')) B.fought = true; } if (B.fought && (!o || o.state !== 'active')) { B.end = { win: true, t: Math.round(B.t) }; return; } }
           // (how many strike at one moment: winding up, striking, charging, aiming; what took his prana; what he did against it)
           { const on = foes0Now(), k = Math.min(9, on.filter((n) => ['windup', 'strike', 'charge', 'aim'].includes(n.tac.state)).length); B.atk[k] = (B.atk[k] || 0) + dt; if (!B.far && on.length) B.far = Math.round(Math.min(...on.map((n) => n.tac.d || 99)));
             for (const l of tc.log.slice(B.tl)) { const q = /^blow (\S+) (\S+) (\d+)$/.exec(l); if (q) { const key = q[2] + (Number(q[3]) ? '' : '_stopped'); const e = (B.kinds[key] ||= [0, 0]); e[0]++; e[1] += Number(q[3]); } } B.tl = tc.log.length;
