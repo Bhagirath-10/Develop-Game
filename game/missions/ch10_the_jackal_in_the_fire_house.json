@@ -247,7 +247,7 @@
           "reason": {"key": "m.ch10_the_jackal_in_the_fire_house.f.gone", "en": "The Pandavas had already left the palace.", "hi": "पांडव महल से जा चुके थे।"}
         }
       ],
-      "on_exit": [{"do": "play_cutscene", "conversation": "c_farewell"}],
+      "on_exit": [{"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate"}, {"do": "play_cutscene", "conversation": "c_farewell"}],
       "next": "pass"
     }
   ],
