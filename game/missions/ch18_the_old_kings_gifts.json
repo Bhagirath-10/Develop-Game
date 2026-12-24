@@ -300,6 +300,7 @@
       "id": "grabbers",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "obj_gift_carts", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
         {
           "do": "spawn_npc",
           "id": "obj_gift_grabbers",

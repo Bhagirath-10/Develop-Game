@@ -210,7 +210,7 @@ export class Game {
       },
       npcs: {
         spawn: (req) => this.spawnNpc(req),
-        setTask: (id, task, args) => { const n = this.npcs.get(id); if (n) { n.task = task; n.taskArgs = args; } },
+        setTask: (id, task, args) => { const n = this.npcs.get(id); if (n) { n.task = task; n.taskArgs = args; } else { const p = this.props.get(id); if (p) p.lead = task === 'walk_to' && args.x_km != null ? { objectiveId: null, goal: { x: args.x_km, y: args.y_km }, location: args.location, speed: 1.6 } : null; } },          // (a cart drives on to its place)
         position: (id) => { const n = this.npcs.get(id); return n && !n.gone ? this.f0ToKm(n.pos) : null; },
         isDead: (id) => !!(this.npcs.get(id) || {}).dead, isDown: (id) => !!(this.npcs.get(id) || {}).down,
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,

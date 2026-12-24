@@ -60,6 +60,7 @@ const WORDS = {
   near_place: { en: 'Near: {p}', hi: '{p} के पास' },
   looks_back: { en: 'He looks back. Stand still!', hi: 'वह पीछे देख रहा है। रुक जाओ!' },
   got_him: { en: 'He holds on. Back to the steps!', hi: 'उसने पकड़ लिया। अब घाट पर!' },
+  it_comes: { en: 'It comes with you now.', hi: 'अब यह तुम्हारे साथ चलता है।' },
 };
 const cutFrom = (m) => m + Math.min(80, 2 * m);       // a road longer than this is cut to its last m metres
 const say = (lang, k, a = {}) => withPlace(WORDS[k][lang] || WORDS[k].en, a.p, 'p').replace(/\{(\w+)\}/g, (_, x) => a[x]);
@@ -602,6 +603,7 @@ export class MissionWorld {
   // arms the place it goes to; the one who is chased, led or brought something.  Not a trail, nor what is counted as he drives past
   markOf(d, placed) {
     const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || P(d, 'spot_by')) return null;
+    if (P(d, 'fetch_m')) { const x = this.entities(d.target).find((e) => e.fetch === d.id && !e.gone); return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null; }          // (first to the one who waits, then to the place)
     if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
     if ((d.type === 'collect' && !placed) || d.type === 'deliver') {
       const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
@@ -1148,6 +1150,11 @@ export class MissionWorld {
     if (n.downFor === def.id) return Math.max(1, n.downsLeft || 1);
     return Math.ceil(Math.max(1, (def.count || 1) - (o.n || 0)) / Math.max(1, this.defeatEntities(def).filter((e) => !e.down && !e.dead).length));
   }
+  // params.fetch_m: he (or a calf, a thing of the mission) waits where he is until the player has come to him
+  waits(x, hero) {
+    if (!x.fetch) return false; if (flat(x.pos).distanceTo(flat(hero)) > 2.6) { x.speed = 0; x.faceTarget = hero.clone(); return true; }
+    x.fetch = null; this.g.hud.toast(say(this.g.hud.lang, x.pos.y < WATER_Y ? 'got_him' : 'it_comes'), 2.5); return false;
+  }
   npcTask(n, hero, dt) {
     if (n.flight && n.fled && !n.dead && n.task === 'flee') {
       const d = flat(n.pos).distanceTo(flat(hero)); if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) { if (!this.wantedLater(n)) this.g.despawnNpc(n.id); else n.speed = 0; } else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
@@ -1159,10 +1166,7 @@ export class MissionWorld {
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.round && this.dangers.round(n, dt)) return true;
     if (n.offT > 0) { if (!this.threat(n)) n.offT = 0; else { if (flat(n.pos).distanceTo(flat(n.den)) > 1.5) this.step(n, n.den, dt, SPEED.run, 1); else { n.speed = 0; n.offT -= dt; } if (n.offT <= 0) { n.task = 'fight_player'; if (n.tac) n.tac.alerted = true; } return true; } }
-    if (n.fetch) {
-      if (flat(n.pos).distanceTo(flat(hero)) > 2.6) { n.speed = 0; n.faceTarget = hero.clone(); return true; }
-      n.fetch = null; this.g.hud.toast(say(this.g.hud.lang, 'got_him'), 2.5);
-    }
+    if (this.waits(n, hero)) return true;
     if (n.escort || n.task === 'follow_player' || this.passengerOf(n)) return this.keepNear(n, hero, dt, n.escort || this.passengerOf(n) ? 2.2 : 2.6);
     if (n.lead && this.chase && this.chase.n === n) return this.chase.run(n, dt, hero);
     if (n.lead && n.lead.run) {
@@ -1302,6 +1306,7 @@ export class MissionWorld {
     this.updateMinigame(dt);
     // props that walk: escorted things, the vehicle and its load follow the player; led things go to their place
     for (const p of g.props.values()) {
+      if (this.waits(p, hero)) continue;          // (the calf came by itself, and for the test's player it was never fetched)
       if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, this.paceOf(p, p.lead.speed, hero), p.lead.location);
     }
