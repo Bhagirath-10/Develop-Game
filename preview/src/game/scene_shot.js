@@ -258,12 +258,15 @@ export function shotCamera(g) { const sh = g.shot(); return sh && see(g, g.camer
 // a scene that shows nobody's face (Sanjaya tells of the armies): the walking camera stays behind the hero.  Is a trunk before
 // it, or does it hang in a crown (a banyan filled the left third), it goes round to the side with the freest view, the least turn
 export function freeBack(g) {
-  const S = g.state, H = g.face('hero'), d = S.camDist || 4.2, F = g.world.land && g.world.land.flora, trunk = (p) => !!((F && F.treeAt && F.treeAt(p, 0.15)) || (g.solid && g.solid.trunkAt && g.solid.trunkAt(p, 0)));
-  const leaves = (p) => { if (F && F.crowns) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const c of F.crowns.get((Math.floor(p.x / 8) + i) * 4096 + Math.floor(p.z / 8) + j) || []) if (((p.x - c.x) ** 2 + (p.z - c.z) ** 2) / c.rh ** 2 + (p.y - c.y) ** 2 / c.rv ** 2 < 1) return true; return false; };
-  const cost = (a) => { const y = S.camYaw + a, f = V(Math.sin(y), 0, Math.cos(y)), side = V(f.z, 0, -f.x), c = H.clone().addScaledVector(f, -d).add(V(0, d * 0.3, 0)); let n = leaves(c) ? 1 : 0; if (!g.lineOfSight(H, c)) n += 3;
-    for (const t of [0.4, 0.8, 1.3, 2, 3]) for (const k of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]) if (trunk(c.clone().addScaledVector(f, t).addScaledVector(side, k * t * 1.1))) n += 0.6 / Math.max(0.6, t); return n; };
+  // (the walking camera's true place: on a car or a horse it is further back and higher, main.js)
+  const S = g.state, H = g.sceneOf(g.heroF0()).add(V(0, 1.55 + (S.camLift || 0), 0)), d = (S.camDist || 4.2) * (S.camFar || 1), e = S.camPitch ?? -0.25, F = g.world.land && g.world.land.flora;
+  const trunk = (p) => !!((F && F.treeAt && F.treeAt(p, 0.15)) || (g.solid && g.solid.trunkAt && g.solid.trunkAt(p, 0)));
+  const near = new Set(); if (F && F.crowns) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const c of F.crowns.get((Math.floor(H.x / 8) + i) * 4096 + Math.floor(H.z / 8) + j) || []) near.add(c);
+  const leaves = (p) => { for (const c of near) if (((p.x - c.x) ** 2 + (p.z - c.z) ** 2) / c.rh ** 2 + (p.y - c.y) ** 2 / c.rv ** 2 < 1) return true; return false; };
+  const cost = (a) => { const y = S.camYaw + a, f = V(Math.sin(y) * Math.cos(e), Math.sin(e), Math.cos(y) * Math.cos(e)), side = V(f.z, 0, -f.x).normalize(), c = H.clone().addScaledVector(f, -d); let n = leaves(c) ? 2 : 0; if (!g.lineOfSight(H, c)) n += 3;
+    for (const t of [0.4, 0.8, 1.3, 2, 3, 4.5]) for (const k of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]) { const p = c.clone().addScaledVector(f, t).addScaledVector(side, k * t * 1.1); if (trunk(p)) n += 0.6 / Math.max(0.6, t); for (const up of [0, 0.35]) if (leaves(p.clone().add(V(0, up * t, 0)))) n += 0.12 / Math.max(0.6, t); } return n; };
   const now = cost(0); if (now < 0.2) return 0; let best = 0, least = now;
-  for (const a of [0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2]) { const n = cost(a) + Math.abs(a) * 0.15; if (n < least - 0.1) { least = n; best = a; } }
+  for (const a of [0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8]) { const n = cost(a) + Math.abs(a) * 0.15; if (n < least - 0.1) { least = n; best = a; } }
   S.camYaw += best; return best;
 }
 
