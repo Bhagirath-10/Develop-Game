@@ -1,0 +1,729 @@
+{
+ "started": "2026-12-24T01:22:23.810Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch10_the_second_summons is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "catch_column 732 m to go",
+    "stage": "the_chase",
+    "fails": [
+     {
+      "stage": "the_chase",
+      "failId": "too_late",
+      "reason": "The Pandavas crossed the ford and were gone.",
+      "at_s": 434
+     },
+     {
+      "stage": "the_chase",
+      "failId": "too_late",
+      "reason": "The Pandavas crossed the ford and were gone.",
+      "at_s": 734
+     },
+     {
+      "stage": "the_chase",
+      "failId": "too_late",
+      "reason": "The Pandavas crossed the ford and were gone.",
+      "at_s": 1034
+     },
+     {
+      "stage": "the_chase",
+      "failId": "too_late",
+      "reason": "The Pandavas crossed the ford and were gone.",
+      "at_s": 1334
+     }
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch10_the_second_summons",
+   "status": "failed",
+   "why": "catch_column 732 m to go",
+   "wall_s": 40,
+   "game_s": 1335,
+   "from_last_end_m": null,
+   "total": {
+    "move": 1007,
+    "still": 195,
+    "cutscene": 38,
+    "still+talk": 45,
+    "move+talk": 48
+   },
+   "metres": 6145,
+   "skippedKm": 0,
+   "spans": {
+    "stable_yard": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 94,
+      "cutscene": 38.1
+     }
+    },
+    "the_chase": {
+     "metres": 6145,
+     "by": {
+      "still+talk": 44.8,
+      "move+talk": 47.7,
+      "move": 1007.3,
+      "still": 101
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 157,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "secs": 15,
+     "metres": 50,
+     "pic": true
+    },
+    {
+     "t": 187,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "secs": 247,
+     "metres": 1376,
+     "pic": true
+    },
+    {
+     "t": 481,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "secs": 254,
+     "metres": 1444,
+     "pic": true
+    },
+    {
+     "t": 757,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "secs": 17,
+     "metres": 27,
+     "pic": true
+    },
+    {
+     "t": 789,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "secs": 246,
+     "metres": 1548,
+     "pic": true
+    },
+    {
+     "t": 1039,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "secs": 11,
+     "metres": 5
+    },
+    {
+     "t": 1061,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "secs": 21,
+     "metres": 28,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 570
+    },
+    {
+     "t": 435,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "metres": 1235
+    },
+    {
+     "t": 735,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "metres": 1287
+    },
+    {
+     "t": 1035,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "metres": 1389
+    }
+   ],
+   "fails": [
+    {
+     "stage": "the_chase",
+     "failId": "too_late",
+     "reason": "The Pandavas crossed the ford and were gone.",
+     "at_s": 434
+    },
+    {
+     "stage": "the_chase",
+     "failId": "too_late",
+     "reason": "The Pandavas crossed the ford and were gone.",
+     "at_s": 734
+    },
+    {
+     "stage": "the_chase",
+     "failId": "too_late",
+     "reason": "The Pandavas crossed the ford and were gone.",
+     "at_s": 1034
+    },
+    {
+     "stage": "the_chase",
+     "failId": "too_late",
+     "reason": "The Pandavas crossed the ford and were gone.",
+     "at_s": 1334
+    }
+   ],
+   "choices": [],
+   "log": [
+    {
+     "t": 0.5,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 10 | The Second Summons | In the stable yard. | Go to U · Royal stables of Hastinapura"
+    },
+    {
+     "t": 2.3,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 2.3,
+     "m": "ch10_the_second_summons",
+     "s": null,
+     "kind": "card",
+     "text": "The Second Summons | The Pandavas are free and on the road home, and Duryodhana has talked his father into one more game. The usher must catch them before the Hindon ford, and Karna's suta has the fastest horses in Hastinapura. Drive the usher down the king's road through the crowds following the Pandavas, hear Yudhishthira answer the old king's call, lead the brothers back to the hall, and watch one last throw decide twelve years."
+    },
+    {
+     "t": 2.3,
+     "m": "ch10_the_second_summons",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Bhanu of Anga, a charioteer who grew up beside Karna."
+    },
+    {
+     "t": 2.3,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "objective",
+     "text": "In the stable yard."
+    },
+    {
+     "t": 96.4,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "You said hard words in the hall today.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 100.3,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "I said what I said. A suta harnesses horses, Bhanu. Harness them.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 105.4,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "Karna, your horses. The fastest in the city.",
+     "who": "npc_duryodhana",
+     "secs": 3.9,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 109.3,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "My father has agreed: one more game,",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 112.9,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "one throw, and the loser goes to the forest.",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 117.1,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "They will come back for their revenge anyway.",
+     "who": "npc_duhshasana",
+     "secs": 3.9,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 121,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "Better they come back now, for dice.",
+     "who": "npc_duhshasana",
+     "secs": 3.6,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 124.6,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "Take them, Bhanu. Take the usher. Do what the prince asks.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 129.4,
+     "m": "ch10_the_second_summons",
+     "s": "stable_yard",
+     "kind": "line",
+     "text": "Again. They send me again. Drive, brother, before I lose my nerve.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.1,
+     "conv": "c_yard",
+     "k": "cutscene"
+    },
+    {
+     "t": 134.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 134.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Look at them all. Half the city is walking after the Pandavas, weeping.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 134.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "hint",
+     "text": "Half the city is walking after the Pandavas. Slow down through them; call out and ring the chariot bells, and keep the whip still."
+    },
+    {
+     "t": 134.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "objective",
+     "text": "Catch the Pandavas' chariots before they reach the Hindon ford."
+    },
+    {
+     "t": 134.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "timer",
+     "text": "ford 300 s"
+    },
+    {
+     "t": 147.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Hold on to the rail. If they had any sense they would turn",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 153.2,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "their horses for Indraprastha and never look back.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 157.1,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "They will not. The king of dharma does not refuse his elders.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.1,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 177.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "That is what they count on.",
+     "who": "npc_x_pratikamin",
+     "secs": 3.3,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 434.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "fail",
+     "text": "The Pandavas crossed the ford and were gone."
+    },
+    {
+     "t": 434.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 434.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Look at them all. Half the city is walking after the Pandavas, weeping.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 434.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "hint",
+     "text": "Half the city is walking after the Pandavas. Slow down through them; call out and ring the chariot bells, and keep the whip still."
+    },
+    {
+     "t": 434.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "objective",
+     "text": "Catch the Pandavas' chariots before they reach the Hindon ford."
+    },
+    {
+     "t": 434.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "timer",
+     "text": "ford 300 s"
+    },
+    {
+     "t": 449.4,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Hold on to the rail. If they had any sense they would turn",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 454.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "their horses for Indraprastha and never look back.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 458.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "They will not. The king of dharma does not refuse his elders.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.1,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 471.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "That is what they count on.",
+     "who": "npc_x_pratikamin",
+     "secs": 3.3,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 734.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "fail",
+     "text": "The Pandavas crossed the ford and were gone."
+    },
+    {
+     "t": 734.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 734.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Look at them all. Half the city is walking after the Pandavas, weeping.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 734.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "hint",
+     "text": "Half the city is walking after the Pandavas. Slow down through them; call out and ring the chariot bells, and keep the whip still."
+    },
+    {
+     "t": 734.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "objective",
+     "text": "Catch the Pandavas' chariots before they reach the Hindon ford."
+    },
+    {
+     "t": 734.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "timer",
+     "text": "ford 300 s"
+    },
+    {
+     "t": 747.4,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Hold on to the rail. If they had any sense they would turn",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 752.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "their horses for Indraprastha and never look back.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 756.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "They will not. The king of dharma does not refuse his elders.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.1,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 779,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "That is what they count on.",
+     "who": "npc_x_pratikamin",
+     "secs": 3.3,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 793.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "You hurt someone!"
+    },
+    {
+     "t": 1034.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "fail",
+     "text": "The Pandavas crossed the ford and were gone."
+    },
+    {
+     "t": 1034.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1034.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Look at them all. Half the city is walking after the Pandavas, weeping.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1034.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "hint",
+     "text": "Half the city is walking after the Pandavas. Slow down through them; call out and ring the chariot bells, and keep the whip still."
+    },
+    {
+     "t": 1034.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "objective",
+     "text": "Catch the Pandavas' chariots before they reach the Hindon ford."
+    },
+    {
+     "t": 1034.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "timer",
+     "text": "ford 300 s"
+    },
+    {
+     "t": 1051.3,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "Hold on to the rail. If they had any sense they would turn",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1056.7,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "their horses for Indraprastha and never look back.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1060.6,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "They will not. The king of dharma does not refuse his elders.",
+     "who": "npc_x_pratikamin",
+     "secs": 5.1,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1070.8,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "toast",
+     "text": "You hurt someone!"
+    },
+    {
+     "t": 1091.5,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "line",
+     "text": "That is what they count on.",
+     "who": "npc_x_pratikamin",
+     "secs": 3.3,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1334.9,
+     "m": "ch10_the_second_summons",
+     "s": "the_chase",
+     "kind": "fail",
+     "text": "The Pandavas crossed the ford and were gone."
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 61
+}
