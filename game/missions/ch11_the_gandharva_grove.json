@@ -928,7 +928,7 @@
           "count": 3,
           "location": "loc_dvaita_pastures",
           "radius_m": 500,
-          "params": { "turn_herd": true, "loss_counter": "cattle_lost", "cut_to_m": 150 }
+          "params": { "turn_herd": true, "loss_counter": "cattle_lost", "cut_to_m": 150, "apart_m": 40, "apart_look": "cattle_herd_x3", "apart_done": "cattle_herd_x3", "spot_by": "go_round", "see_m": 6 }
         },
         {
           "id": "calf",

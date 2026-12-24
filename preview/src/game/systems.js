@@ -44,6 +44,7 @@ import { Rings } from './rings.js';      // a horse to calm, sparks to beat out
 import { Tow } from './tow.js';          // a boat pulled along the bank (params.tow)
 import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
 import { Folk } from './folk_groups.js';      // a group of people put down as one thing
+import { Apart, isApart } from './apart.js';      // things of one goal that stand apart (params.apart_m)
 import { Loads } from './loads.js';      // loading by hand: one jar at a time (params.carry_to)
 import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
 import { darken } from './dark.js';
@@ -104,7 +105,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     this.aboard = new Aboard(this);          // who rides on the player's chariot (aboard.js)
@@ -592,7 +593,7 @@ export class MissionWorld {
   reset(keepVehicle) {
     for (const p of this.pickups) this.g.root.remove(p.mesh);
     if (this.dark || this.cuts.some((k) => k.fade != null)) this.light(); this.cuts = [];
-    this.pickups = []; this.loads.reset(); this.endRace(); this.mgWait.forEach((w) => this.unmark(w)); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
+    this.pickups = []; this.loads.reset(); this.apart.reset(); this.endRace(); this.mgWait.forEach((w) => this.unmark(w)); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
     for (const x of [...this.g.npcs.values()]) if (x.group) this.g.despawnNpc(x.id);   // world groups come again with their objective
     if (!keepVehicle && this.vehicle) { this.vehicle = null; this.g.bus.emit('PlayerVehicleChanged', { vehicle: null }); }
     this.g.c.heroControls?.tactics?.reset();          // arrows in flight, loose horses (player/tactics.js)
@@ -603,8 +604,9 @@ export class MissionWorld {
     const g = this.g; const c = this.ctx; const n = d.count > 0 ? d.count : 1;
     const ents = this.entities(d.target).filter((x) => !(x.pickups && x.pickups.length));   // ch01's spent arrows pick themselves up
     if (this.entities(d.target).some((x) => x.pickups && x.pickups.length)) return;
-    const spots = [], end = P(d, 'trail_to') && this.entityPos(P(d, 'trail_to')), from = end && this.entityPos(P(d, 'trail_from')) || g.heroF0();
-    if (end) {      // params.trail_to: a trail of dropped things from the hero (or trail_from) to a place, the last one shortly before it
+    const spots = [], end = P(d, 'trail_to') && this.entityPos(P(d, 'trail_to')), from = end && this.entityPos(P(d, 'trail_from')) || g.heroF0(), apart = this.apart.lay(d, ents);
+    if (apart) spots.push(...apart);
+    else if (end) {      // params.trail_to: a trail of dropped things from the hero (or trail_from) to a place, the last one shortly before it
       for (const q of this.trailSpots(d, from, end)) spots.push({ pos: q, itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap' });
     } else if (ents.length) {
       const on = P(d, 'on') && ents.length === 1 && this.entities(P(d, 'on')).find((x) => this.isProp(x) && x.look), per = Math.ceil(n / ents.length);
@@ -631,10 +633,10 @@ export class MissionWorld {
   // where a goal without a place of its own is (mission.js toThing): the nearest thing still to be taken, kept until he has it; with full
   // arms the place it goes to; the one who is chased, led or brought something.  Not a trail, nor what is counted as he drives past
   markOf(d, placed) {
-    const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || P(d, 'spot_by')) return null;
+    const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || (P(d, 'spot_by') && !isApart(d))) return null;
     if (P(d, 'fetch_m')) { const x = this.entities(d.target).find((e) => e.fetch === d.id && !e.gone); return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null; }          // (first to the one who waits, then to the place)
     if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
-    if ((d.type === 'collect' && !placed) || d.type === 'deliver') {
+    if ((d.type === 'collect' && (!placed || this.apart.near(d, m))) || d.type === 'deliver') {
       const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
       if (mine.length) { if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; return { key: 'p' + this.pickups.indexOf(this.marked), pos: g.f0ToKm(this.marked.pos) }; }
     }
@@ -675,7 +677,8 @@ export class MissionWorld {
     const bar = /iron|bloom|ingot/.test(`${p.itemId || ''} ${p.tag || ''}`);       // iron looks like iron: a dark bar, not a glint
     const mesh = bar ? new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.14), new THREE.MeshStandardMaterial({ color: 0x55504c, roughness: 0.6, metalness: 0.5 })) : new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0xfff2b0 }));
     this.g.onGround(p.pos); mesh.position.copy(p.pos).add(V(0, 0.35, 0)); this.g.root.add(mesh);
-    if (p.trail) { const m = plainProp(p.trail, null); m.position.copy(p.pos); this.g.root.remove(mesh); this.g.root.add(m); p.still = true; this.pickups.push(this.g.settled.put({ ...p, mesh: m, taken: false }, 'pickup')); return; }
+    const own = p.trail ? plainProp(p.trail, null) : p.apart ? this.apart.mesh(p.apart) : null;
+    if (own) { const m = own; m.position.copy(p.pos); this.g.root.remove(mesh); this.g.root.add(m); p.still = true; this.pickups.push(this.g.settled.put({ ...p, mesh: m, taken: false }, 'pickup')); return; }
     const q = { ...p, mesh, taken: false }; this.pickups.push(q); if (!p.entityId && !p.drift) this.g.settled.put(q, 'pickup');
   }
   updatePickups(t) {
@@ -693,7 +696,7 @@ export class MissionWorld {
       // what lies in one heap is taken piece by piece, by hand: eight baskets of earth, six ropes to cut were "done" in the
       // step in which he came to them, and the goal was gone before he had read it
       if (p.heap && !p.view) { if (t < (this.heapAt || 0) && t > (this.heapAt || 0) - 5) continue; this.heapAt = t + p.heap; const C = this.g.c && this.g.c.heroControls; if (C && C.heroGesture && !this.vehicle && (this.g.state.speed || 0) < 0.6) C.heroGesture('work_tend', p.heap); }
-      p.taken = true; this.g.root.remove(p.mesh);
+      p.taken = true; this.g.root.remove(p.mesh); if (p.done) this.apart.leave(p);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
       const mine = this.pickups.filter((x) => x.objectiveId === p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (counted before: with the last one the goal ends and clears its things, and it said 0 / 0)
       const took = () => { this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 }); this.g.hud.toast(n, 1.2); };

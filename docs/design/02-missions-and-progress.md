@@ -796,6 +796,7 @@ Rules for every type:
 | `comes_and_goes`: { who, at, away_m, gone_s, stay_s }, `sight_m` | A watcher comes, looks round and goes again |
 | `carry_to`: a place or a spawned thing (`collect`) | One thing at a time in his arms; `walk_only`: running makes it slip; more than 80 m from the pile to the place: nothing is carried, it counts when picked up |
 | `trail_to`, `trail_from`, `short_m`, `trail_look` (`collect`) | The things lie in a line, as a trail to follow `trail_way` (a list of `[x, y]` in km): the corners of the streets between the two, for a cart's trail through a town. |
+| `apart_m`, `apart_to`, `apart_from`, `apart_at`, `apart_look`, `apart_done` (`collect`) | The things of one goal stand apart, `apart_m` metres from one to the next: on the way to a place (`apart_to`, or `[x, y]` in km), or in a ring round it; or one at each place of the list `apart_at`. The mark goes from one to the next. `apart_look` is what one looks like, `apart_done` what stands there when he has done it (`preview/src/game/apart.js`) |
 | `spot_by`, `see_m` (`collect`) | Seen in passing, not picked up |
 | `activity` with a place (`wait`) | Work with a bar; it goes on only there and only while he stands still |
 | `press`: { who, n, limit, lost_flag } (`defend`) | People push forward; he stands in their way |

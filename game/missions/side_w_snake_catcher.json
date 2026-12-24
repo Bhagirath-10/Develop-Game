@@ -436,7 +436,8 @@
           },
           "target": "npc_x_nagadatta",
           "location": "loc_shmashana_woodpile",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": { "cut_to_m": 150 }
         }
       ],
       "on_exit": [
