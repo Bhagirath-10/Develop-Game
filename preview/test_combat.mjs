@@ -78,9 +78,10 @@ async function balance(R, check) {
         if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
         await W.game.army().start(m); if (pl) W.game.teleport(pl);
-        for (const id of [].concat(bf || [])) { W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
+        const at = (id) => g.runner.ctx && g.runner.ctx.stageId === id;      // (a stage the mission has gone to by itself is not entered again: its people stood there twice)
+        for (const id of [].concat(bf || [])) { if (at(st)) break; if (!at(id)) W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
           for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
-        W.game.army().jump(st);
+        if (!at(st)) W.game.army().jump(st); g.sys.heroHp = 100;
         const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw');
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
         const foes0Now = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
