@@ -1,0 +1,1305 @@
+{
+ "started": "2026-12-24T02:28:48.763Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch12_prep_chariot_wheels is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_done",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch12_prep_drums_and_torches is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "k_tell: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch12_prep_char_at_k_count_1.jpg",
+   "note": "k_count, game time 396 s",
+   "wall": 50,
+   "screen": {
+    ".g-objective": {
+     "t": "A boy brings a message from Bahu's runner.",
+     "pct": 3.1
+    },
+    ".g-sub": {
+     "t": "Child: A man at the ford gave me a copper to ask you:",
+     "pct": 5.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch12_prep_char_at_k_count_4.jpg",
+   "note": "k_count, game time 398 s",
+   "wall": 57,
+   "screen": {
+    ".g-objective": {
+     "t": "A boy brings a message from Bahu's runner.",
+     "pct": 3.1
+    },
+    ".g-sub": {
+     "t": "Child: A man at the ford gave me a copper to ask you:",
+     "pct": 5.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch12_prep_drum_at_k_drums_1.jpg",
+   "note": "k_drums, game time 568 s",
+   "wall": 75,
+   "screen": {
+    ".g-objective": {
+     "t": "On the way back, a man steps out of the trees.",
+     "pct": 3.2
+    },
+    ".g-sub": {
+     "t": "Bahu's runner: Torches and drums in the pass. The Trigartas are our friends, guard.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch12_prep_drum_at_k_drums_4.jpg",
+   "note": "k_drums, game time 570 s",
+   "wall": 81,
+   "screen": {
+    ".g-objective": {
+     "t": "On the way back, a man steps out of the trees.",
+     "pct": 3.2
+    },
+    ".g-sub": {
+     "t": "Bahu's runner: Torches and drums in the pass. The Trigartas are our friends, guard.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch12_prep_chariot_wheels",
+   "status": "passed",
+   "why": "watching c_done",
+   "wall_s": 36,
+   "game_s": 412,
+   "from_last_end_m": null,
+   "total": {
+    "still": 4,
+    "cutscene": 92,
+    "move": 290,
+    "move+talk": 18,
+    "minigame": 8,
+    "still+talk": 9,
+    "answer": 0
+   },
+   "metres": 1169,
+   "skippedKm": 0,
+   "spans": {
+    "shed": {
+     "metres": 0,
+     "by": {
+      "still": 1,
+      "cutscene": 58.5
+     }
+    },
+    "supplies": {
+     "metres": 314,
+     "by": {
+      "still": 0.3,
+      "move": 84,
+      "move+talk": 3.3
+     }
+    },
+    "fit": {
+     "metres": 248,
+     "by": {
+      "move+talk": 8.4,
+      "move": 60.3,
+      "minigame": 7.6,
+      "still": 0.1,
+      "cutscene": 12
+     }
+    },
+    "test_drive": {
+     "metres": 607,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 7.1,
+      "move": 145.7,
+      "still": 2.7
+     }
+    },
+    "k_count": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 8.6,
+      "answer": 0.1
+     }
+    },
+    "done_talk": {
+     "metres": 0,
+     "by": {
+      "cutscene": 21.3
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 63,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "secs": 43,
+     "metres": 153,
+     "pic": true
+    },
+    {
+     "t": 110,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "secs": 41,
+     "metres": 146,
+     "pic": true
+    },
+    {
+     "t": 160,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "secs": 60,
+     "metres": 215,
+     "pic": true
+    },
+    {
+     "t": 246,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "test_drive",
+     "secs": 148,
+     "metres": 562,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 9813
+    },
+    {
+     "t": 66,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "metres": 211
+    },
+    {
+     "t": 110,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "metres": 187
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_k_count: tell"
+   ],
+   "log": [
+    {
+     "t": 8.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "turned a wheel since the general died.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 3.6,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 12.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "Kichaka's men drove them; nobody else was allowed to touch them.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 4.8,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 17.2,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "And now Kichaka's men are ash with him.",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 21.1,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "The wood has dried in the heat. The axles have no grease.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 5.1,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 26.2,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "The pins are rusted in.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 3,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 29.2,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "If the king takes these out against the Trigartas,",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 4.199999999999999,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 33.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "he will be walking home.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 3,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 36.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "Then tell me what you need.",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 39.7,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "Young hands, new pins, oil, and a man who will drive the heaviest",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 5.4,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 45.1,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "one round the field at full speed to see if it comes apart.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 5.4,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 50.5,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "You look like you would do for all four.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 4.199999999999999,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 54.7,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "And quickly. The cowherds say the Trigartas come on the seventh.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 4.8,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 59.5,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "shed",
+     "kind": "line",
+     "text": "That is the day after tomorrow.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 3.3,
+     "conv": "c_shed",
+     "k": "cutscene"
+    },
+    {
+     "t": 62.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 62.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "objective",
+     "text": "Bring a set of new linchpins from the smith at the east gate."
+    },
+    {
+     "t": 62.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "toast",
+     "text": "1 / 2"
+    },
+    {
+     "t": 62.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 66,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "toast",
+     "text": "Near: East gate of Viratanagara"
+    },
+    {
+     "t": 105.6,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "line",
+     "text": "Linchpins for the king's chariots?",
+     "who": "npc_s_karmara",
+     "secs": 3,
+     "conv": "c_smith",
+     "k": "scripted"
+    },
+    {
+     "t": 106.6,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "objective",
+     "text": "Bring two flasks of oil for the axles from the oil-presser's shop."
+    },
+    {
+     "t": 109.3,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "line",
+     "text": "I have been waiting a month for someone to ask.",
+     "who": "npc_s_karmara",
+     "secs": 4.5,
+     "conv": "c_smith",
+     "k": "scripted"
+    },
+    {
+     "t": 109.9,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "supplies",
+     "kind": "toast",
+     "text": "Near: Viratanagara"
+    },
+    {
+     "t": 150.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 150.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "kind": "line",
+     "text": "Lift, slide, pin. Then turn it by hand.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 3.9,
+     "conv": "c_fit_start",
+     "k": "scripted"
+    },
+    {
+     "t": 150.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "kind": "objective",
+     "text": "Fit and pin the wheels on four war chariots before noon."
+    },
+    {
+     "t": 154.9,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "kind": "line",
+     "text": "If it sticks, the hub is dry. Oil and again.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 4.5,
+     "conv": "c_fit_start",
+     "k": "scripted"
+    },
+    {
+     "t": 226.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "kind": "line",
+     "text": "(He spins each wheel and listens to it",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 3.9,
+     "conv": "c_fit",
+     "k": "cutscene"
+    },
+    {
+     "t": 226.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "kind": "objective",
+     "text": "Tvashta checks your work."
+    },
+    {
+     "t": 230.7,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "kind": "line",
+     "text": "like a physician listening to a chest.) Good. Good.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 4.199999999999999,
+     "conv": "c_fit",
+     "k": "cutscene"
+    },
+    {
+     "t": 234.9,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "fit",
+     "kind": "line",
+     "text": "That one hums a little. It will do.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 3.9,
+     "conv": "c_fit",
+     "k": "cutscene"
+    },
+    {
+     "t": 238.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "test_drive",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 238.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "test_drive",
+     "kind": "line",
+     "text": "Faster on the turn!",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 2.7,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 238.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "test_drive",
+     "kind": "objective",
+     "text": "Drive the heaviest chariot out of the west gate, round the herd field and back, fast."
+    },
+    {
+     "t": 241.5,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "test_drive",
+     "kind": "line",
+     "text": "If it is going to fail, let it fail now!",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 4.5,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 394.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "k_count",
+     "kind": "line",
+     "text": "A man at the ford gave me a copper to ask you:",
+     "who": "npc_a_child",
+     "secs": 5.1,
+     "conv": "c_k_count",
+     "k": "choice"
+    },
+    {
+     "t": 394.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "k_count",
+     "kind": "objective",
+     "text": "A boy brings a message from Bahu's runner."
+    },
+    {
+     "t": 399.6,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "k_count",
+     "kind": "line",
+     "text": "how many chariots, and who drives them?",
+     "who": "npc_a_child",
+     "secs": 3.6,
+     "conv": "c_k_count",
+     "k": "choice"
+    },
+    {
+     "t": 403.1,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "k_count",
+     "kind": "choice",
+     "text": "Send the boy back with the number: six chariots, four of them fit. || Give the boy a copper of your own and tell him to forget the man at the ford."
+    },
+    {
+     "t": 403.2,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "k_count",
+     "kind": "feed",
+     "text": "−3 Dharma"
+    },
+    {
+     "t": 403.2,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "k_count",
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 403.2,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "done_talk",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 403.2,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "done_talk",
+     "kind": "line",
+     "text": "Four that will run, and run hard. My grandfather built the frames.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 5.1,
+     "conv": "c_done",
+     "k": "cutscene"
+    },
+    {
+     "t": 403.2,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "done_talk",
+     "kind": "objective",
+     "text": "Tvashta walks round the chariots one last time."
+    },
+    {
+     "t": 408.4,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "done_talk",
+     "kind": "line",
+     "text": "I am glad they will see a field again.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 4.199999999999999,
+     "conv": "c_done",
+     "k": "cutscene"
+    },
+    {
+     "t": 412.5,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "done_talk",
+     "kind": "line",
+     "text": "Tell the master of horses the bay pair goes on the king's own.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 5.4,
+     "conv": "c_done",
+     "k": "cutscene"
+    },
+    {
+     "t": 418,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "done_talk",
+     "kind": "line",
+     "text": "The greys are too young for that noise.",
+     "who": "npc_x_wheelwright_tvashta",
+     "secs": 3.9,
+     "conv": "c_done",
+     "k": "cutscene"
+    },
+    {
+     "t": 421.8,
+     "m": "ch12_prep_chariot_wheels",
+     "s": "done_talk",
+     "kind": "line",
+     "text": "I will tell him.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_done",
+     "k": "cutscene"
+    },
+    {
+     "t": 424.5,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch12_prep_chariot_wheels passed"
+    }
+   ]
+  },
+  {
+   "id": "ch12_prep_drums_and_torches",
+   "status": "passed",
+   "why": "k_tell: waiting for the choice",
+   "wall_s": 24,
+   "game_s": 151,
+   "from_last_end_m": 1412,
+   "total": {
+    "still+talk": 62,
+    "answer": 0,
+    "move+talk": 0,
+    "minigame": 9,
+    "still": 5,
+    "move": 47,
+    "cutscene": 26
+   },
+   "metres": 171,
+   "skippedKm": 0,
+   "spans": {
+    "cowherds": {
+     "metres": 0,
+     "by": {
+      "still+talk": 44.9,
+      "answer": 0.1
+     }
+    },
+    "wrestle": {
+     "metres": 2,
+     "by": {
+      "still+talk": 8,
+      "move+talk": 0.4,
+      "minigame": 7.9,
+      "still": 0.1
+     }
+    },
+    "gather": {
+     "metres": 8,
+     "by": {
+      "still": 4.8,
+      "move": 2.2
+     }
+    },
+    "rehearse": {
+     "metres": 161,
+     "by": {
+      "minigame": 0.9,
+      "still": 0.2,
+      "move": 44.6,
+      "cutscene": 25.5
+     }
+    },
+    "k_drums": {
+     "metres": 0,
+     "by": {
+      "still+talk": 9.3,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 496,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "secs": 45,
+     "metres": 161,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 425,
+     "m": null,
+     "s": null,
+     "metres": 1412
+    },
+    {
+     "t": 499,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "metres": 5842
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_cowherds: wrestle",
+    "c_k_drums: tell"
+   ],
+   "log": [
+    {
+     "t": 424.8,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 12 | Drums and Torches | A frightened herd always runs home. | Go to D · Second herd station"
+    },
+    {
+     "t": 425.5,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 2"
+    },
+    {
+     "t": 426.8,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 426.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": null,
+     "kind": "card",
+     "text": "Drums and Torches | A frightened herd always runs home. Win over the cowherds of the second herd station, gather their cattle drums, torches and oil, and teach them the conch signals at the three bends below the pass, before the Trigartas drive out."
+    },
+    {
+     "t": 426.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "You want us in the pass, at night,",
+     "who": "npc_x_gopa_dhenuka",
+     "secs": 3.9,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 426.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "objective",
+     "text": "Ask the cowherds to come into the pass at night."
+    },
+    {
+     "t": 428.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "toast",
+     "text": "Found: Southern cattle station"
+    },
+    {
+     "t": 430.6,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "with thirty Trigarta horsemen on the other side of it.",
+     "who": "npc_x_gopa_dhenuka",
+     "secs": 4.5,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 435.1,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "We are cowherds. We carry sticks.",
+     "who": "npc_s_gopa",
+     "secs": 3.3,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 438.4,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "You carry drums. And you know your cows better than any rider.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 443.5,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "When they hear your drums from the wrong side,",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 447.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "which way do they run?",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 450.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "Home. They always run home.",
+     "who": "npc_x_gopa_dhenuka",
+     "secs": 3,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 453.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "And the pass is narrow,",
+     "who": "npc_o_nila",
+     "secs": 3,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 456.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "and the riders are in the middle of it.",
+     "who": "npc_o_nila",
+     "secs": 4.199999999999999,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 460.9,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "A palace guard telling cowherds about cows.",
+     "who": "npc_x_gopala_wrestler",
+     "secs": 3.6,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 464.5,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "Throw me on the threshing floor and",
+     "who": "npc_x_gopala_wrestler",
+     "secs": 3.6,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 468.1,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "line",
+     "text": "I will carry a drum for you.",
+     "who": "npc_x_gopala_wrestler",
+     "secs": 3.6,
+     "conv": "c_cowherds",
+     "k": "choice"
+    },
+    {
+     "t": 471.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "cowherds",
+     "kind": "choice",
+     "text": "Take Gopala up on it. || Promise each family a calf from the king's share when the herd is home."
+    },
+    {
+     "t": 471.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "wrestle",
+     "kind": "line",
+     "text": "Three falls. No hitting. If you break him,",
+     "who": "npc_x_gopa_dhenuka",
+     "secs": 3.9,
+     "conv": "c_wrestle",
+     "k": "scripted"
+    },
+    {
+     "t": 471.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "wrestle",
+     "kind": "objective",
+     "text": "Only a throw counts. Wrestle their strongest young man, Gopala, on the threshing floor."
+    },
+    {
+     "t": 475.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "wrestle",
+     "kind": "line",
+     "text": "you carry his drum and his share of the milking.",
+     "who": "npc_x_gopa_dhenuka",
+     "secs": 4.5,
+     "conv": "c_wrestle",
+     "k": "scripted"
+    },
+    {
+     "t": 488.2,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "gather",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 488.2,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "gather",
+     "kind": "objective",
+     "text": "Collect the big cattle drums from the huts (5)."
+    },
+    {
+     "t": 488.4,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "gather",
+     "kind": "toast",
+     "text": "1 / 5"
+    },
+    {
+     "t": 494.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "gather",
+     "kind": "toast",
+     "text": "2 / 5"
+    },
+    {
+     "t": 494.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "gather",
+     "kind": "toast",
+     "text": "3 / 5"
+    },
+    {
+     "t": 494.9,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "gather",
+     "kind": "toast",
+     "text": "4 / 5"
+    },
+    {
+     "t": 494.9,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "gather",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 495.1,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "gather",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 495.2,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 495.2,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "objective",
+     "text": "Teach the cowherds the signals: one long note, everyone still; two short, torches up; three short, drums."
+    },
+    {
+     "t": 496.1,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "objective",
+     "text": "Place the cowherds at the three bends below the pass (3)."
+    },
+    {
+     "t": 499.3,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "toast",
+     "text": "Near: Raiders' pass"
+    },
+    {
+     "t": 540.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 540.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 540.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 540.9,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "line",
+     "text": "Here the first bend. The cows will come down fast.",
+     "who": "npc_o_nila",
+     "secs": 4.5,
+     "conv": "c_dry_run",
+     "k": "cutscene"
+    },
+    {
+     "t": 540.9,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "objective",
+     "text": "Nila looks over the bends."
+    },
+    {
+     "t": 545.4,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "line",
+     "text": "Your people must stay up on the rocks, not on the path.",
+     "who": "npc_o_nila",
+     "secs": 5.1,
+     "conv": "c_dry_run",
+     "k": "cutscene"
+    },
+    {
+     "t": 550.6,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "line",
+     "text": "And the riders?",
+     "who": "npc_x_gopa_dhenuka",
+     "secs": 2.4,
+     "conv": "c_dry_run",
+     "k": "cutscene"
+    },
+    {
+     "t": 552.9,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "line",
+     "text": "The riders will be busy staying on their horses.",
+     "who": "npc_o_nila",
+     "secs": 4.199999999999999,
+     "conv": "c_dry_run",
+     "k": "cutscene"
+    },
+    {
+     "t": 557.1,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "line",
+     "text": "Nobody needs to be killed for this to work.",
+     "who": "npc_o_nila",
+     "secs": 4.199999999999999,
+     "conv": "c_dry_run",
+     "k": "cutscene"
+    },
+    {
+     "t": 561.3,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "rehearse",
+     "kind": "line",
+     "text": "One long note, everyone still. Two short, torches. Three short, drums. Again.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_dry_run",
+     "k": "cutscene"
+    },
+    {
+     "t": 566.4,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "k_drums",
+     "kind": "line",
+     "text": "Torches and drums in the pass. The Trigartas are our friends, guard.",
+     "who": "npc_x_bahu_runner",
+     "secs": 5.1,
+     "conv": "c_k_drums",
+     "k": "choice"
+    },
+    {
+     "t": 566.4,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "k_drums",
+     "kind": "objective",
+     "text": "On the way back, a man steps out of the trees."
+    },
+    {
+     "t": 571.6,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "k_drums",
+     "kind": "line",
+     "text": "Bahu wants to know if he should warn them.",
+     "who": "npc_x_bahu_runner",
+     "secs": 4.199999999999999,
+     "conv": "c_k_drums",
+     "k": "choice"
+    },
+    {
+     "t": 575.7,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "k_drums",
+     "kind": "choice",
+     "text": "Tell him what the cowherds are planning. || Tell him it was a wedding procession. The cowherds trusted you."
+    },
+    {
+     "t": 575.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "k_drums",
+     "kind": "feed",
+     "text": "−4 Dharma"
+    },
+    {
+     "t": 575.8,
+     "m": "ch12_prep_drums_and_torches",
+     "s": "k_drums",
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 575.8,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch12_prep_drums_and_torches passed"
+    },
+    {
+     "t": 575.8,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Matsya"
+    },
+    {
+     "t": 575.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Stable Gate"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 81
+}
