@@ -44,6 +44,7 @@ import { Works } from './works.js';      // work with the hands: the pose and th
 import { Loads } from './loads.js';      // loading by hand: one jar at a time (params.carry_to)
 import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
 import { darken } from './dark.js';
+import { content } from '../ui/content.js';
 import { wallBetween } from './player/sight.js';      // no blow through a wall (doc 21 C3)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -148,6 +149,12 @@ export class MissionWorld {
     return { x: base.x + (o[0] || 0) / 1000, y: base.y + (o[1] || 0) / 1000 };
   }
   builtTile(km) { return (this.g.manifest.tiles || []).find((t) => km.x >= t.x && km.x < t.x + 1 && km.y >= t.y && km.y < t.y + 1) || null; }
+  // a built piece of the map that comes into the place 80 m round km but is not there yet: its houses will stand here in a moment
+  // (the palace of Hastinapura stands on two pieces: before the second was in he drove through where its walls are)
+  lateTile(km) {
+    const W = this.g.world; for (const x of [-0.08, 0.08]) for (const y of [-0.08, 0.08]) { const q = { x: km.x + x, y: km.y + y }, t = this.builtTile(q); if (t && !W.tileAt(q.x, q.y) && content.tileReady(t, W.base)) return t; }
+    return null;
+  }
   tileName(km) { return `t_${String(Math.floor(km.x)).padStart(2, '0')}_${String(Math.floor(km.y)).padStart(2, '0')}`; }
   // A place whose spot is not on a built tile: it stands at its designed spot on the stand-in ground (recorded).
   // A place with no known spot at all: 60 m from the mission's start, in a direction from its name (recorded).
@@ -362,7 +369,7 @@ export class MissionWorld {
       const now = performance.now(), D = this.dark, land = this.g.world.land; if (land && land.hurry) land.hurry();
       if (there && !D.in) { D.in = now; D.inT = t; } const wait = there && (this.g.clearingNear(this.g.kmToF0(km)) || (D.goal && this.g.clearingNear(D.goal))) && now - D.in < CLEAR_WAIT_S * 1000 && t - D.inT < CLEAR_WAIT_S;
       if (wait) { /* dark a moment longer */ } else if (there && this.dark.snap) { this.dark.snap = false; this.dark.t = 0; if (this.dark.road) this.dark.road(); else this.putHero(this.g.onGround(this.g.free(this.g.heroF0(), 30, 1)), this.g.state.yaw, V(1, 0, 0)); }
-      else if (t > 8 || (t > 0.4 && !this.dark.wait && (!km || there))) { (this.darkFor || (this.darkFor = [])).push({ s: Math.round((now - D.at) / 100) / 10, game: Math.round(t * 10) / 10, cleared: !there || !this.g.clearingNear(this.g.kmToF0(km)) }); this.darkFor.splice(0, this.darkFor.length - 20); this.light(); }
+      else if ((t > 8 && now - D.at > 8000) || (t > 0.4 && !this.dark.wait && (!km || there))) { (this.darkFor || (this.darkFor = [])).push({ s: Math.round((now - D.at) / 100) / 10, game: Math.round(t * 10) / 10, cleared: !there || !this.g.clearingNear(this.g.kmToF0(km)) }); this.darkFor.splice(0, this.darkFor.length - 20); this.light(); }
     }
     if (!this.cuts.length || !this.ctx) return;
     // only the road of the goal he is at: "Bring the carts home" stands in the stage with "Find the attendants", and three

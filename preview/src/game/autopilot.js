@@ -75,11 +75,15 @@ export class Autopilot {
     if (this.opts.campaign && !this.paused && (this.status === 'passed' || this.status === 'between')) { this.status = 'between'; this.campaignNext(); }
     if (this.paused || ['passed', 'failed', 'softlock', 'between', 'ending', 'done', 'reached'].includes(this.status)) { this.g.step(this.paused ? 0 : dt); return; }
     const t0 = performance.now(); let sim = 0;
-    while (sim < this.opts.simPerFrame && performance.now() - t0 < this.opts.realMsPerFrame) {
+    // (the next piece of the map is still coming: his clock is the page's clock till it is in, a minute at most, as on a phone.  At the test's own
+    // speed he was past the palace before its walls had come)
+    const sys = this.g.sys, late = sys.lateTile && sys.lateTile(this.g.f0ToKm(this.g.heroF0())); if (!late) this.lateAt = 0; else if (!this.lateAt) this.lateAt = t0;
+    const real = late && t0 - this.lateAt < 60000; this.owe = real ? Math.min(0.5, (this.owe || 0) + (t0 - (this.lastFrame || t0)) / 1000) : 0; this.lastFrame = t0;
+    while ((!real || this.owe >= this.opts.step) && sim < this.opts.simPerFrame && performance.now() - t0 < this.opts.realMsPerFrame) {
       const st = this.opts.step;
       try { this.decide(st); } catch (e) { this.why = 'autopilot error: ' + (e && e.message); this.g.hub.log(this.why); }
       if (this.paused) break;
-      this.g.step(st); sim += st; this.simT += st;
+      this.g.step(st); sim += st; this.simT += st; if (real) this.owe -= st;
       this.watch();
       if (this.status !== 'running' && this.status !== 'starting') break;
     }
