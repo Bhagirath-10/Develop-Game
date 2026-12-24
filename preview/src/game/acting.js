@@ -295,10 +295,10 @@ export class Acting {
     this.props(n, want);
     // his own bow on his back hides while a bow is in his hand
     if (n.ownOf !== n.rig) { n.ownOf = n.rig; n.ownBow = []; n.ownSpear = []; n.rig.root.traverse((o) => { if (!o.isMesh) return; if (/^bow$/.test(o.name)) n.ownBow.push(o); if (/^Spear(Wood|Steel)/.test((o.material && o.material.name) || '')) n.ownSpear.push(o); }); }
-    for (const m of n.ownBow) m.visible = !(a.props.L && a.props.L.id === 'bow') && !(n.tac && n.tac.bow);
+    const put = (m, away) => { if (!!m.userData.away !== away) { m.userData.away = away; m.visible = !away && !(n.rig.far && n.rig.far.mesh.visible); } };      // (render/crowd.js shows his parts again when he comes near: not these)
+    for (const m of n.ownBow) put(m, !!((a.props.L && a.props.L.id === 'bow') || (n.tac && n.tac.bow)));
     // and the spear of a guard's body, which stands in his right hand, while he holds something else there (a sword and a spear in one fist)
-    const busy = !!(n.unarmed || a.props.R || (n.tac && n.tac.blade && n.tac.blade.visible));
-    for (const m of n.ownSpear) if (busy ? m.visible : m.userData.away) { m.visible = !busy; m.userData.away = busy; }
+    for (const m of n.ownSpear) put(m, !!(n.unarmed || a.props.R || (n.tac && n.tac.blade && n.tac.blade.visible)));
   }
   clip(n, name) {
     const A = n.rig.anim; if (!A) return;
