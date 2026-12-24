@@ -191,7 +191,7 @@ const horses = (h) => h.scene.children.length;
       const h = { state: { camYaw: 0, yaw: 0, pos: V() }, moves: { bala: 99, crouch: false }, melee: { flinch: 1, attack: null }, w: (k) => k, toast() {}, say() {} };
       h.game = g; const T = new Tactics(h); T.pickLeader = T.hint = () => {}; for (let i = 0; i < 5; i++) T.tick(0.1); return men.filter((m) => m.tac.token).length; };
     const cap = (diff) => Tactics.prototype.strikesCap.call({ diff, g: { sys: { activeDefeat: () => [{ def: { params: { strikes_at_once: 2 } } }] } } });
-    const r = [turns({}), turns({ strikes_at_once: 2 }), cap('easy'), cap('normal'), cap('hard')]; check('a fight that says how many strike at once: 2 where four came at a reeling hero; one more on Hard', r.join() === '4,2,2,2,3', r); }
+    const r = [turns({}), turns({ strikes_at_once: 1 }), cap('easy'), cap('normal'), cap('hard')]; check('from chapter 10 on two strike at once, where four came at a reeling hero; a fight that says its own number has that; one more on Hard', r.join() === '2,1,2,2,3', r); }
   // a goal in waves (wave_of 6 of twelve, three bodies): the last of a wave down, nobody comes for 5 s, then all three at once
   { const wave = (params) => { const men = Array.from({ length: 3 }, (_, i) => ({ id: 'm' + i, pos: V(i * 2 - 2, 0, 2), hp: 100, task: 'fight_player' })), o = { n: 0, def: { id: 'o', count: 12, params } }, seen = [], hero = V();
       const g = { npcs: new Map(men.map((m) => [m.id, m])), heroF0: () => hero.clone(), sceneOf: (x) => x.clone(), onGround: (x) => x, free: (x) => x, world: { heightAt: () => 0 }, solid: { on: true }, runner: { ctx: { def: { id: 'ch16_x' } } },
