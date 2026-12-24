@@ -303,7 +303,9 @@ async function run(name, opts) {
     await home(); await clear();
     await E(() => { const w = window.__preview.hero._h.weapons; if (w.drawn) w.holster(); });
     if (!(await S()).crouch) await tapBtn('second');            // Sneak, by touch (before he is there)
-    const gid = await spawn('soldier', 6, 0, 'test_guard');
+    // (set down with his back to the hero, in one step: a man set down faces him, and with his body already loaded he had
+    // seen him before the next step of the test turned him away)
+    const gid = await E(() => { const h = window.__preview.hero._h, g = h.game, id = h.tactics.testSpawn('soldier', 6, 0, 'test_guard'), n = g.npcs.get(id), p = g.sceneOf(n.pos); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; return id; });
     await E(async (id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id);
       const away = () => { const p = g.sceneOf(n.pos); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; };   // he looks away
       away(); for (let k = 0; k < 1200 && !n.loaded; k++) { away(); await new Promise((r) => setTimeout(r, 50)); } away(); }, gid);

@@ -143,6 +143,13 @@ const horses = (h) => h.scene.children.length;
   const pauseOf = (diff, def, riders = 0) => Tactics.prototype.chargePause.call({ diff, g: { sys: { activeDefeat: () => (def ? [{ def: { id: 'o', ...def } }] : []), foes: () => Array.from({ length: riders }, () => ({ tac: { kind: 'rider' } })) } } }, { hostileFor: def ? 'o' : undefined });
   { const own = (s) => ({ count: 8, params: { charge_every_s: s } }), r = [...['normal', 'easy', 'hard'].map((d) => pauseOf(d, own(8))), ...['normal', 'easy', 'hard'].map((d) => pauseOf(d, { count: 3 })), pauseOf('normal', null, 3), pauseOf('normal', null, 2), pauseOf('normal', { count: 2 }), pauseOf('normal', own(0))];
     check('three riders or more leave 6 s between their charges (Easy 9, Hard 4.5), in free roam too; what the goal says goes before; one or two as before', r.join() === '8,12,6,6,9,4.5,6,0,0,0', r); }
+  // how many strike at once: the goal's own number, one more on Hard; the real tick gives no more turns than that
+  { const turns = (params) => { const men = Array.from({ length: 6 }, (_, i) => ({ id: 'm' + i, pos: V(Math.sin(i) * 3, 0, Math.cos(i) * 3), task: 'fight_player', tac: { engaged: true, state: 'circle', kind: 'soldier', cd: 0, waitT: 0, d: 3, band: 'b', K: {} } }));
+      const g = { npcs: new Map(men.map((m) => [m.id, m])), army: { on: true, state: 'clash' }, heroF0: () => V(), sceneOf: (x) => x.clone(), runner: { ctx: { def: { id: 'ch14_x' } } }, sys: { foes: () => men, activeDefeat: () => [{ def: { id: 'o', params } }] } };
+      const h = { state: { camYaw: 0, yaw: 0, pos: V() }, moves: { bala: 99, crouch: false }, melee: { flinch: 1, attack: null }, w: (k) => k, toast() {}, say() {} };
+      h.game = g; const T = new Tactics(h); T.pickLeader = T.hint = () => {}; for (let i = 0; i < 5; i++) T.tick(0.1); return men.filter((m) => m.tac.token).length; };
+    const cap = (diff) => Tactics.prototype.strikesCap.call({ diff, g: { sys: { activeDefeat: () => [{ def: { params: { strikes_at_once: 2 } } }] } } });
+    const r = [turns({}), turns({ strikes_at_once: 2 }), cap('easy'), cap('normal'), cap('hard')]; check('a fight that says how many strike at once: 2 where four came at a reeling hero; one more on Hard', r.join() === '4,2,2,2,3', r); }
   // who waits at the side joins in when the others are on him
   { const hero = V(), man = (x, z) => ({ pos: V(x, 0, z), task: 'fight_player' }), out = man(0, 0.5), foot = man(0, 20), foes = [foot, out], bus = { on() {} };
     const g = { bus, npcs: new Map(), runner: { state: 'stage' }, heroF0: () => hero.clone(), onGround: (v) => v, free: (v) => v, sys: { foes: () => foes, defeatEntities: () => [out], isProp: () => false, moveThing: (x, to) => x.pos.copy(to) } };
