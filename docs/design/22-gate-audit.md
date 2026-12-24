@@ -243,9 +243,13 @@ How to read the table:
 - 23 goals that were done the moment they began ask for something now (the missions' own files).
 - An enemy's chariot passes him at 2.5 to 3 m and turns wide; it gives way when the two touch (`foe_car.js`). The page only: the other engine has no such code yet.
 - A cut road stays dark until the goal's own piece of the map is there; a horse or a team waits up to 20 s for a piece that is still coming (`systems.js`, `mount.js`).
+- The gift cart of the count of the tribute is really driven to the river and back, and the pearl thief really runs: he was caught in one second (the mission's own file).
+- The Yamuna steps of Indraprastha were an island in the page; they lie on firm ground now (`regions.json`).
+- A team whose driver pulls it back turns to the side of his thumb first (`mount.js`, `ridepath.js`), and it looks at the one it is to chase when the chase begins (`systems.js`).
 - `test_mapflow.mjs` measured the pulse that runs in the goal's ring, not the ring.
 
 New checks: `test_eyes.mjs` and `test_set_ways_land.mjs` (no browser), `test_cards.mjs` (browser, phone size), `test_saddle_talk.mjs`, `test_drive_out.mjs`, `test_foe_car.mjs` and `test_at_once.mjs` (no browser),
 `test_walk_places.mjs` (browser: a
 person and the player walk in at Kampilya's market and well); `test_openworld.mjs` and
-`test_solid_rules.mjs` each have one more.
+`test_solid_rules.mjs` each have one more. `test_island.mjs` (no browser: is a place an island in the page?), `test_thumb_back.mjs` (browser: a team
+turned back with the thumb, at a wall and in the river). `test_drive_chase.mjs` asks every chase that ends by distance for a real start.
