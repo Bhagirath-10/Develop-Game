@@ -673,6 +673,7 @@
       "lines": [
         {
           "speaker": "npc_vyasa",
+          "view": "horse",
           "mood": "calm",
           "text": {
             "key": "d.ch18_the_white_horse.c_release.1",
