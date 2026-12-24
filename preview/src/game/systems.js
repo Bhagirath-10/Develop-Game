@@ -33,7 +33,7 @@ import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
 import { cover, rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
-import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // the rivals' lanes, off the walls
+import { Lanes, laneOf, cornersOf, stillAhead, comesIn } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp, MUGGER_DEEP } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
@@ -888,7 +888,8 @@ export class MissionWorld {
   endRace() {
     if (this.race) removeCourse(this.g, this.race.course); if (this.race) for (const rv of this.race.rivals) for (const x of this.entities(rv.id)) { unrideRival(x); if (x.racePace != null) x.racePace = null; }
     if (this.race && this.race.horses) { const m = this.g.c.heroControls && this.g.c.heroControls.mount; if (m) m.missionHorse(false); }
-    this.race = null;
+    const R = this.race; this.race = null; if (!R || !R.done) return;
+    const at = this.g.heroF0(); for (const [rv, x, z] of comesIn(R.rivals, R.t, at, this.g.state.yaw, R.horses)) for (const n of this.entities(rv.id)) if (!this.isProp(n) && flat(n.pos).distanceTo(flat(at)) > 20) this.moveThing(n, this.g.onGround(this.ways.beside(at, at.clone().set(x, at.y, z))));
   }
   // a race in the saddle: the horse the mission stood there is the one he is on now, so it does not stand beside him too
   takeHorse(r) {

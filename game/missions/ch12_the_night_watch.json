@@ -508,7 +508,7 @@
           "id": "vrishabha",
           "npc": "npc_o_matsya_chamberlain",
           "model": "steward",
-          "location": "loc_virata_palace_gate"
+          "location": "loc_sudeshna_quarters"
         },
         {
           "do": "play_dialogue",
