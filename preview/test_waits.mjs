@@ -10,6 +10,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE,
 const MOST = 8, WATCH = 20, STAND_S = 4;
 const watch = 'he keeps a watch or his post, and that is the scene', hides = 'he hides and may not stir', prays = 'a prayer or an offering, in silence', pause = 'a pause before what comes';
 const QUIET = {
+  'ch17_the_owl_and_the_crows/the_watch/watch': watch,
   'ch01_raising_the_arena/the_rite/stand_silent': prays, 'ch01_teacher_in_the_river/wait_bath/hold_cloth': prays, 'ch02_sons_of_the_reins/karna_prayer/wait_prayer': prays, 'side_act_prayaschitta/stand_in_water/stand': prays,
   'ch03_the_new_border/crossing/cross': 'the raft crosses the river', 'ch07_the_freed_kings/the_ferry/calm_horse': 'the boat, and his hand on the horse; two people speak when he gets there',
   'ch04_prep_digging_tools/wait_sleep/hide_wait': hides, 'ch12_prep_the_stable_gate/lift_key/wait_sleep': hides,
@@ -22,7 +23,7 @@ const QUIET = {
 // not a wait at all: the time he has for what he does in it
 const LIMIT = { 'ch01_teacher_in_the_river/one_arrow/too_late': 'his one arrow at the crocodile' };
 // still to be repaired, by whom
-const OPEN = { 'ch17_the_owl_and_the_crows/the_watch/watch': 'the helper of the owl mission makes it shorter' };
+const OPEN = {};
 // what happens to him while he waits, and who does it; a name nobody reads any more does not count
 const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js' };
 let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
