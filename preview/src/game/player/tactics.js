@@ -70,8 +70,8 @@ export function difficulty() {
   return FROM_SETTING[b] || 'normal';
 }
 // (what a name means, not what it has in it: a standard-bearer is no bear, the foot guards of an elephant are no beasts, a groom, ashvapala, is no
-// rider, and neither six dasyus on the road nor Kichaka's kinsmen are champions: each was fought as one)
-const NAMED_FOE = /jarasandha|(?<!upa)kichaka(?!_kinsman)|champion|wrestler|malla|chief|captain|leader|commander|senapati|giant|rakshasa|hidimba|baka|kirmira|nayaka|sardar/;
+// rider, and neither six dasyus on the road (the wanted one of the bounty is) nor Kichaka's kinsmen are champions: each was fought as one)
+const NAMED_FOE = /jarasandha|(?<!upa)kichaka(?!_kinsman)|champion|wrestler|malla|chief|captain|leader|commander|senapati|giant|rakshasa|hidimba|baka|kirmira|job_dasyu(?!_guard)|nayaka|sardar/;
 const LEADER = /leader|captain|chief|commander|senapati|nayaka|sardar|head/;
 const BEAST = /leopard|tiger|boar|wolf|bear(?!er)|elephant(?!_crew)|bull|snake|crocodile|mugger|jackal|lion/;
 // (a hunter by trade; not the footmen who hunt Drona's driver, nor the slave catchers: eight arrows took 64 of his 100 prana in 14 s)
