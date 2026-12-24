@@ -76,6 +76,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "queen_hurt": {
+      "key": "m.ch11_the_sindhu_kings_raid.tip.queen_hurt",
+      "en": "Stay by the horses' heads. Strike first.",
+      "hi": "घोड़ों के मुँह के पास रहो। पहले वार करो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "start",
   "stages": [
@@ -162,7 +169,8 @@
           "location": "loc_nilgai_plain",
           "params": {
             "animal": "chital",
-            "difficulty": 2
+            "difficulty": 2,
+            "lost_flag": "ch11.the_sindhu_kings_raid_track_lost"
           }
         },
         {
@@ -177,6 +185,8 @@
           "count": 1,
           "params": {
             "target_animal": "chital",
+            "shot_at": "deer",
+            "distance_m": 18,
             "clean_kill_flag": "ch11.p_clean_kill",
             "max_shots": 3
           }
@@ -242,7 +252,8 @@
           "params": {
             "trail": "chariot_ruts",
             "difficulty": 3,
-            "helper": "nila"
+            "helper": "nila",
+            "lost_flag": "ch11.the_sindhu_kings_raid_wheel_ruts_lost"
           }
         },
         {
@@ -253,6 +264,7 @@
             "en": "Catch up with the priest who is following the chariots on foot.",
             "hi": "पैदल रथों के पीछे जा रहे पुरोहित तक पहुँचो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_sindhu_road_kamyaka",
           "radius_m": 15
         }
@@ -341,8 +353,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.footmen",
-            "en": "The sons of Pandu are coming up in their chariots. Break the Sindhu foot soldiers at the rear of the column (10).",
-            "hi": "पांडु के पुत्र रथों में आ रहे हैं। काफ़िले के पिछले भाग के सिंधु पैदल सैनिकों को तोड़ो (10)।"
+            "en": "Break the Sindhu foot soldiers (10).",
+            "hi": "सिंधु के पैदल सैनिकों को तोड़ो (10)।"
           },
           "target": "npc_s_padati",
           "count": 10,
@@ -357,8 +369,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.guard_priest",
-            "en": "Keep Dhaumya alive. He will not stop walking toward the chariot.",
-            "hi": "धौम्य को जीवित रखो। वे रथ की ओर चलना नहीं रोकेंगे।"
+            "en": "He will not stop walking toward the chariot. Keep Dhaumya alive.",
+            "hi": "वे रथ की ओर चलना नहीं रोकेंगे। धौम्य को जीवित रखो।"
           },
           "target": "npc_dhaumya",
           "time_limit_s": 90
@@ -415,7 +427,15 @@
           "id": "obj_sindhu_chariot",
           "model": "chariot_two_horse_light",
           "location": "loc_sindhu_road_kamyaka"
-        }
+        },
+        { "do": "spawn_npc", "id": "stragglers_1", "npc": "npc_x_sindhu_straggler_tall", "model": "soldier", "location": "loc_exile_ashrama" },
+        { "do": "spawn_npc", "id": "stragglers_2", "npc": "npc_x_sindhu_straggler_old", "model": "soldier", "location": "loc_exile_ashrama_east" },
+        { "do": "set_npc_task", "id": "stragglers", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "dhaumya", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_exile_ashrama" }
       ],
       "objectives": [
         {
@@ -423,17 +443,31 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.lead_horses",
-            "en": "Jayadratha has jumped down and run. Lead the horses of the chariot that carries Draupadi back to the hermitage, with Dhaumya and the twins.",
-            "hi": "जयद्रथ कूदकर भाग गया है। द्रौपदी को ले जा रहे रथ के घोड़ों को धौम्य और जुड़वाँ भाइयों के साथ आश्रम तक वापस ले चलो।"
+            "en": "Lead Draupadi's chariot back home.",
+            "hi": "द्रौपदी का रथ वापस ले चलो।"
           },
           "target": "obj_sindhu_chariot",
           "location": "loc_exile_ashrama",
           "radius_m": 20,
-          "params": {
-            "lead_on_foot": true,
-            "gentle": true,
-            "jolt_counter": "jolts"
-          }
+          "params": { "lead_on_foot": true, "gentle": true, "jolt_counter": "jolts", "cut_to_m": 150 }
+        },
+        {
+          "id": "stragglers_off",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.stragglers_off",
+            "en": "Keep the Sindhu stragglers off the queen's chariot.",
+            "hi": "सिंधु के भगोड़ों को रानी के रथ से दूर रखो।"
+          },
+          "target": "npc_draupadi",
+          "params": { "seconds": 45 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "queen_hurt",
+          "when": { "type": "npc_dead", "npc": "npc_draupadi" },
+          "reason": { "key": "m.ch11_the_sindhu_kings_raid.f.queen_hurt", "en": "The stragglers reached the queen.", "hi": "भगोड़े रानी तक पहुँच गए।" }
         }
       ],
       "next": "judgment"
@@ -479,7 +513,11 @@
         {
           "do": "play_cutscene",
           "conversation": "c_k_brief"
-        }
+        },
+        { "do": "set_npc_task", "id": "jayadratha", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "kotikasya", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "sindhu_foot", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_exile_ashrama" }
       ],
       "objectives": [
         {
@@ -506,9 +544,7 @@
           "target": "obj_sindhu_train",
           "location": "loc_exile_ashrama",
           "radius_m": 60,
-          "params": {
-            "walk_ahead": true
-          }
+          "params": { "walk_ahead": true, "cut_to_m": 150 }
         }
       ],
       "next": "k_guests"
@@ -575,10 +611,9 @@
     {
       "id": "k_choice",
       "on_enter": [
-        {
-          "do": "play_dialogue",
-          "conversation": "c_k_choice"
-        }
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "kotikasya", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_k_choice" }
       ],
       "objectives": [
         {
@@ -629,23 +664,21 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.lead_priest",
-            "en": "Take Dhaumya by the hunters' short cut so he keeps the chariots in sight.",
-            "hi": "धौम्य को शिकारियों के छोटे रास्ते से ले चलो ताकि रथ उनकी नज़र में रहें।"
+            "en": "Take Dhaumya by the short cut.",
+            "hi": "धौम्य को छोटे रास्ते से ले चलो।"
           },
           "target": "npc_dhaumya",
           "location": "loc_sindhu_road_kamyaka",
           "radius_m": 20,
-          "params": {
-            "shortcut": true
-          }
+          "params": { "shortcut": true, "cut_to_m": 150 }
         },
         {
           "id": "mark_trail",
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.mark_trail",
-            "en": "Break branches at the forks for the sons of Pandu to follow (3).",
-            "hi": "दोराहों पर डालियाँ तोड़ो ताकि पांडु के पुत्र पीछे आ सकें (3)।"
+            "en": "Break branches at the forks (3).",
+            "hi": "मोड़ों पर टहनियाँ तोड़ो (3)।"
           },
           "target": "obj_trail_fork",
           "count": 3
@@ -685,8 +718,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.hands_up",
-            "en": "The chariots of the sons of Pandu are on the road. Stand still with your spear down.",
-            "hi": "पांडु के पुत्रों के रथ रास्ते पर हैं। भाला नीचे करके खड़े रहो।"
+            "en": "Stand still. Spear down.",
+            "hi": "स्थिर खड़े रहो। भाला नीचे।"
           },
           "params": {
             "seconds": 10,
@@ -719,45 +752,14 @@
       "id": "k_flee",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "bhima",
-          "npc": "npc_bhima",
-          "model": "warrior_prince",
-          "location": "loc_sindhu_road_kamyaka"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "arjuna",
-          "npc": "npc_arjuna",
-          "model": "warrior_prince",
-          "location": "loc_sindhu_road_kamyaka"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "yudhishthira",
-          "npc": "npc_yudhishthira",
-          "model": "warrior_prince",
-          "location": "loc_sindhu_road_kamyaka"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "nakula",
-          "npc": "npc_nakula",
-          "model": "warrior_prince",
-          "location": "loc_sindhu_road_kamyaka"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "sahadeva",
-          "npc": "npc_sahadeva",
-          "model": "warrior_prince",
-          "location": "loc_sindhu_road_kamyaka"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_k_flee"
-        }
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_sindhu_road_kamyaka" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sindhu_road_kamyaka" },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "warrior_prince", "location": "loc_sindhu_road_kamyaka" },
+        { "do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_sindhu_road_kamyaka" },
+        { "do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_sindhu_road_kamyaka" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "kotikasya", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_k_flee" }
       ],
       "objectives": [
         {
@@ -765,8 +767,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.survive",
-            "en": "The sons of Pandu fall on the Sindhu column. Get out of it alive, and do not raise your spear against them (60 s).",
-            "hi": "पांडु के पुत्र सिंधु काफ़िले पर टूट पड़े। जीवित निकलो, और उन पर भाला मत उठाओ (60 से.)।"
+            "en": "Get out alive. Do not fight them (60 s).",
+            "hi": "जीवित निकलो। उनसे मत लड़ो (60 से)।"
           },
           "time_limit_s": 60,
           "params": {
@@ -789,13 +791,7 @@
           },
           "location": "loc_sindhu_thicket",
           "radius_m": 15,
-          "params": {
-            "watchers": [
-              "bhima",
-              "arjuna"
-            ],
-            "detect_meter_s": 3.0
-          }
+          "params": { "watchers": ["bhima", "arjuna"], "detect_meter_s": 3.0, "cut_to_m": 150 }
         }
       ],
       "next": "judgment"
@@ -901,12 +897,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_morning.1",
-            "en": "(Twelve years is long enough to learn a forest. Long enough to forget a city. The deer here know your step now.)",
-            "hi": "(बारह वर्ष किसी वन को जानने के लिए काफ़ी हैं। किसी नगर को भूलने के लिए भी। यहाँ के हिरण अब तुम्हारे क़दम पहचानते हैं।)"
+            "en": "Twelve years are nearly over. The deer of this forest know your step now.",
+            "hi": "बारह वर्ष पूरे होने को हैं। इस वन के हिरण अब तुम्हारे क़दम पहचानते हैं।"
           }
         }
       ]
@@ -1099,12 +1095,13 @@
           }
         },
         {
-          "speaker": "npc_jayadratha",
+          "speaker": "narrator",
+          "view": "jayadratha",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_names.4",
-            "en": "(He jumps from the chariot and runs for the trees.)",
-            "hi": "(वह रथ से कूदकर पेड़ों की ओर भागता है।)"
+            "en": "Jayadratha jumps from the chariot and runs for the trees.",
+            "hi": "जयद्रथ रथ से कूदकर पेड़ों की ओर भागता है।"
           }
         },
         {
@@ -1183,12 +1180,13 @@
           }
         },
         {
-          "speaker": "npc_o_kshema",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_k_guests.3",
-            "en": "(She offers them water and food. As guests. Do they not know who she is?)",
-            "hi": "(वे उन्हें पानी और भोजन दे रही हैं। अतिथि की तरह। क्या ये नहीं जानते वे कौन हैं?)"
+            "en": "Draupadi offers them water and food, as guests. Do they not know who she is?",
+            "hi": "द्रौपदी उन्हें अतिथि मानकर पानी और भोजन देती हैं। क्या ये नहीं जानते वे कौन हैं?"
           }
         }
       ]
@@ -1216,12 +1214,13 @@
           }
         },
         {
-          "speaker": "npc_jayadratha",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "angry",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_k_seizure.3",
-            "en": "(He takes her by the arm. She pushes him so hard that he falls. His men close round her, and she is forced up onto his chariot.)",
-            "hi": "(वह उनकी बाँह पकड़ता है। वे उसे इतनी ज़ोर से धकेलती हैं कि वह गिर पड़ता है। उसके आदमी उन्हें घेर लेते हैं, और उन्हें ज़बरदस्ती रथ पर चढ़ा दिया जाता है।)"
+            "en": "Jayadratha takes Draupadi's arm. She pushes him down. His men force her onto his chariot.",
+            "hi": "जयद्रथ द्रौपदी की बाँह पकड़ता है। वे उसे गिरा देती हैं। उसके आदमी उन्हें ज़बरदस्ती रथ पर चढ़ाते हैं।"
           }
         },
         {
@@ -1338,8 +1337,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch11_the_sindhu_kings_raid.prayaschitta.c_k_choice.hold_horses",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -1481,12 +1480,13 @@
           }
         },
         {
-          "speaker": "npc_jayadratha",
+          "speaker": "narrator",
+          "view": "jayadratha",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_judgment.2",
-            "en": "(The king kneels in the dust with his head shaved, his eyes on the ground.)",
-            "hi": "(सिर मुँड़ाए राजा धूल में घुटने टेके बैठा है, नज़रें ज़मीन पर।)"
+            "en": "Jayadratha kneels in the dust. His head is shaved.",
+            "hi": "जयद्रथ धूल में घुटने टेके बैठा है। उसका सिर मुँड़ा है।"
           }
         },
         {
@@ -1517,12 +1517,13 @@
           }
         },
         {
-          "speaker": "npc_jayadratha",
+          "speaker": "narrator",
+          "view": "jayadratha",
           "mood": "angry",
           "text": {
             "key": "d.ch11_the_sindhu_kings_raid.c_judgment.6",
-            "en": "(He walks away without a word. Those who see his face say it was not the face of a man who has been forgiven.)",
-            "hi": "(वह बिना एक शब्द कहे चला जाता है। जिन्होंने उसका चेहरा देखा, वे कहते हैं वह क्षमा पाए आदमी का चेहरा नहीं था।)"
+            "en": "Jayadratha walks away without a word. His face is not the face of a forgiven man.",
+            "hi": "जयद्रथ बिना कुछ कहे चला जाता है। उसका चेहरा क्षमा पाए आदमी का नहीं है।"
           }
         }
       ]
@@ -1546,8 +1547,8 @@
       "id": "mercy",
       "text": {
         "key": "m.ch11_the_sindhu_kings_raid.medal.mercy",
-        "en": "Pandava side: let at least four fleeing Sindhu men go.",
-        "hi": "पांडव पक्ष: कम से कम चार भागते सिंधु सैनिकों को जाने दो।"
+        "en": "Pandava side: leave four Sindhu men alive.",
+        "hi": "पांडव पक्ष: चार सिंधु सैनिक जीवित छोड़ो।"
       },
       "check": {
         "type": "counter_at_least",
@@ -1691,6 +1692,7 @@
     {
       "kind": "design",
       "note": "Places: loc_exile_ashrama = settlement exile_ashrama (Kamyaka); loc_nilgai_plain = poi nilgai_plain; loc_kamyaka_forest_road = east entry road of Kamyaka; loc_sindhu_road_kamyaka = the forest road 2 km west of exile_ashrama toward the Sarasvati (region kamyaka); loc_sindhu_thicket = thicket beside that road, 150 m north of it."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: Sindhu stragglers on the way back to the hermitage are our invention." }
   ]
 }

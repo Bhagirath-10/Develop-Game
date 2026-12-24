@@ -1,0 +1,18 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-13-800-60-kuntis_messa",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "13",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "60",
+    "REVIEW_ONLY": "kuntis_message",
+    "REVIEW_TRACE": "the_path",
+    "REVIEW_SHOTS": "*:1.2,the_path:15,the_path:30,the_path:60"
+   }
+  }
+ ]
+}
