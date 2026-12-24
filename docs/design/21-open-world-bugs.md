@@ -6,8 +6,8 @@ First checked on 22 December 2026 against `dev` (3491cc3) by reading the code. E
 
 | status | meaning | count |
 |---|---|---|
-| fixed | in the game, with a check named; what is proven of it and what waits for the big run stands in `22-gate-audit.md` | 90 |
-| red | A1 and N2: their checks failed on 23 December, see `22-gate-audit.md` | 2 |
+| fixed | in the game, with a check named; what is proven of it and what waits for the big run stands in `22-gate-audit.md` | 91 |
+| red | A1: its check failed on 23 December, see `22-gate-audit.md` | 1 |
 | after the APK | S14, S15, S16: small, known, left on purpose | 3 |
 | safe | the code rules it out, for the reason given in section 3 | 40 |
 | does not apply | our game has no such system | 3 |
