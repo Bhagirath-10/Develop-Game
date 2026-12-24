@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch06_race_of_the_new_city.summary",
-    "en": "Years have passed. Arjuna has come home with Subhadra of the Vrishnis, and Krishna and Balarama have brought the wedding gifts to Indraprastha. Vegavat runs a chariot race round the new walls. Karna sends word: win it for Anga, and count the gates while you drive.",
-    "hi": "बरस बीत गए। अर्जुन वृष्णियों की सुभद्रा के साथ घर लौट आए हैं, और कृष्ण और बलराम विवाह के उपहार इंद्रप्रस्थ लाए हैं। वेगवत नई दीवारों के चारों ओर रथ-दौड़ कराता है। कर्ण संदेश भेजते हैं: अंग के लिए जीतो, और रथ चलाते हुए द्वार गिनो।"
+    "en": "Years have passed. Arjuna has come home with Subhadra of the Vrishnis, and Krishna and Balarama have brought the wedding gifts to Indraprastha. Vegavat runs a chariot race under the new walls. Karna sends word: win it for Anga, and count the gates while you drive.",
+    "hi": "बरस बीत गए। अर्जुन वृष्णियों की सुभद्रा के साथ घर लौट आए हैं, और कृष्ण और बलराम विवाह के उपहार इंद्रप्रस्थ लाए हैं। वेगवत नई दीवारों के नीचे रथ-दौड़ कराता है। कर्ण संदेश भेजते हैं: अंग के लिए जीतो, और रथ चलाते हुए द्वार गिनो।"
   },
   "chapter": 6,
   "kingdom": "pandava",
@@ -185,8 +185,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.check_wheels",
-            "en": "Check the wheels and pins before the start. Ashu's grooms were near your chariot.",
-            "hi": "दौड़ से पहले पहिये और कीलें जाँचो। आशु के साईस तुम्हारे रथ के पास थे।"
+            "en": "Check wheels and pins before the race.",
+            "hi": "दौड़ से पहले पहिए और कीलें जाँचो।"
           },
           "target": "obj_bhanu_chariot",
           "minigame": "wheel_fitting",
@@ -205,12 +205,6 @@
       "on_enter": [
         {
           "do": "spawn_prop",
-          "id": "obj_rival_chariots",
-          "model": "chariot_two_horse_pair",
-          "location": "loc_ip_race_line"
-        },
-        {
-          "do": "spawn_prop",
           "id": "obj_city_gates",
           "model": "gate_markers_4",
           "location": "loc_indraprastha"
@@ -224,7 +218,9 @@
         {
           "do": "play_dialogue",
           "conversation": "c_counting"
-        }
+        },
+        { "do": "spawn_npc", "id": "rival_vrishni", "npc": "npc_x_driver_vrishni", "model": "suta", "location": "loc_ip_race_line" },
+        { "do": "spawn_npc", "id": "rival_matsya", "npc": "npc_x_driver_matsya", "model": "suta", "location": "loc_ip_race_line" }
       ],
       "objectives": [
         {
@@ -232,8 +228,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.win",
-            "en": "Win the race: twice round the walls of Indraprastha.",
-            "hi": "दौड़ जीतो: इंद्रप्रस्थ की दीवारों के दो चक्कर।"
+            "en": "Win the race: two laps along the west wall!",
+            "hi": "दौड़ जीतो: पश्चिमी दीवार के साथ दो चक्कर!"
           },
           "target": "npc_o_ashu",
           "location": "loc_ip_race_line",
@@ -241,15 +237,12 @@
           "params": {
             "laps": 2,
             "vehicle": "obj_bhanu_chariot",
-            "turning_post": "loc_ip_ferry",
-            "rivals": [
-              "ashu",
-              "obj_rival_chariots"
-            ],
+            "turning_post": "loc_ip_race_post",
+            "rivals": ["ashu", "rival_vrishni", "rival_matsya"],
             "lost_flag": "ch06.ashu_won",
             "loose_wheel_unless_flag": "ch06.found_loose_pin",
             "ram_flag": "ch06.rammed_ashu",
-            "clear_win_flag": "ch06.won_clear"
+            "lead_flag": {"flag": "ch06.won_clear", "meters": 10}
           }
         },
         {
@@ -263,7 +256,11 @@
           "target": "obj_city_gates",
           "count": 4,
           "params": {
-            "spot_by": "look_while_driving"
+            "spot_by": "look_while_driving",
+            "trail_from": "loc_ip_race_line",
+            "trail_to": "loc_ip_race_post",
+            "short_m": 30,
+            "trail_look": "gate_marker"
           }
         },
         {
@@ -278,7 +275,8 @@
           "count": 1,
           "optional": true,
           "params": {
-            "spot_by": "look_while_driving"
+            "spot_by": "look_while_driving",
+            "see_m": 90
           }
         }
       ],
@@ -323,6 +321,44 @@
           }
         }
       ],
+      "next": "ashus_grooms"
+    },
+    {
+      "id": "ashus_grooms",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "ashu_groom_1", "npc": "npc_x_ashu_groom_goad", "model": "groom_gandhara", "location": "loc_ip_royal_road" },
+        { "do": "spawn_npc", "id": "ashu_groom_2", "npc": "npc_x_ashu_groom_club", "model": "groom_gandhara", "location": "loc_ip_royal_road" },
+        { "do": "set_npc_task", "id": "ashu_groom_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "ashu_groom_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_grooms" },
+        { "do": "start_timer", "timer": "grooms_fast", "seconds": 60 }
+      ],
+      "objectives": [
+        {
+          "id": "beat_ashu_grooms",
+          "type": "defeat",
+          "hud": { "key": "m.ch06r.o.grooms", "en": "Ashu's grooms wait on the road! Fight (2)", "hi": "आशु के साईस सड़क पर! लड़ो (2)" },
+          "target": "obj_ashu_groom",
+          "count": 2,
+          "params": { "non_lethal": true }
+        },
+        {
+          "id": "keep_chariot",
+          "type": "survive",
+          "hud": { "key": "m.ch06r.o.chariot", "en": "Keep the prize chariot whole", "hi": "पुरस्कार का रथ बचाओ" },
+          "target": "obj_bhanu_chariot",
+          "time_limit_s": 40
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_groom",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_ashu_groom_goad" }, { "type": "npc_dead", "npc": "npc_x_ashu_groom_club" } ] },
+          "reason": { "key": "m.ch06r.f.killed", "en": "Blood at the wedding feast. Anga is shamed.", "hi": "विवाह-उत्सव में रक्त। अंग लज्जित हुआ।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "grooms_fast" } ],
       "next": "the_report"
     },
     {
@@ -348,9 +384,11 @@
           },
           "target": "obj_bhanu_chariot",
           "location": "loc_raja_nivesana",
-          "radius_m": 12,
+          "radius_m": 20,
           "params": {
-            "allow_skip_travel": true
+            "allow_skip_travel": true,
+            "cut_to_m": 220,
+            "settle_s": 8
           }
         },
         {
@@ -362,7 +400,8 @@
             "hi": "दुर्योधन को बताओ कि तुमने क्या देखा।"
           },
           "params": {
-            "conversation": "c_report"
+            "conversation": "c_report",
+            "after": "drive_home"
           }
         }
       ],
@@ -405,8 +444,8 @@
       },
       "reason": {
         "key": "m.ch06_race_of_the_new_city.f.hurt_hosts",
-        "en": "A guest who strikes his hosts is sent home in chains.",
-        "hi": "जो अतिथि अपने मेज़बानों पर हाथ उठाए, उसे बेड़ियों में घर भेजा जाता है।"
+        "en": "You struck your hosts. They send you home.",
+        "hi": "जिनके अतिथि थे, तुमने उन्हीं पर हाथ उठाया।"
       }
     },
     {
@@ -449,8 +488,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_karna_word.3",
-            "en": "That is all the message. He said you would ask if there is more. There is not.",
-            "hi": "संदेश इतना ही है। उन्होंने कहा था तुम पूछोगे कि और कुछ है। और कुछ नहीं।"
+            "en": "That is all. He said you would ask for more. There is none.",
+            "hi": "संदेश इतना ही है। उन्होंने कहा था, तुम और पूछोगे। और कुछ नहीं है।"
           }
         }
       ]
@@ -464,8 +503,8 @@
           "mood": "proud",
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_start.1",
-            "en": "People of Indraprastha! For the wedding of Arjuna and the Vrishni princess, a race of chariots round your new walls! Twice round, and the turning post at the Yamuna gate!",
-            "hi": "इंद्रप्रस्थ के लोगो! अर्जुन और वृष्णि राजकुमारी के विवाह के उपलक्ष्य में, तुम्हारी नई दीवारों के चारों ओर रथों की दौड़! दो चक्कर, और यमुना-द्वार पर मोड़ का स्तंभ!"
+            "en": "People of Indraprastha! For the wedding of Arjuna and the Vrishni princess, a race of chariots under your new walls! Two laps, and the turning post at the north tower!",
+            "hi": "इंद्रप्रस्थ के लोगो! अर्जुन और वृष्णि राजकुमारी के विवाह के उपलक्ष्य में, तुम्हारी नई दीवारों के नीचे रथों की दौड़! दो चक्कर, और उत्तरी बुर्ज पर मोड़ का स्तंभ!"
           }
         },
         {
@@ -483,7 +522,7 @@
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_start.3",
             "en": "Then they will be slow and heavy, Ashu. Thank you for telling me.",
-            "hi": "तो वे धीमे और भारी होंगे, आशु। बताने के लिए धन्यवाद।"
+            "hi": "तो वे धीमे और भारी होंगे, आशु। अच्छा हुआ, बता दिया।"
           }
         },
         {
@@ -510,7 +549,7 @@
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_start.6",
             "en": "A prince who knows horses. Thank you, lord.",
-            "hi": "घोड़ों को जानने वाला राजकुमार। धन्यवाद, प्रभु।"
+            "hi": "घोड़ों को जानने वाला राजकुमार। आपका उपकार, स्वामी।"
           }
         },
         {
@@ -658,7 +697,7 @@
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_report.choice.flatter",
             "en": "Mud, lord. A ditch for frogs, and gates a goat could push open.",
-            "hi": "मिट्टी, प्रभु। मेंढकों का गड्ढा, और ऐसे द्वार जिन्हें बकरी धकेल दे।"
+            "hi": "मिट्टी है, स्वामी। मेंढकों का गड्ढा, और ऐसे द्वार जिन्हें बकरी धकेल दे।"
           },
           "effects": [
             {
@@ -731,6 +770,26 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_grooms",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_ashu_groom_goad",
+          "mood": "amused",
+          "text": { "key": "d.ch06r.grooms.1", "en": "Ashu says the prize goes home in pieces.", "hi": "आशु कहता है पुरस्कार टुकड़ों में घर जाएगा।" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06r.grooms.2",
+            "en": "Ashu loses on the road, and wins in the dark. Come.",
+            "hi": "आशु सड़क पर हारता है, अँधेरे में जीतता है। आओ।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -738,8 +797,8 @@
       "id": "found_pin",
       "text": {
         "key": "m.ch06_race_of_the_new_city.medal.found_pin",
-        "en": "Find the loosened pin before the start.",
-        "hi": "दौड़ से पहले ढीली की गई कील ढूँढ़ो।"
+        "en": "Find the loose pin before the start.",
+        "hi": "दौड़ से पहले ढीली की गई कील ढूँढो।"
       },
       "check": {
         "type": "flag",
@@ -776,6 +835,17 @@
         "type": "flag",
         "flag": "ch06.won_clear",
         "equals": true
+      }
+    },
+    {
+      "id": "quick_grooms",
+      "text": { "key": "m.ch06r.medal.grooms", "en": "Beat Ashu's grooms in 60 seconds", "hi": "60 सेकंड में आशु के साईसों को हराओ" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "beat_ashu_grooms" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "grooms_fast" } ] }
+        ]
       }
     }
   ],
@@ -867,5 +937,8 @@
       "kind": "design",
       "note": "The race, Vegavat, Ashu and the loosened pin, the counting of the gates, Karna's message and Bhanu's report to Duryodhana are our own invention. The number of gates (four) is a game choice."
     }
-  ]
+  ],
+  "fail_tips": {
+    "killed_groom": { "key": "m.ch06_race_of_the_new_city.tip.killed_groom", "en": "Goad and fists only. No blades.", "hi": "केवल अंकुश और मुक्के। शस्त्र नहीं।" }
+  }
 }
