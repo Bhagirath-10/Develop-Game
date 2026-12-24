@@ -160,7 +160,7 @@
         { "id": "carry_mace", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.carry_mace", "en": "Carry the mace to Bhima. Keep in step.", "hi": "गदा भीम तक ले चलो। कदम मिलाओ।" }, "target": "obj_mace_litter", "location": "loc_maya_sabha", "radius_m": 4, "params": { "walk_only": true, "rhythm": "step_with_porters", "misstep_counter": "missteps" } },
         { "id": "watch_mace", "type": "watch_cutscene", "hud": { "key": "m.ch07_timber_for_the_hall.o.watch_mace", "en": "Maya's gifts.", "hi": "मय के उपहार।" }, "show_blip": false, "params": { "conversation": "c_gifts" } }
       ],
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_gifts" } ],
+      "on_exit": [ {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "porter", "location": "loc_maya_sabha"}, { "do": "play_cutscene", "conversation": "c_gifts" } ],
       "next": "the_merchant"
     },
     {

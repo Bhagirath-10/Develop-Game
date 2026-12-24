@@ -317,6 +317,8 @@
           "model": "suta",
           "location": "loc_svayamvara_field"
         },
+        {"do": "spawn_npc", "id": "priest", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_svayamvara_field"},
+        {"do": "spawn_npc", "id": "student", "npc": "npc_a_brahmin_student", "model": "brahmin", "location": "loc_svayamvara_field"},
         {
           "do": "play_cutscene",
           "conversation": "c_contest"

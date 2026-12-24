@@ -794,6 +794,7 @@
           "model": "gandharva_band_x12",
           "location": "loc_kaurava_cattle_camp"
         },
+        {"do": "spawn_npc", "id": "captain", "npc": "npc_x_gandharva_captain", "model": "gandharva", "location": "loc_kaurava_cattle_camp"},
         {
           "do": "play_cutscene",
           "conversation": "c_k_attack"
