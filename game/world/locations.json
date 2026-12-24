@@ -5445,6 +5445,34 @@
    "chapters": [12, 12],
    "note": "Outside the west gate by the Banganga. [DESIGN]"
   },
+ {
+  "id": "loc_virata_shmashana_wall",
+  "name": {
+   "en": "Before the pyre",
+   "hi": "चिता के सामने"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [-603.5, 454],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "Bhima stands here before the fire, seen from the town's side. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_shmashana_kin",
+  "name": {
+   "en": "Beside the pyre",
+   "hi": "चिता के पास"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [-611, 453],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "The kinsmen stand here and run into the dark. [DESIGN]"
+ },
   {
    "id": "loc_virata_shmashana_pyre",
    "name": {
@@ -5998,6 +6026,20 @@
   "chapters": [1, 18],
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hastinapura_palace_gate_car",
+  "name": {
+   "en": "Before the palace gate",
+   "hi": "महल के द्वार के सामने"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "offset_m": [7.5, -146],
+  "kind": "field",
+  "chapters": [6, 6],
+  "note": "The chariot of the homecoming stands here, 8 m from the people. [DESIGN]"
  },
  {
   "id": "loc_hastinapura_palace_gate_west",

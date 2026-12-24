@@ -185,7 +185,7 @@
         { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior", "location": "loc_hastinapura_palace_gate" },
         { "do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "mourning", "location": "loc_hastinapura_palace_gate" },
         { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_prop", "id": "home_chariot", "model": "chariot_two_horse", "location": "loc_hastinapura_palace_gate" }
+        { "do": "spawn_prop", "id": "home_chariot", "model": "chariot_two_horse", "location": "loc_hastinapura_palace_gate_car" }
       ],
       "objectives": [
         {
@@ -422,7 +422,7 @@
             "en": "They live! They live! The sons of Pandu have come back from the fire!",
             "hi": "वे जीवित हैं! वे जीवित हैं! पांडु के पुत्र आग से लौट आए!"
           },
-          "view": "home_chariot",
+          "view": "yudhishthira",
           "view_m": 8.5,
           "acts": [{"id": "crowd", "act": "cheer"}, {"id": "yudhishthira", "act": "namaste"}, {"id": "bhima", "act": "wave"}]
         },

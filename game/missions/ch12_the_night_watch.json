@@ -414,12 +414,12 @@
           "id": "bhima",
           "npc": "npc_bhima",
           "model": "gandharva_shadow",
-          "location": "loc_virata_shmashana"
+          "location": "loc_virata_shmashana_wall"
         },
         { "do": "spawn_prop", "id": "obj_kichakas_pyre", "model": "burning_pyre", "location": "loc_virata_shmashana_pyre" },
-        { "do": "spawn_npc", "id": "kin_a", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_pyre" },
-        { "do": "spawn_npc", "id": "kin_b", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_pyre" },
-        { "do": "spawn_npc", "id": "kin_c", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_pyre" },
+        { "do": "spawn_npc", "id": "kin_a", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_kin" },
+        { "do": "spawn_npc", "id": "kin_b", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_kin" },
+        { "do": "spawn_npc", "id": "kin_c", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_kin" },
         {
           "do": "spawn_prop",
           "id": "obj_bier_ropes",
@@ -973,10 +973,10 @@
           "speaker": "narrator",
           "mood": "afraid",
           "view": "bhima",
-          "view_m": 6.5,
+          "view_m": 7,
           "shake": true,
           "acts": [
-            { "id": "bhima", "act": "proud", "target": "hero", "hold": "tree" },
+            { "id": "bhima", "act": "angry", "target": "hero", "hold": "tree" },
             { "id": "kin_a", "act": "afraid", "target": "bhima" },
             { "id": "kin_b", "act": "cower", "target": "bhima" },
             { "id": "kin_c", "act": "afraid", "target": "bhima" }
@@ -993,7 +993,7 @@
           "view": "kin_a",
           "view_m": 6,
           "acts": [
-            { "id": "bhima", "act": "proud", "target": "kin_a", "hold": "tree" },
+            { "id": "bhima", "act": "angry", "target": "kin_a", "hold": "tree" },
             { "id": "kin_a", "act": "flee", "run": true },
             { "id": "kin_b", "act": "flee", "run": true },
             { "id": "kin_c", "act": "flee", "run": true }
@@ -1020,7 +1020,7 @@
           "mood": "calm",
           "view": "bhima",
           "view_m": 4.5,
-          "acts": [{ "id": "bhima", "act": "idle", "target": "hero", "hold": "tree" }],
+          "acts": [{ "id": "bhima", "act": "talk", "target": "hero" }],
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.4",
             "en": "(A deep voice from the dark, not unkind:) Go back by the other road, Malini. Someone will walk with you. I go the way I came.",

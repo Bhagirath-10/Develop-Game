@@ -183,7 +183,8 @@ function pyre(P, x, z, dead, burnt) {
   part(P, new THREE.SphereGeometry(0.3, 8, 5).scale(0.95, 0.6, 3.1), burnt ? 0x6d5a48 : 0xe8dfcb, x, 1.04, z); part(P, new THREE.SphereGeometry(0.14, 7, 5), burnt ? 0x6d5a48 : 0xefe6d2, x, 1.12, z - 0.86); part(P, new THREE.TorusGeometry(0.24, 0.045, 4, 10), 0xd8871c, x, 1.17, z - 0.25, Math.PI / 2 - 0.1);
 }
 const ROWS = [[0, 0], [0, -8.5], [0, 8.5], [-8.5, -4], [-8, 5], [-9, 13], [-17, 0.5], [-16, 9.5], [-16.5, -8.5]];
-const flamesOf = (x, z, k = 1) => [[x, 0.75, z, 0.55, 0.95, 1.9 * k, 3], [x, 0.3, z, 0.95, 1.2, 0.9 * k, 1]];
+// (many small tongues, wide below and narrow above: with a few big ones it was one round ball of light)
+const flamesOf = (x, z, k = 1) => [[x, 0.8, z, 0.7, 1.05, 0.95 * k, 4], [x, 1.45 * k, z, 0.4, 0.6, 1.15 * k, 3], [x, 2.2 * k, z, 0.16, 0.25, 1.2 * k, 1.5], [x, 0.25, z, 1, 1.25, 0.5, 2]];
 //   burning_pyre: one that burns; burning_pyre_smoky: its smoke lies over the ground beside it (east of it); pyre_with_dead: not lit yet
 //   pyre_field: nine of them, the first at the place, the others west of it; pyre_field_burning: all nine burn
 function pyres(model) {
@@ -191,7 +192,7 @@ function pyres(model) {
   if (field && !hot) for (let i = 0; i < 14; i++) part(P, new THREE.CylinderGeometry(0.1, 0.11, 1.9, 6), i % 2 ? 0x6b4c2c : 0x54391f, -4.4 + (i % 5) * 0.23 + Math.floor(i / 5) * 0.1, 0.1 + Math.floor(i / 5) * 0.2, -4.5, Math.PI / 2);          // (wood that is still to be laid)
   g.add(done(P, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, name: 'pyres' })));
   if (hot) {
-    g.add(makeFire(at.flatMap(([x, z], i) => flamesOf(x, z, 0.8 + (i * 5 % 4) * 0.13)), { flames: 34 + 12 * at.length, smoke: 8 + 3 * at.length, sparks: 12 + 5 * at.length, rise: 17, seed: at.length, glow: at.map(([x, z]) => [x, z, 6.5]) }));
+    g.add(makeFire(at.flatMap(([x, z], i) => flamesOf(x, z, 0.8 + (i * 5 % 4) * 0.13)), { flames: 45 + 24 * at.length, power: 0.7, smoke: 8 + 3 * at.length, sparks: 12 + 5 * at.length, rise: 17, seed: at.length, glow: at.map(([x, z]) => [x, z, 6.5]) }));
     for (const [x, z] of at.slice(0, 4)) { const o = new THREE.Object3D(); o.position.set(x, 1.4, z); g.add(burns(o, 'fire')); }
   }
   if (/smoky/.test(model)) g.add(makeFire([[4, 0.2, 0, 4.5, 4, 1.1, 1]], { flames: 0, smoke: 30, sparks: 0, rise: 3.2, seed: 3 }));
