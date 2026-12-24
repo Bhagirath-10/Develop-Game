@@ -30,8 +30,9 @@ export function afloat(n) { if (WATER_Y - n.pos.y > 0.3) n.obj.position.y = WATE
 
 export class Bearing {
   constructor(h) { this.h = h; this.on = null; this.log = []; }
-  // may he take somebody up now
-  can() { const h = this.h; return !(this.on || h.mount.riding || h.mount.driving || h.moves.swim || h.moves.air || h.moves.action || h.carry.held || h.melee.attack || (h.acts && h.acts.busy) || (h.game && h.game.cine)); }
+  // may he take somebody up now; what keeps him from it ('' nothing)
+  why() { const h = this.h; return this.on ? 'he bears already' : h.mount.riding || h.mount.driving ? 'mounted' : h.moves.swim ? 'swims' : h.moves.air ? 'in the air' : h.moves.action ? 'climbs' : h.carry.held ? 'holds a thing' : h.melee.attack ? 'strikes' : h.acts && h.acts.busy ? 'busy: ' + h.acts.busy.kind : h.game && h.game.cine ? 'a scene' : ''; }
+  can() { return !this.why(); }
   lift(n, thing = false) {
     if (!n || !n.obj || n.gone || !this.can()) return false;
     const h = this.h; h.weapons.holster(); if (h.bow.aiming) h.bow.setAim(false); h.weapons.shieldOn = false; h.weapons.refresh(); h.moves.crouch = false;
