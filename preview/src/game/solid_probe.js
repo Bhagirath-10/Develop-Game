@@ -115,6 +115,8 @@ export class SolidProbe {
   // dt: the game time this sample stands for
   sample(dt = 1 / 60) {
     const t0 = performance.now(); this.dt = dt; this.t += dt; this.samples++;
+    // the picture is black (a stage that begins in the dark: dark.js; a road being cut): what is set down in it is put right before anybody sees it
+    const D = this.c.game && this.c.game(); if (D && ((D.stageFade && D.stageFade.black) || (D.sys && D.sys.dark && D.sys.dark.t > 0.3))) { this.exempt.dark = (this.exempt.dark || 0) + 1; this.carAt = null; return; }
     const list = listBodies(this.c, this.range, this.bodies); const caps = list.map((b) => capsule(b, {}));
     // the mission robot puts himself, and his chariot or horse with him, where he wants to be (autopilot_walk.js put), on a man too:
     // no player can.  For a second and a half after that (who stood there is eased out) what it touches is the robot's; so it is
