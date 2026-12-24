@@ -490,6 +490,7 @@
           "id": "clean",
           "type": "wait",
           "location": "loc_kuru_goshtha",
+          "radius_m": 8,
           "hud": {
             "key": "m.side_act_prayaschitta.o.clean",
             "en": "Sweep out the stalls and wash the old cow's sores.",
