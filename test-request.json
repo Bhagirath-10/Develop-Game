@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch11_vidura_sent_away-ch13",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_vidura_sent_away/ch13_the_envoys_road_k/side_tale_garland_witness",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
