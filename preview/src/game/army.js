@@ -359,8 +359,12 @@ export class Army {
     const heroR = this.heroR = FIGHTING.has(st) || st === 'rout' ? 12 : 6;
     B[k++].set(hero.x, hero.y, hero.z, heroR);
     const near = [];
-    for (const n of this.g.npcs.values()) { if (n.gone) continue; const d = flat(n.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, n]); }
+    for (const n of this.g.npcs.values()) { if (n.gone) continue; const d = flat(n.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, n, (n.tac && n.tac.mounted) || n.mountObj ? 2.2 : 0]); }
     for (const p of this.g.props.values()) { if (p.gone || !p.pos) continue; const d = flat(p.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, p, 3.2]); }
+    // (horses without a rider are nobody of the mission: one stood in a man of the ranks, whose shield came out of its flank.  A fallen foe's, and his own that waits)
+    const him = this.g.c && this.g.c.heroControls, M = him && him.mount, free = him && him.tactics ? him.tactics.horses.filter((r) => r.loose && r.H.o.parent).map((r) => r.H.o.position) : [];
+    if (M && M.horse && !M.riding) free.push(M.horse.pos.clone().sub(this.g.root.position));
+    for (const pos of free) { const d = flat(pos).distanceTo(flat(hero)); if (d < 90) near.push([d, { pos }, 2]); }
     near.sort((a, b) => a[0] - b[0]);
     for (const q of this.eleph.tick(dt)) if (k < BUBBLES) B[k++].set(q.x, q.y, q.z, 2.6);        // the near elephant is the full model
     for (const [, n, r] of near) { if (k >= BUBBLES) break; B[k++].set(n.pos.x, n.pos.y, n.pos.z, r || 1.5); }

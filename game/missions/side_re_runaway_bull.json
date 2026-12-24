@@ -240,6 +240,18 @@
           "do": "set_npc_task",
           "id": "owner",
           "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "child",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "aunt",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_milk_sellers_yard"
         }
       ],
       "objectives": [
@@ -256,7 +268,7 @@
           "radius_m": 6,
           "params": {
             "leading_rope": true,
-            "calm_meter": true
+            "calm_meter": true, "fetch_m": 45
           }
         },
         {

@@ -602,7 +602,7 @@
           "model": "potter",
           "location": "loc_potters_field"
         },
-        {
+        {"do": "despawn", "id": "sower_c"}, {"do": "despawn", "id": "child_r"}, {"do": "spawn_npc", "id": "child_h", "npc": "npc_x_potter_child", "model": "village_girl", "location": "loc_potters_field"}, {
           "do": "despawn",
           "id": "potter_r"
         }

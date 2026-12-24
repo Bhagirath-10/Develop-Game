@@ -56,7 +56,8 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "king", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_raja_nivesana" },
         { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_raja_nivesana" },
-        { "do": "spawn_npc", "id": "prince", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" },
+        {"do": "spawn_npc", "id": "prince", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana"},
+        {"do": "spawn_prop", "id": "obj_king_jar", "model": "water_jar", "location": "loc_palace_corridor_women"},
         {
           "do": "show_hint",
           "text": {
@@ -68,12 +69,33 @@
       ],
       "objectives": [
         {
+          "id": "fetch_water",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.fetch_water",
+            "en": "Take the king's water jar in the women's corridor.",
+            "hi": "स्त्रियों के गलियारे से राजा का जलपात्र लो।"
+          },
+          "target": "obj_king_jar",
+          "count": 1,
+          "location": "loc_palace_corridor_women",
+          "radius_m": 3
+        },
+        {
           "id": "carry_water",
           "type": "deliver",
-          "hud": { "key": "m.ch10_the_pale_prince.o.carry_water", "en": "Carry the king's evening water to his hall.", "hi": "राजा का साँझ का जल उनके कक्ष तक ले जाओ।" },
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.carry_water",
+            "en": "Carry the king's evening water to his hall.",
+            "hi": "राजा का साँझ का जल उनके कक्ष तक ले जाओ।"
+          },
           "target": "item_water_jar",
           "location": "loc_raja_nivesana",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {
+            "after": "fetch_water",
+            "walk_only": true
+          }
         }
       ],
       "next": "listen"
@@ -85,8 +107,16 @@
         {
           "id": "stand",
           "type": "wait",
-          "hud": { "key": "m.ch10_the_pale_prince.o.stand", "en": "Stand by the pillar and listen. Do not move.", "hi": "खंभे के पास खड़ी होकर सुनो। हिलो मत।" },
-          "params": { "seconds": 55, "stay_in_radius_m": 4, "moved_flag": "ch10.pp_moved" }
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.stand",
+            "en": "Stand by the pillar and listen. Do not move.",
+            "hi": "खंभे के पास खड़ी होकर सुनो। हिलो मत।"
+          },
+          "params": {
+            "seconds": 62,
+            "stay_in_radius_m": 4,
+            "moved_flag": "ch10.pp_moved"
+          }
         }
       ],
       "next": "shakuni_house"
@@ -142,9 +172,17 @@
         {
           "id": "hear",
           "type": "wait",
-          "hud": { "key": "m.ch10_the_pale_prince.o.hear", "en": "Listen.", "hi": "सुनो।" },
-          "location": "loc_shakuni_house_window", "radius_m": 4,
-          "params": { "seconds": 40, "stay_in_radius_m": 4 }
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.hear",
+            "en": "Listen.",
+            "hi": "सुनो।"
+          },
+          "location": "loc_shakuni_house_window",
+          "radius_m": 4,
+          "params": {
+            "seconds": 21,
+            "stay_in_radius_m": 4
+          }
         }
       ],
       "next": "lose_kanaka"

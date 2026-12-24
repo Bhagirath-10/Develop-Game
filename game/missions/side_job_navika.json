@@ -103,18 +103,17 @@
       "objectives": [
         {
           "id": "board",
-          "type": "escort",
+          "type": "wait",
           "hud": {
             "key": "m.side_job_navika.o.board",
             "en": "Hand the three pilgrims into the boat.",
             "hi": "तीनों तीर्थयात्रियों को नाव में बिठाओ।"
           },
-          "target": "npc_a_pilgrim",
-          "count": 3,
           "location": "loc_hastina_ferry",
           "radius_m": 6,
           "params": {
-            "board": "obj_ferry_boat"
+            "seconds": 12,
+            "activity": "help_board"
           }
         },
         {
@@ -254,7 +253,7 @@
         {
           "do": "start_timer",
           "timer": "squall_half",
-          "seconds": 90
+          "seconds": 112
         },
         {
           "do": "play_dialogue",

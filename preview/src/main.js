@@ -2,7 +2,7 @@
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
 import { goOn } from './game/go_on.js';          // a fault in one part of a step does not stop the loop
 import { storyChapter } from './game/story_chapter.js';
-import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, sideRoom, twoFaced } from './game/camclear.js';
+import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, sideRoom, headRoom, twoFaced, ON_FOOT, ON_CAR } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
@@ -820,7 +820,8 @@ function spring(x, v, to, omega, dt) {
     v[k] = (v[k] + dt * oo * (to[k] - x[k])) * det; x[k] = nx;
   }
 }
-const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _cp = new THREE.Vector3(), _cu = new THREE.Vector3(0, 1, 0);
+const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _ch = new THREE.Vector3(), _cp = new THREE.Vector3(), _cu = new THREE.Vector3(0, 1, 0);
+const UNDER_ROOF = 0.9, TIGHT_M = 1.8;           // on a chariot: the air over the driver's head point under a roof; nearer than this to a wall the camera leaves his shoulder (m)
 function updateCamera(dt) {
   setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
@@ -858,6 +859,18 @@ function updateCamera(dt) {
   if (ctl && ctl.view.camera(camera)) { cam.inited = false; return; }     // through the hero's eyes (src/game/player/view.js)
   // the pivot (the hero's head) follows on a spring: quick sideways, softer up and down
   const want = _cp.set(state.pos.x, state.pos.y + 1.55 + (state.camLift || 0), state.pos.z);     // camLift, camFar: higher and further on a horse (src/game/player)
+  const objs = twoFaced(solidsNear(state.pos)).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
+  if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
+  const car = !!(ctl && ctl.mount.driving && !(ctl.elephants && ctl.elephants.on)) && !state.fast;
+  const solid = objs.length > 0 || !!land;          // (in a town of the land the houses and walls are in no mesh list: land/towns.js)
+  const cast = (from, dir, far) => {
+    let d1 = Infinity; if (objs.length) { ray.set(from, dir); ray.far = far; const h = ray.intersectObjects(objs, false)[0]; if (h) d1 = h.distance; }
+    if (land) d1 = Math.min(d1, land.towns.rayDist(from, dir, far) / Math.max(0.05, Math.hypot(dir.x, dir.z)));
+    return d1 <= far ? d1 : null;
+  };
+  // (a driver under a low eave: his head point lay a hand's breadth under the thatch, every look from there ended in it, and the
+  // lens was pushed into his neck with the house wall as the whole picture.  It sinks until there is air over it)
+  if (car) { const up = cast(_ce.set(want.x, state.pos.y + 1.2, want.z), _cu, UNDER_ROOF + 1.2); if (up !== null) want.y = Math.min(want.y, state.pos.y + Math.max(1.5, 1.2 + up - UNDER_ROOF)); }
   if (!cam.inited || camTarget.distanceTo(want) > 6) { camTarget.copy(want); cam.vel.set(0, 0, 0); cam.inited = true; }
   else {
     const y0 = camTarget.y, vy0 = cam.vel.y;
@@ -871,15 +884,16 @@ function updateCamera(dt) {
   const back = _cv.set(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch));
   const right = _cr.set(-Math.cos(state.camYaw), 0, Math.sin(state.camYaw));
   // over the right shoulder (less when close, none in fast travel)
-  const shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
+  let shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
+  // (on a chariot beside a house: half a metre to the right was in its thatch, and no look from there went anywhere)
+  if (car) { let by = TIGHT_M; for (const k of [0, 0.8, -0.8]) by = Math.min(by, cast(camTarget, _cl.copy(right).applyAxisAngle(_cu, k), TIGHT_M) ?? TIGHT_M); shoulder *= THREE.MathUtils.clamp((by - 0.9) / (TIGHT_M - 0.9), 0, 1); }
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
-  const objs = twoFaced(solidsNear(state.pos)).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
-  if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
-  const cast = (from, dir, far) => { if (!objs.length) return null; ray.set(from, dir); ray.far = far; const h = ray.intersectObjects(objs, false)[0]; return h ? h.distance : null; };
   // (the spring is still on the other side of a corner he went round: the camera belongs on his side)
   if (!state.fast && camTarget.distanceToSquared(want) > 0.04 && keepSide(cast, want, _cl.copy(camTarget))) { camTarget.copy(want); cam.vel.set(0, 0, 0); }
-  const pivot = camTarget.clone().addScaledVector(right, shoulder);
+  // (he stands with his shoulder at the post of a door: every look from there began in the post, and the lens was pushed up over him.  It looks from a hand's breadth beside it)
+  const head = _ch.copy(camTarget); if (solid && !state.fast && !car) headRoom(cast, head, back);
+  const pivot = head.clone().addScaledVector(right, shoulder);
   // how far back the way `b` is open from the head
   const room = (b) => {
     let r = dist;
@@ -889,20 +903,18 @@ function updateCamera(dt) {
       // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
       if (hit) r = Math.min(r, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
     }
+    // (on a chariot the man and the car have to be seen, not his head over the eaves alone)
+    if (car) { const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), l = _ce.copy(pivot).addScaledVector(b, r).sub(low).length(), hit = cast(low, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
     // (and seen from his head: the shoulder may reach round the end of a wall)
-    if (objs.length && r > 0.6) { const l = _ce.copy(pivot).addScaledVector(b, r).sub(camTarget).length(), hit = cast(camTarget, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
+    if (solid) for (const from of head.distanceToSquared(camTarget) > 1e-4 ? [head, camTarget] : [head]) if (r > 0.6) { const l = _ce.copy(pivot).addScaledVector(b, r).sub(from).length(), hit = cast(from, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
     if (land) { const t = land.towns.rayDist(pivot, b, r + 0.3); if (t < Infinity) r = Math.min(r, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(b.x, b.z)))); }      // the land's walls and houses (src/land/towns.js)
     return r;
   };
-  if (objs.length && !state.fast) {
-    ray.set(camTarget, right); ray.far = shoulder + 0.25;
-    const hs = ray.intersectObjects(objs, false)[0];
-    if (hs) pivot.copy(camTarget).addScaledVector(right, Math.max(0, hs.distance - 0.25));
-  }
-  if (!state.fast) d = cam.swing.update(room, back, dist, dt);          // (pressed against a wall it comes round to the open side: camclear.js)
+  if (solid && !state.fast) { const hs = cast(head, right, shoulder + 0.25); if (hs !== null) pivot.copy(head).addScaledVector(right, Math.max(0, hs - 0.25)); }
+  if (!state.fast) d = cam.swing.update(room, back, dist, dt, car ? ON_CAR : ON_FOOT);          // (pressed against a wall it comes round to the open side: camclear.js)
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
-  // on a horse or a chariot in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
-  if (objs.length && !state.fast && ctl && (ctl.mount.riding || ctl.mount.driving) && !(ctl.elephants && ctl.elephants.on)) {
+  // on a horse in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
+  if (objs.length && !state.fast && !car && ctl && ctl.mount.riding && !(ctl.elephants && ctl.elephants.on)) {
     const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), eye = _ce.copy(pivot).addScaledVector(back, d).sub(low), far = eye.length();
     ray.set(low, eye.divideScalar(far)); ray.far = far; const hit = ray.intersectObjects(objs, false)[0]; if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));
   }
@@ -914,7 +926,7 @@ function updateCamera(dt) {
     if (land) { const t = land.towns.rayDist(pivot, back, hard + 0.3); if (t < Infinity) hard = Math.min(hard, Math.max(0.9, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }
     d = Math.max(d, hard);
   }
-  cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
+  cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * (car && cam.d < ON_CAR.near ? 7 : 2.5));          // (off the driver's head quickly)
   camera.position.copy(pivot).addScaledVector(back, cam.d);
   // pulled in close by a wall: up over his head, looking down past it (not on his neck; doc 20 #5)
   if (cam.d < 1.6 && !state.fast) camera.position.y += (1.6 - cam.d) * 0.6 * (1 - Math.max(0, back.y));
@@ -932,8 +944,8 @@ function updateCamera(dt) {
   const g = world.heightAt(camera.position, false);
   camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims
   // never on the far side of a wall from him (the shoulder's side of a post, the step up over his head under a roof)
-  if (!state.fast && objs.length) sideRoom(cast, camera.position, back);
-  if (!state.fast) keepSide(cast, _cl.set(state.pos.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z), camera.position);
+  if (!state.fast && solid) sideRoom(cast, camera.position, back);
+  if (!state.fast) keepSide(cast, _cl.set(state.pos.x + head.x - camTarget.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z + head.z - camTarget.z), camera.position);
   // (close to him it looks at him, further off past him)
   _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5 * (state.fast ? 1 : THREE.MathUtils.clamp((camera.position.distanceTo(want) - 0.9) / 0.9, 0.05, 1)));
   camera.lookAt(_cf);
@@ -1079,6 +1091,7 @@ function frame(now) {
   crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
   crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
   crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
+  crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
   crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
   updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {

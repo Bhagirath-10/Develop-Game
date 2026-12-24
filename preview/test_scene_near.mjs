@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { camClear, openSky, sweepFrom, sweepSide } from './src/game/camclear.js';
 import { LandTowns } from './src/land/towns.js';
-import { sceneShot, cameraAt, stepApartTwo, shotFault, pictured, headPart } from './src/game/scene_shot.js';
+import { sceneShot, cameraAt, stepApartTwo, shotFault, pictured, headPart, freeBack } from './src/game/scene_shot.js';
 
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), box = (x, y, z, w, h, d, a = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.rotation.y = a; m.updateMatrixWorld(true); return m; };
@@ -24,6 +24,12 @@ for (const lies of [false, true]) { const name = lies ? 'one who lies there' : '
   { const wrong = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = look(world([turn(a, 0.6), turn(a + Math.PI / 2, 0.6)], { lies })); if (!fine(q)) wrong.push([i, show(q)]); } check(`${name}, in a corner, each way`, !wrong.length, wrong.length ? wrong.slice(0, 3) : undefined); }
   { const wrong = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = look(world([turn(a, 0.6), turn(a + Math.PI / 2, 0.6), turn(a - Math.PI / 2, 0.6)], { lies, hero: V(Math.sin(a + Math.PI) * 1.8, 1.6, Math.cos(a + Math.PI) * 1.8) })); if (!fine(q)) wrong.push([i, show(q)]); } check(`${name}, only one side open, each way`, !wrong.length, wrong.length ? wrong.slice(0, 3) : undefined); }
 }
+// nobody's face is shown (Sanjaya tells of the armies), the hero stands under a banyan: the camera goes round until no trunk is before it
+{ const go = (trees, crowns = []) => { const m = world([]), g = m.g; g.state = { camYaw: 0, camDist: 4.2 }; g.sceneOf = (p) => p.clone(); g.world.land = { flora: { treeAt: (p, pad) => (trees.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r + pad) ? 'tree' : null), crowns: { get: () => crowns } } }; const a = freeBack(g); return [a, g.state.camYaw]; };
+  const none = go([]), left = go([[0.9, -1.4, 0.4]]), ring = go(Array.from({ length: 40 }, (_, i) => [Math.sin(i * 0.157) * 3, 1.8 + Math.cos(i * 0.157) * 3, 0.4])), leaf = go([], [{ x: 0, y: 3, z: -2.4, rh: 1.5, rv: 1.5 }]);
+  // (ch15, measured in the game: on the car 3.3 m before a banyan's trunk, its crown 9.3 m up, 8.1 m wide; good are the pictures from outside the crown, looking 2.6 to 4.4 rad round from there)
+  { const m = world([]), g = m.g, c = { x: 0, y: 9.3, z: -3.3, rh: 8.1, rv: 4.8 }; g.heroF0 = () => V(0, 0, 0); g.sceneOf = (p) => p.clone(); g.lineOfSight = () => true; g.state = { camYaw: 0, camDist: 4.2, camFar: 1.5, camLift: 0.86, camPitch: -0.28 }; g.world.land = { flora: { treeAt: (p, pad) => (Math.hypot(p.x, p.z + 3.3) < 0.86 + pad ? 'tree' : null), crowns: { get: (k) => (k === 0 ? [c] : null) } } }; const y = (freeBack(g) + Math.PI * 2) % (Math.PI * 2); check('on the car under a banyan: the picture from outside its crown', y > 2.6 && y < 4.4, y); }
+  check('told, nobody shown: nothing in the way, it stays; a trunk or a crown before it, round to the free side; trees all round, no error', none[0] === 0 && left[0] !== 0 && left[0] === left[1] && Math.abs(left[0]) <= 1.6 && leaf[0] !== 0 && Number.isFinite(ring[0]), [none, left, leaf, ring]); }
 // between two tents: no room for the close picture of the second and third line; his face is as large all the same
 { const parts = []; for (const r of [1.62, 1.7, 1.85]) for (const index of [0, 1, 2]) { const m = world([0, 1, 2, 3, 4, 5, 6, 7].map((i) => turn(i * Math.PI / 4, r))); m.g.def.dialogue = [{ id: 'c', lines: [{}, {}, {}] }]; m.w.e = { conversation: 'c', index };
     const sh = sceneShot(m.g, m.w), cam = m.g.camera.clone(); cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.fov = sh.fov || 55; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); parts.push(+(headPart(m.g, cam, m.w.speaker) || 0).toFixed(3)); }

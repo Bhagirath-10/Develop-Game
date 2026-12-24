@@ -139,7 +139,9 @@ export class Autopilot {
     if (r.phase !== 'running') { this.why = 'stage actions running (' + r.phase + ')'; return; }
     const act = r.tracker.active.filter((o) => o.state === 'active');
     const req = act.filter((o) => !o.def.optional);
-    let o = req[0] || null;
+    // opts.optional: like a curious player he first fetches what is only offered (90 s at most each), so that it is seen to be possible
+    const offered = this.opts.optional && act.find((x) => x.def.optional && x.def.type === 'collect' && (x.apTried = (x.apTried || 0) + dt) < 90);
+    let o = offered || req[0] || null;
     if (!o) { this.why = act.length ? 'only optional objectives open' : 'waiting for the stage to end'; return; }
     // an objective whose rule is met but done_when is not: try to help its condition, else wait; after 20 game
     // seconds work on another open objective meanwhile (a stage that ends on "any" objective has alternatives)
@@ -555,7 +557,8 @@ export class Autopilot {
     // (who is to be carried is lifted first: bearing.js)
     // (this.lifts: how long from 4 m away until he has him on his shoulder; more than 5 s is a fault: test_review1.mjs, test_side_late.mjs)
     const L = this.lifts = this.lifts || {}, b0 = o.body && o.body(); if (b0) { const x = g.npcs.get(b0.who) || g.props.get(b0.who); if (!L[d.id] && x && flat(x.pos).distanceTo(flat(g.heroF0())) < 4) L[d.id] = { from: this.simT }; if (L[d.id] && L[d.id].s === undefined && b0.on) L[d.id].s = +(this.simT - L[d.id].from).toFixed(1); }
-    const b = o.body && o.body(), n = b && !b.on && (g.npcs.get(b.who) || g.props.get(b.who)); if (n) { this.travel(n.pos, SPEED.run, dt, 1.2, d.id); const B = g.c.heroControls && g.c.heroControls.bear; if (B && B.on) { B.on.t += dt; this.why = `${d.id}: lifting him`; return; }          /* (the quick clock of the tests steps the game and not the hero's picture: he stood there with her for 30 s) */ this.why = `${d.id}: to him who is to be carried, ${flat(n.pos).distanceTo(flat(g.heroF0())).toFixed(1)} m${B && B.why() ? ', cannot lift: ' + B.why() : ''}`; return; }
+    const b = o.body && o.body(), n = b && !b.on && (g.npcs.get(b.who) || g.props.get(b.who)); if (n) { const m = g.c.heroControls && g.c.heroControls.mount; if (m && (m.riding || m.driving) && flat(n.pos).distanceTo(flat(g.heroF0())) < 3) { this.note('on-foot', 'got off beside the one he is to carry'); if (m.riding) m.dismount(); else m.leaveChariot(); }          // (as a player does: from the saddle nobody is lifted)
+      this.travel(n.pos, SPEED.run, dt, 1.2, d.id); const B = g.c.heroControls && g.c.heroControls.bear; if (B && B.on) { B.on.t += dt; this.why = `${d.id}: lifting him`; return; }          /* (the quick clock of the tests steps the game and not the hero's picture: he stood there with her for 30 s) */ this.why = `${d.id}: to him who is to be carried, ${flat(n.pos).distanceTo(flat(g.heroF0())).toFixed(1)} m${B && B.why() ? ', cannot lift: ' + B.why() : ''}`; return; }
     this.do_go_to(o, dt);
   }
   do_talk_to(o) {

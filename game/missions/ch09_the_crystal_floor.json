@@ -70,7 +70,8 @@
         {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_hall_lotus_pool"},
         {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_hall_lotus_pool"},
         {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_hall_lotus_pool"},
-        {"do": "play_cutscene", "conversation": "c_the_pool"}
+        {"do": "play_cutscene", "conversation": "c_the_pool"},
+        { "do": "spawn_npc", "id": "hall_servant", "npc": "npc_x_ip_hall_servant", "model": "servant", "location": "loc_hall_lotus_pool" }
       ],
       "objectives": [
         {
@@ -140,9 +141,40 @@
             "en": "The prince is in no mood to be shaken. Keep the wheels out of ruts; every hard jolt is remembered.",
             "hi": "राजकुमार हिचकोले खाने के मूड में नहीं है। पहियों को गड्ढों से बचाओ; हर ज़ोर का झटका याद रखा जाता है।"
           }
-        }
+        },
+        { "do": "spawn_prop", "id": "obj_varanavata_cows", "model": "cow_x3", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "herdsman", "npc": "npc_x_herdsman_varanavata", "model": "herdsman", "location": "loc_varanavata" }
       ],
       "objectives": [
+        {
+          "id": "to_varanavata",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch09_the_crystal_floor.o.to_varanavata",
+            "en": "Drive the prince home by the road through Varanavata.",
+            "hi": "वारणावत वाली सड़क से राजकुमार को घर ले चलो।"
+          },
+          "target": "obj_kuru_chariot",
+          "location": "loc_varanavata",
+          "radius_m": 20,
+          "params": {
+            "passenger": "duryodhana",
+            "road": ["road_hastina_indraprastha"],
+            "jolt_counter": "jolts",
+            "hurt_flag": "ch09.ran_down_herder",
+            "cut_to_m": 150
+          }
+        },
+        {
+          "id": "the_herd",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch09_the_crystal_floor.o.the_herd",
+            "en": "Cattle are crossing the road at Varanavata.",
+            "hi": "वारणावत के पास सड़क पर पशु पार हो रहे हैं।"
+          },
+          "params": {"conversation": "c_herd", "after": "to_varanavata"}
+        },
         {
           "id": "drive_home",
           "type": "drive_chariot",
@@ -158,23 +190,11 @@
             "passenger": "duryodhana",
             "road": ["road_hastina_indraprastha"],
             "jolt_counter": "jolts",
-            "event_at": "loc_varanavata",
-            "event": "herd_on_road",
             "hurt_flag": "ch09.ran_down_herder",
             "fast_travel_after_km": 3,
+            "after": "the_herd",
             "cut_to_m": 300
           }
-        },
-        {
-          "id": "the_herd",
-          "type": "choose",
-          "hud": {
-            "key": "m.ch09_the_crystal_floor.o.the_herd",
-            "en": "Cattle are crossing the road at Varanavata.",
-            "hi": "वारणावत के पास सड़क पर पशु पार हो रहे हैं।"
-          },
-          "target": "npc_duryodhana",
-          "params": {"conversation": "c_herd", "at": "loc_varanavata"}
         }
       ],
       "fail": [

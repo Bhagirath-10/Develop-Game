@@ -238,7 +238,9 @@ export class Look {
     this.sky = new Sky(); this.sky.scale.setScalar(8000); dimSky(this.sky.material, SKY_DIM, 40);
     this.sky.name = 'sky';
     scene.onBeforeRender = (r, s, cam) => { drawFeet(s); drawHeld(s); stepInView(cam); };          // (only what this camera looks at)
-    scene.onAfterRender = () => castSimple(false);
+    // (the renderer counts its pictures between the picture's own list and the shadow map: whoever was drawn into the map counted as posed for the NEXT picture
+    // too, and stood in it as he was one picture before: a rider's body 0.2 m behind his horse at the gallop, 1.8 m on a slow phone.  Counted on once more here)
+    scene.onAfterRender = (r) => { castSimple(false); r.info.render.frame++; };
     scene.add(this.sky);
     this.SU = this.sky.material.uniforms;
     this.clouds = makeClouds();

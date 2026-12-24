@@ -5,6 +5,8 @@ Written by `preview/fight_measures.py` from the logs of the balance runs; do not
 The balance player is a middling human: he reacts after 0.35 to 0.75 s and lets 3 of 10 blows through. A measure counts for the stage as it is now; only the newest run counts; the older ones stay in the second table.
 Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to 18 30 to 55, and 8 of 10 won.
 
+Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 4 to 3 riders, 12 s; gap 4 to 3 riders, 12 s; the axes 5 to 4 men, two at a time; the cattle battle (ch11_the_cattle_expedition/battle) one blow and one arrow at a time. The cattle battle is the hardest of all measured (1 of 3 won, lowest 0 0 58): it was won, so it stays as it is until after the first release.
+
 ## Where each fight stands
 
 | Fight | Kind | Men | Tries | Won | Lowest | Median | State |
@@ -83,7 +85,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch11_kirmiras_road_p/hold_the_carts | men | 4 | 1 | 1 | 39 | 39 | in the goal (1 try) |
 | ch11_shadow_on_the_forest_road_k/the_hunted | hold | - | 0 | 0 | - | - | never |
 | ch11_the_armour_and_the_earrings/noon | hold | - | 0 | 0 | - | - | never |
-| ch11_the_cattle_expedition/battle | drive | 40 | 0 | 0 | - | - | only an older state |
+| ch11_the_cattle_expedition/battle | drive | 40 | 3 | 1 | 0 | 0 | too hard (3 tries) |
 | ch11_the_cattle_expedition/the_pursuit | hold | - | 0 | 0 | - | - | never |
 | ch11_the_gandharva_grove/k_looters | men | 3 | 0 | 0 | - | - | never |
 | ch11_the_gandharva_grove/p_fight | men | 8 | 3 | 3 | 42 | 71 | easier than wanted (3 tries) |
@@ -119,7 +121,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch13_the_mother_at_the_river/the_bank | duel | 1 | 0 | 0 | - | - | never |
 | ch14_linen_for_the_field/the_door | men | 2 | 0 | 0 | - | - | never |
 | ch14_the_eighth_day_k/charge | men | 6 | 3 | 3 | 9 | 27 | in the goal (3 tries) |
-| ch14_the_eighth_day_k/gap | men | 3 | 0 | 0 | - | - | only an older state |
+| ch14_the_eighth_day_k/gap | men | 3 | 3 | 3 | 28 | 33 | in the goal (3 tries) |
 | ch14_the_eighth_day_p/break_horse | men | 4 | 3 | 3 | 31 | 56 | in the goal (3 tries) |
 | ch14_the_eighth_day_p/the_turn | hold | - | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/clash | men | 7 | 3 | 3 | 25 | 38 | in the goal (3 tries) |
@@ -132,15 +134,15 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch14_the_grandsires_secret_k/bed | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_k/day10 | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_k/day9 | men (optional) | 4 | 0 | 0 | - | - | never |
-| ch14_the_grandsires_secret_k/wheel_guard | duel | 1 | 0 | 0 | - | - | never |
+| ch14_the_grandsires_secret_k/wheel_guard | duel | 1 | 3 | 3 | 2 | 52 | in the goal (3 tries) |
 | ch14_the_grandsires_secret_p/bed | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_p/day10 | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_p/day9 | hold | - | 0 | 0 | - | - | never |
 | ch14_the_healers_for_the_grandsire/the_rush | men | 3 | 0 | 0 | - | - | never |
-| ch14_the_idle_chariot/ambush | duel | 1 | 0 | 0 | - | - | never |
+| ch14_the_idle_chariot/ambush | duel | 1 | 3 | 3 | 65 | 65 | in the goal (3 tries) |
 | ch14_the_idle_chariot/the_field | men | 2 | 0 | 0 | - | - | never |
 | ch14_the_kalinga_day/clash | drive | - | 0 | 0 | - | - | never |
-| ch15_ashvatthama_is_dead_k/barred | duel | 1 | 0 | 0 | - | - | never |
+| ch15_ashvatthama_is_dead_k/barred | duel | 1 | 3 | 3 | 37 | 85 | easier than wanted (3 tries) |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | 10 | 10 | 12 | 39.5 | in the goal |
 | ch15_ashvatthama_is_dead_k/narayana | hold | - | 0 | 0 | - | - | never |
 | ch15_ashvatthama_is_dead_p/dawn | hold | - | 0 | 0 | - | - | never |
@@ -156,7 +158,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch15_the_elephant_screen_k/bhima | hold | - | 0 | 0 | - | - | never |
 | ch15_the_elephant_screen_k/the_axes | men | 4 | 3 | 3 | 17 | 31 | in the goal (3 tries) |
 | ch15_the_elephant_screen_p/elephant | men | 8 | 0 | 0 | - | - | only an older state |
-| ch15_the_elephant_screen_p/guard_captain | duel | 1 | 0 | 0 | - | - | never |
+| ch15_the_elephant_screen_p/guard_captain | duel | 1 | 3 | 3 | 42 | 56 | in the goal (3 tries) |
 | ch15_the_elephant_screen_p/hold_gap | men | 4 | 0 | 0 | - | - | never |
 | ch15_the_night_of_torches/torches | hold | - | 0 | 0 | - | - | never |
 | ch16_shalya_takes_the_reins/duhshasana | hold | - | 0 | 0 | - | - | never |
@@ -173,7 +175,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch16_the_search_at_the_lake_k/the_rout | men | 6 | 3 | 3 | 26 | 31 | in the goal (3 tries) |
 | ch16_the_search_at_the_lake_p/ring | hold | - | 0 | 0 | - | - | never |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | 10 | 9 | 0 | 37 | in the goal |
-| ch16_the_search_at_the_lake_p/shalya_duel | duel | 1 | 0 | 0 | - | - | never |
+| ch16_the_search_at_the_lake_p/shalya_duel | duel | 1 | 3 | 3 | 37 | 37 | in the goal (3 tries) |
 | ch16_the_search_at_the_lake_p/water | hold | - | 0 | 0 | - | - | never |
 | ch16_the_sunken_wheel/crown | hold | - | 0 | 0 | - | - | never |
 | ch16_the_sunken_wheel/duel_ground | hold | - | 0 | 0 | - | - | never |
@@ -196,11 +198,11 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch18_the_old_kings_gifts/grabbers | men | 2 | 0 | 0 | - | - | never |
 | ch18_the_son_at_manipura/the_battle | drive | 40 | 0 | 0 | - | - | never |
 | ch18_the_son_at_manipura/the_gem | hold | - | 0 | 0 | - | - | never |
-| ch18_the_song_for_karna/heckler | duel | 1 | 0 | 0 | - | - | never |
+| ch18_the_song_for_karna/heckler | duel | 1 | 3 | 3 | 91 | 96 | easier than wanted (3 tries) |
 | ch18_the_turning_of_the_sun/the_bed | hold | - | 0 | 0 | - | - | never |
 | ch18_the_turning_of_the_sun/the_road | hold | - | 0 | 0 | - | - | never |
 | ch18_the_white_horse/sindhu | hold | - | 0 | 0 | - | - | never |
-| ch18_the_white_horse/trigarta | men | 7 | 2 | 2 | 30 | 30.5 | in the goal (2 tries) |
+| ch18_the_white_horse/trigarta | men | 7 | 3 | 2 | 0 | 27 | too hard (3 tries) |
 | ch18_the_white_horse/wander | hold | - | 0 | 0 | - | - | never |
 
 Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; hold = only to stand or outlast.
@@ -250,6 +252,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 10 | 7 | 0 0 0 5 5 12 18 29 55 88 | 8.5 | 120 | a80f213 | gd_11d | bd3c1a9d | 12-24 15:33 |
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 10 | 7 | 0 0 0 31 49 80 81 88 88 95 | 64.5 | 120 | 13d8256 | gd_11e | bd3c1a9d | 12-24 17:26 |
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 93 | 0 | 117 | 327a730 | rf_2 | 7178c407 | 12-24 18:45 |
+| ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 58 | 0 | 84 | 42d5358+ | rf_5 | 7431f3ef | 12-24 20:34 |
 | ch11_the_gandharva_grove/p_fight | men | 8 | normal | 3 | 3 | 42 71 83 | 71 | 39 | e560933 | fm_big | b838982d | 12-24 12:51 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | ca363ac~ | gf_n | other player | 12-23 23:33 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | 9f725ea~ | gi_c | 3ca0890c | 12-24 00:46 |
@@ -291,6 +294,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch14_the_eighth_day_k/charge | men | 6 | normal | 3 | 2 | 0 47 56 | 47 | 47 | 7b812ce | rf_1 | 737f9887 | 12-24 17:59 |
 | ch14_the_eighth_day_k/gap | men | 3 | normal | 3 | 1 | 0 0 40 | 0 | 38 | 7b812ce | rf_1 | 89e43142 | 12-24 17:59 |
 | ch14_the_eighth_day_k/gap | men | 3 | normal | 3 | 3 | 8 14 24 | 14 | 48 | 2eacce1 | rf_4 | b4bdc9fc | 12-24 19:46 |
+| ch14_the_eighth_day_k/gap | men | 3 | normal | 3 | 3 | 28 33 52 | 33 | 38 | 42d5358+ | rf_5 | 7e6e5a07 | 12-24 20:34 |
 | ch14_the_eighth_day_p/break_horse | men | 4 | normal | 3 | 0 | 0 0 0 | 0 | 93 | e560933 | fm_big | f76d146e | 12-24 12:51 |
 | ch14_the_eighth_day_p/break_horse | men | 4 | normal | 3 | 0 | 0 0 0 | 0 | 50 | 7b812ce | rf_1 | f76d146e | 12-24 17:59 |
 | ch14_the_eighth_day_p/break_horse | men | 4 | normal | 3 | 1 | 0 0 28 | 0 | 53 | 327a730 | rf_2 | e41b6a2d | 12-24 18:45 |
@@ -320,6 +324,9 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch14_the_first_morning_p/clash | men | 10 | normal | 1 | 0 | 0 | 0 | 45 | be412a2~ | gi_t | 6f3bb895 | 12-24 03:58 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 3 | 3 | 5 26 43 | 26 | 70 | 76a62a4 | gt_6 | ac8ec31c | 12-24 17:41 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 3 | 3 | 67 69 75 | 69 | 61 | 327a730 | rf_2 | cd2e5b24 | 12-24 18:45 |
+| ch14_the_grandsires_secret_k/wheel_guard | duel | 1 | normal | 3 | 3 | 2 52 52 | 52 | 17 | 42d5358+ | rf_5 | 57a0adc9 | 12-24 20:34 |
+| ch14_the_idle_chariot/ambush | duel | 1 | normal | 3 | 3 | 65 65 70 | 65 | 19 | 42d5358+ | rf_5 | 26305a6b | 12-24 20:34 |
+| ch15_ashvatthama_is_dead_k/barred | duel | 1 | normal | 3 | 3 | 37 85 100 | 85 | 12 | 42d5358+ | rf_5 | 92d1ab26 | 12-24 20:34 |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 10 | 9 | 0 2 6 10 13 19 24 25 30 33 | 16 | 43.5 | 3a75c94 | b-gn2 | 31114c0c | 12-24 05:55 |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 1 | 33 | 33 | 49 | e2c942f | b-gw1 | 42f1c568 | 12-24 03:43 |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 3 | 0 | 0 0 0 | 0 | 14 | 9f725ea~ | gi_c | 9cf949aa | 12-24 00:46 |
@@ -365,6 +372,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch15_the_elephant_screen_k/the_axes | men | 4 | normal | 3 | 3 | 17 31 51 | 31 | 39 | 2eacce1 | rf_4 | ec90b03a | 12-24 19:46 |
 | ch15_the_elephant_screen_p/elephant | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 19 | e2c942f | b-gw1 | 6229dfde | 12-24 03:43 |
 | ch15_the_elephant_screen_p/elephant | men | 8 | normal | 1 | 1 | 45 | 45 | 42 | be412a2~ | gi_t | 6229dfde | 12-24 03:58 |
+| ch15_the_elephant_screen_p/guard_captain | duel | 1 | normal | 3 | 3 | 42 56 67 | 56 | 13 | 42d5358+ | rf_5 | faf0db42 | 12-24 20:34 |
 | ch16_the_arrow_carrier_k/cart_fire | men | 4 | normal | 3 | 3 | 43 47 71 | 47 | 20 | 4b27854 | gt_4 | cbeed1dd | 12-24 17:14 |
 | ch16_the_arrow_carrier_p/wounded_king | men | 6 | normal | 3 | 2 | 0 5 15 | 5 | 43 | e560933 | fm_big | 35cdea0c | 12-24 12:51 |
 | ch16_the_arrow_carrier_p/wounded_king | men | 6 | normal | 3 | 3 | 22 57 60 | 57 | 49 | 7b812ce | rf_1 | 35cdea0c | 12-24 17:59 |
@@ -380,11 +388,14 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 4 9 12 16 22 27 41 | 10.5 | 60 | f76314e | gk_sh2 | 45dee939 | 12-24 11:23 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 22 38 38 41 53 54 59 | 38 | 77.5 | 0a24bb7 | gm_sh | 3c888611 | 12-24 13:54 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 9 | 0 25 31 32 33 41 55 61 62 66 | 37 | 77 | e0f91f2 | gm_sh5 | 000ed783 | 12-24 14:32 |
+| ch16_the_search_at_the_lake_p/shalya_duel | duel | 1 | normal | 3 | 3 | 37 37 90 | 37 | 17 | 42d5358+ | rf_5 | 1245ab07 | 12-24 20:34 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 4 | 4 | 90 90 94 94 | 92 | 40 | 22c635e~ | bal_17? | other player | 12-23 09:56 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 3 | 3 | 70 82 83 | 82 | 40 | b814312~ | bal_17b? | other player | 12-23 10:30 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 5 | 5 | 17 67 68 69 75 | 68 | 40 | 718bee4~ | bal_17d? | other player | 12-23 11:22 |
+| ch18_the_song_for_karna/heckler | duel | 1 | normal | 3 | 3 | 91 96 96 | 96 | 13 | 42d5358+ | rf_5 | 91e59925 | 12-24 20:34 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 1 | 1 | 18 | 18 | 159 | 9f725ea~ | gi_c | f4b1f467 | 12-24 00:46 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 1 | 1 | 15 | 15 | 61 | ab4d522~ | gi_d | f4b1f467 | 12-24 01:53 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 2 | 1 | 0 4 | 2 | 61 | 7b812ce | rf_1 | 19480432 | 12-24 17:59 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 2 | 2 | 30 31 | 30.5 | 54.5 | 2eacce1 | rf_4 | 5ec9a33a | 12-24 19:46 |
+| ch18_the_white_horse/trigarta | men | 7 | normal | 3 | 2 | 0 27 43 | 27 | 57 | 42d5358+ | rf_5 | 5ec9a33a | 12-24 20:34 |
 | side_re_atithi_guest/face_them | - | - | normal | 1 | 1 | 67 | 67 | 24 | ec8fe54 | b-gw2 | f3f05225 | 12-24 03:29 |

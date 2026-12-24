@@ -384,11 +384,13 @@
         {
           "id": "lady",
           "type": "choose",
+          "target": "npc_p_vasanti",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.lady",
             "en": "Speak with the veiled lady on the steps.",
             "hi": "सीढ़ियों पर घूँघट वाली स्त्री से बात कीजिए।"
           },
+          "location": "loc_hastina_steps",
           "params": {
             "conversation": "c_lady"
           }
@@ -449,6 +451,7 @@
         }
       ],
       "on_exit": [
+        { "do": "set_npc_task", "id": "karna2", "task": "idle" },
         {
           "do": "play_cutscene",
           "conversation": "c_meeting"

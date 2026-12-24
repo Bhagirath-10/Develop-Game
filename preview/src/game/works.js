@@ -6,7 +6,7 @@ import { ACTS } from './acting_acts.js';
 // the hero's own movement for each work: the act's pose without its tool, standing (acting_acts.js gives the hero only the acts without a tool)
 for (const [id, a] of Object.entries(ACTS)) { const p = a.pose; if (!p) continue; const m = { ...(p.keys ? p.keys[Math.floor(p.keys.length / 2)][1] : p) }; if (a.ground) delete m.legs; MOVES['work_' + id] = m; }
 const POSE = { brush_horse: 'tend', salve_horse: 'tend', inspect_horse: 'tend', wash_horse: 'wash', walk_horse: 'attend', water_horses: 'draw_water', water_oxen: 'draw_water', fill_jar: 'draw_water', fit_wheel: 'hammer',
-  weave_garland: 'cook', tear_cloth: 'cook', dress_hair: 'give', braid_hair: 'give', arrange: 'sweep', serve_food: 'give', light_lamps: 'give', fill_lamps: 'give', sell_listen: 'sell', count: 'read_scroll', calm_crowd: 'stop', help_board: 'give', serve_wine: 'give' };
+  weave_garland: 'cook', tear_cloth: 'cook', dress_hair: 'give', braid_hair: 'give', arrange: 'sweep', serve_food: 'give', light_lamps: 'give', fill_lamps: 'give', sell_listen: 'sell', count: 'read_scroll', calm_crowd: 'stop', help_board: 'give', serve_wine: 'give', serve_water: 'wash', lift_key: 'give', lift_bar: 'draw_water' };
 const P = (d, k) => (d && d.params ? d.params[k] : undefined);
 export class Works {
   constructor(sys) { this.sys = sys; this.g = sys.g; this.el = null; this.t = 0; }

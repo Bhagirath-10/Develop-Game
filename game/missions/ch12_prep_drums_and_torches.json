@@ -110,6 +110,13 @@
           "location": "loc_matsya_ghosha_2"
         },
         {
+          "do": "spawn_npc",
+          "id": "gopala",
+          "npc": "npc_x_gopala_wrestler",
+          "model": "young_cowherd_wrestler",
+          "location": "loc_matsya_ghosha_2"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_cowherds"
         }
@@ -157,13 +164,6 @@
       "id": "wrestle",
       "on_enter": [
         {
-          "do": "spawn_npc",
-          "id": "gopala",
-          "npc": "npc_x_gopala_wrestler",
-          "model": "young_cowherd_wrestler",
-          "location": "loc_matsya_ghosha_2"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_wrestle"
         }
@@ -210,6 +210,12 @@
           "npc": "npc_a_priest",
           "model": "village_priest",
           "location": "loc_matsya_ghosha_2"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_torch_store",
+          "model": "torch_bundle_pile",
+          "location": "loc_matsya_ghosha_2_store"
         }
       ],
       "objectives": [
@@ -228,22 +234,19 @@
         },
         {
           "id": "torches",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.torches",
-            "en": "Bring a bundle of torches and a flask of oil from the city stores.",
-            "hi": "नगर के भंडार से मशालों का गट्ठर और तेल की कुप्पी लाओ।"
+            "en": "Carry the torches and the oil over from the headman's store (2).",
+            "hi": "मुखिया के भंडार से मशालें और तेल उठा लाओ (2)।"
           },
-          "target": "npc_x_gopa_dhenuka",
+          "target": "obj_torch_store",
           "location": "loc_matsya_ghosha_2",
           "radius_m": 4,
+          "count": 2,
           "params": {
-            "collect_from": "loc_viratanagara",
-            "collect_items": [
-              "item_torch",
-              "item_oil_flask"
-            ],
-            "limit_cart": true
+            "after": "drums",
+            "carry_to": "loc_matsya_ghosha_2"
           }
         },
         {

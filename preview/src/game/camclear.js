@@ -34,25 +34,29 @@ const steep = (b, e) => { const l = Math.hypot(b.x, b.z) || 1e-6, c = Math.cos(e
 // It glides there (never faster than TURN) and stays on its side: the other one only when his own has no room left, and
 // straight behind him again only with ENOUGH_M of room (and his side is kept in mind for 2 s).  The search (up to 40 looks) runs every EVERY seconds.
 const TURN = 4.5, EVERY = 0.15;
+// near: with less room than this it looks for a side; enough: a side with so much is taken; low: less is no room; over: looks from
+// high above are tried too.  On a chariot 1.5 m off his head is still inside the car, and the wall he stands at was the whole picture
+export const ON_FOOT = { near: NEAR_M, enough: ENOUGH_M, low: LOW_M, steep: STEEP, turn: TURN, ease: 7 }, ON_CAR = { near: 3, enough: 3.8, low: 2.4, steep: [0.6, 0.85, 1.1, 1.3], turn: 9, ease: 16 };
 export class WallSwing {
-  constructor() { this.a = 0; this.e = 0; this.to = 0; this.up = 0; this.wait = 0; this.on = 0; this.off = 9; }
+  constructor() { this.L = ON_FOOT; this.a = 0; this.e = 0; this.to = 0; this.up = 0; this.wait = 0; this.on = 0; this.off = 9; }
   // the least turn to side s that has room enough, else the one with the most: { r, a }
   side(look, s, best, enough) { let a = 0; for (const k of [0.2, 0.4, 0.6, 0.85, 1.1, 1.4]) { const r = look(k * s, 0); if (r > best + 0.2) { best = r; a = k * s; if (r >= enough) break; } } return { r: best, a }; }
   find(room, back, low, straight, dist) {
-    const near = Math.min(NEAR_M, dist), enough = Math.min(ENOUGH_M, dist), held = this.off < 2 ? this.on : 0, first = held || (this.a < 0 ? -1 : 1), look = (a, e) => { const b = _d.copy(back).applyAxisAngle(UP, a); return room(e ? steep(b, e) : b); };
+    const L = this.L, near = Math.min(L.near, dist), enough = Math.min(L.enough, dist), held = this.off < 2 ? this.on : 0, first = held || (this.a < 0 ? -1 : 1), look = (a, e) => { const b = _d.copy(back).applyAxisAngle(UP, a); return room(e ? steep(b, e) : b); };
     let q = this.side(look, first, straight, enough), up = 0;
-    if (!held || q.r < LOW_M) { const o = this.side(look, -first, straight, enough); if (held ? o.r > q.r + 0.5 : o.a && (!q.a || (o.r >= enough || q.r < enough) && (Math.abs(o.a) < Math.abs(q.a) || o.r > q.r + 0.2))) q = o; }
+    if (!held || q.r < L.low) { const o = this.side(look, -first, straight, enough); if (held ? o.r > q.r + 0.5 : o.a && (!q.a || (o.r >= enough || q.r < enough) && (Math.abs(o.a) < Math.abs(q.a) || o.r > q.r + 0.2))) q = o; }
     let { r: best, a: to } = q;
     const from = held ? [Math.sign(to) || first] : [first, -first];
-    if (best < near) high: for (const e of STEEP) if (e > low + 0.1) for (const k of ROUND) for (const s of k ? from : [1]) { const r = look(k * s, e); if (r > best + 0.2) { best = r; to = k * s; up = e - low; if (r >= near) break high; } }
+    if (best < near) high: for (const e of L.steep) if (e > low + 0.1) for (const k of ROUND) for (const s of k ? from : [1]) { const r = look(k * s, e); if (r > best + 0.2) { best = r; to = k * s; up = e - low; if (r >= near) break high; } }
     // (a corner under a low roof: from a little before his side)
-    if (best < LOW_M) for (const k of [1.7, 2.0]) for (const s of [first, -first]) for (const e of [low, STEEP[0]]) { const r = look(k * s, Math.max(e, low)); if (r > best + 0.2) { best = r; to = k * s; up = Math.max(0, e - low); } }
+    if (best < L.low) for (const k of [1.7, 2.0]) for (const s of [first, -first]) for (const e of [low, L.steep[0]]) { const r = look(k * s, Math.max(e, low)); if (r > best + 0.2) { best = r; to = k * s; up = Math.max(0, e - low); } }
     this.to = to; this.up = up; if (to) this.on = Math.sign(to);
   }
-  update(room, back, dist, dt) {
+  update(room, back, dist, dt, limits = ON_FOOT) {
+    this.L = limits;
     const straight = room(back), low = Math.asin(THREE.MathUtils.clamp(back.y, -1, 1)); this.wait -= dt; this.off = this.to ? 0 : this.off + dt;
-    if (straight < Math.min(this.to || this.up ? ENOUGH_M : NEAR_M, dist)) { if (this.wait <= 0) { this.wait = EVERY; this.find(room, back, low, straight, dist); } } else { this.to = this.up = this.wait = 0; }
-    const f = Math.min(1, dt * 7), t = dt * TURN; this.a += THREE.MathUtils.clamp((this.to - this.a) * f, -t, t); this.e += (this.up - this.e) * f; if (!this.to && Math.abs(this.a) < 0.01) this.a = 0; if (!this.up && this.e < 0.01) this.e = 0;
+    if (straight < Math.min(this.to || this.up ? limits.enough : limits.near, dist)) { if (this.wait <= 0) { this.wait = EVERY; this.find(room, back, low, straight, dist); } } else { this.to = this.up = this.wait = 0; }
+    const f = Math.min(1, dt * limits.ease), t = dt * limits.turn; this.a += THREE.MathUtils.clamp((this.to - this.a) * f, -t, t); this.e += (this.up - this.e) * f; if (!this.to && Math.abs(this.a) < 0.01) this.a = 0; if (!this.up && this.e < 0.01) this.e = 0;
     if (!this.a && !this.e) return straight;
     if (this.a) back.applyAxisAngle(UP, this.a); if (this.e) steep(back, Math.min(1.35, low + this.e)); return room(back);
   }
@@ -76,6 +80,15 @@ const SIDE_M = 0.32;
 export function sideRoom(cast, cam, back) {
   const l = Math.hypot(back.x, back.z); if (l < 0.05) return 0; const x = back.z / l, z = -back.x / l, a = cast(cam, _d.set(x, 0, z), SIDE_M) ?? SIDE_M, b = cast(cam, _d.set(-x, 0, -z), SIDE_M) ?? SIDE_M, m = (a - b) / (a < SIDE_M && b < SIDE_M ? 2 : 1);
   cam.x += x * m; cam.z += z * m; return m;
+}
+
+// The point beside his head the lens looks from keeps HEAD_M to what stands at his shoulders, before and behind him: a wall is
+// met only where he walks to, so in a door he stands with his arm at the post
+const HEAD_M = 0.36, _h = new THREE.Vector3();
+export function headRoom(cast, head, back) {
+  const l = Math.hypot(back.x, back.z); if (l < 0.05) return head; const x = back.x / l, z = back.z / l;
+  for (const [a, b] of [[z, -x], [x, z]]) { const p = cast(head, _h.set(a, 0, b), HEAD_M) ?? HEAD_M, q = cast(head, _h.set(-a, 0, -b), HEAD_M) ?? HEAD_M, m = p < HEAD_M && q < HEAD_M ? (p - q) / 2 : p - q; head.x += a * m; head.z += b * m; }
+  return head;
 }
 
 // Close under an eave the dark underside of the roof was the upper third of the picture (beside the arena's houses it

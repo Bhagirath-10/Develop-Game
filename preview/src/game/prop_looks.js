@@ -2,16 +2,28 @@
 // of simple parts (player/mount.js), with its two horses, or a plain cart, not the brown box every unknown prop gets
 // (a player saw "his chariot" as a 40 cm box at the race's start, and that box following behind his own chariot).
 // When the mission puts the hero on that vehicle (PlayerVehicleChanged), the standing copy is hidden: he drives his.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeChariot, makeHorse, loadHorse, CHARIOT } from './player/mount.js';
 
 // whole vehicles only (not a wheel, a wreck, a column of six or a caravan, which stay what they were)
 const WHOLE = /(chariot|cart)/;
 const NOT = /broken|wheel|sunk|_x\d|column|group|caravan|carter|bound|torch|_\d+$/;
 
+// a merchant's covered cart: a longer floor behind the driver, and a cloth over three hoops
+export function cover(g) {
+  const y = CHARIOT.deck, z = -0.95, L = 1.3, R = 0.6, paint = (o, hex) => { const c = new THREE.Color(hex), n = o.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); o.setAttribute('color', new THREE.BufferAttribute(a, 3)); return o.index ? o.toNonIndexed() : o; };
+  const cloth = new THREE.CylinderGeometry(R, R, L, 12, 1, true, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, 1.15, 1).translate(0, y + 0.4, z), parts = [paint(cloth, 0xc9b48a)];
+  parts.push(paint(new THREE.BoxGeometry(1.2, 0.07, L).translate(0, y, z), 0x6b4526)); for (const s of [-1, 1]) parts.push(paint(new THREE.BoxGeometry(0.04, 0.42, L).translate(s * R, y + 0.2, z), 0x9a7a4a));
+  for (const k of [-0.48, 0, 0.48]) parts.push(paint(new THREE.TorusGeometry(R + 0.015, 0.02, 4, 12, Math.PI).scale(1, 1.15, 1).translate(0, y + 0.4, z + k * L), 0x3e2a18));
+  const m = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })); m.castShadow = true; m.name = 'cart_cover'; g.add(m); return g;
+}
+
 export function propLook(model, hc) {
   if (!WHOLE.test(model) || NOT.test(model)) return null;
   const chariot = /chariot/.test(model);
   const C = makeChariot(!chariot); C.g.userData.car = { wheels: C.wheels, horses: [] };          // (player/foe_car.js turns them)
+  if (/covered/.test(model)) cover(C.g);
   if (chariot && hc && hc.base && hc.world) {
     loadHorse(hc.base, hc.world).then((g) => {
       const hs = [makeHorse(g), makeHorse(g)];

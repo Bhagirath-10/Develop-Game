@@ -45,6 +45,11 @@ function prism(col, ridge = 1) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals();
   return paint(g, col);
 }
+// a bank along x, 1 long: half its depth at the top and at the foot, its height
+const bank = (top, foot, h) => { const g = new THREE.BoxGeometry(1, h, 2 * foot).translate(0, h / 2, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > h / 2) p.setZ(i, Math.sign(p.getZ(i)) * top); g.computeVertexNormals(); return g; };
+// half the ground a wall and a tower take, of their width and depth: the wall's sloping bank of earth and the tower's slope are
+// as solid as they look (he walked a metre and a half into the bank, and the camera saw it from the inside)
+const TAKES = { wall: [0.5, 0.78], tower: [0.72, 0.72] };
 export const PIECES = {
   // a flat-roofed house of mud: walls, a roof of beams and earth with a low parapet, a dark door
   flat: () => merge([box(1, 1, 1, 0, 0, 0, MUD), box(1.06, 0.08, 1.06, 0, 1, 0, MUD_D), box(0.18, 0.55, 0.02, 0, 0, 0.51, WOOD)]),
@@ -60,7 +65,8 @@ export const PIECES = {
   tent: () => merge([prism(CLOTH), ...[0.5, -0.5].map((z) => paint(new THREE.CylinderGeometry(0.026, 0.026, 1.08, 3, 1, true).translate(0, 0.54, z), WOOD))]),
   tentR: () => merge([paint(new THREE.ConeGeometry(0.6, 1, 8, 1).translate(0, 0.5, 0), CLOTH_R), paint(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 4).translate(0, 1.15, 0), WOOD)]),
   // a length of wall on its earth bank (the bank wider at the foot), a walk on top
-  wall: () => merge([paint(new THREE.CylinderGeometry(0.62, 0.78, 0.4, 4, 1, false).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.2, 0), EARTH), box(1, 0.6, 0.55, 0, 0.4, 0, BRICK), box(1, 0.08, 0.6, 0, 1, 0, MUD_D)]),
+  // (its bank of earth slopes to both sides and ends where the run ends: it was stretched with the run, and lay 3.6 m high across every gate)
+  wall: () => merge([paint(bank(0.62, 0.78, 0.4), EARTH), box(1, 0.6, 0.55, 0, 0.4, 0, BRICK), box(1, 0.08, 0.6, 0, 1, 0, MUD_D)]),
   // a tower: wider at the foot, a parapet
   tower: () => merge([paint(new THREE.CylinderGeometry(0.62, 0.72, 1, 4, 1).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.5, 0), BRICK), box(1.05, 0.12, 1.05, 0, 1, 0, MUD_D)]),
   // a stall of the market: posts and a cloth awning
@@ -236,7 +242,8 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!dry(x, y, rot, w, d)) return;
     if (!KEEP.has(k) && near.some(([px, py, , r]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + r)) return;
-    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0 });
+    items.push({ k, x, y, rot, w, h, d }); if (!solid) return; const [a, b] = TAKES[k] || [0.5, 0.5];
+    solids.push({ k, x, y, hw: a * w + (TAKES[k] ? 0 : 0.15), hd: b * d + (TAKES[k] ? 0 : 0.15), rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0 });
   };
   // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
   // there stands in the well), on the side away from the places

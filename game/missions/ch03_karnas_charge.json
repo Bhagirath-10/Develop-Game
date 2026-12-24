@@ -247,7 +247,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "despawn", "id": "karna" },
-        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_armoured", "location": "loc_kampilya_streets" },
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_armoured", "location": "loc_kampilya_streets_lower"},
         { "do": "despawn", "id": "duryodhana" },
         { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_kampilya_streets" },
         { "do": "despawn", "id": "ashu" },
@@ -619,6 +619,7 @@
     },
     {
       "id": "c_streets",
+      "max_distance_m": 70,
       "kind": "scripted",
       "interrupt": "next_line",
       "lines": [

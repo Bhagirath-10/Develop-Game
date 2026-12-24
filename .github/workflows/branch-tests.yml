@@ -84,7 +84,7 @@ jobs:
           set -e
           npm ci
           npm run build
-          test -f ../res/site/assets/manifest.json
+          test -f ../res/site/assets/manifest.json || { echo "FAILED: the downloaded page is not complete (no assets/manifest.json); start this test again"; ls -la ../res/site | head; exit 1; }
           rsync -a --exclude assets site/ ../res/site/
           rm -rf ../res/site/assets/game && cp -r site/assets/game ../res/site/assets/game
           git ls-files site/assets | while read -r f; do mkdir -p "../res/$(dirname "$f")"; cp "$f" "../res/$f"; done

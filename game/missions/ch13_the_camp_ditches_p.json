@@ -98,28 +98,28 @@
           "id": "kshema",
           "npc": "npc_o_kshema",
           "model": "soldier",
-          "location": "loc_pandava_camp"
+          "location": "loc_pandava_camp_road"
         },
         {
           "do": "spawn_npc",
           "id": "patti",
           "npc": "npc_s_padati",
           "model": "soldier",
-          "location": "loc_pandava_camp"
+          "location": "loc_pandava_camp_road"
         },
         {
           "do": "spawn_npc",
           "id": "patti_archers",
           "npc": "npc_s_archer",
           "model": "soldier",
-          "location": "loc_pandava_camp"
+          "location": "loc_pandava_camp_road"
         },
         {
           "do": "spawn_npc",
           "id": "patti_horse",
           "npc": "npc_s_cavalry",
           "model": "horseman_group",
-          "location": "loc_pandava_camp"
+          "location": "loc_pandava_camp_road"
         },
         {
           "do": "spawn_npc",
@@ -134,6 +134,26 @@
           "npc": "npc_elephant_war",
           "model": "war_elephant_group",
           "location": "loc_pandava_camp"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti_archers",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti_horse",
+          "task": "follow_player"
         },
         {
           "do": "spawn_prop",
@@ -159,7 +179,9 @@
           "radius_m": 30,
           "params": {
             "lead_unit": "patti",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "start_at": "loc_pandava_camp_road",
+            "start_near_m": 15
           }
         },
         {
@@ -238,18 +260,19 @@
         },
         {
           "id": "earth",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.earth",
-            "en": "Men dig harder when the leader carries. Carry earth from the ditch up to the bank yourself (10 baskets).",
-            "hi": "जब नेता ढोता है तो लोग अधिक मन से खोदते हैं। खाई से किनारे तक स्वयं मिट्टी ढोओ (10 टोकरियाँ)।"
+            "en": "Men dig harder when the leader carries. Carry earth from the ditch up to the bank yourself (6 baskets).",
+            "hi": "जब नेता ढोता है तो लोग अधिक मन से खोदते हैं। खाई से किनारे तक स्वयं मिट्टी ढोओ (6 टोकरियाँ)।"
           },
           "target": "obj_earth_baskets",
-          "count": 10,
+          "count": 6,
           "location": "loc_pandava_camp_ditch",
           "radius_m": 6,
           "params": {
-            "cut_to_m": 78
+            "after": "set_men",
+            "carry_to": "loc_pandava_camp_ditch"
           }
         },
         {

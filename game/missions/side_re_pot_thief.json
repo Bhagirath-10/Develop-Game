@@ -164,15 +164,13 @@
           "do": "spawn_npc",
           "id": "tough_1",
           "npc": "npc_x_lane_tough",
-          "model": "drunk_carter",
-          "location": "loc_milk_sellers_yard"
+          "model": "drunk_carter"
         },
         {
           "do": "spawn_npc",
           "id": "tough_2",
           "npc": "npc_x_lane_tough",
-          "model": "drunk_carter",
-          "location": "loc_milk_sellers_yard"
+          "model": "drunk_carter"
         },
         {
           "do": "set_npc_task",
@@ -187,6 +185,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_friends"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thief",
+          "task": "idle"
         }
       ],
       "objectives": [
@@ -226,7 +229,7 @@
       "objectives": [
         {
           "id": "decide",
-          "type": "choose",
+          "type": "choose", "target": "npc_x_pot_thief",
           "hud": {
             "key": "m.side_re_pot_thief.o.decide",
             "en": "He is on his knees, the pot in his arms.",
