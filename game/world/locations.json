@@ -657,9 +657,38 @@
     "poi": "rajasuya_ground"
    },
    "offset_m": [30, 350],
+   "set": "council_tent",
    "kind": "camp",
    "chapters": [9, 9],
-   "note": "[DESIGN]"
+   "note": "Outside, at the back wall of the tent: who listens stands here. [DESIGN]"
+  },
+  {
+   "id": "loc_chedi_council_seat",
+   "name": {
+    "en": "In the council tent of Chedi",
+    "hi": "चेदि के मंत्रणा-तंबू में"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [25, 350],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "Shishupala and those who think as he does, under the roof of the tent. [DESIGN]"
+  },
+  {
+   "id": "loc_chedi_council_round",
+   "name": {
+    "en": "South of the council tent of Chedi",
+    "hi": "चेदि के मंत्रणा-तंबू के दक्षिण"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [22, 328],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "As far as the tent's guard goes on his round. [DESIGN]"
   },
   {
    "id": "loc_chedi_ladies_tent",
@@ -2015,6 +2044,64 @@
    "chapters": [1, 11],
    "note": "In the stream; the water pot drifts south to the ferry. [DESIGN]"
   },
+  {
+   "id": "loc_karna_noon",
+   "name": {
+    "en": "Where Karna prays at noon",
+    "hi": "जहाँ कर्ण दोपहर में पूजा करते हैं"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-14, 14],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: in the shallow water north of the steps, up to his knees. [EPIC] at noon he stands in the water and gives what a brahmin asks; the spot is [DESIGN]"
+  },
+  {
+   "id": "loc_noon_brahmin",
+   "name": {
+    "en": "The water's edge at noon",
+    "hi": "दोपहर में जल का किनारा"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-20, 13],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: the old brahmin stands here, before Karna and clear of the chariot. [DESIGN]"
+  },
+  {
+   "id": "loc_noon_bhanu",
+   "name": {
+    "en": "The bank by the steps",
+    "hi": "घाट के पास का तट"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-31, 8],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: Bhanu stands here on dry ground while the armour is given. [DESIGN]"
+  },
+  {
+   "id": "loc_karna_house_lane",
+   "name": {
+    "en": "The lane before Karna's house",
+    "hi": "कर्ण के घर के आगे की गली"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [269, -288],
+   "kind": "house",
+   "chapters": [11, 11],
+   "note": "Chapter 11: the chariot stands here, not in the room. [DESIGN]"
+  },
+  {"id": "loc_karna_house_lamps", "name": {"en": "By Radha's lamps", "hi": "राधा के दीयों के पास"}, "at": {"settlement": "hastinapura"}, "offset_m": [260.5, -276], "spot": true, "kind": "house", "chapters": [11, 11], "note": "Chapter 11: Radha stands here in the evening. [DESIGN]"},
+  {"id": "loc_karna_house_door", "name": {"en": "Inside the door of Karna's house", "hi": "कर्ण के घर के द्वार के भीतर"}, "at": {"settlement": "hastinapura"}, "offset_m": [262, -280.8], "spot": true, "kind": "house", "chapters": [11, 11], "note": "Chapter 11: Bhanu stands here in the evening; his chariot waits in the lane behind him. [DESIGN]"},
   {
    "id": "loc_hastina_child",
    "name": {

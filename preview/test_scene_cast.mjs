@@ -32,9 +32,9 @@ check('alone on his round: he comes back too', ids([P('duryodhana', 0, 17, [0, 2
 }
 // nobody who is to walk to a place in a stage is brought to that place when it begins (but the ones who are fetched: fetch_m)
 {
-  // on purpose: into the carts and into the boat it is a few steps at the place itself, the maids go to the river first and come back;
-  // to be looked at by who keeps those chapters: the bearers of ch15 and the Sainik of ch16 begin where their walk ends
-  const KNOWN = ['ch17_the_blind_kings_road_k/muster/widows', 'side_job_navika/pilgrims/board', 'ch16_water_for_the_womens_tents/river/back_up', 'ch15_outside_the_wheel_k/dusk/let_pass', 'ch16_the_sunken_wheel/escort_k/sainik_escort_k'];
+  // on purpose: into the boat it is a few steps at the place itself, the maids go to the river first and come back;
+  // to be looked at by who keeps those chapters: the Sainik of ch16 begins where his walk ends
+  const KNOWN = ['side_job_navika/pilgrims/board', 'ch16_water_for_the_womens_tents/river/back_up', 'ch16_the_sunken_wheel/escort_k/sainik_escort_k'];
   const D = new URL('../game/missions/', import.meta.url); let ways = 0; const wrong = [];
   for (const f of fs.readdirSync(D)) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(new URL(f, D), 'utf8'));
     for (const s of m.stages || []) for (const e of s.on_enter || []) if (e.do === 'spawn_npc' && e.location) {
@@ -44,6 +44,16 @@ check('alone on his round: he comes back too', ids([P('duryodhana', 0, 17, [0, 2
     } }
   for (const k of KNOWN) { const i = wrong.indexOf(k); if (i < 0) wrong.push(`${k} is no longer so: take it off the list`); else wrong.splice(i, 1); }
   check(`nobody is brought to the end of his own walk (${ways} walks) ${wrong.join(', ')}`, ways > 50 && !wrong.length);
+  // who is led comes to the player when the goal begins.  If the player stands at the end of that way then, and first has to go
+  // somewhere else, the way is done before it is gone (ch13 the_veil: the chase after it began 814 m off): params.after
+  let led = 0; const early = [], place = (o) => o.location || (/^loc_/.test(o.target || '') ? o.target : null);
+  for (const f of fs.readdirSync(D)) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(new URL(f, D), 'utf8'));
+    for (const s of m.stages || []) for (const p of (m.stages || []).filter((x) => x.next === s.id)) {
+      const end = (p.objectives || []).filter((o) => !o.optional).map(place).filter(Boolean).pop();
+      (s.objectives || []).forEach((o, i) => { if (o.type !== 'escort' || !o.location || !i) return; led++;
+        if (end === o.location && !(o.params && o.params.after) && s.objectives.slice(0, i).some((x) => !x.optional && place(x) && place(x) !== o.location)) early.push(`${m.id}/${s.id}/${o.id}`); });
+    } }
+  check(`no way with somebody is done before it is gone (${led} looked at) ${early.join(', ')}`, led > 20 && !early.length);
 }
 // three people of one kind side by side wear three bodies (doc 21 G5): at least three ordinary bodies suit each common word
 {
