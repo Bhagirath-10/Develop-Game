@@ -44,7 +44,8 @@ Every row was asked three things: is the check it names a file of today, does an
 - Every check named here is a file of today. All of them run in a workflow, but one: `test_labels.mjs` (doc 20 row 11, N3) runs only in the big run.
 - The 15 rows "safe, by reading" all have their reason, with the file, in section 3 of doc 21. That is a reason, not a proof: nobody read them again tonight.
 - Doc 20 row 30 (flames in the air) and S19 (promised cover) had neither a check nor a reason; both have a check since the same night (`test_flames.mjs`, `test_cover.mjs`).
-- Doc 20 rows 1 and 28 have no check; the reason is that only the eye can say it. No look is on record yet.
+- Doc 20 rows 1 and 28 have no check; the reason is that only the eye can say it. Looked at on 24 December, on the computer (not on a phone screen): the start of seven stages of the missions in the old pictures of row 1 (ch07, ch08 twice, ch09, ch11, ch14, a side job) shows trees, tents, houses, walls or fields, no empty round plain; for row 28 one face with the sun behind it in the evening (Nakula, ch08): brow, eyes and mouth are to be seen.
+- Doc 20 row 2: two bodies in one another for a tenth of a second when two cross. In a play of ch13_deed_envoys_road and ch06_race_of_the_new_city on 24 December it was once, 12 cm for 0.1 s, a courier past Balarama. Nobody is stopped for it: who is stopped at such a gap stays behind.
 - A1 and doc 20 row 2 stay red. The newest run of the missions part of `test_solid.mjs` (24 December, 13:17) still found two touches of a tenth of a
   second: two people in ch13_deed_envoys_road, two chariots in ch06_race_of_the_new_city.
 
