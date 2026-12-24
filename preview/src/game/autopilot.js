@@ -548,6 +548,8 @@ export class Autopilot {
       if (coll) { this.do_collect(coll, dt); return; }
       this.why = `${d.id}: ${item} is not in hand and nothing in the mission gives it`; return;
     }
+    // (who is to be carried is lifted first: bearing.js)
+    const b = o.body && o.body(), n = b && !b.on && (g.npcs.get(b.who) || g.props.get(b.who)); if (n) { this.travel(n.pos, SPEED.run, dt, 1.2, d.id); this.why = `${d.id}: to him who is to be carried`; return; }
     this.do_go_to(o, dt);
   }
   do_talk_to(o) {

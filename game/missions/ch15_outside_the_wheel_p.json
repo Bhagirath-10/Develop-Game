@@ -351,9 +351,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_pinned_archer",
-          "model": "suta_wounded",
+          "npc": "npc_x_pinned_archer",
+          "model": "archer_lying",
           "location": "loc_chakravyuha_mouth"
         },
         {

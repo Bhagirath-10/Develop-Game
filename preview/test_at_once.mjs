@@ -28,10 +28,7 @@ open('the helper of the ways',
   'ch10_the_pale_prince/serve/carry_water',
   'side_re_atithi_guest/serve/food',
   'ch12_prep_the_stable_gate/lift_key/lift',
-  'ch18_a_month_by_the_ganga/current_out/current_carry',
   'side_re_cattle_thief/calf_home/calf');
-open('the helper of the honest wins',
-  'ch17_fuel_for_the_pyres/smoke/smoke_reach');
 open('the helper of the late chapters',
 'ch18_the_white_horse/release/mount');
 open('nobody yet',
