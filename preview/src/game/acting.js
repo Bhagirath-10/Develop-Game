@@ -463,7 +463,8 @@ export class Acting {
     // flames flicker
     for (const k of ['R', 'front']) { const f = a.props[k] && a.props[k].mesh.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(a.t * 9 + n.id.length)), 1); }
     // the head: at the speaker, a little down when he grieves, prays or listens
-    if (Math.abs(a.head) > 0.01 || Math.abs(a.pitch) > 0.01) turnHead(rig, a.head, a.pitch);
+    // (not of one who lies: turned round the upright it bent to his shoulder, and beside him one saw the crown of his head)
+    if (rig.root.rotation.x > -1.2 && (Math.abs(a.head) > 0.01 || Math.abs(a.pitch) > 0.01)) turnHead(rig, a.head, a.pitch);
     // what he carries on it stands on his hair, as his head is now
     if (a.props.head) { this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0); onHead(a.props.head.mesh, n.obj, rig, (n.height || 1.75) / 1.75); }
   }
