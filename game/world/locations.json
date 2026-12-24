@@ -1815,10 +1815,10 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [-640, -640],
+   "offset_m": [-950, -560],
    "kind": "field",
    "chapters": [14, 14],
-   "note": "As the ch14 note says (900 m south-west of the camp). [EPIC] Garuda array of day 2 (mem); place [DESIGN]"
+   "note": "About 1.1 km south-west of the camp: the chariots fight on dry plain, west of the pool. [EPIC] Garuda array of day 2 (mem); place [DESIGN]"
   },
   {
    "id": "loc_garuda_right_wing_rear_k",
@@ -1829,10 +1829,10 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [-400, -500],
+   "offset_m": [-650, -480],
    "kind": "field",
    "chapters": [14, 14],
-   "note": "300 m behind the wing. [DESIGN]"
+   "note": "300 m behind the wing, north of the pool. [DESIGN]"
   },
   {
    "id": "loc_gauri_house",
@@ -2486,7 +2486,7 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [-750, -700],
+   "offset_m": [-1040, -620],
    "kind": "field",
    "chapters": [14, 14],
    "note": "Front of the right wing. [DESIGN]"
