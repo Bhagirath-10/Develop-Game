@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "old_place",
+   "file": "test_old_place.mjs",
+   "env": {}
+  },
+  {
+   "name": "walls",
+   "file": "test_walls.mjs",
+   "env": {}
+  }
+ ]
+}
