@@ -1,0 +1,723 @@
+{
+ "started": "2026-12-24T00:33:29.948Z",
+ "checks": [
+  {
+   "name": "every named person of the missions has his own model in the page (107 persons, 225 missions)",
+   "ok": true,
+   "detail": {
+    "missing": []
+   }
+  },
+  {
+   "name": "every ordinary body is in the page (44)",
+   "ok": true,
+   "detail": {
+    "missing": []
+   }
+  },
+  {
+   "name": "every character of the manifest has its file",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "nobody ordinary wears a named person's body, and every named person his own (2317 spawns of the missions and the page's own people)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "men, women, children, the old and kings are played by their like",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no body plays more than a tenth of the ordinary people",
+   "ok": true,
+   "detail": {
+    "bodies": 44,
+    "top": [
+     [
+      "b_padati_2",
+      104
+     ],
+     [
+      "b_padati_3",
+      90
+     ],
+     [
+      "b_townsman_old",
+      69
+     ],
+     [
+      "b_townsman_young",
+      66
+     ],
+     [
+      "b_townsman_2",
+      66
+     ],
+     [
+      "b_guard_palace",
+      59
+     ]
+    ],
+    "of": 1183
+   }
+  },
+  {
+   "name": "no scene of the page asks for a named person to play a nobody",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "every place a mission or the page uses is on the map",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "every place lies on a tile of the page or on the run-time land (530 places: 183 on 8 tiles)",
+   "ok": true,
+   "detail": {
+    "off_tiles": 347,
+    "run_time_land": true,
+    "nowhere": 0,
+    "most_used": []
+   }
+  },
+  {
+   "name": "every secret and strange sight stands on a tile of the page (72 spots)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the whole town of Hastinapura (all four sides) and Varanavata are tiles of the page",
+   "ok": true,
+   "detail": {
+    "tiles": [
+     "t_07_08",
+     "t_07_09",
+     "t_08_08",
+     "t_08_09",
+     "t_08_10",
+     "t_09_08",
+     "t_09_09",
+     "t_09_10"
+    ],
+    "missing": []
+   }
+  },
+  {
+   "name": "the ordinary people come before the story's later persons",
+   "ok": true,
+   "detail": [
+    "town",
+    "world",
+    "people1",
+    "people2"
+   ]
+  },
+  {
+   "name": "the page loads without errors (/)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "before the packs are in, no two in ten people of one body wear the same colour of cloth",
+   "ok": true,
+   "detail": {
+    "pairs": 35,
+    "alike": 1,
+    "bodies": [
+     "b_townswoman_1",
+     "b_padati_1",
+     "b_townsman_old"
+    ]
+   }
+  },
+  {
+   "name": "a person far away wears the same colours as close by",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "while the packs are still to come a named person is an ordinary body of his sex, never a king, never nothing",
+   "ok": true,
+   "detail": {
+    "a": [
+     [
+      "krishna",
+      "krishna"
+     ],
+     [
+      "draupadi",
+      "draupadi"
+     ],
+     [
+      "karna",
+      "karna"
+     ],
+     [
+      "shalya",
+      "shalya"
+     ]
+    ],
+    "st": [
+     {
+      "want": "b_merchant",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "b_merchant",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "b_merchant",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "b_girl",
+      "body": "b_townswoman_1"
+     },
+     {
+      "want": "krishna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "draupadi",
+      "body": "b_townswoman_1"
+     },
+     {
+      "want": "karna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "shalya",
+      "body": "b_townsman_old"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nobody changes his body in plain sight",
+   "ok": true,
+   "detail": [
+    {
+     "want": "krishna",
+     "wants": "krishna"
+    },
+    {
+     "want": "draupadi",
+     "wants": "draupadi"
+    },
+    {
+     "want": "karna",
+     "wants": "karna"
+    },
+    {
+     "want": "shalya",
+     "wants": "shalya"
+    }
+   ]
+  },
+  {
+   "name": "looked away (whoever then stands right behind the camera too): each has his own body, one only, and it is drawn",
+   "ok": true,
+   "detail": [
+    {
+     "want": "krishna",
+     "wants": null,
+     "on": true,
+     "bodies": 1,
+     "draws": 5,
+     "waits": null,
+     "m": 8
+    },
+    {
+     "want": "draupadi",
+     "wants": null,
+     "on": true,
+     "bodies": 1,
+     "draws": 5,
+     "waits": null,
+     "m": 7.9
+    },
+    {
+     "want": "karna",
+     "wants": null,
+     "on": true,
+     "bodies": 1,
+     "draws": 5,
+     "waits": null,
+     "m": 9.7
+    },
+    {
+     "want": "shalya",
+     "wants": null,
+     "on": true,
+     "bodies": 1,
+     "draws": 5,
+     "waits": null,
+     "m": 9.7
+    }
+   ]
+  },
+  {
+   "name": "twelve people cost at most 25 draws and 30 000 triangles each on the phone",
+   "ok": true,
+   "detail": {
+    "empty": {
+     "calls": 84,
+     "triangles": 254481,
+     "geometries": 224,
+     "textures": 261,
+     "tier": "phone",
+     "step": "phone-lite",
+     "kept": 8,
+     "loads": 12,
+     "copies": 42
+    },
+    "full": {
+     "calls": 111,
+     "triangles": 297198,
+     "geometries": 248,
+     "textures": 275,
+     "tier": "phone",
+     "step": "phone-lite",
+     "kept": 9,
+     "loads": 14,
+     "copies": 55
+    },
+    "crowd_ms": 5008
+   }
+  },
+  {
+   "name": "twelve people are twelve copies of a few bodies (one download and one set of pictures each)",
+   "ok": true,
+   "detail": {
+    "loads": 2,
+    "people": 12
+   }
+  },
+  {
+   "name": "no page error on the phone",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/phone_first.png",
+   "note": "sixteen people on the phone before any pack is in"
+  },
+  {
+   "file": "out/cast/phone_before.png",
+   "note": "their own bodies are still being downloaded"
+  },
+  {
+   "file": "out/cast/phone_after.png",
+   "note": "the same four in their own bodies"
+  },
+  {
+   "file": "out/cast/phone_crowd.png",
+   "note": "twelve people close by on the phone"
+  }
+ ],
+ "places": {
+  "used": 530,
+  "off_tiles": [
+   "loc_deer_meadow",
+   "loc_deer_meadow_netline",
+   "loc_ekalavya_ground",
+   "loc_ekalavya_seat",
+   "loc_ekalavya_shrine",
+   "loc_levy_camp",
+   "loc_levy_camp_lord",
+   "loc_levy_camp_left",
+   "loc_levy_camp_right",
+   "loc_levy_camp_far_left",
+   "loc_levy_camp_far_right",
+   "loc_kampilya_gate",
+   "loc_kampilya_streets",
+   "loc_kampilya_well",
+   "loc_kampilya_market",
+   "loc_levy_camp_hero",
+   "loc_doab_waystation",
+   "loc_doab_grama_2",
+   "loc_doab_station_well",
+   "loc_kampilya_landing",
+   "loc_ahi_road_grove",
+   "loc_ahichchhatra",
+   "loc_ahi_rampart_teacher",
+   "loc_ahi_rampart_elder",
+   "loc_ahi_rampart",
+   "loc_ahi_rampart_hero",
+   "loc_levy_camp_edge",
+   "loc_levy_camp_near_right",
+   "loc_kampilya",
+   "loc_levy_camp_middle",
+   "loc_levy_camp_near_left",
+   "loc_doab_relay",
+   "loc_doab_relay_ashu",
+   "loc_doab_road_bend",
+   "loc_ekachakra",
+   "loc_baka_lair",
+   "loc_baka_ridge",
+   "loc_ekachakra_fields",
+   "loc_kampilya_ferry",
+   "loc_kampilya_steps",
+   "loc_kuru_camp_kampilya",
+   "loc_kings_camp_well",
+   "loc_kings_camp_kampilya",
+   "loc_field_east_gate",
+   "loc_svayamvara_field",
+   "loc_archery_range_p",
+   "loc_kosala_seat",
+   "loc_ganga_grama_s",
+   "loc_ganga_raft",
+   "loc_ganga_bank",
+   "loc_potter_house",
+   "loc_indraprastha",
+   "loc_ip_royal_road",
+   "loc_khandava_edge",
+   "loc_ip_moat",
+   "loc_settlers_grama",
+   "loc_khandava_fire_line",
+   "loc_khandava_firebreak",
+   "loc_khandava_water",
+   "loc_maya_fire",
+   "loc_maya_escape",
+   "loc_ip_ferry",
+   "loc_serpent_pool",
+   "loc_khandava_reed_ford",
+   "loc_ip_race_line",
+   "loc_ip_race_post",
+   "loc_khandava_overlook",
+   "loc_naga_fire",
+   "loc_naga_village",
+   "loc_fire_start",
+   "loc_magadha_grama",
+   "loc_girivraja_gate",
+   "loc_girivraja_stable_yard",
+   "loc_chaityaka_peak",
+   "loc_prison_grate",
+   "loc_chaityaka_goat_path",
+   "loc_wrestling_pit",
+   "loc_captive_kings",
+   "loc_prison_door",
+   "loc_hot_springs",
+   "loc_vaihara_lookout",
+   "loc_vaihara_goat_path",
+   "loc_girivraja",
+   "loc_indraprastha_east",
+   "loc_maya_sabha",
+   "loc_hall_crystal_floor",
+   "loc_hall_lotus_pool",
+   "loc_hall_painted_door",
+   "loc_east_arrival",
+   "loc_chaityaka_inner_slope",
+   "loc_doab_waystation_east",
+   "loc_hall_council_door",
+   "loc_ip_ghat",
+   "loc_east_grama",
+   "loc_east_gate",
+   "loc_magadha_grama_east",
+   "loc_magadha_grama_west",
+   "loc_ridge_quarry_camp",
+   "loc_hall_scaffold",
+   "loc_hall_scaffold_east",
+   "loc_hall_scaffold_west",
+   "loc_kshetra_grama",
+   "loc_kshetra_grain_bin",
+   "loc_sarasvati_tirtha_1",
+   "loc_samantapanchaka",
+   "loc_hiranvati",
+   "loc_abhira_ghosha",
+   "loc_abhira_ghosha_east",
+   "loc_abhira_ghosha_west",
+   "loc_kheda_camp",
+   "loc_rhino_grass",
+   "loc_rhino_grass_east",
+   "loc_terai_grama",
+   "loc_kheda_stockade",
+   "loc_cattle_fair",
+   "loc_cattle_fair_east",
+   "loc_doab_relay_east",
+   "loc_charmanvati_ford",
+   "loc_gharial_bank",
+   "loc_ravine_ruts",
+   "loc_robber_fort",
+   "loc_nishada_fire",
+   "loc_robber_fort_pens",
+   "loc_ip_royal_road_east",
+   "loc_ip_rooftop",
+   "loc_ip_treasury",
+   "loc_yamuna_upper_ford",
+   "loc_ghosha_1",
+   "loc_ghosha_1_east",
+   "loc_ghosha_1_west",
+   "loc_ghosha_1_north",
+   "loc_prasthala_goat_path",
+   "loc_prasthala_side_gate",
+   "loc_prasthala_side_gate_east",
+   "loc_prasthala_side_gate_west",
+   "loc_prasthala",
+   "loc_prasthala_east",
+   "loc_rajasuya_gate",
+   "loc_rajasuya_ground",
+   "loc_elephant_lines",
+   "loc_kings_camps_ip",
+   "loc_hall_steps",
+   "loc_sadas_door",
+   "loc_rajasuya_sadas",
+   "loc_chedi_camp",
+   "loc_cook_lines_ip",
+   "loc_vidura_lodging_ip",
+   "loc_chedi_ladies_tent",
+   "loc_tribute_store",
+   "loc_tribute_paddock",
+   "loc_chedi_council_tent",
+   "loc_kamyaka_forest_road",
+   "loc_kirmira_glade",
+   "loc_exile_ashrama",
+   "loc_kamyaka_pool",
+   "loc_kamyaka_watch_tree",
+   "loc_kamyaka_forest_road_east",
+   "loc_kamyaka_forest_road_west",
+   "loc_kaurava_cattle_camp",
+   "loc_dvaita_pastures",
+   "loc_dvaita_lake",
+   "loc_kaurava_cattle_camp_east",
+   "loc_dvaita_ashrama",
+   "loc_gandharva_grove",
+   "loc_gandharva_grove_east",
+   "loc_gandharva_grove_west",
+   "loc_kaurava_cattle_camp_west",
+   "loc_karna_roadside_camp",
+   "loc_nilgai_plain",
+   "loc_sindhu_road_kamyaka",
+   "loc_exile_ashrama_east",
+   "loc_sindhu_thicket",
+   "loc_matsya_ghosha_1",
+   "loc_virata_palace",
+   "loc_raiders_pass",
+   "loc_banganga_ford",
+   "loc_trigarta_night_camp",
+   "loc_ridge_top_m",
+   "loc_virata_ratha_shala",
+   "loc_virata_east_gate",
+   "loc_viratanagara",
+   "loc_west_gate",
+   "loc_matsya_ghosha_2",
+   "loc_virata_ashvashala",
+   "loc_virata_palace_gate",
+   "loc_virata_kitchen",
+   "loc_sudeshna_quarters",
+   "loc_virata_sabha",
+   "loc_virata_sabha_door",
+   "loc_virata_sura_house",
+   "loc_kuru_camp_matsya",
+   "loc_matsya_north_pastures",
+   "loc_matsya_north_pastures_east",
+   "loc_matsya_north_pastures_west",
+   "loc_shami_tree",
+   "loc_virata_arena",
+   "loc_virata_palace_gate_east",
+   "loc_dance_hall",
+   "loc_virata_shmashana",
+   "loc_matsya_border_stone",
+   "loc_virata_kitchen_garden",
+   "loc_virata_palace_east",
+   "loc_relay_station_kj",
+   "loc_kichaka_house",
+   "loc_upaplavya_gate",
+   "loc_khandava_far_bank",
+   "loc_vrikasthala_pavilions",
+   "loc_ferry_watchers_camp",
+   "loc_khandava_reed_bundle",
+   "loc_khandava_reed_deep",
+   "loc_upaplavya_parade_ground",
+   "loc_parade_ground_far",
+   "loc_envoy_road_thicket",
+   "loc_upaplavya_hall",
+   "loc_upaplavya_guest_house",
+   "loc_kaurava_camp",
+   "loc_kaurava_camp_ditch",
+   "loc_kaurava_healers",
+   "loc_kaurava_council_tent",
+   "loc_pandava_camp_ditch",
+   "loc_karna_tent",
+   "loc_pandava_camp",
+   "loc_pandava_council_tent",
+   "loc_west_road_relay",
+   "loc_dwaraka_west_arrival",
+   "loc_krishna_house_dwaraka",
+   "loc_krishna_house_door",
+   "loc_dwaraka_stables",
+   "loc_balarama_house_dwaraka",
+   "loc_gandhara_horse_k",
+   "loc_naga_horse_p",
+   "loc_shakuni_tent",
+   "loc_kurukshetra_middle",
+   "loc_field_arrow_carts_k",
+   "loc_vajra_slot_p",
+   "loc_bhishma_division_slot_k",
+   "loc_field_kaurava_front",
+   "loc_field_pandava_front",
+   "loc_field_arrow_carts_p",
+   "loc_bhishma_tent_k",
+   "loc_bed_of_arrows",
+   "loc_kalinga_king_chariot",
+   "loc_garuda_right_wing_k",
+   "loc_garuda_right_wing_rear_k",
+   "loc_field_middle",
+   "loc_field_north_flank",
+   "loc_chakravyuha_mouth",
+   "loc_arrow_bed",
+   "loc_field_south_flank",
+   "loc_chakravyuha_inner",
+   "loc_pandava_healers",
+   "loc_jayadratha_rear",
+   "loc_kaurava_women_quarter",
+   "loc_kaurava_stores",
+   "loc_road_hastina_kurukshetra_mid",
+   "loc_dvaipayana_lake",
+   "loc_dvaipayana_reeds",
+   "loc_hunters_hut",
+   "loc_karna_arjuna_ground",
+   "loc_sunken_wheel_ground",
+   "loc_pandava_camp_gate",
+   "loc_dhrishtadyumna_tent",
+   "loc_pandava_horse_lines",
+   "loc_pandava_cook_lines",
+   "loc_ditch_drain",
+   "loc_pandava_gate_reeds",
+   "loc_oghavati_bank",
+   "loc_draupadeya_tents",
+   "loc_raiders_banyan",
+   "loc_kurukshetra_pyre_grounds",
+   "loc_kurujangala_road_shrine",
+   "loc_duryodhana_practice_yard",
+   "loc_kurukshetra_meeting_ground",
+   "loc_ganga_hermitage_ford",
+   "loc_vyasa_ganga_hermitage",
+   "loc_karna_fall",
+   "loc_dwaraka_assembly",
+   "loc_dwaraka_sea_gate",
+   "loc_dwaraka_causeway",
+   "loc_west_road_five_rivers",
+   "loc_gangadvara_forest",
+   "loc_elders_hermitage",
+   "loc_vidura_tree",
+   "loc_gangadvara_ghat",
+   "loc_east_road_escort_camp",
+   "loc_manipura_river_ford",
+   "loc_manipura_gate",
+   "loc_manipura_field",
+   "loc_kurujangala_marsh",
+   "loc_kurujangala_horse_village",
+   "loc_trigarta_pass_road",
+   "loc_sindhu_border_camp",
+   "loc_race_road_start",
+   "loc_race_road_crowd",
+   "loc_race_road_post",
+   "loc_river_ring",
+   "loc_river_ring_fire",
+   "loc_river_ring_lamp_a",
+   "loc_river_ring_lamp_b",
+   "loc_gift_table",
+   "loc_gift_tents",
+   "loc_gift_line",
+   "loc_gift_heap",
+   "loc_gift_cook_fires",
+   "loc_ganga_far_landing",
+   "loc_drill_drum",
+   "loc_drill_tents",
+   "loc_drill_weapons",
+   "loc_virata_kitchen_store",
+   "loc_virata_kitchen_wood",
+   "loc_virata_stable_hay",
+   "loc_virata_gate_yard",
+   "loc_field_well",
+   "loc_water_row_near",
+   "loc_water_row_far",
+   "loc_water_gully",
+   "loc_water_gully_horse",
+   "loc_wheel_shed",
+   "loc_wheel_tents",
+   "loc_fodder_stacks_k",
+   "loc_kshetra_river_path",
+   "loc_grain_bins",
+   "loc_own_camp_gate",
+   "loc_ganga_sandbar_hastina",
+   "loc_grooms_fire",
+   "loc_ascetics_dry_well",
+   "loc_doab_cobra_path",
+   "loc_levy_barrier",
+   "loc_ghosha_2",
+   "loc_potters_field",
+   "loc_potters_field_end",
+   "loc_kshetra_rites",
+   "loc_kshetra_rites_side",
+   "loc_furrows",
+   "loc_dvaita_huts",
+   "loc_deer_hollow",
+   "loc_beaters_camp",
+   "loc_beaters_tent",
+   "loc_mare_spot",
+   "loc_mare_fallen",
+   "loc_mare_wreck",
+   "loc_nishada_village",
+   "loc_mothers_basket",
+   "loc_mothers_mat",
+   "loc_reed_hut",
+   "loc_reed_hut_back",
+   "loc_hut_mat"
+  ]
+ },
+ "phone": {
+  "packs": [
+   {
+    "id": "town",
+    "mb": 1.64
+   },
+   {
+    "id": "world",
+    "mb": 17.18
+   },
+   {
+    "id": "people1",
+    "mb": 1.22
+   },
+   {
+    "id": "people2",
+    "mb": 1.65
+   }
+  ],
+  "first": 17.75,
+  "cost": {
+   "empty": {
+    "calls": 84,
+    "triangles": 254481,
+    "geometries": 224,
+    "textures": 261,
+    "tier": "phone",
+    "step": "phone-lite",
+    "kept": 8,
+    "loads": 12,
+    "copies": 42
+   },
+   "full": {
+    "calls": 111,
+    "triangles": 297198,
+    "geometries": 248,
+    "textures": 275,
+    "tier": "phone",
+    "step": "phone-lite",
+    "kept": 9,
+    "loads": 14,
+    "copies": 55
+   },
+   "crowd_ms": 5008
+  }
+ }
+}
