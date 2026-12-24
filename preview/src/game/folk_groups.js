@@ -54,7 +54,7 @@ export class Folk {
       if (g.props.get(id) !== G.p) { for (const n of G.who) { if (n.folk && n.folk.own) n.folk = null; else if (!n.gone && !n.freed) g.despawnNpc(n.id); } this.groups.delete(id); continue; }
       const led = g.runner && g.runner.tracker.active.find((o) => o.state === 'active' && o.def.type === 'reach_unseen' && o.def.target && o.def.target === G.p.localId); if (led) G.p.escort = led.def.id;          // (led past a watch: they come along; systems.js ends it with the goal)
       const dx = G.p.pos.x - G.at.x, dz = G.p.pos.z - G.at.z; if (dx * dx + dz * dz > 0.25) { G.yaw = Math.atan2(dx, dz); G.at.copy(G.p.pos); }          // (the way it goes)
-      if ((G.t = (G.t || 0) + 1) % 20 === 1) G.boat = G.p.escort ? null : this.boat(G);
+      if ((G.t = (G.t || 0) + 1) % 20 === 1) G.boat = G.p.escort ? null : G.boat && g.props.get(G.boat.id) === G.boat ? G.boat : this.boat(G);          // (once in it they stay in it: it is pulled away)
       const marks = this.sys.pickups.filter((k) => k.entityId === id); if (marks.length) G.marks = marks; else if (G.p.escort) G.marks = null;
       if (G.marks && /bound/.test(G.p.model)) G.who.forEach((n, i) => { const k = G.marks[i]; if (k && k.taken && !n.freed && !n.gone) { n.freed = 0.01; n.model = 'townsman'; n.role = null; const a = i * 2.1 + 0.6; n.freedTo = g.onGround(n.pos.clone().add(V(Math.sin(a) * 9, 0, Math.cos(a) * 9))); } });
     }
