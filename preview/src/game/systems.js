@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { LaneChase } from './chase.js';
 import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
-import { bodyOn, dry, onLine, parkAt, roomFor } from './set_down.js';
+import { bodyOn, dry, lane, onLine, parkAt, roomFor } from './set_down.js';
 import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
 import { Small, smallCss } from './smallgames/index.js';
 import { SKY } from './smallgames/art.js';
@@ -544,6 +544,19 @@ export class MissionWorld {
     this.loads.begin(d); if (!see && !drift) g.settled.aside(); if (!see && !drift) for (const p of this.pickups) if (p.objectiveId === d.id) g.settled.piece(p);          // (each piece where a man can come to it)
     void c;
   }
+  // where a goal without a place of its own is (mission.js toThing): the nearest thing still to be taken, kept until he has it; with full
+  // arms the place it goes to; the one who is chased, led or brought something.  Not a trail, nor what is counted as he drives past
+  markOf(d, placed) {
+    const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || P(d, 'spot_by')) return null;
+    if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
+    if ((d.type === 'collect' && !placed) || d.type === 'deliver') {
+      const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
+      if (mine.length) { if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; return { key: 'p' + this.pickups.indexOf(this.marked), pos: g.f0ToKm(this.marked.pos) }; }
+    }
+    const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;
+    const x = id && !placed && !id.startsWith('item_') ? this.entities(id).filter((e) => !e.gone && e.pos).sort((a, b) => m(a) - m(b))[0] : null;
+    return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null;
+  }
   // where the pieces of a trail lie: on the line from -> end, or through the corners of params.trail_way (km points: a
   // cart keeps to the streets; laid straight through the houses, a piece lay in a walled yard)
   trailSpots(d, from, end) {
@@ -630,9 +643,10 @@ export class MissionWorld {
   // brushed a horse by the stables, and Kunti's chariot stood with its noses against a porch
   carSpot(d) {
     const g = this.g, hero = g.heroF0(), at = (p, yaw) => ({ pos: g.sceneOf(p.clone()), yaw });
-    const x = this.entities(this.vehicle).find((e) => this.isProp(e) && e.look && flat(e.pos).distanceTo(flat(hero)) < 60); if (x && roomFor(g, x.pos, x.look.rotation.y, 'team')) return at(x.pos, x.look.rotation.y);
+    const x = this.entities(this.vehicle).find((e) => this.isProp(e) && e.look && flat(e.pos).distanceTo(flat(hero)) < 60); if (g.places) g.places.ensure(g.f0ToKm(x ? x.pos : hero), 90);
+    if (x && roomFor(g, x.pos, x.look.rotation.y, 'team') && lane(g, x.pos, x.look.rotation.y, 'team')) return at(x.pos, x.look.rotation.y);
     let yaw = g.state.yaw; const to = d && d.location && this.ctx && this.ctx.resolveLocation(d.location), r = to && this.ways.planNow(g.f0ToKm(hero), to, true, 0.3), q = r && (r.path || []).find((p) => flatM(p, g.f0ToKm(hero)) > 5); if (q) { const f = this.ways.f0(q); yaw = Math.atan2(f.x - hero.x, f.z - hero.z); }
-    const s = parkAt(g, x ? x.pos : hero, yaw, 'team') || (x && parkAt(g, hero, yaw, 'team')); return s && !(g.places && g.places.outside(s.at)) ? at(s.at, s.yaw) : null;          // (never in a room: mount.js beforeDoor)
+    const s = parkAt(g, x ? x.pos : hero, yaw, 'team', 14, true) || parkAt(g, x ? x.pos : hero, yaw, 'team') || (x && parkAt(g, hero, yaw, 'team')); return s && !(g.places && g.places.outside(s.at)) ? at(s.at, s.yaw) : null;          // (never in a room: mount.js beforeDoor)
   }
   // params.cart: he drives the village's slow bullock cart, not a chariot (player/rides.js puts a taken cart under him the
   // same way).  His own chariot waits; it is his again when the mission is over and he has stepped down
@@ -729,7 +743,7 @@ export class MissionWorld {
   // the race's next mark is the objective's marker (radar, map, the ring and the distance); "Lap 2 / 3" as one ends
   raceMark(r) {
     const g = this.g; const nx = r.route[r.next];
-    if (nx) g.hud.setBlip('obj:' + r.objectiveId, { pos: nx.km, kind: 'objective', radius: 12, location: /^loc_/.test(nx.id || '') ? nx.id : null });
+    if (nx) g.hud.setBlip('obj:' + r.objectiveId, { pos: nx.km, kind: 'objective', radius: g.places && g.places.ring ? g.places.ring(nx.km, 12) : 12, location: /^loc_/.test(nx.id || '') ? nx.id : null });
     if (r.laps > 1 && r.next > 0 && r.next < r.route.length && r.next % r.perLap === 0) { g.hud.toast(mgw(g.hud.lang, 'race_lap', { n: r.next / r.perLap + 1, of: r.laps }), 2.5); audio.ui('objective'); }
   }
   updateRace(dt) {
@@ -742,7 +756,7 @@ export class MissionWorld {
     if (r.horses && !r.taken) this.takeHorse(r);
     const me = this.ctx.playerPosition();
     const mark = r.route[r.next];
-    if (mark && flatM(me, mark.km) <= 12) { r.next++; this.raceMark(r); }
+    if (mark && flatM(me, mark.km) <= (this.g.places && this.g.places.ring ? this.g.places.ring(mark.km, 12) : 12)) { r.next++; this.raceMark(r); }
     // the rivals' bodies move along the route at their pace
     // (in lanes of their own, off the walls, round the player's chariot and each other: race_lane.js)
     const L = r.lanes || (r.lanes = new Lanes(this.g, (m) => this.g.kmToF0(this.along(r, m)), r.len, cornersOf(r.start, r.path), r.onFoot, r.horses)), mt = this.g.c.heroControls && this.g.c.heroControls.mount, car = !r.onFoot && mt && mt.driving && mt.chariot, h = car ? car.pos.clone().sub(this.g.root.position) : this.g.heroF0();

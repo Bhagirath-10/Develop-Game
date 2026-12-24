@@ -68,8 +68,8 @@
         { "do": "spawn_prop", "id": "obj_light_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" }
       ],
       "objectives": [
-        { "id": "take_chariot", "type": "go_to", "hud": { "key": "m.ch08_word_from_anga.o.stables", "en": "Take the light chariot from the royal stables.", "hi": "शाही अस्तबल से हल्का रथ लो।" }, "params": { "cut_to_m": 150 }, "location": "loc_royal_stables", "radius_m": 6 },
-        { "id": "to_gate", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.east", "en": "Drive out along the east road.", "hi": "पूर्वी राह पर रथ चलाओ।" }, "target": "obj_light_chariot", "location": "loc_east_gate", "radius_m": 40, "params": { "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 4, "then_far_map": "magadha", "cut_to_m": 300 } }
+        { "id": "take_chariot", "type": "go_to", "hud": { "key": "m.ch08_word_from_anga.o.stables", "en": "Take the light chariot from the royal stables.", "hi": "शाही अस्तबल से हल्का रथ लो।" }, "params": { "cut_to_m": 100 }, "location": "loc_royal_stables", "radius_m": 6 },
+        { "id": "to_gate", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.east", "en": "Drive out along the east road.", "hi": "पूर्वी राह पर रथ चलाओ।" }, "target": "obj_light_chariot", "location": "loc_east_gate", "radius_m": 40, "params": { "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 4, "then_far_map": "magadha", "cut_to_m": 300, "after": "take_chariot" } }
       ],
       "next": "bhimas_camp"
     },

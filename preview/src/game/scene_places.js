@@ -419,6 +419,7 @@ function stable(T, colour, n) {
 export function nuts(T, x, z, n, y) { for (let i = 0; i < n; i++) { const a = i * 2.4, r = 0.03 + 0.045 * Math.sqrt(i); part(T.P, new THREE.OctahedronGeometry(0.03, 0).scale(1, 0.8, 1), i % 3 ? C.nut : C.wood, x + Math.cos(a) * r * 1.6, y + 0.02 + (i < 8 ? 0.035 : 0), z + Math.sin(a) * r, a, a * 2, 0); } }
 
 // ---------------------------------------------------------------- near the hero they stand, far away they go
+const DOOR_M = 3;
 export class ScenePlaces {
   constructor(g) { this.g = g; this.talk = new TalkRoom(g); this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; g.bus.on('StageStarted', (e) => this.toDoor(e.stageId)); }
   tick(dt) {
@@ -454,7 +455,7 @@ export class ScenePlaces {
     const g = this.g, w = g.world, on = this.list.filter((l) => { const S = SETS[l.set]; if (!S.plan) return false; const st = S.state ? S.state(g) : 'on'; return st && st !== 'raw'; }), stand = [...this.live].filter(([, L]) => !L.tile && L.wall), key = on.map((l) => l.id).join() + '|' + stand.map(([id, L]) => id + L.group.id).join(); if (key === this.planned) return;
     const out = [], yards = []; let all = true; for (const l of on) {
       const at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) { all = false; continue; }
-      const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) });
+      const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], step: S.plan.porch ? 2.8 : 0, out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) });
       const box = ([x, z, hw, hd], door) => ({ x: x * c + z * s, y: x * s - z * c, hw, hd, rot: a, ...(door ? { door } : {}) });
       out.push({ id: 'room_' + l.id, x: at.x, y: at.y, size: 0, walled: false, L: { solids: [...P.walls.map((b) => box(b)), box(P.door, true)], R: P.R }, tile: !!g.sys.builtTile(at), hw: S.plan.w / 2 + 0.36, hd: S.plan.d / 2 + 0.36, rot: a });
     }
@@ -472,6 +473,15 @@ export class ScenePlaces {
   }
   // is this place (km) under the roof of a room of ours
   under(km) { if (!this.list) this.tick(1); return (this.yards || []).some((Y) => { const a = (km.x - Y.at.x) * 1000, b = (Y.at.y - km.y) * 1000; return Math.abs(a * Y.c - b * Y.s) < Y.w && Math.abs(b * Y.c + a * Y.s) < Y.d; }); }
+  // p (frame 0) in a room of ours or on the steps and the porch before its door: no hoof, no wheel goes there (mount.js atDoor)
+  indoors(p) { for (const Y of this.yards || []) { const o = this.g.kmToF0(Y.at), a = p.x - o.x, b = p.z - o.z, z = b * Y.c + a * Y.s; if (Math.abs(a * Y.c - b * Y.s) < Y.w && z > -Y.d && z < Y.d + Y.step) return true; } return false; }
+  // How far a goal at this place (km) reaches at least for one who sits on a horse or drives, when the place is in a room: his
+  // team stops before the steps (indoors), and he is there with DOOR_M to spare; on foot, or in the open: r as it is
+  ring(at, r) {
+    const m = this.g.c.heroControls && this.g.c.heroControls.mount, seat = m && (m.driving ? 4.2 : m.riding ? 1.7 : 0); if (!seat || !at) return r;
+    for (const Y of this.yards || []) { const a = (at.x - Y.at.x) * 1000, b = (Y.at.y - at.y) * 1000, z = b * Y.c + a * Y.s; if (Math.abs(a * Y.c - b * Y.s) < Y.w && Math.abs(z) < Y.d) return Math.max(r, Y.d - z + Y.step + seat + DOOR_M); }
+    return r;
+  }
   // p (frame 0) is in a room of ours: the free ground before its door where a whole team stands, and the way it faces there
   // (off from the door, or along the front of the house where the lane is narrow); else null
   outside(p, where) {

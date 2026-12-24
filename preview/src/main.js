@@ -530,7 +530,6 @@ async function loadRest(rest, others, startPos, startYaw) {
 const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null), live: () => !!api.live });
 warmer.off = warmer.slow = P.get('warm') === '0';      // ?warm=0: new shaders are drawn when they are seen, all at once (to compare on a phone)
 api.warmer = warmer.stats; api.pacing = () => warmer.pacing(); api.bodies = bodies; api.gpu = () => ({ ...renderer.info.memory });
-api.RenderTarget = THREE.WebGLRenderTarget;       // the tests draw a face alone (face_check.mjs faceSeen)
 // a break for a frame when the work has had its share of the time, also under the loading screen (pause() above only
 // gives one once the world is on screen)
 async function warmPause() {

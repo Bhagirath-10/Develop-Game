@@ -219,8 +219,7 @@ export class HeroControl {
   contextAction() { const a = this.contextNow(); if (a && a !== 'gesture' && a !== 'mission') this.otherAt = performance.now(); return a; }
   contextNow() {
     const m = this.mount, g = this.game;
-    if (m.riding) return 'dismount';
-    if (m.driving) return 'leave_chariot';
+    if (m.riding || m.driving) return (this.ui.isTouch || this.input.device === 'pad' ? this.saddleTalk() : null) || (m.riding ? 'dismount' : 'leave_chariot');
     const first = this.acts.contextFirst(); if (first) return first;       // stand up, close the gestures, a takedown
     if (g && g.heat && g.heat.canYield()) return 'yield';            // a watchman at hand while wanted (heat.js)
     const hN = m.horseNear(3), cN = m.chariotNear();
@@ -254,6 +253,13 @@ export class HeroControl {
     // interact); touch: the gestures.  The spot comes before Travel, which is offered everywhere: he could never drink.
     const spot = this.acts.contextLast();
     return g && (!spot || spot === 'gesture') && g.travelNow() ? 'mission' : spot;
+  }
+  // from the saddle or the car he talks to the person of his goal, and to a mounted man: the button says so and Get off moves
+  // to its own (controls.js).  On the keys E talks and F gets off.  (On a phone there was only Get off: "Speak to Suvarna",
+  // both on their horses, could not be done.)
+  saddleTalk() {
+    const g = this.game, m = this.mount, x = m.riding ? m.horse : m.chariot; if (!g || !x || (x.speed || 0) > 3 || this.bow.aiming || g.inputLocked()) return null;
+    const n = g.nearestTalkable(); if (!n || g.sys.isFoe(n)) return null; return this.social.wantsHim(n) ? 'mission' : n.mountObj && this.social.nearest() ? 'talk' : null;
   }
   // F (Y on a pad) in a fight: a foe within 4 m and a weapon drawn, and it is the kick; but by a horse, a chariot or an
   // elephant it gets on, as the prompt says (the weapon comes out by itself when a watchman comes near: he kicked the
@@ -452,7 +458,8 @@ export class HeroControl {
     // F / Y kick only in a fight (kicks()); else they are the context button
     const kickMode = (P('k:KeyF') || P('p:3')) && this.kicks();
     const useKey = kickMode ? false : P('k:KeyF');
-    if (useKey || P('k:KeyE') || P('t:context') || (P('p:3') && !kickMode)) { if (!(ctx === 'bow' && bow.aiming && P('k:KeyE'))) this.doContext(); }
+    if (P('t:getoff') || (useKey && (this.mount.riding || this.mount.driving))) { if (this.mount.riding) this.mount.dismount(); else this.mount.leaveChariot(); }
+    else if (useKey || P('k:KeyE') || P('t:context') || (P('p:3') && !kickMode)) { if (!(ctx === 'bow' && bow.aiming && P('k:KeyE'))) this.doContext(); }
     // ---- jump / vault / climb (Space, X); with a melee weapon Space is the dodge
     if ((P('k:Space') && ctx !== 'melee') || P('p:2') || P('t:jump')) this.jumpNow = true;
     // ---- melee (fists when nothing is drawn: a click near a foe or a drawn weapon)
