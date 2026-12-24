@@ -1,0 +1,12 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "world-p7",
+   "file": "test_world.mjs",
+   "env": {
+    "WORLD_PARTS": "p7"
+   }
+  }
+ ]
+}
