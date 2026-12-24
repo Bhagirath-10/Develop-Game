@@ -212,7 +212,7 @@ const beastNear = (g, who) => { const L = g.world.animals && g.world.animals.liv
 function choose(g, w, speaker, listener, beasts) {
   let first = null, plain = null, kind, cut = false;
   for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
-    const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind && !cut) break; kind = k;       // (a close picture with a head behind his comes before a wide one without; a rider cut off at the neck does not: from further off he is whole)
+    if (cut && way.rise) continue; const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind && !cut) break; kind = k;       // (a close picture with a head behind his comes before a wide one without; a rider cut off at the neck does not: from further off he is whole.  Never from above for that: there the hats hide the faces)
     way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
     if (!first) first = { way, fault }; if (fault) continue;
     const less = shotFault(g, eye, speaker, listener, true, beasts); if (!plain) { plain = { way, fault }; cut = /cut off/.test(less || ''); } else if (cut && less && !/cut off/.test(less)) { plain = { way, fault }; cut = false; } if (!less) { plain = { way, fault }; break; }
@@ -332,8 +332,10 @@ export function carBack(g, n) {
   const f = V(Math.sin(x.yaw || 0), 0, Math.cos(x.yaw || 0)), o = g.sceneOf(n.pos).sub(x.pos), ahead = o.x * f.x + o.z * f.z, side = Math.abs(o.x * f.z - o.z * f.x), need = 3.7 + NOSE - ahead;
   if (Math.abs(o.y) > 1.2 || side > PAIR_X + 0.5 || ahead < 1.2 || need < 0.1) return 0;
   const base = x.pos.clone(), rel = (d) => g.onGround(n.pos.clone().sub(o).addScaledVector(f, -d));
+  // (free of walls, trunks and people; his own team and he himself do not count: game/solid.js would find the car in its own way)
+  const S = g.solid && g.solid.on ? g.solid : null, open = (a) => Math.abs(a.y - n.pos.y) < 1.2 && (S ? S.clearAt(g.sceneOf(a), { r: 0.9, self: x, people: false }) : flat(g.free(a.clone(), 1, 0.9)).distanceTo(flat(a)) < 0.1) && [...g.npcs.values()].every((m) => m === n || m.gone || !m.pos || flat(m.pos).distanceTo(flat(a)) > 1.1);
   for (const d of [need, need * 0.66, need * 0.33]) {
-    const q = rel(d), ok = [0, 0.5, 1].every((k) => { const a = rel(d * k), b = g.free(a.clone(), 1, 0.9); return flat(a).distanceTo(flat(b)) < 0.1 && Math.abs(a.y - n.pos.y) < 1.2; }); if (!ok) continue;
+    const q = rel(d); if (![d * 0.5 + 0.9, d + 0.9].every((k) => open(rel(k)))) continue;
     x.pos.copy(g.sceneOf(q)); x.speed = 0; if (M.driving) { g.state.pos.add(x.pos).sub(base); g.state.speed = 0; } return d;
   }
   return 0;
