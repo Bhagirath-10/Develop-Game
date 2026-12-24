@@ -359,6 +359,8 @@
           },
           "target": "npc_x_kanaka_runner",
           "params": {
+            "head_start_m": 40,
+            "lose_distance_m": 110,
             "catch_m": 3,
             "lost_flag": "ch13.the_spy_escaped"
           },
