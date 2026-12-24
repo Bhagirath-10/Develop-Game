@@ -234,15 +234,16 @@
           "type": "defeat",
           "params": {
             "wave_of": 3,
+            "strikes_at_once": 1,
             "hit_counter": "axe_blows"
           },
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.axemen",
-            "en": "Stop the Pandava footmen trying to reach the legs (6).",
-            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको (6)।"
+            "en": "Stop the Pandava footmen trying to reach the legs (5).",
+            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको (5)।"
           },
           "target": "obj_pandava_axes",
-          "count": 6
+          "count": 5
         },
         {
           "id": "satyajit",

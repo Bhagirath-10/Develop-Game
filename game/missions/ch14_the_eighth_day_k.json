@@ -241,6 +241,7 @@
           "target": "npc_a_naga",
           "count": 6,
           "params": {
+            "charge_every_s": 9,
             "rule_counter": "rule_breaks",
             "fair_war": true,
             "enemy_side": "pandava"
