@@ -4107,6 +4107,7 @@
     "poi": "captive_kings"
    },
    "offset_m": [11.9, 0],
+   "spot": true,
    "kind": "other",
    "chapters": [7, 7],
    "note": "Inside, behind the grate. [DESIGN]"
