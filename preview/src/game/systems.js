@@ -742,7 +742,8 @@ export class MissionWorld {
     const r = this.race; if (!r || r.done) return;
     // both stand while he watches the scene before the race: Kichaka was at the court door before the cry was over
     if (this.watching) return;
-    if (!r.on) { r.on = true; this.g.hud.toast(mgw(this.g.hud.lang, r.laps > 1 ? 'race_go_laps' : 'race_go', { n: r.laps }), 3); }
+    if (!r.on) { r.on = true; this.raceMark(r);          // (the mission's own marker, at the finish, was set after it: the metres grew as he drove to the post)
+      this.g.hud.toast(mgw(this.g.hud.lang, r.laps > 1 ? 'race_go_laps' : 'race_go', { n: r.laps }), 3); }
     r.t += dt;
     if (r.horses && !r.taken) this.takeHorse(r);
     const me = this.ctx.playerPosition();
