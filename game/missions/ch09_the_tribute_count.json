@@ -279,7 +279,8 @@
           "hud": {"key": "m.ch09_the_tribute_count.o.go_report", "en": "Report the count to Duryodhana.", "hi": "दुर्योधन को गिनती बताओ।"},
           "target": "npc_duryodhana",
           "location": "loc_tribute_store",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": { "cut_to_m": 150 }
         },
         {
           "id": "how_to_tell",

@@ -334,15 +334,13 @@
           "do": "spawn_npc",
           "id": "porter_1",
           "npc": "npc_x_kumbhaka_porter",
-          "model": "porter",
-          "location": "loc_hastina_ferry"
+          "model": "porter"
         },
         {
           "do": "spawn_npc",
           "id": "porter_2",
           "npc": "npc_x_kumbhaka_porter",
-          "model": "porter",
-          "location": "loc_hastina_ferry"
+          "model": "porter"
         },
         {
           "do": "set_npc_task",
@@ -438,7 +436,8 @@
           },
           "target": "npc_x_nagadatta",
           "location": "loc_shmashana_woodpile",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": { "cut_to_m": 150 }
         }
       ],
       "on_exit": [

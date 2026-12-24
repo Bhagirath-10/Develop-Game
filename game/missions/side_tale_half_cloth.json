@@ -218,7 +218,8 @@
             ],
             "detect_meter_s": 2.5,
             "seen_flag": "tale.nala.seen",
-            "half_seen_flag": "tale.nala.half"
+            "half_seen_flag": "tale.nala.half",
+            "cut_to_m": 120
           }
         }
       ],
@@ -347,7 +348,8 @@
           "location": "loc_lodging_lane_well",
           "radius_m": 4,
           "params": {
-            "conversation": "c_told"
+            "conversation": "c_told",
+            "cut_to_m": 120
           }
         }
       ],

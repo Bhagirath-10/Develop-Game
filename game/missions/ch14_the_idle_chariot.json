@@ -225,7 +225,8 @@
           "target": "obj_prince_body",
           "location": "loc_kurukshetra_middle",
           "radius_m": 40,
-          "count": 3
+          "count": 3,
+          "params": { "apart_m": 25 }
         },
         {
           "id": "looters",

@@ -258,7 +258,8 @@
           },
           "target": "obj_cook_fires",
           "location": "loc_cook_lines_ip",
-          "count": 3
+          "count": 3,
+          "params": { "apart_m": 18, "apart_look": "tent_fire" }
         }
       ],
       "fail": [

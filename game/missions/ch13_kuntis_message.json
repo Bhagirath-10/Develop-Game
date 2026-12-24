@@ -423,7 +423,7 @@
           "model": "karna_bathing",
           "location": "loc_karna_prayer_place"
         },
-        {
+        {"do": "despawn", "id": "kunti"}, {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "queen_widow"}, {
           "do": "set_npc_task",
           "id": "kunti",
           "task": "follow_player"
