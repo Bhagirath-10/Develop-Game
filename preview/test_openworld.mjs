@@ -144,12 +144,13 @@ const horses = (h) => h.scene.children.length;
   { const own = (s) => ({ count: 8, params: { charge_every_s: s } }), r = [...['normal', 'easy', 'hard'].map((d) => pauseOf(d, own(8))), ...['normal', 'easy', 'hard'].map((d) => pauseOf(d, { count: 3 })), pauseOf('normal', null, 3), pauseOf('normal', null, 2), pauseOf('normal', { count: 2 }), pauseOf('normal', own(0))];
     check('three riders or more leave 6 s between their charges (Easy 9, Hard 4.5), in free roam too; what the goal says goes before; one or two as before', r.join() === '8,12,6,6,9,4.5,6,0,0,0', r); }
   // nobody fights on into a talk or a scene: in a stage with no goal to defeat them, who fights the hero is told to stop when
+  // (an action for "grove_men" reaches grove_men_1 and _2: entitiesFor in mission.js)
   // the next stage begins with one (the robbers of the wounded traveller struck him while he read the letter)
   { const open = [], TALK = ['watch_cutscene', 'choose', 'talk_to', 'recite', 'wait']; let seen = 0;
     for (const f of readdirSync('../game/missions').filter((x) => x.endsWith('.json'))) { const d = JSON.parse(readFileSync('../game/missions/' + f, 'utf8')); if (!d.stages) continue;
       for (const s of d.stages) { if (s.objectives.some((o) => o.type === 'defeat' && !o.optional)) continue; const en = s.on_enter || [], fight = en.filter((x) => x.task === 'fight_player').map((x) => x.id); if (!fight.length) continue;
         for (const n of [s.next].flat().map((x) => (x && x.goto) || x)) { const t = d.stages.find((x) => x.id === n); if (!t || !TALK.includes(t.objectives[0].type)) continue; seen++;
-          for (const id of fight) if (![...(s.on_exit || []), ...(t.on_enter || [])].some((x) => (x.id === id || String(x.id).startsWith(id + '_')) && ['set_npc_task', 'despawn', 'spawn_npc'].includes(x.do))) open.push(`${d.id}/${s.id} > ${n}: ${id}`); } } }
+          for (const id of fight) if (![...(s.on_exit || []), ...(t.on_enter || [])].some((x) => (x.id === id || String(x.id).startsWith(id + '_') || id.startsWith(x.id + '_')) && ['set_npc_task', 'despawn', 'spawn_npc'].includes(x.do))) open.push(`${d.id}/${s.id} > ${n}: ${id}`); } } }
     check('nobody fights on into a talk or a scene (told to stop when it begins)', !open.length && seen >= 15, [seen, open]); }
   // and who ran from the fight is gone when nobody sees him; not one whom anything to come names, in whatever word
   { const run = (more, seen, z, talk = [], now = {}, def = {}) => { const gone = [], n = { id: 'a', localId: 'rob_1', group: 'rob', npcId: 'npc_robber', task: 'flee', tac: {}, pos: V(0, 0, z) }; let steps = 0;
