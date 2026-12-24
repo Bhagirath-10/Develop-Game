@@ -331,7 +331,7 @@
           "do": "spawn_prop",
           "id": "obj_clean_water",
           "model": "lake_clear_spot",
-          "location": "loc_samantapanchaka"
+          "location": "loc_samantapanchaka_shore"
         },
         {
           "do": "play_cutscene",
@@ -362,7 +362,7 @@
           },
           "target": "obj_clean_water",
           "count": 1,
-          "location": "loc_samantapanchaka",
+          "location": "loc_samantapanchaka_shore",
           "radius_m": 30
         },
         {
