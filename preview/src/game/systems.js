@@ -31,7 +31,7 @@ import { withPlace } from './hindi.js';            // "… के पास": th
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
-import { rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
+import { cover, rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
 import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // the rivals' lanes, off the walls
@@ -406,7 +406,14 @@ export class MissionWorld {
     const g = this.g, all = [g.heroF0(), ...(k.d.type === 'follow' ? this.entities(k.d.target).map((x) => x.pos) : [])];
     return all.sort((a, b) => flat(b).distanceTo(flat(k.goal)) - flat(a).distanceTo(flat(k.goal)))[0];
   }
-  roadLeft(k) { return flat(this.farthest(k)).distanceTo(flat(k.goal)); }
+  // (who is led or followed walks round a wall: his way counts, not the line over it.  Home from the race it was 210 m as the crow
+  // flies and 700 m round the wall at an old man's pace, or nothing at all, by where the fight had ended)
+  roadLeft(k) {
+    const at = flat(this.farthest(k)), left = at.distanceTo(flat(k.goal)); if (left > cutFrom(k.m) || left < 15 || !/^(escort|follow)$/.test(k.d.type) || P(k.d, 'boat_ride') || !this.ways) return left;
+    if (!k.walk || k.walk.at.distanceTo(at) > 25) k.walk = { at, m: this.wayLong(at, k.goal) };
+    return Math.max(left, k.walk.m);
+  }
+  wayLong(a, b) { const W = this.ways, c = W.whole(W.km(a), W.km(b), true); let q = W.km(a), m = 0; for (const r of c || []) { m += Math.hypot(r.x - q.x, r.y - q.y) * 1000; q = r; } return m; }
   // the roads that are to be cut, for all who hold still until then (dangers.js, settled.js, a talk far off): a way back
   // counts only when its turn has come and it is long
   get cutsNow() { return this.cuts.filter((k) => !k.back); }
@@ -473,6 +480,8 @@ export class MissionWorld {
     // (a river with no ford lies on the way he comes: a team stood on its far bank and could not get to the palace, ch08.  Then he is
     // set down on the goal's own bank, on the road there that is nearest to where he comes from)
     const bank = () => { for (const t of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI]) { const r = look(false, g.onGround(k.goal.clone().add(back.clone().applyAxisAngle(V(0, 1, 0), t).multiplyScalar(k.m * 2 + 300)))); if (r) return r; } return null; };
+    // (the way from there can be longer than the one that was looked at from the goal's side: then he stands k.m before the end of that one)
+    if (body === 'foot' && !P(k.d, 'boat_ride') && this.wayLong(at, k.goal) > k.m * 1.3) { const W = this.ways, c = [W.km(at), ...W.whole(W.km(at), W.km(k.goal), true)].reverse(); let left = k.m / 1000; for (let i = 0; i + 1 < c.length; i++) { const p = c[i], q = c[i + 1], l = Math.hypot(q.x - p.x, q.y - p.y); if (left > l) { left -= l; continue; } const s = W.stand({ x: p.x + (q.x - p.x) * left / l, y: p.y + (q.y - p.y) * left / l }); if (s && dry(g, s)) { at = g.onGround(s); yaw = Math.atan2(p.x - q.x, q.y - p.y); } break; } }
     const fit = body !== 'boat' && ((body !== 'foot' && (look(false) || bank())) || look(true));          // (one who drives or rides: a way without a swim first, a lake lay on the straight one)
     if (fit) { yaw = fit.yaw; if (body !== 'foot' || !dry(g, at)) at = fit.at; } else if (body !== 'foot' && body !== 'boat') g.hub.log(`road of ${k.d.id} cut: no room for a ${body} on the way there`);
     // (two ways are as long: he shall face the one he is led along from here, the gold line's)
@@ -546,6 +555,7 @@ export class MissionWorld {
   onObjectiveEnd(e) {
     if (this.ox && e.type === 'drive_chariot') this.logs(false);
     if (e.type === 'drive_chariot') for (const o of this.activeDefeat()) if (o.def.id !== e.objectiveId) stepDownForFight(this.g, o.def, this.ctx.stage, true);
+    const over = e.type === 'drive_chariot' && this.ox && this.ctx.stage.objectives.find((o) => o.id === e.objectiveId); if (over && P(over, 'leave_cart')) { this.standCart(); this.vehicle = null; }
     this.loads.end(e.objectiveId);
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
     for (const x of [...this.g.npcs.values(), ...this.g.props.values()]) {
@@ -716,6 +726,7 @@ export class MissionWorld {
     if (this.ox) return;
     const C = makeChariot(true), horses = []; this.ox = { C, own: m.chariot }; m.driving = false; if (m.chariot) m.chariot.state = 'waiting';
     m.chariot = { C, horses, pos: g.state.pos.clone(), yaw: g.state.yaw, speed: 0, state: 'waiting', vehicleId: v, wheelA: 0, speeds: OX_SPEED };
+    if (this.entities(v).some((x) => /covered/.test(x.model || ''))) cover(C.g);
     C.g.position.copy(m.chariot.pos); C.g.rotation.y = m.chariot.yaw; m.scene.add(C.g);
     // the two bullocks are harnessed as soon as their model is there
     const have = g.world.animals && g.world.animals.src && g.world.animals.src.get('bullock');
@@ -745,6 +756,12 @@ export class MissionWorld {
       X.C.g.add(g);
     }
     X.logs.visible = on;
+  }
+  // params.leave_cart: it was to be brought there: he steps down and it stays where it is, bullocks and all, as the thing of the mission
+  standCart() {
+    const g = this.g, X = this.ox, m = g.c.heroControls && g.c.heroControls.mount, c = m && m.chariot, p = X && c && c.C === X.C && this.entities(c.vehicleId).find((x) => this.isProp(x) && x.look); if (!p) return;
+    if (m.driving) m.leaveChariot(); const at = g.onGround(flat(c.pos).sub(flat(g.root.position)));
+    this.leaveCart(); if (this.ox) return; this.moveThing(p, at); p.obj.remove(p.look); X.C.g.position.copy(p.base); X.C.g.rotation.set(0, c.yaw, 0); p.obj.add(X.C.g); p.look = X.C.g; p.driven = false; p.obj.visible = true;
   }
   leaveCart() {
     const m = this.g.c.heroControls.mount; if (m.driving) return;
