@@ -1,0 +1,108 @@
+{
+ "started": "2026-12-24T06:16:19.015Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch16_the_search_at_the_lake_p/shalya, normal: 8 of 10 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch16_the_search_at_the_lake_p",
+      "stage": "shalya",
+      "diff": "normal",
+      "wins": 8,
+      "tries": 10,
+      "lows": [
+       0,
+       0,
+       7,
+       8,
+       12,
+       29,
+       34,
+       40,
+       48,
+       52
+      ],
+      "median": 20.5
+     }
+    },
+    {
+     "name": "balance ch14_the_first_morning_p/clash, normal: 6 of 10 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch14_the_first_morning_p",
+      "stage": "clash",
+      "diff": "normal",
+      "wins": 6,
+      "tries": 10,
+      "lows": [
+       0,
+       0,
+       0,
+       0,
+       3,
+       7,
+       19,
+       20,
+       29,
+       56
+      ],
+      "median": 5
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch16_the_search_at_the_lake_p/shalya": {
+     "mission": "ch16_the_search_at_the_lake_p",
+     "stage": "shalya",
+     "diff": "normal",
+     "wins": 8,
+     "tries": 10,
+     "lows": [
+      0,
+      0,
+      7,
+      8,
+      12,
+      29,
+      34,
+      40,
+      48,
+      52
+     ],
+     "median": 20.5
+    },
+    "ch14_the_first_morning_p/clash": {
+     "mission": "ch14_the_first_morning_p",
+     "stage": "clash",
+     "diff": "normal",
+     "wins": 6,
+     "tries": 10,
+     "lows": [
+      0,
+      0,
+      0,
+      0,
+      3,
+      7,
+      19,
+      20,
+      29,
+      56
+     ],
+     "median": 5
+    }
+   }
+  }
+ },
+ "passed": false
+}
