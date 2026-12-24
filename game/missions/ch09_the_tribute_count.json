@@ -24,6 +24,10 @@
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "fail_tips": {
     "bad_tally": { "key": "m.ch09_the_tribute_count.tip.bad_tally", "en": "Wait for the marker to reach the middle.", "hi": "निशान के बीच में आने तक रुको।" },
+    "pearls_gone_late": {
+      "key": "m.ch09_the_tribute_count.tip.pearls_gone_late",
+      "en": "Let the horses gallop, and keep off the trees.", "hi": "घोड़ों को सरपट दौड़ाओ, और पेड़ों से बचो।"
+    },
     "pearls_gone": {
       "key": "m.ch09_the_tribute_count.tip.pearls_gone",
       "en": "Mount the chariot first, then cut him off.",
@@ -59,40 +63,61 @@
       "id": "the_landing",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_gift_cart", "model": "cart_chariot_two_horse_freight", "location": "loc_tribute_store" },
+        { "do": "spawn_prop", "id": "obj_gift_cart", "model": "ox_cart_gifts", "location": "loc_tribute_store" },
         { "do": "spawn_npc", "id": "boatmen", "npc": "npc_s_navika", "model": "boatman", "location": "loc_ip_ghat" },
-        { "do": "start_timer", "timer": "sun_fast", "seconds": 600 },
+        { "do": "start_timer", "timer": "sun_fast", "seconds": 240 },
         {
           "do": "show_hint",
           "text": {
             "key": "hint.ch09_the_tribute_count.loads",
-            "en": "A loaded cart turns slowly and the jars crack on hard bumps. Take the long bend by the moat, not the steps.",
-            "hi": "लदी गाड़ी धीरे मुड़ती है और ज़ोर के झटकों से घड़े चटक जाते हैं। सीढ़ियों से नहीं, खाई के पास वाले लंबे मोड़ से जाओ।"
+            "en": "A loaded cart turns slowly, and the jars crack on hard bumps. Hold the oxen back.",
+            "hi": "लदी गाड़ी धीरे मुड़ती है और ज़ोर के झटकों से घड़े चटक जाते हैं। बैलों को थामे रखो।"
           }
         }
       ],
       "objectives": [
         {
-          "id": "load_wool", "type": "deliver",
+          "id": "cart_down", "type": "drive_chariot",
           "hud": {
-            "key": "m.ch09_the_tribute_count.o.load_wool",
-            "en": "Bring the Kamboja wool and skins from the landing to the store.",
-            "hi": "कम्बोज का ऊन और खालें घाट से भंडार तक लाओ।"
+            "key": "m.ch09_the_tribute_count.o.cart_down",
+            "en": "Take the gift cart down to the Yamuna landing.", "hi": "भेंट की गाड़ी यमुना के घाट तक ले जाओ।"
           },
-          "target": "item_trade_wool_blanket", "location": "loc_tribute_store", "radius_m": 8,
-          "params": { "pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart" }
+          "target": "obj_gift_cart", "location": "loc_ip_ghat", "radius_m": 14,
+          "params": { "cart": true, "cut_to_m": 110 }
         },
         {
-          "id": "load_pearls", "type": "deliver",
+          "id": "load_wool", "type": "collect",
+          "hud": {
+            "key": "m.ch09_the_tribute_count.o.load_wool",
+            "en": "Put the Kamboja wool and skins on the cart.", "hi": "कम्बोज का ऊन और खालें गाड़ी पर रखो।"
+          },
+          "target": "item_trade_wool_blanket", "count": 1, "location": "loc_ip_ghat",
+          "params": { "after": "cart_down", "on_foot": true }
+        },
+        {
+          "id": "load_pearls", "type": "collect",
           "hud": {
             "key": "m.ch09_the_tribute_count.o.load_pearls",
-            "en": "Bring the pearls of the southern sea. Gently.", "hi": "दक्षिणी समुद्र के मोती लाओ। धीरे से।"
+            "en": "Put the pearls of the southern sea on the cart. Gently.", "hi": "दक्षिणी समुद्र के मोती गाड़ी पर रखो। धीरे से।"
           },
-          "target": "item_trade_pearls", "location": "loc_tribute_store", "radius_m": 8,
-          "params": { "pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart", "fragile": true, "damage_counter": "cracks" }
+          "target": "item_trade_pearls", "count": 1, "location": "loc_ip_ghat",
+          "params": { "after": "load_wool", "on_foot": true }
+        },
+        {
+          "id": "cart_up", "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch09_the_tribute_count.o.cart_up",
+            "en": "Drive the loaded cart up to the store. Slowly: jars crack on hard bumps.", "hi": "लदी गाड़ी भंडार तक ले जाओ। धीरे: ज़ोर के झटकों से घड़े चटकते हैं।"
+          },
+          "target": "obj_gift_cart", "location": "loc_tribute_store", "radius_m": 14,
+          "params": { "after": "load_pearls", "cart": true, "load": "gifts", "count_jolts_in": "cracks", "cut_to_m": 250 }
         }
       ],
-      "on_exit": [ { "do": "stop_timer", "timer": "sun_fast" } ],
+      "on_exit": [
+        { "do": "stop_timer", "timer": "sun_fast" },
+        { "do": "take_item", "item": "item_trade_wool_blanket" },
+        { "do": "take_item", "item": "item_trade_pearls" }
+      ],
       "next": "the_horses"
     },
     {
@@ -115,10 +140,15 @@
       "objectives": [
         {
           "id": "take_chariot",
-          "type": "go_to",
-          "hud": {"key": "m.ch09_the_tribute_count.o.take_chariot", "en": "Take the light chariot.", "hi": "हल्का रथ लो।"},
-          "location": "loc_tribute_store",
-          "radius_m": 6
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch09_the_tribute_count.o.take_chariot",
+            "en": "Take the light chariot out to the paddock.",
+            "hi": "हल्का रथ लेकर बाड़े तक जाओ।"
+          },
+          "target": "obj_light_chariot",
+          "location": "loc_tribute_paddock",
+          "radius_m": 30
         },
         {
           "id": "round_up",
@@ -194,48 +224,44 @@
           }
         }
       ],
-      "next": "pearl_runner"
-    },
-    {
-      "id": "pearl_runner",
-      "checkpoint": true,
-      "on_enter": [
-        { "do": "spawn_npc", "id": "pearl_thief", "npc": "npc_x_pearl_runner", "model": "tally_clerk", "location": "loc_tribute_store" },
-        { "do": "set_npc_task", "id": "pearl_thief", "task": "flee" },
-        { "do": "set_npc_task", "id": "kanaka", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_pearls" }
-      ],
-      "objectives": [
-        {
-          "id": "runner_go",
-          "type": "wait",
-          "hud": { "key": "m.ch09_the_tribute_count.o.runner_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
-          "show_blip": false,
-          "params": { "seconds": 3 }
-        }
-      ],
       "next": "pearl_run"
     },
     {
       "id": "pearl_run",
-      "on_enter": [{ "do": "start_timer", "timer": "pearls", "seconds": 75 }, { "do": "start_timer", "timer": "pearls_fast", "seconds": 35 }],
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "pearl_thief", "npc": "npc_x_pearl_runner", "model": "tally_clerk", "location": "loc_tribute_store" },
+        { "do": "spawn_prop", "id": "obj_trader_cart", "model": "cart_merchant_covered", "location": "loc_ip_ring_road_halt" },
+        { "do": "start_timer", "timer": "pearls", "seconds": 75 },
+        { "do": "start_timer", "timer": "pearls_fast", "seconds": 35 },
+        { "do": "play_dialogue", "conversation": "c_pearls" }
+      ],
       "objectives": [
         {
           "id": "run_down",
-          "type": "drive_chariot",
-          "hud": { "key": "m.ch09_the_tribute_count.o.run_down", "en": "Run him down with the chariot!", "hi": "रथ से उसे पकड़ो!" },
-          "target": "pearl_thief",
-          "radius_m": 6,
-          "params": { "chase": "pearl_thief", "catch_m": 6 }
+          "type": "follow",
+          "hud": { "key": "m.ch09_the_tribute_count.o.run_down", "en": "He runs with the pearls! Run him down with the chariot!", "hi": "वह मोती लेकर भागा! रथ से उसे पकड़ो!" },
+          "target": "npc_x_pearl_runner",
+          "location": "loc_ip_ring_road_halt",
+          "params": { "by_chariot": true, "vehicle": "obj_light_chariot", "catch_m": 6, "head_start_m": 18, "lost_flag": "ch09.pearls_gone" }
         }
       ],
-      "on_exit": [{ "do": "stop_timer", "timer": "pearls_fast" }, { "do": "set_npc_task", "id": "pearl_thief", "task": "idle" }],
+      "on_exit": [{ "do": "stop_timer", "timer": "pearls" }, { "do": "stop_timer", "timer": "pearls_fast" }, { "do": "set_npc_task", "id": "pearl_thief", "task": "idle" }],
       "fail": [
         {
           "id": "pearls_gone",
-          "when": { "type": "timer_expired", "timer": "pearls" },
+          "when": { "type": "flag", "flag": "ch09.pearls_gone", "equals": true },
           "reason": {
             "key": "m.ch09_the_tribute_count.f.pearls_gone",
+            "en": "The pearl string is gone into the crowd.",
+            "hi": "मोतियों की लड़ी भीड़ में खो गई।"
+          }
+        },
+        {
+          "id": "pearls_gone_late",
+          "when": { "type": "timer_expired", "timer": "pearls" },
+          "reason": {
+            "key": "m.ch09_the_tribute_count.f.pearls_gone_late",
             "en": "The pearl string is gone into the crowd.",
             "hi": "मोतियों की लड़ी भीड़ में खो गई।"
           }
@@ -583,8 +609,8 @@
       "id": "early",
       "text": {
         "key": "m.ch09_the_tribute_count.medal.early",
-        "en": "Bring all three loads up within ten minutes.",
-        "hi": "तीनों खेप दस मिनट में ऊपर लाओ।"
+        "en": "Bring the gifts up within four minutes.",
+        "hi": "उपहार चार मिनट में ऊपर लाओ।"
       },
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "sun_fast"}]}
     },
