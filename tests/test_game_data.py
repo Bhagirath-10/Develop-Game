@@ -464,6 +464,24 @@ for f in sorted(os.listdir(mdir)):
         check(watched <= known, '%s %s: every countdown it can fail by is started somewhere' % (f[:-5], st['id']))
         if st.get('checkpoint'): over += ['%s %s (%s)' % (f[:-5], st['id'], t) for t in sorted(watched - starts(st))]
 for o in over: warn('countdown runs on over a checkpoint: ' + o)
+# a stage that begins in the dark (fade_out ... fade_in): what changes the picture lies in it, and the scene or the hint after it is there when it is
+# light again (preview/src/game/dark.js; seven stages went dark and light and only then into the evening)
+n = 0; SEEN = ('set_time', 'set_weather', 'spawn_npc', 'spawn_prop', 'despawn')
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+    for st in m.get('stages', []):
+        for k in ('on_enter', 'on_exit'):
+            do = [a.get('do') for a in st.get(k) or []]; o, i = do.count('fade_out'), do.count('fade_in')
+            if not o and not i: continue
+            n += 1; at = '%s %s %s' % (f[:-5], st['id'], k); good = o == i == 1 and do.index('fade_out') < do.index('fade_in')
+            check(good, '%s: one fade_out and one fade_in after it' % at)
+            if not good: continue
+            p, q = do.index('fade_out'), do.index('fade_in'); out = [d for d in do[:p] + do[q + 1:] if d in SEEN]
+            check(any(d in SEEN for d in do[p:q]) and not out, '%s: what changes the picture lies in the dark%s' % (at, ': not ' + ', '.join(out) if out else ''))
+            check(not any(d.startswith('play_') for d in do[p:q]), '%s: no scene begins in the dark' % at)
+check(n >= 27, 'stages that begin in the dark: %d' % n)
 # medals and outcomes that tell the truth
 sys.path.insert(0, os.path.join(REPO, 'tests'))
 import test_medals_true

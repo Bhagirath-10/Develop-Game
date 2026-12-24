@@ -190,11 +190,7 @@
           "do": "give_item",
           "item": "item_spare_wheel"
         },
-        {
-          "do": "set_npc_task",
-          "id": "shalya",
-          "task": "follow_player"
-        },
+        {"do": "set_npc_task", "id": "shalya", "task": "walk_to", "location": "loc_field_middle"},
         {
           "do": "play_dialogue",
           "conversation": "c_crow"

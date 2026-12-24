@@ -32,6 +32,10 @@ export function hideDriven(game) {
   });
 }
 
+// the same when nobody lets go of the reins: a race tried again (Retry stands the copy there afresh), or one he drives up to in
+// his own chariot.  The copy stood in his chariot at the start, 1.4 m deep, and he drove out of it
+export function takeStanding(list) { for (const p of list) if (p.look) { p.driven = true; p.obj.visible = false; } }
+
 // A race's rivals drive chariots (systems.js updateRace moves their bodies along the route): a player saw men run
 // along the arena road at a chariot's speed.  The body stands on the car's floor and looks down the road.
 export function rideRival(x, ahead, hc) {

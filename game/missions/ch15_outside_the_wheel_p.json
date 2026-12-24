@@ -454,20 +454,16 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
           "do": "set_time",
           "hour": 18
         },
         {
           "do": "set_weather",
           "value": "red_dusk"
-        },
-        {
-          "do": "fade_out",
-          "seconds": 1.5
-        },
-        {
-          "do": "fade_in",
-          "seconds": 1.5
         },
         {
           "do": "spawn_npc",
@@ -493,6 +489,10 @@
           "do": "set_npc_task",
           "id": "jeerer",
           "task": "follow_player"
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
         },
         {
           "do": "play_dialogue",
@@ -544,6 +544,7 @@
       "id": "carry_home",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "jeerer", "task": "idle"},
         { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp" },
         { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_pandava_camp" },
         { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp" }

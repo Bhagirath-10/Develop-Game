@@ -9,11 +9,12 @@
 // exactly as they were.  The mark counts at the end: closed in the middle, it is simply still there.
 import * as THREE from 'three';
 import { access } from '../ui/access.js';
+import { darken } from './dark.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), DARK = 0.4, WAIT = 3, MOST = 6;
 
 export class Lookout {
   constructor(sys) {
-    this.sys = sys; this.on = null; const w = Number(sys.g && sys.g.params && sys.g.params.get('lookwait')) || 0; this.wait_s = w || WAIT; this.most_s = w ? w + MOST : MOST;          // (?lookwait=30: only for pictures on a slow test machine) this.seen = 0; this.missed = 0;
+    this.sys = sys; this.on = null; const w = Number(sys.g && sys.g.params && sys.g.params.get('lookwait')) || 0; this.wait_s = w || WAIT; this.most_s = w ? w + MOST : MOST; this.seen = 0; this.missed = 0;          // (?lookwait=30: only for pictures on a slow test machine)
     if (typeof window !== 'undefined') window.addEventListener('pointerdown', (e) => { if (!(e.target && e.target.closest && e.target.closest('button, .ui-pausebtn'))) this.tap(); }, true);
   }
   // place: a place's id; done: what follows (the mark counts)
@@ -25,7 +26,7 @@ export class Lookout {
   }
   tap() { const o = this.on; if (!o || o.phase !== 'look' || o.t < 0.3) return false; o.phase = 'leave'; o.t = 0; this.dark(true); return true; }
   key(e) { if (!this.on || e.code === 'Escape' || e.code === 'KeyP') return false; this.tap(); return true; }
-  dark(on) { const f = this.sys.g.fadeEl; if (f) f.classList.toggle('on', on); }
+  dark(on) { darken(this.sys.g, 'view', on); }
   // the ground round km is there (its houses come one town a quarter of a second)
   wait(km, s) { const o = this.on, land = this.sys.g.world.land; o.ready = false; o.t = 0; Promise.resolve(land && land.ready ? land.ready(km, s * 1000) : null).catch(() => {}).then(() => { o.ready = true; }); }
   there(km) { const L = this.sys.g.world.land; return this.on.ready && (!L || !L.towns || L.towns.there(km)); }

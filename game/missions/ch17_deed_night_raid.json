@@ -718,6 +718,7 @@
       "id": "p_news",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "prisoner", "task": "idle"},
         {
           "do": "set_time",
           "hour": 6

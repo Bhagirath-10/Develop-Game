@@ -10,14 +10,14 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE
 const LONGER = 1.6, SHORT = 0.6;          // (the yard: 1.8 times)
 const files = fs.readdirSync(path.join(GAME, 'missions')).filter((f) => f.endsWith('.json')).sort();
 // known and meant so: [mission/goal, why]
-const MEANT = new Map([]);
+const MEANT = new Map([['side_w_old_charioteer/walk_home', 'round the wall of the arena road: 294 m of way, 180 as the crow flies; a walk home beside an old man']]);
 
 async function look(cut, only) {
   const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, BUILT); if (!tiles) return null;
   const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); const all = new Map(w.tiles); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));
   const fn = new M.LandFn(spec), group = new T.Group(), towns = new M.LandTowns({ world: w, group, fn, spec, phone: true }), roads = new M.LandRoads({ world: w, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
   const land = w.land = { towns, roads, spec, fn, treeAt: (p, pad) => towns.bump(p, pad), wallAhead: (p, d, l) => towns.wallAhead(p, d, l), heightAt: (p) => { const k = w.toWorldKm(p); return fn.height(k.x, k.y); }, ready: async () => {} }; roads.buildGraph();
-  const spot = new Map(spec.spots.map((q) => [q[3], { x: q[0], y: q[1] }]));
+  const spot = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0], y: q[1] }]));          // (one without a name was found for every goal without params.start_at: all roads were looked at from 2, 15.6)
   const near = M.main.near({ world: w, land }), origin = { x: 8, y: 9 };
   // the trunks of the built tiles and what stands in the story's places (main.js treeAt)
   const treeAt = (p, pad = 0) => { const k = w.toWorldKm(p), e = w.tileAt(k.x, k.y); if (!e) return null; const x = (k.x - e.tile.x) * 1000, y = (k.y - e.tile.y) * 1000; if (((e.place && e.place.trees) || []).some((t) => (t.pos[0] - x) ** 2 + (t.pos[1] - y) ** 2 < (0.3 + 0.25 * (t.size || 1) + pad) ** 2)) return 'tree'; return (e.place.dressSolids || []).some((s) => (s.x - x) ** 2 + (s.y - y) ** 2 < (s.r + pad) ** 2) ? 'solid' : null; };
@@ -53,7 +53,19 @@ async function look(cut, only) {
       e.bad = !!e.error || e.way === null || e.way > m * LONGER || e.way < m * SHORT; out.push(e);
     }
   }
-  return { n, out };
+  // the races: a team finds a dry way from each mark to the next, and from where a cut road puts him down, from whichever side he
+  // comes (the race home from Magadha: he stood on the far bank of the Ganga, no ford, and nobody could win it)
+  const legs = { n: 0, bad: [] }; if (!cut || cut.legs) { w.tiles = new Map(all); const done = new Set();
+    for (const f of files) { const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.def = d; let last = spot.get(d.giver && d.giver.location) || null;
+      for (const st of d.stages || []) for (const o of st.objectives || []) {
+        const p = o.params || {}, to = spot.get(o.location), m = Number(p.cut_to_m) || 0, was = last; if (to) last = to; if (o.type !== 'race' || !to || p.on_foot) continue;
+        const marks = [p.checkpoints, p.relays, p.route_via].find(Array.isArray) || [], post = spot.get(p.turning_post), at = marks.map((x) => spot.get(x)).filter(Boolean).map((km) => ({ km })), key = [id, o.id].join('/'); if (done.has(key)) continue; done.add(key);
+        const starts = m ? [0, 1, 2, 3].map((q) => ({ x: to.x + 6 * Math.sin(q * Math.PI / 2), y: to.y + 6 * Math.cos(q * Math.PI / 2) })) : [post ? to : was || to];
+        for (const from of starts) { for (const x of [...g.places.live.keys()]) g.places.drop(x); g.placeHero(g.onGround(g.kmToF0(from))); g.sys.dark = null; g.sys.cuts = []; g.locCache.clear();
+          if (m) g.sys.cutRoad({ d: { type: o.type, id: o.id, target: o.target, params: p }, id: o.location, goal: g.onGround(g.kmToF0(to)), m, t: 9, from: g.heroF0() });
+          const h = W.km(g.heroF0()); let a = h; for (const b of [...(m ? M.stillAhead(h, at, to) : at).map((x) => x.km), ...(post ? [post] : []), to]) { legs.n++; if (Math.hypot(a.x - b.x, a.y - b.y) > 0.01 && !W.whole(a, W.km(g.kmToF0(b)), false)) legs.bad.push(`${key}: ${a.x.toFixed(2)},${a.y.toFixed(2)} to ${b.x.toFixed(2)},${b.y.toFixed(2)}`); a = b; } }
+      } } }
+  return { n, out, legs };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 const only = process.env.CUT_ONLY ? process.env.CUT_ONLY.split(',') : null, r = await look(null, only);
@@ -67,6 +79,8 @@ else {
   if (process.env.CUT_ALL) for (const e of rode.filter((x) => x.dry === false)) console.log('   no dry way', e.id, e.place, e.at.join());
   const bad = r.out.filter((e) => e.bad && !MEANT.has(e.id)); for (const e of bad) console.log('  ', JSON.stringify(e));
   say('after a cut road the way that is left is about as long as the mission says', !bad.length && r.n > (only ? 0 : 100), { roads: r.n, too_long_or_none: bad.length });
-  if (process.env.PROVE !== '0') { const c = await look([['game/systems.js', 'if (this.dark.road) this.dark.road(); else this.putHero(', 'this.putHero(']], ['ch04_the_buyers_of_lac']); say('without the second look the check fails', c.out.some((e) => e.bad), c.out.map((e) => [e.id, e.m, e.way])); }
+  say('races: a team has a dry way from every mark to the next, whichever side a cut road brings him from', !r.legs.bad.length && r.legs.n > (only ? -1 : 20), { legs: r.legs.n, no_way: r.legs.bad });
+  if (process.env.PROVE !== '0') { const c = await look([['game/systems.js', 'if (this.dark.road) this.dark.road(); else this.putHero(', 'this.putHero(']], ['ch04_horses_for']); say('without the second look the check fails', c.out.some((e) => e.bad), c.out.map((e) => [e.id, e.m, e.way])); }
+  if (process.env.PROVE !== '0') { const c = await look(Object.assign([['game/systems.js', '(look(false) || bank())', 'look(false)']], { legs: true }), ['ch08_word']); say('without the look for the goal\'s own bank the race from Magadha has no way', c.legs.bad.length > 0, c.legs.bad); }
 }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

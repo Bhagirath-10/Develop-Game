@@ -3,6 +3,7 @@
 // all of them at its beginning (mission.js waits), then the line before his waits for him (waitsForBody).
 //      node preview/test_scene_speakers.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
+import { roleOf } from './src/game/acting_rules.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE, '../game/missions'); let bad = 0;
 const check = (n, ok, more = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + more)); if (!ok) bad++; };
@@ -31,6 +32,22 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), n = 
 check(`whoever speaks in a scene was called in before it (${n.looked} speakers)`, n.looked > 1000 && !all.length, all.join(' | '));
 { const m = read('ch13_sanjayas_embassy_k.json'); for (const s of m.stages) s.on_enter = (s.on_enter || []).filter((a) => a.npc !== 'npc_o_kshema'); check('the check finds one who was forgotten (Kshema at the door of the hall)', missing(m).some((x) => x.endsWith('c_hall: npc_o_kshema'))); }
 
+// ---- whoever speaks a line, in any kind of talk, is drawn as a person: the carter of the women's carts was an ox (his model
+// was "ox_cart_covered"), the snake catcher a snake.  And no animal bears the name of its keeper over it
+// (an elephant's crew sits on the elephant: that name is right).
+function beasts(m, k = {}) {
+  const says = new Set((m.dialogue || []).flatMap((d) => (d.lines || []).map((l) => l.speaker))), out = [];
+  walk(m, (a) => { if (a.do !== 'spawn_npc' || !/^npc_/.test(a.npc || '')) return; const r = roleOf(a.model, a.id, a.npc); k.spawned = (k.spawned || 0) + 1; if (says.has(a.npc)) k.speak = (k.speak || 0) + 1;
+    if (r.animal && r.animal !== 'chariot' && (says.has(a.npc) || (/^npc_[as]_/.test(a.npc) && a.npc !== 'npc_s_elephant_crew'))) out.push(`${m.id}: ${a.npc} (${a.model}) is drawn as ${r.animal}`); });
+  return out;
+}
+{ const k = {}, list = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map(read).flatMap((m) => beasts(m, k));
+  check(`whoever speaks is drawn as a person (${k.speak} called in who speak, of ${k.spawned})`, k.speak > 1000 && !list.length, list.join(' | '));
+  // and the other way round: a horse was a man in white ("Chariot horse" over his head), the temple monkey a man with a garland (no monkey is modelled)
+  const BEAST = /^npc_horse_|_(horse|mare|colt|stallion|goat|calf|cow|bull|ox|dog|jackal|monkey|boar|deer|mugger|snake|cobra|elephant)s?$/, men = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map(read).flatMap((m) => { const o = []; walk(m, (a) => { if (a.do === 'spawn_npc' && BEAST.test(a.npc || '')) { k.beasts = (k.beasts || 0) + 1; if (!roleOf(a.model, a.id, a.npc).animal) o.push(`${m.id}: ${a.npc} (${a.model})`); } }); return o; });
+  check(`an animal is drawn as an animal (${k.beasts})`, k.beasts > 20 && !men.length, men.join(' | '));
+  const m = read('ch11_the_womens_carts.json'); walk(m, (a) => { if (a.npc === 'npc_s_cart_driver' && a.do === 'spawn_npc') a.model = 'ox_cart_covered'; }); check('the check finds the carter who was an ox', beasts(m).length === 1); }
+
 // ---- the line of one whose body is still being read in: the line before it stays, 6 s at most
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'speak_')), out = path.join(dir, 'o.mjs');
 await build({ entryPoints: [path.join(HERE, 'src/game/mission.js')], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
@@ -46,9 +63,9 @@ function scene(kind, bodyAt) {          // [who, second] of every line, the seco
 }
 const at = (r, i) => r.said[i] && r.said[i][1], show = (r) => JSON.stringify(r);
 {
-  const quick = scene('cutscene', 0), late = scene('cutscene', 13), never = scene('cutscene', 1e9), talk = scene('scripted', 1e9), gap = at(quick, 1) - at(quick, 0);
+  const quick = scene('cutscene', 0), late = scene('cutscene', 20), never = scene('cutscene', 1e9), talk = scene('scripted', 1e9), gap = at(quick, 1) - at(quick, 0);
   check('all bodies there: the scene does not wait', at(quick, 0) < 0.3 && gap < 3.5 && quick.done, show(quick));
-  check('his body comes after 13 s: he speaks then, not before', at(late, 0) < 8.3 && at(late, 1) >= 13 && at(late, 1) < 13.4 && late.done, show(late));
+  check('his body comes after 20 s: he speaks then, not before', at(late, 0) < 15.3 && at(late, 1) >= 20 && at(late, 1) < 20.4 && late.done, show(late));
   check('his body never comes: his line is said after 6 s more, the scene ends', at(never, 1) > at(never, 0) + gap + 5.5 && at(never, 1) < at(never, 0) + gap + 6.5 && never.done, show(never));
   check('a talk in the street does not wait for a body', Math.abs(at(talk, 1) - at(talk, 0) - gap) < 0.3 && talk.done, show(talk));
 }

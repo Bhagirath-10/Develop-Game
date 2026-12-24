@@ -431,6 +431,7 @@
       "id": "pin_in",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "boy", "task": "idle"},
         {
           "do": "start_timer",
           "timer": "dawn2",

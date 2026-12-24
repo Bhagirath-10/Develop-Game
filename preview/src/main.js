@@ -1,5 +1,6 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
+import { storyChapter } from './game/story_chapter.js';
 import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, sideRoom, twoFaced } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
@@ -316,7 +317,7 @@ async function boot() {
   scene.add(world.root);
   // the land round the built tiles (src/land): made while the start tiles load
   const landP = LAND ? Land.create({ world, scene, base: BASE, phone: !!looks.T.phone, shadows: OPT.shadows, state, game: () => game, ctl: () => ctl,
-    place: (x, y, deg) => placeKm(x, y, null, deg), lang: () => (api.ui && api.ui.lang && api.ui.lang()) || 'en', chapter: () => (game && game.progress ? game.progress.chapter : 1) })
+    place: (x, y, deg) => placeKm(x, y, null, deg), lang: () => (api.ui && api.ui.lang && api.ui.lang()) || 'en', chapter: () => storyChapter(game) })
     .catch((e) => { errors.push('land: ' + ((e && e.message) || e)); console.error(e); return null; }) : null;
   ground = new GroundLife(scene, looks.T.grass);
   sky = new SkyLife({ scene, world, game: () => game }); sky.setTier(looks.T); looks.onTier = (T) => sky.setTier(T); api.sky = () => sky.state();

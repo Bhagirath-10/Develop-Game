@@ -215,6 +215,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
           "do": "set_npc_task",
           "id": "bhima",
           "task": "idle"
@@ -223,14 +227,6 @@
           "do": "set_npc_task",
           "id": "kunti",
           "task": "idle"
-        },
-        {
-          "do": "fade_out",
-          "seconds": 1.5
-        },
-        {
-          "do": "fade_in",
-          "seconds": 1.5
         },
         {
           "do": "set_time",
@@ -285,6 +281,10 @@
           "task": "follow_player"
         },
         {
+          "do": "fade_in",
+          "seconds": 1.5
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_hermitage"
         }
@@ -327,6 +327,8 @@
       "id": "vidura_walks",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "gandhari2", "task": "walk_to", "location": "loc_elders_hermitage"},
+        {"do": "set_npc_task", "id": "kunti2", "task": "walk_to", "location": "loc_elders_hermitage"},
         {
           "do": "spawn_npc",
           "id": "vidura2",
@@ -406,10 +408,6 @@
           "seconds": 1.5
         },
         {
-          "do": "fade_in",
-          "seconds": 1.5
-        },
-        {
           "do": "set_time",
           "hour": 14
         },
@@ -422,6 +420,10 @@
           "id": "obj_fire_line",
           "model": "forest_fire_front",
           "location": "loc_gangadvara_forest"
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
         },
         {
           "do": "play_cutscene",

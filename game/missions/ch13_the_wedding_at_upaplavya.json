@@ -179,8 +179,8 @@
         {
           "do": "spawn_npc",
           "id": "obj_garland_monkey",
-          "npc": "npc_x_temple_monkey",
-          "model": "monkey",
+          "npc": "npc_x_temple_goat",
+          "model": "goat",
           "location": "loc_upaplavya_gate"
         },
         {
@@ -204,10 +204,10 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_the_wedding_at_upaplavya.o.monkey_catch",
-            "en": "A monkey stole a bridal garland! Get it back!",
-            "hi": "एक बंदर दुल्हन की माला ले भागा! वापस लाओ!"
+            "en": "A goat stole a bridal garland! Get it back!",
+            "hi": "एक बकरी दुल्हन की माला ले भागी! वापस लाओ!"
           },
-          "target": "npc_x_temple_monkey",
+          "target": "npc_x_temple_goat",
           "params": {
             "catch_m": 3,
             "lost_flag": "ch13.monkey_escaped"
@@ -225,8 +225,8 @@
           },
           "reason": {
             "key": "m.ch13_the_wedding_at_upaplavya.f.monkey_escaped",
-            "en": "The monkey ran off with the garland.",
-            "hi": "बंदर माला लेकर भाग गया।"
+            "en": "The goat ran off with the garland.",
+            "hi": "बकरी माला लेकर भाग गई।"
           }
         },
         {
@@ -237,8 +237,8 @@
           },
           "reason": {
             "key": "m.ch13_the_wedding_at_upaplavya.f.monkey_escaped_late",
-            "en": "The monkey ran off with the garland.",
-            "hi": "बंदर माला लेकर भाग गया।"
+            "en": "The goat ran off with the garland.",
+            "hi": "बकरी माला लेकर भाग गई।"
           }
         }
       ],
@@ -258,6 +258,7 @@
     {
       "id": "garlands",
       "checkpoint": true,
+      "on_enter": [{"do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_upaplavya_guest_house"}],
       "objectives": [
         {
           "id": "bring_garlands",

@@ -120,14 +120,20 @@
       "on_enter": [
         {
           "do": "spawn_npc",
-          "id": "carts",
+          "id": "carter",
           "npc": "npc_s_cart_driver",
+          "model": "carter",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_covered_carts",
           "model": "ox_cart_covered",
           "location": "loc_vidura_house"
         },
         {
           "do": "set_npc_task",
-          "id": "carts",
+          "id": "carter",
           "task": "follow_player"
         },
         {
@@ -144,7 +150,7 @@
             "en": "Take the covered carts out to the Pramana banyan.",
             "hi": "ढकी गाड़ियों को प्रमाण बरगद तक ले जाओ।"
           },
-          "target": "npc_s_cart_driver",
+          "target": "obj_covered_carts",
           "location": "loc_pramana_banyan",
           "radius_m": 15,
           "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
@@ -172,7 +178,7 @@
             "en": "Go on to the Kaurava cattle camp.",
             "hi": "कौरवों के गो-शिविर तक आगे बढ़ो।"
           },
-          "target": "npc_s_cart_driver",
+          "target": "obj_covered_carts",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 15,
           "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
@@ -193,7 +199,7 @@
             "en": "A cart is stuck in the mud. Lever the wheel out.",
             "hi": "एक गाड़ी कीचड़ में फँसी। पहिया निकालो।"
           },
-          "target": "npc_s_cart_driver",
+          "target": "obj_covered_carts",
           "minigame": "wheel_fitting",
           "params": { "difficulty": 2, "variant": "lever_out", "lost_flag": "ch11.the_womens_carts_free_wheel_lost" }
         }
@@ -306,7 +312,7 @@
             "en": "Bring the carts home to the palace gate.",
             "hi": "गाड़ियों को महल के द्वार तक घर लाओ।"
           },
-          "target": "npc_s_cart_driver",
+          "target": "obj_covered_carts",
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 15,
           "params": { "fast_travel_after_km": 6, "cut_to_m": 150 }

@@ -270,11 +270,14 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.footmen",
-            "en": "Turn back the footmen who follow the chariots (8).",
-            "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ (8)।"
+            "en": "Turn back the footmen who follow the chariots (7).",
+            "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ (7)।"
           },
           "target": "obj_pandava_foot",
-          "count": 8
+          "count": 7,
+          "params": {
+            "strikes_at_once": 2
+          }
         },
         {
           "id": "satyaki_driver",
@@ -289,7 +292,7 @@
           "optional": true,
           "params": {
             "charge_every_s": 10,
-            "comes_after_felled": 8,
+            "comes_after_felled": 7,
             "comes_side_m": 18
           }
         }
@@ -558,6 +561,7 @@
       "id": "camp_news",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "jeerer", "task": "idle"},
         {
           "do": "set_time",
           "hour": 20
