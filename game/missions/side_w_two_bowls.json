@@ -140,7 +140,7 @@
         {
           "do": "set_npc_task",
           "id": "mother",
-          "task": "follow_player"
+          "task": "sit"
         },
         {
           "do": "play_dialogue",
@@ -604,6 +604,7 @@
             "hi": "लौटकर उसे बताओ।"
           },
           "target": "npc_x_soldier_mother",
+          "location": "loc_kshetra_river_path",
           "params": {
             "conversation": "c_dead"
           }

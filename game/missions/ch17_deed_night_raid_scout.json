@@ -284,7 +284,7 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid_scout.o.horses",
-            "en": "Check the horse lines. The grooms are asleep on their feet.",
+            "en": "Check the horse lines. The grooms sleep on their feet.",
             "hi": "अश्व-पंक्तियाँ जाँचो। साईस खड़े-खड़े सो रहे हैं।"
           },
           "location": "loc_pandava_horse_lines",
@@ -417,7 +417,7 @@
           "target": "obj_bhanu_chariot",
           "location": "loc_raiders_banyan",
           "params": {
-            "min_distance_m": 40,
+            "after": "hide", "min_distance_m": 40,
             "max_distance_m": 150,
             "cut_to_m": 39
           }

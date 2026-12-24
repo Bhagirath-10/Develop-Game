@@ -203,7 +203,7 @@
         { "do": "play_dialogue", "conversation": "c_panic" }
       ],
       "objectives": [
-        { "id": "stop_jailers", "type": "defeat", "hud": { "key": "m.ch07_deed_captive_kings.o.jailers", "en": "The jailers are panicking. Stop them before they reach the cells (4). A staff and bare hands are enough.", "hi": "जेलर घबरा गए हैं। उन्हें कोठरियों तक पहुँचने से पहले रोको (4)। दंड और खाली हाथ काफ़ी हैं।" }, "target": "obj_jailers", "count": 4, "params": { "down_or_fled": true, "count_kills_in": "jailers_killed" } },
+        { "id": "stop_jailers", "type": "defeat", "hud": { "key": "m.ch07_deed_captive_kings.o.jailers", "en": "A staff and bare hands are enough. Stop the jailers before they reach the cells (4).", "hi": "दंड और खाली हाथ काफ़ी हैं। जेलरों को कोठरियों तक पहुँचने से पहले रोको (4)।" }, "target": "obj_jailers", "count": 4, "params": { "down_or_fled": true, "count_kills_in": "jailers_killed" } },
         { "id": "hold", "type": "defend", "hud": { "key": "m.ch07_deed_captive_kings.o.hold", "en": "Hold the prison door until Krishna comes.", "hi": "कृष्ण के आने तक कारागार का द्वार थामे रखो।" }, "target": "loc_prison_door", "time_limit_s": 90, "params": { "until": "krishna_arrives" } }
       ],
       "next": "open_the_cells"

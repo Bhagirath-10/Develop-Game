@@ -73,7 +73,7 @@
         { "do": "spawn_npc", "id": "crowd", "npc": "npc_a_townsman", "model": "crowd_festival", "location": "loc_arena_gate" },
         { "do": "spawn_npc", "id": "cutpurse", "npc": "npc_x_cutpurse", "model": "townsman", "location": "loc_arena_gate" },
         { "do": "play_dialogue", "conversation": "c_gate_crowd" },
-        { "do": "show_hint", "text": { "key": "hint.ch02g.calm", "en": "Calm people first. Staff last.", "hi": "पहले शांत कीजिए। लाठी अंत में।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch02g.calm", "en": "Stay at the rope. Strike nobody.", "hi": "रस्सी पर रहिए। किसी को मत मारिए।" } }
       ],
       "objectives": [
         {

@@ -179,6 +179,7 @@
           "type": "choose",
           "hud": {"key": "m.ch09_the_tribute_count.o.kanaka_offer", "en": "Kanaka wants a word in private.", "hi": "कनक अकेले में बात करना चाहता है।"},
           "target": "npc_o_kanaka",
+          "location": "loc_tribute_store",
           "params": {"conversation": "c_kanaka"}
         }
       ],

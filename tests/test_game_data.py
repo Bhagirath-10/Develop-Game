@@ -289,15 +289,15 @@ def left_speakers(m, apart=False):
             act(a)
 # talks whose speakers may stand apart: mission.stage.conversation, and why
 APART_OK = {
-    'ch08_the_abhira_wells.abhira_camp.c_angry_camp': 'npc_a_abhira and npc_o_kshema, 277 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 08',
-    'ch08_the_treasure_home.the_procession.c_crowd': 'npc_a_townswoman and npc_o_kshema, 269 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 08',
-    'ch09_the_first_honour.the_son.c_orders_son': 'npc_dhrishtaketu and npc_o_sudatta, 347 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 09',
-    'ch12_deed_herds_of_matsya.to_the_pass.c_pass': 'npc_o_nila and npc_x_gopa_dhenuka, 6016 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 12',
-    'ch12_deed_herds_scout.report.c_plan': 'npc_o_nila and npc_sahadeva, 1252 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 12',
-    'ch13_deed_envoys_road_scout.vrikasthala.c_headman': 'npc_o_dridha and npc_x_vrikasthala_headman, 1145 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 13',
-    'ch16_the_road_of_the_women.gate.c_gate': 'npc_s_doorkeeper and npc_yuyutsu, 1620 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 16',
-    'ch17_deed_night_raid.p_fire.c_p_fire': 'npc_s_ashvapala and npc_s_camp_follower, 519 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 17',
-    'ch17_the_guest_by_night.the_guest.c_corridor': 'npc_krishna and npc_vidura, 196 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 17',
+    'ch08_the_abhira_wells.abhira_camp.c_angry_camp': 'kept until the player is at the wells; Kshema walks with him',
+    'ch08_the_treasure_home.the_procession.c_crowd': 'kept until the player is on the royal road; Kshema walks with him',
+    'ch09_the_first_honour.the_son.c_orders_son': 'the order is given at once, the rest waits for the player at the Chedi camp',
+    'ch12_deed_herds_of_matsya.to_the_pass.c_pass': 'kept until the player is at the pass; Nila walks with him',
+    'ch12_deed_herds_scout.report.c_plan': 'the talk of the goal, opened beside Sahadeva; Nila walks with the player',
+    'ch13_deed_envoys_road_scout.vrikasthala.c_headman': 'kept until the player is with the headman; Dridha walks with him',
+    'ch16_the_road_of_the_women.gate.c_gate': 'kept until the player is at the gate; Yuyutsu rides with him',
+    'ch17_deed_night_raid.p_fire.c_p_fire': 'Nila speaks at the player\'s side, the rest waits for him at the cook lines',
+    'ch17_the_guest_by_night.the_corridor.c_corridor': 'Vidura speaks at the gate, the rest waits for the player beside the women in the corridor',
 }
 if regions and loc_by_id:
     split = {}

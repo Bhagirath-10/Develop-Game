@@ -300,6 +300,7 @@
             "hi": "अपना दान लेकर पुरोहित के पास ऊपर लौटो।"
           },
           "target": "npc_a_priest",
+          "location": "loc_hastina_steps",
           "params": {
             "conversation": "c_gift"
           }

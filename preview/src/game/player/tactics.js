@@ -71,7 +71,7 @@ export function difficulty() {
 }
 const NAMED_FOE = /jarasandha|kichaka|champion|wrestler|malla|chief|captain|leader|commander|senapati|giant|rakshasa|hidimba|baka|kirmira|dasyu|nayaka|sardar/;
 const LEADER = /leader|captain|chief|commander|senapati|nayaka|sardar|head/;
-const BEAST = /leopard|tiger|boar|wolf|bear|elephant|bull|snake|crocodile|jackal|lion/;
+const BEAST = /leopard|tiger|boar|wolf|bear|elephant|bull|snake|crocodile|mugger|jackal|lion/;
 const ARCHER = /archer|bow|hunter|dhanv|kirata/;
 const RIDER = /rider|horseman|cavalry|horsemen|ashva|sadi/;
 const SOLDIER = /soldier|guard|footm|foot_|_foot|warrior|jailer|sentry|shield|watch|sainik|spear|lookout|gate|loyalist|scout|men\b|_men|pursuer|upakichaka|gandharva|trigarta/;

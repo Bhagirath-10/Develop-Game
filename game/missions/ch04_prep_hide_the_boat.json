@@ -165,7 +165,7 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.row_up",
-            "en": "Pull the boat along the bank to the reeds. Hide from the watch!",
+            "en": "Pull the boat to the reeds. Hide from the watch!",
             "hi": "नाव को रस्सी से सरकंडों तक खींचो। पहरे से छिपो!"
           },
           "location": "loc_reed_bed_hindon",

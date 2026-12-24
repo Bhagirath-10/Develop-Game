@@ -46,7 +46,8 @@ async function look(cut, quiet) {
       for (const [a, b] of DIR) { const q = go(p, a, b, true); if (!q || d(q) > SWIM_M || seen.has(key(q))) continue; seen.add(key(q)); next.push(q); } } Q = next; }
     return null;
   };
-  const known = new Set(), out = []; for (const p of places) { const from = snap(p), r = feel(from, known); if (!r.ok) { r.swimM = bank(from, known); r.swim = r.swimM !== null; out.push({ ...p, ...r, y: from.y }); if (!quiet) console.log(`  out of reach: ${p.id} at ${(8 + p.x / 1000).toFixed(4)}, ${(9 - p.z / 1000).toFixed(4)}: a closed piece of ${r.cells} steps, ${r.ext} m wide${r.swim ? ` (by swimming he gets there, ${r.swimM} m from ground he walks on)` : ''}; missions: ${[...used.get(p.id)].join(', ')}`); } }
+  const known = new Set(), out = []; for (const p of places) { const from = snap(p), r = feel(from, known); if (!r.ok) { r.swimM = quiet ? null : bank(from, known); r.swim = r.swimM !== null;          // (not in the counter-proof: from every step of a bricked-up hall, that took hours)
+      out.push({ ...p, ...r, y: from.y }); if (!quiet) console.log(`  out of reach: ${p.id} at ${(8 + p.x / 1000).toFixed(4)}, ${(9 - p.z / 1000).toFixed(4)}: a closed piece of ${r.cells} steps, ${r.ext} m wide${r.swim ? ` (by swimming he gets there, ${r.swimM} m from ground he walks on)` : ''}; missions: ${[...used.get(p.id)].join(', ')}`); } }
   const by = {}; for (const id of w.tiles.keys()) by[id] = 0; for (const p of places) by[w.tileAt(8 + p.x / 1000, 9 - p.z / 1000).tile.id]++;
   if (quiet) return { all: places.length, out };
   // the way the radar draws (the grid of nav.js, the last metres felt: ways_tile.js; as ui/radar.js asks for it): no leg through a wall, and its end a short walk from the place

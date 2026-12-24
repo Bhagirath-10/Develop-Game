@@ -105,7 +105,11 @@
     {
       "id": "back_to_shona",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 16 } ],
+      "on_enter": [
+        {"do": "despawn", "id": "shona"},
+        {"do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_magadha_grama"},
+        { "do": "set_time", "hour": 16 }
+      ],
       "objectives": [
         { "id": "ride_back", "type": "go_to", "hud": { "key": "m.ch07_prep_gate_servant.o.back", "en": "Ride back to Shona at the valley village.", "hi": "घाटी के गाँव में शोणा के पास लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_magadha_grama", "radius_m": 6 },
         { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोणा को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three jailers", "at first watch", "the keys", "are with the old one", "who sleeps", "after the drums"], "mistakes_counter": "watch_mistakes" } }

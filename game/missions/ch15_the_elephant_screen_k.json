@@ -207,8 +207,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.keep_legs",
-            "en": "Walk at Supratika's left legs as she advances. Stay within fifteen paces.",
-            "hi": "सुप्रतीक के आगे बढ़ने पर उसकी बाईं टाँगों के पास चलो। पंद्रह कदम के भीतर रहो।"
+            "en": "Stay within fifteen paces. Walk at Supratika's left legs as she advances.",
+            "hi": "पंद्रह कदम के भीतर रहो। सुप्रतीक के आगे बढ़ने पर उसकी बाईं टाँगों के पास चलो।"
           },
           "target": "npc_elephant_supratika",
           "location": "loc_field_middle",

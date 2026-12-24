@@ -184,8 +184,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.drive_dark",
-            "en": "Drive to Samantapanchaka without a light. Keep away from the Pandava pickets.",
-            "hi": "बिना दीपक के समन्तपंचक तक चलो। पांडव पहरेदारों से दूर रहो।"
+            "en": "Keep away from the Pandava pickets. Drive to Samantapanchaka without a light.",
+            "hi": "पांडव पहरेदारों से दूर रहो। बिना दीपक के समन्तपंचक तक चलो।"
           },
           "location": "loc_samantapanchaka",
           "radius_m": 20,

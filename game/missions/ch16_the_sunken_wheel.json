@@ -392,8 +392,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.claim",
-            "en": "Drive towards the Kaurava line at a walk. Pandava footmen block the way.",
-            "hi": "कौरव पंक्ति की ओर धीरे-धीरे चलो। पांडव पैदल सैनिक रास्ता रोकते हैं।"
+            "en": "Pandava footmen block the way. Drive towards the Kaurava line at a walk.",
+            "hi": "पांडव पैदल सैनिक रास्ता रोकते हैं। कौरव पंक्ति की ओर धीरे-धीरे चलो।"
           },
           "location": "loc_field_middle",
           "radius_m": 30,

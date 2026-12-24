@@ -223,8 +223,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.walk",
-            "en": "Walk beside Gandhari onto the field. Guide her feet; she sees the field, not the ground.",
-            "hi": "गांधारी के साथ मैदान पर चलो। उनके पैरों का मार्गदर्शन करो; वे मैदान देखती हैं, धरती नहीं।"
+            "en": "Guide her feet; she sees the field, not the ground. Walk beside Gandhari onto the field.",
+            "hi": "उनके पैरों का मार्गदर्शन करो; वे मैदान देखती हैं, धरती नहीं। गांधारी के साथ मैदान पर चलो।"
           },
           "target": "npc_gandhari",
           "location": "loc_field_middle",

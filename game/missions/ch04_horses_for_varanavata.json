@@ -265,7 +265,7 @@
         {
           "id": "tail_buyer",
           "type": "follow",
-          "hud": { "key": "m.ch04h.o.buyer", "en": "Follow the pin buyer. Stand still when he looks back.", "hi": "कील के ख़रीदार के पीछे जाओ। वह मुड़े तो रुक जाओ।" },
+          "hud": { "key": "m.ch04h.o.buyer", "en": "Follow the pin buyer. Stand still when he looks back.", "hi": "कील के ख़रीदार के पीछे जाओ। वह मुड़े तो रुको।" },
           "target": "obj_buyer",
           "location": "loc_shakuni_house",
           "radius_m": 12,

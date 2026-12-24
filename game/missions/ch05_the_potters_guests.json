@@ -386,6 +386,8 @@
       "id": "kanaka_asks",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "minister", "location": "loc_kampilya_well"},
         {
           "do": "spawn_npc",
           "id": "kanaka",
@@ -430,8 +432,6 @@
       "id": "lose_kanaka",
       "checkpoint": true,
       "on_enter": [
-        {"do": "despawn", "id": "sumukha"},
-        {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "minister", "location": "loc_kampilya_well"},
         {
           "do": "set_npc_task",
           "id": "kanaka",

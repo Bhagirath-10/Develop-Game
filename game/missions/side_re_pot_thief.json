@@ -251,6 +251,7 @@
             "hi": "घड़ा कुएँ पर उस स्त्री को लौटाओ।"
           },
           "target": "npc_x_well_woman",
+          "location": "loc_lodging_lane_well",
           "radius_m": 3
         }
       ],

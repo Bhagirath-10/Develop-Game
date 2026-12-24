@@ -432,6 +432,7 @@
             "hi": "कंचुकी को ख़बर दो।"
           },
           "target": "npc_o_matsya_chamberlain",
+          "location": "loc_virata_palace_gate",
           "params": {
             "conversation": "c_report"
           }
@@ -590,6 +591,7 @@
             "hi": "कंचुकी को ख़बर दो।"
           },
           "target": "npc_o_matsya_chamberlain",
+          "location": "loc_virata_palace_gate",
           "params": {
             "conversation": "c_report_fire"
           }
@@ -706,6 +708,7 @@
             "hi": "कंचुकी को ख़बर दो।"
           },
           "target": "npc_o_matsya_chamberlain",
+          "location": "loc_virata_palace_gate",
           "params": {
             "conversation": "c_report_wall"
           }
