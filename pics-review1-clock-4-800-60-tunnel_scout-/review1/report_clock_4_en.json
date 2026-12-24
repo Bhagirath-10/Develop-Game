@@ -1,0 +1,862 @@
+{
+ "started": "2026-12-24T01:55:36.356Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch04_deed_tunnel_scout is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "choose: waiting for the choice",
+    "stage": null,
+    "fails": [
+     {
+      "stage": "outside",
+      "failId": "seen_outside",
+      "reason": "Purochana's men saw a guard prowling at night. The plan is spoiled.",
+      "at_s": 154
+     }
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch04_deed_tunn_at_outside_20.jpg",
+   "note": "outside, game time 85 s",
+   "wall": 43,
+   "screen": {
+    ".g-objective": {
+     "t": "Leave the miner a mark. · 7 m",
+     "pct": 2.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch04_deed_tunn_at_outside_40.jpg",
+   "note": "outside, game time 105 s",
+   "wall": 54,
+   "screen": {
+    ".g-objective": {
+     "t": "Mark the river bank where a boat could wait. · 29 m",
+     "pct": 3.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch04_deed_tunn_at_outside_50.jpg",
+   "note": "outside, game time 115 s",
+   "wall": 60,
+   "screen": {
+    ".g-objective": {
+     "t": "Mark the river bank where a boat could wait.",
+     "pct": 3.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch04_deed_tunn_at_outside_58.jpg",
+   "note": "outside, game time 123 s",
+   "wall": 65,
+   "screen": {
+    ".g-objective": {
+     "t": "Creep close to Purochana's post and count his men. · 637 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch04_deed_tunn_at_outside_66.jpg",
+   "note": "outside, game time 131 s",
+   "wall": 70,
+   "screen": {
+    ".g-objective": {
+     "t": "Creep close to Purochana's post and count his men. · 609 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch04_deed_tunn_at_outside_74.jpg",
+   "note": "outside, game time 139 s",
+   "wall": 74,
+   "screen": {
+    ".g-objective": {
+     "t": "Creep close to Purochana's post and count his men. · 48 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch04_deed_tunn_at_outside_82.jpg",
+   "note": "outside, game time 147 s",
+   "wall": 78,
+   "screen": {
+    ".g-objective": {
+     "t": "Creep close to Purochana's post and count his men. · 31 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch04_deed_tunn_at_outside_90.jpg",
+   "note": "outside, game time 155 s",
+   "wall": 85,
+   "screen": {
+    ".g-objective": {
+     "t": "Leave the miner a mark. · 433 m",
+     "pct": 2.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch04_deed_tunnel_scout",
+   "status": "passed",
+   "why": "choose: waiting for the choice",
+   "wall_s": 68,
+   "game_s": 366,
+   "from_last_end_m": null,
+   "total": {
+    "still": 59,
+    "cutscene": 55,
+    "move": 236,
+    "move+talk": 0,
+    "still+talk": 25,
+    "answer": 0
+   },
+   "metres": 801,
+   "skippedKm": 0,
+   "spans": {
+    "plan": {
+     "metres": 0,
+     "by": {
+      "still": 21.6,
+      "cutscene": 40.3
+     }
+    },
+    "outside": {
+     "metres": 549,
+     "by": {
+      "still": 16.8,
+      "move": 166.9
+     }
+    },
+    "inside": {
+     "metres": 38,
+     "by": {
+      "move": 10.2,
+      "still": 20.2,
+      "cutscene": 15.3
+     }
+    },
+    "choose_way": {
+     "metres": 214,
+     "by": {
+      "still": 0.4,
+      "move": 59.3,
+      "move+talk": 0.1,
+      "still+talk": 24.5,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 65,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "secs": 214,
+     "metres": 585,
+     "pic": true
+    },
+    {
+     "t": 294,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "secs": 60,
+     "metres": 213,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 1148
+    },
+    {
+     "t": 68,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "metres": 354
+    },
+    {
+     "t": 93,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "metres": 583
+    },
+    {
+     "t": 133,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "metres": 556
+    },
+    {
+     "t": 155,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "metres": 175
+    },
+    {
+     "t": 158,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "metres": 354
+    },
+    {
+     "t": 183,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "metres": 583
+    },
+    {
+     "t": 223,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "metres": 556
+    },
+    {
+     "t": 249,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "metres": 46
+    },
+    {
+     "t": 294,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "metres": 271
+    },
+    {
+     "t": 298,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "metres": 366
+    },
+    {
+     "t": 307,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "metres": 146
+    }
+   ],
+   "fails": [
+    {
+     "stage": "outside",
+     "failId": "seen_outside",
+     "reason": "Purochana's men saw a guard prowling at night. The plan is spoiled.",
+     "at_s": 154
+    }
+   ],
+   "choices": [
+    "c_choose_way: under_earth"
+   ],
+   "log": [
+    {
+     "t": 24.5,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "I dig from inside. Under the floor of the inner room:",
+     "who": "npc_khanaka",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 29.4,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "a mouth no wider than a man, closed with boards.",
+     "who": "npc_khanaka",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 33.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "But I must know three things. Where the ground is soft.",
+     "who": "npc_khanaka",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 38.6,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "Where Purochana's men walk at night. And where the hole comes up.",
+     "who": "npc_khanaka",
+     "secs": 5.1,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 43.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "The soldier looks outside.",
+     "who": "npc_o_sumukha",
+     "secs": 2.7,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 46.4,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "The sairandhri looks inside; she already combs the queen's hair in that house.",
+     "who": "npc_o_sumukha",
+     "secs": 5.4,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 51.9,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "And if Purochana's men see me walking about at night?",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 56.4,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "Then you were looking for a quiet place to drink. Guards do that.",
+     "who": "npc_khanaka",
+     "secs": 5.4,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 61.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "plan",
+     "kind": "line",
+     "text": "Go. Before the moon rises.",
+     "who": "npc_o_sumukha",
+     "secs": 3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 64.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 64.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "hint",
+     "text": "Stand still at the place. You leave a mark only the miner knows."
+    },
+    {
+     "t": 64.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "objective",
+     "text": "Go to the thicket by the wood. Leave the miner a mark."
+    },
+    {
+     "t": 68,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "toast",
+     "text": "Near: Mouth of the miner's tunnel"
+    },
+    {
+     "t": 90.1,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "objective",
+     "text": "Mark the river bank where a boat could wait."
+    },
+    {
+     "t": 93.3,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "toast",
+     "text": "Near: Reed bed by the Hindon ford"
+    },
+    {
+     "t": 116.1,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "objective",
+     "text": "Creep close to Purochana's post and count his men."
+    },
+    {
+     "t": 133.1,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "toast",
+     "text": "Near: Purochana's guard post"
+    },
+    {
+     "t": 154.7,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "fail",
+     "text": "Purochana's men saw a guard prowling at night. The plan is spoiled."
+    },
+    {
+     "t": 154.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 154.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "hint",
+     "text": "Stand still at the place. You leave a mark only the miner knows."
+    },
+    {
+     "t": 154.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "objective",
+     "text": "Go to the thicket by the wood. Leave the miner a mark."
+    },
+    {
+     "t": 158,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "toast",
+     "text": "Near: Mouth of the miner's tunnel"
+    },
+    {
+     "t": 180.2,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "objective",
+     "text": "Mark the river bank where a boat could wait."
+    },
+    {
+     "t": 183.4,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "toast",
+     "text": "Near: Reed bed by the Hindon ford"
+    },
+    {
+     "t": 206.2,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "objective",
+     "text": "Creep close to Purochana's post and count his men."
+    },
+    {
+     "t": 223.2,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "outside",
+     "kind": "toast",
+     "text": "Near: Purochana's guard post"
+    },
+    {
+     "t": 248.5,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 248.5,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "hint",
+     "text": "Switch to Vasanti. She is already inside the house as the queen's sairandhri."
+    },
+    {
+     "t": 248.5,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "objective",
+     "text": "Switch to Vasanti."
+    },
+    {
+     "t": 248.6,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "toast",
+     "text": "You are Vasanti, a maid of the queens, and Vidura's secret eyes."
+    },
+    {
+     "t": 248.6,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "objective",
+     "text": "Knock on the floor of the inner room. Hide when the servant comes!"
+    },
+    {
+     "t": 257.6,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 277.9,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 278.9,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "line",
+     "text": "The inner room. Packed earth under the mats. Soft enough.",
+     "who": "p_vasanti",
+     "secs": 4.5,
+     "conv": "c_inside",
+     "k": "cutscene"
+    },
+    {
+     "t": 278.9,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "objective",
+     "text": "The queen is awake."
+    },
+    {
+     "t": 283.4,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "line",
+     "text": "Sairandhri? Awake so late?",
+     "who": "npc_kunti",
+     "secs": 2.7,
+     "conv": "c_inside",
+     "k": "cutscene"
+    },
+    {
+     "t": 286.1,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "line",
+     "text": "Your comb, lady. I left it here.",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_inside",
+     "k": "cutscene"
+    },
+    {
+     "t": 289.7,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "inside",
+     "kind": "line",
+     "text": "Then take it, and sleep. The days here are long.",
+     "who": "npc_kunti",
+     "secs": 4.5,
+     "conv": "c_inside",
+     "k": "cutscene"
+    },
+    {
+     "t": 294.2,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 294.2,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "hint",
+     "text": "Switch back to the Sainik and return to the miner's hut."
+    },
+    {
+     "t": 294.2,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "objective",
+     "text": "Switch to the Sainik."
+    },
+    {
+     "t": 294.3,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "objective",
+     "text": "Back to the miner's hut."
+    },
+    {
+     "t": 297.5,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "toast",
+     "text": "Near: The miner's hut"
+    },
+    {
+     "t": 353.9,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Two ways. A long tunnel to the thicket past the wall:",
+     "who": "npc_khanaka",
+     "secs": 4.8,
+     "conv": "c_choose_way",
+     "k": "choice"
+    },
+    {
+     "t": 353.9,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "objective",
+     "text": "Choose how the tunnel will be dug."
+    },
+    {
+     "t": 358.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "much earth to carry out, unseen, for many nights.",
+     "who": "npc_khanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_choose_way",
+     "k": "choice"
+    },
+    {
+     "t": 362.9,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Or a short one to the river bank,",
+     "who": "npc_khanaka",
+     "secs": 3.9,
+     "conv": "c_choose_way",
+     "k": "choice"
+    },
+    {
+     "t": 366.8,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "and a boat waiting in the reeds. Less earth.",
+     "who": "npc_khanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_choose_way",
+     "k": "choice"
+    },
+    {
+     "t": 371,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "But a boat can be seen.",
+     "who": "npc_khanaka",
+     "secs": 3.3,
+     "conv": "c_choose_way",
+     "k": "choice"
+    },
+    {
+     "t": 374.3,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Choose, soldier. You will be the one carrying it.",
+     "who": "npc_o_sumukha",
+     "secs": 4.199999999999999,
+     "conv": "c_choose_way",
+     "k": "choice"
+    },
+    {
+     "t": 378.5,
+     "m": "ch04_deed_tunnel_scout",
+     "s": "choose_way",
+     "kind": "choice",
+     "text": "Under the earth. We dig long, and nobody sees a boat. || By the river. Dig short, and let the water carry them."
+    },
+    {
+     "t": 378.6,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch04_deed_tunnel_scout passed"
+    },
+    {
+     "t": 378.8,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Tunnel: Iron Spades"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 88
+}
