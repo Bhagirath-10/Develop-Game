@@ -3,6 +3,7 @@
 // all of them at its beginning (mission.js waits), then the line before his waits for him (waitsForBody).
 //      node preview/test_scene_speakers.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
+import { roleOf } from './src/game/acting_rules.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE, '../game/missions'); let bad = 0;
 const check = (n, ok, more = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + more)); if (!ok) bad++; };
@@ -30,6 +31,19 @@ function missing(m, n = {}) {
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), n = {}, all = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map(read).filter((m) => m.stages).flatMap((m) => missing(m, n));
 check(`whoever speaks in a scene was called in before it (${n.looked} speakers)`, n.looked > 1000 && !all.length, all.join(' | '));
 { const m = read('ch13_sanjayas_embassy_k.json'); for (const s of m.stages) s.on_enter = (s.on_enter || []).filter((a) => a.npc !== 'npc_o_kshema'); check('the check finds one who was forgotten (Kshema at the door of the hall)', missing(m).some((x) => x.endsWith('c_hall: npc_o_kshema'))); }
+
+// ---- whoever speaks a line, in any kind of talk, is drawn as a person: the carter of the women's carts was an ox (his model
+// was "ox_cart_covered"), the snake catcher a snake.  And no animal bears the name of its keeper over it
+// (an elephant's crew sits on the elephant: that name is right).
+function beasts(m, k = {}) {
+  const says = new Set((m.dialogue || []).flatMap((d) => (d.lines || []).map((l) => l.speaker))), out = [];
+  walk(m, (a) => { if (a.do !== 'spawn_npc' || !/^npc_/.test(a.npc || '')) return; const r = roleOf(a.model, a.id, a.npc); k.spawned = (k.spawned || 0) + 1; if (says.has(a.npc)) k.speak = (k.speak || 0) + 1;
+    if (r.animal && r.animal !== 'chariot' && (says.has(a.npc) || (/^npc_[as]_/.test(a.npc) && a.npc !== 'npc_s_elephant_crew'))) out.push(`${m.id}: ${a.npc} (${a.model}) is drawn as ${r.animal}`); });
+  return out;
+}
+{ const k = {}, list = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map(read).flatMap((m) => beasts(m, k));
+  check(`whoever speaks is drawn as a person (${k.speak} called in who speak, of ${k.spawned})`, k.speak > 1000 && !list.length, list.join(' | '));
+  const m = read('ch11_the_womens_carts.json'); walk(m, (a) => { if (a.npc === 'npc_s_cart_driver' && a.do === 'spawn_npc') a.model = 'ox_cart_covered'; }); check('the check finds the carter who was an ox', beasts(m).length === 1); }
 
 // ---- the line of one whose body is still being read in: the line before it stays, 6 s at most
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'speak_')), out = path.join(dir, 'o.mjs');

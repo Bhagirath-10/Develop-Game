@@ -181,7 +181,7 @@
         {
           "do": "spawn_npc",
           "id": "lame_horse",
-          "npc": "npc_s_ashvapala",
+          "npc": "npc_horse_riding",
           "model": "horse_riding_bay",
           "location": "loc_doab_relay"
         },
@@ -257,7 +257,7 @@
             "en": "The lame horse bolts! Catch its halter.",
             "hi": "लंगड़ा घोड़ा भागा! लगाम पकड़ो।"
           },
-          "target": "npc_s_ashvapala",
+          "target": "npc_horse_riding",
           "location": "loc_doab_road_bend",
           "radius_m": 6,
           "params": {
@@ -304,7 +304,7 @@
             "en": "Lead the horse back to the station, slowly.",
             "hi": "घोड़े को धीरे-धीरे वापस चौकी तक ले चलो।"
           },
-          "target": "npc_s_ashvapala",
+          "target": "npc_horse_riding",
           "location": "loc_doab_relay",
           "radius_m": 8,
           "params": { "max_gap_m": 25 }
