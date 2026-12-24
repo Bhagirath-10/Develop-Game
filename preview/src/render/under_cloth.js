@@ -13,18 +13,18 @@ const SECTORS = 24;
 export const underCloth = { value: 1 };      // (0: as it was, for a picture of before)
 
 // skin, cloth: skinned meshes of one body on one skeleton
-export function markUnder(skin, cloth) {
+function* markUnder(skin, cloth) {
   if (!skin || !cloth.length || skin.geometry.attributes.under) return 0;
   const v = new THREE.Vector3(); let cx = 0, cz = 0, n = 0; const pts = [];
-  for (const o of cloth) { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); pts.push(v.x, v.y, v.z); cx += v.x; cz += v.z; n++; } }
+  for (const o of cloth) { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { if (i % 60 === 59) yield; v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); pts.push(v.x, v.y, v.z); cx += v.x; cz += v.z; n++; } }
   if (!n) return 0; cx /= n; cz /= n;
   // the hem and the upper edge all round
   const low = new Float32Array(SECTORS).fill(1e9), top = new Float32Array(SECTORS).fill(-1e9), sec = (x, z) => Math.min(SECTORS - 1, Math.floor((Math.atan2(z - cz, x - cx) / (2 * Math.PI) + 0.5) * SECTORS));
-  for (let i = 0; i < pts.length; i += 3) { const s = sec(pts[i], pts[i + 2]), y = pts[i + 1]; if (y < low[s]) low[s] = y; if (y > top[s]) top[s] = y; }
+  for (let i = 0; i < pts.length; i += 3) { if (i % 300 === 297) yield; const s = sec(pts[i], pts[i + 2]), y = pts[i + 1]; if (y < low[s]) low[s] = y; if (y > top[s]) top[s] = y; }
   const hem = low.map((y, s) => Math.max(y, low[(s + 1) % SECTORS], low[(s + SECTORS - 1) % SECTORS])), P = skin.geometry.attributes.position, J = skin.geometry.attributes.skinIndex, W = skin.geometry.attributes.skinWeight;
   const leg = skin.skeleton.bones.map((b) => /thigh|shin|foot|toe|pelvis|DEF-spine$|knee/i.test((b.userData && b.userData.name) || b.name)), out = new Int8Array(P.count); let k = 0;
   for (let i = 0; i < P.count; i++) {
-    let w = 0; for (let q = 0; q < 4; q++) if (leg[J.getComponent(i, q)]) w += W.getComponent(i, q); if (w < 0.5) continue;       // (a hand that hangs beside the cloth is not under it)
+    if (i % 60 === 59) yield; let w = 0; for (let q = 0; q < 4; q++) if (leg[J.getComponent(i, q)]) w += W.getComponent(i, q); if (w < 0.5) continue;       // (a hand that hangs beside the cloth is not under it)
     v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); const s = sec(v.x, v.z); if (hem[s] > 1e8 || v.y > top[s]) continue;
     const u = Math.max(0, Math.min(1, 1 + (v.y - hem[s]) / FADE)); if (u > 0) { out[i] = Math.round(127 * u); k++; }
   }
@@ -35,30 +35,37 @@ export function markUnder(skin, cloth) {
 // The skin under a blouse (a sleeve, the shoulder, the waist) goes back only a little, NEAR metres, and less toward the
 // blouse's open edges.  Its number is minus a half to 0 (the lower garment itself is minus one)
 export const UPPER = /^choli/i, NEAR = 0.03;
-export function markBlouse(skin, cloth) {
+function* markBlouse(skin, cloth) {
   if (!skin || !cloth.length) return 0;
   const P = skin.geometry.attributes.position, had = skin.geometry.attributes.under, out = had ? had.array : new Int8Array(P.count), v = new THREE.Vector3(), box = new THREE.Box3(), CELL = 0.035, grid = new Map(), pts = []; let k = 0;
   const key = (x, y, z) => ((x + 4096) * 8192 + y + 4096) * 8192 + z + 4096, cell = (x, d) => Math.floor(x / CELL) + d;
   for (const o of cloth) {
     // corners that stand at one place are one; an edge with one triangle is an open edge
     const Q = o.geometry.attributes.position, at = new Map(), id = new Uint32Array(Q.count), X = o.geometry.index.array, once = new Map(), first = pts.length;
-    for (let i = 0; i < Q.count; i++) { v.fromBufferAttribute(Q, i).applyMatrix4(o.bindMatrix); const w = key(Math.round(v.x * 2e3), Math.round(v.y * 2e3), Math.round(v.z * 2e3)); let q = at.get(w); if (q === undefined) { q = pts.length; at.set(w, q); pts.push({ x: v.x, y: v.y, z: v.z, open: false }); box.expandByPoint(v); } id[i] = q; }
-    for (let i = 0; i < X.length; i += 3) for (let e = 0; e < 3; e++) { const a = id[X[i + e]], b = id[X[i + (e + 1) % 3]]; if (a === b) continue; const w = a < b ? a * 1e6 + b : b * 1e6 + a; once.set(w, (once.get(w) || 0) + 1); }
-    for (const [w, n] of once) if (n === 1) { pts[Math.floor(w / 1e6)].open = true; pts[w % 1e6].open = true; }
-    for (let i = first; i < pts.length; i++) { const p = pts[i], w = key(cell(p.x, 0), cell(p.y, 0), cell(p.z, 0)), l = grid.get(w); if (l) l.push(p); else grid.set(w, [p]); }
+    for (let i = 0; i < Q.count; i++) { if (i % 40 === 39) yield; v.fromBufferAttribute(Q, i).applyMatrix4(o.bindMatrix); const w = key(Math.round(v.x * 2e3), Math.round(v.y * 2e3), Math.round(v.z * 2e3)); let q = at.get(w); if (q === undefined) { q = pts.length; at.set(w, q); pts.push({ x: v.x, y: v.y, z: v.z, open: false }); box.expandByPoint(v); } id[i] = q; }
+    for (let i = 0; i < X.length; i += 3) { if (i % 90 === 87) yield; for (let e = 0; e < 3; e++) { const a = id[X[i + e]], b = id[X[i + (e + 1) % 3]]; if (a === b) continue; const w = a < b ? a * 1e6 + b : b * 1e6 + a; once.set(w, (once.get(w) || 0) + 1); } }
+    let n = 0; for (const [w, c] of once) { if (++n % 200 === 0) yield; if (c === 1) { pts[Math.floor(w / 1e6)].open = true; pts[w % 1e6].open = true; } }
+    for (let i = first; i < pts.length; i++) { if (i % 60 === 59) yield; const p = pts[i], w = key(cell(p.x, 0), cell(p.y, 0), cell(p.z, 0)), l = grid.get(w); if (l) l.push(p); else grid.set(w, [p]); }
   }
   box.expandByScalar(0.02);
   for (let i = 0; i < P.count; i++) {
-    if (out[i]) continue; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (!box.containsPoint(v)) continue; let near = null, d = CELL * CELL, m = NEAR * NEAR;
+    if (i % 100 === 99) yield; if (out[i]) continue; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (!box.containsPoint(v)) continue; if (i % 8 === 0) yield; let near = null, d = CELL * CELL, m = NEAR * NEAR;
     for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const l = grid.get(key(cell(v.x, a), cell(v.y, b), cell(v.z, c))); if (l) for (const p of l) { const q = (p.x - v.x) ** 2 + (p.y - v.y) ** 2 + (p.z - v.z) ** 2; if (q < d) { d = q; near = p; } if (p.open && q < m) m = q; } }
     if (!near || near.open) continue; const u = Math.sqrt(m) / NEAR; if (u > 0.05) { out[i] = -Math.round(63 * u); k++; }
   }
   if (k && !had) skin.geometry.setAttribute('under', new THREE.BufferAttribute(out, 1, true)); return k;
 }
-export function markBody(root) {
+// a body read in, before anybody wears it.  A step at a time: `for (const s = markBody(root); !s.next().done;)` does it all
+export function* markBody(root) {
   let skin = null; const cloth = [], up = []; root.traverse((o) => { if (!o.isSkinnedMesh || Array.isArray(o.material)) return; if (/^Human\.body/i.test(o.material.name || '')) skin = o; else if (LOWER.test(o.material.name || '')) cloth.push(o); else if (UPPER.test(o.material.name || '') && o.geometry.index) up.push(o); });
   const his = (o) => skin && (o.skeleton === skin.skeleton || o.skeleton.bones[0] === skin.skeleton.bones[0]);
-  return [markUnder(skin, cloth.filter(his)), markBlouse(skin, up.filter(his))];
+  const legs = yield* markUnder(skin, cloth.filter(his)); yield; return [legs, yield* markBlouse(skin, up.filter(his))];
+}
+// the same between frames, at most `ms` at a time
+export const markCost = { piece: 0, all: 0 };          // (the longest piece and the sum of the last body, ms)
+export async function markSliced(root, pause, ms = 0.8) {
+  const s = markBody(root); let done = false; markCost.piece = markCost.all = 0;
+  while (!done) { const t0 = performance.now(); do done = s.next().done; while (!done && performance.now() - t0 < ms); const t = performance.now() - t0; markCost.piece = Math.max(markCost.piece, t); markCost.all += t; if (!done) await pause(); }
 }
 // How much of the push a person has now, 0 or 1 and between: only on his feet.  One who sits, rides, kneels or lies has
 // something right behind his legs (the bench, the animal, the ground), and his cloth lies another way.  He is on his feet

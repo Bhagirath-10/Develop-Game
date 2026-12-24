@@ -14,7 +14,7 @@ export async function loadBody(file) {          // (the pictures are left out: n
   for (const m of j.materials) for (const k of Object.keys(m)) if (k !== 'name') delete m[k];
   let s = JSON.stringify(j); while (Buffer.byteLength(s) % 4) s += ' '; const jb = Buffer.from(s), h = Buffer.alloc(20), bin = b.subarray(20 + n);
   h.write('glTF', 0); h.writeUInt32LE(2, 4); h.writeUInt32LE(20 + jb.length + bin.length, 8); h.writeUInt32LE(jb.length, 12); h.write('JSON', 16); const all = Buffer.concat([h, jb, bin]);
-  const g = await new Promise((ok, no) => new GLTFLoader().parse(all.buffer.slice(all.byteOffset, all.byteOffset + all.length), '', ok, no)); lapCloth(g.scene, g.animations); g.under = markBody(g.scene); return g;
+  const g = await new Promise((ok, no) => new GLTFLoader().parse(all.buffer.slice(all.byteOffset, all.byteOffset + all.length), '', ok, no)); lapCloth(g.scene, g.animations); { const s = markBody(g.scene); let r = s.next(); while (!r.done) r = s.next(); g.under = r.value; } return g;
 }
 // his triangles in the pose of a clip at a moment: [{ part, colour, at: x y z ..., index }]
 export function posed(g, clip, time) {
