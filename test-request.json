@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "look-phone0-phone1-hasti-9-0-9-2-0-a",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0,phone1",
+    "LOOK_AT": "hasti/9.0/9.2/0/afternoon/scan,indra/5.5/6.8/0/afternoon/scan,indra_air/5.5/6.8/0/afternoon/air,giri/20.0/13.9/0/afternoon/scan,giri_air/20.0/13.9/0/afternoon/air,dwara/18.9/7.9/0/afternoon/scan,dwara_air/18.9/7.9/0/afternoon/air,taksha/19.6/2.1/0/afternoon/scan,taksha_air/19.6/2.1/0/afternoon/air,mani/21.8/13.4/0/afternoon/scan,edge/16.9/12.6/90/morning,open/17.5/10/90/morning,open2/18.5/11/90/morning,valley/21.0/12.72/270/afternoon"
+   }
+  }
+ ]
+}
