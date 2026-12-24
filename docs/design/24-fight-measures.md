@@ -127,7 +127,7 @@ Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to
 | ch14_the_first_morning_k/the_line | men | 4 | 3 | 3 | 27 | 29 | in the goal (3 tries) |
 | ch14_the_first_morning_k/the_turn | hold | - | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/the_walk | duel | 1 | 0 | 0 | - | - | never |
-| ch14_the_first_morning_p/breach | men | 4 | 10 | 10 | 6 | 52 | in the goal |
+| ch14_the_first_morning_p/breach | men | 4 | 0 | 0 | - | - | only by the old count |
 | ch14_the_first_morning_p/clash | men | 10 | 3 | 3 | 67 | 69 | easier than wanted (3 tries) |
 | ch14_the_grandsires_secret_k/bed | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_k/day10 | hold | - | 0 | 0 | - | - | never |
@@ -209,17 +209,17 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 
 | Fight | Kind | Men | On | Tries | Won | Lowest prana | Median | Seconds | Commit | Log | Stage | When |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ch01_iron_for_the_smith/ambush | men | 3 | normal | 5 | 5 | 12 58 88 94 100 | 88 | 21 | 9ff740b | b-rcbal | other player | 12-23 19:48 |
+| ch01_iron_for_the_smith/ambush | men | 3 | normal | 5 | 5 | 12 58 88 94 100 | 88 | 21 | 9ff740b | b-rcbal? | other player | 12-23 19:48 |
 | ch01_iron_for_the_smith/ambush | men | 3 | normal | 3 | 0 | 96 96 100 | 96 | 75 | 83a5de9~ | bal_1 | other player | 12-23 10:09 |
 | ch01_iron_for_the_smith/ambush | men | 3 | normal | 1 | 0 | 100 | 100 | 75 | 48de159~ | bal_1t | other player | 12-23 10:46 |
 | ch01_iron_for_the_smith/ambush | men | 3 | normal | 3 | 0 | 56 80 100 | 80 | 11 | 2138d17~ | bal_1u | other player | 12-23 10:53 |
-| ch01_iron_for_the_smith/ambush | men | 3 | normal | 4 | 4 | 44 56 80 100 | 68 | 25.5 | 09451c0~ | bal_1v | other player | 12-23 10:58 |
-| ch01_iron_for_the_smith/ambush | men | 3 | normal | 1 | 1 | 52 | 52 | 22 | 09451c0~ | bal_1w | other player | 12-23 10:58 |
+| ch01_iron_for_the_smith/ambush | men | 3 | normal | 4 | 4 | 44 56 80 100 | 68 | 25.5 | 09451c0~ | bal_1v? | other player | 12-23 10:58 |
+| ch01_iron_for_the_smith/ambush | men | 3 | normal | 1 | 1 | 52 | 52 | 22 | 09451c0~ | bal_1w? | other player | 12-23 10:58 |
 | ch03_the_new_border/seize_boats | men | 3 | normal | 1 | 1 | 98 | 98 | 9 | ec8fe54 | b-gw2 | ed701fb3 | 12-24 03:29 |
 | ch03_the_second_assault/the_gate | men | 6 | normal | 3 | 3 | 81 83 84 | 83 | 48 | 4b27854 | gt_4 | 86bdc25a | 12-24 17:14 |
-| ch04_purochanas_mule_car/closed_mouths | men | 2 | normal | 5 | 5 | 27 39 55 80 83 | 55 | 40 | 9ff740b | b-rcbal | other player | 12-23 19:48 |
-| ch04_purochanas_mule_car/closed_mouths | men | 2 | normal | 4 | 4 | 80 83 93 93 | 88 | 40 | b814312~ | bal_4 | other player | 12-23 10:30 |
-| ch04_purochanas_mule_car/closed_mouths | men | 2 | normal | 4 | 4 | 31 69 80 90 | 74.5 | 40 | 33e240c~ | bal_4d | other player | 12-23 11:23 |
+| ch04_purochanas_mule_car/closed_mouths | men | 2 | normal | 5 | 5 | 27 39 55 80 83 | 55 | 40 | 9ff740b | b-rcbal? | other player | 12-23 19:48 |
+| ch04_purochanas_mule_car/closed_mouths | men | 2 | normal | 4 | 4 | 80 83 93 93 | 88 | 40 | b814312~ | bal_4? | other player | 12-23 10:30 |
+| ch04_purochanas_mule_car/closed_mouths | men | 2 | normal | 4 | 4 | 31 69 80 90 | 74.5 | 40 | 33e240c~ | bal_4d? | other player | 12-23 11:23 |
 | ch05_the_bow_contest/fight_guards | men | 4 | normal | 3 | 3 | 88 93 100 | 93 | 25 | 4b27854 | gt_4 | 0f8c4210 | 12-24 17:14 |
 | ch05_the_kings_camp/the_well | men | 4 | normal | 3 | 3 | 21 54 57 | 54 | 24 | 177a5e1 | b-gfa | c522acdf | 12-24 01:24 |
 | ch05_the_kings_camp/the_well | men | 4 | normal | 1 | 1 | 92 | 92 | 10 | ec8fe54 | b-gw2 | c522acdf | 12-24 03:29 |
@@ -230,11 +230,11 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch08_the_nishada_king/loud_way | men | 8 | normal | 3 | 3 | 76 92 100 | 92 | 17 | 13d8256 | gt_5 | 71d66ce0 | 12-24 17:26 |
 | ch08_the_tribute_column/night_raid | men | 4 | normal | 3 | 3 | 100 100 100 | 100 | 36 | 4b27854 | gt_4 | e59d0dca | 12-24 17:14 |
 | ch08_the_western_march/storm_gate | men | 6 | normal | 3 | 3 | 69 71 93 | 71 | 26 | 4b27854 | gt_4 | 00f304c1 | 12-24 17:14 |
-| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 5 | 5 | 76 81 86 92 93 | 86 | 21 | 9ff740b | b-rcbal | other player | 12-23 19:48 |
-| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 4 | 4 | 37 38 51 84 | 44.5 | 33 | 22c635e~ | bal_9 | other player | 12-23 09:56 |
-| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 3 | 3 | 80 84 91 | 84 | 22 | 2138d17~ | bal_9b | other player | 12-23 10:53 |
-| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 4 | 3 | 75 86 86 86 | 86 | 33.5 | ee44407~ | bal_9d | other player | 12-23 11:28 |
-| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 6 | 5 | 75 76 80 84 86 88 | 82 | 25.5 | 2435039~ | bal_9t | other player | 12-23 12:45 |
+| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 5 | 5 | 76 81 86 92 93 | 86 | 21 | 9ff740b | b-rcbal? | other player | 12-23 19:48 |
+| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 4 | 4 | 37 38 51 84 | 44.5 | 33 | 22c635e~ | bal_9? | other player | 12-23 09:56 |
+| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 3 | 3 | 80 84 91 | 84 | 22 | 2138d17~ | bal_9b? | other player | 12-23 10:53 |
+| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 4 | 3 | 75 86 86 86 | 86 | 33.5 | ee44407~ | bal_9d? | other player | 12-23 11:28 |
+| ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 6 | 5 | 75 76 80 84 86 88 | 82 | 25.5 | 2435039~ | bal_9t? | other player | 12-23 12:45 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 10 | 10 | 82 84 90 90 92 93 97 97 98 100 | 92.5 | 14 | e560933 | fm_brawl | 71fa7dfb | 12-24 12:51 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 3 | 3 | 82 87 94 | 87 | 18 | ce45fdd | gt_8 | 71fa7dfb | 12-24 18:23 |
 | ch10_the_doorkeeper/the_push | men | 3 | normal | 3 | 3 | 65 68 69 | 68 | 21 | 76a62a4 | gt_6 | 48701247 | 12-24 17:41 |
@@ -254,8 +254,8 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | ca363ac~ | gf_n | other player | 12-23 23:33 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | 9f725ea~ | gi_c | 3ca0890c | 12-24 00:46 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | easy | 1 | 0 | 0 | 0 | 56 | ca363ac~ | gf_e | other player | 12-23 23:33 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 10 | 6 | 0 0 0 0 2 20 29 38 42 65 | 11 | 79.5 | e696e40 | b-gf12 | 0545ce91 | 12-24 01:03 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 2 | 2 | 54 58 | 56 | 62 | 85eead7 | b-gn4 | 3846cdc9 | 12-24 07:57 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 10 | 6 | 0 0 0 0 2 20 29 38 42 65 | 11 | 79.5 | e696e40 | b-gf12? | 0545ce91 | 12-24 01:03 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 2 | 2 | 54 58 | 56 | 62 | 85eead7 | b-gn4? | 3846cdc9 | 12-24 07:57 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 5 | 0 | 60 60 62 87 100 | 62 | 300 | 9ff740b | b-rcbal | other player | 12-23 19:48 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 29 | ca363ac~ | gf_n | other player | 12-23 23:33 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 36 | 0e0ee20~ | gf_s | other player | 12-23 23:54 |
@@ -300,16 +300,16 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch14_the_first_morning_k/clash | men | 7 | normal | 3 | 2 | 0 11 57 | 11 | 64 | 4b27854 | gt_3 | 85ede03c | 12-24 17:14 |
 | ch14_the_first_morning_k/clash | men | 7 | normal | 3 | 3 | 25 38 44 | 38 | 46 | 76a62a4 | gt_6 | 3ad51cd0 | 12-24 17:41 |
 | ch14_the_first_morning_k/the_line | men | 4 | normal | 3 | 3 | 27 29 54 | 29 | 26 | 4b27854 | gt_4 | 51e7bea2 | 12-24 17:14 |
-| ch14_the_first_morning_p/breach | men | 4 | hard | 4 | 1 | 0 0 0 21 | 0 | 18 | b814312~ | bal_14h | other player | 12-23 10:30 |
+| ch14_the_first_morning_p/breach | men | 4 | hard | 4 | 1 | 0 0 0 21 | 0 | 18 | b814312~ | bal_14h? | other player | 12-23 10:30 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 0 | 0 0 0 0 0 | 0 | 9 | d09b437~ | bal_14i | other player | 12-23 11:20 |
-| ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 2 | 0 0 0 3 16 | 0 | 16 | efbd144~ | bal_14j | other player | 12-23 11:59 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 10 | 10 | 6 27 38 44 50 54 60 69 74 77 | 52 | 45 | c087c6a | b-gf14 | 5e10cce1 | 12-24 02:12 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 10 | 8 | 0 0 17 18 24 47 53 54 68 74 | 35.5 | 45 | ce03275 | b-rcb14 | other player | 12-23 19:44 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 5 | 4 | 0 3 12 17 28 | 12 | 45 | 9ff740b | b-rcbal | other player | 12-23 19:48 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 4 | 3 | 0 32 50 55 | 41 | 45 | d09b437~ | bal_14n | other player | 12-23 11:20 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 5 | 4 | 0 10 17 25 73 | 17 | 45 | 853d79b~ | bal_14x | other player | 12-23 16:59 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 1 | 1 | 33 | 33 | 45 | ca363ac~ | gf_14 | other player | 12-23 23:33 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 3 | 2 | 0 30 47 | 30 | 45 | 11669db~ | gh_14 | 5e10cce1 | 12-24 00:28 |
+| ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 2 | 0 0 0 3 16 | 0 | 16 | efbd144~ | bal_14j? | other player | 12-23 11:59 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 10 | 10 | 6 27 38 44 50 54 60 69 74 77 | 52 | 45 | c087c6a | b-gf14? | 5e10cce1 | 12-24 02:12 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 10 | 8 | 0 0 17 18 24 47 53 54 68 74 | 35.5 | 45 | ce03275 | b-rcb14? | other player | 12-23 19:44 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 5 | 4 | 0 3 12 17 28 | 12 | 45 | 9ff740b | b-rcbal? | other player | 12-23 19:48 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 4 | 3 | 0 32 50 55 | 41 | 45 | d09b437~ | bal_14n? | other player | 12-23 11:20 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 5 | 4 | 0 10 17 25 73 | 17 | 45 | 853d79b~ | bal_14x? | other player | 12-23 16:59 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 1 | 1 | 33 | 33 | 45 | ca363ac~ | gf_14? | other player | 12-23 23:33 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 3 | 2 | 0 30 47 | 30 | 45 | 11669db~ | gh_14? | 5e10cce1 | 12-24 00:28 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 10 | 6 | 0 0 0 0 3 7 19 20 29 56 | 5 | 74 | e891ecc | b-gn1 | 6f3bb895 | 12-24 06:14 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 3 | 0 | 0 0 0 | 0 | 31 | e2c942f | b-gw1 | 6f3bb895 | 12-24 03:43 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 4 | 0 | 0 0 0 0 | 0 | 49.5 | 7515ad3~ | gi_c1 | 90da5dc4 | 12-24 05:44 |
@@ -348,9 +348,9 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 3 | 2 | 0 30 48 | 30 | 43 | 833e51c~ | gi_m | 42e57f58 | 12-24 03:24 |
 | ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 17 | 6c5c522~ | gi_p | 636a038d | 12-24 03:46 |
 | ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 10 | 9 | 0 30 40 41 49 51 52 56 73 86 | 50 | 39.5 | b149185 | gj_b15 | 9dfcbb53 | 12-24 07:55 |
-| ch15_outside_the_wheel_k/mace | men | 4 | normal | 3 | 3 | 50 65 77 | 65 | 45 | 9ff740b | b-rcbal | other player | 12-23 19:48 |
-| ch15_outside_the_wheel_k/mace | men | 4 | normal | 4 | 3 | 0 1 26 46 | 13.5 | 45 | b814312~ | bal_15 | other player | 12-23 10:30 |
-| ch15_outside_the_wheel_k/mace | men | 4 | normal | 5 | 4 | 0 8 31 42 55 | 31 | 45 | 718bee4~ | bal_15d | other player | 12-23 11:22 |
+| ch15_outside_the_wheel_k/mace | men | 4 | normal | 3 | 3 | 50 65 77 | 65 | 45 | 9ff740b | b-rcbal? | other player | 12-23 19:48 |
+| ch15_outside_the_wheel_k/mace | men | 4 | normal | 4 | 3 | 0 1 26 46 | 13.5 | 45 | b814312~ | bal_15? | other player | 12-23 10:30 |
+| ch15_outside_the_wheel_k/mace | men | 4 | normal | 5 | 4 | 0 8 31 42 55 | 31 | 45 | 718bee4~ | bal_15d? | other player | 12-23 11:22 |
 | ch15_outside_the_wheel_k/mace | men | 4 | normal | 3 | 3 | 12 26 62 | 26 | 27 | 4b27854 | gt_4 | f7c6f9ef | 12-24 17:14 |
 | ch15_outside_the_wheel_p/the_wall | men | 5 | normal | 3 | 1 | 0 0 7 | 0 | 56 | e560933 | fm_big | 9b95216a | 12-24 12:51 |
 | ch15_outside_the_wheel_p/the_wall | men | 5 | normal | 3 | 1 | 0 0 32 | 0 | 55 | 8bea5c4 | gt_1 | 9b95216a | 12-24 16:02 |
@@ -380,9 +380,9 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 4 9 12 16 22 27 41 | 10.5 | 60 | f76314e | gk_sh2 | 45dee939 | 12-24 11:23 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 22 38 38 41 53 54 59 | 38 | 77.5 | 0a24bb7 | gm_sh | 3c888611 | 12-24 13:54 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 9 | 0 25 31 32 33 41 55 61 62 66 | 37 | 77 | e0f91f2 | gm_sh5 | 000ed783 | 12-24 14:32 |
-| ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 4 | 4 | 90 90 94 94 | 92 | 40 | 22c635e~ | bal_17 | other player | 12-23 09:56 |
-| ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 3 | 3 | 70 82 83 | 82 | 40 | b814312~ | bal_17b | other player | 12-23 10:30 |
-| ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 5 | 5 | 17 67 68 69 75 | 68 | 40 | 718bee4~ | bal_17d | other player | 12-23 11:22 |
+| ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 4 | 4 | 90 90 94 94 | 92 | 40 | 22c635e~ | bal_17? | other player | 12-23 09:56 |
+| ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 3 | 3 | 70 82 83 | 82 | 40 | b814312~ | bal_17b? | other player | 12-23 10:30 |
+| ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 5 | 5 | 17 67 68 69 75 | 68 | 40 | 718bee4~ | bal_17d? | other player | 12-23 11:22 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 1 | 1 | 18 | 18 | 159 | 9f725ea~ | gi_c | f4b1f467 | 12-24 00:46 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 1 | 1 | 15 | 15 | 61 | ab4d522~ | gi_d | f4b1f467 | 12-24 01:53 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 2 | 1 | 0 4 | 2 | 61 | 7b812ce | rf_1 | 19480432 | 12-24 17:59 |

@@ -63,10 +63,14 @@ for d in DIRS:
         for (fight, diff), L in got.items():
             if '/' not in fight: continue
             lows = sorted(r['low'] for r in L); p, human = at_commit(com.strip('+~'), fight); n = NOW.get(fight)
-            rows[fight, diff, name] = [fight, n[1] if n else '-', str(n[2]) if n else '-', diff, str(len(L)), str(sum(bool(r['win']) for r in L)), ' '.join(map(str, lows)), f'{statistics.median(lows):g}', f"{statistics.median(r['t'] for r in L):g}", com, name, p if human else 'other player', git('log', '-1', '--date=format:%m-%d %H:%M', '--format=%cd', com.strip('+~')).strip() if com != '?' else '']
+            log = name
+            if n and n[1] == 'men' and any(q['win'] and 'felled' not in q for q in L): log = name + '?'          # (counted before the goal itself was asked: a win may have been none)
+            rows.pop((fight, diff, name), None); rows[fight, diff, log] = [fight, n[1] if n else '-', str(n[2]) if n else '-', diff, str(len(L)), str(sum(bool(r['win']) for r in L)), ' '.join(map(str, lows)), f'{statistics.median(lows):g}', f"{statistics.median(r['t'] for r in L):g}", com, log, p if human else 'other player', git('log', '-1', '--date=format:%m-%d %H:%M', '--format=%cd', com.strip('+~')).strip() if com != '?' else '']
 def good(c): return c[0] in NOW and c[11] == NOW[c[0]][4]
 def verdict(fight):          # (the newest run counts, and what ran on the same commit: the fight's rules change too, not only its stage)
     ch, kind, men, opt, p = NOW[fight]; R = [c for (f, d, _), c in rows.items() if f == fight and d == 'normal' and good(c)]
+    if R and all(c[10].endswith('?') for c in R): return 'only by the old count', 0, 0, []
+    R = [c for c in R if not c[10].endswith('?')]
     if R: new = max(R, key=lambda c: c[12]); R = [c for c in R if c[9] == new[9]]
     if not R: return ('never' if not any(f == fight for f, _, _ in rows) else 'only an older state'), 0, 0, []
     tries, won, lows = sum(int(c[4]) for c in R), sum(int(c[5]) for c in R), sorted(int(x) for c in R for x in c[6].split()); lo, hi = goal(ch, fight); med = statistics.median(lows)
