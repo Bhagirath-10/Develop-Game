@@ -275,6 +275,8 @@ export class MissionWorld {
     if (t === 'collect') this.setupCollect(d);
     if (t === 'deliver') this.setupDeliver(d);
     if (t === 'escort') for (const x of this.entities(d.target)) { x.escort = d.id; if (Number(P(d, 'fetch_m')) > 0) this.putOut(x, d); }
+    // who waits with his horses (params.by_chariot, params.vehicle) has them there, also after a start at this checkpoint: he stood alone in the field
+    if (t === 'wait' && P(d, 'by_chariot') && typeof P(d, 'vehicle') === 'string') { const m = this.g.c.heroControls && this.g.c.heroControls.mount; if (!(m && (m.driving || (m.chariot && m.chariot.pos.distanceTo(this.g.state.pos) < (Number(P(d, 'stay_in_radius_m')) || 15))))) this.mount({ ...d, target: null }); }
     if (t === 'follow') {
       // params.on_foot (a chase): he jumps down first.  In the lanes no team catches a colt that knows them, and on wheels
       // the runner has the longer start (headStart)

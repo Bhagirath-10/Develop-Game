@@ -137,7 +137,7 @@
           "params": {
             "driver": "daruka", "riders": ["krishna"], "min_m": 60,
             "max_m": 200,
-            "drive": true,
+            "drive": true, "by_chariot": true, "vehicle": "obj_bhanu_chariot",
             "cut_to_m": 160
           }
         }
@@ -189,7 +189,7 @@
           },
           "params": {
             "seconds": 60,
-            "stay_in_radius_m": 15
+            "by_chariot": true, "vehicle": "obj_bhanu_chariot", "stay_in_radius_m": 15
           }
         },
         {
