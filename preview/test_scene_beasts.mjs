@@ -32,6 +32,13 @@ const horses = ring(16, 0.62).map((b) => [...b, 'horse']);
 { const m = world(horses, 0, 2.2), p = at(m); check('a horse on every side under a low roof: no side is free', /horse covers/.test(shotFault(m.g, shotCamera(m.g), m.who, 'hero') || '')); check('a horse on every side: the picture it would take without them', same(p, p0) && m.w.fault === null, p); }
 for (const wall of [1, -1]) { const q = world([], wall), pq = at(q), m = world(horses, wall, 2.2), p = at(m); check(`a wall on side ${wall} and a horse on every side: as without horses, and not on the wall's side`, same(p, pq) && Math.sign(p[0]) !== wall && m.w.fault === null, p); }
 { const m = world([]), a = at(m); const o = new THREE.Object3D(); o.position.set(across[0], 0, across[1]); o.rotation.y = across[2]; m.live.set('late', { id: 'cow', o }); const t = performance.now(); while (performance.now() - t < 900); check('a cow that walks in later: the picture stands still', same(at(m), a) && m.g.shotPlans === 1, m.g.shotPlans); }
+// the beasts of the mission: the third of a chariot's four horses, the pair before another man's chariot, an elephant
+const inMission = (n) => { const m = world([]); n = { pos: V(across[0], 0, across[1]), yaw: across[2], obj: new THREE.Object3D(), ...n }; m.g.npcs.set('beast', n); return m; };
+const four = { animalObj: {}, animalId: 'horse', animal: { m: [-2.4, -1.2, 0, 1.2].map((x) => ({ at: V(x + 4, 0, 0) })) } }; four.animal.m[2].at.x = 0;
+const pair = { mountObj: {}, role: { mount: 'chariot' }, pos: V(across[0] - 1.55 * Math.sin(across[2]), 0, across[1] - 1.55 * Math.cos(across[2])) };
+for (const [name, n] of [['one horse of a team of four', four], ['the horses before a chariot', pair], ['an elephant', { animalObj: {}, animalId: 'elephant' }]]) {
+  const was = world([]); at(was); was.g.npcs.set('beast', inMission(n).g.npcs.get('beast')); const m = inMission(n), p = at(m);
+  check(`${name} of the mission before the face: seen, another side is taken`, /beast of/.test(shotFault(was.g, shotCamera(was.g), was.who, 'hero') || '') && m.w.fault === null && !same(p, p0), [shotFault(was.g, shotCamera(was.g), was.who, 'hero'), m.w.fault]); }
 { const m = world([[...across, 'goat']]); check('a goat hides nobody', same(at(m), p0)); }
 // the street's beasts round a person of the story who stands at (0, 0), the player `away` metres from him
 const street = (away, cine) => { const hero = V(0, 0, away), live = new Map([[2, 0], [2.9, 0], [5, 0]].map(([x, z], i) => { const o = new THREE.Object3D(); o.position.set(x + 100, 0, z); return ['c' + i, { id: 'cow', o }]; }));

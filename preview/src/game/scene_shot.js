@@ -53,9 +53,17 @@ function beastBefore(g, c, f) {
 // a big thing is no post of a man's width (Suketu spoke from behind an elephant's trunk).  [half its length, its height, its width]
 const BIG = { elephant: [1.7, 3, 0.75], horse: [0.9, 1.7, 0.16], bullock: [0.8, 1.6, 0.16], cow: [0.8, 1.6, 0.16] };
 const bigOf = (n) => BIG[n.animalObj ? n.animalId : n.mountObj && n.role ? n.role.mount : ''];
+// (a herd or a team of four has each its own trunk; before a chariot stand its two horses)
+const TEAM = [[0, 1.55, 0]], ONE = [[0, 0, 0]], TWO = [1, 1.7, 0.7];
 function bigBefore(g, c, f, who) {
-  for (const n of g.npcs.values()) { const b = !n.gone && n.pos && (n !== who || n.animalObj) && bigOf(n); if (!b || n.obj.visible === false) continue; const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos, yaw = n.yaw || 0;
-    for (const k of [-1, -0.5, 0, 0.5, 1]) if (covers({ x: o.x + Math.sin(yaw) * k * b[0], y: o.y + b[1] - 0.17, z: o.z + Math.cos(yaw) * k * b[0] }, c, f, false, b[2])) return n; }
+  for (const n of g.npcs.values()) {
+    if (n.gone || !n.pos || (n === who && !n.animalObj) || (n.obj && n.obj.visible === false)) continue;
+    const car = n.animalObj ? n.animalId === 'chariot' : n.mountObj && n.role && n.role.mount === 'chariot', b = car ? TWO : bigOf(n); if (!b) continue;
+    const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos; if (Math.hypot(o.x - f.x, o.z - f.z) > FAR + 9) continue;
+    const yaw = n.yaw || 0, herd = n.animalObj && n.animal && n.animal.m && n.animal.m.length ? n.animal.m.filter((m) => !m.left && m.at).map((m) => [m.at.x, m.at.z, m.o ? m.o.rotation.y : 0]) : car ? TEAM : ONE;
+    for (const [lx, lz, turn] of herd) { const x = o.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), z = o.z - lx * Math.sin(yaw) + lz * Math.cos(yaw), y = yaw + turn;
+      for (const k of [-1, -0.5, 0, 0.5, 1]) if (covers({ x: x + Math.sin(y) * k * b[0], y: o.y + b[1] - 0.17, z: z + Math.cos(y) * k * b[0] }, c, f, false, b[2])) return n; }
+  }
   return null;
 }
 // whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
