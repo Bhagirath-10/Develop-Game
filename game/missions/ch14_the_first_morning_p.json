@@ -442,7 +442,9 @@
     {
       "id": "pressure",
       "checkpoint": true,
-      "on_enter": [],
+      "on_enter": [
+        { "do": "set_npc_task", "id": "obj_kuru_standard", "task": "flee" }
+      ],
       "objectives": [
         {
           "id": "pressure_pick",

@@ -260,6 +260,8 @@
     {
       "id": "at_the_steps",
       "on_enter": [
+        { "do": "set_npc_task", "id": "robber_1", "task": "flee" },
+        { "do": "set_npc_task", "id": "robber_2", "task": "flee" },
         {
           "do": "spawn_npc",
           "id": "merchant",

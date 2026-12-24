@@ -332,6 +332,7 @@
       "id": "the_wheel",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "gandharvas", "task": "stand_guard" },
         {
           "do": "play_cutscene",
           "conversation": "c_wheel"
@@ -417,6 +418,7 @@
       "id": "the_message",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "pursuers", "task": "flee" },
         {
           "do": "set_time",
           "hour": 17

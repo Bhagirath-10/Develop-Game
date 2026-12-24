@@ -425,6 +425,7 @@
       "id": "driver_down",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "panchala_archers", "task": "flee" },
         {
           "do": "spawn_npc",
           "id": "panchala_driver",

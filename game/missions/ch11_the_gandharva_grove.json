@@ -404,6 +404,7 @@
       "id": "p_chitrasena",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "tree_archers", "task": "idle" },
         {
           "do": "spawn_npc",
           "id": "chitrasena",
