@@ -14,6 +14,7 @@ import { burns } from '../render/burning.js';
 import { makeChariot } from './player/mount.js';
 import { onlookers, beasts } from './onlookers.js';
 import { SHAPES, part, plainMat } from './prop_plain.js';
+import { sightCut } from '../render/sightcut.js';
 import { flameTexture } from '../render/flame.js';
 import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
@@ -77,6 +78,13 @@ export class Maker {
     for (const [h, c, k] of [[0.42, C.gold, 1.12], [0.52, C.red, 1.16], [0.62, C.gold, 1.12]]) part(this.P, new THREE.CylinderGeometry(r * k, r * k, 0.08, 8), c, x, g + h, z);
     part(this.P, new THREE.CylinderGeometry(r * 1.5, r * 0.95, 0.2, 8), C.red, x, top - 0.36, z);
     this.box('timber', 1.0, 0.16, 0.24, x, top - 0.24, z, ry); this.solids.push([x, z, r + 0.12]);
+  }
+  // what f() makes stands free in a room (a pillar, the leaves over a door, a couch, clothes on a line): the camera sees through
+  // it when it comes between the lens and him, as through a crown or an awning (render/sightcut.js); the floor, the walls and the
+  // ceiling never, and not what lies on the floor
+  open(f) {
+    const n = this.P.length, at = (this.bins.lists.get('timber') || []).length; f();
+    for (const [l, i0] of [[this.P, n], [this.bins.lists.get('timber') || [], at]]) for (let i = i0; i < l.length; i++) { l[i].computeBoundingBox(); if (l[i].boundingBox.max.y > 0.35) l[i].userData.open = true; }
   }
   seat(x, z, yaw, act = 'sit', y = this.y(x, z), s = 1) { this.seats.push({ x, y, z, yaw, act, s }); }
   // one who looks at (tx, tz)
@@ -148,7 +156,7 @@ export const SETS = {
     make(T) {
       const H = 3.5, X = [-7, -3.5, 3.5, 7], Z = [-11, -7.2, -3.4, 0.6];
       T.lay(C.clay, 15.4, 13, 0, -5.2, 0, 0.015, 1.6);                       // the floor: beaten earth with cow dung and red clay
-      for (const z of Z) for (const x of X) if (!(z === -11)) T.pillar(x, z, H);
+      T.open(() => { for (const z of Z) for (const x of X) if (!(z === -11)) T.pillar(x, z, H); });          // (see-through between lens and hero)
       for (const z of Z) T.box('timber', 15.2, 0.24, 0.24, 0, H - 0.08, z);
       for (const x of X) T.box('timber', 0.2, 0.2, 12.4, x, H + 0.14, -5.2);
       T.bins.add('thatch', hip(17.2, 14.6, 3.1), new THREE.Matrix4().makeTranslation(0, H + 0.6, -5.2), { scale: [1, 1] }, (x, y, z, c) => { const t = Math.min(1, Math.max(0, (y - H) / 3.4)), k = 0.78 + 0.3 * t; c.setRGB(k, k * 0.99, k * 0.97); });
@@ -162,9 +170,9 @@ export const SETS = {
       // the guests' seat: a blue rug with a gold hem, a bolster, two low lamps (a living guest sits on it, so it is flat)
       T.lay(C.blue, 4.4, 2.3, 0, -9.3, 0, 0.03); T.lay(C.gold, 4.4, 0.16, 0, -8.2, 0, 0.04); T.lay(C.gold, 4.4, 0.16, 0, -10.4, 0, 0.04);
       part(T.P, new THREE.CapsuleGeometry(0.19, 1.3, 3, 8), C.red, 0, T.y(0, -10.3) + 0.2, -10.2, 0, 0, Math.PI / 2);
-      T.lamp(-1.7, -8.9, 0.8, 'hand'); T.lamp(1.7, -8.9, 0.8);
-      for (const [x, z] of [[-2.9, -6.6], [2.9, -6.6], [-3.1, -1.7], [3.1, -1.7], [-5.6, -9.9], [5.6, -9.9]]) T.lamp(x, z, 1.15, 'hand');
-      T.lamp(-3.4, 1.9, 1.9); T.lamp(3.4, 1.9, 1.9, 'hand');
+      T.open(() => { T.lamp(-1.7, -8.9, 0.8, 'hand'); T.lamp(1.7, -8.9, 0.8);
+        for (const [x, z] of [[-2.9, -6.6], [2.9, -6.6], [-3.1, -1.7], [3.1, -1.7], [-5.6, -9.9], [5.6, -9.9]]) T.lamp(x, z, 1.15, 'hand');
+        T.lamp(-3.4, 1.9, 1.9); T.lamp(3.4, 1.9, 1.9, 'hand'); });
       // the keeper's corner: his chest, jars of sura, the pledges that were lost here
       T.thing('chest', -5.4, -7.6, 1.2); T.thing('chest', -5.9, -6.4, 1.6); T.thing('jar', 5.7, -7.3); T.thing('jar', 6.2, -6.8); T.thing('jar', 5.6, -6.5, 0, null, C.dark); T.thing('rolls', 5.6, -8.6, 0.6);
       T.thing('rolls', -5.7, -8.9, 0.2); T.thing('basket', -5.0, -5.4);
@@ -547,18 +555,21 @@ export function fewDraws(T, town, crowd) {
   const L = T.bins.lists, blob = L.get('blob'), fig = L.get('fig');
   if (blob && fig) { for (const q of blob) { const c = q.attributes.color, uv = q.attributes.uv; for (let i = 0; i < c.count; i++) { c.setXYZ(i, c.getX(i) * 0.72, c.getY(i) * 0.555, c.getZ(i) * 2.6); uv.setXY(i, 0.5156, 0.5); } fig.push(q); } L.delete('blob'); }
   const area = (l) => l.reduce((a, q) => { const p = q.attributes.position.array; for (let i = 0; i < p.length; i += 9) { const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2]; a += Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) / 2; } return a; }, 0);
-  const room = Math.max(0, (town ? 5 : 7) - 1 - (T.P.flames.length ? 1 : 0) - (crowd ? 1 : 0) - new Set(T.beasts.flatMap((b) => (b.kind === 'horse' ? ['horse', 'mane'] : [b.kind]))).size);
+  const room = Math.max(0, (town ? 5 : 7) - 1 - (T.P.some((q) => q.userData.open) ? 1 : 0) - (T.P.flames.length ? 1 : 0) - (crowd ? 1 : 0) - new Set(T.beasts.flatMap((b) => (b.kind === 'horse' ? ['horse', 'mane'] : [b.kind]))).size);
   const keep = [...L.keys()].map((k) => [k, PAINT[k] === undefined ? Infinity : area(L.get(k))]).sort((a, b) => b[1] - a[1]).slice(0, room).map((q) => q[0]);
   for (const [k, l] of [...L]) {
     if (keep.includes(k) || PAINT[k] === undefined) continue; L.delete(k); const c = new THREE.Color(PAINT[k]);
     for (const q of l) { q.deleteAttribute('uv'); const a = q.attributes.color; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * c.r, a.getY(i) * c.g, a.getZ(i) * c.b); T.P.push(q); if (k === 'mud' || k === 'thatch') (T.caps || (T.caps = [])).push(q.clone()); }          // (walls and roofs still stop the camera)
   }
 }
-let flatMat = null;
+let flatMat = null, openMat = null, timberCut = null;          // (openMat, timberCut: what stands free in a room, Maker.open)
 export function setMeshes(T, g, town = false, crowd = false) {
   if (RQ.phone) fewDraws(T, town, crowd);
-  const out = T.bins.meshes(kitMaterials(g.c.base, g.manifest), !RQ.phone);
-  if (T.P.length) { const m = new THREE.Mesh(mergeGeometries(T.P, false), plainMat); m.name = 'set_painted'; m.castShadow = !RQ.phone; m.receiveShadow = true; out.push(m); for (const q of T.P) q.dispose(); }
+  const mats = kitMaterials(g.c.base, g.manifest), through = (T.bins.lists.get('timber') || []).some((q) => q.userData.open);
+  if (through && !timberCut) timberCut = sightCut(mats.timber.clone());
+  const out = T.bins.meshes(through ? { ...mats, timber: timberCut } : mats, !RQ.phone);
+  const open = T.P.filter((q) => q.userData.open); if (open.length && !openMat) openMat = sightCut(plainMat.clone());
+  for (const [P, name, mat] of [[open.length ? T.P.filter((q) => !q.userData.open) : T.P, 'set_painted', plainMat], [open, 'set_open', openMat]]) if (P.length) { const m = new THREE.Mesh(mergeGeometries(P, false), mat); m.name = name; m.castShadow = !RQ.phone; m.receiveShadow = true; out.push(m); for (const q of P) q.dispose(); }
   // cloths and mats on built ground: its layers (a yard's earth, a street) are drawn nearer than they lie (materials.js), so these too, a step more
   if (T.flat && T.flat.length) { flatMat = flatMat || Object.assign(plainMat.clone(), { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); const m = new THREE.Mesh(mergeGeometries(T.flat, false), flatMat); m.name = 'set_flat'; m.receiveShadow = true; out.push(m); for (const q of T.flat) q.dispose(); }
   if (T.P.flames.length) {
