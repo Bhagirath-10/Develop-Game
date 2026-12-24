@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "props_drawn-herb_bush-plank-earth_ba",
+   "file": "test_props_drawn.mjs",
+   "env": {
+    "DRAWN_ONLY": "herb_bush,plank,earth_basket,basket_earth,torch_bundle,water_jars_x4,cow_x3"
+   }
+  }
+ ]
+}
