@@ -91,6 +91,8 @@ for (const f of fs.readdirSync(D).sort()) {
       W.tick(1); ok(!o.started && !W.runner.dialogue.isQueuedOrPlaying(c), `${at}: a talk on the way begins in the first second`);
       if (p.at != null) { W.places[p.at] = { x: 3, y: 3 }; W.hero = { x: 3, y: 3 }; W.tick(0.5); ok(o.started, `${at}: he is there, and the talk does not begin`); continue; }
       if (/^npc_/.test(x.target || '')) { W.npcs[x.target] = { pos: { x: 0.01, y: 0 } }; W.places[x.target] = { x: 0.005, y: 0 }; }       // (he comes by him)
+      // (params.after: one that is heard at the end of a way, over the work there: silent on the way, and it begins once that goal is done)
+      if (p.after) { const w = W.runner.tracker.active.find((q) => q.def.id === p.after); ok(!!w && O.indexOf(w.def) < O.indexOf(x), `${at}: it comes after ${p.after}, which is no goal before it`); if (!w) continue; W.tick(40); ok(!o.started && !W.runner.dialogue.isQueuedOrPlaying(c), `${at}: he is still on ${p.after}, and the talk after it begins already`); w.state = 'done'; W.runner.ctx.doneObjectives.add(p.after); }
       let t = 0; const lim = (typeof p.during === 'number' ? p.during : 20) + 40; while (!o.started && t < lim) { const cur = W.runner.dialogue.cur; if (cur && cur.conv.id !== c) W.bus.emit(W.runner.dialogue.waitingChoice ? 'PlayerChoseOption' : 'SkipConversation', W.runner.dialogue.waitingChoice ? { conversation: cur.conv.id, choiceId: cur.conv.choices[0].id } : {}); W.tick(0.5); t += 0.5; }
       ok(o.started, `${at}: a talk on the way never begins`);
     } catch (e) { ok(false, `${m.id}/${st.id}/${x.id}: ${e.stack.split('\n').slice(0, 3).join(' ')}`); }
