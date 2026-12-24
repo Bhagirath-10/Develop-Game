@@ -1291,7 +1291,7 @@ export class Game {
   }
   // one step of the mission logic and the world's people (no drawing)
   step(gdt) {
-    if (this.sys && this.sys.view && this.sys.view.on) { this.hud.tickCard(gdt); this.sys.view.update(); return; }      // a place looked at from above: the story stands still (lookout.js)
+    if (this.sys && this.sys.view && this.sys.view.on) { this.hud.tickCard(gdt); this.sys.view.update(gdt); return; }      // a place looked at from above: the story stands still (lookout.js)
     this.hud.tickCard(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);

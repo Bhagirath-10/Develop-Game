@@ -38,9 +38,10 @@ export class Lookout {
   }
   // where he stood, and how the camera looked: a tap that ends the look also turns the view a little
   still() { const o = this.on, g = this.sys.g, s = g.state; if (!g.sys.vehicle) s.pos.copy(g.sceneOf(o.hero)); s.speed = 0; s.camYaw = o.yaw; s.camPitch = o.pitch; s.camDist = o.dist; }
-  // (its own seconds, of the clock: a test plays many steps of the story in one picture, and the houses come with the pictures)
-  update() {
-    const o = this.on, g = this.sys.g; if (!o) return; const now = performance.now(), dt = Math.min(1, (now - o.last) / 1000); o.t += dt; o.all += dt; o.last = now;
+  // (the seconds of the clock or of the story, whichever run faster: a slow phone draws few pictures, and the robot plays a
+  // minute of the story in one: 900 s of it went by in six of the clock, and it said that he was stuck.  With ?lookwait only the clock's)
+  update(gdt = 0) {
+    const o = this.on, g = this.sys.g; if (!o) return; const now = performance.now(), real = Math.min(1, (now - o.last) / 1000), dt = this.most_s > MOST ? real : Math.max(real, gdt), ap = g.autopilot; if (this.most_s > MOST && ap && ap.on) ap.progressT = ap.simT; o.t += dt; o.all += dt; o.last = now;
     if (o.ctx !== g.runner.ctx) { this.end(); return; }
     try { this.go(o, g); } catch (e) { g.hub.log('lookout: ' + (e && e.message)); o.all = Infinity; }
     if (this.on === o && o.all > this.most_s) { const d = o.done; this.end(); d(); }
