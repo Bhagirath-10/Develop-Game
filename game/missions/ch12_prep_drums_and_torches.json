@@ -380,8 +380,7 @@
           "do": "spawn_npc",
           "id": "runner",
           "npc": "npc_x_bahu_runner",
-          "model": "townsman",
-          "location": "loc_banganga_ford"
+          "model": "townsman"
         },
         {
           "do": "play_dialogue",
@@ -394,8 +393,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.k_tell",
-            "en": "On the way back, a man steps out of the trees at the ford.",
-            "hi": "लौटते हुए, घाट पर पेड़ों से एक आदमी निकलता है।"
+            "en": "On the way back, a man steps out of the trees.",
+            "hi": "लौटते हुए, पेड़ों से एक आदमी निकलता है।"
           },
           "params": {
             "conversation": "c_k_drums"

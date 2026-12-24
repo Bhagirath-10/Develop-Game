@@ -17,6 +17,8 @@ export function companions(ctx) {
   const before = [...ctx.stagesReached].filter((id) => id !== ctx.stageId).pop(), stage = ctx.def.stages.find((s) => s.id === before);
   const last = stage && (stage.objectives || []).filter((o) => !o.optional).pop(), p = (last && last.params) || {}, led = new Set();
   if (last && last.type === 'escort') for (const t of [last.target, ...(p.group || []), ...(p.walkers || []), ...(p.chain || [])]) if (t) led.add(t);
+  // (his own chariot too, where the next goal is a thing to do on it: the wheel to be changed was 340 m away after Retry.  To drive on, it is brought to him anyway)
+  const now = ctx.def.stages.find((x) => x.id === ctx.stageId); if (last && last.type === 'drive_chariot' && /^obj_/.test(last.target || '') && now && (now.objectives || []).some((o) => !o.optional && o.target === last.target && !/^(drive_chariot|race)$/.test(o.type))) led.add(last.target);
   if (last && /^(escort|drive_chariot)$/.test(last.type)) for (const t of [p.passenger].flat()) if (typeof t === 'string') led.add(t);
   return ctx.cleanup.filter((e) => {
     const t = e.lastTaskAction ? e.lastTaskAction.task : e.spawnAction && e.spawnAction.task; if (t === 'follow_player') return true;

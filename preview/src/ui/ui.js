@@ -1228,6 +1228,7 @@ class Ui {
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)
       lastSuspend: () => u.lastSuspend || null, latestSave: () => { const l = SV.latestSave(); return l ? { slot: l.slot, kind: l.kind, saved_at: l.save.header.saved_at, mission: l.save.header.mission } : null; },
       saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: activeEntry(s.save).position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
+      mapDrawn: () => (u.map ? u.map.drawn : null),
       memory: () => u.memory.length, introLine: () => u.introIndex ?? null, holdIntro: (on) => { u.introHeld = !!on; }, testTime: () => u.c.timeName(), waypoint: () => u.waypoint, map: () => (u.map ? { ...u.map.view } : null),
       // straight into play (free roam at the start), as ?skipintro=1 would have done: for the phone test
       ending: () => (u.ending ? { id: u.ending.id, step: u.ending.step, cards: u.ending.cards.length, credits: u.ending.step >= u.ending.cards.length, found: foundEndings() } : null),

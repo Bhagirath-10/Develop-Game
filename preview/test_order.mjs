@@ -37,13 +37,14 @@ function world(def) {
 }
 
 const convOf = (o) => (o.params || {}).conversation ?? o.target, onWay = (o) => (o.params || {}).during || (o.params || {}).at != null;
-const D = path.join(HERE, '..', 'game', 'missions'); let n = 0, bad = 0, stages = 0, ways = 0, rides = 0;
+const D = path.join(HERE, '..', 'game', 'missions'); let n = 0, bad = 0, stages = 0, ways = 0, rides = 0, gone = 0;
 const ok = (yes, text) => { n++; if (!yes) { bad++; console.log('FAIL ' + text); } };
 const isGame = (o) => o.type === 'recite' || o.type === 'minigame' || (o.type === 'hit_targets' && o.minigame), isTalk = (o) => (o.type === 'choose' || o.type === 'watch_cutscene') && !(o.params || {}).from && !['approaches', 'crew'].includes(o.target);
+const toPerson = (o) => isTalk(o) && !onWay(o) && String(o.target || '').startsWith('npc_') && o.target !== convOf(o);
 for (const f of fs.readdirSync(D).sort()) {
   if (!f.endsWith('.json')) continue; const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
   for (const st of m.stages || []) {
-    const O = st.objectives || []; const way = O.some((o, i) => isTalk(o) && O.slice(0, i).some((x) => !x.optional && BEFORE_TALK.has(x.type))); if (!O.some(isGame) && !way) continue; if (O.some(isGame)) stages++; if (way) ways++;
+    const O = st.objectives || []; const way = O.some((o, i) => isTalk(o) && O.slice(0, i).some((x) => !x.optional && BEFORE_TALK.has(x.type))); const goesTo = O.some((o, i) => toPerson(o) && O.slice(i + 1).some((x) => isTalk(x) && !x.optional)); if (goesTo) gone++; if (!O.some(isGame) && !way && !goesTo) continue; if (O.some(isGame)) stages++; if (way) ways++;
     const def = { ...m, start_stage: 's', player: undefined, stages: [{ ...st, id: 's', on_enter: (st.on_enter || []).filter((a) => /^play_/.test(a.do)), on_exit: [], fail: [], next: undefined, objectives: O }, { id: 'last', on_enter: [], objectives: [{ id: 'zz', type: 'wait', hud: 'x', params: { until_timer: 'never' } }] }] };
     def.stages[0].next = 'last';
     const asked = [], heard = new Set(), W0 = world.length; void W0; const real = Bus.prototype.emit; Bus.prototype.emit = function (t, e) { if (t === 'MinigameRequested') asked.push(e.objectiveId); if (t === 'DialogueStarted') heard.add(e.conversation); return real.call(this, t, e); };
@@ -62,6 +63,9 @@ for (const f of fs.readdirSync(D).sort()) {
           if (isGame(x)) ok(!asked.includes(x.id), `${at}: still open, and the small game after it (${x.id}) is asked for already`);
           else if (isTalk(x) && !onWay(x) && (isGame(d) || BEFORE_TALK.has(d.type))) ok(!by(x.id).started && !heard.has(convOf(x)), `${at}: he is still on it (${d.type}), and the talk after it (${x.id}) begins already`);
         }
+        // he must walk up to somebody for this talk: the scene written after it waits for that (the old king's rites were over, "Now
+        // we can go", before the gifts were given out)
+        if (!any && !d.optional && toPerson(d) && o.state === 'active' && !o.started) for (const x of O.slice(i + 1)) if (!x.optional && isTalk(x) && !onWay(x)) ok(!by(x.id).started && !heard.has(convOf(x)), `${at}: he has not gone to ${d.target} yet, and the talk after it (${x.id}) begins already`);
         // a talk whose turn it is begins (one with somebody he must walk up to waits for that; one with "at" for the place)
         if (isTalk(d) && !any && o.state === 'active' && !o.started && !onWay(d)) { const t = d.target; if (o.convId && !(t && t !== o.convId && t.startsWith('npc_')) && !W.runner.ctx.findSpawned(t)) ok(false, `${at}: its turn has come, and the talk does not begin`); }
         void before; if (o.state === 'active') { o.state = 'done'; W.runner.ctx.doneObjectives.add(d.id); }
@@ -103,5 +107,6 @@ for (const f of fs.readdirSync(D).sort()) {
   W.tick(20); ok(W.runner.state !== 'failed', 'the scene is over: he was in time'); const L = world(def); L.tick(11); ok(L.runner.state === 'failed', 'on the way the time runs'); }
 ok(rides > 25, `only ${rides} talks on a way`); ok(n > 150, `only ${n} checks made: the stages were not played`);
 ok(ways > 250, `only ${ways} stages with a way before a talk`);
+ok(gone > 0, 'no stage found with a talk he goes to and a talk after it');
 ok(stages > 80, `only ${stages} stages with a small game found`);
-console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks, ${stages} stages with a small game, ${ways} with a talk at the end of a way, ${rides} talks on the way`); process.exit(bad ? 1 : 0);
+console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks, ${stages} stages with a small game, ${ways} with a talk at the end of a way, ${rides} talks on the way, ${gone} talks he goes to with one after them`); process.exit(bad ? 1 : 0);

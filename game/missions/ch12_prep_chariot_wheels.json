@@ -319,8 +319,7 @@
           "do": "spawn_npc",
           "id": "boy",
           "npc": "npc_a_child",
-          "model": "errand_boy",
-          "location": "loc_virata_ratha_shala"
+          "model": "errand_boy"
         },
         {
           "do": "play_dialogue",

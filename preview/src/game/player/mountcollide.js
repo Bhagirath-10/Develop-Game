@@ -9,7 +9,7 @@ import * as THREE from 'three';
 const CELL = 8;
 const TREE_MODELS = [[13.8, 7.7], [12.5, 7.2], [10.4, 5.0], [9.9, 4.8], [12.5, 6.3], [10.8, 5.3], [7.3, 3.7], [3.2, 2.4]];   // height, crown radius at scale 1 (world.js)
 // solid props and their radius (m) for a horse; small pots, mats and lines are stepped over
-const PROP_R = {
+export const PROP_R = {
   well: 1.4, shrine: 1.5, tree_platform: 2.2, cart_solid: 1.5, cart_spoked: 1.5, stall_pottery: 1.7, stall_cloth: 1.7, stall_vegetables: 1.7,
   stall_metalware: 1.7, straw_heap: 1.6, fodder_trough: 0.9, water_trough: 0.9, chicken_coop: 0.9, charpai: 0.9, hitching_rail: 1.0,
   fence_wattle: 1.2, fence_rail: 1.2, archery_target: 0.7, weapon_rack: 0.7, firewood_stack: 0.8, dung_wall: 1.0, sacks: 0.6,
