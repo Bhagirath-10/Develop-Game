@@ -1,0 +1,18 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-4-800-60-tunnel_scout-",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "4",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "60",
+    "REVIEW_ONLY": "tunnel_scout",
+    "REVIEW_TRACE": "outside",
+    "REVIEW_SHOTS": "outside:20,outside:40,outside:50,outside:58,outside:66,outside:74,outside:82,outside:90"
+   }
+  }
+ ]
+}

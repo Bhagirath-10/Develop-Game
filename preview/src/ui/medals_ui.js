@@ -27,7 +27,9 @@ import * as SV from './saves.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const NEXT_WALK_M = 45, NEXT_MAX_S = 75, NEXT_WAIT_S = 25;
+// after a mission the "Next" card comes when he stands still for STILL_S, or after ROAM_S of free roam; in the saddle it is
+// one line at the top (a tap opens it), never the card over the horse.  After a load it comes at once, as before.
+const NEXT_WALK_M = 45, NEXT_MAX_S = 75, NEXT_WAIT_S = 60, STILL_S = 4, ROAM_S = 60, MINI_S = 15;
 
 export class MedalsUi {
   constructor(u) {
@@ -44,8 +46,8 @@ export class MedalsUi {
     const auto = u.autosave.bind(u);
     u.autosave = () => { if (this.rp) return; auto(); };          // a replay is never saved
     const load = u.loadSlot.bind(u);
-    u.loadSlot = async (slot) => {
-      const r = await load(slot);
+    u.loadSlot = async (slot, ...more) => {
+      const r = await load(slot, ...more);           // (the save Continue picked comes along: saves_safe.js)
       const L = u.lastLoad;
       if (L && L.slot === slot && !(L.mission && L.mission.id) && !this.quietLoad) this.want('resume');
       return r;
@@ -166,13 +168,13 @@ export class MedalsUi {
     if (u.direct && navigator.webdriver && u.P.get('next') !== '1') return;      // the older tests play on undisturbed
     this.pending = { why, t: 0 };
   }
-  free(g) {
+  free(g, riding = false) {
     const u = this.u;
     return u.mode === 'play' && !!g && !g.runner.busy && !g.passShown && !g.passResult && !g.failInfo && !g.choice && !g.coldOpen && !(g.inputLocked && g.inputLocked()) &&
       !(g.autopilot && g.autopilot.on) && !g.runner.dialogue.current && !(g.opening && g.opening.step && g.opening.step !== 'done') && !(g.heat && g.heat.level > 0) &&
       !(u.cold && u.cold.staged) && !this.rp &&
       // not over speech (a crier, the master's words) and not at a gallop: a card in the middle of the screen then hides the road
-      !g.hud.render.sub && !((g.c && g.c.heroControls && g.c.heroControls.state.speed) > 3);
+      !g.hud.render.sub && (riding || !((g.c && g.c.heroControls && g.c.heroControls.state.speed) > 3)) && !(g.oneText && !g.oneText.clear());
   }
   heroKm(g) { return g.f0ToKm(g.heroF0()); }
   tick(dt) {
@@ -182,19 +184,27 @@ export class MedalsUi {
       this.chron.step(u.c.state.pos, m && m.driving ? 'chariot' : m && m.riding ? 'ride' : 'foot');
     } else if (u.mode !== 'pause') this.chron.last = null;
     if (this.awaitCard && !g.passShown && !g.passResult && !g.runner.busy && !g.endingRunning) this.cardClosed({ id: this.awaitCard });
+    const hc = g.c && g.c.heroControls, riding = !!(hc && (hc.mount.riding || hc.mount.driving));
     if (this.pending && !this.building) {
-      this.pending.t += dt;
-      if (this.pending.t > NEXT_WAIT_S) this.pending = null;
+      const p = this.pending, after = p.why === 'pass';
+      if (after || !g.oneText || g.oneText.clear()) p.t += dt;          // (after a load: the time other texts stand or wait does not count)
+      if (after && (u.mode !== 'play' || g.runner.busy || g.passShown || (g.oneText && g.oneText.horseFirst()))) p.t = p.still = 0;       // (the time counts from the first free moment)
+      p.still = hc && hc.state.speed > 0.3 ? 0 : (p.still || 0) + dt;
+      if (!after && p.t > NEXT_WAIT_S) this.pending = null;
       // (a new chapter's card first; the campaign's teaser of the next mission is folded into the card)
-      else if (this.pending.t > 1.5 && this.free(g) && !g.hud.chapterBox.classList.contains('on')) { const why = this.pending.why; this.pending = null; this.showNext(why); }
+      else if ((after ? p.still > STILL_S || p.t > ROAM_S : p.t > 1.5) && this.free(g, riding) && !g.hud.chapterBox.classList.contains('on')) { this.pending = null; this.showNext(p.why, riding); }
     }
     const N = this.nx;
+    if (N && N.lang !== this.lang) { this.hideNext(); this.want(N.why); return; }          // (the language changed in the settings: said again in it)
     if (N && u.mode === 'play') {
       N.t += dt;
+      if (riding && !N.mini && !N.opened) this.mini(true);
       const me = this.heroKm(g);
-      if (g.runner.busy || N.t > NEXT_MAX_S || Math.hypot(me.x - N.at.x, me.y - N.at.y) * 1000 > NEXT_WALK_M) this.hideNext();
+      if (g.runner.busy || N.t > (N.mini ? MINI_S : NEXT_MAX_S) || (!N.mini && Math.hypot(me.x - N.at.x, me.y - N.at.y) * 1000 > NEXT_WALK_M)) this.hideNext();
     }
   }
+  // one line in place of the card; a tap on it opens the card (from there on it counts as a new one)
+  mini(on) { const N = this.nx; if (!N) return; N.mini = on; N.el.classList.toggle('mini', on); if (!on) { if (this.u.game.oneText) this.u.game.oneText.told(); N.opened = true; N.t = 0; N.at = this.heroKm(this.u.game); } }
   // what the card offers: [{ kind, id, title, min, km }]
   async options() {
     const u = this.u, g = u.game, cam = g.campaign; if (!g) return [];
@@ -245,15 +255,16 @@ export class MedalsUi {
     }
     return out.slice(0, 3);
   }
-  async showNext(why) {
+  async showNext(why, mini = false) {
     const u = this.u, g = u.game; if (!g) return;
     this.building = true;
     let opts = [];
     try { opts = await this.options(); } catch (e) { console.warn('next card', e); }
     this.building = false;
-    if (!opts.length || !this.free(g)) return;
+    if (!opts.length || !this.free(g, mini)) { if (opts.length && !g.runner.busy) this.want(why); return; }       // (something came between: later)
     this.hideNext();
     const tz = g.hud.teaserBox; if (tz.classList.contains('on')) { clearTimeout(g.hud._teaserT); tz.classList.remove('on'); }
+    if (g.oneText && !mini && opts.some((o) => o.kind === 'story')) g.oneText.told();
     const root = el('div', 'nx', document.body); root.dataset.ui = 'next_card';
     if (g.hud.lang === 'hi') root.classList.add('hi');
     root.innerHTML = `<header><small>${esc(this.w('next_q'))}</small></header><div class="nx-list"></div>`;
@@ -268,7 +279,10 @@ export class MedalsUi {
     const x = el('button', 'nx-x', head, esc(this.w('roam'))); x.type = 'button'; x.dataset.ui = 'next_close';
     x.addEventListener('pointerdown', (e) => e.stopPropagation());
     x.addEventListener('click', (e) => { e.stopPropagation(); this.hideNext(); });
-    this.nx = { el: root, opts, why, t: 0, at: this.heroKm(g) };
+    this.nx = { el: root, opts, why, t: 0, at: this.heroKm(g), lang: this.lang };
+    head.addEventListener('pointerdown', (e) => e.stopPropagation());
+    head.addEventListener('click', (e) => { if (this.nx && this.nx.mini) { e.stopPropagation(); this.mini(false); } }); head.dataset.tap = '1';
+    if (mini) this.mini(true);
     this.log.push({ t: 'next', why, kinds: opts.map((o) => o.kind) });
   }
   hideNext() { if (this.nx) { const e = this.nx.el; e.classList.add('out'); setTimeout(() => e.remove(), 300); this.nx = null; } }
@@ -327,7 +341,7 @@ let curioFlag = inGame && u.game ? u.game.flags.get('curio') : null, mysteryFlag
       lastReplay: () => self.lastReplay, canReplay: (id) => self.canReplay(id),
       record: (id) => { const g = u.game; const r = g && g.hub.missionLog.passed.get(id); return r ? clone(r) : null; },
       tier: (got, max) => tierOf(got, max),
-      next: () => (self.nx ? { why: self.nx.why, opts: self.nx.opts.map((o) => ({ ...o })), shown: !!document.querySelector('.nx:not(.out)') } : null),
+      next: () => (self.nx ? { why: self.nx.why, opts: self.nx.opts.map((o) => ({ ...o })), shown: !!document.querySelector('.nx:not(.out)'), mini: !!self.nx.mini } : null),
       pending: () => (self.pending ? { ...self.pending } : null),
       want: (why) => { self.pending = { why: why || 'test', t: 0 }; return true; },
       showNext: (why) => self.showNext(why || 'test'), hideNext: () => self.hideNext(),
@@ -381,13 +395,15 @@ function css() {
   .jy-chron { width: 100%; min-height: 44px; border: 1px solid var(--u-line); border-radius: 8px; background: rgba(14, 10, 6, 0.72); color: var(--u-ink); font: 600 15px/1 var(--sans); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .jy-chron:hover, .jy-chron.focus { border-color: var(--u-gold2); color: #fff; }
   @media (pointer: coarse) { .jy-rp { min-height: 40px; padding: 6px 14px; font-size: 13px; } }
-  /* the "Next" card: three things to do, with minutes; the game goes on under it */
-  .nx { position: fixed; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, 86vw); padding: 12px 14px 10px; background: rgba(14, 10, 6, 0.86);
+  /* the "Next" card: three things to do, with minutes; the game goes on under it.  It stands left of the hero, who is in the middle, and of
+     whoever talks to him (--nx: how far it is moved back by its own width; upright or in the saddle it is in the middle) */
+  .nx { position: fixed; z-index: 4; right: 58%; top: 50%; transform: translate(var(--nx, 0), -50%); width: min(400px, 38vw); padding: 12px 14px 10px; background: rgba(14, 10, 6, 0.86);
         border: 1px solid rgba(217, 164, 65, 0.5); border-radius: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); color: var(--u-ink, #f1e3c4); font-family: var(--sans, system-ui);
         animation: nxin 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-  .nx.out { opacity: 0; transform: translate(-50%, -46%); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
+  .nx.out { opacity: 0; transform: translate(var(--nx, 0), -46%); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
   body.ui-on .nx { visibility: hidden; }
-  @keyframes nxin { from { opacity: 0; transform: translate(-50%, -44%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  @media (max-aspect-ratio: 1/1) { .nx { --nx: 50%; right: 50%; width: min(400px, 86vw); } }
+  @keyframes nxin { from { opacity: 0; transform: translate(var(--nx, 0), -44%); } to { opacity: 1; transform: translate(var(--nx, 0), -50%); } }
   .nx header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 6px 4px; }
   .nx header small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--u-gold2, #f3d08a); }
   .nx.hi header small { letter-spacing: 0.04em; font-size: 13px; }
@@ -409,14 +425,23 @@ function css() {
   .nx-x { flex: none; min-height: 40px; min-width: 64px; padding: 6px 14px; border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 999px; background: none; color: var(--u-dim, #c9b48c); font: 600 13px/1 var(--sans, system-ui); cursor: pointer; }
   .nx-x:hover, .nx-x:active { color: #fff; border-color: var(--u-gold2, #f3d08a); }
   /* a phone held sideways: under the top line, between the stick and the buttons (none of them covered) */
-  @media (max-height: 500px) { .nx { top: 92px; transform: translate(-50%, 0); width: min(400px, 42vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
-    .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .nx-o em { font-size: 11px; padding: 2px 7px; }
+  @media (max-height: 500px) { .nx { top: 92px; transform: translate(var(--nx, 0), 0); width: min(400px, 38vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
+    .nx.out { transform: translate(var(--nx, 0), -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .nx-o em { font-size: 11px; padding: 2px 7px; }
     .nx-o small { display: none; }      /* a short screen: the dot's colour says story / side job / rumour; the whole name in up to two lines, the card clear of the subtitles */
     .nx header { padding-bottom: 4px; } .nx-x { min-height: 36px; } }
-  @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, -8%); } to { opacity: 1; transform: translate(-50%, 0); } }
+  /* smaller on a phone: two rows (the story and the side job), high on the screen, clear of the hero */
+  @media (max-height: 500px) { .nx { top: var(--top-t, 68px); width: min(290px, 38vw); padding: 4px 8px 7px; } .nx-o { min-height: 44px; } .nx-o b { font-size: 13px; } .nx-o:nth-child(n+3) { display: none; } .nx.hi .nx-o b { font-size: 14px; }
+    /* (the third, a rumour, is a small button in the top row, beside Roam) */
+    .nx header small { letter-spacing: 0.08em; white-space: nowrap; } .nx .nx-o.rumour:nth-child(3) { display: flex; position: absolute; top: 4px; right: 78px; min-height: 36px; padding: 0 9px; gap: 6px; border-radius: 999px; }
+    .nx-o.rumour:nth-child(3) b, .nx-o.rumour:nth-child(3) em { display: none; } .nx .nx-o.rumour:nth-child(3) small { display: block; font-size: 12px; letter-spacing: 0; text-transform: none; color: #fff; } .nx-o.rumour:nth-child(3) .nx-ic { width: 9px; height: 9px; } }
+  body:has(.nx:not(.out)) #game-ui .g-next { display: none; }      /* (it says the same) */
+  /* in the saddle: one line */
+  .nx.mini { --nx: 50%; right: 50%; width: auto; top: var(--top-t, 68px); transform: translate(var(--nx, 0), 0); padding: 0; border-radius: 999px; background: rgba(14, 10, 6, 0.72); box-shadow: none; animation: none; cursor: pointer; }
+  .nx.mini header { min-height: 44px; padding: 0 18px; } .nx.mini header small::after { content: ' ›'; } .nx.mini .nx-list, .nx.mini .nx-x { display: none; }
+  @keyframes nxin2 { from { opacity: 0; transform: translate(var(--nx, 0), -8%); } to { opacity: 1; transform: translate(var(--nx, 0), 0); } }
   /* the Chronicle */
   .p-body.cr { overflow: auto; }
-  .cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 960px; align-items: start; }
+  .cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; width: 100%; max-width: 960px; align-items: start; }      /* (width: without it the row of cards was wider than a small phone and cut off at both sides) */
   .cr-card { padding: 12px 16px; border: 1px solid var(--u-line); border-radius: 8px; background: rgba(14, 10, 6, 0.72); }
   .cr-card h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-gold); }
   .ui-layer.hi .cr-card h4 { letter-spacing: 0.04em; font-size: 13px; }
