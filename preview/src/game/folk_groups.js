@@ -35,13 +35,15 @@ export class Folk {
   }
   // the boat they lie low in: put down beside them in the same stage
   boat(G) { for (const b of this.sys.g.props.values()) if (b !== G.p && /boat/.test(b.model || '') && far(b.pos, G.at) < 8 && far(b.pos, G.p.pos) < 40) return b; return null; }
+  seat(n) {
+    const { G, i } = n.folk, y = G.boat.look ? G.boat.look.rotation.y : 0, q = G.boat.pos.clone().addScaledVector(slot(i, y), 0.55).add(V(Math.sin(y) * 0.7, 0.12, Math.cos(y) * 0.7));
+    n.task = 'sit'; n.yaw = y; n.obj.rotation.y = y; this.sys.moveThing(n, q);
+  }
+  carried(boat) { for (const G of this.groups.values()) if (G.boat === boat) for (const n of G.who) if (!n.gone) this.seat(n); }          // (tow.js: it has just been pulled a step on)
   task(n, hero, dt) {
     const { G, i } = n.folk, g = this.sys.g, p = G.p, was = n.pos; n.speed = 0;
     if (n.freed) { n.freed += dt; if (n.freed > 1.5) this.sys.step(n, n.freedTo, dt, 2.4, 0.5); return true; }
-    if (G.boat) {
-      const y = G.boat.look ? G.boat.look.rotation.y : 0, s = slot(i, y), q = G.boat.pos.clone().addScaledVector(s, 0.55).add(V(Math.sin(y) * 0.7, 0.12, Math.cos(y) * 0.7));
-      n.task = 'sit'; n.yaw = y; n.obj.rotation.y = y; this.sys.moveThing(n, q); return true;
-    }
+    if (G.boat) { this.seat(n); return true; }
     if (G.ring) { if (far(was, G.ring[i]) > 0.5) this.sys.moveThing(n, G.ring[i].clone()); n.yaw = Math.atan2(p.pos.x - n.pos.x, p.pos.z - n.pos.z); n.obj.rotation.y = n.yaw; return true; }
     const mark = G.marks && G.marks[i], to = mark ? mark.pos.clone().add(V(Math.cos(i * 2.1) * 0.7, 0, Math.sin(i * 2.1) * 0.7)) : p.pos.clone().add(slot(i, G.yaw)), d = far(was, to);
     if (d > (n.speed0 ? 0.35 : 0.9)) { this.sys.step(n, to, dt, Math.min(6.2, Math.max(1.5, d * 1.4)), 0.3); n.speed0 = true; } else n.speed0 = false;
