@@ -301,9 +301,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_nakula_driver",
-          "model": "suta_wounded",
+          "npc": "npc_x_nakula_driver",
+          "model": "suta_lying",
           "location": "loc_kurukshetra_middle"
         },
         {

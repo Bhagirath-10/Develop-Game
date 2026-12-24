@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { camClear, openSky, sweepFrom, sweepSide } from './src/game/camclear.js';
 import { LandTowns } from './src/land/towns.js';
-import { sceneShot, cameraAt, stepApartTwo, shotFault, pictured } from './src/game/scene_shot.js';
+import { sceneShot, cameraAt, stepApartTwo, shotFault, pictured, headPart } from './src/game/scene_shot.js';
 
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), box = (x, y, z, w, h, d, a = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.rotation.y = a; m.updateMatrixWorld(true); return m; };
@@ -24,6 +24,10 @@ for (const lies of [false, true]) { const name = lies ? 'one who lies there' : '
   { const wrong = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = look(world([turn(a, 0.6), turn(a + Math.PI / 2, 0.6)], { lies })); if (!fine(q)) wrong.push([i, show(q)]); } check(`${name}, in a corner, each way`, !wrong.length, wrong.length ? wrong.slice(0, 3) : undefined); }
   { const wrong = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = look(world([turn(a, 0.6), turn(a + Math.PI / 2, 0.6), turn(a - Math.PI / 2, 0.6)], { lies, hero: V(Math.sin(a + Math.PI) * 1.8, 1.6, Math.cos(a + Math.PI) * 1.8) })); if (!fine(q)) wrong.push([i, show(q)]); } check(`${name}, only one side open, each way`, !wrong.length, wrong.length ? wrong.slice(0, 3) : undefined); }
 }
+// between two tents: no room for the close picture of the second and third line; his face is as large all the same
+{ const parts = []; for (const r of [1.62, 1.7, 1.85]) for (const index of [0, 1, 2]) { const m = world([0, 1, 2, 3, 4, 5, 6, 7].map((i) => turn(i * Math.PI / 4, r))); m.g.def.dialogue = [{ id: 'c', lines: [{}, {}, {}] }]; m.w.e = { conversation: 'c', index };
+    const sh = sceneShot(m.g, m.w), cam = m.g.camera.clone(); cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.fov = sh.fov || 55; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); parts.push(+(headPart(m.g, cam, m.w.speaker) || 0).toFixed(3)); }
+  check('shut in by tents: the lines that want a close picture have one', [1, 2, 4, 5, 7, 8].every((i) => parts[i] >= 1 / 6.2), parts); }
 // (a pit of a room, no side free: he is seen from above, over the walls)
 { const q = look(world([0, 1, 2, 3].map((i) => turn(i * Math.PI / 2, 0.6)), { lies: true, hero: V(4, 1.6, 0) })); check('walls on all four sides, he lies between: from above', fine(q) && q.c.y > 1, show(q)); }
 { const q = look(world([...[0, 1, 2, 3].map((i) => turn(i * Math.PI / 2, 0.6)), box(0, 1.1, 0, 3, 0.1, 3)], { lies: true, hero: V(4, 1.6, 0) })); check('shut in, a roof over him too: not in his face', q.near >= 1.19, show(q)); }

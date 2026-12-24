@@ -1,6 +1,7 @@
 // The classic open-world bugs of docs/design/21-open-world-bugs.md that a rule can check without a browser: the game's
 // own code (mount.js, placed.js, camclear.js, heat.js, encounters.js, controls.js) run in node on a small flat world
 // with walls.  About two seconds.  Run: node test_openworld.mjs
+import { goOn } from './src/game/go_on.js';
 import * as THREE from 'three';
 import { readFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { buildSync } from 'esbuild';
@@ -185,6 +186,12 @@ const horses = (h) => h.scene.children.length;
     const n = { act: { props: {} }, role: { act: 'hold_weapon', props: { R: 'sword' } }, rig: { root: { traverse: (f) => f(own) } } }; for (const act of ['idle', 'pray', 'hold_weapon']) { A.begin(n, act); seen.push(own.visible); }
     const far = { hide: [own], mesh: { visible: true } }; n.rig.far = far; setDetail({ far }, false); setDetail({ far }, true); seen.push(own.visible); A.begin(n, 'pray'); setDetail({ far }, false); setDetail({ far }, true); seen.push(own.visible);
     check('a guard whose body has a spear in its hand puts it away while he holds a sword, also when he was far off meanwhile', seen.join() === 'false,true,false,false,true', seen); }
+  // a fault in one part of a step: the rest of the step goes on, and the fault is told once (game/go_on.js)
+  { const told = [], bad = () => { throw new Error('a man without a body'); }; let after = 0; for (let i = 0; i < 5; i++) { goOn(bad, (e) => told.push(e.message)); goOn(() => after++, () => {}); }
+    check('a fault in one part of a step does not stop the loop, and is told once', after === 5 && told.length === 1, { after, told }); }
+  // the game's first step: who follows him has a place in the row before the headway guard is there (it threw in every step, and the game stood still for good)
+  { const sys = Object.create(MissionWorld.prototype), men = ['a', 'b'].map((id) => ({ id, rig: null, escort: true, pos: V(9, 0, 0) })); sys.g = { solid: { on: true }, state: { yaw: 0 }, npcs: new Map(men.map((n) => [n.id, n])) }; let r; try { r = men.map((n) => sys.followSpot(n, V(0, 0, 0)).x); } catch (e) { r = String(e).slice(0, 90); }
+    check('the first step of the game with somebody at his side: they walk in their row', Array.isArray(r) && r[0] !== r[1], r); }
   // the crocodile at the ford (params.threat of a defend goal): beaten off it goes back to where it came from, and comes again; struck to kill it dies
   { const play = (dmg, lethal, name) => { const n = { id: 'm', localId: 'mug', npcId: 'npc_mug', hp: 80, maxHp: 80, task: 'fight_player', pos: V(0, 0, 0), den: V(0, 0, -20), tac: { state: 'windup', engaged: true } }, sys = Object.create(MissionWorld.prototype);
       const o = { state: 'active', def: { id: 'keep', type: 'defend', params: { threat: name } } }, run = { tracker: { active: [o] }, dialogue: {} }, g = { bus: { emit() {} }, runner: { ctx: null }, c: {}, npcs: new Map([['m', n]]), props: new Map() };

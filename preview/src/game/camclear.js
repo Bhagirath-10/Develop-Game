@@ -116,8 +116,9 @@ export function sweepFrom(cam, head, yaw, side, world, out) {
   const c = Math.cos(0.6 * side), s = Math.sin(0.6 * side); out.set(head.x + (x * c + z * s) * 13, head.y + 7.5, head.z + (z * c - x * s) * 13);
   const top = world ? world.heightAt(out, true) : null; if (top !== null && top !== undefined && out.y < top + 2.5) out.y = top + 2.5; return out;
 }
-export function sweepSide(g, cam, yaw) {
+// (free: may the camera stand there? feel.js asks the tents, carts and stalls too, which are no walls)
+export function sweepSide(g, cam, yaw, free = (a, b) => g.lineOfSight(a, b)) {
   if (!openSky(g)) return 0; const head = g.sceneOf(g.heroF0()); head.y += 1.5; const p = head.clone(), q = head.clone();
-  for (const side of [1, -1]) { sweepFrom(cam, head, yaw, side, g.world, p); if ([0, 0.2, 0.4, 0.6, 0.8].every((k) => g.lineOfSight(head, q.copy(p).lerp(cam, k)))) return side; }
+  for (const side of [1, -1]) { sweepFrom(cam, head, yaw, side, g.world, p); if ([0, 0.2, 0.4, 0.6, 0.8].every((k) => free(head, q.copy(p).lerp(cam, k)))) return side; }
   return 0;
 }

@@ -47,7 +47,7 @@ import { clueHidesMarker } from '../ui/guidance.js';
 import { ScenePlaces } from './scene_places.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock, onlyOnce, standTwice } from './comings.js';
-import { standAt, besideCars } from './set_down.js';
+import { standAt, besideCars, noteCar, whereNow } from './set_down.js';
 import { Settled } from './settled.js'; import { CampTurn } from './story_chapter.js';
 import { WalledIn } from './walled_in.js';
 import { BowLesson } from './bow_lesson.js';
@@ -56,6 +56,7 @@ import { goalTip } from './fail_tips.js';
 import { Tallies, gameSenses } from './tallies.js';
 import { warnClosing } from './closing.js';
 import { darken, StageFade } from './dark.js';
+import { LYING, afloat } from './bearing.js';          // who is carried over the shoulder
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const WATER_LINE = 0.65;          // the rivers' surface (player/moves.js WATER_Y)
@@ -202,6 +203,7 @@ export class Game {
         roadToCut: (goal) => !!this.sys && (!!this.sys.dark || this.sys.cutsNow.some((k) => k.d.id === goal)),
         markOf: (goal, placed) => (this.sys ? this.sys.markOf(goal, placed) : null),
         position: (id) => { const p = this.props.get(id); return p ? this.f0ToKm(p.pos) : null; },
+        bears: (id) => (this.army ? this.army.twists.bears(id) : null),
         spawnProp: (model, pos, meta) => this.spawnProp(model, pos, meta),
         despawn: (id) => this.despawnProp(id),
       },
@@ -382,7 +384,7 @@ export class Game {
   // ------------------------------------------------------------ NPCs (INpcService)
   spawnNpc(req) {
     const id = req.entityId || `npc${this.nextId++}`;
-    const pos = onlyOnce(this, req, req.location ? this.locF0(req.location) : this.heroF0()) || this.slotFor(req);       // (nobody exists twice: comings.js)
+    const pos = onlyOnce(this, req, req.location ? this.locF0(req.location) : this.heroF0()) || this.laidHere(req) || this.slotFor(req);       // (nobody exists twice: comings.js)
     const spec = castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
     const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
       obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
@@ -453,7 +455,9 @@ export class Game {
     return rig;
   }
   wear(n, rig) { const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
-  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
+  // one just laid down at the goal (bearing.js), whom the next stage sets there anew: he lies where he was laid
+  laidHere(req) { const L = this.wasLaid; if (!L || L.npc !== req.npcId || performance.now() - L.t > 1500 || !req.location) return null; const at = this.locF0(req.location); this.wasLaid = null; return at && Math.hypot(at.x - L.pos.x, at.z - L.pos.z) < 25 ? L.pos : null; }
+  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; if (n.laid) this.wasLaid = { npc: n.npcId, pos: n.pos.clone(), t: performance.now() }; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
   npcByMission(id) {
     const ctx = this.runner.ctx || this.runner.lastCtx;
     // one role spawned at two places: the one near the hero is meant (mission.js speakerTooFar)
@@ -498,16 +502,17 @@ export class Game {
       if (this.places) this.places.ensure(this.f0ToKm(p.pos), 90);          // (the stables and yards round it first: it was stood on open ground, and their posts and troughs came up round it)
       // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
       if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.spot(p.pos, 8, 1.6)); p.car = true;
-      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } }       // a chariot or a cart (prop_looks.js)
+      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } } noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
       p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
-    this.root.add(p.obj); this.props.set(id, p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
+    this.root.add(p.obj); this.props.set(id, p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
+  whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)
   clearDropped() { for (const p of [...this.props.values()]) if (p.item) this.despawnProp(p.id); }
   despawnProp(id) { const p = this.props.get(id); if (!p) return false; this.root.remove(p.obj); this.props.delete(id); if (this.spent === p) this.spent = null; if (this.bird === p) this.bird = null; return true; }
 
@@ -833,13 +838,13 @@ export class Game {
         n.nextTurn -= dt;
         if (n.nextTurn <= 0) { n.headTurn = n.headTurn ? 0 : (Math.random() < 0.5 ? -1 : 1) * (0.9 + Math.random() * 0.6); n.nextTurn = n.headTurn ? 2.2 : 5 + Math.random() * 6; }
         face += n.headTurn;
-      } else if (dHero < 7 && !this.c.heroControls?.moves.crouch) face = yawTo(n.pos, hero);     // a sneaking hero is not turned to
+      } else if (dHero < 7 && !this.c.heroControls?.moves.crouch && !LYING.test(n.model || '')) face = yawTo(n.pos, hero);     // a sneaking hero is not turned to
       else if (n.scan && !(n.speed > 0.05)) {
         n.scan.left -= dt; if (n.scan.left <= 0) { n.scan.k++; n.scan.left = n.scan.every; }
         face = this.scanYaw(n);
       }
       if (face !== null) n.yaw = lerpAngle(n.yaw, face, Math.min(1, dt * 4));
-      n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw;
+      n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw; if (!n.borne && LYING.test(n.model || '')) afloat(n);
       if (n.rig) { n.phase += dt * (n.speed > 0.05 ? 2 + n.speed * 1.2 : 0); this.c.animate(n.rig, n.phase, n.speed / 1.4, n.breath); }
       if (n.model === 'prince' && n.task === 'train_archery') this.princeShoots(n, dt);
     }
@@ -1215,7 +1220,8 @@ export class Game {
     if (speaker && speaker !== 'hero') speaker.faceTarget = listener === 'hero' ? this.heroF0() : listener ? listener.pos.clone() : null;
     if (listener && listener !== 'hero' && speaker) listener.faceTarget = speaker === 'hero' ? this.heroF0() : speaker.pos.clone();
     const other = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
-    if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
+    // (on his chariot he looks where his team looks: turned to the speaker, the car went round with him, its horses into the stables)
+    const M = this.c.heroControls && this.c.heroControls.mount; if (other && other !== 'hero' && !(M && M.driving)) this.state.yaw = yawTo(this.heroF0(), other.pos);
     // the picture cuts to him: he looks at the listener already, and is not seen to turn
     for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
     const about = aboutOf(this, lines[e.index]); this.cine.who = { speaker, listener, e, about, tale: !speaker && tellerOf(e.speaker), told: speaker ? null : about || toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
@@ -1387,10 +1393,10 @@ export class Game {
     const wanted = this.talkTargets();
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
-      if (n.gone || !n.loaded || n.retired) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
+      if (n.gone || !n.loaded || n.retired || n.borne) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
       // nobody talks to a man on the ground, or to one who fights him or runs from him (unless the objective is to talk to him)
       const want = wanted.has(n.npcId) || wanted.has(n.localId);
-      if (n.down || n.dead || (!want && (n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
+      if (n.down || n.dead || (!want && (LYING.test(n.model || '') || n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
       const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (want ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }

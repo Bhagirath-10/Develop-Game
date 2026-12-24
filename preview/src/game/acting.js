@@ -40,6 +40,7 @@ const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 const CHILD = 0.72;                          // a child's size against the grown body he is played by
 const WALK_CLIPS = new Set(['carry']);       // clips that also walk (the others stop while he walks)
 const LISTEN_R = 9;
+const ASIDE = [[0.8, -0.25, 0.5], [0, 1, 0.3]];       // a blade held away from the face: to his right, a little forward and down
 const UPRIGHT = [[0, 1, 0], [0, 0, 1]];
 // how far apart two people stand for an act done together (m, body centre to body centre): a talk at arm's length, a
 // thing handed over at a reach; the acts of touch (an embrace, touching the feet, a hold) are marked n.contact so
@@ -125,7 +126,7 @@ export class Acting {
       if ((n.down || n.dead) && (foeRides || (n.mountObj && (n.horse || role.mount === 'elephant')))) this.unseat(n);
       if (n.mountObj && role.mount === 'elephant') this.onElephant(n, dt);
       if (n.fall && (!(n.down || n.dead) || !falling(n.fall, n.obj, dt))) n.fall = null;
-      if (n.down || n.dead || n.ai || n.heldDown || n.raceCar) { this.release(n); continue; }
+      if (n.down || n.dead || n.ai || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
       const a = n.act; a.t += dt;
       // what he does now
       const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));
@@ -334,6 +335,7 @@ export class Acting {
   release(n) {
     const a = n.act; if (!a || a.id === null) return;
     if (a.clip) { setClip(n.rig, null); a.clip = null; }
+    if (a.aside) { a.aside.mesh.quaternion.copy(a.aside.was); a.aside = null; }
     this.props(n, {});
     n.rig.root.rotation.x = 0; n.rig.root.position.set(0, a.base, 0);
     if (n.horse) wearRiding(n.rig, null);
@@ -469,6 +471,12 @@ export class Acting {
       const o = (def.orient && def.orient[k]) || (!(def.props && def.props[k]) && own.orient && own.orient[k]);
       if (o) this.orient(a.props[k].mesh, n.obj, o, def.sway && def.orient && def.orient[k] ? Math.sin((a.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
     }
+    // (a sword or a mace stands up from the fist: in a gesture of his line, the hand at his chin, it stood before his own face.
+    // He holds it out to the side meanwhile, and as before when he has spoken)
+    const B = a.props.R ? (/^(sword|mace)$/.test(a.props.R.id) ? a.props.R.mesh : null) : a.armed && n.tac.blade && n.tac.blade.visible && n.tac.K.weapon !== 'spear' ? n.tac.blade : null;
+    const aside = B && a.why === 'line' && !def.blade && !(def.orient && def.orient.R) ? B : null;
+    if (a.aside && a.aside.mesh !== aside) { a.aside.mesh.quaternion.copy(a.aside.was); a.aside = null; }
+    if (aside) { if (!a.aside) a.aside = { mesh: aside, was: aside.quaternion.clone() }; this.orient(aside, n.obj, ASIDE, 0); }
     // flames flicker
     for (const k of ['R', 'front']) { const f = a.props[k] && a.props[k].mesh.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(a.t * 9 + n.id.length)), 1); }
     // the head: at the speaker, a little down when he grieves, prays or listens
