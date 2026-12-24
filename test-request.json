@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-18-the_old_kings_gifts",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "18",
+    "REVIEW_ONLY": "the_old_kings_gifts"
+   }
+  }
+ ]
+}
