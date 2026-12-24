@@ -116,6 +116,7 @@ jobs:
           node test_lookout.mjs
           node test_old_meadow.mjs
           node test_aboard.mjs
+          node test_woods_dye.mjs
           node test_place_name.mjs
           node test_marker.mjs
           node test_chase.mjs
