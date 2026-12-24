@@ -199,6 +199,7 @@
           "params": { "verb": "calm", "count_in": "sent_home" }
         }
       ],
+      "on_exit": [{ "do": "stop_timer", "timer": "followers_fast" }],
       "next": "jeerer"
     },
     {

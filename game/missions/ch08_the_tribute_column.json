@@ -172,6 +172,7 @@
           "reason": { "key": "m.ch08_the_tribute_column.f.driver_drowned", "en": "The river took the driver.", "hi": "नदी गाड़ीवान को बहा ले गई।" }
         }
       ],
+      "on_exit": [{ "do": "stop_timer", "timer": "swept_fast" }],
       "next": "pull_out"
     },
     {

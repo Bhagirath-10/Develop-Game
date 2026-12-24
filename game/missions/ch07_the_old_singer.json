@@ -201,7 +201,7 @@
           "params": { "catch_m": 3, "lost_flag": "ch07.os_lute_lost" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "lute_thief", "task": "idle" }],
+      "on_exit": [{ "do": "stop_timer", "timer": "snatch_fast" }, { "do": "set_npc_task", "id": "lute_thief", "task": "idle" }],
       "fail": [
         {
           "id": "boy_gone",
