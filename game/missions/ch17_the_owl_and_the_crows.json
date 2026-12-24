@@ -615,7 +615,8 @@
         },
         {
           "speaker": "p_bhanu",
-          "mood": "afraid",
+          "mood": "calm",
+          "anim": "point",
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_owl.4",
             "en": "An owl, my lord. Birds of the night hunt by night.",
@@ -1203,7 +1204,7 @@
     },
     {
       "kind": "design",
-      "note": "The night under the banyan: that the two sleep on the bare ground, that Drona's son lies awake, the crows by the thousand in the huge banyan and the big tawny owl are the epic's (Sauptika Parva). Ours: he sits against the trunk, the low fire, Bhanu's 20 seconds of watch, 26 crows seen on two limbs, the owl takes nine before the eyes of the player and flies up into the crown. Nothing bloody is shown."
+      "note": "The night under the banyan: that the two sleep on the bare ground, that Drona's son lies awake, the crows by the thousand in the huge banyan and the big tawny owl are the epic's (Sauptika Parva). Ours: he sits against the trunk, the low fire, Bhanu's 20 seconds of watch, 26 crows seen on two limbs, the owl comes three times and takes nine before the eyes of the player. Nothing bloody is shown."
     },
     {
       "kind": "design",

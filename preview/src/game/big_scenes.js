@@ -257,7 +257,7 @@ export function viewShot(g, w) {
     const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a); return n.animalObj || Math.abs(Math.atan2(Math.sin(Math.atan2(v.x, v.z) - (n.yaw || 0)), Math.cos(Math.atan2(v.x, v.z) - (n.yaw || 0)))) < 1.6; };
     const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice));
     const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || [0, 0];
-    w.view = { cam: from(...way), look: eye, t: performance.now() }; if (p && p.look && p.look.userData.seen) p.look.userData.seen(performance.now());          // (what waits for the eyes: the owl)
+    w.view = { cam: from(...way), look: eye, t: performance.now() }; if (p && p.look && p.look.userData.seen) p.look.userData.seen(performance.now(), g.runner.dialogue.seconds({ lines: [line] }, g.runner.ctx));          // (what waits for the eyes: the owl)
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
   if (line.shake) { const t = performance.now() / 1000, b = Math.max(0, Math.sin(t * 2.6)) ** 6 * 0.13; pos.y += Math.sin(t * 47) * b; pos.x += Math.sin(t * 39) * b; }      // line.shake: the earth shakes

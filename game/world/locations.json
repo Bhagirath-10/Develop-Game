@@ -4557,7 +4557,7 @@
     "poi": "dvaipayana_lake"
    },
    "set": "raiders_banyan",
-   "clear_radius_m": 20,
+   "clear_radius_m": 32,
    "offset_m": [650, 230],
    "kind": "forest",
    "chapters": [17, 17],
