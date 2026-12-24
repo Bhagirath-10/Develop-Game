@@ -360,6 +360,10 @@
         {
           "do": "despawn",
           "id": "petitioners"
+        },
+        {
+          "do": "despawn",
+          "id": "kanaka"
         }
       ],
       "objectives": [
@@ -383,6 +387,7 @@
             "en": "Stand at the top of the steps. Let no one go down.",
             "hi": "सीढ़ियों के ऊपर खड़े रहो। किसी को नीचे मत जाने दो।"
           },
+          "location": "loc_hastina_steps",
           "params": {
             "seconds": 30,
             "stay_in_radius_m": 8,

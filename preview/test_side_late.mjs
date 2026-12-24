@@ -58,6 +58,8 @@ for (const [n, p] of plays.entries()) {
     // as every stage begins, for its picture
     await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}${process.env.SLOWCLEAR ? '&slowclear=' + process.env.SLOWCLEAR : ''}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
+    // (the flags before he stands there: a job that starts with "go to the cart" chose its evening in the first second)
+    await page.evaluate((fl) => { const g = window.__preview.game._game; for (const [f, v] of fl) if (f !== 'chapter' && f !== 'approach') g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); }, p.flags);
     // the honest player takes the mission where it is given (the page puts the hero into the school of Hastinapura, hours of road away)
     if (process.env.HONEST === '1') { await page.evaluate(() => { const W = window.__preview; W.game.teleport(W.game._game.def.giver.location, 2); }); await sleep(3000); }
     await page.evaluate(({ choice, honest, lose }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose } : { simPerFrame: 0.6, choice, lose }); }, { choice: p.choice, honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
