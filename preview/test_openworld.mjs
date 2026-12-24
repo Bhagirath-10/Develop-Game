@@ -186,12 +186,16 @@ const horses = (h) => h.scene.children.length;
   // every group fight of the game, by its file: who is counted among the foes but has no order to fight him.  All others fight or are the
   // hero's friends of the same kind: in chapter 15 he had to fell his own man ("patti") to get the ten, and stood there for ever at seven
   { const WHY = { 'ch08_the_nishada_king/loud_way robber_rearguard': 'the robbers behind, met on another way', 'ch08_the_western_march/the_gate_watch wall_watch': 'a watch to be surprised', 'ch08_the_western_march/the_gate_watch gate_watch': 'a watch to be surprised',
-      'ch08_the_western_march/storm_gate wall_watch': 'a watch, struck where it stands', 'ch08_the_western_march/storm_gate gate_watch': 'a watch, struck where it stands', 'side_w_midwife/thieves robber_2': 'he runs away', 'side_w_midwife/door robber_2': 'he runs away' }, odd = [], seen = new Set();
+      'ch08_the_western_march/storm_gate wall_watch': 'a watch, struck where it stands', 'ch08_the_western_march/storm_gate gate_watch': 'a watch, struck where it stands', 'side_w_midwife/thieves robber_2': 'he runs away', 'side_w_midwife/door robber_2': 'he runs away' }, odd = [], calm = [], seen = new Set();
     for (const f of readdirSync(new URL('../game/missions/', import.meta.url))) {
       if (!f.endsWith('.json')) continue; const d = JSON.parse(readFileSync(new URL('../game/missions/' + f, import.meta.url), 'utf8')); if (!d.stages) continue; const who = new Map();
       const walk = (o) => { if (!o || typeof o !== 'object') return; if (o.do === 'spawn_npc') { if (!who.has(o.id)) who.set(o.id, { npc: o.npc, tasks: new Set() }); who.get(o.id).tasks.add(o.task); } if (o.do === 'set_npc_task' && who.has(o.id)) who.get(o.id).tasks.add(o.task); Object.values(o).forEach(walk); }; walk(d);
-      for (const s of d.stages) for (const o of s.objectives || []) { if (o.type !== 'defeat') continue; const b = [...who].filter(([id, x]) => id === o.target || x.npc === o.target), fights = b.filter(([, x]) => x.tasks.has('fight_player')); if (!fights.length) continue;
+      for (const s of d.stages) for (const o of s.objectives || []) { if (o.type !== 'defeat') continue; const b = [...who].filter(([id, x]) => id === o.target || x.npc === o.target), fights = b.filter(([, x]) => x.tasks.has('fight_player')); if (!fights.length) { if ((o.count || 1) > 1 && ((o.params || {}).scare_only || b.some(([, x]) => x.tasks.has('flee')))) calm.push(`${f.slice(0, -5)}/${s.id} ${o.target}`); continue; }
         for (const [id, x] of b) if (!x.tasks.has('fight_player')) { const k = `${f.slice(0, -5)}/${s.id} ${id}`; if (WHY[k]) seen.add(k); else odd.push(k); } } }
+    // a whole group that does not fight: these four, each for its reason
+    const CALM = { 'ch14_the_idle_chariot/the_field npc_x_field_looter': 'looters of the dead: they run from him', 'ch17_the_last_chariot/to_lake npc_jackal': 'jackals: driven off, not killed',
+      'side_job_water_after_sunset/jackal_go npc_jackal': 'jackals: driven off, not killed', 'side_re_deer_on_the_field/see npc_jackal': 'dogs at a deer: driven off, not killed' };
+    check('a group that is only driven off or runs: the four that are meant so', calm.sort().join() === Object.keys(CALM).sort().join(), calm);
     check('no friend of the hero is counted among the foes of a fight', !odd.length && seen.size === Object.keys(WHY).length, { odd, gone: Object.keys(WHY).filter((k) => !seen.has(k)) }); }
   // what every foe of every mission is (foe_kind.js), printed; whoever is not a soldier or a robber stands in this list: a new mission's foe who
   // is taken for a beast, a rider, a bowman or a champion by a word of his name is seen here
