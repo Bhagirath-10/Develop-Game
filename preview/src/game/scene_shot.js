@@ -60,14 +60,13 @@ function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((
 // null: the face of `who` is well seen by this camera (a THREE camera, in place); else the reason, in words
 // `nice`: also when a second head looks out behind his (the camera then takes another side, if there is one)
 // `beasts`: false leaves the beasts of the streets out of it
-const turnedAway = (g, who, c, f) => !liesThere(who) && Math.abs(wrap(Math.atan2(c.x - f.x, c.z - f.z) - yawOf(g, who))) > 1.75;
 export function shotFault(g, cam, who, listener, nice, beasts = true) {
   const name = who === 'hero' ? 'the hero' : who.npcId || who.id;
   if (who !== 'hero' && !who.loaded) return `${name} has no body yet`;
   const f = g.face(who), c = cam.position, p = f.clone().project(cam);
   if (p.z > 1 || Math.abs(p.x) > 0.8 || p.y > 0.72 || p.y < -0.42) return `the face of ${name} is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`;
   if (f.distanceTo(c) > FAR) return `${name} is ${f.distanceTo(c).toFixed(0)} m away`;
-  if (turnedAway(g, who, c, f)) return `${name} has turned away`;
+  if (!liesThere(who) && Math.abs(wrap(Math.atan2(c.x - f.x, c.z - f.z) - yawOf(g, who))) > 1.75) return `${name} has turned away`;
   const at = headAt(g, c, who); if (at) return `the camera stands in the face of ${at === 'hero' ? 'the hero' : at.npcId || at.id}`;
   // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
   if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
@@ -176,7 +175,7 @@ function choose(g, w, speaker, listener, beasts) {
 }
 // the picture for a line (w: speaker, listener); chosen once for a line, so it stands still; is none good, it is asked again
 // a few times (his body had still to come, people had still to turn or to step aside)
-const AGAIN_MS = 700, TRIES = 7;
+const AGAIN_MS = 700, TRIES = 7, LOOKS = 5;
 export function sceneShot(g, w) {
   const speaker = w.speaker || w.told, { listener } = w, now = performance.now();
   if (!w.way || (w.fault && w.again < TRIES && now - w.since > AGAIN_MS)) {
@@ -184,12 +183,13 @@ export function sceneShot(g, w) {
     w.again = w.way ? (w.again || 0) + 1 : 0; w.since = now; g.shotPlans = (g.shotPlans || 0) + 1;
     // the beasts of the streets are asked too, once, as the picture is chosen (they walk on: it does not jump); do they stand
     // on every side, then the picture is the one it would be without them
-    let first = choose(g, w, speaker, listener, true); if (first.fault && beastNear(g, speaker)) first = choose(g, w, speaker, listener, false);
+    let first = choose(g, w, speaker, listener, true); w.beasts = true; if (first.fault && beastNear(g, speaker)) { first = choose(g, w, speaker, listener, false); w.beasts = false; }
     if (!w.way || !first.fault) { w.way = first.way; w.fault = first.fault; }
   }
   const p = place(g, w.way, speaker, listener, !w.speaker);
-  // (he turned round to the other after the picture was chosen: his back spoke.  It is chosen anew in a moment)
-  if (!w.fault && w.speaker && turnedAway(g, speaker, p.pos, g.face(speaker))) w.fault = 'he turned round since';
+  // (he turned round to the other after the picture was chosen, or another stepped before him: his back spoke, or a skirt.
+  // A good picture is looked at again a few times, and chosen anew when it is one no more)
+  if (!w.fault && w.speaker && now - (w.seenAt ?? w.since) > AGAIN_MS && (w.looks || 0) < LOOKS) { w.looks = (w.looks || 0) + 1; w.seenAt = now; eye = eye || g.camera.clone(); eye.aspect = g.camera.aspect; see(g, eye, p); w.fault = shotFault(g, eye, speaker, listener, false, w.beasts !== false); }
   return p;
 }
 // how much more light the floor throws into the faces: more in a room (looked up once for a scene)
