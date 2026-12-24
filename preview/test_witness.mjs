@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('WITNESS_PARTS', ['desk', 'phone']);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -35,17 +36,26 @@ const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] $
 // the helpers for one page
 function kit(page) {
   const E = (fn, a) => page.evaluate(fn, a);
-  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
-  const H = () => E(() => { const s = window.__preview.game.heat.state(); s.dharma = window.__preview.game._game.progress.dharma; s.sub = document.querySelector('#game-ui .g-sub.on')?.textContent || ''; s.hint = document.querySelector('#game-ui .g-hint.on')?.textContent || ''; s.toast = document.querySelector('#game-ui .g-toastline')?.textContent || ''; const mm = document.getElementById('minimap'); s.radar = !!mm && !mm.classList.contains('hm-off'); return s; });
-  const until = async (what, fn, ms = 60000) => {
-    const end = Date.now() + ms * SLOW;
-    for (;;) { const s = await H(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { level: s.level, log: s.log, wit: s.wit }); return s; } await frames(1); }
+  // k frames drawn: the full page draws every frame in software on a runner, seconds a frame at times (int/1: 40 frames
+  // took over 240 s while the page moved on), so the wait grows with k; a page that really stands still is told apart
+  const frames = async (k) => {
+    const f0 = await E(() => window.__preview.frames); const t0 = Date.now();
+    try { await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: Math.max(240000, k * 15000) * SLOW }); }
+    catch (e) { const f1 = await E(() => window.__preview.frames).catch(() => f0); throw new Error(`${k} frames not drawn in ${Math.round((Date.now() - t0) / 1000)} s: ${f1 - f0} drawn (${f1 > f0 ? 'slow' : 'standing still'})`); }
   };
+  const H = () => E(() => { const s = window.__preview.game.heat.state(); s.dharma = window.__preview.game._game.progress.dharma; s.sub = document.querySelector('#game-ui .g-sub.on')?.textContent || ''; s.hint = document.querySelector('#game-ui .g-hint.on')?.textContent || ''; s.toast = document.querySelector('#game-ui .g-toastline')?.textContent || ''; const mm = document.getElementById('minimap'); s.radar = !!mm && !mm.classList.contains('hm-off'); return s; });
+  const until = async (what, fn, ms = 60000, poll = null) => {
+    const end = Date.now() + ms * SLOW;
+    for (;;) { if (poll) await poll(); const s = await H(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { level: s.level, log: s.log, wit: s.wit }); return s; } await frames(1); }
+  };
+  // the hero kept beside the runner till he is caught (put there once, a slow runner's long frame let him run past
+  // before his short start was over)
+  const beside = async () => { if (!(await H()).wit.parley) await E(() => window.__preview.game.heat.wit.catchUp(1.4)); };
   const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
   const home = async () => { await E(() => { const P = window.__preview; P.teleportKm(window.__home.x, window.__home.y); P.face(0); P.setView('follow'); }); await frames(3); };
   // a clean slate: no heat, no witness, the street calm and back home
   const calm = async () => { await E(() => { const P = window.__preview; P.game.heat.reset(); if (P.town && P.town.calmNow) P.town.calmNow(); P.game._game.hud.toast(''); }); await frames(3); };
-  return { E, frames, H, until, shot, home, calm };
+  return { E, frames, H, until, beside, shot, home, calm };
 }
 async function open(ctxOpts, q) {
   const ctx = await browser.newContext(ctxOpts);
@@ -63,8 +73,10 @@ try {
   // ================================================================== desktop
   if (want('desk')) {
     const { ctx, page } = await open({ viewport: { width: 1280, height: 720 } }, 'low');
-    const { E, frames, H, until, shot, home, calm } = kit(page);
+    const { E, frames, H, until, beside, shot, home, calm } = kit(page);
     const loadErr = await E(() => window.__preview.errors.slice());
+    { const f0 = await E(() => window.__preview.frames), t0 = Date.now(); await new Promise((r) => setTimeout(r, 15000)); const f1 = await E(() => window.__preview.frames);
+      console.log(`  speed of the page: ${f1 - f0} frames in 15 s (${f1 > f0 ? Math.round(15000 / (f1 - f0)) : '∞'} ms a frame)`); }
     check('page loaded with the game, the hero and the witnesses', loadErr.length === 0 && (await E(() => !!(window.__preview.game.heat.wit && window.__preview.game._game.town))), loadErr);
     await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
     await frames(6);
@@ -118,8 +130,7 @@ try {
     s = await H(); const d1 = s.dharma;
     await strike(1);
     s = await until('a witness runs again', (x) => x.wit.runners.some((r) => r.state === 'run'), 30000);
-    await E(() => window.__preview.game.heat.wit.catchUp(1.4));
-    s = await until('caught: the box opens', (x) => !!x.wit.parley, 20000);
+    s = await until('caught: the box opens', (x) => !!x.wit.parley, 20000, beside);
     const box = await E(() => [...document.querySelectorAll('#game-ui .g-choices.on .g-choice')].map((b) => b.textContent));
     check('caught: Pay him / Scare him off / Let him go (short words)', s.wit.parley && s.wit.parley.join() === 'pay,scare,let' && box.length === 3 && box.every((t) => t.split(' ').length <= 6), { parley: s.wit.parley, box });
     check('caught: no heat, the level 0', s.level === 0, s.level);
@@ -139,8 +150,7 @@ try {
     s = await H(); const d2 = s.dharma;
     await strike(2);
     s = await until('a witness runs (3)', (x) => x.wit.runners.some((r) => r.state === 'run'), 30000);
-    await E(() => window.__preview.game.heat.wit.catchUp(1.4));
-    s = await until('caught again', (x) => !!x.wit.parley, 20000);
+    s = await until('caught again', (x) => !!x.wit.parley, 20000, beside);
     await page.keyboard.press(`Digit${s.wit.parley.indexOf('scare') + 1}`); await frames(3);
     s = await until('scared', (x) => x.wit.counts.scared >= 1, 15000);
     const scared = s.wit.runners.find((r) => r.how === 'scared');
@@ -153,8 +163,7 @@ try {
     await calm(); await home();
     await strike(0);
     s = await until('a witness runs (4)', (x) => x.wit.runners.some((r) => r.state === 'run'), 30000);
-    await E(() => window.__preview.game.heat.wit.catchUp(1.4));
-    s = await until('caught (4)', (x) => !!x.wit.parley, 20000);
+    s = await until('caught (4)', (x) => !!x.wit.parley, 20000, beside);
     await page.keyboard.press(`Digit${s.wit.parley.indexOf('let') + 1}`); await frames(4);
     s = await H();
     check('let go: he runs on (not caught again at once)', s.wit.runners.some((r) => r.state === 'run') && !s.wit.parley && s.wit.log.includes('let go'), s.wit);
@@ -200,7 +209,7 @@ try {
     step('phone');
     const ua = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
     const { ctx, page } = await open({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: ua }, 'phone');
-    const { E, frames, H, until, shot, calm } = kit(page);
+    const { E, frames, H, until, beside, shot, calm } = kit(page);
     check('phone: page loaded', (await E(() => window.__preview.errors.length)) === 0, await E(() => window.__preview.errors.slice(0, 3)));
     await frames(4);
     const layout = () => E(() => {
@@ -223,8 +232,7 @@ try {
       await E(() => window.__preview.game.heat.crime('strike_person')); await frames(2);
       let s = await until(`phone ${w}: a witness runs`, (x) => x.wit.runners.some((r) => r.state === 'run'), 30000);
       if (lang === 'hi') check(`phone ${w} Hindi: the witness's words in Devanagari`, DEV.test(s.wit.line || '') && DEV.test(s.sub), { line: s.wit.line, sub: s.sub });
-      await E(() => window.__preview.game.heat.wit.catchUp(1.4));
-      s = await until(`phone ${w}: caught`, (x) => !!x.wit.parley, 20000);
+      s = await until(`phone ${w}: caught`, (x) => !!x.wit.parley, 20000, beside);
       await frames(3);
       const L = await layout();
       check(`phone ${w}x360 ${lang}: the caught box: 3 choices, no key letters, in view, over no touch button`, L.n === 3 && L.kbd === 0 && L.inView && L.hits.length === 0, L);
