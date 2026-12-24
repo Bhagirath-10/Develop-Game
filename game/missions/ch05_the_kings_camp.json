@@ -128,30 +128,34 @@
     {
       "id": "cross_river",
       "on_enter": [
+        {"do": "despawn", "id": "kshema"}, {"do": "despawn", "id": "dirghabahu"}, {"do": "despawn", "id": "kosala_king"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_ganga_raft"},
+        {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_ganga_raft"},
+        {"do": "spawn_npc", "id": "ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_ganga_raft"},
         {
           "do": "spawn_prop",
           "id": "obj_gift_cart_1",
           "model": "ox_cart_gifts",
-          "location": "loc_ganga_grama_s"
+          "location": "loc_ganga_raft"
         },
         {
           "do": "spawn_prop",
           "id": "obj_gift_cart_2",
           "model": "ox_cart_gifts",
-          "location": "loc_ganga_grama_s"
+          "location": "loc_ganga_raft"
         },
         {
           "do": "spawn_prop",
           "id": "obj_ferry_raft",
           "model": "ferry_raft_large",
-          "location": "loc_ganga_grama_s"
+          "location": "loc_ganga_raft"
         },
         {
           "do": "spawn_npc",
           "id": "ferryman",
           "npc": "npc_s_navika",
           "model": "porter",
-          "location": "loc_ganga_grama_s"
+          "location": "loc_ganga_raft"
         },
         {
           "do": "play_dialogue",
@@ -168,26 +172,60 @@
             "hi": "भेंट की गाड़ियों के बैलों को बेड़े पर चढ़ाओ।"
           },
           "target": "obj_ferry_raft",
-          "location": "loc_ganga_grama_s",
-          "radius_m": 6
+          "location": "loc_ganga_raft",
+          "radius_m": 6,
+          "params": { "start_at": "loc_ganga_bank" }
         },
         {
           "id": "crossing",
           "type": "wait",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.crossing",
-            "en": "Keep the oxen calm while the ferrymen pole across the Ganga.",
-            "hi": "जब तक माँझी गंगा पार कराएँ, बैलों को शांत रखो।"
+            "en": "Keep the oxen calm on the raft: stand in the ring.",
+            "hi": "बेड़े पर बैल शांत रखो: घेरे में खड़े रहो।"
           },
           "params": {
             "seconds": 25,
             "calm_animals": [
               "obj_gift_cart_1",
               "obj_gift_cart_2"
-            ]
+            ],
+            "after": "board"
           }
         }
       ],
+      "next": "the_ox"
+    },
+    {
+      "id": "the_ox",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "ferryman"},
+        {"do": "spawn_npc", "id": "ferryman", "npc": "npc_s_navika", "model": "porter", "location": "loc_kampilya_ferry"},
+        { "do": "despawn", "id": "ox" },
+        { "do": "spawn_npc", "id": "ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_kampilya_ferry" },
+        { "do": "set_npc_task", "id": "ox", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_ox" }
+      ],
+      "objectives": [
+        {
+          "id": "catch_ox",
+          "type": "follow",
+          "hud": { "key": "m.ch05c.o.ox", "en": "An ox bolts off the raft! Catch him", "hi": "एक बैल बेड़े से भागा! पकड़ो" },
+          "target": "npc_x_runaway_ox",
+          "location": "loc_kampilya_steps",
+          "radius_m": 10,
+          "params": { "catch_m": 3, "lost_flag": "ch05.kc_ox_lost", "start_at": "loc_kampilya_ferry", "head_start_m": 26, "lose_distance_m": 95 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "ox_lost",
+          "when": { "type": "flag", "flag": "ch05.kc_ox_lost", "equals": true },
+          "reason": { "key": "m.ch05c.f.ox", "en": "The ox swam back to the far bank.", "hi": "बैल तैरकर उस पार लौट गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "ox", "task": "follow_player" } ],
       "next": "escort_carts"
     },
     {
@@ -232,7 +270,9 @@
               "obj_gift_cart_2"
             ],
             "ditch_flag": "ch05.cart_ditched",
-            "road_rivals": "chedi_column"
+            "road_rivals": "chedi_column",
+            "cut_to_m": 140,
+            "settle_s": 24
           }
         },
         {
@@ -255,19 +295,20 @@
     {
       "id": "raise_tents",
       "checkpoint": true,
-      "on_enter": [ { "do": "spawn_prop", "id": "obj_tent_poles", "model": "tent_pole_group_6", "location": "loc_kings_camp_kampilya" }, { "do": "start_timer", "timer": "tents_fast", "seconds": 210 }, { "do": "play_dialogue", "conversation": "c_camp_talk" } ],
+      "on_enter": [ {"do": "despawn", "id": "kshema"}, {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_kings_camp_kampilya"}, {"do": "despawn", "id": "dirghabahu"}, {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_kings_camp_kampilya"}, { "do": "spawn_prop", "id": "obj_tent_poles", "model": "tent_pole_group_6", "location": "loc_kings_camp_kampilya" }, { "do": "start_timer", "timer": "tents_fast", "seconds": 50 }, { "do": "play_dialogue", "conversation": "c_camp_talk" } ],
       "objectives": [
         {
           "id": "poles",
           "type": "collect",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.poles",
-            "en": "Set up the king's tent poles (6) before the evening fires.",
-            "hi": "साँझ के अलाव से पहले राजा के तंबू के खंभे (6) गाड़ो।"
+            "en": "Carry the tent poles to the king's square (6), one by one.",
+            "hi": "तंबू के खंभे राजा के चौक तक ले जाओ (6), एक-एक कर।"
           },
           "target": "obj_tent_poles",
           "count": 6,
-          "location": "loc_kings_camp_kampilya"
+          "location": "loc_kings_camp_kampilya",
+          "params": {"carry_to": "loc_kings_camp_kampilya"}
         }
       ],
       "on_exit": [
@@ -288,6 +329,8 @@
       "id": "the_well",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_kings_camp_well"},
         {
           "do": "set_time",
           "hour": 18
@@ -309,7 +352,8 @@
         {
           "do": "play_dialogue",
           "conversation": "c_well_shouting"
-        }
+        },
+        { "do": "start_timer", "timer": "blades_out", "seconds": 100 }
       ],
       "objectives": [
         {
@@ -332,8 +376,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.beat_grooms",
-            "en": "Or push them back with your bare hands (4). No iron.",
-            "hi": "या खाली हाथों से उन्हें पीछे धकेलो (4)। कोई हथियार नहीं।"
+            "en": "Or push the grooms back (4). Bare hands, no iron.",
+            "hi": "या साईसों को पीछे धकेलो (4)। खाली हाथ, हथियार नहीं।"
           },
           "target": "obj_chedi_grooms",
           "count": 4,
@@ -344,7 +388,15 @@
         }
       ],
       "complete_when": "any",
-      "next": "the_terms"
+      "next": "the_terms",
+      "fail": [
+        {
+          "id": "blades_out",
+          "when": { "type": "timer_expired", "timer": "blades_out" },
+          "reason": { "key": "m.ch05c.f.blades", "en": "Too slow. Blades came out at the well.", "hi": "देर हो गई। कुएँ पर तलवारें निकल आईं।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "blades_out" } ]
     },
     {
       "id": "the_terms",
@@ -383,10 +435,6 @@
           "npc": "npc_s_herald",
           "model": "herald",
           "location": "loc_kings_camp_kampilya"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_herald"
         }
       ],
       "objectives": [
@@ -412,7 +460,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_herald"
+            "conversation": "c_herald",
+            "after": "report"
           }
         }
       ],
@@ -513,8 +562,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_the_kings_camp.c_hired.4",
-            "en": "And every king brings fifty grooms, a hundred cooks and one well's worth of thirst.",
-            "hi": "और हर राजा साथ लाता है पचास साईस, सौ रसोइये, और एक कुएँ भर की प्यास।"
+            "en": "And every king brings fifty grooms, a hundred cooks and one great thirst.",
+            "hi": "और हर राजा साथ लाता है पचास साईस, सौ रसोइए, और एक कुएँ भर की प्यास।"
           }
         },
         {
@@ -743,12 +792,13 @@
         },
         {
           "id": "lots",
-          "text": { "key": "d.ch05_the_kings_camp.c_terms.choice.lots", "en": "Draw lots for the hours, all of you, and the Kuru horses drink last. I will hold the bowl myself.", "hi": "सब लोग पहर के लिए पर्ची डालो, और कुरु के घोड़े सबसे बाद पिएँगे। कटोरा मैं ख़ुद पकड़ूँगा।" },
+          "text": { "key": "d.ch05_the_kings_camp.c_terms.choice.lots", "en": "Throw dice for the hours. Kuru horses drink last. I hold the bowl.", "hi": "पहर के लिए पासे डालो। कुरु के घोड़े सबसे बाद में पिएँगे। कटोरा मैं पकड़ूँगा।" },
           "requires": { "type": "dharma_at_least", "value": 21 },
           "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "add_standing", "org": "panchala", "amount": 1 }, { "do": "set_flag", "flag": "ch05.well_shared", "value": true }, { "do": "set_flag", "flag": "ch05.well_lots", "value": true } ],
           "then": "c_terms_shared"
         }
-      ]
+      ],
+      "max_distance_m": 150
     },
     {
       "id": "c_terms_shared",
@@ -768,8 +818,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_the_kings_camp.c_terms_shared.2",
-            "en": "Fine. The Panchala steward heard you say it. That is worth something too.",
-            "hi": "ठीक है। पांचाल के कारिंदे ने तुम्हें कहते सुना। उसका भी मोल है।"
+            "en": "Fine. The Panchala steward heard you. That is worth something too.",
+            "hi": "ठीक है। पांचाल के प्रबंधक ने तुम्हें कहते सुना। उसका भी मोल है।"
           }
         }
       ]
@@ -848,6 +898,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_ox",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_navika",
+          "mood": "urgent",
+          "text": { "key": "d.ch05c.ox.1", "en": "The near ox! He jumped! Get him before the water!", "hi": "पास वाला बैल! कूद गया! पानी से पहले पकड़ो!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -873,8 +934,8 @@
       "id": "fast_tents",
       "text": {
         "key": "m.ch05_the_kings_camp.medal.fast_tents",
-        "en": "Raise the tent in under 150 seconds.",
-        "hi": "150 सेकंड से कम में तंबू खड़ा करो।"
+        "en": "Raise the tent in 50 seconds.",
+        "hi": "50 सेकंड में तंबू खड़ा करो।"
       },
       "check": {
         "type": "not",
@@ -991,5 +1052,9 @@
       "kind": "design",
       "note": "The king of Kosala at the svayamvara (the epic lists many kings; Kosala is our pick, [CHECK]), his captain Dirghabahu, the ferry, the well quarrel, the herald's words and all pay are our own invention. The Sainik already knows the brothers live: he pushed Baka's cart with Bhima in chapter 4."
     }
-  ]
+  ],
+  "fail_tips": {
+    "ox_lost": { "key": "m.ch05_the_kings_camp.tip.ox_lost", "en": "Run beside him, not behind.", "hi": "उसके पीछे नहीं, बगल में दौड़ो।" },
+    "blades_out": { "key": "m.ch05_the_kings_camp.tip.blades_out", "en": "Go straight between them. Talk first.", "hi": "सीधे बीच में जाओ। पहले बात करो।" }
+  }
 }
