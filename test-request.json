@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1800-ch13_prep_escort_ri",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "PLAYS": "ch13_prep_escort_riders:0:chapter=13/side_w_old_charioteer:0:chapter=6"
+   }
+  }
+ ]
+}
