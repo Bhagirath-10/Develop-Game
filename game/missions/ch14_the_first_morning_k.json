@@ -435,7 +435,7 @@
           "target": "obj_enemy_foot",
           "count": 10,
           "params": {
-            "rule_counter": "rule_breaks",
+            "rule_counter": "rule_breaks", "wave_of": 5,
             "fair_war": true,
             "enemy_side": "pandava"
           }

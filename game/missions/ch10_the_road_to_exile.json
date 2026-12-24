@@ -125,7 +125,7 @@
     {
       "id": "the_riot",
       "checkpoint": true,
-      "on_enter": [{"do": "set_npc_task", "id": "jeerers", "task": "fight_player"}, {"do": "set_kings_men", "amount": 1}],
+      "on_enter": [{"do": "set_npc_task", "id": "jeerers", "task": "fight_player"}, {"do": "set_npc_task", "id": "stone_man", "task": "fight_player"}, {"do": "set_kings_men", "amount": 1}],
       "objectives": [
         {
           "id": "break_it_up",

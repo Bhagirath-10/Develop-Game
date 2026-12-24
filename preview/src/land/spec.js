@@ -338,7 +338,7 @@ export function makeSpec(regions, locs) {
     // every place of the missions and the world (a town's houses keep off them: towns.js)
     spec.spots = [];
     // (the sixth: the place is meant to lie in crops or among trees, so they are left round it: GREEN_PLACE)
-    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id)]); }
+    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id), !!l.in_water]); }      // (the seventh: it lies in the water, height.js)
     // the race road of the arena (ch02): a straight track from its start past its turning post, a stand beside it
     const at = (id) => spec.spots.find((q) => q[3] === id);
     const st = at('loc_arena_road_start'), po = at('loc_arena_road_post'), sd = at('loc_arena_road_stand');
