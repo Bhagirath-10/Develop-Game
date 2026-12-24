@@ -2,7 +2,7 @@
 // moment, which took the scene's camera away.  For a scene of the last stage's on_exit and for one the last answer leads to:
 // the pass comes at its end, at its skip, or a while after its length at the latest; meanwhile no clock runs, nothing fails,
 // nobody hurts him; the pass comes once.  Plain talk does not hold the pass, a scene in the middle does not hold its stage.
-//      node preview/test_last_scene.mjs
+// And a save from before such a scene became a stage goes on.      node preview/test_last_scene.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE, '../game/missions'), dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'last_')), out = path.join(dir, 'o.mjs');
@@ -25,7 +25,7 @@ function play(def, { body = 0, until = 120, at = none } = {}) {
     npcs: { spawn: () => 'n', setTask: none, position: () => ({ x: 0, y: 0 }), isDead: () => false, isDown: () => false, wasHurtByPlayer: () => false, exists: () => true, despawn: none, bodyThere: (id) => id !== 'npc_b' || now >= body } };
   const R = W.R = new MissionRunner(hub, { m: def }); for (const n of ['MissionPassed', 'MissionFailed', 'MissionEnded', 'DialogueStarted', 'DialogueFinished', 'StageStarted']) bus.on(n, (e) => { const k = n.replace('Dialogue', '') + (e.conversation ? ':' + e.conversation : e.stageId && n === 'StageStarted' ? ':' + e.stageId : ''); log.push(k); W.times[k] = +now.toFixed(1); if (n === 'MissionPassed') W.result = e.result; });
   bus.on('ChoiceOffered', (e) => { W.answer = e; }); R.start('m');
-  for (; now < until && R.state !== 'idle' && R.state !== 'failed'; now += DT) { R.tick(DT); if (W.answer) { const e = W.answer; W.answer = null; bus.emit('ChoiceMade2', {}); R.dialogue.onChoice({ conversation: e.conversation, choiceId: 'yes' }); } at(W, now, bus, R); }
+  for (; now < until && R.state !== 'idle' && R.state !== 'failed'; now += DT) { R.tick(DT); if (W.answer) { const e = W.answer; W.answer = null; bus.emit('ChoiceMade2', {}); R.dialogue.onChoice({ conversation: e.conversation, choiceId: def.dialogue.find((d) => d.id === e.conversation).choices[0].id }); } at(W, now, bus, R); }
   performance.now = was; W.now = now; W.state = R.state; return W;
 }
 const n = (W, k) => W.log.filter((x) => x === k).length, order = (W, a, b) => W.log.indexOf(a) >= 0 && W.log.indexOf(a) < W.log.indexOf(b), sum = (W) => ({ log: W.log, t: W.times, state: W.state, r: W.result });
@@ -47,6 +47,17 @@ for (const how of ['on_exit', 'answer']) {
   const K = play(mission(how, { kind: 'scripted' })); check(`${how}: plain talk does not hold the pass`, n(K, 'MissionPassed') === 1 && !order(K, 'Finished:c_end', 'MissionPassed'), sum(K));
   const M = play(mission(how, { next: 'b' })); check(`${how}: a scene in the middle does not hold its stage`, order(M, 'StageStarted:b', 'Finished:c_end') && n(M, 'MissionPassed') === 1, sum(M));
   const Q = play(mission(how), { at: (w, now, bus, R) => { if (R.ending) R.quit(); } }); check(`${how}: he leaves the mission in it: not passed, nothing paid`, !n(Q, 'MissionPassed') && n(Q, 'MissionEnded') === 1 && !Q.coins && !Q.R.ending, sum(Q));
+}
+// a save from the middle of a mission whose last scene has become a stage of its own since: it goes on in the stage it was made
+// in, and the mission ends (what he does himself in a stage is taken as done)
+const { cpToJson, cpFromJson } = await saves();
+async function saves() { const o = path.join(os.tmpdir(), `saves_${process.pid}.mjs`); await build({ entryPoints: [path.join(HERE, 'src/ui/saves.js')], outfile: o, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' }); const m = await import(pathToFileURL(o)); fs.rmSync(o); return m; }
+for (const [id, made, own] of [['ch05_word_of_the_bride', 'the_hall', 'the_king'], ['ch12_the_spies_return', 'council', 'the_council'], ['ch18_the_turning_of_the_sun', 'cutpurse', 'the_crowning']]) {
+  const def = { ...JSON.parse(fs.readFileSync(path.join(DIR, id + '.json'), 'utf8')), global_fail: [] }; for (const s of def.stages) s.fail = [];
+  const old = { ...def, stages: def.stages.filter((s) => s.id !== own).map((s) => (s.id === made ? { ...s, next: def.stages.find((x) => x.id === own).next } : s)) };
+  let kept = null; play({ ...old, id: 'm' }, { until: 3, at: (w, now, bus, R) => { if (!kept && now > 1) { R.enterStage(made); kept = JSON.stringify(cpToJson(R.cp)); } } });
+  const N = play({ ...def, id: 'm' }, { until: 400, at: (w, now, bus, R) => { if (!w.in) { w.in = true; R.dialogue.stopAll(); const cp = cpFromJson(JSON.parse(kept)); R.restoreTo(cp); R.enterStage(cp.stageId); } else if (R.phase === 'running' && R.ctx.stageId !== own) R.beginExit(); } });
+  check(`${id}: a save made in ${made} goes on there, through ${own}, to the end`, JSON.parse(kept).stageId === made || kept.includes(made), kept); check(`${id}: ... and is passed once`, order(N, `StageStarted:${made}`, `StageStarted:${own}`) && order(N, `StageStarted:${own}`, 'MissionPassed') && n(N, 'MissionPassed') === 1, sum(N));
 }
 // the missions that end so
 const ends = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'))).filter((m) => m.stages).filter((m) => m.stages.some((s) => { const D = new Map((m.dialogue || []).map((d) => [d.id, d])); if (!JSON.stringify([s.next, s.branches]).includes('"pass"')) return false;

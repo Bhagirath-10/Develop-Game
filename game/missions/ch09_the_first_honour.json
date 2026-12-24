@@ -747,6 +747,7 @@
     {
       "id": "c_crowning",
       "kind": "cutscene",
+      "hero_at": "loc_rajasuya_sadas",
       "lines": [
         {
           "speaker": "npc_dhaumya",
