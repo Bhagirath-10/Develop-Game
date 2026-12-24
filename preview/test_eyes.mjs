@@ -15,7 +15,7 @@ globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventLi
 globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
 const ENTRY = `export { plainKind, plainProp } from './src/game/prop_plain.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
-export { Tactics } from './src/game/player/tactics.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js';`;
+export { Tactics } from './src/game/player/tactics.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js'; export { Patra } from './src/ui/patra.js'; export { declutter } from './src/ui/label_declutter.js';`;
 mkdirSync(path.join(HERE, 'out', 'eyes'), { recursive: true });
 let no = 0;
 // the game's code, with one thing in it changed (cut: [file, from, to]) or as it is
@@ -31,6 +31,19 @@ const walk = (o, f) => { if (o && typeof o === 'object') { f(o); for (const v of
 
 // ---- the checks: name -> what is wrong (empty: nothing)
 const CHECKS = {
+  // the small ones under the table: "Message from A pilgrim"
+  'a letter from somebody without a name: a small letter in the middle of the line (small, letters)': (M) => {
+    const bad = []; for (const [n, want] of [['A pilgrim', 'a pilgrim'], ['The old nurse', 'the old nurse'], ['Drona', 'Drona'], ['Anga', 'Anga']]) {
+      const said = [], p = Object.create(M.Patra.prototype); const G = { hud: { toast: (t) => said.push(t) }, bus: { emit() {} } }; for (const [k, v] of [['g', G], ['h', {}]]) Object.defineProperty(p, k, { value: v }); Object.assign(p, { st: { got: [] }, badge() {}, chip: any, btn: any, storyNow: () => ({ ch: 1 }), view: () => ({ from: 'x' }), w: (k, o) => (o ? `News from ${o.who}` : n) });
+      p.deliver({ id: 'l' }); if (said[0] !== `News from ${want}`) bad.push(`${n}: ${said[0]}`); } return bad;
+  },
+  // ... and a toast on a name: the toast is one of the boxes a name keeps clear of
+  'a name is not under a note at the top (small, toast)': (M) => {
+    const note = { getBoundingClientRect: () => ({ left: 250, right: 390, top: 90, bottom: 120, width: 140, height: 30 }) }, had = globalThis.document, name = (y) => ({ textContent: 'Vidura', classList: { contains: () => false }, style: { left: '320px', top: `${y}px`, display: 'block', marginTop: '' }, _dist: 3 });
+    if (!/toastBox = el\('div', 'g-toast', this\.top\)/.test(src('game/hud.js')) || !/this\.top = el\('div', '[^']*g-top/.test(src('game/hud.js'))) return ['the toast is not in the top row any more'];
+    globalThis.document = { querySelector: () => null, querySelectorAll: (q) => (q.includes('.g-top > *') ? [note] : []) };
+    try { const a = name(110), b = name(300); M.declutter({ children: [a, b] }, 640); const y = parseFloat(a.style.top) + (parseFloat(a.style.marginTop) || 0), on = (e, t) => e.style.display !== 'none' && t > 90 && t - 20 < 120; return on(a, y) ? ['the name stands under the note'] : b.style.display === 'none' ? ['a name far from it is gone too'] : []; } finally { globalThis.document = had; }
+  },
   // row 4: 199 of 236 things of the missions were one brown box
   'a thing of a mission is drawn as what it is (4)': (M) => {
     const names = new Set(); for (const m of missions) walk(m, (o) => { if (o.do === 'spawn_prop' && o.model) names.add(o.model); });
@@ -111,6 +124,8 @@ const M = await quiet(() => code()); const names = Object.keys(CHECKS); for (con
 
 // ---- each repair taken out: its check fails
 const CUTS = [
+  ['small, letters', 'ui/patra.js', '.replace(/^(An?|The|Your) /, (m) => m.toLowerCase())', ''],
+  ['small, toast', 'ui/label_declutter.js', '#game-ui .g-top > *, ', ''],
   [4, 'game/prop_plain.js', 'if (re.test(model)) return shape ?', "if (re.test(model)) return true ? { shape: 'sack', n: 1, gap: 1 } : shape ?"],
   [5, 'game/openview.js', 'return yaw + t;', 'return yaw;'],
   [6, 'game/game.js', ' || (this.jobs && this.jobs.run)) return null;', ') return null;'],
