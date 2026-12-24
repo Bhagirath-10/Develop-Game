@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch01_teacher_in_the_river-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_teacher_in_the_river:0:chapter=1/ch06_measuring_the_city:0:chapter=6",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
