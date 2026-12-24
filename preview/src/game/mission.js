@@ -1202,7 +1202,7 @@ export class MissionRunner {
     this.hub.bus.emit('StageStarted', { missionId: ctx.def.id, stageId, checkpoint: !!stage.checkpoint });
     this.phase = 'entering';
     this.queue.start(stage.on_enter, ctx);
-    if (this.ctx === ctx && this.state === 'stage' && this.phase === 'entering' && this.queue.idle) this.beginObjectives();
+    if (this.ctx === ctx && this.state === 'stage' && this.phase === 'entering' && this.queue.idle && !(this.hub.dark && this.hub.dark())) this.beginObjectives();
     if (this.ctx === ctx && this.state === 'stage') this.updateHudTimers();
   }
   // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
@@ -1213,11 +1213,12 @@ export class MissionRunner {
   }
   beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.tracker.startStage(this.ctx.stage, this.ctx); }
   tick(dt) {
+    let dark = !!(this.hub.dark && this.hub.dark(dt));          // (a stage that begins in the dark: no goal, no clock and no fail before he sees it, dark.js)
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
     const ctx = this.ctx;
-    if (!this.ending) ctx.elapsed += dt; if (!(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
+    if (!this.ending) ctx.elapsed += dt; if (!dark && !(this.clockHeld && this.clockHeld()) && !this.inScene) ctx.tickTimers(dt); this.dialogue.tick(dt);        // (held: a small game covers the count-down)
     if (this.state !== 'stage' || this.ctx !== ctx) return;
-    this.queue.pump(ctx);
+    this.queue.pump(ctx); dark = !!(this.hub.dark && this.hub.dark()); if (dark) return;
     if (this.phase === 'entering' && this.queue.idle) this.beginObjectives();
     if (this.phase === 'running') { this.dialogue.atGoal(ctx); this.tracker.turnTo(this.dialogue.waitsFor(dt)); this.tracker.tick(dt); if (this.state !== 'stage' || this.ctx !== ctx) return; this.dialogue.atGoal(ctx); }
     this.updateHudTimers();

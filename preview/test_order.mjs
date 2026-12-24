@@ -12,13 +12,13 @@ import { build } from 'esbuild';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'order_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export * from ${JSON.stringify(path.join(HERE, 'src/game/mission.js'))}; export * from ${JSON.stringify(path.join(HERE, 'src/game/tallies.js'))};`);
+fs.writeFileSync(entry, `export * from ${JSON.stringify(path.join(HERE, 'src/game/mission.js'))}; export * from ${JSON.stringify(path.join(HERE, 'src/game/tallies.js'))}; export * from ${JSON.stringify(path.join(HERE, 'src/game/dark.js'))};`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
-const { Bus, MissionRunner, BEFORE_TALK, Tallies, TALLIES, tallyWord } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Bus, MissionRunner, BEFORE_TALK, Tallies, TALLIES, tallyWord, StageFade, darken, isDark, DARK_MOST_S } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 
 const DT = 0.1;
 // a world of points: places and people by name (km), the hero's body as the page would report it
-function world(def) {
+function world(def, before) {
   const W = { bus: new Bus(), places: { loc_a: { x: 0, y: 0 }, loc_b: { x: 0.2, y: 0 }, loc_post: { x: 0.1, y: 0 } }, hero: { x: 0, y: 0 }, npcs: {}, flags: new Map(), words: [] };
   W.body = { riding: false, driving: false, gait: 0, speed: 0, mode: 'stand', stamina: 100, noise: 0, hp: 100, person: null, talking: false, blade: false, bow: false, shots: 0, draw: 0, npc: (id) => W.npcs[id.replace(/^mission:/, '')] || null };
   const none = () => {};
@@ -29,7 +29,8 @@ function world(def) {
     world: { heroId: 'p_sainik', playerPosition: () => W.hero, resolveLocation: (id) => W.places[id] || null, position: (id) => W.places[id] || null, spawnProp: none, despawn: none },
     npcs: { spawn: none, setTask: none, position: (id) => (W.npcs[id] && W.npcs[id].pos) || null, isDead: () => false, wasHurtByPlayer: () => false, exists: (id) => !!W.npcs[id], despawn: none },
   };
-  W.runner = new MissionRunner(hub, { [def.id]: def });
+  W.hub = hub; W.runner = new MissionRunner(hub, { [def.id]: def });
+  if (before) before(W);
   W.tallies = new Tallies({ bus: W.bus, runner: W.runner, sense: () => W.body, say: (t) => W.words.push(t) });
   W.tick = (s = DT) => { for (let t = 0; t < s - 1e-9; t += DT) { W.runner.tick(DT); W.tallies.update(DT); } };
   W.runner.start(def.id); W.tick();
@@ -121,6 +122,27 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) {
     if (['wait', 'defend'].includes(o.type) && (p.stay_in_radius_m || p.stay_in_radius) && !o.location && !String(o.target).startsWith('loc_')) ok(!st.objectives.slice(0, i).some((x) => !x.optional), `${m.id}/${st.id}/${o.id}: he has to stay, after another goal of the stage, and no place is named`);
   }
 }
+// a stage that begins in the dark (dark.js): every one of the game's, played with the real black picture: what changes is set
+// while it is black, no goal, no count-down and no blow counts before it is light, it is short, and it never stays dark
+{ const fake = (W) => { const on = new Set(), g = { runner: W.runner, npcs: new Map(), props: new Map(), heroF0: () => ({}), fadeEl: { classList: { toggle: (c, y) => { if (y) on.add(c); else on.delete(c); } } } }; W.g = g; W.black = () => on.has('on');
+    g.stageFade = new StageFade(g); W.hub.fade = (d, x) => g.stageFade.fade(d, x); W.hub.dark = (dt = 0) => { if (dt) g.stageFade.tick(dt); return g.stageFade.on; };
+    W.seen = []; const note = (what) => () => { W.seen.push([what, g.stageFade.black]); }; W.hub.clock.setHour = note('hour'); W.hub.npcs.spawn = note('person'); W.hub.world.spawnProp = note('thing'); W.hub.npcs.despawn = note('gone'); };
+  let dark = 0;
+  for (const f of fs.readdirSync(D).sort()) { if (!f.endsWith('.json')) continue; const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
+    for (const st of m.stages) { if (!(st.on_enter || []).some((a) => a.do === 'fade_out')) continue; dark++; const at = `${m.id}/${st.id}`;
+      const W = world({ ...m, start_stage: 's', player: undefined, stages: [{ ...st, id: 's', fail: [] }], global_fail: [] }, (W) => { fake(W); const emit = W.bus.emit; W.bus.emit = function (t, e) { if (t === 'ObjectiveStarted' && W.black()) W.early = e.objectiveId; return emit.call(this, t, e); }; });
+      ok(W.black(), `${at}: it does not get dark`); let t = 0; while (W.black() && t < 10) { W.tick(DT); t += DT; }
+      ok(t <= 1.2, `${at}: dark for ${t.toFixed(1)} s`); ok(W.seen.length && W.seen.every((x) => x[1]), `${at}: set down in his sight: ${W.seen.filter((x) => !x[1]).map((x) => x[0])}`); ok(!W.early, `${at}: the goal ${W.early} is asked for in the dark`);
+      W.tick(0.5); ok(W.runner.phase !== 'entering', `${at}: its goals never begin`); } }
+  ok(dark >= 27, `only ${dark} stages that begin in the dark`);
+  const stage = (id, on_enter, more) => ({ id, on_enter, objectives: [{ id: 'g_' + id, type: 'go_to', location: 'loc_b', radius_m: 5, hud: 'g' }], ...more }), out = { do: 'fade_out', seconds: 9 }, back = { do: 'fade_in', seconds: 9 };
+  const def = (a, more) => ({ id: 'd', title: 'd', start_stage: 'a', dialogue: [], stages: [stage('a', a, { checkpoint: true, next: 'b', ...more }), stage('b', [])] }), play = (a, more) => world(def(a, more), fake), until = (W) => { let t = 0; while (W.black() && t < 20) { W.tick(DT); t += DT; } return t; };
+  { const W = play([out]), t = until(W); ok(t > 1 && t <= DARK_MOST_S + 0.2, `a stage that forgot its fade_in: light after ${t.toFixed(1)} s`); W.tick(0.5); ok(W.runner.phase === 'running', 'and its goals begin'); }
+  { const late = { fail: [{ id: 'late', when: { type: 'timer_expired', timer: 'x' }, reason: 'late' }] }, W = play([{ do: 'start_timer', timer: 'x', seconds: 1 }, out], late); W.tick(2); ok(W.black() && W.runner.state === 'stage', 'nothing fails in the dark'); until(W); W.tick(0.5); ok(W.runner.state === 'stage', 'no count-down runs in the dark'); W.tick(1); ok(W.runner.state === 'failed', 'in the light it does'); }
+  for (const [what, go] of [['left', (W) => W.runner.quit()], ['failed', (W) => W.runner.failMission('x', 'x', false)], ['on to the next', (W) => W.runner.enterStage('b')]]) { const W = play([out]); W.tick(0.5); ok(W.black(), `${what}: dark first`); go(W); W.tick(0.2); ok(!W.black(), `${what} in the dark: it stays dark`); }
+  { const W = play([out, back]); W.tick(0.2); W.runner.failMission('x', 'x', false); W.tick(0.2); W.runner.retry(); ok(W.black(), 'tried again: it begins in the dark again'); ok(until(W) < 1.5, 'and it is light again'); W.tick(0.3); ok(W.runner.phase === 'running', 'and goes on'); }
+  { const W = play([out, back]); darken(W.g, 'road', true); W.tick(2); ok(!W.g.stageFade.on && W.black(), 'a road is still being cut: the stage does not light it'); darken(W.g, 'road', false); ok(!W.black() && !isDark(W.g), 'both are done: light'); }
+  { const W = play([]); const a = {}, b = {}; darken(W.g, a, true); darken(W.g, b, true); darken(W.g, a, false); ok(W.black(), 'two flashes: the first one done lights it'); darken(W.g, b, false); ok(!W.black(), 'and the second'); } }
 ok(rides > 25, `only ${rides} talks on a way`); ok(n > 150, `only ${n} checks made: the stages were not played`);
 ok(ways > 250, `only ${ways} stages with a way before a talk`);
 ok(gone > 0, 'no stage found with a talk he goes to and a talk after it');
