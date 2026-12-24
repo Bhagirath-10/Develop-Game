@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "cast-legsby-yudhishthira-vasudeva_el",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "legsby",
+    "CAST_ONLY": "yudhishthira,vasudeva_elder,b_merchant",
+    "CAST_BY": "two,fence,kick,roll,jump,lying,near,far"
+   }
+  }
+ ]
+}
