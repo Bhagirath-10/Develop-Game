@@ -1216,7 +1216,8 @@ export class Game {
     if (speaker && speaker !== 'hero') speaker.faceTarget = listener === 'hero' ? this.heroF0() : listener ? listener.pos.clone() : null;
     if (listener && listener !== 'hero' && speaker) listener.faceTarget = speaker === 'hero' ? this.heroF0() : speaker.pos.clone();
     const other = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
-    if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
+    // (on his chariot he looks where his team looks: turned to the speaker, the car went round with him, its horses into the stables)
+    const M = this.c.heroControls && this.c.heroControls.mount; if (other && other !== 'hero' && !(M && M.driving)) this.state.yaw = yawTo(this.heroF0(), other.pos);
     // the picture cuts to him: he looks at the listener already, and is not seen to turn
     for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
     const about = aboutOf(this, lines[e.index]); this.cine.who = { speaker, listener, e, about, tale: !speaker && tellerOf(e.speaker), told: speaker ? null : about || toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
