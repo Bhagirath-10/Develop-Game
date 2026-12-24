@@ -690,10 +690,7 @@ export class Autopilot {
     const lo = num('min_distance_m') || num('min_m') || num('min_gap_m') || num('keep_distance_m') || between(d, 0);
     const hi = num('max_distance_m') || num('leash_m') || num('max_gap_m') || num('keep_within_m') || num('max_m') || num('lose_distance_m') || between(d, 1);
     const gap = catchM ? catchM * 0.5 : lo > 0 ? Math.min(lo + Math.max(2, Math.min(6, hi ? (hi - lo) * 0.2 : 3)), hi ? hi - 3 : 1e9) : 5;
-    let want = this.feet.behind(tgt, gap, behind.normalize());          // in his steps, as a player follows: never a spot in a house beside him
-    // after a runner on wheels he cuts across his path, 25 m before him: driving at his back he reined in to a walk 20 m behind and
-    // kept the runner's own pace to the end
-    if (catchM && g.sys.vehicle && this.opts.honest) { const q = g.onGround(tgt.pos.clone().addScaledVector(behind, -25)); if (g.sys.ways.clear(g.heroF0(), q, 1.2, true)) want = q; }
+    const want = this.feet.behind(tgt, gap, behind.normalize());          // in his steps, as a player follows: never a spot in a house beside him
     // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
     if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
     const lane = g.sys.chase && g.sys.chase.n === tgt ? g.sys.chase : null; if (lane) { this.travel(lane.next(g.heroF0()), SPRINT * 0.85, dt, 0.3, d.id); this.why = `${d.id}: after ${d.target} through the lanes`; return; }
