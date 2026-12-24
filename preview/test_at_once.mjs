@@ -29,10 +29,6 @@ open('the helper of the fights',
   'ch14_the_kalinga_day/lent/harness',
   'ch18_the_son_at_manipura/the_battle/screen',
   'ch18_the_son_at_manipura/bring_back/bring');
-open('the helper of the ways',
-  'ch18_a_month_by_the_ganga/current_out/current_carry');
-open('the helper of the honest wins',
-  'ch17_fuel_for_the_pyres/smoke/smoke_reach');
 open('the helper of the late chapters',
 'ch18_the_white_horse/release/mount');
 open('nobody yet',

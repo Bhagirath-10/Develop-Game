@@ -519,8 +519,10 @@ class Deliver extends Objective {
   // what he is to bring is still to be gathered (a collect goal before this one in the stage): standing at the place does
   // not count yet.  The fuel for the pyres was "brought" as the stage began, he stood at the pyres; then a widow fainted
   // there while he was at the carts, 1 km off (ch17_fuel_for_the_pyres/smoke, lost three times)
-  unfetched() { const t = this.ctx.runner && this.ctx.runner.tracker; for (const o of (t && t.active) || []) { if (o === this) return false; if (o.def.type === 'collect' && !o.def.optional && (o.state === 'active' || o.state === 'waiting')) return true; } return false; }
-  whom() { const d = this.def; return !this.placeId && P(d, 'deliver_to') == null && String(d.target).startsWith('npc_') ? this.nextOf(d.target) : null; }
+  unfetched() { const b = this.body(); if (b && !b.on) return true; const t = this.ctx.runner && this.ctx.runner.tracker; for (const o of (t && t.active) || []) { if (o === this) return false; if (o.def.type === 'collect' && !o.def.optional && (o.state === 'active' || o.state === 'waiting')) return true; } return false; }
+  // who is carried there over the shoulder (bearing.js): until he has him the mark is at him, and nothing counts
+  body() { const w = this.ctx.hub.world; return P(this.def, 'carry') && w.bears ? w.bears(this.def.id) : null; }
+  whom() { const d = this.def, b = this.body(); if (b) return b.on ? null : b.who; return !this.placeId && P(d, 'deliver_to') == null && String(d.target).startsWith('npc_') ? this.nextOf(d.target) : null; }
   onTick() {
     const d = this.def; const isItem = (id) => id && id.startsWith('item_');
     let place = this.placeId ?? P(d, 'deliver_to');
@@ -1005,7 +1007,8 @@ class Tracker {
   // walks (with several: the nearest not talked to yet).  A goal with a place keeps that for one who comes along anyway.
   toWhom(show) {
     const hud = this.ctx.hub.hud, o = show && show.def.show_blip !== false ? show : null, id = o && 'obj:' + o.def.id, t = this.talk;
-    if (t && (!o || t.id !== id)) { hud.clearBlip(t.id); this.blips.delete(t.id); this.talk = null; }
+    const has = o && o.body && o.body();          // (he has him on his shoulder: the mark goes on to the place)
+    if (t && (!o || t.id !== id || (has && has.on))) { hud.clearBlip(t.id); this.blips.delete(t.id); this.talk = null; }
     if (!o || (this.turned && this.turned.id === id) || (t && t.id === id && t.n === o.n && !o.started && !this.ctx.isOut(t.who) && this.ctx.positionOf(t.who))) return;
     const who = o.whom(), pos = who && this.ctx.positionOf(who); if (!who && t && t.id === id) { hud.clearBlip(id); this.blips.delete(id); this.talk = null; } if (!pos || (o.placeId && follows(this.ctx.cleanup.find((e) => e.entityId === who), o.def.target, this.ctx))) return;
     const rest = [...(hud.blips instanceof Map ? hud.blips : [])].filter(([k, b]) => k !== id && b.kind === 'objective'); for (const [k] of rest) hud.clearBlip(k);          // (the first of them is the one whose metres are read: game.js)

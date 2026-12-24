@@ -191,9 +191,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_torch_bearer",
-          "model": "suta_wounded",
+          "npc": "npc_x_torch_bearer",
+          "model": "torch_bearer_lying",
           "location": "loc_kurukshetra_middle"
         },
         {

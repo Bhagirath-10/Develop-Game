@@ -664,14 +664,7 @@
     {
       "id": "voice_carry",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "trapped",
-          "model": "suta_wounded",
-          "location": "loc_water_gully"
-        }
-      ],
+      "on_enter": [],
       "objectives": [
         {
           "id": "carry",
@@ -681,7 +674,7 @@
             "en": "Carry him to the water cart.",
             "hi": "उसे पानी की गाड़ी तक ले जाओ।"
           },
-          "target": "obj_trapped",
+          "target": "npc_x_pinned_driver",
           "location": "loc_field_middle",
           "radius_m": 8,
           "params": {
@@ -714,9 +707,10 @@
       "id": "jackal_meet",
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "three_men",
-          "model": "suta_wounded",
+          "npc": "npc_x_still_soldier",
+          "model": "soldier_lying",
           "location": "loc_water_row_far"
         },
         {
