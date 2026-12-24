@@ -153,6 +153,19 @@ if (!OFF) {
   check(`races: the rivals of ${races} races on the land, ${stands} stands of a whole car: never in a wall`, races > 2 && !Object.keys(inWall).length, show(inWall));
   check('races: never in the player\'s chariot or in each other\'s', !Object.keys(inCar).length, show(inCar)); check('races: a jam nose to nose with the player at the post ends within 3 s of touching', Object.values(thru).every((s) => s <= 3), thru); console.log('  walls asked', looks2, 'in', Math.round(performance.now() - t0), 'ms');
 }
+// the player stands before a rival, nose to nose, on an open road: across it, against him, or as at the post in his turn.  He
+// backs off and comes round him, never through him (both chariots stood in each other for 1.6 s)
+if (!OFF) {
+  const far = {}, deep = {}, H = { b: 1.5, f: 4, w: 0.75 }, inIt = (x, z, yaw, c) => { let n = 0; for (let l = -H.b; l <= H.f; l += 0.5) for (const w of [-H.w, 0, H.w]) { const dx = x + Math.sin(yaw) * l + Math.cos(yaw) * w - c.x, dz = z + Math.cos(yaw) * l - Math.sin(yaw) * w - c.z; if (Math.abs(dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw) - 1.25) < 2.75 && Math.abs(dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw)) < 0.8) n++; } return n; };
+  for (const [name, corner, at, yaws] of [['on the straight', [0, 200], 60, [Math.PI, 0, Math.PI / 2, 2.6, 0.5]], ['at the post', [0, 100, 200], 97, [Math.PI, 0, Math.PI / 2, 2.6, 4]]]) for (const yaw of yaws) for (const side of [0, 2.4, 4.6]) {
+    const line = (m) => corner.length > 2 && m > 100 ? { x: 0, z: 200 - m } : { x: 0, z: m }, g = { c: {}, world: {}, heroF0: () => new THREE.Vector3(0, 0, at), sceneOf: (p) => p.clone(), onGround: (p) => p };
+    const L = new Lanes(g, line, 200, corner, false, false), F = L.at(at), hero = { x: F.p.x + F.sx * side, z: F.p.z + F.sz * side, yaw }, v = {}; let t = 0, bad = 0;
+    for (; t < 60; t += 0.1) { L.t = t; const q = L.drive(v, Math.min(200, t * 7), 2.4, hero, 0.1); if (t > 3 && inIt(q.pos.x, q.pos.z, q.yaw, hero)) bad += 0.1; if (v.m > at + 25) break; }
+    const k = `${name}, ${side} m beside the line, turned ${Math.round(yaw * 57.3)}`; if (bad > (corner.length > 2 && side && [Math.PI / 2, 4].includes(yaw) ? 0.75 : 0.05)) deep[k] = +bad.toFixed(1);          // (across the way outside of the post there is no lane left: once through him, under a second, after two tries)
+    if (t > at / 7 + 3.6 + 12) far[k] = Math.round(t);
+  }
+  check('races: the player stands in a rival\'s way: he never drives through him', !Object.keys(deep).length, deep); check('... and he is past him in a few seconds', !Object.keys(far).length, far);
+}
 if (!RACES) check(`nobody went into a wall, a house or (foes) deep water: ${looks} looks`, faults.size === 0 && looks > 1e5, Object.fromEntries([...faults].map(([k, v]) => [k, { times: v.length, first: v.slice(0, 4) }])));
 if (!OFF && !RACES) check('cheap: a step of one of them, and the planning a step', ms / people < 0.15 && plan / steps < 1.5 && worstPlan < 150, { a_person_us: Math.round(ms / people * 1000), planning_us_a_step: Math.round(plan / steps * 1000), worst_step_ms: Math.round(worst), worst_planning_ms: Math.round(worstPlan), steps });
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

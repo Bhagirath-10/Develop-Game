@@ -8,8 +8,8 @@ import { solidAt } from './player/mountcollide.js';
 
 // metres behind and ahead of the origin (a car's is its axle: solid_bodies.js SHAPE), half the width, and the air between
 const CAR = { b: 1.55, f: 4.05, w: 0.8 }, MAN = { b: 0.35, f: 0.35, w: 0.35 }, HORSE = { b: 1.1, f: 1.3, w: 0.4 }, GAP = 0.4;
-// m of course a look, m before and after a corner in which it is turned, before and after a post one at a time, m to a side, m/s from lane to lane
-const STEP = 4, TURN = 4, IN = 11, OUT = 9, WIDE = 8.5, EASE = 2.6;
+// m of course a look, m before and after a corner in which it is turned, before and after a post one at a time, m to a side, m/s from lane to lane, m of course looked at to come past the player
+const STEP = 4, TURN = 4, IN = 11, OUT = 9, WIDE = 8.5, EASE = 2.6, AWAY = 22;
 const _s = new THREE.Vector3(), _p = new THREE.Vector3();
 
 export class Lanes {
@@ -26,16 +26,16 @@ export class Lanes {
     const e = m < 0 ? m : Math.max(0, m - this.len), p = e ? { x: p0.x + x * e, z: p0.z + z * e } : p0; return { p, x, z, sx: z, sz: -x };
   }
   // metres from p to the first wall, trunk, cart or well that way, at most WIDE
-  free(p, x, z) {
-    const w = this.g.world, o = this.g.sceneOf(p); let far = this.wallAt(p, x, z); if (w && w.toWorldKm) for (let d = 0.5; d < far; d += 0.5) if (solidAt(w, _p.set(o.x + x * d, o.y, o.z + z * d), 0.25)) { far = Math.max(0, d - 0.5); break; } return far;
+  free(p, x, z, wide = WIDE) {
+    const w = this.g.world, o = this.g.sceneOf(p); let far = this.wallAt(p, x, z, wide); if (w && w.toWorldKm) for (let d = 0.5; d < far; d += 0.5) if (solidAt(w, _p.set(o.x + x * d, o.y, o.z + z * d), 0.25)) { far = Math.max(0, d - 0.5); break; } return far;
   }
-  wallAt(p, x, z) {
-    const W = this.g.c.wallAhead; if (!W) return WIDE; const o = this.g.sceneOf(_p.copy(p)), hit = (d) => { this.looks++; return !!W(o, _s.set(x, 0, z), d); }; if (!hit(WIDE)) return WIDE;
-    let lo = 0, hi = WIDE; for (let i = 0; i < 5; i++) { const mid = (lo + hi) / 2; if (hit(mid)) hi = mid; else lo = mid; } return lo;
+  wallAt(p, x, z, wide = WIDE) {
+    const W = this.g.c.wallAhead; if (!W) return wide; const o = this.g.sceneOf(_p.copy(p)), hit = (d) => { this.looks++; return !!W(o, _s.set(x, 0, z), d); }; if (!hit(wide)) return wide;
+    let lo = 0, hi = wide; for (let i = 0; i < 5; i++) { const mid = (lo + hi) / 2; if (hit(mid)) hi = mid; else lo = mid; } return lo;
   }
   look(i) {
-    let r = this.rooms.get(i); if (r && (!r.far || this.t - r.t < 2)) return r; const m = i * STEP, F = this.at(m), p = this.g.onGround(new THREE.Vector3(F.p.x, 0, F.p.z)); const turn = this.corners.some((c) => Math.abs(c - m) < 5), half = (turn ? this.B.f : this.B.w) + GAP;
-    r = { hi: this.free(p, F.sx, F.sz) - half, lo: half - this.free(p, -F.sx, -F.sz), t: this.t, far: this.g.heroF0().distanceTo(p) > 120 }; this.rooms.set(i, r); return r;
+    let r = this.rooms.get(i); if (r && (!r.far || this.t - r.t < 2)) return r; const m = i * STEP, F = this.at(m), p = this.g.onGround(new THREE.Vector3(F.p.x, 0, F.p.z)); const turn = this.corners.some((c) => Math.abs(c - m) < 5), half = (turn ? this.B.f : this.B.w) + GAP, wide = turn ? WIDE + this.B.f : WIDE;
+    r = { hi: this.free(p, F.sx, F.sz, wide) - half, lo: half - this.free(p, -F.sx, -F.sz, wide), t: this.t, far: this.g.heroF0().distanceTo(p) > 120 }; this.rooms.set(i, r); return r;
   }
   // the lanes free of walls for a car's whole length at m: [lowest, highest], or the middle of a road too narrow
   room(m) {
@@ -55,25 +55,42 @@ export class Lanes {
   stops(p, yaw, step) {
     const x = Math.sin(yaw), z = Math.cos(yaw); for (const c of this.cars.values()) if (!c.thru && this.meet(p.x + x * step, p.z + z * step, x, z, c, 0.1) && !this.meet(p.x, p.z, x, z, c, 0.1)) return c.v; return null;
   }
+  isPost(c) { const [ax, az] = this.dir(c - 5, c - 0.1), [bx, bz] = this.dir(c + 0.1, c + 5); return ax * bx + az * bz < -0.3; }
   // a turning post ahead of metre m with another team in the turn (a team is 5.5 m long): how far he may go now, else null.
-  // One at a time round it; who has waited 8 s goes all the same.  (Horses are short: no waiting)
+  // One at a time round it; who has waited 8 s (3 s for the player) goes all the same.  (Horses are short: no waiting)
   turnFree(rv, m, hero) {
-    if (this.onFoot || this.horses || rv.wait > 8) return null; this.posts = this.posts || this.corners.filter((c) => { if (c <= 0 || c >= this.len) return false; const [ax, az] = this.dir(c - 5, c - 0.1), [bx, bz] = this.dir(c + 0.1, c + 5); return ax * bx + az * bz < -0.3; });
+    if (this.onFoot || this.horses || rv.wait > 8 || rv.round) return null; this.posts = this.posts || this.corners.filter((c) => c > 0 && c < this.len && this.isPost(c));
     const c = this.posts.find((q) => rv.m <= q - IN && m > q - IN); if (c === undefined) return null; const P = this.line(c);
-    for (const [k, o] of this.cars) if (k !== rv && o.m > c - IN && o.m < c + OUT) return c - IN; return Math.hypot(hero.x - P.x, hero.z - P.z) < IN - 3 ? c - IN : null;
+    for (const [k, o] of this.cars) if (k !== rv && o.m > c - IN && o.m < c + OUT) return c - IN; return Math.hypot(hero.x - P.x, hero.z - P.z) < IN - 3 && !(rv.wait > 3) ? c - IN : null;
   }
   // (far from the player the walls may not be there yet: looked at again after 2 s)
+  // the lane nearest his own on which he comes past the player where that one stands now, for the next AWAY metres (round a post
+  // too: outside of him, half a circle).  null: there is none
+  past(rv, hero) {
+    const m0 = Math.max(0, rv.m - 2), n = Math.min(this.len, rv.m + AWAY), F = []; let lo = -1e9, hi = 1e9; for (let m = m0; m <= n; m += 1) { F.push(this.at(m)); const [a, b] = this.room(m); lo = Math.max(lo, a); hi = Math.min(hi, b); }
+    if (this.corners.some((c) => c > m0 && c < n && c < this.len - 1 && this.isPost(c))) lo = Math.max(lo, 1);          // (not inside of the post: he would turn on the spot)
+    for (let k = 0; k < 40; k++) { const c = rv.lane + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5; if (c >= lo && c <= hi && !F.some((f) => this.hits(f, c, [hero]))) return c; } return null;
+  }
+  // nose to nose with him: a step back, and over to that lane.  null: no such lane, somebody behind him, or he is there
+  backOff(rv, hero, all, dt) {
+    const c = rv.round ? rv.round.lane : this.past(rv, hero); if (c === null) return null; rv.round = rv.round || { lane: c, to: rv.m + AWAY };
+    const u = Math.max(0, rv.m - 3 * dt), F = this.at(u), lane = rv.lane + Math.max(-EASE * dt, Math.min(EASE * dt, c - rv.lane)), x = F.p.x + F.sx * lane, z = F.p.z + F.sz * lane, q = this.cars.get(rv);
+    if (this.hits(F, lane, all) || (this.meet(x, z, F.x, F.z, hero, 0.05) && !this.meet(q.x, q.z, Math.sin(q.yaw), Math.cos(q.yaw), hero, 0.05))) return null;
+    rv.back = Math.abs(lane - c) < 0.05 ? 0 : Math.max(0, rv.back - 3 * dt); return { m: u, lane, F };
+  }
   // one step of rival rv toward metre m in his lane `want`; hero: the player's car { x, z, yaw }.  -> { pos, yaw, ahead }.
   // He who stays in his lane gives way to those before him, he who changes it to all; two who hold each other up for 4 s
   // pass by each other all the same (not before the finish: there they stop in a row).  He makes room for the player who
   // comes up behind him; no room: he drives on before him
   drive(rv, m, want, hero, dt) {
     hero.hero = true; const all = [], fore = [], mine = rv.m ?? 1e9; if (!(rv.held > 4 && rv.m < this.len - 40)) for (const [k, c] of this.cars) if (k !== rv) { all.push(c); if (c.m > mine || (c.m === mine && c.n < (this.cars.get(rv) || {}).n)) fore.push(c); }
-    const F0 = rv.m === undefined ? null : this.at(rv.m), on = F0 && this.hits(F0, rv.lane, [hero]), first = !F0 || (on && this.t < 3); let to = first ? m : Math.min(m, rv.m + 13 * dt), best = null; const stop = first ? null : this.turnFree(rv, to, hero); if (stop !== null) { to = Math.max(rv.m, Math.min(to, stop)); rv.wait = (rv.wait || 0) + dt; } else rv.wait = 0;
+    const F0 = rv.m === undefined ? null : this.at(rv.m), on = F0 && this.hits(F0, rv.lane, [hero]), first = !F0 || (on && this.t < 3); let to = first ? m : Math.min(m, rv.m + 13 * dt), best = null; const stop = first ? null : this.turnFree(rv, to, hero); if (stop !== null) { to = Math.max(rv.m, Math.min(to, stop)); rv.wait = (rv.wait || 0) + dt; }
     // (the player is behind him, or in him from behind: he is no reason to stand still)
     const back0 = F0 && (hero.x - F0.p.x - F0.sx * rv.lane) * F0.x + (hero.z - F0.p.z - F0.sz * rv.lane) * F0.z < (on ? 1 : -1);
-    if (rv.thru > 0) rv.thru -= dt; else if (rv.held > 2.5 && this.hits(this.at(to), rv.lane, [hero], 2)) rv.thru = 3;          // (nose to nose with the player at a post, neither can go on: through him, once)
-    for (const mode of first ? [0] : back0 ? (on ? [6, 0, -1] : [6, 0]) : [0]) {
+    if (rv.thru > 0) rv.thru -= dt; else if (rv.held > 1.2 && !(rv.back > 0) && !first && this.hits(this.at(to), rv.lane, [hero], 2)) { if ((rv.tries || 0) < 2) { rv.tries = (rv.tries || 0) + 1; rv.back = 7; rv.held = 0; rv.round = null; } else if (rv.held > 2.5) rv.thru = 3; }          // (nose to nose with the player, neither can go on: he backs off and comes round him; twice in vain: through him, once)
+    if (rv.round) { if (rv.m >= rv.round.to || rv.held > 1.2) { if (rv.m >= rv.round.to) rv.tries = 0; rv.round = null; } else want = rv.round.lane; }
+    if (rv.back > 0) { best = this.backOff(rv, hero, all, dt); if (!best) rv.back = 0; }
+    if (!best) for (const mode of first ? [0] : back0 ? (on ? [6, 0, -1] : [6, 0]) : [0]) {
       const H = mode < 0 || rv.thru > 0 ? [] : [hero], more = Math.max(0, mode);
       for (let back = 0; back <= (first ? 24 : 0) && !best; back += 1) {
         const u = to - back; if (u < 0 && !this.behind(-u)) break; const F = this.at(u), [lo, hi] = this.room(u), w = Math.max(lo, Math.min(hi, want)), near = this.room(u + 7), aim = Math.max(lo, Math.min(hi, Math.max(near[0], Math.min(near[1], w))));      // (he moves over before the wall comes)
@@ -91,7 +108,7 @@ export class Lanes {
       if (near && !this.hits(F, l, all)) best = { m: u, lane: l, F };
     }
     if (!best) { const u = first ? m : rv.m, F = this.at(u), [lo, hi] = this.room(u); best = { m: u, lane: Math.max(lo, Math.min(hi, first ? want : rv.lane)), F }; }       // no room beside: he waits behind
-    const v = F0 && dt > 0 ? Math.max(0, best.m - rv.m) / dt : 0, F = best.F, yaw = Math.atan2(F.x, F.z), n = this.cars.has(rv) ? this.cars.get(rv).n : this.cars.size; rv.m = best.m; rv.lane = best.lane;
+    const v = F0 && dt > 0 ? Math.max(0, best.m - rv.m) / dt : 0, F = best.F, yaw = Math.atan2(F.x, F.z), n = this.cars.has(rv) ? this.cars.get(rv).n : this.cars.size; if (stop === null && best.m > rv.m) rv.wait = 0; rv.m = best.m; rv.lane = best.lane;
     const x = F.p.x + F.sx * rv.lane, z = F.p.z + F.sz * rv.lane; this.cars.set(rv, { x, z, yaw, v, m: rv.m, n, thru: rv.thru > 0 }); return { pos: new THREE.Vector3(x, 0, z), yaw, ahead: new THREE.Vector3(x + F.x * 25, 0, z + F.z * 25) };
   }
 }
