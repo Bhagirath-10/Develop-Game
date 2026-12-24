@@ -165,6 +165,16 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const is = { waits: run(true, [[true, 18], [false, 9], [false, 3]]), never: run(true, [[true, 28], [true, 4]]), talk: run(true, [[true, 40], [false, 9]], 10), old: run(false, [[true, 12]]) };
   say('whoever he follows is not lost while the road to him is still to be cut, but a cut that never comes saves nobody', is.waits === 'false,false,true' && is.never === 'false,true' && is.talk === 'false,false' && is.old === 'true', is);
 }
+// "Take the fuel at the carts", then "Bring it to the pyres": he stands at the pyres as the stage begins, and it is not brought yet
+{
+  const home = 'loc_hastinapura_west_gate', far = 'loc_kshetra_grama', run = (more, walk) => {
+    const W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [], stages: [{ id: 'a', on_enter: [], objectives: [{ id: 'take', type: 'collect', target: 'obj_fuel', count: 2, location: far, radius_m: 5, hud: 'x', ...more }, { id: 'bring', type: 'deliver', target: 'obj_fuel', location: home, radius_m: 5, hud: 'x' }], next: 'pass' }] });
+    W.hero = { ...place(home) }; W.runner.start('made'); const done = (id) => !!W.runner.lastResult || !!(W.runner.ctx && W.runner.ctx.doneObjectives.has(id)); W.tick(1); const first = done('bring'); if (!walk) return `${first}`;
+    W.hero = { ...place(far) }; W.runner.tracker.active[0].met(); W.tick(1); const there = done('bring'); W.hero = { ...place(home) }; W.tick(1); return `${first},${there},${done('bring')}`;
+  };
+  const is = { gathers_first: run({}, true), optional_first: run({ optional: true }, false) };
+  say('what is to be gathered first is not brought because he stands at the place', is.gathers_first === 'false,false,true' && is.optional_first === 'true', is);
+}
 // one he must fetch first ("Go to the Chedi camp", then "Walk the prince"): he is not lost while the player is on his way to
 // him; once he has been near him, or the goal before is done, ten seconds
 {
