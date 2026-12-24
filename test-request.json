@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "look-phone0-hasti-9-0-9-2-0-afternoo",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "hasti/9.0/9.2/0/afternoon/scan,indra/5.5/6.8/0/noon/scan,edge/16.9/12.6/90/morning,open_a/17.5/10.0/90/afternoon,open_b/18.5/11.0/0/noon,gir_gate/19.56/13.99/90/morning,gir_mid/20.0/13.9/0/noon/scan,gir_prison/19.86/14.25/300/evening,dwa_gate/18.3/8.0/90/afternoon,dwa_mid/18.9/7.9/0/noon/scan,tak_mid/19.6/2.1/0/noon/scan,man_gate/21.8/13.4/0/afternoon,man_road/21.4/13.0/45/morning,valley/21.0/12.72/0/evening,sindhu/21.5/0.85/0/afternoon"
+   }
+  }
+ ]
+}
