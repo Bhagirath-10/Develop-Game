@@ -201,7 +201,7 @@
         {
           "do": "spawn_prop",
           "id": "obj_thorn_stakes",
-          "model": "thorn_bush_group_4",
+          "model": "stake_log_pile",
           "location": "loc_pandava_camp_ditch"
         },
         { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
