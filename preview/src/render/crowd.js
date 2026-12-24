@@ -80,9 +80,37 @@ const every = (d, seen) => (LITE ? (!seen ? 16 : d < 7 ? 1 : d < 16 ? 2 : 6) : L
 export function setCrowdStep(level) { LITE = level === 'lite'; LOW = LITE || level === 'low'; crowd.liteCut = Infinity; }
 const _far = [];                          // distances of the people in view past LITE_NEAR (lite step), reused
 
+// The horses of riders, chariots and foes (player/mount.js makeHorse) on the phone: nothing of one out of view is drawn, and one past HORSE_M m is its lighter
+// model (4,100 triangles instead of 11,600): five of them charged at the heaviest step, two of them behind his back
+const horses = new Set(), HORSE_M = 12;
+export function trackHorse(o) {
+  const lods = [[], []]; o.traverse((c) => { if (c.isMesh) lods[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c); });
+  if (lods[0].length && lods[1].length) horses.add(new WeakRef(Object.assign(o, { horseStep: { lods, now: 0 } })));
+}
+function setHorse(o, k) { const S = o.horseStep; if (S.now === k) return; S.now = k; for (const j of [0, 1]) for (const c of S.lods[j]) c.visible = j === k; }
+function stepHorses(on) {
+  for (const w of horses) {
+    const o = w.deref(); if (!o) { horses.delete(w); continue; } if (!on) { setHorse(o, 0); continue; } if (!inScene(o)) continue;
+    o.getWorldPosition(_p); _s.center.set(_p.x, _p.y + 1.1, _p.z); _s.radius = 2.4; const d = _p.distanceTo(crowd.cam);
+    setHorse(o, !_f.intersectsSphere(_s) ? 2 : d > HORSE_M - (o.horseStep.now === 1 ? 1.5 : 0) ? 1 : 0);
+  }
+}
+
+// So many whole people at once while the picture is too heavy: a whole one near the camera has some 48,000 triangles, his simplified body 5,000, and four
+// foes round the hero were over the phone's 450,000 alone.  The FULL nearest stay whole, and whoever is nearer than FULL_M.  Counted is what the picture
+// would weigh with all of them whole, so that the cut does not end itself; it holds FULL_S s at the least.  Never in a shot chosen near a face
+const FULL = 2, FULL_M = 5.5, FULL_S = 3, HEAVY = [420000, 445000], WHOLE = 43000;
+const _near = []; let fullCut = Infinity, heavySince = -1e9;
+function fullOf() {
+  const I = crowd.info, now = performance.now() / 1000; if (!I || crowd.staged || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; return; }
+  const all = I.triangles + (crowd.simple || 0) * WHOLE;
+  if (all > HEAVY[1] || crowd.force) { crowd.heavy = true; heavySince = now; } else if (crowd.heavy && all < HEAVY[0] && now - heavySince > FULL_S) crowd.heavy = false;
+  fullCut = Infinity; if (crowd.heavy && _near.length > FULL) { _near.sort((a, b) => a - b); fullCut = Math.max(FULL_M, _near[FULL - 1] + 0.3); } _near.length = 0; crowd.simple = 0;
+}
+
 // shadows: the metres within which a person throws a sun shadow (the low tier of slow computers); without it only the hero
 export function setCrowdPhone(on, shadows = 0) {
-  crowd.on = on; crowd.shadows = shadows;
+  crowd.on = on; crowd.shadows = shadows; if (!on) stepHorses(false);
   for (const w of items) {
     const rig = w.deref(); if (!rig) { items.delete(w); continue; }
     rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true); setFace(rig, false);
@@ -132,7 +160,7 @@ export function updateCrowd(camera) {
   }
   _f.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   camera.getWorldPosition(crowd.cam);
-  const c = crowd.counts; c.drawn = c.hidden = c.slow = 0; c.capped = 0; c.lens = 0;
+  fullOf(); stepHorses(!!crowd.info && !crowd.plain); const c = crowd.counts; c.drawn = c.hidden = c.slow = 0; c.capped = 0; c.lens = 0;
   // the lite step: the distance within which the LITE_MAX nearest people in view past LITE_NEAR are (last frame's
   // people, a frame late: cheap, and nobody pops for more than a frame)
   const cut = LITE && crowd.liteCut ? crowd.liteCut : Infinity;
@@ -157,7 +185,9 @@ export function updateCrowd(camera) {
     // stands as it was posed, and one that walks moves on at its animation's pace
     root.matrixWorldAutoUpdate = seen && !L.skipped;
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
-    const dm = LITE ? 6.5 : LOW ? 8 : 11.5; setDetail(rig, rig.isHero || d < (rig.detailOn === false ? dm - 1.5 : dm));
+    const all = LITE ? 6.5 : LOW ? 8 : 11.5;
+    setDetail(rig, rig.isHero || d < (rig.detailOn === false ? Math.min(all - 1.5, fullCut) : Math.min(all, fullCut + 0.8)));
+    if (seen && !lens && !rig.isHero && rig.far && d < all) { _near.push(d); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; }
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
