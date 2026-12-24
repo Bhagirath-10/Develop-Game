@@ -122,7 +122,7 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   return null;
 }
 const SHOULDER_M = 3.2;          // further from the listener than this he is small behind his shoulder: then from before him
-function* before() { for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1.25]) for (const r of [1.9, 1.3]) yield { a, r }; }
+function* before(tight) { for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1.25]) for (const r of [1.9, 1.3]) yield { a, r, tight }; }          // (tight: a line that wants a close picture and has no room for it, between two tents: his face as large all the same, by the lens)
 // the pictures to choose from, the best first
 function* ways(g, speaker, listener, told, kind) {
   // who lies there (a dying king, Bhishma on the arrows): low beside his head, never along his legs, where one saw his cloth and a hand
@@ -138,9 +138,10 @@ function* ways(g, speaker, listener, told, kind) {
   if (kind) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1]) yield { a, r: CLOSE_M, close: true };
   const S = g.face(speaker), L = listener && g.face(listener);
   const far = L ? flat(S).distanceTo(flat(L)) : 9, over = L && far < 5 && Math.abs(S.y - L.y) < 1.4 && !(listener === 'hero' && heroSits(g));
-  if (over && far > SHOULDER_M) yield* before();
+  const first = far > SHOULDER_M || !!kind;
+  if (over && first) yield* before(!!kind);
   if (over) for (const [side, up] of [[1, 0], [-1, 0], [1, 0.35], [-1, 0.35]]) yield { side, up };
-  if (!over || far <= SHOULDER_M) yield* before();
+  if (!over || !first) yield* before(!!kind);
   for (const a of [0.45, -0.45, 0, 1.1, -1.1]) yield { a, r: 1.7, rise: 0.8 };        // (people stand close round him on every side: over their heads)
   for (const [r, rise] of [[1.25, 0.3], [1.25, 0.75], [1.9, 1.5]]) for (const a of [0.2, -0.2, 0.65, -0.65, 1, -1, 1.4, -1.4]) yield { a, r, rise };        // (eleven at one gate: between them, or from high up)
 }
@@ -156,7 +157,7 @@ function place(g, way, speaker, listener, told) {
     if (way.low) return { pos: S.clone().add(V(Math.sin(y) * way.r, -1.1, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.3, 0)), fov: LOW_LENS, over: S };
     if (way.lies) return { pos: S.clone().add(V(Math.sin(y) * way.r, way.rise, Math.cos(y) * way.r)), look: S.clone().add(V(Math.sin(way.yaw) * 0.18, -0.02, Math.cos(way.yaw) * 0.18)), fov: way.close ? 42 : 0, over: S };
     if (way.close) return { pos: S.clone().add(V(Math.sin(y) * way.r, 0.03, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.13, 0)), fov: LENS, over: S };
-    return { pos: S.clone().add(V(Math.sin(y) * way.r, high + (way.rise || 0), Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)), over: S };
+    return { pos: S.clone().add(V(Math.sin(y) * way.r, high + (way.rise || 0), Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)), fov: way.tight ? 360 / Math.PI * Math.atan(Math.tan(LENS * Math.PI / 360) * CLOSE_M / way.r) : 0, over: S };
   }
   const L = g.face(listener), d = flat(S.clone().sub(L)).normalize(), right = V(-d.z, 0, d.x);
   const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));      // he sits at the listener's feet: further out and higher, past the shoulder and the shield
