@@ -66,7 +66,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "pilgrims",
   "stages": [
     {
@@ -101,18 +103,17 @@
       "objectives": [
         {
           "id": "board",
-          "type": "escort",
+          "type": "wait",
           "hud": {
             "key": "m.side_job_navika.o.board",
             "en": "Hand the three pilgrims into the boat.",
             "hi": "तीनों तीर्थयात्रियों को नाव में बिठाओ।"
           },
-          "target": "npc_a_pilgrim",
-          "count": 3,
           "location": "loc_hastina_ferry",
           "radius_m": 6,
           "params": {
-            "board": "obj_ferry_boat"
+            "seconds": 12,
+            "activity": "help_board"
           }
         },
         {
@@ -120,16 +121,22 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_navika.o.row",
-            "en": "Row them to the far landing. Keep her nose into the current.",
-            "hi": "उन्हें दूसरी ओर के घाट तक ले चलो। नाव की नाक धारा की ओर रखो।"
+            "en": "Keep a straight line. Row them to the far landing.",
+            "hi": "नाव सीधी रखो। उन्हें दूसरी ओर के घाट तक ले चलो।"
           },
           "location": "loc_ganga_far_landing",
           "radius_m": 10,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.4,
-            "drift_counter": "drift"
+            "line_m": 30,
+            "drift_counter": "drift",
+            "boat_ride": {
+              "boat": "obj_ferry_boat",
+              "with": [
+                "pilgrims"
+              ]
+            },
+            "after": "board",
+            "cut_to_m": 160
           }
         }
       ],
@@ -156,6 +163,12 @@
         {
           "do": "play_dialogue",
           "conversation": "c_queue"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_pots",
+          "model": "clay_pots_x9",
+          "location": "loc_ferry_pots"
         }
       ],
       "objectives": [
@@ -165,14 +178,15 @@
           "hud": {
             "key": "m.side_job_navika.o.back",
             "en": "Row back empty for the potter.",
-            "hi": "कुम्हार के लिए ख़ाली नाव वापस लाओ।"
+            "hi": "कुम्हार के लिए खाली नाव वापस लाओ।"
           },
           "location": "loc_hastina_ferry",
           "radius_m": 10,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.4
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            },
+            "cut_to_m": 160
           }
         },
         {
@@ -184,7 +198,8 @@
             "hi": "अगली खेप के लिए दो लोग हैं।"
           },
           "params": {
-            "conversation": "c_queue"
+            "conversation": "c_queue",
+            "after": "back"
           }
         },
         {
@@ -193,15 +208,17 @@
           "hud": {
             "key": "m.side_job_navika.o.row_pots",
             "en": "Row the pots across. Smoothly: every bump breaks one.",
-            "hi": "घड़ों को पार ले चलो। आराम से: हर झटका एक घड़ा तोड़ता है।"
+            "hi": "आराम से: हर झटका एक घड़ा तोड़ता है। घड़ों को पार ले चलो।"
           },
           "location": "loc_ganga_far_landing",
           "radius_m": 10,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.5,
-            "fragile_counter": "pots_broken"
+            "fragile_counter": "pots_broken",
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            },
+            "after": "who_first",
+            "cut_to_m": 160
           }
         }
       ],
@@ -227,6 +244,20 @@
         {
           "do": "play_dialogue",
           "conversation": "c_goats"
+        },
+        {
+          "do": "start_timer",
+          "timer": "squall",
+          "seconds": 225
+        },
+        {
+          "do": "start_timer",
+          "timer": "squall_half",
+          "seconds": 112
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_squall"
         }
       ],
       "objectives": [
@@ -241,9 +272,10 @@
           "location": "loc_hastina_ferry",
           "radius_m": 10,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.4
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            },
+            "cut_to_m": 160
           }
         },
         {
@@ -255,7 +287,10 @@
             "hi": "चारों बकरियों को नाव में चढ़ाओ।"
           },
           "target": "obj_goats",
-          "count": 4
+          "count": 4,
+          "params": {
+            "after": "back2"
+          }
         },
         {
           "id": "row_goats",
@@ -268,10 +303,12 @@
           "location": "loc_ganga_far_landing",
           "radius_m": 10,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.5,
-            "goat_jumps": true
+            "goat_jumps": true,
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            },
+            "after": "goats_in",
+            "cut_to_m": 160
           }
         },
         {
@@ -279,15 +316,39 @@
           "type": "collect",
           "hud": {
             "key": "m.side_job_navika.o.swimmer",
-            "en": "Optional: one goat jumped! Pull her out of the water.",
-            "hi": "वैकल्पिक: एक बकरी कूद गई! उसे पानी से निकालो।"
+            "en": "Optional: a goat jumped! Pull her out.",
+            "hi": "चाहो तो: एक बकरी कूद गई! उसे निकालो।"
           },
           "target": "obj_goat_swimming",
           "count": 1,
           "optional": true
         }
       ],
-      "next": "paid"
+      "next": "paid",
+      "fail": [
+        {
+          "id": "swamped",
+          "when": {
+            "type": "timer_expired",
+            "timer": "squall"
+          },
+          "reason": {
+            "key": "m.side_job_navika.f.swamped",
+            "en": "The squall caught the boat in mid-river.",
+            "hi": "आँधी ने नाव को बीच नदी में पकड़ लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "squall"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "squall_half"
+        }
+      ]
     },
     {
       "id": "paid",
@@ -304,7 +365,11 @@
           "location": "loc_hastina_ferry",
           "radius_m": 4,
           "params": {
-            "conversation": "c_pay"
+            "conversation": "c_pay",
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            },
+            "cut_to_m": 160
           }
         }
       ],
@@ -531,11 +596,12 @@
           "mood": "amused",
           "text": {
             "key": "d.side_job_navika.c_goats.1",
-            "en": "They have never been in a boat. Neither have I. Good luck to all of us.",
-            "hi": "ये कभी नाव में नहीं बैठीं। न मैं। हम सबको शुभकामनाएँ।"
+            "en": "They were never in a boat. Nor was I. Ganga help us all.",
+            "hi": "ये कभी नाव में नहीं बैठीं। मैं भी नहीं। गंगा मैया हम सबकी रक्षा करें।"
           }
         }
-      ]
+      ],
+      "max_distance_m": 700
     },
     {
       "id": "c_pay",
@@ -560,6 +626,23 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_squall",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_navika.c_squall.1",
+            "en": "Black cloud over the far bank. Three minutes, no more.",
+            "hi": "दूर किनारे पर काला बादल। तीन मिनट, अधिक नहीं।"
+          }
+        }
+      ],
+      "max_distance_m": 700
     }
   ],
   "medals": [
@@ -585,8 +668,8 @@
       "id": "straight",
       "text": {
         "key": "m.side_job_navika.medal.straight",
-        "en": "Never drift below the landing.",
-        "hi": "कभी घाट के नीचे मत बहो।"
+        "en": "Cross the river straight to the far landing.",
+        "hi": "नदी सीधे पार करो, दूसरे घाट तक।"
       },
       "check": {
         "type": "not",
@@ -610,15 +693,33 @@
         "type": "objective_done",
         "objective": "swimmer"
       }
+    },
+    {
+      "id": "before_squall",
+      "text": {
+        "key": "m.side_job_navika.medal.before_squall",
+        "en": "Land the goats with half the squall time to spare.",
+        "hi": "आधा समय रहते बकरियाँ उतारो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "squall_half"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
     "grain_measures": 2,
-    "krishnala": 30,
-    "xp": 35,
+    "krishnala": 70,
+    "xp": 50,
     "skill_xp": {
       "bala": 20
-    }
+    },
+    "dharma": 1
   },
   "outcomes": [
     {
@@ -657,6 +758,17 @@
     {
       "kind": "design",
       "note": "Places: loc_hastina_ferry = poi hastina_ferry; new loc_ganga_far_landing = landing on the east bank of the Ganga straight across from poi hastina_ferry."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a squall over the last crossing (a timer that fails it)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "swamped": {
+      "key": "m.side_job_navika.tip.swamped",
+      "en": "Keep the nose into the current.",
+      "hi": "नाव की नोक धारा की ओर रखो।"
+    }
+  }
 }
