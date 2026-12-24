@@ -344,6 +344,7 @@
     {
       "id": "c_factions",
       "kind": "scripted",
+      "max_distance_m": 60,
       "interrupt": "drop",
       "lines": [
         { "speaker": "npc_a_townsman", "mood": "angry", "text": { "key": "d.ch02g.fac.1", "en": "Bhima! Break his mace, Bhima!", "hi": "भीम! उसकी गदा तोड़ दो, भीम!" } },
@@ -429,6 +430,7 @@
     {
       "id": "c_other_side",
       "kind": "scripted",
+      "max_distance_m": 60,
       "lines": [
         {
           "speaker": "npc_x_fan_shouting",

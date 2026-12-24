@@ -121,3 +121,11 @@ export function cornersOf(start, path) {
 }
 // the marks { km } of a race that are nearer to the finish than he who starts at `start` (a road that was cut: the rest of it)
 export const stillAhead = (start, marks, end) => { const d = (p) => Math.hypot(p.x - end.x, p.y - end.y), s = d(start); return marks.filter((k) => d(k.km) < s); };
+
+// The race is over: who is still on the road comes in behind him.  Each rival stood on foot where he was at that moment, a hundred
+// metres off, and in the talk at the line the player went back for him ("A pretty race, old man", and the old man was not there).
+// Two and two behind the player, where he does not look; [[rival, x, z]] for the rivals not home after t seconds.
+export function comesIn(rivals, t, pos, yaw, horses) {
+  const s = Math.sin(yaw), c = Math.cos(yaw), row = horses ? 4 : 2.5, wide = horses ? 3.2 : 2.6;
+  return rivals.filter((r) => r.time >= t).map((r, i) => { const back = 7 + row * Math.floor(i / 2), side = i % 2 ? wide : -wide; return [r, pos.x - s * back + c * side, pos.z - c * back - s * side]; });
+}

@@ -757,7 +757,7 @@
           "id": "obj_wounded",
           "npc": "npc_x_wounded_kaurava",
           "model": "soldier_lying",
-          "location": "loc_kurukshetra_middle"
+          "location": "loc_bhishma_division_slot_k"
         },
         { "do": "set_npc_task", "id": "captain", "task": "walk_to", "location": "loc_kaurava_camp" },
         { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_kaurava_camp" },

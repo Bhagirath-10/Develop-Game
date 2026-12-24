@@ -228,7 +228,7 @@
     {
       "id": "bhima_asks",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_npc_task", "id": "bhima", "task": "idle" } ],
+      "on_enter": [ { "do": "set_npc_task", "id": "bhima", "task": "follow_player" } ],
       "objectives": [
         {
           "id": "answer_bhima",

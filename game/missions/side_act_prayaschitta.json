@@ -197,7 +197,7 @@
             "hi": "कमर तक नदी में खड़े होकर उनके नाम लो जिनके साथ तुमने अन्याय किया।"
           },
           "params": {
-            "seconds": 40,
+            "seconds": 18,
             "stay_in_radius_m": 5,
             "moved_flag": "act.pr.moved"
           }
@@ -346,7 +346,8 @@
             "hi": "नगर के बाहर ब्राह्मणों की गोशाला जाओ।"
           },
           "location": "loc_kuru_goshtha",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": { "cut_to_m": 150 }
         },
         {
           "id": "meet_keeper",
@@ -484,7 +485,8 @@
             "key": "m.side_act_prayaschitta.o.cow_back",
             "en": "Lead the old cow back to the pen.",
             "hi": "बूढ़ी गाय को वापस गोशाला ले जाओ।"
-          }
+          },
+          "params": { "cut_to_m": 150 }
         },
         {
           "id": "clean",
@@ -497,7 +499,8 @@
             "hi": "थान साफ़ करो और बूढ़ी गाय के घाव धोओ।"
           },
           "params": {
-            "seconds": 40,
+            "activity": "arrange",
+            "seconds": 18,
             "stay_in_radius_m": 8,
             "moved_flag": "act.pr.moved"
           }

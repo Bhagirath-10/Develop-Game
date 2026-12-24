@@ -743,7 +743,7 @@
    "at": {
     "poi": "rajasuya_ground"
    },
-   "offset_m": [68, 350],
+   "offset_m": [60, 350],
    "kind": "camp",
    "chapters": [9, 9],
    "note": "Scenery: tents beside the place of the ladies. [DESIGN]"
@@ -1005,6 +1005,7 @@
    "chapters": [17, 17],
    "note": "On the side facing the Hiranvati. [DESIGN]"
   },
+  {"id": "loc_ditch_drain_spoil", "name": {"en": "The bank by the old drain", "hi": "पुरानी नाली के पास का किनारा"}, "at": {"settlement": "pandava_camp"}, "offset_m": [316, -41], "spot": true, "kind": "field", "chapters": [17, 17], "note": "10 m from the drain, towards the camp: the baskets of earth are tipped out here. [DESIGN]"},
   {
    "id": "loc_doab_cobra_path",
    "name": {
@@ -1621,6 +1622,20 @@
    "kind": "forest",
    "chapters": [4, 9],
    "note": "South rim of the Kuru hunting forest, between the city and the deer meadow. [DESIGN]"
+  },
+  {
+   "id": "loc_forest_edge_bear",
+   "name": {
+    "en": "The bear's bush at the forest edge",
+    "hi": "वन-किनारे भालू की झाड़ी"
+   },
+   "at": {
+    "poi": "deer_meadow"
+   },
+   "offset_m": [214, -527],
+   "kind": "forest",
+   "chapters": [4, 9],
+   "note": "36 m from the herbs, further in: the bear and the last bunch. [DESIGN]"
   },
   {
    "id": "loc_forest_stream_crossing",
@@ -2479,6 +2494,174 @@
    "note": "[EPIC] the moat \"wide as the sea\"."
   },
   {
+   "id": "loc_ip_moat_bhadra",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    2.6,
+    0.4
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_kshema",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    -2.6,
+    0.4
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_nakula",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    -3.9,
+    3.9
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_arjuna",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    -1.4,
+    5.4
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_bhima",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    1.4,
+    5.4
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_sahadeva",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    3.9,
+    3.9
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_drummers",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    -13,
+    9
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_carts",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    15,
+    -7
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "The carts of the four roads stand here, clear of the people who talk. [DESIGN]"
+  },
+  {
    "id": "loc_ip_race_post",
    "name": {
     "en": "Turning post under the west wall",
@@ -2521,6 +2704,27 @@
    "kind": "house",
    "chapters": [8, 8],
    "note": "Flat roof near the storehouse. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_rooftop_horses",
+   "name": {
+    "en": "By the wall of the royal road",
+    "hi": "राजमार्ग की दीवार के पास"
+   },
+   "at": {
+    "poi": "maya_sabha"
+   },
+   "spot": true,
+   "offset_m": [
+    -66,
+    -35
+   ],
+   "kind": "road",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "The pair of horses Bhanu has brought stands here, clear of Kanaka's cart. [DESIGN]"
   },
   {
    "id": "loc_ip_royal_road",
@@ -3767,6 +3971,7 @@
    "chapters": [12, 12],
    "note": "Settlement matsya_ghosha_2 (the notes call it a poi)."
   },
+  {"id": "loc_matsya_ghosha_2_store", "name": {"en": "The headman's store", "hi": "मुखिया का भंडार"}, "at": {"settlement": "matsya_ghosha_2"}, "offset_m": [34, 22], "spot": true, "kind": "camp", "chapters": [12, 12], "note": "40 m from the drums: torches and oil are kept here. [DESIGN]"},
   {
    "id": "loc_matsya_north_pastures",
    "name": {
@@ -4226,6 +4431,7 @@
    "chapters": [10, 11],
    "note": "[EPIC] (mem) the Pandavas halt at the banyan Pramana. ch10 says north of hastina_steps; ch11 notes say near hastina_ghat (south): north of the steps taken."
   },
+  {"id": "loc_pramana_bank", "name": {"en": "The Ganga's bank below the banyan", "hi": "बरगद के नीचे गंगा-तट"}, "at": {"poi": "hastina_steps"}, "offset_m": [-77, 495], "spot": true, "kind": "river", "chapters": [11, 11], "note": "Dry ground at the water's edge, 45 m from the banyan: the water jar is filled here. [DESIGN]"},
   {
    "id": "loc_pramana_reeds",
    "name": {
@@ -6424,7 +6630,7 @@
   },
   "offset_m": [34, -318],
   "kind": "field",
-  "chapters": [14, 16],
+  "chapters": [14, 17],
   "note": "Side work after sunset: a mare stands over her rider, 70 m from the grooms' fire. [DESIGN]"
  },
  {
