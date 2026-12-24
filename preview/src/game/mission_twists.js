@@ -38,7 +38,7 @@ export class Twists {
   // and join in when so many of the others have fallen, or so many seconds after the first of them is on him (in chapter 15 the outrider
   // stood where the hero did, twelve footmen before him; as a fourth man among them he was still too much: dead after 27 s)
   holdBack(d) {
-    const sys = this.g.sys, hero = this.g.heroF0(), own = sys.defeatEntities(d).filter((x) => !sys.isProp(x) && !x.gone && !x.down);
+    const sys = this.g.sys, hero = this.g.heroF0(), own = [...new Set([...sys.defeatEntities(d), ...[...this.g.npcs.values()].filter((x) => x.extraFor === d.id)])].filter((x) => !sys.isProp(x) && !x.gone && !x.down);
     const from = new THREE.Vector3(); for (const x of sys.foes()) if (!own.includes(x)) from.add(flat(x.pos).sub(flat(hero)).normalize());
     if (from.lengthSq() < 1e-4) from.set(0, 0, 1); from.normalize(); const side = new THREE.Vector3(from.z, 0, -from.x), m = Number(P(d, 'comes_side_m')) || 25;
     own.forEach((x, i) => { sys.moveThing(x, this.g.onGround(this.g.free(hero.clone().addScaledVector(side, m).addScaledVector(from, 4 + i * 2.5), 6, 1))); x.waits = true; });

@@ -210,7 +210,11 @@
           },
           "target": "obj_driver_hunters",
           "count": 3,
-          "optional": true
+          "optional": true,
+          "params": {
+            "comes_after_felled": 6,
+            "comes_side_m": 25
+          }
         }
       ],
       "fail": [
