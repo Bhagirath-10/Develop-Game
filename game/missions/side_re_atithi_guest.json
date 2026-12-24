@@ -73,7 +73,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "knock",
   "stages": [
     {
@@ -100,6 +102,18 @@
         {
           "do": "play_dialogue",
           "conversation": "c_door"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_meal",
+          "model": "rice_bowls",
+          "location": "loc_lodging_door_mat"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_pot",
+          "model": "water_pot",
+          "location": "loc_sainik_lodging"
         }
       ],
       "objectives": [
@@ -134,8 +148,10 @@
       "id": "serve",
       "on_enter": [
         {
-          "do": "give_item",
-          "item": "item_water_pot"
+          "do": "spawn_prop",
+          "id": "obj_guest_water",
+          "model": "water_pot",
+          "location": "loc_lodging_lane_well"
         },
         {
           "do": "set_npc_task",
@@ -145,18 +161,32 @@
       ],
       "objectives": [
         {
+          "id": "draw",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.draw",
+            "en": "Bring water from the lane well.",
+            "hi": "गली के कुएँ से पानी लाओ।"
+          },
+          "target": "obj_guest_water",
+          "count": 1,
+          "location": "loc_lodging_lane_well",
+          "radius_m": 3
+        },
+        {
           "id": "water",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.side_re_atithi_guest.o.water",
-            "en": "Bring water from the lane well to wash his feet.",
-            "hi": "उसके पैर धोने के लिए गली के कुएँ से पानी लाओ।"
+            "en": "Wash his feet.",
+            "hi": "उसके पैर धोओ।"
           },
-          "target": "item_water_pot",
           "location": "loc_sainik_lodging",
           "radius_m": 3,
           "params": {
-            "fill_at": "loc_lodging_lane_well"
+            "seconds": 4,
+            "activity": "serve_water",
+            "after": "draw"
           }
         },
         {
@@ -170,20 +200,25 @@
           "target": "npc_x_atithi_pilgrim",
           "radius_m": 2,
           "params": {
-            "verb": "offer_seat"
+            "verb": "offer_seat",
+            "after": "water"
           }
         },
         {
           "id": "food",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.side_re_atithi_guest.o.food",
             "en": "Give him your bowl of barley groats.",
             "hi": "उसे अपना सत्तू का कटोरा दो।"
           },
-          "target": "item_saktu",
           "location": "loc_sainik_lodging",
-          "radius_m": 2
+          "radius_m": 3,
+          "params": {
+            "seconds": 4,
+            "activity": "serve_food",
+            "after": "seat"
+          }
         }
       ],
       "on_exit": [
@@ -218,6 +253,160 @@
           "show_blip": false,
           "params": {
             "conversation": "c_story"
+          }
+        }
+      ],
+      "next": "hunters"
+    },
+    {
+      "id": "hunters",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "hunter_1",
+          "npc": "npc_x_slave_catcher",
+          "model": "guard",
+          "location": "loc_sainik_lodging"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hunter_2",
+          "npc": "npc_x_slave_catcher",
+          "model": "guard",
+          "location": "loc_sainik_lodging"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "door_knock",
+          "type": "choose",
+          "params": {
+            "conversation": "c_hunters"
+          },
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.door_knock",
+            "en": "Two men at the door ask for your guest.",
+            "hi": "दो आदमी द्वार पर तुम्हारे अतिथि को माँगते हैं।"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.guest.hide",
+            "equals": true
+          },
+          "goto": "hide_him"
+        },
+        {
+          "goto": "face_them"
+        }
+      ]
+    },
+    {
+      "id": "hide_him",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "guest",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "hunter_1",
+          "task": "walk_to",
+          "location": "loc_lodging_lane_well"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "hunter_2",
+          "task": "walk_to",
+          "location": "loc_lodging_lane_well"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "slip_out",
+          "type": "reach_unseen",
+          "location": "loc_smith_quarter",
+          "radius_m": 8,
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.slip_out",
+            "en": "They search the well. Lead him out the back way.",
+            "hi": "वे कुएँ पर ढूँढते हैं। उसे पीछे के रास्ते निकालो।"
+          },
+          "params": {
+            "watchers": [
+              "hunter_1",
+              "hunter_2"
+            ],
+            "detect_meter_s": 2.5,
+            "seen_flag": "re.guest.seen",
+            "half_seen_flag": "re.guest.half"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "re.guest.seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_re_atithi_guest.f.seen",
+            "en": "They saw him and dragged him off.",
+            "hi": "उन्होंने उसे देख लिया और घसीट ले गए।"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "face_them",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hunter_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "hunter_2",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_off",
+          "type": "defeat",
+          "target": "npc_x_slave_catcher",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.drive_off",
+            "en": "They will not take no. Drive them off.",
+            "hi": "वे ना नहीं मानेंगे। उन्हें भगाओ।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "catcher_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_slave_catcher"
+          },
+          "reason": {
+            "key": "m.side_re_atithi_guest.f.catcher_dead",
+            "en": "A man died at your door.",
+            "hi": "तुम्हारे द्वार पर एक आदमी मारा गया।"
           }
         }
       ],
@@ -257,8 +446,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_re_atithi_guest.c_door.1",
-            "en": "Peace on this house. I have walked from the Yamuna since dawn. A little water for my feet, a place to sit, and whatever you can spare.",
-            "hi": "इस घर पर शांति हो। मैं भोर से यमुना से चल रहा हूँ। पैरों के लिए थोड़ा पानी, बैठने की जगह, और जो भी दे सको।"
+            "en": "Blessings on this house. I have walked since dawn. A little water, food?",
+            "hi": "इस घर का कल्याण हो। भोर से चल रहा हूँ। थोड़ा जल, ठौर, और जो बन पड़े।"
           }
         },
         {
@@ -266,8 +455,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_re_atithi_guest.c_door.2",
-            "en": "Son, there is only your bowl tonight. I ate at the well with the women.",
-            "hi": "बेटा, आज रात बस तुम्हारा कटोरा है। मैंने कुएँ पर औरतों के साथ खा लिया।"
+            "en": "Son, there is only your bowl tonight. I ate at the well.",
+            "hi": "बेटा, आज बस तुम्हारा कटोरा बचा है। मैं तो कुएँ पर खा आई।"
           }
         },
         {
@@ -363,8 +552,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_re_atithi_guest.c_story.2",
-            "en": "In a hard year there lived a poor brahmin with his wife, his son and his son's wife. They had found a little barley flour, one handful each, after days of hunger.",
-            "hi": "एक कठिन वर्ष में एक गरीब ब्राह्मण अपनी पत्नी, बेटे और बहू के साथ रहता था। कई दिनों की भूख के बाद उन्हें थोड़ा जौ का आटा मिला, हर एक को एक मुट्ठी।"
+            "en": "In a hard year, a poor brahmin's family had one handful of flour each.",
+            "hi": "एक कठिन वर्ष में एक ग़रीब ब्राह्मण के परिवार को एक-एक मुट्ठी जौ का आटा मिला।"
           }
         },
         {
@@ -422,6 +611,66 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_hunters",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_slave_catcher",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_hunters.1",
+            "en": "He ran from our master's fields. Give him up.",
+            "hi": "वह हमारे स्वामी के खेतों से भागा। उसे सौंप दो।"
+          }
+        },
+        {
+          "speaker": "npc_x_atithi_pilgrim",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_hunters.2",
+            "en": "I owe them nothing. They burned my house for a debt.",
+            "hi": "मुझ पर उनका कुछ नहीं निकलता। ऋण के लिए उन्होंने मेरा घर जलाया।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "hide",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_hunters.choice.hide",
+            "en": "Say he left. Then lead him out the back way.",
+            "hi": "कहो कि वह चला गया। फिर उसे पीछे से निकालो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.guest.hide",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "face",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_hunters.choice.face",
+            "en": "A guest under my roof is not given up. Go.",
+            "hi": "मेरी छत के नीचे का अतिथि सौंपा नहीं जाता। जाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.guest.faced",
+              "value": true
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -450,10 +699,73 @@
         ]
       }
     },
-    { "id": "heard_him", "text": { "key": "m.side_re_atithi_guest.medal.heard_him", "en": "Sit with your guest and hear his story.", "hi": "अपने अतिथि के पास बैठो और उसकी कथा सुनो।" }, "check": { "type": "objective_done", "objective": "listen" } }
+    {
+      "id": "heard_him",
+      "text": {
+        "key": "m.side_re_atithi_guest.medal.heard_him",
+        "en": "Sit with your guest and hear his story.",
+        "hi": "अपने अतिथि के पास बैठो और उसकी कथा सुनो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "listen"
+      }
+    },
+    {
+      "id": "shadow",
+      "text": {
+        "key": "m.side_re_atithi_guest.medal.shadow",
+        "en": "Get him out. Let no watcher notice.",
+        "hi": "उसे ऐसे निकालो कि किसी को भनक न लगे।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.guest.hide",
+            "equals": true
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "re.guest.half",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "host",
+      "text": {
+        "key": "m.side_re_atithi_guest.medal.host",
+        "en": "Keep your guest from the men outside.",
+        "hi": "द्वार पर आए आदमियों से अतिथि को बचाओ।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "slip_out"
+          },
+          {
+            "type": "objective_done",
+            "objective": "drive_off"
+          }
+        ]
+      }
+    }
   ],
   "rewards": {
-    "xp": 30
+    "xp": 50,
+    "standing": {
+      "city": 1
+    }
   },
   "outcomes": [
     {
@@ -527,6 +839,22 @@
     {
       "kind": "design",
       "note": "Places: loc_sainik_lodging = the Sainik's lodging in the servants' quarter of Hastinapura (his home base, doc 02 B2 chapter 1); new loc_lodging_lane_well = lane well 50 m from it."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the stranger is hunted; two men come for him at night (hide him unseen, or face them)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "seen": {
+      "key": "m.side_re_atithi_guest.tip.seen",
+      "en": "Wait for their backs to turn.",
+      "hi": "उनकी पीठ मुड़ने की प्रतीक्षा करो।"
+    },
+    "catcher_dead": {
+      "key": "m.side_re_atithi_guest.tip.catcher_dead",
+      "en": "Fists, not blades, at your door.",
+      "hi": "अपने द्वार पर मुक्के, शस्त्र नहीं।"
+    }
+  }
 }
