@@ -174,6 +174,7 @@ for (const [n, p] of plays.entries()) {
     }
     x.pos.copy(home); x.yaw = y0; return '\n        ' + out.join('\n        ');
   }, process.env.AT ? process.env.AT.split(',').map(Number) : null).catch((e) => String(e).slice(0, 200)));
+  { const lifts = await page.evaluate(() => Object.fromEntries(Object.entries(window.__preview.game._game.autopilot.lifts || {}).map(([k, v]) => [k, v.s ?? null]))).catch(() => ({})); if (Object.keys(lifts).length) console.log(`      ${Object.values(lifts).every((x) => x !== null && x <= 5) ? 'ok   ' : 'SLOW '} from 4 m away to on his shoulder (s; at most 5): ${JSON.stringify(lifts)}`); }
   if (process.env.TRACE) for (const l of await page.evaluate(() => window.__trace || []).catch(() => [])) console.log('      reins ' + l);
   // (a goal that took over 100 s: where he was every 10 s, second/x/y in metres, and how far behind him the one was whom he brings)
   if (process.env.HONEST === '1') for (const l of await page.evaluate(() => Object.entries(window.__late.spent).filter(([k, v]) => v > 100 && !/mark/.test(k)).map(([k]) => `${k}: ${(window.__late.trail[k] || []).join(' ')}`)).catch(() => [])) console.log(`      way of ${l}`);

@@ -309,7 +309,20 @@
           "location": "loc_virata_arena",
           "radius_m": 60,
           "params": { "verb": "calm", "count_in": "calmed", "struck_counter": "struck_drunks", "cut_to_m": 150 }
-        },
+        }
+      ],
+      "next": "the_cutpurse"
+    },
+    {
+      "id": "the_cutpurse",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "cutpurse", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_purse" },
+        { "do": "start_timer", "timer": "cutpurse", "seconds": 75 }
+      ],
+      "on_exit": [{ "do": "stop_timer", "timer": "cutpurse" }],
+      "objectives": [
         {
           "id": "thief",
           "type": "defeat",
@@ -321,10 +334,18 @@
           "target": "npc_x_cutpurse",
           "count": 1,
           "params": {
+            "must_catch": true,
             "chase": "on_foot",
             "tackle": true,
             "nonlethal": true
           }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cutpurse_gone",
+          "when": { "type": "timer_expired", "timer": "cutpurse" },
+          "reason": { "key": "m.ch12_the_festival_of_brahma.f.cutpurse_gone", "en": "The cutpurse got away in the crowd.", "hi": "जेबकतरा भीड़ में निकल गया।" }
         }
       ],
       "next": "the_bull"
@@ -816,12 +837,20 @@
             "en": "Move, guard! I paid a calf for this place!",
             "hi": "हटो, रक्षक! इस जगह के लिए मैंने एक बछड़ा दिया है!"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_purse",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 30,
+      "lines": [
         {
           "speaker": "npc_a_townsman",
           "mood": "urgent",
           "text": {
-            "key": "d.ch12_the_festival_of_brahma.c_crowd.2",
+            "key": "d.ch12_the_festival_of_brahma.c_purse.1",
             "en": "My purse! Stop that thief!",
             "hi": "मेरी थैली! उस चोर को रोको!"
           }
