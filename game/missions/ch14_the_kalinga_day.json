@@ -306,6 +306,8 @@
             "passenger": "rathin",
             "mode": "combat_driving",
             "seconds": 150,
+            "range_of": ["enemy_chariots"],
+            "range_m": [0, 120],
             "warrior_hits_counter": "rathin_hits",
             "wheel_damage_counter": "wheel_damage"
           }

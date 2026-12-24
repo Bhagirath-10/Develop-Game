@@ -173,6 +173,49 @@ namespace Rathayuga.Tests.Missions
             }
         }
 
+        [Fact]
+        public void DriveChariotWithSeconds_CountsOnlyInRange_AndIsNotOverAtOnce()
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ { 'do': 'spawn_npc', 'id': 'band_1', 'npc': 'npc_a_gandharva', 'model': 'gandharva', 'location': 'loc_a' } ], 'objectives': [ " +
+                "{ 'id': 'fight', 'type': 'drive_chariot', 'hud': { 'en': 'Keep him in bowshot.' }, 'target': 'obj_chariot', 'params': { 'seconds': 10, 'range_of': ['band'], 'range_m': [0, 60] } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.Place("band_1", "loc_a");
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.Tick(12);
+                Assert.False(r.Done("fight")); // on foot
+                r.W.Publish(new PlayerVehicleChanged { Vehicle = "veh_chariot" });
+                r.Tick(5);
+                Assert.False(r.Done("fight"));
+                r.W.MovePlayerTo("loc_a", 300, 0);
+                r.Tick(12);
+                Assert.False(r.Done("fight")); // out of range
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.Tick(6);
+                Assert.True(r.Passed);
+            }
+        }
+
+        [Fact]
+        public void DriveChariotWithSeconds_InAPlace_CountsOnlyInside()
+        {
+            using (var r = new Run("{ 'id': 's', 'objectives': [ " +
+                "{ 'id': 'fight', 'type': 'drive_chariot', 'hud': { 'en': 'Keep to the flank.' }, 'location': 'loc_a', 'radius_m': 60, 'params': { 'seconds': 10 } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.W.Publish(new PlayerVehicleChanged { Vehicle = "veh_chariot" });
+                r.Tick(5);
+                Assert.False(r.Done("fight"));
+                r.W.MovePlayerTo("loc_a", 300, 0);
+                r.Tick(12);
+                Assert.False(r.Done("fight"));
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.Tick(6);
+                Assert.True(r.Passed);
+            }
+        }
+
         // ------------------------------------------------------------ follow with no location
 
         [Fact]

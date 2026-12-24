@@ -121,6 +121,7 @@ const SHIELD_UP = { armL: [-0.15, -0.3, 0.95, 0.75, 0.45, 0.45, 1] };
 const LANCE = { armR: [0.25, -0.6, 0.6, 0, 0, 1, 1], blade: [0, -0.08, 1, 1] };
 
 const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.2] };      // the rank and file of a group (extraHp, extraDmg) in chapters 1-3, 4-9, 10-18: ch17's four bandits took 6 of 100 prana
+const CAR_BOW = [16, 60], CAR_LEAD = 0.9;      // m, part of his way over the flight (fromCar)
 const WAVE_PAUSE = 5, WAVE_OFF = 16;      // s from the last of a wave to the next one, m at which it waits (waveOver)
 const RIDERS_PAUSE = 6;      // s between two charges of three riders or more (chargePause)
 const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below); on Hard, whose pause is short already, it stays whole
@@ -463,10 +464,12 @@ export class Tactics {
   }
   // between his turns: round the hero on his slot (the flanks and the back on Normal and Hard), at 3 to 4.5 m; an
   // archer at his range; one past the number that fight at once waits further out
+  // a battle from the chariot (rathin.js): their archers shoot from afar and aim at where he will be if he drives straight on
+  fromCar() { const r = this.g.sys.rathin; return !!(r && r.o); }
   circle(n, hero, dt, d, dir) {
     const g = this.g, T = n.tac, K = T.K;
     if (T.kind === 'archer') {
-      const [lo, hi] = K.range;
+      const [lo, hi] = this.fromCar() ? CAR_BOW : K.range;
       if (d < 2.2 && T.cd <= 0 && this.turnFree('melee', n)) { this.windup(n, false); return; }      // cornered: a cut with the knife
       if (d < lo - 2) { this.reposition(n, hero, dt, d, dir, lo + 2); return; }
       if (d > hi) { g.sys.step(n, hero, dt, K.speed * 0.8, hi - 1); return; }
@@ -523,7 +526,7 @@ export class Tactics {
     const speed = 26; const chest = hero.clone().add(V(0, 1.25, 0));
     // Normal and Hard lead the hero by where he is going (a part of his speed, over the flight time)
     const vel = this.h.moves.vel ? flat(this.h.moves.vel) : V(Math.sin(this.h.state.yaw), 0, Math.cos(this.h.state.yaw)).multiplyScalar(this.h.state.speed || 0);
-    chest.addScaledVector(vel, D.lead * from.distanceTo(chest) / speed);
+    chest.addScaledVector(vel, (this.fromCar() ? CAR_LEAD : D.lead) * from.distanceTo(chest) / speed);
     const v = chest.clone().sub(from).normalize().multiplyScalar(speed);
     const mesh = arrowMesh(0.7); mesh.position.copy(from); mesh.lookAt(from.clone().add(v)); g.root.add(mesh);
     this.arrows.push({ mesh, pos: from, vel: v, age: 0, from: n, hit: false });
@@ -610,12 +613,12 @@ export class Tactics {
   // ---------------------------------------------------------------- the blow lands on the hero (melee.incoming decides)
   hitHero(n, base, kind) {
     const g = this.g; let dmg = base * this.D.dmg * (this.diff === 'hard' ? HARD_DMG[this.tier()] : 1) * (n.tac && n.tac.extra ? Math.min(1, this.D.extraDmg * MANY.dmg[this.tier()]) : 1);
-    if (g.autopilot && g.autopilot.on) dmg *= 0.33;         // the mission robot does not block or roll
+    if (g.autopilot && g.autopilot.on && !(g.autopilot.opts && g.autopilot.opts.full)) dmg *= 0.33;         // the mission robot does not block or roll
     const sys = g.sys; sys.hitBy = n; sys.hitKind = kind;
     const before = sys.heroHp;
     try { sys.hurtHero(Math.round(dmg * 10) / 10); } finally { sys.hitBy = null; sys.hitKind = null; }
     const took = before - sys.heroHp;
-    this.log.push(`blow ${n.id} ${kind} ${Math.round(took)}`);
+    this.log.push(`blow ${n.id} ${kind} ${Math.round(took)}`); if (took > 0 && this.fromCar()) sys.rathin.hurt();
     if (took > 0 && (kind === 'heavy' || kind === 'charge')) {
       // knocked back a step
       const away = flat(this.h.state.pos).sub(flat(g.sceneOf(n.pos))); if (away.lengthSq() > 1e-4) this.h.moves.dash(away.normalize(), kind === 'charge' ? 1.6 : 0.9, 0.2);
@@ -847,7 +850,7 @@ export class Tactics {
       if (!A.hit) {
         const seg = A.pos.clone().sub(p0); const L = seg.length(); seg.divideScalar(L || 1);
         const s = THREE.MathUtils.clamp(chest.clone().sub(p0).dot(seg), 0, L); const close = p0.clone().addScaledVector(seg, s);
-        if (close.distanceTo(chest) < 0.55 && !(wall && lineBlocked(g, g.sceneOf(p0), g.sceneOf(close)))) {
+        if (close.distanceTo(chest) < (this.fromCar() ? 0.9 : 0.55) && !(wall && lineBlocked(g, g.sceneOf(p0), g.sceneOf(close)))) {
           A.hit = true; const took = this.hitHero(A.from, A.from.tac ? A.from.tac.K.arrow || 8 : 8, 'arrow');
           if (took > 0) this.counts.arrowHits++;
           g.root.remove(A.mesh); this.arrows.splice(this.arrows.indexOf(A), 1); continue;
@@ -855,7 +858,7 @@ export class Tactics {
       }
       if (wall) { this.counts.arrowWalls = (this.counts.arrowWalls || 0) + 1; g.root.remove(A.mesh); this.arrows.splice(this.arrows.indexOf(A), 1); continue; }
       const gy = g.ground(A.pos);
-      if (A.age > 2.5 || (gy !== null && A.pos.y < gy)) { g.root.remove(A.mesh); this.arrows.splice(this.arrows.indexOf(A), 1); }
+      if (A.age > (this.fromCar() ? 3.5 : 2.5) || (gy !== null && A.pos.y < gy)) { g.root.remove(A.mesh); this.arrows.splice(this.arrows.indexOf(A), 1); }
     }
     // ---- loose horses and the dead riders' horses
     this.horses = this.horses.filter((r) => { if (r.n.gone && !r.loose) return false; return true; });
