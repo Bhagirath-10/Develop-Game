@@ -1,0 +1,55 @@
+// A place looked at from above (a collect goal with params.observe: one place for each mark, params.hold_focus_s: how long,
+// params.observe_to: what lies behind it in the picture, a hill behind its path; else it is seen from the side he stands on).
+// "Learn the city from above" gave four marks on a bare slope: the city lies half a kilometre off, and a phone draws its
+// houses only from 260 m.  So each mark is an eye: a dark moment, the place itself from over its roofs with its name, and
+// he is back on the hill.  The land's ground and houses are made round the camera meanwhile (main.js), and the picture
+// shows only when they stand; do they not come in WAIT seconds, only the name is said.  All of the story stands still
+// (game.js step), no blow counts (player/hero.js), a tap or any key ends the look, and he and his view are put back
+// exactly as they were.  The mark counts at the end: closed in the middle, it is simply still there.
+import * as THREE from 'three';
+import { access } from '../ui/access.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), DARK = 0.4, WAIT = 8, BACK = 3;
+
+export class Lookout {
+  constructor(sys) {
+    this.sys = sys; this.on = null; this.seen = 0; this.missed = 0;
+    if (typeof window !== 'undefined') window.addEventListener('pointerdown', (e) => { if (!(e.target && e.target.closest && e.target.closest('button, .ui-pausebtn'))) this.tap(); }, true);
+  }
+  // place: a place's id; done: what follows (the mark counts)
+  show(place, seconds, done, behind = null) {
+    const g = this.sys.g, km = g.location(place), s = g.state; if (!km || this.on || g.cine) { done(); return; }
+    const at = g.kmToF0(km), b = behind && g.location(behind), to = (b ? at.clone().sub(g.kmToF0(b)) : g.heroF0().sub(at)).setY(0); if (to.length() < 1) to.set(0, 0, 1); to.normalize();
+    this.on = { place, km, at, to, eye: null, done, t: 0, hold: Math.max(2.5, Number(seconds) || 0), phase: 'dark', ready: false, ctx: g.runner.ctx, last: performance.now(), hero: g.heroF0(), yaw: s.camYaw, pitch: s.camPitch, dist: s.camDist };
+    s.speed = 0; this.dark(true);
+  }
+  tap() { const o = this.on; if (!o || o.phase !== 'look' || o.t < 0.3) return false; o.phase = 'leave'; o.t = 0; this.dark(true); return true; }
+  key(e) { if (!this.on || e.code === 'Escape' || e.code === 'KeyP') return false; this.tap(); return true; }
+  dark(on) { const f = this.sys.g.fadeEl; if (f) f.classList.toggle('on', on); }
+  // the ground round km is there (its houses come one town a quarter of a second)
+  wait(km, s) { const o = this.on, land = this.sys.g.world.land; o.ready = false; o.t = 0; Promise.resolve(land && land.ready ? land.ready(km, s * 1000) : null).catch(() => {}).then(() => { o.ready = true; }); }
+  there(km) { const L = this.sys.g.world.land; return this.on.ready && (!L || !L.towns || L.towns.there(km)); }
+  // from over the roofs towards the place, from the side he stands on; it glides a little nearer (less motion: it stands)
+  camera() {
+    const o = this.on, g = this.sys.g; if (!o || !['there', 'look', 'leave'].includes(o.phase)) return null;
+    const ground = (p) => g.ground(p) ?? 0; if (!o.eye || o.phase === 'there') { o.eye = o.at.clone(); o.eye.y = ground(o.at) + 2; }
+    const k = access.calm ? 0.5 : o.phase === 'look' ? Math.min(1, o.t / o.hold) : o.phase === 'leave' ? 1 : 0, p = o.at.clone().addScaledVector(o.to, 62 - 14 * k).addScaledVector(V(o.to.z, 0, -o.to.x), 26 - 20 * k);
+    p.y = Math.max(o.eye.y + 34 - 5 * k, ground(p) + 12); return { pos: g.sceneOf(p), look: g.sceneOf(o.eye) };
+  }
+  // where he stood, and how the camera looked: a tap that ends the look also turns the view a little
+  still() { const o = this.on, g = this.sys.g, s = g.state; if (!g.sys.vehicle) s.pos.copy(g.sceneOf(o.hero)); s.speed = 0; s.camYaw = o.yaw; s.camPitch = o.pitch; s.camDist = o.dist; }
+  // (its own seconds, of the clock: a test plays many steps of the story in one picture, and the houses come with the pictures)
+  update() {
+    const o = this.on, g = this.sys.g; if (!o) return; const now = performance.now(); o.t += Math.min(0.12, (now - o.last) / 1000); o.last = now;
+    if (o.ctx !== g.runner.ctx) { this.end(); return; }
+    this.still();
+    if (o.phase === 'dark' && o.t > DARK) { o.phase = 'there'; g.hud.letterboxOn(true); g.camOverride = () => this.camera(); this.wait(o.km, WAIT); }
+    else if (o.phase === 'there') {
+      const ok = o.t > 0.6 && this.there(o.km); if (!ok && o.t < WAIT) return;
+      g.hud.toast(g.text(g.locs.get(o.place).name), o.hold); o.t = 0;
+      if (ok) { o.phase = 'look'; this.dark(false); this.seen++; } else { this.missed++; o.phase = 'leave'; g.hub.log(`lookout: ${o.place} was not there after ${WAIT} s`); }
+    } else if (o.phase === 'look' && o.t > o.hold) { o.phase = 'leave'; o.t = 0; this.dark(true); }
+    else if (o.phase === 'leave' && o.t > DARK) { o.phase = 'back'; g.camOverride = null; g.hud.letterboxOn(false); this.wait(g.f0ToKm(o.hero), BACK); }
+    else if (o.phase === 'back' && o.t > 0.3 && (o.ready || o.t > BACK)) { const d = o.done; this.end(); d(); }
+  }
+  end() { if (!this.on) return; this.on = null; this.sys.g.camOverride = null; this.sys.g.hud.letterboxOn(false); this.dark(false); }
+}
