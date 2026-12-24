@@ -1,0 +1,1278 @@
+{
+ "started": "2026-12-24T08:37:24.740Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch01_raising_the_arena is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_mother",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch01_raising_t_at_haul_timber_14.jpg",
+   "note": "haul_timber, game time 216 s",
+   "wall": 44,
+   "screen": {
+    ".g-objective": {
+     "t": "Load timber onto the cart · 21 m",
+     "pct": 2.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch01_raising_t_at_haul_timber_18.jpg",
+   "note": "haul_timber, game time 220 s",
+   "wall": 52,
+   "screen": {
+    ".g-objective": {
+     "t": "Load timber onto the cart · 6 m",
+     "pct": 2.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch01_raising_t_at_haul_timber_20.jpg",
+   "note": "haul_timber, game time 222 s",
+   "wall": 58,
+   "screen": {
+    ".g-objective": {
+     "t": "Load timber onto the cart",
+     "pct": 1.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch01_raising_t_at_haul_timber_22.jpg",
+   "note": "haul_timber, game time 224 s",
+   "wall": 62,
+   "screen": {
+    ".g-objective": {
+     "t": "Load timber onto the cart",
+     "pct": 1.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch01_raising_t_at_haul_timber_24.jpg",
+   "note": "haul_timber, game time 226 s",
+   "wall": 66,
+   "screen": {
+    ".g-objective": {
+     "t": "Load timber onto the cart",
+     "pct": 1.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch01_raising_t_at_haul_timber_28.jpg",
+   "note": "haul_timber, game time 230 s",
+   "wall": 72,
+   "screen": {
+    ".g-objective": {
+     "t": "Drive the timber to the arena. · 427 m",
+     "pct": 2.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch01_raising_t_at_haul_timber_32.jpg",
+   "note": "haul_timber, game time 234 s",
+   "wall": 77,
+   "screen": {
+    ".g-objective": {
+     "t": "Drive the timber to the arena. · 43 m",
+     "pct": 2.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch01_raising_t_at_haul_timber_36.jpg",
+   "note": "haul_timber, game time 238 s",
+   "wall": 82,
+   "screen": {
+    ".g-objective": {
+     "t": "Drive the timber to the arena. · 31 m",
+     "pct": 2.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_009_ch01_raising_t_at_raise_pavilion_1.jpg",
+   "note": "raise_pavilion, game time 246 s",
+   "wall": 88,
+   "screen": {
+    ".g-objective": {
+     "t": "The post slips! Grab a rope",
+     "pct": 2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_010_ch01_raising_t_at_raise_pavilion_6.jpg",
+   "note": "raise_pavilion, game time 251 s",
+   "wall": 93,
+   "screen": {
+    ".g-objective": {
+     "t": "The post slips! Grab a rope",
+     "pct": 2
+    },
+    ".g-sub": {
+     "t": "Carpenter: The post is going! Ropes, ropes! Somebody take a rope!",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_011_ch01_raising_t_at_fetch_vidura_3.jpg",
+   "note": "fetch_vidura, game time 362 s",
+   "wall": 100,
+   "screen": {
+    ".g-objective": {
+     "t": "Run and bring Vidura · 45 m",
+     "pct": 2.1
+    },
+    ".g-feed": {
+     "t": "Respect +1: Kuru court+5 Dharma",
+     "pct": 4.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch01_raising_the_arena",
+   "status": "passed",
+   "why": "watching c_mother",
+   "wall_s": 83,
+   "game_s": 477,
+   "from_last_end_m": null,
+   "total": {
+    "still": 126,
+    "cutscene": 106,
+    "move": 216,
+    "still+talk": 10,
+    "move+talk": 31,
+    "answer": 0
+   },
+   "metres": 778,
+   "skippedKm": 0,
+   "spans": {
+    "intro": {
+     "metres": 0,
+     "by": {
+      "still": 53.5,
+      "cutscene": 25.8
+     }
+    },
+    "clear_ground": {
+     "metres": 161,
+     "by": {
+      "still": 0.2,
+      "move": 44.7
+     }
+    },
+    "measure": {
+     "metres": 66,
+     "by": {
+      "still+talk": 0.5,
+      "move+talk": 16.6,
+      "move": 28.3
+     }
+    },
+    "the_rite": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 29.9
+     }
+    },
+    "haul_timber": {
+     "metres": 114,
+     "by": {
+      "still": 5.3,
+      "move": 37.6
+     }
+    },
+    "raise_pavilion": {
+     "metres": 153,
+     "by": {
+      "move+talk": 13.5,
+      "move": 28.8
+     }
+    },
+    "the_cut_rope": {
+     "metres": 25,
+     "by": {
+      "still+talk": 0.1,
+      "move": 3.8
+     }
+    },
+    "the_confession": {
+     "metres": 1,
+     "by": {
+      "move": 0.2,
+      "still": 31.7,
+      "cutscene": 12.9
+     }
+    },
+    "the_seats": {
+     "metres": 49,
+     "by": {
+      "still+talk": 8.9,
+      "still": 0.1,
+      "move": 13.5,
+      "move+talk": 0.1,
+      "answer": 0.1
+     }
+    },
+    "fetch_vidura": {
+     "metres": 55,
+     "by": {
+      "still": 0.1,
+      "move": 15.2
+     }
+    },
+    "proclaim": {
+     "metres": 0,
+     "by": {
+      "cutscene": 39.6
+     }
+    },
+    "go_home": {
+     "metres": 154,
+     "by": {
+      "still": 5.4,
+      "move": 42.7,
+      "cutscene": 27.3
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 82,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "secs": 45,
+     "metres": 161,
+     "pic": true
+    },
+    {
+     "t": 144,
+     "m": "ch01_raising_the_arena",
+     "s": "measure",
+     "secs": 101,
+     "metres": 153,
+     "pic": true
+    },
+    {
+     "t": 288,
+     "m": "ch01_raising_the_arena",
+     "s": "the_cut_rope",
+     "secs": 36,
+     "metres": 26,
+     "pic": true
+    },
+    {
+     "t": 336,
+     "m": "ch01_raising_the_arena",
+     "s": "the_seats",
+     "secs": 14,
+     "metres": 49,
+     "pic": true
+    },
+    {
+     "t": 359,
+     "m": "ch01_raising_the_arena",
+     "s": "fetch_vidura",
+     "secs": 15,
+     "metres": 55,
+     "pic": true
+    },
+    {
+     "t": 414,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "secs": 48,
+     "metres": 154,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 58
+    },
+    {
+     "t": 85,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "metres": 502
+    },
+    {
+     "t": 206,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "metres": 339
+    },
+    {
+     "t": 233,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "metres": 414
+    },
+    {
+     "t": 417,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "metres": 1311
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_seats: fetch_vidura"
+   ],
+   "log": [
+    {
+     "t": 56.2,
+     "m": "ch01_raising_the_arena",
+     "s": "intro",
+     "kind": "line",
+     "text": "Teacher, the king agrees. The princes will show their skill to all.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 61.4,
+     "m": "ch01_raising_the_arena",
+     "s": "intro",
+     "kind": "line",
+     "text": "Then I need level ground, with water near.",
+     "who": "npc_drona",
+     "secs": 3.9,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 65.2,
+     "m": "ch01_raising_the_arena",
+     "s": "intro",
+     "kind": "line",
+     "text": "The field east of the city, by the river.",
+     "who": "npc_vidura",
+     "secs": 4.199999999999999,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 69.4,
+     "m": "ch01_raising_the_arena",
+     "s": "intro",
+     "kind": "line",
+     "text": "Then clear it today. Many hands.",
+     "who": "npc_drona",
+     "secs": 3.3,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 72.7,
+     "m": "ch01_raising_the_arena",
+     "s": "intro",
+     "kind": "line",
+     "text": "You heard him. Every boy who can lift a stone. Go!",
+     "who": "npc_o_armoury_master",
+     "secs": 4.8,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 77.4,
+     "m": "ch01_raising_the_arena",
+     "s": "intro",
+     "kind": "line",
+     "text": "Remember: the field is the king's gift to his people.",
+     "who": "npc_vidura",
+     "secs": 4.5,
+     "conv": "c_intro",
+     "k": "cutscene"
+    },
+    {
+     "t": 81.9,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 81.9,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "hint",
+     "text": "Carry small stones two at once"
+    },
+    {
+     "t": 81.9,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "objective",
+     "text": "Clear the stones (12)"
+    },
+    {
+     "t": 85.1,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "Near: Arena of the display of arms"
+    },
+    {
+     "t": 126.2,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "1 / 12"
+    },
+    {
+     "t": 126.3,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "2 / 12"
+    },
+    {
+     "t": 126.3,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "3 / 12"
+    },
+    {
+     "t": 126.3,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 126.4,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "4 / 12"
+    },
+    {
+     "t": 126.5,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "5 / 12"
+    },
+    {
+     "t": 126.5,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "6 / 12"
+    },
+    {
+     "t": 126.5,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "7 / 12"
+    },
+    {
+     "t": 126.5,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "2 / 4"
+    },
+    {
+     "t": 126.5,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "3 / 4"
+    },
+    {
+     "t": 126.6,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "8 / 12"
+    },
+    {
+     "t": 126.6,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "9 / 12"
+    },
+    {
+     "t": 126.7,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "10 / 12"
+    },
+    {
+     "t": 126.7,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "11 / 12"
+    },
+    {
+     "t": 126.7,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "12 / 12"
+    },
+    {
+     "t": 126.7,
+     "m": "ch01_raising_the_arena",
+     "s": "clear_ground",
+     "kind": "toast",
+     "text": "4 / 4"
+    },
+    {
+     "t": 126.8,
+     "m": "ch01_raising_the_arena",
+     "s": "measure",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 126.8,
+     "m": "ch01_raising_the_arena",
+     "s": "measure",
+     "kind": "hint",
+     "text": "Stay ten steps behind Drona"
+    },
+    {
+     "t": 126.8,
+     "m": "ch01_raising_the_arena",
+     "s": "measure",
+     "kind": "line",
+     "text": "Keep the cord tight. A crooked field gives a crooked shot.",
+     "who": "npc_drona",
+     "secs": 4.8,
+     "conv": "c_measure",
+     "k": "scripted"
+    },
+    {
+     "t": 126.8,
+     "m": "ch01_raising_the_arena",
+     "s": "measure",
+     "kind": "objective",
+     "text": "Hold the cord. Follow Drona."
+    },
+    {
+     "t": 131.7,
+     "m": "ch01_raising_the_arena",
+     "s": "measure",
+     "kind": "line",
+     "text": "Teacher, why so level? A warrior fights anywhere.",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_measure",
+     "k": "scripted"
+    },
+    {
+     "t": 135.5,
+     "m": "ch01_raising_the_arena",
+     "s": "measure",
+     "kind": "line",
+     "text": "This is a show. The city must see skill, not stones.",
+     "who": "npc_drona",
+     "secs": 4.8,
+     "conv": "c_measure",
+     "k": "scripted"
+    },
+    {
+     "t": 140.3,
+     "m": "ch01_raising_the_arena",
+     "s": "measure",
+     "kind": "line",
+     "text": "Tomorrow, the fire rite. Today, the cord.",
+     "who": "npc_drona",
+     "secs": 3.6,
+     "conv": "c_measure",
+     "k": "scripted"
+    },
+    {
+     "t": 172.2,
+     "m": "ch01_raising_the_arena",
+     "s": "the_rite",
+     "kind": "hint",
+     "text": "Stand still. Keep silent."
+    },
+    {
+     "t": 172.2,
+     "m": "ch01_raising_the_arena",
+     "s": "the_rite",
+     "kind": "objective",
+     "text": "Stand in silence during the offering."
+    },
+    {
+     "t": 202.2,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 202.2,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "kind": "objective",
+     "text": "Load timber onto the cart"
+    },
+    {
+     "t": 205.4,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "kind": "toast",
+     "text": "Near: Ferry hamlet at the river steps"
+    },
+    {
+     "t": 229.2,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "kind": "toast",
+     "text": "1 / 1"
+    },
+    {
+     "t": 229.3,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "kind": "objective",
+     "text": "Drive the timber to the arena."
+    },
+    {
+     "t": 232.5,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "kind": "toast",
+     "text": "Near: Arena of the display of arms"
+    },
+    {
+     "t": 245,
+     "m": "ch01_raising_the_arena",
+     "s": "haul_timber",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 245.1,
+     "m": "ch01_raising_the_arena",
+     "s": "raise_pavilion",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 245.1,
+     "m": "ch01_raising_the_arena",
+     "s": "raise_pavilion",
+     "kind": "line",
+     "text": "The post is going! Ropes, ropes! Somebody take a rope!",
+     "who": "npc_s_takshan",
+     "secs": 4.5,
+     "conv": "c_post",
+     "k": "scripted"
+    },
+    {
+     "t": 245.1,
+     "m": "ch01_raising_the_arena",
+     "s": "raise_pavilion",
+     "kind": "objective",
+     "text": "The post slips! Grab a rope"
+    },
+    {
+     "t": 260.1,
+     "m": "ch01_raising_the_arena",
+     "s": "raise_pavilion",
+     "kind": "line",
+     "text": "I have the north rope! Take the south one, pull!",
+     "who": "npc_o_kshema",
+     "secs": 4.5,
+     "conv": "c_post",
+     "k": "scripted"
+    },
+    {
+     "t": 265.5,
+     "m": "ch01_raising_the_arena",
+     "s": "raise_pavilion",
+     "kind": "line",
+     "text": "Hold it there! Hold! Three more blows on the wedge!",
+     "who": "npc_s_takshan",
+     "secs": 4.5,
+     "conv": "c_post",
+     "k": "scripted"
+    },
+    {
+     "t": 287.3,
+     "m": "ch01_raising_the_arena",
+     "s": "raise_pavilion",
+     "kind": "toast",
+     "text": "1 / 1"
+    },
+    {
+     "t": 287.4,
+     "m": "ch01_raising_the_arena",
+     "s": "the_cut_rope",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 287.4,
+     "m": "ch01_raising_the_arena",
+     "s": "the_cut_rope",
+     "kind": "line",
+     "text": "This rope was cut! A knife did this.",
+     "who": "npc_s_takshan",
+     "secs": 3.9,
+     "conv": "c_cut",
+     "k": "scripted"
+    },
+    {
+     "t": 287.4,
+     "m": "ch01_raising_the_arena",
+     "s": "the_cut_rope",
+     "kind": "objective",
+     "text": "The rope was cut! Catch that man"
+    },
+    {
+     "t": 291.3,
+     "m": "ch01_raising_the_arena",
+     "s": "the_confession",
+     "kind": "objective",
+     "text": "Hear what he says"
+    },
+    {
+     "t": 323.3,
+     "m": "ch01_raising_the_arena",
+     "s": "the_confession",
+     "kind": "line",
+     "text": "Let go! A man in the prince's colours paid me.",
+     "who": "npc_x_rope_cutter",
+     "secs": 4.5,
+     "conv": "c_confess",
+     "k": "cutscene"
+    },
+    {
+     "t": 327.8,
+     "m": "ch01_raising_the_arena",
+     "s": "the_confession",
+     "kind": "line",
+     "text": "One post down, he said. Only a show spoiled.",
+     "who": "npc_x_rope_cutter",
+     "secs": 4.199999999999999,
+     "conv": "c_confess",
+     "k": "cutscene"
+    },
+    {
+     "t": 332,
+     "m": "ch01_raising_the_arena",
+     "s": "the_confession",
+     "kind": "line",
+     "text": "A post on a man's head is no show.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_confess",
+     "k": "cutscene"
+    },
+    {
+     "t": 336.2,
+     "m": "ch01_raising_the_arena",
+     "s": "the_seats",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 336.2,
+     "m": "ch01_raising_the_arena",
+     "s": "the_seats",
+     "kind": "line",
+     "text": "These benches are too close. They are for Pandu's friends.",
+     "who": "npc_x_kaurava_retainer",
+     "secs": 4.5,
+     "conv": "c_seats",
+     "k": "choice"
+    },
+    {
+     "t": 336.2,
+     "m": "ch01_raising_the_arena",
+     "s": "the_seats",
+     "kind": "objective",
+     "text": "Duryodhana's retainer wants the benches moved."
+    },
+    {
+     "t": 354.3,
+     "m": "ch01_raising_the_arena",
+     "s": "the_seats",
+     "kind": "line",
+     "text": "Move them behind the pillar, boy. A nishka for you.",
+     "who": "npc_x_kaurava_retainer",
+     "secs": 4.5,
+     "conv": "c_seats",
+     "k": "choice"
+    },
+    {
+     "t": 358.8,
+     "m": "ch01_raising_the_arena",
+     "s": "the_seats",
+     "kind": "choice",
+     "text": "Vidura set these benches. I will ask him first. || A nishka is a nishka. Which pillar? || I only carry timber. Ask the carpenters."
+    },
+    {
+     "t": 358.9,
+     "m": "ch01_raising_the_arena",
+     "s": "the_seats",
+     "kind": "feed",
+     "text": "+5 Dharma"
+    },
+    {
+     "t": 358.9,
+     "m": "ch01_raising_the_arena",
+     "s": "the_seats",
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 358.9,
+     "m": "ch01_raising_the_arena",
+     "s": "fetch_vidura",
+     "kind": "objective",
+     "text": "Run and bring Vidura"
+    },
+    {
+     "t": 374.2,
+     "m": "ch01_raising_the_arena",
+     "s": "fetch_vidura",
+     "kind": "toast",
+     "text": "Talk: Vidura"
+    },
+    {
+     "t": 374.2,
+     "m": "ch01_raising_the_arena",
+     "s": "fetch_vidura",
+     "kind": "line",
+     "text": "Whose order is this, to move the king's benches?",
+     "who": "npc_vidura",
+     "secs": 4.199999999999999,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 374.2,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "objective",
+     "text": "Hear the herald."
+    },
+    {
+     "t": 378.4,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "line",
+     "text": "The prince only wished, lord chamberlain...",
+     "who": "npc_x_kaurava_retainer",
+     "secs": 3.3,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 381.7,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "line",
+     "text": "Here every son sits as the king's son. The benches stay.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 386.5,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "line",
+     "text": "You came to me, not to your fists. That way is better.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 391.6,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "line",
+     "text": "Hear, Hastinapura! The princes will show their skill in arms!",
+     "who": "npc_s_herald",
+     "secs": 4.5,
+     "conv": "c_proclaim",
+     "k": "cutscene"
+    },
+    {
+     "t": 396.1,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "line",
+     "text": "Come to the field by the river. There is room for all!",
+     "who": "npc_s_herald",
+     "secs": 5.1,
+     "conv": "c_proclaim",
+     "k": "cutscene"
+    },
+    {
+     "t": 401.3,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "line",
+     "text": "Room for all. We built it, and we stand at the back.",
+     "who": "npc_o_kshema",
+     "secs": 5.1,
+     "conv": "c_proclaim",
+     "k": "cutscene"
+    },
+    {
+     "t": 406.4,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "line",
+     "text": "Not you. You guard the gate with a staff.",
+     "who": "npc_o_armoury_master",
+     "secs": 4.199999999999999,
+     "conv": "c_proclaim",
+     "k": "cutscene"
+    },
+    {
+     "t": 410.5,
+     "m": "ch01_raising_the_arena",
+     "s": "proclaim",
+     "kind": "line",
+     "text": "Go home tonight. See your mother.",
+     "who": "npc_o_armoury_master",
+     "secs": 3.3,
+     "conv": "c_proclaim",
+     "k": "cutscene"
+    },
+    {
+     "t": 413.8,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 413.8,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "objective",
+     "text": "Go home to the potters' village."
+    },
+    {
+     "t": 417,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "toast",
+     "text": "Near: Potters' village"
+    },
+    {
+     "t": 451.7,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "objective",
+     "text": "Greet your mother."
+    },
+    {
+     "t": 461.9,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "line",
+     "text": "Home before the lamps, son? Did they throw you out?",
+     "who": "npc_o_gauri",
+     "secs": 4.5,
+     "conv": "c_mother",
+     "k": "cutscene"
+    },
+    {
+     "t": 466.4,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "line",
+     "text": "No, mother. We built an arena. I will guard the gate.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_mother",
+     "k": "cutscene"
+    },
+    {
+     "t": 471.2,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "line",
+     "text": "Your father made pots. He guarded only the kiln.",
+     "who": "npc_o_gauri",
+     "secs": 4.199999999999999,
+     "conv": "c_mother",
+     "k": "cutscene"
+    },
+    {
+     "t": 475.4,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "line",
+     "text": "Kripa gave me five arrows. I hit the straw three times.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_mother",
+     "k": "cutscene"
+    },
+    {
+     "t": 480.2,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "line",
+     "text": "Three of five. The kiln cracks two in five too, and we eat.",
+     "who": "npc_o_gauri",
+     "secs": 5.4,
+     "conv": "c_mother",
+     "k": "cutscene"
+    },
+    {
+     "t": 485.6,
+     "m": "ch01_raising_the_arena",
+     "s": "go_home",
+     "kind": "line",
+     "text": "Sit. Eat. Tonight you are my son.",
+     "who": "npc_o_gauri",
+     "secs": 3.6,
+     "conv": "c_mother",
+     "k": "cutscene"
+    },
+    {
+     "t": 489.2,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch01_raising_the_arena passed"
+    },
+    {
+     "t": 489.2,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 489.2,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: The city"
+    },
+    {
+     "t": 489.3,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: Sons of the Reins"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 107
+}
