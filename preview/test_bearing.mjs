@@ -26,6 +26,9 @@ for (const [mission, way, carry] of LIST) {
   const beside = (m) => E((d) => { const g = window.__preview.game._game, n = window.__N(), a = Math.atan2(g.heroF0().x - n.pos.x, g.heroF0().z - n.pos.z); g.sys.putHero(g.onGround(n.pos.clone().add({ x: Math.sin(a) * d, y: 0, z: Math.cos(a) * d }))); g.state.yaw = a + Math.PI; }, m);
   console.log('== ' + mission);
   try {
+    // (a wrong entry says so, it does not die in the page)
+    const def = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', `${mission}.json`), 'utf8')), S1 = def.stages.find((x) => x.id === way), S2 = def.stages.find((x) => x.id === carry), goal = S2 && S2.objectives.find((o) => (o.params || {}).carry);
+    const wrong = !S1 ? `stage ${way} is not in ${mission}` : !S2 ? `stage ${carry} is not in ${mission}` : !goal ? `no goal with carry in ${mission}/${carry}` : !(S1.on_enter || []).some((x) => /^spawn_/.test(x.do) && [x.id, x.npc, 'obj_' + x.id].includes(goal.target)) ? `${goal.target} is not put down in ${mission}/${way}` : null; if (wrong) { check(wrong, false); await ctx.close(); continue; }
     await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${mission}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
     await E(async ([id, st, way2]) => { window.__all = () => { const g = window.__preview.game._game; return window.__thing ? [...g.props.values()].filter((x) => x.localId === window.__id && !x.gone) : [...g.npcs.values()].filter((x) => x.npcId === window.__npc && !x.gone); }; window.__N = () => { const g = window.__preview.game._game; return g.npcs.get(window.__who) || g.props.get(window.__who); };  const W = window.__preview, g = W.game._game; g.flags.set('chapter', g.def.chapter); if (/_p$/.test(id)) g.flags.set('dharma.side', 'pandava');

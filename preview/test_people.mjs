@@ -25,22 +25,24 @@ const open = async (mission) => {
 };
 if (PARTS.includes('all')) {
   const list = [...asked.values()].filter((_, i) => i % of === share), bad = [], heights = [], P = await open('ch04_deed_the_tunnel'); console.log(`== ${list.length} of ${asked.size} pairs of a character and a model`);
-  try {
-    for (let i = 0; i < list.length; i += 12) {
-      const some = list.slice(i, i + 12), got = await P.E(async (L) => {
+  // (twelve at a time, never the same person twice among them: nobody exists twice, the game sends the first one away: comings.js onlyOnce)
+  const lots = []; for (const q of list) { let l = lots.find((x) => x.length < 12 && !x.some((y) => y.npcId && y.npcId === q.npcId)); if (!l) lots.push((l = [])); l.push(q); }
+  const himself = []; try {
+    for (const some of lots) {
+      const got = await P.E(async (L) => {
         const g = window.__preview.game._game, ids = L.map((r, k) => { try { return g.spawnNpc({ npcId: r.npcId, model: r.model, localId: `people_${k}`, entityId: `people_${k}_${Math.random().toString(36).slice(2)}` }); } catch (e) { return { error: String(e).slice(0, 200) }; } }), out = [], t0 = performance.now();
         const N = ids.map((id) => (typeof id === 'string' ? g.npcs.get(id) : null)); while (N.some((n) => n && !n.loaded && !n.gone) && performance.now() - t0 < 120000) await new Promise((r) => setTimeout(r, 50));
         const t1 = performance.now(), still = (n) => n && !n.gone && (!n.role || (n.role.animal && !(n.animal || (n.animalObj && n.animalObj.visible)))); while (N.some(still) && performance.now() - t1 < 25000) await new Promise((r) => setTimeout(r, 50));          // (an animal takes the body's place a moment later: acting.js)
         // (all twelve before the player, 5 to 9 m off, and the picture turned to them: on a phone nobody is drawn who is not in the picture, render/crowd.js)
         const wait = async (k) => { const f = window.__preview.frames, t = performance.now(); while (window.__preview.frames < f + k && performance.now() - t < 60000) await new Promise((r) => setTimeout(r, 30)); }, all = () => N.every((n) => !n || window.__drawn(n).meshes > 0);
         for (let t = 0; t < 6 && (!t || !all()); t++) { if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); const y = g.state.yaw; g.state.camYaw = y; g.state.camPitch = -0.15; g.state.camDist = 3.5; N.forEach((n, k) => { if (!n) return; const a = y + ((k % 4) - 1.5) * 0.22, d = 5 + Math.floor(k / 4) * 2; n.task = null; g.sys.moveThing(n, g.onGround(g.heroF0().add({ x: Math.sin(a) * d, y: 0, z: Math.cos(a) * d }))); }); await wait(5); }
-        for (let k = 0; k < L.length; k++) { const n = N[k]; out.push(!n ? { error: (ids[k] || {}).error || 'nobody was put down' } : { ...window.__drawn(n), loaded: !!n.loaded, none: !!n.noBody, body: n.charId, man: !!(n.role && n.role.animal && !n.animalObj), as: n.role && n.role.animal }); if (n) g.despawnNpc(n.id); }
+        for (let k = 0; k < L.length; k++) { const n = N[k]; out.push(!n ? { error: (ids[k] || {}).error || 'nobody was put down' } : n.asHero ? { himself: true } : { ...window.__drawn(n), loaded: !!n.loaded, none: !!n.noBody, body: n.charId, man: !!(n.role && n.role.animal && !n.animalObj), as: n.role && n.role.animal }); if (n) g.despawnNpc(n.id); }
         return out;
       }, some);
-      got.forEach((r, k) => { const q = some[k], low = (LOW.find(([re]) => re.test(q.model || '')) || [0, 0.3])[1]; heights.push(r.h || 0); if (r.error || !r.loaded || r.none || r.man || !(r.meshes > 0) || !(r.h >= low)) bad.push({ ...q, ...r }); });
+      got.forEach((r, k) => { const q = some[k]; if (r.himself) { himself.push(`${q.npcId}/${q.model}`); heights.push(1); return; } const low = (LOW.find(([re]) => re.test(q.model || '')) || [0, 0.3])[1]; heights.push(r.h || 0); if (r.error || !r.loaded || r.none || r.man || !(r.meshes > 0) || !(r.h >= low)) bad.push({ ...q, ...r }); });
     }
   } catch (e) { check('the round over everybody ran to its end', false, String(e).slice(0, 300)); }
-  check(`everybody a mission puts there is drawn (${heights.length} looked at)`, heights.length === list.length && !bad.length, { bad: bad.length, first: bad.slice(0, 8) }); for (const b of bad.slice(8)) console.log('     ', JSON.stringify(b)); heights.sort((a, b) => a - b); console.log('      the lowest:', heights.slice(0, 5).join(' '), 'the highest:', heights.slice(-3).join(' '));
+  check(`everybody a mission puts there is drawn (${heights.length} looked at)`, heights.length === list.length && !bad.length, { bad: bad.length }); for (const b of bad) console.log('     ', JSON.stringify(b)); if (himself.length) console.log('      not drawn a second time, the player is he himself:', himself.join(' ')); heights.sort((a, b) => a - b); console.log('      the lowest:', heights.slice(0, 5).join(' '), 'the highest:', heights.slice(-3).join(' '));
   check('no page errors', !P.errors.length, P.errors); await P.ctx.close();
 }
 if (PARTS.includes('groups')) for (const [mission, stage] of GROUPS) {
