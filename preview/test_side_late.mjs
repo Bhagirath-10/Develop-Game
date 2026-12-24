@@ -47,7 +47,7 @@ for (const [n, p] of plays.entries()) {
       await page.evaluate((low) => window.__preview.game.autopilot().peek((g, ap) => {
         ap.paused = true; const s = g.state, near = [...g.npcs.values()].filter((n) => n.pos && !n.gone && Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) < 25);
         const far = near.filter((n) => Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) > 0.7), m = far.length ? far : near;
-        if (m.length && !g.cine) { const x = m.reduce((a, n) => a + n.pos.x, 0) / m.length - s.pos.x, z = m.reduce((a, n) => a + n.pos.z, 0) / m.length - s.pos.z; if (Math.hypot(x, z) > 0.3) s.camYaw = s.yaw = Math.atan2(x, z) + 0.35; }
+        if (m.length && !g.cine) { const x = m.reduce((a, n) => a + n.pos.x, 0) / m.length - s.pos.x, z = m.reduce((a, n) => a + n.pos.z, 0) / m.length - s.pos.z; const M = g.c.heroControls && g.c.heroControls.mount, seat = M && (M.driving || M.riding); if (Math.hypot(x, z) > 0.3) { s.camYaw = Math.atan2(x, z) + 0.35; if (!seat) s.yaw = s.camYaw; } }          // (on his chariot only the camera turns: the robot's car goes where he looks, and it stood with its nose in the stables)
         s.camDist = 7; s.camPitch = low ? -0.6 : -0.3; ap.renderLeft = 3;
         if (!document.getElementById('late-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'late-css', textContent: '.mc{display:none!important}' }));
       }), tag.startsWith('at-'));
