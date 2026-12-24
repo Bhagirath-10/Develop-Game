@@ -6,7 +6,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { createRequire }
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const OUT = path.join(import.meta.dirname, 'out', 'old_place'); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 let bad = 0; const check = (what, ok, d) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${d === undefined ? '' : JSON.stringify(d)}`); };
-const SLOW = process.env.CI ? 3 : 1, OLD = [7.5, 9.4], TILE = 't_07_09';
+const SLOW = process.env.CI ? 3 : 1, OLD = (process.env.OLD || '7.5,9.4').split(',').map(Number), TILE = `t_${OLD.map((v) => String(Math.floor(v)).padStart(2, '0')).join('_')}`;          // (OLD=x,y: another closed spot, where that town is missing)
 const s = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await (await b.newContext({ viewport: { width: 800, height: 360 } })).newPage(); page.setDefaultTimeout(240000 * SLOW); const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
 await page.goto(`http://127.0.0.1:${s.address().port}/?q=low&title=1&encounters=0`); await page.waitForFunction(() => window.__preview && window.__preview.ui && window.__preview.ready, null, { polling: 500 });
@@ -16,8 +16,8 @@ if (!here) { console.log(`${process.env.CI ? 'FAIL' : 'NOT RUN'} the page has no
 const spots = [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14], [24, 24], [-24, -24]], out = [];
 // which stages: some of chapter 4 begin where the one before ended, round the house of lac, and put him nowhere themselves (no
 // start_at): there a save opens on the very spot it holds.  (Not the mule car's: entered here by itself it has no car and fails.)  "The Tunnel" sets him down by the new house (start_at): one is enough.
-const STAY = [['ch04_escort_to_varanavata', 'the_house', spots], ['ch04_prep_digging_tools', 'carry', [[0, 0]]], ['ch04_prep_guard_watches', 'report', [[0, 0]]]];
-const cases = STAY.flatMap(([id, stage, at]) => at.map(([dx, dy]) => [id, stage, dx, dy, true])).concat([['ch04_deed_the_tunnel', 'last_earth', 0, 0, false]]);
+const STAY = [['ch04_escort_to_varanavata', 'the_house', spots], ['ch04_prep_digging_tools', 'carry', [[0, 0]]]];
+const cases = STAY.flatMap(([id, stage, at]) => at.map(([dx, dy]) => [id, stage, dx, dy, true])).concat([['ch04_deed_the_tunnel', 'last_earth', 0, 0, false], ['ch04_prep_guard_watches', 'report', 0, 0, false]]);          // (the road of the last one is cut to 70 m from its goal: the game brings him on)
 for (const [id, stage, dx, dy, stays] of cases) {
   const at = [OLD[0] + dx / 1000, OLD[1] + dy / 1000];
   const r = await page.evaluate(async ([id, stage, x, y]) => {
@@ -28,7 +28,7 @@ for (const [id, stage, dx, dy, stays] of cases) {
     const n0 = G.walledIn.counts.moved; P.ui.loadSlot('manual_03'); await sleep(1500);
     await wait(() => P.ui.mode() === 'play' && R.ctx && R.ctx.stageId === stage, 90000); await sleep(1500); await wait(() => G.walledIn.key === null && !G.walledIn.to && !G.sys.dark, 30000); await sleep(1500); if (G.cine) G.endCine(true); await sleep(500);
     const W = G.sys.ways, me = W.km(G.heroF0()); let ways = 0; for (let k = 0; k < 8; k++) { const w = W.planNow(me, { x: me.x + Math.cos(k * 0.785) * 0.06, y: me.y + Math.sin(k * 0.785) * 0.06 }, false); if (w && w.ok && !w.loose) ways++; }
-    return { saved, stage: R.ctx && R.ctx.stageId, at: [+me.x.toFixed(4), +me.y.toFixed(4)], moved_m: +(Math.hypot(me.x - x, me.y - y) * 1000).toFixed(1), clear: G.solid ? G.solid.clearAt(G.state.pos, { self: G.state }) : null, ways, set_free: G.walledIn.counts.moved - n0 };
+    return { saved, stage: R.ctx && R.ctx.stageId, at: [+me.x.toFixed(4), +me.y.toFixed(4)], moved_m: +(Math.hypot(me.x - x, me.y - y) * 1000).toFixed(1), clear: G.solid ? G.solid.clearAt(G.state.pos, { self: G.state }) : null, ways, set_free: G.walledIn.counts.moved - n0, trace: G.walledIn.trace.slice() };
   }, [id, stage, ...at]);
   out.push([id.slice(5), stage, dx, dy, stays, r]); console.log('   ', JSON.stringify(out[out.length - 1])); fs.writeFileSync(path.join(OUT, `old_${stage}_${dx}_${dy}.png`), await page.screenshot());
 }
