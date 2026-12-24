@@ -68,7 +68,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "charge",
   "stages": [
     {
@@ -160,6 +162,75 @@
           "timer": "stalls"
         }
       ],
+      "next": "rope_cutter"
+    },
+    {
+      "id": "rope_cutter",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "cutter",
+          "npc": "npc_x_rope_cutter",
+          "model": "gambler_smiling",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "cutter",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "cutter_fast",
+          "seconds": 35
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cutter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_cutter",
+          "type": "follow",
+          "target": "npc_x_rope_cutter",
+          "location": "loc_milk_sellers_yard",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_re_runaway_bull.o.catch_cutter",
+            "en": "The man who cut the rope is running. Catch him!",
+            "hi": "जिसने रस्सी काटी वह भाग रहा है। पकड़ो!"
+          },
+          "params": {
+            "head_start_m": 40,
+            "catch": true,
+            "lose_distance_m": 130,
+            "lost_flag": "re.bull.cutter_gone"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cutter_gone",
+          "when": {
+            "type": "flag",
+            "flag": "re.bull.cutter_gone",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_re_runaway_bull.f.cutter_gone",
+            "en": "He is gone, and he will cut another rope.",
+            "hi": "वह भाग गया, और फिर रस्सी काटेगा।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "cutter_fast"
+        }
+      ],
       "next": "lead_home"
     },
     {
@@ -169,6 +240,18 @@
           "do": "set_npc_task",
           "id": "owner",
           "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "child",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "aunt",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_milk_sellers_yard"
         }
       ],
       "objectives": [
@@ -194,7 +277,7 @@
           "hud": {
             "key": "m.side_re_runaway_bull.o.reward",
             "en": "The owner wants to thank you.",
-            "hi": "मालिक तुम्हें धन्यवाद देना चाहता है।"
+            "hi": "साँड वाला तुम्हें कुछ देना चाहता है।"
           },
           "params": {
             "conversation": "c_owner"
@@ -234,8 +317,8 @@
       },
       "reason": {
         "key": "m.side_re_runaway_bull.f.killed_bull",
-        "en": "You killed a man's bull in the middle of the market. Its owner wails for the king's men.",
-        "hi": "तुमने बाज़ार के बीच किसी का साँड मार डाला। मालिक राजा के सिपाहियों को पुकारता है।"
+        "en": "You killed a man's bull in the market.",
+        "hi": "तुमने बाज़ार में किसी का साँड मार डाला।"
       }
     }
   ],
@@ -283,8 +366,8 @@
           "mood": "sad",
           "text": {
             "key": "d.side_re_runaway_bull.c_owner.1",
-            "en": "He is gentle, I swear it, gentle as a calf. A dog bit his heel and he went mad.",
-            "hi": "वह शांत है, क़सम से, बछड़े जैसा शांत। एक कुत्ते ने एड़ी पर काटा और वह पागल हो गया।"
+            "en": "He is gentle, I swear, as a calf. A dog bit his heel.",
+            "hi": "वह शांत है, मेरी सौगंध, बछड़े जैसा। कुत्ते ने एड़ी पर काटा, तो भड़क गया।"
           }
         },
         {
@@ -382,6 +465,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_cutter",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_a_milk_seller",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_cutter.1",
+            "en": "That rope was cut with a knife! Him, by the stall!",
+            "hi": "रस्सी छुरी से काटी गई! वही, दुकान के पास!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -402,8 +501,8 @@
       "id": "fast",
       "text": {
         "key": "m.side_re_runaway_bull.medal.fast",
-        "en": "Catch the bull within 30 seconds.",
-        "hi": "30 सेकंड में साँड को पकड़ो।"
+        "en": "Catch the bull within 60 seconds.",
+        "hi": "60 सेकंड में साँड को पकड़ो।"
       },
       "check": {
         "type": "not",
@@ -414,10 +513,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "cutter_fast",
+      "text": {
+        "key": "m.side_re_runaway_bull.medal.cutter_fast",
+        "en": "Catch the rope-cutter within 35 seconds.",
+        "hi": "रस्सी काटने वाले को 35 सेकंड में पकड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "cutter_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 40,
+    "xp": 55,
     "dharma": 3,
     "skill_xp": {
       "malla": 15,
@@ -425,7 +541,8 @@
     },
     "standing": {
       "city": 1
-    }
+    },
+    "krishnala": 30
   },
   "outcomes": [
     {
@@ -449,6 +566,17 @@
     {
       "kind": "design",
       "note": "Places: loc_market_lane = market lane of Hastinapura; new loc_milk_sellers_yard = milk sellers' yard at the west end of the market lane (settlement hastinapura)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a rival milk seller cut the bull's rope on purpose; catch him."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cutter_gone": {
+      "key": "m.side_re_runaway_bull.tip.cutter_gone",
+      "en": "Do not lose him behind the stalls.",
+      "hi": "दुकानों के पीछे उसे खोने मत दो।"
+    }
+  }
 }
