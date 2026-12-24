@@ -158,7 +158,10 @@
           "target": "item_forest_herbs",
           "count": 5,
           "location": "loc_forest_edge_herbs",
-          "radius_m": 60
+          "radius_m": 60,
+          "params": {
+            "cut_to_m": 150
+          }
         },
         {
           "id": "neem",

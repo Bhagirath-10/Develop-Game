@@ -8,7 +8,13 @@ import { place, metres, walk } from './stage_walk.mjs';
 // who tells what happens elsewhere, heard and not seen
 const TELLER = new Set(['npc_sanjaya', 'npc_o_w_singing_suta']);
 const REACH = 25, P = (o, k) => (o.params || {})[k], nobody = (sp) => !sp || sp === 'hero' || sp === 'narrator' || /^p_/.test(sp) || TELLER.has(sp);
-const FINE = {};
+// a person who is spoken for but stands nowhere is heard as a voice (nobody has to walk to him): counted, and shown with LIST=1.
+// One who IS there and stands too far off has his mark (mission.js turnTo): that is no riddle in a talk that runs beside a goal.
+// But a question is the goal: with nobody near who asks it, the player looks for him.  These are right:
+const FINE = {
+  'ch02_karnas_challenge/answer/c_answer/npc_a_townsman': 'a voice out of the crowd in the stands',
+  'side_w_horse_trader/the_brand/c_owner/npc_x_panchala_charioteer': 'the wolves come on the way to the station, where he stands: only this walk through the stages takes them in another order',
+};
 
 const found = new Map(); let talks = 0, lines = 0; const seen = new Set();
 const convOf = (W, id) => (W.def.dialogue || []).find((c) => c.id === id);
@@ -44,7 +50,8 @@ const { missions, stages, broken } = walk({
   },
 });
 let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
-for (const [at, f] of found) { if (process.env.LIST) console.log([f.what, f.kind, at, f.when, f.goal || ''].join(' | ')); else if (!FINE[at] && !(f.kind === 'cutscene')) fail(`${at}: he speaks and is ${f.what} (${f.when})`); }
+for (const [at, f] of found) { if (process.env.LIST) console.log([f.what, f.kind, at, f.when, f.goal || ''].join(' | ')); else if (!FINE[at] && f.kind === 'choice') fail(`${at}: he speaks and is ${f.what} (${f.when})`); }
 for (const k of Object.keys(FINE)) if (!found.has(k)) fail(`${k} is right now: take it off the list`);
 if (broken.length || talks < 1000) fail(`only ${talks} talks looked at, ${broken.length} missions not played through`);
+const far = [...found.values()].filter((f) => f.kind !== 'cutscene' && f.kind !== 'choice'); console.log(`talks beside a goal: ${far.filter((f) => f.what !== 'nowhere').length} speakers farther off (each has his mark), ${far.filter((f) => f.what === 'nowhere').length} heard as a voice only`);
 console.log(`${missions} missions, ${stages} stages, ${talks} talks, ${lines} speakers`); console.log(bad ? `FAILED: ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);

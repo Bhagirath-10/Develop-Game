@@ -97,6 +97,7 @@ export function placesOfNow(manifest, regions) {
   const all = (regions.regions || []).flatMap((r) => r.poi || []).filter((p) => p.pos_km && built.has(Math.floor(p.pos_km[0]) + ',' + Math.floor(p.pos_km[1])));
   manifest.pois.splice(0, manifest.pois.length, ...all.map((p) => Object.assign(was.get(p.id) || {}, { id: p.id, name: p.name, kind: p.kind, pos_km: [...p.pos_km], clear_m: p.clear_radius_m ?? (was.get(p.id) || {}).clear_m ?? 0 })));
 }
+const HEAP_S = 1.2;          // one piece of a heap after the other (updatePickups)
 export class MissionWorld {
   constructor(game) {
     this.g = game;
@@ -595,7 +596,7 @@ export class MissionWorld {
       const on = P(d, 'on') && ents.length === 1 && this.entities(P(d, 'on')).find((x) => this.isProp(x) && x.look), per = Math.ceil(n / ents.length);
       // params.on (a chariot): the marks are at its two wheels and at the end of its axle pole, not strewn over it
       if (on) { const y = on.look.rotation.y, W = [[1.25, 0], [-1.25, 0], [0.5, -1.35], [-0.5, -1.35], [1.25, 0.8], [-1.25, 0.8]]; for (let i = 0; i < n; i++) { const [a, b] = W[i % W.length]; spots.push({ pos: on.pos.clone().add(V(Math.cos(y) * a + Math.sin(y) * b, 0, -Math.sin(y) * a + Math.cos(y) * b)), entityId: ents[0].id, on: on.id, tag: ents[0].localId }); } }
-      else for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId });
+      else for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId, heap: per > 1 });
     } else {
       const placeId = d.location ?? P(d, 'from') ?? P(d, 'search') ?? P(d, 'herd_from') ?? null;
       let base = typeof placeId === 'string' ? this.entityPos(placeId) : null;
@@ -674,6 +675,9 @@ export class MissionWorld {
       if (p.drift) p.drift.t = t;
       if (flat(p.pos).distanceTo(flat(hero)) > (p.see || 1.3)) continue;
       if (this.loads.carries(p)) { this.loads.take(p); continue; }
+      // what lies in one heap is taken piece by piece, by hand: eight baskets of earth, six ropes to cut were "done" in the
+      // step in which he came to them, and the goal was gone before he had read it
+      if (p.heap && !p.view) { if (t < (this.heapAt || 0) && t > (this.heapAt || 0) - 5) continue; this.heapAt = t + HEAP_S; const C = this.g.c && this.g.c.heroControls; if (C && C.heroGesture && !this.vehicle && (this.g.state.speed || 0) < 0.6) C.heroGesture('work_tend', HEAP_S); }
       p.taken = true; this.g.root.remove(p.mesh);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
       const mine = this.pickups.filter((x) => x.objectiveId === p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (counted before: with the last one the goal ends and clears its things, and it said 0 / 0)

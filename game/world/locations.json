@@ -1005,6 +1005,7 @@
    "chapters": [17, 17],
    "note": "On the side facing the Hiranvati. [DESIGN]"
   },
+  {"id": "loc_ditch_drain_spoil", "name": {"en": "The bank by the old drain", "hi": "पुरानी नाली के पास का किनारा"}, "at": {"settlement": "pandava_camp"}, "offset_m": [316, -41], "spot": true, "kind": "field", "chapters": [17, 17], "note": "10 m from the drain, towards the camp: the baskets of earth are tipped out here. [DESIGN]"},
   {
    "id": "loc_doab_cobra_path",
    "name": {
@@ -3956,6 +3957,7 @@
    "chapters": [12, 12],
    "note": "Settlement matsya_ghosha_2 (the notes call it a poi)."
   },
+  {"id": "loc_matsya_ghosha_2_store", "name": {"en": "The headman's store", "hi": "मुखिया का भंडार"}, "at": {"settlement": "matsya_ghosha_2"}, "offset_m": [34, 22], "spot": true, "kind": "camp", "chapters": [12, 12], "note": "40 m from the drums: torches and oil are kept here. [DESIGN]"},
   {
    "id": "loc_matsya_north_pastures",
    "name": {
@@ -4415,6 +4417,7 @@
    "chapters": [10, 11],
    "note": "[EPIC] (mem) the Pandavas halt at the banyan Pramana. ch10 says north of hastina_steps; ch11 notes say near hastina_ghat (south): north of the steps taken."
   },
+  {"id": "loc_pramana_bank", "name": {"en": "The Ganga's bank below the banyan", "hi": "बरगद के नीचे गंगा-तट"}, "at": {"poi": "hastina_steps"}, "offset_m": [-77, 495], "spot": true, "kind": "river", "chapters": [11, 11], "note": "Dry ground at the water's edge, 45 m from the banyan: the water jar is filled here. [DESIGN]"},
   {
    "id": "loc_pramana_reeds",
    "name": {

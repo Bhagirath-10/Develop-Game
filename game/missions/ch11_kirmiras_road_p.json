@@ -273,10 +273,6 @@
           "hour": 18
         },
         {
-          "do": "give_item",
-          "item": "item_water_jar"
-        },
-        {
           "do": "spawn_prop",
           "id": "obj_dry_wood",
           "model": "deadwood_pile_x6",
@@ -315,7 +311,10 @@
           },
           "target": "item_water_jar",
           "location": "loc_pramana_banyan",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "fill_at": "loc_pramana_bank"
+          }
         },
         {
           "id": "fruit",

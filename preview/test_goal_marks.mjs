@@ -35,6 +35,16 @@ const sys = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) },
 Object.assign(t, { ctx: { hub: { hud, world: { markOf: (d, pl) => Sys.prototype.markOf.call(sys, d, pl) } }, positionOf: () => ({ x: 7, y: 7 }), resolveLocation: () => null }, blips: new Set(), talk: null, turned: null, active: [] }); const goal = { def, state: 'active', placeId: null }; t.active = [goal]; const b = () => blips.get('obj:haul') && blips.get('obj:haul').pos;
 t.toThing(goal); const one = b(); full = true; t.toThing(goal); const two = b(); full = false; sys.pickups[1].taken = true; t.toThing(goal); const three = b(); t.turnTo('npc_a'); t.toThing(goal); const four = b(); t.turnTo(null); t.toThing(goal); const five = b(); t.toThing(null);
 check('at the nearest thing, then where it goes, then the next; at a speaker and back; gone with the goal', one && one.x === 20 && two && two.y === 60 && three && three.x === 40 && four && four.x === 7 && five && five.x === 40 && !blips.size, JSON.stringify([one, two, three, four, five, [...blips]]));
+// a question has no mark of its own; when the one who asks stops because the player is too far off, it is at him until he is near
+t.active = [{ def: { id: 'ask', type: 'choose' }, state: 'active', placeId: null }]; t.turnTo('npc_a'); const q1 = blips.get('obj:ask'); t.turnTo(null); const q2 = blips.has('obj:ask');
+t.active[0].def.show_blip = false; t.turnTo('npc_a'); const q3 = blips.has('obj:ask'); t.turnTo(null);
+check('a question too: at the speaker who waits, and gone again', q1 && q1.pos.x === 7 && !q2 && !q3 && !t.blips.has('obj:ask'));
+// a heap at his feet is taken piece by piece (systems.js updatePickups).  The drain's eight baskets, the drums, the ropes to cut were
+// counted in one step, and the stage was over before he had read what to do
+const got = [], heap = { g: { heroF0: () => V(0, 0), root: { remove() {} }, state: { speed: 0 }, c: { heroControls: { heroGesture: (k) => got.push(k) } }, hub: { inventory: { give() {} } }, bus: { emit: () => got.push('one') }, hud: { toast() {} } }, loads: { carries: () => false }, vehicle: null, pickups: [...Array(8)].map((_, i) => ({ pos: V(0.1 * i, 0), mesh: { rotation: {} }, objectiveId: 'h', heap: true })) };
+const taken = (from, to) => { for (let s = from; s < to; s += 0.1) Sys.prototype.updatePickups.call(heap, s); return got.filter((x) => x === 'one').length; }, first = taken(0, 0.95), all = taken(1, 11);
+check('a heap is taken piece by piece, by hand', first === 1 && all === 8 && got.filter((x) => x === 'work_tend').length === 8, `${first} in the first second, ${all} after eleven`);
+heap.pickups.forEach((p) => { p.taken = false; p.heap = false; }); got.length = 0; check('single things at once, as before', taken(20, 20.05) === 8);
 // What he is to bring can be in his hands: from his kit, given to him, taken up as that very thing ("item_..." in the collect goal), or
 // lying where the goal says (params.pick_up_at and the like), and as many as are asked for.  Karna's arrows were taken from the cart as
 // "obj_arrow_loads": counted, but not in his hands, and the mission could not be won.

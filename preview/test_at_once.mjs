@@ -28,13 +28,22 @@ open('the helper of the ways',
 open('the helper of the late chapters',
   'ch18_the_white_horse/release/mount');
 
-const found = [], { missions, stages, goals, unseen, broken, noPlace } = walk({ onStage: ({ m, s, id, T, hero, isDone }) => { for (const o of T) if (!o.def.optional && isDone(o)) found.push({ first: id === m.start_stage, at: `${m.id}/${id}/${o.def.id}`, o: o.def, s, hero, all: T.filter((x) => !x.def.optional).every(isDone) }); } });
+// the same for a goal whose turn comes in the stage: half a second after the goal before it, it is done by itself ("Lay planks over the
+// soft mud", and he stood at the drain: the page did the whole stage in no time, twice it was played and won).  Right are: a way to the same
+// place with a smaller ring (he still walks there), and "do not be seen" on a way that is over
+const WAY = /^(go_to|drive_chariot|escort|deliver|reach_unseen)$/, ring = (o) => o.radius_m || (o.type === 'deliver' ? 4 : 8);
+const byRing = (a, o) => (WAY.test(a.type) && /^(go_to|deliver)$/.test(o.type) && ring(a) > ring(o)) || (o.type === 'reach_unseen' && a.type !== 'reach_unseen') || /^(choose|watch_cutscene|follow)$/.test(o.type);
+const TURN = { 'ch01_ekalavya/dog_runs/reach_dog': 'the hunt for the dog is the small game before it, which ends where the dog is' };
+const turns = [];
+const found = [], { missions, stages, goals, unseen, broken, noPlace } = walk({ onStage: ({ m, s, id, T, hero, isDone }) => { for (const o of T) if (!o.def.optional && isDone(o)) found.push({ first: id === m.start_stage, at: `${m.id}/${id}/${o.def.id}`, o: o.def, s, hero, all: T.filter((x) => !x.def.optional).every(isDone) }); }, onTurn: ({ m, s, after, done }) => { for (const o of done) if (!o.optional && !byRing(after, o)) turns.push({ at: `${m.id}/${s.id}/${o.id}`, o, after }); } });
 const left = found.filter((x) => !rule(x)), names = new Set(found.map((x) => x.at)); let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
 if (process.env.LIST) for (const x of left) { const o = x.o, p = (o.location && place(o.location)); console.log([x.at, o.type, x.all ? 'STAGE' : 'goal', (o.hud || {}).en, JSON.stringify(o.params || {})].join(' | ')); }
 console.log(`${missions} missions, ${stages} stages, ${goals} goals; done at once: ${found.length}; stages no way leads to: ${unseen.length}; not played through: ${broken.length}; places unknown: ${[...noPlace].length}`); for (const b of broken.slice(0, 15)) console.log('  stuck ' + b); if (noPlace.size) console.log('  ' + [...noPlace].slice(0, 12)); if (unseen.length) console.log('  ' + unseen.slice(0, 12));
 for (const x of left) if (!FINE[x.at] && !OPEN[x.at]) fail(`${x.at}: "${(x.o.hud || {}).en}" is done in the moment it begins`);
 // a stage of optional goals only is over as it begins: nobody can do what it offers (the harness and its medal in side_w_old_charioteer)
 for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) { const m = JSON.parse(fs.readFileSync(path.join(GAME, 'missions', f), 'utf8')); for (const st of m.stages || []) { const O = st.objectives || []; if (O.length && O.every((o) => o.optional)) fail(`${m.id}/${st.id}: only optional goals, it is over in the moment it begins`); } }
+for (const x of turns) if (!TURN[x.at]) fail(`${x.at}: "${(x.o.hud || {}).en}" is done by itself right after "${x.after.id}"`);
+for (const k of Object.keys(TURN)) if (!turns.some((x) => x.at === k)) fail(`${k} is no longer done by itself: take it off the list`);
 for (const k of [...Object.keys(FINE), ...Object.keys(OPEN)]) if (!names.has(k)) fail(`${k} is no longer done at once: take it off the list`);
 if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked at (see above)');
 // who is to be caught is not caught when he gets away: such a defeat goal says params.must_catch (the thief of the iron was done 45 m off)

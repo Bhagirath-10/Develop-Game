@@ -227,16 +227,19 @@
         },
         {
           "id": "posts",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.posts",
-            "en": "Set the posts with your foot soldiers (8).",
-            "hi": "अपने पैदल सैनिकों के साथ खंभे गाड़ो (8)।"
+            "en": "Set the posts with your foot soldiers.",
+            "hi": "अपने पैदल सैनिकों के साथ खंभे गाड़ो।"
           },
-          "target": "obj_sal_logs",
-          "count": 8,
           "location": "loc_kaurava_camp_ditch",
-          "radius_m": 25
+          "radius_m": 8,
+          "params": {
+            "after": "logs",
+            "seconds": 16,
+            "activity": "fit_wheel"
+          }
         }
       ],
       "next": "stampede"
