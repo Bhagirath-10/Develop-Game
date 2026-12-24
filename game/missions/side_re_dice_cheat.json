@@ -229,6 +229,7 @@
             "hi": "व्यापारी को उसका दाँव लौटाओ।"
           },
           "target": "npc_x_young_trader",
+          "location": "loc_dice_hall_lane",
           "radius_m": 3
         }
       ],
