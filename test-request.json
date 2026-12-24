@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch08_the_treasure_home-",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch08_the_treasure_home,ch08_the_western_march,ch08_word_from_anga,ch11_the_gandharva_grove,ch12_the_northern_raid,ch13_the_mother_at_the_river,ch15_outside_the_wheel_p,ch17_the_owl_and_the_crows,ch18_the_forest_fire,ch18_the_turning_of_the_sun,ch18_the_white_horse"
+   }
+  }
+ ]
+}
