@@ -148,29 +148,79 @@
       "id": "find_adhiratha",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta_old", "location": "loc_arena_gate" },
-        { "do": "set_npc_task", "id": "adhiratha", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_jeers" }
+        {
+          "do": "spawn_npc",
+          "id": "adhiratha",
+          "npc": "npc_adhiratha",
+          "model": "suta_old",
+          "location": "loc_arena_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_jeers"
+        }
       ],
       "objectives": [
         {
-          "id": "reach_gate", "type": "go_to",
-          "hud": { "key": "m.ch02k.o.gate", "en": "Go to Adhiratha at the gate", "hi": "द्वार पर अधिरथ के पास जाइए" },
-          "location": "loc_arena_gate", "radius_m": 5
-        },
+          "id": "reach_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch02k.o.gate",
+            "en": "Go to Adhiratha at the gate",
+            "hi": "द्वार पर अधिरथ के पास जाइए"
+          },
+          "location": "loc_arena_gate",
+          "radius_m": 5
+        }
+      ],
+      "next": "lead_adhiratha"
+    },
+    {
+      "id": "lead_adhiratha",
+      "checkpoint": true,
+      "on_enter": [
         {
-          "id": "bring_father", "type": "escort",
-          "hud": { "key": "m.ch02k.o.father", "en": "Lead Adhiratha to his son", "hi": "अधिरथ को उनके पुत्र तक ले जाइए" },
-          "target": "npc_adhiratha", "location": "loc_arena", "radius_m": 5,
-          "params": { "crowd_density": "high", "walk_speed": "slow" }
+          "do": "set_npc_task",
+          "id": "adhiratha",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bring_father",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch02k.o.father",
+            "en": "Lead Adhiratha to his son",
+            "hi": "अधिरथ को उनके पुत्र तक ले जाइए"
+          },
+          "target": "npc_adhiratha",
+          "location": "loc_arena",
+          "radius_m": 5,
+          "params": {
+            "crowd_density": "high",
+            "walk_speed": "slow"
+          }
         }
       ],
       "fail": [
         {
           "id": "lost_father",
-          "when": { "type": "distance_greater", "npc": "npc_adhiratha", "meters": 25 },
-          "reason": { "key": "m.ch02k.f.father", "en": "You lost the old man in the crowd.", "hi": "तुमने बूढ़े को भीड़ में खो दिया।" },
-          "warn_first": { "key": "m.ch02k.w.father", "en": "Stay with Adhiratha.", "hi": "अधिरथ के साथ रहो।" },
+          "when": {
+            "type": "distance_greater",
+            "npc": "npc_adhiratha",
+            "meters": 25
+          },
+          "reason": {
+            "key": "m.ch02k.f.father",
+            "en": "You lost the old man in the crowd.",
+            "hi": "तुमने बूढ़े को भीड़ में खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch02k.w.father",
+            "en": "Stay with Adhiratha.",
+            "hi": "अधिरथ के साथ रहो।"
+          },
           "warn_seconds": 10
         }
       ],

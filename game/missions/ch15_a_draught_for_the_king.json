@@ -310,14 +310,13 @@
       "objectives": [
         {
           "id": "to_chamber",
-          "type": "go_to",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch15_a_draught_for_the_king.o.to_chamber",
-            "en": "Bring the draught to the king's chamber.",
-            "hi": "काढ़ा राजा के कक्ष तक लाओ।"
+            "en": "Give the king the draught.",
+            "hi": "राजा को औषधि दो।"
           },
-          "location": "loc_kings_chamber",
-          "radius_m": 5
+          "target": "npc_dhritarashtra"
         },
         {
           "id": "answer_king",
