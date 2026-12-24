@@ -64,7 +64,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "start",
   "stages": [
     {
@@ -150,12 +152,15 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_prep_the_sleeping_watch.o.men",
-            "en": "Find men who can still stay awake (4). Splash water, argue, shame or bribe them.",
-            "hi": "ऐसे आदमी खोजो जो अब भी जाग सकें (4)। पानी छिड़को, समझाओ, लज्जित करो या कुछ दो।"
+            "en": "Splash water, argue, shame or bribe them. Find men who can still stay awake (4).",
+            "hi": "पानी छिड़को, समझाओ, लज्जित करो या कुछ दो। ऐसे आदमी खोजो जो अब भी जाग सकें (4)।"
           },
           "target": "npc_s_padati",
+          "location": "loc_pandava_camp",
           "count": 4,
           "params": {
+            "late_after_s": 150,
+            "late_flag": "ch17.watch_late",
             "skill": "vak",
             "methods": [
               "water",
@@ -176,7 +181,10 @@
           "target": "obj_conch",
           "count": 1,
           "location": "loc_pandava_camp",
-          "radius_m": 40
+          "radius_m": 40,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "post",
@@ -189,8 +197,10 @@
           "target": "npc_x_gate_watchman",
           "location": "loc_pandava_camp_gate",
           "params": {
+            "noise_counter": "noise_full",
             "item": "item_conch",
-            "escort_count": 4
+            "escort_count": 4,
+            "cut_to_m": 30
           }
         }
       ],
@@ -249,6 +259,7 @@
           "location": "loc_pandava_camp_gate",
           "task": "sleep"
         },
+        {"do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "yadava_warrior", "location": "loc_pandava_gate_reeds"},
         {
           "do": "play_cutscene",
           "conversation": "c_k_brief"
@@ -266,6 +277,7 @@
           "location": "loc_pandava_camp_gate",
           "radius_m": 6,
           "params": {
+            "noise_counter": "noise_full",
             "crawl": true,
             "noise_meter": true
           }
@@ -348,7 +360,10 @@
             "hi": "बरगद तक लौटो।"
           },
           "location": "loc_raiders_banyan",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 129
+          }
         }
       ],
       "next": "pass"
@@ -416,7 +431,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_p_bhanu"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_gate_watchman" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_gate_watchman"
+          }
         ]
       },
       "reason": {
@@ -628,13 +646,16 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_prep_the_sleeping_watch.prayaschitta.c_k_conch.kill",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -779,16 +800,25 @@
       "id": "awake",
       "text": {
         "key": "m.ch17_prep_the_sleeping_watch.medal.awake",
-        "en": "All four watchmen are awake when you come back.",
-        "hi": "जब तुम लौटो तो चारों पहरेदार जागे हों।"
+        "en": "Rouse four men within two and a half minutes.",
+        "hi": "ढाई मिनट में चारों आदमियों को जगाओ।"
       },
       "check": {
-        "type": "not",
+        "type": "all",
         "of": [
           {
-            "type": "counter_at_least",
-            "counter": "watch_asleep",
-            "value": 1
+            "type": "objective_done",
+            "objective": "men"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch17.watch_late",
+                "equals": true
+              }
+            ]
           }
         ]
       }
