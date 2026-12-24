@@ -32,21 +32,21 @@
         {"do": "set_time", "hour": 9},
         {"do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_sabha_hall_door"},
         {"do": "spawn_npc", "id": "old_doorkeeper", "npc": "npc_s_doorkeeper", "model": "doorkeeper_old", "location": "loc_sabha_hall_door"},
-        {"do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "bhishma", "npc": "npc_bhishma", "model": "elder_noble", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_throne"},
+        {"do": "spawn_npc", "id": "bhishma", "npc": "npc_bhishma", "model": "elder_noble", "location": "loc_sabha_throne"},
+        {"do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_sabha_teachers_seats"},
+        {"do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_sabha_teachers_seats"},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_sabha_throne"},
         {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated", "location": "loc_dice_board_sabha"},
         {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_dice_board_sabha"},
-        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "king_anga", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "vikarna", "npc": "npc_vikarna", "model": "prince", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_sabha_hall"}
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_kaurava_seats"},
+        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_sabha_kaurava_seats"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "king_anga", "location": "loc_sabha_kaurava_seats"},
+        {"do": "spawn_npc", "id": "vikarna", "npc": "npc_vikarna", "model": "prince", "location": "loc_sabha_teachers_seats"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_sabha_pandava_seats"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sabha_pandava_seats"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_sabha_twins_seats"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_sabha_twins_seats"}
       ],
       "objectives": [
         {
@@ -97,7 +97,7 @@
           "location": "loc_sabha_hall_door",
           "radius_m": 8,
           "time_limit_s": 120,
-          "params": {"breach_counter": "breaches", "nonlethal": true, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
+          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
         }
       ],
       "next": "the_brothers"
@@ -114,6 +114,45 @@
           "params": {"conversation": "c_brothers"}
         }
       ],
+      "next": "the_push"
+    },
+    {
+      "id": "the_push",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "gawkers_1", "npc": "npc_x_hall_retainer_tall", "model": "s_palace_guard", "location": "loc_sabha_hall_door" },
+        {
+          "do": "spawn_npc",
+          "id": "gawkers_2",
+          "npc": "npc_x_hall_retainer_old",
+          "model": "s_palace_guard",
+          "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gawkers_3",
+          "npc": "npc_x_hall_retainer_young",
+          "model": "s_palace_guard",
+          "location": "loc_sabha_hall_door"
+        },
+        { "do": "set_npc_task", "id": "gawkers", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_push" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_push",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch10_the_doorkeeper.o.hold_push",
+            "en": "Men push to see the queen staked. Hold them (3).",
+            "hi": "रानी का दाँव देखने को धक्का। रोको (3)।"
+          },
+          "target": "obj_gawkers",
+          "count": 3,
+          "params": { "nonlethal": true, "count_kills_in": "gawkers_killed" }
+        }
+      ],
+      "fail": [],
       "next": "the_usher"
     },
     {
@@ -148,7 +187,10 @@
     {
       "id": "the_doorway",
       "checkpoint": true,
-      "on_enter": [{"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate"}],
+      "on_enter": [
+        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_sabha_hall_door"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_sabha_hall_door"}
+      ],
       "objectives": [
         {
           "id": "the_doorway_choice",
@@ -162,11 +204,31 @@
           "params": {"conversation": "c_door", "cannot_skip": true}
         }
       ],
+      "next": [
+        {"if": {"type": "flag", "flag": "ch10.door_was_barred_now", "equals": true}, "goto": "the_barred"},
+        {"goto": "the_question"}
+      ]
+    },
+    {
+      "id": "the_barred",
+      "objectives": [
+        {
+          "id": "watch_barred",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_doorkeeper.o.watch_barred", "en": "The staff across the door.", "hi": "द्वार के आर-पार लाठी।"},
+          "show_blip": false,
+          "params": {"conversation": "c_door_barred"}
+        }
+      ],
       "next": "the_question"
     },
     {
       "id": "the_question",
-      "on_enter": [{"do": "play_cutscene", "conversation": "c_question"}],
+      "on_enter": [
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_dice_board_sabha"},
+        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_sabha_kaurava_seats"},
+        {"do": "play_cutscene", "conversation": "c_question"}
+      ],
       "objectives": [
         {
           "id": "watch_question",
@@ -196,6 +258,43 @@
           },
           "target": "npc_x_young_courier",
           "params": {"conversation": "c_runner"}
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch10.sainik_let_courier_go", "equals": true }, "goto": "courier_chase" }, { "goto": "pass" }]
+    },
+    {
+      "id": "courier_chase",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kanaka_men_1",
+          "npc": "npc_x_kanaka_hireling_tall",
+          "model": "townsman_rough",
+          "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka_men_2",
+          "npc": "npc_x_kanaka_hireling_old",
+          "model": "townsman_rough",
+          "location": "loc_sabha_hall_door"
+        },
+        { "do": "set_npc_task", "id": "kanaka_men", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_chasers" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_chasers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch10_the_doorkeeper.o.stop_chasers",
+            "en": "Kanaka's men run after the courier. Stop them (2).",
+            "hi": "कनक के आदमी हरकारे के पीछे। रोको (2)।"
+          },
+          "target": "obj_kanaka_men",
+          "count": 2,
+          "params": { "nonlethal": true, "count_kills_in": "chasers_killed" }
         }
       ],
       "next": "pass"
@@ -557,29 +656,30 @@
             {"do": "add_dharma", "amount": 8},
             {"do": "add_standing", "org": "kuru", "amount": -2},
             {"do": "add_standing", "org": "pandava", "amount": 1},
-            {"do": "set_flag", "flag": "ch10.sainik_barred_door", "value": true}
-          ],
-          "then": "c_door_barred"
+            {"do": "set_flag", "flag": "ch10.sainik_barred_door", "value": true},
+            {"do": "set_flag", "flag": "ch10.door_was_barred_now", "value": true}
+          ]
         },
         {
           "id": "aside",
           "text": {"key": "d.ch10_the_doorkeeper.c_door.aside", "en": "(Step aside.)", "hi": "(एक ओर हट जाओ।)"},
-          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "ch10.sainik_stepped_aside", "value": true}],
+          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "ch10.sainik_stepped_aside", "value": true}, {"do": "set_flag", "flag": "ch10.door_was_barred_now", "value": false}],
           "then": "c_door_aside"
         }
       ]
     },
     {
       "id": "c_door_barred",
+      "hero_at": "loc_sabha_hall_door",
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_duhshasana",
+          "speaker": "npc_duhshasana", "to": "hero",
           "mood": "angry",
           "text": {"key": "d.ch10_the_doorkeeper.c_door_barred.1", "en": "A doorkeeper! Guards, move him.", "hi": "एक द्वारपाल! पहरेदारो, इसे हटाओ।"}
         },
         {
-          "speaker": "npc_draupadi",
+          "speaker": "npc_draupadi", "to": "hero",
           "mood": "calm",
           "text": {
             "key": "d.ch10_the_doorkeeper.c_door_barred.2",
@@ -588,7 +688,7 @@
           }
         },
         {
-          "speaker": "npc_s_doorkeeper",
+          "speaker": "npc_s_doorkeeper", "to": "hero",
           "mood": "sad",
           "text": {
             "key": "d.ch10_the_doorkeeper.c_door_barred.3",
@@ -807,6 +907,39 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_push",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_hall_retainer_tall",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_push.1",
+            "en": "Let us see! The king stakes his queen!",
+            "hi": "देखने दो! राजा रानी को दाँव पर लगाता है!"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "stern",
+          "text": { "key": "d.ch10_the_doorkeeper.c_push.2", "en": "Staff across. No one passes.", "hi": "दंड आड़ा। कोई नहीं जाएगा।" }
+        }
+      ]
+    },
+    {
+      "id": "c_chasers",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "angry",
+          "text": { "key": "d.ch10_the_doorkeeper.c_chasers.1", "en": "Bring that boy back!", "hi": "उस लड़के को वापस लाओ!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -814,15 +947,20 @@
       "id": "no_breach",
       "text": {
         "key": "m.ch10_the_doorkeeper.medal.no_breach",
-        "en": "Hold the crowd without a single person getting through.",
-        "hi": "बिना एक भी व्यक्ति के अंदर गए भीड़ को रोको।"
+        "en": "Hold the crowd; never step away from the door.",
+        "hi": "भीड़ रोको; द्वार से कभी न हटो।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "breaches", "value": 1}]}
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "door_left", "value": 1}]}
     },
     {
       "id": "gentle",
       "text": {"key": "m.ch10_the_doorkeeper.medal.gentle", "en": "Hold the crowd without hurting anyone.", "hi": "किसी को चोट पहुँचाए बिना भीड़ को रोको।"},
       "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "townsfolk_hurt", "value": 1}]}
+    },
+    {
+      "id": "clean_staff",
+      "text": { "key": "m.ch10_the_doorkeeper.medal.clean_staff", "en": "Hold the door without a death.", "hi": "बिना मौत के द्वार थामो।" },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "gawkers_killed", "value": 1 }] }
     }
   ],
   "rewards": {"nishka": 5, "xp": 380, "skill_xp": {"shakti": 25, "bala": 25}},
@@ -865,6 +1003,10 @@
     {
       "kind": "design",
       "note": "The Sainik, the old doorkeeper, the crowd, the choice at the doorway and the young courier are our own design; the doorway choice cannot change what happens. New places: loc_sabha_hall_door and loc_dice_board_sabha (see ch10_the_eve_of_the_game). Reused: loc_sabha_hall, loc_hastinapura_palace_gate. Extras: npc_x_pratikamin (the epic's usher, s_herald; he has no roster entry), npc_x_city_woman (a_townswoman), npc_x_young_courier (s_courier)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the retainers who push at the door when the queen is staked, and Kanaka's men after the courier, are our invention."
     }
   ]
 }

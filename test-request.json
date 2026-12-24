@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "speed-ch14_the_eighth_day_p-break_ho",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_MISSION": "ch14_the_eighth_day_p/break_horse"
+   }
+  }
+ ]
+}
