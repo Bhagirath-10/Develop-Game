@@ -45,7 +45,7 @@ namespace Rathayuga.Missions
     /// Call Tick(realSeconds) every frame (the Unity glue does it from Update), also when no
     /// mission runs: the conversations a passed mission started last still play out.
     /// </summary>
-    public sealed class MissionRunner : ISaveable, IDisposable
+    public sealed class MissionRunner : ISaveable, ISaveFrame, IDisposable
     {
         private enum Phase
         {
@@ -836,6 +836,18 @@ namespace Rathayuga.Missions
                 missions["active"] = active;
             }
             else missions["active"] = null;
+        }
+
+        /// <summary>
+        /// Lets a save see the hero as he was at the checkpoint it goes on from (or before the replay, which is not saved):
+        /// with the numbers of now, what the stage gave before the save was given twice.
+        /// </summary>
+        public void AsSaved(Action capture)
+        {
+            MissionCheckpoint cp = Ctx == null || (State != MissionState.Stage && State != MissionState.Failed) ? null
+                : Ctx.IsReplay ? _replayCp : _cp ?? _startCp;
+            if (cp == null) capture();
+            else Ctx.AsAtCheckpoint(cp, capture);
         }
 
         /// <summary>Reads body.missions. If a mission was active, it continues from its checkpoint.</summary>
