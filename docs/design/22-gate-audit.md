@@ -1,11 +1,11 @@
 # 22 · Audit of the two bug lists
 
 Every item of `20-visual-bugs.md` and `21-open-world-bugs.md`, looked at one by one on 24 December 2026.
-State of the code: branch `docs/gate-audit`, which holds `second/join3` d06d925.
+State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2.
 
 | state | meaning | count |
 |---|---|---|
-| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 86 |
+| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 91 |
 | waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 39 |
 | fixed without a check | repaired; nothing would tell us if it came back | 3 |
 | red | the check fails | 2 |
@@ -14,7 +14,7 @@ State of the code: branch `docs/gate-audit`, which holds `second/join3` d06d925.
 | safe, with a check | our game never had it; a check looks at it | 25 |
 | safe, by reading | our game never had it; only read in the code | 15 |
 | does not apply | our game has no such thing | 3 |
-| all | | 176 |
+| all | | 181 |
 
 How to read the table:
 
@@ -32,6 +32,9 @@ How to read the table:
 2. The big run on the last commit has to turn every "waits for the big run" into "fixed and checked". A red check there names its row here.
 3. Three rows have no check: an empty view (doc 20 row 1), dark faces (28), flames in the air (30). They need an eye on the new pictures.
 4. The rows after the APK: S14, S15, S16.
+5. Also after the APK, found on 24 December: the skin through the sleeves of two women (duhshala 11.5 cm2, kunti 4.4 cm2; a limit of their own in
+   `test_cast.mjs`; it needs their models), the fairest people a little too bright in the sun, the leg through the dhoti in a roll or a kick, the
+   skin under the arm when a woman in a blouse draws a bow (26 cm2), and the sole of a runner that shows alone for a moment from straight behind.
 
 ## Doc 20: what the pictures showed
 
@@ -75,6 +78,11 @@ How to read the table:
 | small | "Message from A pilgrim" | fixed and checked | eyes (24 Dec) **x** | – |  |
 | small | Legend button on the ferry's sign | fixed and checked | cards (24 Dec) | looked at on 24 Dec |  |
 | small | A cow's back through the hero | waits for the big run | solid (23 Dec, red) | – |  |
+| small | The leg comes through the dhoti while he walks or runs | fixed and checked | cast (24 Dec) **x** | looked at on 24 Dec, with and without | new on 24 Dec. In a roll or a kick it still does |
+| small | Arms and legs of another colour than the chest | fixed and checked | cast (24 Dec) **x** | – | new on 24 Dec; run cast with CAST_PARTS=skins |
+| small | The goal in a narrow strip when a controller is used | fixed and checked | eyes (24 Dec) **x**, cards (24 Dec) | – | new on 24 Dec |
+| small | A rider's message over the card of a finished mission | fixed and checked | eyes (24 Dec) **x** | – | new on 24 Dec; the check runs without a browser |
+| small | The evening falls, people come and go in plain sight: the black screen of the missions did nothing | fixed and checked | order (24 Dec) **x** | looked at on 24 Dec | new on 24 Dec, 27 stages; branch fix/black-screen |
 
 ## Doc 21: open-world bugs
 
@@ -174,7 +182,7 @@ How to read the table:
 | M8 | An update breaks old saves | waits for the big run | saves (23 Dec) | – |  |
 | M9 | His choice of weapon is forgotten | waits for the big run | saves (23 Dec) | – |  |
 | N1 | No map, or the route is wrong or missing | safe, with a check | reach (24 Dec), radar (23 Dec) | – |  |
-| N2 | The route goes through walls or closed ways | fixed and checked | world (23 Dec 21:14, part p7), ways (24 Dec) | – | the red one of 23 December, 19:41 was the test, it did not wait long enough; green at 21:14 on computer and phone |
+| N2 | The route goes through walls or closed ways | fixed and checked | world (24 Dec, part p7), ways (24 Dec) | – | the red one of 23 December was the test, it did not wait long enough |
 | N3 | Names on top of each other, on the fallen, or the same twice | fixed and checked | labels (24 Dec), solid (23 Dec, red) | – |  |
 | N4 | Text too small | safe, with a check | assist (before the joins, day not noted) | – |  |
 | N5 | Collectibles with no count or help | safe, with a check | kirti (before the joins, day not noted) | – |  |
@@ -225,6 +233,10 @@ How to read the table:
 - A person's name and a note no longer stand in the title of a new chapter (`label_declutter.js`, `hud.js`).
 - A town's icon no longer stands on the town's name on the map (`map.js`).
 - "Travelled 12 km" keeps number and unit on one line (`game.js`).
+- The leg stays under the dhoti in walking, running and carrying (`render/under_cloth.js`).
+- A fallen man slides out from under a chariot that came to stand on him (`solid.js`).
+- The goal keeps its width with a controller; a rider's message waits until the mission's card is gone.
+- The missions' black screen works (`dark.js`, its own branch).
 - `test_mapflow.mjs` measured the pulse that runs in the goal's ring, not the ring.
 
 New checks: `test_eyes.mjs` and `test_set_ways_land.mjs` (no browser), `test_cards.mjs` (browser, phone size), `test_walk_places.mjs` (browser: a

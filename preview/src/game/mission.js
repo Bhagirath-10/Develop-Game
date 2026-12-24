@@ -979,7 +979,7 @@ class Tracker {
     let show = null;
     for (const o of this.active) { if (o.state !== 'active') continue; if (!show || (show.def.optional && !o.def.optional)) show = o; }
     const text = show ? this.ctx.text(show.def.hud) : null;
-    if (text !== this.hudText) { this.hudText = text; this.ctx.hub.hud.setObjective(text, show && show.def.id); }
+    if (text !== this.hudText) { this.hudText = text; this.ctx.hub.hud.setObjective(text, show && show.def.id, show && !!P(show.def, 'during')); }
     for (const o of this.active) {
       const id = 'obj:' + o.def.id;
       const want = o.state === 'active' && o.def.show_blip !== false;
