@@ -24,6 +24,7 @@ import { makeStars } from './stars.js';
 import { Air, airOver } from './weather.js';
 import { stepInView } from './in_view.js';
 import { castSimple, drawFeet } from './crowd.js';
+import { drawHeld } from './held.js';
 
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
@@ -236,7 +237,7 @@ export class Look {
 
     this.sky = new Sky(); this.sky.scale.setScalar(8000); dimSky(this.sky.material, SKY_DIM, 40);
     this.sky.name = 'sky';
-    scene.onBeforeRender = (r, s, cam) => { drawFeet(s); stepInView(cam); };          // (only what this camera looks at)
+    scene.onBeforeRender = (r, s, cam) => { drawFeet(s); drawHeld(s); stepInView(cam); };          // (only what this camera looks at)
     scene.onAfterRender = () => castSimple(false);
     scene.add(this.sky);
     this.SU = this.sky.material.uniforms;

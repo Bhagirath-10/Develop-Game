@@ -13,7 +13,7 @@ export const inView = { off: false };      // (off: everything drawn as before, 
 export function unseen(src) { for (const s of all) if (s.src === src) { if (s.view) { s.view.removeFromParent(); s.view.dispose(); } all.delete(s); } }
 // src: an InstancedMesh.  radius: metres round an instance's place that may be drawn on.  o.shift(i, out): how far he stands from his place in the list,
 // or null when he is not drawn at all; o.key(): a text that changes whenever that does.  o.first(): so many of the list are always drawn (they throw a shadow).
-// o.step: metres the camera may go before the list is made again (long lists of things that stand still)
+// o.far: metres beyond which none of them is drawn (small things that are a point or two high there).  o.step: metres the camera may go before the list is made again (long lists of things that stand still)
 export function seenOnly(src, radius, o = {}) { const s = { src, radius, o, view: null, geo: null, colour: null, ver: '', cam: null, dir: new THREE.Vector3(), proj: '' }; src.layers.mask = 0; all.add(s); if (src.parent) make(s); return s; }
 
 function make(s) {
@@ -54,7 +54,7 @@ export function stepInView(camera) {
       off.x = off.y = off.z = 0; if (o.shift && o.shift(i, off) === null) continue;
       if (i >= first) {
         _w.set(M[e + 12] + off.x, M[e + 13] + off.y, M[e + 14] + off.z).applyMatrix4(src.matrixWorld);
-        const r = s.radius + step + SLACK_M + _w.distanceTo(cam) * WIDE; let out = false; for (const p of _f.planes) if (p.distanceToPoint(_w) < -r) { out = true; break; } if (out) continue;
+        const dist = _w.distanceTo(cam); if (dist > (o.far || Infinity)) continue; const r = s.radius + step + SLACK_M + dist * WIDE; let out = false; for (const p of _f.planes) if (p.distanceToPoint(_w) < -r) { out = true; break; } if (out) continue;
       }
       for (const [a, b] of s.own) { const z = a.itemSize, A = a.array, B = b.array; for (let k = 0; k < z; k++) B[n * z + k] = A[i * z + k]; }
       n++;

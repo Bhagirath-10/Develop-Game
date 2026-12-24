@@ -99,7 +99,7 @@ function stepHorses(on) {
 
 // The phone's sun shadow is as sharp as a hand is wide, but it was drawn from the heaviest bodies: 60,000 triangles for the hero, 11,000 for each horse,
 // also the horses far outside its small map.  While the map is drawn (look.js, before and after) the simplified body and the light horse stand in for them
-const SHADOW_M = 34, swapped = [];
+const SHADOW_M = 23, swapped = [];
 export function castSimple(on) {
   if (!on) { for (const [o, visible, cast] of swapped) { o.visible = visible; o.castShadow = cast; } swapped.length = 0; return; }
   if (!crowd.on || crowd.plain || crowd.shadows || swapped.length) return; const put = (o, visible, cast) => { swapped.push([o, o.visible, o.castShadow]); o.visible = visible; o.castShadow = cast; };
@@ -115,7 +115,7 @@ export function castSimple(on) {
 }
 
 // So many whole people at once while the picture is too heavy: a whole one near the camera has some 48,000 triangles, his simplified body 5,000, and four
-// foes round the hero were over the phone's 450,000 alone.  The nearest stays whole, and the second when he is within FULL_M; no more (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people and 40 draws
+// foes round the hero were over the phone's 450,000 alone.  The two nearest stay whole while they are within FULL_M; no more, and none farther (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people and 40 draws
 // of their parts).  Counted is what the picture would weigh with all of them whole, triangles and draws, so that the cut does not end itself; it holds FULL_S s at the least.  Never in a shot chosen near a face
 const FULL_M = 4, FULL_S = 3, FULL_KEEP = 0.8, HEAVY = [420000, 445000], WHOLE = 43000, DRAWS = [80, 87], PARTS = 7;      // (FULL_KEEP: who is whole stays it until another is so much nearer)
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
@@ -123,7 +123,7 @@ function fullOf() {
   const I = crowd.info, now = performance.now() / 1000; if (!I || crowd.staged || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; return; }
   const all = I.triangles + (crowd.simple || 0) * WHOLE, draws = (I.calls || 0) + (crowd.simple || 0) * PARTS;
   if (all > HEAVY[1] || draws > DRAWS[1] || crowd.force) { crowd.heavy = true; heavySince = now; } else if (crowd.heavy && all < HEAVY[0] && draws < DRAWS[0] && now - heavySince > FULL_S) crowd.heavy = false;
-  fullCut = Infinity; if (crowd.heavy && _near.length > 1) { _near.sort((a, b) => a - b); const two = _near[1] < FULL_M, next = _near[two ? 2 : 1]; fullCut = next === undefined ? Infinity : Math.min(_near[two ? 1 : 0] + 0.15, next); } if (crowd.force === 'all') fullCut = 0; _near.length = 0; crowd.simple = 0;
+  fullCut = Infinity; if (crowd.heavy) { _near.sort((a, b) => a - b); fullCut = _near[2] < FULL_M ? Math.min(_near[1] + 0.15, _near[2]) : FULL_M; } if (crowd.force === 'all') fullCut = 0; _near.length = 0; crowd.simple = 0;
 }
 
 // The soft patches under the feet are one draw together: each was a draw of its own, up to ten in a fight.  They stay where they hang (they give the

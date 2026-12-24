@@ -22,6 +22,7 @@ import { inTopBand } from '../../ui/labelzone.js';
 import * as THREE from 'three';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
 import { makeWeaponMesh, WEAPONS } from './weapons.js';
+import { holdMesh } from '../../render/held.js';
 import { arrowMesh } from '../archery.js';
 import { foeKind, isLeader } from './foe_kind.js';      // what a foe is, by the words of his name
 import { loadHorse, makeHorse, animateHorse } from './mount.js';
@@ -116,7 +117,7 @@ function flagMesh() {
   const f = FLAG.clone(); f.name = 'foe_flag'; return f;
 }
 const WCACHE = {};
-function weaponFor(id) { if (!id) return null; if (id === 'bow') return bowMesh(); if (!WCACHE[id]) WCACHE[id] = makeWeaponMesh(id); return WCACHE[id] ? WCACHE[id].clone() : null; }
+function weaponFor(id) { if (!id) return null; if (id === 'bow') return bowMesh(); if (!WCACHE[id]) WCACHE[id] = makeWeaponMesh(id); return WCACHE[id] ? holdMesh(WCACHE[id].clone()) : null; }
 // a bow drawn: the left arm out toward the hero, the right hand back at the chin
 const AIM = { armL: [-0.05, 0.12, 1, -0.02, 0.1, 1, 1], armR: [0.85, 0.12, 0.35, -0.85, 0.15, 0.3, 1], spine: [-0.45, 0, 0] };
 const HOLD_BOW = { armL: [-0.25, -0.8, 0.4, -0.1, -0.2, 1, 0.8] };

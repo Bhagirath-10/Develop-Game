@@ -188,6 +188,8 @@ function townMaterial() {
 
 let GEO = null;
 // what the camera looks through (open stalls and awnings, tents' open fronts, thin posts and poles)
+// the small things of a camp: farther off than 230 times their height (a fire 230 m, a cart 370 m) they are two points high on a phone and not drawn there
+const SMALL = new Set(['fire', 'rack', 'cart', 'stakes']);
 const SEE_THROUGH = new Set(['stall', 'post', 'banner', 'stand', 'well', 'logs', 'fire', 'rope', 'rack', 'stakes', 'canopy', 'horse', 'guard']);
 // (the cloth or thatch over the open ones, as a part of their height: a scene's camera does not look through that)
 const ROOF_AT = { stall: 0.85, canopy: 0.9, guard: 1 };
@@ -520,7 +522,7 @@ export class LandTowns {
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;
       m.computeBoundingSphere(); g.add(m);
       // (a war camp's 4,000 tents, stakes and fires were 124,000 triangles in every picture, wherever the camera looked)
-      if (this.phone) { const G = m.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); const b = G.boundingSphere, big = list.reduce((a, it) => Math.max(a, it.w, it.h, it.d), 1); seenOnly(m, big * (b.radius + b.center.length()), { step: 6 }); }
+      if (this.phone) { const G = m.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); const b = G.boundingSphere, big = list.reduce((a, it) => Math.max(a, it.w, it.h, it.d), 1); seenOnly(m, big * (b.radius + b.center.length()), { step: 6, far: SMALL.has(k) ? 230 * Math.max(...list.map((it) => it.h)) : 0 }); }
     }
     if (few.length) { const fg = mergeGeometries(few); for (const q of few) q.dispose(); const m = new THREE.Mesh(fg, this.mat); m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_few'; g.add(m); }
     const p = { s, group: g, lay: L, time: this.time(s), at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
