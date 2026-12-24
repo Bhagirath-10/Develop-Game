@@ -58,6 +58,8 @@ for (const [n, p] of plays.entries()) {
     // as every stage begins, for its picture
     await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}${process.env.SLOWCLEAR ? '&slowclear=' + process.env.SLOWCLEAR : ''}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
+    // (the flags before he stands there: a job that starts with "go to the cart" chose its evening in the first second)
+    await page.evaluate((fl) => { const g = window.__preview.game._game; for (const [f, v] of fl) if (f !== 'chapter' && f !== 'approach') g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); }, p.flags);
     // the land is that of the mission's own chapter before he comes there: the camps of the war have their tents from
     // chapter 13 on, and a camp once made without them stayed an empty field (the page itself starts in chapter 1)
     await page.evaluate((c) => { const g = window.__preview.game._game, n = c || (/^(story|prep|deed)$/.test(g.def.kind) ? g.def.chapter : 0); if (n) g.progress.chapter = Number(n); }, (p.flags.find(([f]) => f === 'chapter') || [])[1] || 0);

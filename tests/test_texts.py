@@ -96,6 +96,13 @@ nameless = {i: f for i, f in people.items() if i not in NAMED and re.sub('^npc_'
 TODO = 'tests/names_to_write.txt'; todo = [l.split()[0] for l in open(os.path.join(REPO, TODO), encoding='utf-8') if l.strip() and l[0] != '#']
 for i in sorted(set(nameless) - set(todo)): fails.append('%s (%s) has no name: add  %s: { en: "...", hi: "..." }  in preview/src/game/names_plain.js' % (i, nameless[i][0], i))
 for i in todo: check(i in nameless, '%s has a name now, or is in no mission: take its line out of %s' % (i, TODO))
+# a stage direction ("He nods.") is not said by the one it tells of: the storyteller says it, with no brackets and with his name
+def told(o, f):
+    for c in o.get('dialogue') or []:
+        for i, l in enumerate(c.get('lines') or []):
+            for t in ((l.get('text') or {}).get('en', ''), (l.get('text') or {}).get('hi', '')):
+                check(not re.fullmatch(r'\s*\([^()]*\)\s*', t), '%s, %s, line %d: %s says only what is in brackets: "%s". Give it to the narrator, without the brackets and with the name of the one it tells of' % (f, c['id'], i + 1, l.get('speaker'), t[:60]))
+for f, m in missions.items(): told(m, f)
 HINDI = re.compile('\'([^\'\\n]*[\u0900-\u097f][^\'\\n]*)\'')          # the Hindi strings of the word tables
 for d, ds, fs in os.walk(SRC):
     for f in fs:

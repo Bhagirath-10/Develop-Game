@@ -105,6 +105,20 @@ for (const f of fs.readdirSync(D).sort()) {
   const W = world(def), left = () => W.runner.ctx.timerLeft ? W.runner.ctx.timerLeft('x') : null; void left; W.tick(8); ok(!W.runner.dialogue.current, 'on_enter names the scene at the end of the way: it waits for the way');
   W.hero = { ...W.places.loc_b }; W.tick(12); ok(W.runner.state === 'stage' && W.runner.dialogue.current === 'c', 'the scene (over 20 s) runs, and the 2 s that were left do not');
   W.tick(20); ok(W.runner.state !== 'failed', 'the scene is over: he was in time'); const L = world(def); L.tick(11); ok(L.runner.state === 'failed', 'on the way the time runs'); }
+// a scene that makes him another hero says where that hero stands (Bhanu "at Vrikasthala" stood at the ford, 1.4 km off, and
+// ran after the fire-setter through the river); a stay after another goal of its stage names its place, for without one it is
+// the place where the stage began (the lady was met 120 m from there, and the thirty seconds never ran); and
+// where a scene moves him, things to be picked up name their place too: without one they lie where the stage began (the water
+// jars lay 1.3 km from the fire)
+for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) {
+  const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), talk = new Map((m.dialogue || []).map((d) => [d.id, d]));
+  for (const st of m.stages) for (const [i, o] of (st.objectives || []).entries()) { const p = o.params || {};
+    const moved = JSON.stringify(st.on_enter || []).match(/"conversation":"(\w+)"/g)?.some((x) => talk.get(x.slice(16, -1))?.hero_at) || st.objectives.some((x) => talk.get(x.params?.conversation)?.hero_at);
+    if (o.type === 'collect' && moved && String(o.target).startsWith('item_')) ok(o.location || p.from || p.search || p.herd_from || p.trail_to, `${m.id}/${st.id}/${o.id}: a scene moves him, and no place is named for the things to pick up`);
+    if (p.switch_to && p.conversation) ok(talk.get(p.conversation)?.hero_at, `${m.id}/${st.id}/${o.id}: ${p.switch_to} is the hero now, and the scene ${p.conversation} does not say where he stands (hero_at)`);
+    if (['wait', 'defend'].includes(o.type) && (p.stay_in_radius_m || p.stay_in_radius) && !o.location && !String(o.target).startsWith('loc_')) ok(!st.objectives.slice(0, i).some((x) => !x.optional), `${m.id}/${st.id}/${o.id}: he has to stay, after another goal of the stage, and no place is named`);
+  }
+}
 ok(rides > 25, `only ${rides} talks on a way`); ok(n > 150, `only ${n} checks made: the stages were not played`);
 ok(ways > 250, `only ${ways} stages with a way before a talk`);
 ok(gone > 0, 'no stage found with a talk he goes to and a talk after it');

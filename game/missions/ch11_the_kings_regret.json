@@ -546,12 +546,12 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_kings_regret.c_plot.7",
-            "en": "(Four chariots. The west gate. First light. Duhshasana, Karna. Kamyaka. Hold it, word by word.)",
-            "hi": "(चार रथ। पश्चिमी द्वार। पहली किरण। दुःशासन, कर्ण। काम्यक। शब्द-शब्द याद रखो।)"
+            "en": "Four chariots, the west gate, first light. Vasanti learns every word by heart.",
+            "hi": "चार रथ, पश्चिमी द्वार, पहली किरण। वसंती हर शब्द याद कर लेती है।"
           }
         }
       ]
@@ -740,12 +740,13 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "vyasa",
           "mood": "calm",
           "text": {
             "key": "d.ch11_the_kings_regret.c_vyasa.6",
-            "en": "(From the women's gallery you see the chamberlain bow his head, and the sage look once toward where you stand. Only once.)",
-            "hi": "(स्त्रियों की दीर्घा से तुम देखती हो क्षत्ता सिर झुकाते हैं, और ऋषि एक बार तुम्हारी ओर देखते हैं। बस एक बार।)"
+            "en": "Vidura bows his head. Vyasa looks up once to the place where you stand.",
+            "hi": "विदुर सिर झुकाते हैं। व्यास एक बार वहाँ देखते हैं जहाँ तुम खड़ी हो।"
           }
         }
       ]

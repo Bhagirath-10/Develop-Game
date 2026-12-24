@@ -40,7 +40,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { sceneShot, cameraAt, stepApart, toldOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
+import { sceneShot, cameraAt, stepApart, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
@@ -1205,7 +1205,7 @@ export class Game {
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
     // the picture cuts to him: he looks at the listener already, and is not seen to turn
     for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
-    this.cine.who = { speaker, listener, e, told: speaker ? null : toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
+    const about = aboutOf(this, lines[e.index]); this.cine.who = { speaker, listener, e, about, told: speaker ? null : about || toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
   }
   // for the play tests: what is wrong with the picture of the one who speaks now (null: his face is well seen)
   sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker && !showsThing(this, w) ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }

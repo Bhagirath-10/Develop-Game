@@ -692,7 +692,7 @@
         {
           "do": "spawn_prop",
           "id": "obj_planted_spear",
-          "model": "arrow_group_12",
+          "model": "guard_spear",
           "location": "loc_vrikasthala_pavilions"
         },
         {
@@ -744,6 +744,7 @@
             "hi": "राजकुमार के भवनों में आग! गाँव के तालाब से पानी लाओ (6 घड़े)।"
           },
           "target": "item_water_jar",
+          "location": "loc_vrikasthala",
           "count": 6,
           "params": {
             "deliver_to": "loc_vrikasthala_pavilions"
@@ -1256,6 +1257,7 @@
     {
       "id": "c_switch_bhanu",
       "kind": "cutscene",
+      "hero_at": "loc_vrikasthala",
       "lines": [
         {
           "speaker": "p_bhanu",
@@ -1289,6 +1291,7 @@
     {
       "id": "c_arrival",
       "kind": "cutscene",
+      "hero_at": "loc_vrikasthala",
       "lines": [
         {
           "speaker": "npc_x_vrikasthala_headman",

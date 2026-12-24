@@ -597,12 +597,13 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "sudeshna",
           "mood": "urgent",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_offer.1",
-            "en": "(The queen will not meet anyone's eyes. She knows what she is doing.)",
-            "hi": "(रानी किसी से आँख नहीं मिला रहीं। वे जानती हैं वे क्या कर रही हैं।)"
+            "en": "Queen Sudeshna will not meet anyone's eyes. She knows what she is doing.",
+            "hi": "रानी सुदेष्णा किसी से आँख नहीं मिलातीं। वे जानती हैं वे क्या कर रही हैं।"
           }
         }
       ],
@@ -695,21 +696,22 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_gate.3",
-            "en": "(A crash. A man falls heavily. The door flies open and Malini runs out, past you, toward the court.)",
-            "hi": "(धड़ाम। कोई आदमी ज़ोर से गिरता है। द्वार खुलता है और मालिनी तुम्हारे पास से निकलकर सभा की ओर दौड़ती है।)"
+            "en": "A man falls heavily inside. Malini runs out past you, toward the court.",
+            "hi": "भीतर कोई ज़ोर से गिरता है। मालिनी तुम्हारे पास से निकलकर सभा की ओर दौड़ती है।"
           }
         },
         {
-          "speaker": "npc_kichaka",
+          "speaker": "narrator",
+          "view": "kichaka",
           "mood": "angry",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_gate.4",
-            "en": "(He comes out after her, red in the face, shouting for her to stop.)",
-            "hi": "(वह लाल चेहरे के साथ उसके पीछे निकलता है, रुकने को चिल्लाता हुआ।)"
+            "en": "Kichaka comes out after her, red in the face. He shouts for her to stop.",
+            "hi": "कीचक लाल चेहरे के साथ उसके पीछे निकलता है और चिल्लाता है: रुको!"
           }
         }
       ]
@@ -719,21 +721,23 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_court.1",
-            "en": "(She is in the court before him. He catches her by the hair in front of the king, throws her down, and strikes her with his foot. Then he stands back, breathing.)",
-            "hi": "(वह उससे पहले सभा में पहुँचती है। वह राजा के सामने उसके बाल पकड़कर उसे गिराता है और लात मारता है। फिर पीछे हटकर हाँफता हुआ खड़ा हो जाता है।)"
+            "en": "Kichaka catches Malini by the hair before the king. He throws her down and kicks her.",
+            "hi": "कीचक राजा के सामने मालिनी को बालों से पकड़ता है। वह उसे गिराकर लात मारता है।"
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "ballava",
           "mood": "sad",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_court.2",
-            "en": "(The cook Ballava is staring at a tree in the courtyard as if he would tear it out of the ground. Kanka presses his foot down on Ballava's, without looking.)",
-            "hi": "(रसोइया बल्लव आँगन के एक पेड़ को ऐसे घूर रहा है मानो उसे ज़मीन से उखाड़ देगा। कंक बिना देखे बल्लव के पैर पर अपना पैर दबा देते हैं।)"
+            "en": "Ballava stares at a tree as if to tear it out. Kanka presses Ballava's foot down.",
+            "hi": "बल्लव एक पेड़ को ऐसे घूरते हैं मानो उखाड़ देंगे। कंक उनका पैर दबा देते हैं।"
           }
         },
         {
@@ -773,12 +777,13 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "calm",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_court.7",
-            "en": "(Go to her. Get her out of the court. Now.)",
-            "hi": "(उसके पास जाओ। उसे सभा से बाहर ले चलो। अभी।)"
+            "en": "Go to Malini. Get her out of the court. Now.",
+            "hi": "मालिनी के पास जाओ। उसे सभा से बाहर ले चलो। अभी।"
           }
         }
       ]
@@ -824,12 +829,13 @@
           }
         },
         {
-          "speaker": "npc_sudeshna",
+          "speaker": "narrator",
+          "view": "sudeshna",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_tend.5",
-            "en": "(She goes away without a word.)",
-            "hi": "(वे बिना एक शब्द कहे चली जाती हैं।)"
+            "en": "Queen Sudeshna goes away without a word.",
+            "hi": "रानी सुदेष्णा बिना एक शब्द कहे चली जाती हैं।"
           }
         },
         {
@@ -866,12 +872,12 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_kitchen.2",
-            "en": "(That is all you hear. That is more than you should.)",
-            "hi": "(बस इतना ही तुमने सुना। इतना भी तुम्हें नहीं सुनना चाहिए था।)"
+            "en": "That is all Vasanti hears. It is more than she should.",
+            "hi": "वसंती बस इतना ही सुनती है। इतना भी उसे नहीं सुनना चाहिए था।"
           }
         }
       ]
@@ -908,12 +914,13 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "brihannala",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_hall.4",
-            "en": "(The teacher closes the big doors and does not bar them. He looks at you once, the way an archer looks at a mark.)",
-            "hi": "(शिक्षक बड़े द्वार बंद करते हैं और कुंडी नहीं लगाते। वे तुम्हें एक बार देखते हैं, जैसे धनुर्धर निशाने को देखता है।)"
+            "en": "Brihannala closes the big doors and does not bar them. His eyes are an archer's eyes.",
+            "hi": "बृहन्नला बड़े द्वार बंद करते हैं, पर कुंडी नहीं लगाते। उनकी नज़र धनुर्धर की नज़र है।"
           }
         },
         {

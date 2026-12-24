@@ -270,6 +270,9 @@ export class MissionWorld {
     if (t === 'deliver') this.setupDeliver(d);
     if (t === 'escort') for (const x of this.entities(d.target)) { x.escort = d.id; if (Number(P(d, 'fetch_m')) > 0) this.putOut(x, d); }
     if (t === 'follow') {
+      // params.on_foot (a chase): he jumps down first.  In the lanes no team catches a colt that knows them, and on wheels
+      // the runner has the longer start (headStart)
+      const seat = isChase(d) && P(d, 'on_foot') && this.g.c.heroControls && this.g.c.heroControls.mount; if (seat && seat.driving) seat.leaveChariot(); else if (seat && seat.riding) seat.dismount(true);
       // where its route ends (mission.js routeEnd: the location, else the place of its walk_to task); a chase with no
       // place runs from the player (its flee task); with a place, a target nothing walks is led there by the preview
       const where = isChase(d) && !d.location ? null : routeEnd(d, c);
@@ -589,8 +592,9 @@ export class MissionWorld {
       if (this.loads.carries(p)) { this.loads.take(p); continue; }
       p.taken = true; this.g.root.remove(p.mesh);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
+      const mine = this.pickups.filter((x) => x.objectiveId === p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (counted before: with the last one the goal ends and clears its things, and it said 0 / 0)
       this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 });
-      this.g.hud.toast(`${this.pickups.filter((x) => x.objectiveId === p.objectiveId && x.taken).length} / ${this.pickups.filter((x) => x.objectiveId === p.objectiveId).length}`, 1.2);
+      this.g.hud.toast(n, 1.2);
     }
   }
 
