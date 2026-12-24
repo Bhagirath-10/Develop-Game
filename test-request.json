@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch09_the_steward_of_the_sa",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch09_the_steward_of_the_sacrifice:0:chapter=9/ch10_cushions_for_the_new_hall:0:chapter=10/ch10_the_road_to_exile:0:chapter=10/ch11_karnas_conquest:0:chapter=11,dharma.side=kaurava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
