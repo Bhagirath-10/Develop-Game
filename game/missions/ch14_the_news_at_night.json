@@ -220,7 +220,13 @@
           "do": "spawn_npc",
           "id": "sanjaya",
           "npc": "npc_sanjaya",
-          "model": "charioteer_dusty",
+          "model": "suta_dusty",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_sanjaya_chariot",
+          "model": "chariot_two_horse_canopy",
           "location": "loc_hastinapura_palace_gate"
         },
         {
