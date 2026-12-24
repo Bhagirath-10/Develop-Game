@@ -150,7 +150,7 @@
       "id": "the_long_duel",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_npc_task", "id": "jarasandha", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "jarasandha", "task": "idle" },
         { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_waiting" },
         {
@@ -186,7 +186,7 @@
     },
     {
       "id": "the_fall",
-      "on_enter": [ { "do": "play_cutscene", "conversation": "c_fall" } ],
+      "on_enter": [ { "do": "despawn", "id": "jarasandha" }, { "do": "play_cutscene", "conversation": "c_fall" } ],
       "objectives": [
         { "id": "watch_fall", "type": "watch_cutscene", "hud": { "key": "m.ch07_deed_captive_kings.o.fall", "en": "The fourteenth night in the pit.", "hi": "अखाड़े में चौदहवीं रात।" }, "show_blip": false, "params": { "conversation": "c_fall" } }
       ],

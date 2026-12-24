@@ -323,8 +323,7 @@
             "late_after_s": 360,
             "late_flag": "ch17.scout_slow",
             "search": true,
-            "skill": "mriga",
-            "cut_to_m": 30
+            "skill": "mriga"
           }
         }
       ],
