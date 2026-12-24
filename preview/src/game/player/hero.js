@@ -220,7 +220,7 @@ export class HeroControl {
   // (otherAt: when the button last did something else than a journey or a gesture; game.js travelNow)
   contextAction() { const a = this.contextNow(); if (a && a !== 'gesture' && a !== 'mission') this.otherAt = performance.now(); return a; }
   contextNow() {
-    const m = this.mount, g = this.game; if (this.bear.on) return null;          // (both hands are at him)
+    const m = this.mount, g = this.game; if (this.bear && this.bear.on) return null;          // (both hands are at him)
     if (m.riding || m.driving) return (this.ui.isTouch || this.input.device === 'pad' ? this.saddleTalk() : null) || (m.riding ? 'dismount' : 'leave_chariot');
     const first = this.acts.contextFirst(); if (first) return first;       // stand up, close the gestures, a takedown
     if (g && g.heat && g.heat.canYield()) return 'yield';            // a watchman at hand while wanted (heat.js)
