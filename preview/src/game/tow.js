@@ -26,7 +26,7 @@ export class Tow {
     if (len > 0.6 && far <= 28) T.want = Math.atan2(to.x, to.z); if (T.want !== undefined && x.look) { let d = T.want - T.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); T.yaw += d * Math.min(1, dt * 1.5); x.look.rotation.y = T.yaw; }
     if (this.sys.folk) this.sys.folk.carried(x);
     if (!this.rope) { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 3), 3)); this.rope = new THREE.Line(G, new THREE.LineBasicMaterial({ color: 0xb79a63 })); this.rope.frustumCulled = false; g.root.add(this.rope); }
-    const bow = x.pos.clone().add(V(Math.sin(T.yaw) * 2.2, 0.75, Math.cos(T.yaw) * 2.2)), hand = hero.clone().add(V(0, 1.25, 0)), A = this.rope.geometry.attributes.position; this.rope.visible = true;
+    const l = /boat_sail/.test(x.model || '') ? 4 : 2.2, bow = x.pos.clone().add(V(Math.sin(T.yaw) * l, 0.75, Math.cos(T.yaw) * l)), hand = hero.clone().add(V(0, 1.25, 0)), A = this.rope.geometry.attributes.position; this.rope.visible = true;
     for (let i = 0; i < 9; i++) { const k = i / 8, p = hand.clone().lerp(bow, k); p.y -= Math.sin(k * Math.PI) * 0.45; A.setXYZ(i, p.x, p.y, p.z); } A.needsUpdate = true;
   }
 }
