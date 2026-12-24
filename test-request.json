@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch16_shalya_takes_the_rein",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:0:dharma.side=kaurava/ch16_the_arrow_carrier_k:0:dharma.side=kaurava/ch13_the_camp_ditches_p:0:dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "900"
+   }
+  }
+ ]
+}
