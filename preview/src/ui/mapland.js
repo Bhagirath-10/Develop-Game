@@ -147,7 +147,7 @@ export class MapLand {
     }
     // towns: the wall's square and its gates; the houses when close
     if (s >= 160) for (const t of L.spec.settlements) {
-      if (L.world.tileAt(t.x, t.y) || !this.seen(t.x, t.y) && !BIG.has(t.kind)) continue;
+      if (L.world.tileAt(t.x, t.y) || !this.seen(t.x, t.y) && !BIG.has(t.kind) || !L.explore.onMap(t)) continue;
       const R = t.size * 0.6; if (!inView([t.x - R, t.y - R, t.x + R, t.y + R], 20)) continue;
       if (s >= 900) {
         const lay = L.towns.lay(t);
@@ -185,7 +185,7 @@ export class MapLand {
     const s = M.view.s, L = this.land, out = [];
     if (s < 60) return out;
     for (const t of L.spec.settlements) {
-      if (!t.name) continue;
+      if (!t.name || !L.explore.onMap(t)) continue;
       const big = BIG.has(t.kind);
       if (!big && s < 420) continue;
       if (!big && !this.seen(t.x, t.y)) continue;
@@ -276,7 +276,7 @@ export class MapLand {
     const s = M.view.s; if (s < 30) return null;
     let best = null, bd = 20;
     for (const t of this.land.spec.settlements) {
-      if (!t.name || (!BIG.has(t.kind) && s < 420)) continue;
+      if (!t.name || (!BIG.has(t.kind) && s < 420) || !this.land.explore.onMap(t)) continue;
       const [x, y] = M.toScreen(t.x, t.y); const d = Math.hypot(x - px, y - py);
       if (d < bd) { bd = d; best = t; }
     }

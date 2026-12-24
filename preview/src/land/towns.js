@@ -483,6 +483,13 @@ export class LandTowns {
   // the place in his sight that stands there as it was in another time of the story; and that place made anew
   outdated(km) { for (const p of this.places.values()) if (p.time !== this.time(p.s) && Math.hypot(p.s.x - km.x, p.s.y - km.y) <= CHANGE_KM + p.s.size * 0.5) return p; return null; }
   renew(p, km) { this.remove(p); this.places.delete(p.s.id); this.make(p.s, km); }
+  // all the towns whose near form belongs to km stand, their houses too (a camera that goes somewhere else waits for them)
+  there(km) {
+    return this.spec.settlements.every((s) => {
+      const d = Math.hypot(s.x - km.x, s.y - km.y); if (d >= (s.walled ? (this.phone ? 1.4 : 3.4) : (this.phone ? 0.9 : 1.9)) + s.size * 0.5 || this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y)) return true;
+      const p = this.places.get(s.id); return !!p && (!this.phone || !s.walled || Math.hypot(p.at.x - km.x, p.at.y - km.y) <= 0.17);          // (made round the camera, up to 80 m from the place it looks at, and again after 90 m)
+    });
+  }
   builtSquare(x, y) { const T = this.world.m && this.world.m.tiles; return !!(T && T.some((t) => x >= t.x && x < t.x + 1 && y >= t.y && y < t.y + 1)); }
   make(s, km) {
     const L = this.lay(s); const g = new THREE.Group(); g.name = 'town_' + s.id;
