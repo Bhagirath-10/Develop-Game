@@ -12,9 +12,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), json = (f) => JSON.pa
 globalThis.self = globalThis; globalThis.window = globalThis; globalThis.location = { search: '', href: 'http://x/', hostname: 'x' }; globalThis.addEventListener = () => {};
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'army_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs'), src = (f) => JSON.stringify(path.join(HERE, 'src', f));
-fs.writeFileSync(entry, `export * as THREE from 'three'; export { Army } from ${src('game/army.js')}; export { RQ } from ${src('render/quality.js')}; export { makeSpec } from ${src('land/spec.js')}; export { LandFn } from ${src('land/height.js')}; export { buildChunk, gridHeight } from ${src('land/build.js')};`);
+fs.writeFileSync(entry, `export * as THREE from 'three'; export { Army } from ${src('game/army.js')}; export { ArmyRiders } from ${src('game/army_riders.js')}; export { RQ } from ${src('render/quality.js')}; export { makeSpec } from ${src('land/spec.js')}; export { LandFn } from ${src('land/height.js')}; export { buildChunk, gridHeight } from ${src('land/build.js')};`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text', '.txt': 'text' } });
-const { THREE, Army, RQ, makeSpec, LandFn, buildChunk, gridHeight } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { THREE, Army, ArmyRiders, RQ, makeSpec, LandFn, buildChunk, gridHeight } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 RQ.phone = process.env.ARMY_TIER !== 'desktop';
 const LINE = 0.65 + 0.3, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const spec = makeSpec(json('world/regions.json'), json('world/locations.json')), land = new LandFn(spec), spots = new Map(spec.spots.filter((s) => s[3]).map((s) => [s[3], { x: s[0], y: s[1] }]));
@@ -86,6 +86,10 @@ for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) =
 const worst = Object.entries(wetBy).sort((p, q) => q[1] - p[1]);
 console.log('INFO', JSON.stringify(sum)); console.log('INFO fewer than half of the men drawn:', thin.length, thin.slice(0, process.env.ARMY_THIN ? 99 : 6).join('; '));
 check('a horseman or a chariot near the hero is drawn once, by the near mesh, where the far one has him', riders.near > 0 && !riders.twice && !riders.moved && !riders.wrong, riders);
+{ // three who fight him near by: 6 horses and 2 chariots of the row instead of 10 and 4; a foe who steps out and in again does not change it, five seconds of peace do
+  const foe = (x) => ({ pos: new THREE.Vector3(x, 0, 0) }), L = [], g = { heroF0: () => new THREE.Vector3(), sys: { foes: () => L } }, R = new ArmyRiders({ g }), was = RQ.phone; RQ.phone = true; let turns = 0, last = false; const run = (n) => { for (let i = 0; i < n * 10; i++) { R.thin(0.1); if (R.few !== last) { turns++; last = R.few; } } };
+  L.push(foe(5), foe(9)); run(3); const two = R.few; L.push(foe(12)); run(1); const three = R.few; for (let k = 0; k < 6; k++) { L[2].pos.x = k % 2 ? 12 : 60; run(1); } const held = R.few; L.length = 0; run(4); const soon = R.few; run(2); const after = R.few; L.push(foe(50), foe(51), foe(52)); run(1); const far = R.few; RQ.phone = was;
+  check('fewer of the row are drawn near while three or more fight him there, and it does not flicker', !two && three && held && soon && !after && !far && turns === 2, { two, three, held, soon, after, far, turns }); }
 check('the armies of chapters 13 to 18 are looked at, near men among them', sum.missions >= (process.env.ARMY_ONLY ? 1 : 25) && sum.near > 0 && !lost.length, { place_not_known: lost, missions: sum.missions, looks: sum.looks });
 check('nobody of an army, no standard, no war cart stands in water', sum.wet === 0, { figures: sum.figures, wet: sum.wet, missions: worst.length, most_at_once: worst.slice(0, 6) });
 check('no elephant, war cart or horseman of the ranks in the ring of a goal, on the way there or at the hero', sum.inRing + sum.onWay + sum.atHero === 0 && sum.big > 1000, { seen: sum.big, in_a_ring: sum.inRing, on_the_way: sum.onWay, at_the_hero: sum.atHero, most: Object.entries(ringBy).sort((p, q) => q[1] - p[1]).slice(0, 6) });
