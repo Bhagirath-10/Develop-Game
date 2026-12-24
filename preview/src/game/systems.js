@@ -1100,7 +1100,8 @@ export class MissionWorld {
     if (x.hp > 0) return;
     const obj = this.activeDefeat().find((o) => this.defeatEntities(o.def).includes(x)); const def = obj?.def;
     // (the men mission_twists.js sends beside a group's body are of the same goal: the sword killed them in a fight without killing, and the riot of chapter 10 was lost by it)
-    const rule = def || (x.extraFor && (this.activeDefeat().find((o) => o.def.id === x.extraFor) || {}).def);
+    // (and who comes at him while he guards a door or leads somebody past, "no blades here", is no man of a defeat goal at all)
+    const rule = def || (x.extraFor && (this.activeDefeat().find((o) => o.def.id === x.extraFor) || {}).def) || (this.ctx && (this.ctx.runner.tracker.active.find((o) => o.state === 'active' && o.def.type !== 'defeat' && (P(o.def, 'nonlethal') || P(o.def, 'non_lethal'))) || {}).def);
     const nonlethal = !lethal || !!(rule && (P(rule, 'nonlethal') || P(rule, 'non_lethal') || P(rule, 'scare_only') || P(rule, 'tackle') || P(rule, 'use_calm')));
     // a group shown by fewer bodies than the count: each body still standing goes down as often as it stands for
     // people (the ones the objective still needs, shared by the bodies still up)

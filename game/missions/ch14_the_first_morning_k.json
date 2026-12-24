@@ -429,13 +429,13 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.followers",
-            "en": "Drive back the foot soldiers who come in behind the chariots (10).",
-            "hi": "रथों के पीछे आने वाले पैदल सैनिकों को पीछे धकेलो (10)।"
+            "en": "Drive back the foot soldiers who come in behind the chariots (7).",
+            "hi": "रथों के पीछे आने वाले पैदल सैनिकों को पीछे धकेलो (7)।"
           },
           "target": "obj_enemy_foot",
-          "count": 10,
+          "count": 7,
           "params": {
-            "rule_counter": "rule_breaks", "wave_of": 5,
+            "rule_counter": "rule_breaks", "wave_of": 4,
             "fair_war": true,
             "enemy_side": "pandava"
           }
