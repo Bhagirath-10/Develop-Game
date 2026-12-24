@@ -1,0 +1,697 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-24T00:33:42.559Z",
+ "seconds": 1019,
+ "crashed": null,
+ "results": [
+  {
+   "id": "side_re_flood_at_the_ferry",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "Flood at the Ferry",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_flood_at_the_ferry_4_end.jpg",
+     "note": "passed: stage landing - thanks: talking to npc_x_head_boatman"
+    }
+   ],
+   "load_s": 26,
+   "stage": "landing",
+   "stages_reached": [
+    "call",
+    "row_out",
+    "load",
+    "swept",
+    "landing"
+   ],
+   "objectives": [],
+   "why": "thanks: talking to npc_x_head_boatman",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_flood_at_the_ferry",
+    "passed": true,
+    "medals": [
+     "true_course",
+     "swept_fast"
+    ],
+    "outcome": "plain",
+    "seconds": 1
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_ganga_sandbar_hastina": "not built (tile t_10_08): flat stand-in ground"
+    },
+    "characters": {
+     "x_head_boatman": "not in the roster: stand-in body b_groom",
+     "a_farmer": "not built: stand-in body kichaka",
+     "x_sukha_wife": "not in the roster: stand-in body o_sharada",
+     "x_sukha_daughter": "not in the roster: stand-in body rukmini",
+     "x_swept_boy": "not in the roster: stand-in body b_navika"
+    },
+    "props": {
+     "ferry_boat_small": "no model in the preview: a plain shape",
+     "cow": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [],
+   "prereqs": [],
+   "sim_s": 1,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_head_boatman: not in the roster: stand-in body b_groom",
+    "[mission side_re_flood_at_the_ferry] set_weather: the preview has one weather",
+    "[gap] props ferry_boat_small: no model in the preview: a plain shape",
+    "[gap] places loc_ganga_sandbar_hastina: not built (tile t_10_08): flat stand-in ground",
+    "[gap] characters a_farmer: not built: stand-in body kichaka",
+    "[gap] characters x_sukha_wife: not in the roster: stand-in body o_sharada",
+    "[gap] characters x_sukha_daughter: not in the roster: stand-in body rukmini",
+    "[gap] props cow: no model in the preview: a plain shape",
+    "talked to npc1",
+    "[gap] characters x_swept_boy: not in the roster: stand-in body b_navika",
+    "talked to npc1"
+   ],
+   "seconds": 78
+  },
+  {
+   "id": "side_re_pot_thief",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "The Copper Pot",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_pot_thief_1_start.jpg",
+     "note": "started (direct (trigger random_spawn)), stage friends"
+    },
+    {
+     "file": "shots/side_re_pot_thief_2_mid.jpg",
+     "note": "stage friends: fighting npc_x_lane_tough (hp 66)"
+    },
+    {
+     "file": "shots/side_re_pot_thief_4_end.jpg",
+     "note": "passed: stage pot_back - return_pot: talking to npc_x_well_woman"
+    }
+   ],
+   "load_s": 22,
+   "stage": "pot_back",
+   "stages_reached": [
+    "snatch",
+    "friends",
+    "judge",
+    "pot_back"
+   ],
+   "objectives": [],
+   "why": "return_pot: talking to npc_x_well_woman",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_pot_thief",
+    "passed": true,
+    "medals": [
+     "fast_catch",
+     "no_blow_thief"
+    ],
+    "outcome": "to_watch",
+    "seconds": 4
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "foe:beat_toughs": "defeat beat_toughs: its foes stood 160 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "x_well_woman": "not in the roster: stand-in body o_sharada",
+     "x_pot_thief": "not in the roster: stand-in body b_navika",
+     "x_lane_tough": "not in the roster: stand-in body uttara"
+    },
+    "props": {
+     "stone_well": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_thief: watch"
+   ],
+   "prereqs": [],
+   "sim_s": 4,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "place loc_lodging_lane_well: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters x_well_woman: not in the roster: stand-in body o_sharada",
+    "[gap] characters x_pot_thief: not in the roster: stand-in body b_navika",
+    "place loc_milk_sellers_yard: designed spot under a house, moved 3.0 m to open ground",
+    "place loc_lane_well_stone: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] props stone_well: no model in the preview: a plain shape",
+    "[gap] characters x_lane_tough: not in the roster: stand-in body uttara",
+    "[gap] places foe:beat_toughs: defeat beat_toughs: its foes stood 160 m away; brought to 20 m from the player",
+    "talked to npc1"
+   ],
+   "seconds": 222
+  },
+  {
+   "id": "side_w_dead_mans_bundle",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "What They Left Behind",
+   "stages": 16,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_dead_mans_bundle_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":18})), stage hall"
+    },
+    {
+     "file": "shots/side_w_dead_mans_bundle_2_mid.jpg",
+     "note": "stage river: breath: waiting"
+    },
+    {
+     "file": "shots/side_w_dead_mans_bundle_4_end.jpg",
+     "note": "passed: stage close - skipping c_close"
+    }
+   ],
+   "load_s": 22,
+   "stage": "close",
+   "stages_reached": [
+    "hall",
+    "take",
+    "well",
+    "witness",
+    "walk_him",
+    "truth",
+    "next_door",
+    "river",
+    "close"
+   ],
+   "objectives": [],
+   "why": "skipping c_close",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":18})",
+   "result": {
+    "missionId": "side_w_dead_mans_bundle",
+    "passed": true,
+    "medals": [
+     "witness"
+    ],
+    "outcome": "witness",
+    "seconds": 42
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_old_storekeeper": "not in the roster: stand-in body b_guard_palace",
+     "x_young_widow": "not in the roster: stand-in body uttaraa",
+     "x_angry_townsman": "not in the roster: stand-in body vasudeva_elder",
+     "a_townswoman": "not built: stand-in body sudeshna",
+     "x_wounded_soldier": "not in the roster: stand-in body b_padati_3",
+     "a_cook": "not built: stand-in body o_krita",
+     "a_physician": "not built: stand-in body dhrishtaketu",
+     "s_karmara": "not built: stand-in body shveta",
+     "a_horse_trader": "not built: stand-in body o_w_ascetic"
+    },
+    "props": {
+     "cloth_bundle_x4": "no model in the preview: a plain shape",
+     "stone_well": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_well: witness",
+    "c_river: ganga"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":18}"
+   ],
+   "sim_s": 42,
+   "teleports": 11,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_old_storekeeper: not in the roster: stand-in body b_guard_palace",
+    "[gap] props cloth_bundle_x4: no model in the preview: a plain shape",
+    "talked to npc1",
+    "place loc_lane_well_stone: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] props stone_well: no model in the preview: a plain shape",
+    "place loc_lodging_lane_well: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters x_young_widow: not in the roster: stand-in body uttaraa",
+    "[gap] characters x_angry_townsman: not in the roster: stand-in body vasudeva_elder",
+    "[gap] characters a_townswoman: not built: stand-in body sudeshna",
+    "talked to npc4",
+    "[gap] characters x_wounded_soldier: not in the roster: stand-in body b_padati_3",
+    "[gap] characters a_cook: not built: stand-in body o_krita",
+    "[gap] characters a_physician: not built: stand-in body dhrishtaketu",
+    "[gap] characters s_karmara: not built: stand-in body shveta",
+    "[gap] characters a_horse_trader: not built: stand-in body o_w_ascetic",
+    "road of walk cut: 236 m, on to loc_lodging_lane_well from 130 m",
+    "talked to npc7"
+   ],
+   "seconds": 171
+  },
+  {
+   "id": "side_w_first_furrow",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The First Furrow",
+   "stages": 16,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_first_furrow_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":18})), stage under"
+    },
+    {
+     "file": "shots/side_w_first_furrow_2_mid.jpg",
+     "note": "stage sower_child: furrow_shoulders 4 m to go"
+    },
+    {
+     "file": "shots/side_w_first_furrow_4_end.jpg",
+     "note": "passed: stage hearth_new - skipping c_hearth_new"
+    }
+   ],
+   "load_s": 58,
+   "stage": "hearth_new",
+   "stages_reached": [
+    "village",
+    "met_new",
+    "iron",
+    "under",
+    "rites",
+    "shoulders",
+    "seed",
+    "sower_child",
+    "heap",
+    "hearth_new"
+   ],
+   "objectives": [],
+   "why": "skipping c_hearth_new",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":18})",
+   "result": {
+    "missionId": "side_w_first_furrow",
+    "passed": true,
+    "medals": [
+     "ploughshare",
+     "clean_field"
+    ],
+    "outcome": "ploughshare",
+    "seconds": 81
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kshetra_grama": "not built (tile t_03_11): flat stand-in ground",
+     "loc_potters_field": "not built (tile t_03_10): flat stand-in ground",
+     "loc_potters_field_end": "not built (tile t_03_10): flat stand-in ground",
+     "loc_kshetra_rites": "not built (tile t_03_11): flat stand-in ground",
+     "loc_kshetra_rites_side": "not built (tile t_03_10): flat stand-in ground",
+     "loc_furrows": "not built (tile t_03_10): flat stand-in ground",
+     "loc_kshetra_grain_bin": "not built (tile t_03_10): flat stand-in ground"
+    },
+    "characters": {
+     "x_village_potter": "not in the roster: stand-in body o_w_physician",
+     "x_potter_child": "not in the roster: stand-in body o_nila",
+     "x_potter_mother": "not in the roster: stand-in body town_sweeper_kamla"
+    },
+    "props": {
+     "plough_wood": "no model in the preview: a plain shape",
+     "broken_weapons_x6": "no model in the preview: a plain shape",
+     "dead_covered": "no model in the preview: a plain shape",
+     "pyre_logs": "no model in the preview: a plain shape",
+     "ploughed_furrows": "no model in the preview: a plain shape",
+     "camp_fire": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_iron: share"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":18}"
+   ],
+   "sim_s": 81,
+   "teleports": 9,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kshetra_grama: not built (tile t_03_11): flat stand-in ground",
+    "[gap] characters x_village_potter: not in the roster: stand-in body o_w_physician",
+    "[gap] characters x_potter_child: not in the roster: stand-in body o_nila",
+    "[gap] props plough_wood: no model in the preview: a plain shape",
+    "talked to npc1",
+    "[gap] places loc_potters_field: not built (tile t_03_10): flat stand-in ground",
+    "[gap] props broken_weapons_x6: no model in the preview: a plain shape",
+    "[gap] places loc_potters_field_end: not built (tile t_03_10): flat stand-in ground",
+    "[gap] props dead_covered: no model in the preview: a plain shape",
+    "[gap] props pyre_logs: no model in the preview: a plain shape",
+    "[gap] places loc_kshetra_rites: not built (tile t_03_11): flat stand-in ground",
+    "[gap] places loc_kshetra_rites_side: not built (tile t_03_10): flat stand-in ground",
+    "[gap] places loc_furrows: not built (tile t_03_10): flat stand-in ground",
+    "[gap] props ploughed_furrows: no model in the preview: a plain shape",
+    "talked to npc12",
+    "[mission side_w_first_furrow] despawn: nothing called potter_r",
+    "[gap] places loc_kshetra_grain_bin: not built (tile t_03_10): flat stand-in ground",
+    "[gap] characters x_potter_mother: not in the roster: stand-in body town_sweeper_kamla",
+    "[gap] props camp_fire: no model in the preview: a plain shape"
+   ],
+   "seconds": 138
+  },
+  {
+   "id": "side_w_last_deer",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Last Deer of Dvaita",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_last_deer_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":11})), stage meet"
+    },
+    {
+     "file": "shots/side_w_last_deer_2_mid.jpg",
+     "note": "stage dogs: skipping c_bow"
+    },
+    {
+     "file": "shots/side_w_last_deer_4_end.jpg",
+     "note": "passed: stage fire - skipping c_supper"
+    }
+   ],
+   "load_s": 42,
+   "stage": "fire",
+   "stages_reached": [
+    "hut",
+    "meet",
+    "tracks",
+    "hollow",
+    "see",
+    "dogs",
+    "false_trail",
+    "fire"
+   ],
+   "objectives": [],
+   "why": "skipping c_supper",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":11})",
+   "result": {
+    "missionId": "side_w_last_deer",
+    "passed": true,
+    "medals": [
+     "ghost",
+     "reader",
+     "seed"
+    ],
+    "outcome": "spared",
+    "seconds": 31
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_dvaita_ashrama": "not built (tile t_03_08): flat stand-in ground",
+     "loc_dvaita_huts": "not built (tile t_03_08): flat stand-in ground",
+     "loc_deer_hollow": "not built (tile t_03_08): flat stand-in ground",
+     "loc_beaters_camp": "not built (tile t_03_08): flat stand-in ground",
+     "loc_beaters_tent": "not built (tile t_03_08): flat stand-in ground",
+     "loc_dvaita_lake": "not built (tile t_03_08): flat stand-in ground"
+    },
+    "characters": {
+     "x_old_hunter": "not in the roster: stand-in body b_guard_palace",
+     "x_chital_mother": "not in the roster: stand-in body sudeshna",
+     "x_hired_hunter": "not in the roster: stand-in body b_malla",
+     "x_young_hunter": "not in the roster: stand-in body b_townsman_old",
+     "dog_hunting": "not built: stand-in body b_padati_old"
+    },
+    "props": {
+     "leaf_hut_x2": "no model in the preview: a plain shape",
+     "camp_fire": "no model in the preview: a plain shape",
+     "calf_small": "no model in the preview: a plain shape",
+     "hunting_nets_x3": "no model in the preview: a plain shape",
+     "hunters_tent": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_bow: spare",
+    "c_supper: barley"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":11}"
+   ],
+   "sim_s": 31,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_dvaita_ashrama: not built (tile t_03_08): flat stand-in ground",
+    "[gap] characters x_old_hunter: not in the roster: stand-in body b_guard_palace",
+    "[gap] places loc_dvaita_huts: not built (tile t_03_08): flat stand-in ground",
+    "[gap] props leaf_hut_x2: no model in the preview: a plain shape",
+    "[gap] props camp_fire: no model in the preview: a plain shape",
+    "talked to npc2",
+    "minigame tracking: won (3 wins, 0 mistakes)",
+    "[gap] places loc_deer_hollow: not built (tile t_03_08): flat stand-in ground",
+    "[gap] characters x_chital_mother: not in the roster: stand-in body sudeshna",
+    "[gap] props calf_small: no model in the preview: a plain shape",
+    "[gap] places loc_beaters_camp: not built (tile t_03_08): flat stand-in ground",
+    "[gap] characters x_hired_hunter: not in the roster: stand-in body b_malla",
+    "[gap] characters x_young_hunter: not in the roster: stand-in body b_townsman_old",
+    "[gap] characters dog_hunting: not built: stand-in body b_padati_old",
+    "[gap] props hunting_nets_x3: no model in the preview: a plain shape",
+    "[gap] places loc_beaters_tent: not built (tile t_03_08): flat stand-in ground",
+    "[gap] props hunters_tent: no model in the preview: a plain shape",
+    "[gap] places loc_dvaita_lake: not built (tile t_03_08): flat stand-in ground",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "talked to npc2"
+   ],
+   "seconds": 139
+  },
+  {
+   "id": "side_w_physician",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Healer's Basket",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_physician_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":4})), stage meet"
+    },
+    {
+     "file": "shots/side_w_physician_2_mid.jpg",
+     "note": "stage set_leg: skipping c_runner"
+    },
+    {
+     "file": "shots/side_w_physician_4_end.jpg",
+     "note": "passed: stage done_here - thanks: talking to npc_o_w_physician"
+    }
+   ],
+   "load_s": 45,
+   "stage": "done_here",
+   "stages_reached": [
+    "meet",
+    "gather",
+    "river_call",
+    "set_leg",
+    "the_truth",
+    "threat",
+    "done_here"
+   ],
+   "objectives": [],
+   "why": "thanks: talking to npc_o_w_physician",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":4})",
+   "result": {
+    "missionId": "side_w_physician",
+    "passed": true,
+    "medals": [
+     "quiet_bear",
+     "steady",
+     "smooth",
+     "nanda_safe"
+    ],
+    "outcome": "reported",
+    "seconds": 105
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "sloth_bear": "not built: stand-in body vidura",
+     "x_porter_nanda": "not in the roster: stand-in body sahadeva",
+     "x_retainer_thug": "not in the roster: stand-in body o_kanaka"
+    },
+    "props": {
+     "herb_bush_x6": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "collect:neem": "collect neem: 'item_neem_leaves' is not a spawned thing and has no place: pickups put next to the player"
+    },
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+   },
+   "choices": [
+    "c_truth: report"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":4}"
+   ],
+   "sim_s": 105,
+   "teleports": 9,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission side_w_physician",
+    "[gap] characters sloth_bear: not built: stand-in body vidura",
+    "[gap] props herb_bush_x6: no model in the preview: a plain shape",
+    "[gap] systems collect:neem: collect neem: 'item_neem_leaves' is not a spawned thing and has no place: pickups put next to the player",
+    "item_neem_leaves: a house stood there when it was put down; now 1.0 m on, clear of what stands there",
+    "[gap] characters x_porter_nanda: not in the roster: stand-in body sahadeva",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "road of cart cut: 1019 m, on to loc_physician_lane from 160 m",
+    "[gap] characters x_retainer_thug: not in the roster: stand-in body o_kanaka",
+    "talked to npc1"
+   ],
+   "seconds": 175
+  },
+  {
+   "id": "side_w_two_bowls",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "Two Bowls of Rice",
+   "stages": 13,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_two_bowls_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":17})), stage path"
+    },
+    {
+     "file": "shots/side_w_two_bowls_2_mid.jpg",
+     "note": "stage table_walk: skipping c_son"
+    },
+    {
+     "file": "shots/side_w_two_bowls_4_end.jpg",
+     "note": "passed: stage table_end - skipping c_table"
+    }
+   ],
+   "load_s": 23,
+   "stage": "table_end",
+   "stages_reached": [
+    "path",
+    "ask_round",
+    "to_hut",
+    "hut_strange",
+    "son_strange",
+    "table",
+    "table_walk",
+    "table_end"
+   ],
+   "objectives": [],
+   "why": "skipping c_table",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":17})",
+   "result": {
+    "missionId": "side_w_two_bowls",
+    "passed": true,
+    "medals": [
+     "one_table",
+     "say_nothing",
+     "never_lost"
+    ],
+    "outcome": "table",
+    "seconds": 61
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kshetra_river_path": "not built (tile t_02_11): flat stand-in ground",
+     "loc_mothers_basket": "not built (tile t_02_10): flat stand-in ground",
+     "loc_mothers_mat": "not built (tile t_02_10): flat stand-in ground",
+     "loc_reed_hut": "not built (tile t_02_10): flat stand-in ground",
+     "loc_reed_hut_back": "not built (tile t_02_10): flat stand-in ground",
+     "loc_pandava_gate_reeds": "not built (tile t_02_11): flat stand-in ground",
+     "loc_hut_mat": "not built (tile t_02_10): flat stand-in ground"
+    },
+    "characters": {
+     "x_soldier_mother": "not in the roster: stand-in body b_maid",
+     "x_pyre_porter": "not in the roster: stand-in body arjuna",
+     "x_young_deserter": "not in the roster: stand-in body susharma"
+    },
+    "props": {
+     "rice_pot_x2": "no model in the preview: a plain shape",
+     "rice_bowls": "no model in the preview: a plain shape",
+     "reed_hut": "no model in the preview: a plain shape",
+     "camp_fire": "no model in the preview: a plain shape",
+     "fish_basket": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_son: table"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":17}"
+   ],
+   "sim_s": 61,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kshetra_river_path: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters x_soldier_mother: not in the roster: stand-in body b_maid",
+    "[gap] places loc_mothers_basket: not built (tile t_02_10): flat stand-in ground",
+    "[gap] props rice_pot_x2: no model in the preview: a plain shape",
+    "[gap] places loc_mothers_mat: not built (tile t_02_10): flat stand-in ground",
+    "[gap] props rice_bowls: no model in the preview: a plain shape",
+    "talked to npc1",
+    "[gap] characters x_pyre_porter: not in the roster: stand-in body arjuna",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] places loc_reed_hut: not built (tile t_02_10): flat stand-in ground",
+    "[gap] places loc_reed_hut_back: not built (tile t_02_10): flat stand-in ground",
+    "[gap] props reed_hut: no model in the preview: a plain shape",
+    "[gap] characters x_young_deserter: not in the roster: stand-in body susharma",
+    "[gap] props camp_fire: no model in the preview: a plain shape",
+    "[gap] props fish_basket: no model in the preview: a plain shape",
+    "[gap] places loc_pandava_gate_reeds: not built (tile t_02_11): flat stand-in ground",
+    "talked to npc6",
+    "road of lead cut: 124 m, on to loc_reed_hut from 130 m",
+    "[gap] places loc_hut_mat: not built (tile t_02_10): flat stand-in ground"
+   ],
+   "seconds": 96
+  }
+ ]
+}
