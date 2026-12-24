@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-side_act_prayaschitta-s",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "side_act_prayaschitta,side_act_wrestling_by_the_river,side_job_gate_steward,side_job_patti_drill,side_job_virata_night_watch,side_job_water_after_sunset,side_job_wheels_before_dawn"
+   }
+  }
+ ]
+}
