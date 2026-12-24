@@ -44,8 +44,8 @@ function whiteCoat(tex) {
   if (coats.has(tex)) return coats.get(tex); let out = tex;
   try {
     const I = tex.image, c = document.createElement('canvas'); c.width = I.width; c.height = I.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(I, 0, 0);
-    const D = x.getImageData(0, 0, c.width, c.height), d = D.data; let sum = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { sum += d[i] + d[i + 1] + d[i + 2]; n++; }
-    const mid = sum / Math.max(1, n); for (let i = 0; i < d.length; i += 4) { const v = 132 + 104 * Math.min(1, (d[i] + d[i + 1] + d[i + 2]) / (mid * 1.8 + 1)) ** 0.6; d[i] = v; d[i + 1] = v * 0.98; d[i + 2] = v * 0.93; }
+    const D = x.getImageData(0, 0, c.width, c.height), d = D.data; let sum = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i] + d[i + 1] + d[i + 2] > 12) { sum += d[i] + d[i + 1] + d[i + 2]; n++; }
+    const mid = sum / Math.max(1, n); for (let i = 0; i < d.length; i += 4) { const t = (d[i] + d[i + 1] + d[i + 2]) / (mid + 1), k = Math.max(0, Math.min(1, (t - 0.25) / 0.2)), v = 96 + 122 * Math.min(1, t / 1.25) ** 0.9; for (let j = 0; j < 3; j++) d[i + j] = d[i + j] * (1 - k) + v * [1, 0.97, 0.9][j] * k; }          // (what is nearly black stays so: eyes, nostrils, hooves)
     x.putImageData(D, 0, 0); out = tex.clone(); out.source = new THREE.Source(c); out.needsUpdate = true;
   } catch { /* the picture cannot be read: the dark coat */ }
   coats.set(tex, out); return out;
