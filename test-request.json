@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch08_the_treasure_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch08_the_treasure_home:0:chapter=8/side_w_singing_suta:0:chapter=3/side_courier_palace:0:chapter=2/side_tale_garland_witness:0:chapter=13/ch13_the_plot_in_the_hall:0:chapter=13,dharma.side=kaurava"
+   }
+  }
+ ]
+}
