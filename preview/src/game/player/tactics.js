@@ -261,7 +261,7 @@ export class Tactics {
     const to = flat(hero).sub(flat(n.pos)); const d = to.length(); const dir = d > 1e-3 ? to.clone().divideScalar(d) : V(1, 0, 0);
     T.d = d; T.warn = null;
     if (T.state === 'gone') { n.speed = 0; return true; }
-    if (n.waits && !n.hurt) { n.speed = 0; n.faceTarget = hero.clone(); return true; }      // (he joins the fight later: mission_twists.js holdBack)
+    if (n.waits && !n.hurt) return this.lurk(n, hero, dt);      // (he joins the fight later: mission_twists.js holdBack)
     const heroDown = g.sys.heroHp <= 0;
     // ---- engaging: he sees the hero (less far when the hero sneaks), was struck, or was called
     if (!T.engaged) {
@@ -538,6 +538,15 @@ export class Tactics {
   }
 
   // a rider: rides wide, charges through, turns slowly (open), gets down when hurt
+  // who waits his turn at the side: up and down a few steps, a look at the hero at each end, and he says why he waits
+  lurk(n, hero, dt) {
+    const g = this.g, T = n.tac, w = n.waits; w.t = (w.t ?? 1 + Math.random()) - dt; w.says = (w.says ?? 1.5) - dt; n.speed = 0;
+    if (w.first && w.says <= 0) { w.says = 14; this.say(n, 't_wait', 3); }
+    if (w.t > 0) { n.faceTarget = hero.clone(); if (T.mounted) T.hSpeed = 0; return true; }
+    const goal = flat(w.at).addScaledVector(w.along, w.end || 3); n.faceTarget = null;
+    if (flat(n.pos).distanceTo(goal) < 0.7 || w.t < -6) { w.end = -(w.end || 3); w.t = 2.5 + Math.random() * 1.5; return true; }
+    g.sys.step(n, goal, dt, T.mounted ? 1.6 : 1.2, 0.3); if (T.mounted) T.hSpeed = n.speed; return true;
+  }
   rider(n, hero, dt, d, dir) {
     const g = this.g, T = n.tac, D = this.D;
     // a horse never runs into a wall or a trunk (doc 21 B3): looked for a horse's length ahead; blocked, he turns

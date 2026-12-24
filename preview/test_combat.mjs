@@ -49,7 +49,7 @@ const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', 'loc_market_lane', 'th
 // (chapter 9's is a brawl at a sacrifice, staffs only, nobody may die: tactics.js tier() fights it as chapters 1-3)
 const BRAWL = new Set([9]);
 const WANT = (ch) => (ch <= 3 || BRAWL.has(ch) ? [70, 85] : ch <= 9 ? [50, 70] : [30, 55]);
-// BALANCE_FIGHTS=mission/stage,...: any other group fight, in the story's own state: the stages before it are entered one after the
+// BALANCE_ONE=1: each fight only until it is won once.  BALANCE_FIGHTS=mission/stage,...: any other group fight, in the story's own state: the stages before it are entered one after the
 // other (shortest way), so that who comes along is there; won when the men are down, wanted 2 of 3; "by" = own people within 15 m
 function wayTo(m, st) {
   const S = new Map(m.stages.map((x) => [x.id, x])), next = (n) => (Array.isArray(n) ? n : [n]).map((x) => (x && x.goto) || x).filter((x) => S.has(x)), from = new Map([[m.start_stage || m.stages[0].id, null]]);
@@ -142,12 +142,15 @@ async function balance(R, check) {
       let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, who: [...B.who], n: B.n, by: B.by, far: B.far, atk: Object.fromEntries(Object.entries(B.atk).map(([k, v]) => [k, Math.round(v)])), took: B.kinds, rolls: B.own.rolls, blocked: B.own.blocked || 0, parried: B.own.parry || 0, hurt: B.own.hurt || 0, swings: B.own.swings, shots: B.own.shots, hits: B.own.hits, seat: Object.fromEntries(Object.entries(B.seat).map(([k, v]) => [k, Math.round(v)])), charges: B.ch.length, gap_s: B.ch.slice(1).map((t, i) => Math.round((t - B.ch[i]) * 10) / 10).sort((a, b) => a - b), sign_s: B.signs.map((x) => Math.round(x * 10) / 10).sort((a, b) => a - b), unseen_s: Math.round(B.unseen * 10) / 10, block_s: Math.round(B.own.block_s || 0), blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
       rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, who: b.who, by: b.by, felled: b.n, from_m: b.far, at_once_s: b.atk, took: b.took, rolls: b.rolls, blocked: b.blocked, parried: b.parried, hurt: b.hurt, swings: b.swings, shots: b.shots, hits: b.hits, seat: b.seat, charges: b.charges, gap_s: b.gap_s, sign_s: b.sign_s, unseen_s: b.unseen_s, block_s: b.block_s, why: b.end && b.end.why });
       console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
+      const won = process.env.BALANCE_ONE && rows[rows.length - 1].win;
       if (process.env.BALANCE_TRACE) for (const l of await E(() => window.__bot.tr)) console.log('    ' + JSON.stringify(l));
+      if (won) break;      // (BALANCE_ONE=1: can this fight be won at all; the first win is enough)
     }
     await ctx.close();
     const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), half = lows.length >> 1, med = lows.length % 2 ? lows[half] : (lows[half - 1] + lows[half]) / 2;
     R.balance[ch] = { mission: mid, stage, diff, wins, tries, lows, median: med };
-    console.log(`  BALANCE ch${ch} ${diff}: ${wins}/${tries} wins, lowest prana ${lows.join(' ')} (median ${med})`);
+    console.log(`  BALANCE ch${ch} ${diff}: ${wins}/${rows.length} wins, lowest prana ${lows.join(' ')} (median ${med})`);
+    if (goal && process.env.BALANCE_ONE) { check(`fight ${ch}, ${diff}: won once in ${rows.length} (3 tries at most)`, wins > 0, R.balance[ch]); continue; }
     if (goal) { check(`balance ${ch}, ${diff}: ${wins} of ${tries} won (2 of 3 wanted)`, wins >= Math.ceil(tries * 2 / 3), R.balance[ch]); continue; }
     const [lo, hi] = WANT(Number(ch));
     if (diff === 'normal') check(`balance ch${ch} (${mid} ${stage}), Normal: ${wins} of ${tries} won (4-5 wanted), lowest prana median ${med} (${lo}-${hi} wanted)`, wins >= Math.ceil(tries * 0.8) && med >= lo - 10 && med <= hi + 10, R.balance[ch]);
