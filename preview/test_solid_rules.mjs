@@ -89,6 +89,14 @@ const near = (v, want, tol) => Math.abs(v - want) <= tol;
   check('the list of deliberate contact names riding, passengers, the takedown and the swing into the saddle', ['riding', 'passenger', 'takedown', 'mounting', 'rider'].every((k) => EXEMPT[k]));
 }
 
+// ================================================================ 1b. a chariot comes to stand on a fallen man (ch12: 15 s under it)
+for (const [tag, dx] of [['across his legs', -0.5], ['across his chest', -1.1]]) {
+  const S = scene(); S.state.pos.set(40, 0, -40); const n = S.npc(V(60, 0, -40), { yaw: 0.4 }); S.drop(n); S.run(0.5);
+  const look = new THREE.Group(); look.position.set(60 + dx, 0, -41.5); S.g.props.set('car', { id: 'car', model: 'chariot', look, obj: new THREE.Group(), pos: V(60 + dx, 0, -41.5) });
+  S.step(0, false); const at = S.cm('person/mount'), x0 = n._lie.x, z0 = n._lie.z; S.run(3); const after = S.faults(BODY), moved = Math.hypot(n._lie.x - x0, n._lie.z - z0);
+  check(`a chariot that came to stand on a fallen man (${tag}): ${at} cm, and he slides out beside it`, at > 20 && !after.length && moved < 3, { at, after, moved });
+}
+
 // ================================================================ 2. the owner's picture: two grooms by a wall
 for (const on of [false, true]) {
   const S = scene(); const tag = on ? 'grooms' : 'grooms, the separation off (as it was)';
