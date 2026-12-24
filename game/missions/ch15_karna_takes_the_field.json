@@ -370,6 +370,12 @@
           "location": "loc_field_arrow_carts_k"
         },
         {
+          "do": "spawn_prop",
+          "id": "obj_arrow_carts",
+          "model": "ox_cart_arrows_x2",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
           "do": "set_npc_task",
           "id": "karna_driver",
           "task": "follow_player"
@@ -499,7 +505,7 @@
           },
           "params": {
             "carried_on_chariot": true,
-            "cut_to_m": 30
+            "cut_to_m": 100
           }
         }
       ],
@@ -538,6 +544,7 @@
           "target": "npc_x_spare_team",
           "params": {
             "catch_m": 10,
+            "head_start_m": 28,
             "lost_flag": "ch15.bolted_escaped",
             "by_chariot": true
           },
