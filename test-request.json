@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "combat-balance-3-ch13_deed_envoys_ro",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_FIGHTS": "ch13_deed_envoys_road/ferry_bank,ch13_prep_fresh_horses/night_drive,ch13_sanjayas_embassy_k/night_road"
+   }
+  }
+ ]
+}
