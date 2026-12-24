@@ -451,14 +451,15 @@
             "hi": "कनक का पत्र ले जाते साईस को पकड़ो!"
           },
           "target": "npc_x_paid_groom",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_banganga_ford",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch12.ns_groom_gone" }
         }
       ],
       "on_exit": [{ "do": "set_npc_task", "id": "paid_groom", "task": "idle" }],
       "fail": [
         {
           "id": "groom_run_gone",
-          "when": { "type": "timer_expired", "timer": "groom_run" },
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "groom_run" }, { "type": "flag", "flag": "ch12.ns_groom_gone", "equals": true }] },
           "reason": {
             "key": "m.ch12_the_new_sairandhri.f.groom_run_gone",
             "en": "The letter is on the road to Hastinapura.",

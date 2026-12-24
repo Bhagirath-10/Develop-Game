@@ -214,14 +214,15 @@
             "hi": "छूटे घोड़े की रस्सी पकड़ो!"
           },
           "target": "npc_x_kamboja_stallion",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_relay_station_kj",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch08.kh_stallion_gone" }
         }
       ],
       "on_exit": [{ "do": "set_npc_task", "id": "loose_stallion", "task": "idle" }],
       "fail": [
         {
           "id": "stallion_gone",
-          "when": { "type": "timer_expired", "timer": "stallion" },
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "stallion" }, { "type": "flag", "flag": "ch08.kh_stallion_gone", "equals": true }] },
           "reason": { "key": "m.ch08_the_kamboja_horses.f.stallion_gone", "en": "The stallion ran off into the fields.", "hi": "घोड़ा खेतों में भाग गया।" }
         }
       ],
