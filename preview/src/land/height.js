@@ -285,7 +285,8 @@ export class LandFn {
     else { arr = cy - t.y < 0.5 ? t.edges.S : t.edges.N; carr = t.cols && (cy - t.y < 0.5 ? t.cols.S : t.cols.N); u = cx - t.x; }
     const n = arr.length - 1, f = clamp(u, 0, 1) * n, i = Math.min(n - 1, Math.floor(f)), k = f - i;
     const eh = arr[i] * (1 - k) + arr[i + 1] * k;
-    const s = smooth(0, BLEND, bd);
+    // (a river that runs on past the edge, or beside it, keeps its bed: over the whole 130 m the tile's dry ground filled it)
+    const s = smooth(0, lerp(BLEND, 0.02, o.wet), bd);
     if (carr) {
       const j = i * 3, j2 = (i + 1) * 3;
       o.r = lerp(carr[j] * (1 - k) + carr[j2] * k, o.r, s); o.g = lerp(carr[j + 1] * (1 - k) + carr[j2 + 1] * k, o.g, s); o.b = lerp(carr[j + 2] * (1 - k) + carr[j2 + 2] * k, o.b, s);

@@ -1,13 +1,13 @@
 """The rivers' middle lines as the built tiles have them (world_shape.py), near those tiles, for the open land of the
 preview: it draws its rivers on a line of its own (preview/src/land/spec.js), and at a built tile's edge the two did not
-meet (the Hindon 31 to 258 m, the Krishni 359 m, the Yamuna 91 and 147 m apart).  Writes preview/src/land/tile_rivers.js.
+meet (the Hindon 16 to 259 m, the Krishni 358 m, the Ganga 15 and 20 m apart): they ended there like ponds.  Writes preview/src/land/tile_rivers.js.
   python3 pipeline/tile_rivers.py          after a tile more is built (BUILT) or the rivers' data changed
   python3 pipeline/tile_rivers.py check    says whether the file is up to date"""
 import json, math, os, sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import world_shape as WS
-BUILT = ['t_08_09', 't_09_09', 't_08_10', 't_09_10', 't_06_09', 't_07_08', 't_07_09', 't_08_08', 't_09_08']      # the page's towns (preview/doc21_world.mjs)
+BUILT = ['t_08_09', 't_09_09', 't_08_10', 't_09_10', 't_07_08', 't_07_09', 't_08_08', 't_09_08']      # the tiles that are on the page (t_06_09 is not built: the Yamuna is nowhere on a tile, and stays as it is)
 REACH_KM, HOLD_KM, TOL_KM = 0.75, 0.2, 0.0015                                   # written so far from a tile; on the tiles' line up to here; a point left out moves the line by no more
 OUT = os.path.join(HERE, '..', 'preview', 'src', 'land', 'tile_rivers.js')
 
@@ -30,7 +30,7 @@ def text():
         for p, w in zip(pts, ws):
             if off(p[0], p[1]) <= REACH_KM: runs[-1].append((float(p[0]), float(p[1]), float(w)))
             elif runs[-1]: runs.append([])
-        runs = [thin(r) for r in runs if len(r) > 5]
+        runs = [thin(r) for r in runs if any(off(p[0], p[1]) == 0 for p in r)]
         if runs: out[rid] = [[[round(x, 4), round(y, 4), round(w)] for x, y, w in r] for r in runs]
     s = '// Made by pipeline/tile_rivers.py, not by hand: the middle lines of the rivers as the built tiles have them, [x km, y km,\n// water m], up to %d m past those tiles.  spec.js lays the open land\'s rivers on them there.\n' % (REACH_KM * 1000)
     s += 'export const TILES = %s;\nexport const HOLD = %s, REACH = %s;          // km from a built tile: on its line up to HOLD, on the land\'s own from REACH\n' % (json.dumps(BUILT).replace('"', "'"), HOLD_KM, REACH_KM)

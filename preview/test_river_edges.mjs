@@ -1,9 +1,9 @@
 // The rivers at the edges of the built towns' tiles: the tile has its river on one line (pipeline/world_shape.py), the open
-// land made its own (land/spec.js), and they did not meet: the Hindon broke off 31 to 258 m beside its other half, the Yamuna
-// 91 and 147 m, the Krishni 359 m.  Now the land takes the tiles' line near them (land/tile_rivers.js).
+// land made its own (land/spec.js), and they did not meet: the Hindon and the Krishni ended at the tile's edge like ponds, their
+// other half 16 to 358 m beside them.  Now the land takes the tiles' line near them (land/tile_rivers.js, land/height.js).
 //   node test_river_edges.mjs                       without a browser: do they meet, is the line smooth, is each place that lay
 //                                                   on dry land still dry (test_dry.mjs asks it of every place more closely)
-//   RIVER_PICS=1 (after npm run build)              and a picture of each break from 60 m up and from the bank (out/river_edges)
+//   RIVER_PICS=1 (after npm run build)              and a picture of each break from 90 m up without the haze and from the bank (out/river_edges)
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 import { code } from './doc21_world.mjs'; import { TILE_RIVERS, TILES } from './src/land/tile_rivers.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f), 'utf8')), OUT = path.join(HERE, 'out/river_edges');
@@ -16,7 +16,7 @@ for (const [id, runs] of Object.entries(TILE_RIVERS)) for (const run of runs) {
   const D = []; for (let i = 1; i < run.length; i++) { const a = run[i - 1], b = run[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1000)); for (let k = 0; k < n; k++) D.push(a.map((v, j) => v + (b[j] - v) * k / n)); }
   for (let i = 1; i < D.length; i++) if (on(D[i - 1][0], D[i - 1][1]) !== on(D[i][0], D[i][1])) breaks.push({ id, D, i, inside: on(D[i][0], D[i][1]) ? 1 : -1 });
 }
-check('every built tile\'s river is followed past its edge', breaks.length >= 9, breaks.map((b) => `${b.id} ${b.D[b.i][0].toFixed(2)} ${b.D[b.i][1].toFixed(2)}`));
+check('every built tile\'s river is followed past its edge', breaks.length >= 7, breaks.map((b) => `${b.id} ${b.D[b.i][0].toFixed(2)} ${b.D[b.i][1].toFixed(2)}`));
 for (const { id, D, i } of breaks) {
   const L = spec.rivers.find((r) => r.id === id).pts, [x, y, w] = D[i], t = to(L, x, y);
   check(`${id} at ${x.toFixed(2)} ${y.toFixed(2)}: the land's river goes on where the tile's ends`, t.d < 5 && Math.abs(t.w - w) < 25, { apart_m: +t.d.toFixed(1), tile_width: Math.round(w), land_width: Math.round(t.w) });
@@ -42,8 +42,13 @@ if (process.env.RIVER_PICS) {
         g.placeHero(g.onGround(g.kmToF0({ x: st[0], y: st[1] })), Math.atan2(x - st[0], y - st[1])); g.camOverride = () => ({ pos: at([st[0] - (x - st[0]) * 0.07, st[1] - (y - st[1]) * 0.07], 2.3), look: at([x, y], 1) }); const t = performance.now(); for (let i = 0; i < 30 || (performance.now() - t < 40000 && i < 160); i++) await f();
         const h = g.ground(g.heroF0()); return { tile: !!g.world.tileAt(x, y), ground: h === null ? null : +h.toFixed(2) };
       }, [st, x, y]);
+      if (side > 0) {
+        const line = []; for (let k = -100; k <= 100; k += 5) if (D[i + k]) line.push(D[i + k].slice(0, 2));
+        const dry = await page.evaluate((line) => { const g = window.__preview.game._game; return line.map(([x, y]) => [x, y, g.ground(g.kmToF0({ x, y }))]).filter((q) => q[2] === null || q[2] > 0.3).map((q) => q.map((v) => v === null ? null : +v.toFixed(3))); }, line);
+        check(`${id} at ${x.toFixed(2)} ${y.toFixed(2)}: water in the river's middle for 100 m on both sides of the tile's edge`, !dry.length, { dry: dry.length, of: line.length, where: dry.slice(0, 4) });
+      }
       const name = `${id}_${x.toFixed(2)}_${y.toFixed(2)}`; await page.screenshot({ path: path.join(OUT, `${name}_bank${side > 0 ? 'A' : 'B'}.jpg`), type: 'jpeg', quality: 82 }); console.log(`   picture ${name} bank ${side}`, JSON.stringify(got));
-      if (side < 0) { await page.evaluate(async ([x, y, far, hi]) => { const P = window.__preview, g = P.game._game, f = () => new Promise((r) => requestAnimationFrame(r)), at = (p, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: p[0], y: p[1] }))); v.y += h; return v; }; g.camOverride = () => ({ pos: at(hi, 60), look: at(far, 0) }); for (let i = 0; i < 40; i++) await f(); }, [x, y, far, hi]); await page.screenshot({ path: path.join(OUT, `${name}_high.jpg`), type: 'jpeg', quality: 82 }); }
+      if (side < 0) { await page.evaluate(async ([x, y, far, hi]) => { const P = window.__preview, g = P.game._game, f = () => new Promise((r) => requestAnimationFrame(r)), at = (p, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: p[0], y: p[1] }))); v.y += h; return v; }; const L = P.three.look, set = Object.getPrototypeOf(L).setTime, thin = new Map(), clear = (t) => { if (!thin.has(t)) thin.set(t, { ...t, fogD: 0.00004, skyHaze: 0 }); return thin.get(t); }; L.setTime = (t, m) => set.call(L, clear(t), m === undefined ? null : m); const was = L.time; L.setTime(was); Object.defineProperty(L, 'overview', { configurable: true, get: () => true, set() {} }); g.camOverride = () => ({ pos: at(hi, 90), look: at([x, y], 0) }); for (let i = 0; i < 60; i++) await f(); window.__was = was; }, [x, y, far, hi]); await page.screenshot({ path: path.join(OUT, `${name}_high.jpg`), type: 'jpeg', quality: 82 }); await page.evaluate(() => { const L = window.__preview.three.look; delete L.setTime; delete L.overview; L.overview = false; L.setTime(window.__was); }); }
     }
   }
   check('no page errors', !errors.length, errors); await b.close(); s.close();

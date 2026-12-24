@@ -4353,7 +4353,7 @@
    },
    "set": "fisher_bank",
    "clear_radius_m": 14,
-   "offset_m": [-130, -60],
+   "offset_m": [-293, -89],
    "kind": "river",
    "chapters": [4, 11],
    "note": "Side water where the boat is hidden. [DESIGN]"
@@ -6026,11 +6026,11 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-132, 115],
+  "offset_m": [-400, 41],
   "kind": "river",
   "chapters": [4, 4],
   "clear_radius_m": 8,
-  "note": "Where the boat is pulled from: 175 m of bank to the reed bed. [DESIGN]"
+  "note": "Where the boat is pulled from: 170 m of bank to the reed bed, on the river as the built tiles have it. [DESIGN]"
  },
  {
   "id": "loc_hindon_river_watch",
@@ -6041,7 +6041,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-122, 25],
+  "offset_m": [-353, -27],
   "kind": "river",
   "chapters": [4, 4],
   "clear_radius_m": 8,
@@ -6056,7 +6056,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-98, -54],
+  "offset_m": [-261, -83],
   "kind": "river",
   "chapters": [4, 11],
   "clear_radius_m": 8,
@@ -6071,7 +6071,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-120, -68],
+  "offset_m": [-283, -97],
   "kind": "river",
   "chapters": [4, 11],
   "clear_radius_m": 8,
