@@ -289,7 +289,7 @@
           "optional": true,
           "params": {
             "charge_every_s": 10,
-            "comes_after_s": 10,
+            "comes_after_felled": 6,
             "comes_side_m": 25
           }
         }

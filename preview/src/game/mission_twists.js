@@ -4,7 +4,7 @@
 //                          he goes with the hero (the escort walk of systems.js) until the objective ends
 //   defeat (any)          a group the file spawns as one body standing for many ("break the foot soldiers (12)"):
 //                          two more real fighters stand with it, so the fight has men in it
-//   defeat params.comes_after_s (comes_side_m)  these foes wait in sight at the side and join in later (holdBack)
+//   defeat params.comes_after_felled / comes_after_s (comes_side_m)  these foes wait in sight at the side and join in later (holdBack)
 //   defeat params.champion one strong fighter in the middle of the battle: he takes three times the blows and hits
 //                          hard now and then (a red sign over him first: step away or block)
 // Made by army.js (no line in the shared hubs).
@@ -28,20 +28,21 @@ export class Twists {
     const sys = this.g.sys;
     if (d.type === 'deliver' && P(d, 'carry') && d.target && !d.target.startsWith('item_')) this.carry.set(d.id, { target: d.target, on: false });
     if (d.type === 'defeat' && !P(d, 'champion') && (d.count || 1) > 1) this.reinforce(d);
-    if (d.type === 'defeat' && P(d, 'comes_after_s')) this.holdBack(d);
+    if (d.type === 'defeat' && (P(d, 'comes_after_s') || P(d, 'comes_after_felled'))) this.holdBack(d);
     // (with the fights of player/tactics.js a champion is its own kind, named by his id: its blows, health and signs)
     if (d.type === 'defeat' && P(d, 'champion') && !(this.g.c && this.g.c.heroControls && this.g.c.heroControls.tactics)) {
       for (const x of sys.defeatEntities(d)) { x.hp = 260; x.champion = { t: 2.5, warn: 0 }; this.champs.add(x); }
     }
   }
-  // params.comes_after_s (with comes_side_m, 25): these foes wait in sight, to the side of where the others come from, and join in so many
-  // seconds after the first of the others is on him (in chapter 15 the outrider stood where the hero did, twelve footmen before him)
+  // params.comes_after_felled or comes_after_s (with comes_side_m, 25): these foes wait in sight, to the side of where the others come from,
+  // and join in when so many of the others have fallen, or so many seconds after the first of them is on him (in chapter 15 the outrider
+  // stood where the hero did, twelve footmen before him; as a fourth man among them he was still too much: dead after 27 s)
   holdBack(d) {
     const sys = this.g.sys, hero = this.g.heroF0(), own = sys.defeatEntities(d).filter((x) => !sys.isProp(x) && !x.gone && !x.down);
     const from = new THREE.Vector3(); for (const x of sys.foes()) if (!own.includes(x)) from.add(flat(x.pos).sub(flat(hero)).normalize());
     if (from.lengthSq() < 1e-4) from.set(0, 0, 1); from.normalize(); const side = new THREE.Vector3(from.z, 0, -from.x), m = Number(P(d, 'comes_side_m')) || 25;
     own.forEach((x, i) => { sys.moveThing(x, this.g.onGround(this.g.free(hero.clone().addScaledVector(side, m).addScaledVector(from, 4 + i * 2.5), 6, 1))); x.waits = true; });
-    this.held.set(d.id, { own, left: Number(P(d, 'comes_after_s')), most: 30 });
+    this.held.set(d.id, { own, left: Number(P(d, 'comes_after_s')) || 0, felled: Number(P(d, 'comes_after_felled')) || 0, most: 30 });
   }
   release(id) { const H = this.held.get(id); this.held.delete(id); if (H) for (const x of H.own) x.waits = false; }
   // more real fighters beside a body that stands for a whole group: they fight the hero and count for the objective
@@ -69,6 +70,8 @@ export class Twists {
     const hero = g.heroF0();
     // who waits to join a fight (holdBack): his time runs once another foe is within 5 m; struck, or left alone for 30 s, he comes at once
     for (const [id, H] of this.held) {
+      const others = sys.activeDefeat ? sys.activeDefeat().filter((o) => o.def.id !== id) : [];
+      if (H.felled) { if (!others.length || others.some((o) => (o.n || 0) >= H.felled) || H.own.some((x) => x.hurt)) this.release(id); continue; }
       if (sys.foes().some((x) => !H.own.includes(x) && flat(x.pos).distanceTo(flat(hero)) < 5)) H.on = true;
       H.most -= dt; if (H.on) H.left -= dt; if (H.left <= 0 || H.most <= 0 || H.own.some((x) => x.hurt)) this.release(id);
     }
