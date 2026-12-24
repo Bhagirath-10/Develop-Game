@@ -54,23 +54,28 @@ function beastBefore(g, c, f) {
 // a big thing is no post of a man's width (Suketu spoke from behind an elephant's trunk).  [half its length, its height, its width]
 const BIG = { elephant: [1.7, 3, 0.75], horse: [0.9, 1.7, 0.16], bullock: [0.8, 1.6, 0.16], cow: [0.8, 1.6, 0.16] };
 const bigOf = (n) => BIG[n.animalObj ? n.animalId : n.mountObj && n.role ? n.role.mount : ''];
-// (a herd or a team of four has each its own trunk; before a chariot stand its two horses)
-const TEAM = [[0, 1.55, 0]], ONE = [[0, 0, 0]], TWO = [1, 1.7, 0.7];
-function bigBefore(g, c, f, who, skip) {
+// (a herd or a team of four has each its own trunk; before a chariot stand its two horses, from 1.35 m before its axle to
+// 3.7 m: mount.js CHARIOT.horseZ and the horse's own length.  They were looked for 0.9 m too far back, their necks not at all)
+const TEAM = [[0, 2.45, 0]], ONE = [[0, 0, 0]], TWO = [1, 1.7, 0.7];
+// the posts of a beast: along its trunk; a horse's neck and head stand higher, before them.  [part of half its length, more height]
+const TRUNK = [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], NECK = [...TRUNK, [0.8, 0.33], [1.2, 0.33]], postsOf = (b) => (b === TWO || b === BIG.horse ? NECK : TRUNK), AT_LENS = 0.7;
+// (`lens`: also a beast that stands right at the camera, wherever it is in the picture)
+const inWay = (p, c, f, wide, lens) => covers(p, c, f, false, wide) || (lens && c.y < p.y + 0.3 && Math.hypot(p.x - c.x, p.z - c.z) < AT_LENS + wide && (p.x - c.x) * (f.x - c.x) + (p.z - c.z) * (f.z - c.z) > 0);
+function bigBefore(g, c, f, who, skip, lens) {
   for (const n of g.npcs.values()) {
     if (n === skip || n.gone || !n.pos || (n === who && !n.animalObj) || (n.obj && n.obj.visible === false)) continue;
     const car = n.animalObj ? n.animalId === 'chariot' : n.mountObj && n.role && n.role.mount === 'chariot', b = car ? TWO : bigOf(n); if (!b) continue;
     const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos; if (Math.hypot(o.x - f.x, o.z - f.z) > FAR + 9) continue;
     const yaw = n.yaw || 0, herd = n.animalObj && n.animal && n.animal.m && n.animal.m.length ? n.animal.m.filter((m) => !m.left && m.at).map((m) => [m.at.x, m.at.z, m.o ? m.o.rotation.y : 0]) : car ? TEAM : ONE;
     for (const [lx, lz, turn] of herd) { const x = o.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), z = o.z - lx * Math.sin(yaw) + lz * Math.cos(yaw), y = yaw + turn;
-      for (const k of [-1, -0.5, 0, 0.5, 1]) if (covers({ x: x + Math.sin(y) * k * b[0], y: o.y + b[1] - 0.17, z: z + Math.cos(y) * k * b[0] }, c, f, false, b[2])) return n; }
+      for (const [k, up] of postsOf(b)) if (inWay({ x: x + Math.sin(y) * k * b[0], y: o.y + b[1] + up - 0.17, z: z + Math.cos(y) * k * b[0] }, c, f, b[2], lens)) return n; }
   }
   // the hero's own team and his own horse, also those that wait beside him (Karna spoke from behind the horses of the car the
   // player had come on)
   const M = g.c.heroControls && g.c.heroControls.mount; if (!M || skip === 'hero') return null;
   for (const [x, b, z, on] of [[M.chariot, TWO, TEAM[0][1], M.driving], [M.horse, M.horse && M.horse.elephant ? BIG.elephant : BIG.horse, 0, M.riding]]) {
     if (!x || !x.pos || (on && who === 'hero') || Math.hypot(x.pos.x - f.x, x.pos.z - f.z) > FAR + 9) continue; const dx = Math.sin(x.yaw || 0), dz = Math.cos(x.yaw || 0);
-    for (const k of [-1, -0.5, 0, 0.5, 1]) if (covers({ x: x.pos.x + dx * (z + k * b[0]), y: x.pos.y + b[1] - 0.17, z: x.pos.z + dz * (z + k * b[0]) }, c, f, false, b[2])) return { npcId: 'the hero' };
+    for (const [k, up] of postsOf(b)) if (inWay({ x: x.pos.x + dx * (z + k * b[0]), y: x.pos.y + b[1] + up - 0.17, z: x.pos.z + dz * (z + k * b[0]) }, c, f, b[2], lens)) return { npcId: 'the hero' };
   }
   return null;
 }
@@ -106,7 +111,7 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
   if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
   for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
-  const big = bigBefore(g, c, f, who); if (big) return `the beast of ${big.npcId || big.id} covers ${name}`;
+  const big = bigBefore(g, c, f, who, null, nice); if (big) return `the beast of ${big.npcId || big.id} covers ${name}`;
   if (beasts) { const b = beastBefore(g, c, f); if (b) return `a ${b} covers ${name}`; }
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
   for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
