@@ -13,6 +13,9 @@
 //           the chest in the picture, with and without shadows, and with no light at all
 //   legs    (only when asked for) pictures of the legs under the cloth in the page: walking and running, held still, from
 //           behind and from the side, as it is and with the cloth's advantage (render/under_cloth.js) switched off
+//   legsby  (only when asked for) the same advantage where something stands right behind a leg: a wall, steps, a fence, a
+//           bench, the ground, another person; sitting, a kick, a roll, a jump, lying; the far body.  No leg may go into
+//           what is not his own cloth: the skin is painted one colour, with the advantage and without it, and he alone
 //   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
 //           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
 //   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
@@ -27,7 +30,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
-import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins', 'fair', 'legs']);
+import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins', 'fair', 'legs', 'legsby']);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
@@ -172,7 +175,7 @@ if (PARTS.includes('riders')) {
 }
 
 let playwright = null, browser = null;
-if (['page', 'phone', 'sheet', 'skins', 'fair', 'legs'].some((p) => PARTS.includes(p))) {
+if (['page', 'phone', 'sheet', 'skins', 'fair', 'legs', 'legsby'].some((p) => PARTS.includes(p))) {
   const require = createRequire(import.meta.url);
   try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -328,6 +331,58 @@ if (PARTS.includes('legs')) {
     await P.drawn(4); for (const on of [1, 0]) { const has = await E((on) => { const U = window.__preview.underCloth; if (U) U.value = on; return !!U; }, on); if (!on && !has) continue; await shot(`legs_${clip}_${Math.round(t * 100)}_${turn}${on ? '' : '_off'}.png`, who.join(', ')); }
     await E(() => { const U = window.__preview.underCloth; if (U) U.value = 1; });
   }
+  check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
+}
+
+if (PARTS.includes('legsby')) {
+  step('legsby'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=${process.env.CAST_TIER || 'low'}`, { viewport: { width: 1280, height: 720 } }); const { E } = P; report.legsby = [];
+  await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
+  const who = ONLY.length ? ONLY : ['yudhishthira', 'p_vasanti', 'duryodhana'];
+  const rows = await E(LINE, who.map((char) => ({ char, close: true }))), ids = rows.map((x) => x.id); check('all are there, each in his own body', rows.every((x) => x.loaded && !x.standIn), rows.map((x) => x.char));
+  await E((ids) => {
+    const v = window.__preview, g = v.game._game, S = v.three.scene, cam = v.three.camera; let Mesh, Geo, Attr, Basic; const base = (o, n) => { let c = o.constructor; for (let i = 0; i < 9 && Object.getPrototypeOf(c) !== Function.prototype; i++) { if (n(c)) break; c = Object.getPrototypeOf(c); } return c; };
+    S.traverse((o) => { if (o.isSkinnedMesh && !Mesh) { Mesh = Object.getPrototypeOf(o.constructor); Attr = base(o.geometry.attributes.position, () => false); Geo = base(o.geometry, (c) => Object.getPrototypeOf(c.prototype).constructor.name !== '' && !Object.getPrototypeOf(c).prototype?.isBufferGeometry); } if (o.isMesh && !Basic && o.material && o.material.isMeshBasicMaterial) Basic = o.material.constructor; });
+    const ns = ids.map((id) => g.npcs.get(id)), at0 = ns.map((n) => n.obj.position.clone()), f = new at0[0].constructor(); cam.getWorldDirection(f); f.y = 0; f.normalize(); const r = f.clone(); r.set(-f.z, 0, f.x); const things = []; const mid = at0.reduce((a, p) => a.add(p), f.clone().set(0, 0, 0)).multiplyScalar(1 / at0.length);
+    // a box: from a to b metres behind the row (away from the camera), h0 to h1 high
+    const box = (a, b, h0, h1, colour) => { const P = [], I = []; for (const [n, u, w] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]]) for (const s of [0, 1]) { const k = P.length / 3; for (const [x, y] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const c = [0, 0, 0]; c[n] = s; c[u] = x; c[w] = y; const p = mid.clone().addScaledVector(r, (c[0] - 0.5) * 9).addScaledVector(f, a + (b - a) * c[2]); P.push(p.x, mid.y + h0 + (h1 - h0) * c[1], p.z); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+      const G = new Geo(); G.setAttribute('position', new Attr(new Float32Array(P), 3)); G.setIndex(I); const m = new Basic({ color: colour, side: 2 }); const o = new Mesh(G, m); o.frustumCulled = false; S.add(o); things.push(o); };
+    for (const n of ns) { const A = n.rig.anim, m = A.mixer, up = m.update; m.update = function () { const x = up.call(m, 0); if (n._legs) v.bodyPose(n.rig, n.obj, n._legs); return x; }; n.faceTarget = null; n._yaw0 = n.yaw; n._root0 = n.rig.root.position.clone(); n._rx0 = n.rig.root.rotation.x; }
+    window.__by = {
+      set({ clip, t, turn, things: list = [], pose = null, up = 0, lie = 0, gap = null, far = false }) {
+        for (const o of things.splice(0)) S.remove(o); for (const b of list) box(...b);
+        ns.forEach((n, i) => { const A = n.rig.anim, m = A.mixer; n._legs = pose; if (A.by[clip]) { const a = A.act[clip] || (A.act[clip] = m.clipAction(A.by[clip])); a.reset().play(); A.override = clip; for (const k in A.w) A.w[k] = 0; A.w[clip] = 1; a.time = t; A.loco.forEach((c) => { if (c.n === clip) A.phase = t / c.d; }); }
+          n.yaw = n._yaw0 + (turn + (gap && i % 2 ? 180 * (gap.face || 0) : 0)) * Math.PI / 180; n.obj.rotation.y = n.yaw; const p = at0[i].clone(); if (gap) { const k = Math.floor(i / 2); p.copy(at0[k * 2]); if (i % 2) p.addScaledVector(f, gap.d); } g.placeNpc(n, p); n.obj.position.copy(p);
+          n.rig.root.position.copy(n._root0); n.rig.root.position.y += up; n.rig.root.rotation.x = n._rx0 + lie; n._far = far; if (n.rig.far) { for (const o of n.rig.far.hide) o.visible = !far; n.rig.far.mesh.visible = far; } });
+      },
+      push(on) { v.underCloth.value = on; },
+      // paint: the skin in one colour, unlit
+      paint(on) { for (const n of ns) n.obj.traverse((o) => { if (!o.isSkinnedMesh || !/^Human\.body/i.test(o.material.name || '')) return; const m = o.material, k = m.userData.keep || (m.userData.keep = { c: m.color.getHex(), e: m.emissive.getHex(), i: m.envMapIntensity }); if (on) { m.color.setHex(0); m.emissive.setHex(0xff00ff); m.envMapIntensity = 0; } else { m.color.setHex(k.c); m.emissive.setHex(k.e); m.envMapIntensity = k.i; } }); },
+      alone(i) { things.forEach((o) => { o.visible = i < 0; }); ns.forEach((n, k) => { n.obj.visible = i < 0 || k === i; }); },
+      feet: () => ns.map((n) => { const o = []; n.obj.traverse((x) => { if (x.userData.underNow) o.push(+x.userData.underNow.value.toFixed(2)); }); return o; }),
+    };
+  }, ids);
+  const pic = async (file) => { await P.drawn(3); const b = await P.page.screenshot({ timeout: 300000 }); if (file) { fs.writeFileSync(path.join(OUT, file), b); report.shots.push({ file: 'out/cast/' + file }); } return b.toString('base64'); };
+  const WALL = [0.3, 0.6, 0, 2.6, 0x8a7a66], STEPS = [[0.18, 0.48, 0, 0.16, 0x9a8a74], [0.48, 0.78, 0, 0.32, 0x8a7a66], [0.78, 1.4, 0, 0.48, 0x7a6a58]], BENCH = [-0.12, 0.45, 0, 0.43, 0x7a5a3a], HANG = { legs: [0.12, -0.12, 1, 0, -1, 0.05, 1] };
+  const FENCE = [0.25, 0.33, 0, 0.75, 0x6a8a4a], BEFORE = [-0.45, -0.37, 0, 0.4, 0x6a8a4a];
+  const SC = [
+    ['wall_idle', { clip: 'idle', t: 0.4, turn: 0, things: [WALL] }], ['wall_talk', { clip: 'talk', t: 1, turn: 0, things: [WALL] }], ['wall_side_walk', { clip: 'walk', t: 0.45, turn: 270, things: [WALL] }], ['wall_side_run', { clip: 'run', t: 0.24, turn: 270, things: [WALL] }],
+    ['steps_up_behind', { clip: 'walk', t: 0.3, turn: 180, things: STEPS }], ['steps_up_behind2', { clip: 'walk', t: 0.6, turn: 180, things: STEPS }], ['steps_down_front', { clip: 'walk', t: 0.3, turn: 0, things: STEPS }], ['steps_run', { clip: 'run', t: 0.24, turn: 180, things: STEPS }], ['steps_stand', { clip: 'idle', t: 0.4, turn: 0, things: STEPS }],
+    ['bench', { clip: 'idle', t: 0.4, turn: 0, up: -0.46, pose: HANG, things: [BENCH] }], ['bench_side', { clip: 'idle', t: 0.4, turn: 300, up: -0.46, pose: HANG, things: [BENCH] }], ['seat_cross', { clip: 'sit_cross', t: 1, turn: 0, up: 0.43, things: [BENCH, [0.45, 0.6, 0, 1.4, 0x8a7a66]] }], ['ground_sit', { clip: 'sit_cross', t: 1, turn: 40, things: [WALL] }],
+    ['two_facing', { clip: 'walk', t: 0.3, turn: 180, gap: { d: 0.45, face: 1 } }], ['two_same_way', { clip: 'walk', t: 0.45, turn: 180, gap: { d: 0.5 } }], ['two_run', { clip: 'run', t: 0.24, turn: 225, gap: { d: 0.5 } }],
+    ['fence_behind', { clip: 'walk', t: 0.45, turn: 135, things: [FENCE] }], ['fence_before', { clip: 'walk', t: 0.45, turn: 135, things: [BEFORE] }],
+    ['kick', { clip: 'idle', t: 0.4, turn: 270, pose: 'kick', things: [] }], ['kick_front', { clip: 'idle', t: 0.4, turn: 20, pose: 'kick', things: [] }], ['roll', { clip: 'idle', t: 0.4, turn: 250, up: -0.45, pose: 'roll' }], ['jump', { clip: 'run', t: 0.12, turn: 200, up: 0.5, pose: 'tuck', things: [WALL] }],
+    ['lying', { clip: 'idle', t: 0.4, turn: 90, up: 0.14, lie: -Math.PI / 2 }], ['lying_face_down', { clip: 'walk', t: 0.3, turn: 60, up: 0.14, lie: Math.PI / 2 }],
+    ['near_walk', { clip: 'walk', t: 0.3, turn: 180 }], ['far_walk', { clip: 'walk', t: 0.3, turn: 180, far: true }], ['near_run', { clip: 'run', t: 0.24, turn: 225 }], ['far_run', { clip: 'run', t: 0.24, turn: 225, far: true }],
+  ].filter(([n]) => !process.env.CAST_BY || process.env.CAST_BY.split(',').some((x) => n.startsWith(x)));
+  for (const [name, o] of SC) {
+    await E(([o]) => { const M = window.__preview.MOVES, q = { ...o }; if (q.pose === 'kick') q.pose = M.kick[1][1]; else if (typeof q.pose === 'string') q.pose = M[q.pose]; const B = window.__by; B.paint(false); B.alone(-1); B.set(q); B.push(1); }, [o]);
+    await pic(`by_${name}.png`); const feet = await E(() => window.__by.feet()); await E(() => window.__by.push(0)); await pic(`by_${name}_off.png`);
+    if (o.far) continue; await E(() => window.__by.paint(true)); const off = await pic(), v = []; await E(() => window.__by.push(1)); const on = await pic();
+    for (let i = 0; i < who.length; i++) { await E((i) => window.__by.alone(i), i); const one = await pic(); v.push(await E(async ([off, on, one]) => { const px = async (b) => { const I = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(I.width, I.height), x = c.getContext('2d'); x.drawImage(I, 0, 0); return x.getImageData(0, 0, I.width, I.height).data; };
+      const [A, B, C] = [await px(off), await px(on), await px(one)], is = (D, i) => Math.min(D[i], D[i + 2]) - D[i + 1] > 60; let skin = 0, lost = 0; for (let i = 0; i < A.length; i += 4) { if (!is(C, i)) continue; skin++; if (is(A, i) && !is(B, i)) lost++; } return { skin, lost }; }, [off, on, one])); }
+    report.legsby.push({ name, feet, v }); console.log(`  ${name.padEnd(18)} on his feet ${JSON.stringify(feet)}  leg gone into something else: ${v.map((x, i) => `${who[i]} ${x.lost} of ${x.skin} px`).join(', ')}`);
+  }
+  const MOST_LOST = 60; check(`no leg goes into what is not his own cloth (at most ${MOST_LOST} px of a man 400 px high)`, report.legsby.length > 0 && report.legsby.every((x) => x.v.every((y) => y.skin > 500 && y.lost <= MOST_LOST)), report.legsby.filter((x) => x.v.some((y) => y.skin <= 500 || y.lost > MOST_LOST)));
   check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
 }
 

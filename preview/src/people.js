@@ -9,7 +9,7 @@
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
 import { lapCloth } from './render/lap.js';
-import { markBody, deeper, UNDER_KEY } from './render/under_cloth.js';       // (the legs stay under the dhoti and the sari)
+import { markBody, wireUnder } from './render/under_cloth.js';       // (the legs stay under the dhoti and the sari)
 import * as THREE from 'three';
 import { rimLight } from './render/feel_look.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -47,9 +47,9 @@ function skinShading(m) {
     if (own) own.call(m, sh, r);
     const chunk = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
       'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', WRAP);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk); deeper(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk);
   };
-  m.customProgramCacheKey = () => 'skin-wrap' + UNDER_KEY;
+  m.customProgramCacheKey = () => 'skin-wrap';
 }
 
 // cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring.
@@ -310,10 +310,9 @@ export async function farBody(root, fine = false) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); if (pic) geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setIndex(I);
-  const legs = U.some((u) => u > 0); if (legs) geo.setAttribute('under', new THREE.BufferAttribute(new Uint8Array(U), 1, true));
+  if (U.some((u) => u !== 0)) geo.setAttribute('under', new THREE.BufferAttribute(new Int8Array(U), 1, true));
   const a = parts[0];
   const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, name: 'far_body', ...(pic ? { map: pic.map, color: new THREE.Color(4, 4, 4) } : {}) }));
-  if (legs) { mesh.material.onBeforeCompile = (sh) => deeper(sh); mesh.material.customProgramCacheKey = () => 'far' + UNDER_KEY; }
   mesh.name = 'far_body'; mesh.frustumCulled = false; mesh.visible = false; mesh.castShadow = false; mesh.receiveShadow = true;
   mesh.position.copy(a.position); mesh.quaternion.copy(a.quaternion); mesh.scale.copy(a.scale);
   mesh.bind(a.skeleton, a.bindMatrix);
@@ -497,6 +496,7 @@ function copyBody(src) {
     if (o.userData.far) far = c; if (o.userData.farHide) hide.push(c);
   }
   for (const [o, c] of join) wireJoined(c, o.parts.map((p) => pair.get(p)));
+  wireUnder(root);
   return { root, far: far ? { mesh: far, hide } : null };
 }
 

@@ -18,7 +18,6 @@ import * as THREE from 'three';
 import { applyPose, turnAbout, blend, MOVES } from './body.js';
 import { holdBone, unpose } from '../../render/crowd.js';
 import { RQ } from '../../render/quality.js';
-import { underOff } from '../../render/under_cloth.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp, smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -420,7 +419,7 @@ function squareHips(rig) {
 function wear(rig, sd, legs) {
   const k = rig.root.scale.y || 1, want = sd && legs ? keyOf(rig, sd, legs) : null;
   if ((rig.worn || null) === want) { if (want && rig.lay && rig.lay.left > 0) layNext(rig); return false; }
-  rig.worn = want; underOff(rig.root, !!want);
+  rig.worn = want;
   garmentOf(rig);
   for (const g of rig.garment) g.o.geometry = g.own;
   // the soft patch on the ground: under the animal, not under his feet in the air
