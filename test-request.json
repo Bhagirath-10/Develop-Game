@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-2-ch02_sons_of_the_rei",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "2",
+    "REVIEW_ONLY": "ch02_sons_of_the_reins",
+    "REVIEW_TRACE": "loose_colt",
+    "REVIEW_SHOTS": "karna_prayer:2,karna_prayer:12,to_river:3"
+   }
+  }
+ ]
+}
