@@ -1,0 +1,2380 @@
+{
+ "started": "2026-12-24T03:21:10.200Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch17_water_for_karna is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "offer 3 m to go",
+    "stage": "the_rites",
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch18_a_month_by_the_ganga is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_end",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch18_the_turning_of_the_sun is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "grief: walking to npc_x_road_widow",
+    "stage": "the_road",
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch18_the_old_kings_gifts is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_rites",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch17_water_for_at_the_ganga_2.jpg",
+   "note": "the_ganga, game time 280 s",
+   "wall": 56,
+   "screen": {
+    ".g-objective": {
+     "t": "Bring Karna's widows from the Kaurava camp to the Ganga by cart. · 7642 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch17_water_for_at_the_ganga_15.jpg",
+   "note": "the_ganga, game time 293 s",
+   "wall": 69,
+   "screen": {
+    ".g-objective": {
+     "t": "Bring Karna's widows from the Kaurava camp to the Ganga by cart. · 203 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch17_water_for_at_the_ganga_40.jpg",
+   "note": "the_ganga, game time 318 s",
+   "wall": 85,
+   "screen": {
+    ".g-objective": {
+     "t": "Bring Karna's widows from the Kaurava camp to the Ganga by cart. · 54 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 8
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch17_water_for_karna_stopped.jpg",
+   "note": "offer 3 m to go",
+   "wall": 104,
+   "screen": {
+    ".g-objective": {
+     "t": "Give the sesame and kusha for the water offering.",
+     "pct": 3.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 8
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch18_a_month_b_at_brief_2.jpg",
+   "note": "brief, game time 733 s",
+   "wall": 130,
+   "screen": {
+    ".g-sub": {
+     "t": "Kunti: We have given the water to the dead,Tap: next",
+     "pct": 6.1
+    },
+    ".g-card": {
+     "t": "Chapter 18 · The Horse and the SeaA Month by the GangaHear Kunti.About 6 min",
+     "pct": 20.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_006_ch18_a_month_b_at_brief_8.jpg",
+   "note": "brief, game time 739 s",
+   "wall": 142,
+   "screen": {
+    ".g-sub": {
+     "t": "Kunti: and now we stay a month by theTap: next",
+     "pct": 5.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_007_ch18_a_month_b_at_camp_20.jpg",
+   "note": "camp, game time 782 s",
+   "wall": 154,
+   "screen": {
+    ".g-objective": {
+     "t": "Fetch reed mats from the boats at the eastern steps (3). · 69 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch18_a_month_b_at_camp_60.jpg",
+   "note": "camp, game time 822 s",
+   "wall": 164,
+   "screen": {
+    ".g-objective": {
+     "t": "Fill the women's water pots from the river. · 139 m",
+     "pct": 3.5
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_009_ch18_a_month_b_at_gandhari_3.jpg",
+   "note": "gandhari, game time 907 s",
+   "wall": 176,
+   "screen": {
+    ".g-objective": {
+     "t": "Go to Gandhari. · 201 m",
+     "pct": 1.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_010_ch18_a_month_b_at_gandhari_12.jpg",
+   "note": "gandhari, game time 916 s",
+   "wall": 188,
+   "screen": {
+    ".g-objective": {
+     "t": "Go to Gandhari. · 168 m",
+     "pct": 1.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_011_ch18_the_turning_of_the__stopped.jpg",
+   "note": "grief: walking to npc_x_road_widow",
+   "wall": 256,
+   "screen": {
+    ".g-objective": {
+     "t": "Ask her gently to let him pass, or stand aside. · 32 m",
+     "pct": 3.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_012_ch18_the_old_k_at_brief_2.jpg",
+   "note": "brief, game time 1529 s",
+   "wall": 289,
+   "screen": {
+    ".g-sub": {
+     "t": "Gandhari: The king will go to the forest, Vasanti, and I with him.Tap: next",
+     "pct": 8.7
+    },
+    ".g-card": {
+     "t": "Chapter 18 · The Horse and the SeaThe Old King's GiftsHear Queen Gandhari in the old king's rooms.About 6 min",
+     "pct": 20.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_013_ch18_the_old_k_at_brief_8.jpg",
+   "note": "brief, game time 1535 s",
+   "wall": 302,
+   "screen": {
+    ".g-sub": {
+     "t": "Gandhari: But first he wants to give gifts for his sons,Tap: next",
+     "pct": 7.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_014_ch18_the_old_k_at_grabbers_5.jpg",
+   "note": "grabbers, game time 1860 s",
+   "wall": 325,
+   "screen": {
+    ".g-objective": {
+     "t": "Keep the crowd off the gift carts.",
+     "pct": 2.4
+    },
+    ".g-timers": {
+     "t": "Time1:11",
+     "pct": 0.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Block 620,288 56",
+     "third:Kick 728,180 56",
+     "dodge:Roll 536,286 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_015_ch18_the_old_k_at_the_ghat_2.jpg",
+   "note": "the_ghat, game time 1887 s",
+   "wall": 345,
+   "screen": {
+    ".g-objective": {
+     "t": "At the ghat, the line of those who have come for the gifts is long.",
+     "pct": 6.4
+    },
+    ".g-sub": {
+     "t": "Steward of the gifts: Brahmins first, and the king's name on every gift.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 6
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_016_ch18_the_old_k_at_the_ghat_7.jpg",
+   "note": "the_ghat, game time 1892 s",
+   "wall": 364,
+   "screen": {
+    ".g-objective": {
+     "t": "At the ghat, the line of those who have come for the gifts is long.",
+     "pct": 6.4
+    },
+    ".g-sub": {
+     "t": "Steward of the gifts: Those women at the back? Soldiers' widows.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 6
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_017_ch18_the_old_k_at_the_ghat_16.jpg",
+   "note": "the_ghat, game time 1901 s",
+   "wall": 377,
+   "screen": {
+    ".g-sub": {
+     "t": "Dhritarashtra: For Bhishma, who was a father to me. For Drona.Tap: next",
+     "pct": 8.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 6
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_018_ch18_the_old_k_at_the_ghat_26.jpg",
+   "note": "the_ghat, game time 1911 s",
+   "wall": 390,
+   "screen": {
+    ".g-sub": {
+     "t": "Gandhari: Now we can go.Tap: next",
+     "pct": 3.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 6
+    },
+    "buttons": []
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch17_water_for_karna",
+   "status": "softlock",
+   "why": "offer 3 m to go",
+   "wall_s": 80,
+   "game_s": 716,
+   "from_last_end_m": null,
+   "total": {
+    "still": 465,
+    "cutscene": 63,
+    "minigame": 5,
+    "move": 168,
+    "move+talk": 3,
+    "still+talk": 16,
+    "fight": 5
+   },
+   "metres": 845,
+   "skippedKm": 0,
+   "spans": {
+    "the_order": {
+     "metres": 184,
+     "by": {
+      "still": 49.9,
+      "cutscene": 48,
+      "minigame": 3,
+      "move": 51.2
+     }
+    },
+    "the_pyre": {
+     "metres": 10,
+     "by": {
+      "move+talk": 2.8
+     }
+    },
+    "wood_thieves": {
+     "metres": 1,
+     "by": {
+      "still+talk": 16.3,
+      "move+talk": 0.1,
+      "fight": 4.5,
+      "still": 9.1
+     }
+    },
+    "to_the_pyre": {
+     "metres": 389,
+     "by": {
+      "still": 5.1,
+      "move": 65.2
+     }
+    },
+    "the_song": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 2.4,
+      "cutscene": 15.3,
+      "minigame": 1.6
+     }
+    },
+    "the_ganga": {
+     "metres": 242,
+     "by": {
+      "still": 3.4,
+      "move": 42.2
+     }
+    },
+    "the_rites": {
+     "metres": 19,
+     "by": {
+      "move": 9.9,
+      "still": 395.9
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 104,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "secs": 51,
+     "metres": 184,
+     "pic": true
+    },
+    {
+     "t": 179,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "secs": 82,
+     "metres": 389,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 6029
+    },
+    {
+     "t": 107,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "metres": 753
+    },
+    {
+     "t": 192,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "metres": 529
+    },
+    {
+     "t": 281,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "metres": 7503
+    }
+   ],
+   "fails": [],
+   "choices": [],
+   "log": [
+    {
+     "t": 53.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "The king has ordered it:",
+     "who": "npc_yuyutsu",
+     "secs": 3,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 56.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "every man who fell here is burned with the rites,",
+     "who": "npc_yuyutsu",
+     "secs": 4.5,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 60.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "friend or enemy, known or unknown.",
+     "who": "npc_yuyutsu",
+     "secs": 3.3,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 63.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Wood from the broken chariots, ghee, perfumes, cloth.",
+     "who": "npc_dhaumya",
+     "secs": 3.9,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 67.8,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "There is enough of everything except hands.",
+     "who": "npc_dhaumya",
+     "secs": 3.6,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 71.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Lord Yuyutsu. Let the sutas find their own masters.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 75.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "We know them by their banners and their horses better than anyone.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 80.7,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Go then, Bhanu. Find the son of Radha.",
+     "who": "npc_yuyutsu",
+     "secs": 3.9,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 84.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Whatever they called him, he was a king of Anga,",
+     "who": "npc_yuyutsu",
+     "secs": 4.5,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "and he will burn like one.",
+     "who": "npc_yuyutsu",
+     "secs": 3.3,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 92.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "He will burn like what he was. That is enough.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 96.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Take ghee, suta. And sesame for the water afterwards.",
+     "who": "npc_dhaumya",
+     "secs": 4.199999999999999,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 101.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "objective",
+     "text": "Search the southern field for the place where Karna fell."
+    },
+    {
+     "t": 104.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "objective",
+     "text": "The sunken wheel."
+    },
+    {
+     "t": 107.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "toast",
+     "text": "Near: Where Karna fell"
+    },
+    {
+     "t": 155.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "The left wheel. I told him it was sinking.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 155.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 155.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "objective",
+     "text": "Bring wood from the broken chariots for the pyre (6)."
+    },
+    {
+     "t": 157.7,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 157.8,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 157.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 158.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 158.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 158.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 158.3,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 158.3,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "objective",
+     "text": "Guard Karna's body and the pyre wood."
+    },
+    {
+     "t": 158.3,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "timer",
+     "text": "t_wood_thieves 75 s"
+    },
+    {
+     "t": 159.7,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "He said: \"Then I will lift it",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 161.1,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 163.3,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "myself.\" He got down to lift it.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 166.9,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "I was not driving him that day. Shalya was.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 171.1,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "I was in the reserve chariot, with his arrows.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 175.3,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "Thieves, at the chariot wood! Drive them off!",
+     "who": "npc_yuyutsu",
+     "secs": 3.9,
+     "conv": "c_wood_thieves",
+     "k": "scripted"
+    },
+    {
+     "t": 188.3,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 188.3,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "kind": "objective",
+     "text": "Drive the body on a cart to the pyre grounds by the Hiranvati."
+    },
+    {
+     "t": 191.5,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "kind": "toast",
+     "text": "Near: Pyre grounds on the Hiranvati"
+    },
+    {
+     "t": 244.9,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "kind": "objective",
+     "text": "Pour the ghee on the pyre."
+    },
+    {
+     "t": 258.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 258.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "objective",
+     "text": "Dhaumya lights the pyre."
+    },
+    {
+     "t": 261.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "line",
+     "text": "Fire, carry him to the fathers.",
+     "who": "npc_dhaumya",
+     "secs": 3.3,
+     "conv": "c_pyre",
+     "k": "cutscene"
+    },
+    {
+     "t": 264.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "line",
+     "text": "Sing for him, Bhanu. Nobody else knows the whole of it.",
+     "who": "npc_s_sarathi",
+     "secs": 4.8,
+     "conv": "c_pyre",
+     "k": "cutscene"
+    },
+    {
+     "t": 269.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "line",
+     "text": "I learned it on his father's knee, in Champa.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_pyre",
+     "k": "cutscene"
+    },
+    {
+     "t": 273.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "line",
+     "text": "I will sing it right.",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_pyre",
+     "k": "cutscene"
+    },
+    {
+     "t": 276.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "objective",
+     "text": "Remember it in order. Sing the life of Karna while the fire burns."
+    },
+    {
+     "t": 278,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 278,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "kind": "objective",
+     "text": "Bring Karna's widows from the Kaurava camp to the Ganga by cart."
+    },
+    {
+     "t": 281.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "kind": "toast",
+     "text": "Near: Ghat of the water offerings"
+    },
+    {
+     "t": 290.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 290.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "kind": "toast",
+     "text": "Too deep to go on"
+    },
+    {
+     "t": 323.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 323.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "objective",
+     "text": "Give the sesame and kusha for the water offering."
+    }
+   ]
+  },
+  {
+   "id": "ch18_a_month_by_the_ganga",
+   "status": "passed",
+   "why": "watching c_end",
+   "wall_s": 85,
+   "game_s": 251,
+   "from_last_end_m": 3,
+   "total": {
+    "move": 177,
+    "still": 22,
+    "cutscene": 40,
+    "still+talk": 8,
+    "move+talk": 3,
+    "answer": 0
+   },
+   "metres": 648,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "still": 1.9,
+      "cutscene": 28.5
+     }
+    },
+    "camp": {
+     "metres": 352,
+     "by": {
+      "still": 20,
+      "move": 97.8
+     }
+    },
+    "current": {
+     "metres": 85,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 2.9,
+      "move": 20.8,
+      "still": 0.1
+     }
+    },
+    "current_out": {
+     "metres": 0,
+     "by": {
+      "move": 0.1
+     }
+    },
+    "gandhari": {
+     "metres": 210,
+     "by": {
+      "still": 0.1,
+      "move": 58.3,
+      "still+talk": 7.9,
+      "answer": 0.1,
+      "cutscene": 10.7
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 762,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "secs": 118,
+     "metres": 352,
+     "pic": true
+    },
+    {
+     "t": 883,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "secs": 79,
+     "metres": 286,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 765,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "metres": 80
+    },
+    {
+     "t": 883,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "metres": 124
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_gandhari: little"
+   ],
+   "log": [
+    {
+     "t": 729.5,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 18 | A Month by the Ganga | Hear Kunti. | Go to V · Ghat of the water offerings"
+    },
+    {
+     "t": 731.2,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 731.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": null,
+     "kind": "card",
+     "text": "A Month by the Ganga | After the water offerings for the dead, the Kuru household must stay a month by the Ganga before it may enter the city. Kunti asks Vasanti to set up the women's camp at the ghat and to see what Gandhari needs, since she will not ask. Gandhari asks only one thing: does Yudhishthira eat?"
+    },
+    {
+     "t": 731.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Vasanti, a maid of the queens, and Vidura's secret eyes."
+    },
+    {
+     "t": 731.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "objective",
+     "text": "Hear Kunti."
+    },
+    {
+     "t": 733.2,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "We have given the water to the dead,",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 737,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "and now we stay a month by the",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 740.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "river before we may go into the city. That is the rule.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 746,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "A month of reed mats and river water for a hundred queens.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 751.1,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "Set up the women's camp at the ghat, Vasanti. And go to Gandhari.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 756.6,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "brief",
+     "kind": "line",
+     "text": "She will not ask for anything; you must see what she needs.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 761.7,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 761.7,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Fetch reed mats from the boats at the eastern steps (3)."
+    },
+    {
+     "t": 764.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "Near: Eastern steps on the Ganga"
+    },
+    {
+     "t": 800.3,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 800.4,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 800.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 800.6,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Fill the women's water pots from the river."
+    },
+    {
+     "t": 879.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 879.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "line",
+     "text": "The child! In the water!",
+     "who": "npc_kunti",
+     "secs": 3,
+     "conv": "c_current",
+     "k": "scripted"
+    },
+    {
+     "t": 879.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "objective",
+     "text": "Run to the eastern steps!"
+    },
+    {
+     "t": 879.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "timer",
+     "text": "t_current 80 s"
+    },
+    {
+     "t": 882.8,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current",
+     "kind": "toast",
+     "text": "Near: Eastern steps on the Ganga"
+    },
+    {
+     "t": 903.4,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current_out",
+     "kind": "objective",
+     "text": "A child slipped into the current. Pull her out!"
+    },
+    {
+     "t": 903.4,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current_out",
+     "kind": "timer",
+     "text": "t_current 56 s"
+    },
+    {
+     "t": 903.4,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "current_out",
+     "kind": "toast",
+     "text": "✓"
+    },
+    {
+     "t": 903.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 903.5,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "objective",
+     "text": "Go to Gandhari."
+    },
+    {
+     "t": 961.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "toast",
+     "text": "Talk: Gandhari"
+    },
+    {
+     "t": 961.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "Vasanti. Tell me about Yudhishthira. My sons are ashes, and he is king.",
+     "who": "npc_gandhari",
+     "secs": 5.4,
+     "conv": "c_gandhari",
+     "k": "choice"
+    },
+    {
+     "t": 961.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "objective",
+     "text": "Answer her."
+    },
+    {
+     "t": 967.4,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "Does he eat?",
+     "who": "npc_gandhari",
+     "secs": 2.4,
+     "conv": "c_gandhari",
+     "k": "choice"
+    },
+    {
+     "t": 969.8,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "choice",
+     "text": "Little, queen, and he speaks less. He sits by the water at night. || They say he wants to give it all up and go to the forest, queen. || He is a king now, queen. Kings eat when they must."
+    },
+    {
+     "t": 969.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "feed",
+     "text": "+1 Dharma"
+    },
+    {
+     "t": 969.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "Then take him this, from me:",
+     "who": "npc_gandhari",
+     "secs": 3.3,
+     "conv": "c_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 969.9,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "objective",
+     "text": "Gandhari's message."
+    },
+    {
+     "t": 973.1,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "the dead do not need him to starve.",
+     "who": "npc_gandhari",
+     "secs": 3.9,
+     "conv": "c_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 977,
+     "m": "ch18_a_month_by_the_ganga",
+     "s": "gandhari",
+     "kind": "line",
+     "text": "Say it was Gandhari who said it.",
+     "who": "npc_gandhari",
+     "secs": 3.6,
+     "conv": "c_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 980.6,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch18_a_month_by_the_ganga passed"
+    },
+    {
+     "t": 980.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 980.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 980.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 4"
+    }
+   ]
+  },
+  {
+   "id": "ch18_the_turning_of_the_sun",
+   "status": "softlock",
+   "why": "grief: walking to npc_x_road_widow",
+   "wall_s": 67,
+   "game_s": 540,
+   "from_last_end_m": 697,
+   "total": {
+    "still": 6,
+    "move": 492,
+    "cutscene": 44
+   },
+   "metres": 1461,
+   "skippedKm": 0,
+   "spans": {
+    "the_road": {
+     "metres": 1461,
+     "by": {
+      "still": 5.9,
+      "move": 492,
+      "cutscene": 44.4
+     }
+    }
+   },
+   "quiet": [],
+   "jumps": [
+    {
+     "t": 981,
+     "m": null,
+     "s": null,
+     "metres": 697
+    }
+   ],
+   "fails": [],
+   "choices": [],
+   "log": [
+    {
+     "t": 981.1,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 18 | The Turning of the Sun | Yudhishthira enters Hastinapura to be crowned, and both armies' survivors line the royal road. | Go to V · Palace gate"
+    },
+    {
+     "t": 983,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": null,
+     "kind": "card",
+     "text": "The Turning of the Sun | Yudhishthira enters Hastinapura to be crowned, and both armies' survivors line the royal road. Keep the road for the procession, then stand guard for fifty nights around the grandsire's bed of arrows while he teaches the new king. Learn what you can of it. When the sun turns north, Bhishma lets his life go; carry him to the Ganga with the princes, and hear what the new king offers the men who served."
+    },
+    {
+     "t": 983,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "Stand guard on the royal road for the new king."
+    },
+    {
+     "t": 1045.1,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Today the son of Pandu enters the city of his fathers.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1050,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Half the people on that road lost a son to him.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1054.8,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "And the other half lost one for him, lord.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1058.9,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Yes. So keep the road with a staff, not a spear.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1063.7,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Let them weep, but let him pass.",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1067.3,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "And afterwards go out to the field.",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1070.9,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "The grandsire is still alive on his arrows, waiting for the sun.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1076,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "The king will go to him to learn how to rule.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1080.8,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Someone must keep the circle.",
+     "who": "npc_vidura",
+     "secs": 3,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1083.8,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "I will keep it.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1086.5,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "line",
+     "text": "I know. You always have.",
+     "who": "npc_vidura",
+     "secs": 3,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 1103,
+     "m": "ch18_the_turning_of_the_sun",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "A Kaurava widow steps into the road to face the new king. Ask her gently to let him pass, or stand aside."
+    }
+   ]
+  },
+  {
+   "id": "ch18_the_old_kings_gifts",
+   "status": "passed",
+   "why": "watching c_rites",
+   "wall_s": 134,
+   "game_s": 388,
+   "from_last_end_m": 340,
+   "total": {
+    "still": 30,
+    "cutscene": 53,
+    "move": 226,
+    "move+talk": 11,
+    "still+talk": 60,
+    "answer": 0,
+    "fight": 6
+   },
+   "metres": 861,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 2,
+      "cutscene": 37.1
+     }
+    },
+    "the_hall": {
+     "metres": 330,
+     "by": {
+      "still": 0.1,
+      "move": 91.6
+     }
+    },
+    "listen": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 47.9,
+      "still": 2
+     }
+    },
+    "treasury": {
+     "metres": 330,
+     "by": {
+      "still": 0.2,
+      "move": 91.7
+     }
+    },
+    "the_road": {
+     "metres": 190,
+     "by": {
+      "still": 1.7,
+      "move": 42,
+      "move+talk": 11.1,
+      "answer": 0.1
+     }
+    },
+    "grabbers": {
+     "metres": 11,
+     "by": {
+      "move+talk": 0.1,
+      "move": 0.3,
+      "fight": 5.5,
+      "still": 24.1
+     }
+    },
+    "the_ghat": {
+     "metres": 0,
+     "by": {
+      "still+talk": 11.7,
+      "answer": 0.1,
+      "cutscene": 16.4
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 1566,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "secs": 92,
+     "metres": 330,
+     "pic": true
+    },
+    {
+     "t": 1706,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "secs": 105,
+     "metres": 362,
+     "pic": true
+    },
+    {
+     "t": 1823,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "secs": 31,
+     "metres": 112,
+     "pic": true
+    },
+    {
+     "t": 1861,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "secs": 24,
+     "metres": 0,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1526,
+     "m": null,
+     "s": null,
+     "metres": 340
+    },
+    {
+     "t": 1803,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "metres": 562
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_bhima: saw",
+    "c_gifts: list"
+   ],
+   "log": [
+    {
+     "t": 1527.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": null,
+     "kind": "card",
+     "text": "The Old King's Gifts | Before the blind king goes to the forest he wants to give gifts in memory of his dead, and he has nothing of his own. Vidura goes to ask Yudhishthira, and Gandhari sends Vasanti to hear how all five brothers answer. Carry the answer back, load the gift carts, meet Bhima on the road, and decide at the rites ghat who the gifts are for."
+    },
+    {
+     "t": 1527.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "objective",
+     "text": "Hear Queen Gandhari in the old king's rooms."
+    },
+    {
+     "t": 1529.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "The king will go to the forest, Vasanti, and I with him.",
+     "who": "npc_gandhari",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1534.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "But first he wants to give gifts for his sons,",
+     "who": "npc_gandhari",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1538.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "and for Bhishma and Drona,",
+     "who": "npc_gandhari",
+     "secs": 3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1541.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "and for all the friends who died for him.",
+     "who": "npc_gandhari",
+     "secs": 4.199999999999999,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1545.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "He has nothing of his own to give.",
+     "who": "npc_gandhari",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1549.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "Vidura has gone to ask Yudhishthira for it.",
+     "who": "npc_dhritarashtra",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1553.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "Go and stand at the back of the hall, child.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1558.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "I want to know how the sons of Pandu answer,",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1562.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "brief",
+     "kind": "line",
+     "text": "all of them, not only the eldest.",
+     "who": "npc_dhritarashtra",
+     "secs": 3.6,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 1566.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1566.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_hall",
+     "kind": "objective",
+     "text": "Go to the assembly hall, where Vidura has gone to ask the king."
+    },
+    {
+     "t": 1657.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "The king asks for wealth to give in memory of Bhishma, of Drona,",
+     "who": "npc_vidura",
+     "secs": 5.4,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1657.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "objective",
+     "text": "Stand at the back of the hall with the other attendants and listen."
+    },
+    {
+     "t": 1663.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "of his sons and his friends, before he goes to the forest.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1668.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "For Duryodhana? From our treasury?",
+     "who": "npc_bhima",
+     "secs": 3,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1671.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "He gave us a house of lac and a forest.",
+     "who": "npc_bhima",
+     "secs": 4.5,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1676,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give them nothing, and remember why.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1679.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Brother, the old man is our father now.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1683.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give what he likes, and let it be said that the",
+     "who": "npc_arjuna",
+     "secs": 5.4,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1689.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "sons of Pandu did not count it.",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1692.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Tell my father that all I have is his,",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1696.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Vidura, and Bhima's share too, whatever Bhima says.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1700.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "listen",
+     "kind": "line",
+     "text": "Let him give as much as he wants, for whom he wants.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_answer",
+     "k": "scripted"
+    },
+    {
+     "t": 1707.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1707.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "objective",
+     "text": "Take the king's order to the treasurer."
+    },
+    {
+     "t": 1798.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 1799.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "Talk: Old treasurer"
+    },
+    {
+     "t": 1799.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "objective",
+     "text": "Count the gifts onto the carts: cloth, gold, and the tally of the cows (3)."
+    },
+    {
+     "t": 1799.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 1799.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "treasury",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 1799.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1799.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "objective",
+     "text": "Lead the gift carts down the royal road to the rites ghat."
+    },
+    {
+     "t": 1803,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "toast",
+     "text": "Near: Ghat of the water offerings"
+    },
+    {
+     "t": 1810.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "Vasanti. You were in the gallery that day.",
+     "who": "npc_bhima",
+     "secs": 3.9,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 1814.6,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "You saw what they did to her.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 1818.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "line",
+     "text": "And now carts of gold for them.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_bhima",
+     "k": "choice"
+    },
+    {
+     "t": 1823.3,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_road",
+     "kind": "choice",
+     "text": "I saw it, lord. I also saw a hundred pyres on one field. || (Say nothing, bow, and walk on beside the carts.)"
+    },
+    {
+     "t": 1854.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1854.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "line",
+     "text": "They are taking the widows' share!",
+     "who": "npc_x_old_treasurer",
+     "secs": 3.3,
+     "conv": "c_grabbers",
+     "k": "scripted"
+    },
+    {
+     "t": 1854.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "objective",
+     "text": "Keep the crowd off the gift carts."
+    },
+    {
+     "t": 1854.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "timer",
+     "text": "t_grabbers 75 s"
+    },
+    {
+     "t": 1855.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 1859.8,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "grabbers",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 1884.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1884.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Brahmins first, and the king's name on every gift.",
+     "who": "npc_x_gift_steward",
+     "secs": 4.199999999999999,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 1884.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "objective",
+     "text": "At the ghat, the line of those who have come for the gifts is long."
+    },
+    {
+     "t": 1886.7,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "toast",
+     "text": "Put away"
+    },
+    {
+     "t": 1888.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Those women at the back? Soldiers' widows.",
+     "who": "npc_x_gift_steward",
+     "secs": 3.6,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 1892.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "There is nothing in the list for them.",
+     "who": "npc_x_gift_steward",
+     "secs": 3.9,
+     "conv": "c_gifts",
+     "k": "choice"
+    },
+    {
+     "t": 1896.4,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "choice",
+     "text": "Then follow the list, steward. || The list is the king's, but the dead are everyone's. (Take one cart to the women at the back.) || (Let the steward pass you a bolt of the good cloth for your trouble.)"
+    },
+    {
+     "t": 1896.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 1896.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For Bhishma, who was a father to me. For Drona.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 1896.5,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "objective",
+     "text": "Stand behind the old king as he gives the water to his dead."
+    },
+    {
+     "t": 1900.9,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For Duryodhana and all my sons. For Karna, whom my son loved.",
+     "who": "npc_dhritarashtra",
+     "secs": 5.1,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 1906.1,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "For every man who died for my son's pride.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.199999999999999,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 1910.2,
+     "m": "ch18_the_old_kings_gifts",
+     "s": "the_ghat",
+     "kind": "line",
+     "text": "Now we can go.",
+     "who": "npc_gandhari",
+     "secs": 2.7,
+     "conv": "c_rites",
+     "k": "cutscene"
+    },
+    {
+     "t": 1912.9,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch18_the_old_kings_gifts passed"
+    },
+    {
+     "t": 1912.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 1913,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    },
+    {
+     "t": 1913,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Forest Fire"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 391
+}
