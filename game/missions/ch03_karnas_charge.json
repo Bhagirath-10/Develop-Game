@@ -477,6 +477,7 @@
     {
       "id": "blame",
       "on_enter": [
+        { "do": "set_npc_task", "id": "pursuers", "task": "flee" },
         { "do": "despawn", "id": "duryodhana" },
         { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_levy_camp" },
         { "do": "despawn", "id": "karna" },

@@ -259,6 +259,7 @@
           "location": "loc_pandava_camp_gate",
           "task": "sleep"
         },
+        {"do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "yadava_warrior", "location": "loc_pandava_gate_reeds"},
         {
           "do": "play_cutscene",
           "conversation": "c_k_brief"

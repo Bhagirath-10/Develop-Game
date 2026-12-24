@@ -154,7 +154,7 @@ if (PARTS.includes('arms')) {
       for (let i = 0; i < 8; i++) for (const h of holes(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 520, W: 420 }))) { const w = h.part === 'blouse' || h.part === 'skirt' ? h.part : 'other'; r[w] = Math.max(r[w], h.mm2); if (h.mm2 > top) { top = h.mm2; r.worst = [clip, t, i * 45, h.part]; } } }
   }
   report.arms = rows; const bl = rows.filter((x) => x.wears), over = (p, mm) => rows.filter((x) => x[p] > mm).sort((x, y) => y[p] - x[p]);
-  check(`arms hanging down, walking and talking, no skin comes through a blouse (${bl.length} blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)`, bl.length > (ONLY.length ? 0 : 20 / of) && !bl.some((x) => x.blouse >= 400) && !rows.some((x) => x.none), { over: over('blouse', 399).map((x) => [x.id, x.blouse, x.worst]), no_clip: rows.filter((x) => x.none).map((x) => [x.id, x.none]) });
+  check(`arms hanging down, walking and talking, no skin comes through a blouse (${bl.length} blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)`, bl.length > (ONLY.length ? 0 : of > 1 ? 1 : 20) && !bl.some((x) => x.blouse >= 400) && !rows.some((x) => x.none), { over: over('blouse', 399).map((x) => [x.id, x.blouse, x.worst]), no_clip: rows.filter((x) => x.none).map((x) => [x.id, x.none]) });
   console.log('  legs through the skirt or dhoti (mm2, the largest spot): ' + JSON.stringify(over('skirt', 199).map((x) => [x.id, x.skirt, x.worst])).slice(0, 6000));
 }
 

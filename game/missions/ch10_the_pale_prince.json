@@ -143,7 +143,7 @@
           "id": "hear",
           "type": "wait",
           "hud": { "key": "m.ch10_the_pale_prince.o.hear", "en": "Listen.", "hi": "सुनो।" },
-          "location": "loc_shakuni_house_window",
+          "location": "loc_shakuni_house_window", "radius_m": 4,
           "params": { "seconds": 40, "stay_in_radius_m": 4 }
         }
       ],
@@ -379,7 +379,7 @@
       "id": "c_shakuni",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 8,
+      "max_distance_m": 15,
       "lines": [
         {
           "speaker": "npc_shakuni",
