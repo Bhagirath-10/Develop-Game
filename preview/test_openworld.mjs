@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { stepDownForFight } from './src/game/fight_on_foot.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { foeKind } from './src/game/player/foe_kind.js'; export { MissionWorld } from './src/game/systems.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Economy } from './src/game/economy.js'; export { Bow } from './src/game/player/bow.js'; export { W as HeroWords } from './src/game/player/words.js'; export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { stepDownForFight } from './src/game/fight_on_foot.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { foeKind } from './src/game/player/foe_kind.js'; export { MissionWorld } from './src/game/systems.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign, stepDownForFight, MissionWorld, foeKind } = mod;
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign, stepDownForFight, MissionWorld, foeKind, Economy, Bow, HeroWords } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -235,6 +235,27 @@ const horses = (h) => h.scene.children.length;
 {
   const run = (coldOpen) => { const g = { hour: 8, coldOpen, runner: { busy: false }, setHour(h) { this.hour = h; } }, c = Object.assign(Object.create(Campaign.prototype), { g, freeT: 0, acc: -1e9, clockBucket: null, watchNumbers() {} }); for (let t = 0; t < 100; t += 0.5) c.tick(0.5); return +g.hour.toFixed(2); };
   check('the hour goes on in free play', run(false) > 9, run(false)); check('the opening stays one night, however long the fight lasts', run(true) === 8, run(true));
+}
+// ---- 9d: arrows: full at the start and at Retry of a mission that gives arrows, more is kept; none left: a word and the blade
+{
+  const none = () => {}, any = () => new Proxy({}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : none) });
+  const at = (arrows, loadout, before) => {
+    const bus = new Bus(), g = { bus, flags: new Map() }, w = { arrows, own: [], horseCarries: [], refresh: none, waist: 'sword', back: 'bow' };
+    const hub = { bus, flags: g.flags, progress: { standing: {}, skill: {} }, hud: any(), log: none, clock: { hour: 9 }, inventory: { count: () => 0, give: none, take: none, addNishka: none, nishka: () => 0, all: () => ({}), restore: none },
+      world: { heroId: 'p_sainik', playerPosition: () => ({ x: 0, y: 0 }), resolveLocation: () => null, position: () => null, spawnProp: none, despawn: none }, npcs: { spawn: none, setTask: none, position: () => null, isDead: () => false, wasHurtByPlayer: () => false, exists: () => true, despawn: none } };
+    const def = { id: 'm', start_stage: 's', dialogue: [], player: { loadout }, stages: [{ id: 's', next: 'pass', objectives: [{ id: 'o', type: 'wait', hud: { en: 'Wait' }, params: { seconds: 99 } }] }] };
+    const e = Object.assign(Object.create(Economy.prototype), { g, h: { weapons: w }, kit: null, kitStr: null }); g.flags.set('econ.kit', JSON.stringify({ arrows })); e.watchQuiver();
+    const r = g.runner = new MissionRunner(hub, { m: def }); r.start('m'); const start = w.arrows;
+    if (before) { w.arrows = 3; e.syncKit(); r.failMission('x', 'x', false); r.retry(); }
+    return [start, w.arrows, JSON.parse(g.flags.get('econ.kit')).arrows];
+  };
+  const a = at(4, ['item_bow_great', 'item_arrow_iron'], true), b = at(44, ['item_reed_arrows_20']), c = at(4, ['item_bow_great', 'item_spear']);
+  check('a mission that gives arrows: 24 at the start and at Retry', a.join() === '24,24,24', a);
+  check('who bought more keeps more', b.join() === '44,44,44', b);
+  check('a mission without arrows fills nothing', c.join() === '4,4,4', c);
+  const press = (main, back, arrows) => { const said = [], w = { arrows, main, back, took: null, choose(id) { this.took = id; } }, bow = Object.assign(Object.create(Bow.prototype), { h: { weapons: w, say: (k) => said.push(k), audioBow: none }, log: [], aiming: true, setAim(on) { this.aiming = on; } }); bow.startDraw(); return [w.took, said[0], !!bow.drawing, bow.aiming]; };
+  const p = [press('sword', 'bow', 0), press('fists', 'spear', 0), press('fists', 'bow', 0), press('sword', 'bow', 1)];
+  check('no arrow left: "No arrows left", and the sword or what he has comes out; with one arrow he draws', JSON.stringify(p) === '[["sword","no_arrows",false,false],["spear","no_arrows",false,false],["fists","no_arrows",false,false],[null,null,true,true]]' && HeroWords.en.no_arrows === 'No arrows left' && !!HeroWords.hi.no_arrows, p);
 }
 // ---- 10: the review keys are not the player's
 check('fast review travel and the views from above need the debug view', /if \(game && !document\.body\.classList\.contains\('debug'\) && e\.code !== 'Escape'\) return;\s+if \(e\.code === 'Backquote'\)/.test(readFileSync('src/main.js', 'utf8')));
