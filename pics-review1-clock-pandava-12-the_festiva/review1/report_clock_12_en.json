@@ -1,0 +1,920 @@
+{
+ "started": "2026-12-24T02:44:03.001Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch12_the_festival_of_brahma is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_p_kanka",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch12_the_festi_at_p_secret_2.jpg",
+   "note": "p_secret, game time 276 s",
+   "wall": 34,
+   "screen": {
+    ".g-objective": {
+     "t": "A drunk Kuru horse trader is shouting by the ring.",
+     "pct": 3.4
+    },
+    ".g-sub": {
+     "t": "Kuru horse trader: Did you see him?",
+     "pct": 3.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 11
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch12_the_festi_at_p_secret_8.jpg",
+   "note": "p_secret, game time 282 s",
+   "wall": 38,
+   "screen": {
+    ".g-objective": {
+     "t": "A drunk Kuru horse trader is shouting by the ring.",
+     "pct": 3.4
+    },
+    ".g-sub": {
+     "t": "Kuru horse trader: I have seen one man throw like that in my life. In Hastinapura.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 11
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch12_the_festi_at_p_secret_14.jpg",
+   "note": "p_secret, game time 288 s",
+   "wall": 41,
+   "screen": {
+    ".g-objective": {
+     "t": "A drunk Kuru horse trader is shouting by the ring.",
+     "pct": 3.4
+    },
+    ".g-sub": {
+     "t": "Townsman: Who is Bhima?",
+     "pct": 2.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 11
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch12_the_festival_of_brahma",
+   "status": "passed",
+   "why": "watching c_p_kanka",
+   "wall_s": 27,
+   "game_s": 314,
+   "from_last_end_m": null,
+   "total": {
+    "cutscene": 166,
+    "still": 111,
+    "still+talk": 22,
+    "move+talk": 5,
+    "fight": 5,
+    "move": 2,
+    "minigame": 8,
+    "answer": 0
+   },
+   "metres": 35,
+   "skippedKm": 0,
+   "spans": {
+    "start": {
+     "metres": 0,
+     "by": {
+      "cutscene": 9.9
+     }
+    },
+    "p_hire": {
+     "metres": 0,
+     "by": {
+      "still": 39.7,
+      "cutscene": 49.2
+     }
+    },
+    "crowd": {
+     "metres": 2,
+     "by": {
+      "still+talk": 0.2,
+      "move+talk": 0.2,
+      "fight": 5.1
+     }
+    },
+    "the_bull": {
+     "metres": 0,
+     "by": {
+      "fight": 0.4,
+      "still+talk": 2.6
+     }
+    },
+    "the_bull_run": {
+     "metres": 18,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 2.5,
+      "move": 0.3
+     }
+    },
+    "my_bout": {
+     "metres": 15,
+     "by": {
+      "move+talk": 2.1,
+      "move": 2,
+      "still+talk": 4.8,
+      "minigame": 7.6,
+      "still": 0.1
+     }
+    },
+    "jimuta": {
+     "metres": 0,
+     "by": {
+      "still": 70.8,
+      "cutscene": 56.1
+     }
+    },
+    "reward": {
+     "metres": 0,
+     "by": {
+      "cutscene": 17.1
+     }
+    },
+    "p_secret": {
+     "metres": 0,
+     "by": {
+      "still+talk": 14.1,
+      "answer": 0.1,
+      "cutscene": 34.2
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 13,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "secs": 40,
+     "metres": 0,
+     "pic": true
+    },
+    {
+     "t": 130,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "my_bout",
+     "secs": 71,
+     "metres": 0,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 10299
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_p_loud: laugh"
+   ],
+   "log": [
+    {
+     "t": 12.8,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 12.8,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "objective",
+     "text": "The chamberlain is hiring guards for the festival."
+    },
+    {
+     "t": 52.5,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "Name? Village? Who did you serve before?",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 3.6,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 56.1,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "A potter's son from the Kuru country.",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 59.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "I served in a levy, then on the roads.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 63.9,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "Now I want a roof for a year.",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 67.8,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "Everyone in this city wants a roof for a year.",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 4.5,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 72.3,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "We have a new cook, a new dance teacher,",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 4.199999999999999,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 76.5,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "a new horse master, a new herdsman, and two new sairandhris.",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 4.8,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 81.3,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "Matsya is very popular.",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 2.7,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 84,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "(A cook, a dance teacher, a horse master, a herdsman. Five. And a sairandhri.",
+     "who": "p_sainik",
+     "secs": 5.7,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "Do not count, soldier.)",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 92.4,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "The festival of Brahma starts tomorrow. Wrestlers from every kingdom.",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 4.5,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 96.9,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_hire",
+     "kind": "line",
+     "text": "Keep the crowd off the ring and you have your roof.",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 4.8,
+     "conv": "c_p_hire",
+     "k": "cutscene"
+    },
+    {
+     "t": 101.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "crowd",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 101.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "crowd",
+     "kind": "line",
+     "text": "Move, guard! I paid a calf for this place!",
+     "who": "npc_a_drinker",
+     "secs": 4.199999999999999,
+     "conv": "c_crowd",
+     "k": "scripted"
+    },
+    {
+     "t": 101.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "crowd",
+     "kind": "objective",
+     "text": "Calm the drunks at the ring rope (4)."
+    },
+    {
+     "t": 105.3,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "crowd",
+     "kind": "objective",
+     "text": "A cutpurse is working the crowd. Chase him down without trampling anyone."
+    },
+    {
+     "t": 105.9,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "crowd",
+     "kind": "line",
+     "text": "My purse! Stop that thief!",
+     "who": "npc_a_townsman",
+     "secs": 3,
+     "conv": "c_crowd",
+     "k": "scripted"
+    },
+    {
+     "t": 107.2,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "the_bull",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 107.2,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "the_bull",
+     "kind": "objective",
+     "text": "He runs! After him!"
+    },
+    {
+     "t": 108.9,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "the_bull",
+     "kind": "line",
+     "text": "The bull! Before it reaches the women's stand!",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 3.9,
+     "conv": "c_bull",
+     "k": "scripted"
+    },
+    {
+     "t": 110.2,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "the_bull_run",
+     "kind": "objective",
+     "text": "The festival bull is loose! Catch its rope!"
+    },
+    {
+     "t": 110.2,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "the_bull_run",
+     "kind": "timer",
+     "text": "the_bull 110 s"
+    },
+    {
+     "t": 113.1,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "my_bout",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 113.1,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "my_bout",
+     "kind": "line",
+     "text": "A Kuru! The Kurus wrestle like dancers. Come, dancer.",
+     "who": "npc_s_malla",
+     "secs": 4.199999999999999,
+     "conv": "c_bout",
+     "k": "scripted"
+    },
+    {
+     "t": 113.1,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "my_bout",
+     "kind": "objective",
+     "text": "The guards wrestle first, to warm the crowd. Win your bout."
+    },
+    {
+     "t": 119.3,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "my_bout",
+     "kind": "line",
+     "text": "Then watch my feet.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_bout",
+     "k": "scripted"
+    },
+    {
+     "t": 129.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 129.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "objective",
+     "text": "The champion steps into the ring."
+    },
+    {
+     "t": 200.5,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "Jimuta has thrown every man in every",
+     "who": "npc_jimuta",
+     "secs": 3.6,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 204.1,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "kingdom between the hills and the sea. Is there no one in Matsya?",
+     "who": "npc_jimuta",
+     "secs": 5.4,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 209.6,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "No one will go in against him. Our honour... Wait. My cook.",
+     "who": "npc_virata",
+     "secs": 5.1,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 214.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "Ballava, who carries the pots. They say he has wrestled.",
+     "who": "npc_virata",
+     "secs": 4.5,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 219.2,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "(The king's quiet dice companion, Kanka, does not look at the cook.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 224.3,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "He only nods, very slightly.)",
+     "who": "npc_yudhishthira",
+     "secs": 3,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 227.3,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "If my king wishes it.",
+     "who": "npc_bhima",
+     "secs": 3,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 230.2,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "(The cook steps over the rope. The way he sets his feet.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 235.4,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "You have seen those feet before,",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 238.6,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "in the arena of Hastinapura, in the forest of Kamyaka.)",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 243.1,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "(It is not long. Two huge men, a roar from the crowd,",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 248.2,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "then the champion does not get up again.",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 252.1,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "jimuta",
+     "kind": "line",
+     "text": "The cook stands back and does not raise his arms.)",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_jimuta",
+     "k": "cutscene"
+    },
+    {
+     "t": 256.6,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "reward",
+     "kind": "line",
+     "text": "Ballava! A hundred cows and my own gold chain.",
+     "who": "npc_virata",
+     "secs": 4.199999999999999,
+     "conv": "c_reward",
+     "k": "cutscene"
+    },
+    {
+     "t": 256.6,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "reward",
+     "kind": "objective",
+     "text": "The king gives gifts."
+    },
+    {
+     "t": 260.8,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "reward",
+     "kind": "line",
+     "text": "And the guards who kept the ring, a cow each.",
+     "who": "npc_virata",
+     "secs": 4.5,
+     "conv": "c_reward",
+     "k": "cutscene"
+    },
+    {
+     "t": 265.3,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "reward",
+     "kind": "line",
+     "text": "Your cook thanks you. Tonight there will be extra ghee in everything.",
+     "who": "npc_bhima",
+     "secs": 5.1,
+     "conv": "c_reward",
+     "k": "cutscene"
+    },
+    {
+     "t": 270.4,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "reward",
+     "kind": "line",
+     "text": "A cow, soldier. Don't eat it.",
+     "who": "npc_o_matsya_chamberlain",
+     "secs": 3.3,
+     "conv": "c_reward",
+     "k": "cutscene"
+    },
+    {
+     "t": 273.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 273.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "Did you see him?",
+     "who": "npc_x_kuru_horse_trader",
+     "secs": 2.7,
+     "conv": "c_p_loud",
+     "k": "choice"
+    },
+    {
+     "t": 273.7,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "objective",
+     "text": "A drunk Kuru horse trader is shouting by the ring."
+    },
+    {
+     "t": 276.4,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "I have seen one man throw like that in my life. In Hastinapura.",
+     "who": "npc_x_kuru_horse_trader",
+     "secs": 5.4,
+     "conv": "c_p_loud",
+     "k": "choice"
+    },
+    {
+     "t": 281.9,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "That cook could be Bhima's own brother!",
+     "who": "npc_x_kuru_horse_trader",
+     "secs": 3.6,
+     "conv": "c_p_loud",
+     "k": "choice"
+    },
+    {
+     "t": 285.4,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "Who is Bhima?",
+     "who": "npc_a_townsman",
+     "secs": 2.4,
+     "conv": "c_p_loud",
+     "k": "choice"
+    },
+    {
+     "t": 287.8,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "choice",
+     "text": "Laugh loudly: \"Bhima is in a forest eating roots. That one eats the king's ghee.\" Buy him a drink. || Take him by the collar and tell him drunk men fall in rivers."
+    },
+    {
+     "t": 287.9,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "You keep a good crowd, guard. Where did you learn?",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_p_kanka",
+     "k": "cutscene"
+    },
+    {
+     "t": 287.9,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "objective",
+     "text": "The king's dice companion stops beside you."
+    },
+    {
+     "t": 292.3,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "(He knows you. You both know you both know.) In a forest, sir.",
+     "who": "p_sainik",
+     "secs": 5.4,
+     "conv": "c_p_kanka",
+     "k": "cutscene"
+    },
+    {
+     "t": 297.8,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "From a good master.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_p_kanka",
+     "k": "cutscene"
+    },
+    {
+     "t": 300.5,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "A good master would tell you that a year is a short time,",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_p_kanka",
+     "k": "cutscene"
+    },
+    {
+     "t": 305.9,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "and a word is a long one.",
+     "who": "npc_yudhishthira",
+     "secs": 3.6,
+     "conv": "c_p_kanka",
+     "k": "cutscene"
+    },
+    {
+     "t": 309.5,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "I have no words, sir. I am a festival guard.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_p_kanka",
+     "k": "cutscene"
+    },
+    {
+     "t": 314,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "Then guard well. I must go and lose at dice to the king.",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_p_kanka",
+     "k": "cutscene"
+    },
+    {
+     "t": 319.4,
+     "m": "ch12_the_festival_of_brahma",
+     "s": "p_secret",
+     "kind": "line",
+     "text": "He likes to win.",
+     "who": "npc_yudhishthira",
+     "secs": 2.7,
+     "conv": "c_p_kanka",
+     "k": "cutscene"
+    },
+    {
+     "t": 322.1,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch12_the_festival_of_brahma passed"
+    },
+    {
+     "t": 322.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+2 Dharma"
+    },
+    {
+     "t": 322.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Matsya"
+    },
+    {
+     "t": 322.4,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Queen's Brother"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 42
+}
