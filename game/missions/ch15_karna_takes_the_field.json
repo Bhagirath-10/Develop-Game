@@ -364,6 +364,18 @@
           "seconds": 210
         },
         {
+          "do": "spawn_prop",
+          "id": "obj_arrow_loads",
+          "model": "arrow_bundles_x3",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_arrow_carts",
+          "model": "ox_cart_arrows_x2",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
           "do": "set_npc_task",
           "id": "karna_driver",
           "task": "follow_player"
@@ -383,12 +395,28 @@
       ],
       "objectives": [
         {
+          "id": "load_bundles",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.load_bundles",
+            "en": "Karna's quivers run dry. Take arrow bundles from the carts (3).",
+            "hi": "कर्ण के तरकश खाली हो रहे हैं। गाड़ियों से बाणों के गट्ठर लो (3)।"
+          },
+          "target": "item_arrow_bundles_6",
+          "count": 3,
+          "location": "loc_field_arrow_carts_k",
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 129
+          }
+        },
+        {
           "id": "bundles",
           "type": "deliver",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.bundles",
-            "en": "Karna's quivers are running dry. Bring arrow bundles to his chariot (3 times).",
-            "hi": "कर्ण के तरकश खाली हो रहे हैं। उनके रथ तक बाणों के गट्ठर पहुँचाओ (3 बार)।"
+            "en": "Bring the arrow bundles to Karna's chariot.",
+            "hi": "बाणों के गट्ठर कर्ण के रथ तक पहुँचाओ।"
           },
           "target": "item_arrow_bundles_6",
           "count": 3,
@@ -396,7 +424,7 @@
           "radius_m": 8,
           "params": {
             "deliver_to": "karna",
-            "reload_at": "loc_field_arrow_carts_k"
+            "cut_to_m": 129
           }
         },
         {
@@ -477,7 +505,7 @@
           },
           "params": {
             "carried_on_chariot": true,
-            "cut_to_m": 30
+            "cut_to_m": 100
           }
         }
       ],
