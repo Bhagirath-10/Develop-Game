@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('PROFILE_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -81,7 +82,10 @@ async function run(name, opts) {
     check(`${label}: the card's progress moves up`, card && card.after > card.before && card.before === 0, card && { before: card.before, after: card.after });
     check(`${label}: medals as stars and a next mission with a short line`, card && card.max >= 2 && !!card.next && card.next !== FIRST && card.nextLine.length > 0 && card.nextLine.length <= 80, card && { got: card.got, max: card.max, next: card.next, line: card.nextLine });
     const dom = await E(() => ({ stars: document.querySelectorAll('.pf-done .pfc-stars i').length, pct: document.querySelector('[data-ui="card_pct"]')?.textContent, words: document.querySelector('.pf-done .pfc')?.innerText.split(/\s+/).length }));
-    check(`${label}: few words on the card`, dom.words <= 45 && dom.stars === card.max, dom);
+    // the first mission opens the archery contest, a messenger's work and a tale: the card says so (contests first)
+    const news = await E(() => document.querySelector('.pf-done [data-ui="card_new"]')?.textContent || '');
+    check(`${label}: the card says what is new on the map`, card && card.opened.length >= 3 && card.opened.slice(0, 3).every((x) => news.includes(x)), { news, opened: card && card.opened });
+    check(`${label}: few words on the card`, dom.words <= 60 && dom.stars === card.max, dom);
     return card;
   };
 

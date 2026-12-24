@@ -22,6 +22,19 @@
   "player": {"start_as": "p_vasanti", "outfit": "night", "loadout": ["item_shuttered_lamp", "item_comb_of_ivory"], "keep_loadout_after": false},
   "kings_men": {"allowed": false, "max_level": 0, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "key_seen": { "key": "m.ch10_the_eve_of_the_game.tip.key_seen", "en": "Take it when he looks away.", "hi": "जब वह दूसरी ओर देखे, तब लो।" },
+    "warning_seen": {
+      "key": "m.ch10_the_eve_of_the_game.tip.warning_seen",
+      "en": "Keep pillars between you and Kanaka.",
+      "hi": "अपने और कनक के बीच खंभे रखो।"
+    },
+    "lamps_out": {
+      "key": "m.ch10_the_eve_of_the_game.tip.lamps_out",
+      "en": "Go now. The night watch closes the doors.",
+      "hi": "अभी जाओ। रात का पहरा द्वार बंद करता है।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "two_masters",
   "stages": [
@@ -81,6 +94,40 @@
         }
       ],
       "on_exit": [{"do": "play_dialogue", "conversation": "c_queen"}],
+      "next": "the_key"
+    },
+    {
+      "id": "the_key",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "key_steward", "npc": "npc_x_hall_steward", "model": "steward", "location": "loc_maids_hall" },
+        { "do": "set_npc_task", "id": "key_steward", "task": "stand_guard" }
+      ],
+      "objectives": [
+        {
+          "id": "take_key",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.take_key",
+            "en": "Steal the gallery key in the maids' hall, unseen.",
+            "hi": "दासियों के कक्ष से दीर्घा की चाबी चुराओ, छिपकर।"
+          },
+          "location": "loc_maids_hall",
+          "radius_m": 3,
+          "params": { "watchers": ["key_steward"], "detect_meter_s": 1.8, "seen_flag": "ch10.vasanti_key_seen", "half_seen_flag": "ch10.vasanti_key_half" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "key_seen",
+          "when": { "type": "flag", "flag": "ch10.vasanti_key_seen", "equals": true },
+          "reason": {
+            "key": "m.ch10_the_eve_of_the_game.f.key_seen",
+            "en": "The steward saw your hand on his key.",
+            "hi": "प्रबंधक ने अपनी चाबी पर तुम्हारा हाथ देख लिया।"
+          }
+        }
+      ],
       "next": "into_the_hall"
     },
     {
@@ -89,15 +136,15 @@
       "on_enter": [
         {"do": "set_time", "hour": 22},
         {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_sabha_hall_door"},
-        {"do": "spawn_npc", "id": "hall_guards", "npc": "npc_s_palace_guard", "model": "guard_kuru", "location": "loc_sabha_hall_door"},
+        {"do": "spawn_npc", "id": "hall_guards", "npc": "npc_s_palace_guard", "model": "guard_kuru", "location": "loc_sabha_hall_side_door"},
         {"do": "set_npc_task", "id": "kanaka", "task": "walk_to"},
         {"do": "set_npc_task", "id": "hall_guards", "task": "stand_guard"},
         {
           "do": "show_hint",
           "text": {
-            "key": "hint.ch10_the_eve_of_the_game.lamp",
-            "en": "The shuttered lamp shows you the floor and nothing else. Open it and every guard in the court sees a star.",
-            "hi": "ढका दीपक तुम्हें केवल फ़र्श दिखाता है। उसे खोलो तो आँगन का हर पहरेदार एक तारा देखेगा।"
+            "key": "hint.ch10_the_eve_of_the_game.gate",
+            "en": "Wait beside the palace gate. When Kanaka walks away, run through and into the hall.",
+            "hi": "महल के फाटक के पास रुको। कनक दूर जाए तो भागकर सभा में घुस जाओ।"
           }
         }
       ],
@@ -113,13 +160,30 @@
           "location": "loc_sabha_women_gallery",
           "radius_m": 3,
           "params": {
-            "watchers": ["kanaka", "hall_guards"],
-            "cover": ["pillar", "curtain", "scaffold"],
+            "watchers": [
+              "kanaka",
+              "hall_guards"
+            ],
+            "cover": [
+              "pillar",
+              "curtain",
+              "scaffold"
+            ],
             "detect_meter_s": 1.5,
             "seen_flag": "ch10.vasanti_seen",
             "half_seen_flag": "ch10.vasanti_half_seen",
+            "sight_m": 13,
+            "comes_and_goes": {
+              "who": "kanaka",
+              "at": "loc_sabha_hall_door",
+              "to": "loc_sabha_hall_side_door",
+              "away_m": 30,
+              "gone_s": 14,
+              "stay_s": 5
+            },
             "lamp": "item_shuttered_lamp",
-            "route_hint": "loc_sabha_hall_side_door"
+            "route_hint": "loc_sabha_hall_door",
+            "cut_to_m": 130
           }
         }
       ],
@@ -170,8 +234,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.see_board",
-            "en": "Lean out and see where the board is laid and the seats are set.",
-            "hi": "झुककर देखो कि बिसात कहाँ बिछी है और आसन कहाँ लगे हैं।"
+            "en": "Lean out and see the board.",
+            "hi": "झुककर चौसर देखो।"
           },
           "optional": true,
           "location": "loc_sabha_women_gallery",
@@ -183,8 +247,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.get_out",
-            "en": "Kanaka is coming up the gallery stairs. Get out and back to Vidura's house unseen.",
-            "hi": "कनक दीर्घा की सीढ़ियाँ चढ़ रहा है। बिना दिखे बाहर निकलो और विदुर के घर लौटो।"
+            "en": "Get back to Vidura's house unseen.",
+            "hi": "छिपकर विदुर के घर लौटो।"
           },
           "location": "loc_vidura_house",
           "radius_m": 4,
@@ -226,6 +290,49 @@
           "hud": {"key": "m.ch10_the_eve_of_the_game.o.warn_or_not", "en": "Vidura is silent for a long time.", "hi": "विदुर बहुत देर तक चुप रहते हैं।"},
           "target": "npc_vidura",
           "params": {"conversation": "c_report"}
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch10.vasanti_warned_draupadi", "equals": true }, "goto": "carry_warning" }, { "goto": "pass" }]
+    },
+    {
+      "id": "carry_warning",
+      "checkpoint": true,
+      "on_enter": [{ "do": "set_npc_task", "id": "kanaka", "task": "stand_guard" }, { "do": "start_timer", "timer": "lamps", "seconds": 120 }],
+      "objectives": [
+        {
+          "id": "reach_women",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.reach_women",
+            "en": "Carry the word to the queen's women. Unseen.",
+            "hi": "रानी की सेविकाओं तक बात पहुँचाओ। छिपकर।"
+          },
+          "location": "loc_guest_women_quarters",
+          "radius_m": 4,
+          "params": { "watchers": ["kanaka"], "detect_meter_s": 1.8, "seen_flag": "ch10.vasanti_warning_seen" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "warning_seen",
+          "when": { "type": "flag", "flag": "ch10.vasanti_warning_seen", "equals": true },
+          "reason": {
+            "key": "m.ch10_the_eve_of_the_game.f.warning_seen",
+            "en": "Kanaka saw where you went. The warning is his now.",
+            "hi": "कनक ने देख लिया तुम कहाँ गईं। चेतावनी अब उसकी।"
+          }
+        },
+        {
+          "id": "lamps_out",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "lamps" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "reach_women" }] }]
+          },
+          "reason": {
+            "key": "m.ch10_the_eve_of_the_game.f.lamps_out",
+            "en": "The lamps are out. The queen's door is shut.",
+            "hi": "दीपक बुझ गए। रानी का द्वार बंद है।"
+          }
         }
       ],
       "next": "pass"
@@ -531,6 +638,11 @@
         "hi": "किसी पहरेदार का मीटर कभी आधा भी न भरने दो।"
       },
       "check": {"type": "not", "of": [{"type": "flag", "flag": "ch10.vasanti_half_seen", "equals": true}]}
+    },
+    {
+      "id": "the_key",
+      "text": { "key": "m.ch10_the_eve_of_the_game.medal.the_key", "en": "Take the key without a glance.", "hi": "बिना किसी नज़र के चाबी लो।" },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch10.vasanti_key_half", "equals": true }] }
     }
   ],
   "rewards": {"nishka": 6, "xp": 300, "skill_xp": {"gudha": 65, "vak": 10}},
@@ -558,6 +670,7 @@
     {
       "kind": "design",
       "note": "The night visit, the plotters' words, Krita at the board and Vasanti's choice are our design; they show what the epic makes plain the next day and change nothing in it. New places: loc_guest_women_quarters (guest rooms of the women's quarters of poi raja_nivesana, Hastinapura), loc_gandhari_quarters (Gandhari's rooms in the same quarters), loc_sabha_hall_door (main door of poi sabha_hall), loc_sabha_hall_side_door (garden door of poi sabha_hall), loc_sabha_women_gallery (screened gallery inside poi sabha_hall), loc_dice_board_sabha (the gaming board at the centre of poi sabha_hall). Reused: loc_vidura_house, loc_sabha_hall."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the gallery key on the steward's stool, and carrying the warning past Kanaka, are our invention. So is his round before the hall door: the only way in is the palace gate, and three men who stood nine metres behind it saw everybody." }
   ]
 }
