@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch16_the_search_at_the_lak",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_search_at_the_lake_p:0:dharma.side=pandava/ch16_the_search_at_the_lake_k:0:dharma.side=kaurava/ch16_the_sunken_wheel:0:dharma.side=kaurava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "900"
+   }
+  }
+ ]
+}
