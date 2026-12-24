@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch14_the_first_morning_p-0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch14_the_first_morning_p:0:chapter=14,dharma.side=pandava/ch15_the_elephant_screen_p:0:chapter=15,dharma.side=pandava/ch04_the_cart_for_baka:0:chapter=4",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}

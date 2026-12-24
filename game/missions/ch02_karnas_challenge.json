@@ -40,7 +40,9 @@
     "hurt_people": { "key": "m.ch02_karnas_challenge.tip.hurt_people", "en": "Keep your hands down in the arena.", "hi": "अखाड़े में हाथ न उठाएँ।" },
     "died": { "key": "m.ch02_karnas_challenge.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
     "ran_down": { "key": "m.ch02_karnas_challenge.tip.ran_down", "en": "Drive slowly in the streets.", "hi": "गलियों में धीरे चलाएँ।" },
-    "lost_father": { "key": "m.ch02_karnas_challenge.tip.lost_father", "en": "Stay close to Adhiratha.", "hi": "अधिरथ के पास रहें।" }
+    "lost_father": { "key": "m.ch02_karnas_challenge.tip.lost_father", "en": "Stay close to Adhiratha.", "hi": "अधिरथ के पास रहें।" },
+    "rites_late": { "key": "m.ch02_karnas_challenge.tip.rites_late", "en": "Load fast. Take the straight road.", "hi": "जल्दी लादें। सीधी सड़क लें।" },
+    "killed_jeerer": { "key": "m.ch02_karnas_challenge.tip.killed_jeerer", "en": "Knock them down. Do not kill.", "hi": "गिराएँ। मारें नहीं।" }
   },
 
   "replay": { "allowed": true},
@@ -51,13 +53,13 @@
       "id": "challenge",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 16 },
-        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena" },
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_arena_spot_karna" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena_spot_arjuna" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena_spot_duryodhana" },
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_arena_spot_kripa" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena_spot_drona" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena_spot_bhima" },
         { "do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_arena_gate" },
         { "do": "play_cutscene", "conversation": "c_challenge" }
       ],
@@ -75,7 +77,8 @@
         { "do": "spawn_prop", "id": "obj_consecration_things", "model": "gold_jar_grain_garlands", "location": "loc_palace_store" },
         { "do": "start_timer", "timer": "rites_fast", "seconds": 210 },
         { "do": "play_dialogue", "conversation": "c_steward" },
-        { "do": "show_hint", "text": { "key": "hint.ch02k.streets", "en": "Slow down at corners", "hi": "मोड़ पर धीमे चलिए" } }
+        { "do": "show_hint", "text": { "key": "hint.ch02k.streets", "en": "Slow down at corners", "hi": "मोड़ पर धीमे चलिए" } },
+        { "do": "start_timer", "timer": "rites_late", "seconds": 300 }
       ],
       "objectives": [
         {
@@ -86,7 +89,7 @@
         {
           "id": "load_things", "type": "collect",
           "hud": { "key": "m.ch02k.o.load", "en": "Load the jar, grain and garlands (3)", "hi": "घड़ा, अन्न और मालाएँ लादिए (3)" },
-          "target": "item_consecration_things", "count": 3
+          "target": "item_consecration_things", "location": "loc_palace_store", "count": 3
         }
       ],
       "fail": [
@@ -94,6 +97,11 @@
           "id": "ran_down",
           "when": { "type": "npc_dead", "npc": "npc_a_townsman" },
           "reason": { "key": "m.ch02k.f.randown", "en": "You ran down a man in the street.", "hi": "तुमने सड़क पर एक आदमी को कुचल दिया।" }
+        },
+        {
+          "id": "rites_late",
+          "when": { "type": "timer_expired", "timer": "rites_late" },
+          "reason": { "key": "m.ch02k.f.late", "en": "The sun set. The rite could not wait.", "hi": "सूरज ढल गया। अभिषेक रुक न सका।" }
         }
       ],
       "next": "bring_rites"
@@ -113,16 +121,22 @@
           "id": "ran_down",
           "when": { "type": "npc_dead", "npc": "npc_a_townsman" },
           "reason": { "key": "m.ch02k.f.randown", "en": "You ran down a man in the street.", "hi": "तुमने सड़क पर एक आदमी को कुचल दिया।" }
+        },
+        {
+          "id": "rites_late",
+          "when": { "type": "timer_expired", "timer": "rites_late" },
+          "reason": { "key": "m.ch02k.f.late", "en": "The sun set. The rite could not wait.", "hi": "सूरज ढल गया। अभिषेक रुक न सका।" }
         }
       ],
-      "on_exit": [ { "do": "stop_timer", "timer": "rites_fast" }, { "do": "take_item", "item": "item_consecration_things" } ],
-      "next": "consecration"
+      "on_exit": [ { "do": "stop_timer", "timer": "rites_late" }, { "do": "stop_timer", "timer": "rites_fast" }, { "do": "take_item", "item": "item_consecration_things" } ],
+      "next": "consecration",
+      "on_enter": [ { "do": "start_timer", "timer": "rites_late", "seconds": 200 } ]
     },
     {
       "id": "consecration",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "brahmins", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "brahmins", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena_spot_priest" },
         { "do": "play_cutscene", "conversation": "c_consecration" }
       ],
       "objectives": [
@@ -169,6 +183,9 @@
         { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_arena_queens_stand" },
         { "do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "maid", "location": "loc_arena_queens_stand" },
         { "do": "set_time", "hour": 18 },
+        { "do": "despawn", "id": "adhiratha" },
+        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta_old", "location": "loc_arena_spot_father" },
+        { "do": "spawn_npc", "id": "herald", "npc": "npc_s_herald", "model": "herald", "location": "loc_arena_spot_herald" },
         { "do": "play_cutscene", "conversation": "c_father" }
       ],
       "objectives": [
@@ -182,6 +199,46 @@
       "objectives": [
         { "id": "answer_crowd", "type": "choose", "hud": { "key": "m.ch02k.o.answer", "en": "The crowd laughs at the sutas.", "hi": "भीड़ सूतों पर हँस रही है।" }, "params": { "conversation": "c_answer" } }
       ],
+      "next": "the_lane"
+    },
+    {
+      "id": "the_lane",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "jeerer_1", "npc": "npc_x_drunk_tall", "model": "townsman_rough", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "jeerer_2", "npc": "npc_x_drunk_fat", "model": "townsman_rough", "location": "loc_arena_gate" },
+        { "do": "set_npc_task", "id": "jeerer_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "jeerer_2", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "adhiratha", "task": "follow_player" },
+        { "do": "start_timer", "timer": "lane_fast", "seconds": 35 },
+        { "do": "play_dialogue", "conversation": "c_lane" },
+        { "do": "show_hint", "text": { "key": "hint.ch02k.lane", "en": "Keep them off your father.", "hi": "उन्हें पिता से दूर रखिए।" } }
+      ],
+      "objectives": [
+        {
+          "id": "clear_lane",
+          "type": "defeat",
+          "hud": { "key": "m.ch02k.o.lane", "en": "Clear the lane (2). No killing.", "hi": "गली साफ़ कीजिए (2)। कोई हत्या नहीं।" },
+          "target": "obj_jeerer",
+          "count": 2,
+          "params": { "non_lethal": true }
+        },
+        {
+          "id": "guard_father",
+          "type": "defend",
+          "hud": { "key": "m.ch02k.o.guard", "en": "Keep Adhiratha safe", "hi": "अधिरथ को सुरक्षित रखिए" },
+          "target": "adhiratha",
+          "params": { "until_objective": "clear_lane" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_jeerer",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_drunk_tall" }, { "type": "npc_dead", "npc": "npc_x_drunk_fat" } ] },
+          "reason": { "key": "m.ch02k.f.jeerer", "en": "A man died. Karna's day is shamed.", "hi": "एक आदमी मरा। कर्ण का दिन कलंकित हुआ।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "lane_fast" } ],
       "next": "lamps"
     },
     {
@@ -233,10 +290,10 @@
       "id": "c_challenge",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02k.ch.1", "en": "Son of Pandu. All you did, I will do, and more.", "hi": "पाण्डुपुत्र। जो तुमने किया, मैं करूँगा, और अधिक।" } },
+        { "speaker": "npc_karna", "to": "npc_arjuna", "mood": "proud", "shot": "low", "text": { "key": "d.ch02k.ch.1", "en": "Son of Pandu. All you did, I will do, and more.", "hi": "पांडुपुत्र। जो तुमने किया, मैं करूँगा, और अधिक।" } },
         { "speaker": "p_bhanu", "mood": "afraid", "text": { "key": "d.ch02k.ch.2", "en": "Every shot. Every one. Look at the princes' faces.", "hi": "हर निशाना। हर एक। राजकुमारों के चेहरे देखो।" } },
         { "speaker": "npc_duryodhana", "mood": "proud", "text": { "key": "d.ch02k.ch.3", "en": "Welcome, mighty one! Ask me for anything.", "hi": "स्वागत है, वीर! जो चाहो माँगो।" } },
-        { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02k.ch.4", "en": "I ask only two things: your friendship, and single combat with Arjuna.", "hi": "मैं केवल दो चीज़ें माँगता हूँ: तुम्हारी मित्रता, और अर्जुन से द्वंद्व युद्ध।" } },
+        { "speaker": "npc_karna", "mood": "proud", "shot": "close", "text": { "key": "d.ch02k.ch.4", "en": "I ask only two things: your friendship, and single combat with Arjuna.", "hi": "मैं केवल दो चीज़ें माँगता हूँ: तुम्हारी मित्रता, और अर्जुन से द्वंद्व युद्ध।" } },
         { "speaker": "npc_arjuna", "mood": "angry", "text": { "key": "d.ch02k.ch.5", "en": "You came uninvited. I will send you where such men go.", "hi": "तुम बिना बुलाए आए। मैं तुम्हें वहीं भेजूँगा जहाँ ऐसे लोग जाते हैं।" } },
         { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02k.ch.6", "en": "This field is open to all. Speak with arrows, not words.", "hi": "यह मैदान सबके लिए खुला है। शब्दों से नहीं, बाणों से बोलो।" } },
         { "speaker": "npc_kripa", "mood": "stern", "text": { "key": "d.ch02k.ch.7", "en": "Arjuna is a Kuru prince. Who is your father? Your house?", "hi": "अर्जुन कुरु राजकुमार है। तुम्हारे पिता कौन? तुम्हारा कुल?" } },
@@ -256,6 +313,7 @@
     {
       "id": "c_consecration",
       "kind": "cutscene",
+      "hero_at": "loc_arena_spot_hero",
       "lines": [
         { "speaker": "npc_a_priest", "mood": "calm", "text": { "key": "d.ch02k.cons.1", "en": "With this water, this grain and these flowers, be king of Anga.", "hi": "इस जल, इन लाजाओं और इन फूलों से, अंग के राजा बनो।" } },
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02k.cons.2", "en": "Prince, what can I give you in return for a kingdom?", "hi": "राजकुमार, एक राज्य के बदले मैं तुम्हें क्या दूँ?" } },
@@ -277,6 +335,7 @@
     {
       "id": "c_father",
       "kind": "cutscene",
+      "hero_at": "loc_arena_spot_hero",
       "lines": [
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02k.fa.1", "en": "Father.", "hi": "पिताजी।" } },
         { "speaker": "npc_adhiratha", "mood": "sad", "text": { "key": "d.ch02k.fa.2", "en": "My son. A king now, and you bow to an old driver.", "hi": "मेरे बेटे। अब राजा, और एक बूढ़े सारथी को प्रणाम करते हो।" } },
@@ -315,7 +374,7 @@
         },
         {
           "id": "curse",
-          "text": { "key": "d.ch02k.ans.curse", "en": "Curse the sons of Pandu, loud enough for their friends to hear.", "hi": "पाण्डु-पुत्रों को कोसो, इतनी ज़ोर से कि उनके मित्र सुन लें।" },
+          "text": { "key": "d.ch02k.ans.curse", "en": "Curse the sons of Pandu, loud enough for their friends to hear.", "hi": "पांडु-पुत्रों को कोसो, इतनी ज़ोर से कि उनके मित्र सुन लें।" },
           "effects": [
             { "do": "add_dharma", "amount": -3 },
             { "do": "add_standing", "org": "kuru", "amount": 1 },
@@ -351,19 +410,47 @@
         { "speaker": "npc_adhiratha", "mood": "sad", "text": { "key": "d.ch02k.home.3", "en": "Take up the goad, he said. I have held it fifty years.", "hi": "चाबुक उठाओ, उसने कहा। मैंने पचास वर्ष उठाया है।" } },
         { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch02k.home.4", "en": "And today it carried a king home. Rest, father. I will drive.", "hi": "और आज इसने एक राजा को घर पहुँचाया। आराम कीजिए, पिताजी। मैं हाँकता हूँ।" } }
       ]
+    },
+    {
+      "id": "c_lane",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_drunk_tall",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch02k.lane.1",
+            "en": "The king's horse-boy! Where is your crown, old man?",
+            "hi": "राजा का घोड़े वाला! तेरा मुकुट कहाँ है, बूढ़े?"
+          }
+        },
+        {
+          "speaker": "npc_adhiratha",
+          "mood": "sad",
+          "text": { "key": "d.ch02k.lane.2", "en": "Leave them, Bhanu. No, they will not leave us.", "hi": "छोड़ो, भानु। नहीं, ये हमें नहीं छोड़ेंगे।" }
+        }
+      ]
     }
   ],
 
   "medals": [
     {
       "id": "fast_rites",
-      "text": { "key": "m.ch02k.medal.fast", "en": "Bring them in 150 seconds", "hi": "150 सेकंड में लाइए" },
+      "text": { "key": "m.ch02k.medal.fast", "en": "Bring them in 3½ minutes", "hi": "साढ़े तीन मिनट में लाइए" },
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "rites_fast" } ] }
     },
     {
       "id": "the_verse",
       "text": { "key": "m.ch02k.medal.verse", "en": "Answer the crowd with a song.", "hi": "भीड़ को गीत से उत्तर दो।" },
       "check": { "type": "flag", "flag": "ch02_karna.bhanu_sang", "equals": true }
+    },
+    {
+      "id": "quick_lane",
+      "text": { "key": "m.ch02k.medal.lane", "en": "Clear the lane in 35 seconds", "hi": "35 सेकंड में गली साफ़ कीजिए" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "clear_lane" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "lane_fast" } ] } ]
+      }
     }
   ],
 
@@ -396,6 +483,7 @@
   "sources": [
     { "kind": "fact", "note": "Karna enters, repeats every feat of Arjuna, asks Duryodhana for his friendship and for single combat with Arjuna. Kripa asks Karna to name his mother, father and royal line, since sons of kings do not fight men of unknown birth; Karna bows his head 'like a lotus under rain'. Duryodhana makes him king of Anga at once; brahmins install him with parched grain, flowers, water pots and gold. Karna asks what he can give; Duryodhana asks for his lasting friendship. Adi Parva (Ganguli sections 136-137). Dialogue is our paraphrase." },
     { "kind": "fact", "note": "Adhiratha enters trembling, his upper cloth slipping, leaning on a staff; Karna, his head still wet from the consecration, bows to him; Adhiratha embraces him as his son. Bhima mocks Karna as a charioteer's son who should take up the whip and is not worthy of Anga. Duryodhana answers that the origins of heroes and of rivers are hard to know, and challenges anyone who will not accept Karna. Kunti recognises Karna and faints; Vidura revives her with sandal water. The sun sets and Duryodhana leads Karna away by lamplight (Adi Parva 136-137)." },
-    { "kind": "design", "note": "Bhanu's run to the palace store, the steward, the jeering crowd, Bhanu's choice and his drive home with Adhiratha are our invention. Vasanti's remark that Kunti looked at Karna before she fell is ours: the epic says Kunti knew him; the game keeps the secret for later chapters. The insult of birth is shown as an injustice; the player is never rewarded for joining in (doc 03, Part 8, rule 6)." }
+    { "kind": "design", "note": "Bhanu's run to the palace store, the steward, the jeering crowd, Bhanu's choice and his drive home with Adhiratha are our invention. Vasanti's remark that Kunti looked at Karna before she fell is ours: the epic says Kunti knew him; the game keeps the secret for later chapters. The insult of birth is shown as an injustice; the player is never rewarded for joining in (doc 03, Part 8, rule 6)." },
+    { "kind": "design", "note": "Where each person stands on the sand is our choice." }
   ]
 }
