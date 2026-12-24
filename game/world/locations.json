@@ -1846,7 +1846,7 @@
    "at": {
     "poi": "gangadvara_tirtha"
    },
-   "offset_m": [40, 0],
+   "offset_m": [185, -111],
    "kind": "river",
    "chapters": [18, 18]
   },

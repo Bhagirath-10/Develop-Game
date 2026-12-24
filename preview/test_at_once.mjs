@@ -17,6 +17,7 @@ const rule = (x) => x.o.type === 'go_to' && !ACTION.test((x.o.hud || {}).en || '
 const page = 'the page changes the hero itself, he has nothing to do';
 const FINE = {
   'ch04_deed_the_tunnel/the_fire/switch_back': page, 'ch04_deed_tunnel_scout/choose_way/switch_back': page, 'ch08_the_treasure_home/switch_back/switch_sainik': page,
+  'ch05_the_potters_guests/at_the_wall/wall': 'he is not there yet in the page: the potter caught him on the way to the wall in three plays',
   'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'a thing not to do while he fights (the goal before it): it is lost by cows, never done by him',
 };
 // still to be repaired, by whom: a line whose goal is no longer done at once fails the test, so it is taken off here
@@ -34,7 +35,6 @@ open('the helper of the ways',
   'side_re_atithi_guest/serve/food',
   'ch12_prep_the_stable_gate/lift_key/lift',
   'ch18_a_month_by_the_ganga/current_out/current_carry',
-  'ch05_the_potters_guests/at_the_wall/wall',
   'side_re_cattle_thief/calf_home/calf');
 open('the helper of the honest wins',
   'ch17_fuel_for_the_pyres/smoke/smoke_reach');
