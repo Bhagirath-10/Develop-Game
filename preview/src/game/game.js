@@ -40,7 +40,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { sceneShot, cameraAt, freeBack, roomFill, tellerOf, pictured, stepApart, stepApartTwo, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
+import { sceneShot, cameraAt, freeBack, roomFill, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
@@ -1217,6 +1217,7 @@ export class Game {
     if (e.key === 'd.ch01.test.9') this.arjunaShoots();
     const pair = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
     if (pair) stepApart(this, pair); else stepApartTwo(this, speaker, listener);
+    carBack(this, speaker === 'hero' ? listener : speaker);
     if (speaker && speaker !== 'hero') speaker.faceTarget = listener === 'hero' ? this.heroF0() : listener ? listener.pos.clone() : null;
     if (listener && listener !== 'hero' && speaker) listener.faceTarget = speaker === 'hero' ? this.heroF0() : speaker.pos.clone();
     const other = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;

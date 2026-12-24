@@ -56,15 +56,15 @@ const BIG = { elephant: [1.7, 3, 0.75], horse: [0.9, 1.7, 0.16], bullock: [0.8, 
 const bigOf = (n) => BIG[n.animalObj ? n.animalId : n.mountObj && n.role ? n.role.mount : ''];
 // (a herd or a team of four has each its own trunk; before a chariot stand its two horses, from 1.35 m before its axle to
 // 3.7 m: mount.js CHARIOT.horseZ and the horse's own length.  They were looked for 0.9 m too far back, their necks not at all)
-const TEAM = [[0, 2.45, 0]], ONE = [[0, 0, 0]], TWO = [1, 1.7, 0.7];
+const PAIR_X = 0.52, PAIR_Z = 2.45, TEAM = [[-PAIR_X, PAIR_Z, 0], [PAIR_X, PAIR_Z, 0]], ONE = [[0, 0, 0]];
 // the posts of a beast: along its trunk; a horse's neck and head stand higher, before them.  [part of half its length, more height]
-const TRUNK = [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], NECK = [...TRUNK, [0.8, 0.33], [1.2, 0.33]], postsOf = (b) => (b === TWO || b === BIG.horse ? NECK : TRUNK), AT_LENS = 0.7;
+const TRUNK = [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], NECK = [...TRUNK, [0.8, 0.33], [1.2, 0.33]], postsOf = (b) => (b === BIG.horse ? NECK : TRUNK), AT_LENS = 0.7;
 // (`lens`: also a beast that stands right at the camera, wherever it is in the picture)
 const inWay = (p, c, f, wide, lens) => covers(p, c, f, false, wide) || (lens && c.y < p.y + 0.3 && Math.hypot(p.x - c.x, p.z - c.z) < AT_LENS + wide && (p.x - c.x) * (f.x - c.x) + (p.z - c.z) * (f.z - c.z) > 0);
 function bigBefore(g, c, f, who, skip, lens) {
   for (const n of g.npcs.values()) {
     if (n === skip || n.gone || !n.pos || (n === who && !n.animalObj) || (n.obj && n.obj.visible === false)) continue;
-    const car = n.animalObj ? n.animalId === 'chariot' : n.mountObj && n.role && n.role.mount === 'chariot', b = car ? TWO : bigOf(n); if (!b) continue;
+    const car = n.animalObj ? n.animalId === 'chariot' : n.mountObj && n.role && n.role.mount === 'chariot', b = car ? BIG.horse : bigOf(n); if (!b) continue;
     const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos; if (Math.hypot(o.x - f.x, o.z - f.z) > FAR + 9) continue;
     const yaw = n.yaw || 0, herd = n.animalObj && n.animal && n.animal.m && n.animal.m.length ? n.animal.m.filter((m) => !m.left && m.at).map((m) => [m.at.x, m.at.z, m.o ? m.o.rotation.y : 0]) : car ? TEAM : ONE;
     for (const [lx, lz, turn] of herd) { const x = o.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), z = o.z - lx * Math.sin(yaw) + lz * Math.cos(yaw), y = yaw + turn;
@@ -73,9 +73,9 @@ function bigBefore(g, c, f, who, skip, lens) {
   // the hero's own team and his own horse, also those that wait beside him (Karna spoke from behind the horses of the car the
   // player had come on)
   const M = g.c.heroControls && g.c.heroControls.mount; if (!M || skip === 'hero') return null;
-  for (const [x, b, z, on] of [[M.chariot, TWO, TEAM[0][1], M.driving], [M.horse, M.horse && M.horse.elephant ? BIG.elephant : BIG.horse, 0, M.riding]]) {
+  for (const [x, b, team, on] of [[M.chariot, BIG.horse, TEAM, M.driving], [M.horse, M.horse && M.horse.elephant ? BIG.elephant : BIG.horse, ONE, M.riding]]) {
     if (!x || !x.pos || (on && who === 'hero') || Math.hypot(x.pos.x - f.x, x.pos.z - f.z) > FAR + 9) continue; const dx = Math.sin(x.yaw || 0), dz = Math.cos(x.yaw || 0);
-    for (const [k, up] of postsOf(b)) if (inWay({ x: x.pos.x + dx * (z + k * b[0]), y: x.pos.y + b[1] + up - 0.17, z: x.pos.z + dz * (z + k * b[0]) }, c, f, b[2], lens)) return { npcId: 'the hero' };
+    for (const [side, z] of team) for (const [k, up] of postsOf(b)) if (inWay({ x: x.pos.x + dx * (z + k * b[0]) + dz * side, y: x.pos.y + b[1] + up - 0.17, z: x.pos.z + dz * (z + k * b[0]) - dx * side }, c, f, b[2], lens)) return { npcId: 'the hero' };
   }
   return null;
 }
@@ -129,6 +129,8 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
     h.project(cam);
     // (a third one stands in the picture before him: backs in a row, and he small behind them)
     if (nearer) { if (n !== listener && h.z < 1 && Math.abs(h.x) < 0.7 && h.y > -0.8) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands before ${name}`; continue; }
+    // (a rider beside him: his trunk large in the picture, his head cut off by its upper edge)
+    if (n.mountObj && n !== listener && h.z < 1 && Math.abs(h.x) < 0.85 && h.y > 0.72 && h.y < 2.5) return `${n.npcId || n.id} on his horse is cut off at the neck beside ${name}`;
     if (Math.abs(h.x - p.x) < 0.1 && Math.abs(h.y - p.y) < 0.3) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} looks out behind ${name}`;
   }
   return null;
@@ -208,12 +210,12 @@ let eye = null;
 const beastNear = (g, who) => { const L = g.world.animals && g.world.animals.live, f = L && L.size && g.face(who); return !!f && [...L.values()].some((a) => BEAST[a.id] && a.o.position.distanceTo(f) < FAR + 2); };
 // the best way to show a line: { way, fault }
 function choose(g, w, speaker, listener, beasts) {
-  let first = null, plain = null, kind;
+  let first = null, plain = null, kind, cut = false;
   for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
-    const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
+    const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind && !cut) break; kind = k;       // (a close picture with a head behind his comes before a wide one without; a rider cut off at the neck does not: from further off he is whole)
     way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
     if (!first) first = { way, fault }; if (fault) continue;
-    if (!plain) plain = { way, fault }; if (!shotFault(g, eye, speaker, listener, true, beasts)) { plain = { way, fault }; break; }
+    const less = shotFault(g, eye, speaker, listener, true, beasts); if (!plain) { plain = { way, fault }; cut = /cut off/.test(less || ''); } else if (cut && less && !/cut off/.test(less)) { plain = { way, fault }; cut = false; } if (!less) { plain = { way, fault }; break; }
   }
   return plain || first;
 }
@@ -321,6 +323,20 @@ export function stepApart(g, n) {
     const free = g.onGround(g.free(to.clone(), 1, 0.35)); if (flat(free).distanceTo(flat(to)) > 0.1 || Math.abs(to.y - n.pos.y) > 0.8) continue;
     g.state.pos.copy(g.sceneOf(to)); g.state.vy = 0; g.state.speed = 0; return;
   }
+}
+// the hero has driven up so close that his horses' noses touch the one who speaks: there is no side to see him from.  The car
+// (with the hero, if he stands on it) is some steps further back as the scene begins, if the ground behind it is free
+const NOSE = 1.3;
+export function carBack(g, n) {
+  const M = g.c.heroControls && g.c.heroControls.mount, x = M && M.chariot; if (g.staged || !x || !x.pos || !n || n === 'hero' || !n.pos) return 0;
+  const f = V(Math.sin(x.yaw || 0), 0, Math.cos(x.yaw || 0)), o = g.sceneOf(n.pos).sub(x.pos), ahead = o.x * f.x + o.z * f.z, side = Math.abs(o.x * f.z - o.z * f.x), need = 3.7 + NOSE - ahead;
+  if (Math.abs(o.y) > 1.2 || side > PAIR_X + 0.5 || ahead < 1.2 || need < 0.1) return 0;
+  const base = x.pos.clone(), rel = (d) => g.onGround(n.pos.clone().sub(o).addScaledVector(f, -d));
+  for (const d of [need, need * 0.66, need * 0.33]) {
+    const q = rel(d), ok = [0, 0.5, 1].every((k) => { const a = rel(d * k), b = g.free(a.clone(), 1, 0.9); return flat(a).distanceTo(flat(b)) < 0.1 && Math.abs(a.y - n.pos.y) < 1.2; }); if (!ok) continue;
+    x.pos.copy(g.sceneOf(q)); x.speed = 0; if (M.driving) { g.state.pos.add(x.pos).sub(base); g.state.speed = 0; } return d;
+  }
+  return 0;
 }
 // two others on one spot as well: Kunti stood in Karna, who sat at his prayer.  The one who stands takes the step, not into
 // the water, first to a place before the other
