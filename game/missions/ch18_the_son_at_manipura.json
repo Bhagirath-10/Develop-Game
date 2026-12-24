@@ -403,7 +403,7 @@
           "do": "spawn_prop",
           "id": "obj_runaway_chariot",
           "model": "chariot_arjuna_runaway",
-          "location": "loc_manipura_field"
+          "location": "loc_manipura_river_ford"
         },
         {
           "do": "start_timer",

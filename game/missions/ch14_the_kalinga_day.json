@@ -120,15 +120,17 @@
         },
         {
           "id": "harness",
-          "type": "deliver",
+          "type": "minigame",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.harness",
             "en": "Harness your pair to the Kalinga chariot and fit the linchpins.",
             "hi": "अपनी जोड़ी को कलिंग रथ में जोतो और कीलें लगाओ।"
           },
-          "target": "item_linchpin_kit",
-          "location": "loc_karna_tent",
-          "radius_m": 6
+          "target": "obj_chariot",
+          "minigame": "wheel_fitting",
+          "params": {
+            "variant": "yoke_and_pins"
+          }
         }
       ],
       "next": "to_wing"
