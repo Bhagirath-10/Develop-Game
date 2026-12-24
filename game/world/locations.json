@@ -1623,6 +1623,20 @@
    "note": "South rim of the Kuru hunting forest, between the city and the deer meadow. [DESIGN]"
   },
   {
+   "id": "loc_forest_edge_bear",
+   "name": {
+    "en": "The bear's bush at the forest edge",
+    "hi": "वन-किनारे भालू की झाड़ी"
+   },
+   "at": {
+    "poi": "deer_meadow"
+   },
+   "offset_m": [214, -527],
+   "kind": "forest",
+   "chapters": [4, 9],
+   "note": "36 m from the herbs, further in: the bear and the last bunch. [DESIGN]"
+  },
+  {
    "id": "loc_forest_stream_crossing",
    "name": {
     "en": "Forest track at the stream",

@@ -122,7 +122,7 @@
           "id": "bear",
           "npc": "npc_sloth_bear",
           "model": "sloth_bear",
-          "location": "loc_forest_edge_herbs"
+          "location": "loc_forest_edge_bear"
         },
         {
           "do": "set_blip",
@@ -133,6 +133,12 @@
           "id": "set_herbs",
           "model": "herb_bush_x6",
           "location": "loc_forest_edge_herbs"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_herbs_far",
+          "model": "herb_bush_x2",
+          "location": "loc_forest_edge_bear"
         },
         {
           "do": "set_npc_task",
@@ -174,7 +180,7 @@
             "en": "Optional: the last bunch, past the bear.",
             "hi": "चाहो तो: भालू को छेड़े बिना आख़िरी गुच्छा ले लो।"
           },
-          "location": "loc_forest_edge_herbs",
+          "location": "loc_forest_edge_bear",
           "radius_m": 8,
           "optional": true,
           "params": {
