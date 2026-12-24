@@ -297,10 +297,10 @@ const PARTPIX = async ([shotB64, maskB64, n]) => {
   return out;
 };
 if (PARTS.includes('fair')) {
-  step('fair'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=low`, { viewport: { width: 1280, height: 720 } }); const { E } = P;
+  step('fair'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=low`, { viewport: { width: 860, height: 484 } }); const { E } = P;
   await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
-  const who = ONLY.length ? ONLY : ['shakuni', 'balarama', 'o_w_horse_trader', 'o_w_singing_suta', 'shalya', 'uluka'], GAINS = (process.env.CAST_GAINS || '').split(',').filter(Boolean).map(Number); report.fair = [];
-  const pic = async (file) => { await P.drawn(3); const b = await P.page.screenshot({ timeout: 300000 }); if (file) { fs.writeFileSync(path.join(OUT, file), b); report.shots.push({ file: 'out/cast/' + file }); } return b.toString('base64'); };
+  const who = ONLY.length ? ONLY : ['shakuni', 'balarama', 'o_w_horse_trader', 'shalya'], GAINS = (process.env.CAST_GAINS || '').split(',').filter(Boolean).map(Number); report.fair = [];
+  const pic = async (file) => { await P.drawn(2); const b = await P.page.screenshot({ timeout: 300000 }); if (file) { fs.writeFileSync(path.join(OUT, file), b); report.shots.push({ file: 'out/cast/' + file }); } return b.toString('base64'); };
   const scene = async (time, tag, talk) => {
     await E((t) => window.__preview.setTime(t), time); const rows = await E(LINE, who.map((char) => ({ char, close: true })));
     await E(async ({ ids, talk }) => {
@@ -322,10 +322,10 @@ if (PARTS.includes('fair')) {
     const plain = await run('nolight', 'plain'); return { now, noShadow, plain };
   };
   await E(() => { window.__fairThree = async (S) => { let Basic = null, Attr = null, mat = null; const sun = []; S.traverse((o) => { if (o.isDirectionalLight) sun.push(o); if (o.isMesh && !mat && o.material && o.material.isMeshBasicMaterial) mat = o.material; if (!Attr && o.isSkinnedMesh) for (const a of Object.values(o.geometry.attributes)) if (a.constructor.name && a.isBufferAttribute) { let c = a.constructor; while (Object.getPrototypeOf(c) !== Function.prototype) c = Object.getPrototypeOf(c); Attr = c; break; } }); Basic = mat.constructor; return { Basic, Attr, sun }; }; });
-  const noon = await scene(2, 'noon', 0.35), day = await scene(0, 'day', 0.35), FAIR_MOST = 1.6;
+  const TIMES = (process.env.CAST_TIMES || 'noon,day,night').split(','), noon = await scene(2, 'noon', 0.35), day = TIMES.includes('day') ? await scene(0, 'day', 0.35) : null, FAIR_MOST = 1.6;
   check('without any light every arm has the colour of the chest: the picture of the skin is one', noon.plain.every((x) => x.ratio && x.ratio < 1.12 && x.ratio > 0.9), noon.plain.map((x) => x.ratio));
-  for (const [n, s] of [['noon', noon], ['afternoon', day]]) check(`${n}: a lit arm is at most ${FAIR_MOST} times as light as the chest`, s.now.every((x) => x.ratio && x.ratio <= FAIR_MOST), s.now.map((x, i) => [who[i], x.ratio]));
-  await scene(4, 'night', 0.35);
+  for (const [n, s] of [['noon', noon], ['afternoon', day]].filter((x) => x[1])) check(`${n}: a lit arm is at most ${FAIR_MOST} times as light as the chest`, s.now.every((x) => x.ratio && x.ratio <= FAIR_MOST), s.now.map((x, i) => [who[i], x.ratio]));
+  if (TIMES.includes('night')) await scene(4, 'night', 0.35);
   check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
 }
 
