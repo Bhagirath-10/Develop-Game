@@ -526,6 +526,7 @@
         },
         "max_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Pause the talk when the speakers are further apart than this." },
         "hero_at": { "$ref": "#/$defs/location_id", "description": "cutscene: where the player stands while it is played (else where he is)." },
+        "car_away": { "type": "boolean", "description": "with hero_at: his chariot waits behind him turned away from the scene, ready to drive off." },
         "from_afar": { "type": "boolean", "description": "cutscene: the player watches the speakers from far away; else one who is far off is set beside the others." },
         "lines": {
           "type": "array", "minItems": 1,

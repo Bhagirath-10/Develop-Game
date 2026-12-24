@@ -511,12 +511,16 @@ class GoTo extends Objective {
   onTick() { if (this.playerNear(this.placeId ?? this.def.target, this.radius(5))) this.met(); }
 }
 class Deliver extends Objective {
+  // what he is to bring is still to be gathered (a collect goal before this one in the stage): standing at the place does
+  // not count yet.  The fuel for the pyres was "brought" as the stage began, he stood at the pyres; then a widow fainted
+  // there while he was at the carts, 1 km off (ch17_fuel_for_the_pyres/smoke, lost three times)
+  unfetched() { const t = this.ctx.runner && this.ctx.runner.tracker; for (const o of (t && t.active) || []) { if (o === this) return false; if (o.def.type === 'collect' && !o.def.optional && (o.state === 'active' || o.state === 'waiting')) return true; } return false; }
   whom() { const d = this.def; return !this.placeId && P(d, 'deliver_to') == null && String(d.target).startsWith('npc_') ? this.nextOf(d.target) : null; }
   onTick() {
     const d = this.def; const isItem = (id) => id && id.startsWith('item_');
     let place = this.placeId ?? P(d, 'deliver_to');
     if (!place && d.target && !isItem(d.target)) place = d.target;
-    if (!this.playerNear(place, this.radius(4))) return;
+    if (!this.playerNear(place, this.radius(4)) || this.unfetched()) return;
     if (isItem(d.target) && this.ctx.hub.inventory.count(d.target) < this.count()) return;
     this.met();
   }

@@ -487,6 +487,27 @@ export const SETS_MID = {
     },
   },
 
+  // The council tent of Chedi at night (ch09): the middle of the place is outside, at its back wall, where one listens.  The tent
+  // stands west of it, open to the west; no light and no eye goes through its cloth.  A cart and a pile of wood on the way there.
+  council_tent: {
+    town: true, see: 130, keep: 180, state: only('ch09_whispers_in_the_camps'),
+    make(T) {
+      const X = -1.7, L = 6.4, W = 4.2, wh = 2.3, y = T.y(-4.8, 0), m = X - L / 2, up = 1.7, a = Math.atan2(up, W + 0.4), h = Math.hypot(up, W + 0.4), col = (i) => (i % 2 ? C.red : K.white);
+      for (let i = 0; i < 8; i++) T.box(col(i), 0.06, wh + 0.4, 1.06, X, y - 0.3, -W + 0.525 + i * 1.05);          // the back wall, the two sides
+      for (const k of [-1, 1]) for (let i = 0; i < 6; i++) T.box(col(i), 1.07, wh + 0.4, 0.06, X - 0.53 - i * 1.066, y - 0.3, k * W);
+      for (const k of [-1, 1]) { part(T.P, new THREE.BoxGeometry(L + 0.7, 0.06, h), K.white, m, y + wh + up / 2, k * (W + 0.4) / 2, k * a, 0, 0); part(T.P, new THREE.BoxGeometry(L + 0.74, 0.07, 0.55), C.red, m, y + wh + 0.07, k * (W + 0.16), k * a, 0, 0); T.box(C.ochre, L + 0.72, 0.28, 0.05, m, y + wh - 0.28, k * (W + 0.42)); }
+      for (const x of [X, X - L]) { const g = new THREE.BufferGeometry(), A = [x, y + wh - 0.05, -W - 0.35], B = [x, y + wh - 0.05, W + 0.35], H = [x, y + wh + up, 0]; g.setAttribute('position', new THREE.Float32BufferAttribute([...A, ...B, ...H, ...A, ...H, ...B], 3)); g.computeVertexNormals(); part(T.P, g, x === X ? K.white : C.red); }
+      T.stick(C.wood, [X - L - 0.4, y + wh + up + 0.05, 0], [X + 0.4, y + wh + up + 0.05, 0], 0.07); for (const k of [-1, 1]) T.stick(C.wood, [X - L, y - 0.1, k * 1.7], [X - L, y + wh + up * 0.62, k * 1.7], 0.07, 0.06, 7);
+      for (const k of [-1, 1]) for (const x of [X - 0.2, m, X - L + 0.2]) T.stick(C.straw, [x, y + wh, k * (W + 0.4)], [x, T.y(x, k * (W + 2.1)), k * (W + 2.1)], 0.018, 0.018, 3);
+      T.lay(K.blue, L - 0.6, 2 * W - 0.6, m, 0, 0, 0.03); T.lay(C.gold, L - 2, 2 * W - 2.6, m, 0, 0, 0.045); T.lamp(X - 0.9, -3.3, 1.5); T.lamp(X - 0.9, 3.3, 1.5); T.thing('chest', X - 0.8, 1.6, PI / 2); T.thing('rolls', X - 0.9, -1.7, 0.3); T.thing('jar', X - 1.6, -3.5); T.arms(X - L - 0.8, -W - 1.6, 0.2, 5);
+      T.flag(X - L - 1.2, W + 1.4, 6.6, C.red, 2.1); T.fire(X - L - 5, 2.4, 0.5);
+      T.shades.push([X, 0, 0.3, wh + 0.6, 2 * W, 0]); for (const k of [-1, 1]) T.shades.push([m, k * W, L, wh + 0.6, 0.3, 0]);
+      for (let z = -W; z <= W + 0.1; z += 0.7) T.solids.push([X, z, 0.42]); for (const k of [-1, 1]) for (let x = X - 0.7; x > X - L; x -= 0.7) T.solids.push([x, k * W, 0.42]);
+      cover(T, 'cart', 16.4, 3.2); cover(T, 'woodpile', 10.4, 6);
+      ridge(T, 29.6, 10.4, -PI / 2, K.white, C.red);          // the ladies' tent
+    },
+  },
+
   // ------------------------------------------------------------------ chapter 5, 6: villages, the range, the moat
   // The open middle of a village (Ganga ghat village ch05, the settlers' village ch06): a house with a pen of cattle, straw, a woman at
   // the quern, carts, a great tree with a bench round it.  The land's own well stands 7 m east.
