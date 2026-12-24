@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "kprobe-npc_karna-before-after",
+   "file": "test_kprobe.mjs",
+   "env": {
+    "NPC": "npc_karna",
+    "MODES": "before,after"
+   }
+  }
+ ]
+}
