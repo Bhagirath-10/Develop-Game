@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "bearing-ch18_a_month_by_the_ganga-cu",
+   "file": "test_bearing.mjs",
+   "env": {
+    "BEAR": "ch18_a_month_by_the_ganga:current:current_out/side_w_fire_from_the_hearth:carry_her:carry_her/side_w_mare_that_stays:still:carry/side_job_gate_steward:carry:carry",
+    "BEAR_BRIEF": "1"
+   }
+  }
+ ]
+}
