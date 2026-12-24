@@ -96,6 +96,23 @@ function stepHorses(on) {
   }
 }
 
+// The phone's sun shadow is as sharp as a hand is wide, but it was drawn from the heaviest bodies: 60,000 triangles for the hero, 11,000 for each horse,
+// also the horses far outside its small map.  While the map is drawn (look.js, before and after) the simplified body and the light horse stand in for them
+const SHADOW_M = 34, swapped = [];
+export function castSimple(on) {
+  if (!on) { for (const [o, visible, cast] of swapped) { o.visible = visible; o.castShadow = cast; } swapped.length = 0; return; }
+  if (!crowd.on || crowd.plain || crowd.shadows || swapped.length) return; const put = (o, visible, cast) => { swapped.push([o, o.visible, o.castShadow]); o.visible = visible; o.castShadow = cast; };
+  for (const w of horses) {
+    const o = w.deref(); if (!o || !inScene(o)) continue; const [heavy, light] = o.horseStep.lods; if (!heavy[0].castShadow && !light[0].castShadow) continue;
+    const near = o.getWorldPosition(_p).distanceTo(crowd.cam) < SHADOW_M; for (const c of heavy) put(c, c.visible, false); light.forEach((c, i) => put(c, i === 0 && near || c.visible, i === 0 && near));
+  }
+  for (const w of items) {
+    const rig = w.deref(); if (!rig || !rig.isHero || !rig.far || !rig.root.visible || !inScene(rig.root)) continue; const all = [];
+    rig.root.traverse((o) => { if (o.isSkinnedMesh && o.castShadow && o.visible && o !== rig.far.mesh) all.push(o); }); if (!all.length) continue;
+    for (const o of all) put(o, o.visible, false); put(rig.far.mesh, true, true);
+  }
+}
+
 // So many whole people at once while the picture is too heavy: a whole one near the camera has some 48,000 triangles, his simplified body 5,000, and four
 // foes round the hero were over the phone's 450,000 alone.  The nearest stays whole, and whoever is nearer than FULL_M (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people).  Counted is what the picture
 // would weigh with all of them whole, so that the cut does not end itself; it holds FULL_S s at the least.  Never in a shot chosen near a face
@@ -183,7 +200,7 @@ export function updateCrowd(camera) {
     L.wait = (L.wait + 1) % k; L.skipped = L.wait !== 0;
     // its few hundred bones and parts are not walked on the frames it is not posed (nor while it is not drawn): it
     // stands as it was posed, and one that walks moves on at its animation's pace
-    root.matrixWorldAutoUpdate = seen && !L.skipped;
+    root.matrixWorldAutoUpdate = seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
     const all = LITE ? 6.5 : LOW ? 8 : 11.5;
     setDetail(rig, rig.isHero || d < (rig.detailOn === false ? Math.min(all - 1.5, fullCut) : Math.min(all, fullCut + 0.8)));
