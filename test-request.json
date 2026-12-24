@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch08_prep_salt_for_the_hil",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch08_prep_salt_for_the_hill_lord:0:chapter=8/ch08_the_lame_relay_horse:0:chapter=8/ch08_the_tribute_column:0:chapter=8",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
