@@ -442,6 +442,7 @@ export class MissionWorld {
     const due = this.cuts.findIndex((c) => c.fade != null || this.cutTurn(c.d) || (!c.back && this.setOut(c))); if (due < 0) return; if (due > 0) this.cuts.unshift(this.cuts.splice(due, 1)[0]);
     const k = this.cuts[0]; if (!k.due) { k.due = true; k.t = 0; k.from = this.g.heroF0(); }
     if (k.fade != null) { k.fade += dt; if (k.fade >= 0.3) { this.cuts.shift(); this.cutRoad(k); } return; }
+    if (this.toLift(k.d)) { k.back = true; k.t = 0; k.from = this.g.heroF0(); return; }
     const hero = flat(this.g.heroF0()); k.t += dt;
     if (!this.far(k)) { this.cuts.shift(); return; }
     if (k.back && (!k.d.optional || this.setOut(k))) k.back = false;
@@ -454,6 +455,9 @@ export class MissionWorld {
     if (k.d.optional && !this.setOut(k)) return;          // one he need not do: only when he sets out for it himself
     k.fade = 0; darken(this.g, 'road', true);
   }
+  // who is to be carried lies there still: the road begins when he is on his shoulder.  Whoever did not lift him in three seconds was
+  // set down before the camp without him, and walked 1.2 km back and the whole way with him (ch14_the_first_morning_k: 12 minutes)
+  toLift(d) { const t = this.ctx.runner && this.ctx.runner.tracker, o = t && t.active.find((x) => x.def.id === d.id), b = o && o.body && o.body(); return !!b && !b.on; }
   // is what stands before this goal in its stage done?  (all goals of a stage are open at once, the file has them in their order)
   cutTurn(d) {
     const t = this.ctx.runner && this.ctx.runner.tracker; if (!t || !t.stage || t.stage.complete_when === 'any') return true;
