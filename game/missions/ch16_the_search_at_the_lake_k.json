@@ -430,7 +430,8 @@
           "show_blip": false,
           "params": {
             "conversation": "c_bank",
-            "during": true
+            "during": true,
+            "after": "to_lake"
           }
         }
       ],
@@ -1315,12 +1316,13 @@
           }
         },
         {
-          "speaker": "npc_kritavarma",
+          "speaker": "narrator",
+          "view": "kritavarma",
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_commander.4",
-            "en": "(He says nothing. He looks towards the Pandava camp, where the lamps are going out one by one.)",
-            "hi": "(वे कुछ नहीं कहते। वे पांडव शिविर की ओर देखते हैं, जहाँ दीपक एक-एक कर बुझ रहे हैं।)"
+            "en": "Kritavarma says nothing. In the Pandava camp the lamps go out one by one.",
+            "hi": "कृतवर्मा कुछ नहीं कहते। पांडव शिविर में दीपक एक-एक कर बुझ रहे हैं।"
           }
         }
       ]

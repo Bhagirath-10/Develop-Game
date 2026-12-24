@@ -850,12 +850,12 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "neutral",
           "text": {
             "key": "d.side_job_gate_steward.c_jar.1",
-            "en": "(Under the gold, the scratch is red. Copper, washed with gold.)",
-            "hi": "(सोने के नीचे खरोंच लाल है। ताँबा, ऊपर सोने का पानी।)"
+            "en": "Under the gold, the scratch is red. The jar is copper, washed with gold.",
+            "hi": "सोने के नीचे खरोंच लाल है। घड़ा ताँबे का है, ऊपर सोने का पानी।"
           }
         },
         {

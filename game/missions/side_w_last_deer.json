@@ -685,12 +685,13 @@
           "anim": "give"
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
+          "view": "doe",
           "mood": "sad",
           "text": {
             "key": "d.side_w_last_deer.c_bow.2",
-            "en": "(She looks straight at you. The fawn does not.)",
-            "hi": "(हिरनी सीधे तुम्हें देखती है। छौना नहीं देखता।)"
+            "en": "The doe looks straight at you. The fawn does not.",
+            "hi": "हिरनी सीधे तुम्हें देखती है। छौना नहीं देखता।"
           }
         }
       ],

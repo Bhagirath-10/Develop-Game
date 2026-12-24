@@ -187,7 +187,10 @@
     {
       "id": "the_doorway",
       "checkpoint": true,
-      "on_enter": [{"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate"}],
+      "on_enter": [
+        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_sabha_hall_door"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_sabha_hall_door"}
+      ],
       "objectives": [
         {
           "id": "the_doorway_choice",
@@ -205,7 +208,11 @@
     },
     {
       "id": "the_question",
-      "on_enter": [{"do": "play_cutscene", "conversation": "c_question"}],
+      "on_enter": [
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_dice_board_sabha"},
+        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_sabha_kaurava_seats"},
+        {"do": "play_cutscene", "conversation": "c_question"}
+      ],
       "objectives": [
         {
           "id": "watch_question",
@@ -647,15 +654,16 @@
     },
     {
       "id": "c_door_barred",
+      "hero_at": "loc_sabha_hall_door",
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_duhshasana",
+          "speaker": "npc_duhshasana", "to": "hero",
           "mood": "angry",
           "text": {"key": "d.ch10_the_doorkeeper.c_door_barred.1", "en": "A doorkeeper! Guards, move him.", "hi": "एक द्वारपाल! पहरेदारो, इसे हटाओ।"}
         },
         {
-          "speaker": "npc_draupadi",
+          "speaker": "npc_draupadi", "to": "hero",
           "mood": "calm",
           "text": {
             "key": "d.ch10_the_doorkeeper.c_door_barred.2",
@@ -664,7 +672,7 @@
           }
         },
         {
-          "speaker": "npc_s_doorkeeper",
+          "speaker": "npc_s_doorkeeper", "to": "hero",
           "mood": "sad",
           "text": {
             "key": "d.ch10_the_doorkeeper.c_door_barred.3",

@@ -414,15 +414,15 @@
           "task": "fight_player"
         },
         {
-          "do": "play_cutscene",
-          "conversation": "c_abhira"
-        },
-        {
           "do": "spawn_npc",
           "id": "obj_abhira_leader",
           "npc": "npc_x_abhira_leader",
           "model": "horseman",
           "location": "loc_west_road_five_rivers"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_abhira"
         },
         { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_west_road_five_rivers" },
         { "do": "set_npc_task", "id": "bhanu", "task": "walk_to", "location": "loc_west_road_five_rivers" },
@@ -1007,7 +1007,7 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_x_abhira_chief",
+          "speaker": "npc_x_abhira_leader",
           "mood": "angry",
           "text": {
             "key": "d.ch18_the_caravan_from_dwaraka.c_abhira.1",

@@ -201,7 +201,8 @@
           "show_blip": false,
           "params": {
             "conversation": "c_council",
-            "during": true
+            "during": true,
+            "after": "to_tent"
           }
         }
       ],

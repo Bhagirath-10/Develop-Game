@@ -101,3 +101,11 @@ export class NearHide {
     return this.on;
   }
 }
+
+// a mission begins with a sweep of the camera down onto the hero, from 13 m behind him and 7.5 m above (feel.js): not when
+// he stands in a room of ours or under another ceiling (the camera looked at the thatch and fell through it)
+const CEILING_M = 7;
+export function openSky(g) {
+  const h = g.heroF0(); if (g.places && g.places.under(g.f0ToKm(h))) return false;
+  const a = h.clone(); a.y += 1.6; const b = a.clone(); b.y += CEILING_M; return g.lineOfSight(a, b);
+}

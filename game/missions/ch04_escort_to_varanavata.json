@@ -634,12 +634,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch04_escort_to_varanavata.c_smell.6",
-            "en": "(The chest. Put the chest down. You heard nothing.)",
-            "hi": "(संदूक। संदूक नीचे रखो। तुमने कुछ नहीं सुना।)"
+            "en": "Put the chest down quietly. You heard nothing.",
+            "hi": "संदूक चुपचाप नीचे रखो। तुमने कुछ नहीं सुना।"
           }
         }
       ]

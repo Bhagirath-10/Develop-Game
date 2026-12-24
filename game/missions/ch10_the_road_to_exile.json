@@ -155,7 +155,7 @@
     },
     {
       "id": "the_gate",
-      "on_enter": [{"do": "play_cutscene", "conversation": "c_gate"}],
+      "on_enter": [{"do": "spawn_npc", "id": "city_woman", "npc": "npc_x_city_woman", "model": "townswoman", "location": "loc_hastinapura_west_gate"}, {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "steward", "location": "loc_hastinapura_west_gate"}, {"do": "play_cutscene", "conversation": "c_gate"}],
       "objectives": [
         {
           "id": "watch_gate",
@@ -199,6 +199,7 @@
           "params": { "verb": "calm", "count_in": "sent_home" }
         }
       ],
+      "on_exit": [{ "do": "stop_timer", "timer": "followers_fast" }],
       "next": "jeerer"
     },
     {

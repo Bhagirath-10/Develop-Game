@@ -862,12 +862,12 @@
           }
         },
         {
-          "speaker": "npc_s_old_chamberlain",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch14_the_news_at_night.c_door.3",
-            "en": "(he nods, and sits down on the step beside you to listen through the wood)",
-            "hi": "(वह सिर हिलाता है, और लकड़ी के पार सुनने के लिए तुम्हारे पास सीढ़ी पर बैठ जाता है)"
+            "en": "The old chamberlain nods. He sits down beside you to listen through the door.",
+            "hi": "बूढ़े कंचुकी सिर हिलाते हैं। वे द्वार के पार सुनने तुम्हारे पास बैठ जाते हैं।"
           }
         }
       ]

@@ -1243,12 +1243,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.side_job_patti_drill.c_march_end.3",
-            "en": "(They laugh. In nine days they will stand at Kurukshetra.)",
-            "hi": "(वे हँसते हैं। नौ दिन बाद वे कुरुक्षेत्र में खड़े होंगे।)"
+            "en": "The men laugh. In nine days they will stand at Kurukshetra.",
+            "hi": "आदमी हँसते हैं। नौ दिन बाद वे कुरुक्षेत्र में खड़े होंगे।"
           }
         }
       ]
