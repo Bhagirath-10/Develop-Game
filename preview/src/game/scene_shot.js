@@ -80,7 +80,7 @@ function bigBefore(g, c, f, who, skip, lens) {
   return null;
 }
 // whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
-const NEAR_FACE = 1.2, NEAR_HEAD = 0.9, CUT_M = 2.5;
+const NEAR_FACE = 1.2, NEAR_HEAD = 0.9, CUT_M = 3.6;
 function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((x === 'hero' || (!x.gone && x.loaded && x.pos)) && g.face(x).distanceTo(c) < (x === who ? NEAR_FACE : NEAR_HEAD) - 0.01) return x; return null; }
 // the picture of a line that shows a person or a beast from some metres off (big_scenes.js viewShot), the camera at c: what is
 // wrong with it, or null.  `nice`: also when somebody stands large in front beside him (Vyasa spoke of the white horse: it
@@ -127,7 +127,7 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
     if (n === who || (n !== 'hero' && (n.gone || !n.loaded || !n.pos))) continue;
     const h = g.face(n), nearer = h.distanceTo(c) < f.distanceTo(c); if (h.distanceTo(f) > 7) continue;
     // (he stands beside one who sits, so near that only an arm and a hip are to be seen, his head above the picture; the listener as well)
-    if (nearer && Math.hypot(h.x - c.x, h.z - c.z) < CUT_M) { const b = h.clone().setY(Math.min(h.y - 0.35, c.y)).project(cam); if (b.z < 1 && Math.abs(b.x) < 1 && h.clone().project(cam).y > 0.95) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands cut off before ${name}`; }
+    const off = Math.hypot(h.x - c.x, h.z - c.z); if (off < CUT_M && off < Math.hypot(f.x - c.x, f.z - c.z) + 0.6) { const b = h.clone().setY(Math.min(h.y - 0.35, c.y)).project(cam); if (b.z < 1 && Math.abs(b.x) < 1 && h.clone().project(cam).y > 0.95) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands cut off before ${name}`; }
     h.project(cam);
     // (a third one stands in the picture before him: backs in a row, and he small behind them)
     if (nearer) { if (n !== listener && h.z < 1 && Math.abs(h.x) < 0.7 && h.y > -0.8) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands before ${name}`; continue; }
