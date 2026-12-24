@@ -2,6 +2,7 @@
 // about that long, and is there one?  Without a browser, on the towns' real tiles (nine on GitHub, four here) and the big land, with the game's own
 // cutRoad (game/systems.js): as on a phone the map piece of the goal is not there yet when he is set down, and comes in then.
 // The fault it was made for: he was set down in a yard, 80 m from the stables and 150 m of lanes away.
+//   LIST=1: also which led walks are shorter than under the rule before (the straight line decided), and by how much
 //   node test_cut_roads.mjs       TILES=<assets/tiles>       CUT_ONLY=ch04_horses,...       PROVE=0  without the second part
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
@@ -10,7 +11,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE
 const LONGER = 1.6, SHORT = 0.6;          // (the yard: 1.8 times)
 const files = fs.readdirSync(path.join(GAME, 'missions')).filter((f) => f.endsWith('.json')).sort();
 // known and meant so: [mission/goal, why]
-const MEANT = new Map([['side_w_old_charioteer/walk_home', 'round the wall of the arena road: 294 m of way, 180 as the crow flies; a walk home beside an old man']]);
+const MEANT = new Map();
 
 async function look(cut, only) {
   const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, BUILT); if (!tiles) return null;
@@ -65,7 +66,28 @@ async function look(cut, only) {
           if (m) g.sys.cutRoad({ d: { type: o.type, id: o.id, target: o.target, params: p }, id: o.location, goal: g.onGround(g.kmToF0(to)), m, t: 9, from: g.heroF0() });
           const h = W.km(g.heroF0()); let a = h; for (const b of [...(m ? M.stillAhead(h, at, to) : at).map((x) => x.km), ...(post ? [post] : []), to]) { legs.n++; if (Math.hypot(a.x - b.x, a.y - b.y) > 0.01 && !W.whole(a, W.km(g.kmToF0(b)), false)) legs.bad.push(`${key}: ${a.x.toFixed(2)},${a.y.toFixed(2)} to ${b.x.toFixed(2)},${b.y.toFixed(2)}`); a = b; } }
       } } }
-  return { n, out, legs };
+  // who is led or followed on foot, set out from places round the goal before it (a fight ends anywhere): cut or not, his way is
+  // never longer than a road that is left whole (home from the race it was 700 m round a wall, 210 as the crow flies)
+  const round = { n: 0, bad: [], long: new Map() }; if (!cut || cut.round) { w.tiles = new Map(all); g.sys.brought = 0; const FROM = [[0, 0], ...[0, 1, 2, 3, 4, 5].map((i) => [i % 2 ? 90 : 190, i * Math.PI / 3])];
+    for (const f of files) { const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.def = d; let last = spot.get(d.giver && d.giver.location) || null;
+      for (const st of d.stages || []) for (const o of st.objectives || []) {
+        const p = o.params || {}, place = o.location || (/^loc_/.test(o.target || '') ? o.target : null), to = spot.get(place), was = spot.get(p.start_at) || last, m = Number(p.cut_to_m) || 0; if (to) last = to;
+        if (!to || !was || !(m > 0) || !/^(escort|follow)$/.test(o.type) || p.boat_ride || (!process.env.LIST && ![...all.values()].some((e) => Math.floor(to.x) === e.tile.x && Math.floor(to.y) === e.tile.y))) continue;
+        for (const [r, a] of FROM) { for (const x of [...g.places.live.keys()]) g.places.drop(x); const p0 = g.onGround(g.kmToF0({ x: was.x + r * Math.sin(a) / 1000, y: was.y + r * Math.cos(a) / 1000 })), at = g.onGround(g.free(p0, 20, 1)); if (!M.setDown.dry(g, at)) continue;
+          g.placeHero(at); g.sys.dark = null; g.sys.cuts = []; g.locCache.clear(); const def = { type: o.type, id: o.id, target: o.target, location: place, params: p }; g.sys.planCut(def); const k = g.sys.cuts.shift(); if (k) g.sys.cutRoad(k);
+          const goal = k ? k.goal : g.kmToF0(g.location(place)), h = g.heroF0(), long = Math.round(g.sys.wayLong(h, goal)), most = Math.max(m * LONGER, m + Math.min(80, 2 * m)) + 25; round.n++; round.long.set(`${id}/${o.id} ${r} ${(a * 57.3).toFixed(0)}`, long); if (long > most) round.bad.push(`${id}/${o.id}: ${long} m for ${m}, from ${r} m ${(a * 57.3).toFixed(0)}${k ? ' cut' : ''}`); }
+      } } }
+  // a goal on the other side of a river, asked directly, on the open land without the towns: the first places along the Ganga
+  // whose two banks no team can go between.  Set down by the cut road, has it a dry way to the goal?
+  const bank = []; if (!cut || cut.bank) { const own = w.m.tiles; w.tiles = new Map(); w.m.tiles = []; for (const x of [...g.places.live.keys()]) g.places.drop(x);
+    const river = spec.rivers.find((r) => r.id === 'ganga'), P = river.pts; for (let i = 1; i < P.length && bank.length < 3; i++) {
+      const [p, q] = [P[i - 1], P[i]], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], at = (s) => ({ x: mid[0] + n[0] * s, y: mid[1] + n[1] * s }), a = at(1.5), to = at(-0.4);          // (the river is nearer to the goal than the road that is left: 900 m)
+     
+      if (![a, to].every((k) => k.x > 0.5 && k.y > 0.5 && k.x < 15.5 && k.y < 15.5 && fn.height(k.x, k.y) > 2) || W.whole(a, to, false)) continue;
+      g.placeHero(g.onGround(g.kmToF0(a))); g.sys.dark = null; g.sys.cuts = []; g.locCache.clear(); g.sys.cutRoad({ d: { type: 'race', id: 'bank', params: { cut_to_m: 900 } }, id: 'bank', goal: g.onGround(g.kmToF0(to)), m: 900, t: 9, from: g.heroF0() });
+      const h = W.km(g.heroF0()); bank.push({ from: [a.x, a.y].map((v) => +v.toFixed(2)).join(), goal: [to.x, to.y].map((v) => +v.toFixed(2)).join(), way: !!W.whole(h, to, false) }); }
+    w.m.tiles = own; }
+  return { n, out, legs, round, bank };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 const only = process.env.CUT_ONLY ? process.env.CUT_ONLY.split(',') : null, r = await look(null, only);
@@ -80,7 +102,18 @@ else {
   const bad = r.out.filter((e) => e.bad && !MEANT.has(e.id)); for (const e of bad) console.log('  ', JSON.stringify(e));
   say('after a cut road the way that is left is about as long as the mission says', !bad.length && r.n > (only ? 0 : 100), { roads: r.n, too_long_or_none: bad.length });
   say('races: a team has a dry way from every mark to the next, whichever side a cut road brings him from', !r.legs.bad.length && r.legs.n > (only ? -1 : 20), { legs: r.legs.n, no_way: r.legs.bad });
+  say('who leads or follows somebody on foot never walks a longer way than the mission says, from wherever he sets out', !r.round.bad.length && r.round.n > (only ? -1 : 100), { starts: r.round.n, too_long: r.round.bad.length }); for (const b of r.round.bad.slice(0, 40)) console.log('   ', b);
+  if (process.env.LIST) {
+    const c = await look(Object.assign([['game/systems.js', 'if (left > cutFrom(k.m) || ', 'if (left >= 0 || '], ['game/systems.js', 'this.wayLong(at, k.goal) > k.m * 1.3', 'false']], { round: true }), only), by = new Map();
+    for (const [key, now] of r.round.long) { const was = c.round.long.get(key); if (was - now > 100) { const id = key.split(' ')[0], e = by.get(id) || [0, 0, 0, false]; if (was - now > e[1] - e[2]) { e[1] = was; e[2] = now; } e[0]++; e[3] = e[3] || / 0 0$/.test(key); by.set(id, e); } }
+    for (const [id, e] of by) console.log(`   SHORTER ${id}: from ${e[0]} of 7 starts, at most ${e[1]} -> ${e[2]} m${e[3] ? ', also from the usual place' : ''}`);
+    console.log(`   ${by.size} walks shorter by more than 100 m, ${r.round.long.size} starts`);
+  }
   if (process.env.PROVE !== '0') { const c = await look([['game/systems.js', 'if (this.dark.road) this.dark.road(); else this.putHero(', 'this.putHero(']], ['ch04_horses_for']); say('without the second look the check fails', c.out.some((e) => e.bad), c.out.map((e) => [e.id, e.m, e.way])); }
-  if (process.env.PROVE !== '0') { const c = await look(Object.assign([['game/systems.js', '(look(false) || bank())', 'look(false)']], { legs: true }), ['ch08_word']); say('without the look for the goal\'s own bank the race from Magadha has no way', c.legs.bad.length > 0, c.legs.bad); }
+  // (the race from Magadha asked for this look, ch08_word_from_anga.  With all map pieces of the page it finds a way
+  // without it, with four of them not: so it is asked by itself.  LIST=1 says which roads use it: 8 of 490 here)
+  if (!only) say('set down for a goal beyond the river he stands on the goal\'s own bank', r.bank.length === 3 && r.bank.every((b) => b.way), r.bank);
+  if (process.env.PROVE !== '0') { const c = await look(Object.assign([['game/systems.js', '(look(false) || bank())', 'look(false)']], { bank: true }), ['none']); say('without the look for the goal\'s own bank there is no way', c.bank.length === 3 && c.bank.every((b) => !b.way), c.bank); }
+  if (process.env.LIST) { const c = await look(Object.assign([['game/systems.js', '(look(false) || bank())', 'look(false)']], { legs: true }), only), was = new Map(r.out.map((e) => [e.id, e])), d = c.out.filter((e) => { const o = was.get(e.id); return o && (e.bad && !o.bad || (e.at && o.at && e.at.join() !== o.at.join())); }); console.log(`   without that look: ${d.length} of ${c.out.length} roads end elsewhere, ${d.filter((e) => e.bad).length} of them wrong; ${c.legs.bad.length} of ${c.legs.n} legs of races without a way`); for (const e of d) console.log('     ', e.id, e.bad ? 'wrong' : 'elsewhere'); for (const b of c.legs.bad) console.log('     ', b); }
 }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
