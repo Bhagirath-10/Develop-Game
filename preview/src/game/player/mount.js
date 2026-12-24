@@ -68,7 +68,7 @@ export function makeChariot(cart = false) {
   body.push(at(vc(new THREE.BoxGeometry(1.1, 0.3, 0.02), WICKER), 0, C.deck + 0.2, 0.46));              // the woven front
   body.push(stick(V(-C.track / 2 - 0.1, C.wheelR, 0), V(C.track / 2 + 0.1, C.wheelR, 0), 0.04, DARK));   // the axle
   body.push(stick(V(0, C.deck - 0.02, 0.1), V(0, C.yokeY, C.poleTo), 0.045, WOOD));                     // the pole
-  body.push(stick(V(-0.85, C.yokeY, C.poleTo), V(0.85, C.yokeY, C.poleTo), 0.04, WOOD));               // the yoke
+  body.push(stick(V(-C.horseX, C.yokeY, C.poleTo), V(C.horseX, C.yokeY, C.poleTo), 0.04, WOOD));         // the yoke, from horse to horse (its ends came out of their outer flanks: a dark round hole)
   for (const x of [-0.52, 0.52]) body.push(at(vc(new THREE.TorusGeometry(0.16, 0.025, 4, 10, Math.PI), DARK), x, C.yokeY - 0.02, C.poleTo, 0, 0, Math.PI));
   if (cart) for (const [x, z, r] of [[-0.25, -0.2, 0.3], [0.25, -0.15, -0.2], [0, 0.18, 0.1]]) body.push(at(vc(new THREE.SphereGeometry(0.26, 7, 5).scale(1, 0.7, 1.25), 0xb8a47a), x, C.deck + 0.2, z, 0, r, 0));   // sacks
   else {
