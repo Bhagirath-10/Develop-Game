@@ -456,6 +456,9 @@ export class Autopilot {
       if (this.opts.honest) { this.travel(goal, SPEED.run, dt, r, `${why}: on the way, still far`); return false; }
       this.jump(g.onGround(goal.clone().addScaledVector(toHero, 50))); this.why = `${why}: to 50 m out (no hidden spot)`; return false;
     }
+    // on wheels nobody creeps from cover to cover (a cart cannot step aside: it turned in a tight corner 8 m from the door until
+    // the time was over): he drives in by the way, and is seen or not
+    if (g.sys.vehicle) { this.sneak = null; this.travel(goal, SPEED.run, dt, r, `${why}: driving in`); return false; }
     const here = this.exposure(hero);
     // a bolt: after waiting in cover a long while with every meter empty (someone who walks with the player, a guard
     // who never looks away), the player makes a run for it; the meters decide
