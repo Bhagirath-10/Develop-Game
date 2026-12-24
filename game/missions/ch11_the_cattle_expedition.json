@@ -305,7 +305,6 @@
       "on_enter": [
         { "do": "set_npc_task", "id": "gandharvas", "task": "fight_player" },
         { "do": "spawn_npc", "id": "grove_men_1", "npc": "npc_a_gandharva", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
-        { "do": "spawn_npc", "id": "grove_men_2", "npc": "npc_a_gandharva", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
         { "do": "spawn_npc", "id": "tree_archers_1", "npc": "npc_x_gandharva_archer_tall", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
         { "do": "spawn_npc", "id": "tree_archers_2", "npc": "npc_x_gandharva_archer_old", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
         { "do": "spawn_npc", "id": "tree_archers_3", "npc": "npc_x_gandharva_archer_young", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },

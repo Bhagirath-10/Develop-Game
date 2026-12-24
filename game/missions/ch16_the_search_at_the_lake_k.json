@@ -275,7 +275,10 @@
             "hi": "सवारों को गिराओ (4)।"
           },
           "target": "obj_pandava_riders",
-          "count": 4
+          "count": 4,
+          "params": {
+            "charge_every_s": 9
+          }
         }
       ],
       "fail": [
