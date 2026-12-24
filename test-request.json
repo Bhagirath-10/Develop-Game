@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "cast-page-1-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "1/4"
+   }
+  }
+ ]
+}
