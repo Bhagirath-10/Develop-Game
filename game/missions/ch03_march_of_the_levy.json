@@ -335,6 +335,7 @@
           "count": 1,
           "optional": true,
           "params": {
+            "must_catch": true,
             "non_lethal": true,
             "count_in": "alive_taken"
           }
