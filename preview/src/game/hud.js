@@ -8,7 +8,7 @@ import { nameHi } from './names_hi.js';
 import { ITEM_NAMES } from './item_names.js';      // what missions give and have carried
 import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
-import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
+import { subtitlePages, shortObjective, asides } from './subpages.js';      // a long hint in pages, a long objective's last sentence
 // (a townsman stands in the world as npc_town_smith_bhola: his name is the one of town_smith_bhola)
 const plain = (id, lang) => { const n = NAMES_PLAIN[id] || NAMES_PLAIN[(id || '').replace(/^npc_/, '')]; return n && n[lang]; };
 
@@ -86,7 +86,7 @@ export class Hud {
     const hero = speaker && speaker.startsWith('p_');
     const nm = speaker === 'narrator' ? '' : this.name(speaker);
     this.subBox.innerHTML = (nm ? `<b style="color:${hero ? this.heroColour : '#9fd3ff'}">${esc(nm)}:</b> ` : '') +
-      `<span class="${speaker === 'narrator' ? 'narr' : ''}">${esc(text)}</span>` +
+      `<span class="${speaker === 'narrator' ? 'narr' : ''}">${asides(esc(text))}</span>` +
       (info && info.kind === 'cutscene' ? `<small>${esc(this.t({ touch: 'next_line_touch', pad: 'next_line_pad' }[inputMode()] || 'next_line'))}</small>` : '');
     this.subBox.classList.add('on');
   }

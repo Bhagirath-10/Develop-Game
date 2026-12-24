@@ -126,6 +126,8 @@ jobs:
           node test_drive_chase.mjs
           node test_waits.mjs
           node test_apart.mjs
+          node test_asides.mjs
+          node test_carry_cut.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)

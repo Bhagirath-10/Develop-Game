@@ -9,6 +9,8 @@ import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
 const startOf = (d) => (d.trigger && d.trigger.location) || (d.giver && d.giver.location);          // (where the Start button is: campaign.js)
+// where a mission puts the one who is carried: this stage's own spawn of him, else the last one before it in the file
+const layAt = (d, s, target) => { let at = null; for (const st of d.stages) { for (const e of st.on_enter || []) if (/^spawn_/.test(e.do) && (e.id === target || 'obj_' + e.id === target || e.npc === target)) at = e.location || at; if (st === s) return at; } return at; };
 const LONGER = 1.6, SHORT = 0.6;          // (the yard: 1.8 times)
 const files = fs.readdirSync(path.join(GAME, 'missions')).filter((f) => f.endsWith('.json')).sort();
 // known and meant so: [mission/goal, why]
@@ -101,13 +103,15 @@ async function look(cut, only) {
   // team before the next thing is a road that is cut, or it stands in WHOLE with what happens on it (the ascetic's rope: 839 m of
   // empty road there and back, 471 s).  A race and a chase are the way itself; a fight and a small game are
   // done where he stands (test_goal_marks.mjs), and so is a guard: the stage sets him down there
-  const whole = []; if (!cut) for (const f of files) {
+  const lifts = { n: 0, far: [] }, whole = []; if (!cut) for (const f of files) {
     const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f), S = new Map((d.stages || []).map((s) => [s.id, s])), to = (o) => spot.get(o.location || (/^loc_/.test(o.target || '') ? o.target : '')) || spot.get((o.params || {}).start_at);
     // every place a stage can be entered from: the last place of each stage before it, or the start
     const into = new Map([[d.start_stage, new Map([[startOf(d), spot.get(startOf(d))]])]]), todo = [d.start_stage]; let guard = 0;
     while (todo.length && guard++ < 4000) { const s = S.get(todo.shift()); if (!s) continue; for (const [name, from0] of into.get(s.id)) { let from = from0, at = name;
       for (const o of s.objectives || []) { const p = o.params || {}, q = to(o); if (!q || o.optional) continue; const a = spot.get(p.start_at) || from; if (spot.get(p.start_at)) at = p.start_at;
         if (a && !(Number(p.cut_to_m) > 0) && !/^(race|defeat|defend|survive|minigame)$/.test(o.type) && !p.trail_to && !(o.type === 'follow' && (p.catch || p.catch_m || p.chase || p.lose_distance_m))) { const L = Math.hypot(q.x - a.x, q.y - a.y) * 1000, body = M.setDown.bodyOn(g, { type: o.type, id: o.id, target: o.target, params: p }); if (L > (body === 'foot' ? 400 : 600)) whole.push({ id: `${id}/${s.id}/${o.id}`, type: o.type, from: at, m: Math.round(L), body }); }
+        // whom or what he is to carry lies where he is, not over a road that is skipped only with the load on his shoulder (systems.js toLift): 150 m at most
+        const lies = p.carry && spot.get(layAt(d, s, o.target)); if (lies && a) { lifts.n++; const L = Math.hypot(lies.x - a.x, lies.y - a.y) * 1000; if (L > 150) lifts.far.push(`${id}/${s.id}/${o.id}: ${Math.round(L)} m from ${at} to ${layAt(d, s, o.target)}`); }
         from = q; at = o.location || o.target || p.start_at; }
       const nx = [].concat(s.next || []).map((n) => (typeof n === 'string' ? n : n && n.goto)).concat((s.branches || []).map((b) => b.goto)).filter(Boolean); for (const n of nx) { const I = into.get(n) || into.set(n, new Map()).get(n); if (!I.has(at) && I.size < 6) { I.set(at, from); todo.push(n); } } } }
   }
@@ -122,7 +126,7 @@ async function look(cut, only) {
       const c = W.whole(from, to, true); let len = 0, q = from; for (const r of c || []) { len += Math.hypot(r.x - q.x, r.y - q.y) * 1000; q = r; }
       walks.push({ id: `${id}/${o.id}`, line: Math.round(L), way: c ? Math.round(len) : null });
     } } }
-  return { n, out, legs, round, bank, walks, whole };
+  return { n, out, legs, round, bank, walks, whole, lifts };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 const only = process.env.CUT_ONLY ? process.env.CUT_ONLY.split(',') : null, r = await look(null, only);
@@ -146,6 +150,7 @@ else {
   }
   { const by = new Map(); for (const e of r.whole) if (!by.has(e.id) || by.get(e.id).m < e.m) by.set(e.id, e); const L = [...by.values()], open = L.filter((e) => !WHOLE[e.id]); for (const e of open.sort((p, q) => q.m - p.m)) console.log('   road', JSON.stringify(e));
     say('no long empty road is left whole: 400 m on foot, 600 m with a horse or a team, from the start of the mission on', !open.length, { open: open.length, by_name: L.length - open.length });
+    const far = [...new Set(r.lifts.far)]; say('who is to be carried lies within 150 m of where the hero is', !far.length && r.lifts.n > (only ? -1 : 10), { looked: r.lifts.n, far });
     if (!only) say('no name is left over in WHOLE', Object.keys(WHOLE).every((k) => by.has(k)), Object.keys(WHOLE).filter((k) => !by.has(k))); }
   const long = r.walks.filter((e) => e.way === null || (e.way > 200 && e.way > 2 * e.line)); for (const e of long.sort((p, q) => q.way - p.way)) console.log('   walk', JSON.stringify(e));
   console.log(`   ${r.walks.length} walks without a cut, ${long.length} more than twice the line and over 200 m; ${r.walks.filter((e) => e.way > 400).length} over 400 m`);
