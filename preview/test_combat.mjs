@@ -79,11 +79,11 @@ async function balance(R, check) {
         const W = window.__preview, g = W.game._game, h = W.hero._h; document.body.dataset.difficulty = ds;
         if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
-        await W.game.army().start(m); if (pl) W.game.teleport(pl);
+        if (pl) W.game.teleport(pl); await W.game.army().start(m); if (pl && !(g.runner.ctx && g.runner.ctx.stageId === st)) W.game.teleport(pl);      // (a fight that opens the mission: he is there before it starts, its foes come to him)
         const at = (id) => g.runner.ctx && g.runner.ctx.stageId === id;      // (a stage the mission has gone to by itself is not entered again: its people stood there twice)
         for (const id of [].concat(bf || [])) { if (at(st)) break; if (!at(id)) W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
           for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
-        if (pl) W.game.teleport(pl); if (!at(st)) W.game.army().jump(st); g.sys.heroHp = 100;
+        if (!at(st)) { if (pl) W.game.teleport(pl); W.game.army().jump(st); } g.sys.heroHp = 100;
         const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw');
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
         const foes0Now = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
