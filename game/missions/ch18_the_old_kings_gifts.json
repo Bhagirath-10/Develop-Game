@@ -273,8 +273,8 @@
             "hi": "भेंट की गाड़ियों को राजमार्ग से होकर संस्कार-घाट तक ले चलो।"
           },
           "target": "obj_gift_carts",
-          "location": "loc_ganga_rites_ghat",
-          "radius_m": 15,
+          "location": "loc_ganga_rites_meadow",
+          "radius_m": 8,
           "params": {
             "cut_to_m": 183
           }
@@ -300,13 +300,13 @@
       "id": "grabbers",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_npc_task", "id": "obj_gift_carts", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "obj_gift_carts", "task": "walk_to", "location": "loc_ganga_rites_meadow" },
         {
           "do": "spawn_npc",
           "id": "obj_gift_grabbers",
           "npc": "npc_x_gift_grabber",
           "model": "townsman",
-          "location": "loc_ganga_rites_ghat"
+          "location": "loc_ganga_rites_meadow"
         },
         {
           "do": "set_npc_task",
@@ -337,7 +337,7 @@
             "en": "Keep the crowd off the gift carts.",
             "hi": "भीड़ को उपहार-गाड़ियों से दूर रखो।"
           },
-          "location": "loc_ganga_rites_ghat",
+          "location": "loc_ganga_rites_meadow",
           "radius_m": 30,
           "params": {
             "seconds": 30
@@ -384,6 +384,7 @@
       "id": "the_ghat",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "obj_gift_carts", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
         {
           "do": "despawn",
           "id": "obj_gift_grabbers"

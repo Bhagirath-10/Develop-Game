@@ -1825,6 +1825,20 @@
    "note": "500 m downstream of the hermitage. [DESIGN]"
   },
   {
+   "id": "loc_ganga_rites_meadow",
+   "name": {
+    "en": "Meadow before the offering ghat",
+    "hi": "तर्पण घाट के पहले का मैदान"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-84, 222],
+   "kind": "field",
+   "chapters": [18, 18],
+   "note": "Open grass 41 m before the ghat, no crown of a tree within 24 m: the crowd reaches for the gift carts here, and one sees both (under the trees of the ghat one saw neither). [DESIGN]"
+  },
+  {
    "id": "loc_ganga_rites_ghat",
    "name": {
     "en": "Ghat of the water offerings",
