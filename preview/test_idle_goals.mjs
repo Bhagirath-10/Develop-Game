@@ -45,7 +45,7 @@ async function pageFor(m, chapter, side) {
         ap.opts.honest = !!(conv && conv.kind !== 'cutscene'); if (J.t > 240) { J.end = `never began (${ap.why})`; return; } robot(dt); return;
       }
       // it runs: he does nothing at all
-      const say = (kind, what) => { const gap = J.t - J.last; if (J.first === undefined) { J.first = J.t - J.since; } if (gap > J.gap) { J.gap = gap; J.gapAt = [J.last - J.since, J.t - J.since]; } J.last = J.t; const k = what ? `${kind} ${what}` : kind; J.what[k] = (J.what[k] || 0) + dt; };
+      const say = (kind, what, long) => { const gap = J.t - J.last; if (J.first === undefined) { J.first = J.t - J.since; } if (gap > J.gap) { J.gap = gap; J.gapAt = [J.last - J.since, J.t - J.since]; } J.last = J.t; const k = what ? `${kind} ${what}` : kind; J.what[k] = (J.what[k] || 0) + (long || dt); };
       if (g.failInfo) { J.lost = Math.round(J.t - J.since); J.end = 'lost: ' + (g.failInfo.failId || g.failInfo.reason); }
       else if (!here || !o || o.state !== 'active') J.end = here && !r.ctx.doneObjectives.has(J.goal) ? 'ended ' + (o ? o.state : 'gone') : 'done';
       else if (J.t - J.since > Math.max(60, 2.5 * J.sec)) J.end = `still open after ${Math.round(J.t - J.since)} s`;
@@ -58,10 +58,10 @@ async function pageFor(m, chapter, side) {
       if ((J.look = (J.look || 0) + dt) < 0.3) return; const step = J.look; J.look = 0;
       const wards = o.def.target ? S.entities(o.def.target) : [];
       for (const n of g.npcs.values()) { if (n.gone || !n.pos) continue; const was = J.pos.get(n.id); J.pos.set(n.id, { x: n.pos.x, z: n.pos.z, hp: n.hp }); if (n.down || n.dead) continue; const d = flat(n.pos, me), v = was ? flat(n.pos, was) / step : 0, name = n.localId || n.npcId || n.id;
-        if (was && was.hp !== undefined && n.hp < was.hp - 0.5 && wards.includes(n)) say('ward struck', name);
+        if (was && was.hp !== undefined && n.hp < was.hp - 0.5 && wards.includes(n)) say('ward struck', name, step);
         const foe = n.task === 'fight_player' || (n.tac && n.hostileFor), mate = !foe && (n.task === 'follow_player' || n.escort);
         const dw = wards.length ? Math.min(...wards.filter((w) => w !== n && w.pos).map((w) => flat(w.pos, n.pos)), 1e9) : 1e9;
-        if (foe && (d < 8 || dw < 6)) say('foe', name); else if (!mate && v > 0.4 && v < 12 && d < 8) { if (n.ai || n.extraFor || n.hostileFor) say('comes', name); else say(n.animalId ? 'beast' : 'passes', name); }
+        if (foe && (d < 8 || dw < 6)) say('foe', name, step); else if (!mate && v > 0.4 && v < 12 && d < 8) { if (n.ai || n.extraFor || n.hostileFor) say('comes', name, step); else say(n.animalId ? 'beast' : 'passes', name, step); }
         if (foe) J.foe = Math.min(J.foe, d); }
     }; ap.paused = false;
   }, { chapter, side }); open = m;
@@ -71,12 +71,12 @@ for (const x of list) {
   try {
     await pageFor(x.m, x.chapter, x.side);
     await page.evaluate(async ({ x }) => {
-      const W = window.__preview, g = W.game._game, A = W.game.army(), wait = (ms) => new Promise((r) => setTimeout(r, ms)); window.__idle.on = null; if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit(); await wait(300);
+      const W = window.__preview, g = W.game._game, A = W.game.army(), wait = (ms) => new Promise((r) => setTimeout(r, ms)); window.__idle.on = null; g.autopilot.paused = false; if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit(); await wait(300);
       if (x.place) W.game.teleport(x.place, 2); await A.start(x.m); g.sys.hpFloor = 1; const at = (id) => g.runner.ctx && g.runner.ctx.stageId === id;
       const quiet = async () => { for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded && !n.gone); i++) await wait(500); };
       for (const id of x.way) { if (at(x.stage)) break; if (!at(id)) W.game.army().jump(id); await wait(900); await quiet(); for (let i = 0; i < 20 && g.choice; i++) { const c = document.querySelector('.g-choice'); if (c) c.click(); await wait(100); } }
-      if (x.place) W.game.teleport(x.place, 2); if (!at(x.stage)) W.game.army().jump(x.stage); await wait(600); await quiet();
-      window.__idle.on = { goal: x.goal, stage: x.stage, place: x.place, r: x.r, sec: x.sec, t: 0, gap: 0, gapAt: [0, 0], blows: 0, what: {}, pos: new Map(), foe: 1e9 };
+      if (x.place) W.game.teleport(x.place, 2); if (!at(x.stage)) W.game.army().jump(x.stage); g.autopilot.paused = true; await wait(600); await quiet();          // (his clock stands till everybody is loaded: the goal is looked at from its first second)
+      window.__idle.on = { goal: x.goal, stage: x.stage, place: x.place, r: x.r, sec: x.sec, t: 0, gap: 0, gapAt: [0, 0], blows: 0, what: {}, pos: new Map(), foe: 1e9 }; g.autopilot.paused = false;
     }, { x });
     for (;;) { R = await page.evaluate(() => { const J = window.__idle.on; return J ? { end: J.end, since: J.since, t: J.t, first: J.first, gap: J.gap, gapAt: J.gapAt, len: J.len, lost: J.lost, dead: J.dead, blows: J.blows, what: J.what, seat: J.seat, beside: J.beside, foe: J.foe < 1e8 ? Math.round(J.foe) : null } : null; }); if (!R || R.end || Date.now() - t0 > 420000) break; await sleep(300); }
   } catch (e) { R = { end: 'error: ' + String(e && e.message || e).slice(0, 160) }; open = null; }
