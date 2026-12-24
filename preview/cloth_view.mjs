@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { lapCloth } from './src/render/lap.js';
-import { markBody, depthOf, farOf, nearOf, PUSH, onFeet, legOf } from './src/render/under_cloth.js';
+import { markBody, depthOf, farOf, PUSH, onFeet, legOf } from './src/render/under_cloth.js';
 globalThis.self = globalThis.self || globalThis;
 export const PARTS = [[/^Human\.body/, 'skin', [190, 120, 90]], [/^(Dhoti|Sari|Lungi|Antariya)/, 'skirt', [60, 140, 90]], [/^Sash/, 'sash', [200, 60, 50]], [/^(Choli|Kavacha)/, 'blouse', [90, 90, 200]], [/^Uttariya|^Shawl/, 'upper cloth', [230, 200, 120]], [/^Human\.high-poly|cornea|Lash|Brow/i, null], [/./, 'other', [70, 60, 60]]];
 
@@ -14,21 +14,21 @@ export async function loadBody(file) {          // (the pictures are left out: n
   for (const m of j.materials) for (const k of Object.keys(m)) if (k !== 'name') delete m[k];
   let s = JSON.stringify(j); while (Buffer.byteLength(s) % 4) s += ' '; const jb = Buffer.from(s), h = Buffer.alloc(20), bin = b.subarray(20 + n);
   h.write('glTF', 0); h.writeUInt32LE(2, 4); h.writeUInt32LE(20 + jb.length + bin.length, 8); h.writeUInt32LE(jb.length, 12); h.write('JSON', 16); const all = Buffer.concat([h, jb, bin]);
-  const g = await new Promise((ok, no) => new GLTFLoader().parse(all.buffer.slice(all.byteOffset, all.byteOffset + all.length), '', ok, no)); lapCloth(g.scene, g.animations); { const s = markBody(g.scene); let r = s.next(); while (!r.done) r = s.next(); g.under = r.value; } return g;
+  const g = await new Promise((ok, no) => new GLTFLoader().parse(all.buffer.slice(all.byteOffset, all.byteOffset + all.length), '', ok, no)); lapCloth(g.scene, g.animations); g.under = markBody(g.scene); return g;
 }
 // his triangles in the pose of a clip at a moment: [{ part, colour, at: x y z ..., index }]
 export function posed(g, clip, time) {
   const c = g.animations.find((x) => x.name === clip); if (!c) return null;
   const m = new THREE.AnimationMixer(g.scene); m.clipAction(c).play(); m.update(time); g.scene.updateMatrixWorld(true); const out = [], v = new THREE.Vector3();
   g.scene.traverse((o) => { if (!o.isMesh) return; const p = PARTS.find(([r]) => r.test(o.material.name)); if (!p[1]) return; const P = o.geometry.attributes.position, a = new Float32Array(P.count * 3); if (o.isSkinnedMesh) o.skeleton.update();
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); a.set([v.x, v.y, v.z], i * 3); } const u = o.geometry.attributes.under; const leg = u && legOf(o.skeleton); const cloth = !!u && u.getX(0) < -0.75, flat = cloth ? new Float32Array(P.count * 2) : null; if (cloth) for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); flat[i * 2] = v.x; flat[i * 2 + 1] = v.z; }
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); a.set([v.x, v.y, v.z], i * 3); } const u = o.geometry.attributes.under; const leg = u && legOf(o.skeleton); const cloth = !!u && u.getX(0) < 0, flat = cloth ? new Float32Array(P.count * 2) : null; if (cloth) for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); flat[i * 2] = v.x; flat[i * 2 + 1] = v.z; }
     out.push({ cloth, flat, feet: leg ? onFeet(leg) : 0, rest: u ? Float32Array.from({ length: P.count }, (_, i) => v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).y) : null, under: u ? Float32Array.from({ length: P.count }, (_, i) => u.getX(i)) : null, part: p[1], colour: p[2], at: a, index: o.geometry.index.array }); });
   m.stopAllAction(); m.uncacheRoot(g.scene); return out;
 }
-// how much deeper than it is a corner is drawn (render/under_cloth.js): the legs under the skirt, the skin under a blouse
+// how much deeper than it is a corner is drawn (render/under_cloth.js): the legs under the skirt
 function back(t, i, y, d, push) {
   if (t.cloth) return t.feet * Math.min(farOf(-(t.flat[i * 2] * d.x + t.flat[i * 2 + 1] * d.z) / Math.hypot(d.x, d.z), push), 0.8 * Math.max(0, y));
-  return t.under[i] < 0 ? Math.min(nearOf(t.under[i]), 0.8 * Math.max(0, y)) : t.feet * depthOf(t.under[i], y, t.rest[i], push);
+  return t.feet * depthOf(t.under[i], y, t.rest[i], push);
 }
 // a picture: from the direction az (0 = his front) and el (up), H pixels for `high` metres round the height y
 export function view(T, { az = 0, el = 0.1, y = 0.9, high = 1.9, W = 300, H = 420, push = PUSH, inner = true } = {}) {

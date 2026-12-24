@@ -9,7 +9,7 @@
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
 import { lapCloth } from './render/lap.js';
-import { markSliced, wireUnder } from './render/under_cloth.js';       // (the legs stay under the dhoti and the sari)
+import { markBody, wireUnder } from './render/under_cloth.js';       // (the legs stay under the dhoti and the sari)
 import * as THREE from 'three';
 import { rimLight } from './render/feel_look.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -463,7 +463,7 @@ async function readBody(url, colours) {
   const root = g.scene;
   timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
   if (RQ.light) await lighterParts(root);
-  await markSliced(root, () => new Promise((ok) => setTimeout(ok, 0)));          // (which skin lies under his clothes)
+  timed('char_under', () => markBody(root));          // (which skin lies under his dhoti: render/under_cloth.js)
   const tf = performance.now();
   const far = RQ.light ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);
