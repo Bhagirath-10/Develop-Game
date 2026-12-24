@@ -1,0 +1,898 @@
+{
+ "started": "2026-12-24T03:46:24.707Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch17_water_for_karna is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "tell: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch17_water_for_at_the_rites_3.jpg",
+   "note": "the_rites, game time 332 s",
+   "wall": 71,
+   "screen": {
+    ".g-objective": {
+     "t": "Give the sesame and kusha for the water offering. · 9 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 8
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_002_ch17_water_for_at_the_rites_12.jpg",
+   "note": "the_rites, game time 341 s",
+   "wall": 91,
+   "screen": {
+    ".g-objective": {
+     "t": "Give the sesame and kusha for the water offering.",
+     "pct": 3.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 8
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_003_ch17_water_for_at_the_rites_25.jpg",
+   "note": "the_rites, game time 354 s",
+   "wall": 108,
+   "screen": {
+    ".g-sub": {
+     "t": "Kunti: He was my son.Tap: next",
+     "pct": 3.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 8
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_004_ch17_water_for_at_the_rites_40.jpg",
+   "note": "the_rites, game time 369 s",
+   "wall": 124,
+   "screen": {
+    ".g-sub": {
+     "t": "Yudhishthira: Our brother. And we killed him.Tap: next",
+     "pct": 6.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 8
+    },
+    "buttons": []
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch17_water_for_karna",
+   "status": "passed",
+   "why": "tell: waiting for the choice",
+   "wall_s": 101,
+   "game_s": 375,
+   "from_last_end_m": null,
+   "total": {
+    "still": 81,
+    "cutscene": 107,
+    "minigame": 5,
+    "move": 167,
+    "move+talk": 3,
+    "still+talk": 23,
+    "fight": 4,
+    "answer": 0
+   },
+   "metres": 848,
+   "skippedKm": 0,
+   "spans": {
+    "the_order": {
+     "metres": 184,
+     "by": {
+      "still": 57.8,
+      "cutscene": 48,
+      "minigame": 3,
+      "move": 51.2
+     }
+    },
+    "the_pyre": {
+     "metres": 10,
+     "by": {
+      "move+talk": 2.8
+     }
+    },
+    "wood_thieves": {
+     "metres": 1,
+     "by": {
+      "still+talk": 16.7,
+      "move+talk": 0.2,
+      "fight": 4,
+      "still": 9.1
+     }
+    },
+    "to_the_pyre": {
+     "metres": 389,
+     "by": {
+      "still": 5.1,
+      "move": 65.2
+     }
+    },
+    "the_song": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 2.4,
+      "cutscene": 15.3,
+      "minigame": 1.6
+     }
+    },
+    "the_ganga": {
+     "metres": 245,
+     "by": {
+      "still": 2.5,
+      "move": 40.7
+     }
+    },
+    "the_rites": {
+     "metres": 19,
+     "by": {
+      "move": 9.5,
+      "still": 4,
+      "cutscene": 43.8,
+      "still+talk": 5.8,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 112,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "secs": 51,
+     "metres": 184,
+     "pic": true
+    },
+    {
+     "t": 187,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "secs": 82,
+     "metres": 389,
+     "pic": true
+    },
+    {
+     "t": 286,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "secs": 57,
+     "metres": 264,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 6029
+    },
+    {
+     "t": 115,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "metres": 753
+    },
+    {
+     "t": 199,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "metres": 529
+    },
+    {
+     "t": 289,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "metres": 7477
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_brother: truth"
+   ],
+   "log": [
+    {
+     "t": 60.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "The king has ordered it:",
+     "who": "npc_yuyutsu",
+     "secs": 3,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 63.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "every man who fell here is burned with the rites,",
+     "who": "npc_yuyutsu",
+     "secs": 4.5,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 68.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "friend or enemy, known or unknown.",
+     "who": "npc_yuyutsu",
+     "secs": 3.3,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 71.7,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Wood from the broken chariots, ghee, perfumes, cloth.",
+     "who": "npc_dhaumya",
+     "secs": 3.9,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 75.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "There is enough of everything except hands.",
+     "who": "npc_dhaumya",
+     "secs": 3.6,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 79.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Lord Yuyutsu. Let the sutas find their own masters.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 83.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "We know them by their banners and their horses better than anyone.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 88.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Go then, Bhanu. Find the son of Radha.",
+     "who": "npc_yuyutsu",
+     "secs": 3.9,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 92.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Whatever they called him, he was a king of Anga,",
+     "who": "npc_yuyutsu",
+     "secs": 4.5,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 96.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "and he will burn like one.",
+     "who": "npc_yuyutsu",
+     "secs": 3.3,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 100.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "He will burn like what he was. That is enough.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 104.7,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Take ghee, suta. And sesame for the water afterwards.",
+     "who": "npc_dhaumya",
+     "secs": 4.199999999999999,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 108.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "objective",
+     "text": "Search the southern field for the place where Karna fell."
+    },
+    {
+     "t": 112,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "objective",
+     "text": "The sunken wheel."
+    },
+    {
+     "t": 115.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "toast",
+     "text": "Near: Where Karna fell"
+    },
+    {
+     "t": 163.3,
+     "m": "ch17_water_for_karna",
+     "s": "the_order",
+     "kind": "line",
+     "text": "The left wheel. I told him it was sinking.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 163.3,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 163.3,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "objective",
+     "text": "Bring wood from the broken chariots for the pyre (6)."
+    },
+    {
+     "t": 165.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 165.6,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 165.7,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 165.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 165.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 166,
+     "m": "ch17_water_for_karna",
+     "s": "the_pyre",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 166.1,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 166.1,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "objective",
+     "text": "Guard Karna's body and the pyre wood."
+    },
+    {
+     "t": 166.1,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "timer",
+     "text": "t_wood_thieves 75 s"
+    },
+    {
+     "t": 167.5,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "He said: \"Then I will lift it",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 168.9,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 171.1,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "myself.\" He got down to lift it.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 174.7,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "I was not driving him that day. Shalya was.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 178.9,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "I was in the reserve chariot, with his arrows.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_wheel",
+     "k": "scripted"
+    },
+    {
+     "t": 183.1,
+     "m": "ch17_water_for_karna",
+     "s": "wood_thieves",
+     "kind": "line",
+     "text": "Thieves, at the chariot wood! Drive them off!",
+     "who": "npc_yuyutsu",
+     "secs": 3.9,
+     "conv": "c_wood_thieves",
+     "k": "scripted"
+    },
+    {
+     "t": 196.1,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 196.1,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "kind": "objective",
+     "text": "Drive the body on a cart to the pyre grounds by the Hiranvati."
+    },
+    {
+     "t": 199.3,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "kind": "toast",
+     "text": "Near: Pyre grounds on the Hiranvati"
+    },
+    {
+     "t": 252.7,
+     "m": "ch17_water_for_karna",
+     "s": "to_the_pyre",
+     "kind": "objective",
+     "text": "Pour the ghee on the pyre."
+    },
+    {
+     "t": 266.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 266.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "objective",
+     "text": "Dhaumya lights the pyre."
+    },
+    {
+     "t": 268.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "line",
+     "text": "Fire, carry him to the fathers.",
+     "who": "npc_dhaumya",
+     "secs": 3.3,
+     "conv": "c_pyre",
+     "k": "cutscene"
+    },
+    {
+     "t": 272.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "line",
+     "text": "Sing for him, Bhanu. Nobody else knows the whole of it.",
+     "who": "npc_s_sarathi",
+     "secs": 4.8,
+     "conv": "c_pyre",
+     "k": "cutscene"
+    },
+    {
+     "t": 277,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "line",
+     "text": "I learned it on his father's knee, in Champa.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_pyre",
+     "k": "cutscene"
+    },
+    {
+     "t": 281.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "line",
+     "text": "I will sing it right.",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_pyre",
+     "k": "cutscene"
+    },
+    {
+     "t": 284.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_song",
+     "kind": "objective",
+     "text": "Remember it in order. Sing the life of Karna while the fire burns."
+    },
+    {
+     "t": 285.8,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 285.8,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "kind": "objective",
+     "text": "Bring Karna's widows from the Kaurava camp to the Ganga by cart."
+    },
+    {
+     "t": 289,
+     "m": "ch17_water_for_karna",
+     "s": "the_ganga",
+     "kind": "toast",
+     "text": "Near: Ghat of the water offerings"
+    },
+    {
+     "t": 329,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 329,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "objective",
+     "text": "Give the sesame and kusha for the water offering."
+    },
+    {
+     "t": 342.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "My sons. Before you offer water to the others, offer it to Karna.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 342.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "objective",
+     "text": "Kunti speaks."
+    },
+    {
+     "t": 348,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "Karna? Mother, he was the suta's son who...",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 351.9,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "He was my son.",
+     "who": "npc_kunti",
+     "secs": 2.7,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 354.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "Born to me before I was married, of the Sun.",
+     "who": "npc_kunti",
+     "secs": 4.5,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 359,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "I put him in a basket on the river.",
+     "who": "npc_kunti",
+     "secs": 4.199999999999999,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 363.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "He was your eldest brother.",
+     "who": "npc_kunti",
+     "secs": 3,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 366.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "Our brother. And we killed him.",
+     "who": "npc_yudhishthira",
+     "secs": 3.3,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 369.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "And the throne we fought for was his.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 373.4,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "All those years we called him suta's son. In front of everyone.",
+     "who": "npc_bhima",
+     "secs": 5.1,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 378.5,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "Why did you not tell us, mother?",
+     "who": "npc_yudhishthira",
+     "secs": 3.6,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 382.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "One word and there would have been no war.",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_kunti",
+     "k": "cutscene"
+    },
+    {
+     "t": 386.3,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "Suta. You drove for him. You grew up in his house. Did he know?",
+     "who": "npc_yudhishthira",
+     "secs": 5.7,
+     "conv": "c_brother",
+     "k": "choice"
+    },
+    {
+     "t": 386.3,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "objective",
+     "text": "Yudhishthira turns to Karna's suta."
+    },
+    {
+     "t": 392.1,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "choice",
+     "text": "He knew, lord. Before the war. Your mother came to him at the river, and he promised her to spare four of you. He kept it. || He fought for his friend, lord. That is all a suta needs to know about his master."
+    },
+    {
+     "t": 392.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 392.2,
+     "m": "ch17_water_for_karna",
+     "s": "the_rites",
+     "kind": "line",
+     "text": "He could have killed Bhima.",
+     "who": "npc_yudhishthira",
+     "secs": 3,
+     "conv": "c_truth",
+     "k": "scripted"
+    },
+    {
+     "t": 392.2,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch17_water_for_karna passed"
+    },
+    {
+     "t": 392.2,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 392.2,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 392.3,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: A Month by the Ganga"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 124
+}
