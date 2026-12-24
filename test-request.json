@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch15_a_draught_for_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch15_a_draught_for_the_king:0:chapter=15/side_job_navika:0:chapter=6"
+   }
+  }
+ ]
+}

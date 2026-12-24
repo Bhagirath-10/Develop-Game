@@ -161,7 +161,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_road"
-        }
+        },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "shakuni", "task": "walk_to", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "procession", "task": "walk_to", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "vikarna", "task": "walk_to", "location": "loc_kaurava_cattle_camp" }
       ],
       "objectives": [
         {
@@ -169,20 +173,19 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.drive",
-            "en": "Drive Karna in the procession to the cattle camp by Dvaita lake. Keep your place: behind the prince, never beside him.",
-            "hi": "शोभायात्रा में कर्ण को द्वैत सरोवर के गो-शिविर तक ले चलो। अपनी जगह बनाए रखो: राजकुमार के पीछे, कभी उनके बराबर नहीं।"
+            "en": "Drive behind the prince to Dvaita lake.",
+            "hi": "राजकुमार के पीछे द्वैत सरोवर तक चलो।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 40,
           "params": {
-            "road": [
-              "road_hastina_kurukshetra",
-              "road_indraprastha_kurukshetra"
-            ],
+            "passenger": "karna",
+            "road": ["road_hastina_kurukshetra", "road_indraprastha_kurukshetra"],
             "keep_slot": "behind_duryodhana",
             "slot_counter": "out_of_place",
-            "fast_travel_after_km": 4
+            "fast_travel_after_km": 4,
+            "cut_to_m": 300
           }
         },
         {
@@ -206,27 +209,11 @@
       "id": "count_the_herds",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 11
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_herd",
-          "model": "cattle_herd_x4",
-          "location": "loc_dvaita_pastures"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "herders",
-          "npc": "npc_s_gopa",
-          "model": "farmer",
-          "location": "loc_kaurava_cattle_camp"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_counting"
-        }
+        { "do": "set_time", "hour": 11 },
+        { "do": "spawn_prop", "id": "obj_herd", "model": "cattle_herd_x4", "location": "loc_dvaita_pastures" },
+        { "do": "spawn_npc", "id": "herders", "npc": "npc_s_gopa", "model": "farmer", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "vikarna", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_counting" }
       ],
       "objectives": [
         {
@@ -234,17 +221,14 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.circle",
-            "en": "Drive round the four great herds so the counters can mark the calves (4).",
-            "hi": "चारों बड़े झुंडों के चारों ओर रथ घुमाओ ताकि गिनने वाले बछड़ों पर चिह्न लगा सकें (4)।"
+            "en": "Drive round the four herds (4).",
+            "hi": "चारों झुंडों का चक्कर लगाओ (4)।"
           },
           "target": "obj_herd",
           "count": 4,
           "location": "loc_dvaita_pastures",
           "radius_m": 400,
-          "params": {
-            "circle_herd": true,
-            "max_speed": "trot"
-          }
+          "params": { "circle_herd": true, "max_speed": "trot", "cut_to_m": 150, "apart_m": 60, "apart_look": "cattle_herd_x3", "apart_done": "cattle_herd_x3", "spot_by": "drive_round", "see_m": 12 }
         },
         {
           "id": "boys_race",
@@ -300,11 +284,14 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_grove"
+            "conversation": "c_grove",
+            "start_at": "loc_dvaita_pastures",
+            "start_near_m": 120
           }
         }
       ],
       "on_exit": [
+        {"do": "spawn_npc", "id": "runner", "npc": "npc_x_kuru_runner", "model": "courier", "location": "loc_dvaita_pastures"},
         {
           "do": "play_cutscene",
           "conversation": "c_grove"
@@ -316,15 +303,13 @@
       "id": "battle",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_npc_task",
-          "id": "gandharvas",
-          "task": "fight_player"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_battle"
-        }
+        { "do": "set_npc_task", "id": "gandharvas", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "grove_men_1", "npc": "npc_a_gandharva", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "tree_archers_1", "npc": "npc_x_gandharva_archer_tall", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "tree_archers_2", "npc": "npc_x_gandharva_archer_old", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "tree_archers_3", "npc": "npc_x_gandharva_archer_young", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_battle" }
       ],
       "objectives": [
         {
@@ -332,12 +317,20 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.keep_in_range",
-            "en": "Keep Karna within bowshot of the hill men while their arrows come down (120 s).",
-            "hi": "जब तक पहाड़ियों के तीर बरस रहे हैं, कर्ण को उनकी तीर-मार दूरी में बनाए रखो (120 से.)।"
+            "en": "Keep Karna in bowshot (120 s).",
+            "hi": "कर्ण को बाण की दूरी में रखो (120 से)।"
           },
           "target": "obj_karna_chariot",
           "params": {
+            "passenger": "karna",
             "mode": "battle_weave",
+            "seconds": 120,
+            "range_of": [
+              "gandharvas",
+              "grove_men",
+              "tree_archers"
+            ],
+            "band": 40,
             "range_m": [
               40,
               120
@@ -353,6 +346,9 @@
       "id": "the_wheel",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "gandharvas", "task": "stand_guard" },
+        { "do": "despawn", "id": "grove_men" },
+        { "do": "despawn", "id": "tree_archers" },
         {
           "do": "play_cutscene",
           "conversation": "c_wheel"
@@ -384,7 +380,8 @@
           "minigame": "wheel_fitting",
           "params": {
             "variant": "cut_traces",
-            "difficulty": 2
+            "difficulty": 2,
+            "lost_flag": "ch11.the_cattle_expedition_cut_horse_lost"
           }
         }
       ],
@@ -393,40 +390,43 @@
     {
       "id": "the_escape",
       "checkpoint": true,
+      "on_enter": [{"do": "despawn", "id": "karna"}, {"do": "despawn", "id": "vikarna"}],
       "objectives": [
         {
           "id": "out",
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.out",
-            "en": "Ride the horse bare-backed out of the grove. The hill men are taking prisoners.",
-            "hi": "बिना काठी घोड़े पर बैठकर कुंज से निकलो। पहाड़ी लोग बंदी बना रहे हैं।"
+            "en": "Ride out of the grove unseen.",
+            "hi": "छिपकर उपवन से बाहर निकलो।"
           },
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 30,
-          "params": {
-            "watchers": [
-              "gandharvas"
-            ],
-            "detect_meter_s": 1.5,
-            "mounted": true,
-            "seen_flag": "ch11.b_taken_prisoner"
-          }
+          "params": { "watchers": ["gandharvas"], "detect_meter_s": 1.5, "mounted": true, "seen_flag": "ch11.b_taken_prisoner", "cut_to_m": 150 }
         }
       ],
-      "fail": [
+      "fail": [],
+      "next": [{ "if": { "type": "flag", "flag": "ch11.b_taken_prisoner", "equals": true }, "goto": "the_pursuit" }, { "goto": "the_message" }]
+    },
+    {
+      "id": "the_pursuit",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "pursuers_1", "npc": "npc_x_pursuers_tall", "model": "gandharva", "location": "loc_kaurava_cattle_camp" },
+        { "do": "spawn_npc", "id": "pursuers_2", "npc": "npc_x_pursuers_old", "model": "gandharva", "location": "loc_kaurava_cattle_camp_east" },
+        { "do": "set_npc_task", "id": "pursuers", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_pursuit" }
+      ],
+      "objectives": [
         {
-          "id": "taken",
-          "when": {
-            "type": "flag",
-            "flag": "ch11.b_taken_prisoner",
-            "equals": true
+          "id": "outride",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.outride",
+            "en": "Two hill riders are after you. Outride them.",
+            "hi": "दो पहाड़ी सवार पीछे हैं। उनसे आगे निकलो।"
           },
-          "reason": {
-            "key": "m.ch11_the_cattle_expedition.f.taken",
-            "en": "The hill men pull you off the horse. You join the prince among the prisoners.",
-            "hi": "पहाड़ी लोग तुम्हें घोड़े से खींच लेते हैं। तुम भी राजकुमार के साथ बंदी हो।"
-          }
+          "params": { "seconds": 30 }
         }
       ],
       "next": "the_message"
@@ -435,6 +435,7 @@
       "id": "the_message",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "pursuers", "task": "flee" },
         {
           "do": "set_time",
           "hour": 17
@@ -470,15 +471,12 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.ride",
-            "en": "Ride to the hermitage of the sons of Pandu on the far shore before sunset.",
-            "hi": "सूर्यास्त से पहले झील के उस पार पांडु के पुत्रों के आश्रम तक घोड़ा दौड़ाओ।"
+            "en": "Ride to the Pandavas before sunset.",
+            "hi": "सूर्यास्त से पहले पांडवों तक पहुँचो।"
           },
           "location": "loc_dvaita_ashrama",
           "radius_m": 15,
-          "params": {
-            "mount": "bareback",
-            "route_hint": "lake_shore"
-          }
+          "params": { "mount": "bareback", "route_hint": "lake_shore", "cut_to_m": 300 }
         }
       ],
       "next": "the_ask"
@@ -792,12 +790,12 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_cattle_expedition.c_grove.5",
-            "en": "(Hill singers. Every one of them has a bow, and they are already spreading through the trees.)",
-            "hi": "(पहाड़ी गायक। हर एक के पास धनुष है, और वे पेड़ों में फैलने लगे हैं।)"
+            "en": "The hill singers all have bows. They are already spreading through the trees.",
+            "hi": "सब पहाड़ी गायकों के पास धनुष हैं। वे पेड़ों में फैलने लगे हैं।"
           }
         },
         {
@@ -860,12 +858,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_the_cattle_expedition.c_wheel.1",
-            "en": "(A stone, a root, too many arrows. The axle cracks like a bone and the chariot drops on one side.)",
-            "hi": "(एक पत्थर, एक जड़, बहुत सारे तीर। धुरा हड्डी जैसा चटकता है और रथ एक ओर गिर जाता है।)"
+            "en": "The chariot hits a stone. The axle breaks, and the car drops on one side.",
+            "hi": "रथ पत्थर से टकराता है। धुरा टूटता है, और रथ एक ओर गिर जाता है।"
           }
         },
         {
@@ -887,12 +885,12 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "urgent",
           "text": {
             "key": "d.ch11_the_cattle_expedition.c_wheel.4",
-            "en": "(He is gone, on Vikarna's chariot, out of the grove. You are alone with a broken car and two frightened horses.)",
-            "hi": "(वे चले गए, विकर्ण के रथ पर, कुंज से बाहर। तुम टूटे रथ और दो डरे घोड़ों के साथ अकेले हो।)"
+            "en": "Karna leaves on Vikarna's chariot. You stay with a broken car and two frightened horses.",
+            "hi": "कर्ण विकर्ण के रथ पर चले जाते हैं। तुम टूटे रथ और दो डरे घोड़ों के साथ रह जाते हो।"
           }
         }
       ]
@@ -1097,13 +1095,25 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch11_the_cattle_expedition.c_105.6",
-            "en": "(You drink. Across the lake the smoke of the camp is still rising. You will have to tell Karna who saved his friend.)",
-            "hi": "(तुम पानी पीते हो। झील के उस पार शिविर का धुआँ अब भी उठ रहा है। तुम्हें कर्ण को बताना होगा कि उनके मित्र को किसने बचाया।)"
+            "en": "The camp still smokes across the lake. You must tell Karna who saved his friend.",
+            "hi": "झील के पार शिविर से अब भी धुआँ उठता है। कर्ण को बताना होगा, उनके मित्र को किसने बचाया।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_pursuit",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_pursuers_tall",
+          "mood": "angry",
+          "text": { "key": "d.ch11_the_cattle_expedition.c_pursuit.1", "en": "The driver! After him!", "hi": "सारथी! पकड़ो उसे!" }
         }
       ]
     }
@@ -1113,8 +1123,8 @@
       "id": "in_place",
       "text": {
         "key": "m.ch11_the_cattle_expedition.medal.in_place",
-        "en": "Keep your place in the procession the whole way.",
-        "hi": "पूरे रास्ते शोभायात्रा में अपनी जगह बनाए रखो।"
+        "en": "Keep the procession's pace: no gallop, no stop.",
+        "hi": "जुलूस की चाल रखो: न सरपट, न रुकना।"
       },
       "check": {
         "type": "not",
@@ -1156,6 +1166,11 @@
         "type": "objective_done",
         "objective": "boys_race"
       }
+    },
+    {
+      "id": "unseen_escape",
+      "text": { "key": "m.ch11_the_cattle_expedition.medal.unseen_escape", "en": "Get out of the grove unseen.", "hi": "बिना दिखे वन से निकलो।" },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch11.b_taken_prisoner", "equals": true }] }
     }
   ],
   "rewards": {
@@ -1261,6 +1276,7 @@
     {
       "kind": "design",
       "note": "Places: loc_royal_stables = royal stables of Hastinapura; loc_kaurava_cattle_camp = settlement kaurava_cattle_camp (region dvaita); loc_dvaita_pastures = open pastures 600 m north of the cattle camp; loc_dvaita_lake = poi dvaita_lake; loc_gandharva_grove = poi gandharva_grove; loc_dvaita_ashrama = the Pandavas' hermitage on the far (south-west) shore of Dvaita lake, near poi dvaita_view."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: being seen on the way out of the grove brings two riders after Bhanu (no longer a fail)." }
   ]
 }
