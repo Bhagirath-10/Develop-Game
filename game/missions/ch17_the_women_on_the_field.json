@@ -285,7 +285,10 @@
           "count": 5,
           "optional": true,
           "params": {
-            "after": "water"
+            "after": "water",
+            "apart_m": 15,
+            "apart_to": "loc_mare_spot",
+            "apart_done": "field_dead_covered"
           }
         }
       ],
