@@ -20,34 +20,34 @@ const castOf = (m) => { const out = new Set(); JSON.stringify(m).replace(/"([a-z
 // PREVIEW TRANSLATION made for the review page, not yet checked by a translator.
 const CHAPTERS = [
   ['The School of Arms', 'शस्त्र-विद्यालय', 'Adi Parva', 'आदि पर्व', 'The Kuru princes train under Drona. Ekalavya, a Nishada prince, gives his thumb as the teacher\'s fee.', 'कुरु राजकुमार द्रोण से शिक्षा पाते हैं। निषाद राजकुमार एकलव्य गुरु-दक्षिणा में अपना अँगूठा दे देता है।'],
-  ['The Display of Arms', 'शस्त्र-प्रदर्शन', 'Adi Parva', 'आदि पर्व', 'The princes show their skill before the city. Karna challenges Arjuna and Duryodhana makes him king of Anga.', 'राजकुमार नगर के सामने अपना कौशल दिखाते हैं। कर्ण अर्जुन को ललकारता है और दुर्योधन उसे अंग का राजा बना देता है।'],
+  ['The Display of Arms', 'शस्त्र-प्रदर्शन', 'Adi Parva', 'आदि पर्व', 'The princes show their skill. Karna challenges Arjuna. Duryodhana makes him king of Anga.', 'राजकुमार अपना कौशल दिखाते हैं। कर्ण अर्जुन को ललकारते हैं। दुर्योधन उन्हें अंग का राजा बनाता है।'],
   ['The Teacher\'s Fee', 'गुरु-दक्षिणा', 'Adi Parva', 'आदि पर्व', 'The pupils of Drona raid Panchala and capture King Drupada. Panchala is cut in two.', 'द्रोण के शिष्य पांचाल पर चढ़ाई करते हैं और राजा द्रुपद को बंदी बना लेते हैं। पांचाल दो भागों में बँट जाता है।'],
-  ['The House of Lac', 'लाक्षागृह', 'Adi Parva', 'आदि पर्व', 'Purochana builds a house of lac for Duryodhana. Vidura sends a miner who digs a tunnel, and the Pandavas escape the fire.', 'पुरोचन दुर्योधन के लिए लाख का घर बनाता है। विदुर एक खनिक भेजते हैं जो सुरंग खोदता है, और पाण्डव आग से बच निकलते हैं।'],
-  ['The Bride of Panchala', 'पांचाल की वधू', 'Adi Parva', 'आदि पर्व', 'Arjuna, dressed as a brahmin, wins Draupadi at the bow contest. The kings brawl.', 'ब्राह्मण के वेश में अर्जुन धनुष-प्रतियोगिता में द्रौपदी को जीतते हैं। राजा आपस में भिड़ जाते हैं।'],
-  ['Khandavaprastha', 'खाण्डवप्रस्थ', 'Adi Parva', 'आदि पर्व', 'The kingdom is divided. Indraprastha is built. Khandava forest is burned and the Nagas lose their home.', 'राज्य बँट जाता है। इन्द्रप्रस्थ बसता है। खाण्डव वन जलता है और नागों का घर छिन जाता है।'],
-  ['The Hall of Maya', 'मय सभा', 'Sabha Parva', 'सभा पर्व', 'Maya builds the great hall in fourteen months. Bhima kills Jarasandha of Magadha in a wrestling duel.', 'मय चौदह महीनों में महान सभा बनाता है। भीम मल्लयुद्ध में मगध के जरासंध को मार डालते हैं।'],
+  ['The House of Lac', 'लाक्षागृह', 'Adi Parva', 'आदि पर्व', 'Purochana builds a house of lac, made to burn. Vidura sends a miner. The Pandavas escape by a tunnel.', 'पुरोचन जलाने के लिए लाख का घर बनाता है। विदुर एक खनिक भेजते हैं। पांडव सुरंग से बच निकलते हैं।'],
+  ['The Bride of Panchala', 'पांचाल की वधू', 'Adi Parva', 'आदि पर्व', 'Arjuna, dressed as a brahmin, strings the bow. Draupadi gives him the garland. The angry kings attack.', 'ब्राह्मण के वेश में अर्जुन धनुष चढ़ाते हैं। द्रौपदी उन्हें वरमाला पहनाती हैं। क्रोधित राजा टूट पड़ते हैं।'],
+  ['Khandavaprastha', 'खांडवप्रस्थ', 'Adi Parva', 'आदि पर्व', 'The kingdom is divided. Indraprastha is built. Khandava forest is burned and the Nagas lose their home.', 'राज्य बँट जाता है। इंद्रप्रस्थ बसता है। खांडव वन जलता है और नागों का घर छिन जाता है।'],
+  ['The Hall of Maya', 'मय की सभा', 'Sabha Parva', 'सभा पर्व', 'Maya builds the great hall in fourteen months. Bhima kills Jarasandha of Magadha in a wrestling duel.', 'मय चौदह महीनों में महान सभा बनाता है। भीम मल्लयुद्ध में मगध के जरासंध को मार डालते हैं।'],
   ['The Four Quarters', 'चारों दिशाएँ', 'Sabha Parva', 'सभा पर्व', 'Arjuna marches north, Bhima east, Sahadeva south, Nakula west, and the kings pay tribute.', 'अर्जुन उत्तर, भीम पूर्व, सहदेव दक्षिण और नकुल पश्चिम की ओर जाते हैं, और राजा कर देते हैं।'],
   ['The Rajasuya', 'राजसूय', 'Sabha Parva', 'सभा पर्व', 'Kings bring tribute to the royal consecration. Krishna kills Shishupala of Chedi.', 'राजा राजसूय यज्ञ में भेंट लाते हैं। श्रीकृष्ण चेदि के शिशुपाल का वध करते हैं।'],
-  ['The Dice', 'द्यूत', 'Sabha Parva', 'सभा पर्व', 'Shakuni plays for Duryodhana. Draupadi is dragged into the hall. The exile is set: twelve forest years and a thirteenth unrecognised.', 'शकुनि दुर्योधन की ओर से खेलता है। द्रौपदी को घसीटकर सभा में लाया जाता है। वनवास तय होता है: बारह वर्ष वन में और तेरहवाँ अज्ञात।'],
-  ['The Forest Years', 'वनवास के वर्ष', 'Vana Parva', 'वन पर्व', 'Gandharvas capture Duryodhana on the cattle expedition. Jayadratha abducts Draupadi and is caught.', 'घोष-यात्रा में गन्धर्व दुर्योधन को बंदी बना लेते हैं। जयद्रथ द्रौपदी का हरण करता है और पकड़ा जाता है।'],
-  ['The Hidden Year', 'अज्ञातवास', 'Virata Parva', 'विराट पर्व', 'The Pandavas serve King Virata in disguise. Bhima kills Kichaka. The Trigartas and the Kurus raid the cattle.', 'पाण्डव वेश बदलकर राजा विराट की सेवा करते हैं। भीम कीचक को मारते हैं। त्रिगर्त और कुरु गायें लूटने आते हैं।'],
-  ['The Embassies', 'दूत-यात्राएँ', 'Udyoga Parva', 'उद्योग पर्व', 'Sanjaya and Krishna fail to make peace. Seven armies gather against eleven. The rules of fair war are agreed.', 'संजय और श्रीकृष्ण शांति नहीं करा पाते। सात अक्षौहिणी सेनाएँ ग्यारह के विरुद्ध जुटती हैं। धर्मयुद्ध के नियम तय होते हैं।'],
-  ['The Ten Days of Bhishma', 'भीष्म के दस दिन', 'Bhishma Parva', 'भीष्म पर्व', 'Days 1 to 10. Bhishma commands the Kauravas and falls to Arjuna on the tenth day.', 'पहले से दसवें दिन तक। भीष्म कौरवों के सेनापति हैं और दसवें दिन अर्जुन के बाणों से गिरते हैं।'],
-  ['The Wheel', 'चक्रव्यूह', 'Drona Parva', 'द्रोण पर्व', 'Days 11 to 15. Abhimanyu dies inside the wheel formation on day 13, Jayadratha on day 14, Drona on day 15.', 'ग्यारहवें से पंद्रहवें दिन तक। तेरहवें दिन अभिमन्यु चक्रव्यूह में मारा जाता है, चौदहवें दिन जयद्रथ, पंद्रहवें दिन द्रोण।'],
-  ['Karna and Shalya', 'कर्ण और शल्य', 'Karna and Shalya Parvas', 'कर्ण और शल्य पर्व', 'Days 16 to 18. Karna falls on day 17. Shalya and Duryodhana fall on day 18.', 'सोलहवें से अठारहवें दिन तक। सत्रहवें दिन कर्ण गिरता है। अठारहवें दिन शल्य और दुर्योधन गिरते हैं।'],
+  ['The Dice', 'पासों का खेल', 'Sabha Parva', 'सभा पर्व', 'Shakuni throws the dice. Draupadi is dragged into the hall, and she asks one question. Exile: thirteen years.', 'शकुनि पासे फेंकता है। द्रौपदी को सभा में घसीटा जाता है। वे एक प्रश्न पूछती हैं। तेरह वर्ष का वनवास।'],
+  ['The Forest Years', 'वनवास के वर्ष', 'Vana Parva', 'वन पर्व', 'Gandharvas capture Duryodhana on the cattle expedition. Jayadratha abducts Draupadi and is caught.', 'घोष-यात्रा में गंधर्व दुर्योधन को बंदी बना लेते हैं। जयद्रथ द्रौपदी का हरण करता है और पकड़ा जाता है।'],
+  ['The Hidden Year', 'अज्ञातवास', 'Virata Parva', 'विराट पर्व', 'The Pandavas serve King Virata in disguise. Bhima kills Kichaka. The Trigartas and the Kurus raid the cattle.', 'पांडव वेश बदलकर राजा विराट की सेवा करते हैं। भीम कीचक को मारते हैं। त्रिगर्त और कुरु गायें लूटने आते हैं।'],
+  ['The Embassies', 'दूत-यात्राएँ', 'Udyoga Parva', 'उद्योग पर्व', 'Sanjaya and Krishna try for peace, and fail. Seven armies stand against eleven.', 'संजय और श्रीकृष्ण शांति का प्रयास करते हैं, पर विफल रहते हैं। सात अक्षौहिणी ग्यारह के सामने खड़ी हैं।'],
+  ['The Ten Days of Bhishma', 'भीष्म के दस दिन', 'Bhishma Parva', 'भीष्म पर्व', 'Ten days. Bhishma leads the Kauravas, until Arjuna\'s arrows make his bed.', 'दस दिन। भीष्म कौरवों के सेनापति हैं, जब तक अर्जुन के बाण उनकी शय्या नहीं बन जाते।'],
+  ['The Wheel', 'चक्रव्यूह', 'Drona Parva', 'द्रोण पर्व', 'Day 13: Abhimanyu, alone in the wheel. Day 14: Jayadratha, before sunset. Day 15: Drona.', 'तेरहवाँ दिन: चक्रव्यूह में अकेला अभिमन्यु। चौदहवाँ: सूर्यास्त से पहले जयद्रथ। पंद्रहवाँ: द्रोण।'],
+  ['Karna and Shalya', 'कर्ण और शल्य', 'Karna and Shalya Parvas', 'कर्ण और शल्य पर्व', 'Day 17: Karna\'s wheel sinks, and he falls. Day 18: Shalya and Duryodhana fall.', 'सत्रहवाँ दिन: कर्ण का पहिया धँसता है, और वे गिरते हैं। अठारहवाँ: शल्य और दुर्योधन गिरते हैं।'],
   ['The Night Raid', 'रात का आक्रमण', 'Sauptika and Stri Parvas', 'सौप्तिक और स्त्री पर्व', 'Ashvatthama kills the sleeping camp. The women mourn on the field.', 'अश्वत्थामा सोते हुए शिविर का संहार करता है। स्त्रियाँ रणभूमि पर विलाप करती हैं।'],
-  ['The Horse and the Sea', 'अश्व और सागर', 'Ashvamedhika and Mausala Parvas', 'आश्वमेधिक और मौसल पर्व', 'Arjuna follows the sacrificial horse for a year. The Yadavas destroy themselves and the sea takes Dwaraka.', 'अर्जुन एक वर्ष तक यज्ञ के अश्व के पीछे चलते हैं। यादव आपस में नष्ट हो जाते हैं और सागर द्वारका को निगल लेता है।'],
+  ['The Horse and the Sea', 'अश्व और सागर', 'Ashvamedhika and Mausala Parvas', 'आश्वमेधिक और मौसल पर्व', 'Arjuna follows the sacrificial horse for a year. The Yadavas kill each other. The sea takes Dwaraka.', 'अर्जुन एक वर्ष यज्ञ के अश्व के पीछे चलते हैं। यादव आपस में लड़कर मिट जाते हैं। सागर द्वारका को निगल लेता है।'],
 ];
 // short names of the heartland regions and rivers for the pause map (the game's own text, not writing on the land)
 const REGION_HI = {
   hastinapura: ['Hastinapura', 'हस्तिनापुर'], kuru_hunting_forest: ['Kuru hunting forest', 'कुरु मृगया-वन'], nishada_forest: ['Nishada forest', 'निषाद वन'],
-  hidimba_forest: ['Hidimba\'s forest', 'हिडिम्ब वन'], varanavata: ['Varanavata', 'वारणावत'], khandava: ['Khandava', 'खाण्डव'], indraprastha: ['Indraprastha', 'इन्द्रप्रस्थ'],
+  hidimba_forest: ['Hidimba\'s forest', 'हिडिंब वन'], varanavata: ['Varanavata', 'वारणावत'], khandava: ['Khandava', 'खांडव'], indraprastha: ['Indraprastha', 'इंद्रप्रस्थ'],
   kurujangala: ['Kurujangala', 'कुरुजांगल'], himavat_foothills: ['Foothills of Himavat', 'हिमवत की तलहटी'], gangadvara: ['Gangadvara', 'गंगाद्वार'],
   panchala_terai: ['Terai of Panchala', 'पांचाल तराई'], north_panchala: ['North Panchala', 'उत्तर पांचाल'], panchala_south: ['South Panchala', 'दक्षिण पांचाल'],
   charmanvati_ravines: ['Charmanvati ravines', 'चर्मण्वती के बीहड़'], doab_villages: ['Doab villages', 'दोआब के गाँव'], surasena: ['Surasena', 'शूरसेन'],
   matsya: ['Matsya', 'मत्स्य'], matsya_hills: ['Hills of Matsya', 'मत्स्य की पहाड़ियाँ'], kamyaka: ['Kamyaka', 'काम्यक वन'], dvaita: ['Dvaita', 'द्वैत वन'],
   sarasvati_banks: ['Sarasvati banks', 'सरस्वती तट'], kurukshetra: ['Kurukshetra', 'कुरुक्षेत्र'], trigarta_hills: ['Trigarta hills', 'त्रिगर्त पहाड़ियाँ'],
-  magadha: ['Magadha', 'मगध'], anarta: ['Anarta', 'आनर्त'], gandhara: ['Gandhara', 'गान्धार'],
+  magadha: ['Magadha', 'मगध'], anarta: ['Anarta', 'आनर्त'], gandhara: ['Gandhara', 'गांधार'],
 };
 const RIVER_HI = { ganga: 'गंगा', yamuna: 'यमुना', sarasvati: 'सरस्वती', drishadvati: 'दृषद्वती', hiranvati: 'हिरण्वती', hindon: 'हिंडन', krishni: 'कृष्णी', ramganga: 'रामगंगा', banganga: 'बाणगंगा', charmanvati: 'चर्मण्वती' };
 
@@ -78,6 +78,23 @@ for (const f of fs.readdirSync(path.join(REPO, 'game/missions')).sort()) {
   const depth = new Map(); const d = (id, seen = new Set()) => { if (depth.has(id)) return depth.get(id); if (seen.has(id)) return 0; seen.add(id);
     const v = Math.max(0, ...(deps.get(id) || []).filter((x) => deps.has(x)).map((x) => d(x, seen) + 1)); depth.set(id, v); return v; };
   missions.sort((a, b) => (a.chapter ?? 99) - (b.chapter ?? 99) || d(a.id) - d(b.id) || a.id.localeCompare(b.id));
+}
+// the flags each mission can set that a story mission waits for (rewards, outcomes, stage actions, answers), with the
+// values: the campaign's progress guard (src/game/progress.js) sets a missing one from a mission the player passed
+{
+  const CH = new Set(['story', 'deed', 'prep']); const files = new Map();
+  for (const f of fs.readdirSync(path.join(REPO, 'game/missions'))) if (f.endsWith('.json')) { const m = read(`game/missions/${f}`); files.set(m.id, m); }
+  const need = new Set();
+  const walkReq = (r) => { if (!r || typeof r !== 'object') return; if (Array.isArray(r)) { r.forEach(walkReq); return; } if (r.type === 'flag' && r.flag) need.add(r.flag); walkReq(r.of); };
+  for (const m of files.values()) if (CH.has(m.kind)) walkReq(m.availability?.requires);
+  for (const meta of missions) {
+    const m = files.get(meta.id); if (!m) continue; const out = []; const seen = new Set();
+    const add = (k, v) => { const key = k + '=' + JSON.stringify(v); if (need.has(k) && !seen.has(key)) { seen.add(key); out.push([k, v]); } };
+    for (const [k, v] of Object.entries(m.rewards?.flags || {})) add(k, v);
+    const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.do === 'set_flag' && o.flag) add(o.flag, o.value ?? true); if (o.flags && typeof o.flags === 'object' && !Array.isArray(o.flags)) for (const [k, v] of Object.entries(o.flags)) add(k, v); Object.values(o).forEach(walk); } };
+    walk(m.outcomes); walk(m.stages); walk(m.dialogue);
+    if (out.length) meta.sets = out;
+  }
 }
 const regions = read('game/world/regions.json');
 const ui = read('game/ui/ui.json');
