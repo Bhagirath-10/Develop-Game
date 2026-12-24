@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-side_re_flood_at_the_fe",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "side_re_flood_at_the_ferry,side_re_pot_thief,side_w_dead_mans_bundle,side_w_first_furrow,side_w_last_deer,side_w_physician,side_w_two_bowls"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1331 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_dead_mans_bundle",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_dead_mans_bundle.title",
+    "en": "What They Left Behind",
+    "hi": "जो वे छोड़ गए"
+  },
+  "summary": {
+    "key": "m.side_w_dead_mans_bundle.summary",
+    "en": "Four bundles lie in the levy hall. Their owners fell at Kurukshetra, and nobody has come for them.",
+    "hi": "सेना-भवन में चार पोटलियाँ पड़ी हैं। उनके मालिक कुरुक्षेत्र में गिरे, और कोई उन्हें लेने नहीं आया।"
+  },
+  "tags": [
+    "wanderer",
+    "after_the_war",
+    "hastinapura",
+    "family",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_old_storekeeper",
+    "office": "wanderer",
+    "location": "loc_kuru_levy_hall",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 18
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 17
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_old_storekeeper",
+    "location": "loc_kuru_levy_hall",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "hall",
+  "stages": [
+    {
+      "id": "hall",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "keeper",
+          "npc": "npc_x_old_storekeeper",
+          "model": "treasurer_old",
+          "location": "loc_kuru_levy_hall"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "heap",
+          "model": "cloth_bundle_x4",
+          "location": "loc_kuru_levy_hall"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.bundle.well",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.bundle.river",
+          "value": ""
+        }
+      ],
+      "objectives": [
+        {
+          "id": "keeper",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.keeper",
+            "en": "Speak with the storekeeper.",
+            "hi": "भंडारी से बात करो।"
+          },
+          "target": "npc_x_old_storekeeper",
+          "params": {
+            "conversation": "c_keeper"
+          }
+        }
+      ],
+      "next": "take"
+    },
+    {
+      "id": "take",
+      "objectives": [
+        {
+          "id": "bundles",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.bundles",
+            "en": "Take the four bundles.",
+            "hi": "चारों पोटलियाँ लो।"
+          },
+          "target": "item_bag_cloth",
+          "location": "loc_kuru_levy_hall",
+          "count": 4
+        }
+      ],
+      "next": "well"
+    },
+    {
+      "id": "well",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "well",
+          "model": "stone_well",
+          "location": "loc_lane_well_stone"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widow",
+          "npc": "npc_x_young_widow",
+          "model": "widow_young",
+          "location": "loc_lodging_lane_well"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "talker",
+          "npc": "npc_x_angry_townsman",
+          "model": "townsman_crowd",
+          "location": "loc_lodging_lane_well"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "talker2",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_lodging_lane_well"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_well",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.to_well",
+            "en": "First bundle: the lane well.",
+            "hi": "पहली पोटली: गली का कुआँ।"
+          },
+          "location": "loc_lodging_lane_well",
+          "radius_m": 8
+        },
+        {
+          "id": "well_talk",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.well_talk",
+            "en": "Speak with the young widow.",
+            "hi": "युवा विधवा से बात करो।"
+          },
+          "target": "npc_x_young_widow",
+          "params": {
+            "conversation": "c_well"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_bag_cloth",
+          "amount": 1
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.bundle.well",
+            "equals": "witness"
+          },
+          "goto": "witness"
+        },
+        {
+          "goto": "next_door"
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "soldier",
+          "npc": "npc_x_wounded_soldier",
+          "model": "soldier_seated_wounded",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "soldier",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.find",
+            "en": "Find the lame man in the market lane.",
+            "hi": "हाट की गली में लँगड़े आदमी को ढूँढो।"
+          },
+          "target": "npc_x_wounded_soldier",
+          "location": "loc_market_lane",
+          "params": {
+            "conversation": "c_lame"
+          }
+        }
+      ],
+      "next": "walk_him"
+    },
+    {
+      "id": "walk_him",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "soldier",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_slow"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.walk",
+            "en": "Walk him to the well. He is slow.",
+            "hi": "उसे कुएँ तक ले चलो। वह धीमा है।"
+          },
+          "target": "npc_x_wounded_soldier",
+          "location": "loc_lodging_lane_well",
+          "radius_m": 9,
+          "params": {
+            "cut_to_m": 130
+          }
+        }
+      ],
+      "next": "truth"
+    },
+    {
+      "id": "truth",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.hear",
+            "en": "Let him say it aloud.",
+            "hi": "उसे सबके सामने कहने दो।"
+          },
+          "target": "npc_x_wounded_soldier",
+          "params": {
+            "conversation": "c_truth"
+          }
+        }
+      ],
+      "next": "next_door"
+    },
+    {
+      "id": "next_door",
+      "objectives": [
+        {
+          "id": "breath",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.breath",
+            "en": "Tie the bundles again.",
+            "hi": "पोटलियाँ फिर से बाँधो।"
+          },
+          "params": {
+            "seconds": 3
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.water.message",
+            "equals": true
+          },
+          "goto": "herds"
+        },
+        {
+          "if": {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "wan.pin.end",
+                "equals": "father"
+              },
+              {
+                "type": "flag",
+                "flag": "wan.pin.end",
+                "equals": "taken"
+              },
+              {
+                "type": "flag",
+                "flag": "wan.pin.end",
+                "equals": "cracked"
+              }
+            ]
+          },
+          "goto": "driver_door"
+        },
+        {
+          "goto": "river"
+        }
+      ]
+    },
+    {
+      "id": "herds",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "captain_w",
+          "npc": "npc_x_old_widow",
+          "model": "widow_herder",
+          "location": "loc_kuru_goshtha"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.ride",
+            "en": "Drive to the herds at Kuru Goshtha.",
+            "hi": "कुरु-गोष्ठ के झुंडों तक रथ हाँको।"
+          },
+          "location": "loc_kuru_goshtha",
+          "radius_m": 14,
+          "params": {
+            "vehicle": "chariot_two_horse",
+            "cut_to_m": 230
+          }
+        }
+      ],
+      "next": "herds_words"
+    },
+    {
+      "id": "herds_words",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_herds"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "words",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.words",
+            "en": "Say the captain's words.",
+            "hi": "नायक के शब्द कहो।"
+          },
+          "target": "npc_x_old_widow",
+          "minigame": "recite_message",
+          "params": {
+            "words": [
+              "wells",
+              "are",
+              "low",
+              "drive",
+              "herds",
+              "home",
+              "before",
+              "full",
+              "moon"
+            ],
+            "mistakes_counter": "late_slips",
+            "max_mistakes": 4
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_bag_cloth",
+          "amount": 1
+        }
+      ],
+      "next": "herds_end"
+    },
+    {
+      "id": "herds_end",
+      "objectives": [
+        {
+          "id": "answer",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.answer",
+            "en": "Hear what she says.",
+            "hi": "सुनो, वह क्या कहती है।"
+          },
+          "target": "npc_x_old_widow",
+          "params": {
+            "conversation": "c_herds_end"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "wan.pin.end",
+                "equals": "father"
+              },
+              {
+                "type": "flag",
+                "flag": "wan.pin.end",
+                "equals": "taken"
+              },
+              {
+                "type": "flag",
+                "flag": "wan.pin.end",
+                "equals": "cracked"
+              }
+            ]
+          },
+          "goto": "driver_door"
+        },
+        {
+          "goto": "river"
+        }
+      ]
+    },
+    {
+      "id": "driver_door",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "son",
+          "npc": "npc_x_young_wheelwright",
+          "model": "village_boy",
+          "location": "loc_suta_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_suta",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.to_suta",
+            "en": "Next bundle: the suta quarter.",
+            "hi": "अगली पोटली: सूतों का मोहल्ला।"
+          },
+          "location": "loc_suta_quarter",
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 150
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_bag_cloth",
+          "amount": 1
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.pin.end",
+            "equals": "taken"
+          },
+          "goto": "pin_taken"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.pin.end",
+            "equals": "cracked"
+          },
+          "goto": "pin_cracked"
+        },
+        {
+          "goto": "pin_father"
+        }
+      ]
+    },
+    {
+      "id": "pin_taken",
+      "objectives": [
+        {
+          "id": "boy_t",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.boy_t",
+            "en": "Speak with the driver's son.",
+            "hi": "सारथी के बेटे से बात करो।"
+          },
+          "target": "npc_x_young_wheelwright",
+          "params": {
+            "conversation": "c_pin_taken"
+          }
+        }
+      ],
+      "next": "river"
+    },
+    {
+      "id": "pin_cracked",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "father",
+          "npc": "npc_x_chariot_driver",
+          "model": "townsman_suta",
+          "location": "loc_suta_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "boy_c",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.boy_c",
+            "en": "Speak with the driver.",
+            "hi": "सारथी से बात करो।"
+          },
+          "target": "npc_x_chariot_driver",
+          "params": {
+            "conversation": "c_pin_cracked"
+          }
+        }
+      ],
+      "next": "river"
+    },
+    {
+      "id": "pin_father",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "father",
+          "npc": "npc_x_chariot_driver",
+          "model": "townsman_suta",
+          "location": "loc_suta_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "boy_f",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.boy_f",
+            "en": "Speak with the driver.",
+            "hi": "सारथी से बात करो।"
+          },
+          "target": "npc_x_chariot_driver",
+          "params": {
+            "conversation": "c_pin_father"
+          }
+        }
+      ],
+      "next": "river"
+    },
+    {
+      "id": "river",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "steps",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.steps",
+            "en": "Last bundle: no name. The river steps.",
+            "hi": "आख़िरी पोटली: बिना नाम। नदी के घाट।"
+          },
+          "location": "loc_hastina_steps",
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 150
+          }
+        },
+        {
+          "id": "last",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.last",
+            "en": "Open it.",
+            "hi": "उसे खोलो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_river"
+          }
+        }
+      ],
+      "next": "close"
+    },
+    {
+      "id": "close",
+      "on_enter": [
+        {
+          "do": "take_item",
+          "item": "item_bag_cloth",
+          "amount": 4
+        }
+      ],
+      "objectives": [
+        {
+          "id": "end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_dead_mans_bundle.o.end",
+            "en": "Stand by the water a moment.",
+            "hi": "पल भर पानी के पास ठहरो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_close"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_widow",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_young_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_wounded_soldier"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_dead_mans_bundle.f.hurt_widow",
+        "en": "You struck someone who has lost enough.",
+        "hi": "तुमने उसे मारा जो पहले ही बहुत खो चुका है।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_keeper",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_storekeeper",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_keeper.1",
+            "en": "Every man left a bundle here before the march. Two thousand. I have given back all but four.",
+            "hi": "कूच से पहले हर सैनिक यहाँ एक पोटली छोड़ गया। दो हज़ार। चार छोड़कर सब लौटा दीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_keeper.2",
+            "en": "Why has nobody come?",
+            "hi": "कोई आया क्यों नहीं?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_storekeeper",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_keeper.3",
+            "en": "One is ashamed. One does not know. One is a child. And one has no name on it.",
+            "hi": "एक को लाज है। एक को पता नहीं। एक बच्चा है। और एक पर नाम ही नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_storekeeper",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_keeper.4",
+            "en": "You were there. They will ask you things. Think before you answer.",
+            "hi": "तुम वहाँ थे। वे तुमसे पूछेंगे। जवाब सोचकर देना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_well",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_angry_townsman",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_well.1",
+            "en": "Is that his? We know how he died. The arrow was in his back.",
+            "hi": "यह उसकी है? हमें पता है वह कैसे मरा। बाण पीठ में था।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_widow",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_well.2",
+            "en": "You were there. Did my husband run?",
+            "hi": "तुम वहाँ थे। क्या मेरे पति भागे थे?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_well.3",
+            "en": "(I did not see him fall. A lame man in the market lane was in his row.)",
+            "hi": "(मैंने उन्हें गिरते नहीं देखा। हाट की गली का एक लँगड़ा आदमी उनकी पंक्ति में था।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "witness",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_well.witness",
+            "en": "I did not see it. I know who did. Wait here.",
+            "hi": "मैंने नहीं देखा। जिसने देखा, उसे जानता हूँ। यहीं रुको।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bundle.well",
+              "value": "witness"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "comfort",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_well.comfort",
+            "en": "He fell in the front row, facing them.",
+            "hi": "वे पहली पंक्ति में गिरे, शत्रु के सामने।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bundle.well",
+              "value": "comfort"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -1
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_well.silent",
+            "en": "These are his things. That is all I know.",
+            "hi": "ये उनकी चीज़ें हैं। मुझे बस इतना पता है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bundle.well",
+              "value": "silent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_lame",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_soldier",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_lame.1",
+            "en": "That row? I was in it. This leg was in it too.",
+            "hi": "वह पंक्ति? मैं उसी में था। यह पैर भी उसी में था।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_lame.2",
+            "en": "They say he ran.",
+            "hi": "लोग कहते हैं वह भागा था।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_soldier",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_lame.3",
+            "en": "He ran! With me on his back! Where do they think the arrow goes?",
+            "hi": "भागा था! मुझे पीठ पर उठाए! उन्हें क्या लगता है, बाण कहाँ लगेगा?"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_soldier",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_lame.4",
+            "en": "Take me there. I should have gone long ago.",
+            "hi": "मुझे वहाँ ले चलो। मुझे बहुत पहले जाना चाहिए था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_slow",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_soldier",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_slow.1",
+            "en": "Every day I went as far as the corner. Then I turned round.",
+            "hi": "रोज़ मोड़ तक जाता था। फिर लौट आता था।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_slow.2",
+            "en": "Today there are two of us.",
+            "hi": "आज हम दो हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_truth",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_soldier",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_truth.1",
+            "en": "Listen, all of you! He turned back for me. That arrow was mine. He carried it.",
+            "hi": "सब सुनो! वे मेरे लिए लौटे थे। वह बाण मेरा था। उसे उन्होंने ढोया।"
+          }
+        },
+        {
+          "speaker": "npc_x_angry_townsman",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_truth.2",
+            "en": "I ... did not know.",
+            "hi": "मुझे ... पता नहीं था।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_widow",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_truth.3",
+            "en": "(To the lame man.) You are thin. There is food in the house. Come.",
+            "hi": "(लँगड़े से।) तुम दुबले हो। घर में खाना है। आओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_herds",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_old_widow",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_herds.1",
+            "en": "A soldier on a chariot. So it is that kind of day.",
+            "hi": "रथ पर एक सैनिक। तो आज वैसा दिन है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_herds.2",
+            "en": "He gave me words for you, by the dry gully.",
+            "hi": "सूखी नाली के पास उन्होंने तुम्हारे लिए शब्द दिए थे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_herds_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_widow",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_herds_end.1",
+            "en": "(She laughs.) The wells are low! Every autumn. Forty autumns.",
+            "hi": "(हँसती है।) कुएँ सूख रहे हैं! हर शरद में। चालीस शरद।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_widow",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_herds_end.2",
+            "en": "And every autumn I had them home already. (She weeps.) I never told him.",
+            "hi": "और हर शरद में मैं पहले ही ले आती थी। (रोती है।) उन्हें कभी बताया नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_herds_end.3",
+            "en": "I think he knew.",
+            "hi": "मुझे लगता है, वे जानते थे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pin_taken",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_taken.1",
+            "en": "You were the one who took the pins.",
+            "hi": "कीलें तुम्हीं ने ली थीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_taken.2",
+            "en": "A driver named Bhanu did. He asked me to tell you. It was not the wheel.",
+            "hi": "भानु नाम के सारथी ने। उसने तुमसे कहने को कहा था। पहिये की ग़लती नहीं थी।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_taken.3",
+            "en": "I know. I looked. The pin was still in.",
+            "hi": "पता है। मैंने देखा। कील अब भी लगी थी।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_taken.4",
+            "en": "I mend wheels now. I set every pin myself.",
+            "hi": "अब मैं पहिये जोड़ता हूँ। हर कील खुद लगाता हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pin_cracked",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_chariot_driver",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_cracked.1",
+            "en": "That bundle is not mine. It is the man's who drove that morning, because my axle was cracked.",
+            "hi": "यह पोटली मेरी नहीं। उसकी है जो उस सुबह चला, क्योंकि मेरी धुरी चटकी थी।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_cracked.2",
+            "en": "Father, let me carry it.",
+            "hi": "पिताजी, मुझे ले जाने दीजिए।"
+          }
+        },
+        {
+          "speaker": "npc_x_chariot_driver",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_cracked.3",
+            "en": "We carry it together. His house has a roof to mend, and I have two arms.",
+            "hi": "साथ ले चलेंगे। उसके घर की छत टूटी है, और मेरे दो हाथ सलामत हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pin_father",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_chariot_driver",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_father.1",
+            "en": "Look, boy, who is here. (One sleeve is empty.) The pin held. The arm did not.",
+            "hi": "देखो बेटा, कौन आया है। (एक आस्तीन ख़ाली है।) कील टिकी रही। हाथ नहीं टिका।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_wheelwright",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_father.2",
+            "en": "I set that pin!",
+            "hi": "वह कील मैंने लगाई थी!"
+          }
+        },
+        {
+          "speaker": "npc_x_chariot_driver",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_pin_father.3",
+            "en": "This bundle is my friend's. His car came back alone. We will take it to his mother.",
+            "hi": "यह पोटली मेरे मित्र की है। उसका रथ अकेला लौटा था। हम उसकी माँ को देंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_river",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_river.1",
+            "en": "A comb. A knot of blue thread. A handful of rice, still good.",
+            "hi": "एक कंघी। नीले धागे की गाँठ। मुट्ठी भर चावल, अब भी अच्छे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_river.2",
+            "en": "No name. No mark. Somebody tied this very carefully.",
+            "hi": "न नाम। न निशान। किसी ने इसे बड़े ध्यान से बाँधा था।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "ganga",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_river.ganga",
+            "en": "Give it to the Ganga, with water for him.",
+            "hi": "गंगा को सौंपो, उसके लिए जल के साथ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bundle.river",
+              "value": "ganga"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "sow",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_river.sow",
+            "en": "Keep the rice. Sow it. Let something of his grow.",
+            "hi": "चावल रखो। बो दो। उसका कुछ तो उगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bundle.river",
+              "value": "sow"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_river.back",
+            "en": "Take it back to the hall. She may still come.",
+            "hi": "इसे भवन लौटा दो। शायद वह अब भी आए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.bundle.river",
+              "value": "back"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_close",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_close.1",
+            "en": "The boats go over and come back. On the steps someone is teaching a child to swim.",
+            "hi": "नावें पार जाती हैं और लौटती हैं। घाट पर कोई बच्चे को तैरना सिखा रहा है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_dead_mans_bundle.c_close.2",
+            "en": "Four. That is all of them, storekeeper.",
+            "hi": "चार। बस इतनी ही थीं, भंडारी।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "witness",
+      "text": {
+        "key": "m.side_w_dead_mans_bundle.medal.witness",
+        "en": "Bring the man who saw it to the well.",
+        "hi": "जिसने देखा उसे कुएँ तक लाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.bundle.well",
+        "equals": "witness"
+      }
+    },
+    {
+      "id": "all_doors",
+      "text": {
+        "key": "m.side_w_dead_mans_bundle.medal.all_doors",
+        "en": "Give a driver's family its bundle, or a captain's.",
+        "hi": "सारथी या नायक के घर उसकी पोटली पहुँचाओ।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.water.message",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "wan.pin.end",
+            "equals": "father"
+          },
+          {
+            "type": "flag",
+            "flag": "wan.pin.end",
+            "equals": "taken"
+          },
+          {
+            "type": "flag",
+            "flag": "wan.pin.end",
+            "equals": "cracked"
+          }
+        ]
+      }
+    },
+    {
+      "id": "right_words",
+      "text": {
+        "key": "m.side_w_dead_mans_bundle.medal.right_words",
+        "en": "Say the captain's words with one slip at most.",
+        "hi": "नायक के शब्द ज़्यादा से ज़्यादा एक भूल के साथ कहो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.water.message",
+            "equals": true
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "late_slips",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 140,
+    "skill_xp": {
+      "vak": 25
+    }
+  },
+  "outcomes": [
+    {
+      "id": "witness",
+      "when": {
+        "type": "flag",
+        "flag": "wan.bundle.well",
+        "equals": "witness"
+      },
+      "rewards": {
+        "dharma": 3,
+        "standing": {
+          "city": 2
+        },
+        "flags": {
+          "side_w_dead_mans_bundle.done": true
+        }
+      }
+    },
+    {
+      "id": "comfort",
+      "when": {
+        "type": "flag",
+        "flag": "wan.bundle.well",
+        "equals": "comfort"
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_w_dead_mans_bundle.done": true
+        }
+      }
+    },
+    {
+      "id": "silent",
+      "rewards": {
+        "flags": {
+          "side_w_dead_mans_bundle.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Stri Parva and Shanti Parva: the widows and mothers of the Kurus, the water offerings at the Ganga for every one of the dead."
+    },
+    {
+      "kind": "design",
+      "note": "The bundles, the storekeeper and the families are our invention. The captain's widow is there when the Sainik learned the message in side_job_water_after_sunset (job.water.message); the driver's house follows wan.pin.end of side_job_wheels_before_dawn."
+    }
+  ]
+}
