@@ -38,6 +38,8 @@ export async function pause() { menNote.worst = Math.max(menNote.worst, Math.rou
 const sideOf = (name) => { const n = String(name).replace(/[._]?\d+$/, '').replace(/[._]/g, ''); return /left/i.test(name) || /L$/.test(n) ? 'L' : /right/i.test(name) || /R$/.test(n) ? 'R' : ''; };
 const boneName = (b) => (b.userData && b.userData.name) || b.name || '';
 const LEG = /thigh|shin|calf|knee|foot|toe/i, ARM = /shoulder|upper_?arm|fore_?arm|hand|palm|thumb|finger|f_index|f_middle|f_ring|f_pinky/i;
+// (the layers of hair past the first, rings, straps: a point or two at the distance where he is drawn)
+const SMALL = /shell_[1-9]|armlet|strap|moustache|bangle|earring|necklace/i, BODY = /mb_|human\.body/i;
 const SKIP = /card|lash|brow|cornea|eye|tear|teeth|tongue|far_body|shadow/i, KEEP = /spear|shield|sword|bow|lance|club|mace/i;
 const CLOTH = /uttariya|sash|turban|kanchuka|coat|tunic|vest|jacket|scarf|shawl|cloth|kavacha|cap\b/i;
 
@@ -79,8 +81,10 @@ async function make(g, ch, tris, how = null) {
       let vis = true; for (let p = o; p; p = p.parent) if (p.visible === false) vis = false; if (!vis) return;
       const geo = o.geometry; if (!geo.boundingBox) geo.computeBoundingBox(); const sz = geo.boundingBox.getSize(V());
       if (Math.max(sz.x, sz.y, sz.z) < 0.12 && !KEEP.test(name)) return;
-      const n = geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
-      parts.push({ o, mat, name, n, area: sz.x * sz.y + sz.y * sz.z + sz.x * sz.z });
+      if (tris < 700 && SMALL.test(name)) return;
+      // (his body is his head, arms and legs: with a share by its size alone some thirty triangles were left for it, and a turban floated over a chest without a head)
+      const n = geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3, body = BODY.test(name) && !KEEP.test(name);
+      parts.push({ o, mat, name, n, body, area: (sz.x * sz.y + sz.y * sz.z + sz.x * sz.z) * (body ? 9 : 1) });
     });
     if (!parts.length) return null;
     const areaAll = parts.reduce((s, p) => s + Math.sqrt(p.area), 0);
@@ -98,12 +102,18 @@ async function make(g, ch, tris, how = null) {
     // keep a floor of triangles each)
     const lighten = (pt, want) => {
       const geo = pt.o.geometry, pos = geo.attributes.position;
-      let idx = geo.index ? new Uint32Array(geo.index.array) : Uint32Array.from({ length: pos.count }, (_, i) => i);
+      let idx = pt.whole; if (!idx) {
+        // corners at one place are one corner (the seams of the picture hold the simplifier fast), and the skin under his clothes is left out
+        const src = geo.index ? geo.index.array : null, n = src ? src.length : pos.count, at = new Map(), one = new Uint32Array(pos.count), un = geo.attributes.under, l = [];
+        for (let i = 0; i < pos.count; i++) { const k = `${Math.round(pos.getX(i) * 4000)},${Math.round(pos.getY(i) * 4000)},${Math.round(pos.getZ(i) * 4000)}`; let j = at.get(k); if (j === undefined) at.set(k, j = i); one[i] = j; }
+        for (let i = 0; i < n; i += 3) { const [a, b, c] = [0, 1, 2].map((q) => (src ? src[i + q] : i + q)), A = one[a], B = one[b], D = one[c]; if (A !== B && B !== D && A !== D && !(pt.body && un && Math.min(un.getX(a), un.getX(b), un.getX(c)) > 0.95)) l.push(A, B, D); }
+        idx = pt.whole = new Uint32Array(l);
+      }
       if (idx.length / 3 <= want * 1.15) return idx;
       if (!pt.F) { pt.F = new Float32Array(pos.count * 3); for (let i = 0; i < pos.count; i++) { pt.F[i * 3] = pos.getX(i); pt.F[i * 3 + 1] = pos.getY(i); pt.F[i * 3 + 2] = pos.getZ(i); } }
       try {
         let out = null;
-        if (idx.length / 3 < 6000) { const [r] = MeshoptSimplifier.simplify(idx, pt.F, 3, want * 3, 0.08); out = r; }
+        if (idx.length / 3 < 40000) { const [r] = MeshoptSimplifier.simplify(idx, pt.F, 3, want * 3, pt.body ? 0.05 : 0.08); out = r; }
         if (!out || out.length / 3 > want * 1.6) { const [r] = MeshoptSimplifier.simplifySloppy(idx, pt.F, 3, null, want * 3, 0.2); if (r && r.length >= 3) out = r; }
         if (out && out.length >= 3) idx = out;
       } catch { /* keep it whole */ }
@@ -127,27 +137,27 @@ async function make(g, ch, tris, how = null) {
     for (const pt of parts) {
       await pause(); const { o, mat, name } = pt; const geo = o.geometry, pos = geo.attributes.position;
       const spear = /spear|lance/i.test(name); hasSpear = hasSpear || spear; hasShield = hasShield || /shield/i.test(name);
-      const idx = pt.idx; pt.F = null;
+      const idx = pt.idx; pt.F = null; pt.whole = null;
       const cloth = CLOTH.test(name) && !/dhoti/i.test(name);
-      if (cloth) col.setRGB(0.92, 0.92, 0.92); else if (/spearwood|lance/i.test(name)) col.setRGB(0.36, 0.25, 0.15); else col.copy(averageColour(mat || {}));
+      if (cloth) col.setRGB(0.92, 0.92, 0.92); else if (/spearwood|lance/i.test(name)) col.setRGB(0.36, 0.25, 0.15); else if (/spearsteel/i.test(name)) col.setRGB(0.62, 0.46, 0.22); else col.copy(averageColour(mat || {}));
       const skin = !cloth && /mb_|body|skin/i.test(name) && !KEEP.test(name); if (skin && !look.skin) look.skin = [col.r, col.g, col.b]; if (/dhoti/i.test(name) && !look.dhoti) look.dhoti = [col.r, col.g, col.b];
       const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, sk = o.isSkinnedMesh ? o.skeleton : null;
       // a rigid piece follows the bone it hangs on
       let pb = ''; for (let p = o.parent; p && !pb; p = p.parent) if (p.isBone) pb = boneName(p);
-      const remap = new Map();
-      for (const v of idx) {
-        if (!remap.has(v)) {
-          remap.set(v, base + remap.size);
+      const remap = new Map(), bone = (v) => { if (!(sk && si && sw)) return pb; let w = -1, b = 0; for (let k = 0; k < 4; k++) { const ww = sw.getComponent(v, k); if (ww > w) { w = ww; b = si.getComponent(v, k); } } return sk.bones[b] ? boneName(sk.bones[b]) : ''; };
+      for (let i = 0; i < idx.length; i++) {
+        // (he wears the quilted coat of the small figure he replaces, in his side's colour: bare, he was another man as he came near.  A triangle is coat or skin, no
+        // mixture of both)
+        const v = idx[i], t = i - (i % 3), coat = skin && [0, 1, 2].filter((q) => COAT.test(bone(idx[t + q]))).length > 1, key = coat ? -1 - v : v;
+        if (!remap.has(key)) {
+          remap.set(key, base + remap.size);
           if (o.isSkinnedMesh) o.getVertexPosition(v, tmp); else tmp.fromBufferAttribute(pos, v);
           tmp.applyMatrix4(o.matrixWorld); P.push(tmp.x, tmp.y, tmp.z); N.push(0, 1, 0);
-          let bn = pb;
-          if (sk && si && sw) { let w = -1, b = 0; for (let k = 0; k < 4; k++) { const ww = sw.getComponent(v, k); if (ww > w) { w = ww; b = si.getComponent(v, k); } } bn = sk.bones[b] ? boneName(sk.bones[b]) : ''; }
-          const sd = sideOf(bn);
+          const bn = bone(v), sd = sideOf(bn);
           PA.push(spear ? 3 : !how && LEG.test(bn) ? (sd === 'L' ? 1 : sd === 'R' ? 2 : 0) : ARM.test(bn) && sd === spearSide ? 3 : 0);
-          // (he wears the quilted coat of the small figure he replaces, in his side's colour: bare, he was another man as he came near)
-          const coat = skin && COAT.test(bn); if (coat) C.push(0.78, 0.78, 0.78); else C.push(col.r, col.g, col.b); CL.push(cloth || coat ? 1 : 0);
+          if (coat) C.push(0.78, 0.78, 0.78); else C.push(col.r, col.g, col.b); CL.push(cloth || coat ? 1 : 0);
         }
-        I.push(remap.get(v));
+        I.push(remap.get(key));
       }
       base += remap.size;
     }

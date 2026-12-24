@@ -82,14 +82,14 @@ export function soldierGeometry(light = false) {
     prim(new THREE.CylinderGeometry(0.075, 0.05, 0.82, 4, 1, true).translate(-0.1, 0.41, 0), DHOTI, 1), prim(new THREE.CylinderGeometry(0.075, 0.05, 0.82, 4, 1, true).translate(0.1, 0.41, 0), DHOTI, 2),
     prim(tube(0.17, 0.2, 0.34, 5, 0, 0.86, 0), DHOTI, 0, 0), prim(tube(0.19, 0.16, 0.5, 5, 0, 1.25, 0), COAT, 0, 1),
     prim(new THREE.IcosahedronGeometry(0.115, 0).translate(0, 1.63, 0.01), SKIN), prim(new THREE.ConeGeometry(0.13, 0.16, 5).translate(0, 1.76, 0), WHITE, 0, 1),
-    prim(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 6).rotateZ(Math.PI / 2).translate(0.29, 1.18, 0.12), HIDE, 5),
+    prim(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 7).rotateX(Math.PI / 2).translate(0.24, 1.12, 0.26), HIDE, 5),
     prim(new THREE.CylinderGeometry(0.045, 0.04, 0.5, 3, 1, true).translate(-0.24, 1.2, 0.08), SKIN, 3), prim(new THREE.CylinderGeometry(0.018, 0.018, 2.3, 3, 1, true).translate(-0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(-0.27, 2.6, 0.22), BRONZE, 3),
   ]);
   return mergeGeometries([
     prim(tube(0.075, 0.05, 0.82, 5, -0.1, 0.41, 0), DHOTI, 1), prim(tube(0.075, 0.05, 0.82, 5, 0.1, 0.41, 0), DHOTI, 2),
     prim(tube(0.17, 0.2, 0.34, 6, 0, 0.86, 0), DHOTI, 0, 0), prim(tube(0.19, 0.16, 0.5, 6, 0, 1.25, 0), COAT, 0, 1),
     prim(new THREE.IcosahedronGeometry(0.115, 0).translate(0, 1.63, 0.01), SKIN), prim(new THREE.ConeGeometry(0.13, 0.16, 6).translate(0, 1.76, 0), WHITE, 0, 1),
-    prim(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 8).rotateZ(Math.PI / 2).translate(0.29, 1.18, 0.12), HIDE, 5),
+    prim(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 8).rotateX(Math.PI / 2).translate(0.24, 1.12, 0.26), HIDE, 5),
     prim(tube(0.045, 0.04, 0.5, 4, -0.24, 1.2, 0.08), SKIN, 3), prim(tube(0.018, 0.018, 2.3, 3, -0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(-0.27, 2.6, 0.22), BRONZE, 3),
   ]);
 }
@@ -131,11 +131,11 @@ export function saddleGeometry(y, z, horse = null) {
     for (let i = 0; i < P.count; i++) { mid.set(0, y - 0.3, P.getZ(i)); out.set(P.getX(i), P.getY(i) - mid.y, 0).normalize(); ray.set(mid.clone().addScaledVector(out, 1), out.clone().negate()); ray.far = 1; const hit = ray.intersectObject(m, false)[0]; if (hit) { mid.addScaledVector(out, 1 - hit.distance + 0.025); P.setXYZ(i, mid.x, mid.y, mid.z); } }
     m.material.dispose(); g.computeVertexNormals();
   }
-  return mergeGeometries([prim(g, WHITE, 0, 0.8)]);
+  return mergeGeometries([prim(g, COAT, 0, 1)]);
 }
 // a horseman: a horse, a saddle cloth in the side's colour, a rider with a spear, his legs down its flanks
 export function horsemanGeometry() {
-  return mergeGeometries([...horse(0, 0), box(0.6, 0.06, 0.56, 0, 1.46, -0.08, WHITE, 0, 0.8), ...upper(0, 1.52, -0.08), prim(limb(0.09, 0.05, 0.72, 3, -0.3, 1.2, 0.02, -0.25), SKIN), prim(limb(0.09, 0.05, 0.72, 3, 0.3, 1.2, 0.02, -0.25), SKIN),
+  return mergeGeometries([...horse(0, 0), saddleGeometry(1.52, -0.1), ...upper(0, 1.52, -0.08), prim(limb(0.09, 0.05, 0.72, 3, -0.3, 1.2, 0.02, -0.25), SKIN), prim(limb(0.09, 0.05, 0.72, 3, 0.3, 1.2, 0.02, -0.25), SKIN),
     prim(limb(0.016, 0.016, 2.4, 3, -0.3, 2.3, 0.35, -0.06), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).rotateX(-0.06).translate(-0.3, 3.55, 0.27), BRONZE, 3)]);
 }
 // a war elephant: body, head, trunk (part 3), four legs, the howdah in the side's colour with a rider
