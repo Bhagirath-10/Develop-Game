@@ -313,13 +313,13 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.gap_foes",
-            "en": "Bring down the riders in the gap (4).",
-            "hi": "दरार में घुसे सवारों को गिराओ (4)।"
+            "en": "Bring down the riders in the gap (3).",
+            "hi": "दरार में घुसे सवारों को गिराओ (3)।"
           },
           "target": "obj_naga_breakers",
-          "count": 4,
+          "count": 3,
           "params": {
-            "charge_every_s": 9
+            "charge_every_s": 12
           }
         }
       ],

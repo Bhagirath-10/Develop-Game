@@ -92,7 +92,7 @@ async function balance(R, check) {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
           if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
           if (g.runner.ctx && g.runner.ctx.stageId !== B.stage0) { B.end = { win: true, to: g.runner.ctx.stageId, t: Math.round(B.t) }; return; }
-          if (B.goal) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal); if (o) { B.n = o.n || 0; if (o.state === 'active' && (o.def.type === 'defend' || o.def.type === 'survive')) B.fought = true; } if (B.fought && (!o || o.state !== 'active')) { B.end = { win: true, t: Math.round(B.t) }; return; } }
+          if (B.goal) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal); if (o) { B.goalSeen = true; B.n = o.n || 0; if (o.state === 'active' && (o.def.type === 'defend' || o.def.type === 'survive')) B.fought = true; } if (B.fought && B.goalSeen && (!o || o.state !== 'active')) { B.end = { win: true, t: Math.round(B.t) }; return; } }
           // (how many strike at one moment: winding up, striking, charging, aiming; what took his prana; what he did against it)
           { const on = foes0Now(), k = Math.min(9, on.filter((n) => ['windup', 'strike', 'charge', 'aim'].includes(n.tac.state)).length); B.atk[k] = (B.atk[k] || 0) + dt; if (!B.far && on.length) B.far = Math.round(Math.min(...on.map((n) => n.tac.d || 99)));
             for (const l of tc.log.slice(B.tl)) { const q = /^blow (\S+) (\S+) (\d+)$/.exec(l); if (q) { const key = q[2] + (Number(q[3]) ? '' : '_stopped'); const e = (B.kinds[key] ||= [0, 0]); e[0]++; e[1] += Number(q[3]); } } B.tl = tc.log.length;
