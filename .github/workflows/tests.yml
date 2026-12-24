@@ -86,6 +86,11 @@ jobs:
           node test_whole_houses.mjs
           node test_wall_feet.mjs
           node test_street_lanes.mjs
+          node test_solid_rules.mjs
+          node test_heroes_rules.mjs
+          node test_elephant_rules.mjs
+          node test_wild_mind.mjs
+          node test_room_ways.mjs
           node test_turns.mjs
           node test_places.mjs
           node test_beside.mjs
