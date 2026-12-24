@@ -115,7 +115,7 @@ async function partDesktop() {
   step('1. the Hill Fort: the prep on the map, the card after the council');
   await E((id) => window.__preview.game.campaign().jumpToMission(id), HILL);
   const cs = await waitFor('the prep giver comes on the map', async () => { const s = await E(() => window.__preview.game.campaign().state()); return s.shown.includes(SALT) && s.blips.some((b) => b.mission === SALT) ? s : null; }, 60000);
-  check('the prep is on the map (a white P), the Hill Fort stays Next', cs && cs.next === HILL && cs.shown.includes(HILL) && cs.blips.some((b) => b.mission === SALT && b.color === 'white'), cs && { next: cs.next, shown: cs.shown });
+  check('the prep is on the map (a P in his hero\'s colour), the Hill Fort stays Next', cs && cs.next === HILL && cs.shown.includes(HILL) && cs.blips.some((b) => b.mission === SALT && b.kind === 'giver' && /^#/.test(b.color || '')), cs && { next: cs.next, salt: cs.blips.filter((b) => b.mission === SALT) });
   let s0 = await P.start(HILL);
   let m = await M();
   check('the mission starts with Nakula\'s council; no card over it', s0.ok && m.stage === 'the_plan' && m.talk === 'c_ways' && !m.card && m.board === 'approaches', { s0, m: { ...m, npcs: undefined } });
@@ -124,7 +124,7 @@ async function partDesktop() {
   check('three ways: By night, Storm the gate, Talk them down', d && d.ways.map((w) => w.title).join('|') === 'By night|Storm the gate|Talk them down' && d.title === 'The Hill Fort' && /Choose your way/i.test(d.head), d && d.ways.map((w) => w.title));
   check('each way: one short line of what it changes (at most 10 words)', d.ways.every((w) => w.change.length > 0 && w.change.split(/\s+/).length <= 10), d.ways.map((w) => w.change));
   check('each way: its Dharma lean (+2, −3, +4)', d.ways.map((w) => w.dharma).join('|') === 'Dharma +2|Dharma −3|Dharma +4', d.ways.map((w) => w.dharma));
-  check('Talk them down is locked by its prep: "Do first: Salt for the Hill Lord"', !d.ways[2].ok && /Do first:\s*Salt for the Hill Lord/.test(d.ways[2].prep) && d.ways[0].ok && d.ways[1].ok && d.prepBtn && /Salt for the Hill Lord/.test(d.foot || ''), { prep: d.ways[2].prep, foot: d.foot });
+  check('Talk them down is locked by its prep: "Do first: Salt for the Hill Lord"', !d.ways[2].ok && d.ways[2].prep === 'Locked' && d.ways[0].ok && d.ways[1].ok && d.prepBtn && /Do first:\s*Salt for the Hill Lord/.test(d.foot || ''), { prep: d.ways[2].prep, foot: d.foot });
   P.layout('desktop', d, W, H, false);
   await P.shot('01_hillfort_card_locked');
   await page.keyboard.press('Digit3'); await P.frames(2);
@@ -201,7 +201,7 @@ async function partDesktop() {
   await P.start(NAGA);
   await P.toCard('the Naga card');
   d = await plan('dom');
-  check('the Naga village: two ways, the river locked ("Do first: Dugouts")', d.ways.length === 2 && d.ways[0].ok && !d.ways[1].ok && /Do first:\s*Dugouts/.test(d.ways[1].prep), d.ways.map((w) => [w.title, w.ok, w.prep]));
+  check('the Naga village: two ways, the river locked ("Do first: Dugouts")', d.ways.length === 2 && d.ways[0].ok && !d.ways[1].ok && d.ways[1].prep === 'Locked' && /Do first:\s*Dugouts/.test(d.foot || ''), { ways: d.ways.map((w) => [w.title, w.ok, w.prep]), foot: d.foot });
   await page.keyboard.press('Digit1');
   await waitFor('the forest paths', async () => (await M()).stage === 'overlook', 30000);
   check('The forest paths: as before (the overlook)', (await M()).approach === 'forest_paths');
@@ -255,7 +255,7 @@ async function partPhone() {
   await P.start(NAGA);
   await P.toCard('phone: the Naga card in Hindi');
   const d = await plan('dom');
-  check('phone Hindi: "अपना रास्ता चुनो", the ways and the lean in Hindi', d.head === 'अपना रास्ता चुनो' && d.ways[0].title === 'वन की पगडंडियाँ' && /^धर्म/.test(d.ways[0].dharma) && /पहले करो/.test(d.ways[1].prep), d.ways.map((w) => [w.title, w.dharma, w.prep]));
+  check('phone Hindi: "अपना रास्ता चुनो", the ways and the lean in Hindi', d.head === 'अपना रास्ता चुनो' && d.ways[0].title === 'वन की पगडंडियाँ' && /^धर्म/.test(d.ways[0].dharma) && d.ways[1].prep === 'बंद' && /पहले करो/.test(d.foot || ''), d.ways.map((w) => [w.title, w.dharma, w.prep]));
   P.layout('phone Hindi 640x360', d, 640, 360, true);
   await P.shot('02_card_hindi_640x360');
   await page.tap('.pc-way[data-way="forest_paths"]');

@@ -1,7 +1,7 @@
 // The plan card (docs/design/18-gta-research.md MS9): before a big mission, two or three ways to do it on one short,
 // phone-first card. Each way shows its name, one line of what it changes, its Dharma lean and its prep: a prep mission
 // (kind "prep") done in free roam first. A way whose `requires` do not hold yet is locked; the card says what to do
-// first, and "Prep first" leaves the mission so the player can go and do it (its white P is on the map).
+// first, and "Prep first" leaves the mission so the player can go and do it (its P is on the map, in the colour of the hero who does it).
 // The data is the mission's own `approaches` (schema: id, title, change, description, dharma, prep_missions, requires);
 // a choose objective with params.from "approaches" opens the card (systems.js showBoard), the runner keeps the choice
 // (ApproachChosen: the flag "approach", stage branches with approach_is) and adds the way's Dharma (mission.js Choose).
@@ -37,7 +37,8 @@ export class PlanCard {
   show(board) {
     const g = this.g;
     if (this.el && this.objectiveId === board.objectiveId) return true;
-    if (g.choice || g.cine || (g.runner.dialogue && g.runner.dialogue.current)) return false;
+    // (a scene that is still to begin counts too: the stage opens in the dark, and the card lay over Nakula's council before he had said a word)
+    const D = g.runner.dialogue; if (g.choice || g.cine || (g.sys && g.sys.dark) || (D && (D.current || D.queue.length))) return false;
     this.close();
     this.objectiveId = board.objectiveId; this.list = this.ways();
     this.focus = Math.max(0, this.list.findIndex((w) => w.ok));
