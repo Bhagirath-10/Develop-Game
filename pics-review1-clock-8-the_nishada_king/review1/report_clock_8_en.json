@@ -1,0 +1,1174 @@
+{
+ "started": "2026-12-24T01:01:00.961Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch08_the_nishada_king is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "report_sahadeva: talking to npc_sahadeva",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch08_the_nishada_king",
+   "status": "passed",
+   "why": "report_sahadeva: talking to npc_sahadeva",
+   "wall_s": 17,
+   "game_s": 643,
+   "from_last_end_m": null,
+   "total": {
+    "move": 206,
+    "still": 129,
+    "cutscene": 145,
+    "move+talk": 2,
+    "fight": 50,
+    "still+talk": 50,
+    "minigame": 74,
+    "answer": 0
+   },
+   "metres": 1093,
+   "skippedKm": 0,
+   "spans": {
+    "meet_sahadeva": {
+     "metres": 1,
+     "by": {
+      "move": 0.2,
+      "still": 78,
+      "cutscene": 60.3
+     }
+    },
+    "the_crossing": {
+     "metres": 142,
+     "by": {
+      "still": 0.3,
+      "move": 39.6
+     }
+    },
+    "dusk_raid": {
+     "metres": 298,
+     "by": {
+      "move+talk": 1.8,
+      "fight": 6.5,
+      "still+talk": 0.1,
+      "move": 77.4,
+      "still": 4.3
+     }
+    },
+    "the_ruts": {
+     "metres": 0,
+     "by": {
+      "still+talk": 13.5,
+      "minigame": 3.1,
+      "still": 0.1
+     }
+    },
+    "the_hunters": {
+     "metres": 1,
+     "by": {
+      "still": 37.1,
+      "cutscene": 57.6,
+      "move": 0.4,
+      "still+talk": 9.2,
+      "answer": 0.1
+     }
+    },
+    "loud_way": {
+     "metres": 281,
+     "by": {
+      "fight": 43,
+      "move": 49.1
+     }
+    },
+    "robber_chief": {
+     "metres": 91,
+     "by": {
+      "move": 25.6,
+      "still": 9.7,
+      "still+talk": 26.6,
+      "answer": 0.1
+     }
+    },
+    "the_contest": {
+     "metres": 1,
+     "by": {
+      "cutscene": 27.3,
+      "minigame": 8.2
+     }
+    },
+    "return_cart": {
+     "metres": 278,
+     "by": {
+      "minigame": 63,
+      "move": 14.4
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 141,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "secs": 40,
+     "metres": 142,
+     "pic": true
+    },
+    {
+     "t": 189,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "secs": 82,
+     "metres": 273,
+     "pic": true
+    },
+    {
+     "t": 287,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "secs": 37,
+     "metres": 0,
+     "pic": true
+    },
+    {
+     "t": 402,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "secs": 28,
+     "metres": 99,
+     "pic": true
+    },
+    {
+     "t": 462,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "secs": 57,
+     "metres": 169,
+     "pic": true
+    },
+    {
+     "t": 645,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "secs": 14,
+     "metres": 52,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 9001
+    },
+    {
+     "t": 144,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "metres": 118
+    },
+    {
+     "t": 402,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "metres": 1612
+    },
+    {
+     "t": 624,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "metres": 1643
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_plan: loud",
+    "c_chief: forest_law"
+   ],
+   "log": [
+    {
+     "t": 80.5,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "Captain Bhadra. You are a welcome sight;",
+     "who": "npc_sahadeva",
+     "secs": 3.6,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 84.1,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "my oxen have walked from the edge of the southern sea.",
+     "who": "npc_sahadeva",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 88.9,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "Was it hard, prince, the south?",
+     "who": "npc_o_bhadra",
+     "secs": 3.3,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 92.2,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "The two princes of Avanti fought me hard. Others gave gladly.",
+     "who": "npc_sahadeva",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 97,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "And at Mahishmati the fire itself stood up for its king.",
+     "who": "npc_sahadeva",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 101.8,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "I did not fight the fire.",
+     "who": "npc_sahadeva",
+     "secs": 3.3,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 105.1,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "I sat down before it and prayed, and it let us pass.",
+     "who": "npc_sahadeva",
+     "secs": 5.1,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 110.2,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "(whispering) He says it as if he were talking about rain.",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 115,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "Sandalwood, cloth, and one covered cart: pearls from the Pandya country.",
+     "who": "npc_sahadeva",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 119.8,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "That cart does not leave your sight",
+     "who": "npc_sahadeva",
+     "secs": 3.6,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 123.4,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "until it stands in my brother's storehouse.",
+     "who": "npc_sahadeva",
+     "secs": 3.6,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 127,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "Then cross before dark, prince. The far bank is all gullies,",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 131.8,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "and in the gullies there are men who also like pearls.",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 136.6,
+     "m": "ch08_the_nishada_king",
+     "s": "meet_sahadeva",
+     "kind": "line",
+     "text": "You heard her. Lead ox, stakes, no stopping. Move.",
+     "who": "npc_o_bhadra",
+     "secs": 4.199999999999999,
+     "conv": "c_sahadeva",
+     "k": "cutscene"
+    },
+    {
+     "t": 140.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 140.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "kind": "hint",
+     "text": "Walk at the lead ox's head and keep it between the stakes. Downstream is the sandbank where the gharials lie; they will not trouble a cart that keeps moving."
+    },
+    {
+     "t": 140.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "kind": "objective",
+     "text": "Lead the carts across the ford."
+    },
+    {
+     "t": 144,
+     "m": "ch08_the_nishada_king",
+     "s": "the_crossing",
+     "kind": "toast",
+     "text": "Near: Cart track in the ravines"
+    },
+    {
+     "t": 180.7,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 180.7,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "line",
+     "text": "In the gully! Torches, many, coming down!",
+     "who": "npc_o_nila",
+     "secs": 3.6,
+     "conv": "c_raid",
+     "k": "scripted"
+    },
+    {
+     "t": 180.7,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "objective",
+     "text": "Robbers out of the gullies! Defend the carts."
+    },
+    {
+     "t": 184.3,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "line",
+     "text": "Ring the carts! Shields out! Nobody chases them into the dark!",
+     "who": "npc_o_bhadra",
+     "secs": 4.8,
+     "conv": "c_raid",
+     "k": "scripted"
+    },
+    {
+     "t": 184.5,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 270.8,
+     "m": "ch08_the_nishada_king",
+     "s": "dusk_raid",
+     "kind": "line",
+     "text": "The covered cart! They cut the drivers off and took it",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_gone",
+     "k": "scripted"
+    },
+    {
+     "t": 270.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 270.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "hint",
+     "text": "A loaded cart cuts deep ruts and its oxen drop dung. Where the ruts go shallow, the robbers have unloaded something."
+    },
+    {
+     "t": 270.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "objective",
+     "text": "Follow the ruts of the stolen cart into the ravines with Nila."
+    },
+    {
+     "t": 275.7,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "line",
+     "text": "up the gully while we held the rest!",
+     "who": "npc_o_kshema",
+     "secs": 3.9,
+     "conv": "c_gone",
+     "k": "scripted"
+    },
+    {
+     "t": 279.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_ruts",
+     "kind": "line",
+     "text": "A cart cannot fly. Bring a torch. We follow the ruts.",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_gone",
+     "k": "scripted"
+    },
+    {
+     "t": 287.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "objective",
+     "text": "Arrows from the dark."
+    },
+    {
+     "t": 324.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Who is shooting? I cannot see them! I cannot see —",
+     "who": "npc_a_bandit",
+     "secs": 4.8,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 329.4,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Lower your spear, soldier. My arrows found their rear guard, not you.",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 334.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Look at his hand. He holds the arrow between two fingers.",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 339.3,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "There is no thumb.",
+     "who": "npc_o_nila",
+     "secs": 2.7,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 342,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "I am Ekalavya, son of Hiranyadhanus, king of these Nishadas.",
+     "who": "npc_ekalavya",
+     "secs": 4.5,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 346.4,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "The robbers of this gully take our honey",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 350.3,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "gatherers and sell them on the south road.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 354.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Tonight we came to end it.",
+     "who": "npc_ekalavya",
+     "secs": 3.3,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 357.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "And we came for a cart of pearls that belongs to King Yudhishthira.",
+     "who": "p_sainik",
+     "secs": 5.4,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 362.9,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "Then we hunt the same animal.",
+     "who": "npc_ekalavya",
+     "secs": 3.3,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 366.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "It is in their fort at the end of the gully,",
+     "who": "npc_ekalavya",
+     "secs": 4.8,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 371,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "with three of your drivers tied beside it.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 374.9,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "(quietly) Shooting like that, without a thumb.",
+     "who": "npc_o_kshema",
+     "secs": 3.6,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 378.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "What would he have been with one?",
+     "who": "npc_o_kshema",
+     "secs": 3.6,
+     "conv": "c_ekalavya",
+     "k": "cutscene"
+    },
+    {
+     "t": 382.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "objective",
+     "text": "Ekalavya asks how you want to go in."
+    },
+    {
+     "t": 382.6,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "My archers can hold the rim. How do you go in, soldier:",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 382.6,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "toast",
+     "text": "Talk: Ekalavya"
+    },
+    {
+     "t": 387.7,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "line",
+     "text": "through the front, or the way a leopard goes?",
+     "who": "npc_ekalavya",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 391.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_hunters",
+     "kind": "choice",
+     "text": "Straight up the gully, fast, while your arrows keep their heads down. || Quietly, from behind. The drivers first; then the chief."
+    },
+    {
+     "t": 391.9,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 391.9,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "line",
+     "text": "Go! We shoot over your head; do not stop running.",
+     "who": "npc_ekalavya",
+     "secs": 4.5,
+     "conv": "c_loud",
+     "k": "scripted"
+    },
+    {
+     "t": 391.9,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "objective",
+     "text": "Storm the gully with the archers (8)."
+    },
+    {
+     "t": 393.6,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 396.4,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "line",
+     "text": "Over our heads, he says. I hope his fingers know that!",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_loud",
+     "k": "scripted"
+    },
+    {
+     "t": 401.5,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "toast",
+     "text": "Near: Robbers' gully fort"
+    },
+    {
+     "t": 462,
+     "m": "ch08_the_nishada_king",
+     "s": "loud_way",
+     "kind": "objective",
+     "text": "Get to the captured drivers before the robbers turn on them."
+    },
+    {
+     "t": 484,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "objective",
+     "text": "The robber chief kneels in the dust. Whose justice will he get?"
+    },
+    {
+     "t": 519.3,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "Not to the forest people, soldier, I beg you.",
+     "who": "npc_x_robber_chief",
+     "secs": 4.199999999999999,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 519.3,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "toast",
+     "text": "Talk: Robber chief"
+    },
+    {
+     "t": 523.4,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "Take me to your prince. A king's justice is quick at least.",
+     "who": "npc_x_robber_chief",
+     "secs": 5.1,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 528.5,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "Two of our honey gatherers did not come home this spring.",
+     "who": "npc_ekalavya",
+     "secs": 4.8,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 533.3,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "By our law he works for their",
+     "who": "npc_ekalavya",
+     "secs": 3.6,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 536.9,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "families until the rains come back twice. Your prince's law will decide otherwise.",
+     "who": "npc_ekalavya",
+     "secs": 5.4,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 542.3,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "line",
+     "text": "You found the cart, soldier. You choose.",
+     "who": "npc_ekalavya",
+     "secs": 3.6,
+     "conv": "c_chief",
+     "k": "choice"
+    },
+    {
+     "t": 545.9,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "choice",
+     "text": "He wronged the Nishadas first. He goes with Ekalavya, and works off his debt to the families. || He robbed the king's column. Prince Sahadeva will judge him, and the Nishadas may speak at the judging. || (Kill him where he kneels. Nobody needs to argue about a dead man.)"
+    },
+    {
+     "t": 546,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 546,
+     "m": "ch08_the_nishada_king",
+     "s": "robber_chief",
+     "kind": "toast",
+     "text": "Remembered"
+    },
+    {
+     "t": 546,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 546,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "The Kuru soldier carries a bow. Let him shoot with our king,",
+     "who": "npc_a_nishada",
+     "secs": 5.1,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 546,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "objective",
+     "text": "Shoot at the gourds in the firelight with Ekalavya (5 arrows)."
+    },
+    {
+     "t": 551.2,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "and we will see what the cities teach.",
+     "who": "npc_a_nishada",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 555,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "Five gourds each, in firelight. Do not be ashamed if you miss.",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 560.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "The fire moves the shadows.",
+     "who": "npc_ekalavya",
+     "secs": 3,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 563.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "And if I hit?",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 565.8,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "Then my people will say the Kurus have",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 569.7,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "one archer who is not a prince.",
+     "who": "npc_ekalavya",
+     "secs": 3.6,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 573.3,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "hint",
+     "text": "Hold “Draw”"
+    },
+    {
+     "t": 574.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "toast",
+     "text": "Hit!"
+    },
+    {
+     "t": 580.1,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "toast",
+     "text": "Hit!"
+    },
+    {
+     "t": 581.5,
+     "m": "ch08_the_nishada_king",
+     "s": "the_contest",
+     "kind": "line",
+     "text": "May I ask about the hand, king?",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 581.5,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 581.5,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "objective",
+     "text": "Report to Sahadeva."
+    },
+    {
+     "t": 585.1,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "You may. I gave the thumb to my teacher as his fee.",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 590.2,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "Then I had to learn the bow a second time,",
+     "who": "npc_ekalavya",
+     "secs": 4.5,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 594.7,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "with what was left. It took eleven years.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 598.6,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "It was not just.",
+     "who": "p_sainik",
+     "secs": 2.7,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 601.3,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "No. But it was given, and a gift taken back is no gift.",
+     "who": "npc_ekalavya",
+     "secs": 5.4,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 606.7,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "I do not carry it as a wound.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 610.6,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "I carry it as the day I became my own teacher twice.",
+     "who": "npc_ekalavya",
+     "secs": 5.1,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 615.7,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "Your king will hold his great consecration.",
+     "who": "npc_ekalavya",
+     "secs": 3.6,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 619.3,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "Tell his brother that the Nishadas will come to",
+     "who": "npc_ekalavya",
+     "secs": 4.199999999999999,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 623.5,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "it with their own gift, standing, not driven.",
+     "who": "npc_ekalavya",
+     "secs": 3.9,
+     "conv": "c_night",
+     "k": "scripted"
+    },
+    {
+     "t": 623.5,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "toast",
+     "text": "Near: Charmanvati ford"
+    },
+    {
+     "t": 658.9,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "toast",
+     "text": "Talk: Sahadeva"
+    },
+    {
+     "t": 658.9,
+     "m": "ch08_the_nishada_king",
+     "s": "return_cart",
+     "kind": "line",
+     "text": "The pearls, and my drivers alive. You have done well by my brother.",
+     "who": "npc_sahadeva",
+     "secs": 5.4,
+     "conv": "c_report",
+     "k": "scripted"
+    },
+    {
+     "t": 658.9,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch08_the_nishada_king passed"
+    },
+    {
+     "t": 658.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 658.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: Forest folk"
+    },
+    {
+     "t": 659,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: All Roads Home"
+    },
+    {
+     "t": 659.3,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "News from Krita of the dice"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 32
+}
