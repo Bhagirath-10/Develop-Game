@@ -60,7 +60,7 @@ async function balance(R, check) {
   for (const f of (process.env.BALANCE_FIGHTS || '').split(',').filter(Boolean)) {
     const [m, st] = f.split('/'), def = JSON.parse(fs.readFileSync(new URL(`../game/missions/${m}.json`, import.meta.url), 'utf8')), stage = def.stages.find((x) => x.id === st); const kinds = [(x) => x.type === 'defeat' && (x.count || 1) > 1, (x) => x.type === 'drive_chariot' && (x.params || {}).seconds, (x) => x.type === 'defeat', (x) => x.type === 'defend' || x.type === 'survive'], o = stage && kinds.map((k) => stage.objectives.find(k)).find(Boolean);      // (a group; a battle from the chariot: he drives, below; one man; only to stand or outlast: fight_measures.py lists them the same way)
     if (!o) throw new Error(`BALANCE_FIGHTS: ${f} has no fight`); // (where he is when it begins: the fight's own place, else another goal's of the stage, else where the stage before ended)
-    const way = wayTo(def, st), at = [stage, ...way.slice().reverse().map((id) => def.stages.find((x) => x.id === id))].map((x) => (x.objectives || []).map((q) => q.location).filter(Boolean)), place = o.location || at[0][0] || (at.slice(1).find((l) => l.length) || []).pop() || null;
+    const way = wayTo(def, st), at = [stage, ...way.slice().reverse().map((id) => def.stages.find((x) => x.id === id))].map((x) => (x.objectives || []).filter((q) => !q.optional).map((q) => q.location).filter(Boolean)), place = o.location || at[0][0] || (at.slice(1).find((l) => l.length) || []).pop() || null;
     FIGHTS[f] = [m, st, place, way, o.id];
   }
   const chs = (process.env.BALANCE || process.env.BALANCE_FIGHTS || Object.keys(FIGHTS).join(',')).split(','); const tries = Number(process.env.BALANCE_TRIES || 5);

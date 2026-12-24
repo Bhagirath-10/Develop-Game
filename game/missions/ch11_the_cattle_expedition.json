@@ -284,7 +284,9 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_grove"
+            "conversation": "c_grove",
+            "start_at": "loc_dvaita_pastures",
+            "start_near_m": 120
           }
         }
       ],
