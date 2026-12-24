@@ -1,4 +1,5 @@
-// A place looked at from above (a collect goal with params.observe: one place for each mark, params.hold_focus_s: how long).
+// A place looked at from above (a collect goal with params.observe: one place for each mark, params.hold_focus_s: how long,
+// params.observe_to: what lies behind it in the picture, a hill behind its path; else it is seen from the side he stands on).
 // "Learn the city from above" gave four marks on a bare slope: the city lies half a kilometre off, and a phone draws its
 // houses only from 260 m.  So each mark is an eye: a dark moment, the place itself from over its roofs with its name, and
 // he is back on the hill.  The land's ground and houses are made round the camera meanwhile (main.js), and the picture
@@ -15,9 +16,9 @@ export class Lookout {
     if (typeof window !== 'undefined') window.addEventListener('pointerdown', (e) => { if (!(e.target && e.target.closest && e.target.closest('button, .ui-pausebtn'))) this.tap(); }, true);
   }
   // place: a place's id; done: what follows (the mark counts)
-  show(place, seconds, done) {
+  show(place, seconds, done, behind = null) {
     const g = this.sys.g, km = g.location(place), s = g.state; if (!km || this.on || g.cine) { done(); return; }
-    const at = g.kmToF0(km), to = g.heroF0().sub(at).setY(0); if (to.length() < 1) to.set(0, 0, 1); to.normalize();
+    const at = g.kmToF0(km), b = behind && g.location(behind), to = (b ? at.clone().sub(g.kmToF0(b)) : g.heroF0().sub(at)).setY(0); if (to.length() < 1) to.set(0, 0, 1); to.normalize();
     this.on = { place, km, at, to, eye: null, done, t: 0, hold: Math.max(2.5, Number(seconds) || 0), phase: 'dark', ready: false, ctx: g.runner.ctx, last: performance.now(), hero: g.heroF0(), yaw: s.camYaw, pitch: s.camPitch, dist: s.camDist };
     s.speed = 0; this.dark(true);
   }
@@ -41,14 +42,14 @@ export class Lookout {
     const o = this.on, g = this.sys.g; if (!o) return; const now = performance.now(); o.t += Math.min(0.12, (now - o.last) / 1000); o.last = now;
     if (o.ctx !== g.runner.ctx) { this.end(); return; }
     this.still();
-    if (o.phase === 'dark' && o.t > DARK) { o.phase = 'there'; g.camOverride = () => this.camera(); this.wait(o.km, WAIT); }
+    if (o.phase === 'dark' && o.t > DARK) { o.phase = 'there'; g.hud.letterboxOn(true); g.camOverride = () => this.camera(); this.wait(o.km, WAIT); }
     else if (o.phase === 'there') {
       const ok = o.t > 0.6 && this.there(o.km); if (!ok && o.t < WAIT) return;
       g.hud.toast(g.text(g.locs.get(o.place).name), o.hold); o.t = 0;
       if (ok) { o.phase = 'look'; this.dark(false); this.seen++; } else { this.missed++; o.phase = 'leave'; g.hub.log(`lookout: ${o.place} was not there after ${WAIT} s`); }
     } else if (o.phase === 'look' && o.t > o.hold) { o.phase = 'leave'; o.t = 0; this.dark(true); }
-    else if (o.phase === 'leave' && o.t > DARK) { o.phase = 'back'; g.camOverride = null; this.wait(g.f0ToKm(o.hero), BACK); }
+    else if (o.phase === 'leave' && o.t > DARK) { o.phase = 'back'; g.camOverride = null; g.hud.letterboxOn(false); this.wait(g.f0ToKm(o.hero), BACK); }
     else if (o.phase === 'back' && o.t > 0.3 && (o.ready || o.t > BACK)) { const d = o.done; this.end(); d(); }
   }
-  end() { if (!this.on) return; this.on = null; this.sys.g.camOverride = null; this.dark(false); }
+  end() { if (!this.on) return; this.on = null; this.sys.g.camOverride = null; this.sys.g.hud.letterboxOn(false); this.dark(false); }
 }

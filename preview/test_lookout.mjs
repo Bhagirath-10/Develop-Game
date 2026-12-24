@@ -11,7 +11,7 @@ let bad = 0; const say = (ok, what, more) => { if (!ok) bad++; console.log(`${ok
 // towns: seconds until the houses stand (Infinity: never)
 async function play({ towns = 1, act = null, S = 25 }) {
   const root = new Vector3(5, 0, 5), hero = new Vector3(10, 20, 30), log = { shown: 0, meadow: 0, counted: 0, cams: [], ends: null, names: 0 }, t0 = now; let dark = false;
-  const g = { cine: null, state: { pos: hero.clone().add(root), speed: 3, camYaw: 1, camPitch: 0.2, camDist: 4 }, runner: { ctx: {} }, fadeEl: { classList: { toggle: (_, on) => { dark = on; } } }, hub: { log() {} }, hud: { toast: () => { log.names++; } }, text: (t) => t.en, locs: new Map([['loc_a', { name: { en: 'A' } }]]),
+  const g = { cine: null, state: { pos: hero.clone().add(root), speed: 3, camYaw: 1, camPitch: 0.2, camDist: 4 }, runner: { ctx: {} }, fadeEl: { classList: { toggle: (_, on) => { dark = on; } } }, hub: { log() {} }, hud: { letterboxOn() {}, toast: () => { log.names++; } }, text: (t) => t.en, locs: new Map([['loc_a', { name: { en: 'A' } }]]),
     location: () => ({ x: 1, y: 0 }), kmToF0: (p) => new Vector3(p.x * 1000, 0, -p.y * 1000), f0ToKm: (v) => ({ x: v.x / 1000, y: -v.z / 1000 }), heroF0: () => g.state.pos.clone().sub(root), sceneOf: (v) => v.clone().add(root), ground: () => 4, sys: {},
     world: { land: { ready: async () => {}, towns: { there: () => (now - t0) / 1000 > towns } } } };
   const L = new Lookout({ g }); g.sys.view = L; const was = g.state.pos.clone(); L.show('loc_a', 2, () => { log.counted++; });
