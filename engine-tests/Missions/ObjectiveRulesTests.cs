@@ -63,6 +63,26 @@ namespace Rathayuga.Tests.Missions
 
         private const string Thief = "{ 'do': 'spawn_npc', 'id': 'thief', 'npc': 'npc_x_thief', 'model': 'townsman_rough', 'location': 'loc_a' }";
 
+        // ------------------------------------------------------------ one person at two places
+
+        // the priest still stands at the pyres when his second self takes the offering at the river
+        [Fact]
+        public void Deliver_ToSomebodyAtTwoPlaces_CountsTheNearerOne()
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ { 'do': 'spawn_npc', 'id': 'priest', 'npc': 'npc_x_priest', 'location': 'loc_b' }, " +
+                "{ 'do': 'spawn_npc', 'id': 'priest2', 'npc': 'npc_x_priest', 'location': 'loc_a' } ], 'objectives': [ " +
+                "{ 'id': 'offer', 'type': 'deliver', 'hud': { 'en': 'Give the sesame.' }, 'target': 'npc_x_priest' } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 9, 0);
+                r.Tick(0.5);
+                Assert.False(r.Done("offer"));
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(0.5);
+                Assert.True(r.Passed);
+            }
+        }
+
         // ------------------------------------------------------------ catch_m (chases)
 
         [Fact]

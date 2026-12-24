@@ -165,7 +165,7 @@
             "en": "Turn back the Madra foot (12).",
             "hi": "मद्र पैदल सेना को लौटाओ (12)।"
           },
-          "target": "npc_s_padati",
+          "target": "madra_foot",
           "count": 12
         },
         {

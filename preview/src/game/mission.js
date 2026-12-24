@@ -465,7 +465,9 @@ class Objective {
     const fresh = all.filter((x) => !x.old), L = fresh.length ? fresh : all; return L.length ? L.reduce((a, b) => (b.d < a.d ? b : a)).id : null;
   }
   get placeId() { const d = this.def; return d.location ?? (d.target && d.target.startsWith('loc_') ? d.target : null); }
-  playerNear(id, r) { const d = id ? this.ctx.playerDistanceTo(id) : null; return d !== null && d <= r; }
+  // (somebody who stands at two places of the mission: the nearer one, whom the marker is at.  Dhaumya at the Ganga took no
+  // offering, for the first Dhaumya still stood at the pyres, 7 km off)
+  playerNear(id, r) { const c = this.ctx, n = id && String(id).startsWith('npc_') ? c.nearest(id) : null, d = n ? n.d : id ? c.playerDistanceTo(id) : null; return d !== null && d <= r; }
   radius(fb) { return this.def.radius_m > 0 ? this.def.radius_m : fb; }
   count(fb = 1) { return this.def.count > 0 ? this.def.count : fb; }
   get durationS() { return this.def.time_limit_s > 0 ? this.def.time_limit_s : PNum(this.def, 'seconds', 0); }
