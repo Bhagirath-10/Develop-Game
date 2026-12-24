@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch10_cushions_for_the_new_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_cushions_for_the_new_hall/ch10_the_doorkeeper/ch10_the_eve_of_the_game",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
