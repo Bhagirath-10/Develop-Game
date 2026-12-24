@@ -5,11 +5,11 @@ State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2.
 
 | state | meaning | count |
 |---|---|---|
-| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 91 |
+| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 93 |
 | waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 40 |
-| fixed without a check | repaired; nothing would tell us if it came back | 3 |
+| fixed without a check | repaired; nothing would tell us if it came back | 2 |
 | red | the check fails | 2 |
-| not fixed | still in the game | 1 |
+| not fixed | still in the game | 0 |
 | after the APK | small, known, left on purpose | 3 |
 | safe, with a check | our game never had it; a check looks at it | 25 |
 | safe, by reading | our game never had it; only read in the code | 15 |
@@ -81,7 +81,7 @@ Every row was asked three things: is the check it names a file of today, does an
 | 27 | "What next" over the hero | fixed and checked | feel (24 Dec (1 of 52 red)) | – | it is one line now, no card |
 | 28 | Faces nearly black | fixed without a check | – | – | a rim light is in the game; how dark is too dark is a question for the eye, and for a real phone screen |
 | 29 | The seller shows his back | fixed and checked | eyes (24 Dec) **x** | – |  |
-| 30 | Lamp flames in the air | fixed and checked | `test_flames.mjs` (tests.yml) | with a counter-proof | burning cloth with nothing under it; a charred heap lies there now (`ui/story.js`). 77 story places with 1,163 flames and the things of the missions: under each stands what holds it |
+| 30 | Lamp flames in the air | fixed and checked | flames (24 Dec) **x** | – | burning cloth with nothing under it; a charred heap lies there now (`ui/story.js`). 77 story places with 1,163 flames and the things of the missions: under each stands what holds it |
 | 31 | The blouse shows through the veil | waits for the big run | market (23 Dec) | – |  |
 | small | Names under the zoom buttons of the map | fixed and checked | cards (24 Dec) | looked at on 24 Dec |  |
 | small | "Hastinapura" twice on the map | fixed and checked | cards (24 Dec) | looked at on 24 Dec |  |
@@ -239,7 +239,7 @@ Every row was asked three things: is the check it names a file of today, does an
 | S16 | A few pin-holes in the ground by the festival ground | after the APK | – | – | cause not known; 0 in five fresh loads |
 | S17 | A driver stays stuck at the mouth of a side street | fixed and checked | street_lanes (24 Dec) **x** | – |  |
 | S18 | A story place that moved after the towns were built stands at its old spot | waits for the big run | packed_places, put_down (24 Dec), old_place, line_ends (24 Dec) | – | stood in doc 21 as a second S15 and was not in this audit |
-| S19 | A mission promises cover (params.cover) and no code builds it | fixed and checked | `test_cover.mjs` (systems.yml) | with a counter-proof | stood in doc 21 as a second S16 and was not in this audit. 16 goals asked with the game's own line of sight; at four of them the cover was missing and is there now |
+| S19 | A mission promises cover (params.cover) and no code builds it | fixed and checked | cover (24 Dec) **x** | – | stood in doc 21 as a second S16 and was not in this audit. 16 goals asked with the game's own line of sight; at four of them the cover was missing and is there now |
 
 ## Repaired during this audit
 
