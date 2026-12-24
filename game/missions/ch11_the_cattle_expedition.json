@@ -228,7 +228,7 @@
           "count": 4,
           "location": "loc_dvaita_pastures",
           "radius_m": 400,
-          "params": { "circle_herd": true, "max_speed": "trot", "cut_to_m": 150 }
+          "params": { "circle_herd": true, "max_speed": "trot", "cut_to_m": 150, "apart_m": 60, "apart_look": "cattle_herd_x3", "apart_done": "cattle_herd_x3", "spot_by": "drive_round", "see_m": 12 }
         },
         {
           "id": "boys_race",

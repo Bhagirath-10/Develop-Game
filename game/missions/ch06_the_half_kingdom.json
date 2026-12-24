@@ -86,8 +86,7 @@
           "do": "spawn_npc",
           "id": "sharada",
           "npc": "npc_o_sharada",
-          "model": "elder_queen",
-          "location": "loc_raja_nivesana"
+          "model": "elder_queen"
         },
         {
           "do": "give_item",
@@ -532,7 +531,7 @@
       "id": "c_sharada_orders",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 10,
+      "max_distance_m": 25,
       "lines": [
         {
           "speaker": "npc_o_sharada",

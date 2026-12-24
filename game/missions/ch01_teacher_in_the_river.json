@@ -279,7 +279,7 @@
     {
       "id": "rumour",
       "on_enter": [
-        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_hastina_steps" },
+        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard" },
         { "do": "play_dialogue", "conversation": "c_rumour" },
         { "do": "set_npc_task", "id": "retainer", "task": "follow_player" }
       ],

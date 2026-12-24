@@ -125,7 +125,12 @@
           "params": {
             "late_after_s": 90,
             "before_event": "king_chariot_passes",
-            "late_flag": "ch12.garlands_late"
+            "late_flag": "ch12.garlands_late",
+            "apart_m": 18,
+            "apart_from": "loc_virata_palace_gate",
+            "apart_to": "loc_viratanagara",
+            "apart_look": "post",
+            "apart_done": "garland_post"
           }
         },
         {
@@ -479,7 +484,8 @@
           },
           "target": "npc_draupadi",
           "location": "loc_sudeshna_quarters",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": { "cut_to_m": 120 }
         },
         {
           "id": "not_yet",

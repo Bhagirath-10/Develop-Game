@@ -164,15 +164,13 @@
           "do": "spawn_npc",
           "id": "tough_1",
           "npc": "npc_x_lane_tough",
-          "model": "drunk_carter",
-          "location": "loc_milk_sellers_yard"
+          "model": "drunk_carter"
         },
         {
           "do": "spawn_npc",
           "id": "tough_2",
           "npc": "npc_x_lane_tough",
-          "model": "drunk_carter",
-          "location": "loc_milk_sellers_yard"
+          "model": "drunk_carter"
         },
         {
           "do": "set_npc_task",

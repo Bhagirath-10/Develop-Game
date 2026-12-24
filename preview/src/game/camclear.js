@@ -82,6 +82,15 @@ export function sideRoom(cast, cam, back) {
   cam.x += x * m; cam.z += z * m; return m;
 }
 
+// The point beside his head the lens looks from keeps HEAD_M to what stands at his shoulders, before and behind him: a wall is
+// met only where he walks to, so in a door he stands with his arm at the post
+const HEAD_M = 0.36, _h = new THREE.Vector3();
+export function headRoom(cast, head, back) {
+  const l = Math.hypot(back.x, back.z); if (l < 0.05) return head; const x = back.x / l, z = back.z / l;
+  for (const [a, b] of [[z, -x], [x, z]]) { const p = cast(head, _h.set(a, 0, b), HEAD_M) ?? HEAD_M, q = cast(head, _h.set(-a, 0, -b), HEAD_M) ?? HEAD_M, m = p < HEAD_M && q < HEAD_M ? (p - q) / 2 : p - q; head.x += a * m; head.z += b * m; }
+  return head;
+}
+
 // Close under an eave the dark underside of the roof was the upper third of the picture (beside the arena's houses it
 // looked like a hole in the sky): the camera sinks until there is ROOF_M of air over it, at most to his chest's height.
 // up(): how far it is up to a roof, or Infinity; low: the lowest it may go (m under where it is); returns the metres down.
