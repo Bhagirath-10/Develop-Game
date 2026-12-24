@@ -4573,6 +4573,7 @@
     "poi": "dvaipayana_lake"
    },
    "offset_m": [650.3, 236.95],
+   "spot": true,
    "kind": "forest",
    "chapters": [17, 17],
    "note": "Drona's son sits here awake, his back to the trunk. [EPIC] he lay awake and looked at the tree; the exact spot is [DESIGN]"
@@ -4587,6 +4588,7 @@
     "poi": "dvaipayana_lake"
    },
    "offset_m": [645.8, 234.4],
+   "spot": true,
    "kind": "forest",
    "chapters": [17, 17],
    "note": "Kripa sleeps here on the bare ground (Sauptika Parva: on the ground, under the banyan). The exact spot is [DESIGN]"
@@ -4601,6 +4603,7 @@
     "poi": "dvaipayana_lake"
    },
    "offset_m": [654.4, 234.8],
+   "spot": true,
    "kind": "forest",
    "chapters": [17, 17],
    "note": "Kritavarma sleeps here on the bare ground. The exact spot is [DESIGN]"
@@ -4628,7 +4631,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [651.9, 233.4],
+   "offset_m": [650.9, 233.2],
    "kind": "forest",
    "chapters": [17, 17],
    "note": "Where Bhanu keeps the watch. [DESIGN]"
