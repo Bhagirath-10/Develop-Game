@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-0-1700-ch14_the_idle_cha",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PICS": "0",
+    "PLAY_TIME_S": "1700",
+    "PLAYS": "ch14_the_idle_chariot:0:chapter=14,dharma.side=kaurava/ch11_shadow_on_the_forest_road_k:0:chapter=11,dharma.side=kaurava"
+   }
+  }
+ ]
+}
