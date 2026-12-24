@@ -175,10 +175,20 @@ namespace Rathayuga.Missions
         /// <summary>The place of the objective: "location", else a loc_ target. Null if none.</summary>
         protected string PlaceId => Def.Location ?? (Def.Target != null && Def.Target.StartsWith("loc_", StringComparison.Ordinal) ? Def.Target : null);
 
-        /// <summary>True when the player is within radius of a place or thing.</summary>
+        /// <summary>
+        /// True when the player is within radius of a place or thing. Somebody who stands at two places
+        /// of the mission (one roster id, two local ids): the nearer one counts.
+        /// </summary>
         protected bool PlayerNear(string id, double radiusM)
         {
-            return id != null && Ctx.TryPlayerDistanceTo(id, out double d) && d <= radiusM;
+            if (id == null) return false;
+            if (Ctx.TryPlayerDistanceTo(id, out double d) && d <= radiusM) return true;
+            if (!id.StartsWith("npc_", StringComparison.Ordinal)) return false;
+            foreach (SpawnedEntity e in Ctx.Cleanup.Items)
+            {
+                if (e.NpcId == id && Ctx.TryPlayerDistanceTo(e.EntityId, out double near) && near <= radiusM) return true;
+            }
+            return false;
         }
 
         protected double Radius(double fallback) => Def.RadiusM > 0 ? Def.RadiusM : fallback;
