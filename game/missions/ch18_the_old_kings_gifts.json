@@ -378,6 +378,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "obj_gift_grabbers"
+        },
+        {
           "do": "set_time",
           "hour": 16
         },
