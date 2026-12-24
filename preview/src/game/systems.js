@@ -276,6 +276,8 @@ export class MissionWorld {
       // params.on_foot (a chase): he jumps down first.  In the lanes no team catches a colt that knows them, and on wheels
       // the runner has the longer start (headStart)
       const seat = isChase(d) && P(d, 'on_foot') && this.g.c.heroControls && this.g.c.heroControls.mount; if (seat && seat.driving) seat.leaveChariot(); else if (seat && seat.riding) seat.dismount(true);
+      // by_chariot with a vehicle of the mission: he is put on it as the chase begins (else he drives already)
+      if (isChase(d) && P(d, 'by_chariot') && typeof P(d, 'vehicle') === 'string') this.mount({ ...d, target: null });
       // where its route ends (mission.js routeEnd: the location, else the place of its walk_to task); a chase with no
       // place runs from the player (its flee task); with a place, a target nothing walks is led there by the preview
       const where = isChase(d) && !d.location ? null : routeEnd(d, c);
@@ -328,7 +330,7 @@ export class MissionWorld {
     if (!this.isProp(x)) x.path = null;
     this.moveThing(x, g.onGround(g.free(this.ways.before(hero, goal, m) || hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));          // (m metres on along the way he will run)
     x.lead.run = { t: 0, rides, f: Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / (rides > 1 ? 290 : 80))) };          // (a short way: slower, that he is not there before a team is under way)
-    if (rides > 1) this.makeRoom(x, hero);
+    if (rides > 1) { if (P(d, 'by_chariot') && typeof P(d, 'vehicle') === 'string') this.faceHim(x); this.makeRoom(x, g.heroF0()); }
   }
   // who of the story stands between the team and the one it is to run after steps out of its way as the chase begins (the
   // team was reined in before Karna, who called "Bring it back!", and it cost 8 seconds)
@@ -336,6 +338,15 @@ export class MissionWorld {
     const to = flat(x.pos).sub(flat(hero)), L = to.length(); if (L < 5) return; to.divideScalar(L);
     for (const n of this.g.npcs.values()) { if (n === x || n.gone || n.escort || n.lead || this.passengerOf(n)) continue; const p = flat(n.pos).sub(flat(hero)), t = p.dot(to), s = p.x * to.z - p.z * to.x; if (t < -2 || t > L || Math.abs(s) > 3) continue;
       this.moveThing(n, this.g.onGround(this.g.free(hero.clone().addScaledVector(to, t).add(V(to.z, 0, -to.x).multiplyScalar(s < 0 ? -4.5 : 4.5)), 3, 0.6))); if (n.path) n.path = null; }
+  }
+  // the team he was just put on looks at the one it is to run after (between the two carts at the store it was parked where a lane was free:
+  // away from the thief, and a third of the clock was gone before it had come round)
+  faceHim(x) {
+    const g = this.g, h = g.c.heroControls, m = h && h.mount, c = m && m.driving && m.chariot, at = c ? null : this.carAt, p = c ? flat(c.pos).sub(flat(g.root.position)) : at ? flat(at.pos).sub(flat(g.root.position)) : null; if (!p) return;
+    g.onGround(p); const yaw = Math.atan2(x.pos.x - p.x, x.pos.z - p.z), free = (q) => roomFor(g, q, yaw, 'team') && lane(g, q, yaw, 'team'); let q = free(p) ? p : null;
+    for (let r = 2; !q && r <= 14; r += 2) for (let k = 0; k < 10 && !q; k++) { const o = g.onGround(V(p.x + Math.sin(yaw + k * 0.628) * r, 0, p.z + Math.cos(yaw + k * 0.628) * r)); if (free(o)) q = o; }
+    if (!q) return; const s = g.sceneOf(q.clone()); if (!c) { at.pos = s; at.yaw = yaw; return; }
+    c.pos.copy(s); c.yaw = yaw; c.speed = 0; g.state.pos.copy(s); g.state.yaw = g.state.camYaw = yaw;
   }
   // he drives round the trunks of the open land (chase_way.js), his way made once and after every 200 m
   fleeOnWheels(n, r, goal, dt) {
@@ -684,6 +695,8 @@ export class MissionWorld {
     if (!v) { const e = c.cleanup.find((x) => x.kind === 'prop' && VEHICLE.test(x.model || '')); if (e) v = e.localId; }
     if (!v) v = 'chariot';
     if (this.vehicle !== v) {
+      // (from the bullock cart onto a chariot in the same mission: the cart goes, and his team is his again.  He would have hunted the king's horses with oxen)
+      const M = this.g.c.heroControls && this.g.c.heroControls.mount; if (this.ox && P(d, 'cart') !== true && M) { if (M.driving) M.leaveChariot(); this.leaveCart(); }
       this.vehicle = v; if (P(d, 'cart') === true) this.takeCart(v);
       if (this.ox && P(d, 'load')) this.logs(true, P(d, 'load'));
       this.carHere(d);
@@ -738,6 +751,8 @@ export class MissionWorld {
       } else if (load === 'stone') {          // six dressed blocks, two by two
         const mat = new THREE.MeshStandardMaterial({ color: 0xa89f8c, roughness: 0.95 }), box = new THREE.BoxGeometry(0.42, 0.34, 0.5);
         for (const [i, z] of [0.02, -0.55, -1.12].entries()) for (const x of [-1, 1]) put(box, mat, 0.23 * x + 0.02 * i, 0.22, z + 0.03 * x);
+      } else if (load === 'gifts') {          // bales of wool, and jars with the pearls
+        for (const [m, x, z] of [['sack', -0.26, -0.35], ['sack', 0.27, -0.5], ['jar_sealed', -0.24, -1.05], ['jar_sealed', 0.26, -1.15]]) { const q = plainProp(m, null); q.position.set(x, y, z); q.scale.setScalar(0.85); g.add(q); }
       } else {
         const mat = new THREE.MeshStandardMaterial({ color: 0x7a5430, roughness: 0.9 }), log = new THREE.CylinderGeometry(0.12, 0.13, 2.3, 9).rotateX(Math.PI / 2);
         for (const [x, h] of [[-0.44, 0.17], [0.44, 0.17], [-0.45, 0.41], [0.45, 0.41], [-0.21, 0.17], [0.21, 0.17]]) put(log, mat, x, h, -0.62);
@@ -1111,7 +1126,8 @@ export class MissionWorld {
     if (x.hp > 0) return;
     const obj = this.activeDefeat().find((o) => this.defeatEntities(o.def).includes(x)); const def = obj?.def;
     // (the men mission_twists.js sends beside a group's body are of the same goal: the sword killed them in a fight without killing, and the riot of chapter 10 was lost by it)
-    const rule = def || (x.extraFor && (this.activeDefeat().find((o) => o.def.id === x.extraFor) || {}).def);
+    // (and who comes at him while he guards a door or leads somebody past, "no blades here", is no man of a defeat goal at all)
+    const rule = def || (x.extraFor && (this.activeDefeat().find((o) => o.def.id === x.extraFor) || {}).def) || (this.ctx && (this.ctx.runner.tracker.active.find((o) => o.state === 'active' && o.def.type !== 'defeat' && (P(o.def, 'nonlethal') || P(o.def, 'non_lethal'))) || {}).def);
     const nonlethal = !lethal || !!(rule && (P(rule, 'nonlethal') || P(rule, 'non_lethal') || P(rule, 'scare_only') || P(rule, 'tackle') || P(rule, 'use_calm')));
     // a group shown by fewer bodies than the count: each body still standing goes down as often as it stands for
     // people (the ones the objective still needs, shared by the bodies still up)

@@ -398,12 +398,13 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.advance",
-            "en": "The conch! The Vajra goes forward. Break the foot soldiers in front of your prong (12).",
-            "hi": "शंख! वज्र आगे बढ़ता है। अपनी नोक के सामने के पैदल सैनिकों को तोड़ो (12)।"
+            "en": "The conch! The Vajra goes forward. Break the foot soldiers in front of your prong (10).",
+            "hi": "शंख! वज्र आगे बढ़ता है। अपनी नोक के सामने के पैदल सैनिकों को तोड़ो (10)।"
           },
           "target": "obj_enemy_foot",
-          "count": 12,
+          "count": 10,
           "params": {
+            "wave_of": 5,
             "rule_counter": "rule_breaks",
             "strikes_at_once": 2,
             "fair_war": true,

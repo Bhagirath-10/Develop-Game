@@ -51,14 +51,13 @@
       "objectives": [
         {
           "id": "take_post",
-          "type": "go_to",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch10_the_doorkeeper.o.take_post",
-            "en": "Take the door of the new hall with the old doorkeeper.",
-            "hi": "बूढ़े द्वारपाल के साथ नई सभा का द्वार संभालो।"
+            "en": "Take over the door of the new hall from the old doorkeeper.",
+            "hi": "बूढ़े द्वारपाल से नए सभा-भवन का द्वार सँभालो।"
           },
-          "location": "loc_sabha_hall_door",
-          "radius_m": 3
+          "target": "npc_s_doorkeeper"
         },
         {
           "id": "watch_begin",
