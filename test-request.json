@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "bearing-ch18_a_month_by_the_ganga-cu",
+   "file": "test_bearing.mjs",
+   "env": {
+    "BEAR": "ch18_a_month_by_the_ganga:current:current_out/ch15_ashvatthama_is_dead_p:arrow_rain:arrow_rain_out"
+   }
+  }
+ ]
+}
