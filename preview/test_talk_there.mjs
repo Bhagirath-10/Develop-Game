@@ -3,11 +3,11 @@
 // line waits ("he is too far away to speak") and the player has to guess that he must walk back: the owner of the runaway bull thanked
 // him in the yard, and the child who speaks next stood 150 m off in the market.  With the real runner and the real places (stage_walk.mjs).
 // A scene (kind "cutscene") fetches whoever is elsewhere (scene_cast.js), so there only (a) is asked.
-//      node preview/test_talk_there.mjs            LIST=1: everything it finds, the named exceptions too
+//      node preview/test_talk_there.mjs            LIST=1: everything it finds, the named exceptions too; LIST=2: every speaker with the reason why he is heard
 import { place, metres, walk } from './stage_walk.mjs';
 // who tells what happens elsewhere, heard and not seen
 const TELLER = new Set(['npc_sanjaya', 'npc_o_w_singing_suta']);
-const REACH = 25, P = (o, k) => (o.params || {})[k], nobody = (sp) => !sp || sp === 'hero' || sp === 'narrator' || /^p_/.test(sp) || TELLER.has(sp);
+const REACH = 25, WALK = 1.5, all_ = [], slow = new Map(), P = (o, k) => (o.params || {})[k], nobody = (sp) => !sp || sp === 'hero' || sp === 'narrator' || /^p_/.test(sp) || TELLER.has(sp);
 // a person who is spoken for but stands nowhere is heard as a voice (nobody has to walk to him): counted, and shown with LIST=1.
 // One who IS there and stands more than 60 m off, not at the goal, is a voice too (mission.js asVoice), without a mark; nearer, he waits.
 // But a question is the goal: with nobody near who asks it, the player looks for him.  These are right:
@@ -24,12 +24,13 @@ function look(W, m, stage, conv, goal, when) {
   for (const sp of new Set(conv.lines.map((l) => l.speaker))) {
     if (nobody(sp) || sp === c.heroId) continue; lines++; const n = c.nearest(sp), at = `${key}/${sp}`;
     if (!n) { found.set(at, { what: 'nowhere', kind: conv.kind, when }); continue; }
-    if (conv.kind === 'cutscene') continue; const max = Math.max(REACH, conv.max_distance_m || 0); if (n.d <= max) continue;
-    const all = [...W.things.values()].filter((t) => t.npcId === sp || t.localId === sp); if (all.some((t) => t.task === 'follow_player' || t.task === 'fight_player')) continue;
-    if (all.some((t) => t.task === 'walk_to' && t.to && place(t.to) && metres(place(t.to), W.hero) <= max)) continue;          // (he is on his way here)
-    if (goal && ([goal.target, P(goal, 'chase'), P(goal, 'passenger'), P(goal, 'deliver_to')].flat().some((x) => x && all.some((t) => x === t.npcId || x === t.localId)) || (goal.location && place(goal.location) && metres(place(goal.location), n.pos) <= max + (goal.radius_m || 8)))) continue;      // (the mark leads to him)
+    const note = (w) => { all_.push(`${at} | ${conv.kind} | ${Math.round(n.d)} m | ${w}`); };
+    if (conv.kind === 'cutscene') { note('a scene fetches him'); continue; } const max = Math.max(REACH, conv.max_distance_m || 0); if (n.d <= max) { note('near'); continue; }
+    const all = [...W.things.values()].filter((t) => t.npcId === sp || t.localId === sp); if (all.some((t) => t.task === 'follow_player' || t.task === 'fight_player')) { note('comes along'); continue; }
+    if (all.some((t) => t.task === 'walk_to' && t.to && place(t.to) && metres(place(t.to), W.hero) <= max)) { note(`on his way here, about ${Math.round((n.d - max) / WALK)} s`); slow.set(at, (n.d - max) / WALK); continue; }          // (he is on his way here)
+    if (goal && ([goal.target, P(goal, 'chase'), P(goal, 'passenger'), P(goal, 'deliver_to')].flat().some((x) => x && all.some((t) => x === t.npcId || x === t.localId)) || (goal.location && place(goal.location) && metres(place(goal.location), n.pos) <= max + (goal.radius_m || 8)))) { note(`the goal ${goal.id} leads to him`); continue; }      // (the mark leads to him)
     const heard = conv.kind === 'scripted' && !!W.runner.dialogue.asVoice({ conv, ctx: c }, sp, n.d);          // (a remark from afar: no mark, nobody waits)
-    found.set(at, { heard, d: n.d, what: `${Math.round(n.d)} m off`, kind: conv.kind, when, goal: goal && goal.id });
+    note(heard ? 'a voice from afar' : 'WAITS for the player'); found.set(at, { heard, d: n.d, what: `${Math.round(n.d)} m off`, kind: conv.kind, when, goal: goal && goal.id });
   }
 }
 const TALK = new Set(['choose', 'watch_cutscene']); let now = null; const wait = [];
@@ -50,6 +51,7 @@ const { missions, stages, broken } = walk({
     if (before === !toHim) look(W, m, s.id, conv, toHim ? null : P(o, 'during') ? next(s, ctx, 0) : null, 'goal ' + o.id);
   },
 });
+if (process.env.LIST === '2') console.log(all_.join('\n'));
 let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
 for (const [at, f] of found) { if (process.env.LIST) console.log([f.what, f.kind, at, f.when, f.goal || '', f.heard ? 'a voice' : f.d > 60 ? 'WAITS' : ''].join(' | ')); else if (!FINE[at] && f.kind === 'choice') fail(`${at}: he speaks and is ${f.what} (${f.when})`); }
 for (const k of Object.keys(FINE)) if (!found.has(k)) fail(`${k} is right now: take it off the list`);
