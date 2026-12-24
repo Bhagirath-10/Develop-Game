@@ -525,7 +525,7 @@
         {
           "do": "start_timer",
           "timer": "t_bolted",
-          "seconds": 50
+          "seconds": 75
         },
         {
           "do": "play_dialogue",
@@ -544,11 +544,11 @@
           "target": "npc_x_spare_team",
           "params": {
             "catch_m": 10,
-            "head_start_m": 28,
+            "head_start_m": 20,
             "lost_flag": "ch15.bolted_escaped",
             "by_chariot": true
           },
-          "location": "loc_kurukshetra_middle"
+          "location": "loc_field_pandava_front"
         }
       ],
       "fail": [
