@@ -433,7 +433,7 @@
           "id": "radha",
           "npc": "npc_radha",
           "model": "village_woman",
-          "location": "loc_karna_house"
+          "location": "loc_karna_house_lamps"
         },
         {
           "do": "spawn_npc",
@@ -650,7 +650,7 @@
     {
       "id": "c_brahmin",
       "kind": "cutscene",
-      "hero_at": "loc_noon_bhanu",
+      "hero_at": "loc_noon_bhanu", "car_away": true,
       "lines": [
         {
           "speaker": "npc_indra_brahmin",
@@ -887,7 +887,7 @@
       ]
     },
     {
-      "id": "c_evening",
+      "id": "c_evening", "hero_at": "loc_karna_house_door",
       "kind": "cutscene",
       "lines": [
         {

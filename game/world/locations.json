@@ -2100,6 +2100,8 @@
    "chapters": [11, 11],
    "note": "Chapter 11: the chariot stands here, not in the room. [DESIGN]"
   },
+  {"id": "loc_karna_house_lamps", "name": {"en": "By Radha's lamps", "hi": "राधा के दीयों के पास"}, "at": {"settlement": "hastinapura"}, "offset_m": [260.5, -276], "spot": true, "kind": "house", "chapters": [11, 11], "note": "Chapter 11: Radha stands here in the evening. [DESIGN]"},
+  {"id": "loc_karna_house_door", "name": {"en": "Inside the door of Karna's house", "hi": "कर्ण के घर के द्वार के भीतर"}, "at": {"settlement": "hastinapura"}, "offset_m": [262, -280.8], "spot": true, "kind": "house", "chapters": [11, 11], "note": "Chapter 11: Bhanu stands here in the evening; his chariot waits in the lane behind him. [DESIGN]"},
   {
    "id": "loc_hastina_child",
    "name": {
