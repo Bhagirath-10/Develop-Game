@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch05_the_bow_contest-ch07_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch05_the_bow_contest/ch07_timber_for_the_hall/ch11_the_gandharva_grove",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
