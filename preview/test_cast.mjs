@@ -217,7 +217,7 @@ const LINE = async (list) => {
 // upper edge to the skin, the worst of 24 directions)
 const SKIN = async (list) => {
   const out = [];
-  for (const { id, url } of list) {
+  for (const { id, url, pale } of list) {
     const r = { who: id }; out.push(r); const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), n = dv.getUint32(12, true);
     const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))), base = 28 + n;
     const TY = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
@@ -235,7 +235,7 @@ const SKIN = async (list) => {
       let k = 0; for (let q = 1; q < 4; q++) if (W[i * 4 + q] > W[i * 4 + k]) k = q;
       const t = part[J[i * 4 + k]]; if (!t || W[i * 4 + k] < 0.6) continue;
       const u = Math.floor((((U[i * 2] % 1) + 1) % 1) * (I.width - 1)), w = Math.floor((((U[i * 2 + 1] % 1) + 1) % 1) * (I.height - 1)), o = (w * I.width + u) * 4; (L[t] = L[t] || []).push(0.3 * D[o] + 0.59 * D[o + 1] + 0.11 * D[o + 2]);
-      const v = C ? [0, 1, 2].map((e) => C[i * c4 + e]) : [1, 1, 1]; (K[t] = K[t] || [[], [], []]).forEach((a, e) => a.push(lin(D[o + e]) * v[e] * 1.8 * (f[e] ?? 1)));
+      const v = C ? [0, 1, 2].map((e) => C[i * c4 + e]) : [1, 1, 1]; (K[t] = K[t] || [[], [], []]).forEach((a, e) => a.push(lin(D[o + e]) * v[e] * 1.8 * (f[e] ?? 1) * (pale && /upper|fore|hand/.test(t) ? pale : 1)));
     }
     const mid = (a) => (a && a.length > 8 ? a.sort((p, q) => p - q)[a.length >> 1] : null), q = (a, b) => (a && b ? +(a / b).toFixed(2) : null), M = Object.fromEntries(Object.entries(L).map(([k, a]) => [k, mid(a)]));
     r.elbow = q(M.fore, M.upper); r.wrist = q(M.hand, M.fore); r.neck = q(M.neck, M.chest); r.chin = q(M.face, M.neck); r.shoulder = q(M.upper, M.chest || M.neck); r.leg = q(M.leg, M.chest || M.neck);
@@ -262,6 +262,10 @@ if (PARTS.includes('skins')) {
   report.skins = out; const far = (x) => Math.max(0, ...Object.values(x.colour || {}).filter((v) => v !== null)); out.sort((a, b) => far(b) - far(a));
   console.log('  far  | upper fore hand neck leg (steps of colour from the chest) | shoulder elbow wrist neck chin leg (light) | patch | chest Lab');
   for (const x of out) console.log(`  ${far(x).toFixed(1).padStart(5)} ${x.who.padEnd(26)} ${x.none || x.noSkin ? 'NOT MEASURED' : [...['upper', 'fore', 'hand', 'neck', 'leg'].map((k) => x.colour[k]), '|', x.shoulder, x.elbow, x.wrist, x.neck, x.chin, x.leg, '|', ...(x.patch || []), '|', ...(x.lab || []), x.painted ? 'painted corners' : ''].join(' ')}`);
+  // the limit: the farthest of the 152 in the built page was 4.1 steps (24 Dec) and no eye found it in the pictures; from 6 on it is seen
+  const LIMIT = 6, seen = (x) => far(x) > LIMIT || (x.patch && (x.patch[0] < 0.85 || x.patch[1] > 1.15));
+  check('one skin: the arms, the hands, the neck and the legs have the colour of the chest', out.every((x) => !seen(x)), out.filter(seen).map((x) => [x.who, x.colour, x.patch]));
+  const one = all[0], pale = (await page.evaluate(SKIN, [{ id: one.id, url: '/assets/' + one.glb, pale: 1.5 }]))[0]; check('the check finds arms half as light again as the chest', far(pale) > LIMIT, [one.id, far(pale)]);
   check(`the skin of every character was measured (${out.length})`, out.length === all.length && out.every((x) => !x.none && !x.noSkin && x.shoulder), out.filter((x) => x.none || x.noSkin || !x.shoulder).map((x) => x.who));
   await ctx.close(); server.close();
 }
