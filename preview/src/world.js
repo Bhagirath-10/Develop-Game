@@ -10,6 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
 import { NearProps, NearAnimals } from './life.js';
+import { lanesFreed } from './land/street_lanes.js';
 import { SchoolDressing } from './school.js';
 import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
@@ -332,6 +333,7 @@ export async function loadTile(tile, base, opts) {
     fetch(base + tile.ground).then((r) => r.arrayBuffer()),
   ]);
   span('tile_files', performance.now() - tf);
+  for (const g = lanesFreed(place); !g.next().done;) await pause();          // (the market out of the side streets' mouths, set by set between frames; nobody has the tile's things before that is done)
 
   // Ground: the exported mesh as built.  PBR tiles (manifest terrain_layers): keep the glTF materials, the first
   // primitive is the opaque base layer, the others are ground layers blended over it (COLOR_0 alpha = how much shows).

@@ -742,6 +742,7 @@ export function routeEnd(def, ctx) {
   for (const e of ctx.entitiesFor(def.target)) { const t = e.lastTaskAction; if (t && t.task === 'walk_to' && t.location) return t.location; }
   return null;
 }
+const CUT_WAIT_S = 20;
 class TargetReachesPlace extends Objective {
   onStart() {
     const d = this.def; const c = this.ctx;
@@ -779,6 +780,10 @@ class TargetReachesPlace extends Objective {
       if (dist < min && !this.close) { this.close = true; this.countInto(1, 'too_close_counter', 'slack_counter'); } else if (dist >= min) this.close = false;
     }
     if (limit <= 0 || this.lost) return;
+    // (his road is still to be cut, a talk holds it back: he cannot be near yet.  "Walk in behind Shona" was lost in ten seconds, she stood 2 km off)
+    // It waits while people speak and CUT_WAIT_S besides, no longer: a cut that never comes does not switch the rule off
+    const say = c.runner && c.runner.dialogue, heard = !!(say && !say.paused && (say.current || say.queue.length)) || !!(c.runner && c.runner.inScene);
+    if ((this.cutFor || 0) < CUT_WAIT_S && c.hub.world.roadToCut && c.hub.world.roadToCut(d.id)) { if (!heard) this.cutFor = (this.cutFor || 0) + dt; this.farFor = 0; this.farNote(null); return; }
     if (dist !== null && dist > limit) { if (!(c.runner && c.runner.inScene)) this.farFor += dt; } else this.farFor = 0;          // (not while he watches the scene before it)
     // told while there is still time to close up: the mission failed after ten quiet seconds
     const left = PNum(d, 'lost_after_s', 10) - this.farFor;
@@ -967,8 +972,9 @@ class Tracker {
   }
   blipOf(o) {
     const t = this.talk; if (t && t.id === 'obj:' + o.def.id) return { pos: this.ctx.positionOf(t.who), follow: t.who, kind: 'objective', radius: 2 };
-    const chase = isChase(o.def) && o.def.target, pos = this.ctx.resolveLocation(o.placeId);
-    return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: o.def.target } : { location: o.placeId }) };
+    // (a chase: whom he is after; one named in params.chase, for the target may be his own chariot: "5 m" to go all the way)
+    const run = P(o.def, 'chase'), chase = isChase(o.def) && (typeof run === 'string' && this.ctx.positionOf(run) ? run : o.def.target), pos = this.ctx.resolveLocation(o.placeId);
+    return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: chase } : { location: o.placeId }) };
   }
   // PREVIEW: somebody to talk to: while that goal is the one shown, the marker and the metres are his, wherever he stands or
   // walks (with several: the nearest not talked to yet).  A goal with a place keeps that for one who comes along anyway.
