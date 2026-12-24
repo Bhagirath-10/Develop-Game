@@ -49,7 +49,8 @@ export class Lookout {
     this.still();
     if (o.phase === 'dark' && o.t > DARK) { o.phase = 'there'; g.hud.letterboxOn(true); g.camOverride = () => { try { return this.camera(); } catch { return null; } }; this.wait(o.km, this.wait_s); }
     else if (o.phase === 'there') {
-      const ok = o.t > 0.6 && this.there(o.km); if (!ok && o.t < this.wait_s - DARK) return;
+      if (o.ready && !o.sets) { o.sets = true; if (g.places && g.places.ensure) g.places.ensure(o.km, 170); return; }          // (what the story built there: the prison, the drums; on the ground that is there now)
+      const ok = o.sets && o.t > 0.6 && this.there(o.km); if (!ok && o.t < this.wait_s - DARK) return;
       g.hud.toast(g.text(g.locs.get(o.place).name), o.hold); o.t = 0;
       if (ok) { o.phase = 'look'; o.hold = Math.min(o.hold, this.most_s - o.all - DARK - 0.4); this.dark(false); this.seen++; } else { this.missed++; o.phase = 'leave'; g.hub.log(`lookout: ${o.place} was not there after ${this.wait_s} s`); }
     } else if (o.phase === 'look' && o.t > o.hold) { o.phase = 'leave'; o.t = 0; this.dark(true); }

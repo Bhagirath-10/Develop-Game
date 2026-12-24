@@ -479,7 +479,7 @@ export class LandTowns {
   there(km) {
     return this.spec.settlements.every((s) => {
       const d = Math.hypot(s.x - km.x, s.y - km.y); if (d >= (s.walled ? (this.phone ? 1.4 : 3.4) : (this.phone ? 0.9 : 1.9)) + s.size * 0.5 || this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y)) return true;
-      const p = this.places.get(s.id); return !!p && (!this.phone || !s.walled || Math.hypot(p.at.x - km.x, p.at.y - km.y) <= 0.09);
+      const p = this.places.get(s.id); return !!p && (!this.phone || !s.walled || Math.hypot(p.at.x - km.x, p.at.y - km.y) <= 0.17);          // (made round the camera, up to 80 m from the place it looks at, and again after 90 m)
     });
   }
   builtSquare(x, y) { const T = this.world.m && this.world.m.tiles; return !!(T && T.some((t) => x >= t.x && x < t.x + 1 && y >= t.y && y < t.y + 1)); }
