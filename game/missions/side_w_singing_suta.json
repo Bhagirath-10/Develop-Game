@@ -426,7 +426,7 @@
           },
           "location": "loc_great_banyan_kuru",
           "radius_m": 25,
-          "params": {
+          "params": {"cut_to_m": 500,
             "passenger": "ruru",
             "vehicle": "obj_bhanu_chariot",
             "jolt_counter": "lute_hits"

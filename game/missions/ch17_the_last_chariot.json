@@ -336,6 +336,12 @@
         {
           "do": "play_cutscene",
           "conversation": "c_king"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kripa",
+          "task": "walk_to",
+          "location": "loc_samantapanchaka"
         }
       ],
       "objectives": [

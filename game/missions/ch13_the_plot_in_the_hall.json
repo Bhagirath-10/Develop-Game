@@ -164,7 +164,7 @@
           "target": "npc_gandhari",
           "location": "loc_sabha_women_gallery",
           "radius_m": 5,
-          "params": {
+          "params": {"cut_to_m": 60,
             "lead_by_hand": true,
             "walk_only": true
           }
@@ -677,7 +677,7 @@
       "id": "c_gandhari_walk",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 5,
+      "max_distance_m": 25,
       "lines": [
         {
           "speaker": "npc_o_sharada",

@@ -107,10 +107,6 @@
           "id": "obj_chamber_lamps",
           "model": "clay_lamp_group_4",
           "location": "loc_kings_chamber"
-        },
-        {
-          "do": "give_item",
-          "item": "item_water_jar"
         }
       ],
       "objectives": [
@@ -135,7 +131,10 @@
           },
           "target": "item_water_jar",
           "location": "loc_kings_chamber",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {
+            "fill_at": "loc_palace_corridor_women"
+          }
         },
         {
           "id": "listen",
