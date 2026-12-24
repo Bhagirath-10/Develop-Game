@@ -87,7 +87,7 @@ export class Dangers {
     return false;
   }
   update(dt) {
-    const g = this.g; if (!g.runner || g.runner.state !== 'stage' || this.sys.cuts.length) return; const hero = g.heroF0();
+    const g = this.g; if (!g.runner || g.runner.state !== 'stage' || this.sys.cutsNow.length) return; const hero = g.heroF0();
     if (this.hot(hero)) this.burn(dt, 14, 'hot');
     const f = this.front; if (f) {
       const gap = flat(hero).sub(f.pos).dot(f.dir); let step = f.speed * dt; if (gap > f.behind + 25) step = (gap - f.behind - 25) + step;      // it never stays far behind

@@ -64,7 +64,7 @@ export class Settled {
     for (const [x, L] of this.list) {
       if (this.gone(x, L)) { this.list.delete(x); continue; } if (g.beingCleared(x.pos)) continue;
       if (!L.asked) { L.asked = true; if (this.fits(x, L)) { this.counts.fitted++; this.list.delete(x); continue; } }
-      if (this.seen(x)) { L.t += dt; if (L.t > LOOK_S && !busy && !sys.dark && !sys.cuts.length) { sys.dark = { t: 0, km: null, snap: false, least: DARK_S }; if (g.fadeEl) g.fadeEl.classList.add('on'); this.counts.dark++; } continue; }
+      if (this.seen(x)) { L.t += dt; if (L.t > LOOK_S && !busy && !sys.dark && !sys.cutsNow.length) { sys.dark = { t: 0, km: null, snap: false, least: DARK_S }; if (g.fadeEl) g.fadeEl.classList.add('on'); this.counts.dark++; } continue; }
       this.list.delete(x); this.counts.moved++; this.move(x, L);
     }
   }

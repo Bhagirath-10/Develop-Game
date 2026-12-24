@@ -251,6 +251,41 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
+        public void FollowLeash_WhomHeMustFetchFirst_IsNotLostOnTheWayToHim_ButOnceHeWasNear()
+        {
+            string stage = "{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
+                "{ 'id': 'fetch', 'type': 'go_to', 'hud': { 'en': 'Go to him.' }, 'location': 'loc_a', 'radius_m': 5 }, " +
+                "{ 'id': 'f', 'type': 'escort', 'hud': { 'en': 'Walk him.' }, 'target': 'thief', 'location': 'loc_b', 'params': { 'leash_m': 15, 'lost_after_s': 2 } } ], 'next': 'pass' }";
+            using (var r = new Run(stage))
+            {
+                r.W.PlayerPosition = new WorldPos(5.2, 5.0);
+                r.Start();
+                r.Tick(20);
+                Assert.False(r.Failed);                        // 200 m off, on his way
+                r.W.MovePlayerTo("loc_a", 12, 0);
+                r.Tick(0.5);
+                r.W.MovePlayerTo("loc_a", 40, 0);
+                r.Tick(3);
+                Assert.True(r.Failed);                         // he was with him and left
+            }
+        }
+
+        [Fact]
+        public void Deliver_WhatIsStillToBeGathered_IsNotBroughtByStandingAtThePlace()
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ { 'do': 'spawn_prop', 'id': 'obj_fuel', 'model': 'jar', 'location': 'loc_b' } ], 'objectives': [ " +
+                "{ 'id': 'go', 'type': 'go_to', 'hud': { 'en': 'Go.' }, 'location': 'loc_b', 'radius_m': 5 }, " +
+                "{ 'id': 'take', 'type': 'collect', 'hud': { 'en': 'Take it.' }, 'target': 'obj_fuel', 'count': 1, 'location': 'loc_b', 'radius_m': 5 }, " +
+                "{ 'id': 'bring', 'type': 'deliver', 'hud': { 'en': 'Bring it.' }, 'target': 'obj_fuel', 'location': 'loc_a', 'radius_m': 5 } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 1, 0);
+                r.Tick(1);
+                Assert.False(r.Done("bring"));
+            }
+        }
+
+        [Fact]
         public void FollowSettle_NothingCountsBeforeThePlayerWasInsideTheBand_ForAtMostSettleS()
         {
             using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
