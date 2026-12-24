@@ -22,6 +22,13 @@ export class Rathin {
     this.o = o; this.shots = this.felled = 0; const L = this.foes(), men = Math.max(L.length, Number(P(o.def, 'band')) || 0);
     // (each body stands for its part of the band: systems.damage; nobody of them has still to see him)
     L.forEach((x, i) => { x.downFor = null; x.downsLeft = Math.floor(men / L.length) + (i < men % L.length ? 1 : 0); if (x.tac) x.tac.alerted = true; });
+    this.around(L);
+  }
+  // who comes with this stage (spawned on the battle's place, that is at his wheels: six men struck him before the horses had moved)
+  // comes from round about: men on foot 20 m off, archers 30 m; who stood there before stays where he is
+  around(L) {
+    const g = this.sys.g, c = this.sys.ctx, born = new Set(((c && c.stage && c.stage.on_enter) || []).filter((a) => a.do === 'spawn_npc').map((a) => a.id)), hero = flat(g.heroF0()), M = L.filter((x) => born.has(x.localId) && flat(x.pos).distanceTo(hero) < 16);
+    M.forEach((x, i) => { const a = (i + 0.5) / M.length * Math.PI * 2, r = /archer|dhanur/.test(`${x.npcId} ${x.model}`) ? 30 : 20; this.sys.moveThing(x, g.onGround(g.free(hero.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), 6, 1))); });
   }
   end() {
     const g = this.sys.g, id = this.o.def.id; this.o = null; g.hud.hideTimer('battle:' + id); g.hud.farWarning(null);
