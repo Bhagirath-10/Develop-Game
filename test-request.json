@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch17_the_owl_and_the_crows",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch17_the_owl_and_the_crows:0:chapter=17,dharma.side=pandava/ch18_the_son_at_manipura:0:chapter=18,dharma.side=pandava/ch01_raising_the_arena:0:chapter=1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
