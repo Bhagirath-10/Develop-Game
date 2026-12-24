@@ -423,7 +423,7 @@ export class Army {
     const idx = []; for (let k = 0; k < cand.length; k += 2) idx.push(k);
     idx.sort((a, b) => cand[a] - cand[b]);
     const want = new Set(); const nA = nm.geometry.attributes.aA.array, nB = nm.geometry.attributes.aB.array, nM = nm.instanceMatrix.array, fc = fm.instanceColor.array, nc = nm.instanceColor.array;
-    const n = Math.min(idx.length, nm.instanceMatrix.count);
+    this.nearHere = idx.length; const n = Math.min(idx.length, nm.instanceMatrix.count, this.nearCap ?? Infinity);      // (nearCap: army_riders.js, on a phone with horsemen near by)
     for (let k = 0; k < n; k++) {
       const i = cand[idx[k] + 1]; want.add(i);
       nM.set(arr.subarray(i * 16, i * 16 + 16), k * 16); nA.set(A.subarray(i * 4, i * 4 + 4), k * 4);
