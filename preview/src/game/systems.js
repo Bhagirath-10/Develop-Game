@@ -1055,6 +1055,8 @@ export class MissionWorld {
     const grp = P(d, 'group'); if (Array.isArray(grp)) for (const t of grp) for (const x of this.entities(t)) out.add(x);
     return [...out];
   }
+  // params.must_catch of a defeat goal: he is to be caught.  He gets away, he is not done; the stage's clock ends it
+  mustCatch(n) { const l = this.activeDefeat().filter((o) => this.defeatEntities(o.def).includes(n)); return l.length > 0 && l.every((o) => P(o.def, 'must_catch') === true); }          // (not one whom another goal wants driven off)
   activeDefeat() { const c = this.ctx; return c ? c.runner.tracker.active.filter((o) => o.state === 'active' && o.def.type === 'defeat') : []; }
   // does anything still to come name him, as whatever (id, target, speaker, watchers ...): a stage not reached, this one's own goals and
   // fail rules, the mission's rules, a talk or its answers?  One too many who stays does no harm.  By the kind of person he is (npcId):
@@ -1125,13 +1127,14 @@ export class MissionWorld {
   // "Drive him off" (a defeat goal, its man has the task flee): he stays at what he does till the hero is near (15 m) or strikes him,
   // then he runs, and he is driven off when he is 30 m away, when nobody has seen him for 5 s, or when he has run 60 m with the hero
   // behind him (as fast as he is: the looters of chapter 14 were run after for nine minutes); he runs on till he is out of sight.  Not
-  // where he is to be caught (tackle, chase, a time limit): there it is 45 m, as before
+  // where he is to be caught (params.must_catch): he runs to 45 m, walks on, and never counts
   flee(n, hero, dt, d) {
-    const foe = !n.fled && this.isFoe(n), o = foe && this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), q = (o && o.def) || {}, off = o && !P(q, 'tackle') && !P(q, 'chase') && !q.time_limit_s, F = n.flight || (n.flight = { near: false, unseen: 0, ran: 0 });
+    const foe = !n.fled && this.isFoe(n), o = foe && this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), off = o && !this.mustCatch(n), F = n.flight || (n.flight = { near: false, unseen: 0, ran: 0 });
     if (off && !F.near && !n.hurt && d > 15) { n.speed = 0; return; } F.near = true;
     if (off ? d < 60 : d < 45) { const was = flat(n.pos); this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); F.ran += flat(n.pos).distanceTo(was); }
     F.unseen = this.g.leavers && this.g.leavers.seen(n) ? 0 : F.unseen + dt;
     if (!foe || !(off ? d > 30 || F.ran > 60 || (F.unseen > 5 && d > 8) : d >= 45)) return;
+    if (this.mustCatch(n)) { if (d < 120) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.walk, 0); return; }          // (out of breath he walks on, and can be caught again; the clock ends it)
     const times = this.standsFor(n); n.fled = n.down = true;
     for (let i = 0; i < times; i++) this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false });
   }

@@ -233,7 +233,7 @@
             "hi": "जब उसके आदमी कुत्ते को देख रहे हों, लुटेरों के सरदार को ज़िंदा पकड़ो।"
           },
           "target": "npc_x_robber_chief", "count": 1,
-          "params": { "non_lethal": true }
+          "params": { "must_catch": true, "non_lethal": true }
         },
         {
           "id": "find_seal",

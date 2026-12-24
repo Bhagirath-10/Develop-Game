@@ -118,6 +118,27 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
+        public void Defeat_WhoMustBeCaught_DoesNotCountWhenHeGetsAway()
+        {
+            foreach (bool must in new[] { false, true })
+            {
+                string stage = "{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
+                    "{ 'id': 'run_down', 'type': 'defeat', 'hud': { 'en': 'Catch him.' }, 'target': 'npc_x_thief'" + (must ? ", 'params': { 'must_catch': true }" : "") + " } ], 'next': 'pass' }";
+                using (var r = new Run(stage))
+                {
+                    r.Start();
+                    r.W.Publish(new NpcDown { EntityId = r.Entity("thief"), Fled = true });
+                    r.Tick(0.5);
+                    Assert.Equal(!must, r.Passed);          // driven off is enough, unless he is to be caught
+                    if (!must) continue;
+                    r.W.Publish(new NpcDown { EntityId = r.Entity("thief") });
+                    r.Tick(0.5);
+                    Assert.True(r.Passed);
+                }
+            }
+        }
+
+        [Fact]
         public void FollowChase_WhoIsWithinReachAtFirst_HasAStart()
         {
             string stage = "{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +

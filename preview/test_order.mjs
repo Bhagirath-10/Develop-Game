@@ -132,7 +132,7 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) {
     for (const st of m.stages) { if (!(st.on_enter || []).some((a) => a.do === 'fade_out')) continue; dark++; const at = `${m.id}/${st.id}`;
       const W = world({ ...m, start_stage: 's', player: undefined, stages: [{ ...st, id: 's', fail: [] }], global_fail: [] }, (W) => { fake(W); const emit = W.bus.emit; W.bus.emit = function (t, e) { if (t === 'ObjectiveStarted' && W.black()) W.early = e.objectiveId; return emit.call(this, t, e); }; });
       ok(W.black(), `${at}: it does not get dark`); let t = 0; while (W.black() && t < 10) { W.tick(DT); t += DT; }
-      ok(t <= 1.2, `${at}: dark for ${t.toFixed(1)} s`); ok(W.seen.length && W.seen.every((x) => x[1]), `${at}: set down in his sight: ${W.seen.filter((x) => !x[1]).map((x) => x[0])}`); ok(!W.early, `${at}: the goal ${W.early} is asked for in the dark`);
+      ok(t <= 1.2, `${at}: dark for ${t.toFixed(1)} s`); ok((W.seen.length || st.on_enter.some((x) => x.do === 'despawn')) && W.seen.every((x) => x[1]), `${at}: set down in his sight: ${W.seen.filter((x) => !x[1]).map((x) => x[0])}`); ok(!W.early, `${at}: the goal ${W.early} is asked for in the dark`);
       W.tick(0.5); ok(W.runner.phase !== 'entering', `${at}: its goals never begin`); } }
   ok(dark >= 27, `only ${dark} stages that begin in the dark`);
   const stage = (id, on_enter, more) => ({ id, on_enter, objectives: [{ id: 'g_' + id, type: 'go_to', location: 'loc_b', radius_m: 5, hud: 'g' }], ...more }), out = { do: 'fade_out', seconds: 9 }, back = { do: 'fade_in', seconds: 9 };

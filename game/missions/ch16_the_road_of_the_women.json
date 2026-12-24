@@ -316,7 +316,7 @@
           "params": {
             "column": true,
             "max_spread_m": 80,
-            "cut_to_m": 30
+            "cut_to_m": 90
           }
         }
       ],

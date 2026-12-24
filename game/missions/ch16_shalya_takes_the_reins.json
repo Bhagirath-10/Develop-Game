@@ -454,6 +454,7 @@
       "id": "cut_off",
       "checkpoint": true,
       "on_enter": [
+        { "do": "perform", "id": "vrishasena", "act": "lie", "loop": true },
         {"do": "despawn", "id": "karna"},
         {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_field_middle"},
         {
@@ -534,14 +535,19 @@
     {
       "id": "bring_home",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out", "seconds": 0.6 },
+        { "do": "despawn", "id": "vrishasena" },
+        { "do": "fade_in", "seconds": 0.6 }
+      ],
       "objectives": [
         {
           "id": "bring_home",
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.bring_home",
-            "en": "Lay Vrishasena on the reserve chariot and drive him slowly to the Kaurava tents.",
-            "hi": "वृषसेन को सुरक्षित रथ पर लिटाओ और धीरे-धीरे कौरव तंबुओं तक ले चलो।"
+            "en": "Vrishasena lies on your chariot. Drive him slowly to the Kaurava tents.",
+            "hi": "वृषसेन तुम्हारे रथ पर हैं। उन्हें धीरे-धीरे कौरव तंबुओं तक ले चलो।"
           },
           "location": "loc_karna_tent",
           "radius_m": 15,
@@ -551,12 +557,6 @@
             "cargo": "vrishasena_body",
             "cut_to_m": 370
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_vrishasena"
         }
       ],
       "next": "charge"

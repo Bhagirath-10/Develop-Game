@@ -285,7 +285,7 @@
           "params": {
             "convoy": 8,
             "max_spread_m": 120,
-            "cut_to_m": 30,
+            "cut_to_m": 90,
             "after": "citizens"
           }
         }
