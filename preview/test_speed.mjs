@@ -8,7 +8,9 @@
 // Env: SPEED_Q=phone (tier), WALK_S=30 (seconds of walking), SPEED_UPDATE=1 (write the baseline from this run),
 // SPEED_SHOT=high (also a desktop picture at that tier, 1280 x 720, to compare the look: out/speed/desktop_<q>.png),
 // SPEED_TAG=<name> (a suffix for the report and pictures, e.g. before / after), SPEED_STEP=0|1|2 (the phone tier's step
-// from the start: 2 = the lite step of a 3 GB phone), SPEED_MODE=battery|balanced|high (the Graphics setting in play).
+// from the start: 2 = the lite step of a 3 GB phone), SPEED_MODE=battery|balanced|high (the Graphics setting in play),
+// SPEED_MISSION=<mission>/<stage> (that stage on the screen, an army of the war for one, instead of free roam: the draws and triangles of a
+// frame have to keep within the phone's 90 and 450k, 10 % over allowed for the moment it is measured in).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -86,6 +88,7 @@ const report = { tier: Q, at: new Date().toISOString() };
   await E(() => window.__preview.ui.skipToPlay());
   await page.waitForFunction(() => window.__preview.ui.mode() === 'play');
   if (process.env.SPEED_MODE) { report.mode = await E((m) => window.__preview.qualityMode(m), process.env.SPEED_MODE); console.log('Graphics: ' + report.mode); }
+  if (process.env.SPEED_MISSION) { const [m, st] = process.env.SPEED_MISSION.split('/'); const at = await E(async ([m, st]) => { const G = window.__preview.game, g = G._game; await G.army().start(m); const o = g.runner.ctx.def.stages.find((x) => x.id === st).objectives.find((x) => x.location); if (o) G.teleport(o.location); G.army().jump(st); await new Promise((ok) => setTimeout(ok, 20000)); return g.runner.ctx && g.runner.ctx.stageId; }, [m, st]); check(`${m}: its stage ${st} is on`, at === st, at); }
   const d0 = await E(() => window.__preview.drawn);
   await page.waitForFunction((d) => window.__preview.drawn >= d + 5, d0);
   // what one frame draws: draws and triangles by kind of object (the top of the list), for tuning
@@ -96,7 +99,8 @@ const report = { tier: Q, at: new Date().toISOString() };
       const k = kind(obj) + ' | ' + (mat.name || mat.type).slice(0, 20) + (cam.isOrthographicCamera ? ' (shadow)' : '');
       const n = geo.index ? geo.index.count : geo.attributes.position ? geo.attributes.position.count : 0;
       const range = group ? group.count : geo.drawRange.count;
-      const tris = Math.min(n, range === Infinity ? n : range) / 3 * (obj.isInstancedMesh ? obj.count : 1);
+      let tris = Math.min(n, range === Infinity ? n : range) / 3 * (obj.isInstancedMesh ? obj.count : 1);
+      if (obj.isBatchedMesh) { tris = 0; for (let i = 0; i < obj._multiDrawCount; i++) tris += obj._multiDrawCounts[i] / 3; }      // a town's piece: only its squares in view are drawn
       const row = rows.get(k) || { draws: 0, tris: 0 }; row.draws++; row.tris += tris; rows.set(k, row);
       return orig.apply(this, arguments);
     };
@@ -130,12 +134,13 @@ const report = { tier: Q, at: new Date().toISOString() };
   const pct = (p) => (dts.length ? Math.round(dts[Math.min(dts.length - 1, Math.floor(p * dts.length))]) : null);
   const avg = dts.length ? dts.reduce((a, c) => a + c, 0) / dts.length : null;
   const mean = (k) => Math.round(stats.reduce((a, c) => a + (c[k] || 0), 0) / Math.max(1, stats.length));
+  if (process.env.SPEED_MISSION) { const top = (k) => Math.max(...stats.map((x) => x[k] || 0)); check('the stage keeps to the phone (99 draws, 495k triangles at most)', top('calls') <= 99 && top('tris') <= 495000, { draws: top('calls'), triangles: top('tris'), army: await E(() => window.__preview.game.army().meshes) }); }
   report.walk = { seconds: WALK_S, frames: dts.length, fps: avg ? +(1000 / avg).toFixed(2) : 0, frame_ms: { avg: avg && Math.round(avg), p50: pct(0.5), p90: pct(0.9), p99: pct(0.99), max: dts.length ? Math.round(dts[dts.length - 1]) : null },
     long: { n: w.long.length, max: w.long.reduce((a, c) => Math.max(a, c[1]), 0) }, draws: mean('calls'), triangles: mean('tris'), js_ms: +(stats.reduce((a, c) => a + (c.js || 0), 0) / Math.max(1, stats.length)).toFixed(1),
     programs: w.programs, textures: w.textures, buffer: w.buffer, moved_m: Math.round(Math.hypot((w.pos.x_km - posA.x_km) * 1000, (w.pos.y_km - posA.y_km) * 1000)) };
   console.log(`walk ${WALK_S} s: ${report.walk.frames} frames, ${report.walk.fps} FPS, frame ms avg ${report.walk.frame_ms.avg} p50 ${report.walk.frame_ms.p50} p90 ${report.walk.frame_ms.p90} p99 ${report.walk.frame_ms.p99} max ${report.walk.frame_ms.max}`);
   console.log(`  draws ${report.walk.draws} · triangles ${report.walk.triangles} · JS ${report.walk.js_ms} ms/frame · shaders ${w.programs} · textures ${w.textures} · draw ${w.buffer.join('x')} · long tasks ${report.walk.long.n} (worst ${report.walk.long.max} ms) · walked ${report.walk.moved_m} m`);
-  check('the hero walked', report.walk.moved_m > (process.env.CI ? 1 : 5), report.walk.moved_m);   // a runner draws about one frame a second
+  if (!process.env.SPEED_MISSION) check('the hero walked', report.walk.moved_m > (process.env.CI ? 1 : 5), report.walk.moved_m);   // a runner draws about one frame a second
   await page.screenshot({ path: path.join(OUT, `phone_walk${TAG}.png`) });
   // SPEED_PROBE=1: what each kind of thing costs a frame (the frame time with it hidden, standing still)
   if (process.env.SPEED_PROBE === '1') {
