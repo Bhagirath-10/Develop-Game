@@ -1,0 +1,1196 @@
+{
+ "started": "2026-12-24T00:59:30.897Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch04_deed_the_tunnel is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "waiting for the stage to end",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch04_deed_the__00_the_plan_play.jpg",
+   "note": "the_plan, game time 5 s",
+   "wall": 41,
+   "screen": {
+    ".g-sub": {
+     "t": "Sumukha: Tonight the queen gives a feast for the brahmins of the town.Tap: next",
+     "pct": 9.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_002_ch04_deed_the__00_the_plan_scene.jpg",
+   "note": "the_plan, game time 7 s",
+   "wall": 48,
+   "screen": {
+    ".g-sub": {
+     "t": "Sumukha: Tonight the queen gives a feast for the brahmins of the town.Tap: next",
+     "pct": 9.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_003_ch04_deed_the__01_last_earth_play.jpg",
+   "note": "last_earth, game time 42 s",
+   "wall": 55,
+   "screen": {
+    ".g-objective": {
+     "t": "Hide from the guard!",
+     "pct": 1.6
+    },
+    ".g-sub": {
+     "t": "Khanaka: Small baskets. Many trips. A big basket spills, and spilled earth talks.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch04_deed_the__at_last_earth_20.jpg",
+   "note": "last_earth, game time 60 s",
+   "wall": 64,
+   "screen": {
+    ".g-objective": {
+     "t": "Hide from the guard!",
+     "pct": 1.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch04_deed_the__03_feast_play.jpg",
+   "note": "feast, game time 198 s",
+   "wall": 72,
+   "screen": {
+    ".g-sub": {
+     "t": "Kunti: Eat, all of you. Tonight this house feeds the brahmins of Varanavata.Tap: next",
+     "pct": 10.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 9
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_006_ch04_deed_the__03_feast_scene.jpg",
+   "note": "feast, game time 200 s",
+   "wall": 79,
+   "screen": {
+    ".g-sub": {
+     "t": "Kunti: Eat, all of you. Tonight this house feeds the brahmins of Varanavata.Tap: next",
+     "pct": 10.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 9
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_007_ch04_deed_the__04_the_fire_play.jpg",
+   "note": "the_fire, game time 239 s",
+   "wall": 85,
+   "screen": {
+    ".g-objective": {
+     "t": "The house of lac burns.",
+     "pct": 1.8
+    },
+    ".g-sub": {
+     "t": "Vasanti: Captain, the cook has left a pot",
+     "pct": 3.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 10
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch04_deed_the__04_the_fire_scene.jpg",
+   "note": "the_fire, game time 250 s",
+   "wall": 89,
+   "screen": {
+    ".g-sub": {
+     "t": "Khanaka: Listen. The boards are moving. They are in the tunnel.Tap: next",
+     "pct": 8.8
+    },
+    "people60": {
+     "town": 0,
+     "mission": 11
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_009_ch04_deed_the__05_forest_path_play.jpg",
+   "note": "forest_path, game time 279 s",
+   "wall": 95,
+   "screen": {
+    ".g-objective": {
+     "t": "Lead the family to the Ganga. Men with torches: hide! · 2117 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_010_ch04_deed_the__07_boatman_play.jpg",
+   "note": "boatman, game time 322 s",
+   "wall": 109,
+   "screen": {
+    ".g-sub": {
+     "t": "Vidura's boatman: I was sent by Vidura.Tap: next",
+     "pct": 5.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_011_ch04_deed_the__07_boatman_scene.jpg",
+   "note": "boatman, game time 324 s",
+   "wall": 120,
+   "screen": {
+    ".g-sub": {
+     "t": "Vidura's boatman: I was sent by Vidura.Tap: next",
+     "pct": 5.7
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_012_ch04_deed_the__08_be_seen_play.jpg",
+   "note": "be_seen, game time 359 s",
+   "wall": 130,
+   "screen": {
+    ".g-objective": {
+     "t": "Get back to the burning house, where all can see you. · 407 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch04_deed_the_tunnel",
+   "status": "passed",
+   "why": "waiting for the stage to end",
+   "wall_s": 110,
+   "game_s": 426,
+   "from_last_end_m": null,
+   "total": {
+    "still": 25,
+    "cutscene": 135,
+    "still+talk": 11,
+    "move": 243,
+    "move+talk": 13
+   },
+   "metres": 579,
+   "skippedKm": 0,
+   "spans": {
+    "the_plan": {
+     "metres": 0,
+     "by": {
+      "still": 2,
+      "cutscene": 35.1
+     }
+    },
+    "last_earth": {
+     "metres": 266,
+     "by": {
+      "still+talk": 0.1,
+      "move": 141.8,
+      "move+talk": 13.2
+     }
+    },
+    "feast": {
+     "metres": 12,
+     "by": {
+      "still": 2.1,
+      "cutscene": 35.9,
+      "move": 3.4
+     }
+    },
+    "the_fire": {
+     "metres": 0,
+     "by": {
+      "still+talk": 10.9,
+      "cutscene": 29.1
+     }
+    },
+    "forest_path": {
+     "metres": 134,
+     "by": {
+      "still": 5.8,
+      "move": 37.1
+     }
+    },
+    "boatman": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 1.9,
+      "cutscene": 35
+     }
+    },
+    "be_seen": {
+     "metres": 167,
+     "by": {
+      "still": 13.1,
+      "move": 60.7
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 55,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "secs": 143,
+     "metres": 238,
+     "pic": true
+    },
+    {
+     "t": 277,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "secs": 45,
+     "metres": 134,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 1148
+    },
+    {
+     "t": 41,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "metres": 174
+    },
+    {
+     "t": 196,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "metres": 40
+    },
+    {
+     "t": 237,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "metres": 265
+    },
+    {
+     "t": 239,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "metres": 237
+    },
+    {
+     "t": 277,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "metres": 237
+    },
+    {
+     "t": 280,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "metres": 2009
+    },
+    {
+     "t": 357,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "metres": 2411
+    },
+    {
+     "t": 360,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "metres": 312
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "approach: under_earth (its prep missions not passed)",
+    "crew miner: npc_khanaka",
+    "crew boatman: npc_x_vidura_boatman",
+    "crew scout: npc_o_kshema"
+   ],
+   "log": [
+    {
+     "t": 5.3,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Tonight the queen gives a feast for the brahmins of the town.",
+     "who": "npc_o_sumukha",
+     "secs": 5.1,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 10.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Purochana will eat, and drink, and sleep at his door.",
+     "who": "npc_o_sumukha",
+     "secs": 4.5,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 14.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Only the last earth is left. Then the family comes out to you.",
+     "who": "npc_khanaka",
+     "secs": 5.4,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 20.3,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "And the house?",
+     "who": "p_sainik",
+     "secs": 2.4,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 22.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "That is for the sons of Pandu to decide, not for us.",
+     "who": "npc_o_sumukha",
+     "secs": 5.1,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 27.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "You do not go back inside. Whatever you see.",
+     "who": "npc_o_sumukha",
+     "secs": 4.199999999999999,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 31.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Your share is from my master's own purse. Spend it far from Varanavata.",
+     "who": "npc_khanaka",
+     "secs": 5.4,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 37.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Then let us earn it.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_last_night",
+     "k": "cutscene"
+    },
+    {
+     "t": 40.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 40.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "line",
+     "text": "Small baskets. Many trips. A big basket spills, and spilled earth talks.",
+     "who": "npc_khanaka",
+     "secs": 5.1,
+     "conv": "c_dig",
+     "k": "scripted"
+    },
+    {
+     "t": 40.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "objective",
+     "text": "Carry the last earth to the ditch (3). Hide from the guard!"
+    },
+    {
+     "t": 44,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "Carry it over"
+    },
+    {
+     "t": 46.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "line",
+     "text": "You have done this before.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_dig",
+     "k": "scripted"
+    },
+    {
+     "t": 49.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "line",
+     "text": "Wells, granaries, a king's drain. Never before a road out of fire.",
+     "who": "npc_khanaka",
+     "secs": 5.1,
+     "conv": "c_dig",
+     "k": "scripted"
+    },
+    {
+     "t": 54.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 89.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 92.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 106.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 141.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 144,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is gone. Go back."
+    },
+    {
+     "t": 158.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 195.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "last_earth",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 195.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 195.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "hint",
+     "text": "Switch to Vasanti. She serves at the feast."
+    },
+    {
+     "t": 195.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "objective",
+     "text": "Switch to Vasanti."
+    },
+    {
+     "t": 195.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "toast",
+     "text": "You are Vasanti, a maid of the queens, and Vidura's secret eyes."
+    },
+    {
+     "t": 195.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "objective",
+     "text": "The feast."
+    },
+    {
+     "t": 197.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "Eat, all of you. Tonight this house feeds the brahmins of Varanavata.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 202.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "May the house of Pandu prosper, lady.",
+     "who": "npc_a_priest",
+     "secs": 3.6,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 206.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "A fine feast. I will sleep well tonight, at my post by the door.",
+     "who": "npc_purochana",
+     "secs": 5.7,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 211.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "A Nishada woman has come in with her five sons.",
+     "who": "p_vasanti",
+     "secs": 4.5,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 216.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "They eat at the far end of the hall.",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 220.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "No one asks their names.",
+     "who": "p_vasanti",
+     "secs": 3,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 223.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "Come, girl. The attendants sleep in the town tonight.",
+     "who": "npc_s_queen_attendants",
+     "secs": 4.199999999999999,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 227.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "The queen wants the house quiet.",
+     "who": "npc_s_queen_attendants",
+     "secs": 3.3,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 231,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "I am coming.",
+     "who": "p_vasanti",
+     "secs": 2.4,
+     "conv": "c_feast",
+     "k": "cutscene"
+    },
+    {
+     "t": 233.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "objective",
+     "text": "On your way out, draw the guard captain away from the inner wall."
+    },
+    {
+     "t": 236.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "toast",
+     "text": "Talk: Palace guard"
+    },
+    {
+     "t": 236.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "feast",
+     "kind": "line",
+     "text": "Captain, the cook has left a pot",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_lure",
+     "k": "scripted"
+    },
+    {
+     "t": 236.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 236.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "hint",
+     "text": "Switch back to the Sainik at the tunnel's end."
+    },
+    {
+     "t": 236.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "objective",
+     "text": "Switch to the Sainik."
+    },
+    {
+     "t": 237,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "objective",
+     "text": "The house of lac burns."
+    },
+    {
+     "t": 240.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "of sweet rice by the gate fire.",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_lure",
+     "k": "scripted"
+    },
+    {
+     "t": 244.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "It will be cold in a moment.",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_lure",
+     "k": "scripted"
+    },
+    {
+     "t": 247.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Sweet rice? At this hour? ... Well. A watch is long.",
+     "who": "npc_s_palace_guard",
+     "secs": 4.8,
+     "conv": "c_lure",
+     "k": "scripted"
+    },
+    {
+     "t": 247.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Listen. The boards are moving. They are in the tunnel.",
+     "who": "npc_khanaka",
+     "secs": 4.5,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 252.3,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Go, all of you. I come last.",
+     "who": "npc_bhima",
+     "secs": 3.6,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 255.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "The sky over Varanavata is red.",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 259.2,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Soldier. Did my uncle Vidura send you?",
+     "who": "npc_yudhishthira",
+     "secs": 3.6,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 262.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "The hole is deeper than the fire, lord.",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 266.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Then lead. We follow.",
+     "who": "npc_yudhishthira",
+     "secs": 2.7,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 269.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "I cannot run, my son.",
+     "who": "npc_kunti",
+     "secs": 3,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 272.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Then you will not run, mother. I will carry you.",
+     "who": "npc_bhima",
+     "secs": 4.5,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 276.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 276.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "kind": "objective",
+     "text": "Lead the family to the Ganga. Men with torches: hide!"
+    },
+    {
+     "t": 280.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "kind": "toast",
+     "text": "Near: Vidura's boat landing on the Ganga"
+    },
+    {
+     "t": 280.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "kind": "toast",
+     "text": "Burning wood falls. Watch the red rings!"
+    },
+    {
+     "t": 280.2,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "kind": "warning",
+     "text": "Too far! Get closer"
+    },
+    {
+     "t": 288.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "forest_path",
+     "kind": "toast",
+     "text": "He is coming. Out of his sight!"
+    },
+    {
+     "t": 319.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "objective",
+     "text": "Vidura's boatman."
+    },
+    {
+     "t": 321.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "I was sent by Vidura.",
+     "who": "npc_x_vidura_boatman",
+     "secs": 3,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 324.7,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "He told me to say the words he spoke at the gate,",
+     "who": "npc_x_vidura_boatman",
+     "secs": 5.1,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 329.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "so that you will know me.",
+     "who": "npc_x_vidura_boatman",
+     "secs": 3.3,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 333.1,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "The fire that burns the forest does not",
+     "who": "npc_x_vidura_boatman",
+     "secs": 3.9,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 337,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "reach the one who lives in the earth.",
+     "who": "npc_x_vidura_boatman",
+     "secs": 3.9,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 340.9,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "We know you, friend. Take us across.",
+     "who": "npc_yudhishthira",
+     "secs": 3.6,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 344.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "And you, soldier? You stay on this bank?",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 348.4,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "Someone must be seen fighting the fire, lady. Go.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 352.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "boatman",
+     "kind": "line",
+     "text": "Go back safely. We will not forget this night.",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_boatman",
+     "k": "cutscene"
+    },
+    {
+     "t": 356.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 356.8,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "kind": "objective",
+     "text": "Get back to the burning house, where all can see you."
+    },
+    {
+     "t": 360,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "kind": "toast",
+     "text": "Near: The house of lac"
+    },
+    {
+     "t": 385,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "kind": "objective",
+     "text": "Carry water to the fire (3). Watch for falling wood!"
+    },
+    {
+     "t": 385,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "kind": "toast",
+     "text": "Burning wood falls. Watch the red rings!"
+    },
+    {
+     "t": 406.6,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 419.3,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 430.5,
+     "m": "ch04_deed_the_tunnel",
+     "s": "be_seen",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 430.6,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch04_deed_the_tunnel passed"
+    },
+    {
+     "t": 430.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+10 Dharma"
+    },
+    {
+     "t": 430.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: House of Pandu"
+    },
+    {
+     "t": 430.6,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 430.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: Ashes of Varanavata"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 132
+}
