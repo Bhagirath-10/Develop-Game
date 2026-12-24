@@ -784,8 +784,10 @@ export class MissionWorld {
   }
 
   // ---- archery for hit_targets: the school range when close by, else three straw butts in front of the player
+  // the shots of the warrior on his chariot, not his own ("give your warrior 10 good shots": he is the driver and strikes no one, rathin.js)
+  warriorsShots(d) { const k = P(d, 'counter'); return !!k && ((this.ctx.stage && this.ctx.stage.objectives) || []).some((o) => P(o, 'warrior_hits_counter') === k); }
   setupTargets(d) {
-    const g = this.g;
+    const g = this.g; if (this.warriorsShots(d)) return;
     if (P(d, 'shot_at')) { this.setupShotAt(d); if (!d.minigame) this.armTargets(d); return; }
     const far = !g.rangeAt || flat(g.rangeAt).distanceTo(flat(g.heroF0())) > 60;
     if (far) {

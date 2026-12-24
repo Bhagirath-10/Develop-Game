@@ -61,7 +61,8 @@ export class Rathin {
   // his arrow is in: who fights falls (the next man comes); a chariot or a rank that only stands there is hit, and that counts
   struck(x) {
     const c = this.sys.ctx, d = this.o && this.o.def; this.felled++; if (x.tac || x.task === 'fight_player') this.sys.damage(x, 999, false);
-    if (c && d) { c.addCounter(P(d, 'warrior_hits_counter'), 1); this.sys.g.bus.emit('TargetHit', { target: d.target, entityId: x.id }); }
+    if (c && d) { c.addCounter(P(d, 'warrior_hits_counter'), 1); this.sys.g.bus.emit('TargetHit', { target: d.target, entityId: x.id });
+      const k = P(d, 'warrior_hits_counter'), o = k && c.runner.tracker.active.find((q) => q.def.type === 'hit_targets' && P(q.def, 'counter') === k); if (o && o.hits > 0 && o.hits <= o.count()) this.sys.g.hud.toast(`${o.hits} / ${o.count()}`, 1.2); }
   }
   hurt() { const c = this.sys.ctx; if (c && this.o) c.addCounter(P(this.o.def, 'damage_counter'), 1); }
   fly(A, dt, g) {
