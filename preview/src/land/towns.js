@@ -56,7 +56,7 @@ export const PIECES = {
   // a leaf hut of the hermitages (parnashala): a low A-frame of leaves and grass
   leaf: () => merge([prism(LEAF), box(0.3, 0.55, 0.02, 0, 0, 0.5, WOOD)]),
   // a tent: a ridge tent of cloth
-  tent: () => merge([prism(CLOTH), box(0.04, 1.08, 0.04, 0, 0, 0.5, WOOD), box(0.04, 1.08, 0.04, 0, 0, -0.5, WOOD)]),
+  tent: () => merge([prism(CLOTH), ...[0.5, -0.5].map((z) => paint(new THREE.CylinderGeometry(0.026, 0.026, 1.08, 3, 1, true).translate(0, 0.54, z), WOOD))]),
   tentR: () => merge([paint(new THREE.ConeGeometry(0.6, 1, 8, 1).translate(0, 0.5, 0), CLOTH_R), paint(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 4).translate(0, 1.15, 0), WOOD)]),
   // a length of wall on its earth bank (the bank wider at the foot), a walk on top
   wall: () => merge([paint(new THREE.CylinderGeometry(0.62, 0.78, 0.4, 4, 1, false).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.2, 0), EARTH), box(1, 0.6, 0.55, 0, 0.4, 0, BRICK), box(1, 0.08, 0.6, 0, 1, 0, MUD_D)]),
@@ -88,8 +88,8 @@ export const PIECES = {
   canopy: () => merge([...[[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].map(([x, z]) => box(0.04, 0.85, 0.04, x, 0, z, WOOD)), hip(1.05, 1.05, 0.2, 0.84, CLOTH_R, 0.1), box(1, 0.08, 1, 0, 0, 0, C(190, 160, 120))]),
   rope: () => merge([box(1, 0.045, 0.045, 0, 0.9, 0, C(200, 180, 140)), box(0.05, 1, 0.05, -0.49, 0, 0, WOOD), box(0.05, 1, 0.05, 0.49, 0, 0, WOOD)]),
   guard: () => merge([box(1, 0.15, 1, 0, 0, 0, STONE), ...[[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].map(([x, z]) => box(0.07, 0.8, 0.07, x, 0.15, z, WOOD)), hip(1.15, 1.15, 0.25, 0.92, THATCH, 0.15), box(0.5, 0.3, 0.3, 0, 0.15, -0.3, WOOD)]),
-  // a fence of sharpened stakes (a palisade run, 1 m long)
-  stakes: () => merge([-0.4, -0.2, 0, 0.2, 0.4].map((x, i) => paint(new THREE.ConeGeometry(0.07, 1, 5).translate(x, 0.5 + (i % 2) * 0.05, 0), WOOD))),
+  // a fence of sharpened stakes (a palisade run, 1 m long; a camp has over a thousand runs: four sides and no foot, or they alone are 60,000 triangles)
+  stakes: () => merge([-0.4, -0.2, 0, 0.2, 0.4].map((x, i) => paint(new THREE.ConeGeometry(0.07, 1, 4, 1, true).translate(x, 0.5 + (i % 2) * 0.05, 0), WOOD))),
   // a landing on a river bank: stone steps going down into the water (1 m units: scaled to 6 x 1.4 x 5)
   ghat: () => merge([0, 1, 2, 3].map((k) => box(1, 0.25 + k * 0.25, 0.25, 0, -0.25, -0.375 + k * 0.25, STONE))),
   // a merlon of the battlements; the gatehouse (walls, small windows, a tiled roof); a gate's door leaf of planks

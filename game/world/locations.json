@@ -1553,6 +1553,20 @@
    "note": "Toward the Dvaipayana lake. [DESIGN]"
   },
   {
+   "id": "loc_field_north_flank_east",
+   "name": {
+    "en": "East of the north flank",
+    "hi": "उत्तरी छोर के पूर्व में"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [-722, -195],
+   "kind": "field",
+   "chapters": [15, 16],
+   "note": "Beside the way from the Kaurava front to the north flank, 78 m from its middle: the Panchala chariots of ch15_ashvatthama_is_dead_k. [DESIGN]"
+  },
+  {
    "id": "loc_field_pandava_front",
    "name": {
     "en": "Pandava front line",
@@ -3048,10 +3062,11 @@
    "at": {
     "poi": "khandava_overlook"
    },
-   "offset_m": [110, -20],
+   "offset_m": [104, -28],
+   "in_water": true,
    "kind": "river",
    "chapters": [13, 13],
-   "note": "The river 30 m north of the ford, where the crocodile lies. [DESIGN]"
+   "note": "In the river 23 m north of the ford, where the crocodile lies: no dry spot is made for it. [DESIGN]"
   },
   {
    "id": "loc_kheda_camp",

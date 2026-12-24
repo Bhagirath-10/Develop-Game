@@ -284,7 +284,9 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_grove"
+            "conversation": "c_grove",
+            "start_at": "loc_dvaita_pastures",
+            "start_near_m": 120
           }
         }
       ],
@@ -302,6 +304,11 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "gandharvas", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "grove_men_1", "npc": "npc_a_gandharva", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "grove_men_2", "npc": "npc_a_gandharva", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "tree_archers_1", "npc": "npc_x_gandharva_archer_tall", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "tree_archers_2", "npc": "npc_x_gandharva_archer_old", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "tree_archers_3", "npc": "npc_x_gandharva_archer_young", "model": "gandharva", "location": "loc_dvaita_pastures", "task": "fight_player" },
         { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_battle" }
       ],
@@ -318,6 +325,13 @@
           "params": {
             "passenger": "karna",
             "mode": "battle_weave",
+            "seconds": 120,
+            "range_of": [
+              "gandharvas",
+              "grove_men",
+              "tree_archers"
+            ],
+            "band": 40,
             "range_m": [
               40,
               120
@@ -334,6 +348,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "gandharvas", "task": "stand_guard" },
+        { "do": "despawn", "id": "grove_men" },
+        { "do": "despawn", "id": "tree_archers" },
         {
           "do": "play_cutscene",
           "conversation": "c_wheel"

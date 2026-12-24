@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Rathayuga.Core;
 
@@ -56,14 +57,46 @@ namespace Rathayuga.Missions
     /// <summary>
     /// drive_chariot: the player reached the place (default 10 m) while on a vehicle; or, a chase
     /// (params.catch_m and params.chase), came within catch_m of the chased thing while on a vehicle.
+    /// With params.seconds it is a battle from the chariot: he drives that long, counted while he is in
+    /// range: the nearest of params.range_of (one spawned foe, or a list) no farther than range_m[1]
+    /// (120 m), else inside the place; done, too, when none of them stands any more.
     /// </summary>
     public sealed class DriveChariotObjective : Objective
     {
+        private double _held;
+        private bool _seen;
+
         protected override void OnTick(float dt)
         {
+            if (Def.PNum("seconds", 0) > 0)
+            {
+                Battle(Def.Params["range_of"], dt);
+                return;
+            }
             bool caught = Caught();          // (asked on foot too: who runs off while he mounts has got away)
             if (string.IsNullOrEmpty(Ctx.PlayerVehicle)) return;
             if (caught || PlayerNear(PlaceId ?? (Def.P("chase") != null ? null : Def.Target), Radius(10))) RuleMet();          // (a chase: near the runner is not caught yet)
+        }
+
+        private void Battle(JToken foes, float dt)
+        {
+            IEnumerable<string> ids = foes == null ? new string[0]
+                : foes is JArray list ? list.Select(x => (string)x) : new[] { (string)foes };
+            double range = Def.Params["range_m"] is JArray r && r.Count > 1 ? (double)r[1] : 120;
+            bool up = false, near = false;
+            foreach (string id in ids)
+            {
+                foreach (SpawnedEntity e in Ctx.EntitiesFor(id))
+                {
+                    if (Ctx.IsGoneOrDead(e.EntityId)) continue;
+                    up = true;
+                    near |= Ctx.TryPlayerDistanceTo(e.EntityId, out double d) && d <= range;
+                }
+            }
+            if (up) _seen = true;
+            if (foes == null) near = PlayerNear(PlaceId ?? Def.Target, Radius(10));
+            if (near && !string.IsNullOrEmpty(Ctx.PlayerVehicle)) _held += dt;
+            if (_held >= DurationS || (_seen && !up)) RuleMet();
         }
     }
 

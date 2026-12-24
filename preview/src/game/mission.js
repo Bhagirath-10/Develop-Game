@@ -825,9 +825,22 @@ class TargetReachesPlace extends Objective {
 class Follow extends TargetReachesPlace {}
 class Escort extends TargetReachesPlace {}
 // drive_chariot: the player reached the place (default 10 m) while on a vehicle; or, a chase (params.catch_m and
-// params.chase), came within catch_m of the chased thing while on a vehicle.
+// params.chase), came within catch_m of the chased thing while on a vehicle.  With params.seconds it is a battle from the
+// chariot: he drives that long, counted while he is in range: the nearest of params.range_of (one spawned foe, or a list) no
+// farther than range_m[1] (120 m), else inside the place; done, too, when none of them stands any more.  (Before, the seconds
+// were read by nobody: he stood in the place, or on the very chariot that was the target, and the battle was over at once.)
 class DriveChariot extends Objective {
-  onTick() { const has = caught(this); if (!this.ctx.playerVehicle) return; if (has || this.playerNear(this.placeId ?? (P(this.def, 'chase') ? null : this.def.target), this.radius(10))) this.met(); }          // (a chase: near the runner is not caught yet)
+  onStart() { this.held = 0; this.seen = false; this.far = false; }
+  onTick(dt) {
+    if (PNum(this.def, 'seconds', 0) > 0) { this.battle([P(this.def, 'range_of') || []].flat(), dt); return; }
+    const has = caught(this); if (!this.ctx.playerVehicle) return; if (has || this.playerNear(this.placeId ?? (P(this.def, 'chase') ? null : this.def.target), this.radius(10))) this.met();          // (a chase: near the runner is not caught yet)
+  }
+  battle(ids, dt) {
+    const c = this.ctx, up = [...new Set(ids.flatMap((id) => c.entitiesFor(id)))].filter((e) => !c.isGoneOrDead(e.entityId) && !c.isOut(e.entityId)), d = up.map((e) => c.playerDistanceTo(e.entityId)).filter((x) => x !== null);
+    if (up.length) this.seen = true; const near = ids.length ? d.length > 0 && Math.min(...d) <= (P(this.def, 'range_m') || [0, 120])[1] : this.playerNear(this.placeId ?? this.def.target, this.radius(10));
+    this.far = !near && (d.length > 0 || !ids.length); if (c.playerVehicle && near) this.held += dt;
+    if (this.held >= this.durationS || (this.seen && !up.length)) this.met();
+  }
 }
 // race: the player crossed the finish line (RaceFinished). Place 1 sets params.win_flag, else lost_flag / lose_flag;
 // params.place_flag gets the place number. params.place: the place the player must make: finishing behind it sets

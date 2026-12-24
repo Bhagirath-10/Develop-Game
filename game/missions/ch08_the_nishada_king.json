@@ -146,6 +146,7 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "fort_robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_robber_fort" },
         { "do": "set_npc_task", "id": "fort_robbers", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "robber_rearguard", "task": "fight_player" },
         { "do": "spawn_npc", "id": "bound_drivers", "npc": "npc_s_cart_driver", "model": "carter_bound", "location": "loc_robber_fort_pens" },
         { "do": "set_npc_task", "id": "ekalavya", "task": "follow_player" },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
