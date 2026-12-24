@@ -169,10 +169,11 @@ if (!OFF) {
 // the poles, the gates and the posts of every race's course keep 2 m off every team and horse that stands at the start, and off
 // the lanes all round the course (the posts of the line stood on the spot he starts from, through the floor of his chariot)
 if (!OFF) {
-  const at = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0], y: q[1] }])), dirM = path.join(HERE, '../game/missions'), hit = [], way = [], none = []; let races = 0, poles = 0;
+  const at = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0], y: q[1] }])), dirM = path.join(HERE, '../game/missions'), hit = [], way = [], none = [], ring = []; let races = 0, poles = 0;
   for (const f of fs.readdirSync(dirM).filter((q) => q.endsWith('.json'))) { const d = JSON.parse(fs.readFileSync(path.join(dirM, f)));
     for (const st of d.stages) for (const o of st.objectives) {
       if (o.type !== 'race') continue; const P = o.params || {}, end = at.get(o.location), post = at.get(P.turning_post), via = [P.checkpoints, P.relays, P.route_via].find(Array.isArray) || [], marks = [...via.map((v) => at.get(v)).filter(Boolean), ...(post ? [post] : []), end].filter(Boolean); if (!end) continue;
+      for (const t of d.stages) for (const x of t.on_enter || []) if (x.do === 'spawn_prop' && x.location === o.location && /marker|_posts|garland/.test(x.model)) ring.push([d.id, x.id]);          // (four little posts in a ring stood among the riders' horses, ch13)
       const laps = Number(P.laps) || 1, from = post || via.length ? end : { x: end.x - 0.3, y: end.y }, g = game(); if (![from, ...marks].some((q) => isBuilt(q.x, q.y))) for (const q of [from, ...marks]) for (const s of spec.settlements) if (!isBuilt(s.x, s.y) && Math.hypot(s.x - q.x, s.y - q.y) < 3) towns.places.set(s.id, { s, lay: towns.lay(s) });
       races++; const F1 = marks[0], yaw = Math.atan2(F1.x - from.x, -(F1.y - from.y)); setHero(g, from, yaw); const route = Array.from({ length: laps }, () => marks.map((km) => ({ km }))).flat(), pth = g.sys.ways.course(from, route.map((k) => k.km)), r = { start: from, path: pth, route, perLap: marks.length };
       const car = P.on_foot ? null : { x: g.heroF0().x, z: g.heroF0().z, yaw }; if (car) g.c.heroControls = { mount: { driving: true, chariot: { pos: V(car.x, 0, car.z), yaw } } }; const S = courseSpots(g, r), all = [...S.pairs.map((q) => ['pole', q.p]), ...S.gates.flatMap((q) => [q.a, q.b]).filter(Boolean).map((p) => ['gate', p])]; poles += all.length; if (!S.gates.some((q) => q.a && q.b)) none.push(d.id);
@@ -180,7 +181,7 @@ if (!OFF) {
       const start = [hero, ...rv.map((v, i) => { const q = L.drive(v, 0, laneOf(i), hero, 0.1); return { x: q.pos.x, z: q.pos.z, yaw: q.yaw }; })]; for (const [w, p] of all.concat(S.turns.map((q) => ['turning post', q.p]))) for (const [i, c] of start.entries()) { const m = toTeam(p, c); if (m < 2) hit.push([d.id, w, i ? 'rival ' + i : 'player', +m.toFixed(1)]); }
       for (let m = 0; m < Math.min(len, 4000); m += 2) { const F = L.at(m); for (const l of [0, 2.4, 4.6]) { const c = { x: F.p.x + F.sx * l, z: F.p.z + F.sz * l, yaw: Math.atan2(F.x, F.z) }; for (const [w, p] of all) if (toTeam(p, c) < 0.5) way.push([d.id, w, Math.round(m), l]); } }
     } }
-  check(`races: ${races} courses, ${poles} poles and posts: each 2 m and more off every team at the start`, races > 20 && poles > 400 && !hit.length, hit.slice(0, 12)); check('... none stands in a lane anywhere on the course', !way.length, way.slice(0, 12)); check('... and each has its gate at the line', !none.length, none);
+  check(`races: ${races} courses, ${poles} poles and posts: each 2 m and more off every team at the start`, races > 20 && poles > 400 && !hit.length, hit.slice(0, 12)); check('... none stands in a lane anywhere on the course', !way.length, way.slice(0, 12)); check('... and each has its gate at the line', !none.length, none); check('... and no mission puts posts of its own on the spot they start from', !ring.length, ring);
 }
 // a race whose road is cut goes on to the marks that are still before him, not back to the ones he skipped (ch08 word from Anga)
 { const at = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0], y: q[1] }])), back = []; let cut = 0; const dirM = path.join(HERE, '../game/missions');
