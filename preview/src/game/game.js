@@ -187,7 +187,7 @@ export class Game {
       },
       world: {
         heroId: 'p_sainik',
-        playerPosition: () => this.f0ToKm(this.heroF0()),
+        playerPosition: () => this.f0ToKm(this.heroF0()), ring: (p, r) => (this.places && this.places.ring ? this.places.ring(p, r) : r),
         resolveLocation: (id) => this.location(id),
         // the road of this goal is still to be cut, or being cut (systems.js planCut): whom he follows stands at its other end
         roadToCut: (goal) => !!this.sys && (!!this.sys.dark || this.sys.cutsNow.some((k) => k.d.id === goal)),
@@ -485,6 +485,7 @@ export class Game {
     } else if (model.startsWith('dropped:')) {
       const m = this.carryMesh(model.slice(8)); m.position.copy(p.pos).add(V(0, 0.12, 0)); m.rotation.z = Math.PI / 2; p.obj.add(m); p.item = model.slice(8);
     } else if ((p.look = propLook(model, this.c.heroControls))) {
+      if (this.places) this.places.ensure(this.f0ToKm(p.pos), 90);          // (the stables and yards round it first: it was stood on open ground, and their posts and troughs came up round it)
       // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
       if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.spot(p.pos, 8, 1.6)); p.car = true;
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } }       // a chariot or a cart (prop_looks.js)
@@ -1360,7 +1361,18 @@ export class Game {
     this.bowLesson.update();
   }
   // the person to greet: close by, in front of the hero, and someone the objective asks for first
-  nearestTalkable(max = 3) {
+  // how far off he talks to somebody: from the saddle or the car four metres (two horses beside each other are that long)
+  seated() { const m = this.c.heroControls && this.c.heroControls.mount; return !!(m && (m.riding || m.driving)); }
+  talkReach() { return this.seated() ? 4 : 3; }
+  // near him, but not to be reached from the saddle; or in a room, whose door no horse goes through
+  onFootTo(n, h = this.heroF0()) { const d = flat(n.pos).distanceTo(flat(h)); return d < 8 || (d < 26 && !!(this.places && this.places.indoors && this.places.indoors(n.pos))); }
+  // he stands still in the saddle near the person of his goal, and that one is out of reach from up there (on a step, behind a rail)
+  getOffHint(wanted) {
+    const h = this.heroF0(), n = this.seated() && this.state.speed < 0.5 && [...this.npcs.values()].find((x) => !x.gone && x.loaded && !x.down && (wanted.has(x.npcId) || wanted.has(x.localId)) && this.onFootTo(x, h)), t = performance.now();
+    if (!n) { this.upT = null; return; } if (!this.upT || this.upT.n !== n) { this.upT = { n, t }; return; }
+    if (t - this.upT.t > 4000 && this.upSaid !== n) { this.upSaid = n; this.hud.toast(this.c.heroControls.w('get_off_talk'), 3); }
+  }
+  nearestTalkable(max = this.talkReach()) {
     const hero = this.heroF0(); const fwd = V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw));
     const wanted = this.talkTargets();
     let best = null, bs = 1e9;
@@ -1389,6 +1401,7 @@ export class Game {
     const tp = this.tales && (this.tales.promptText() ?? this.jobpost.promptText()); if (typeof tp === 'string') { hud.prompt('E', tp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', hud.named(hud.t('talk'), hud.name(n.npcId))); return; }
+    this.getOffHint(this.talkTargets());
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)}\u00a0km`); return; }
     hud.prompt(null);
   }
@@ -1619,6 +1632,8 @@ export class Game {
     // epic's own, the hero's friends, and whom the goal is about (plates on each other: ui/label_declutter.js)
     const battle = this.army && this.army.on && this.army.state !== 'none';
     const goal = new Set(); if (battle) for (const o of (this.runner.ctx && this.runner.ctx.stage && this.runner.ctx.stage.objectives) || []) if (o.target && o.type !== 'defeat') goal.add(o.target);
+    // while he rides or drives a race only his rivals have names (nine names hung over the horses at the start and hid the course)
+    const race = this.sys.race && !this.sys.race.done && this.sys.race.on && this.seated() ? new Set(this.sys.race.rivals.flatMap((r) => this.sys.entities(r.id))) : null;
     // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2" (not three jackals)
     const same = new Map();
     for (const n of this.npcs.values()) { n.nameNo = 0; if (n.down || n.dead || n.gone || n.animal) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
@@ -1630,7 +1645,7 @@ export class Game {
       const file = battle && (!n.npcId || /^npc_[sx]_/.test(n.npcId) || !!n.group) && !goal.has(n.npcId) && !goal.has(n.localId) && !goal.has(n.group);
       el.dataset.goal = battle && (goal.has(n.npcId) || goal.has(n.localId) || goal.has(n.group)) ? '1' : '';
       // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
-      const show = !file && n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      const show = !file && !(race && !race.has(n)) && n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
       if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
       const html = `${this.hud.name(n.npcId)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
