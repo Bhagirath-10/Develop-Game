@@ -1,0 +1,135 @@
+{
+ "started": "2026-12-24T03:11:55.792Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the GPS line to Kampilya follows the roads (many bends, no shorter than straight)",
+     "ok": true,
+     "detail": {
+      "n": 93,
+      "routeM": 9248,
+      "straightM": 8006
+     }
+    },
+    {
+     "name": "the land's relief is painted for the map",
+     "ok": true
+    },
+    {
+     "name": "the pause map draws the gold GPS line (as it opens)",
+     "ok": true,
+     "detail": {
+      "n": 157381,
+      "mean": 81,
+      "sd": 27,
+      "blue": 1303,
+      "dark": 34908,
+      "gold": 303,
+      "light": 793
+     }
+    },
+    {
+     "name": "zoomed out: all Bharata, the sea round the south (blue)",
+     "ok": true,
+     "detail": {
+      "n": 157381,
+      "mean": 129,
+      "sd": 19,
+      "blue": 65672,
+      "dark": 1855,
+      "gold": 27,
+      "light": 672
+     }
+    },
+    {
+     "name": "the heartland: painted relief, rivers, roads, names (varied, not flat)",
+     "ok": true,
+     "detail": {
+      "n": 157381,
+      "mean": 59,
+      "sd": 19,
+      "blue": 371,
+      "dark": 105159,
+      "gold": 309,
+      "light": 541
+     }
+    },
+    {
+     "name": "the fog: unseen land is dimmed, seen land is clear",
+     "ok": true,
+     "detail": {
+      "fog": 55,
+      "seen": 121
+     }
+    },
+    {
+     "name": "street level: the town's houses and walls are drawn",
+     "ok": true,
+     "detail": {
+      "n": 157381,
+      "mean": 92,
+      "sd": 19,
+      "blue": 0,
+      "dark": 4924,
+      "gold": 0,
+      "light": 138
+     }
+    },
+    {
+     "name": "the legend shows the land (towns, camps, roads, rivers, fords, fog)",
+     "ok": true,
+     "detail": 8
+    },
+    {
+     "name": "a tap on a found town opens its card (names, ride)",
+     "ok": true,
+     "detail": "Indraprastha\nइंद्रप्रस्थ\nCapital · 8 min ride\nRide there\nMark"
+    },
+    {
+     "name": "the ride takes him to the town's gate",
+     "ok": true,
+     "detail": {
+      "x": 5.5,
+      "y": 6.377000000000001
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/desktop_map_open.png",
+     "note": "the pause map as it opens: the GPS line to Kampilya"
+    },
+    {
+     "file": "out/world/desktop_map_bharata.png",
+     "note": "the map zoomed out: Bharata, the Kuru land in it, the far realms"
+    },
+    {
+     "file": "out/world/desktop_map_heartland.png",
+     "note": "the heartland: relief, rivers, king's roads, names in English and Hindi, fog over the unseen"
+    },
+    {
+     "file": "out/world/desktop_map_street.png",
+     "note": "the map at street level: Indraprastha's walls, gate and houses"
+    }
+   ],
+   "perf": {
+    "loadS": 27
+   }
+  }
+ },
+ "passes": 12,
+ "failed": false
+}
