@@ -388,6 +388,7 @@
           "show_blip": false,
           "params": {
             "conversation": "c_council",
+            "start_at": "loc_kaurava_council_tent",
             "during": true
           }
         }
