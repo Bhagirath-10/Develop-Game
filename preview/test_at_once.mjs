@@ -18,6 +18,7 @@ const page = 'the page changes the hero itself, he has nothing to do';
 const FINE = {
   'ch04_deed_the_tunnel/the_fire/switch_back': page, 'ch04_deed_tunnel_scout/choose_way/switch_back': page, 'ch08_the_treasure_home/switch_back/switch_sainik': page,
   'ch05_the_potters_guests/at_the_wall/wall': 'he is not there yet in the page: the potter caught him on the way to the wall in three plays',
+  'ch17_water_for_karna/the_rites/offer': 'the priest stands 19 m from where the cart stops: he walks there (seen in the page, 24 Dec)',
   'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'a thing not to do while he fights (the goal before it): it is lost by cows, never done by him',
 };
 // still to be repaired, by whom: a line whose goal is no longer done at once fails the test, so it is taken off here
@@ -39,8 +40,7 @@ open('the helper of the ways',
 open('the helper of the honest wins',
   'ch17_fuel_for_the_pyres/smoke/smoke_reach');
 open('the helper of the late chapters',
-  'ch17_water_for_karna/the_rites/offer',
-  'ch18_the_white_horse/release/mount');
+'ch18_the_white_horse/release/mount');
 open('nobody yet',
   'ch02_karnas_challenge/find_adhiratha/bring_father',
   'ch03_karnas_charge/the_streets/resupply',
