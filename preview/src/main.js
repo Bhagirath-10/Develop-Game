@@ -1,5 +1,6 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
+import { goOn } from './game/go_on.js';          // a fault in one part of a step does not stop the loop
 import { storyChapter } from './game/story_chapter.js';
 import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, sideRoom, twoFaced } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
@@ -1080,17 +1081,17 @@ function frame(now) {
   crowd.keep = keepInLine;
   updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {
-    updateHero(dt);
-    if (game) game.update(dt);
-    if (town) town.update(dt);
-    updatePeople(dt);
-    if (town) town.pose();
-    for (const n of npcs) townWork(n, dt, !!(n.group && n.group.members[n.group.speaker] === n));     // their work (townsfolk.js)
-    if (ctl) ctl.update(dt, realDt);
-    if (feel) feel.update(realDt);
-    if (solid) solid.step(dt);          // last: bodies out of each other, out of walls (game/solid.js)
+    // (each for itself: a fault in one of them leaves the others, the camera and the menu going: game/go_on.js)
+    goOn(() => updateHero(dt));
+    if (game) goOn(() => game.update(dt));
+    if (town) goOn(() => town.update(dt));
+    goOn(() => { updatePeople(dt); if (town) town.pose(); for (const n of npcs) townWork(n, dt, !!(n.group && n.group.members[n.group.speaker] === n)); });     // their work (townsfolk.js)
+    if (ctl) goOn(() => ctl.update(dt, realDt));
+    if (feel) goOn(() => feel.update(realDt));
+    if (solid) goOn(() => solid.step(dt));          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
+  if (game && game.army) game.army.eye(dt);      // (who of the ranks is too near to it)
   if (sky) sky.update(frozen ? 0 : dt, state.pos);
   // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
   nearHide.update(hero.obj, _nh.copy(hero.obj.position).setY(hero.obj.position.y + 1.55), camera, !!(ctl && ctl.view.first) || ui.mode !== 'play' || !!(game && (game.bigChoice || game.camOverride)));

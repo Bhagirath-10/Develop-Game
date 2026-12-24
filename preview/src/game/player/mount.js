@@ -199,6 +199,11 @@ export class Mount {
     // (nor into the palace's outer stairs and the plinth behind them: a stone floor over the ground, lower than his head)
     const stone = (p) => covered(g, g.onGround(p), 2.1, 0.6); return g.solidsAt && stone(b) && !stone(a) ? 'door' : null;
   }
+  // the next piece of the map is still coming in, with walls that may stand here: a horse or a team waits for it, 20 s at most
+  waitsForMap(at) {
+    const g = this.h.game, s = g && g.sys; if (!s || !s.lateTile || !g.world || !g.world.toWorldKm || !s.lateTile(g.world.toWorldKm(at))) { this.mapT = 0; return null; }
+    const now = performance.now(); if (!this.mapT) this.mapT = now; return now - this.mapT < 20000 ? 'map' : null;
+  }
   // where a called one comes to: beside him, or before the door of the room he is in
   callGoal(goal) { const g = this.h.game, q = g && g.places && g.places.outside(this.h.state.pos.clone().sub(g.root.position), true); return q ? q.pos.clone().add(g.root.position) : goal; }
   // a race on horseback (systems.js startRace, params.mount / mounted): his own horse is brought to him and he is in the
@@ -343,7 +348,7 @@ export class Mount {
       // (one that it touches already is no wall: solid.js eases the two apart)
       const side = isHorse ? 0.32 : 0.75, other = mountAt(h, x, ahead, side, false), beast = other && !mountAt(h, x, nose, side - 0.1, false) ? other : null;
       const door = this.atDoor(x.pos, ahead); if (door && !(this.doorT > performance.now())) { this.doorT = performance.now() + 6000; h.say('get_off_in', 1.8); }
-      const blocked = door || (slide ? null : wall) || h.bumpInto(ahead) || beast || standsAhead(h, x, fwd, nose, isHorse ? 0.42 : 0.92) || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, slide || fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
+      const blocked = door || this.waitsForMap(ahead) || (slide ? null : wall) || h.bumpInto(ahead) || beast || standsAhead(h, x, fwd, nose, isHorse ? 0.42 : 0.92) || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, slide || fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
       if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: typeof blocked === 'string' ? blocked : 'wall', vehicle: !isHorse });     // a knock (tallies.js)
       if (blocked) { x.speed = 0; if (!making) this.gait = 0; else if (fast) this.gait = Math.min(this.gait, 2); s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
       else {          // (a race rival's chariot, or horse in a race on horseback, before him: at that one's pace, never into it: race_lane.js)

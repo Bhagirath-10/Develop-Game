@@ -1553,6 +1553,20 @@
    "note": "Toward the Dvaipayana lake. [DESIGN]"
   },
   {
+   "id": "loc_field_north_flank_east",
+   "name": {
+    "en": "East of the north flank",
+    "hi": "उत्तरी छोर के पूर्व में"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [-722, -195],
+   "kind": "field",
+   "chapters": [15, 16],
+   "note": "Beside the way from the Kaurava front to the north flank, 78 m from its middle: the Panchala chariots of ch15_ashvatthama_is_dead_k. [DESIGN]"
+  },
+  {
    "id": "loc_field_pandava_front",
    "name": {
     "en": "Pandava front line",
@@ -1721,6 +1735,21 @@
    "kind": "river",
    "chapters": [1, 18],
    "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
+  },
+  {
+   "id": "loc_ganga_current",
+   "name": {
+    "en": "In the river below the eastern steps",
+    "hi": "पूर्वी घाट के नीचे, नदी में"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [6, 84],
+   "spot": true,
+   "kind": "river",
+   "chapters": [18, 18],
+   "note": "Where the child lies who slipped into the current (ch18_a_month_by_the_ganga): in water a man can stand in (1 m on the town's real ground), 58 m from the eastern steps. [DESIGN]"
   },
   {
    "id": "loc_ganga_far_landing",
@@ -3033,10 +3062,11 @@
    "at": {
     "poi": "khandava_overlook"
    },
-   "offset_m": [110, -20],
+   "offset_m": [104, -28],
+   "in_water": true,
    "kind": "river",
    "chapters": [13, 13],
-   "note": "The river 30 m north of the ford, where the crocodile lies. [DESIGN]"
+   "note": "In the river 23 m north of the ford, where the crocodile lies: no dry spot is made for it. [DESIGN]"
   },
   {
    "id": "loc_kheda_camp",
@@ -3452,6 +3482,21 @@
    "chapters": [14, 16],
    "note": "[DESIGN]"
   },
+  {
+  "id": "loc_pyre_smoke",
+  "name": {
+   "en": "In the smoke of the pyres",
+   "hi": "चिताओं के धुएँ में"
+  },
+  "at": {
+   "poi": "hiranvati"
+  },
+  "offset_m": [-10, 352],
+  "spot": true,
+  "kind": "field",
+  "chapters": [17, 17],
+  "note": "A widow faints here, some 87 m from the mark of the pyre grounds. [DESIGN]"
+ },
   {
    "id": "loc_kurukshetra_pyre_grounds",
    "name": {

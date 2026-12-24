@@ -105,6 +105,7 @@ jobs:
           node test_order.mjs
           node test_goal_talks.mjs
           node test_saddle_talk.mjs
+          node test_foe_car.mjs
           node test_wade.mjs
           node test_goal_marks.mjs
           node test_scene_speakers.mjs
@@ -117,6 +118,7 @@ jobs:
           node test_place_name.mjs
           node test_marker.mjs
           node test_chase.mjs
+          node test_carried.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)

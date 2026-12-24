@@ -47,6 +47,10 @@
           "description": "Ground in metres round this place that the world builder keeps free of houses, for a hand-made set piece.",
           "type": "number", "minimum": 0, "maximum": 300
         },
+        "in_water": {
+          "description": "The place lies in the river and stays under water: the drawn land makes no dry spot for it (preview/src/land/height.js).",
+          "type": "boolean"
+        },
         "set": {
           "description": "The set piece that stands here (preview/src/game/scene_places.js SETS), built when the player is near.",
           "type": "string",
