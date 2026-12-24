@@ -63,9 +63,9 @@ export function* markBody(root) {
 }
 // the same between frames, at most `ms` at a time
 export const markCost = { piece: 0, all: 0 };          // (the longest piece and the sum of the last body, ms)
-export async function markSliced(root, pause, ms = 0.8) {
-  const s = markBody(root); let done = false; markCost.piece = markCost.all = 0;
-  while (!done) { const t0 = performance.now(); do done = s.next().done; while (!done && performance.now() - t0 < ms); const t = performance.now() - t0; markCost.piece = Math.max(markCost.piece, t); markCost.all += t; if (!done) await pause(); }
+export async function markSliced(root, pause, ms = 2) {
+  const s = markBody(root); let done = false, n = 0;          // (every pause is a whole frame where frames are slow: after eight pieces they grow) markCost.piece = markCost.all = 0;
+  while (!done) { const t0 = performance.now(); do done = s.next().done; while (!done && performance.now() - t0 < ms * (n < 8 ? 1 : 2 ** (n - 7))); const t = performance.now() - t0; markCost.piece = Math.max(markCost.piece, t); markCost.all += t; n++; if (!done) await pause(); }
 }
 // How much of the push a person has now, 0 or 1 and between: only on his feet.  One who sits, rides, kneels or lies has
 // something right behind his legs (the bench, the animal, the ground), and his cloth lies another way.  He is on his feet
