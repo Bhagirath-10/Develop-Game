@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch08_the_abhira_wells-0-ch",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch08_the_abhira_wells:0:chapter=8/ch08_the_elephant_king:0:chapter=8/ch08_the_nishada_king:0:chapter=8/ch08_the_western_march:0:chapter=8",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
