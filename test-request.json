@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "clearing-ch04_horses_for",
+   "file": "test_clearing.mjs",
+   "env": {
+    "CLEARING_ONLY": "ch04_horses_for"
+   }
+  }
+ ]
+}
