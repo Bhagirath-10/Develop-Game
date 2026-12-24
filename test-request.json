@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-13-ch13_deed_envoys_ro",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "13",
+    "REVIEW_ONLY": "ch13_deed_envoys_road,ch13_the_mother_at_the_river",
+    "REVIEW_TRACE": "vrikasthala_bhanu,the_cart",
+    "REVIEW_SHOTS": "vrikasthala_bhanu:12,vrikasthala_bhanu:30,vrikasthala_bhanu:60,the_lady:50,the_cart:5,the_cart:60"
+   }
+  }
+ ]
+}
