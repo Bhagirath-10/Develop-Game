@@ -72,10 +72,10 @@ const LEG = ['DEF-thigh.L', 'DEF-shin.L', 'DEF-thigh.R', 'DEF-shin.R'], nameOf =
 export const legOf = (skeleton) => { const l = LEG.map((n) => skeleton.bones.find((b) => nameOf(b) === n)); return l.every(Boolean) ? l : null; };
 // The depth of a corner in metres farther from the camera, as in the shader below.  u: its number, y: how high it is over his
 // feet now, y0: how high it was on the standing body.  What was above the hem is under the cloth wherever it is; what was
-// below it only once it is lifted (a shin that swings back over the hem), so the shins of one who stands before a wall or on
-// a step stay where they are.  And never deeper than it is high over his feet: nothing goes into the ground
+// below it only once it is lifted to the hem's height (a shin that swings back over the hem), so the shins of one who stands
+// before a wall or on a step, and a foot that swings along a wall, stay where they are.  And never deeper than it is high over his feet: nothing goes into the ground
 export function depthOf(u, y, y0, push = PUSH) {
-  const S = THREE.MathUtils.smoothstep; return Math.max(0, Math.min(push * Math.max(S(u, 0.88, 1), u * S(y - y0, 0.03, 0.12)), 0.8 * y));
+  const S = THREE.MathUtils.smoothstep; return Math.max(0, Math.min(push * Math.max(S(u, 0.88, 1), u * S(y - y0, 0.03, 0.12) * S(y - y0 - (1 - u) * FADE, -0.14, -0.02)), 0.8 * y));
 }
 // The cloth on the far side of him goes back as far as the leg (far: how much farther from the camera than the middle of
 // him the corner is on the standing body, m, level): under a hem that is lifted in a run one sees the leg and close behind
@@ -91,7 +91,7 @@ function deeper(sh, mine) {
   float undK = uUnder * uUnderAll;
   if (uUnderAll > 0.0 && under != 0.0) {
     float undH = length(modelMatrix[1].xyz), undY = (modelMatrix * vec4(transformed, 1.0)).y - modelMatrix[3].y, undM, undD = max(0.1, length(mvPosition.xyz));
-    if (under > 0.0) undM = ${PUSH.toFixed(3)} * undK * max(smoothstep(0.88, 1.0, under), under * smoothstep(0.03, 0.12, undY - (bindMatrix * vec4(position, 1.0)).y * undH));
+    if (under > 0.0) { float undL = undY - (bindMatrix * vec4(position, 1.0)).y * undH; undM = ${PUSH.toFixed(3)} * undK * max(smoothstep(0.88, 1.0, under), under * smoothstep(0.03, 0.12, undL) * smoothstep(-0.14, -0.02, undL - (1.0 - under) * ${FADE.toFixed(3)} * undH)); }
     else if (under > -0.75) undM = -2.0 * under * ${NEAR.toFixed(3)} * uUnderAll;
     else { vec2 undO = (mat3(modelMatrix) * (bindMatrix * vec4(position, 1.0)).xyz).xz; undM = ${PUSH.toFixed(3)} * undK * smoothstep(-0.04, 0.08, dot(undO, normalize(modelMatrix[3].xz - cameraPosition.xz))); }
     undM = min(undM, 0.8 * undY);
