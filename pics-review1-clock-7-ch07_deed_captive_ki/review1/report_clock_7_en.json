@@ -1,0 +1,1815 @@
+{
+ "started": "2026-12-24T11:52:42.734Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch07_deed_captive_kings_scout is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "learn_places: picking up (2 left)",
+    "stage": "survey",
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch07_deed_captive_kings is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_freedom",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch07_deed_capt_at_survey_3.jpg",
+   "note": "survey, game time 162 s",
+   "wall": 48,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_002_ch07_deed_capt_at_survey_5.jpg",
+   "note": "survey, game time 164 s",
+   "wall": 54,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_003_ch07_deed_capt_at_survey_7.jpg",
+   "note": "survey, game time 166 s",
+   "wall": 58,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_004_ch07_deed_capt_at_survey_9.jpg",
+   "note": "survey, game time 168 s",
+   "wall": 63,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_005_ch07_deed_capt_at_survey_11.jpg",
+   "note": "survey, game time 170 s",
+   "wall": 67,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_006_ch07_deed_capt_at_survey_13.jpg",
+   "note": "survey, game time 172 s",
+   "wall": 71,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_007_ch07_deed_capt_at_survey_16.jpg",
+   "note": "survey, game time 175 s",
+   "wall": 76,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_008_ch07_deed_capt_at_survey_19.jpg",
+   "note": "survey, game time 178 s",
+   "wall": 80,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_009_ch07_deed_capt_at_survey_22.jpg",
+   "note": "survey, game time 181 s",
+   "wall": 84,
+   "screen": {
+    ".g-toast": {
+     "t": "Gate of Girivraja",
+     "pct": 1.3
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_010_ch07_deed_capt_at_survey_25.jpg",
+   "note": "survey, game time 184 s",
+   "wall": 88,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_011_ch07_deed_capt_at_survey_28.jpg",
+   "note": "survey, game time 187 s",
+   "wall": 93,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_012_ch07_deed_captive_kings__stopped.jpg",
+   "note": "learn_places: picking up (2 left)",
+   "wall": 98,
+   "screen": {
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_013_ch07_deed_capt_at_the_keys_2.jpg",
+   "note": "the_keys, game time 1082 s",
+   "wall": 113,
+   "screen": {
+    ".g-objective": {
+     "t": "Take his keys without waking him. · 25 m",
+     "pct": 2.9
+    },
+    ".g-hint": {
+     "t": "Each night, check the prison from your hiding place and sleep a little.",
+     "pct": 7.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_014_ch07_deed_capt_at_the_keys_10.jpg",
+   "note": "the_keys, game time 1090 s",
+   "wall": 118,
+   "screen": {
+    ".g-objective": {
+     "t": "Take his keys without waking him. · 18 m",
+     "pct": 2.9
+    },
+    ".g-hint": {
+     "t": "Time passes faster while you rest.",
+     "pct": 2.6
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_015_ch07_deed_capt_at_the_keys_18.jpg",
+   "note": "the_keys, game time 1098 s",
+   "wall": 123,
+   "screen": {
+    ".g-objective": {
+     "t": "Take his keys without waking him. · 16 m",
+     "pct": 2.9
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_016_ch07_deed_capt_at_the_keys_26.jpg",
+   "note": "the_keys, game time 1106 s",
+   "wall": 127,
+   "screen": {
+    ".g-objective": {
+     "t": "Take his keys without waking him.",
+     "pct": 2.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48",
+     "patra:Patra1 358,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch07_deed_captive_kings_scout",
+   "status": "softlock",
+   "why": "learn_places: picking up (2 left)",
+   "wall_s": 79,
+   "game_s": 549,
+   "from_last_end_m": null,
+   "total": {
+    "still": 422,
+    "cutscene": 47,
+    "still+talk": 0,
+    "move+talk": 11,
+    "move": 77
+   },
+   "metres": 287,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 24.1,
+      "cutscene": 47.4
+     }
+    },
+    "climb": {
+     "metres": 277,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 10.7,
+      "move": 74.1,
+      "still": 0.1
+     }
+    },
+    "survey": {
+     "metres": 10,
+     "by": {
+      "move": 2.7,
+      "still": 397.8
+     }
+    }
+   },
+   "quiet": [],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 12813
+    },
+    {
+     "t": 109,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "metres": 2275
+    }
+   ],
+   "fails": [],
+   "choices": [],
+   "log": [
+    {
+     "t": 26.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "You rode the road, Kuru soldier.",
+     "who": "npc_o_nila",
+     "secs": 3.3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 30.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "I walked the forest and came a day sooner.",
+     "who": "npc_o_nila",
+     "secs": 4.199999999999999,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 34.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "The builder sent me; he says you need feet that know hills.",
+     "who": "npc_o_nila",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 39.4,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Nila. I have never been so glad to see a Nishada.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 44.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Listen, both of you.",
+     "who": "npc_o_shona",
+     "secs": 2.7,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 46.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "The three will come in some days, dressed as snatakas,",
+     "who": "npc_o_shona",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 51.4,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "as if their studies are done and they are going home.",
+     "who": "npc_o_shona",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 56.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "What they do with the king is theirs. Ours is the prison.",
+     "who": "npc_o_shona",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 61.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "When it opens, the kings inside must live to walk out.",
+     "who": "npc_o_shona",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 66.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Then today we only look.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 69.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Today we look, and nobody looks at us. Step where I step.",
+     "who": "npc_o_nila",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 74.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 74.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "The watchman faces the road, not the rock.",
+     "who": "npc_o_nila",
+     "secs": 3.9,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 74.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "objective",
+     "text": "Follow Nila up Vaihara hill to the rocks above the city. The hill watch must not see you."
+    },
+    {
+     "t": 79.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "Men always guard the way they expect.",
+     "who": "npc_o_nila",
+     "secs": 3.6,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 86.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "Down! Wait until he turns. Now.",
+     "who": "npc_o_nila",
+     "secs": 3.3,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 108.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "toast",
+     "text": "Near: Rocks of Vaihara hill"
+    },
+    {
+     "t": 159.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 159.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "hint",
+     "text": "Go to each mark and look down at the city."
+    },
+    {
+     "t": 159.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "objective",
+     "text": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4)."
+    },
+    {
+     "t": 181.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Gate of Girivraja"
+    },
+    {
+     "t": 251.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 377.6,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Chaityaka peak and the drums"
+    }
+   ]
+  },
+  {
+   "id": "ch07_deed_captive_kings",
+   "status": "passed",
+   "why": "watching c_freedom",
+   "wall_s": 34,
+   "game_s": 830,
+   "from_last_end_m": 2487,
+   "total": {
+    "still": 156,
+    "cutscene": 233,
+    "move": 398,
+    "still+talk": 11,
+    "move+talk": 36,
+    "fight": 6
+   },
+   "metres": 1471,
+   "skippedKm": 0,
+   "spans": {
+    "the_plan": {
+     "metres": 0,
+     "by": {
+      "still": 2.2,
+      "cutscene": 44.7
+     }
+    },
+    "through_the_gate": {
+     "metres": 353,
+     "by": {
+      "still": 0.3,
+      "move": 174.3
+     }
+    },
+    "the_challenge": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 40.6,
+      "cutscene": 84.3
+     }
+    },
+    "the_long_duel": {
+     "metres": 530,
+     "by": {
+      "still+talk": 0.1,
+      "move": 129.2,
+      "move+talk": 17.9,
+      "still": 24
+     }
+    },
+    "the_keys": {
+     "metres": 43,
+     "by": {
+      "still": 10.6,
+      "move": 15.8
+     }
+    },
+    "the_fall": {
+     "metres": 0,
+     "by": {
+      "cutscene": 32.4
+     }
+    },
+    "hold_the_door": {
+     "metres": 1,
+     "by": {
+      "still+talk": 6.8,
+      "fight": 5.5,
+      "still": 77.8
+     }
+    },
+    "open_the_cells": {
+     "metres": 148,
+     "by": {
+      "still": 0.3,
+      "move": 41,
+      "cutscene": 20.5
+     }
+    },
+    "switch_to_bhanu": {
+     "metres": 395,
+     "by": {
+      "move+talk": 18,
+      "still+talk": 3.9,
+      "move": 38.1,
+      "still": 0.2
+     }
+    },
+    "freedom": {
+     "metres": 1,
+     "by": {
+      "cutscene": 51
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 609,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "secs": 215,
+     "metres": 354,
+     "pic": true
+    },
+    {
+     "t": 927,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "secs": 179,
+     "metres": 506,
+     "pic": true
+    },
+    {
+     "t": 1151,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "secs": 79,
+     "metres": 4,
+     "pic": true
+    },
+    {
+     "t": 1250,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "secs": 40,
+     "metres": 144,
+     "pic": true
+    },
+    {
+     "t": 1312,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "secs": 38,
+     "metres": 250,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 560,
+     "m": null,
+     "s": null,
+     "metres": 2487
+    },
+    {
+     "t": 612,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "metres": 1686
+    },
+    {
+     "t": 736,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "metres": 330
+    },
+    {
+     "t": 1251,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "metres": 395
+    },
+    {
+     "t": 1313,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "metres": 598
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "approach: snataka (its prep missions not passed)",
+    "crew scout: npc_o_nila",
+    "crew wrestler: npc_s_malla",
+    "crew suta_driver: npc_p_bhanu"
+   ],
+   "log": [
+    {
+     "t": 569.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "The great drums are broken and the whole city is talking.",
+     "who": "npc_o_shona",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 574,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "So much for walking quietly.",
+     "who": "npc_o_nila",
+     "secs": 3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 576.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "They want to be seen. We do not.",
+     "who": "npc_o_shona",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 580.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Tomorrow they stand before the king.",
+     "who": "npc_o_shona",
+     "secs": 3.3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 584.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "When he fights, every eye in Girivraja will be on the pit,",
+     "who": "npc_o_shona",
+     "secs": 5.1,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 589.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "and on nothing else.",
+     "who": "npc_o_shona",
+     "secs": 2.7,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 591.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "And our eyes on the prison. However long it takes.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 596.4,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "The suta from Anga waits in the yard with a cart.",
+     "who": "npc_o_shona",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 601.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "He still does not know why. Better so.",
+     "who": "npc_o_shona",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 605.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_plan",
+     "kind": "line",
+     "text": "Now choose your way in, and your people.",
+     "who": "npc_o_shona",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 609,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 609,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "kind": "hint",
+     "text": "You are a young brahmin home from your studies. Walk slowly, staff in hand, eyes calm. Running or a drawn knife breaks the disguise."
+    },
+    {
+     "t": 609,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "kind": "objective",
+     "text": "Walk in through the gate with the guests."
+    },
+    {
+     "t": 612.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "kind": "toast",
+     "text": "Near: Gate of Girivraja"
+    },
+    {
+     "t": 612.3,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "kind": "toast",
+     "text": "Found: Girivraja"
+    },
+    {
+     "t": 718.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "kind": "objective",
+     "text": "Slip away from the guests through the stable yard the servant left open."
+    },
+    {
+     "t": 735.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "through_the_gate",
+     "kind": "toast",
+     "text": "Near: Royal stable yard of Girivraja"
+    },
+    {
+     "t": 783.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 783.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "objective",
+     "text": "Three guests before the king."
+    },
+    {
+     "t": 824.3,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "Snatakas, you say. Yet your arms carry the scars of the bowstring,",
+     "who": "npc_jarasandha",
+     "secs": 5.1,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 829.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "and you came in over my hill, not through my gate.",
+     "who": "npc_jarasandha",
+     "secs": 4.8,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 834.3,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "And you refuse the honour I offer guests. Who are you?",
+     "who": "npc_jarasandha",
+     "secs": 4.8,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 839.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "A friend's house is entered by the gate, king.",
+     "who": "npc_krishna",
+     "secs": 4.199999999999999,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 843.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "An enemy's by another way. And from an enemy we take no honour.",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 848.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "Enemy? I have done you no wrong.",
+     "who": "npc_jarasandha",
+     "secs": 3.6,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 852.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "You hold kings like beasts kept for slaughter.",
+     "who": "npc_krishna",
+     "secs": 3.9,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 856.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "That is wrong done to every kshatriya alive. I am Krishna.",
+     "who": "npc_krishna",
+     "secs": 4.8,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 860.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "These are Bhima and Arjuna, sons of Pandu.",
+     "who": "npc_krishna",
+     "secs": 3.9,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 864.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "Free the kings, or fight one of us.",
+     "who": "npc_krishna",
+     "secs": 3.9,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 868.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "I took them in war,",
+     "who": "npc_jarasandha",
+     "secs": 3,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 871.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "and in war only will I give them up.",
+     "who": "npc_jarasandha",
+     "secs": 4.199999999999999,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 875.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "I will not fight a cowherd who ran from me, nor a boy.",
+     "who": "npc_jarasandha",
+     "secs": 5.4,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 881.3,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "I will fight the big one.",
+     "who": "npc_jarasandha",
+     "secs": 3.3,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 884.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "Sahadeva, my son. Come here.",
+     "who": "npc_jarasandha",
+     "secs": 3,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 887.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "Before I go into the pit, Magadha must have a king.",
+     "who": "npc_jarasandha",
+     "secs": 4.8,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 892.4,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "Then come, king of Magadha. The sand is waiting.",
+     "who": "npc_bhima",
+     "secs": 4.199999999999999,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 896.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "Shona. He made his son king before he fought.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 900.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "He is not a small man.",
+     "who": "p_sainik",
+     "secs": 3.3,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 904.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_challenge",
+     "kind": "line",
+     "text": "No. That was always the trouble. Come, to the prison.",
+     "who": "npc_o_shona",
+     "secs": 4.5,
+     "conv": "c_challenge",
+     "k": "cutscene"
+    },
+    {
+     "t": 908.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 908.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "kind": "line",
+     "text": "The first day of Kartika. They have not stopped to eat.",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_waiting",
+     "k": "scripted"
+    },
+    {
+     "t": 908.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "kind": "hint",
+     "text": "The duel goes on day and night. Each night, check the prison from your hiding place and sleep a little. Time passes faster while you rest."
+    },
+    {
+     "t": 908.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "kind": "objective",
+     "text": "Go to the crew's hiding place in the woodpile by the pit wall."
+    },
+    {
+     "t": 914.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "kind": "line",
+     "text": "The people bring them water and they drink standing. Day and night, Nila.",
+     "who": "p_sainik",
+     "secs": 5.4,
+     "conv": "c_waiting",
+     "k": "scripted"
+    },
+    {
+     "t": 919.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "kind": "line",
+     "text": "Then we watch day and night too. Sleep.",
+     "who": "npc_o_nila",
+     "secs": 3.9,
+     "conv": "c_waiting",
+     "k": "scripted"
+    },
+    {
+     "t": 923.4,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "kind": "line",
+     "text": "I will wake you when the drums sound.",
+     "who": "npc_o_nila",
+     "secs": 3.9,
+     "conv": "c_waiting",
+     "k": "scripted"
+    },
+    {
+     "t": 1055.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_long_duel",
+     "kind": "objective",
+     "text": "Wait while the duel goes on (thirteen days and nights)."
+    },
+    {
+     "t": 1079.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_keys",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1079.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_keys",
+     "kind": "objective",
+     "text": "The fourteenth night. The drums have sounded and the old jailer sleeps. Take his keys without waking him."
+    },
+    {
+     "t": 1106.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "line",
+     "text": "Listen. The crowd has gone quiet. Thirteen days of shouting, and now nothing.",
+     "who": "npc_o_shona",
+     "secs": 5.4,
+     "conv": "c_fall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1106.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "objective",
+     "text": "The fourteenth night in the pit."
+    },
+    {
+     "t": 1111.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "line",
+     "text": "Bhima. He is tired.",
+     "who": "npc_krishna",
+     "secs": 2.7,
+     "conv": "c_fall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1114.4,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "line",
+     "text": "A tired man must not be pressed too hard, nor spared too long. Now.",
+     "who": "npc_krishna",
+     "secs": 5.7,
+     "conv": "c_fall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1120.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "line",
+     "text": "Bhima has lifted him high over his head.",
+     "who": "npc_o_shona",
+     "secs": 3.9,
+     "conv": "c_fall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1124,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "line",
+     "text": "He brings him down across his knee.",
+     "who": "npc_o_shona",
+     "secs": 3.6,
+     "conv": "c_fall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1127.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "line",
+     "text": "The king of Magadha does not rise.",
+     "who": "npc_o_shona",
+     "secs": 3.6,
+     "conv": "c_fall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1131.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "line",
+     "text": "It is done.",
+     "who": "npc_bhima",
+     "secs": 2.4,
+     "conv": "c_fall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1133.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "the_fall",
+     "kind": "line",
+     "text": "And the jailers have heard it. Up, all of you. The door!",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_fall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1138.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1138.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "kind": "line",
+     "text": "The king is dead! Shut the cells, no one goes out!",
+     "who": "npc_x_old_jailer",
+     "secs": 4.8,
+     "conv": "c_panic",
+     "k": "scripted"
+    },
+    {
+     "t": 1138.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "kind": "objective",
+     "text": "A staff and bare hands are enough. Stop the jailers before they reach the cells (4)."
+    },
+    {
+     "t": 1141.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "kind": "toast",
+     "text": "Copper sword"
+    },
+    {
+     "t": 1142.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 1143.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "kind": "line",
+     "text": "Whoever comes will want them!",
+     "who": "npc_x_old_jailer",
+     "secs": 3,
+     "conv": "c_panic",
+     "k": "scripted"
+    },
+    {
+     "t": 1144.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "kind": "objective",
+     "text": "Hold the prison door until Krishna comes."
+    },
+    {
+     "t": 1146.4,
+     "m": "ch07_deed_captive_kings",
+     "s": "hold_the_door",
+     "kind": "line",
+     "text": "Put down the spears! Nobody else needs to die tonight.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_panic",
+     "k": "scripted"
+    },
+    {
+     "t": 1228.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1228.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "objective",
+     "text": "Unlock the cells (6)."
+    },
+    {
+     "t": 1228.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 1228.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 1228.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 1228.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 1229,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 1229,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "toast",
+     "text": "6 / 6"
+    },
+    {
+     "t": 1229.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "objective",
+     "text": "Help the kings who cannot walk out to the cart in the yard."
+    },
+    {
+     "t": 1229.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "line",
+     "text": "You held the door. Good. Open it now, all of it.",
+     "who": "npc_krishna",
+     "secs": 4.8,
+     "conv": "c_open",
+     "k": "cutscene"
+    },
+    {
+     "t": 1234.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "line",
+     "text": "No king of this earth goes into the morning in a cell.",
+     "who": "npc_krishna",
+     "secs": 5.1,
+     "conv": "c_open",
+     "k": "cutscene"
+    },
+    {
+     "t": 1239.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "line",
+     "text": "The friend of the water-carrier. You said the count would be done outside.",
+     "who": "npc_x_captive_king",
+     "secs": 5.4,
+     "conv": "c_open",
+     "k": "cutscene"
+    },
+    {
+     "t": 1245.2,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "line",
+     "text": "Lean on me, lord. It is Kartika, and the sky is clear.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_open",
+     "k": "cutscene"
+    },
+    {
+     "t": 1250.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "open_the_cells",
+     "kind": "toast",
+     "text": "Near: Royal stable yard of Girivraja"
+    },
+    {
+     "t": 1290.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1290.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "hint",
+     "text": "Switch to Bhanu. He is waiting with the cart in the stable yard."
+    },
+    {
+     "t": 1290.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "line",
+     "text": "Kings. Shona, these are kings. You put kings in my cart.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1290.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "objective",
+     "text": "Switch to Bhanu."
+    },
+    {
+     "t": 1290.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "toast",
+     "text": "You are Bhanu of Anga, a charioteer who grew up beside Karna."
+    },
+    {
+     "t": 1290.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "objective",
+     "text": "Drive the cart of weak kings gently to the healers at the hot springs."
+    },
+    {
+     "t": 1295.4,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "line",
+     "text": "Old men who need the springs and a healer.",
+     "who": "npc_o_shona",
+     "secs": 4.199999999999999,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1299.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "line",
+     "text": "Drive as if you were carrying your own grandfather.",
+     "who": "npc_o_shona",
+     "secs": 4.199999999999999,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1303.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "line",
+     "text": "Walk on, walk on, gently. Nobody has ever asked me to drive slowly.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1309.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "line",
+     "text": "I will be good at it.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 1312.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "switch_to_bhanu",
+     "kind": "toast",
+     "text": "Near: Hot springs"
+    },
+    {
+     "t": 1350.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "Son of Devaki, we are yours.",
+     "who": "npc_x_captive_king",
+     "secs": 3.3,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1350.7,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "objective",
+     "text": "The kings under the open sky."
+    },
+    {
+     "t": 1354,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "Tell us what we can do for you.",
+     "who": "npc_x_captive_king",
+     "secs": 3.9,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1357.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "Go home to your people.",
+     "who": "npc_krishna",
+     "secs": 3,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1360.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "And when Yudhishthira performs the rajasuya, stand with him.",
+     "who": "npc_krishna",
+     "secs": 4.199999999999999,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1365.1,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "My father is dead and I am king of Magadha.",
+     "who": "npc_sahadeva_magadha",
+     "secs": 4.5,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1369.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "I will not be his prison.",
+     "who": "npc_sahadeva_magadha",
+     "secs": 3.3,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1372.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "I come to you in peace, with gifts.",
+     "who": "npc_sahadeva_magadha",
+     "secs": 3.9,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1376.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "Then rule well, son of Jarasandha. Your father was a great warrior.",
+     "who": "npc_krishna",
+     "secs": 5.1,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1381.9,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "Be a better king.",
+     "who": "npc_krishna",
+     "secs": 2.7,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1384.6,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "Your share, all of you, from the gifts the kings pressed on us.",
+     "who": "npc_o_shona",
+     "secs": 5.4,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1390,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "Take it before I start weeping like an old woman.",
+     "who": "npc_o_shona",
+     "secs": 4.5,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1394.5,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "I never asked the road why.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1397.8,
+     "m": "ch07_deed_captive_kings",
+     "s": "freedom",
+     "kind": "line",
+     "text": "I think I am glad I drove it.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_freedom",
+     "k": "cutscene"
+    },
+    {
+     "t": 1401.7,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch07_deed_captive_kings passed"
+    },
+    {
+     "t": 1401.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+10 Dharma"
+    },
+    {
+     "t": 1401.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: House of Pandu"
+    },
+    {
+     "t": 1401.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: Magadha"
+    },
+    {
+     "t": 1401.8,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Freed Kings"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 133
+}
