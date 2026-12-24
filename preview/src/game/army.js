@@ -323,6 +323,7 @@ export class Army {
     let jumped = false;
     if (this.snap) { const short = this.snapShort ?? (st === 'advance' ? 40 : 15); for (const s of this.sides) { const d = s.goal.clone().sub(s.off); if (d.length() > 40) { s.off.copy(s.goal).addScaledVector(d.normalize(), -short); jumped = true; } } this.snap = false; this.snapShort = null; }
     for (const [s, v] of [[own, vOwn], [foe, vFoe]]) {
+      if (this.g.cine && FIGHTING.has(st)) s.goal.copy(s.off);      // (in a scene the lines fight on where they are: they slid through the picture to stand round him)
       const d = s.goal.clone().sub(s.off); const len = d.length();
       const moving = len > 0.4;
       if (moving) { s.off.addScaledVector(d, Math.min(1, (v * dt) / len)); s.way = d.clone().multiplyScalar(1 / len); }

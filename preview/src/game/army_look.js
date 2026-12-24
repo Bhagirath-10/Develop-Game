@@ -29,12 +29,12 @@ export function armyUniforms() {
 // the start of each shot, whole or not at all, and it holds until the picture is cut. p: the camera in the root's metres
 export function eyeStep(U, S, p, scene, off0, off1, dt) {
   if (S.p && !(dt > 0)) return;
-  const gone = S.p ? S.p.distanceTo(p) : 1e9, cut = !S.scene || gone > 1.5;
+  const gone = S.p ? S.p.distanceTo(p) : 1e9, cut = !S.scene || gone > 1.5 || S.a.distanceTo(off0) > 3 || S.b.distanceTo(off1) > 3;      // (another shot; the lines set down elsewhere)
   U.uEyeM.value = scene ? 14 : 10;
   if (!scene || cut) { U.uEyeP.value.copy(p); U.uSee0.value.copy(off0); U.uSee1.value.copy(off1); }
   S.still = gone < 0.3 * dt ? (S.still || 0) + dt : 0;
   U.uGrain.value = scene ? 0 : Math.min(2.5, Math.max(0, U.uGrain.value + (S.still > 1 ? -5 : 5) * dt));
-  S.scene = scene; S.p = (S.p || new THREE.Vector3()).copy(p);
+  S.scene = scene; S.p = (S.p || new THREE.Vector3()).copy(p); S.a = (S.a || new THREE.Vector3()).copy(off0); S.b = (S.b || new THREE.Vector3()).copy(off1);
 }
 
 // a box with its part and colour; cloth: tinted by the instance colour (the side), 0..1 how much
@@ -181,7 +181,7 @@ vec3 io = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + off;
 float hide = max(max(uHideAlive, step(0.5, aB.z)) * alive, uFar * step(0.5, aB.y));      // (aB.z: his place is in the water)
 { vec2 dh = io.xz - uBub[0].xz; if (uNear > 0.0 && dot(dh, dh) < uNear * uNear) hide = max(hide, alive); }      // (a stand-in shape is kept off the hero's shoulder)
 for (int i = 0; i < ${BUBBLES}; i++) { vec4 b = uBub[i]; vec2 d = io.xz - b.xz; if (b.w > 0.0 && dot(d, d) < b.w * b.w) hide = max(hide, alive); }
-{ vec3 e = io - off + mix(uSee0, uSee1, side) * alive - uEyeP; float m = length(e.xz) - uEye * uEyeM - 1.25; vIn = abs(e.y) < 9.0 ? clamp(m / max(uGrain, 0.001) + 0.5, 0.0, 1.0) : 1.0; if (vIn <= 0.0) hide = 1.0; }
+{ vec3 e = io - off + mix(uSee0, uSee1, side) * alive - uEyeP; float m = length(e.xz) - uEye * uEyeM - 1.25; vIn = abs(e.y) < 9.0 ? clamp(m / max(uGrain, 0.001) + 0.5, 0.0, 1.0) : 1.0; vec3 c = (modelMatrix * vec4(io, 1.0)).xyz - cameraPosition; if (vIn <= 0.0 || (abs(c.y) < 9.0 && length(c.xz) < uEye * uEyeM * 0.4)) hide = 1.0; }      // (who marches up to the camera within a shot goes 5 m before it)
 { vec2 d0 = io.xz - uBub[0].xz; if (alive < 0.5 && dot(d0, d0) < 6.25) hide = 1.0; }      // (no body of the ranks lies under the hero's feet)
 ip.xyz = mix(ip.xyz, io - vec3(0.0, 80.0, 0.0), hide);
 vec4 mvPosition = modelViewMatrix * ip;
