@@ -484,11 +484,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.riders",
-            "en": "The Trigarta riders are driving the herds onto the plain. Break their line (12).",
-            "hi": "त्रिगर्त सवार झुंडों को मैदान में हाँक रहे हैं। उनकी पंक्ति तोड़ो (12)।"
+            "en": "The Trigarta riders are driving the herds onto the plain. Break their line (9).",
+            "hi": "त्रिगर्त सवार झुंडों को मैदान में हाँक रहे हैं। उनकी पंक्ति तोड़ो (9)।"
           },
           "target": "npc_s_samshaptaka",
-          "count": 12,
+          "count": 9,
           "location": "loc_matsya_ghosha_1",
           "radius_m": 300,
           "params": {
@@ -496,7 +496,7 @@
             "spare_fleeing": true,
             "on_kill_flag": "ch12.struck_fleeing",
             "avoid_herd": true,
-            "charge_every_s": 6
+            "charge_every_s": 9
           }
         },
         {
