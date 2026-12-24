@@ -83,20 +83,6 @@ const VEHICLE = /chariot|cart|wagon|horse|boat|raft|mule|bullock|elephant|car\b/
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.params[k] : undefined);
 
-// a crocodile lying in the water, made here: a long low body with a ridged back, the jaws, the tail (4 m, it looks to +z)
-function crocodile() {
-  const o = new THREE.Group(), skin = new THREE.MeshStandardMaterial({ color: 0x3d4229, roughness: 0.95, flatShading: true }), dark = new THREE.MeshStandardMaterial({ color: 0x272b1a, roughness: 1, flatShading: true });
-  const part = (geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; o.add(m); return m; };
-  const body = part(new THREE.SphereGeometry(0.5, 10, 7), skin, 0, 0.08, 0); body.scale.set(0.72, 0.52, 2.0);
-  const tail = part(new THREE.ConeGeometry(0.3, 1.7, 7), skin, 0, 0.05, -1.55, -Math.PI / 2); tail.scale.set(1, 1, 0.7);
-  part(new THREE.BoxGeometry(0.4, 0.24, 0.5), skin, 0, 0.14, 1.05);
-  part(new THREE.BoxGeometry(0.26, 0.09, 0.8), skin, 0, 0.24, 1.55, -0.22);        // the open jaws
-  part(new THREE.BoxGeometry(0.24, 0.07, 0.75), dark, 0, 0.05, 1.55);
-  for (const s of [-1, 1]) part(new THREE.SphereGeometry(0.065, 6, 5), dark, s * 0.14, 0.3, 1.12);
-  for (let i = 0; i < 11; i++) for (const s of [-1, 1]) part(new THREE.ConeGeometry(0.05, 0.13, 4), dark, s * 0.11, i < 6 ? 0.34 : 0.3 - (i - 6) * 0.04, 0.7 - i * 0.24);
-  return o;
-}
-
 const CLEAR_WAIT_S = 3;          // (a cut road stays dark so long at most for the houses on the ground there to go)
 // Where a place is, its name, kind and open ground: today's map data say it (regions.json), not the list that was written when
 // the towns were built.  A place moved since then stood in two spots, the open ground on the new one and the mission on the old
@@ -824,7 +810,7 @@ export class MissionWorld {
     const dist = Number(P(d, 'distance_m')) || 14; const at = put(x, dist, 0); at.y = Math.max(at.y, WATER_Y - 0.35); this.moveThing(x, at);
     [].concat(P(d, 'beside') || []).forEach((id, i) => { for (const n of this.entities(id)) put(n, dist + 0.6, (i % 2 ? -1 : 1) * 1.5); });
     if (this.isProp(x) && /mugger|crocodile/.test(x.model)) {
-      const c = crocodile(); c.position.copy(x.pos).sub(x.obj.position); c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
+      const c = plainProp('mugger'); c.position.copy(x.pos).sub(x.obj.position); c.position.y -= 0.12; c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
     }
     // the whole back of the beast is the target: three round marks along it (arrowTargets: 1.25 m up)
     this.saveStraw = g.straw; g.straw = [0, 1, -1].map((i) => {
