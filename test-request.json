@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1800-ch08_word_from_anga",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "PLAYS": "ch08_word_from_anga:0:chapter=8/ch06_race_of_the_new_city:0:chapter=6"
+   }
+  }
+ ]
+}
