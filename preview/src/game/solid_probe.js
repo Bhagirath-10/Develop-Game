@@ -116,10 +116,12 @@ export class SolidProbe {
   sample(dt = 1 / 60) {
     const t0 = performance.now(); this.dt = dt; this.t += dt; this.samples++;
     const list = listBodies(this.c, this.range, this.bodies); const caps = list.map((b) => capsule(b, {}));
-    // the mission robot puts his chariot or horse where he wants to be, on a man too: no player can.  For a second and a half
-    // after such a jump (who stood there is eased out) what it touches is the robot's; while it drives, and after, the game's
+    // the mission robot puts himself, and his chariot or horse with him, where he wants to be (autopilot_walk.js put), on a man too:
+    // no player can.  For a second and a half after that (who stood there is eased out) what it touches is the robot's; so it is
+    // when it is somewhere else all at once (JUMP_M: a scene, a checkpoint).  Between, he drives by the player's own drive: the game's
+    const G = this.c.game && this.c.game(), F = G && G.autopilot && G.autopilot.feet, puts = F ? F.puts || 0 : 0;
     const car = list[0] && list[0].robot ? list.find((b) => b.own) : null, at = car && car.pos, p0 = this.carAt;
-    if (at && (!p0 || (at.x - p0.x) ** 2 + (at.z - p0.z) ** 2 > JUMP_M ** 2)) this.carMoved = this.t; this.carAt = at ? at.clone() : null;
+    if (at && (!p0 || (at.x - p0.x) ** 2 + (at.z - p0.z) ** 2 > JUMP_M ** 2 || puts !== this.puts)) this.carMoved = this.t; this.puts = puts; this.carAt = at ? at.clone() : null;
     const robots = at && this.t - (this.carMoved ?? -9) < 1.5 ? car : null;
     const c1 = V(), c2 = V();
     for (let i = 0; i < list.length; i++) {
