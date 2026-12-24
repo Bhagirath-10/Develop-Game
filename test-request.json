@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_act_chariot_race-0-ch",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_chariot_race:0/ch13_the_camp_ditches_k:0:chapter=13,dharma.side=kaurava/ch14_the_kalinga_day:0:chapter=14,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "SWEEP": "1"
+   }
+  }
+ ]
+}
