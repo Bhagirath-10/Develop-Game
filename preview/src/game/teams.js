@@ -20,6 +20,7 @@ export const GAP = 7.8, KEEP = 6.8, NEAR_M = 12, FAR_M = 150;          // m: fro
 const HOLD_S = 4, JUMP_M = 6;                                           // so long a cart waits for who stands before it; a step this long is no step, it was set down anew
 const GOES = new Set(['escort', 'follow']), CART = /^(ox_cart|settler_cart|caravan_carts|cart)/, NOT = /wheel|broken|torch|mule|chariot/;
 const _d = V();
+const inPicture = (s, cam, far, wide) => { const f = (s.x - cam.x) * _d.x + (s.y - cam.y) * _d.y + (s.z - cam.z) * _d.z; return f > 0 && Math.sqrt(Math.max(0, far * far - f * f)) < f * wide + 5; };          // (5 m: the length of a cart with its team)
 const P = (d, k) => (d.params || {})[k];
 
 // what goes on the road in this mission: id -> true, or 'later' (somebody yokes it first, a collect goal on the cart itself)
@@ -113,16 +114,16 @@ export class Teams {
   }
   // each cart to its place on the ground, its wheels and its team
   place(T, dt, still) {
-    const g = this.g, p = T.p, cam = g.c.camera ? g.c.camera.position : null, base = p.obj.position, inner = p.car ? null : p.look.position; let full = 1; if (cam) g.c.camera.getWorldDirection(_d);
+    const g = this.g, p = T.p, cam = g.c.camera ? g.c.camera.position : null, base = p.obj.position, inner = p.car ? null : p.look.position; let full = 1; const C = g.c.camera, wide = cam ? Math.tan((C.fov || 60) * Math.PI / 360) * Math.hypot(1, C.aspect || 2.2) : 0; if (cam) C.getWorldDirection(_d);
     for (const U of T.units) {
-      const s = g.sceneOf(U.at), far = cam ? s.distanceTo(cam) : 0, seen = far < FAR_M && (far < 14 || !cam || (s.x - cam.x) * _d.x + (s.z - cam.z) * _d.z > 0);          // (a team behind the lens is not drawn: beasts with bones are never sorted out by themselves)
+      const s = g.sceneOf(U.at), far = cam ? s.distanceTo(cam) : 0, seen = far < FAR_M && (far < 14 || !cam || inPicture(s, cam, far, wide));          // (a team outside the picture is not drawn: beasts with bones are never sorted out by themselves)
       U.o.visible = U.room; if (!U.room) continue;
       const y = g.onGround(U.at.clone()).y, f = aim(U.yaw), y1 = g.onGround(U.at.clone().addScaledVector(f, 3)).y; U.at.y = y;
       U.o.position.copy(U.at).sub(base); if (inner) U.o.position.sub(inner); U.o.rotation.order = 'YXZ'; U.set = U.o.rotation.y = U.yaw; U.tip = (U.tip || 0) + (-THREE.MathUtils.clamp(Math.atan2(y1 - y, 3), -0.22, 0.22) - (U.tip || 0)) * (still ? 1 : Math.min(1, dt * 5)); U.o.rotation.x = U.tip;
       if (still) continue; const car = U.o.userData.car; if (car && car.wheels) car.wheels.rotation.x += U.v * dt / CHARIOT.wheelR; const v = U.v < 0.12 ? 0 : U.v;
       if (car && far < FAR_M) for (const H of car.horses) animateHorse(H, v, dt);
       if (!U.ox.length) continue; const near = far < NEAR_M && full-- > 0;
-      for (const H of U.ox) { H.o.visible = seen; const how = near ? 2 : far < NEAR_M ? 1 : 0; if (H.full !== how) { H.full = how; for (const c of H.lod[1]) c.visible = !near && (how > 0 || c.material.name !== 'bullock_hair'); for (const c of H.lod[0]) c.visible = near || H.lod[1] === H.lod[0]; }          // (the tuft of the tail is a draw of its own: a column of six was 24)
+      for (const H of U.ox) { H.o.visible = seen; const how = near ? 2 : far < NEAR_M ? 1 : 0; if (H.full !== how) { H.full = how; for (const c of H.lod[1]) c.visible = !near && ((how > 0 && !RQ.phone) || c.material.name !== 'bullock_hair'); for (const c of H.lod[0]) c.visible = near || H.lod[1] === H.lod[0]; }          // (the tuft of the tail is a draw of its own: a column of six was 24)
       if (far < 60) animateHorse(H, v, dt); }
     }
   }

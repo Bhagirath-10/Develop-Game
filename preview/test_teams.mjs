@@ -36,6 +36,8 @@ for (const [model, want] of [['settler_cart_column_4', 4], ['ox_cart_column_x6',
   W.state.pos.set(0, 5, 60); await W.run(p, 45, 1.4, each); W.state.pos.set(70, 5, 60); await W.run(p, 60, 1.4, each);
   check(`${model}: ${want} carts, one behind the other in the first one's track, none in another, no jump`, T.units.length === want && T.units.every((U) => U.ox.length === 2) && least > 4.9 && most < 11 && !off && jump < 0.12, { nearest: +least.toFixed(1), furthest: +most.toFixed(1), beside_the_track: +off.toFixed(2), largest_step: +jump.toFixed(2) });
   const full = T.units.flatMap((U) => U.ox).filter((h) => h.lod[0][0].visible).length; check(`${model}: the full bullock only in the team right before the lens`, full <= 2, { full });
+  { const c = W.g.c.camera, F = V(Math.sin(T.units[1].yaw), 0, Math.cos(T.units[1].yaw)), at = W.g.sceneOf(T.units[1].at), look = (off, to) => { c.position.copy(at).add(V(F.z * off, 2, -F.x * off)); c.lookAt(c.position.clone().addScaledVector(to, 9)); c.updateMatrixWorld(true); W.teams.place(T, 0); return T.units[1].ox.every((h) => h.o.visible); };
+    const side = V(-F.z, 0, F.x), ahead = side.clone().multiplyScalar(0.2).add(F).normalize(); check(`${model}: a team in the picture is drawn, one beside the picture or behind the lens is not`, look(30, side) && !look(30, ahead) && !look(30, side.clone().negate())); }
    }
 { const W = world(deed(['col'])), p = W.put('col', 'settler_cart_column_4'); p.escort = 'e'; W.state.pos.set(0, 5, 7); await W.run(p, 1, 2); const T = W.teams.of(p); W.state.pos.set(0, 5, 70); let least = 9;
   // the hero stands before the third team
