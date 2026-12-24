@@ -657,9 +657,38 @@
     "poi": "rajasuya_ground"
    },
    "offset_m": [30, 350],
+   "set": "council_tent",
    "kind": "camp",
    "chapters": [9, 9],
-   "note": "[DESIGN]"
+   "note": "Outside, at the back wall of the tent: who listens stands here. [DESIGN]"
+  },
+  {
+   "id": "loc_chedi_council_seat",
+   "name": {
+    "en": "In the council tent of Chedi",
+    "hi": "चेदि के मंत्रणा-तंबू में"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [25, 350],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "Shishupala and those who think as he does, under the roof of the tent. [DESIGN]"
+  },
+  {
+   "id": "loc_chedi_council_round",
+   "name": {
+    "en": "South of the council tent of Chedi",
+    "hi": "चेदि के मंत्रणा-तंबू के दक्षिण"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [22, 328],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "As far as the tent's guard goes on his round. [DESIGN]"
   },
   {
    "id": "loc_chedi_ladies_tent",
