@@ -35,6 +35,7 @@ How to read the table:
 5. Also after the APK, found on 24 December: the skin through the sleeves of two women (duhshala 11.5 cm2, kunti 4.4 cm2; a limit of their own in
    `test_cast.mjs`; it needs their models), the fairest people a little too bright in the sun, the leg through the dhoti in a roll or a kick, the
    skin under the arm when a woman in a blouse draws a bow (26 cm2), and the sole of a runner that shows alone for a moment from straight behind.
+   And ch14_the_kalinga_day: the drive is easy, the enemy's one chariot stands still; it should move with foe_car.js (gate audit).
 
 ## Doc 20: what the pictures showed
 
