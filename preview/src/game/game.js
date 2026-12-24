@@ -14,6 +14,7 @@ import { Army } from './army.js';            // whole armies on the field, few d
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
+import { KarnaGave } from './karna_gave.js';
 import { Preload } from './preload.js';
 import { releaseBody } from '../people.js';
 import { plainClothes } from './townsfolk.js';
@@ -208,7 +209,7 @@ export class Game {
     };
     const game = this;
     // the generic world systems for every mission file (systems.js): stand-in places and people, tasks, fights, races ...
-    this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this); this.swap = new BodySwap(this);
+    this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this); this.swap = new BodySwap(this); this.karna = new KarnaGave(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
     this.army = new Army(this);          // a mission's armies on the field (army.js)
@@ -1295,7 +1296,7 @@ export class Game {
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
     if (this.world.land && this.world.land.gameTime) this.world.land.gameTime(gdt); this.settled.update(gdt); this.walledIn.update();
-    this.updateNpcs(gdt); this.swap.update(gdt);
+    this.updateNpcs(gdt); this.swap.update(gdt); this.karna.update(gdt);
     this.places.tick(gdt); this.acting.update(gdt); this.leavers.update(gdt); this.offers.tick(gdt);
     this.updateStealth(gdt);
     this.flight.update(gdt);
