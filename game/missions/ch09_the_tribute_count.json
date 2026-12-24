@@ -24,6 +24,10 @@
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "fail_tips": {
     "bad_tally": { "key": "m.ch09_the_tribute_count.tip.bad_tally", "en": "Wait for the marker to reach the middle.", "hi": "निशान के बीच में आने तक रुको।" },
+    "pearls_gone_late": {
+      "key": "m.ch09_the_tribute_count.tip.pearls_gone_late",
+      "en": "Let the horses gallop, and keep off the trees.", "hi": "घोड़ों को सरपट दौड़ाओ, और पेड़ों से बचो।"
+    },
     "pearls_gone": {
       "key": "m.ch09_the_tribute_count.tip.pearls_gone",
       "en": "Mount the chariot first, then cut him off.",
@@ -220,48 +224,44 @@
           }
         }
       ],
-      "next": "pearl_runner"
-    },
-    {
-      "id": "pearl_runner",
-      "checkpoint": true,
-      "on_enter": [
-        { "do": "spawn_npc", "id": "pearl_thief", "npc": "npc_x_pearl_runner", "model": "tally_clerk", "location": "loc_tribute_store" },
-        { "do": "set_npc_task", "id": "pearl_thief", "task": "flee" },
-        { "do": "set_npc_task", "id": "kanaka", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_pearls" }
-      ],
-      "objectives": [
-        {
-          "id": "runner_go",
-          "type": "wait",
-          "hud": { "key": "m.ch09_the_tribute_count.o.runner_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
-          "show_blip": false,
-          "params": { "seconds": 3 }
-        }
-      ],
       "next": "pearl_run"
     },
     {
       "id": "pearl_run",
-      "on_enter": [{ "do": "start_timer", "timer": "pearls", "seconds": 75 }, { "do": "start_timer", "timer": "pearls_fast", "seconds": 35 }],
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "pearl_thief", "npc": "npc_x_pearl_runner", "model": "tally_clerk", "location": "loc_tribute_store" },
+        { "do": "spawn_prop", "id": "obj_trader_cart", "model": "cart_merchant_covered", "location": "loc_ip_ring_road_halt" },
+        { "do": "start_timer", "timer": "pearls", "seconds": 75 },
+        { "do": "start_timer", "timer": "pearls_fast", "seconds": 35 },
+        { "do": "play_dialogue", "conversation": "c_pearls" }
+      ],
       "objectives": [
         {
           "id": "run_down",
-          "type": "drive_chariot",
-          "hud": { "key": "m.ch09_the_tribute_count.o.run_down", "en": "Run him down with the chariot!", "hi": "रथ से उसे पकड़ो!" },
-          "target": "pearl_thief",
-          "radius_m": 6,
-          "params": { "chase": "pearl_thief", "catch_m": 6 }
+          "type": "follow",
+          "hud": { "key": "m.ch09_the_tribute_count.o.run_down", "en": "He runs with the pearls! Run him down with the chariot!", "hi": "वह मोती लेकर भागा! रथ से उसे पकड़ो!" },
+          "target": "npc_x_pearl_runner",
+          "location": "loc_ip_ring_road_halt",
+          "params": { "by_chariot": true, "vehicle": "obj_light_chariot", "catch_m": 6, "head_start_m": 18, "lost_flag": "ch09.pearls_gone" }
         }
       ],
-      "on_exit": [{ "do": "stop_timer", "timer": "pearls_fast" }, { "do": "set_npc_task", "id": "pearl_thief", "task": "idle" }],
+      "on_exit": [{ "do": "stop_timer", "timer": "pearls" }, { "do": "stop_timer", "timer": "pearls_fast" }, { "do": "set_npc_task", "id": "pearl_thief", "task": "idle" }],
       "fail": [
         {
           "id": "pearls_gone",
-          "when": { "type": "timer_expired", "timer": "pearls" },
+          "when": { "type": "flag", "flag": "ch09.pearls_gone", "equals": true },
           "reason": {
             "key": "m.ch09_the_tribute_count.f.pearls_gone",
+            "en": "The pearl string is gone into the crowd.",
+            "hi": "मोतियों की लड़ी भीड़ में खो गई।"
+          }
+        },
+        {
+          "id": "pearls_gone_late",
+          "when": { "type": "timer_expired", "timer": "pearls" },
+          "reason": {
+            "key": "m.ch09_the_tribute_count.f.pearls_gone_late",
             "en": "The pearl string is gone into the crowd.",
             "hi": "मोतियों की लड़ी भीड़ में खो गई।"
           }

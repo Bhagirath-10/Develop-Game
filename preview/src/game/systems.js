@@ -275,6 +275,8 @@ export class MissionWorld {
       // params.on_foot (a chase): he jumps down first.  In the lanes no team catches a colt that knows them, and on wheels
       // the runner has the longer start (headStart)
       const seat = isChase(d) && P(d, 'on_foot') && this.g.c.heroControls && this.g.c.heroControls.mount; if (seat && seat.driving) seat.leaveChariot(); else if (seat && seat.riding) seat.dismount(true);
+      // by_chariot with a vehicle of the mission: he is put on it as the chase begins (else he drives already)
+      if (isChase(d) && P(d, 'by_chariot') && typeof P(d, 'vehicle') === 'string') this.mount({ ...d, target: null });
       // where its route ends (mission.js routeEnd: the location, else the place of its walk_to task); a chase with no
       // place runs from the player (its flee task); with a place, a target nothing walks is led there by the preview
       const where = isChase(d) && !d.location ? null : routeEnd(d, c);

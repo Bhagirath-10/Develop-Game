@@ -5070,6 +5070,20 @@
    "note": "[EPIC] tribute lists of the Sabha Parva; place [DESIGN]"
   },
   {
+   "id": "loc_ip_ring_road_halt",
+   "name": {
+    "en": "Traders' halt on the ring road",
+    "hi": "घेरे वाली सड़क पर व्यापारियों का पड़ाव"
+   },
+   "at": {
+    "poi": "rajasuya_ground"
+   },
+   "offset_m": [-492, 71],
+   "kind": "camp",
+   "chapters": [9, 9],
+   "note": "South of Indraprastha, 420 m of open ground from the storehouse, no moat and no trunk between: the pearl thief runs there. [DESIGN]"
+  },
+  {
    "id": "loc_trigarta_night_camp",
    "name": {
     "en": "Trigarta raiders' night camp",
