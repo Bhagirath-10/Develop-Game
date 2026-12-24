@@ -22,6 +22,12 @@ export const HOLDS = { armR: [0.25, -0.72, 0.65, -0.35, 0.12, 0.93, 1], spine: [
 const MOVE_POLE = { armR: [0.35, -0.75, 0.5, 0.1, 0.35, 0.9, 1] };
 const smooth = (k) => k * k * (3 - 2 * k);
 
+// who lies there and cannot walk (his model's name)
+export const LYING = /(^|_)lying(_|$)/;
+// in the river he lies on the water, not on its bed: face up, going up and down a little (game.js updateNpcs)
+const WATER_Y = 0.65;
+export function afloat(n) { if (WATER_Y - n.pos.y > 0.3) n.obj.position.y = WATER_Y - 0.06 + Math.sin(n.breath * 1.1) * 0.025; }
+
 export class Bearing {
   constructor(h) { this.h = h; this.on = null; this.log = []; }
   // may he take somebody up now

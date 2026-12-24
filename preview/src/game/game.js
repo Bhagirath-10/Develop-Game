@@ -56,11 +56,11 @@ import { goalTip } from './fail_tips.js';
 import { Tallies, gameSenses } from './tallies.js';
 import { warnClosing } from './closing.js';
 import { darken, StageFade } from './dark.js';
+import { LYING, afloat } from './bearing.js';          // who is carried over the shoulder
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
-const LYING = /(^|_)lying(_|$)/;      // who lies there and cannot walk (bearing.js)
 const POLE = /standard|banner|flag|dhvaja|pennant|pole\b|totem/i;      // (spawnProp: tall things on a pole)
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every SCAN_S seconds (Game.postGuards)
@@ -826,13 +826,13 @@ export class Game {
         n.nextTurn -= dt;
         if (n.nextTurn <= 0) { n.headTurn = n.headTurn ? 0 : (Math.random() < 0.5 ? -1 : 1) * (0.9 + Math.random() * 0.6); n.nextTurn = n.headTurn ? 2.2 : 5 + Math.random() * 6; }
         face += n.headTurn;
-      } else if (dHero < 7 && !this.c.heroControls?.moves.crouch) face = yawTo(n.pos, hero);     // a sneaking hero is not turned to
+      } else if (dHero < 7 && !this.c.heroControls?.moves.crouch && !LYING.test(n.model || '')) face = yawTo(n.pos, hero);     // a sneaking hero is not turned to
       else if (n.scan && !(n.speed > 0.05)) {
         n.scan.left -= dt; if (n.scan.left <= 0) { n.scan.k++; n.scan.left = n.scan.every; }
         face = this.scanYaw(n);
       }
       if (face !== null) n.yaw = lerpAngle(n.yaw, face, Math.min(1, dt * 4));
-      n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw;
+      n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw; if (!n.borne && LYING.test(n.model || '')) afloat(n);
       if (n.rig) { n.phase += dt * (n.speed > 0.05 ? 2 + n.speed * 1.2 : 0); this.c.animate(n.rig, n.phase, n.speed / 1.4, n.breath); }
       if (n.model === 'prince' && n.task === 'train_archery') this.princeShoots(n, dt);
     }

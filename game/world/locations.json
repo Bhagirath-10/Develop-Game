@@ -1725,17 +1725,17 @@
   {
    "id": "loc_ganga_current",
    "name": {
-    "en": "Below the eastern steps, at the water",
-    "hi": "पूर्वी घाट के नीचे, पानी के किनारे"
+    "en": "In the river below the eastern steps",
+    "hi": "पूर्वी घाट के नीचे, नदी में"
    },
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [22, 58],
+   "offset_m": [6, 84],
    "spot": true,
    "kind": "river",
    "chapters": [18, 18],
-   "note": "Where the child lies who slipped into the current (ch18_a_month_by_the_ganga): on the bank, a few metres from the water, 57 m from the eastern steps. [DESIGN]"
+   "note": "Where the child lies who slipped into the current (ch18_a_month_by_the_ganga): in water a man can stand in (1 m on the town's real ground), 58 m from the eastern steps. [DESIGN]"
   },
   {
    "id": "loc_ganga_far_landing",

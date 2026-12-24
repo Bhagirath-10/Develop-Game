@@ -12,6 +12,7 @@ import { TW } from './talk_words.js';
 import { access } from '../../ui/access.js';
 import { aw } from '../../ui/access_words.js';
 import { turnK } from './turn.js';           // the turns of the people facing him, by time (doc 21 H2)
+import { LYING } from '../bearing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
@@ -76,7 +77,7 @@ export class Social {
     const h = this.h, s = h.state; const fwd = V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
     let best = null, bs = 1e9;
     for (const a of actorsNear(h, s.pos, r)) {
-      if (a.down || h.melee.isFoe(a) || !a.loaded) continue;
+      if (a.down || h.melee.isFoe(a) || !a.loaded || (a.kind === 'mission' && LYING.test(a.ref.model || ''))) continue;          // (one who lies there is lifted, not talked to: bearing.js)
       const to = a.pos(_a).sub(s.pos).setY(0); const d = to.length();
       const sc = d + (1 - fwd.dot(to.normalize())) * 0.8;
       if (sc < bs) { bs = sc; best = a; }

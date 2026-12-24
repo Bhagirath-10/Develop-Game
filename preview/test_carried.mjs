@@ -5,6 +5,8 @@
 //   2. a goal with params.carry has one to be carried in the mission: a person who lies there (a model with "lying":
 //      acting_rules.js), or a thing of one piece that fits into two arms or is a pole;
 //   3. nobody who lies there is a rider or a driver by his model's name (such a one sat on a horse).
+//   4. where he lies, and where he is to be laid down, the hero can stand: no water deeper than 1.1 m (from 1.15 m he swims and
+//      cannot lift anybody; the child in the river lay on its bed, 1.3 m under him), on the land and on the town's real tiles.
 //   node test_carried.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -19,7 +21,14 @@ const { plainKind, roleOf, folkOf } = M;
 // places the player goes to or looks at, no thing: he builds, marks or finds there (the mark and the metres show them); what
 // "look_point" and "lake_clear_spot" name is the river and the lake themselves, "barley_fields_edge" the field's edge he beats out
 const PLACE = /^(clue_marker_group|look_point|cairn_spot|path_fork|lake_clear_spot|barley_fields_edge|listeners_mats)/;
+// the height of the ground at a place (km): the town's real tile where there is one, else the land's own
+async function ground() {
+  const { code, worldOf, realTiles } = await import('./doc21_world.mjs'), M = await code(), read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, '..', f), 'utf8')), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')), land = new M.LandFn(spec);
+  const tiles = process.env.NO_TOWNS ? null : await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10']), w = tiles && worldOf(M, tiles), V = M.THREE.Vector3;
+  return { spot: new Map(spec.spots.map((q) => [q[3], { x: q[0], y: q[1] }])), h: (k) => (w ? w.heightAt(new V((k.x - 8) * 1000, 0, -(k.y - 9) * 1000), false) : null) ?? land.height(k.x, k.y) };
+}
 let failed = 0; const say = (what, bad, n) => { if (bad.length) failed++; console.log(`${bad.length ? 'FAIL' : 'PASS'} ${what} (${n} looked at)${bad.length ? ': ' + bad.join('; ') : ''}`); };
+const { h: groundAt, spot } = await ground(); const deep = []; let nPlaces = 0;
 const unseen = [], empty = [], sits = []; let nThings = 0, nCarry = 0, nLie = 0;
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), name = f.slice(0, -5); if (!m.stages) continue;
@@ -30,10 +39,11 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
     const t = String(o.target || ''), ps = props.filter((p) => p.id === t || p.id === bare(t)), ns = people.filter((a) => a.npc === t || a.id === t || a.id === bare(t));
     for (const p of ps) { nThings++; if (plainKind(p.model).none && !PLACE.test(p.model) && !folkOf(p.model) && o.type !== 'talk_to') unseen.push(`${name}/${s.id}/${o.id}: ${p.model}`); }
     if (o.type !== 'deliver' || !(o.params || {}).carry || t.startsWith('item_')) continue; nCarry++;
+    for (const [what, at] of [...[...ps, ...ns].map((a) => ['lies at', a.location]), ['is laid down at', o.location]]) { const k = spot.get(at); if (!k) continue; nPlaces++; const d = 0.65 - groundAt(k); if (d > 1.1) deep.push(`${name}/${o.id} ${what} ${at}, ${d.toFixed(1)} m of water`); else if (d > 0.3) console.log(`      ${name}/${o.id} ${what} ${at}, in ${d.toFixed(1)} m of water`); }
     if (!ps.length && !ns.length) empty.push(`${name}/${o.id}: nobody and nothing is there`);
     for (const a of ns) if (!/(^|_)lying(_|$)/.test(a.model || '')) empty.push(`${name}/${o.id}: ${a.model} does not lie there`);
     for (const p of ps) { const k = plainKind(p.model); if (k.n > 1 || k.big || k.cart) empty.push(`${name}/${o.id}: ${p.model} is too much for two arms`); }
   }
 }
-say('every thing a goal names is drawn', unseen, nThings); say('who or what is to be carried is there and can be carried', empty, nCarry); say('who lies there lies', sits, nLie);
+say('every thing a goal names is drawn', unseen, nThings); say('who or what is to be carried is there and can be carried', empty, nCarry); say('the hero can stand where somebody is lifted and laid down', deep, nPlaces); say('who lies there lies', sits, nLie);
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
