@@ -35,7 +35,11 @@
   },
   "availability": {
     "requires": [
-      { "type": "flag", "flag": "ch15_a_draught_for_the_king.done", "equals": true },
+      {
+        "type": "flag",
+        "flag": "ch15_a_draught_for_the_king.done",
+        "equals": true
+      },
       {
         "type": "flag",
         "flag": "dharma.side",
@@ -67,7 +71,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -115,7 +121,9 @@
           "id": "obj_wheel_array",
           "model": "chakravyuha_rings",
           "location": "loc_chakravyuha_mouth"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_chakravyuha_mouth" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_chakravyuha_mouth" }
       ],
       "objectives": [
         {
@@ -129,7 +137,8 @@
           "location": "loc_chakravyuha_mouth",
           "radius_m": 25,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         },
         {
@@ -164,6 +173,11 @@
           "npc": "npc_abhimanyu",
           "model": "warrior_young_gold",
           "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -222,6 +236,18 @@
           "model": "panchala_footmen_x16",
           "location": "loc_field_middle",
           "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_outrider",
+          "npc": "npc_x_vrishni_outrider",
+          "model": "horseman",
+          "location": "loc_chakravyuha_mouth"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_outrider",
+          "task": "fight_player"
         }
       ],
       "objectives": [
@@ -244,17 +270,112 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.footmen",
-            "en": "Turn back the footmen who follow the chariots (12).",
-            "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ (12)।"
+            "en": "Turn back the footmen who follow the chariots (7).",
+            "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ (7)।"
           },
           "target": "obj_pandava_foot",
-          "count": 12
+          "count": 7,
+          "params": {
+            "strikes_at_once": 2
+          }
+        },
+        {
+          "id": "satyaki_driver",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_k.o.satyaki_driver",
+            "en": "Optional: unhorse Satyaki's outrider.",
+            "hi": "वैकल्पिक: सात्यकि के अग्रसवार को गिराओ।"
+          },
+          "target": "obj_outrider",
+          "count": 1,
+          "optional": true,
+          "params": {
+            "charge_every_s": 10,
+            "comes_after_felled": 7,
+            "comes_side_m": 18
+          }
         }
       ],
       "on_exit": [
         {
           "do": "play_cutscene",
           "conversation": "c_held"
+        }
+      ],
+      "next": "mace"
+    },
+    {
+      "id": "mace",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_bhima_men",
+          "npc": "npc_x_pandava_maceman",
+          "model": "soldier",
+          "location": "loc_chakravyuha_mouth"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_bhima_men",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_mace",
+          "seconds": 90
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_mace"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "mace_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_k.o.mace_hold",
+            "en": "Bhima's mace-men hit the door. Hold it.",
+            "hi": "भीम के गदाधारी द्वार पर टूटे। उसे थामो।"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 30,
+          "params": {
+            "seconds": 45
+          }
+        },
+        {
+          "id": "mace_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_k.o.mace_foes",
+            "en": "Bring down the mace-men (4).",
+            "hi": "गदाधारियों को गिराओ (4)।"
+          },
+          "target": "obj_bhima_men",
+          "count": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "mace_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_mace"
+          },
+          "reason": {
+            "key": "m.ch15_outside_the_wheel_k.f.mace_broke",
+            "en": "Bhima broke the door.",
+            "hi": "भीम ने द्वार तोड़ दिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_mace"
         }
       ],
       "next": "inner"
@@ -288,6 +409,11 @@
           "location": "loc_chakravyuha_inner"
         },
         {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ring"
         }
@@ -296,6 +422,10 @@
         {
           "id": "clear",
           "type": "collect",
+          "params": {
+            "late_after_s": 120,
+            "late_flag": "ch15.ow_wounded_late"
+          },
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.clear",
             "en": "Inside the wheel: drag the wounded out of the chariots' path (4).",
@@ -371,6 +501,11 @@
           "location": "loc_chakravyuha_inner"
         },
         {
+          "do": "set_npc_task",
+          "id": "jeerer",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_jeer"
         }
@@ -381,11 +516,14 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.the_body",
-            "en": "Sunset. The Pandava bearers come for the boy under a white cloth. Go to them.",
-            "hi": "सूर्यास्त। पांडव वाहक सफेद वस्त्र के नीचे बालक को लेने आते हैं। उनके पास जाओ।"
+            "en": "Sunset. The bearers come for the boy. Go to them.",
+            "hi": "सूर्यास्त। वाहक बालक को लेने आते हैं। उनके पास जाओ।"
           },
           "location": "loc_chakravyuha_inner",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "jeer",
@@ -411,7 +549,8 @@
           "location": "loc_field_middle",
           "radius_m": 20,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 30
           }
         }
       ],
@@ -435,7 +574,10 @@
           "npc": "npc_x_runner_kuru",
           "model": "courier",
           "location": "loc_kaurava_camp"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_kaurava_camp" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_kaurava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_camp" }
       ],
       "objectives": [
         {
@@ -447,7 +589,10 @@
             "hi": "कौरव शिविर लौटो।"
           },
           "location": "loc_kaurava_camp",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "news",
@@ -494,7 +639,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_karna"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_abhimanyu" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_abhimanyu"
+          }
         ]
       },
       "reason": {
@@ -798,12 +946,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch15_outside_the_wheel_k.c_inside.4",
-            "en": "(He looks at the wheel lying in the dust, and does not look away.)",
-            "hi": "(वह धूल में पड़े पहिए को देखता है, और नज़र नहीं हटाता।)"
+            "en": "Sainik looks at the wheel in the dust, and does not look away.",
+            "hi": "सैनिक धूल में पड़े पहिए को देखता है, और नज़र नहीं हटाता।"
           }
         }
       ]
@@ -937,13 +1085,28 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch15_outside_the_wheel_k.c_vow.6",
-            "en": "(He sets the boy's broken wheel against a tent pole, and leaves it there.)",
-            "hi": "(वह बालक का टूटा पहिया एक तंबू के खंभे से टिका देता है, और वहीं छोड़ देता है।)"
+            "en": "Sainik sets the boy's broken wheel against a tent pole. He leaves it there.",
+            "hi": "सैनिक बालक का टूटा पहिया तंबू के खंभे से टिका देता है। वह उसे वहीं छोड़ देता है।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_mace",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "text": {
+            "en": "Bhima! Shields to the door!",
+            "hi": "भीम! ढालें द्वार पर!"
+          },
+          "mood": "urgent"
         }
       ]
     }
@@ -966,16 +1129,16 @@
       "id": "wounded",
       "text": {
         "key": "m.ch15_outside_the_wheel_k.medal.wounded",
-        "en": "Save every wounded man you are asked to carry.",
-        "hi": "जिस भी घायल को ढोने को कहा जाए उसे बचाओ।"
+        "en": "Drag all four wounded clear within two minutes.",
+        "hi": "दो मिनट में चारों घायलों को बाहर खींचो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
-            "type": "counter_at_least",
-            "counter": "wounded_lost",
-            "value": 1
+            "type": "flag",
+            "flag": "ch15.ow_wounded_late",
+            "equals": true
           }
         ]
       }
@@ -992,8 +1155,60 @@
         "flag": "ch15.ow_ring",
         "equals": "refused"
       }
+    },
+    {
+      "id": "outrider",
+      "text": {
+        "key": "m.ch15_outside_the_wheel_k.medal.outrider",
+        "en": "Unhorsed the outrider",
+        "hi": "अग्रसवार को गिराया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "satyaki_driver"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_chakravyuha_mouth",
+      "ahead_m": 0,
+      "formation": "chakra",
+      "size": 1530900,
+      "morale": 66,
+      "chariots": 26,
+      "horse": 30,
+      "elephants": 10,
+      "banners": 16
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "line",
+      "size": 1093500,
+      "morale": 64,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "stages": {
+      "dawn": "form",
+      "breach": {
+        "state": "fall_back",
+        "foe_morale": 80
+      },
+      "hold_door": "hold",
+      "mace": {
+        "state": "fall_back",
+        "foe_morale": 85
+      },
+      "inner": "hold",
+      "dusk": "withdraw",
+      "camp_news": "night"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 700,
@@ -1097,5 +1312,16 @@
       "kind": "design",
       "note": "Places: loc_chakravyuha_mouth = the door of the wheel array on day 13, in the middle of the field just east of poi kshetra_view; loc_chakravyuha_inner = the inner ring of the array, a little further east; loc_field_middle = the middle of the field near poi kshetra_view; loc_kaurava_camp = settlement kaurava_camp. All in region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "mace_broke": {
+      "en": "Hold the door; let them come.",
+      "hi": "द्वार थामो; उन्हें आने दो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }

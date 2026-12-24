@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-12-10",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "12",
+    "BALANCE_TRIES": "10"
+   }
+  }
+ ]
+}
