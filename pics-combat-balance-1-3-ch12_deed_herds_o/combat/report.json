@@ -1,0 +1,176 @@
+{
+ "started": "2026-12-24T03:30:32.690Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "fight ch12_deed_herds_of_matsya/they_knew, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch12_deed_herds_of_matsya",
+      "stage": "they_knew",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       23
+      ],
+      "median": 23
+     }
+    },
+    {
+     "name": "fight ch12_the_night_watch/block_gate, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch12_the_night_watch",
+      "stage": "block_gate",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       76
+      ],
+      "median": 76
+     }
+    },
+    {
+     "name": "fight ch05_the_kings_camp/the_well, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch05_the_kings_camp",
+      "stage": "the_well",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       92
+      ],
+      "median": 92
+     }
+    },
+    {
+     "name": "fight ch03_the_new_border/seize_boats, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_the_new_border",
+      "stage": "seize_boats",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       98
+      ],
+      "median": 98
+     }
+    },
+    {
+     "name": "fight ch11_kirmiras_road_p/hold_the_carts, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "ch11_kirmiras_road_p",
+      "stage": "hold_the_carts",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       39
+      ],
+      "median": 39
+     }
+    },
+    {
+     "name": "fight side_re_atithi_guest/face_them, normal: won once in 1 (3 tries at most)",
+     "ok": true,
+     "detail": {
+      "mission": "side_re_atithi_guest",
+      "stage": "face_them",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       67
+      ],
+      "median": 67
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch12_deed_herds_of_matsya/they_knew": {
+     "mission": "ch12_deed_herds_of_matsya",
+     "stage": "they_knew",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      23
+     ],
+     "median": 23
+    },
+    "ch12_the_night_watch/block_gate": {
+     "mission": "ch12_the_night_watch",
+     "stage": "block_gate",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      76
+     ],
+     "median": 76
+    },
+    "ch05_the_kings_camp/the_well": {
+     "mission": "ch05_the_kings_camp",
+     "stage": "the_well",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      92
+     ],
+     "median": 92
+    },
+    "ch03_the_new_border/seize_boats": {
+     "mission": "ch03_the_new_border",
+     "stage": "seize_boats",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      98
+     ],
+     "median": 98
+    },
+    "ch11_kirmiras_road_p/hold_the_carts": {
+     "mission": "ch11_kirmiras_road_p",
+     "stage": "hold_the_carts",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      39
+     ],
+     "median": 39
+    },
+    "side_re_atithi_guest/face_them": {
+     "mission": "side_re_atithi_guest",
+     "stage": "face_them",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      67
+     ],
+     "median": 67
+    }
+   }
+  }
+ },
+ "passed": true
+}
