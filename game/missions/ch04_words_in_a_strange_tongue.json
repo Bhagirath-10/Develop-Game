@@ -187,7 +187,29 @@
         {
           "do": "set_blip",
           "id": "loc_hastinapura_west_gate"
-        }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "seller_1",
+          "npc": "npc_x_seller_jasmine",
+          "model": "disguise_garland_seller",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "seller_2",
+          "npc": "npc_x_seller_marigold",
+          "model": "disguise_garland_seller",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "seller_3",
+          "npc": "npc_x_seller_lotus",
+          "model": "disguise_garland_seller",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {"do": "set_npc_task", "id": "sharada", "task": "follow_player"}
       ],
       "objectives": [
         {
@@ -199,9 +221,40 @@
             "hi": "पश्चिमी द्वार जाओ, जहाँ नगर पांडु के पुत्रों के पीछे चल रहा है।"
           },
           "location": "loc_hastinapura_west_gate",
-          "radius_m": 25
+          "radius_m": 25,
+          "params": {"cut_to_m": 120}
         }
       ],
+      "next": "the_boy"
+    },
+    {
+      "id": "the_boy",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "boy", "npc": "npc_x_kanaka_boy", "model": "townsman", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "boy", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_boy" },
+        { "do": "start_timer", "timer": "boy_fast", "seconds": 25 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_boy",
+          "type": "follow",
+          "hud": { "key": "m.ch04w.o.boy", "en": "Kanaka's boy runs to the front! Catch him", "hi": "कनक का लड़का आगे भागा! पकड़ो" },
+          "target": "obj_boy",
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 10,
+          "params": { "catch_m": 3, "lost_flag": "ch04.boy_got_close", "head_start_m": 30, "lose_distance_m": 100 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "boy_heard",
+          "when": { "type": "flag", "flag": "ch04.boy_got_close", "equals": true },
+          "reason": { "key": "m.ch04w.f.boy", "en": "Kanaka's boy got close to Vidura.", "hi": "कनक का लड़का विदुर के पास पहुँच गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "boy", "task": "idle" }, { "do": "stop_timer", "timer": "boy_fast" } ],
       "next": "find_kanaka"
     },
     {
@@ -232,14 +285,14 @@
         {
           "do": "start_timer",
           "timer": "vidura_talk",
-          "seconds": 75
+          "seconds": 60
         },
         {
           "do": "show_hint",
           "text": {
             "key": "hint.ch04_words_in_a_strange_tongue.spot",
-            "en": "Kanaka wears a new face, but he always edges closer to whoever is speaking. Watch who moves against the crowd.",
-            "hi": "कनक नया चेहरा लगाता है, पर जो भी बोल रहा हो उसके पास सरकता है। देखो कौन भीड़ के उलट चल रहा है।"
+            "en": "Kanaka hides here. Watch who edges closer.",
+            "hi": "कनक भेस में है। देखो, कौन पास सरकता है।"
           }
         }
       ],
@@ -249,13 +302,14 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.spot",
-            "en": "Find Kanaka in the crowd and stop him.",
-            "hi": "भीड़ में कनक को ढूँढो और उसे रोको।"
+            "en": "One garland seller is Kanaka. Find him, before Vidura speaks!",
+            "hi": "मालावाला बने कनक को विदुर के बोलने से पहले खोजो!"
           },
           "target": "npc_o_kanaka",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 3,
-          "show_blip": false
+          "show_blip": false,
+          "params": {"late_after_s": 55, "late_flag": "ch04.kanaka_heard", "start_at": "loc_hastinapura_west_gate"}
         },
         {
           "id": "distract",
@@ -266,7 +320,8 @@
             "hi": "कनक को उलझाए रखो।"
           },
           "params": {
-            "conversation": "c_distract"
+            "conversation": "c_distract",
+            "after": "spot"
           }
         },
         {
@@ -278,7 +333,8 @@
             "hi": "विदुर के बोल लेने तक उसे दूर रखो।"
           },
           "params": {
-            "until_timer": "vidura_talk"
+            "until_timer": "vidura_talk",
+            "after": "distract"
           }
         }
       ],
@@ -322,7 +378,8 @@
           }
         }
       ],
-      "next": "join_train"
+      "next": "join_train",
+      "checkpoint": true
     },
     {
       "id": "join_train",
@@ -359,7 +416,9 @@
           "location": "loc_great_banyan_kuru",
           "radius_m": 20,
           "params": {
-            "max_gap_m": 25
+            "max_gap_m": 25,
+            "cut_to_m": 60,
+            "settle_s": 30
           }
         }
       ],
@@ -376,8 +435,8 @@
       },
       "reason": {
         "key": "m.ch04_words_in_a_strange_tongue.f.left",
-        "en": "You left the gate while the work was not done.",
-        "hi": "काम पूरा हुए बिना तुम फाटक छोड़कर चले गए।"
+        "en": "You left before the work was done.",
+        "hi": "काम अधूरा छोड़कर तुम द्वार से चली गईं।"
       },
       "warn_first": {
         "key": "m.ch04_words_in_a_strange_tongue.w.left",
@@ -435,8 +494,8 @@
           "mood": "stern",
           "text": {
             "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.4",
-            "en": "Kanaka, Shakuni's man. He wears a new face every day, but he always stands too close.",
-            "hi": "कनक, शकुनि का आदमी। हर दिन नया चेहरा लगाता है, पर खड़ा हमेशा बहुत पास होता है।"
+            "en": "Kanaka, Shakuni's man. He changes his face, but always stands too close.",
+            "hi": "कनक, शकुनि का आदमी। रोज़ भेस बदलता है, पर हमेशा सटकर खड़ा होता है।"
           }
         },
         {
@@ -462,8 +521,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.7",
-            "en": "Take the ivory one. A sairandhri with a cheap comb is a sairandhri nobody believes.",
-            "hi": "हाथीदाँत वाली ले जाओ। सस्ती कंघी वाली सैरंध्री पर कोई विश्वास नहीं करता।"
+            "en": "Take the ivory one. Nobody believes a sairandhri with a cheap comb.",
+            "hi": "हाथीदाँत वाली ले जाओ। सस्ती कंघी देखकर कोई तुम्हें सैरंध्री नहीं मानेगा।"
           }
         }
       ]
@@ -547,8 +606,8 @@
           "id": "braid",
           "text": {
             "key": "d.ch04_words_in_a_strange_tongue.c_distract.choice.braid",
-            "en": "The queen's hair needs flowers for the road. Sit, and help me choose them. Every one.",
-            "hi": "रानी के केशों में राह के लिए फूल चाहिए। बैठो, चुनने में मेरी मदद करो। एक-एक फूल।"
+            "en": "The queen's hair needs flowers. Help me choose them. Every one.",
+            "hi": "रानी के केशों के लिए फूल चाहिए। चुनने में मेरी सहायता करो। एक-एक फूल।"
           },
           "requires": {
             "type": "skill_at_least",
@@ -643,7 +702,9 @@
             "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.2",
             "en": "The fire that burns the dry forest does not reach the creature that lives in a hole in the earth.",
             "hi": "जो आग सूखे वन को जलाती है, वह धरती के बिल में रहने वाले जीव तक नहीं पहुँचती।"
-          }
+          },
+          "view": "vidura",
+          "view_m": 4
         },
         {
           "speaker": "npc_vidura",
@@ -677,8 +738,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.6",
-            "en": "That we must beware of fire, mother, and that the way out will be known to us.",
-            "hi": "कि हमें आग से सावधान रहना है, माँ, और यह कि बाहर निकलने का मार्ग हमें ज्ञात होगा।"
+            "en": "Beware of fire, he said, mother. And let no road be unknown to us.",
+            "hi": "उन्होंने कहा, माँ, आग से सावधान रहना। और कोई रास्ता अनजाना न रहे।"
           }
         }
       ]
@@ -713,7 +774,7 @@
           "text": {
             "key": "d.ch04_words_in_a_strange_tongue.c_attendant.3",
             "en": "They say it shines like a lamp. Purochana built it himself.",
-            "hi": "कहते हैं दीये की तरह चमकता है। पुरोचन ने खुद बनवाया है।"
+            "hi": "कहते हैं दीये की तरह चमकता है। पुरोचन ने ख़ुद बनवाया है।"
           }
         },
         {
@@ -726,6 +787,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_boy",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "urgent",
+          "text": { "key": "d.ch04w.boy.1", "en": "That boy carried Kanaka's basket yesterday. Stop him!", "hi": "वह लड़का कल कनक की टोकरी लिए था। रोको!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -734,7 +806,7 @@
       "text": {
         "key": "m.ch04_words_in_a_strange_tongue.medal.clean",
         "en": "Keep Kanaka away without making him suspicious.",
-        "hi": "कनक को शक हुए बिना उसे दूर रखो।"
+        "hi": "कनक को ऐसे दूर रखो कि उसे शक न हो।"
       },
       "check": {
         "type": "not",
@@ -758,6 +830,14 @@
         "type": "flag",
         "flag": "ch04.kanaka_held_talk",
         "equals": true
+      }
+    },
+    {
+      "id": "quick_boy",
+      "text": { "key": "m.ch04w.medal.boy", "en": "Catch the boy in 25 seconds", "hi": "25 सेकंड में लड़के को पकड़ो" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "catch_boy" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "boy_fast" } ] } ]
       }
     }
   ],
@@ -828,5 +908,8 @@
       "kind": "design",
       "note": "Vasanti, Sumukha, Sharada, Kanaka and the distraction are our own invention. Vasanti is the third hero (doc 03, Part 2)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "boy_heard": { "key": "m.ch04_words_in_a_strange_tongue.tip.boy_heard", "en": "Run him down before the gate.", "hi": "द्वार से पहले उसे पकड़ो।" }
+  }
 }

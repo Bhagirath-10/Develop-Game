@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch05_karna_at_the_bow-0-ch",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch05_karna_at_the_bow:0:chapter=5/ch08_the_kamboja_horses:0:chapter=8",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
