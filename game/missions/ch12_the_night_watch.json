@@ -224,6 +224,11 @@
         {
           "do": "play_cutscene",
           "conversation": "c_kinsmen"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "danda",
+          "task": "follow_player"
         }
       ],
       "objectives": [
@@ -503,12 +508,16 @@
           "id": "vrishabha",
           "npc": "npc_o_matsya_chamberlain",
           "model": "steward",
-          "location": "loc_virata_palace_gate"
+          "location": "loc_sudeshna_quarters"
         },
         {
           "do": "play_dialogue",
           "conversation": "c_p_question"
-        }
+        },
+        { "do": "set_npc_task", "id": "vrishabha", "task": "follow_player" }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "vrishabha", "task": "idle" }
       ],
       "objectives": [
         {

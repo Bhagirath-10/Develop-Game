@@ -189,7 +189,7 @@
         {
           "id": "wait_prayer", "type": "wait",
           "hud": { "key": "m.ch02r.o.wait", "en": "Wait for Karna", "hi": "कर्ण की प्रतीक्षा कीजिए" },
-          "location": "loc_hastina_steps", "radius_m": 30, "time_limit_s": 25
+          "location": "loc_hastina_steps", "radius_m": 30, "time_limit_s": 18
         }
       ],
       "fail": [

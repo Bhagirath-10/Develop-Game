@@ -33,7 +33,7 @@ import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
 import { cover, rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
-import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // the rivals' lanes, off the walls
+import { Lanes, laneOf, cornersOf, stillAhead, comesIn } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp, MUGGER_DEEP } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
@@ -98,6 +98,7 @@ export function placesOfNow(manifest, regions) {
   const all = (regions.regions || []).flatMap((r) => r.poi || []).filter((p) => p.pos_km && built.has(Math.floor(p.pos_km[0]) + ',' + Math.floor(p.pos_km[1])));
   manifest.pois.splice(0, manifest.pois.length, ...all.map((p) => Object.assign(was.get(p.id) || {}, { id: p.id, name: p.name, kind: p.kind, pos_km: [...p.pos_km], clear_m: p.clear_radius_m ?? (was.get(p.id) || {}).clear_m ?? 0 })));
 }
+const HEAP_S = 1.2, HEAP_FAST_S = 0.5;          // one piece of a heap after the other (updatePickups); under eyes or against the clock his hands are quicker
 export class MissionWorld {
   constructor(game) {
     this.g = game;
@@ -444,7 +445,10 @@ export class MissionWorld {
     const hero = flat(this.g.heroF0()); k.t += dt;
     if (!this.far(k)) { this.cuts.shift(); return; }
     if (k.back && (!k.d.optional || this.setOut(k))) k.back = false;
-    const talk = this.ctx.runner.dialogue; const talking = !!(this.g.cine || (talk.current && !talk.paused) || talk.queue.length);
+    const talk = this.ctx.runner.dialogue; // (a talk in which the led one herself speaks belongs to her way, also while its first speaker still waits beside her: the
+    // queen's walk was cut in its fourth second, and nobody heard what she says on it)
+    const hers = k.d.type === 'escort' && talk.cur && talk.cur.conv.lines.some((l) => l.speaker === k.d.target);
+    const talking = !!(this.g.cine || (talk.current && (!talk.paused || hers)) || talk.queue.length);
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers
     if (k.d.optional && !this.setOut(k)) return;          // one he need not do: only when he sets out for it himself
@@ -606,7 +610,7 @@ export class MissionWorld {
       const on = P(d, 'on') && ents.length === 1 && this.entities(P(d, 'on')).find((x) => this.isProp(x) && x.look), per = Math.ceil(n / ents.length);
       // params.on (a chariot): the marks are at its two wheels and at the end of its axle pole, not strewn over it
       if (on) { const y = on.look.rotation.y, W = [[1.25, 0], [-1.25, 0], [0.5, -1.35], [-0.5, -1.35], [1.25, 0.8], [-1.25, 0.8]]; for (let i = 0; i < n; i++) { const [a, b] = W[i % W.length]; spots.push({ pos: on.pos.clone().add(V(Math.cos(y) * a + Math.sin(y) * b, 0, -Math.sin(y) * a + Math.cos(y) * b)), entityId: ents[0].id, on: on.id, tag: ents[0].localId }); } }
-      else for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId });
+      else for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId, heap: per > 1 ? (P(d, 'watchers') || P(d, 'late_after_s') ? HEAP_FAST_S : HEAP_S) : 0 });
     } else {
       const placeId = d.location ?? P(d, 'from') ?? P(d, 'search') ?? P(d, 'herd_from') ?? null;
       let base = typeof placeId === 'string' ? this.entityPos(placeId) : null;
@@ -686,6 +690,9 @@ export class MissionWorld {
       if (p.drift) p.drift.t = t;
       if (flat(p.pos).distanceTo(flat(hero)) > (p.see || 1.3)) continue;
       if (this.loads.carries(p)) { this.loads.take(p); continue; }
+      // what lies in one heap is taken piece by piece, by hand: eight baskets of earth, six ropes to cut were "done" in the
+      // step in which he came to them, and the goal was gone before he had read it
+      if (p.heap && !p.view) { if (t < (this.heapAt || 0) && t > (this.heapAt || 0) - 5) continue; this.heapAt = t + p.heap; const C = this.g.c && this.g.c.heroControls; if (C && C.heroGesture && !this.vehicle && (this.g.state.speed || 0) < 0.6) C.heroGesture('work_tend', p.heap); }
       p.taken = true; this.g.root.remove(p.mesh);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
       const mine = this.pickups.filter((x) => x.objectiveId === p.objectiveId), n = `${mine.filter((x) => x.taken).length} / ${mine.length}`;       // (counted before: with the last one the goal ends and clears its things, and it said 0 / 0)
@@ -707,7 +714,7 @@ export class MissionWorld {
       const M = this.g.c.heroControls && this.g.c.heroControls.mount; if (this.ox && P(d, 'cart') !== true && M) { if (M.driving) M.leaveChariot(); this.leaveCart(); }
       this.vehicle = v; if (P(d, 'cart') === true) this.takeCart(v);
       if (this.ox && P(d, 'load')) this.logs(true, P(d, 'load'));
-      this.carHere(d);
+      this.carHere(d); if (this.ox) this.ownAside();
       this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     } else takeStanding(this.entities(v).filter((x) => this.isProp(x)));
     this.gap('systems', 'vehicle', 'no driving or riding: drive_chariot puts the player on the vehicle, which moves with him');
@@ -746,6 +753,12 @@ export class MissionWorld {
     (have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(g.c.base + 'animals/bullock.glb', ok, undefined, fail))).then((src) => {
       for (const x of [-0.56, 0.56]) { const b = makeHorse(src); b.o.position.set(x, 0, CHARIOT.horseZ + 0.1 - b.minZ); C.g.add(b.o); horses.push(b); }
     }).catch(() => this.g.hub.log('no bullock model'));
+  }
+  // his own chariot waits beside the cart, not in it (both were stood on the one spot of the mission)
+  ownAside() {
+    const g = this.g, o = this.ox.own, c = g.c.heroControls.mount.chariot; if (!o || !o.C || !c || flat(o.pos).distanceTo(flat(c.pos)) > 6.5) return;
+    const p = flat(c.pos).sub(flat(g.root.position)), f = V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), r = V(f.z, 0, -f.x);
+    for (const [a, b] of [[4, 0], [-4, 0], [5, -4], [-5, -4], [0, -8], [7, 0], [-7, 0]]) { const q = g.onGround(p.clone().addScaledVector(r, a).addScaledVector(f, b)); if (!dry(g, q) || !roomFor(g, q, c.yaw, 'team')) continue; o.pos.copy(g.sceneOf(q)); o.yaw = c.yaw; o.C.g.position.copy(o.pos); o.C.g.rotation.y = o.yaw; return; }
   }
   // params.load: what lies on the cart until it is there.  'timber': logs to both sides of him; 'iron': the iron man, on his
   // back behind him, his feet over the open end
@@ -875,7 +888,8 @@ export class MissionWorld {
   endRace() {
     if (this.race) removeCourse(this.g, this.race.course); if (this.race) for (const rv of this.race.rivals) for (const x of this.entities(rv.id)) { unrideRival(x); if (x.racePace != null) x.racePace = null; }
     if (this.race && this.race.horses) { const m = this.g.c.heroControls && this.g.c.heroControls.mount; if (m) m.missionHorse(false); }
-    this.race = null;
+    const R = this.race; this.race = null; if (!R || !R.done) return;
+    const at = this.g.heroF0(); for (const [rv, x, z] of comesIn(R.rivals, R.t, at, this.g.state.yaw, R.horses)) for (const n of this.entities(rv.id)) if (!this.isProp(n) && flat(n.pos).distanceTo(flat(at)) > 20) this.moveThing(n, this.g.onGround(this.ways.beside(at, at.clone().set(x, at.y, z))));
   }
   // a race in the saddle: the horse the mission stood there is the one he is on now, so it does not stand beside him too
   takeHorse(r) {

@@ -257,7 +257,7 @@
           "target": "npc_x_tale_milk_woman",
           "location": "loc_sabha_hall_door",
           "radius_m": 8,
-          "params": {
+          "params": {"cut_to_m": 130,
             "walk_pace": true
           }
         }
