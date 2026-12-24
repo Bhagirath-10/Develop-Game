@@ -87,8 +87,9 @@ function* ways(g, speaker, listener, told, kind) {
   if (kind === 'two' && listener) for (const side of [1, -1]) for (const up of [-0.12, 0.25]) yield { two: side, up };
   if (kind) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1]) yield { a, r: CLOSE_M, close: true };
   const S = g.face(speaker), L = listener && g.face(listener);
-  if (L && flat(S).distanceTo(flat(L)) < 5 && !(listener === 'hero' && heroSits(g))) for (const [side, up] of [[1, 0], [-1, 0], [1, 0.35], [-1, 0.35]]) yield { side, up };
+  if (L && flat(S).distanceTo(flat(L)) < 5 && Math.abs(S.y - L.y) < 1.4 && !(listener === 'hero' && heroSits(g))) for (const [side, up] of [[1, 0], [-1, 0], [1, 0.35], [-1, 0.35]]) yield { side, up };
   for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1.25]) for (const r of [1.9, 1.3]) yield { a, r };
+  for (const a of [0.45, -0.45, 0, 1.1, -1.1]) yield { a, r: 1.7, rise: 0.8 };        // (people stand close round him on every side: over their heads)
 }
 function place(g, way, speaker, listener, told) {
   const S = g.face(speaker), high = told ? 0.35 + Math.max(0, Math.min(0.9, g.face('hero').y - S.y)) : 0.04;        // the teller's picture: from a little above, on one who lies there most of all
@@ -101,7 +102,7 @@ function place(g, way, speaker, listener, told) {
     const y = way.yaw + way.a;
     if (way.low) return { pos: S.clone().add(V(Math.sin(y) * way.r, -1.1, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.3, 0)), fov: LOW_LENS, over: S };
     if (way.close) return { pos: S.clone().add(V(Math.sin(y) * way.r, 0.03, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.13, 0)), fov: LENS, over: S };
-    return { pos: S.clone().add(V(Math.sin(y) * way.r, high, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)), over: S };
+    return { pos: S.clone().add(V(Math.sin(y) * way.r, high + (way.rise || 0), Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)), over: S };
   }
   const L = g.face(listener), d = flat(S.clone().sub(L)).normalize(), right = V(-d.z, 0, d.x);
   const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));      // he sits at the listener's feet: further out and higher, past the shoulder and the shield
@@ -147,13 +148,14 @@ function choose(g, w, speaker, listener, beasts) {
   }
   return plain || first;
 }
-// the picture for a line (w: speaker, listener); chosen once for a line, so it stands still, and once more a moment later
-// when people had still to come or to turn
+// the picture for a line (w: speaker, listener); chosen once for a line, so it stands still; is none good, it is asked again
+// a few times (his body had still to come, people had still to turn or to step aside)
+const AGAIN_MS = 700, TRIES = 7;
 export function sceneShot(g, w) {
   const speaker = w.speaker || w.told, { listener } = w, now = performance.now();
-  if (!w.way || (w.fault && !w.again && now - w.since > 700)) {
+  if (!w.way || (w.fault && w.again < TRIES && now - w.since > AGAIN_MS)) {
     eye = eye || g.camera.clone(); eye.aspect = g.camera.aspect;
-    w.again = !!w.way; w.since = now; g.shotPlans = (g.shotPlans || 0) + 1;
+    w.again = w.way ? (w.again || 0) + 1 : 0; w.since = now; g.shotPlans = (g.shotPlans || 0) + 1;
     // the beasts of the streets are asked too, once, as the picture is chosen (they walk on: it does not jump); do they stand
     // on every side, then the picture is the one it would be without them
     let first = choose(g, w, speaker, listener, true); if (first.fault && beastNear(g, speaker)) first = choose(g, w, speaker, listener, false);
