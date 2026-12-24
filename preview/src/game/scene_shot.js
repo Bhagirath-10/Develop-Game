@@ -22,6 +22,8 @@ export const lensOf = (g, sh) => { const base = g.camera.aspect < 1 ? 68 : 55; r
 export const headPart = (g, cam, who) => HEAD_M / (2 * g.face(who).distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360));
 const BEAST = { cow: 1.62, bullock: 1.62, horse: 1.75 };          // how high a beast stands with its hump (m)
 const yawOf = (g, x) => (x === 'hero' ? g.state.yaw : x.yaw);
+// he lies on his back (acting.js: his feet the way he is turned, his head behind him): there is no front to stand before
+export const liesThere = (x) => !!(x && x !== 'hero' && x.rig && x.rig.root && x.rig.root.rotation.x < -1.2);
 
 // what somebody carries or wears stiffly (a spear, a bundle of bows, a shield), not his skinned body
 function carried(o) { const out = []; if (o) o.traverse((m) => { if (m.isMesh && !m.isSkinnedMesh && m.visible) out.push(m); }); return out; }
@@ -42,6 +44,15 @@ function beastBefore(g, c, f) {
   for (const { o, id } of herd.values()) { const h = BEAST[id]; if (h && o.visible && o.position.distanceTo(f) < FAR + 2) for (const k of [-0.8, 0, 0.8]) if (covers({ x: o.position.x + Math.sin(o.rotation.y) * k, y: o.position.y + h - 0.17, z: o.position.z + Math.cos(o.rotation.y) * k }, c, f, false, 0.12)) return id; }
   return null;
 }
+// an elephant, a horse or a bullock of the mission (he rides it, or it stands there itself) between the camera and a face:
+// a big thing is no post of a man's width (Suketu spoke from behind an elephant's trunk).  [half its length, its height, its width]
+const BIG = { elephant: [1.7, 3, 0.75], horse: [0.9, 1.7, 0.16], bullock: [0.8, 1.6, 0.16], cow: [0.8, 1.6, 0.16] };
+const bigOf = (n) => BIG[n.animalObj ? n.animalId : n.mountObj && n.role ? n.role.mount : ''];
+function bigBefore(g, c, f, who) {
+  for (const n of g.npcs.values()) { const b = !n.gone && n.pos && (n !== who || n.animalObj) && bigOf(n); if (!b || n.obj.visible === false) continue; const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos, yaw = n.yaw || 0;
+    for (const k of [-1, -0.5, 0, 0.5, 1]) if (covers({ x: o.x + Math.sin(yaw) * k * b[0], y: o.y + b[1] - 0.17, z: o.z + Math.cos(yaw) * k * b[0] }, c, f, false, b[2])) return n; }
+  return null;
+}
 // whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
 const NEAR_FACE = 1.2, NEAR_HEAD = 0.9;
 function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((x === 'hero' || (!x.gone && x.loaded && x.pos)) && g.face(x).distanceTo(c) < (x === who ? NEAR_FACE : NEAR_HEAD) - 0.01) return x; return null; }
@@ -54,11 +65,12 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   const f = g.face(who), c = cam.position, p = f.clone().project(cam);
   if (p.z > 1 || Math.abs(p.x) > 0.8 || p.y > 0.72 || p.y < -0.42) return `the face of ${name} is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`;
   if (f.distanceTo(c) > FAR) return `${name} is ${f.distanceTo(c).toFixed(0)} m away`;
-  if (Math.abs(wrap(Math.atan2(c.x - f.x, c.z - f.z) - yawOf(g, who))) > 1.75) return `${name} has turned away`;
+  if (!liesThere(who) && Math.abs(wrap(Math.atan2(c.x - f.x, c.z - f.z) - yawOf(g, who))) > 1.75) return `${name} has turned away`;
   const at = headAt(g, c, who); if (at) return `the camera stands in the face of ${at === 'hero' ? 'the hero' : at.npcId || at.id}`;
   // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
   if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
   for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
+  const big = bigBefore(g, c, f, who); if (big) return `the beast of ${big.npcId || big.id} covers ${name}`;
   if (beasts) { const b = beastBefore(g, c, f); if (b) return `a ${b} covers ${name}`; }
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
   for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
@@ -67,16 +79,23 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   const ground = g.world.heightAt(c, false); if (ground !== null && ground !== undefined && c.y < ground + 0.15) return 'the camera is in the ground';
   if (!g.lineOfSight(c, f) || !g.lineOfSight(f, c)) return `a wall covers ${name}`;
   // (a spear held before the face: thin, so also a little to the left and right of the line)
-  if (nice) for (const x of near) { const parts = carried(obj(x)); if (parts.length) for (const s of [-0.07, 0.07]) { const q = d.clone().multiplyScalar(len).add(V(-d.z, 0, d.x).multiplyScalar(s)); ray.set(c, q.normalize()); if (ray.intersectObjects(parts, false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries stands before the face of ${name}`; } }
+  if (nice) for (const x of near) { const parts = carried(obj(x)); if (parts.length) for (const s of [-0.07, 0.07, -0.14, 0.14]) { const q = d.clone().multiplyScalar(len).add(V(-d.z, 0, d.x).multiplyScalar(s)); ray.set(c, q.normalize()); if (ray.intersectObjects(parts, false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries stands before the face of ${name}`; } }
   if (nice) for (const n of ['hero', ...g.npcs.values()]) {
     if (n === who || (n !== 'hero' && (n.gone || !n.loaded || !n.pos))) continue;
-    const h = g.face(n); if (h.distanceTo(c) < f.distanceTo(c) || h.distanceTo(f) > 7) continue;
-    h.project(cam); if (Math.abs(h.x - p.x) < 0.1 && Math.abs(h.y - p.y) < 0.3) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} looks out behind ${name}`;
+    const h = g.face(n), nearer = h.distanceTo(c) < f.distanceTo(c); if (h.distanceTo(f) > 7) continue;
+    h.project(cam);
+    // (a third one stands in the picture before him: backs in a row, and he small behind them)
+    if (nearer) { if (n !== listener && h.z < 1 && Math.abs(h.x) < 0.7 && h.y > -0.8) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands before ${name}`; continue; }
+    if (Math.abs(h.x - p.x) < 0.1 && Math.abs(h.y - p.y) < 0.3) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} looks out behind ${name}`;
   }
   return null;
 }
+const SHOULDER_M = 3.2;          // further from the listener than this he is small behind his shoulder: then from before him
+function* before() { for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1.25]) for (const r of [1.9, 1.3]) yield { a, r }; }
 // the pictures to choose from, the best first
 function* ways(g, speaker, listener, told, kind) {
+  // who lies there (a dying king, Bhishma on the arrows): low beside his head, never along his legs, where one saw his cloth and a hand
+  if (liesThere(speaker)) for (const [d, rise] of told ? [[2.4, 0.9], [1.6, 0.9]] : kind ? [[1.3, 0.55], [1.1, 0.95]] : [[1.9, 0.75], [1.3, 0.55], [1.1, 0.95]]) for (const a of [1.75, -1.75, 2.2, -2.2, 1.3, -1.3, 2.8]) yield { a, r: d, rise, lies: true, close: !!kind };
   if (told) { for (const r of [3.2, 2.4]) for (const a of [0.6, -0.6, 1.05, -1.05, 0.2, 1.5, -1.5]) yield { a, r }; return; }
   if (kind === 'low') {
     // from the side where the sun stands behind him, as near to it as his face is still seen
@@ -87,8 +106,10 @@ function* ways(g, speaker, listener, told, kind) {
   if (kind === 'two' && listener) for (const side of [1, -1]) for (const up of [-0.12, 0.25]) yield { two: side, up };
   if (kind) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1]) yield { a, r: CLOSE_M, close: true };
   const S = g.face(speaker), L = listener && g.face(listener);
-  if (L && flat(S).distanceTo(flat(L)) < 5 && Math.abs(S.y - L.y) < 1.4 && !(listener === 'hero' && heroSits(g))) for (const [side, up] of [[1, 0], [-1, 0], [1, 0.35], [-1, 0.35]]) yield { side, up };
-  for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1.25]) for (const r of [1.9, 1.3]) yield { a, r };
+  const far = L ? flat(S).distanceTo(flat(L)) : 9, over = L && far < 5 && Math.abs(S.y - L.y) < 1.4 && !(listener === 'hero' && heroSits(g));
+  if (over && far > SHOULDER_M) yield* before();
+  if (over) for (const [side, up] of [[1, 0], [-1, 0], [1, 0.35], [-1, 0.35]]) yield { side, up };
+  if (!over || far <= SHOULDER_M) yield* before();
   for (const a of [0.45, -0.45, 0, 1.1, -1.1]) yield { a, r: 1.7, rise: 0.8 };        // (people stand close round him on every side: over their heads)
 }
 function place(g, way, speaker, listener, told) {
@@ -101,6 +122,7 @@ function place(g, way, speaker, listener, told) {
   if (way.a !== undefined) {
     const y = way.yaw + way.a;
     if (way.low) return { pos: S.clone().add(V(Math.sin(y) * way.r, -1.1, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.3, 0)), fov: LOW_LENS, over: S };
+    if (way.lies) return { pos: S.clone().add(V(Math.sin(y) * way.r, way.rise, Math.cos(y) * way.r)), look: S.clone().add(V(Math.sin(way.yaw) * 0.18, -0.02, Math.cos(way.yaw) * 0.18)), fov: way.close ? 42 : 0, over: S };
     if (way.close) return { pos: S.clone().add(V(Math.sin(y) * way.r, 0.03, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.13, 0)), fov: LENS, over: S };
     return { pos: S.clone().add(V(Math.sin(y) * way.r, high + (way.rise || 0), Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)), over: S };
   }
