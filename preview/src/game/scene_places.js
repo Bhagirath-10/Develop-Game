@@ -454,7 +454,7 @@ export class ScenePlaces {
     const g = this.g, w = g.world, on = this.list.filter((l) => { const S = SETS[l.set]; if (!S.plan) return false; const st = S.state ? S.state(g) : 'on'; return st && st !== 'raw'; }), stand = [...this.live].filter(([, L]) => !L.tile && L.wall), key = on.map((l) => l.id).join() + '|' + stand.map(([id, L]) => id + L.group.id).join(); if (key === this.planned) return;
     const out = [], yards = []; let all = true; for (const l of on) {
       const at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) { all = false; continue; }
-      const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) });
+      const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], step: S.plan.porch ? 2.8 : 0, out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) });
       const box = ([x, z, hw, hd], door) => ({ x: x * c + z * s, y: x * s - z * c, hw, hd, rot: a, ...(door ? { door } : {}) });
       out.push({ id: 'room_' + l.id, x: at.x, y: at.y, size: 0, walled: false, L: { solids: [...P.walls.map((b) => box(b)), box(P.door, true)], R: P.R }, tile: !!g.sys.builtTile(at), hw: S.plan.w / 2 + 0.36, hd: S.plan.d / 2 + 0.36, rot: a });
     }
@@ -472,6 +472,8 @@ export class ScenePlaces {
   }
   // is this place (km) under the roof of a room of ours
   under(km) { if (!this.list) this.tick(1); return (this.yards || []).some((Y) => { const a = (km.x - Y.at.x) * 1000, b = (Y.at.y - km.y) * 1000; return Math.abs(a * Y.c - b * Y.s) < Y.w && Math.abs(b * Y.c + a * Y.s) < Y.d; }); }
+  // p (frame 0) in a room of ours or on the steps and the porch before its door: no hoof, no wheel goes there (mount.js atDoor)
+  indoors(p) { for (const Y of this.yards || []) { const o = this.g.kmToF0(Y.at), a = p.x - o.x, b = p.z - o.z, z = b * Y.c + a * Y.s; if (Math.abs(a * Y.c - b * Y.s) < Y.w && z > -Y.d && z < Y.d + Y.step) return true; } return false; }
   // p (frame 0) is in a room of ours: the free ground before its door where a whole team stands, and the way it faces there
   // (off from the door, or along the front of the house where the lane is narrow); else null
   outside(p, where) {

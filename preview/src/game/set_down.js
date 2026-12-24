@@ -3,8 +3,8 @@
 // with its noses against a porch, a bullock cart did not move, and a rider stood in a lake.
 import * as THREE from 'three';
 
-// metres before and behind the axle (or the horse's middle), and to each side; stood: a chariot that waits, with a way round it for a man
-export const BODY = { team: { ahead: 5.6, behind: 1.6, half: 0.8 }, horse: { ahead: 1.7, behind: 1.1, half: 0.45 }, stood: { ahead: 4.9, behind: 2.5, half: 2 }, foot: { ahead: 0.4, behind: 0.4, half: 0.3 } };
+// metres before and behind the axle (or the horse's middle), and to each side; stood: a chariot that waits, with a way round it for a man; out, trot: a team's, a horse's free lane before its nose
+export const BODY = { team: { ahead: 5.6, behind: 1.6, half: 0.8 }, horse: { ahead: 1.7, behind: 1.1, half: 0.45 }, stood: { ahead: 4.9, behind: 2.5, half: 2 }, out: { ahead: 14, behind: 1.6, half: 1 }, trot: { ahead: 8, behind: 1.1, half: 0.6 }, foot: { ahead: 0.4, behind: 0.4, half: 0.3 } };
 const WATER_Y = 0.65, WADE = 0.3, FORD = 0.42, STEP_M = 0.55;          // (the rivers' level; so deep a wheel may stand; at a ford with no dry ground near; no such step under it)
 const P = (d, k) => (d.params || {})[k];
 
@@ -52,14 +52,20 @@ export function onLine(g, line, m, body, beside = true) {
 }
 // the turn nearest to yaw in which the whole of it has room at p, or null
 export function turnAt(g, p, yaw, body) { for (let k = 0; k < 16; k++) { const a = yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.393; if (roomFor(g, p, a, body)) return a; } return null; }
+// can he drive or ride off from there?  A free lane of its own width before its nose (the spare car stood under the stables'
+// roof with its team before the trough between two posts: room for it, and no way out)
+export const lane = (g, p, yaw, body) => roomFor(g, p, yaw, body === 'horse' ? 'trot' : 'out');
+// the turn nearest to yaw with room at p and a lane out of it, or null
+export function laneAt(g, p, yaw, body) { for (let k = 0; k < 16; k++) { const a = yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.393; if (roomFor(g, p, a, body) && lane(g, p, a, body)) return a; } return null; }
 // the nearest spot round p with room for it: { at, yaw }, or null
-export function parkAt(g, p, yaw, body, far = 16) {
-  for (let r = 0; r <= far; r += 1.5) for (let k = 0; k < (r ? 10 : 1); k++) { const a = yaw + Math.PI + k * 0.628, q = new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r); if (!dry(g, q)) continue; const t = turnAt(g, q, yaw, body); if (t !== null) return { at: g.onGround(q), yaw: t }; }
+// (out: only with a free lane before it as well)
+export function parkAt(g, p, yaw, body, far = 16, out = false) {
+  for (let r = 0; r <= far; r += 1.5) for (let k = 0; k < (r ? 10 : 1); k++) { const a = yaw + Math.PI + k * 0.628, q = new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r); if (!dry(g, q)) continue; const t = out ? laneAt(g, q, yaw, body) : turnAt(g, q, yaw, body); if (t !== null) return { at: g.onGround(q), yaw: t }; }
   return null;
 }
 // where a mission's chariot or cart is stood: with a man's way all round it, else at least with room for its team (its turn
 // was left to chance: now and then it closed the way between the stalls, and who had to look at its wheels stuck there)
-export const standAt = (g, p, yaw) => parkAt(g, p, yaw, 'stood', 14) || parkAt(g, p, yaw, 'team', 9);
+export const standAt = (g, p, yaw) => parkAt(g, p, yaw, 'stood', 14, true) || parkAt(g, p, yaw, 'team', 22, true) || parkAt(g, p, yaw, 'stood', 14) || parkAt(g, p, yaw, 'team', 9);
 // a scene stands him on the very spot where the mission has stood a chariot or a cart (he stood in the horses till the scene
 // was over): beside it then, on the side he is nearer to and where there is room
 export function besideCars(g, p) {
