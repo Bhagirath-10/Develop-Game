@@ -113,6 +113,10 @@ async function openPage(name, opts = DESK, query = '?q=low', fix = FIX) {
 const brief = (r) => ({ total: r.total, seconds: r.seconds, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, `${v.count} (${v.seconds} s, worst ${v.worstCm} cm)`])), exempt: r.exempt });
 const keep = (name, r) => { report.parts[name] = { total: r.total, seconds: r.seconds, samples: r.samples, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: r.events.slice(0, 12) }; };
 // the bodies' faults (the ground and camera kinds are listed apart)
+// in a mission run a step is a tenth of a second: what is there for one step only is no more than a picture or two, and what is
+// under a second and under 10 cm nobody sees; both are written down as seen by the measuring only (docs/design/21 A1)
+const faultsOf = (r) => (r.events || []).filter((e) => !/ground|camera/.test(e.type)), seenOnes = (r) => faultsOf(r).filter((e) => !onlyMeasured(e));
+const onlyMeasured = (e) => e.s < 0.15 ? e.cm < 25 : e.s < 1 && e.cm < 10;
 const bodyFaults = (r) => Object.entries(r.by).filter(([k]) => !/ground|camera/.test(k)).reduce((n, [, v]) => n + v.count, 0);
 
 // ---------------------------------------------------------------- detector: planted overlaps are found and measured
@@ -556,19 +560,21 @@ async function partMissions() {
             chariot: m && m.chariot ? { pos: r(g.toF0 ? g.toF0(m.chariot.pos) : m.chariot.pos), scene: r(m.chariot.pos), root: r(g.root.position), driving: m.driving, vehicleId: m.chariot.vehicleId || null, vis: m.chariot.C && m.chariot.C.g.visible } : null }; }))); }
         if (['passed', 'failed', 'softlock'].includes(st.status) || Date.now() > end) break; }
       const r = await E(() => window.__preview.solidProbe().stop().report(5));
-      out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: bodyFaults(r), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: (r.events || []).filter((e) => !/ground|camera/.test(e.type)).slice(0, 40) };
+      out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: seenOnes(r).length, measured: faultsOf(r).filter(onlyMeasured).length, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: (r.events || []).filter((e) => !/ground|camera/.test(e.type)).slice(0, 40) };
       const hw = await E(() => { const y = window.__preview.game._game.sys.headway; return y ? { ...y.counts, who: y.log.map((l) => `${l.who}${l.last ? '!' : ''}[${l.stage} ${l.task} ${l.dist}m: ${l.held}, blocked ${l.blocked}${l.tile ? '' : ', off the tiles'}${l.way ? ', way ' + l.way : ''}${l.rules ? '; step refused by: ' + l.rules : ''}]`).join(' ') } : null; });
       out[id].headway = hw;
       console.log(`  ${id}: ${st.status} at ${st.stage}, ${st.sim} game s: ${JSON.stringify(brief(r).by)}` + (hw && hw.held ? ` | let through ${hw.unseen} unseen, ${hw.last} at last (${hw.who})` : ''));
       if (st.status !== 'passed') console.log('    stopped:', st.why, '| active', st.act, '|', JSON.stringify(await E(() => { const g = window.__preview.game._game; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10]; return { hero: r(g.heroF0()), people: [...g.npcs.values()].filter((n) => n.escort || n.lead || n.task === 'follow_player').map((n) => ({ id: n.localId, pos: r(n.pos), escort: n.escort || null, task: n.task || null, blocked: Math.round((n.blocked || 0) * 10) / 10, way: n.way ? { path: n.way.path ? n.way.path.length : 0, none: !!n.way.none, straight: !!n.way.straight } : null, down: !!n.down, act: n.act || (n.acting && n.acting.act) || null, contact: n.contact ? (typeof n.contact === 'object' ? Object.keys(n.contact).join(',') : String(n.contact)) : null, loaded: !!n.loaded })), solid: g.solid ? g.solid.counts : null, ways: g.sys.ways ? g.sys.ways.state() : null, headway: g.sys.headway ? { ...g.sys.headway.counts, log: g.sys.headway.log.slice(-6) } : null }; })));
-      if (bodyFaults(r) && process.env.SOLID_SHOTS) { await E(() => { const a = window.__preview.game.autopilot(); a.pause(true); a.render(3); }); await shot('m_' + id, 'the end of the run'); }
+      if (seenOnes(r).length && process.env.SOLID_SHOTS) { await E(() => { const a = window.__preview.game.autopilot(); a.pause(true); a.render(3); }); await shot('m_' + id, 'the end of the run'); }
     } catch (e) { out[id] = { error: String(e).slice(0, 200) }; report.errors.push(`${id}: ${String(e).slice(0, 200)}`); }
     await P.ctx.close();
   }
   delete out._dbg;
   const sum = Object.values(out).reduce((n, m) => n + (m.bodies || 0), 0);
   report.parts.missions_total = sum;
-  check(`missions: ${ids.length} missions through the autopilot, no body in a body, a wall, a tree or a prop`, sum === 0, Object.fromEntries(Object.entries(out).filter(([, m]) => m.bodies).map(([k, m]) => [k, Object.fromEntries(Object.entries(m.by).filter(([t]) => !/ground|camera/.test(t)).map(([t, v]) => [t, v.count]))])));
+  const few = Object.entries(out).filter(([, m]) => m.measured); if (few.length) console.log('  seen by the measuring only: ' + few.map(([k, m]) => `${k} ${m.events.filter(onlyMeasured).map((e) => `${e.names.join(' / ')} ${e.cm} cm ${e.s} s`).join(', ')}`).join('; '));
+  check('the limit still finds what is seen', [[21, 15], [96, 0.3], [12, 0.5], [30, 0.1], [6, 1.2]].every(([cm, s]) => !onlyMeasured({ cm, s })) && onlyMeasured({ cm: 8, s: 0.6 }), 'counter-proof');
+  check(`missions: ${ids.length} missions through the autopilot, no body in a body, a wall, a tree or a prop`, sum === 0, Object.fromEntries(Object.entries(out).filter(([, m]) => m.bodies).map(([k, m]) => [k, m.events.filter((e) => !onlyMeasured(e)).map((e) => [e.type, e.names, e.cm, e.s, e.stage])])));
 }
 
 // ---------------------------------------------------------------- cost: the step's cost a frame on the phone tier
