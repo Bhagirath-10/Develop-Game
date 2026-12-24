@@ -1,0 +1,1203 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-24T10:51:15.179Z",
+ "seconds": 1112,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch01_ekalavya",
+   "kind": "story",
+   "chapter": 1,
+   "title": "The Dog and the Archer",
+   "stages": 14,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch01_ekalavya_1_start.jpg",
+     "note": "started (start blip (E)), stage intro"
+    },
+    {
+     "file": "shots/ch01_ekalavya_2_mid.jpg",
+     "note": "stage bring_princes: skipping c_seven_arrows"
+    },
+    {
+     "file": "shots/ch01_ekalavya_4_end.jpg",
+     "note": "passed: stage report - talk_master: talking to npc_o_armoury_master"
+    }
+   ],
+   "load_s": 24,
+   "stage": "report",
+   "stages_reached": [
+    "intro",
+    "lead_dog",
+    "set_nets",
+    "the_boar",
+    "dog_runs",
+    "seven_arrows",
+    "bring_princes",
+    "show_archer",
+    "teacher_comes",
+    "show_the_way",
+    "the_fee",
+    "after_choice",
+    "bind_wound",
+    "report"
+   ],
+   "objectives": [],
+   "why": "talk_master: talking to npc_o_armoury_master",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch01_ekalavya",
+    "passed": true,
+    "medals": [
+     "fast_tracker",
+     "read_the_herd"
+    ],
+    "outcome": "stayed_with_ekalavya",
+    "seconds": 155
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_deer_meadow": "not built (tile t_08_11): flat stand-in ground",
+     "loc_deer_meadow_netline": "not built (tile t_08_11): flat stand-in ground",
+     "loc_ekalavya_ground": "not built (tile t_08_12): flat stand-in ground",
+     "loc_ekalavya_seat": "not built (tile t_08_12): flat stand-in ground",
+     "loc_ekalavya_shrine": "not built (tile t_08_12): flat stand-in ground"
+    },
+    "characters": {
+     "dog_hunting": "not built: stand-in body b_padati_old",
+     "chital": "not built: stand-in body b_archer",
+     "wild_boar": "not built: stand-in body uttara"
+    },
+    "props": {
+     "net_post_group_3": "no model in the preview: a plain shape",
+     "clay_figure_drona": "no model in the preview: a plain shape",
+     "neem_tree_group": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "collect:pick_neem": "collect pick_neem: 'item_neem_leaves' is not a spawned thing and has no place: pickups put next to the player"
+    },
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_after: stay"
+   ],
+   "prereqs": [
+    "start: flag ch01_school_of_arms.done = true"
+   ],
+   "sim_s": 156,
+   "teleports": 12,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters dog_hunting: not built: stand-in body b_padati_old",
+    "[gap] places loc_deer_meadow: not built (tile t_08_11): flat stand-in ground",
+    "[gap] places loc_deer_meadow_netline: not built (tile t_08_11): flat stand-in ground",
+    "[gap] characters chital: not built: stand-in body b_archer",
+    "[gap] props net_post_group_3: no model in the preview: a plain shape",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] characters wild_boar: not built: stand-in body uttara",
+    "[gap] places loc_ekalavya_ground: not built (tile t_08_12): flat stand-in ground",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] places loc_ekalavya_seat: not built (tile t_08_12): flat stand-in ground",
+    "[gap] places loc_ekalavya_shrine: not built (tile t_08_12): flat stand-in ground",
+    "[gap] props clay_figure_drona: no model in the preview: a plain shape",
+    "road of lead_princes cut: 1098 m, on to loc_ekalavya_ground from 150 m",
+    "the player is brought to loc_school_range",
+    "[gap] props neem_tree_group: no model in the preview: a plain shape",
+    "[gap] systems collect:pick_neem: collect pick_neem: 'item_neem_leaves' is not a spawned thing and has no place: pickups put next to the player",
+    "talked to npc1"
+   ],
+   "seconds": 116
+  },
+  {
+   "id": "ch02_race_for_anga",
+   "kind": "story",
+   "chapter": 2,
+   "title": "The Race on the Arena Road",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch02_race_for_anga_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage intro"
+    },
+    {
+     "file": "shots/ch02_race_for_anga_2_mid.jpg",
+     "note": "stage blessing: get_out: a quick run unseen, 6 m to go"
+    },
+    {
+     "file": "shots/ch02_race_for_anga_4_end.jpg",
+     "note": "passed: stage karna_word - talk_karna: talking to npc_karna"
+    }
+   ],
+   "load_s": 20,
+   "stage": "karna_word",
+   "stages_reached": [
+    "intro",
+    "night_check",
+    "sneak_in",
+    "revenge",
+    "slip_out",
+    "blessing",
+    "race",
+    "won",
+    "karna_word"
+   ],
+   "objectives": [],
+   "why": "talk_karna: talking to npc_karna",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch02_race_for_anga",
+    "passed": true,
+    "medals": [
+     "winner",
+     "clean_post"
+    ],
+    "outcome": "won_fair",
+    "seconds": 272
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_groom_old": "not in the roster: stand-in body shrutayu_kalinga",
+     "x_groom_young": "not in the roster: stand-in body b_bandit",
+     "x_driver_madra": "not in the roster: stand-in body shveta",
+     "x_driver_kosala": "not in the roster: stand-in body shrutayu_kalinga",
+     "x_driver_kashi": "not in the roster: stand-in body shatanika",
+     "x_driver_vatsa": "not in the roster: stand-in body jimuta",
+     "a_townsman": "not built: stand-in body b_merchant"
+    },
+    "props": {
+     "axle_pin_pair": "no model in the preview: a plain shape",
+     "axle_pin": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it",
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_revenge: leave_it"
+   ],
+   "prereqs": [
+    "start: flag ch02_karnas_challenge.done = true"
+   ],
+   "sim_s": 277,
+   "teleports": 10,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch02_race_for_anga",
+    "[gap] props axle_pin_pair: no model in the preview: a plain shape",
+    "obj_wheel_pins: a house stood there when it was put down; now 1.0 m on, clear of what stands there",
+    "[gap] characters x_groom_old: not in the roster: stand-in body shrutayu_kalinga",
+    "[gap] characters x_groom_young: not in the roster: stand-in body b_bandit",
+    "[gap] props axle_pin: no model in the preview: a plain shape",
+    "autopilot: jump refused, walking: no way to 8.73,9.55 (8.7300,9.5500: shut in on the old ground)",
+    "[gap] characters x_driver_madra: not in the roster: stand-in body shveta",
+    "[gap] characters x_driver_kosala: not in the roster: stand-in body shrutayu_kalinga",
+    "[gap] characters x_driver_kashi: not in the roster: stand-in body shatanika",
+    "[gap] characters x_driver_vatsa: not in the roster: stand-in body jimuta",
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 200.6 s: place 1",
+    "talked to npc10"
+   ],
+   "seconds": 118
+  },
+  {
+   "id": "ch03_the_new_border",
+   "kind": "story",
+   "chapter": 3,
+   "title": "The New Border",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_the_new_border_1_start.jpg",
+     "note": "started (start blip (E)), stage briefing"
+    },
+    {
+     "file": "shots/ch03_the_new_border_2_mid.jpg",
+     "note": "stage ambush: cross: waiting"
+    },
+    {
+     "file": "shots/ch03_the_new_border_4_end.jpg",
+     "note": "passed: stage standard - raise_standard 2 m to go"
+    }
+   ],
+   "load_s": 23,
+   "stage": "standard",
+   "stages_reached": [
+    "briefing",
+    "to_ferry",
+    "ferrymen",
+    "crossing",
+    "ambush",
+    "grove_second",
+    "to_city",
+    "handover",
+    "standard"
+   ],
+   "objectives": [],
+   "why": "raise_standard 2 m to go",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch03_the_new_border",
+    "passed": true,
+    "medals": [
+     "no_force",
+     "the_seal"
+    ],
+    "outcome": "peaceful_crossing",
+    "seconds": 269
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_levy_camp": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_lord": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_hero": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya_landing": "not built (tile t_12_03): flat stand-in ground",
+     "loc_ahi_road_grove": "not built (tile t_13_06): flat stand-in ground",
+     "loc_ahichchhatra": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_rampart_teacher": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_rampart_elder": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_rampart_hero": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_rampart": "not built (tile t_13_08): flat stand-in ground"
+    },
+    "characters": {
+     "s_navika": "not built: stand-in body b_padati_2",
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "x_raider_spear": "not in the roster: stand-in body o_w_nishada_boy",
+     "x_raider_sling": "not in the roster: stand-in body town_priest_haridas",
+     "a_elder": "not built: stand-in body b_padati_old"
+    },
+    "props": {
+     "ox_cart_household_x2": "no model in the preview: a plain shape",
+     "clay_seal": "no model in the preview: a plain shape",
+     "standard_kuru": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_ferrymen: pay"
+   ],
+   "prereqs": [
+    "start: flag ch03_word_to_hastinapura.done = true"
+   ],
+   "sim_s": 270,
+   "teleports": 5,
+   "skipped_km": 3.7,
+   "log": [
+    "[gap] places loc_levy_camp: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_lord: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_left: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_right: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_far_right: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_hero: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_kampilya_landing: not built (tile t_12_03): flat stand-in ground",
+    "[gap] props ox_cart_household_x2: no model in the preview: a plain shape",
+    "[gap] characters s_navika: not built: stand-in body b_padati_2",
+    "[gap] places loc_ahi_road_grove: not built (tile t_13_06): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_vishvaka",
+    "the player is brought to loc_ahi_road_grove",
+    "[gap] characters x_raider_spear: not in the roster: stand-in body o_w_nishada_boy",
+    "[gap] characters x_raider_sling: not in the roster: stand-in body town_priest_haridas",
+    "[gap] props clay_seal: no model in the preview: a plain shape",
+    "[gap] places loc_ahichchhatra: not built (tile t_13_08): flat stand-in ground",
+    "[gap] places loc_ahi_rampart_teacher: not built (tile t_13_08): flat stand-in ground",
+    "[gap] places loc_ahi_rampart_elder: not built (tile t_13_08): flat stand-in ground",
+    "[gap] characters a_elder: not built: stand-in body b_padati_old",
+    "[gap] places loc_ahi_rampart_hero: not built (tile t_13_08): flat stand-in ground",
+    "[gap] places loc_ahi_rampart: not built (tile t_13_08): flat stand-in ground",
+    "[gap] props standard_kuru: no model in the preview: a plain shape"
+   ],
+   "seconds": 81
+  },
+  {
+   "id": "ch05_karna_at_the_bow",
+   "kind": "story",
+   "chapter": 5,
+   "title": "Karna at the Bow",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_karna_at_the_bow_1_start.jpg",
+     "note": "started (start blip (E)), stage morning"
+    },
+    {
+     "file": "shots/ch05_karna_at_the_bow_3_fail.jpg",
+     "note": "mission failed at stage hold_horses"
+    },
+    {
+     "file": "shots/ch05_karna_at_the_bow_2_mid.jpg",
+     "note": "stage the_bow: hold: waiting"
+    },
+    {
+     "file": "shots/ch05_karna_at_the_bow_4_end.jpg",
+     "note": "passed: stage night_fire - skipping c_song_true"
+    }
+   ],
+   "load_s": 35,
+   "stage": "night_fire",
+   "stages_reached": [
+    "morning",
+    "yoke",
+    "drive_to_field",
+    "hold_horses",
+    "the_bow",
+    "into_the_brawl",
+    "the_wheel_men",
+    "withdraw",
+    "night_fire"
+   ],
+   "objectives": [],
+   "why": "skipping c_song_true",
+   "fails": [
+    {
+     "stage": "hold_horses",
+     "failId": "bolted",
+     "reason": "The horses bolted into the crowd.",
+     "at_s": 45
+    }
+   ],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch05_karna_at_the_bow",
+    "passed": true,
+    "medals": [
+     "clean_drive",
+     "fast_drive",
+     "quick_footmen"
+    ],
+    "outcome": "true_song",
+    "seconds": 190
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kuru_camp_kampilya": "not built (tile t_14_02): flat stand-in ground",
+     "loc_svayamvara_field": "not built (tile t_13_02): flat stand-in ground",
+     "foe:drive_off_footmen": "defeat drive_off_footmen: its foes stood 598 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "s_sarathi": "not built: stand-in body maya",
+     "a_townsman": "not built: stand-in body b_merchant",
+     "x_chedi_spear": "not in the roster: stand-in body b_townsman_young",
+     "x_chedi_shield": "not in the roster: stand-in body b_padati_1",
+     "s_padati": "not built: stand-in body o_vishvaka"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_song: true_song"
+   ],
+   "prereqs": [
+    "start: flag ch05_the_bow_contest.done = true"
+   ],
+   "sim_s": 191,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kuru_camp_kampilya: not built (tile t_14_02): flat stand-in ground",
+    "hero: p_sainik -> p_bhanu mission ch05_karna_at_the_bow",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] places loc_svayamvara_field: not built (tile t_13_02): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters s_sarathi: not built: stand-in body maya",
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "[gap] characters x_chedi_spear: not in the roster: stand-in body b_townsman_young",
+    "[gap] characters x_chedi_shield: not in the roster: stand-in body b_padati_1",
+    "[gap] places foe:drive_off_footmen: defeat drive_off_footmen: its foes stood 598 m away; brought to 20 m from the player",
+    "[gap] characters s_padati: not built: stand-in body o_vishvaka"
+   ],
+   "seconds": 117
+  },
+  {
+   "id": "ch05_the_bow_contest",
+   "kind": "story",
+   "chapter": 5,
+   "title": "The Bow of Drupada",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_the_bow_contest_1_start.jpg",
+     "note": "started (start blip (E)), stage the_wager"
+    },
+    {
+     "file": "shots/ch05_the_bow_contest_2_mid.jpg",
+     "note": "stage the_brawl: skipping c_contest"
+    },
+    {
+     "file": "shots/ch05_the_bow_contest_4_end.jpg",
+     "note": "passed: stage aftermath - back_to_camp: talking to npc_o_dirghabahu"
+    }
+   ],
+   "load_s": 34,
+   "stage": "aftermath",
+   "stages_reached": [
+    "the_wager",
+    "turning_target",
+    "to_the_field",
+    "hold_the_crowd",
+    "the_contest",
+    "the_brawl",
+    "fight_guards",
+    "the_stampede",
+    "peace",
+    "aftermath"
+   ],
+   "objectives": [],
+   "why": "back_to_camp: talking to npc_o_dirghabahu",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch05_the_bow_contest",
+    "passed": true,
+    "medals": [
+     "five_through",
+     "gentle_hands",
+     "quick_boy"
+    ],
+    "outcome": "with_the_kings",
+    "seconds": 165
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kings_camp_kampilya": "not built (tile t_13_02): flat stand-in ground",
+     "loc_archery_range_p": "not built (tile t_12_02): flat stand-in ground",
+     "loc_svayamvara_field": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kosala_seat": "not built (tile t_13_02): flat stand-in ground",
+     "loc_field_east_gate": "not built (tile t_13_02): flat stand-in ground"
+    },
+    "characters": {
+     "s_archer": "not built: stand-in body o_w_horse_trader",
+     "s_vassal_king": "not built: stand-in body ekalavya",
+     "a_townsman": "not built: stand-in body shatanika",
+     "a_bard": "not built: stand-in body b_boy_small",
+     "a_priest": "not built: stand-in body o_dridha",
+     "a_brahmin_student": "not built: stand-in body b_guard_palace",
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "x_trampled_boy": "not in the roster: stand-in body bhagadatta"
+    },
+    "props": {
+     "yantra_target_copy": "no model in the preview: a plain shape",
+     "royal_seat_kosala": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "targets:shoot": "hit_targets shoot: 'obj_turning_target' is shot as straw butts 25 m in front of the player"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_order: follow"
+   ],
+   "prereqs": [
+    "start: flag ch05_fodder_at_kampilya.done = true"
+   ],
+   "sim_s": 167,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kings_camp_kampilya: not built (tile t_13_02): flat stand-in ground",
+    "[gap] places loc_archery_range_p: not built (tile t_12_02): flat stand-in ground",
+    "[gap] characters s_archer: not built: stand-in body o_w_horse_trader",
+    "[gap] places loc_svayamvara_field: not built (tile t_13_02): flat stand-in ground",
+    "[gap] props yantra_target_copy: no model in the preview: a plain shape",
+    "[gap] systems targets:shoot: hit_targets shoot: 'obj_turning_target' is shot as straw butts 25 m in front of the player",
+    "arrow: straw straw_t1",
+    "arrow: straw straw_t2",
+    "arrow: straw straw_t3",
+    "arrow: straw straw_t1",
+    "arrow: straw straw_t2",
+    "[gap] places loc_kosala_seat: not built (tile t_13_02): flat stand-in ground",
+    "[gap] characters s_vassal_king: not built: stand-in body ekalavya",
+    "[gap] props royal_seat_kosala: no model in the preview: a plain shape",
+    "[gap] places loc_field_east_gate: not built (tile t_13_02): flat stand-in ground",
+    "the player is brought to loc_field_east_gate",
+    "[gap] characters a_townsman: not built: stand-in body shatanika",
+    "[gap] characters a_bard: not built: stand-in body b_boy_small",
+    "[gap] characters a_priest: not built: stand-in body o_dridha",
+    "[gap] characters a_brahmin_student: not built: stand-in body b_guard_palace",
+    "[gap] characters s_padati: not built: stand-in body o_vishvaka",
+    "[gap] characters x_trampled_boy: not in the roster: stand-in body bhagadatta",
+    "the player is brought to loc_svayamvara_field"
+   ],
+   "seconds": 80
+  },
+  {
+   "id": "ch05_word_of_the_bride",
+   "kind": "story",
+   "chapter": 5,
+   "title": "Word of the Bride",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_word_of_the_bride_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage briefing"
+    },
+    {
+     "file": "shots/ch05_word_of_the_bride_2_mid.jpg",
+     "note": "stage slip_away: skipping c_potters_house"
+    },
+    {
+     "file": "shots/ch05_word_of_the_bride_4_end.jpg",
+     "note": "passed: stage the_king - skipping c_kurus_prosper"
+    }
+   ],
+   "load_s": 21,
+   "stage": "the_king",
+   "stages_reached": [
+    "briefing",
+    "shadow_prince",
+    "listen",
+    "overheard",
+    "slip_away",
+    "home",
+    "tell_vidura",
+    "the_hall",
+    "the_king"
+   ],
+   "objectives": [],
+   "why": "skipping c_kurus_prosper",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch05_word_of_the_bride",
+    "passed": true,
+    "medals": [
+     "shadow",
+     "word_perfect",
+     "closed_mouth",
+     "quiet_steps"
+    ],
+    "outcome": "secret_kept",
+    "seconds": 197
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kampilya_steps": "not built (tile t_13_03): flat stand-in ground",
+     "loc_potter_house": "not built (tile t_12_03): flat stand-in ground",
+     "loc_svayamvara_field": "not built (tile t_13_02): flat stand-in ground"
+    },
+    "characters": {
+     "dog_village": "not built: stand-in body satyaki",
+     "s_spy": "not built: stand-in body uluka"
+    },
+    "props": {
+     "thatch_eaves_dark": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_sharada: keep"
+   ],
+   "prereqs": [
+    "start: flag ch05_karna_at_the_bow.done = true"
+   ],
+   "sim_s": 201,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kampilya_steps: not built (tile t_13_03): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch05_word_of_the_bride",
+    "[gap] places loc_potter_house: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_svayamvara_field: not built (tile t_13_02): flat stand-in ground",
+    "the player is brought to loc_svayamvara_field",
+    "road of follow_prince cut: 1011 m, on to loc_potter_house from 115 m",
+    "[gap] props thatch_eaves_dark: no model in the preview: a plain shape",
+    "[gap] characters dog_village: not built: stand-in body satyaki",
+    "[gap] characters s_spy: not built: stand-in body uluka",
+    "the player is brought to loc_market_lane",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 97
+  },
+  {
+   "id": "ch06_measuring_the_city",
+   "kind": "story",
+   "chapter": 6,
+   "title": "Measuring the City",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_measuring_the_city_1_start.jpg",
+     "note": "started (start blip (E)), stage the_column"
+    },
+    {
+     "file": "shots/ch06_measuring_the_city_2_mid.jpg",
+     "note": "stage walk_the_cord: skipping c_arrive"
+    },
+    {
+     "file": "shots/ch06_measuring_the_city_4_end.jpg",
+     "note": "passed: stage report - back_to_vishvaka: talking to npc_o_vishvaka"
+    }
+   ],
+   "load_s": 32,
+   "stage": "report",
+   "stages_reached": [
+    "the_column",
+    "road_south",
+    "robbers_at_ford",
+    "arrive",
+    "walk_the_cord",
+    "pulled_pegs",
+    "dig_the_moat",
+    "the_quarrel",
+    "report"
+   ],
+   "objectives": [],
+   "why": "back_to_vishvaka: talking to npc_o_vishvaka",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch06_measuring_the_city",
+    "passed": true,
+    "medals": [
+     "whole_carts",
+     "fast_pegs",
+     "let_them_run",
+     "quick_peg_boy"
+    ],
+    "outcome": "kept_boundary",
+    "seconds": 100
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_indraprastha": "not built (tile t_05_06): flat stand-in ground",
+     "loc_ip_royal_road": "not built (tile t_05_07): flat stand-in ground",
+     "loc_khandava_edge": "not built (tile t_05_08): flat stand-in ground",
+     "loc_ip_moat": "not built (tile t_05_06): flat stand-in ground"
+    },
+    "characters": {
+     "a_farmer": "not built: stand-in body kichaka",
+     "a_bandit": "not built: stand-in body sahadeva",
+     "x_nishada_boy": "not in the roster: stand-in body purochana",
+     "a_nishada": "not built: stand-in body o_dirghabahu"
+    },
+    "props": {
+     "settler_cart_column_4": "no model in the preview: a plain shape",
+     "boundary_peg_set_8": "no model in the preview: a plain shape",
+     "earth_basket_pile": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_quarrel: boundary"
+   ],
+   "prereqs": [
+    "start: flag ch06_a_bride_comes_to_hastinapura.done = true"
+   ],
+   "sim_s": 102,
+   "teleports": 17,
+   "skipped_km": 0,
+   "log": [
+    "[gap] props settler_cart_column_4: no model in the preview: a plain shape",
+    "[gap] characters a_farmer: not built: stand-in body kichaka",
+    "road of escort_column cut: 1269 m, on to loc_hindon_ford from 150 m",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] places loc_indraprastha: not built (tile t_05_06): flat stand-in ground",
+    "[gap] places loc_ip_royal_road: not built (tile t_05_07): flat stand-in ground",
+    "the player is brought to loc_ip_royal_road",
+    "[gap] props boundary_peg_set_8: no model in the preview: a plain shape",
+    "[gap] characters x_nishada_boy: not in the roster: stand-in body purochana",
+    "[gap] places loc_khandava_edge: not built (tile t_05_08): flat stand-in ground",
+    "[gap] places loc_ip_moat: not built (tile t_05_06): flat stand-in ground",
+    "[gap] props earth_basket_pile: no model in the preview: a plain shape",
+    "the player is brought to loc_ip_moat",
+    "[gap] characters a_nishada: not built: stand-in body o_dirghabahu",
+    "talked to npc15"
+   ],
+   "seconds": 90
+  },
+  {
+   "id": "ch06_picket_at_the_fire",
+   "kind": "story",
+   "chapter": 6,
+   "title": "Picket at the Fire",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_picket_at_the_fire_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage muster"
+    },
+    {
+     "file": "shots/ch06_picket_at_the_fire_2_mid.jpg",
+     "note": "stage run_north: hold_fields: holding on (50 / 50 s)"
+    },
+    {
+     "file": "shots/ch06_picket_at_the_fire_4_end.jpg",
+     "note": "passed: stage report - to_vishvaka: talking to npc_o_vishvaka"
+    }
+   ],
+   "load_s": 21,
+   "stage": "report",
+   "stages_reached": [
+    "muster",
+    "firebreak",
+    "sparks",
+    "wind_turns",
+    "run_north",
+    "the_family",
+    "river_path",
+    "the_rain",
+    "report"
+   ],
+   "objectives": [],
+   "why": "to_vishvaka: talking to npc_o_vishvaka",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch06_picket_at_the_fire",
+    "passed": true,
+    "medals": [
+     "fast_break",
+     "ghost_line",
+     "quick_water"
+    ],
+    "outcome": "spared",
+    "seconds": 167
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_settlers_grama": "not built (tile t_05_05): flat stand-in ground",
+     "loc_khandava_fire_line": "not built (tile t_05_08): flat stand-in ground",
+     "loc_khandava_firebreak": "not built (tile t_05_08): flat stand-in ground",
+     "loc_khandava_edge": "not built (tile t_05_08): flat stand-in ground",
+     "loc_khandava_water": "not built (tile t_05_08): flat stand-in ground",
+     "loc_maya_escape": "not built (tile t_06_10): flat stand-in ground",
+     "loc_maya_fire": "not built (tile t_06_10): flat stand-in ground",
+     "loc_ip_ferry": "not built (tile t_06_07): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body o_w_ascetic",
+     "a_naga": "not built: stand-in body jarasandha",
+     "a_elder": "not built: stand-in body b_padati_old"
+    },
+    "props": {
+     "brush_stretch_8": "no model in the preview: a plain shape",
+     "barley_fields_edge": "no model in the preview: a plain shape",
+     "water_jar_clay": "no model in the preview: a plain shape",
+     "escort_group_2": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_family: let_pass"
+   ],
+   "prereqs": [
+    "start: flag ch06_warn_the_naga_village.done = true"
+   ],
+   "sim_s": 171,
+   "teleports": 15,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_settlers_grama: not built (tile t_05_05): flat stand-in ground",
+    "[mission ch06_picket_at_the_fire] set_weather: the preview has one weather",
+    "[gap] places loc_khandava_fire_line: not built (tile t_05_08): flat stand-in ground",
+    "[gap] places loc_khandava_firebreak: not built (tile t_05_08): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_w_ascetic",
+    "the player is brought to loc_khandava_firebreak",
+    "[gap] props brush_stretch_8: no model in the preview: a plain shape",
+    "[gap] places loc_khandava_edge: not built (tile t_05_08): flat stand-in ground",
+    "[gap] props barley_fields_edge: no model in the preview: a plain shape",
+    "[gap] places loc_khandava_water: not built (tile t_05_08): flat stand-in ground",
+    "[gap] props water_jar_clay: no model in the preview: a plain shape",
+    "[gap] places loc_maya_escape: not built (tile t_06_10): flat stand-in ground",
+    "[gap] places loc_maya_fire: not built (tile t_06_10): flat stand-in ground",
+    "[gap] characters a_naga: not built: stand-in body jarasandha",
+    "[gap] characters a_elder: not built: stand-in body b_padati_old",
+    "the player is brought to loc_khandava_firebreak",
+    "[gap] places loc_ip_ferry: not built (tile t_06_07): flat stand-in ground",
+    "[gap] props escort_group_2: no model in the preview: a plain shape",
+    "the player is brought to loc_khandava_firebreak",
+    "the player is brought to loc_settlers_grama"
+   ],
+   "seconds": 79
+  },
+  {
+   "id": "ch07_the_freed_kings",
+   "kind": "story",
+   "chapter": 7,
+   "title": "The Freed Kings",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_the_freed_kings_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_charge"
+    },
+    {
+     "file": "shots/ch07_the_freed_kings_2_mid.jpg",
+     "note": "stage fever_night: calm_horse: waiting"
+    },
+    {
+     "file": "shots/ch07_the_freed_kings_4_end.jpg",
+     "note": "passed: stage the_hall - skipping c_hall"
+    }
+   ],
+   "load_s": 22,
+   "stage": "the_hall",
+   "stages_reached": [
+    "the_charge",
+    "valley_road",
+    "the_ferry",
+    "fever_night",
+    "the_ring",
+    "loyalists",
+    "to_indraprastha",
+    "the_hall"
+   ],
+   "objectives": [],
+   "why": "skipping c_hall",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_the_freed_kings",
+    "passed": true,
+    "medals": [
+     "soft_hands",
+     "no_kill"
+    ],
+    "outcome": "took_ring",
+    "seconds": 101
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_hot_springs": "not built (tile t_20_13): flat stand-in ground",
+     "loc_east_arrival": "not built (tile t_18_12): flat stand-in ground",
+     "loc_kampilya_ferry": "not built (tile t_13_03): flat stand-in ground",
+     "loc_doab_waystation": "not built (tile t_09_06): flat stand-in ground",
+     "loc_doab_station_well": "not built (tile t_09_06): flat stand-in ground",
+     "loc_doab_waystation_east": "not built (tile t_09_06): flat stand-in ground",
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "x_captive_king": "not in the roster: stand-in body o_vishvaka",
+     "s_navika": "not built: stand-in body b_padati_2",
+     "x_magadha_loyalist_tall": "not in the roster: stand-in body drupada",
+     "x_magadha_loyalist_old": "not in the roster: stand-in body o_suketu"
+    },
+    "props": {
+     "neem_branch_low_x3": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_ring: take"
+   ],
+   "prereqs": [
+    "start: flag ch07_the_road_to_girivraja.done = true",
+    "start: flag ch07_deed_captive_kings.done = true"
+   ],
+   "sim_s": 105,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_hot_springs: not built (tile t_20_13): flat stand-in ground",
+    "autopilot: jump refused, : no way to 20.60,13.20 (20.5994,13.1998: shut in on the old ground)",
+    "hero: p_sainik -> p_bhanu mission ch07_the_freed_kings",
+    "[gap] characters x_captive_king: not in the roster: stand-in body o_vishvaka",
+    "[gap] places loc_east_arrival: not built (tile t_18_12): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "autopilot: jump refused, skipping c_charge: no way to 18.09,12.60 (18.0915,12.5970: shut in on the old ground)",
+    "road of drive_valley cut: 9658 m, on to loc_east_arrival from 300 m",
+    "[gap] places loc_kampilya_ferry: not built (tile t_13_03): flat stand-in ground",
+    "[gap] characters s_navika: not built: stand-in body b_padati_2",
+    "[gap] places loc_doab_waystation: not built (tile t_09_06): flat stand-in ground",
+    "[gap] places loc_doab_station_well: not built (tile t_09_06): flat stand-in ground",
+    "[gap] props neem_branch_low_x3: no model in the preview: a plain shape",
+    "talked to npc3",
+    "talked to npc3",
+    "[gap] characters x_magadha_loyalist_tall: not in the roster: stand-in body drupada",
+    "[gap] places loc_doab_waystation_east: not built (tile t_09_06): flat stand-in ground",
+    "[gap] characters x_magadha_loyalist_old: not in the roster: stand-in body o_suketu",
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground"
+   ],
+   "seconds": 112
+  },
+  {
+   "id": "ch07_the_road_to_girivraja",
+   "kind": "story",
+   "chapter": 7,
+   "title": "The Road to Girivraja",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_the_road_to_girivraja_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage door_guard"
+    },
+    {
+     "file": "shots/ch07_the_road_to_girivraja_2_mid.jpg",
+     "note": "stage the_beggar: fighting npc_a_bandit (hp -23)"
+    },
+    {
+     "file": "shots/ch07_the_road_to_girivraja_4_end.jpg",
+     "note": "passed: stage past_the_scouts - slip_in: a quick run unseen, 10 m to go"
+    }
+   ],
+   "load_s": 43,
+   "stage": "past_the_scouts",
+   "stages_reached": [
+    "door_guard",
+    "meet_shona",
+    "ride_east",
+    "night_camp",
+    "the_beggar",
+    "to_the_gate",
+    "the_valley",
+    "past_the_scouts"
+   ],
+   "objectives": [],
+   "why": "slip_in: a quick run unseen, 10 m to go",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_the_road_to_girivraja",
+    "passed": true,
+    "medals": [
+     "shona_unhurt"
+    ],
+    "outcome": "merciful",
+    "seconds": 208
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_council_door": "not built (tile t_05_07): flat stand-in ground",
+     "loc_ip_ghat": "not built (tile t_06_06): flat stand-in ground",
+     "loc_east_grama": "not built (tile t_15_02): flat stand-in ground",
+     "loc_east_gate": "not built (tile t_15_00): flat stand-in ground",
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground",
+     "loc_magadha_grama_east": "not built (tile t_21_12): flat stand-in ground",
+     "loc_magadha_grama_west": "not built (tile t_20_12): flat stand-in ground"
+    },
+    "characters": {
+     "a_bandit": "not built: stand-in body sahadeva",
+     "x_magadha_scout_tall": "not in the roster: stand-in body shikhandi",
+     "x_magadha_scout_old": "not in the roster: stand-in body chitrasena",
+     "x_magadha_scout_young": "not in the roster: stand-in body duhshasana"
+    },
+    "props": {
+     "riding_horse_x2": "no model in the preview: a plain shape",
+     "campfire_small": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one",
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_mercy: spare"
+   ],
+   "prereqs": [
+    "start: flag ch07_gifts_for_the_hall.done = true"
+   ],
+   "sim_s": 212,
+   "teleports": 5,
+   "skipped_km": 14.1,
+   "log": [
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_council_door: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_ip_ghat: not built (tile t_06_06): flat stand-in ground",
+    "[gap] props riding_horse_x2: no model in the preview: a plain shape",
+    "[gap] places loc_east_grama: not built (tile t_15_02): flat stand-in ground",
+    "road of escort_shona cut: 801 m, on to loc_east_grama from 300 m",
+    "[gap] props campfire_small: no model in the preview: a plain shape",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] places loc_east_gate: not built (tile t_15_00): flat stand-in ground",
+    "road of reach_gate cut: 1583 m, on to loc_east_gate from 300 m",
+    "[gap] places loc_magadha_grama: not built (tile t_21_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_tall: not in the roster: stand-in body shikhandi",
+    "[gap] places loc_magadha_grama_east: not built (tile t_21_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_old: not in the roster: stand-in body chitrasena",
+    "[gap] places loc_magadha_grama_west: not built (tile t_20_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_young: not in the roster: stand-in body duhshasana"
+   ],
+   "seconds": 125
+  },
+  {
+   "id": "ch08_the_nishada_king",
+   "kind": "story",
+   "chapter": 8,
+   "title": "The Nishada King",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch08_the_nishada_king_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage meet_sahadeva"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_2_mid.jpg",
+     "note": "stage loud_way: skipping c_plan"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_4_end.jpg",
+     "note": "passed: stage return_cart - report_sahadeva: talking to npc_sahadeva"
+    }
+   ],
+   "load_s": 36,
+   "stage": "return_cart",
+   "stages_reached": [
+    "meet_sahadeva",
+    "the_crossing",
+    "dusk_raid",
+    "the_ruts",
+    "the_hunters",
+    "loud_way",
+    "robber_chief",
+    "the_contest",
+    "return_cart"
+   ],
+   "objectives": [],
+   "why": "report_sahadeva: talking to npc_sahadeva",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch08_the_nishada_king",
+    "passed": true,
+    "medals": [
+     "on_the_line",
+     "true_tracker"
+    ],
+    "outcome": "forest_justice",
+    "seconds": 152
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_charmanvati_ford": "not built (tile t_11_00): flat stand-in ground",
+     "loc_ravine_ruts": "not built (tile t_11_00): flat stand-in ground",
+     "loc_gharial_bank": "not built (tile t_10_00): flat stand-in ground",
+     "loc_robber_fort": "not built (tile t_13_00): flat stand-in ground",
+     "loc_nishada_fire": "not built (tile t_13_01): flat stand-in ground",
+     "loc_robber_fort_pens": "not built (tile t_13_00): flat stand-in ground"
+    },
+    "characters": {
+     "s_cart_driver": "not built: stand-in body ekachakra_brahmin",
+     "gharial": "not built: stand-in body o_matsya_chamberlain",
+     "a_bandit": "not built: stand-in body sahadeva",
+     "a_nishada": "not built: stand-in body o_dirghabahu",
+     "dog_hunting": "not built: stand-in body b_padati_old",
+     "x_robber_chief": "not in the roster: stand-in body b_gopa_old"
+    },
+    "props": {
+     "ox_cart_column_x6": "no model in the preview: a plain shape",
+     "ford_stake_line": "no model in the preview: a plain shape",
+     "gourd_targets_x5": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "targets:shoot": "hit_targets shoot: 'obj_fire_targets' is shot as straw butts 30 m in front of the player"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_plan: loud",
+    "c_chief: forest_law"
+   ],
+   "prereqs": [
+    "start: flag ch08_the_western_march.done = true"
+   ],
+   "sim_s": 156,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_charmanvati_ford: not built (tile t_11_00): flat stand-in ground",
+    "[gap] characters s_cart_driver: not built: stand-in body ekachakra_brahmin",
+    "[gap] props ox_cart_column_x6: no model in the preview: a plain shape",
+    "[gap] places loc_ravine_ruts: not built (tile t_11_00): flat stand-in ground",
+    "[gap] places loc_gharial_bank: not built (tile t_10_00): flat stand-in ground",
+    "[gap] characters gharial: not built: stand-in body o_matsya_chamberlain",
+    "[gap] props ford_stake_line: no model in the preview: a plain shape",
+    "road of lead_across cut: 130 m, on to loc_ravine_ruts from 150 m",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] places loc_robber_fort: not built (tile t_13_00): flat stand-in ground",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] places loc_nishada_fire: not built (tile t_13_01): flat stand-in ground",
+    "[gap] characters a_nishada: not built: stand-in body o_dirghabahu",
+    "[gap] characters dog_hunting: not built: stand-in body b_padati_old",
+    "talked to npc13",
+    "[gap] places loc_robber_fort_pens: not built (tile t_13_00): flat stand-in ground",
+    "[gap] characters x_robber_chief: not in the roster: stand-in body b_gopa_old",
+    "[gap] props gourd_targets_x5: no model in the preview: a plain shape",
+    "[gap] systems targets:shoot: hit_targets shoot: 'obj_fire_targets' is shot as straw butts 30 m in front of the player",
+    "arrow: npc npc17",
+    "arrow: npc npc17",
+    "arrow: npc npc17",
+    "arrow: npc npc17",
+    "arrow: npc npc17"
+   ],
+   "seconds": 95
+  }
+ ]
+}
