@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "storylines-ch11_the_armour_and_the_e",
+   "file": "test_storylines.mjs",
+   "env": {
+    "LINES": "ch11_the_armour_and_the_earrings/the_gift/c_given/0,ch11_the_kings_regret/the_sage/c_vyasa/5,ch12_the_new_sairandhri/night/c_night/3,ch16_the_sunken_wheel/wheel/c_wheel/3,ch12_the_festival_of_brahma/jimuta/c_jimuta/4,side_w_mare_that_stays/handed/c_offer/2,ch11_kirmiras_road_p/after_the_fight/c_end/0,ch12_the_festival_of_brahma/start/c_arrive/0"
+   }
+  }
+ ]
+}
