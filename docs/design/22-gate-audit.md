@@ -30,7 +30,7 @@ How to read the table:
 
 1. The rows that are **red**: see the notes there.
 2. The big run on the last commit has to turn every "waits for the big run" into "fixed and checked". A red check there names its row here.
-3. Three rows have no check: an empty view (doc 20 row 1), dark faces (28), flames in the air (30). They need an eye on the new pictures.
+3. Two rows have no check: an empty view (doc 20 row 1) and dark faces (28). They need an eye on the new pictures.
 4. The rows after the APK: S14, S15, S16.
 5. Also after the APK, found on 24 December: the skin through the sleeves of two women (duhshala 11.5 cm2, kunti 4.4 cm2; a limit of their own in
    `test_cast.mjs`; it needs their models), the fairest people a little too bright in the sun, the leg through the dhoti in a roll or a kick, the
@@ -43,7 +43,7 @@ Every row was asked three things: is the check it names a file of today, does an
 
 - Every check named here is a file of today. All of them run in a workflow, but one: `test_labels.mjs` (doc 20 row 11, N3) runs only in the big run.
 - The 15 rows "safe, by reading" all have their reason, with the file, in section 3 of doc 21. That is a reason, not a proof: nobody read them again tonight.
-- Open with neither a check nor a reason: doc 20 row 30 (flames in the air) and S19 (promised cover).
+- Doc 20 row 30 (flames in the air) and S19 (promised cover) had neither a check nor a reason; both have a check since the same night (`test_flames.mjs`, `test_cover.mjs`).
 - Doc 20 rows 1 and 28 have no check; the reason is that only the eye can say it. No look is on record yet.
 - A1 and doc 20 row 2 stay red. The newest run of the missions part of `test_solid.mjs` (24 December, 13:17) still found two touches of a tenth of a
   second: two people in ch13_deed_envoys_road, two chariots in ch06_race_of_the_new_city.
@@ -81,7 +81,7 @@ Every row was asked three things: is the check it names a file of today, does an
 | 27 | "What next" over the hero | fixed and checked | feel (24 Dec (1 of 52 red)) | – | it is one line now, no card |
 | 28 | Faces nearly black | fixed without a check | – | – | a rim light is in the game; how dark is too dark is a question for the eye, and for a real phone screen |
 | 29 | The seller shows his back | fixed and checked | eyes (24 Dec) **x** | – |  |
-| 30 | Lamp flames in the air | fixed without a check | – | – | burning cloth with nothing under it; a charred heap lies there now (`ui/story.js`). **Open: neither a check nor a look on record** |
+| 30 | Lamp flames in the air | fixed and checked | `test_flames.mjs` (tests.yml) | with a counter-proof | burning cloth with nothing under it; a charred heap lies there now (`ui/story.js`). 77 story places with 1,163 flames and the things of the missions: under each stands what holds it |
 | 31 | The blouse shows through the veil | waits for the big run | market (23 Dec) | – |  |
 | small | Names under the zoom buttons of the map | fixed and checked | cards (24 Dec) | looked at on 24 Dec |  |
 | small | "Hastinapura" twice on the map | fixed and checked | cards (24 Dec) | looked at on 24 Dec |  |
@@ -239,7 +239,7 @@ Every row was asked three things: is the check it names a file of today, does an
 | S16 | A few pin-holes in the ground by the festival ground | after the APK | – | – | cause not known; 0 in five fresh loads |
 | S17 | A driver stays stuck at the mouth of a side street | fixed and checked | street_lanes (24 Dec) **x** | – |  |
 | S18 | A story place that moved after the towns were built stands at its old spot | waits for the big run | packed_places, put_down (24 Dec), old_place, line_ends (24 Dec) | – | stood in doc 21 as a second S15 and was not in this audit |
-| S19 | A mission promises cover (params.cover) and no code builds it | not fixed | – | – | stood in doc 21 as a second S16 and was not in this audit. Built for ch04_deed_tunnel_scout only. The word stands on 16 more goals of 13 missions, and no code reads it. **Open: neither a check nor a reason**; whether the ground there has cover of its own was not looked at |
+| S19 | A mission promises cover (params.cover) and no code builds it | fixed and checked | `test_cover.mjs` (systems.yml) | with a counter-proof | stood in doc 21 as a second S16 and was not in this audit. 16 goals asked with the game's own line of sight; at four of them the cover was missing and is there now |
 
 ## Repaired during this audit
 
