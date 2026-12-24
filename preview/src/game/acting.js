@@ -139,6 +139,7 @@ export class Acting {
       else { want = role.act; why = 'role'; }
       // who shoots at the range lowers his bow while he looks round or turns to a speaker: no drawn bow in anybody's face
       if (want === 'shoot_bow' && why === 'task' && n.model === 'prince' && g.rangeDir && (n.headTurn || Math.abs(wrap(Math.atan2(g.rangeDir.x, g.rangeDir.z) - n.yaw)) > 0.3)) want = 'hold_bow';
+      if (want === 'spear_guard' && n.tac && n.tac.blade && n.tac.K.weapon !== 'spear') want = 'hold_weapon';      // (on guard after a fight: he has a sword, no spear to lean on)
       // the speaker's gesture for his line, unless he kneels, sits or lies there (then the gesture is laid over it)
       const L = this.line; const speaking = !!(L && L.n === n);
       if (speaking && why !== 'perform' && n.task !== 'fight_player' && n.task !== 'flee' && !(ACTS[want] && ACTS[want].ground)) {
