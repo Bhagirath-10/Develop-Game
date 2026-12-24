@@ -143,7 +143,7 @@
           "id": "widows",
           "npc": "npc_a_widow",
           "model": "kuru_widows_x12",
-          "location": "loc_hastinapura_palace_gate"
+          "location": "loc_market_lane"
         },
         {
           "do": "play_cutscene",
@@ -174,7 +174,8 @@
           "target": "npc_a_widow",
           "count": 6,
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": { "after": "drivers" }
         },
         {
           "id": "king",
