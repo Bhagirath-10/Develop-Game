@@ -183,7 +183,7 @@
         { "do": "spawn_npc", "id": "yard_guard", "npc": "npc_s_palace_guard", "model": "guard_indraprastha", "location": "loc_ip_treasury" }
       ],
       "objectives": [
-        { "id": "drive_in", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.drive_in", "en": "Drive Kanaka's cart in behind the column.", "hi": "कनक की गाड़ी कतार के पीछे ले जाओ।" }, "target": "obj_merchant_cart", "location": "loc_ip_treasury", "radius_m": 10, "params": { "drive_cart": true, "tail_target": "obj_treasure_carts", "max_gap_m": 8, "cut_to_m": 150 } }
+        { "id": "drive_in", "type": "drive_chariot", "hud": { "key": "m.ch08_the_treasure_home.o.drive_in", "en": "Drive Kanaka's cart in behind the column.", "hi": "कनक की गाड़ी कतार के पीछे ले जाओ।" }, "target": "obj_merchant_cart", "location": "loc_ip_treasury", "radius_m": 14, "params": { "cart": true, "leave_cart": true } }
       ],
       "next": "switch_back"
     },
