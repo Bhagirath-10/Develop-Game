@@ -405,10 +405,12 @@ function comes(sp, c) { const a = (c.stage.on_enter || []).find((x) => x.do === 
 // from which line on the talk belongs to the goal, or -1: to nobody there (then it plays at once, as ever)
 function waitsAtGoal(conv, c) {
   const o = openGoal(c); if (!o || conv.kind !== 'scripted' || (c.stage.objectives || []).some((x) => isTalkOf(x, conv.id))) return -1;
-  const goal = o.location ? c.resolveLocation(o.location) : null; let first = true;          // (the hero's own words before the first of them belong to the place too: "Pillars like a forest of white trees")
+  // (params.start_at: he is set down there in a moment; there, and where he has to come unseen, a line that waits for him to go
+  // closer sends him past the eyes: ch18, the old king's servants)
+  const goal = o.location ? c.resolveLocation(o.location) : null, set = P(o, 'start_at') ? c.resolveLocation(P(o, 'start_at')) : null, reach = conv.max_distance_m ?? 25, far = set || o.type === 'reach_unseen' ? reach : Math.max(FAR_AHEAD_M, reach); let first = true;          // (the hero's own words before the first of them belong to the place too: "Pillars like a forest of white trees")
   for (let i = 0; i < conv.lines.length; i++) {
     const sp = conv.lines[i].speaker; if (nobody(sp) || sp === c.heroId) continue; const n = c.nearest(sp) || comes(sp, c); if (!n) continue;
-    const e = c.cleanup.find((x) => x.entityId === n.id) || c.findSpawned(sp); if (n.d <= Math.max(FAR_AHEAD_M, conv.max_distance_m ?? 25) || rides(e, sp, c) || follows(e, sp, c)) { first = false; continue; }
+    const e = c.cleanup.find((x) => x.entityId === n.id) || c.findSpawned(sp); if ((set ? flatM(n.pos, set) : n.d) <= far || rides(e, sp, c) || follows(e, sp, c)) { first = false; continue; }
     if ((goal && flatM(n.pos, goal) <= AT_GOAL_M) || (o.target && c.matches(o.target, n.id, sp, null))) return first ? 0 : i;
     return -1;
   }
@@ -1127,9 +1129,11 @@ export class DialoguePlayer {
   // still, "Too far. Go closer.", and the mark of the goal went to him: to a foot soldier 4.6 km off (ch12, the ford).  A talk the
   // game waits for (a goal's, a question, one kept for the goal) waits for the player as before, and so does one he has just left
   asVoice(c, sp, d) {
-    if (c.voice && c.voice.has(sp)) return true; const x = c.ctx, s = x.stage; if (c.conv.kind !== 'scripted' || c.rest || c.held != null || (c.conv.choices || []).length || d <= VOICE_M || !s) return false;
+    if (c.voice && c.voice.has(sp)) return true; const x = c.ctx, s = x.stage; if (c.conv.kind !== 'scripted' || c.rest || c.held != null || (c.conv.choices || []).length || !s) return false;
+    // (while he has to come somewhere unseen nobody goes back to hear a line out, least of all to the one who looks for him)
+    const o = openGoal(x), sneaks = o && o.type === 'reach_unseen'; if (d <= VOICE_M && !sneaks) return false;
     if ((s.objectives || []).some((o) => isTalkOf(o, c.conv.id) || P(o, 'conversation') === c.conv.id)) return false;
-    const o = openGoal(x), n = x.nearest(sp), goal = o && o.location ? x.resolveLocation(o.location) : null; if (n && o && ((goal && flatM(n.pos, goal) <= AT_GOAL_M) || (o.target && x.matches(o.target, n.id, sp, null)))) return false;
+    const n = x.nearest(sp), goal = o && o.location ? x.resolveLocation(o.location) : null; if (n && o && !sneaks && ((goal && flatM(n.pos, goal) <= AT_GOAL_M) || (o.target && x.matches(o.target, n.id, sp, null)))) return false;
     (c.voice = c.voice || new Set()).add(sp); return true;
   }
   // who waits for the player to come back and hear him out (an entity id), or null: his line has stood still for a second; it is
