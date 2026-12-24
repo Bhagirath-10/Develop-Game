@@ -182,7 +182,7 @@ function tornTree() {
 
 // The people in the stands of a contest field (land/towns.js, kind contest: four stands 50 m out, 46 m long, three rows):
 // about 390 seated people, 1 draw call, 22,700 triangles; the vertex shader moves them.  glad: they all throw up their arms.
-// around: instead, 170 people standing in a ring of 11 to 15 m round the place (a street full of people): 1 draw, 13,600 triangles.
+// around: instead, 170 people standing in a ring of 14 to 18 m round the place (a street full of people; before them stand real ones, folk_groups.js street_front): 1 draw, 13,600 triangles.
 function crowd(glad, around) {
   const P = [], R = rnd(77), add = (geo, kind, arm, x, y, z, rx = 0, rz = 0) => { part(P, geo, 0xffffff, x, y, z, rx, 0, rz); const g = P[P.length - 1], n = g.attributes.position.count; g.setAttribute('bit', new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => (i % 2 ? arm : kind)), 2)); };
   // a cloth from the waist (or folded legs), a trunk wide at the shoulders (bare or in a cloth), neck and head, hair or a turban, arms
@@ -194,7 +194,7 @@ function crowd(glad, around) {
   const cloth = [0xe9dfca, 0xd9c49a, 0xb5532b, 0xd98a1c, 0x8f2d25, 0x35608c, 0x4f7a4a, 0xe3d6b4, 0x7a4a6a], caps = [0xe9dfca, 0xb03a26, 0xd99a2b, 0x1a1412, 0x1a1412, 0x1a1412];
   const look = () => { c.set(cloth[Math.floor(R() * cloth.length)]); tint.push(c.r, c.g, c.b); c.set(caps[Math.floor(R() * caps.length)]); cap.push(c.r, c.g, c.b); ph.push(R()); };
   if (around) for (let k = 0; k < 170; k++) {
-    const a = k / 170 * Math.PI * 2 + (R() - 0.5) * 0.05, r = 11.5 + (k % 4) * 0.95 + R() * 0.7, s = 0.94 + R() * 0.14; q.setFromAxisAngle(up, a + (R() - 0.5) * 0.4); at.push(M.clone().compose(new THREE.Vector3(Math.sin(a) * r, 0.76 * s, Math.cos(a) * r), q, new THREE.Vector3(s, s, s))); look();
+    const a = k / 170 * Math.PI * 2 + (R() - 0.5) * 0.05, r = 14.5 + (k % 4) * 0.95 + R() * 0.7, s = 0.94 + R() * 0.14; q.setFromAxisAngle(up, a + (R() - 0.5) * 0.4); at.push(M.clone().compose(new THREE.Vector3(Math.sin(a) * r, 0.76 * s, Math.cos(a) * r), q, new THREE.Vector3(s, s, s))); look();
   } else for (let side = 0; side < 4; side++) for (let row = 0; row < 3; row++) for (let k = 0; k < 41; k++) {
     if (R() > 0.8) continue; const a = side * Math.PI / 2, x = (k - 20) * 1.08 + (R() - 0.5) * 0.4, z = 48.35 + row * 1.65 + (R() - 0.5) * 0.25, y = [0.91, 1.77, 2.6][row] - 0.02, s = 0.92 + R() * 0.2;
     q.setFromAxisAngle(up, a + (R() - 0.5) * 0.5); at.push(M.clone().compose(new THREE.Vector3(x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)), q, new THREE.Vector3(s, s, s)));
@@ -237,6 +237,7 @@ export function lineActs(g, line) {
     const n = g.npcByMission(a.id); if (!n) continue; const to = a.near && a.target && (a.target === 'hero' ? { pos: g.heroF0() } : g.npcByMission(a.target));
     if (to && to !== n) { const d = n.pos.clone().sub(to.pos).setY(0); if (d.length() < 0.1) d.set(1, 0, 0); g.sys.moveThing(n, g.onGround(to.pos.clone().addScaledVector(d.normalize(), a.near))); n.yaw = Math.atan2(-d.x, -d.z) - (a.side ? Math.PI / 2 : 0); n.faceTarget = a.side ? n.pos.clone().add(V(Math.sin(n.yaw) * 3, 0, Math.cos(n.yaw) * 3)) : n.faceTarget; if (n.obj) n.obj.rotation.y = n.yaw; if (a.target === 'hero') g.state.yaw = Math.atan2(d.x, d.z); }
     if (a.hold === 'tree' && n.obj) { const o = tornTree(); o.scale.setScalar(tallness(n.npcId)); o.position.multiplyScalar(tallness(n.npcId)); n.obj.add(o); (g.held = g.held || []).push(o); }
+    if (a.run) { n.task = 'flee'; n.path = null; }          // run: true: away from the hero, from now on
     g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 });
   }
 }

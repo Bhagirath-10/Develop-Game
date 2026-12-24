@@ -5375,6 +5375,20 @@
    "note": "Outside the west gate by the Banganga. [DESIGN]"
   },
   {
+   "id": "loc_virata_shmashana_pyre",
+   "name": {
+    "en": "Kichaka's pyre",
+    "hi": "कीचक की चिता"
+   },
+   "at": {
+    "settlement": "viratanagara"
+   },
+   "offset_m": [-607, 456],
+   "kind": "field",
+   "chapters": [12, 12],
+   "note": "The pyre on the cremation ground, 9 m from its middle. [DESIGN]"
+  },
+  {
    "id": "loc_virata_sura_house",
    "name": {
     "en": "Sura house by the horse market",

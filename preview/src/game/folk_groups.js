@@ -15,9 +15,10 @@ const GROUPS = [
   [/^girls_group/, same(4, 'maid_young')],
   [/^torch_bearers_line/, same(4, 'torch_bearer')], [/^listeners_mats/, same(5, 'listener_prince_seated')],
   [/^wounded_soldier_group/, same(4, 'soldier_wounded', 'soldier_wounded', 'soldier_lying')],          // (they were four covered dead)
+  [/^street_front/, same(10, 'townsman_crowd', 'townswoman_crowd', 'townsman_crowd_young', 'townswoman_crowd_old', 'townsman_crowd_old')],          // (the first row of a street full of people: big_scenes.js draws the ones far behind)
 ];
 export function folkOf(model) { for (const [re, who] of GROUPS) if (re.test(model || '')) return who; return null; }
-const RING = /^listeners_mats/;          // (they sit in half a ring round the thing's place, each turned to it)
+const RING = /^listeners_mats|^street_front/;          // (they sit in half a ring round the thing's place, each turned to it; the street's first row stands all round it, 10 m out)
 // where each stands round the thing's place: two by two behind one another, never on the hero's own spot
 const slot = (i, yaw) => { const a = i % 2 ? 0.75 : -0.75, b = 0.4 + Math.floor(i / 2) * 1.25; return V(Math.cos(yaw) * a - Math.sin(yaw) * b, 0, -Math.sin(yaw) * a - Math.cos(yaw) * b); };
 
@@ -31,7 +32,7 @@ export class Folk {
       n.folk = { G, i }; n.task = null; if (!npcId) n.retired = true;          // (nobody of the story: no name over him, no talk)
       this.sys.moveThing(n, g.onGround(g.free(p.pos.clone().add(slot(i, G.yaw)), 3, 0.5))); G.who.push(n);
     });
-    if (RING.test(p.model)) G.ring = G.who.map((_, i) => { const a = G.yaw + (i - (G.who.length - 1) / 2) * 0.55; return g.onGround(g.free(p.pos.clone().add(V(Math.sin(a) * 3.4, 0, Math.cos(a) * 3.4)), 3, 0.5)); });
+    if (RING.test(p.model)) G.ring = G.who.map((_, i) => { const wide = /^street/.test(p.model), a = G.yaw + (i - (G.who.length - 1) / 2) * (wide ? 0.628 : 0.55), r = wide ? 9.6 + (i % 3) * 0.5 : 3.4; return g.onGround(g.free(p.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), 3, 0.5)); });
     if (!who.length) for (const n of g.npcs.values()) if (!n.gone && !n.down && !n.folk && !n.ai && !this.sys.isFoe(n) && far(n.pos, p.pos) < 10) { n.folk = { G, i: G.who.length, own: true }; G.who.push(n); }
   }
   // the boat they lie low in: put down beside them in the same stage

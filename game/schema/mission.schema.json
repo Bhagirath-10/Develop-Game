@@ -548,7 +548,7 @@
               "shake": { "type": "boolean", "description": "The camera shakes while this line is said (with view)." },
               "acts": {
                 "type": "array", "description": "What others do while this line is said.",
-                "items": { "type": "object", "required": ["id", "act"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "act": { "$ref": "#/$defs/act" }, "near": { "type": "number", "description": "He stands that many metres from the target." }, "side": { "type": "boolean", "description": "With near: he stands with his left side to the target (held by the arm)." }, "hold": { "enum": ["tree"], "description": "A torn-out tree in his fist while the line is said." }, "target": { "type": "string" }, "seconds": { "type": "number", "exclusiveMinimum": 0 } } }
+                "items": { "type": "object", "required": ["id", "act"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "act": { "$ref": "#/$defs/act" }, "near": { "type": "number", "description": "He stands that many metres from the target." }, "side": { "type": "boolean", "description": "With near: he stands with his left side to the target (held by the arm)." }, "hold": { "enum": ["tree"], "description": "A torn-out tree in his fist while the line is said." }, "run": { "type": "boolean", "description": "He runs away from the player from now on." }, "target": { "type": "string" }, "seconds": { "type": "number", "exclusiveMinimum": 0 } } }
               }
             }
           }
