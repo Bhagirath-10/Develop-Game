@@ -959,7 +959,8 @@ export class Tactics {
         this.shown.push('edge_' + kind);
       }
       if (T.say && T.say.until > now() && on) {
-        const e = this.take('fws', is++); e.style.display = 'block'; e.style.left = sx + 'px'; e.style.top = (sy - 20) + 'px'; if (e.textContent !== T.say.text) e.textContent = T.say.text;
+        let ty = sy - 20; for (let k = 0; k < 20 && inTopBand(ty - 24); k++) ty += 6;      // (24: the bubble's own height, so that it does not lie on the goal line either)
+        const e = this.take('fws', is++); e.style.display = 'block'; e.style.left = sx + 'px'; e.style.top = ty + 'px'; if (e.textContent !== T.say.text) e.textContent = T.say.text;
         this.shown.push('say');
       }
     }
