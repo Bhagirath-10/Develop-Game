@@ -9,6 +9,7 @@
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
 import { lapCloth } from './render/lap.js';
+import { markBody, deeper, UNDER_KEY } from './render/under_cloth.js';       // (the legs stay under the dhoti and the sari)
 import * as THREE from 'three';
 import { rimLight } from './render/feel_look.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -46,9 +47,9 @@ function skinShading(m) {
     if (own) own.call(m, sh, r);
     const chunk = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
       'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', WRAP);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk); deeper(sh);
   };
-  m.customProgramCacheKey = () => 'skin-wrap';
+  m.customProgramCacheKey = () => 'skin-wrap' + UNDER_KEY;
 }
 
 // cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring.
@@ -270,7 +271,7 @@ export async function farBody(root, fine = false) {
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
   if (!parts.length) return null;
-  const P = [], N = [], SI = [], SW = [], C = [], T = [], I = [], runs = [], pic = farPicture(parts);
+  const P = [], N = [], SI = [], SW = [], C = [], T = [], U = [], I = [], runs = [], pic = farPicture(parts);
   let base = 0;
   // about a quarter of the triangles (the phone tier's low step, RQ.low: an eighth), and never more than FAR_MOST in all:
   // the unpacked models of a computer have ten times those of a phone, and nine people far off were 249 000 triangles
@@ -297,7 +298,7 @@ export async function farBody(root, fine = false) {
         remap.set(v, base + remap.size);
         P.push(pos.getX(v), pos.getY(v), pos.getZ(v)); N.push(nor.getX(v), nor.getY(v), nor.getZ(v));
         SI.push(si.getX(v), si.getY(v), si.getZ(v), si.getW(v)); SW.push(sw.getX(v), sw.getY(v), sw.getZ(v), sw.getW(v));
-        C.push(col.r, col.g, col.b); if (cell) T.push(cell[0] + cell[2] * Math.min(1, Math.max(0, (uv.getX(v) - cell[5]) / cell[4])), cell[1] + cell[3] * Math.min(1, Math.max(0, (uv.getY(v) - cell[7]) / cell[6]))); else T.push(0, 0);
+        U.push(g.attributes.under ? g.attributes.under.array[v] : 0); C.push(col.r, col.g, col.b); if (cell) T.push(cell[0] + cell[2] * Math.min(1, Math.max(0, (uv.getX(v) - cell[5]) / cell[4])), cell[1] + cell[3] * Math.min(1, Math.max(0, (uv.getY(v) - cell[7]) / cell[6]))); else T.push(0, 0);
       }
       I.push(remap.get(v));
     }
@@ -309,8 +310,10 @@ export async function farBody(root, fine = false) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); if (pic) geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setIndex(I);
+  const legs = U.some((u) => u > 0); if (legs) geo.setAttribute('under', new THREE.BufferAttribute(new Uint8Array(U), 1, true));
   const a = parts[0];
   const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, name: 'far_body', ...(pic ? { map: pic.map, color: new THREE.Color(4, 4, 4) } : {}) }));
+  if (legs) { mesh.material.onBeforeCompile = (sh) => deeper(sh); mesh.material.customProgramCacheKey = () => 'far' + UNDER_KEY; }
   mesh.name = 'far_body'; mesh.frustumCulled = false; mesh.visible = false; mesh.castShadow = false; mesh.receiveShadow = true;
   mesh.position.copy(a.position); mesh.quaternion.copy(a.quaternion); mesh.scale.copy(a.scale);
   mesh.bind(a.skeleton, a.bindMatrix);
@@ -459,7 +462,7 @@ function tidy() {
 async function readBody(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
-  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
+  timed('char_merge', () => { mergeSkinned(root); markBody(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
   if (RQ.light) await lighterParts(root);
   const tf = performance.now();
   const far = RQ.light ? await farBody(root) : null;

@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { applyPose, turnAbout, blend, MOVES } from './body.js';
 import { holdBone, unpose } from '../../render/crowd.js';
 import { RQ } from '../../render/quality.js';
+import { underOff } from '../../render/under_cloth.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp, smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -281,7 +282,7 @@ function* lay(o, g, C, W, inside, extra) {
     nrm.fromArray(sum, one[i] * 3).applyMatrix3(M3.setFromMatrix4(M)).normalize().toArray(N, i * 3);
     SI.set([spine, Math.max(0, b), 0, 0], i * 4); SW.set([1 - w, w, 0, 0], i * 4);
   }
-  const out = new THREE.BufferGeometry(); for (const k of Object.keys(a)) out.setAttribute(k, a[k]);
+  const out = new THREE.BufferGeometry(); for (const k of Object.keys(a)) if (k !== 'under') out.setAttribute(k, a[k]);
   out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
   out.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4));
   if (sheet && sheet.uv) out.setAttribute('uv', sheet.uv);
@@ -419,7 +420,7 @@ function squareHips(rig) {
 function wear(rig, sd, legs) {
   const k = rig.root.scale.y || 1, want = sd && legs ? keyOf(rig, sd, legs) : null;
   if ((rig.worn || null) === want) { if (want && rig.lay && rig.lay.left > 0) layNext(rig); return false; }
-  rig.worn = want;
+  rig.worn = want; underOff(rig.root, !!want);
   garmentOf(rig);
   for (const g of rig.garment) g.o.geometry = g.own;
   // the soft patch on the ground: under the animal, not under his feet in the air

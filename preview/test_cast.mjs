@@ -11,6 +11,8 @@
 //   skins   (only when asked for) no pictures: the skin of every character measured in his file, as a sorted table
 //   fair    (only when asked for) the fairest people with their arms held out into the sun: how much lighter the arm is than
 //           the chest in the picture, with and without shadows, and with no light at all
+//   legs    (only when asked for) pictures of the legs under the cloth in the page: walking and running, held still, from
+//           behind and from the side, as it is and with the cloth's advantage (render/under_cloth.js) switched off
 //   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
 //           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
 //   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
@@ -25,7 +27,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
-import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins', 'fair']);
+import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins', 'fair', 'legs']);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
@@ -170,7 +172,7 @@ if (PARTS.includes('riders')) {
 }
 
 let playwright = null, browser = null;
-if (['page', 'phone', 'sheet', 'skins', 'fair'].some((p) => PARTS.includes(p))) {
+if (['page', 'phone', 'sheet', 'skins', 'fair', 'legs'].some((p) => PARTS.includes(p))) {
   const require = createRequire(import.meta.url);
   try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -312,6 +314,20 @@ if (PARTS.includes('fair')) {
   check('without any light every arm has the colour of the chest: the picture of the skin is one', noon.plain.every((x) => x.ratio && x.ratio < 1.12 && x.ratio > 0.9), noon.plain.map((x) => x.ratio));
   for (const [n, s] of [['noon', noon], ['afternoon', day]]) check(`${n}: a lit arm is at most ${FAIR_MOST} times as light as the chest`, s.now.every((x) => x.ratio && x.ratio <= FAIR_MOST), s.now.map((x, i) => [who[i], x.ratio]));
   await scene(4, 'night', 0.35);
+  check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
+}
+
+if (PARTS.includes('legs')) {
+  step('legs'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=${process.env.CAST_TIER || 'low'}`, { viewport: { width: 1280, height: 720 } }); const { E, shot } = P;
+  await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
+  const who = ONLY.length ? ONLY : ['yudhishthira', 'o_w_gambler', 'vasudeva_elder', 'b_merchant', 'p_vasanti', 'bhagadatta'];
+  const rows = await E(LINE, who.map((char) => ({ char, close: true }))), ids = rows.map((x) => x.id); check('all are there, each in his own body', rows.every((x) => x.loaded && !x.standIn), rows.map((x) => x.char));
+  await E((ids) => { const g = window.__preview.game._game; for (const id of ids) { const n = g.npcs.get(id), A = n.rig.anim, m = A.mixer; n._up = m.update; m.update = function () { return n._up.call(m, 0); }; n.faceTarget = null; n._yaw0 = n.yaw; } }, ids);
+  for (const [clip, t] of [['walk', 0.15], ['walk', 0.3], ['walk', 0.6], ['run', 0.12], ['run', 0.36]]) for (const turn of [180, 270]) {
+    await E(({ ids, clip, t, turn }) => { const g = window.__preview.game._game; for (const id of ids) { const n = g.npcs.get(id), A = n.rig.anim, m = A.mixer; if (A.by[clip]) { const a = A.act[clip] || (A.act[clip] = m.clipAction(A.by[clip])); a.reset().play(); A.override = clip; for (const k in A.w) A.w[k] = 0; A.w[clip] = 1; a.time = t; A.loco.forEach((c) => { if (c.n === clip) A.phase = t / c.d; }); } n.yaw = n._yaw0 + turn * Math.PI / 180; n.obj.rotation.y = n.yaw; n.faceTarget = null; } }, { ids, clip, t, turn });
+    await P.drawn(4); for (const on of [1, 0]) { const has = await E((on) => { const U = window.__preview.underCloth; if (U) U.value = on; return !!U; }, on); if (!on && !has) continue; await shot(`legs_${clip}_${Math.round(t * 100)}_${turn}${on ? '' : '_off'}.png`, who.join(', ')); }
+    await E(() => { const U = window.__preview.underCloth; if (U) U.value = 1; });
+  }
   check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
 }
 
