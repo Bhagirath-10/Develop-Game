@@ -242,7 +242,8 @@
           "id": "obj_baskets",
           "model": "basket_earth_x2",
           "location": "loc_builders_yard"
-        }
+        },
+        { "do": "give_item", "item": "item_broken_spade" }
       ],
       "objectives": [
         {

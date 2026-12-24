@@ -169,7 +169,7 @@
         { "do": "play_dialogue", "conversation": "c_morning" }
       ],
       "objectives": [
-        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 25, "params": { "passenger": "old_king", "count_jolts_in": "jolts", "cut_to_m": 300 } }
+        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 32, "params": { "passenger": "old_king", "count_jolts_in": "jolts", "cut_to_m": 300 } }
       ],
       "next": "the_hall"
     },
