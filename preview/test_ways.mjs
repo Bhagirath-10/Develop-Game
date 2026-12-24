@@ -4,6 +4,7 @@
 // second: nobody ever goes into one, or from a bank into deep water; those who are led arrive; a companion on the other
 // side of a wall comes round it; a foe may lose the player but does not come through.
 //   node preview/test_ways.mjs        WAYS_OFF=1: as it was before, straight on (it must fail)      WAYS_TOWN=<id>  WAYS_SHOW=1
+import './cpu_clock.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

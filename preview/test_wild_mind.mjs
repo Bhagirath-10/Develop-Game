@@ -1,5 +1,6 @@
 // The minds of the wild animals (src/game/wild_mind.js) on made-up land: no browser, no models, about a second.
 //   node preview/test_wild_mind.mjs          exits with 1 on a failed check
+import './cpu_clock.mjs';
 import { SPECIES, HERDS, HERD_IDS, CELL, Herd, activity, cellPlan, fits, musterOf, gaits, gaitAt, landOf, partOfDay, rng, wrap } from './src/game/wild_mind.js';
 let failed = 0; const t0 = Date.now();
 const check = (what, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d).slice(0, 300) : ''}`); };

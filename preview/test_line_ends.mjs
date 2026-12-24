@@ -1,6 +1,7 @@
 // The search for the gold line always ends: with a way, with a way to beside the goal, or with "no way" and the straight line.
 // The radar's own code in node, 3 ms of work a picture as on a phone, without the time between the pictures; what is counted is
 // pictures and work, not the clock.       node test_line_ends.mjs        TILES=<assets/tiles>
+import './cpu_clock.mjs';
 import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f), 'utf8'));
