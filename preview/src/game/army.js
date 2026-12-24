@@ -448,12 +448,13 @@ export class Army {
     const N = this.fxN = { dust: RQ.phone ? 28 : 56, birds: RQ.phone ? 12 : 22, torches: RQ.phone ? 18 : 36, ring: 28 }; const n = N.dust + N.birds + N.torches + N.ring;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(n), 1));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(n * 2), 2));          // (how wide; dust only: its middle's height over the ground, else 0)
     geo.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
-      vertexShader: 'attribute float aSize; attribute vec4 aCol; varying vec4 vCol; void main(){ vCol = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = max(aSize * 320.0 / max(1.0, -mv.z), step(0.01, aSize) * 2.5); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'varying vec4 vCol; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard; float a = vCol.a * (vCol.a < 0.95 ? smoothstep(0.5, 0.0, d) : 1.0); gl_FragColor = vec4(vCol.rgb, a); }',
+      vertexShader: 'attribute vec2 aSize; attribute vec4 aCol; varying vec4 vCol; varying float vLow; void main(){ vCol = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); float w = aSize.x; vLow = aSize.y > 0.0 ? aSize.y / max(w, 0.1) : 9.0; if (aSize.y > 0.0) vCol.a *= smoothstep(3.0, 3.0 + w, -mv.z); gl_PointSize = max(w * 320.0 / max(1.0, -mv.z), step(0.01, w) * 2.5); gl_Position = projectionMatrix * mv; }',
+      // (a puff is flat: the ground cut it in a straight line, and one near the lens was a wall. It thins out down to the ground and before the lens)
+      fragmentShader: 'varying vec4 vCol; varying float vLow; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard; float a = vCol.a * (vCol.a < 0.95 ? smoothstep(0.5, 0.0, d) * (1.0 - smoothstep(vLow * 0.1, vLow * 0.8, c.y)) : 1.0); gl_FragColor = vec4(vCol.rgb, a); }',
     });
     const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.name = 'army_dust_birds'; pts.visible = false; this.g.root.add(pts);
     this.fx = { pts, dust: [], birds: [] };
@@ -476,13 +477,13 @@ export class Army {
       if (d.life > d.T || d.life < 0 && !fight) { d.life = fight ? 0 : -1; d.p.copy(line).addScaledVector(F.lat, (Math.random() - 0.5) * 220).addScaledVector(F.fwd, (Math.random() - 0.5) * 16); const y = this.g.ground(d.p) ?? d.p.y; d.wet = !this.anywhere && y < DRY; d.p.y = y + 0.5; }      // (no dust over water: a glow hung there at night)
       const u = Math.max(0, d.life) / d.T, on = fight && d.life >= 0 && !d.wet;
       pos[i * 3] = d.p.x; pos[i * 3 + 1] = d.p.y + u * 5; pos[i * 3 + 2] = d.p.z;
-      size[i] = on ? 6 + u * 10 : 0; col.set([0.62 * lit, 0.52 * lit, 0.38 * lit, on ? 0.32 * Math.sin(u * Math.PI) : 0], i * 4); i++;
+      size[i * 2] = on ? 6 + u * 10 : 0; size[i * 2 + 1] = 0.5 + u * 5; col.set([0.62 * lit, 0.52 * lit, 0.38 * lit, on ? 0.32 * Math.sin(u * Math.PI) : 0], i * 4); i++;
     }
     const c0 = this.state === 'fallen' ? hero : line;
     for (const b of fx.birds) {
       b.a += b.w * dt; const y = (this.g.ground(c0) ?? c0.y) + b.h + Math.sin(b.a * 3) * 1.5;
       pos[i * 3] = c0.x + Math.cos(b.a) * b.r; pos[i * 3 + 1] = y; pos[i * 3 + 2] = c0.z + Math.sin(b.a) * b.r;
-      size[i] = birds ? 0.5 : 0; col.set([0.08, 0.07, 0.06, birds ? 1 : 0], i * 4); i++;
+      size[i * 2] = birds ? 0.5 : 0; col.set([0.08, 0.07, 0.06, birds ? 1 : 0], i * 4); i++;
     }
     const fm = this.meshes.foot, arr = fm ? fm.instanceMatrix.array : null, Bf = fm ? fm.geometry.attributes.aB.array : null;
     if (torches && fm && !fx.torches.length && this.ranges) for (const sd of this.sides) { const [i0, cnt] = this.ranges.foot[sd.i]; const A = fm.geometry.attributes.aA.array; for (let i = i0, k = 0; i < i0 + cnt && k < this.fxN.torches / 2; i += 7) if (A[i * 4 + 2] < 0.6) { fx.torches.push({ i, side: sd.i, ph: Math.random() * 6 }); k++; } }
@@ -490,12 +491,12 @@ export class Army {
       const t = fx.torches[j]; const on = torches && t && arr && Bf[t.i * 4] < 0.5 && !!this.torchAt(t);
       // the flame on a staff in his right hand (the staff is a line of the arrows' draw: updateVolleys)
       if (on) { const f = this.torchAt(t); pos[i * 3] = f.x; pos[i * 3 + 1] = f.y; pos[i * 3 + 2] = f.z; }
-      size[i] = on ? 0.32 + 0.07 * Math.sin(this.t * 13 + (t ? t.ph : 0)) : 0; col.set([1.0, 0.62, 0.22, on ? 0.9 : 0], i * 4); i++;
+      size[i * 2] = on ? 0.32 + 0.07 * Math.sin(this.t * 13 + (t ? t.ph : 0)) : 0; col.set([1.0, 0.62, 0.22, on ? 0.9 : 0], i * 4); i++;
     }
     for (let j = 0; j < this.fxN.ring; j++) {
       const a = (j / this.fxN.ring) * Math.PI * 2, c = this.ring ? this.ring.position : hero;
       pos[i * 3] = c.x + Math.cos(a) * 3.3; pos[i * 3 + 1] = c.y + 0.12; pos[i * 3 + 2] = c.z + Math.sin(a) * 3.3;
-      size[i] = ring ? 0.42 : 0; col.set([0.86, 0.2, 0.1, ring ? 1 : 0], i * 4); i++;
+      size[i * 2] = ring ? 0.42 : 0; col.set([0.86, 0.2, 0.1, ring ? 1 : 0], i * 4); i++;
     }
     for (const k of ['position', 'aSize', 'aCol']) fx.pts.geometry.attributes[k].needsUpdate = true;
   }

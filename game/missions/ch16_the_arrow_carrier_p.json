@@ -233,15 +233,6 @@
     {
       "id": "spare",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "karna",
-          "npc": "npc_karna",
-          "model": "karna",
-          "location": "loc_field_middle"
-        }
-      ],
       "objectives": [
         {
           "id": "last_run",
@@ -257,7 +248,18 @@
           "params": {
             "start_at": "loc_kurukshetra_middle"
           }
-        },
+        }
+      ],
+      "next": "spared"
+    },
+    {
+      "id": "spared",
+      "on_enter": [
+        { "do": "fade_out", "seconds": 0.6 },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_field_middle" },
+        { "do": "fade_in", "seconds": 0.6 }
+      ],
+      "objectives": [
         {
           "id": "see",
           "type": "watch_cutscene",
@@ -286,12 +288,6 @@
             "walk_only": true,
             "cut_to_m": 183
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_spare"
         }
       ],
       "next": "driver_down"
