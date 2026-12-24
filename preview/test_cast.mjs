@@ -16,6 +16,7 @@
 //   legsby  (only when asked for) the same advantage where something stands right behind a leg: a wall, steps, a fence, a
 //           bench, the ground, another person; sitting, a kick, a roll, a jump, lying; the far body.  No leg may go into
 //           what is not his own cloth: the skin is painted one colour, with the advantage and without it, and he alone
+//   legscost (only when asked for) what that costs: 24 people walking, the same frame drawn with it and without it in turn
 //   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
 //           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
 //   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
@@ -30,7 +31,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
-import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins', 'fair', 'legs', 'legsby']);
+import { knownParts } from './part_names.mjs'; knownParts('CAST_PARTS', ['data', 'models', 'arms', 'riders', 'page', 'phone', 'sheet', 'skins', 'fair', 'legs', 'legsby', 'legscost']);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
@@ -184,7 +185,7 @@ if (PARTS.includes('riders')) {
 }
 
 let playwright = null, browser = null;
-if (['page', 'phone', 'sheet', 'skins', 'fair', 'legs', 'legsby'].some((p) => PARTS.includes(p))) {
+if (['page', 'phone', 'sheet', 'skins', 'fair', 'legs', 'legsby', 'legscost'].some((p) => PARTS.includes(p))) {
   const require = createRequire(import.meta.url);
   try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -342,9 +343,9 @@ if (PARTS.includes('legs')) {
   }
   // the hero himself, whose shadow falls on his own cloth too: from behind, the sun low behind the camera and from the side
   await E(() => { const g = window.__preview.game._game; for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id); const rig = g.c.hero.rig, A = rig.anim, m = A.mixer, up = m.update; g.c.hero.obj.visible = true;
-    m.update = function () { const h = window.__hold; if (!h) return up.apply(m, arguments); for (const k in A.by) { const a = A.act[k] || (A.act[k] = m.clipAction(A.by[k])); a.play(); a.setEffectiveWeight(k === h[0] ? 1 : 0); if (k === h[0]) a.time = h[1]; } return up.call(m, 0); }; });
-  for (const [clip, t] of [['walk', 0.3], ['walk', 0.75], ['run', 0.24]]) for (const time of [0, 2]) { await E(([c, t, d]) => { window.__hold = [c, t]; window.__preview.setTime(d); }, [clip, t, time]); await P.drawn(6);
-    for (const on of [1, 0]) { await E((on) => { const U = window.__preview.underCloth; if (U) U.value = on; }, on); await shot(`legs_hero_${clip}_${Math.round(t * 100)}_${time}${on ? '' : '_off'}.png`, 'the hero from behind'); } }
+    m.update = function () { const h = window.__hold; if (!h) return up.apply(m, arguments); for (const k in A.by) { const a = A.act[k] || (A.act[k] = m.clipAction(A.by[k])); a.play(); a.setEffectiveWeight(k === h[0] ? 1 : 0); if (k === h[0]) a.time = h[1]; } rig.root.rotation.y = h[2] || 0; return up.call(m, 0); }; });
+  for (const [clip, t, turn] of [['walk', 0.3, 0], ['walk', 0.75, 0], ['run', 0.24, 0], ['run', 0.5, 0], ['run', 0.24, 1], ['run', 0.5, 1]]) for (const time of [0]) { await E(([c, t, d, y]) => { window.__hold = [c, t, y * Math.PI]; window.__preview.setTime(d); }, [clip, t, time, turn]); await P.drawn(6);
+    for (const on of [1, 0]) { await E((on) => { const U = window.__preview.underCloth; if (U) U.value = on; }, on); await shot(`legs_hero_${clip}_${Math.round(t * 100)}_${turn ? 'front' : 'back'}${on ? '' : '_off'}.png`, 'the hero from behind'); } }
   check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
 }
 
@@ -397,6 +398,18 @@ if (PARTS.includes('legsby')) {
     report.legsby.push({ name, feet, v }); console.log(`  ${name.padEnd(18)} on his feet ${JSON.stringify(feet)}  leg gone into something else: ${v.map((x, i) => `${who[i]} ${x.lost} of ${x.skin} px`).join(', ')}`);
   }
   const MOST_LOST = 40; check(`no leg goes into what is not his own cloth (at most ${MOST_LOST} px of a man 250 px high)`, report.legsby.length > 0 && report.legsby.every((x) => x.v.every((y) => y.skin > 200 && y.lost <= MOST_LOST)), report.legsby.filter((x) => x.v.some((y) => y.skin <= 200 || y.lost > MOST_LOST)));
+  check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
+}
+
+if (PARTS.includes('legscost')) {
+  step('legscost'); const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=${process.env.CAST_TIER || 'phone'}`, { viewport: { width: 800, height: 360 } }); const { E } = P;
+  const pool = (ONLY.length ? ONLY : manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero).slice(0, 12)); await E(LINE, Array.from({ length: 24 }, (_, i) => ({ char: pool[i % pool.length] })));
+  await E(() => { for (const n of window.__preview.game._game.npcs.values()) if (n.rig && n.rig.anim) n.rig.anim.override = 'walk'; }); await P.drawn(8);
+  const c = await E(() => { const v = window.__preview, { renderer, scene, camera } = v.three, gl = renderer.getContext(), px = new Uint8Array(4), med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+    const one = (on) => { v.underCloth.value = on; const t = performance.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; }; for (let i = 0; i < 4; i++) one(i % 2);
+    renderer.info.autoReset = false; renderer.info.reset(); one(1); const draws = renderer.info.render.calls, tris = renderer.info.render.triangles; renderer.info.autoReset = true;
+    const A = [], B = [], C = []; for (let i = 0; i < 40; i++) { A.push(one(0)); B.push(one(1)); C.push(one(0)); } v.underCloth.value = 1; return { without: +med(A).toFixed(2), with_: +med(B).toFixed(2), without2: +med(C).toFixed(2), draws, tris, programs: renderer.info.programs.length }; });
+  report.legscost = c; console.log('  a frame with 24 people: ' + JSON.stringify(c)); check('the frame is at most 3 % slower with it (the noise of the measure added)', c.with_ <= Math.max(c.without, c.without2) * 1.03 + Math.abs(c.without - c.without2), c);
   check('no page error', !P.errors.length, P.errors.slice(0, 5)); await P.ctx.close(); server.close();
 }
 
