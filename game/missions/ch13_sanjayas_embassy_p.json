@@ -854,6 +854,7 @@
     },
     {
       "id": "c_hall",
+      "hero_at": "loc_upaplavya_hall",
       "kind": "cutscene",
       "lines": [
         {

@@ -28,6 +28,7 @@ export const liesThere = (x) => !!(x && x !== 'hero' && x.rig && x.rig.root && x
 // what somebody carries or wears stiffly (a spear, a bundle of bows, a shield), not his skinned body
 function carried(o) { const out = []; if (o) o.traverse((m) => { if (m.isMesh && !m.isSkinnedMesh && m.visible) out.push(m); }); return out; }
 
+const longOne = (o) => { const G = o.geometry; if (!G) return false; if (!G.boundingSphere) G.computeBoundingSphere(); return G.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > 0.55; };
 // does somebody's head or trunk lie on the line from the camera to a face?  He is a post of the width of a head above
 // the shoulders and of a trunk below; the nearer he stands to the face, the more room the face itself needs
 function covers(at, cam, f, seated, wide = 0) {
@@ -75,11 +76,13 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
   for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
   const obj = (x) => (x === 'hero' ? g.c.hero.obj : x && x.obj), near = [...new Set([who, listener])].filter(Boolean);
-  for (const x of near) if (ray.intersectObjects(carried(obj(x)), false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
+  // (a long thing, a spear or a bow in his own hand, also close before his face; there a crown or an earring is no fault)
+  const held = (x) => { const l = carried(obj(x)); if (!l.length) return false; ray.far = Math.max(0.1, len - 0.1); return ray.intersectObjects(l, false).some((h) => h.distance < len - 0.35 || longOne(h.object)); };
+  for (const x of near) if (held(x)) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
   const ground = g.world.heightAt(c, false); if (ground !== null && ground !== undefined && c.y < ground + 0.15) return 'the camera is in the ground';
   if (!g.lineOfSight(c, f) || !g.lineOfSight(f, c)) return `a wall covers ${name}`;
   // (a spear held before the face: thin, so also a little to the left and right of the line)
-  if (nice) for (const x of near) { const parts = carried(obj(x)); if (parts.length) for (const s of [-0.07, 0.07, -0.14, 0.14]) { const q = d.clone().multiplyScalar(len).add(V(-d.z, 0, d.x).multiplyScalar(s)); ray.set(c, q.normalize()); if (ray.intersectObjects(parts, false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries stands before the face of ${name}`; } }
+  if (nice) for (const x of near) { const parts = carried(obj(x)); if (parts.length) for (const s of [-0.07, 0.07, -0.14, 0.14]) { const q = d.clone().multiplyScalar(len).add(V(-d.z, 0, d.x).multiplyScalar(s)); ray.set(c, q.normalize()); if (held(x)) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries stands before the face of ${name}`; } }
   if (nice) for (const n of ['hero', ...g.npcs.values()]) {
     if (n === who || (n !== 'hero' && (n.gone || !n.loaded || !n.pos))) continue;
     const h = g.face(n), nearer = h.distanceTo(c) < f.distanceTo(c); if (h.distanceTo(f) > 7) continue;
