@@ -41,10 +41,11 @@ export class Twists {
     const sys = this.g.sys, hero = this.g.heroF0(), own = [...new Set([...sys.defeatEntities(d), ...[...this.g.npcs.values()].filter((x) => x.extraFor === d.id)])].filter((x) => !sys.isProp(x) && !x.gone && !x.down);
     const from = new THREE.Vector3(); for (const x of sys.foes()) if (!own.includes(x)) from.add(flat(x.pos).sub(flat(hero)).normalize());
     if (from.lengthSq() < 1e-4) from.set(0, 0, 1); from.normalize(); const side = new THREE.Vector3(from.z, 0, -from.x), m = Number(P(d, 'comes_side_m')) || 25;
-    own.forEach((x, i) => { sys.moveThing(x, this.g.onGround(this.g.free(hero.clone().addScaledVector(side, m).addScaledVector(from, 4 + i * 2.5), 6, 1))); x.waits = true; });
+    own.forEach((x, i) => { sys.moveThing(x, this.g.onGround(this.g.free(hero.clone().addScaledVector(side, m).addScaledVector(from, 4 + i * 2.5), 6, 1))); x.waits = { at: x.pos.clone(), along: from, first: !i }; });
     this.held.set(d.id, { own, left: Number(P(d, 'comes_after_s')) || 0, felled: Number(P(d, 'comes_after_felled')) || 0, most: 30 });
   }
-  release(id) { const H = this.held.get(id); this.held.delete(id); if (H) for (const x of H.own) x.waits = false; }
+  release(id) { const H = this.held.get(id); this.held.delete(id); if (!H) return; for (const x of H.own) x.waits = null;
+    const tc = this.g.c && this.g.c.heroControls && this.g.c.heroControls.tactics, x = H.own[0]; if (tc && x && x.tac && !x.gone && !x.down) tc.say(x, 't_now', 2); }
   // more real fighters beside a body that stands for a whole group: they fight the hero and count for the objective
   // (their NpcDown carries the group's id as its tag); they go when the objective ends (systems.reset takes a group)
   reinforce(d) {
