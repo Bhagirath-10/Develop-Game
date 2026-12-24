@@ -45,6 +45,9 @@ const onFloor = (p) => Math.abs(p.x) < 0.575 && Math.abs(p.z) < 0.475 && Math.ab
   ok(!W.A.on.size && d > 2 && M.every((m) => { const p = W.local(m); return Math.abs(p.y) < 0.01 && (Math.abs(p.x) > 1.2 || p.z < -1.2); }), `a scene: three step down, each to his own place (${d.toFixed(1)} m apart)`); }
 { const W = world(), far = W.man(2); far.pos.x += 30; ok(!W.A.take(far), 'thirty metres off he has to come first'); const o = W.man(2); W.sys.ox = {}; ok(!W.A.take(o), 'no place on the bullock cart among its sacks'); }
 void PLACES;
+{ const W = world(), o = { state: 'active', def: { type: 'drive_chariot', params: { cargo: 'vrishasena_body' } } }; W.car.C = { g: new THREE.Group() }; W.sys.ctx = { runner: { tracker: { active: [o] } } }; W.run(0.2);
+  const box = new THREE.Box3().setFromObject(W.car.C.g); ok(W.car.C.g.children.length === 1 && Math.abs(box.min.y - CHARIOT.deck) < 0.1 && box.max.y < CHARIOT.deck + 0.5 && box.max.x < 0.02 && box.min.x > -0.68 && box.max.z < 0.47, `one brought home dead lies on the floor beside the driver, once (${box.min.x.toFixed(2)}..${box.max.x.toFixed(2)}, ${box.min.z.toFixed(2)}..${box.max.z.toFixed(2)})`);
+  o.state = 'done'; W.run(0.1); ok(!W.car.C.g.children.length, 'and is taken down when that way is over'); }
 { const T = (...a) => ({ stage: {}, active: a.map(([type, location, state = 'active', optional]) => ({ state, def: { type, location, optional } })) }), t = T(['watch_cutscene'], ['wait', 'bed'], ['escort', 'ghat']);
   ok(notYet(t, 'ghat'), 'a scene and a watch come first: who goes along to the river waits'); t.active[0].state = 'done'; ok(notYet(t, 'ghat'), 'the watch is still open: he waits'); t.active[1].state = 'done'; ok(!notYet(t, 'ghat'), 'its turn: he sets out');
   ok(!notYet(T(['talk_to', null, 'active', true], ['go_to', 'gate']), 'gate') && !notYet(T(['wait', 'bed']), 'elsewhere') && !notYet(null, 'gate'), 'an optional goal, a place that is no goal, no stage: nobody waits'); }

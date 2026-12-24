@@ -6,6 +6,7 @@
 // keeps by the chariot as before (systems.js keepNear).  Check: test_aboard.mjs.
 import * as THREE from 'three';
 import { CHARIOT } from './player/mount.js';
+import { plainProp } from './prop_plain.js';
 export const PLACES = [[0.33, -0.3], [-0.33, -0.3], [0, -0.42]], FULL = [[0.38, -0.1], [-0.38, -0.1], [0, -0.42]], REACH = 4.5, STEP_S = 0.45;          // [to the side, forward] on the floor; metres; seconds
 const STAYS = new Set([null, undefined, '', 'idle', 'follow_player']);          // the tasks of one who has nothing else to do
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -45,10 +46,18 @@ export class Aboard {
     if (!car) { this.sys.moveThing(n, g.onGround(n.pos.clone())); return; }
     const p = car.pos.clone().sub(g.root.position).add(V(cos * side - sin * back, 0, -sin * side - cos * back)); this.sys.moveThing(n, g.onGround(g.free(p, 3, 0.4)));
   }
+  // params.cargo of a drive, one who is brought home dead ("..._body"): he lies under a cloth on a board at the driver's right,
+  // from the front rail out over the open back, as long as that goal is open
+  body(car) {
+    const T = this.sys.ctx && this.sys.ctx.runner.tracker, o = T && T.active.find((x) => x.state === 'active' && x.def.type === 'drive_chariot' && /_body$/.test((x.def.params || {}).cargo || '')), to = o && car ? car.C.g : null;
+    if (this.dead && this.dead.parent !== to) { this.dead.parent.remove(this.dead); this.dead = null; }
+    if (!to || this.dead) return; const g = this.dead = new THREE.Group(), y = CHARIOT.deck + 0.06, b = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 1.95), new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.9 })), m = plainProp(o.def.params.cargo);
+    b.castShadow = true; b.position.set(0, 0, 0); m.position.set(0, 0.02, 0); m.scale.x = 0.72; g.add(b, m); g.position.set(-0.31, y, -0.55); g.name = 'cargo'; to.add(g);
+  }
   leave() { for (const n of [...this.on.keys()]) this.down(n); }
   // every logic step, after the people and the chariot have moved
   update(dt) {
-    if (!this.on.size) return; const car = this.car();
+    const car = this.car(); this.body(car); if (!this.on.size) return;
     for (const [n, S] of [...this.on]) {
       if (!car || !this.stays(n)) { this.down(n); continue; }
       S.t += dt; const k = Math.min(1, S.t / STEP_S), p = this.at(car, S.place), y = p.y;
