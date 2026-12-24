@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch11_the_gandharva_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch11_the_gandharva_grove:0:chapter=11,dharma.side=kaurava/ch08_the_elephant_king:1:chapter=8/ch12_the_night_watch:0:chapter=12"
+   }
+  }
+ ]
+}
