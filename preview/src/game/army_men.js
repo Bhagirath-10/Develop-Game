@@ -37,7 +37,22 @@ const LEG = /thigh|shin|calf|knee|foot|toe/i, ARM = /shoulder|upper_?arm|fore_?a
 const SKIP = /card|lash|brow|cornea|eye|tear|teeth|tongue|far_body|shadow/i, KEEP = /spear|shield|sword|bow|lance|club|mace/i;
 const CLOTH = /uttariya|sash|turban|kanchuka|coat|tunic|vest|jacket|scarf|shawl|cloth|kavacha|cap\b/i;
 
-async function make(g, ch, tris) {
+// he sits a horse, or stands in a car: his bones turned in the scene's own directions (left is +x: he faces +z), whatever
+// way the bones of his body point.  The left side of the body turns out to the left, the right one to the right
+const POSE = {
+  sit: [[/^(DEF-)?thigh|^skirt/i, -1.05, 0.62], [/^(DEF-)?shin/i, 1.2, 0], [/^(DEF-)?fore_?arm/i, -1.15, 0]],
+  car: [[/^(DEF-)?fore_?arm/i, -1.2, 0]],
+};
+function pose(root, how) {
+  const list = []; root.traverse((o) => { if (o.isBone) list.push(o); }); const w = new THREE.Quaternion(), pq = new THREE.Quaternion(), t = new THREE.Quaternion(), X = V(1, 0, 0), Z = V(0, 0, 1);
+  for (const [re, down, out] of POSE[how]) for (const b of list) {
+    const n = boneName(b); if (!re.test(n) || re.test(boneName(b.parent || {}) || '')) continue;      // (the first bone of a limb: the rest hangs on it)
+    const s = sideOf(n) === 'L' ? 1 : sideOf(n) === 'R' ? -1 : 0; if (!s && /^skirt/i.test(n) && /back/i.test(n)) continue;
+    root.updateMatrixWorld(true); b.getWorldQuaternion(w); b.parent.getWorldQuaternion(pq);
+    t.setFromAxisAngle(Z, s * out).multiply(new THREE.Quaternion().setFromAxisAngle(X, down)); b.quaternion.copy(pq.invert().multiply(t).multiply(w));
+  }
+}
+async function make(g, ch, tris, how = null) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   let rig = null;
   try { rig = await g.c.loadCharacter(g.c.base + ch.glb, ch.colours); } catch { return null; }
@@ -47,6 +62,7 @@ async function make(g, ch, tris) {
     // standing, spear in hand: the idle clip a little way in (else the rest pose)
     const by = rig.anim ? rig.anim.by : {}; const clip = by.idle || by.talk || null;
     if (clip) { const mx = new THREE.AnimationMixer(root); mx.clipAction(clip).play(); mx.setTime(Math.min(0.3, clip.duration * 0.25)); }
+    if (how) pose(root, how);
     root.updateMatrixWorld(true);
     const parts = [];
     root.traverse((o) => {
@@ -70,6 +86,7 @@ async function make(g, ch, tris) {
       if (/hand/i.test(n) && sideOf(n) === 'R' && !/f_|thumb|palm/i.test(n)) hand = p.clone();
       if (/fore_?arm/i.test(n) && sideOf(n) === 'L' && !/twist/i.test(n)) foreL = p.clone();
     }
+    let seat = null; if (how === 'sit') { const h = Object.entries(bones).filter(([n]) => /thigh/i.test(n) && !/\.0|twist/i.test(n)).map(([, b]) => V().setFromMatrixPosition(b.matrixWorld)); if (h.length) seat = h.reduce((s, p) => s.add(p), V()).divideScalar(h.length); }
     // each part made light by its share of the man (its size), twice if the first try came out heavy (sloppy pieces
     // keep a floor of triangles each)
     const lighten = (pt, want) => {
@@ -117,7 +134,7 @@ async function make(g, ch, tris) {
           let bn = pb;
           if (sk && si && sw) { let w = -1, b = 0; for (let k = 0; k < 4; k++) { const ww = sw.getComponent(v, k); if (ww > w) { w = ww; b = si.getComponent(v, k); } } bn = sk.bones[b] ? boneName(sk.bones[b]) : ''; }
           const sd = sideOf(bn);
-          PA.push(spear ? 3 : LEG.test(bn) ? (sd === 'L' ? 1 : sd === 'R' ? 2 : 0) : ARM.test(bn) && sd === spearSide ? 3 : 0);
+          PA.push(spear ? 3 : !how && LEG.test(bn) ? (sd === 'L' ? 1 : sd === 'R' ? 2 : 0) : ARM.test(bn) && sd === spearSide ? 3 : 0);
           CL.push(cloth ? 1 : 0);
         }
         I.push(remap.get(v));
@@ -132,14 +149,16 @@ async function make(g, ch, tris) {
     // a spear and a round hide shield when his body has none (the ranks of the epic: spear and shield)
     const extra = [];
     const piece = (gg, rgb, part) => { gg.deleteAttribute('uv'); const n = gg.attributes.position.count; gg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).map((_, i) => rgb[i % 3]), 3)); gg.setAttribute('aPart', new THREE.Float32BufferAttribute(new Float32Array(n).fill(part), 1)); gg.setAttribute('aCloth', new THREE.Float32BufferAttribute(new Float32Array(n), 1)); extra.push(gg); };
-    if (!hasSpear) { piece(new THREE.CylinderGeometry(0.018, 0.022, 2.4, 4, 1, true).translate(hand.x, hand.y + 0.5, hand.z), [0.36, 0.25, 0.15], 3); piece(new THREE.ConeGeometry(0.035, 0.22, 4).translate(hand.x, hand.y + 1.8, hand.z), [0.62, 0.46, 0.22], 3); }
-    if (!hasShield && foreL) piece(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 10).rotateX(Math.PI / 2).translate(foreL.x + 0.06, foreL.y - 0.05, foreL.z + 0.14), [0.48, 0.35, 0.2], 5);
+    if (how !== 'car' && !hasSpear) { piece(new THREE.CylinderGeometry(0.018, 0.022, 2.4, 4, 1, true).translate(hand.x, hand.y + 0.5, hand.z), [0.36, 0.25, 0.15], 3); piece(new THREE.ConeGeometry(0.035, 0.22, 4).translate(hand.x, hand.y + 1.8, hand.z), [0.62, 0.46, 0.22], 3); }
+    if (!how && !hasShield && foreL) piece(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 10).rotateX(Math.PI / 2).translate(foreL.x + 0.06, foreL.y - 0.05, foreL.z + 0.14), [0.48, 0.35, 0.2], 5);
     if (extra.length) {
       const all = [geo, ...extra].map((x) => (x.index ? x.toNonIndexed() : x));
       const keep = ['position', 'normal', 'color', 'aPart', 'aCloth']; for (const x of all) for (const k of Object.keys(x.attributes)) if (!keep.includes(k)) x.deleteAttribute(k);
       const m = mergeGeometries(all); if (m) geo = m;
     }
     // feet on the ground, his middle on the spot
+    // (in the saddle: his seat on the spot)
+    if (seat) { geo.translate(-seat.x, -seat.y, -seat.z); return { geo, hip: 0, hand, tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, body: ch.id, standIn: !!rig.wants }; }
     geo.computeBoundingBox(); const b = geo.boundingBox; geo.translate(0, -b.min.y, 0);
     return { geo, hip: hip - b.min.y, hand: hand.clone().setY(hand.y - b.min.y), tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, body: ch.id, standIn: !!rig.wants };
   } catch (e) {
@@ -148,6 +167,8 @@ async function make(g, ch, tris) {
   } finally { releaseBody(rig); }
 }
 
+// one man of the ranks in the saddle ('sit': his seat at 0) or in a car ('car': no spear, his hands before him), for army_riders.js
+export function bakedMan(g, tris, how) { const ch = pickBody(g.manifest); return ch && g.c && g.c.loadCharacter ? make(g, ch, tris, how) : Promise.resolve(null); }
 // the near men's geometry for this game (made once; a body still to come in the phone's download is made again later)
 export function nearMen(g) {
   const B = nearBudget(); if (!B.n) return Promise.resolve(null);

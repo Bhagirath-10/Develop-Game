@@ -35,7 +35,7 @@ for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) =
   const g = { bus: { on: (n, h) => (on[n] = h), emit() {} }, root: new THREE.Group(), state: { yaw: 0, pos: hero }, runner: { state: 'stage', ctx: { def: { id: def.id }, stageId: null, stage: null, doneObjectives: new Set() }, missions: { [def.id]: def }, dialogue: {} }, def, npcs: new Map(), props: new Map(),
     camera: cam, hub: { log() {} }, hud: { lang: 'en', toast() {}, showHint() {} }, hour: 10, sys: { inDark: false, rawPlace: () => null, hurtHero() {}, foes: () => [] }, rawLocation: (id) => spots.get(id) || null, kmToF0: F0, f0ToKm: km,
     ground: (v) => { const p = km(v); return drawn(p.x, p.y); }, onGround: (v) => { v.y = g.ground(v); return v; }, heroF0: () => hero.clone(), sceneOf: (v) => v.clone(), locF0: (id) => (spots.has(id) ? g.onGround(F0(spots.get(id))) : null) };
-  const a = new Army(g); a.eleph.want = () => {}; a.wantMen = () => {}; a.twists.tick = () => {}; if (process.env.ARMY_DRY === '0') a.anywhere = true; if (process.env.ARMY_FREE === '0') a.anyhow = true;
+  const a = new Army(g); a.eleph.want = () => {}; a.wantMen = () => {}; a.riders.want = () => {}; a.twists.tick = () => {}; if (process.env.ARMY_DRY === '0') a.anywhere = true; if (process.env.ARMY_FREE === '0') a.anyhow = true;
   a.setup();
   { // the near men (army_men.js), with a plain body: the same men, drawn by the other mesh
     const n = 28, geo = new THREE.BoxGeometry(); geo.setAttribute('aA', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); geo.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4));
