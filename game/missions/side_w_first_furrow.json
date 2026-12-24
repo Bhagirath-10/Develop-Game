@@ -231,7 +231,8 @@
           "target": "obj_iron",
           "count": 4,
           "params": {
-            "count_in": "iron_picked"
+            "count_in": "iron_picked",
+            "apart_m": 14
           }
         },
         {
@@ -245,7 +246,8 @@
           "target": "obj_iron_b",
           "count": 3,
           "params": {
-            "count_in": "iron_picked"
+            "count_in": "iron_picked",
+            "apart_m": 14
           }
         }
       ],
@@ -265,6 +267,10 @@
           "do": "despawn",
           "id": "iron_b"
         },
+        { "do": "despawn", "id": "potter" },
+        { "do": "despawn", "id": "child" },
+        { "do": "spawn_npc", "id": "child", "npc": "npc_x_potter_child", "model": "village_girl", "location": "loc_potters_field_end" },
+        { "do": "spawn_npc", "id": "potter", "npc": "npc_x_village_potter", "model": "potter", "location": "loc_potters_field_end" },
         {
           "do": "play_dialogue",
           "conversation": "c_under"
@@ -602,7 +608,7 @@
           "model": "potter",
           "location": "loc_potters_field"
         },
-        {
+        {"do": "despawn", "id": "sower_c"}, {"do": "despawn", "id": "child_r"}, {"do": "spawn_npc", "id": "child_h", "npc": "npc_x_potter_child", "model": "village_girl", "location": "loc_potters_field"}, {
           "do": "despawn",
           "id": "potter_r"
         }

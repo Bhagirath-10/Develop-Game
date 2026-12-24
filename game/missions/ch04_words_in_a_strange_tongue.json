@@ -283,11 +283,6 @@
           "location": "loc_hastinapura_west_gate"
         },
         {
-          "do": "start_timer",
-          "timer": "vidura_talk",
-          "seconds": 60
-        },
-        {
           "do": "show_hint",
           "text": {
             "key": "hint.ch04_words_in_a_strange_tongue.spot",
@@ -333,7 +328,7 @@
             "hi": "विदुर के बोल लेने तक उसे दूर रखो।"
           },
           "params": {
-            "until_timer": "vidura_talk",
+            "seconds": 8,
             "after": "distract"
           }
         }

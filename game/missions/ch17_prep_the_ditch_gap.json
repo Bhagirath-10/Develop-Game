@@ -136,12 +136,18 @@
         {
           "do": "spawn_prop",
           "id": "obj_drain_earth",
-          "model": "earth_heap_x8",
+          "model": "earth_basket_x8",
           "location": "loc_ditch_drain"
         },
         {
           "do": "play_dialogue",
           "conversation": "c_p_dig"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_drain_planks",
+          "model": "sal_plank_x3",
+          "location": "loc_ditch_drain"
         }
       ],
       "objectives": [
@@ -158,20 +164,23 @@
           "params": {
             "noise_counter": "noise_full",
             "item": "item_spade_bundle",
-            "stamina": true
+            "stamina": true,
+            "carry_to": "loc_ditch_drain_spoil"
           }
         },
         {
           "id": "planks",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch17_prep_the_ditch_gap.o.planks",
             "en": "Lay planks over the soft mud.",
             "hi": "नरम कीचड़ पर तख़्ते बिछाओ।"
           },
-          "target": "obj_drain",
+          "target": "obj_drain_planks",
+          "count": 3,
           "params": {
-            "item": "item_timber_load"
+            "after": "dig",
+            "carry_to": "loc_ditch_drain"
           }
         },
         {

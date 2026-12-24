@@ -137,7 +137,10 @@
           "location": "loc_virata_palace",
           "radius_m": 150,
           "params": {
-            "lamp_oil": true
+            "lamp_oil": true,
+            "apart_at": ["loc_virata_palace_gate", "loc_virata_palace_gate_east", "loc_virata_palace_east", "loc_virata_kitchen"],
+            "apart_look": "post",
+            "apart_done": "lamp_post"
           }
         }
       ],
@@ -225,6 +228,11 @@
         {
           "do": "play_cutscene",
           "conversation": "c_kinsmen"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "danda",
+          "task": "follow_player"
         }
       ],
       "objectives": [
@@ -512,12 +520,16 @@
           "id": "vrishabha",
           "npc": "npc_o_matsya_chamberlain",
           "model": "steward",
-          "location": "loc_virata_palace_gate"
+          "location": "loc_sudeshna_quarters"
         },
         {
           "do": "play_dialogue",
           "conversation": "c_p_question"
-        }
+        },
+        { "do": "set_npc_task", "id": "vrishabha", "task": "follow_player" }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "vrishabha", "task": "idle" }
       ],
       "objectives": [
         {
@@ -691,7 +703,7 @@
       "id": "c_rounds",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 15,
+      "max_distance_m": 60,
       "lines": [
         {
           "speaker": "npc_x_old_guard_danda",

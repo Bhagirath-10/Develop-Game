@@ -296,7 +296,7 @@
         {
           "do": "start_timer",
           "timer": "dusk",
-          "seconds": 60
+          "seconds": 65
         }
       ],
       "objectives": [

@@ -242,6 +242,18 @@
           "do": "set_npc_task",
           "id": "owner",
           "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "child",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "aunt",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_milk_sellers_yard"
         }
       ],
       "objectives": [

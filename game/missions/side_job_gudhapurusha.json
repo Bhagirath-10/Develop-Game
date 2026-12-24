@@ -188,7 +188,8 @@
           "params": {
             "eavesdrop_conversation": "c_sura",
             "listen_s": 25,
-            "seen_flag": "job.gudha.seen"
+            "seen_flag": "job.gudha.seen",
+            "cut_to_m": 150
           }
         },
         {
@@ -204,7 +205,8 @@
           "params": {
             "eavesdrop_conversation": "c_lane",
             "listen_s": 20,
-            "seen_flag": "job.gudha.seen"
+            "seen_flag": "job.gudha.seen",
+            "cut_to_m": 150
           }
         }
       ],

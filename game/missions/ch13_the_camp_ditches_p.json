@@ -260,18 +260,19 @@
         },
         {
           "id": "earth",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.earth",
-            "en": "Men dig harder when the leader carries. Carry earth from the ditch up to the bank yourself (10 baskets).",
-            "hi": "जब नेता ढोता है तो लोग अधिक मन से खोदते हैं। खाई से किनारे तक स्वयं मिट्टी ढोओ (10 टोकरियाँ)।"
+            "en": "Men dig harder when the leader carries. Carry earth from the ditch up to the bank yourself (6 baskets).",
+            "hi": "जब नेता ढोता है तो लोग अधिक मन से खोदते हैं। खाई से किनारे तक स्वयं मिट्टी ढोओ (6 टोकरियाँ)।"
           },
           "target": "obj_earth_baskets",
-          "count": 10,
+          "count": 6,
           "location": "loc_pandava_camp_ditch",
           "radius_m": 6,
           "params": {
-            "cut_to_m": 78
+            "after": "set_men",
+            "carry_to": "loc_pandava_camp_ditch"
           }
         },
         {

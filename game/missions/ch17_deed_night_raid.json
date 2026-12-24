@@ -361,7 +361,7 @@
           "radius_m": 12,
           "params": {
             "cut_to_m": 129,
-            "seconds": 60,
+            "seconds": 18,
             "time_skip_to": 0
           }
         },
@@ -624,15 +624,18 @@
         },
         {
           "id": "bind",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.bind",
             "en": "Bind his wounds.",
             "hi": "उसके घाव बाँधो।"
           },
-          "target": "npc_x_dd_charioteer",
+          "location": "loc_pandava_gate_reeds",
+          "radius_m": 5,
           "params": {
-            "item": "item_bandage"
+            "after": "find",
+            "seconds": 8,
+            "activity": "salve_horse"
           }
         },
         {
@@ -937,7 +940,7 @@
           "radius_m": 8,
           "params": {
             "cut_to_m": 129,
-            "seconds": 40,
+            "seconds": 15,
             "time_skip_to": 0
           }
         },
@@ -1008,7 +1011,7 @@
           "radius_m": 8,
           "params": {
             "cut_to_m": 129,
-            "seconds": 40,
+            "seconds": 15,
             "time_skip_to": 0
           }
         },

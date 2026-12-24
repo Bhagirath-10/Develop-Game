@@ -88,7 +88,7 @@
       ],
       "objectives": [
         { "id": "reach_ferry", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ferry", "en": "Drive on to the Ganga ferry of Kampilya.", "hi": "आगे कांपिल्य के गंगा-घाट तक चलो।" }, "target": "obj_kings_chariot", "location": "loc_kampilya_ferry", "radius_m": 20, "params": { "passenger": "old_king", "road": "road_east", "cut_to_m": 300 } },
-        { "id": "calm_horse", "type": "wait", "hud": { "key": "m.ch07_the_freed_kings.o.calm", "en": "The horse panics on the ferry. Calm it.", "hi": "नाव पर घोड़ा घबराया। उसे शांत करो।" }, "time_limit_s": 70, "params": { "hold_button_s": 3, "repeat": 6, "skill": "ashva", "count_slips_in": "horse_slips" } }
+        { "id": "calm_horse", "type": "wait", "hud": { "key": "m.ch07_the_freed_kings.o.calm", "en": "The horse panics on the ferry. Calm it.", "hi": "नाव पर घोड़ा घबराया। उसे शांत करो।" }, "time_limit_s": 20, "params": { "after": "reach_ferry", "hold_button_s": 3, "repeat": 6, "skill": "ashva", "count_slips_in": "horse_slips", "horses_spook": ["obj_kings_chariot"] } }
       ],
       "next": "fever_night"
     },

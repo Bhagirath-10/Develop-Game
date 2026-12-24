@@ -42,4 +42,4 @@ export function watchFaces({ nowait } = {}) {
   });
 }
 // the picture as it is drawn now (the robot stands still in a scene): null, or what is wrong with it
-export const drawnFault = (page) => page.evaluate(() => window.__preview.game.autopilot().peek((g) => (!g.cine ? 'the scene is over already' : !(g.cine.who && g.cine.who.speaker) ? null : g.sceneFault())));
+export const drawnFault = (page) => page.evaluate(() => window.__preview.game.autopilot().peek((g, ap) => (!g.cine ? (g.failInfo || ap.fails.some((f) => ap.simT - f.at_s < 20) ? 'ended by a fail' : 'the scene is over already') : !(g.cine.who && g.cine.who.speaker) ? null : g.sceneFault())));

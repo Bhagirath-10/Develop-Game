@@ -170,7 +170,10 @@
             "en": "The usher goes out to the women's quarters. Keep the door.",
             "hi": "प्रातिकामी स्त्रियों के महल की ओर जाता है। द्वार संभाले रहो।"
           },
-          "params": {"seconds": 40, "stay_in_radius_m": 6}
+          "params": {
+            "seconds": 12,
+            "stay_in_radius_m": 6
+          }
         },
         {
           "id": "watch_usher",

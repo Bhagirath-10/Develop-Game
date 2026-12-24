@@ -416,6 +416,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_ring"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhadra",
+          "task": "follow_player"
         }
       ],
       "objectives": [
