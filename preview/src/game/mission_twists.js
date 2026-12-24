@@ -1,7 +1,8 @@
 // The preview's side of the wave-8 mission twists (ch13-18): what the mission files ask with plain params, the
 // browser shows here (the C# runtime needs none of it; its robot plays the same objectives).
 //   deliver params.carry   a comrade (a prop: the wounded, the banner, a child) is carried: once the hero reaches him,
-//                          he goes with the hero (the escort walk of systems.js) until the objective ends
+//                          he goes with the hero (the escort walk of systems.js) until the objective ends; a person lies
+//                          across his shoulders (thing_people.js)
 //   defeat (any)          a group the file spawns as one body standing for many ("break the foot soldiers (12)"):
 //                          two more real fighters stand with it, so the fight has men in it
 //   defeat params.comes_after_felled / comes_after_s (comes_side_m)  these foes wait in sight at the side and join in later (holdBack)
@@ -10,6 +11,7 @@
 // Made by army.js (no line in the shared hubs).
 import * as THREE from 'three';
 import { RQ } from '../render/quality.js';
+import { movePeople } from './thing_people.js';
 
 const flat = (v) => new THREE.Vector3(v.x, 0, v.z);
 const P = (d, k) => (d && d.params ? d.params[k] : undefined);
@@ -67,7 +69,8 @@ export class Twists {
     }
   }
   tick(dt) {
-    const g = this.g, sys = g.sys; if (!sys || !g.runner || g.runner.state !== 'stage') return;
+    const g = this.g, sys = g.sys; if (sys) movePeople(g, new Set([...this.carry.values()].filter((c) => c.on).flatMap((c) => sys.entities(c.target))));
+    if (!sys || !g.runner || g.runner.state !== 'stage') return;
     const hero = g.heroF0();
     // who waits to join a fight (holdBack): his time runs once another foe is within 5 m; struck, or left alone for 30 s, he comes at once
     for (const [id, H] of this.held) {

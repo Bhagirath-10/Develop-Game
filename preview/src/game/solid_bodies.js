@@ -55,7 +55,7 @@ export function listBodies(c, range = 45, out = []) {
       const down = !!(n.down || n.dead);
       out.push({ id: 'mission:' + n.id, kind: 'mission', name: n.npcId || n.localId || n.id, pos: _v.clone(), yaw: n.yaw, h: n.height || 1.75, r: R_PERSON, state: down ? 'down' : n.sitting ? 'sit' : 'stand',
         obj: n.obj, rig: n.rig, ref: n, loaded: !!n.loaded, hiddenBody: !n.loaded || n.obj.visible === false,
-        seated: !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.mounted || !!(riders && riders.has(n)), heldDown: !!n.heldDown, touch: n.contact || null, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player', companion: !down && (!!n.escort || n.task === 'follow_player' || n.task === 'walk_with_player'),
+        seated: !!n.borne || !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.mounted || !!(riders && riders.has(n)), heldDown: !!n.heldDown, touch: n.contact || null, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player', companion: !down && (!!n.escort || n.task === 'follow_player' || n.task === 'walk_with_player'),
         atStall: typeof n.localId === 'string' && n.localId.startsWith('econ_') });
       // a race rival's chariot (prop_looks.js rideRival) is a body of its own: two teams drove through each other
       if (n.raceCar && n.obj.visible !== false) out.push({ id: 'car:' + n.id, kind: 'chariot', name: 'the chariot of ' + (n.npcId || n.localId || n.id), pos: _v.clone(), yaw: n.yaw || 0, shape: SHAPE.chariot, state: 'mount', obj: n.raceCar, ref: n.raceCar, owner: n, ownerOn: true, fixed: true });

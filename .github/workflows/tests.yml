@@ -104,6 +104,7 @@ jobs:
           node test_tallies.mjs
           node test_order.mjs
           node test_goal_talks.mjs
+          node test_goal_marks.mjs
           node test_scene_speakers.mjs
           node test_last_scene.mjs
           node test_countdown.mjs

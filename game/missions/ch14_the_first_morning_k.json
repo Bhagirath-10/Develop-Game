@@ -791,7 +791,7 @@
           "location": "loc_kaurava_camp",
           "radius_m": 20,
           "params": {
-            "cut_to_m": 183
+            "carry": true, "cut_to_m": 183
           }
         },
         {
