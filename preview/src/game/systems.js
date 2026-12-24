@@ -31,7 +31,7 @@ import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
 import { rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
-import { Lanes, laneOf, cornersOf } from './race_lane.js';      // the rivals' lanes, off the walls
+import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
@@ -353,7 +353,7 @@ export class MissionWorld {
     // (a way back is as short as nothing while he still stands at home: it waits (back) and is looked at when its turn comes,
     // updateCut.  The envoy was brought in over 2.3 km on foot, ch13)
     if (this.roadLeft(k) <= cutFrom(k.m)) { if (d.type === 'race' || this.cutTurn(d)) return; k.back = true; }
-    if (d.type === 'race') { this.cutRoad(k); return; }
+    if (d.type === 'race') { this.cutRoad(k); this.raceCut = d.id; return; }
     this.cuts.push(k);
   }
   farthest(k) {
@@ -422,8 +422,11 @@ export class MissionWorld {
     if (built && g.world.tileAt(km.x, km.y)) at = g.onGround(g.free(at, 30, 1));
     let yaw = Math.atan2(-back.x, -back.z);
     // on the way and along it, with room for his team or his horse, and dry (set_down.js)
-    const body = bodyOn(g, k.d), look = (swim) => { const r = this.ways.wayBack(k.goal, from, k.m * 1.35, swim); return r && (swim || (r.ok && !r.loose)) && r.path.length > 1 && onLine(g, r.path.map((q) => this.ways.f0(q)), k.m, body, swim); };
-    const fit = body !== 'boat' && ((body !== 'foot' && look(false)) || look(true));          // (one who drives or rides: a way without a swim first, a lake lay on the straight one)
+    const body = bodyOn(g, k.d), look = (swim, out = from) => { const r = this.ways.wayBack(k.goal, out, k.m * 1.35, swim); return r && (swim || (r.ok && !r.loose)) && r.path.length > 1 && onLine(g, r.path.map((q) => this.ways.f0(q)), k.m, body, swim); };
+    // (a river with no ford lies on the way he comes: a team stood on its far bank and could not get to the palace, ch08.  Then he is
+    // set down on the goal's own bank, on the road there that is nearest to where he comes from)
+    const bank = () => { for (const t of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI]) { const r = look(false, g.onGround(k.goal.clone().add(back.clone().applyAxisAngle(V(0, 1, 0), t).multiplyScalar(k.m * 2 + 300)))); if (r) return r; } return null; };
+    const fit = body !== 'boat' && ((body !== 'foot' && (look(false) || bank())) || look(true));          // (one who drives or rides: a way without a swim first, a lake lay on the straight one)
     if (fit) { yaw = fit.yaw; if (body !== 'foot' || !dry(g, at)) at = fit.at; } else if (body !== 'foot' && body !== 'boat') g.hub.log(`road of ${k.d.id} cut: no room for a ${body} on the way there`);
     // (two ways are as long: he shall face the one he is led along from here, the gold line's)
     if (fit && body !== 'foot' && body !== 'boat') { const c = this.ways.whole(this.ways.km(at), this.ways.km(k.goal), false), q = c && c.map((r) => this.ways.f0(r)).find((r) => Math.hypot(r.x - at.x, r.z - at.z) > 4), w = q ? Math.atan2(q.x - at.x, q.z - at.z) : yaw; if (Math.cos(w - yaw) < 0.4) for (const t of [0, 0.4, -0.4, 0.8, -0.8]) if (roomFor(g, at, w + t, body)) { yaw = w + t; break; } }
@@ -699,8 +702,9 @@ export class MissionWorld {
     const via = [P(d, 'checkpoints'), P(d, 'relays'), P(d, 'route_via')].find(Array.isArray) || [];
     const end = finish || { x: start.x + 0.4, y: start.y };
     if (!finish) this.gap('systems', 'race:' + d.id, `race ${d.id}: no finish place, finish 400 m east`);
+    const marks = via.map((v) => ({ km: typeof v === 'string' ? c.resolveLocation(v) : null, id: v })).filter((x) => x.km), rest = this.raceCut === d.id ? stillAhead(start, marks, end) : marks; this.raceCut = null;          // (his road was cut: the relay stations of the part he skipped lie behind him; he was sent eight kilometres back to them)
     for (let l = 0; l < laps; l++) {
-      for (const v of via) { const k = typeof v === 'string' ? c.resolveLocation(v) : null; if (k) route.push({ km: k, id: v }); }
+      route.push(...rest);
       if (postKm) route.push({ km: postKm, id: post });
       route.push({ km: end, id: d.location || 'finish' });
     }
@@ -738,7 +742,8 @@ export class MissionWorld {
     const r = this.race; if (!r || r.done) return;
     // both stand while he watches the scene before the race: Kichaka was at the court door before the cry was over
     if (this.watching) return;
-    if (!r.on) { r.on = true; this.g.hud.toast(mgw(this.g.hud.lang, r.laps > 1 ? 'race_go_laps' : 'race_go', { n: r.laps }), 3); }
+    if (!r.on) { r.on = true; this.raceMark(r);          // (the mission's own marker, at the finish, was set after it: the metres grew as he drove to the post)
+      this.g.hud.toast(mgw(this.g.hud.lang, r.laps > 1 ? 'race_go_laps' : 'race_go', { n: r.laps }), 3); }
     r.t += dt;
     if (r.horses && !r.taken) this.takeHorse(r);
     const me = this.ctx.playerPosition();

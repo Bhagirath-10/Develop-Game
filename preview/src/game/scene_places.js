@@ -18,6 +18,7 @@ import { flameTexture } from '../render/flame.js';
 import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
 import { TalkRoom } from './talk_room.js';
+import { storyChapter } from './story_chapter.js';
 import { SETS_MID } from './scene_places_mid.js';          // chapters 4 to 6
 import { rooms } from './scene_rooms.js';
 import { wallsOfRoom } from './scene_rooms_plan.js';                  // the rooms: halls, chambers, houses, a kitchen
@@ -320,6 +321,10 @@ export const SETS = {
     },
     people(T) { for (const [x, z] of [[-11, 3], [12, 5], [4, 14]]) for (let i = 0; i < 4; i++) { const a = i * 1.35 + x; T.watch(x + Math.cos(a) * 1.7, z + Math.sin(a) * 1.7, x, z, i === 3 ? 'idle' : 'sit'); } for (const [x, z, a] of [[-7, -5, 0.4], [7, -5, -0.4], [-13.4, -6.4, 0.8], [14, -4, -0.8]]) T.seat(x, z, a, 'idle'); },
   },
+  // The council tent of each war camp (chapters 13 to 17): the king's open pavilion, its back and half its sides closed with
+  // cloth, seats on a carpet, lamps, two standards.  The council stands in it, before the seats; open to the street (+z).  Ours.
+  council_tent_k: { see: 230, keep: 300, state: atWar, make(T) { councilTent(T, C.red, C.gold, C.blue); } },
+  council_tent_p: { see: 230, keep: 300, state: atWar, make(T) { councilTent(T, C.linen, C.red, C.ochre); } },
   // A halt on the road (ch03, the waystation of the Doab): a roofed resting place, a trough, the night's fires, carters who sleep by their load.
   waystation: { see: 150, keep: 210, make(T) { T.shed(0, -8.4, 11, 4.6, 0, { h: 2.6 }); const y = T.y(0, -8.4) + 0.2; for (const x of [-3.8, -1.2, 1.6]) T.box(C.mat, 1.0, 0.03, 2.0, x, y, -8.6, 0.05 * x); for (let i = 0; i < 6; i++) T.thing('sack', 3.4 + (i % 3) * 0.6, -9.6 + Math.floor(i / 3) * 0.7, i, y); T.thing('jar', -4.9, -7, 0, y); T.thing('jar', -4.4, -6.8, 0, y); T.lamp(-5.9, -5.4, 1.6); T.lamp(5.9, -5.4, 1.6); T.fire(-8, -2.2, 0.55, 'fire'); T.fire(8.6, 3.2, 0.5, 'hearth'); T.box('timber', 3, 0.5, 0.7, 11, T.y(11, -4), -4, 0.2); T.box(0x3b4a4c, 2.8, 0.02, 0.5, 11, T.y(11, -4) + 0.46, -4, 0.2); T.thing('bundle', -10.6, -5.6, 0.4); T.thing('logs', -10, -0.4, 1.2); T.chariot(-12.6, -7, 1.2, true); T.beast('bullock', 13, -5.4, -0.5, 1); T.beast('bullock', 13.2, -2.6, -2.2, 0); T.flag(6.8, -5.2, 5.4, C.ochre, 1.7); },
     people(T) { for (const [x, z, tx, tz] of [[-9.4, -3, -8, -2.2], [-8.4, -3.9, -8, -2.2], [-6.5, -1.6, -8, -2.2]]) T.watch(x, z, tx, tz, 'sit'); }, crowd: { bodies: 3 } },
@@ -376,6 +381,26 @@ export function hip(w, d, h, th = 0.34) {
   quad([W, -th, D], [-W, -th, D], [-r, h - th, 0], [r, h - th, 0], [0, 0], [w * k, 0], [w * k, sl * k], [0, sl * k]); quad([-W, -th, -D], [W, -th, -D], [r, h - th, 0], [-r, h - th, 0], [0, 0], [w * k, 0], [w * k, sl * k], [0, sl * k]);
   tri([W, -th, -D], [W, -th, D], [r, h - th, 0], [0, 0], [d * k, 0], [0, sl * k]); tri([-W, -th, D], [-W, -th, -D], [-r, h - th, 0], [0, 0], [d * k, 0], [0, sl * k]);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+}
+// in the war (a mission of an earlier chapter played again: its own time)
+function atWar(g) { return storyChapter(g) >= 13 ? 'on' : null; }
+function councilTent(T, cloth, edge, rug) {
+  const W = 13, D = 9, Z = -2.5, H = 4.1, y = T.y(0, Z), back = Z - D / 2, front = Z + D / 2;
+  T.awning(0, Z, W, D, H, cloth, edge);
+  // the high roof over it, on a pole at each end of the ridge
+  part(T.P, hip(W + 0.7, D + 0.7, 2.3, 0.05), cloth, 0, y + H + 0.08, Z); for (const x of [-1, 1]) { const r = (W - D) / 2; part(T.P, new THREE.SphereGeometry(0.16, 8, 6), C.gold, x * r, y + H + 2.45, Z); }
+  // cloth as high as a man behind and half along the sides, tied to light poles; nobody walks through it
+  for (let i = 0; i < 4; i++) T.hang(i % 2 ? cloth : edge, W / 4 + 0.06, 2, (i - 1.5) * W / 4, y + 2, back, 0, 5);
+  for (const k of [-1, 1]) { T.hang(cloth, D * 0.55, 2, k * W / 2, y + 2, back + D * 0.275, Math.PI / 2, 6); T.stick(C.wood, [k * W / 2, y - 0.1, back + D * 0.55], [k * W / 2, y + H, back + D * 0.55], 0.06, 0.05, 6); for (let z = back + 0.5; z < back + D * 0.55; z += 0.8) T.solids.push([k * W / 2, z, 0.42]); }
+  for (let x = -W / 2 + 0.5; x < W / 2; x += 0.8) T.solids.push([x, back, 0.42]);
+  // the carpet, the king's seat in the middle and three on each side of it
+  T.lay(rug, W - 2, D - 2, 0, Z, 0, 0.03); T.lay(C.gold, W - 2, 0.22, 0, front - 1.1, 0, 0.045); T.lay(C.gold, W - 2, 0.22, 0, back + 1.1, 0, 0.045);
+  for (const x of [-4.4, -2.7, 0, 2.7, 4.4]) { const z = back + (x ? 1.5 : 1.3), w = x ? 1.2 : 1.7, h = x ? 0.38 : 0.55; T.box(C.wood, w, h, 0.8, x, T.y(x, z), z); T.box(x ? edge : C.gold, w - 0.1, 0.08, 0.72, x, T.y(x, z) + h, z); T.solids.push([x, z, x ? 0.65 : 0.85]); }
+  T.box(C.wood, 1.7, 1.1, 0.12, 0, y + 0.5, back + 0.88); T.box(edge, 1.3, 0.75, 0.05, 0, y + 0.72, back + 0.96);
+  for (const x of [-5.6, 5.6]) { T.lamp(x, back + 1, 1.5); T.lamp(x, front - 0.6, 1.5); }
+  T.thing('chest', -5.6, back + 2.6, 1.6); T.thing('jar', 5.7, back + 2.5);
+  // before it: the standards, the spears of the guard, a watch fire on each side
+  T.flag(-W / 2 - 1.6, front + 0.8, 9, edge, 2.8); T.flag(W / 2 + 1.6, front + 0.8, 9, edge, 2.8); T.arms(-W / 2 - 3.2, front - 2.5, 0.5, 8); T.arms(W / 2 + 3.2, front - 2.5, -0.5, 8); T.fire(-W / 2 - 2.6, front + 4.5, 0.5); T.fire(W / 2 + 2.6, front + 4.5, 0.5);
 }
 // an open stall: horses at the rail under thatch, hay, harness on pegs, water, a lamp at each end
 function stable(T, colour, n) {

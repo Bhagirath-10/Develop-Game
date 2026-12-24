@@ -282,6 +282,16 @@ export function makeSpec(regions, locs) {
       else spec.ferries.push({ x, y, river: r.id, road: road.id, w, dir: [along[0] / l, along[1] / l] });
     }
   }
+  // an army's camp that a river cuts: a ford where its main street (west to east through the middle, towns.js armyCamp)
+  // meets the water, for the men, the horses and the cars between the tents and the gate to the field
+  for (const s of spec.settlements) if (s.kind === 'war_camp') {
+    const R = s.size * 0.5 + 0.03, seen = new Set();
+    for (let gx = Math.floor(s.x - R); gx <= Math.floor(s.x + R); gx++) for (const [c, d, r] of rgrid.get(rkey(gx, Math.floor(s.y))) || []) {
+      if (seen.has(c) || (c[1] - s.y) * (d[1] - s.y) > 0) continue; seen.add(c);
+      const t = (s.y - c[1]) / (d[1] - c[1] || 1e-9), x = c[0] + (d[0] - c[0]) * t, w = c[2] + (d[2] - c[2]) * t; if (Math.abs(x - s.x) > R || w > 140) continue;
+      if (!spec.fords.some((f) => Math.hypot(f.x - x, f.y - s.y) < 0.1)) spec.fords.push({ x, y: s.y, r: w / 2000 + 0.03, river: r.id, road: null, camp: s.id, dir: [1, 0], w });
+    }
+  }
   // the plan's ferry villages and ferry places that are not on a road: a ferry there too
   for (const s of spec.settlements) if (s.kind === 'ghat_village') {
     const [d, ] = riverDist(s.x, s.y); if (d > 0.5 || spec.ferries.some((f) => Math.hypot(f.x - s.x, f.y - s.y) < 0.8)) continue;
