@@ -334,7 +334,7 @@ export function carBack(g, n) {
   const S = g.solid && g.solid.on ? g.solid : null, open = (a) => Math.abs(a.y - n.pos.y) < 1.2 && (S ? S.clearAt(g.sceneOf(a), { r: 0.9, self: x, people: false }) : flat(g.free(a.clone(), 1, 0.9)).distanceTo(flat(a)) < 0.1) && [...g.npcs.values()].every((m) => m === n || m.gone || !m.pos || flat(m.pos).distanceTo(flat(a)) > 1.1);
   for (const d of [need, need * 0.66, need * 0.33]) {
     const q = rel(d); if (![d * 0.5 + 0.9, d + 0.9].every((k) => open(rel(k)))) continue;
-    x.pos.copy(g.sceneOf(q)); x.speed = 0; if (M.driving) { g.state.pos.add(x.pos).sub(base); g.state.speed = 0; } return d;
+    x.pos.copy(g.sceneOf(q)); x.speed = 0; if (M.driving) { g.state.pos.add(x.pos).sub(base); g.state.speed = 0; } if (g.cine) g.cine.stay = n; return d;
   }
   return 0;
 }
