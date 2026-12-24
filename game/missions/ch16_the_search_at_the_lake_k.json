@@ -487,6 +487,7 @@
           "count": 2,
           "optional": true,
           "params": {
+            "must_catch": true,
             "nonlethal_if_flag": "ch16.sl_hunters=caught"
           }
         }

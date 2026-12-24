@@ -727,14 +727,15 @@ class Survive extends Objective {
   onTick() { this.check(); }
   check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS) this.met(); }
 }
-// defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).
+// defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).  params.must_catch: he is to be
+// caught, so who gets away does not count (the thief of the iron was "caught" when he was 45 m off); the stage's clock ends it
 class Defeat extends Objective {
   onStart() {
     this.n = 0;
     this.listen('NpcDown', (d) => {
       const g = P(this.def, 'group');
       const ok = this.ctx.matches(this.def.target, d.entityId, d.npcId, d.tag) || (Array.isArray(g) && g.some((t) => this.ctx.matches(t, d.entityId, d.npcId, d.tag)));
-      if (!ok) return;
+      if (!ok || (d.fled && P(this.def, 'must_catch') === true)) return;
       this.n++; this.countInto(1, 'count_in');
       if (d.killed) { this.countInto(1, 'kill_counter', 'count_kills_in'); this.setFlagParam('on_kill_flag', true); }
       if (this.n >= this.count()) this.met();
