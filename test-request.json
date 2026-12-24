@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch03_the_new_border-0-chap",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_new_border:0:chapter=3/ch06_prep_dugouts_for_the_nagas:0:chapter=6/ch10_the_road_to_exile:0:chapter=10/ch13_the_wedding_at_upaplavya:0:chapter=13",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
