@@ -411,6 +411,7 @@
           "model": "queen_mother",
           "location": "loc_karna_prayer_place"
         },
+        { "do": "set_npc_task", "id": "karna2", "task": "idle" },
         {
           "do": "fade_in",
           "seconds": 0.6
@@ -449,7 +450,6 @@
         }
       ],
       "on_exit": [
-        { "do": "set_npc_task", "id": "karna2", "task": "idle" },
         {
           "do": "play_cutscene",
           "conversation": "c_meeting"
