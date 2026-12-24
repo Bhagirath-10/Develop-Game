@@ -182,7 +182,7 @@
           "do": "spawn_prop",
           "id": "obj_fainted_widow",
           "model": "suta_wounded",
-          "location": "loc_kurukshetra_pyre_grounds"
+          "location": "loc_pyre_smoke"
         },
         {
           "do": "start_timer",
@@ -200,10 +200,10 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_fuel_for_the_pyres.o.smoke_reach",
-            "en": "Get to him, fast!",
+            "en": "Get to her, fast!",
             "hi": "जल्दी उसके पास पहुँचो!"
           },
-          "location": "loc_kurukshetra_pyre_grounds",
+          "location": "loc_pyre_smoke",
           "radius_m": 4
         }
       ],

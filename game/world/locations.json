@@ -3383,6 +3383,21 @@
    "note": "[DESIGN]"
   },
   {
+  "id": "loc_pyre_smoke",
+  "name": {
+   "en": "In the smoke of the pyres",
+   "hi": "चिताओं के धुएँ में"
+  },
+  "at": {
+   "poi": "hiranvati"
+  },
+  "offset_m": [-10, 352],
+  "spot": true,
+  "kind": "field",
+  "chapters": [17, 17],
+  "note": "A widow faints here, some 87 m from the mark of the pyre grounds. [DESIGN]"
+ },
+  {
    "id": "loc_kurukshetra_pyre_grounds",
    "name": {
     "en": "Pyre grounds on the Hiranvati",
