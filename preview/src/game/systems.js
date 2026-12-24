@@ -60,6 +60,7 @@ const WORDS = {
   near_place: { en: 'Near: {p}', hi: '{p} के पास' },
   looks_back: { en: 'He looks back. Stand still!', hi: 'वह पीछे देख रहा है। रुक जाओ!' },
   got_him: { en: 'He holds on. Back to the steps!', hi: 'उसने पकड़ लिया। अब घाट पर!' },
+  it_comes: { en: 'It comes with you now.', hi: 'अब यह तुम्हारे साथ चलता है।' },
 };
 const cutFrom = (m) => m + Math.min(80, 2 * m);       // a road longer than this is cut to its last m metres
 const say = (lang, k, a = {}) => withPlace(WORDS[k][lang] || WORDS[k].en, a.p, 'p').replace(/\{(\w+)\}/g, (_, x) => a[x]);
@@ -545,6 +546,8 @@ export class MissionWorld {
     this.loads.end(e.objectiveId);
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
     for (const x of [...this.g.npcs.values(), ...this.g.props.values()]) {
+      // (who was caught runs no more: the cattle thief ran on from his own judgment, and the talk waited till the player had him again)
+      if (e.type === 'follow' && x.task === 'flee' && ((x.lead && x.lead.objectiveId === e.objectiveId) || (x.chasedFor && x.chasedFor.id === e.objectiveId)) && flat(x.pos).distanceTo(flat(this.g.heroF0())) < 8) { x.task = null; x.flight = null; }
       if (x.escort === e.objectiveId) x.escort = null;
       if (x.fetch === e.objectiveId) x.fetch = null;
       if (x.chasedFor && x.chasedFor.id === e.objectiveId) x.chasedFor = null;
@@ -602,6 +605,7 @@ export class MissionWorld {
   // arms the place it goes to; the one who is chased, led or brought something.  Not a trail, nor what is counted as he drives past
   markOf(d, placed) {
     const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || P(d, 'spot_by')) return null;
+    if (P(d, 'fetch_m')) { const x = this.entities(d.target).find((e) => e.fetch === d.id && !e.gone); return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null; }          // (first to the one who waits, then to the place)
     if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
     if ((d.type === 'collect' && !placed) || d.type === 'deliver') {
       const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
@@ -1064,6 +1068,8 @@ export class MissionWorld {
     const grp = P(d, 'group'); if (Array.isArray(grp)) for (const t of grp) for (const x of this.entities(t)) out.add(x);
     return [...out];
   }
+  // params.must_catch of a defeat goal: he is to be caught.  He gets away, he is not done; the stage's clock ends it
+  mustCatch(n) { const l = this.activeDefeat().filter((o) => this.defeatEntities(o.def).includes(n)); return l.length > 0 && l.every((o) => P(o.def, 'must_catch') === true); }          // (not one whom another goal wants driven off)
   activeDefeat() { const c = this.ctx; return c ? c.runner.tracker.active.filter((o) => o.state === 'active' && o.def.type === 'defeat') : []; }
   // does anything still to come name him, as whatever (id, target, speaker, watchers ...): a stage not reached, this one's own goals and
   // fail rules, the mission's rules, a talk or its answers?  One too many who stays does no harm.  By the kind of person he is (npcId):
@@ -1100,7 +1106,9 @@ export class MissionWorld {
     if (x.den && (x.hp > 0 ? x.hp <= 0.4 * (x.maxHp || 100) : !lethal) && this.threat(x)) { x.hp = x.maxHp || 100; x.hurt = false; x.task = null; x.offT = 4; const T = this.g.c.heroControls && this.g.c.heroControls.tactics; if (x.tac) { if (T) T.release(x); x.tac.state = 'idle'; x.tac.engaged = false; } return; }
     if (x.hp > 0) return;
     const obj = this.activeDefeat().find((o) => this.defeatEntities(o.def).includes(x)); const def = obj?.def;
-    const nonlethal = !lethal || !!(def && (P(def, 'nonlethal') || P(def, 'non_lethal') || P(def, 'scare_only') || P(def, 'tackle') || P(def, 'use_calm')));
+    // (the men mission_twists.js sends beside a group's body are of the same goal: the sword killed them in a fight without killing, and the riot of chapter 10 was lost by it)
+    const rule = def || (x.extraFor && (this.activeDefeat().find((o) => o.def.id === x.extraFor) || {}).def);
+    const nonlethal = !lethal || !!(rule && (P(rule, 'nonlethal') || P(rule, 'non_lethal') || P(rule, 'scare_only') || P(rule, 'tackle') || P(rule, 'use_calm')));
     // a group shown by fewer bodies than the count: each body still standing goes down as often as it stands for
     // people (the ones the objective still needs, shared by the bodies still up)
     if (x.downFor !== (def ? def.id : null)) {
@@ -1132,13 +1140,14 @@ export class MissionWorld {
   // "Drive him off" (a defeat goal, its man has the task flee): he stays at what he does till the hero is near (15 m) or strikes him,
   // then he runs, and he is driven off when he is 30 m away, when nobody has seen him for 5 s, or when he has run 60 m with the hero
   // behind him (as fast as he is: the looters of chapter 14 were run after for nine minutes); he runs on till he is out of sight.  Not
-  // where he is to be caught (tackle, chase, a time limit): there it is 45 m, as before
+  // where he is to be caught (params.must_catch): he runs to 45 m, walks on, and never counts
   flee(n, hero, dt, d) {
-    const foe = !n.fled && this.isFoe(n), o = foe && this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), q = (o && o.def) || {}, off = o && !P(q, 'tackle') && !P(q, 'chase') && !q.time_limit_s, F = n.flight || (n.flight = { near: false, unseen: 0, ran: 0 });
+    const foe = !n.fled && this.isFoe(n), o = foe && this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), off = o && !this.mustCatch(n), F = n.flight || (n.flight = { near: false, unseen: 0, ran: 0 });
     if (off && !F.near && !n.hurt && d > 15) { n.speed = 0; return; } F.near = true;
     if (off ? d < 60 : d < 45) { const was = flat(n.pos); this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); F.ran += flat(n.pos).distanceTo(was); }
     F.unseen = this.g.leavers && this.g.leavers.seen(n) ? 0 : F.unseen + dt;
     if (!foe || !(off ? d > 30 || F.ran > 60 || (F.unseen > 5 && d > 8) : d >= 45)) return;
+    if (this.mustCatch(n)) { if (d < 120) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.walk, 0); return; }          // (out of breath he walks on, and can be caught again; the clock ends it)
     const times = this.standsFor(n); n.fled = n.down = true;
     for (let i = 0; i < times; i++) this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false });
   }
@@ -1147,6 +1156,11 @@ export class MissionWorld {
     const o = this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), def = o && o.def; if (!def) return 1;
     if (n.downFor === def.id) return Math.max(1, n.downsLeft || 1);
     return Math.ceil(Math.max(1, (def.count || 1) - (o.n || 0)) / Math.max(1, this.defeatEntities(def).filter((e) => !e.down && !e.dead).length));
+  }
+  // params.fetch_m: he (or a calf, a thing of the mission) waits where he is until the player has come to him
+  waits(x, hero) {
+    if (!x.fetch) return false; if (flat(x.pos).distanceTo(flat(hero)) > 2.6) { x.speed = 0; x.faceTarget = hero.clone(); return true; }
+    x.fetch = null; this.g.hud.toast(say(this.g.hud.lang, x.pos.y < WATER_Y ? 'got_him' : 'it_comes'), 2.5); return false;
   }
   npcTask(n, hero, dt) {
     if (n.flight && n.fled && !n.dead && n.task === 'flee') {
@@ -1159,10 +1173,7 @@ export class MissionWorld {
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.round && this.dangers.round(n, dt)) return true;
     if (n.offT > 0) { if (!this.threat(n)) n.offT = 0; else { if (flat(n.pos).distanceTo(flat(n.den)) > 1.5) this.step(n, n.den, dt, SPEED.run, 1); else { n.speed = 0; n.offT -= dt; } if (n.offT <= 0) { n.task = 'fight_player'; if (n.tac) n.tac.alerted = true; } return true; } }
-    if (n.fetch) {
-      if (flat(n.pos).distanceTo(flat(hero)) > 2.6) { n.speed = 0; n.faceTarget = hero.clone(); return true; }
-      n.fetch = null; this.g.hud.toast(say(this.g.hud.lang, 'got_him'), 2.5);
-    }
+    if (this.waits(n, hero)) return true;
     if (n.escort || n.task === 'follow_player' || this.passengerOf(n)) return this.keepNear(n, hero, dt, n.escort || this.passengerOf(n) ? 2.2 : 2.6);
     if (n.lead && this.chase && this.chase.n === n) return this.chase.run(n, dt, hero);
     if (n.lead && n.lead.run) {
@@ -1302,6 +1313,7 @@ export class MissionWorld {
     this.updateMinigame(dt);
     // props that walk: escorted things, the vehicle and its load follow the player; led things go to their place
     for (const p of g.props.values()) {
+      if (this.waits(p, hero)) continue;          // (the calf came by itself, and for the test's player it was never fetched)
       if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, this.paceOf(p, p.lead.speed, hero), p.lead.location);
     }

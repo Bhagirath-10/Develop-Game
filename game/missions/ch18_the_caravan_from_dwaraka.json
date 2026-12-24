@@ -318,7 +318,7 @@
             "play_as": "npc_p_vasanti",
             "rising_water": true,
             "counter": "saved",
-            "cut_to_m": 30
+            "cut_to_m": 90
           }
         }
       ],

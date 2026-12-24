@@ -553,7 +553,9 @@ export class Autopilot {
       this.why = `${d.id}: ${item} is not in hand and nothing in the mission gives it`; return;
     }
     // (who is to be carried is lifted first: bearing.js)
-    const b = o.body && o.body(), n = b && !b.on && (g.npcs.get(b.who) || g.props.get(b.who)); if (n) { this.travel(n.pos, SPEED.run, dt, 1.2, d.id); this.why = `${d.id}: to him who is to be carried`; return; }
+    // (this.lifts: how long from 4 m away until he has him on his shoulder; more than 5 s is a fault: test_review1.mjs, test_side_late.mjs)
+    const L = this.lifts = this.lifts || {}, b0 = o.body && o.body(); if (b0) { const x = g.npcs.get(b0.who) || g.props.get(b0.who); if (!L[d.id] && x && flat(x.pos).distanceTo(flat(g.heroF0())) < 4) L[d.id] = { from: this.simT }; if (L[d.id] && L[d.id].s === undefined && b0.on) L[d.id].s = +(this.simT - L[d.id].from).toFixed(1); }
+    const b = o.body && o.body(), n = b && !b.on && (g.npcs.get(b.who) || g.props.get(b.who)); if (n) { this.travel(n.pos, SPEED.run, dt, 1.2, d.id); const B = g.c.heroControls && g.c.heroControls.bear; if (B && B.on) { B.on.t += dt; this.why = `${d.id}: lifting him`; return; }          /* (the quick clock of the tests steps the game and not the hero's picture: he stood there with her for 30 s) */ this.why = `${d.id}: to him who is to be carried, ${flat(n.pos).distanceTo(flat(g.heroF0())).toFixed(1)} m${B && B.why() ? ', cannot lift: ' + B.why() : ''}`; return; }
     this.do_go_to(o, dt);
   }
   do_talk_to(o) {

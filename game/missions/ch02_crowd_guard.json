@@ -85,7 +85,8 @@
         {
           "id": "catch_cutpurse", "type": "defeat", "optional": true,
           "hud": { "key": "m.ch02g.o.cutpurse", "en": "Optional: catch the pickpocket", "hi": "वैकल्पिक: जेबकतरे को पकड़िए" },
-          "target": "npc_x_cutpurse", "count": 1
+          "target": "npc_x_cutpurse", "count": 1,
+          "params": {"must_catch": true}
         }
       ],
       "next": "lost_child"

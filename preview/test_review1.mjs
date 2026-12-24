@@ -194,6 +194,7 @@ async function partClock() {
     const rec = { id: m.id, status: a.status, why: a.why, wall_s: Math.round((Date.now() - t0) / 1000), game_s: Math.round(out.T - T1), from_last_end_m: at0.fromLast, total, metres, skippedKm: a.skippedKm, spans, quiet: out.quiet.filter((q) => q.m === m.id), jumps: out.jumps, fails: a.fails, choices: a.choices, log: out.log };
     report.missions.push(rec); prev = m.id; save();
     console.log(`CLOCK ${m.id}: ${rec.status} ${rec.game_s} s ${JSON.stringify(total)} ${metres} m, skipped ${rec.skippedKm} km, from the last end ${rec.from_last_end_m} m, fails ${rec.fails.length}, wall ${rec.wall_s} s`);
+    const lifts = await P.E(() => { const a = window.__preview.game._game.autopilot, l = a.lifts || {}; a.lifts = {}; return Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v.s ?? null])); }); if (Object.keys(lifts).length) check(`clock: ${m.id}: who or what is carried is on his shoulder within 5 s of his coming to it`, Object.values(lifts).every((x) => x !== null && x <= 5), lifts);
     check(`clock: ${m.id} is played to its end`, a.status === 'passed', { why: a.why, stage: a.stage, fails: a.fails });
     await P.E(() => { const g = window.__preview.game._game; g.autopilot.configure({ on: false }); g.hud.failScreen(null); g.passShown = false; g.passResult = null; g.failInfo = null; if (g.runner.busy) g.runner.quit(); });
     await P.frames(3);
