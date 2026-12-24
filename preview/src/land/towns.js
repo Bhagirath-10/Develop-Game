@@ -658,6 +658,13 @@ export class LandTowns {
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
         const rx = (lx - b.x) * c + (ly - b.y) * s, ry = -(lx - b.x) * s + (ly - b.y) * c;
         const ux = dx * c + dy * s, uy = -dx * s + dy * c;
+        // he stands nearer than his own width already, or in it (a push of the crowd, a cut road, a house that came in round him): out he
+        // may, by the nearest side, and along it; only further in he may not.  (Every way was shut, also the one straight off the wall)
+        const ox = b.hw + 0.3 - Math.abs(rx), oy = b.hd + 0.3 - Math.abs(ry);
+        if (ox > 0 && oy > 0) {
+          const nxL = ox < oy ? Math.sign(rx) || 1 : 0, nyL = nxL ? 0 : Math.sign(ry) || 1; if (ux * nxL + uy * nyL >= -1e-4) continue;
+          bt = 0; best = new THREE.Vector3(nxL * c - nyL * s, 0, -(nxL * s + nyL * c)); continue;
+        }
         const t = slab(rx, ry, ux, uy, b.hw + 0.3, b.hd + 0.3);
         if (t !== null && t < bt) {
           bt = t;
