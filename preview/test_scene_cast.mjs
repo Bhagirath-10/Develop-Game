@@ -55,6 +55,19 @@ check('alone on his round: he comes back too', ids([P('duryodhana', 0, 17, [0, 2
     } }
   check(`no way with somebody is done before it is gone (${led} looked at) ${early.join(', ')}`, led > 20 && !early.length);
 }
+// whom he must bring something to stands at his place: he does not walk after him (Karna and Shalya came on foot behind the
+// reserve chariot instead of standing at their duel); and who has left the story does not stay (Krishna stood in the ring of
+// the three who swear the night attack)
+{
+  const D = new URL('../game/missions/', import.meta.url), J = (id) => JSON.parse(fs.readFileSync(new URL(id + '.json', D), 'utf8')), wrong = []; let looked = 0;
+  for (const f of fs.readdirSync(D)) if (f.endsWith('.json')) { const m = J(f.slice(0, -5)), task = {};
+    for (const s of m.stages || []) { for (const a of s.on_enter || []) { if (a.do === 'spawn_npc') task[a.id] = a.task; if (a.do === 'set_npc_task') task[a.id] = a.task; }
+      for (const o of s.objectives || []) if (o.type === 'deliver' && o.location) { looked++; if (task[(o.params && o.params.deliver_to) || o.target] === 'follow_player') wrong.push(`${m.id}/${s.id}/${o.id}`); } } }
+  const REST = 'ch15_the_needles_eye/sunset/resupply', i = wrong.indexOf(REST); if (i >= 0) wrong.splice(i, 1);      // (Karna drives beside him there: not looked at yet)
+  check(`nobody he must bring something to walks after him (${looked} looked at) ${wrong.join(', ')}`, looked > 40 && !wrong.length);
+  const m = J('ch16_the_search_at_the_lake_k'), there = new Set(); for (const s of m.stages) { for (const a of s.on_enter || []) { if (a.do === 'spawn_npc') there.add(a.id); if (a.do === 'despawn') there.delete(a.id); } if (s.id === 'friend') break; }
+  check('no Pandava is there when the night attack is sworn', there.has('ashvatthama') && !['yudhishthira', 'bhima', 'arjuna', 'krishna', 'balarama'].some((x) => there.has(x)));
+}
 // three people of one kind side by side wear three bodies (doc 21 G5): at least three ordinary bodies suit each common word
 {
   const J = (f) => JSON.parse(fs.readFileSync(new URL('../game/characters/' + f, import.meta.url), 'utf8')), B = J('bodies.json'), R = J('roster.json');

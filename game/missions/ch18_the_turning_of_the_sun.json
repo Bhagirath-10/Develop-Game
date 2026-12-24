@@ -333,14 +333,14 @@
           "location": "loc_bed_of_arrows"
         },
         {
-          "do": "fade_in",
-          "seconds": 1.5
-        },
-        {
           "do": "spawn_prop",
           "id": "obj_water_jars",
           "model": "water_jar_x5",
           "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
         },
         {
           "do": "play_dialogue",
