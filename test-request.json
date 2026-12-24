@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "fight_load-ch10_the_road_to_exile-th",
+   "file": "test_fight_load.mjs",
+   "env": {
+    "FIGHTS": "ch10_the_road_to_exile/the_walk/the_riot/loc_market_lane,ch11_the_cattle_expedition/the_grove/battle/loc_dvaita_pastures/car"
+   }
+  }
+ ]
+}
