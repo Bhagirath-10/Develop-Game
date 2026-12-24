@@ -291,8 +291,7 @@
           "params": {
             "carry": "item_torch",
             "clear_path": "crowd",
-            "stop_counter": "sanjaya_stopped",
-            "cut_to_m": 30
+            "stop_counter": "sanjaya_stopped"
           }
         }
       ],

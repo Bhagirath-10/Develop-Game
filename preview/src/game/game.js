@@ -188,7 +188,7 @@ export class Game {
         playerPosition: () => this.f0ToKm(this.heroF0()),
         resolveLocation: (id) => this.location(id),
         // the road of this goal is still to be cut, or being cut (systems.js planCut): whom he follows stands at its other end
-        roadToCut: (goal) => !!this.sys && (!!this.sys.dark || this.sys.cuts.some((k) => k.d.id === goal)),
+        roadToCut: (goal) => !!this.sys && (!!this.sys.dark || this.sys.cutsNow.some((k) => k.d.id === goal)),
         position: (id) => { const p = this.props.get(id); return p ? this.f0ToKm(p.pos) : null; },
         spawnProp: (model, pos, meta) => this.spawnProp(model, pos, meta),
         despawn: (id) => this.despawnProp(id),
