@@ -166,7 +166,10 @@
             "hi": "मद्र पैदल सेना को लौटाओ (12)।"
           },
           "target": "madra_foot",
-          "count": 12
+          "count": 12,
+          "params": {
+            "strikes_at_once": 2
+          }
         },
         {
           "id": "fall",
