@@ -25,6 +25,9 @@ export class WalledIn {
     this.to = { at: g.onGround(fit ? fit.at : p), yaw: fit ? fit.yaw : g.state.yaw }; sys.dark = { t: 0, at: performance.now(), km: null, snap: false }; if (g.fadeEl) g.fadeEl.classList.add('on');
     g.hub.log(`the town came in round him and shut him in at ${k.x.toFixed(4)},${k.y.toFixed(4)}: set on open ground at ${q.x.toFixed(4)},${q.y.toFixed(4)}`);
   }
+  // asked once more though the houses stand already: a save of free play is open (session.js).  It may be older than the
+  // town: where he stood there is a house now (the old place of the house of lac)
+  ask() { const k = this.g.f0ToKm(this.g.heroF0()); this.key = Math.floor(k.x) + ',' + Math.floor(k.y); this.job = null; }
   // his horse or his team goes with him (putHero), and who follows him or is escorted
   move(at, yaw) {
     const g = this.g, sys = g.sys, was = g.heroF0(), with_ = [...g.npcs.values(), ...g.props.values()].filter((n) => !n.gone && !n.dead && n.pos && (n.escort || n.task === 'follow_player') && Math.hypot(n.pos.x - was.x, n.pos.z - was.z) < 40);

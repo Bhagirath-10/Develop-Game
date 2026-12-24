@@ -178,6 +178,7 @@ export class Session {
       }
       mission = { id: a.id, stage: r.ctx ? r.ctx.stageId : null };
     } else if (a) mission = { id: a.id, missing: true };
+    if (g && !mission && g.walledIn) g.walledIn.ask();          // (an old save: a house may stand there now)
     // the time of day of the save (after the mission's own start, which sets its hour)
     if (g && b.world.minute != null) g.setHour(b.world.minute / 60);
     // (a time shown by its name against the clock, a story's; a save from before the night was called evening then)

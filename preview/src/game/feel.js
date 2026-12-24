@@ -30,7 +30,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), _c = V(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _o = new THREE.PerspectiveCamera();      // (a camera: lookAt turns its -z to the point)
 const JOB_KINDS = ['courier', 'malla', 'archery', 'race', 'bounty'];
 const CHEER_KINDS = new Set(['malla', 'archery', 'race', 'bounty']);
-const SWEEP_S = 2.4, BARS_S = 2.6;
+const SWEEP_S = 2.4, BARS_S = 2.6, STAMP_M = 150;          // the name of a place is shown so near it
 
 export function attachFeel(g, ctl, c) { const f = new Feel(g, ctl, c); g.feel = f; return f; }
 
@@ -360,9 +360,15 @@ export class Feel {
 
   showStamp() {
     if (this.passShown || this.failShown) return;
+    if (this.stampDef && this.stampFar(this.stampDef)) return;
     if (this.stampDef) this.stampWords(this.stampDef);
     this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
     clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4200);
+  }
+  // he is no longer there: his road was cut, or he rode off while they talked ("Vidura's house, Hastinapura" stood over Varanavata)
+  stampFar(def) {
+    const g = this.g, loc = def.trigger?.location ?? def.giver?.location, at = loc && g.location && g.location(loc); if (!at) return false;
+    const h = g.f0ToKm(g.heroF0()); return Math.hypot(h.x - at.x, h.y - at.y) * 1000 > STAMP_M;
   }
   panelUp() { const S = this.g.sys; return !!(S && (S.board || S.small)); }          // the choice of a way or a small game fills the screen: the stamp lay over its words
   heroCard() { const c = document.querySelector('.hs-card'); return !!c && c.classList.contains('on'); }          // ui/hero_wheel.js card
@@ -377,6 +383,7 @@ export class Feel {
     }
     // the hero's own card ("You are Bhanu of Anga ...") has the same corner: the name of the place waits, or gives way
     const who = this.heroCard() || this.panelUp(); if (who && this.stampEl.classList.contains('on')) { this.dropStamp(); this.stampWait = 0.4; this.stampAge = 0; }
+    if (this.stampDef && this.stampEl.classList.contains('on') && !this.hold && this.stampFar(this.stampDef)) this.dropStamp();
     if (this.stampWait != null) {
       this.stampAge = (this.stampAge || 0) + dt;
       if (this.stampAge > 20 && !this.hold) { this.stampWait = null; this.stampAge = 0; }          // (the scene was long: too late now)
