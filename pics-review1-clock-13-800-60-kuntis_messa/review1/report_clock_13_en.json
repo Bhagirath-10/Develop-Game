@@ -1,0 +1,822 @@
+{
+ "started": "2026-12-24T06:13:53.071Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch13_kuntis_message is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "at_the_steps: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch13_kuntis_me_00_the_leave_play.jpg",
+   "note": "the_leave, game time 5 s",
+   "wall": 41,
+   "screen": {
+    ".g-sub": {
+     "t": "Krishna: The Kurus would not listen, aunt. I go back to your sons tomorrow.Tap: next",
+     "pct": 10.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_002_ch13_kuntis_me_00_the_leave_scene.jpg",
+   "note": "the_leave, game time 6 s",
+   "wall": 54,
+   "screen": {
+    ".g-sub": {
+     "t": "Krishna: The Kurus would not listen, aunt. I go back to your sons tomorrow.Tap: next",
+     "pct": 10.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "clock_003_ch13_kuntis_me_01_the_question_play.jpg",
+   "note": "the_question, game time 51 s",
+   "wall": 65,
+   "screen": {
+    ".g-objective": {
+     "t": "Kunti calls you back when the guest has gone.",
+     "pct": 3.2
+    },
+    ".g-sub": {
+     "t": "Kunti: Vasanti. You know the city at night better than anyone in this house.",
+     "pct": 7.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_004_ch13_kuntis_me_02_suta_quarter_play.jpg",
+   "note": "suta_quarter, game time 65 s",
+   "wall": 78,
+   "screen": {
+    ".g-objective": {
+     "t": "Go to the quarter of the sutas, where Karna's father lives. · 620 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 3
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_005_ch13_kuntis_me_03_the_path_play.jpg",
+   "note": "the_path, game time 128 s",
+   "wall": 86,
+   "screen": {
+    ".g-objective": {
+     "t": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it. · 521 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_006_ch13_kuntis_me_04_the_veil_play.jpg",
+   "note": "the_veil, game time 205 s",
+   "wall": 96,
+   "screen": {
+    ".g-objective": {
+     "t": "Go back to Vidura's house for the queen. · 799 m",
+     "pct": 3.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_007_ch13_kuntis_me_at_the_veil_20.jpg",
+   "note": "the_veil, game time 224 s",
+   "wall": 104,
+   "screen": {
+    ".g-objective": {
+     "t": "Go back to Vidura's house for the queen. · 104 m",
+     "pct": 3.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 0
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_008_ch13_kuntis_me_at_the_veil_60.jpg",
+   "note": "the_veil, game time 264 s",
+   "wall": 110,
+   "screen": {
+    ".g-objective": {
+     "t": "Lead the veiled queen through the sleeping city to the river. · 162 m",
+     "pct": 6.4
+    },
+    "people60": {
+     "town": 0,
+     "mission": 1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  },
+  {
+   "file": "clock_009_ch13_kuntis_me_06_the_steps_play.jpg",
+   "note": "the_steps, game time 308 s",
+   "wall": 119,
+   "screen": {
+    ".g-objective": {
+     "t": "At the top of the steps Kunti stops.",
+     "pct": 2.5
+    },
+    ".g-sub": {
+     "t": "Karna: (At the water, facing east.) Om,",
+     "pct": 3.2
+    },
+    "people60": {
+     "town": 0,
+     "mission": 4
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "whistle:Whistle 582,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch13_kuntis_message",
+   "status": "passed",
+   "why": "at_the_steps: waiting for the choice",
+   "wall_s": 102,
+   "game_s": 323,
+   "from_last_end_m": null,
+   "total": {
+    "still": 2,
+    "cutscene": 45,
+    "move": 232,
+    "still+talk": 42,
+    "answer": 0,
+    "move+talk": 1
+   },
+   "metres": 817,
+   "skippedKm": 0,
+   "spans": {
+    "the_leave": {
+     "metres": 0,
+     "by": {
+      "still": 1.3,
+      "cutscene": 44.6
+     }
+    },
+    "the_question": {
+     "metres": 1,
+     "by": {
+      "still": 0.1,
+      "move": 0.2,
+      "still+talk": 14.4,
+      "answer": 0.1
+     }
+    },
+    "suta_quarter": {
+     "metres": 189,
+     "by": {
+      "still": 1.2,
+      "move": 52.4,
+      "still+talk": 9.3,
+      "answer": 0.1
+     }
+    },
+    "the_path": {
+     "metres": 248,
+     "by": {
+      "still": 0.2,
+      "move": 76.5
+     }
+    },
+    "the_veil": {
+     "metres": 368,
+     "by": {
+      "move": 101.8,
+      "still": 0.3
+     }
+    },
+    "the_spy": {
+     "metres": 6,
+     "by": {
+      "move": 1
+     }
+    },
+    "the_steps": {
+     "metres": 5,
+     "by": {
+      "move+talk": 1.4,
+      "still+talk": 19.4,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 64,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "secs": 54,
+     "metres": 189,
+     "pic": true
+    },
+    {
+     "t": 127,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "secs": 180,
+     "metres": 622,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 360
+    },
+    {
+     "t": 67,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "metres": 458
+    },
+    {
+     "t": 145,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "metres": 353
+    },
+    {
+     "t": 207,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "metres": 697
+    },
+    {
+     "t": 258,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "metres": 624
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_question: ask",
+    "c_adhiratha: flowers",
+    "c_steps: go"
+   ],
+   "log": [
+    {
+     "t": 4.6,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "The Kurus would not listen, aunt. I go back to your sons tomorrow.",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 10,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "What shall I tell them from you?",
+     "who": "npc_krishna",
+     "secs": 3.6,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 13.6,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "Tell Yudhishthira that his dharma is not growing old in recitation.",
+     "who": "npc_kunti",
+     "secs": 4.8,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 18.4,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "Tell him the story of Vidula,",
+     "who": "npc_kunti",
+     "secs": 3.3,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 21.6,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "who shamed her beaten son until he rose and fought again.",
+     "who": "npc_kunti",
+     "secs": 4.8,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 26.4,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "Tell Arjuna and Bhima that the time has",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 30.3,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "come for which a kshatriya woman bears sons.",
+     "who": "npc_kunti",
+     "secs": 3.9,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 34.2,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "And tell Draupadi that she has been the best of them all.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 39.3,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "I will tell them every word. And tomorrow I will speak once more,",
+     "who": "npc_krishna",
+     "secs": 5.4,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 44.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_leave",
+     "kind": "line",
+     "text": "to one man, on the road out of the city.",
+     "who": "npc_krishna",
+     "secs": 4.5,
+     "conv": "c_leave",
+     "k": "cutscene"
+    },
+    {
+     "t": 49.2,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 49.2,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "objective",
+     "text": "Kunti calls you back when the guest has gone."
+    },
+    {
+     "t": 49.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "line",
+     "text": "Vasanti. You know the city at night better than anyone in this house.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_question",
+     "k": "choice"
+    },
+    {
+     "t": 49.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "toast",
+     "text": "Talk: Kunti"
+    },
+    {
+     "t": 54.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "line",
+     "text": "There is someone I must see, alone, before the armies march.",
+     "who": "npc_kunti",
+     "secs": 4.8,
+     "conv": "c_question",
+     "k": "choice"
+    },
+    {
+     "t": 59.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "line",
+     "text": "Where does Karna of Anga pray in the morning?",
+     "who": "npc_kunti",
+     "secs": 4.199999999999999,
+     "conv": "c_question",
+     "k": "choice"
+    },
+    {
+     "t": 63.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_question",
+     "kind": "choice",
+     "text": "I will find out, mother, and no one will know who asked. || Karna, mother? Of all the men in Hastinapura?"
+    },
+    {
+     "t": 64,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 64,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "objective",
+     "text": "Go to the quarter of the sutas, where Karna's father lives."
+    },
+    {
+     "t": 67.2,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "toast",
+     "text": "Near: Sutas' quarter"
+    },
+    {
+     "t": 114.6,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "objective",
+     "text": "Ask old Adhiratha where his son prays."
+    },
+    {
+     "t": 117.6,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "line",
+     "text": "Vidura's girl, at the sutas' fire after dark.",
+     "who": "npc_adhiratha",
+     "secs": 3.9,
+     "conv": "c_adhiratha",
+     "k": "choice"
+    },
+    {
+     "t": 117.6,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "toast",
+     "text": "Talk: Adhiratha"
+    },
+    {
+     "t": 121.4,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "line",
+     "text": "What does the minister's house want with my son, now of all days?",
+     "who": "npc_adhiratha",
+     "secs": 5.4,
+     "conv": "c_adhiratha",
+     "k": "choice"
+    },
+    {
+     "t": 126.9,
+     "m": "ch13_kuntis_message",
+     "s": "suta_quarter",
+     "kind": "choice",
+     "text": "Nothing, father. The household wants to send flowers for the sun, and I do not know where he bathes. || (Put a silver piece by his fire.) Only the place, father. Nothing more."
+    },
+    {
+     "t": 127,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 127,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "kind": "hint",
+     "text": "Kanaka's men watch everyone who goes near Karna in these days. A woman fetching river water is no one, as long as she is not seen creeping."
+    },
+    {
+     "t": 127,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "kind": "objective",
+     "text": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it."
+    },
+    {
+     "t": 144.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_path",
+     "kind": "toast",
+     "text": "Near: Karna's place of prayer"
+    },
+    {
+     "t": 203.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 203.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "kind": "objective",
+     "text": "Go back to Vidura's house for the queen."
+    },
+    {
+     "t": 206.9,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "kind": "toast",
+     "text": "Near: Vidura's house"
+    },
+    {
+     "t": 254.5,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "kind": "objective",
+     "text": "Lead the veiled queen through the sleeping city to the river."
+    },
+    {
+     "t": 257.7,
+     "m": "ch13_kuntis_message",
+     "s": "the_veil",
+     "kind": "toast",
+     "text": "Near: Karna's place of prayer"
+    },
+    {
+     "t": 305.8,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 305.8,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "objective",
+     "text": "Kanaka's runner saw the queen. Catch him!"
+    },
+    {
+     "t": 305.8,
+     "m": "ch13_kuntis_message",
+     "s": "the_spy",
+     "kind": "timer",
+     "text": "t_the_spy 90 s"
+    },
+    {
+     "t": 306.8,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 306.8,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "line",
+     "text": "(At the water, facing east.) Om,",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_sun",
+     "k": "scripted"
+    },
+    {
+     "t": 306.8,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "objective",
+     "text": "At the top of the steps Kunti stops."
+    },
+    {
+     "t": 308.1,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "toast",
+     "text": "Talk: Kunti"
+    },
+    {
+     "t": 310.1,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "line",
+     "text": "to the friend of all, to the one who shines...",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_sun",
+     "k": "scripted"
+    },
+    {
+     "t": 314.6,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "line",
+     "text": "He prays until the sun is hot on his back.",
+     "who": "npc_kunti",
+     "secs": 4.5,
+     "conv": "c_steps",
+     "k": "choice"
+    },
+    {
+     "t": 319.1,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "line",
+     "text": "That is what they say.",
+     "who": "npc_kunti",
+     "secs": 3,
+     "conv": "c_steps",
+     "k": "choice"
+    },
+    {
+     "t": 322.1,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "line",
+     "text": "I will wait in his shadow until he turns. Go back now, child.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_steps",
+     "k": "choice"
+    },
+    {
+     "t": 327.6,
+     "m": "ch13_kuntis_message",
+     "s": "the_steps",
+     "kind": "choice",
+     "text": "(Bow, and go back up the path without looking round.) || I will wait at the top of the path, mother. No one will come down it."
+    },
+    {
+     "t": 327.7,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch13_kuntis_message passed"
+    },
+    {
+     "t": 327.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 327.9,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Mother at the River"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 120
+}
