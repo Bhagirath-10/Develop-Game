@@ -60,6 +60,7 @@ const WORDS = {
   near_place: { en: 'Near: {p}', hi: '{p} के पास' },
   looks_back: { en: 'He looks back. Stand still!', hi: 'वह पीछे देख रहा है। रुक जाओ!' },
   got_him: { en: 'He holds on. Back to the steps!', hi: 'उसने पकड़ लिया। अब घाट पर!' },
+  it_comes: { en: 'It comes with you now.', hi: 'अब यह तुम्हारे साथ चलता है।' },
 };
 const cutFrom = (m) => m + Math.min(80, 2 * m);       // a road longer than this is cut to its last m metres
 const say = (lang, k, a = {}) => withPlace(WORDS[k][lang] || WORDS[k].en, a.p, 'p').replace(/\{(\w+)\}/g, (_, x) => a[x]);
@@ -128,7 +129,7 @@ export class MissionWorld {
     b.on('ObjectiveStarted', (e) => this.onObjective(e));
     b.on('ObjectiveEnded', (e) => this.onObjectiveEnd(e));
     // a done objective takes its board, pickups, escort and race with it at once (not only when the stage ends)
-    b.on('ObjectiveCompleted', (e) => { const o = this.ctx?.stage?.objectives?.find((x) => x.id === e.objectiveId); this.onObjectiveEnd({ objectiveId: e.objectiveId, type: o ? o.type : null }); });
+    b.on('ObjectiveCompleted', (e) => { const o = this.ctx?.stage?.objectives?.find((x) => x.id === e.objectiveId); if (o) this.caughtNow(o); this.onObjectiveEnd({ objectiveId: e.objectiveId, type: o ? o.type : null }); });
     b.on('MinigameRequested', (e) => { if (e.minigame !== 'archery') this.startMinigame(e); });
     b.on('MissionEnded', () => this.reset());
     b.on('MissionRetry', () => { this.reset(true); this.heroHp = 100; });
@@ -396,7 +397,7 @@ export class MissionWorld {
     const k = { d, id, goal: g.kmToF0(km), m: Number(P(d, 'cut_to_m')), from: g.heroF0(), t: 0, fade: null };
     // (a way back is as short as nothing while he still stands at home: it waits (back) and is looked at when its turn comes,
     // updateCut.  The envoy was brought in over 2.3 km on foot, ch13)
-    if (this.roadLeft(k) <= cutFrom(k.m)) { if (d.type === 'race' || this.cutTurn(d)) return; k.back = true; }
+    if (!this.far(k)) { if (d.type === 'race' || this.cutTurn(d)) return; k.back = true; }
     if (d.type === 'race') { this.cutRoad(k); this.raceCut = d.id; return; }
     this.cuts.push(k);
   }
@@ -408,9 +409,16 @@ export class MissionWorld {
   // flies and 700 m round the wall at an old man's pace, or nothing at all, by where the fight had ended)
   roadLeft(k) {
     const at = flat(this.farthest(k)), left = at.distanceTo(flat(k.goal)); if (left > cutFrom(k.m) || left < 15 || !/^(escort|follow)$/.test(k.d.type) || P(k.d, 'boat_ride') || !this.ways) return left;
-    if (!k.walk || k.walk.at.distanceTo(at) > 25) k.walk = { at, m: this.wayLong(at, k.goal) };
-    return Math.max(left, k.walk.m);
+    return Math.max(left, this.walkOf(k, at));
   }
+  // is it still so far that the road is cut?  By the straight line; on foot also by the walk: a goal 100 m off behind a wall or a moat
+  // is 350 m of lanes away
+  far(k) {
+    const left = this.roadLeft(k); if (left > cutFrom(k.m)) return true;
+    if (left < 40 || !this.ways || !this.ways.on || bodyOn(this.g, k.d) !== 'foot') return false; return this.walkOf(k, flat(this.farthest(k))) > cutFrom(k.m);
+  }
+  // the walk from there to the goal; looked at again every 2 s (a piece of the map may have come) and every 25 m
+  walkOf(k, at) { const now = performance.now(); if (!k.walk || now - k.walk.t > 2000 || k.walk.at.distanceTo(at) > 25) k.walk = { at, t: now, m: this.wayLong(at, k.goal) }; return k.walk.m; }
   wayLong(a, b) { const W = this.ways, c = W.whole(W.km(a), W.km(b), true); let q = W.km(a), m = 0; for (const r of c || []) { m += Math.hypot(r.x - q.x, r.y - q.y) * 1000; q = r; } return m; }
   // the roads that are to be cut, for all who hold still until then (dangers.js, settled.js, a talk far off): a way back
   // counts only when its turn has come and it is long
@@ -434,7 +442,7 @@ export class MissionWorld {
     const k = this.cuts[0]; if (!k.due) { k.due = true; k.t = 0; k.from = this.g.heroF0(); }
     if (k.fade != null) { k.fade += dt; if (k.fade >= 0.3) { this.cuts.shift(); this.cutRoad(k); } return; }
     const hero = flat(this.g.heroF0()); k.t += dt;
-    if (this.roadLeft(k) <= cutFrom(k.m)) { this.cuts.shift(); return; }
+    if (!this.far(k)) { this.cuts.shift(); return; }
     if (k.back && (!k.d.optional || this.setOut(k))) k.back = false;
     const talk = this.ctx.runner.dialogue; const talking = !!(this.g.cine || (talk.current && !talk.paused) || talk.queue.length);
     const gone = hero.distanceTo(flat(k.from));
@@ -550,6 +558,12 @@ export class MissionWorld {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');
     const t = f && c.timers.get(f.when.timer); return t && t.running ? t : null;
   }
+  // a chase is done (never before: who is only passed close by runs on).  Whom it was after stands still, or he ran on from his own
+  // judgment and the talk waited till the player had him again (the cattle thief, 100 to 1600 s); who got away (lost_flag) is far off, and runs
+  caughtNow(d) {
+    if (!isChase(d)) return; const hero = flat(this.g.heroF0()), whom = typeof P(d, 'chase') === 'string' ? P(d, 'chase') : d.target;
+    for (const x of this.entities(whom)) if (x.task === 'flee' && flat(x.pos).distanceTo(hero) < Math.max(8, (Number(P(d, 'catch_m')) || 0) + 4)) { x.task = null; x.flight = null; }
+  }
   onObjectiveEnd(e) {
     if (this.ox && e.type === 'drive_chariot') this.logs(false);
     if (e.type === 'drive_chariot') for (const o of this.activeDefeat()) if (o.def.id !== e.objectiveId) stepDownForFight(this.g, o.def, this.ctx.stage, true);
@@ -614,6 +628,7 @@ export class MissionWorld {
   // arms the place it goes to; the one who is chased, led or brought something.  Not a trail, nor what is counted as he drives past
   markOf(d, placed) {
     const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || P(d, 'spot_by')) return null;
+    if (P(d, 'fetch_m')) { const x = this.entities(d.target).find((e) => e.fetch === d.id && !e.gone); return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null; }          // (first to the one who waits, then to the place)
     if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
     if ((d.type === 'collect' && !placed) || d.type === 'deliver') {
       const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
@@ -1177,6 +1192,11 @@ export class MissionWorld {
     if (n.downFor === def.id) return Math.max(1, n.downsLeft || 1);
     return Math.ceil(Math.max(1, (def.count || 1) - (o.n || 0)) / Math.max(1, this.defeatEntities(def).filter((e) => !e.down && !e.dead).length));
   }
+  // params.fetch_m: he (or a calf, a thing of the mission) waits where he is until the player has come to him
+  waits(x, hero) {
+    if (!x.fetch) return false; if (flat(x.pos).distanceTo(flat(hero)) > 2.6) { x.speed = 0; x.faceTarget = hero.clone(); return true; }
+    x.fetch = null; this.g.hud.toast(say(this.g.hud.lang, x.pos.y < WATER_Y ? 'got_him' : 'it_comes'), 2.5); return false;
+  }
   npcTask(n, hero, dt) {
     if (n.flight && n.fled && !n.dead && n.task === 'flee') {
       const d = flat(n.pos).distanceTo(flat(hero)); if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) { if (!this.wantedLater(n)) this.g.despawnNpc(n.id); else n.speed = 0; } else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
@@ -1188,10 +1208,7 @@ export class MissionWorld {
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.round && this.dangers.round(n, dt)) return true;
     if (n.offT > 0) { if (!this.threat(n)) n.offT = 0; else { if (flat(n.pos).distanceTo(flat(n.den)) > 1.5) this.step(n, n.den, dt, SPEED.run, 1); else { n.speed = 0; n.offT -= dt; } if (n.offT <= 0) { n.task = 'fight_player'; if (n.tac) n.tac.alerted = true; } return true; } }
-    if (n.fetch) {
-      if (flat(n.pos).distanceTo(flat(hero)) > 2.6) { n.speed = 0; n.faceTarget = hero.clone(); return true; }
-      n.fetch = null; this.g.hud.toast(say(this.g.hud.lang, 'got_him'), 2.5);
-    }
+    if (this.waits(n, hero)) return true;
     if (n.escort || n.task === 'follow_player' || this.passengerOf(n)) return this.keepNear(n, hero, dt, n.escort || this.passengerOf(n) ? 2.2 : 2.6);
     if (n.lead && this.chase && this.chase.n === n) return this.chase.run(n, dt, hero);
     if (n.lead && n.lead.run) {
@@ -1331,6 +1348,7 @@ export class MissionWorld {
     this.updateMinigame(dt);
     // props that walk: escorted things, the vehicle and its load follow the player; led things go to their place
     for (const p of g.props.values()) {
+      if (this.waits(p, hero)) continue;          // (the calf came by itself, and for the test's player it was never fetched)
       if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, this.paceOf(p, p.lead.speed, hero), p.lead.location);
     }

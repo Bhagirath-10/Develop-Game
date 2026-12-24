@@ -160,15 +160,30 @@
           "location": "loc_sabha_women_gallery",
           "radius_m": 3,
           "params": {
-            "watchers": ["kanaka", "hall_guards"],
-            "cover": ["pillar", "curtain", "scaffold"],
+            "watchers": [
+              "kanaka",
+              "hall_guards"
+            ],
+            "cover": [
+              "pillar",
+              "curtain",
+              "scaffold"
+            ],
             "detect_meter_s": 1.5,
             "seen_flag": "ch10.vasanti_seen",
             "half_seen_flag": "ch10.vasanti_half_seen",
             "sight_m": 13,
-            "comes_and_goes": {"who": "kanaka", "at": "loc_sabha_hall_door", "to": "loc_sabha_hall_side_door", "away_m": 30, "gone_s": 14, "stay_s": 5},
+            "comes_and_goes": {
+              "who": "kanaka",
+              "at": "loc_sabha_hall_door",
+              "to": "loc_sabha_hall_side_door",
+              "away_m": 30,
+              "gone_s": 14,
+              "stay_s": 5
+            },
             "lamp": "item_shuttered_lamp",
-            "route_hint": "loc_sabha_hall_door"
+            "route_hint": "loc_sabha_hall_door",
+            "cut_to_m": 130
           }
         }
       ],

@@ -12,6 +12,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
+import { verbOf } from './talk_verbs.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
 import { Preload } from './preload.js';
@@ -209,7 +210,7 @@ export class Game {
       },
       npcs: {
         spawn: (req) => this.spawnNpc(req),
-        setTask: (id, task, args) => { const n = this.npcs.get(id); if (n) { n.task = task; n.taskArgs = args; } },
+        setTask: (id, task, args) => { const n = this.npcs.get(id); if (n) { n.task = task; n.taskArgs = args; } else { const p = this.props.get(id); if (p) p.lead = task === 'walk_to' && args.x_km != null ? { objectiveId: null, goal: { x: args.x_km, y: args.y_km }, location: args.location, speed: 1.6 } : null; } },          // (a cart drives on to its place)
         position: (id) => { const n = this.npcs.get(id); return n && !n.gone ? this.f0ToKm(n.pos) : null; },
         isDead: (id) => !!(this.npcs.get(id) || {}).dead, isDown: (id) => !!(this.npcs.get(id) || {}).down,
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
@@ -1416,7 +1417,7 @@ export class Game {
     const ep = this.encounters && this.encounters.promptText(); if (typeof ep === 'string') { hud.prompt('E', ep || null); return; }
     const tp = this.tales && (this.tales.promptText() ?? this.jobpost.promptText()); if (typeof tp === 'string') { hud.prompt('E', tp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
-    const n = this.nearestTalkable(); if (n) { hud.prompt('E', hud.named(hud.t('talk'), hud.name(n.npcId))); return; }
+    const n = this.nearestTalkable(); if (n) { hud.prompt('E', hud.named(verbOf(this.runner.tracker.active, n, hud.lang) || hud.t('talk'), hud.name(n.npcId))); return; }
     this.getOffHint(this.talkTargets());
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)}\u00a0km`); return; }
     hud.prompt(null);
@@ -1439,7 +1440,7 @@ export class Game {
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
-    if (n) { this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(this.hud.t('talk'), this.hud.name(n.npcId)), 1.5); return true; }
+    if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)), 1.5); return true; }
     const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
     return false;
   }

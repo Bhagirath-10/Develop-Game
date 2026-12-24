@@ -148,8 +148,10 @@
       "id": "serve",
       "on_enter": [
         {
-          "do": "give_item",
-          "item": "item_water_pot"
+          "do": "spawn_prop",
+          "id": "obj_guest_water",
+          "model": "water_pot",
+          "location": "loc_lodging_lane_well"
         },
         {
           "do": "set_npc_task",
@@ -159,18 +161,32 @@
       ],
       "objectives": [
         {
+          "id": "draw",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.draw",
+            "en": "Bring water from the lane well.",
+            "hi": "गली के कुएँ से पानी लाओ।"
+          },
+          "target": "obj_guest_water",
+          "count": 1,
+          "location": "loc_lodging_lane_well",
+          "radius_m": 3
+        },
+        {
           "id": "water",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.side_re_atithi_guest.o.water",
-            "en": "Bring water from the lane well to wash his feet.",
-            "hi": "उसके पैर धोने के लिए गली के कुएँ से पानी लाओ।"
+            "en": "Wash his feet.",
+            "hi": "उसके पैर धोओ।"
           },
-          "target": "item_water_pot",
           "location": "loc_sainik_lodging",
           "radius_m": 3,
           "params": {
-            "fill_at": "loc_lodging_lane_well"
+            "seconds": 4,
+            "activity": "serve_water",
+            "after": "draw"
           }
         },
         {
@@ -184,20 +200,25 @@
           "target": "npc_x_atithi_pilgrim",
           "radius_m": 2,
           "params": {
-            "verb": "offer_seat"
+            "verb": "offer_seat",
+            "after": "water"
           }
         },
         {
           "id": "food",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.side_re_atithi_guest.o.food",
             "en": "Give him your bowl of barley groats.",
             "hi": "उसे अपना सत्तू का कटोरा दो।"
           },
-          "target": "item_saktu",
           "location": "loc_sainik_lodging",
-          "radius_m": 2
+          "radius_m": 3,
+          "params": {
+            "seconds": 4,
+            "activity": "serve_food",
+            "after": "seat"
+          }
         }
       ],
       "on_exit": [
