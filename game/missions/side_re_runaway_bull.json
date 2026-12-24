@@ -203,6 +203,7 @@
             "hi": "जिसने रस्सी काटी वह भाग रहा है। पकड़ो!"
           },
           "params": {
+            "head_start_m": 40,
             "catch": true,
             "lose_distance_m": 130,
             "lost_flag": "re.bull.cutter_gone"

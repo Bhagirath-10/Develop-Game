@@ -229,6 +229,7 @@
             "hi": "रस्सी की कुंडली ले भागे लड़के को पकड़ो!"
           },
           "params": {
+            "head_start_m": 50,
             "catch": true,
             "lose_distance_m": 120,
             "lost_flag": "tale.churning.rope_lost"

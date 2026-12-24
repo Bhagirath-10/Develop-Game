@@ -304,14 +304,15 @@
           "type": "follow",
           "hud": { "key": "m.ch09_the_first_honour.o.catch_fire_setter", "en": "Catch the man with the torch!", "hi": "मशाल वाले को पकड़ो!" },
           "target": "npc_x_chedi_arsonist",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_kings_camps_ip",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch09.fh_arsonist_gone" }
         }
       ],
-      "on_exit": [{ "do": "set_npc_task", "id": "fire_setter", "task": "idle" }],
+      "on_exit": [{ "do": "set_npc_task", "id": "fire_setter", "task": "idle" }, { "do": "stop_timer", "timer": "arsonist_fast" }],
       "fail": [
         {
           "id": "arsonist_gone",
-          "when": { "type": "timer_expired", "timer": "arsonist" },
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "arsonist" }, { "type": "flag", "flag": "ch09.fh_arsonist_gone", "equals": true }] },
           "reason": {
             "key": "m.ch09_the_first_honour.f.arsonist_gone",
             "en": "The fire-setter got away into the camps.",

@@ -279,6 +279,7 @@
             "hi": "वह नदी की ओर भागता है। उसे धीरे से पकड़ो।"
           },
           "params": {
+            "head_start_m": 45,
             "catch": true,
             "lose_distance_m": 120,
             "lost_flag": "re.deserter.bolted"
