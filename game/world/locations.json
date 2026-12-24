@@ -2465,6 +2465,174 @@
    "note": "[EPIC] the moat \"wide as the sea\"."
   },
   {
+   "id": "loc_ip_moat_bhadra",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    2.6,
+    0.4
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_kshema",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    -2.6,
+    0.4
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_nakula",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    -3.9,
+    3.9
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_arjuna",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    -1.4,
+    5.4
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_bhima",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    1.4,
+    5.4
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_sahadeva",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    3.9,
+    3.9
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_drummers",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    -13,
+    9
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "One person's place in the scene of the four roads. [DESIGN]"
+  },
+  {
+   "id": "loc_ip_moat_carts",
+   "name": {
+    "en": "By the moat of Indraprastha",
+    "hi": "इंद्रप्रस्थ की खाई के पास"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "spot": true,
+   "offset_m": [
+    15,
+    -7
+   ],
+   "kind": "river",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "The carts of the four roads stand here, clear of the people who talk. [DESIGN]"
+  },
+  {
    "id": "loc_ip_race_post",
    "name": {
     "en": "Turning post under the west wall",

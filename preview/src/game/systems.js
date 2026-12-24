@@ -692,7 +692,7 @@ export class MissionWorld {
       const M = this.g.c.heroControls && this.g.c.heroControls.mount; if (this.ox && P(d, 'cart') !== true && M) { if (M.driving) M.leaveChariot(); this.leaveCart(); }
       this.vehicle = v; if (P(d, 'cart') === true) this.takeCart(v);
       if (this.ox && P(d, 'load')) this.logs(true, P(d, 'load'));
-      this.carHere(d);
+      this.carHere(d); if (this.ox) this.ownAside();
       this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     } else takeStanding(this.entities(v).filter((x) => this.isProp(x)));
     this.gap('systems', 'vehicle', 'no driving or riding: drive_chariot puts the player on the vehicle, which moves with him');
@@ -731,6 +731,12 @@ export class MissionWorld {
     (have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(g.c.base + 'animals/bullock.glb', ok, undefined, fail))).then((src) => {
       for (const x of [-0.56, 0.56]) { const b = makeHorse(src); b.o.position.set(x, 0, CHARIOT.horseZ + 0.1 - b.minZ); C.g.add(b.o); horses.push(b); }
     }).catch(() => this.g.hub.log('no bullock model'));
+  }
+  // his own chariot waits beside the cart, not in it (both were stood on the one spot of the mission)
+  ownAside() {
+    const g = this.g, o = this.ox.own, c = g.c.heroControls.mount.chariot; if (!o || !o.C || !c || flat(o.pos).distanceTo(flat(c.pos)) > 6.5) return;
+    const p = flat(c.pos).sub(flat(g.root.position)), f = V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), r = V(f.z, 0, -f.x);
+    for (const [a, b] of [[4, 0], [-4, 0], [5, -4], [-5, -4], [0, -8], [7, 0], [-7, 0]]) { const q = g.onGround(p.clone().addScaledVector(r, a).addScaledVector(f, b)); if (!dry(g, q) || !roomFor(g, q, c.yaw, 'team')) continue; o.pos.copy(g.sceneOf(q)); o.yaw = c.yaw; o.C.g.position.copy(o.pos); o.C.g.rotation.y = o.yaw; return; }
   }
   // params.load: what lies on the cart until it is there.  'timber': logs to both sides of him; 'iron': the iron man, on his
   // back behind him, his feet over the open end
