@@ -686,12 +686,13 @@
           }
         },
         {
-          "speaker": "npc_arjuna",
+          "speaker": "narrator",
+          "view": "bhishma",
           "mood": "calm",
           "text": {
             "key": "d.ch14_the_healers_for_the_grandsire.c_water.4",
-            "en": "(He draws, and the arrow goes into the earth by the grandsire's right side. A stream of clear water rises out of the ground.)",
-            "hi": "(वे धनुष खींचते हैं, और बाण पितामह की दाईं ओर धरती में जाता है। धरती से निर्मल जल की धारा उठती है।)"
+            "en": "Arjuna's arrow goes into the earth by Bhishma's right side. Clear water rises.",
+            "hi": "अर्जुन का बाण भीष्म की दाईं ओर धरती में जाता है। निर्मल जल उठता है।"
           }
         },
         {
@@ -704,12 +705,13 @@
           }
         },
         {
-          "speaker": "npc_duryodhana",
+          "speaker": "narrator",
+          "view": "duryodhana",
           "mood": "stern",
           "text": {
             "key": "d.ch14_the_healers_for_the_grandsire.c_water.6",
-            "en": "(He says nothing, and turns away.)",
-            "hi": "(वह कुछ नहीं कहता, और मुँह फेर लेता है।)"
+            "en": "Duryodhana says nothing, and turns away.",
+            "hi": "दुर्योधन कुछ नहीं कहते, और मुँह फेर लेते हैं।"
           }
         }
       ]

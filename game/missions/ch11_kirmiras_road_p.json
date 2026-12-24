@@ -869,12 +869,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_vessel.3",
-            "en": "(The eldest son of Pandu stands in the Ganga until the Sun is high. You will tell it all your life: the light on the water was very bright that morning.)",
-            "hi": "(पांडु के ज्येष्ठ पुत्र सूर्य ऊपर चढ़ने तक गंगा में खड़े रहे। तुम जीवन भर यही कहोगे: उस सुबह जल पर प्रकाश बहुत तेज़ था।)"
+            "en": "Yudhishthira stands in the Ganga until the Sun is high. The water shines very bright.",
+            "hi": "सूर्य ऊपर चढ़ने तक युधिष्ठिर गंगा में खड़े रहते हैं। जल बहुत तेज़ चमकता है।"
           }
         },
         {
@@ -973,21 +973,23 @@
           }
         },
         {
-          "speaker": "npc_draupadi",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_kirmira.4",
-            "en": "(She closes her eyes and holds the cart rail.)",
-            "hi": "(वे आँखें बंद करके गाड़ी की रेलिंग पकड़ लेती हैं।)"
+            "en": "Draupadi closes her eyes and holds the rail of the cart.",
+            "hi": "द्रौपदी आँखें बंद करके गाड़ी की रेलिंग पकड़ लेती हैं।"
           }
         },
         {
-          "speaker": "npc_dhaumya",
+          "speaker": "narrator",
+          "view": "dhaumya",
           "mood": "stern",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_kirmira.5",
-            "en": "(Dhaumya raises his hand and begins the old verses against the terrors of the night. His voice does not shake.)",
-            "hi": "(धौम्य हाथ उठाकर रात के भय के विरुद्ध पुराने मंत्र पढ़ने लगते हैं। उनका स्वर नहीं काँपता।)"
+            "en": "Dhaumya speaks the old verses against the night. His voice does not shake.",
+            "hi": "धौम्य रात के विरुद्ध पुराने मंत्र पढ़ते हैं। उनका स्वर नहीं काँपता।"
           }
         },
         {
@@ -1050,12 +1052,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_end.1",
-            "en": "(The fight of the two big men breaks young trees. Then it is quiet. The clan chief does not rise.)",
-            "hi": "(दोनों बलवानों की लड़ाई में नए पेड़ टूट गए। फिर सन्नाटा छा गया। वंश-प्रमुख उठा नहीं।)"
+            "en": "Bhima and Kirmira break young trees as they fight. Kirmira does not rise again.",
+            "hi": "भीम और किर्मीर की लड़ाई में नए पेड़ टूट जाते हैं। किर्मीर फिर नहीं उठता।"
           }
         },
         {
@@ -1092,12 +1094,13 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "npc_x_wounded_clansman",
+          "speaker": "narrator",
+          "view": "npc_x_wounded_clansman",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_fleeing.1",
-            "en": "(A young clan warrior with a broken arm drags himself away from the firelight. He sees you and freezes.)",
-            "hi": "(टूटी बाँह वाला एक युवा योद्धा आग की रोशनी से दूर घिसट रहा है। तुम्हें देखकर वह ठिठक जाता है।)"
+            "en": "A young warrior with a broken arm crawls from the firelight. He sees you and stops.",
+            "hi": "टूटी बाँह वाला युवा योद्धा रोशनी से दूर रेंग रहा है। तुम्हें देखकर वह रुक जाता है।"
           }
         },
         {
