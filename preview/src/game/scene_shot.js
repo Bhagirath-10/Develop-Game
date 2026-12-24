@@ -56,9 +56,9 @@ const BIG = { elephant: [1.7, 3, 0.75], horse: [0.9, 1.7, 0.16], bullock: [0.8, 
 const bigOf = (n) => BIG[n.animalObj ? n.animalId : n.mountObj && n.role ? n.role.mount : ''];
 // (a herd or a team of four has each its own trunk; before a chariot stand its two horses)
 const TEAM = [[0, 1.55, 0]], ONE = [[0, 0, 0]], TWO = [1, 1.7, 0.7];
-function bigBefore(g, c, f, who) {
+function bigBefore(g, c, f, who, skip) {
   for (const n of g.npcs.values()) {
-    if (n.gone || !n.pos || (n === who && !n.animalObj) || (n.obj && n.obj.visible === false)) continue;
+    if (n === skip || n.gone || !n.pos || (n === who && !n.animalObj) || (n.obj && n.obj.visible === false)) continue;
     const car = n.animalObj ? n.animalId === 'chariot' : n.mountObj && n.role && n.role.mount === 'chariot', b = car ? TWO : bigOf(n); if (!b) continue;
     const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos; if (Math.hypot(o.x - f.x, o.z - f.z) > FAR + 9) continue;
     const yaw = n.yaw || 0, herd = n.animalObj && n.animal && n.animal.m && n.animal.m.length ? n.animal.m.filter((m) => !m.left && m.at).map((m) => [m.at.x, m.at.z, m.o ? m.o.rotation.y : 0]) : car ? TEAM : ONE;
@@ -70,6 +70,21 @@ function bigBefore(g, c, f, who) {
 // whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
 const NEAR_FACE = 1.2, NEAR_HEAD = 0.9;
 function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((x === 'hero' || (!x.gone && x.loaded && x.pos)) && g.face(x).distanceTo(c) < (x === who ? NEAR_FACE : NEAR_HEAD) - 0.01) return x; return null; }
+// the picture of a line that shows a person or a beast from some metres off (big_scenes.js viewShot), the camera at c: what is
+// wrong with it, or null.  `nice`: also when somebody stands large in front beside him (Vyasa spoke of the white horse: it
+// stood behind Arjuna, and a rider's head filled a third of the picture)
+export function viewFault(g, c, n, nice) {
+  const o = g.sceneOf(n.pos), h = n.animalObj ? (BIG[n.animalId] || BIG.horse)[1] : 0, seen = n.animalObj ? [V(o.x + Math.sin(n.yaw || 0) * h * 0.55, o.y + h, o.z + Math.cos(n.yaw || 0) * h * 0.55), V(o.x, o.y + h * 0.65, o.z)] : [g.face(n)];
+  const at = headAt(g, c, n); if (at) return 'the camera stands in a face';
+  for (const x of ['hero', ...g.npcs.values()]) {
+    if (x === n || (x !== 'hero' && (x.gone || !x.loaded || !x.pos))) continue; const p = g.face(x);
+    if (seen.some((f) => covers(p, c, f, x === 'hero' && heroSits(g), 0.12))) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} covers it`;
+    // (nearer than half the way and less than 40 degrees beside the line)
+    if (nice) { const f = seen[0], a = p.clone().sub(c), b = f.clone().sub(c), d = Math.hypot(a.x, a.z); if (d < Math.hypot(b.x, b.z) * 0.55 && Math.abs(wrap(Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z))) < 0.7) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} stands before it`; }
+  }
+  for (const f of seen) { const x = bigBefore(g, c, f, null, n); if (x) return `the beast of ${x.npcId || x.id} covers it`; const y = beastBefore(g, c, f); if (y) return `a ${y} covers it`; }
+  return null;
+}
 // null: the face of `who` is well seen by this camera (a THREE camera, in place); else the reason, in words
 // `nice`: also when a second head looks out behind his (the camera then takes another side, if there is one)
 // `beasts`: false leaves the beasts of the streets out of it
