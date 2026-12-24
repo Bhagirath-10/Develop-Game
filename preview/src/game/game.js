@@ -887,7 +887,7 @@ export class Game {
     if (this.tree && flat(next).distanceTo(flat(this.tree.pos)) < 0.35 + BODY_R) return false;
     // people: never closer than two bodies, and never walk further into someone already that close
     const hero = this.heroF0();
-    const others = [hero, ...[...this.npcs.values()].filter((m) => m !== n && !m.gone).map((m) => m.pos)];
+    const others = [hero, ...[...this.npcs.values()].filter((m) => m !== n && !m.gone && m.rideOn !== n && n.rideOn !== m).map((m) => m.pos)];      // (who sits on her back is not in her way)
     for (const o of others) {
       const dn = flat(next).distanceTo(flat(o));
       if (dn < 2 * BODY_R + 0.05 && dn < flat(n.pos).distanceTo(flat(o))) return false;
