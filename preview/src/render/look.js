@@ -21,6 +21,7 @@ import { span } from './perf.js';
 import { ShaftsEffect, setRim } from './feel_look.js';     // rays toward a low sun, the rim on people (the special look)
 import { NIGHT, NIGHT_SKY, nightSkyUniforms, setNightSky, whole, EnvMix } from './night.js';
 import { makeStars } from './stars.js';
+import { Air, airOver } from './weather.js';
 
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
@@ -455,6 +456,8 @@ export class Look {
   // ------------------------------------------------------------ time of day
   // a mood over every time of day: { sat, contrast, warm, exposure, gain: [r, g, b] } as factors (null: none)
   setMood(m) { this.mood = m || null; if (this.time) this.setTime(this.time); }
+  // the air a mission asks for (weather.js), or null: clear; now: at once, else it rises and falls softly
+  setAir(name, now) { if (!this.air) { if (!name) return; this.air = new Air(); } if (this.air.set(name, now) && this.time) this.setTime(this.time); }
   // x east, -z north
   dirOf(el, az, v) { const e = THREE.MathUtils.degToRad(el), a = THREE.MathUtils.degToRad(az); return v.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize(); }
   setSky(U, t) {
@@ -475,7 +478,7 @@ export class Look {
   // t: a time of the day; or a mix (night.js timeAt, mixTimes): m = { a, b, k }, the two times whose sky light it has
   setTime(t0, m = t0 === this.time ? this.mixNow : null) {
     this.time = t0; this.mixNow = m;
-    const t = whole(t0);
+    const t = this.air ? airOver(whole(t0), this.air.name, this.air.k) : whole(t0); this.fogD = t.fogD;
     this.dirOf(t.el, t.az, this.sunDir);
     this.setSky(this.SU, t);
     this.lampLevel = t.lamps;                    // how much of what burns at night burns (lamps.js)
@@ -529,13 +532,13 @@ export class Look {
   // ------------------------------------------------------------ every frame, after the camera moved
   // focusPos: where the player is (shadow focus for the plain sun light); groundY: ground height there
   render(dt, focusPos, groundY) {
-    this.t += dt;
+    this.t += dt; if (this.air && this.air.tick(dt)) this.setTime(this.time);
     const cam = this.camera;
     this.sky.position.copy(cam.position);
     this.clouds.position.copy(cam.position); if (this.stars.visible) this.stars.userData.tick(cam, this.t, this.hour, this.renderer.getPixelRatio()); this.clouds.material.uniforms.time.value = this.t;
     const U = this.atmos.uniforms;
     U.get('fogBase').value = (groundY ?? 0) - 2;
-    U.get('fogDensity').value = this.time.fogD * (this.overview ? 0.35 : 1);
+    U.get('fogDensity').value = (this.fogD ?? this.time.fogD) * (this.overview ? 0.35 : 1);
     if (this.motes) { const mu = this.motes.material.uniforms; mu.cam.value.copy(cam.position); mu.time.value = this.t; }
     const info = this.renderer.info; info.autoReset = false; info.reset();      // count the whole frame, not the last pass
     if (this.T.phone) {
