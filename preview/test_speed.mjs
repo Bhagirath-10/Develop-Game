@@ -109,6 +109,7 @@ const report = { tier: Q, at: new Date().toISOString() };
     return [...rows.entries()].map(([k, v]) => ({ k, draws: v.draws, tris: Math.round(v.tris) })).sort((a, b) => b.draws - a.draws);
   });
   report.frame = brk;
+  if (process.env.SPEED_MISSION) console.log('  (this frame is taken before the walk; ' + JSON.stringify(await E(() => { const g = window.__preview.game._game, s = window.__preview.state(); return { at: [+s.x_km.toFixed(3), +s.y_km.toFixed(3)], road_to_be_cut: g.sys.cuts.length, dark: !!g.sys.inDark, still_loading: window.__preview.streaming }; })) + ')');
   console.log('one frame: ' + brk.reduce((a, c) => a + c.draws, 0) + ' draws, ' + brk.reduce((a, c) => a + c.tris, 0) + ' triangles; by draws: ' + brk.slice(0, 14).map((r) => `${r.k} ${r.draws}/${Math.round(r.tris / 1000)}k`).join(' · '));
   console.log('  by triangles: ' + brk.slice().sort((a, b) => b.tris - a.tris).slice(0, 8).map((r) => `${r.k} ${r.draws}/${Math.round(r.tris / 1000)}k`).join(' · '));
   await page.mouse.move(430, 180);

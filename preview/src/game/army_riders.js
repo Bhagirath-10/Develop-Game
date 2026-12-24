@@ -18,9 +18,9 @@ const SEAT_Z = -0.2;      // where on its back he sits (m before the middle of t
 export const riderNote = { why: null, ms: 0, worst: 0 };
 export const riderBudget = () => (RQ.phone ? { horse: 10, chariot: 4, body: 620, hair: 110, man: 330 } : { horse: 20, chariot: 8, body: 1500, hair: 260, man: 700 });
 
-// while three or more fight him near by, fewer of the ranks are drawn near on a phone: those fighters are whole people and whole horses themselves.
-// All of them come again when nobody has fought him there for five seconds, so that the row does not change with every step of a foe
-const FEW = { horse: 6, chariot: 2 }, FEW_FROM = 3, FEW_M = 35, FEW_REST = 5;
+// On a phone the picture itself says how many of them there is room for (load): its triangles without them, a mean of each second, and up to ROOM.most
+// is theirs.  Less room at once when it is too much; more only when the last ten seconds all had ROOM.gap to spare; never two changes within ROOM.every s
+const ROOM = { most: 440000, gap: 10000, every: 5, means: 10 };
 
 // a picture's colours at 128 points a side, read once: (u, v) -> linear colour
 function reader(mat) {
@@ -79,7 +79,8 @@ export function makeRiders(g) {
 }
 
 export class ArmyRiders {
-  constructor(army) { this.army = army; this.m = {}; this.t = 0; this.few = false; this.rest = 0; }
+  constructor(army) { this.army = army; this.m = {}; this.t = 0; this.room = Infinity; this.clock = () => performance.now() / 1000; this.fresh(); }
+  fresh() { this.L = { sum: 0, n: 0, from: null, frame: -1, means: [], at: -99 }; }
   want() {
     const a = this.army, id = a.def && a.def.id; if (!nearBudget().n || (!a.meshes.horse && !a.meshes.chariot)) return;
     makeRiders(a.g).then((r) => { if (r && a.on && a.def && a.def.id === id && !this.m.horse && !this.m.chariot) this.put(r); });
@@ -95,26 +96,39 @@ export class ArmyRiders {
     this.t = 0;
   }
   clear() { for (const m of Object.values(this.m)) { this.army.g.root.remove(m); m.geometry.dispose(); m.material.dispose(); } this.m = {}; }
-  thin(dt) {
-    if (!RQ.phone) return; const g = this.army.g, h = g.heroF0(), n = g.sys && g.sys.foes ? g.sys.foes().filter((x) => x.pos && Math.hypot(x.pos.x - h.x, x.pos.z - h.z) < FEW_M).length : 0;
-    if (n >= FEW_FROM) { this.few = true; this.rest = FEW_REST; } else if (n) this.rest = FEW_REST; else if (this.few && (this.rest -= dt) <= 0) this.few = false;
+  // how many triangles of them are in the picture that was drawn last
+  own() { return Object.values(this.m).reduce((a, m) => a + (m.visible ? m.count * tris(m.geometry) : 0), 0); }
+  load() {
+    const r = this.army.g.c && this.army.g.c.renderer, I = r && r.info && r.info.render, L = this.L; if (!RQ.phone || !I) { this.room = Infinity; return; }
+    if (this.room === Infinity) this.room = 0;          // (nobody near before the first second is measured)
+    const now = this.clock(); if (I.frame === L.frame) return; L.frame = I.frame; if (L.from === null) L.from = now;
+    L.sum += I.triangles - this.own(); L.n++; if (now - L.from < 1) return;
+    L.means.push(L.sum / L.n); if (L.means.length > ROOM.means) L.means.shift(); L.sum = 0; L.n = 0; L.from = now; if (now - L.at < ROOM.every) return;
+    const free = Math.max(0, ROOM.most - L.means[L.means.length - 1]), sure = Math.max(0, ROOM.most - Math.max(...L.means));
+    if (free < this.own()) { this.room = free; L.at = now; } else if (sure > this.room + ROOM.gap) { this.room = sure; L.at = now; }
   }
-  // the nearest of the far mesh inside r, those before the camera first; the far mesh hides them
-  choose(far, m, k) {
-    const a = this.army, hero = a.g.heroF0(), arr = far.instanceMatrix.array, A = far.geometry.attributes.aA.array, Bt = far.geometry.attributes.aB, B = Bt.array, cam = a.g.camera, f = cam.getWorldDirection(V()), l = Math.hypot(f.x, f.z) || 1, cx = cam.position.x - a.g.root.position.x, cz = cam.position.z - a.g.root.position.z, c = [];
-    if (far.visible) for (let i = 0; i < far.count; i++) {
-      if (B[i * 4 + 2] > 0.5 || (arr[i * 16] === 0 && arr[i * 16 + 5] === 0 && arr[i * 16 + 10] === 0)) continue; const o = B[i * 4] > 0.5 ? null : a.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off;
-      const x = arr[i * 16 + 12] + (o ? o.x : 0), z = arr[i * 16 + 14] + (o ? o.z : 0), d = Math.hypot(x - hero.x, z - hero.z); if (d > this.r) continue;
-      const ax = x - cx, az = z - cz; c.push([d + ((ax * f.x + az * f.z) / l < 0.5 * Math.hypot(ax, az) ? 100 : 0), i]);
+  // the nearest of the far meshes inside r, those before the camera first, as many as there is room for; the far mesh hides them
+  choose() {
+    const a = this.army, hero = a.g.heroF0(), cam = a.g.camera, f = cam.getWorldDirection(V()), l = Math.hypot(f.x, f.z) || 1, cx = cam.position.x - a.g.root.position.x, cz = cam.position.z - a.g.root.position.z, c = [], sets = { horse: [], chariot: [] };
+    for (const k of ['horse', 'chariot']) {
+      const m = this.m[k], far = a.meshes[k]; if (!m || !far || !far.visible) continue; const arr = far.instanceMatrix.array, A = far.geometry.attributes.aA.array, B = far.geometry.attributes.aB.array, cost = tris(m.geometry);
+      for (let i = 0; i < far.count; i++) {
+        if (B[i * 4 + 2] > 0.5 || (arr[i * 16] === 0 && arr[i * 16 + 5] === 0 && arr[i * 16 + 10] === 0)) continue; const o = B[i * 4] > 0.5 ? null : a.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off;
+        const x = arr[i * 16 + 12] + (o ? o.x : 0), z = arr[i * 16 + 14] + (o ? o.z : 0), d = Math.hypot(x - hero.x, z - hero.z); if (d > this.r) continue;
+        const ax = x - cx, az = z - cz; c.push({ d: d + ((ax * f.x + az * f.z) / l < 0.5 * Math.hypot(ax, az) ? 100 : 0), i, k, cost });
+      }
     }
-    const set = c.sort((p, q) => p[0] - q[0]).slice(0, this.few ? Math.min(FEW[k], m.instanceMatrix.count) : m.instanceMatrix.count).map((q) => q[1]), was = m.userData.set; let turned = false;
-    for (const i of was) if (!set.includes(i)) { B[i * 4 + 1] = 0; turned = true; } for (const i of set) if (!was.includes(i)) { B[i * 4 + 1] = 1; turned = true; }
-    m.userData.set = set; if (turned) { Bt.clearUpdateRanges(); Bt.needsUpdate = true; }
+    let left = this.room; for (const q of c.sort((p, n) => p.d - n.d)) { if (sets[q.k].length >= this.m[q.k].instanceMatrix.count) continue; if (q.cost > left) break; left -= q.cost; sets[q.k].push(q.i); }
+    for (const k of ['horse', 'chariot']) {
+      const m = this.m[k], far = a.meshes[k]; if (!m || !far) continue; const set = sets[k], was = m.userData.set, Bt = far.geometry.attributes.aB, B = Bt.array; let turned = false;
+      for (const i of was) if (!set.includes(i)) { B[i * 4 + 1] = 0; turned = true; } for (const i of set) if (!was.includes(i)) { B[i * 4 + 1] = 1; turned = true; }
+      m.userData.set = set; if (turned) { Bt.clearUpdateRanges(); Bt.needsUpdate = true; }
+    }
   }
   tick(dt, now) {
-    this.thin(dt); const go = now || (this.t -= dt) <= 0; if (go) this.t = 0.25;
+    if (now) this.fresh(); this.load(); const go = now || (this.t -= dt) <= 0; if (go) { this.t = 0.25; this.choose(); }
     for (const k of ['horse', 'chariot']) {
-      const m = this.m[k], far = this.army.meshes[k]; if (!m || !far) continue; m.visible = far.visible; if (go) this.choose(far, m, k);
+      const m = this.m[k], far = this.army.meshes[k]; if (!m || !far) continue; m.visible = far.visible;
       // (every frame from the far mesh's own row: he halts at a bank or falls there, and is the same one here)
       const S = m.userData.set, ga = m.geometry.attributes, fa = far.geometry.attributes, F = far.instanceMatrix.array, fc = far.instanceColor.array; m.count = S.length;
       S.forEach((i, n) => { for (let j = 0; j < 16; j++) m.instanceMatrix.array[n * 16 + j] = F[i * 16 + j]; for (let j = 0; j < 4; j++) { ga.aA.array[n * 4 + j] = fa.aA.array[i * 4 + j]; ga.aB.array[n * 4 + j] = j === 1 ? 0 : fa.aB.array[i * 4 + j]; } for (let j = 0; j < 3; j++) m.instanceColor.array[n * 3 + j] = fc[i * 3 + j]; });
