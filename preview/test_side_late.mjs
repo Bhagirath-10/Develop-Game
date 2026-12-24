@@ -158,6 +158,7 @@ for (const [n, p] of plays.entries()) {
     }
     x.pos.copy(home); x.yaw = y0; return '\n        ' + out.join('\n        ');
   }, process.env.AT ? process.env.AT.split(',').map(Number) : null).catch((e) => String(e).slice(0, 200)));
+  { const lifts = await page.evaluate(() => Object.fromEntries(Object.entries(window.__preview.game._game.autopilot.lifts || {}).map(([k, v]) => [k, v.s ?? null]))).catch(() => ({})); if (Object.keys(lifts).length) console.log(`      ${Object.values(lifts).every((x) => x !== null && x <= 5) ? 'ok   ' : 'SLOW '} from 4 m away to on his shoulder (s; at most 5): ${JSON.stringify(lifts)}`); }
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
   await ctx.close().catch(() => {});
 }
