@@ -194,7 +194,7 @@ export class Tactics {
   // the hero's side fights round him (the armies of army.js in a clash, or his own men near him): they take some of
   // the foes' turns
   // the story's pressure: the later the chapter, the harder its fights (by how they fight, not by health or blows):
-  // chapters 1-3 as set, 4-9 shorter pauses, 10-18 one striker more and shorter pauses still; a felled man's breath
+  // chapters 1-3 as set, 4-9 shorter pauses, 10-18 shorter pauses still, and beside allies no striker less; a felled man's breath
   // half from chapter 4 on.  Free roam, side stories and a brawl nobody dies in (fair_fight.js): as chapters 1-3.
   // Hard has its three strikers in every chapter: five at once left no answer (ch14: 0 of 5 won, down after 9 to 23 s)
   tier() {
@@ -454,10 +454,11 @@ export class Tactics {
     return (own != null ? Number(own) || 0 : many ? RIDERS_PAUSE : 0) * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.75 : 1);
   }
   // a fight that is too hard says itself how many may strike at once, on Normal (params.strikes_at_once of its goal; one more on
-  // Hard, on Easy never more than Easy allows): the others stay round him
+  // Hard, on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three every
+  // fight on foot that was measured was lost too often (the axemen of the elephant screen 3 of 3), with two all came right
   strikesCap() {
     const sys = this.g.sys, own = ((sys.activeDefeat && sys.activeDefeat()) || []).map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
-    return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : 99;
+    return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : this.diff !== 'hard' && this.tier() >= 2 ? 2 : 99;
   }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : this.fromCar() && this.diff !== 'hard' ? 1 : D.attackers;      // (at the wheels of his car one strikes at a time)
