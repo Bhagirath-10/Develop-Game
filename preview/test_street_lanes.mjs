@@ -4,13 +4,20 @@
 //   node preview/test_street_lanes.mjs          TILES: another page's tiles          LANES_OLD=1: as the planner set them: must fail
 import fs from 'node:fs';
 import { code, realTiles, worldOf, clearGround, BUILT } from './doc21_world.mjs';
+import { lanesFreed } from './src/land/street_lanes.js';
 const OLD = !!process.env.LANES_OLD, M = await code(), rd = (f) => JSON.parse(fs.readFileSync(new URL('../game/world/' + f, import.meta.url)));
+
 let failed = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (x === undefined ? '' : ' ' + JSON.stringify(x))); if (!ok) failed++; };
 
 // 1. a made-up market on a side street's mouth: the stall and its sacks go on together, the shop's pots stay where they are
 { const thing = (id, x, y, zone, set) => ({ id, type: 'prop', pos: [x, y], rot: 0, zone, set, z: 5 }), place = { settlements: [{ kind: 'town', pos: [500, 500], radius: 200 }], buildings: [[474, 400, 486, 455], [514, 400, 526, 455], [474, 464, 486, 520], [514, 464, 526, 520]].map((box) => ({ box })),
     life: [thing('stall_cloth', 489.7, 460, 'market_street', 'stall_cloth'), thing('sacks', 492, 460.5, 'market_street', 'stall_cloth'), thing('stall_cloth', 489.7, 468, 'market_street', 'stall_cloth'), thing('water_pot', 487, 453, 'house_front', 'pots')] }, was = place.life.map((t) => t.pos.slice()), r = M.freeLanes(place), d = place.life.map((t, i) => t.pos[1] - was[i][1]);
   check('a stall in a mouth moves along its row with its goods, and only it', r.moved === 2 && !r.gone && d[0] && d[0] === d[1] && !d[2] && !d[3] && Math.abs(place.life[0].pos[1] - 459.5) > 5, { r, d }); }
+
+// set by set, with a break between two of them: a slow phone has the tile without a jerk (world.js loadTile waits for the end)
+{ const life = []; for (let k = 0; k < 6; k++) life.push({ id: 'stall_cloth', type: 'prop', pos: [489.7, 400 + k * 50], rot: 0, zone: 'market_street', set: 'stall_cloth', z: 5 }); const town = () => ({ settlements: [{ kind: 'town', pos: [500, 500], radius: 200 }], life: life.map((t) => ({ ...t, pos: t.pos.slice() })), buildings: [0, 1, 2, 3, 4, 5, 6].flatMap((k) => [474, 514].map((x) => ({ box: [x, 354.5 + k * 50, x + 12, 395.5 + k * 50] }))) });
+  const a = town(), b = town(), r = M.freeLanes(a), g = lanesFreed(b); let n = 1; while (!g.next().done) n++;
+  check('the work is done set by set, with the same end', r.sets >= 4 && n > r.sets && JSON.stringify(a.life) === JSON.stringify(b.life), { sets: r.sets, pieces: n }); }
 
 const tiles = await realTiles(M, BUILT); if (!tiles) { console.log(failed ? `${failed} FAILED` : 'PASSED (without the towns)'); process.exit(failed ? 1 : 0); }
 const w = worldOf(M, tiles), spec = M.makeSpec ? M.makeSpec(rd('regions.json'), rd('locations.json')) : null; clearGround(M, w, spec);

@@ -1,4 +1,4 @@
-// The streets of a built town are free to drive (world.js loadTile, before anything of the tile is made).
+// The streets of a built town are free to drive (world.js loadTile, before anything of the tile is made; set by set, with a break for a frame when it is time).
 // The planner (pipeline/life_plan.py) keeps the middle of each street between two blocks free, but it set the market's rows
 // down the main street as if no side street came in there: stalls, carts with their bullocks and a well stood in the mouths,
 // and a team that the gold line led there was held.  So: a set that stands where a side street meets the main street moves
@@ -43,41 +43,59 @@ export function streetsOf(place) {
   return out;
 }
 
-export function freeLanes(place) {
+// all at once (the checks without a browser); in the game step by step: a piece of work, then `yield` (loadTile)
+export function freeLanes(place) { const g = lanesFreed(place); let r; do r = g.next(); while (!r.done); return r.value; }
+export function* lanesFreed(place) {
   const res = { moved: 0, gone: 0, sets: 0 }, life = place.life || []; if (!life.length) return res;
   const drop = new Set();
   for (const S of streetsOf(place)) {
     const inMouth = (b, dy = 0) => S.ys.some((y) => b[1] + dy < y + MOUTH && b[3] + dy > y - MOUTH);
     // the sets: things of one zone and one kind of set, one after the other in the list, round the first of them
-    const sets = [], boxes = new Map(); let g = null;
+    const sets = [], boxes = new Map(), all = []; let g = null, n = 0; yield;
     for (const t of life) {
+      if (++n % 500 === 0) yield;
       if (!(t.pos[0] > S.w && t.pos[0] < S.e)) { g = null; continue; }
-      const b = boxOf(t); boxes.set(t, b); if (!ROW.has(t.zone)) { g = null; continue; }
+      const b = boxOf(t); boxes.set(t, b); all.push({ b, t }); if (!ROW.has(t.zone)) { g = null; continue; }
       if (!g || g.set !== t.set || g.zone !== t.zone || (t.id === g.of[0].id && t.id !== 'bullock') || Math.hypot(t.pos[0] - g.of[0].pos[0], t.pos[1] - g.of[0].pos[1]) > (t.zone === 'well_square' ? 11 : 5)) sets.push(g = { set: t.set, zone: t.zone, of: [] });
       g.of.push(t);
     }
-    const trees = (place.trees || []).filter((t) => t.pos[0] > S.w && t.pos[0] < S.e).map((t) => [t.pos[0] - 0.9, t.pos[1] - 0.9, t.pos[0] + 0.9, t.pos[1] + 0.9]);
+    yield; for (const t of place.trees || []) if (t.pos[0] > S.w && t.pos[0] < S.e) all.push({ b: [t.pos[0] - 0.9, t.pos[1] - 0.9, t.pos[0] + 0.9, t.pos[1] + 0.9], t: null });
     const m = (S.w + S.e) / 2, rows = [1e9, -1e9], span = (q) => { const l = q.of.map((t) => boxes.get(t)); return [Math.min(...l.map((b) => b[1])), Math.max(...l.map((b) => b[3]))]; };
     for (const q of sets) { q.mid = q.zone === 'market_street' && Math.abs(q.of[0].pos[0] - m) < MID; if (q.mid) { const [a, b] = span(q); rows[0] = Math.min(rows[0], a); rows[1] = Math.max(rows[1], b); } }
     const inLane = (b, dx, dy) => b[1] + dy < rows[1] + 2 && b[3] + dy > rows[0] - 2 && b[0] + dx < m + LANE && b[2] + dx > m - LANE;
     const big = (t) => t.id !== 'dog';          // (a stall does not move for the dog before it)
     // the middle rows first (they stay where the planner had them, or join the row at the side that looks the same way), then
     // a stall and a well before the hawkers' mats, the carts and the cattle: these are easier to place
-    const size = (q) => Math.max(...q.of.map((t) => { const b = boxes.get(t); return (b[2] - b[0]) * (b[3] - b[1]); })) + (q.mid ? 1000 : 0);
-    for (const q of sets.filter((s) => s.of.some((t) => inMouth(boxes.get(t)) || (!s.mid && big(t) && inLane(boxes.get(t), 0, 0)))).sort((a, b) => size(b) - size(a))) {
-      const own = new Set(q.of), mine = q.of.map((t) => boxes.get(t)), [y0, y1] = span(q), x = q.of[0].pos[0], others = [...boxes].filter(([t]) => !own.has(t)).map(([, b]) => b).concat(trees); let to = null;
-      const free = (dx, dy, mid) => { const lo = mid ? rows[0] : S.y0, hi = mid ? rows[1] : S.y1; return !(y0 + dy < Math.min(lo, y0) || y1 + dy > Math.max(hi, y1) || S.gates.some((y) => y0 + dy < y + GATE && y1 + dy > y - GATE) || mine.some((b, i) => inMouth(b, dy) || (!mid && big(q.of[i]) && inLane(b, dx, dy)) || others.some((o) => meet(b, o, dx, dy)))); };
-      const along = (dx, mid) => { for (let d = 0; d <= FAR && !to; d += 0.5) for (const dy of [d, -d]) if (free(dx, dy, mid)) { to = [dx, dy]; break; } };
+    const go = sets.filter((q) => q.of.some((t) => { const b = boxes.get(t); return inMouth(b) || (!q.mid && big(t) && inLane(b, 0, 0)); }));
+    for (const q of go) { q.size = q.mid ? 1000 : 0; let most = 0; for (const t of q.of) { const b = boxes.get(t); most = Math.max(most, (b[2] - b[0]) * (b[3] - b[1])); } q.size += most; }
+    for (const q of go.sort((a, b) => b.size - a.size)) {
+      const own = new Set(q.of), mine = q.of.map((t) => boxes.get(t)), [y0, y1] = span(q), x = q.of[0].pos[0]; let to = null; yield;
+      const by = []; for (const o of all) if (o.b[3] > y0 - FAR - 1 && o.b[1] < y1 + FAR + 1 && !own.has(o.t)) by.push(o);          // (what it can meet at all)
+      const out = (dx, dy, mid) => { const lo = mid ? rows[0] : S.y0, hi = mid ? rows[1] : S.y1; return y0 + dy < Math.min(lo, y0) || y1 + dy > Math.max(hi, y1) || S.gates.some((y) => y0 + dy < y + GATE && y1 + dy > y - GATE) || mine.some((b, i) => inMouth(b, dy) || (!mid && big(q.of[i]) && inLane(b, dx, dy))); };
+      const free = (dx, dy, mid) => !out(dx, dy, mid) && !by.some((o) => o.b[1] < y1 + 1 && o.b[3] > y0 - 1 && mine.some((b) => meet(b, o.b, dx, dy)));
+      // along the row in steps of half a metre: each thing beside the row marks the steps it stands in the way of (once; not
+      // each step asks every thing), then the nearest free one
+      const along = (dx, mid) => {
+        const N = FAR * 2, shut = new Uint8Array(2 * N + 1);
+        for (const o of by) for (const b of mine) {
+          if (b[0] + dx >= o.b[2] + PAD || b[2] + dx <= o.b[0] - PAD) continue;
+          for (let k = Math.max(-N, Math.floor((o.b[1] - PAD - b[3]) * 2)), e = Math.min(N, Math.ceil((o.b[3] + PAD - b[1]) * 2)); k <= e; k++) if (!shut[k + N] && meet(b, o.b, dx, k / 2)) shut[k + N] = 1;
+        }
+        for (let k = 0; k <= N && !to; k++) for (const e of k ? [k, -k] : [0]) if (!shut[e + N] && !out(dx, e / 2, mid)) { to = [dx, e / 2]; break; }
+      };
       if (!q.mid) for (const d of [0.5, 1, 1.5]) if (!to && free(x < m ? -d : d, 0, false)) to = [x < m ? -d : d, 0];          // (a step to the side is enough)
       if (!to) along(0, q.mid); if (!to && q.mid) along(x < m ? S.e - SIDE - x : S.w + SIDE - x, false);
       res.sets++;
-      if (!to) { for (const t of q.of) { drop.add(t); boxes.delete(t); } res.gone += q.of.length; continue; }
+      if (!to) { for (const t of q.of) { drop.add(t); all.splice(all.findIndex((o) => o.t === t), 1); boxes.delete(t); } res.gone += q.of.length; continue; }
       // (the ground there: between the heights of the four nearest things of the street)
-      const z = (x, y) => { const n = []; for (const [t] of boxes) if (!own.has(t) && t.z !== undefined) n.push([Math.hypot(t.pos[0] - x, t.pos[1] - y) + 0.1, t.z]); if (!n.length) return null; let a = 0, b = 0; for (const [d, h] of n.sort((p, q) => p[0] - q[0]).slice(0, 4)) { a += h / d; b += 1 / d; } return Math.round(a / b * 100) / 100; };
-      for (const t of q.of) { t.pos = [Math.round((t.pos[0] + to[0]) * 100) / 100, Math.round((t.pos[1] + to[1]) * 100) / 100]; const h = z(...t.pos); if (h !== null) t.z = h; boxes.set(t, boxOf(t)); }
+      const z = (x, y) => {
+        const n = []; for (const { t } of all) { if (!t || t.z === undefined || (n.length === 4 && Math.abs(t.pos[1] - y) >= n[3][0])) continue; const d = Math.hypot(t.pos[0] - x, t.pos[1] - y); if ((n.length === 4 && d >= n[3][0]) || own.has(t)) continue; let i = n.length; while (i && n[i - 1][0] > d) i--; n.splice(i, 0, [d, t.z]); if (n.length > 4) n.pop(); }
+        if (!n.length) return null; let a = 0, b = 0; for (const [d, h] of n) { a += h / (d + 0.1); b += 1 / (d + 0.1); } return Math.round(a / b * 100) / 100;
+      };
+      for (const t of q.of) { t.pos = [Math.round((t.pos[0] + to[0]) * 100) / 100, Math.round((t.pos[1] + to[1]) * 100) / 100]; const h = z(...t.pos); if (h !== null) t.z = h; const b = boxOf(t); boxes.set(t, b); all.find((o) => o.t === t).b = b; }
       res.moved += q.of.length;
     }
   }
-  if (drop.size) place.life = life.filter((t) => !drop.has(t));
+  yield; if (drop.size) place.life = life.filter((t) => !drop.has(t));
   return res;
 }
