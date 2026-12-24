@@ -210,6 +210,7 @@
       "id": "rumours",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "merchant_wife", "task": "walk_to", "location": "loc_viratanagara"},
         {
           "do": "set_time",
           "hour": 16

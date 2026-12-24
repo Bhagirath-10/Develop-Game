@@ -516,6 +516,7 @@
     {
       "id": "kritavarma",
       "on_enter": [
+        {"do": "set_npc_task", "id": "daruka", "task": "walk_to", "location": "loc_dwaraka_stables"},
         {
           "do": "spawn_npc",
           "id": "kritavarma",
