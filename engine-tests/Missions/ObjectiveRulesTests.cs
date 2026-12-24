@@ -118,6 +118,34 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
+        public void FollowChase_WhoIsWithinReachAtFirst_HasAStart()
+        {
+            string stage = "{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
+                "{ 'id': 'run_down', 'type': 'follow', 'hud': { 'en': 'Catch him.' }, 'target': 'npc_x_thief', 'params': { 'chase': true, 'catch_m': 4 } } ], 'next': 'pass' }";
+            using (var r = new Run(stage))          // he stays beside him: not done at once, but he cannot stay uncaught for ever
+            {
+                r.W.MovePlayerTo("loc_a", 1, 0);
+                r.Start();
+                r.Tick(2);
+                Assert.False(r.Done("run_down"));
+                r.Tick(4);
+                Assert.True(r.Passed);
+            }
+            using (var r = new Run(stage))          // once out of reach, he may be caught at any moment
+            {
+                r.W.MovePlayerTo("loc_a", 1, 0);
+                r.Start();
+                r.Tick(0.5);
+                r.W.MovePlayerTo("loc_a", 10, 0);
+                r.Tick(0.5);
+                Assert.False(r.Done("run_down"));
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(0.5);
+                Assert.True(r.Passed);
+            }
+        }
+
+        [Fact]
         public void FollowChase_DefaultCatchM_IsThreeMetres()
         {
             using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
@@ -164,6 +192,8 @@ namespace Rathayuga.Tests.Missions
                 "{ 'id': 'catch_cart', 'type': 'drive_chariot', 'hud': { 'en': 'Catch the cart.' }, 'location': 'loc_b', 'params': { 'chase': 'cart', 'catch_m': 6 } } ], 'next': 'pass' }"))
             {
                 r.Start();
+                r.W.MovePlayerTo("loc_a", 20, 0);
+                r.Tick(0.5); // (once out of reach: the start of who is within reach at first is over)
                 r.W.MovePlayerTo("loc_a", 5, 0);
                 r.Tick(0.5);
                 Assert.False(r.Done("catch_cart")); // on foot

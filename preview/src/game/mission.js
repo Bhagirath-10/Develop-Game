@@ -496,14 +496,19 @@ const PFirst = (def, ...keys) => { for (const k of keys) { const v = P(def, k); 
 const PNumFirst = (def, keys, fb) => { for (const k of keys) { const v = P(def, k); if (typeof v === 'number') return v; } return fb; };
 // a chase: the player came within params.catch_m (follow / escort: default 3 m) of params.chase (a thing) or, for
 // follow / escort, of the target
+// Who stands within reach as the chase begins has a start: he is not caught before he was once out of reach, or before
+// CHASE_START_S are over ("Catch it!" was done in the moment it was said).  The C# engine: Objective.Caught.
+const CHASE_START_S = 5;
 function caught(o) {
   const fu = o.def.type === 'follow' || o.def.type === 'escort';
   const m = PNum(o.def, 'catch_m', fu ? 3 : 0); if (m <= 0) return false;
   const ch = P(o.def, 'chase');
   const who = typeof ch === 'string' ? ch : o.def.type === 'follow' || o.def.type === 'escort' ? o.def.target : null;
   if (!who) return false;
-  for (const id of [who, ...o.ctx.entitiesFor(who).map((e) => e.entityId)]) { const d = o.ctx.playerDistanceTo(id); if (d !== null && d <= m) return true; }
-  return false;
+  let near = false, seen = false;
+  for (const id of [who, ...o.ctx.entitiesFor(who).map((e) => e.entityId)]) { const d = o.ctx.playerDistanceTo(id); if (d !== null) { seen = true; if (d <= m) near = true; } }
+  if (seen && !near) o.gotAway = true;
+  return near && (o.gotAway || o.elapsed >= CHASE_START_S);
 }
 
 class GoTo extends Objective {
@@ -825,7 +830,7 @@ class DriveChariot extends Objective {
   onStart() { this.held = 0; this.seen = false; this.far = false; }
   onTick(dt) {
     if (PNum(this.def, 'seconds', 0) > 0) { this.battle([P(this.def, 'range_of') || []].flat(), dt); return; }
-    if (!this.ctx.playerVehicle) return; if (caught(this) || this.playerNear(this.placeId ?? this.def.target, this.radius(10))) this.met();
+    const has = caught(this); if (!this.ctx.playerVehicle) return; if (has || this.playerNear(this.placeId ?? (P(this.def, 'chase') ? null : this.def.target), this.radius(10))) this.met();          // (a chase: near the runner is not caught yet)
   }
   battle(ids, dt) {
     const c = this.ctx, up = [...new Set(ids.flatMap((id) => c.entitiesFor(id)))].filter((e) => !c.isGoneOrDead(e.entityId) && !c.isOut(e.entityId)), d = up.map((e) => c.playerDistanceTo(e.entityId)).filter((x) => x !== null);
