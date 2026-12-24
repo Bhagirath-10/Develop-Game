@@ -22,7 +22,10 @@ export function watchFaces({ nowait } = {}) {
           g.onLine({ conversation: e.conversation, index, speaker: l.speaker, key: l.text && l.text.key }); W.lines++;
           const fault = g.cine.who.speaker ? g.sceneFault(true) : `${l.speaker} is not there`;
           const sp = g.cine.who.speaker; if (sp && sp !== 'hero' && sp.npcId !== l.speaker && sp.localId !== l.speaker) W.other.push(`${l.speaker} is not there, the picture shows ${sp.npcId || sp.id}`);
-          if (fault) W.bad.push(`${e.conversation} line ${index + 1}: ${fault}`);
+          // (all lines are looked at as the first begins; the game holds a line till its speaker's body is there, 6 s at
+          //  most: is he not loaded yet, he is asked again when his line is really said)
+          if (fault && / has no body yet$/.test(fault) && index > e.index) late.add(`${e.conversation} ${index}`);
+          else if (fault) W.bad.push(`${e.conversation} line ${index + 1}: ${fault}`);
           if (!l.view && !l.hand) { const k = g.sceneHead() || 0; said++; parts.push(k.toFixed(2)); if (k >= 1 / 6.2) near++; }
         });
         // on a phone: the head of the one who speaks is about a sixth of the picture's height in two or three lines of a scene
@@ -32,6 +35,8 @@ export function watchFaces({ nowait } = {}) {
       } catch (x) { W.bad.push(`${e.conversation}: ${String(x && x.stack || x).slice(0, 260)}`); } finally { busy = false; }
       W.ready = e.conversation; ap.paused = true; ap.renderLeft = 3;
     };
+    const late = new Set(); W.lateHere = 0;
+    g.bus.on('DialogueLine', (e) => { const k = `${e.conversation} ${e.index}`; if (busy || !late.delete(k)) return; const sp = g.cine && g.cine.who && g.cine.who.speaker; if (sp && sp !== 'hero' && !sp.loaded) W.bad.push(`${e.conversation} line ${e.index + 1}: ${sp.npcId || sp.id} has no body as he speaks`); else W.lateHere++; });
     g.bus.on('DialogueLine', look);
     if (g.cine && g.cine.line) look(g.cine.line);       // the scene began as the page came up
   });

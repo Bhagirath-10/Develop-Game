@@ -192,6 +192,9 @@ export function sceneShot(g, w) {
   if (!w.fault && w.speaker && turnedAway(g, speaker, p.pos, g.face(speaker))) w.fault = 'he turned round since';
   return p;
 }
+// how much more light the floor throws into the faces: more in a room (looked up once for a scene)
+const ROOM_FILL = 3.6;
+export function roomFill(g) { const c = g.cine, who = c.who && (c.who.speaker || c.who.told); if (c.fill === undefined && who) c.fill = g.places && g.places.under && g.places.under(g.f0ToKm(who === 'hero' ? g.heroF0() : who.pos)) ? ROOM_FILL : 1; return c.fill || 1; }
 // where the camera of a line stands in the end: drawn in when a wall comes between (camclear.js), but never into a face.
 // (A dead man lay close under something: the camera was drawn in to 0.3 m and showed his teeth from within.)  With less room
 // than that it takes the nearest other side of him, higher if it must, and keeps it while it is good
