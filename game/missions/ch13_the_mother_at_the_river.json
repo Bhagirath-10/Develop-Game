@@ -360,6 +360,10 @@
         {
           "do": "despawn",
           "id": "petitioners"
+        },
+        {
+          "do": "despawn",
+          "id": "kanaka"
         }
       ],
       "objectives": [
@@ -437,7 +441,7 @@
         {
           "do": "start_timer",
           "timer": "t_cart",
-          "seconds": 160
+          "seconds": 240
         }
       ],
       "objectives": [

@@ -744,6 +744,7 @@
             "hi": "राजकुमार के भवनों में आग! गाँव के तालाब से पानी लाओ (6 घड़े)।"
           },
           "target": "item_water_jar",
+          "location": "loc_vrikasthala",
           "count": 6,
           "params": {
             "deliver_to": "loc_vrikasthala_pavilions"
