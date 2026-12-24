@@ -118,7 +118,7 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const seek = (m) => { for (const st of m.stages) {
     const goes = (o) => !o.optional && /^npc_/.test(o.target || '') && (/^(talk_to|recite)$/.test(o.type) || (/^(watch_cutscene|choose)$/.test(o.type) && (o.params || {}).at == null && !(o.params || {}).during) || (o.type === 'deliver' && !o.location && !(o.params || {}).deliver_to));
     const tie = [...(st.fail || []), ...(m.global_fail || [])].map((x) => x.when).filter((w) => w && w.type === 'distance_greater' && !w.entity && w.location && place(w.location)); const near = (o) => o.type === 'escort' || (o.type === 'follow' && !['catch', 'chase', 'catch_m'].some((k) => (o.params || {})[k])) ? Math.min(...['max_distance_m', 'leash_m', 'max_gap_m', 'keep_within_m', 'max_m', 'lose_distance_m'].map((k) => (o.params || {})[k] || Infinity)) : Infinity;
-    if (!st.objectives.some((o) => goes(o) || (o.params || {}).cut_to_m) && !tie.length) continue; const S = enter(m, st); if (!S) continue;
+    if (!st.objectives.some((o) => goes(o) || (o.params || {}).cut_to_m || near(o) < Infinity) && !tie.length) continue; const S = enter(m, st); if (!S) continue;
     const C = S.R.ctx, of = (id) => C.cleanup.filter((e) => C.matches(id, e.entityId, e.npcId, null)), pos = (e) => (S.W.npcs.get(e.entityId) || {}).pos; let here = { ...S.W.hero }, cutAt = false;
     const isIn = (e, L) => L.flat().some((t) => t && C.matches(t, e.entityId, e.npcId, null)), along = (e) => (S.W.npcs.get(e.entityId) || {}).task === 'follow_player' || st.objectives.some((q) => { const P = q.params || {}; return isIn(e, [P.passenger, P.chain, q.type === 'escort' ? q.target : null]); });
     const walked = (e) => { const a = (st.on_enter || []).filter((x) => x.do === 'set_npc_task' && (x.id === e.localId || x.id === e.npcId)).pop(); return a && a.task === 'walk_to' && place(a.location); };
@@ -128,6 +128,9 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
       // (a road that is cut leaves what stands at its beginning behind: things to take and foes of a later goal without a place)
       if (cutAt && !o.location && /^(collect|defeat)$/.test(o.type)) { const E = [...of(o.target).map((e) => ({ e, p: (S.W.npcs.get(e.entityId) || S.W.props.get(e.entityId) || {}).pos })).filter((x) => x.p && !along(x.e))]; if (E.length) { left++; const d = Math.min(...E.map((x) => metres(walked(x.e) || x.p, here))); if (d > 150) lost.push(`${m.id}/${st.id}/${o.id} ${Math.round(d)} m behind on a road that is cut`); } }
       if ((o.params || {}).cut_to_m) cutAt = true;
+      // (nor is one he must stay by lost because he stands far off when it begins, 10 s; where a road is cut between them the clock waits for that: the case below)
+      const at0 = place((o.params || {}).start_at) || here, m0 = (o.params || {}).cut_to_m;
+      if (near(o) < Infinity && !(o.params || {}).settle_s && !(m0 && o.location && Math.max(...[at0, ...(o.type === 'follow' ? of(o.target).map(pos).filter(Boolean) : [])].map((q) => metres(place(o.location), q))) > m0 + Math.min(80, 2 * m0))) { const E = of(o.target).filter(pos); if (E.length && !E.some((e) => S.W.npcs.get(e.entityId).task === 'follow_player')) { k++; const d = Math.min(...E.map((e) => metres(pos(e), at0))); if (d > near(o)) fails.push(`${m.id}/${st.id}/${o.id} begins ${Math.round(d)} m from ${o.target} (${near(o)})`); } }
       // (one he must stay by is lost when a goal before that one takes him too far from him)
       for (const q of st.objectives.slice(st.objectives.indexOf(o) + 1)) if (to && !q.optional && !(q.params || {}).after && near(q) < Infinity) { const E = of(q.target).filter(pos); if (!E.length || E.some((e) => S.W.npcs.get(e.entityId).task === 'follow_player')) continue; k++; const d = Math.min(...E.map((e) => metres(pos(e), to))); if (d > near(q)) fails.push(`${m.id}/${st.id}/${o.id} ${Math.round(d)} m from ${q.target} (${near(q)})`); }
       if (!to) continue; for (const w of tie) { k++; const d = metres(place(w.location), to); if (d > w.meters) fails.push(`${m.id}/${st.id}/${o.id} ${Math.round(d)} m from ${w.location} (${w.meters})`); }
@@ -138,12 +141,22 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   say('who is to be talked to is near, or the goal names his place', !lost.length && n > 100, lost.length ? lost : { n, left });
   say('no goal lies so far off that going there fails the mission', !fails.length && k > 0, fails.length ? fails : { k });
   {
-  // (and it sees one: a man who must be talked to 600 m from the one he may not leave, a place 5 km off with a rule of 300 m)
+  // (and it sees one: a man who must be talked to 600 m from the one he may not leave, and who is to be led while he stands there, a place 5 km off with a rule of 300 m)
   const had = lost.length + fails.length, G = 'loc_hastinapura_west_gate', B = 'loc_kshetra_grama', A = 'loc_hastinapura_palace_gate', talk = { id: 't', type: 'talk_to', target: 'npc_o_kshema', hud: 'x' }, made = (stage, more) => ({ id: 'made', chapter: 1, trigger: { location: A }, start_stage: 'a', dialogue: [], stages: [{ id: 'a', next: 'pass', ...stage }], ...more });
   seek(made({ on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: G }, { do: 'spawn_npc', id: 'v', npc: 'npc_vidura', location: A }], objectives: [{ ...talk, location: G }, { id: 'e', type: 'escort', target: 'npc_vidura', location: A, hud: 'x', params: { max_gap_m: 30 } }] })); const one = fails.length + lost.length - had;
   seek(made({ objectives: [{ id: 'g', type: 'go_to', location: B, hud: 'x' }] }, { global_fail: [{ id: 'far', when: { type: 'distance_greater', location: A, meters: 300 } }] })); const two = fails.length + lost.length - had;
-  seek(made({ on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: G }], objectives: [talk] })); say('and such goals are found', one === 1 && two === 2 && fails.length + lost.length - had === 3, [one, two, fails.length + lost.length - had]);
+  seek(made({ on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: G }], objectives: [talk] })); say('and such goals are found', one === 2 && two === 3 && fails.length + lost.length - had === 4, [one, two, fails.length + lost.length - had]);
   }
+}
+// one to follow who stands at the far end of a road that is still to be cut (a talk holds that back): he is not lost meanwhile,
+// and ten seconds after the cut he is, if he is let go
+{
+  const at = 'loc_hastinapura_west_gate', far = 'loc_kshetra_grama', run = (rule, spans) => {
+    const W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [], stages: [{ id: 'a', on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: far }], objectives: [{ id: 'g', type: 'follow', target: 'npc_o_kshema', location: 'loc_hastinapura_palace_gate', hud: 'x', params: { max_distance_m: 10, cut_to_m: 150 } }], next: 'pass' }] });
+    let cut = true, lost = 0; if (rule) W.runner.hub.world.roadToCut = (id) => cut && id === 'g'; W.runner.failMission = () => { lost++; }; W.hero = { ...place(at) }; W.runner.start('made');
+    return spans.map(([c, secs]) => { cut = c; lost = 0; for (let t = 0; t < secs; t += DT) W.runner.tick(DT); return !!lost; }).join();
+  };
+  const is = { waits: run(true, [[true, 40], [false, 9], [false, 3]]), old: run(false, [[true, 12]]) }; say('whoever he follows is not lost while the road to him is still to be cut', is.waits === 'false,false,true' && is.old === 'true', is);
 }
 // one whom he walks away from in the middle of a talk: the marker of the goal is at him until he is heard again
 {

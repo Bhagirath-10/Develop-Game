@@ -779,6 +779,8 @@ class TargetReachesPlace extends Objective {
       if (dist < min && !this.close) { this.close = true; this.countInto(1, 'too_close_counter', 'slack_counter'); } else if (dist >= min) this.close = false;
     }
     if (limit <= 0 || this.lost) return;
+    // (his road is still to be cut, a talk holds it back: he cannot be near yet.  "Walk in behind Shona" was lost in ten seconds, she stood 2 km off)
+    if (c.hub.world.roadToCut && c.hub.world.roadToCut(d.id)) { this.farFor = 0; this.farNote(null); return; }
     if (dist !== null && dist > limit) { if (!(c.runner && c.runner.inScene)) this.farFor += dt; } else this.farFor = 0;          // (not while he watches the scene before it)
     // told while there is still time to close up: the mission failed after ten quiet seconds
     const left = PNum(d, 'lost_after_s', 10) - this.farFor;
