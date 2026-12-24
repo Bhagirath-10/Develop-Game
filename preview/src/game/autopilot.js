@@ -280,10 +280,13 @@ export class Autopilot {
     const dir = flat(hero).sub(flat(p)); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); dir.normalize();
     let q = p.clone().addScaledVector(dir, Math.max(0, r * 0.6));
     if (this.g.world.heightAt(this.g.sceneOf(q), false) !== null) q = this.g.free(q, r + 1.5, 0.3);
-    this.jump(q); this.face(p);
+    this.jump(q); this.look(p);
     return false;
   }
   face(p) { const g = this.g; const h = g.heroF0(); g.state.yaw = g.state.camYaw = Math.atan2(p.x - h.x, p.z - h.z); }
+  // the same on the way there: one who drives or rides himself turns his team himself (faced to the place at every look, it stood at a
+  // corner for 200 seconds and never got round)
+  look(p) { if (!(this.opts.honest && this.feet.seat)) this.face(p); }
   // travel toward p at a speed (m/s); roads over LONG_M are skipped to their last 200 m (recorded)
   travel(p, speed, dt, stop = 0, why = '') {
     const g = this.g; const hero = g.heroF0();
@@ -448,7 +451,7 @@ export class Autopilot {
         const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8);
         const dir = base.clone().applyAxisAngle(V(0, 1, 0), a);
         const q = g.onGround(goal.clone().addScaledVector(dir, 50));
-        if (this.exposure(q) === 0 && this.feet.reach(q).pts && this.wayM(q, goal) < 100) { this.jump(q); this.face(goal); this.why = `${why}: to a hidden spot 50 m out`; return false; }
+        if (this.exposure(q) === 0 && this.feet.reach(q).pts && this.wayM(q, goal) < 100) { this.jump(q); this.look(goal); this.why = `${why}: to a hidden spot 50 m out`; return false; }
       }
       if (this.opts.honest) { this.travel(goal, SPEED.run, dt, r, `${why}: on the way, still far`); return false; }
       this.jump(g.onGround(goal.clone().addScaledVector(toHero, 50))); this.why = `${why}: to 50 m out (no hidden spot)`; return false;
