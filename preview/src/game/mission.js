@@ -967,8 +967,9 @@ class Tracker {
   }
   blipOf(o) {
     const t = this.talk; if (t && t.id === 'obj:' + o.def.id) return { pos: this.ctx.positionOf(t.who), follow: t.who, kind: 'objective', radius: 2 };
-    const chase = isChase(o.def) && o.def.target, pos = this.ctx.resolveLocation(o.placeId);
-    return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: o.def.target } : { location: o.placeId }) };
+    // (a chase: whom he is after; one named in params.chase, for the target may be his own chariot: "5 m" to go all the way)
+    const run = P(o.def, 'chase'), chase = isChase(o.def) && (typeof run === 'string' && this.ctx.positionOf(run) ? run : o.def.target), pos = this.ctx.resolveLocation(o.placeId);
+    return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: chase } : { location: o.placeId }) };
   }
   // PREVIEW: somebody to talk to: while that goal is the one shown, the marker and the metres are his, wherever he stands or
   // walks (with several: the nearest not talked to yet).  A goal with a place keeps that for one who comes along anyway.
