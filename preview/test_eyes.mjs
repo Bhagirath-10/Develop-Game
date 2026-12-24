@@ -14,7 +14,7 @@ globalThis.window ??= globalThis; globalThis.self ??= globalThis; globalThis.nav
 globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventListener ??= () => {}; globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
-const ENTRY = `export { plainKind, plainProp } from './src/game/prop_plain.js'; export { propLook } from './src/game/prop_looks.js'; export { horsemanGeometry, chariotGeometry, eyeStep, armyUniforms } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
+const ENTRY = `export { plainKind, plainProp, MUGGER_DEEP } from './src/game/prop_plain.js'; export { propLook } from './src/game/prop_looks.js'; export { horsemanGeometry, chariotGeometry, eyeStep, armyUniforms } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
 export { Tactics } from './src/game/player/tactics.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js'; export { Patra } from './src/ui/patra.js'; export { declutter } from './src/ui/label_declutter.js'; export { geometry } from './src/ui/touch_layout.js'; export { Feel } from './src/game/feel.js';`;
 mkdirSync(path.join(HERE, 'out', 'eyes'), { recursive: true });
 let no = 0;
@@ -70,6 +70,8 @@ const CHECKS = {
     const bad = []; const most = Math.max(...by.values()); if (names.size < 150) bad.push(`only ${names.size} things found`); if (by.size < 25) bad.push(`${by.size} kinds of shapes for ${names.size} things`); if (most > names.size * 0.35) bad.push(`${most} of ${names.size} look the same`);
     for (const [n, want] of [['horse_dead', null], ['calf_scattered_x5', 'calf'], ['riding_horse_x2', 'horse']]) { const k = M.plainKind(n); if (want ? k.animal !== want : k.shape === 'sack') bad.push(`${n} is drawn as ${JSON.stringify(k)}`); } return bad;
   },
+  // the crocodile he shoots at floats with its back and jaws out of the water
+  'the crocodile is seen over the water (croc)': (M) => { const deep = /WATER_Y - MUGGER_DEEP/.test(src('game/systems.js')) ? M.MUGGER_DEEP : 9, g = M.plainProp('mugger'); g.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(g).max.y - deep; return top > 0.2 && top < 0.5 ? [] : [`its highest part is ${top.toFixed(2)} m over the water`]; },
   // a new name nobody gave a shape lies there as a sack: a crocodile, a seal, a spear and footprints were sacks of grain
   'every name of a thing in the missions is known (names)': (M) => { const names = new Set(); for (const m of missions) walk(m, (o) => { if (o.do === 'spawn_prop' && o.model) names.add(o.model); }); return names.size < 150 ? ['too few names'] : [...names].filter((n) => !M.propLook(n) && !/^(wooden_bird|arrow_group_\d+)$/.test(n) && M.plainKind(n).unknown); },
   // the ranks' horsemen and chariots are seen from a few metres too: rounded shapes, not plain boxes, and none is drawn round the camera's eye
@@ -160,6 +162,7 @@ const CUTS = [
   ['small, toast', 'ui/label_declutter.js', '#game-ui .g-top > *, ', ''],
   [4, 'game/prop_plain.js', 'if (re.test(model)) return shape ?', "if (re.test(model)) return true ? { shape: 'sack', n: 1, gap: 1 } : shape ?"],
   ['names', 'game/prop_plain.js', "[/^mugger/, 'mugger', 3], ", ''],
+  ['croc', 'game/prop_plain.js', 'MUGGER_DEEP = 0.2', 'MUGGER_DEEP = 0.47'],
   ['army', 'game/army_look.js', "if (!scene || cut) {", "if (true) {"],
   ['army', 'game/army_look.js', "S.still > 1 ? -5 : 5", "5"],
   ['army', 'game/army_look.js', "...horse(0, 0), box(0.6", "box(0.4, 0.55, 1.5, 0, 1.25, 0, HORSE), box(0.6"],

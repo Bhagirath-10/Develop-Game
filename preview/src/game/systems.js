@@ -34,7 +34,7 @@ import { PlanCard } from './approach.js';      // the plan card of a mission's a
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
 import { Lanes, laneOf, cornersOf, stillAhead } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
-import { plainProp } from './prop_plain.js';
+import { plainProp, MUGGER_DEEP } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
 import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
@@ -815,7 +815,7 @@ export class MissionWorld {
     const dist = Number(P(d, 'distance_m')) || 14; const at = put(x, dist, 0); at.y = Math.max(at.y, WATER_Y - 0.35); this.moveThing(x, at);
     [].concat(P(d, 'beside') || []).forEach((id, i) => { for (const n of this.entities(id)) put(n, dist + 0.6, (i % 2 ? -1 : 1) * 1.5); });
     if (this.isProp(x) && /mugger|crocodile/.test(x.model)) {
-      const c = plainProp('mugger'); c.position.copy(x.pos).sub(x.obj.position); c.position.y -= 0.12; c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
+      const c = plainProp('mugger'); c.position.copy(x.pos).setY(Math.max(at.y, WATER_Y - MUGGER_DEEP)).sub(x.obj.position); c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
     }
     // the whole back of the beast is the target: three round marks along it (arrowTargets: 1.25 m up)
     this.saveStraw = g.straw; g.straw = [0, 1, -1].map((i) => {
