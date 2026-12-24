@@ -681,6 +681,146 @@
      11600,
      4098
     ]
+   },
+   "elephant": {
+    "kind": "animal",
+    "box": [
+     -0.73,
+     -2.04,
+     0.73,
+     2.04
+    ],
+    "blocks": true,
+    "lod_tris": [
+     12000,
+     4090
+    ]
+   },
+   "elephant_work": {
+    "kind": "animal",
+    "box": [
+     -0.74,
+     -2.04,
+     0.74,
+     2.04
+    ],
+    "blocks": true,
+    "lod_tris": [
+     13200,
+     4497
+    ]
+   },
+   "elephant_war": {
+    "kind": "animal",
+    "box": [
+     -0.83,
+     -2.04,
+     0.83,
+     2.04
+    ],
+    "blocks": true,
+    "lod_tris": [
+     14600,
+     4974
+    ]
+   },
+   "elephant_young": {
+    "kind": "animal",
+    "box": [
+     -0.44,
+     -1.09,
+     0.44,
+     1.09
+    ],
+    "blocks": true,
+    "lod_tris": [
+     9600,
+     3274
+    ]
+   },
+   "chital": {
+    "kind": "animal",
+    "box": [
+     -0.18,
+     -0.65,
+     0.18,
+     0.65
+    ],
+    "blocks": true,
+    "lod_tris": [
+     9600,
+     3264
+    ]
+   },
+   "chital_doe": {
+    "kind": "animal",
+    "box": [
+     -0.13,
+     -0.56,
+     0.13,
+     0.56
+    ],
+    "blocks": true,
+    "lod_tris": [
+     8600,
+     2924
+    ]
+   },
+   "jackal": {
+    "kind": "animal",
+    "box": [
+     -0.08,
+     -0.41,
+     0.08,
+     0.41
+    ],
+    "blocks": true,
+    "lod_tris": [
+     7700,
+     2618
+    ]
+   },
+   "donkey": {
+    "kind": "animal",
+    "box": [
+     -0.2,
+     -0.84,
+     0.2,
+     0.84
+    ],
+    "blocks": true,
+    "lod_tris": [
+     10600,
+     3632
+    ]
+   },
+   "vulture": {
+    "kind": "animal",
+    "box": [
+     -0.14,
+     -0.39,
+     0.14,
+     0.39
+    ],
+    "blocks": false,
+    "lod_tris": [
+     5600,
+     1888
+    ]
+   },
+   "crow": {
+    "kind": "animal",
+    "box": [
+     -0.05,
+     -0.22,
+     0.05,
+     0.22
+    ],
+    "blocks": false,
+    "lod_tris": [
+     3900,
+     1316
+    ]
    }
   }
  },
