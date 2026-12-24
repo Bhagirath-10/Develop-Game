@@ -12,7 +12,7 @@
     "en": "Tonight the boatmen and the temple act out the churning of the ocean on the river steps. The great rope is missing. The Nishada boatmen have rope.",
     "hi": "आज रात नाविक और मंदिर मिलकर घाट पर समुद्र-मंथन का अभिनय करेंगे। बड़ी रस्सी नहीं है। निषाद नाविकों के पास रस्सी है।"
   },
-  "est_minutes": 5,
+  "est_minutes": 6,
   "kingdom": "city",
   "tags": [
     "wanderer",
@@ -83,6 +83,11 @@
       "key": "m.side_tale_churning_rope.tip.hurt_innocent",
       "en": "Keep your hands down here",
       "hi": "यहाँ हाथ मत उठाओ"
+    },
+    "rope_lost": {
+      "key": "m.side_tale_churning_rope.tip.rope_lost",
+      "en": "He tires on the sand. Keep after him.",
+      "hi": "रेत पर वह थकता है। पीछा करते रहो।"
     }
   },
   "replay": {
@@ -104,6 +109,12 @@
         {
           "do": "play_cutscene",
           "conversation": "c_meet"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_banners",
+          "model": "festival_banner_x4",
+          "location": "loc_steps_festival"
         }
       ],
       "objectives": [
@@ -132,6 +143,12 @@
           "npc": "npc_x_tale_boatman",
           "model": "boatman",
           "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_rope",
+          "model": "rope_coil",
+          "location": "loc_boatmens_rope"
         }
       ],
       "objectives": [
@@ -169,6 +186,75 @@
           "count": 3,
           "location": "loc_hastina_ghat",
           "radius_m": 8
+        }
+      ],
+      "next": "rope_thief"
+    },
+    {
+      "id": "rope_thief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "thief",
+          "npc": "npc_x_rope_thief",
+          "model": "porter_boy",
+          "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thief",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "rope_fast",
+          "seconds": 35
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_thief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_thief",
+          "type": "follow",
+          "target": "npc_x_rope_thief",
+          "location": "loc_hastina_ferry",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_tale_churning_rope.o.catch_thief",
+            "en": "Catch the boy who stole a coil!",
+            "hi": "रस्सी की कुंडली ले भागे लड़के को पकड़ो!"
+          },
+          "params": {
+            "head_start_m": 50,
+            "catch": true,
+            "lose_distance_m": 120,
+            "lost_flag": "tale.churning.rope_lost"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "rope_lost",
+          "when": {
+            "type": "flag",
+            "flag": "tale.churning.rope_lost",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_tale_churning_rope.f.rope_lost",
+            "en": "Two coils are too short.",
+            "hi": "तीसरी कुंडली के बिना रस्सी छोटी पड़ेगी।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "rope_fast"
         }
       ],
       "next": "carry"
@@ -271,7 +357,7 @@
       "reason": {
         "key": "m.side_tale_churning_rope.f.hurt_innocent",
         "en": "You hurt the people you came to help.",
-        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+        "hi": "तुमने उन्हीं को चोट दी जिनकी सहायता करने आए थे।"
       }
     }
   ],
@@ -346,7 +432,7 @@
           "text": {
             "key": "d.side_tale_churning_rope.c_boatman.3",
             "en": "Take three coils. We will see how it ends.",
-            "hi": "तीन गट्ठर ले लो। देखते हैं कैसे खत्म होता है।"
+            "hi": "तीन गट्ठर ले लो। देखते हैं कैसे समाप्त होता है।"
           }
         }
       ]
@@ -440,6 +526,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_thief",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_boatman",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_thief.1",
+            "en": "The ferry-side troupe! They want their own churning!",
+            "hi": "घाट वाली मंडली! वे अपना मंथन चाहते हैं!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -455,14 +557,49 @@
         "flag": "tale.churning.fair",
         "equals": true
       }
+    },
+    {
+      "id": "rope_fast",
+      "text": {
+        "key": "m.side_tale_churning_rope.medal.rope_fast",
+        "en": "Catch the rope thief within 35 seconds.",
+        "hi": "रस्सी-चोर को 35 सेकंड में पकड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "rope_fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kind_catch",
+      "text": {
+        "key": "m.side_tale_churning_rope.medal.kind_catch",
+        "en": "Catch the boy without striking him.",
+        "hi": "लड़के को बिना मारे पकड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_rope_thief"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 60,
+    "xp": 75,
     "dharma": 1,
     "skill_xp": {
       "bala": 10
-    }
+    },
+    "krishnala": 30
   },
   "outcomes": [
     {
@@ -506,6 +643,10 @@
     {
       "kind": "design",
       "note": "Doc 18 CU3. A river festival acting the tale; the boatmen (Nishadas) played the asuras last year. Places: the river steps of Hastinapura and the ferry hamlet, 300 m apart."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a rival troupe's boy steals a coil (the gods and the asuras both wanted the rope)."
     }
   ]
 }
