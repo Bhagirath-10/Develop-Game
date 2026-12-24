@@ -13,7 +13,7 @@ ${cut('function solidsNear(p) {', '// floating origin\nfunction recentre')}
 ${cut('function clearAround(q, room) {', '// ---------------------------------------------------------------- input')}
 return { wallAhead, freeSpot, openFloor, inHall }; }`;
 const page = path.join(dir, 'main_parts.js'); fs.writeFileSync(page, parts);
-fs.writeFileSync(entry, `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export { onlyOnce, oneMan } from ${J('comings.js')}; export * as THREE from 'three'; export { near } from ${JSON.stringify(page)}; export { Game } from ${J('game.js')}; export { World } from ${S('world.js')}; export { LandTowns } from ${S('land/towns.js')};
+fs.writeFileSync(entry, `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export { onlyOnce, oneMan, Leavers } from ${J('comings.js')}; export * as THREE from 'three'; export { near } from ${JSON.stringify(page)}; export { Game } from ${J('game.js')}; export { World } from ${S('world.js')}; export { LandTowns } from ${S('land/towns.js')};
   export { makeSpec } from ${S('land/spec.js')}; export { LandFn } from ${S('land/height.js')}; export { LandWalls } from ${J('ways_land.js')}; export { openPalace } from ${S('render/doorways.js')}; export { positions } from ${S('render/bvh.js')}; export { openNow } from ${S('land/open_ground.js')};
   export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' } });
@@ -32,7 +32,7 @@ function world(def, rule, G = null) {
     world: { heroId: 'p_sainik', playerPosition: () => km(hero), resolveLocation: (l) => place(l), position: (l) => { const x = npcs.get(l) || props.get(l); return x ? km(x.pos) : place(l); }, spawnProp: (model, at, r) => make(props, { ...r, model }, at), despawn: (e) => props.delete(e) },
     npcs: { spawn: (r) => { M.onlyOnce(g, r, V(r.position)); return make(npcs, r, r.position); },          // (nobody exists twice, as in the page)
       setTask: (e, task) => { const n = npcs.get(e); if (n) n.task = task; }, position: (e) => { const n = npcs.get(e); return n ? km(n.pos) : null; }, isDead: () => false, wasHurtByPlayer: () => false, exists: (e) => npcs.has(e), despawn: (e) => npcs.delete(e) } };
-  const runner = new MissionRunner(hub, { [def.id]: def }), g = G ? G.game({ bus, runner, npcs, props, hero }) : { bus, runner, npcs, props, state: { yaw: 0.7 }, c: {}, world: { heightAt: () => 4 }, heroF0: () => hero.clone(), sceneOf: (v) => v.clone(), onGround: (v) => v, free: (v) => v.clone() }; g.despawnNpc = (e) => npcs.delete(e); g.sys = { moveThing: (x, to) => { x.pos.copy(to); } };
+  const runner = new MissionRunner(hub, { [def.id]: def }), g = G ? G.game({ bus, runner, npcs, props, hero }) : { bus, runner, npcs, props, state: { yaw: 0.7 }, c: {}, world: { heightAt: () => 4 }, heroF0: () => hero.clone(), sceneOf: (v) => v.clone(), onGround: (v) => v, free: (v) => v.clone() }; g.despawnNpc = (e) => npcs.delete(e); g.state = g.state || {}; g.state.pos = hero; g.f0ToKm = g.f0ToKm || km; g.leavers = new M.Leavers(g); g.sys = { moveThing: (x, to) => { x.pos.copy(to); } };
   return { bus, hero, npcs, props, runner, g, beside: rule ? new Beside(g) : null };
 }
 // the stages on the shortest way to one stage
@@ -101,6 +101,68 @@ const twice = (m) => {
   say('nobody who comes along is made a second time', !bad.length && all.length > 150, { missions: all.length, ways: all.reduce((t, x) => t + x.ways, 0), bad });
   const S = (id, on_enter, next) => ({ id, on_enter, next, objectives: [] }), made = (id) => ({ do: 'spawn_npc', id, npc: 'npc_o_kshema', location: 'loc_' + id }), task = (id, t) => ({ do: 'set_npc_task', id, task: t }), T = (...stages) => twice({ id: 'made', start_stage: 'a', stages }).bad.length;
   say('and this check finds one', T(S('a', [made('k'), task('k', 'follow_player')], 'b'), S('b', [made('k2')], 'pass')) === 1 && T(S('a', [made('k'), task('k', 'follow_player')], 'b'), S('b', [task('k', 'idle'), made('k2')], 'pass')) === 0 && T(S('a', [made('k'), task('k', 'follow_player')], 'b'), S('b', [made('k')], 'pass')) === 0, {});
+}
+// Whoever is made again far from his first self is there once: his first self goes, and his name means the new one, in goals too.
+// Over every way through every mission: nobody with a name is there twice when a stage begins, and nothing names a first self
+// by his own id once the new one is made (a goal, a task, a fail rule: it would wait for one who has gone).
+const plain = (m) => ({ ...m, global_fail: [], approaches: undefined, dialogue: [], stages: m.stages.map((s) => ({ ...s, fail: [], objectives: [{ id: 'w', type: 'wait', params: { until_timer: 'never' } }], on_exit: (s.on_exit || []).filter((a) => /spawn|npc_task/.test(a.do)), on_enter: (s.on_enter || []).filter((a) => /spawn|npc_task/.test(a.do)) })) });
+const once = (m, onlyNear = false) => {
+  const bad = [], named = [], def = plain(m), full = new Map(m.stages.map((s) => [s.id, s]));
+  const says = (x, id) => JSON.stringify(x || null).includes(`"${id}"`);
+  for (const way of endWays(def)) {
+    const W = world(def, true), R = W.runner; if (onlyNear) W.g.leavers.away = () => {}; R.start(m.id); const first = new Map();          // (first: local id -> the id of the new one)
+    const look2 = (id) => {
+      W.g.leavers.update(0.1); const seen = new Map();
+      for (const n of W.npcs.values()) if (M.oneMan(n.npcId)) { if (seen.has(n.npcId)) bad.push(`${m.id}/${id}: ${n.npcId} is there as ${seen.get(n.npcId)} and as ${n.localId}`); seen.set(n.npcId, n.localId); }
+    };
+    let prev = null; look2(m.start_stage);
+    for (const id of way) {
+      const s = full.get(id); if (prev) { R.tracker.stop(); for (const a of def.stages.find((x) => x.id === prev).on_exit) R.queue.start([a], R.ctx); R.enterStage(id); look2(id); }
+      const made = (s.on_enter || []).findIndex.bind(s.on_enter || []);
+      for (const [old, at] of first) if (says(s, old)) named.push(`${m.id}/${id}: "${old}" is named after "${at}" was made`);
+      for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (a.do === 'spawn_npc' && M.oneMan(a.npc)) {
+        for (const t of m.stages) for (const b of [...(t.on_enter || []), ...(t.on_exit || [])]) if (b.do === 'spawn_npc' && b.npc === a.npc && b.id !== a.id && (way.indexOf(t.id) < way.indexOf(id) && way.includes(t.id)) && dist(a.location, b.location) > 40) {
+          first.set(b.id, a.id); const i = made((x) => x === a), later = (s.on_enter || []).slice(i + 1); if (i >= 0 && says([later, s.objectives, s.fail, s.on_exit], b.id)) named.push(`${m.id}/${id}: "${b.id}" is named after "${a.id}" was made`); if (says([m.global_fail], b.id)) named.push(`${m.id}: a fail rule of the whole mission names "${b.id}"`); }
+        first.delete(a.id); }
+      prev = id;
+    }
+  }
+  return { bad: [...new Set(bad)], named: [...new Set(named)] };
+};
+const dist = (a, b) => { const p = place(a), q = place(b); return p && q ? Math.hypot(p.x - q.x, p.y - q.y) * 1000 : 0; };
+// ways that together go over every step from stage to stage
+function endWays(def) {
+  const st = new Map(def.stages.map((s) => [s.id, s])), left = new Set(), out = []; for (const s of def.stages) for (const n of nexts(s)) if (st.has(n)) left.add(s.id + '>' + n);
+  const on = (id, way) => { const to = nexts(st.get(id)).filter((n) => st.has(n) && !way.includes(n)), n = to.find((x) => left.has(id + '>' + x)) || to[0]; if (!n) return way; left.delete(id + '>' + n); return on(n, [...way, n]); };
+  for (let k = 0; k < 60; k++) { const size = left.size, e = k ? [...left].map((x) => x.split('>')).find(([a]) => wayTo(def, a)) : null; if (k && !e) break; if (e) { const w = wayTo(def, e[0]); if (w.includes(e[1])) { left.delete(e.join('>')); continue; } left.delete(e.join('>')); out.push(on(e[1], [...w, e[1]])); } else out.push(on(def.start_stage, [def.start_stage])); if (k && left.size === size) break; }
+  return out;
+}
+{
+  const D = path.join(HERE, '../game/missions'), all = fs.readdirSync(D).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'))), x = all.map((m) => once(m)), bad = x.flatMap((r) => r.bad), named = x.flatMap((r) => r.named);
+  say('nobody with a name is there twice, on every way through every mission', !bad.length && all.length > 150, { missions: all.length, bad });
+  say('and his first self is not named again once he is made anew', !named.length, { named });
+  const old = all.map((m) => once(m, true)).flatMap((r) => r.bad); say('without the rule they stood there twice', old.length > 30 && old.some((t) => /forest_fire.*vidura/.test(t)), { places: old.length, some: few(old) });
+  // one mission for the cases: Kshema at the herders' camp, then made again as kshema2 at the palace gate
+  const wait = [{ id: 'w', type: 'wait', params: { until_timer: 'never' } }], made = (id, location, more = {}) => ({ do: 'spawn_npc', id, npc: 'npc_o_kshema', model: 'soldier', location, ...more });
+  const talk = { id: 'c', kind: 'scripted', max_distance_m: 9000, lines: [{ speaker: 'npc_o_kshema', text: { key: 'x', en: 'Go now.' }, seconds: 4 }] };
+  const def = (more = {}) => ({ id: 'made', chapter: 1, start_stage: 'a', dialogue: [talk], stages: [{ id: 'a', on_enter: [made('k', 'loc_abhira_ghosha')], objectives: wait, on_exit: more.exit || [], next: 'b' }, { id: 'b', checkpoint: true, on_enter: more.enter || [made('k2', 'loc_hastinapura_palace_gate')], objectives: wait, next: 'c' }, { id: 'c', checkpoint: true, on_enter: [], objectives: more.goal || wait, next: 'pass' }] });
+  const run = (d) => { const W = world(d, true); W.runner.start('made'); W.go = (id, out = true) => { const R = W.runner, s = d.stages.find((x) => x.id === R.ctx.stageId); R.tracker.stop(); if (out) for (const a of s.on_exit || []) R.queue.start([a], R.ctx); R.enterStage(id); W.g.leavers.update(0.1); }; W.who = () => [...W.npcs.values()].filter((n) => n.npcId === 'npc_o_kshema').map((n) => n.localId).join(','); return W; };
+  let W = run(def()), R = W.runner; W.go('b'); const id2 = [...W.npcs.values()].find((n) => n.localId === 'k2').id;
+  say('made again far off: only the new one, and his name means him', W.who() === 'k2' && R.ctx.entityIdOf('npc_o_kshema') === id2 && R.ctx.entitiesFor('npc_o_kshema').length === 1 && R.ctx.nearest('npc_o_kshema').pos && R.ctx.matches('npc_o_kshema', id2, 'npc_o_kshema', null), { who: W.who() });
+  R.failMission('t', 't', false); R.retry(); W.g.leavers.update(0.1); const r1 = W.who(); W.go('c'); R.failMission('t', 't', false); R.retry(); W.g.leavers.update(0.1); const r2 = W.who(); R.failMission('t', 't', false); R.restart(); const r3 = W.who();
+  say('Retry in the stage that makes him, Retry at the next checkpoint: only the new one; the whole mission again: only the first', r1 === 'k2' && r2 === 'k2' && r3 === 'k', { r1, r2, r3 });
+  W = run(def()); W.go('b'); W.go('c'); R = W.runner; const cp = JSON.stringify(R.cp.entities.map((e) => e.localId)); R.failMission('t', 't', false); R.canSkip = true; W.runner.retry(); say('a save in the later stage holds only the new one', cp === '["k2"]' && W.who() === 'k2', { cp });
+  // he speaks as the stage ends: he stays until his words are over, but his name means the new one at once
+  W = run(def({ exit: [{ do: 'play_dialogue', conversation: 'c' }] })); R = W.runner; W.hero.copy([...W.npcs.values()][0].pos); W.go('b'); const during = W.who(), means = R.ctx.findSpawned('npc_o_kshema').localId, near = R.ctx.nearest('npc_o_kshema').d; for (let i = 0; i < 200; i++) { R.dialogue.tick(0.1); W.g.leavers.update(0.1); }
+  say('in the middle of his words he stays until they are over', during === 'k,k2' && means === 'k2' && near < 5 && W.who() === 'k2', { during, means, near, after: W.who() });
+  // a goal that still has him keeps him; then he goes
+  W = run(def()); R = W.runner; const k = [...W.npcs.values()][0]; k.escort = 'w'; W.go('b'); const kept = W.who(); k.escort = null; W.g.leavers.update(0.1); say('one who is escorted is not taken away before that is over', kept === 'k,k2' && W.who() === 'k2', { kept, after: W.who() });
+  // the player sees the first one leave, and the new one is fetched to him: the first is gone at that moment
+  W = run(def()); W.g.leavers.seen = () => true; const o1 = [...W.npcs.values()][0]; o1.loaded = true; o1.obj.visible = true; W.hero.copy(o1.pos); W.go('b'); const leaves = W.who(), n2 = [...W.npcs.values()].find((n) => n.localId === 'k2'); n2.pos.copy(W.hero); W.g.leavers.update(0.1);
+  say('he leaves on foot where the player sees him, and is gone when his new self comes to the player', leaves === ',k2' && W.who() === 'k2', { leaves, after: W.who() });
+  // a guard is not one man
+  const g2 = def(); for (const s of g2.stages) for (const a of s.on_enter) a.npc = 'npc_s_guard'; W = run(g2); W.go('b'); say('two guards are two men', W.npcs.size === 2, {});
+  const far = def({ goal: [{ id: 'e', type: 'escort', target: 'k', location: 'loc_hastinapura_palace_gate' }] }); say('and the check finds one who is named after he has gone', once(far).named.length === 1 && !once(def()).named.length, once(far));
 }
 const n = look(false); say('without the rule this check fails', n.far.length > 100 && n.unsaid.length > 20, { far: few(n.far), unsaid: few(n.unsaid) });
 // ---------------------------------------------------------------- on the real ground
