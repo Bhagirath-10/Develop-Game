@@ -21,6 +21,14 @@ for (const { id, D, i } of breaks) {
   const L = spec.rivers.find((r) => r.id === id).pts, [x, y, w] = D[i], t = to(L, x, y);
   check(`${id} at ${x.toFixed(2)} ${y.toFixed(2)}: the land's river goes on where the tile's ends`, t.d < 5 && Math.abs(t.w - w) < 25, { apart_m: +t.d.toFixed(1), tile_width: Math.round(w), land_width: Math.round(t.w) });
 }
+// and nothing dams it on the open land beside the tile: a place put down in the new line made an island 20 m wide across the Hindon
+{
+  const land = new M.LandFn(spec);
+  for (const [id, runs] of Object.entries(TILE_RIVERS)) {
+    const dry = []; let n = 0; for (const run of runs) for (let i = 1; i < run.length; i++) { const a = run[i - 1], b = run[i], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1000 / 4)); for (let k = 0; k < m; k++) { const x = a[0] + (b[0] - a[0]) * k / m, y = a[1] + (b[1] - a[1]) * k / m; if (on(x, y)) continue; const t = to(spec.rivers.find((r) => r.id === id).pts, x, y); if (t.d > 5) continue; n++; const h = land.height(x, y); if (h > 0.3) dry.push([+x.toFixed(3), +y.toFixed(3), +h.toFixed(2)]); } }
+    check(`${id}: water in the river's middle all along the tiles' line`, n > 0 && !dry.length, { of: n, dry: dry.length, where: dry.slice(0, 5) });
+  }
+}
 // smooth: no corner sharper than the river is wide (a turn of more than 60 degrees within one width)
 for (const r of spec.rivers.filter((r) => TILE_RIVERS[r.id])) {
   let worst = 0, at = null; const P = r.pts, S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
@@ -50,6 +58,18 @@ if (process.env.RIVER_PICS) {
       const name = `${id}_${x.toFixed(2)}_${y.toFixed(2)}`; await page.screenshot({ path: path.join(OUT, `${name}_bank${side > 0 ? 'A' : 'B'}.jpg`), type: 'jpeg', quality: 82 }); console.log(`   picture ${name} bank ${side}`, JSON.stringify(got));
       if (side < 0) { await page.evaluate(async ([x, y, far, hi]) => { const P = window.__preview, g = P.game._game, f = () => new Promise((r) => requestAnimationFrame(r)), at = (p, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: p[0], y: p[1] }))); v.y += h; return v; }; const L = P.three.look, set = Object.getPrototypeOf(L).setTime, thin = new Map(), clear = (t) => { if (!thin.has(t)) thin.set(t, { ...t, fogD: 0.00004, skyHaze: 0 }); return thin.get(t); }; L.setTime = (t, m) => set.call(L, clear(t), m === undefined ? null : m); const was = L.time; L.setTime(was); Object.defineProperty(L, 'overview', { configurable: true, get: () => true, set() {} }); g.camOverride = () => ({ pos: at(hi, 90), look: at([x, y], 0) }); for (let i = 0; i < 60; i++) await f(); window.__was = was; }, [x, y, far, hi]); await page.screenshot({ path: path.join(OUT, `${name}_high.jpg`), type: 'jpeg', quality: 82 }); await page.evaluate(() => { const L = window.__preview.three.look; delete L.setTime; delete L.overview; L.overview = false; L.setTime(window.__was); }); }
     }
+  }
+  // the places that live by the Hindon: is there water before them, and how do they look from the road
+  for (const [loc, wet] of [['loc_hindon_ford', 45], ['loc_reed_bed_hindon', 45], ['loc_hindon_river_watch', 45], ['loc_hindon_tow_start', 45], ['loc_varanavata_road', 0]]) {
+    const got = await page.evaluate(async (loc) => {
+      const P = window.__preview, g = P.game._game, f = () => new Promise((r) => requestAnimationFrame(r)), c = g.location(loc), at = (e, n, h) => { const v = g.sceneOf(g.onGround(g.kmToF0({ x: c.x + e / 1000, y: c.y + n / 1000 }))); v.y += h; return v; };
+      g.camOverride = null; g.placeHero(g.onGround(g.kmToF0(c)), 0); const t = performance.now(); for (let i = 0; i < 40 || (performance.now() - t < 40000 && i < 200); i++) await f();
+      let best = null; for (let r = 4; r <= 120 && !best; r += 4) for (let k = 0; k < 24 && !best; k++) { const e = Math.sin(k * 0.2618) * r, n = Math.cos(k * 0.2618) * r, h = g.ground(g.kmToF0({ x: c.x + e / 1000, y: c.y + n / 1000 })); if (h !== null && h !== undefined && h < 0.4) best = { r, e: e / r, n: n / r }; }
+      const d = best || { e: -1, n: 0 }; g.placeHero(g.onGround(g.kmToF0({ x: c.x - d.e * 0.006, y: c.y - d.n * 0.006 })), Math.atan2(d.e, d.n)); g.camOverride = () => ({ pos: at(-d.e * 16 + d.n * 3, -d.n * 16 - d.e * 3, 4.5), look: at(d.e * 14, d.n * 14, 0.5) }); for (let i = 0; i < 40; i++) await f();
+      return { water_m: best && best.r, ground: +(g.ground(g.kmToF0(c)) ?? -99).toFixed(2), tile: !!g.world.tileAt(c.x, c.y) };
+    }, loc);
+    if (wet) check(`${loc}: dry ground, and the river at most ${wet} m off`, got.water_m !== null && got.water_m <= wet && got.ground > 0.65, got); else console.log(`   ${loc}`, JSON.stringify(got));
+    await page.screenshot({ path: path.join(OUT, `place_${loc.slice(4)}.jpg`), type: 'jpeg', quality: 82 });
   }
   check('no page errors', !errors.length, errors); await b.close(); s.close();
 }
