@@ -77,6 +77,27 @@ const CHECKS = {
       }
       Math.random = rnd; say(`nobody of ${list.length} went through a wall`, list.length > 100 && !through.length, { through: through.length, first: through.slice(0, 3) }); say(`all of ${list.length} came`, came === list.length, { lost, longest_by_the_straight_line: +slow.toFixed(1) });
     } },
+  // ---- a king on an elephant that is somebody of its own (ch15_the_elephant_screen: Bhagadatta on Supratika): he sits on her
+  RIDER: { what: 'an elephant walks on with the king on her back, sent alone or both sent, one step a frame or many',
+    cut: [['game/solid_bodies.js', ' || !!n.rideOn', '']],
+    cut2: [['game/solid.js', ' || (opts.self && B.ref && B.ref.rideOn === opts.self)', '']],
+    async run(M, say) {
+      const T = M.THREE, V = vec(M), w = made(M), near = M.main.near({ world: w }), camera = new T.PerspectiveCamera(60, 16 / 9, 0.1, 500);
+      for (const [name, both, flip, dt] of [['she alone is sent', false, false, 0.1], ['both are sent', true, false, 0.1], ['both are sent, he comes first in the list', true, true, 0.1], ['both are sent, at the phone\'s step', true, false, 1 / 30]]) {
+        const g = Object.create(M.Game.prototype), s = Object.create(M.MissionWorld.prototype), here = new Set();
+        Object.assign(g, { world: w, origin0: { x: 8, y: 9 }, root: { position: V() }, npcs: new Map(), props: new Map(), trail: [], hub: { log() {} }, bus: { emit(k, e) { if (k === 'NpcArrived') here.add(e.entityId); }, on() {} }, hud: { lang: 'en', toast() {} }, state: { pos: V(700, 4, -700), yaw: 0, camYaw: 0, speed: 0 }, camera, c: { camera, wallAhead: near.wallAhead, freeSpot: near.freeSpot, treeAt: null }, autopilot: { on: true }, locCache: new Map(), moved: new Map(), locs: new Map(), manifest: {}, sys: s });
+        Object.assign(s, { g, gaps: {}, cuts: [], passengers: () => [], passengerOf: () => false, isFoe: () => false, heroHp: 100, vehicle: null, rawPlace: () => null, builtTile: () => true }); s.ways = new M.Ways(g); s.headway = new M.Headway(g);
+        g.solid = new M.Solid({ state: g.state, hero: { obj: new T.Group() }, world: w, camera, game: () => g, ctl: () => null, npcs: () => [], floorAt: near.floorAt, frame: () => 0 });
+        const one = (id, sent) => ({ id, npcId: 'npc_' + id, rig: {}, loaded: true, obj: new T.Group(), pos: V(700, 4, -720), yaw: 0, speed: 0, height: 1.75, act: { baseH: 1.75 }, task: sent ? 'walk_to' : null, taskArgs: { x_km: 8.7, y_km: 9.78, location: 'x' } });
+        const S = one('supratika', true), K = one('king', both); S.animalObj = {}; K.mountObj = new T.Group(); K.obj.add(K.mountObj); K.rideOn = S; for (const n of flip ? [K, S] : [S, K]) g.npcs.set(n.id, n);
+        const A = Object.assign(Object.create(M.Acting.prototype), { g }); let t = 0, off = 0;
+        for (; t < 120 && !here.has('supratika'); t += dt) {
+          clock += dt * 1000; for (const n of g.npcs.values()) { n.speed = 0; s.npcTask(n, g.heroF0(), dt); n.obj.position.copy(n.pos); }
+          A.onElephant(K, dt); s.headway.frame(t); s.ways.tick(dt); g.solid.step(dt); off = Math.max(off, S.pos.distanceTo(K.pos));
+        }
+        say(name, here.has('supratika') && t < 70 && off < 0.2 && !s.headway.counts.last && !s.headway.counts.unseen, { s: Math.round(t), metres: +S.pos.distanceTo(V(700, 4, -720)).toFixed(1), king_off_her: +off.toFixed(2), set_on: s.headway.counts.last + s.headway.counts.unseen });
+      }
+    } },
   // ---- people stand on raised floors: feet on what is under them, at every step
   A5: { what: 'people stand on raised floors, never in them or in the air beside them',
     cut: [['game/game.js', 'up = at(s.x, s.z);', 'up = 0;']],

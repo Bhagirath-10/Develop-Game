@@ -1198,6 +1198,7 @@ export class MissionWorld {
       return true;
     }
     n.arrived = false;
+    if (n.rideOn) return true;          // (he sits on somebody's elephant: she carries him there, acting.js onElephant)
     this.step(n, goal, dt, speed, 0);
     return true;
   }
