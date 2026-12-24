@@ -151,6 +151,14 @@ const horses = (h) => h.scene.children.length;
         for (const n of [s.next].flat().map((x) => (x && x.goto) || x)) { const t = d.stages.find((x) => x.id === n); if (!t || !TALK.includes(t.objectives[0].type)) continue; seen++;
           for (const id of fight) if (![...(s.on_exit || []), ...(t.on_enter || [])].some((x) => (x.id === id || String(x.id).startsWith(id + '_')) && ['set_npc_task', 'despawn', 'spawn_npc'].includes(x.do))) open.push(`${d.id}/${s.id} > ${n}: ${id}`); } } }
     check('nobody fights on into a talk or a scene (told to stop when it begins)', !open.length && seen >= 15, [seen, open]); }
+  // and who ran from the fight is gone when nobody sees him; not one a later stage or an answer names
+  { const run = (rest, talk, seen, z) => { const gone = [], n = { id: 'a', localId: 'rob_1', group: 'rob', task: 'flee', tac: {}, pos: V(0, 0, z) }; let steps = 0;
+      const stages = [{ id: 's' }, ...rest], sys = Object.create(MissionWorld.prototype); Object.assign(sys, { dangers: { round: () => false }, ways: { fleeTo: () => V() }, step: () => { steps++; }, isFoe: () => false, passengerOf: () => null });
+      sys.g = { leavers: { seen: () => seen }, despawnNpc: (id) => gone.push(id), runner: { ctx: { stageId: 's', stagesReached: new Set(['s']), def: { stages, dialogue: talk } } } };
+      sys.npcTask(n, V(), 0.1); return gone.length ? 'gone' : steps ? 'runs' : 'stands'; };
+    const later = [{ id: 't', on_enter: [{ do: 'set_npc_task', id: 'rob_1', task: 'follow_player' }] }];
+    const r = [run([], [], false, 30), run([], [], true, 60), run([], [], true, 95), run([], [], false, 10), run(later, [], false, 50), run([], [{ choices: [{ effects: [{ id: 'rob' }] }] }], false, 50)];
+    check('who ran from a fight that is over runs on and is gone when nobody sees him; one the mission needs later stays', r.join() === 'gone,runs,gone,runs,stands,stands', r); }
   // how many strike at once: the goal's own number, one more on Hard; the real tick gives no more turns than that
   { const turns = (params) => { const men = Array.from({ length: 6 }, (_, i) => ({ id: 'm' + i, pos: V(Math.sin(i) * 3, 0, Math.cos(i) * 3), task: 'fight_player', tac: { engaged: true, state: 'circle', kind: 'soldier', cd: 0, waitT: 0, d: 3, band: 'b', K: {} } }));
       const g = { npcs: new Map(men.map((m) => [m.id, m])), army: { on: true, state: 'clash' }, heroF0: () => V(), sceneOf: (x) => x.clone(), runner: { ctx: { def: { id: 'ch14_x' } } }, sys: { foes: () => men, activeDefeat: () => [{ def: { id: 'o', params } }] } };

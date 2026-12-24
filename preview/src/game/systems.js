@@ -963,6 +963,12 @@ export class MissionWorld {
     return [...out];
   }
   activeDefeat() { const c = this.ctx; return c ? c.runner.tracker.active.filter((o) => o.state === 'active' && o.def.type === 'defeat') : []; }
+  // does a stage still to come, or an answer of a talk, name him?  (Shabara of the ferry runs from the brawl and comes back)
+  wantedLater(n) {
+    const c = this.g.runner && this.g.runner.ctx; if (!c) return false; if (n.wantedAt === c.stageId) return n.wanted;
+    const rest = JSON.stringify([c.def.stages.filter((s) => !c.stagesReached.has(s.id)), c.def.dialogue || []]);
+    n.wantedAt = c.stageId; n.wanted = [n.localId, n.group].some((id) => id && rest.includes(`"id":"${id}"`)); return n.wanted;
+  }
   // can the player strike this one?  defeat targets and people who fight him
   isFoe(x) {
     if (!x || x.gone || x.dead || x.down) return false;
@@ -1047,6 +1053,8 @@ export class MissionWorld {
     if (n.task === 'flee') {
       const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(1, 0, 0);
       const d = away.length();
+      // (who fought him and is wanted no more, the talk goes on without him: he runs on till nobody sees him, and is gone)
+      if (n.tac && !this.isFoe(n) && !this.wantedLater(n)) { if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) this.g.despawnNpc(n.id); else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); return true; }
       if (d < 45) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
       else if (!n.fled && this.isFoe(n)) { n.fled = true; n.down = true; this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false }); }
       return true;
