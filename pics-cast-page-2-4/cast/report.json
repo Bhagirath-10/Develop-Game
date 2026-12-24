@@ -1,0 +1,430 @@
+{
+ "started": "2026-12-24T02:15:51.098Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the people at the start are townsfolk, no person of the epic",
+   "ok": true,
+   "detail": [
+    "town_vendor_champa",
+    "town_water_ganga",
+    "town_chowki_veeru",
+    "town_smith_bhola",
+    "town_cowherd_gopu",
+    "town_priest_haridas",
+    "town_sweeper_kamla"
+   ]
+  },
+  {
+   "name": "seated on the ground everybody's cloth is laid over his knees (the eight cloth bones of the clip)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "every character stands in the page with his body, his clips and his height (38)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "one skin from the shoulder to the hand and from the chest to the face",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no skin comes through a blouse: what it covers is left out of the body (8 blouses)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the cloth round the waist lies on the skin all round (its upper edge within 19 mm of the nearest corner of the skin; it was 21 to 34)",
+   "ok": true,
+   "detail": {
+    "over": [],
+    "none": []
+   }
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/people_2_01.png",
+   "note": "adhiratha, b_archer, b_brahmin, b_girl, b_guard_palace, b_merchant"
+  },
+  {
+   "file": "out/cast/people_2_02.png",
+   "note": "b_old_woman, b_padati_old, b_townsman_1, b_townswoman_1, b_widow, bhagadatta"
+  },
+  {
+   "file": "out/cast/people_2_03.png",
+   "note": "chitrangada, dhrishtadyumna, drona, duryodhana, ghatotkacha, jayadratha"
+  },
+  {
+   "file": "out/cast/people_2_04.png",
+   "note": "kichaka, krishna, nakula, o_ashvajit, o_dridha, o_krita"
+  },
+  {
+   "file": "out/cast/people_2_05.png",
+   "note": "o_sharada, o_sumukha, o_w_gambler, o_w_physician, parikshit, sahadeva"
+  },
+  {
+   "file": "out/cast/people_2_06.png",
+   "note": "satyaki, shikhandi, subhadra, town_cowherd_gopu, town_vendor_champa, uttara"
+  },
+  {
+   "file": "out/cast/people_2_07.png",
+   "note": "vikarna, yudhishthira"
+  }
+ ],
+ "skins": [
+  {
+   "who": "adhiratha",
+   "blouse": false,
+   "elbow": 1.04,
+   "wrist": 0.97,
+   "neck": 1,
+   "chin": 0.95,
+   "waist": 12
+  },
+  {
+   "who": "b_archer",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.02,
+   "neck": 1,
+   "chin": 0.97,
+   "waist": 12
+  },
+  {
+   "who": "b_brahmin",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 0.98,
+   "neck": 1.04,
+   "chin": 0.96,
+   "waist": 10
+  },
+  {
+   "who": "b_girl",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1,
+   "chin": 1,
+   "waist": 10
+  },
+  {
+   "who": "b_guard_palace",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 0.94,
+   "waist": 14
+  },
+  {
+   "who": "b_merchant",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.01,
+   "chin": 0.95,
+   "waist": 14
+  },
+  {
+   "who": "b_old_woman",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.04,
+   "chin": 0.99,
+   "waist": 17
+  },
+  {
+   "who": "b_padati_old",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.06,
+   "chin": 0.97,
+   "waist": 11
+  },
+  {
+   "who": "b_townsman_1",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.03,
+   "neck": 1.01,
+   "chin": 0.93,
+   "waist": 11
+  },
+  {
+   "who": "b_townswoman_1",
+   "blouse": true,
+   "elbow": 1.02,
+   "wrist": 1,
+   "neck": 1.04,
+   "chin": 0.97,
+   "waist": 15
+  },
+  {
+   "who": "b_widow",
+   "blouse": true,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.95,
+   "waist": 17
+  },
+  {
+   "who": "bhagadatta",
+   "blouse": false,
+   "elbow": 1.04,
+   "wrist": 1.05,
+   "neck": 1.03,
+   "chin": 0.98,
+   "waist": 13
+  },
+  {
+   "who": "chitrangada",
+   "blouse": true,
+   "elbow": 1.03,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.98,
+   "waist": 16
+  },
+  {
+   "who": "dhrishtadyumna",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 0.96,
+   "neck": 1.01,
+   "chin": 0.97,
+   "waist": 11
+  },
+  {
+   "who": "drona",
+   "blouse": false,
+   "elbow": 0.96,
+   "wrist": 1.01,
+   "neck": 1,
+   "chin": 0.97,
+   "waist": 12
+  },
+  {
+   "who": "duryodhana",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1,
+   "chin": 0.99,
+   "waist": 13
+  },
+  {
+   "who": "ghatotkacha",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.02,
+   "chin": 0.96,
+   "waist": 17
+  },
+  {
+   "who": "jayadratha",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.98,
+   "waist": 14
+  },
+  {
+   "who": "kichaka",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.98,
+   "waist": 12
+  },
+  {
+   "who": "krishna",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 1.03,
+   "chin": 0.93,
+   "waist": 12
+  },
+  {
+   "who": "nakula",
+   "blouse": false,
+   "elbow": 1.03,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.95,
+   "waist": 11
+  },
+  {
+   "who": "o_ashvajit",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 0.98,
+   "neck": 1.01,
+   "chin": 0.96,
+   "waist": 12
+  },
+  {
+   "who": "o_dridha",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 0.95,
+   "waist": 14
+  },
+  {
+   "who": "o_krita",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.96,
+   "waist": 13
+  },
+  {
+   "who": "o_sharada",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1,
+   "chin": 1,
+   "waist": 17
+  },
+  {
+   "who": "o_sumukha",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.02,
+   "chin": 0.95,
+   "waist": 11
+  },
+  {
+   "who": "o_w_gambler",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.98,
+   "waist": 12
+  },
+  {
+   "who": "o_w_physician",
+   "blouse": false,
+   "elbow": 1.01,
+   "wrist": 0.98,
+   "neck": 1.04,
+   "chin": 0.94,
+   "waist": 13
+  },
+  {
+   "who": "parikshit",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1,
+   "neck": 1,
+   "chin": 0.99,
+   "waist": 12
+  },
+  {
+   "who": "sahadeva",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1,
+   "neck": 1.05,
+   "chin": 0.95,
+   "waist": 11
+  },
+  {
+   "who": "satyaki",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 1.01,
+   "neck": 1.01,
+   "chin": 1,
+   "waist": 11
+  },
+  {
+   "who": "shikhandi",
+   "blouse": false,
+   "elbow": 0.98,
+   "wrist": 0.99,
+   "neck": 1.03,
+   "chin": 0.95,
+   "waist": 12
+  },
+  {
+   "who": "subhadra",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 0.99,
+   "neck": 1.02,
+   "chin": 1,
+   "waist": 15
+  },
+  {
+   "who": "town_cowherd_gopu",
+   "blouse": false,
+   "elbow": 1,
+   "wrist": 1,
+   "neck": 0.98,
+   "chin": 0.96,
+   "waist": 11
+  },
+  {
+   "who": "town_vendor_champa",
+   "blouse": true,
+   "elbow": 1.01,
+   "wrist": 1,
+   "neck": 1.01,
+   "chin": 0.97,
+   "waist": 17
+  },
+  {
+   "who": "uttara",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 1.01,
+   "neck": 1.03,
+   "chin": 0.98,
+   "waist": 13
+  },
+  {
+   "who": "vikarna",
+   "blouse": false,
+   "elbow": 1.02,
+   "wrist": 0.99,
+   "neck": 0.99,
+   "chin": 0.97,
+   "waist": 12
+  },
+  {
+   "who": "yudhishthira",
+   "blouse": false,
+   "elbow": 0.99,
+   "wrist": 0.97,
+   "neck": 1.03,
+   "chin": 0.96,
+   "waist": 12
+  }
+ ]
+}
