@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { gltfLoader } from '../gltf.js';
+import { trackHorse } from '../render/crowd.js';
 import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -116,6 +117,7 @@ export class ArmyElephants {
     const g = this.g, src = this.model.scene;
     const o = cloneSkinned(src);
     o.traverse((c) => { if (c.isMesh) { c.visible = !/_LOD[1-9]/.test(c.name); c.castShadow = false; c.frustumCulled = false; } });
+    if (RQ.phone) trackHorse(o, 20, 5);      // (whole within 20 m of the camera; it was that at 60 m and behind it too)
     // the same size as the ranks: 3 m at the shoulder
     const b = new THREE.Box3().setFromObject(o); const sz = b.getSize(V()); const k = 3.0 / Math.max(0.1, sz.y * 0.82); o.scale.setScalar(k);
     const holder = new THREE.Group(); holder.add(o); holder.name = 'army_elephant_near';

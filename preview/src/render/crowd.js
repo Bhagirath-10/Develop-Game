@@ -83,16 +83,17 @@ const _far = [];                          // distances of the people in view pas
 // The horses of riders, chariots and foes (player/mount.js makeHorse) on the phone: nothing of one out of view is drawn, and one past HORSE_M m is its lighter
 // model (4,100 triangles instead of 11,600): five of them charged at the heaviest step, two of them behind his back
 const horses = new Set(), HORSE_M = 12;
-export function trackHorse(o) {
+// (far, r: from how many metres on, and how big it is: the elephant of the ranks, army_elephants.js)
+export function trackHorse(o, far = HORSE_M, r = 2.4) {
   const lods = [[], []]; o.traverse((c) => { if (c.isMesh) lods[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c); });
-  if (lods[0].length && lods[1].length) horses.add(new WeakRef(Object.assign(o, { horseStep: { lods, now: 0 } })));
+  if (lods[0].length && lods[1].length) horses.add(new WeakRef(Object.assign(o, { horseStep: { lods, now: 0, far, r } })));
 }
 function setHorse(o, k) { const S = o.horseStep; if (S.now === k) return; S.now = k; for (const j of [0, 1]) for (const c of S.lods[j]) c.visible = j === k; }
 function stepHorses(on) {
   for (const w of horses) {
     const o = w.deref(); if (!o) { horses.delete(w); continue; } if (!on) { setHorse(o, 0); continue; } if (!inScene(o)) continue;
-    o.getWorldPosition(_p); _s.center.set(_p.x, _p.y + 1.1, _p.z); _s.radius = 2.4; const d = _p.distanceTo(crowd.cam);
-    setHorse(o, !_f.intersectsSphere(_s) ? 2 : d > HORSE_M - (o.horseStep.now === 1 ? 1.5 : 0) ? 1 : 0);
+    o.getWorldPosition(_p); _s.center.set(_p.x, _p.y + 1.1, _p.z); _s.radius = o.horseStep.r; const d = _p.distanceTo(crowd.cam);
+    setHorse(o, !_f.intersectsSphere(_s) ? 2 : d > o.horseStep.far - (o.horseStep.now === 1 ? 1.5 : 0) ? 1 : 0);
   }
 }
 
@@ -114,15 +115,29 @@ export function castSimple(on) {
 }
 
 // So many whole people at once while the picture is too heavy: a whole one near the camera has some 48,000 triangles, his simplified body 5,000, and four
-// foes round the hero were over the phone's 450,000 alone.  The nearest stays whole, and whoever is nearer than FULL_M (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people).  Counted is what the picture
-// would weigh with all of them whole, so that the cut does not end itself; it holds FULL_S s at the least.  Never in a shot chosen near a face
-const FULL = 1, FULL_M = 4, FULL_S = 3, HEAVY = [420000, 445000], WHOLE = 43000;
+// foes round the hero were over the phone's 450,000 alone.  The nearest stays whole, and the second when he is within FULL_M; no more (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people and 40 draws
+// of their parts).  Counted is what the picture would weigh with all of them whole, triangles and draws, so that the cut does not end itself; it holds FULL_S s at the least.  Never in a shot chosen near a face
+const FULL_M = 4, FULL_S = 3, FULL_KEEP = 0.8, HEAVY = [420000, 445000], WHOLE = 43000, DRAWS = [80, 87], PARTS = 7;      // (FULL_KEEP: who is whole stays it until another is so much nearer)
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
 function fullOf() {
   const I = crowd.info, now = performance.now() / 1000; if (!I || crowd.staged || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; return; }
-  const all = I.triangles + (crowd.simple || 0) * WHOLE;
-  if (all > HEAVY[1] || crowd.force) { crowd.heavy = true; heavySince = now; } else if (crowd.heavy && all < HEAVY[0] && now - heavySince > FULL_S) crowd.heavy = false;
-  fullCut = Infinity; if (crowd.heavy && _near.length > FULL) { _near.sort((a, b) => a - b); fullCut = Math.max(FULL_M, _near[FULL - 1] + 0.3); } if (crowd.force === 'all') fullCut = 0; _near.length = 0; crowd.simple = 0;
+  const all = I.triangles + (crowd.simple || 0) * WHOLE, draws = (I.calls || 0) + (crowd.simple || 0) * PARTS;
+  if (all > HEAVY[1] || draws > DRAWS[1] || crowd.force) { crowd.heavy = true; heavySince = now; } else if (crowd.heavy && all < HEAVY[0] && draws < DRAWS[0] && now - heavySince > FULL_S) crowd.heavy = false;
+  fullCut = Infinity; if (crowd.heavy && _near.length > 1) { _near.sort((a, b) => a - b); const two = _near[1] < FULL_M, next = _near[two ? 2 : 1]; fullCut = next === undefined ? Infinity : Math.min(_near[two ? 1 : 0] + 0.15, next); } if (crowd.force === 'all') fullCut = 0; _near.length = 0; crowd.simple = 0;
+}
+
+// The soft patches under the feet are one draw together: each was a draw of its own, up to ten in a fight.  They stay where they hang (they give the
+// place), on no layer, and one list of them is drawn.  (Those of the city's people are in its own list: game/city_draw.js.)
+const FEET = 64; let feet = null;
+export function drawFeet(scene) {
+  const on = crowd.on && !crowd.plain; let n = 0;
+  for (const w of items) {
+    const rig = w.deref(), c = rig && rig.contact; if (!c || c.userData.city) continue; if (!on) { if (c.userData.listed) { c.userData.listed = false; c.layers.mask = 1; } continue; }
+    let up = c, shown = true; while (up && !up.isScene) { if (!up.visible) shown = false; up = up.parent; } if (up !== scene) { if (c.userData.listed) { c.userData.listed = false; c.layers.mask = 1; } continue; }
+    if (!feet) { feet = new THREE.InstancedMesh(c.geometry.clone(), c.material.clone(), FEET); feet.name = 'feet_patches'; feet.frustumCulled = false; feet.renderOrder = c.renderOrder; feet.raycast = () => {}; feet.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
+    const room = n < FEET; c.userData.listed = room; c.layers.mask = room ? 0 : 1; if (room && shown) feet.setMatrixAt(n++, c.matrixWorld);
+  }
+  if (!feet) return; if (feet.parent !== scene) { scene.add(feet); feet.updateMatrixWorld(true); } feet.count = n; feet.visible = n > 0; feet.instanceMatrix.needsUpdate = n > 0;
 }
 
 // shadows: the metres within which a person throws a sun shadow (the low tier of slow computers); without it only the hero
@@ -203,8 +218,8 @@ export function updateCrowd(camera) {
     root.matrixWorldAutoUpdate = seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
     const all = LITE ? 6.5 : LOW ? 8 : 11.5;
-    setDetail(rig, rig.isHero || d < (rig.detailOn === false ? Math.min(all - 1.5, fullCut) : Math.min(all, fullCut + 0.8)));
-    if (seen && !lens && !rig.isHero && rig.far && d < all) { _near.push(d); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; }
+    setDetail(rig, rig.isHero || d < (rig.detailOn === false ? Math.min(all - 1.5, fullCut) : Math.min(all, fullCut + FULL_KEEP)));
+    if (seen && !lens && !rig.isHero && rig.far && d < all) { _near.push(rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; }
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
