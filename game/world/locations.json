@@ -3005,10 +3005,11 @@
    "at": {
     "poi": "khandava_overlook"
    },
-   "offset_m": [110, -20],
+   "offset_m": [104, -28],
+   "in_water": true,
    "kind": "river",
    "chapters": [13, 13],
-   "note": "The river 30 m north of the ford, where the crocodile lies. [DESIGN]"
+   "note": "In the river 23 m north of the ford, where the crocodile lies: no dry spot is made for it. [DESIGN]"
   },
   {
    "id": "loc_kheda_camp",
