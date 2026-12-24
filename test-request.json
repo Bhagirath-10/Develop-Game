@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-13-17-envoys_road_scou",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "13,17",
+    "REVIEW_ONLY": "envoys_road_scout,prep_the_sleeping_watch,deed_night_raid"
+   }
+  }
+ ]
+}
