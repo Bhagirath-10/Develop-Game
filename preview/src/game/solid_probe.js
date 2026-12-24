@@ -20,6 +20,7 @@ const HEIGHTS = [0.75, 1.15, 1.55];
 const DIRS = Array.from({ length: 16 }, (_, i) => V(Math.sin(i * Math.PI / 8), 0, Math.cos(i * Math.PI / 8)));       // sixteen ways round: a post 20 cm wide is not missed
 const MIN_CM = 2;                     // shallower than this is touching, not overlapping
 const GAP_S = 0.35;                   // an overlap not seen for this long has ended
+const JUMP_M = 1.5;                       // further than this in one sample: put there, not driven
 const DS = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 // solid props a person does not stand in, and the ones he may sit on or keep (exempt for those)
 const SOLID = /^(well|shrine|cart_|stall_|straw_heap|fodder_trough|water_trough|chicken_coop|charpai|fence_|firewood_stack|dung_wall|sacks|tree_platform|storage_jar|grindstone|weapon_rack|archery_target)/;
@@ -115,10 +116,10 @@ export class SolidProbe {
   sample(dt = 1 / 60) {
     const t0 = performance.now(); this.dt = dt; this.t += dt; this.samples++;
     const list = listBodies(this.c, this.range, this.bodies); const caps = list.map((b) => capsule(b, {}));
-    // the mission robot puts his chariot or horse where he wants to be, on a man too: no player can.  While it moves so, and
-    // a second and a half after (who stood there is eased out), what it touches is the robot's; what it still touches then is the game's
+    // the mission robot puts his chariot or horse where he wants to be, on a man too: no player can.  For a second and a half
+    // after such a jump (who stood there is eased out) what it touches is the robot's; while it drives, and after, the game's
     const car = list[0] && list[0].robot ? list.find((b) => b.own) : null, at = car && car.pos, p0 = this.carAt;
-    if (at && (!p0 || (at.x - p0.x) ** 2 + (at.z - p0.z) ** 2 > 4e-4)) this.carMoved = this.t; this.carAt = at ? at.clone() : null;
+    if (at && (!p0 || (at.x - p0.x) ** 2 + (at.z - p0.z) ** 2 > JUMP_M ** 2)) this.carMoved = this.t; this.carAt = at ? at.clone() : null;
     const robots = at && this.t - (this.carMoved ?? -9) < 1.5 ? car : null;
     const c1 = V(), c2 = V();
     for (let i = 0; i < list.length; i++) {
