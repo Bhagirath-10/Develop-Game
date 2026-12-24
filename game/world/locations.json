@@ -5628,6 +5628,20 @@
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
+  "id": "loc_swept_driver",
+  "name": {
+   "en": "The bank below the ford",
+   "hi": "घाट के नीचे का किनारा"
+  },
+  "at": {
+   "poi": "yamuna_upper_ford"
+  },
+  "offset_m": [-108, -168],
+  "kind": "river",
+  "chapters": [8, 8],
+  "note": "Chapter 8: the river throws the swept driver ashore here, between the ford and the herders' camp. [DESIGN]"
+ },
+ {
   "id": "loc_ghosha_1_east",
   "name": {
    "en": "Herders' camp of the Yamuna, east side",

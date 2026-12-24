@@ -191,6 +191,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "chedi_boy", "npc": "npc_x_chedi_boy", "model": "prince_child", "location": "loc_elephant_lines" },
+        { "do": "perform", "id": "chedi_boy", "act": "afraid", "loop": true },
         { "do": "start_timer", "timer": "boy", "seconds": 90 },
         { "do": "start_timer", "timer": "boy_fast", "seconds": 50 },
         { "do": "play_dialogue", "conversation": "c_boy" }
@@ -227,7 +228,7 @@
     },
     {
       "id": "bring_boy",
-      "on_enter": [{ "do": "set_npc_task", "id": "chedi_boy", "task": "follow_player" }],
+      "on_enter": [{ "do": "set_npc_task", "id": "chedi_boy", "task": "follow_player" }, { "do": "perform", "id": "chedi_boy", "act": "sad", "loop": true }],
       "objectives": [
         {
           "id": "walk_boy",
