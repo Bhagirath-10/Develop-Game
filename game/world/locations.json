@@ -4379,6 +4379,20 @@
    "note": "Servants' quarter; the hero's home base in the city. [DESIGN]"
   },
   {
+   "id": "loc_samantapanchaka_shore",
+   "name": {
+    "en": "Shore of the Samantapanchaka pools",
+    "hi": "समंतपंचक का किनारा"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [34, 0],
+   "kind": "river",
+   "chapters": [17, 17],
+   "note": "[DESIGN] The water nearest to the fallen king: Kripa's pot is filled here."
+  },
+  {
    "id": "loc_samantapanchaka",
    "name": {
     "en": "Samantapanchaka pools",
@@ -4387,10 +4401,10 @@
    "at": {
     "poi": "samantapanchaka"
    },
-   "offset_m": [0, 0],
+   "offset_m": [70, 0],
    "kind": "temple_grove",
    "chapters": [8, 17],
-   "note": "[EPIC] (mem)"
+   "note": "[EPIC] The dry ground on the east bank of the pools: the duel is fought on the grass, not in the water."
   },
   {
    "id": "loc_sarasvati_tirtha_1",

@@ -389,9 +389,9 @@ function councilTent(T, cloth, edge, rug) {
   T.awning(0, Z, W, D, H, cloth, edge);
   // the high roof over it, on a pole at each end of the ridge
   part(T.P, hip(W + 0.7, D + 0.7, 2.3, 0.05), cloth, 0, y + H + 0.08, Z); for (const x of [-1, 1]) { const r = (W - D) / 2; part(T.P, new THREE.SphereGeometry(0.16, 8, 6), C.gold, x * r, y + H + 2.45, Z); }
-  // cloth behind and half along the sides, tied to light poles; nobody walks through it
-  for (let i = 0; i < 4; i++) T.hang(i % 2 ? cloth : edge, W / 4 + 0.06, H - 0.25, (i - 1.5) * W / 4, y + H / 2 - 0.05, back, 0, 5);
-  for (const k of [-1, 1]) { T.hang(cloth, D * 0.55, H - 0.25, k * W / 2, y + H / 2 - 0.05, back + D * 0.275, Math.PI / 2, 6); T.stick(C.wood, [k * W / 2, y - 0.1, back + D * 0.55], [k * W / 2, y + H, back + D * 0.55], 0.06, 0.05, 6); for (let z = back + 0.5; z < back + D * 0.55; z += 0.8) T.solids.push([k * W / 2, z, 0.42]); }
+  // cloth as high as a man behind and half along the sides, tied to light poles; nobody walks through it
+  for (let i = 0; i < 4; i++) T.hang(i % 2 ? cloth : edge, W / 4 + 0.06, 2, (i - 1.5) * W / 4, y + 2, back, 0, 5);
+  for (const k of [-1, 1]) { T.hang(cloth, D * 0.55, 2, k * W / 2, y + 2, back + D * 0.275, Math.PI / 2, 6); T.stick(C.wood, [k * W / 2, y - 0.1, back + D * 0.55], [k * W / 2, y + H, back + D * 0.55], 0.06, 0.05, 6); for (let z = back + 0.5; z < back + D * 0.55; z += 0.8) T.solids.push([k * W / 2, z, 0.42]); }
   for (let x = -W / 2 + 0.5; x < W / 2; x += 0.8) T.solids.push([x, back, 0.42]);
   // the carpet, the king's seat in the middle and three on each side of it
   T.lay(rug, W - 2, D - 2, 0, Z, 0, 0.03); T.lay(C.gold, W - 2, 0.22, 0, front - 1.1, 0, 0.045); T.lay(C.gold, W - 2, 0.22, 0, back + 1.1, 0, 0.045);

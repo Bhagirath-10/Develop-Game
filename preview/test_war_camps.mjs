@@ -39,7 +39,7 @@ for (const [id, mid, gate, council] of CAMPS) {
   const old = JSON.parse(JSON.stringify(locs)), set = (id, o) => { old.locations.find((l) => l.id === id).offset_m = o; }; set('loc_kaurava_camp', [0, 0]); set('loc_kaurava_council_tent', [0, 20]); set('loc_bhishma_tent_k', [100, 250]); set('loc_pandava_camp_gate', [280, 0]); set('loc_pandava_gate_reeds', [250, -150]);
   const S = makeSpec(json('world/regions.json'), old); S.fords = S.fords.filter((f) => !f.camp); const was = CAMPS.map(([id, mid]) => { const o = cutOff(S, id, mid); return { far: o.far, mounds: o.mounds }; }); check('without the repair the check finds both', was.some((o) => o.far.length > 0) && was.every((o) => o.mounds.length > 0), was);
 }
-if (process.env.PICS) {
+if (process.env.PICS) {          // PICS=1 all of it, PICS=ford the drives alone
   const { createRequire } = await import('node:module'), { serve } = await import('./serve.mjs'), require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
   const OUT = path.join(HERE, 'out/war_camps'); fs.mkdirSync(OUT, { recursive: true }); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const server = await serve(0), browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await (await browser.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true })).newPage(), errors = []; page.setDefaultTimeout(180000); page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
@@ -48,7 +48,7 @@ if (process.env.PICS) {
   await E(() => { const g = window.__preview.game._game; g.progress.chapter = 16; if (g.campaign) for (let n = 1; n < 16; n++) g.hub.flags.set(`ch${String(n).padStart(2, '0')}.done`, true); const u = g.c.ui; if (u && u.close) try { u.close(); } catch { /* */ } });
   const put = async (loc, dx, dz, yaw) => { await E(async ([l, x, z, w]) => { const g = window.__preview.game._game, k = g.locs.get(l) && g.location(l), q = g.kmToF0(k); q.x += x; q.z += z; const land = g.world.land; await land.ready(k, 15000); for (let i = 0; i < 40; i++) land.towns.update(k); g.placeHero(g.onGround(q), w); g.state.camYaw = w; g.state.camPitch = -0.22; g.state.camDist = 6; }, [loc, dx, dz, yaw]); await sleep(4000); };
   const N3 = [['kaurava', 'loc_kaurava_council_tent', 'loc_kaurava_camp'], ['pandava', 'loc_pandava_council_tent', 'loc_pandava_camp']];
-  for (const [who, tent, mid] of N3) {
+  if (process.env.PICS !== 'ford') for (const [who, tent, mid] of N3) {
     for (const [h, t] of [[10, 'day'], [21, 'night']]) { await E((x) => window.__preview.game._game.setHour(x), h); await put(tent, 0, 16, Math.PI); await shot(`${who}_tent_${t}`); if (t === 'day') { await put(tent, 0, 1, Math.PI); await shot(`${who}_tent_inside`); } else { await put(tent, 0, -1.5, 0); await shot(`${who}_tent_out_night`); } }
     const made = await E(() => { const g = window.__preview.game._game; return [...g.places.live.keys()].filter((k) => /council/.test(k)); }); check(`${who}: the tent stands there`, made.includes(tent), made);
     await E((x) => window.__preview.game._game.setHour(x), 10);
@@ -57,8 +57,10 @@ if (process.env.PICS) {
   for (const [id, x, y] of spec.fords.filter((f) => f.camp).map((f) => [f.camp, f.x, f.y])) {          // a car from the west bank over to the east
     await E(async ([a, b]) => { const g = window.__preview.game._game, k = { x: a - 0.075, y: b }, c = g.c.heroControls; await g.world.land.ready(k, 15000); g.placeHero(g.onGround(g.kmToF0(k)), Math.PI / 2); g.state.camYaw = Math.PI / 2; c.mount.wanted = 'chariot'; if (!c.mount.driving) await c.mount.missionVehicle('chariot'); }, [x, y]); await sleep(2500);
     const at = () => E(([a, b]) => { const g = window.__preview.game._game, m = g.c.heroControls.mount, k = g.f0ToKm(g.heroF0()); return { driving: !!m.driving, e: Math.round((k.x - a) * 1000), n: Math.round((k.y - b) * 1000) }; }, [x, y]);
-    const from = await at(); await page.keyboard.down('KeyW'); let mid = false, now = from; for (let i = 0; i < 90 && now.e < 60; i++) { await sleep(700); await E(() => { const g = window.__preview.game._game, m = g.c.heroControls.mount; if (m.chariot) m.chariot.yaw = Math.PI / 2; }); now = await at(); if (!mid && now.e > -12) { mid = true; await shot(`${id}_ford`); } } await page.keyboard.up('KeyW');
-    check(`${id}: he drives a chariot through the ford`, from.driving && now.driving && now.e >= 55, { from, now }); await E(() => { const m = window.__preview.game._game.c.heroControls.mount; if (m.driving) m.leaveChariot(); }); await sleep(800);
+    // (a slow machine draws a few pictures a second: he may take his time, but he must come on: 3 m in every 15 s)
+    const from = await at(); await page.keyboard.down('KeyW'); let mid = false, now = from, last = from.e, t0 = Date.now(); const way = [from.e];
+    while (now.driving && now.e < 60 && Date.now() - t0 < 15000) { await sleep(700); await E(() => { const m = window.__preview.game._game.c.heroControls.mount; if (m.chariot) m.chariot.yaw = Math.PI / 2; }); now = await at(); if (now.e >= last + 3) { last = now.e; t0 = Date.now(); way.push(now.e); } if (!mid && now.e > -12) { mid = true; await shot(`${id}_ford`); t0 = Date.now(); } } await page.keyboard.up('KeyW');
+    check(`${id}: he drives a chariot through the ford`, from.driving && now.driving && now.e >= 55, { from, now, way }); await E(() => { const m = window.__preview.game._game.c.heroControls.mount; if (m.driving) m.leaveChariot(); }); await sleep(800);
   }
   check('no error in the page', !errors.length, errors); await browser.close(); server.close();
 }
