@@ -63,12 +63,13 @@ export function* markBody(root) {
 }
 // the same between frames, at most `ms` at a time
 export const markCost = { piece: 0, all: 0 };          // (the longest piece and the sum of the last body, ms)
-export async function markSliced(root, pause, ms = 1) {
-  const s = markBody(root); let done = false, n = 0; markCost.piece = markCost.all = 0;
+export async function markSliced(root, pause, ms = 1.5) {
+  const s = markBody(root); let done = false, wait = 0; markCost.piece = markCost.all = 0;
   while (!done) {
-    // (every pause is a whole frame where frames are slow: after twelve pieces they grow, so that nobody comes late)
-    const t0 = performance.now(), most = ms * (n < 12 ? 1 : 2 ** (n - 11)); do done = s.next().done; while (!done && performance.now() - t0 < most);
-    const t = performance.now() - t0; markCost.piece = Math.max(markCost.piece, t); markCost.all += t; n++; if (!done) await pause();
+    // (where a frame takes a second every pause is a second: there a piece may be a twentieth of the last pause)
+    const t0 = performance.now(), most = Math.max(ms, wait / 20); do done = s.next().done; while (!done && performance.now() - t0 < most);
+    const t1 = performance.now(); markCost.piece = Math.max(markCost.piece, t1 - t0); markCost.all += t1 - t0; if (done) break;
+    await pause(); wait = performance.now() - t1;
   }
 }
 // How much of the push a person has now, 0 or 1 and between: only on his feet.  One who sits, rides, kneels or lies has
