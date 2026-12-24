@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { gltfLoader } from '../gltf.js';
 import { makeHorse, makeChariot } from './player/mount.js';
 import { bigProp, BIG } from './big_scenes.js';
+import { whiteAnimal } from './acting_animals.js';
 import { burns } from '../render/burning.js';
 import { makeFlame } from '../render/flame.js';
 
@@ -141,7 +142,7 @@ const S = {
 // the name read word by word: the first line that fits (Bhishma's bed is laid under him: arrow_bed.js).  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
   [/^clay_figure_drona/, 'clayTeacher'], [/^mugger/, 'mugger', 3], [/footprints/, 'prints', 1.5], [/bronze_bowl/, 'bowl', 0.6], [/(^|_)spear(_|$)/, 'spear', 0.5], [/(^|_)seal(_|$)/, 'seal', 0.5],
-  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|wounded_soldier_group|street_front|funeral_people|torch_bearers|carter_bound)/, null],          // (places, and groups of people: folk_groups.js)
+  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|wounded_soldier_group|street_front|funeral_people|gift_crowd|torch_bearers|carter_bound)/, null],          // (places, and groups of people: folk_groups.js)
   [/(^|_)well(_|$)/, 'well', 4], [/gully/, 'gully', 12], [/shed(_|$)/, 'shed', 7], [/rice_bowls|meal_mat/, 'meal', 1.8], [/sand_ring/, 'sandRing', 10], [/furrows/, 'furrows', 5], [/grain_bin/, 'bin', 1.9], [/rope_coil/, 'coil', 1.9],
   [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
   [/gold_jar/, 'goldJar', 0.5], [/umbrella/, 'umbrella', 2.2], [/brazier/, 'brazier', 1.5], [/cloth_bundle/, 'tied', 0.6], [/(^|_)hut(_|$)/, 'hut', 5],
@@ -190,7 +191,7 @@ export function plainProp(model, hc) {
   if (k.big) return bigProp(model);
   if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.position.set(x, 0, z); g.add(C.g); }); return g; }
   if (k.animal) {
-    if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); })).catch(() => {});
+    if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); if (/white/.test(model)) h.o.traverse((c) => { if (c.isMesh) whiteAnimal(c); }); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); })).catch(() => {});
     return g;
   }
   const P = []; P.flames = [];

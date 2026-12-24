@@ -17,9 +17,10 @@ const GROUPS = [
   [/^wounded_soldier_group/, same(4, 'soldier_wounded', 'soldier_wounded', 'soldier_lying')],          // (they were four covered dead)
   [/^funeral_people/, [[null, 'priest'], [null, 'widow_mourner'], [null, 'priest_old'], [null, 'mourner'], [null, 'widow_mourner_old']]],          // (round a pyre: two priests, those who mourn)
   [/^street_front/, same(10, 'townsman_crowd', 'townswoman_crowd', 'townsman_crowd_young', 'townswoman_crowd_old', 'townsman_crowd_old')],          // (the first row of a street full of people: big_scenes.js draws the ones far behind)
+  [/^gift_crowd/, same(4, 'townsman_crowd', 'townswoman_crowd_old', 'townswoman_crowd', 'townsman_crowd_young')],          // (they only reach for the gifts, from behind the cart)
 ];
 export function folkOf(model) { for (const [re, who] of GROUPS) if (re.test(model || '')) return who; return null; }
-const RING = /^listeners_mats|^street_front|^funeral_people/;          // (they sit in half a ring round the thing's place, each turned to it; the street's first row stands all round it, 10 m out)
+const RING = /^listeners_mats|^street_front|^funeral_people|^gift_crowd/;          // (they sit in half a ring round the thing's place, each turned to it; the street's first row stands all round it, 10 m out)
 // where each stands round the thing's place: two by two behind one another, never on the hero's own spot
 const slot = (i, yaw) => { const a = i % 2 ? 0.75 : -0.75, b = 0.4 + Math.floor(i / 2) * 1.25; return V(Math.cos(yaw) * a - Math.sin(yaw) * b, 0, -Math.sin(yaw) * a - Math.cos(yaw) * b); };
 
@@ -33,7 +34,7 @@ export class Folk {
       n.folk = { G, i }; n.task = null; if (!npcId) n.retired = true;          // (nobody of the story: no name over him, no talk)
       this.sys.moveThing(n, g.onGround(g.free(p.pos.clone().add(slot(i, G.yaw)), 3, 0.5))); G.who.push(n);
     });
-    if (RING.test(p.model)) G.ring = G.who.map((_, i) => { const wide = /^street/.test(p.model), a = G.yaw + (i - (G.who.length - 1) / 2) * (wide ? 0.628 : 0.55), r = wide ? 9.6 + (i % 3) * 0.5 : 3.4; return g.onGround(g.free(p.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), 3, 0.5)); });
+    if (RING.test(p.model)) G.ring = G.who.map((_, i) => { const wide = /^street/.test(p.model), a = G.yaw + (/^gift/.test(p.model) ? Math.PI : 0) + (i - (G.who.length - 1) / 2) * (wide ? 0.628 : 0.55), r = wide ? 9.6 + (i % 3) * 0.5 : 3.4; return g.onGround(g.free(p.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), 3, 0.5)); });
     if (!who.length) for (const n of g.npcs.values()) if (!n.gone && !n.down && !n.folk && !n.ai && !this.sys.isFoe(n) && far(n.pos, p.pos) < 10) { n.folk = { G, i: G.who.length, own: true }; G.who.push(n); }
   }
   // the boat they lie low in: put down beside them in the same stage
@@ -59,7 +60,7 @@ export class Folk {
     for (const [id, G] of this.groups) {
       if (g.props.get(id) !== G.p) { for (const n of G.who) { if (n.folk && n.folk.own) n.folk = null; else if (!n.gone && !n.freed) g.despawnNpc(n.id); } this.groups.delete(id); continue; }
       const led = g.runner && g.runner.tracker.active.find((o) => o.state === 'active' && o.def.type === 'reach_unseen' && o.def.target && o.def.target === G.p.localId); if (led) G.p.escort = led.def.id;          // (led past a watch: they come along; systems.js ends it with the goal)
-      const dx = G.p.pos.x - G.at.x, dz = G.p.pos.z - G.at.z; if (dx * dx + dz * dz > 0.25) { G.yaw = Math.atan2(dx, dz); G.at.copy(G.p.pos); }          // (the way it goes)
+      const dx = G.p.pos.x - G.at.x, dz = G.p.pos.z - G.at.z; if (dx * dx + dz * dz > 0.25) { G.yaw = Math.atan2(dx, dz); G.at.copy(G.p.pos); G.ring = null; }          // (the way it goes)
       if ((G.t = (G.t || 0) + 1) % 20 === 1) G.boat = G.p.escort ? null : G.boat && g.props.get(G.boat.id) === G.boat ? G.boat : this.boat(G);          // (once in it they stay in it: it is pulled away)
       const marks = this.sys.pickups.filter((k) => k.entityId === id); if (marks.length) G.marks = marks; else if (G.p.escort) G.marks = null;
       if (G.marks && (G.hurt || /bound/.test(G.p.model))) G.who.forEach((n, i) => { const k = G.marks[i]; if (k && k.taken && !n.freed && !n.gone) { n.freed = 0.01; n.model = G.hurt ? 'soldier' : 'townsman'; n.role = null; const a = G.hurt ? Math.atan2(n.pos.x - G.at.x, n.pos.z - G.at.z) : i * 2.1 + 0.6; n.freedTo = g.onGround(n.pos.clone().add(V(Math.sin(a) * 9, 0, Math.cos(a) * 9))); } });

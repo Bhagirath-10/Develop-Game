@@ -1825,6 +1825,20 @@
    "note": "500 m downstream of the hermitage. [DESIGN]"
   },
   {
+   "id": "loc_ganga_rites_line",
+   "name": {
+    "en": "Line for the gifts",
+    "hi": "दान लेने वालों की पंक्ति"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-67, 254],
+   "kind": "field",
+   "chapters": [18, 18],
+   "note": "9 m west of the ghat, no tree within 6 m: those who reached for the carts wait here for their share. [DESIGN]"
+  },
+  {
    "id": "loc_ganga_rites_meadow",
    "name": {
     "en": "Meadow before the offering ghat",

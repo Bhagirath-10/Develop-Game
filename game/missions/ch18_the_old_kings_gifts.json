@@ -301,6 +301,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "obj_gift_carts", "task": "walk_to", "location": "loc_ganga_rites_meadow" },
+        { "do": "spawn_prop", "id": "obj_gift_crowd", "model": "gift_crowd_x4", "location": "loc_ganga_rites_meadow" },
         {
           "do": "spawn_npc",
           "id": "obj_gift_grabbers",
@@ -385,6 +386,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "obj_gift_carts", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "obj_gift_crowd", "task": "walk_to", "location": "loc_ganga_rites_line" },
         {
           "do": "despawn",
           "id": "obj_gift_grabbers"

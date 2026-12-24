@@ -64,6 +64,8 @@ function whiteShades(geo) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(C, 3)); shaded.set(geo, g); return g;
 }
+// the white coat on one mesh of an animal (the sacrifice's horse, the white cow and her calf: the models are brown)
+export function whiteAnimal(c) { const skin = !/hair/.test([].concat(c.material)[0].name), w = (x) => { const m = x.clone(); if (x.map) m.map = whiteCoat(x.map); if (skin) m.vertexColors = true; return m; }; if (skin) c.geometry = whiteShades(c.geometry); c.material = Array.isArray(c.material) ? c.material.map(w) : w(c.material); }
 
 const live = new Set();                                                          // herds in the world (their skeletons are given back when they leave)
 export function animalCount(id, want) { const c = CAP[BIG.test(id) ? 'big' : BIRD.test(id) ? 'bird' : 'other']; return Math.max(1, Math.min(want || 1, c[RQ.phone ? 1 : 0])); }
@@ -90,7 +92,7 @@ export class Herd {
     o.traverse((c) => {
       if (!c.isMesh) return;
       c.frustumCulled = false; c.castShadow = !RQ.phone; c.receiveShadow = true; lod[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c);
-      if (white) { const skin = !/hair/.test([].concat(c.material)[0].name), w = (x) => { const m = x.clone(); if (x.map) m.map = whiteCoat(x.map); if (skin) m.vertexColors = true; return m; }; if (skin) c.geometry = whiteShades(c.geometry); c.material = Array.isArray(c.material) ? c.material.map(w) : w(c.material); }
+      if (white) whiteAnimal(c);
       if (tint) { c.material = Array.isArray(c.material) ? c.material.map((x) => x.clone()) : c.material.clone(); for (const x of [].concat(c.material)) if (x.color) x.color.multiply(new THREE.Color(...tint)); }
     });
     o.updateMatrixWorld(true); for (const c of lod[1]) c.visible = false; for (const c of lod[0]) c.visible = true;
