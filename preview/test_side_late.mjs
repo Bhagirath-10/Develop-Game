@@ -5,7 +5,7 @@
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
 // another evening); chapter=16 sets the chapter (a story mission has its own); approach=down_river takes that way of a deed; nishka=5 puts money in his purse, plan=c_ashu.pay gives that answer to that talk.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), STICK=1 (and can a player drive it out), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
-import { watchFaces, drawnFault, faceNote } from './face_check.mjs';
+import { watchFaces, drawnFault } from './face_check.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -47,9 +47,11 @@ for (const [n, p] of plays.entries()) {
         if (!document.getElementById('late-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'late-css', textContent: '.mc{display:none!important}' }));
       }), tag.startsWith('at-'));
       if (!process.env.SLOW) await page.waitForFunction(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].every((n) => n.gone || n.loaded || Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z) > 30)), null, { timeout: 30000 }).catch(() => {});
+      // (a scene behind a stage's black picture: the robot stands still at its first line, so the light would never come)
+      await page.evaluate(() => window.__preview.game.autopilot().peek((g) => { for (let i = 0; i < 40 && g.stageFade && g.stageFade.on; i++) g.stageFade.tick(0.1); }));
       await sleep(1200); await page.evaluate(() => window.__preview.game.autopilot().render(4));
       const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
-      if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); const y = await faceNote(page).catch((e) => String(e).slice(0, 120)); if (y) console.log(`      note (not proven, no fault): scene ${tag.slice(6)}: ${y}`); }
+      if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); }
       await page.screenshot({ path: path.join(OUT, `${p.id}_${n}_${String(k++).padStart(2, '0')}_${tag}.jpg`), type: 'jpeg', quality: 70 });
     } catch (e) { errors.push('picture: ' + String(e).slice(0, 160)); } finally { await page.evaluate(() => { if (!window.__faces.ready) window.__preview.game.autopilot().pause(false); }).catch(() => {}); }       // (a scene began meanwhile: the robot waits for its picture)
   };

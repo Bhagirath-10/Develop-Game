@@ -854,6 +854,7 @@
         {
           "speaker": "npc_kunti",
           "mood": "sad",
+          "shot": "close",
           "text": {
             "key": "d.ch15_word_for_the_house_of_vidura.c_kunti_all.1",
             "en": "Karna.",

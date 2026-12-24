@@ -17,6 +17,7 @@ const mount = (g) => (g.c.heroControls && g.c.heroControls.mount) || {};
 export const heroSits = (g) => !!(g.sys.vehicle || mount(g).riding || mount(g).driving);
 const LENS = 36, CLOSE_M = 2.0, LOW_LENS = 42, LOW_M = 2.35;     // degrees of the picture's height at 800x360, metres from the face
 export const HEAD_M = 0.24, HEAD_PART = 1 / 6;       // the height of a head; what a close picture shows of it at least
+const HEAD_FAR = 0.08;          // ... and one over the shoulder
 // the picture angle of a shot (a phone held upright sees wider: main.js cam.baseFov; never the wider picture of one who ran a moment ago)
 export const lensOf = (g, sh) => { const base = g.camera.aspect < 1 ? 68 : 55; return sh && sh.fov ? sh.fov * base / 55 : base; };
 // how much of the picture's height the head of `who` takes
@@ -55,9 +56,9 @@ const BIG = { elephant: [1.7, 3, 0.75], horse: [0.9, 1.7, 0.16], bullock: [0.8, 
 const bigOf = (n) => BIG[n.animalObj ? n.animalId : n.mountObj && n.role ? n.role.mount : ''];
 // (a herd or a team of four has each its own trunk; before a chariot stand its two horses)
 const TEAM = [[0, 1.55, 0]], ONE = [[0, 0, 0]], TWO = [1, 1.7, 0.7];
-function bigBefore(g, c, f, who) {
+function bigBefore(g, c, f, who, skip) {
   for (const n of g.npcs.values()) {
-    if (n.gone || !n.pos || (n === who && !n.animalObj) || (n.obj && n.obj.visible === false)) continue;
+    if (n === skip || n.gone || !n.pos || (n === who && !n.animalObj) || (n.obj && n.obj.visible === false)) continue;
     const car = n.animalObj ? n.animalId === 'chariot' : n.mountObj && n.role && n.role.mount === 'chariot', b = car ? TWO : bigOf(n); if (!b) continue;
     const o = g.sceneOf ? g.sceneOf(n.pos) : n.pos; if (Math.hypot(o.x - f.x, o.z - f.z) > FAR + 9) continue;
     const yaw = n.yaw || 0, herd = n.animalObj && n.animal && n.animal.m && n.animal.m.length ? n.animal.m.filter((m) => !m.left && m.at).map((m) => [m.at.x, m.at.z, m.o ? m.o.rotation.y : 0]) : car ? TEAM : ONE;
@@ -69,6 +70,21 @@ function bigBefore(g, c, f, who) {
 // whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
 const NEAR_FACE = 1.2, NEAR_HEAD = 0.9;
 function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((x === 'hero' || (!x.gone && x.loaded && x.pos)) && g.face(x).distanceTo(c) < (x === who ? NEAR_FACE : NEAR_HEAD) - 0.01) return x; return null; }
+// the picture of a line that shows a person or a beast from some metres off (big_scenes.js viewShot), the camera at c: what is
+// wrong with it, or null.  `nice`: also when somebody stands large in front beside him (Vyasa spoke of the white horse: it
+// stood behind Arjuna, and a rider's head filled a third of the picture)
+export function viewFault(g, c, n, nice) {
+  const o = g.sceneOf(n.pos), h = n.animalObj ? (BIG[n.animalId] || BIG.horse)[1] : 0, seen = n.animalObj ? [V(o.x + Math.sin(n.yaw || 0) * h * 0.55, o.y + h, o.z + Math.cos(n.yaw || 0) * h * 0.55), V(o.x, o.y + h * 0.65, o.z)] : [g.face(n)];
+  const at = headAt(g, c, n); if (at) return 'the camera stands in a face';
+  for (const x of ['hero', ...g.npcs.values()]) {
+    if (x === n || (x !== 'hero' && (x.gone || !x.loaded || !x.pos))) continue; const p = g.face(x);
+    if (seen.some((f) => covers(p, c, f, x === 'hero' && heroSits(g), 0.12))) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} covers it`;
+    // (nearer than half the way and less than 40 degrees beside the line)
+    if (nice) { const f = seen[0], a = p.clone().sub(c), b = f.clone().sub(c), d = Math.hypot(a.x, a.z); if (d < Math.hypot(b.x, b.z) * 0.55 && Math.abs(wrap(Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z))) < 0.7) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} stands before it`; }
+  }
+  for (const f of seen) { const x = bigBefore(g, c, f, null, n); if (x) return `the beast of ${x.npcId || x.id} covers it`; const y = beastBefore(g, c, f); if (y) return `a ${y} covers it`; }
+  return null;
+}
 // null: the face of `who` is well seen by this camera (a THREE camera, in place); else the reason, in words
 // `nice`: also when a second head looks out behind his (the camera then takes another side, if there is one)
 // `beasts`: false leaves the beasts of the streets out of it
@@ -126,6 +142,7 @@ function* ways(g, speaker, listener, told, kind) {
   if (over) for (const [side, up] of [[1, 0], [-1, 0], [1, 0.35], [-1, 0.35]]) yield { side, up };
   if (!over || far <= SHOULDER_M) yield* before();
   for (const a of [0.45, -0.45, 0, 1.1, -1.1]) yield { a, r: 1.7, rise: 0.8 };        // (people stand close round him on every side: over their heads)
+  for (const [r, rise] of [[1.25, 0.3], [1.25, 0.75], [1.9, 1.5]]) for (const a of [0.2, -0.2, 0.65, -0.65, 1, -1, 1.4, -1.4]) yield { a, r, rise };        // (eleven at one gate: between them, or from high up)
 }
 function place(g, way, speaker, listener, told) {
   const S = g.face(speaker), high = told ? 0.35 + Math.max(0, Math.min(0.9, g.face('hero').y - S.y)) : 0.04;        // the teller's picture: from a little above, on one who lies there most of all
@@ -143,7 +160,9 @@ function place(g, way, speaker, listener, told) {
   }
   const L = g.face(listener), d = flat(S.clone().sub(L)).normalize(), right = V(-d.z, 0, d.x);
   const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));      // he sits at the listener's feet: further out and higher, past the shoulder and the shield
-  return { pos: L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, way.side * (0.55 + 0.3 * low)).add(V(0, 0.12 + 0.25 * low + way.up, 0)), look: S.clone().add(V(0, -0.08, 0)), over: L };        // over: from whom the camera is drawn in when a wall comes between (game.js camClear)
+  // (stands the speaker far back, in a big hall: a longer lens from the same place, he was small behind the shoulder)
+  const pos = L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, way.side * (0.55 + 0.3 * low)).add(V(0, 0.12 + 0.25 * low + way.up, 0)), fov = Math.max(38, 360 / Math.PI * Math.atan(HEAD_M / (2 * S.distanceTo(pos) * HEAD_FAR)));
+  return { pos, look: S.clone().add(V(0, -0.08, 0)), fov: fov < 55 ? fov : 0, over: L };        // over: from whom the camera is drawn in when a wall comes between (game.js camClear)
 }
 const lineOf = (g, w) => { const conv = w.e && g.def.dialogue.find((d) => d.id === w.e.conversation); return (conv && conv.lines[w.e.index]) || null; };
 // this line shows a thing, a place or a hand, not the face of the one who speaks
