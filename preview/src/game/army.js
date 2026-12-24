@@ -470,13 +470,13 @@ export class Army {
     fx.pts.visible = fight || birds || torches || ring; if (!fx.pts.visible) return;
     const pos = fx.pts.geometry.attributes.position.array, size = fx.pts.geometry.attributes.aSize.array, col = fx.pts.geometry.attributes.aCol.array;
     const line = F.front.clone().addScaledVector(F.fwd, this.lineS ?? F.D / 2).addScaledVector(F.lat, this.latS || 0);
-    let i = 0;
+    let i = 0; const lit = dark ? 0.16 : 1;          // (dust has no light of its own: at night it stood there as bright as by day)
     for (const d of fx.dust) {
       d.life += dt;
       if (d.life > d.T || d.life < 0 && !fight) { d.life = fight ? 0 : -1; d.p.copy(line).addScaledVector(F.lat, (Math.random() - 0.5) * 220).addScaledVector(F.fwd, (Math.random() - 0.5) * 16); const y = this.g.ground(d.p) ?? d.p.y; d.wet = !this.anywhere && y < DRY; d.p.y = y + 0.5; }      // (no dust over water: a glow hung there at night)
       const u = Math.max(0, d.life) / d.T, on = fight && d.life >= 0 && !d.wet;
       pos[i * 3] = d.p.x; pos[i * 3 + 1] = d.p.y + u * 5; pos[i * 3 + 2] = d.p.z;
-      size[i] = on ? 6 + u * 10 : 0; col.set([0.62, 0.52, 0.38, on ? 0.32 * Math.sin(u * Math.PI) : 0], i * 4); i++;
+      size[i] = on ? 6 + u * 10 : 0; col.set([0.62 * lit, 0.52 * lit, 0.38 * lit, on ? 0.32 * Math.sin(u * Math.PI) : 0], i * 4); i++;
     }
     const c0 = this.state === 'fallen' ? hero : line;
     for (const b of fx.birds) {

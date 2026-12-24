@@ -334,10 +334,10 @@
         {
           "id": "watcher_escaped",
           "when": {
-            "type": "any",
+            "type": "all",
             "of": [
-              { "type": "timer_expired", "timer": "watcher" },
-              { "type": "distance_greater", "entity": "watcher", "meters": 250 }
+              { "type": "any", "of": [{ "type": "timer_expired", "timer": "watcher" }, { "type": "distance_greater", "entity": "watcher", "meters": 250 }] },
+              { "type": "not", "of": [{ "type": "objective_done", "objective": "catch" }] }
             ]
           },
           "reason": {

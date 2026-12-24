@@ -642,10 +642,10 @@
         {
           "id": "boy_escaped",
           "when": {
-            "type": "any",
+            "type": "all",
             "of": [
-              { "type": "timer_expired", "timer": "counter_boy" },
-              { "type": "distance_greater", "entity": "counter_boy", "meters": 200 }
+              { "type": "any", "of": [{ "type": "timer_expired", "timer": "counter_boy" }, { "type": "distance_greater", "entity": "counter_boy", "meters": 200 }] },
+              { "type": "not", "of": [{ "type": "objective_done", "objective": "catch" }] }
             ]
           },
           "reason": {

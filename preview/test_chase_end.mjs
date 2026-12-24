@@ -19,7 +19,9 @@ for (const [n, c] of LIST.entries()) {
   for (const lost of c.lost && process.env.LOST !== '0' ? [true, false] : [false]) {
     const ctx = await browser.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true }), page = await ctx.newPage(); page.setDefaultTimeout(240000); page.on('pageerror', (e) => check('no page error', false, String(e).slice(0, 200)));
     const E = (f, a) => page.evaluate(f, a), name = `${c.m}/${c.stages.at(-1)}${lost ? ' (he stands still)' : ''}`;
-    const shot = async (t) => { await sleep(1500); await page.screenshot({ path: path.join(OUT, `${n}_${lost ? 'lost' : 'caught'}_${t}.jpg`), type: 'jpeg', quality: 80 }); };
+    // (a picture is taken when the page has drawn four new frames: on a slow machine it showed the world of long before)
+    const drawn = async () => { await E(() => { const g = window.__preview.game; if (g.autopilot && window.__chase && window.__chase.ap) g.autopilot().render(4); }); const f = await E(() => window.__preview.frames); await page.waitForFunction((x) => window.__preview.frames >= x, f + 4, { timeout: 90000 }); };
+    const shot = async (t) => { await drawn(); await sleep(300); await page.screenshot({ path: path.join(OUT, `${n}_${lost ? 'lost' : 'caught'}_${t}.jpg`), type: 'jpeg', quality: 80 }); };
     try {
       await page.goto(`http://127.0.0.1:${server.address().port}/?q=low&mission=${c.m}`, { waitUntil: 'load' });
       await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
