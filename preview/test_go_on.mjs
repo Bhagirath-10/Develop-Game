@@ -11,7 +11,7 @@ let failed = 0; const check = (what, ok, more) => { if (!ok) failed++; console.l
 const ctx = await browser.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true }), page = await ctx.newPage(), errors = []; page.setDefaultTimeout(120000); page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
 try {
   await page.goto(`http://127.0.0.1:${port}/?q=low&free`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && window.__preview.ready); await page.waitForTimeout(3000);
-  const at = () => page.evaluate(() => { const p = window.__preview; return { frames: p.frames, drawn: p.drawn, x: p.state.pos.x, z: p.state.pos.z, mode: p.ui.mode() }; });
+  const at = () => page.evaluate(() => { const p = window.__preview, s = p.game._game.state; return { frames: p.frames, drawn: p.drawn, x: s.pos.x, z: s.pos.z, mode: p.ui.mode() }; });
   const own = errors.length; await page.evaluate(() => { const g = window.__preview.game._game; window.__was = 0; g.update = () => { window.__was++; throw new Error('go_on: a fault on purpose'); }; });
   const a = await at(); await page.keyboard.down('KeyW'); await page.waitForTimeout(6000); await page.keyboard.up('KeyW'); const b = await at(); await page.screenshot({ path: path.join(OUT, 'walks_on.jpg'), type: 'jpeg', quality: 80 });
   const threw = await page.evaluate(() => window.__was);
