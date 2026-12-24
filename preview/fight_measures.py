@@ -55,22 +55,29 @@ for d in DIRS:
         if ' try 1: {' not in t: continue
         name = os.path.basename(os.path.dirname(f)); com = commit_of(f, name, t); got = {}
         for ch, diff, js in re.findall(r'balance ch(\S+) (easy|normal|hard) try \d+: (\{.*\})', t):
-            try: got.setdefault((OLD.get(ch, ch), diff), []).append(json.loads(js))
+            try:
+                j = json.loads(js)          # (won in the first moment without a blow: the goal was over before the player stood there, no measure)
+                if j.get('empty'): continue          # (the test itself says that this try measured nothing)
+                if j.get('t', 9) >= 3 or j.get('swings') or j.get('shots'): got.setdefault((OLD.get(ch, ch), diff), []).append(j)
             except ValueError: pass
         for (fight, diff), L in got.items():
             if '/' not in fight: continue
             lows = sorted(r['low'] for r in L); p, human = at_commit(com.strip('+~'), fight); n = NOW.get(fight)
-            rows[fight, diff, name] = [fight, n[1] if n else '-', str(n[2]) if n else '-', diff, str(len(L)), str(sum(bool(r['win']) for r in L)), ' '.join(map(str, lows)), f'{statistics.median(lows):g}', f"{statistics.median(r['t'] for r in L):g}", com, name, p if human else 'other player', git('log', '-1', '--date=format:%m-%d %H:%M', '--format=%cd', com.strip('+~')).strip() if com != '?' else '']
+            log = name
+            if n and n[1] == 'men' and any(q['win'] and 'felled' not in q for q in L): log = name + '?'          # (counted before the goal itself was asked: a win may have been none)
+            rows.pop((fight, diff, name), None); rows[fight, diff, log] = [fight, n[1] if n else '-', str(n[2]) if n else '-', diff, str(len(L)), str(sum(bool(r['win']) for r in L)), ' '.join(map(str, lows)), f'{statistics.median(lows):g}', f"{statistics.median(r['t'] for r in L):g}", com, log, p if human else 'other player', git('log', '-1', '--date=format:%m-%d %H:%M', '--format=%cd', com.strip('+~')).strip() if com != '?' else '']
 def good(c): return c[0] in NOW and c[11] == NOW[c[0]][4]
 def verdict(fight):          # (the newest run counts, and what ran on the same commit: the fight's rules change too, not only its stage)
     ch, kind, men, opt, p = NOW[fight]; R = [c for (f, d, _), c in rows.items() if f == fight and d == 'normal' and good(c)]
+    if R and all(c[10].endswith('?') for c in R): return 'only by the old count', 0, 0, []
+    R = [c for c in R if not c[10].endswith('?')]
     if R: new = max(R, key=lambda c: c[12]); R = [c for c in R if c[9] == new[9]]
     if not R: return ('never' if not any(f == fight for f, _, _ in rows) else 'only an older state'), 0, 0, []
     tries, won, lows = sum(int(c[4]) for c in R), sum(int(c[5]) for c in R), sorted(int(x) for c in R for x in c[6].split()); lo, hi = goal(ch, fight); med = statistics.median(lows)
     return ('too hard' if won < 0.8 * tries or med < lo - 10 else 'easier than wanted' if med > hi + 10 else 'in the goal') + ('' if tries >= 10 else f" ({tries} {'try' if tries == 1 else 'tries'})"), tries, won, lows
 out = ['# Fights and their measures', '', 'Written by `preview/fight_measures.py` from the logs of the balance runs; do not edit by hand.', '',
        'The balance player is a middling human: he reacts after 0.35 to 0.75 s and lets 3 of 10 blows through. A measure counts for the stage as it is now; only the newest run counts; the older ones stay in the second table.',
-       'Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to 18 30 to 55, and 8 of 10 won.', '', '## Where each fight stands', '', '| Fight | Kind | Men | Tries | Won | Lowest | Median | State |', '|---|---|---|---|---|---|---|---|']
+       'Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to 18 30 to 55, and 8 of 10 won.\n\nSteps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 4 to 3 riders, 12 s; gap 4 to 3 riders, 12 s; the axes 5 to 4 men, two at a time; the cattle battle (ch11_the_cattle_expedition/battle) one blow and one arrow at a time. The cattle battle is the hardest of all measured (1 of 3 won, lowest 0 0 58): it was won, so it stays as it is until after the first release.', '', '## Where each fight stands', '', '| Fight | Kind | Men | Tries | Won | Lowest | Median | State |', '|---|---|---|---|---|---|---|---|']
 S = {}
 for f, (ch, kind, men, opt, p) in sorted(NOW.items(), key=lambda x: (x[1][0], x[0])):
     v, tries, won, lows = verdict(f); S[f] = v; out.append(f"| {f} | {kind}{' (optional)' if opt else ''} | {men or '-'} | {tries} | {won} | {lows[0] if lows else '-'} | {format(statistics.median(lows), 'g') if lows else '-'} | {v} |")

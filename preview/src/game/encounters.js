@@ -25,6 +25,7 @@ import { gltfLoader } from '../gltf.js';
 import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
 import { dull } from '../render/burning.js';
+import { trackHorse } from '../render/crowd.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -312,6 +313,7 @@ export class Encounters {
       if (this.live !== L || A.gone) return;
       const o = cloneSkinned(src.scene);
       o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = true; if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; } });
+      trackHorse(o);        // (on a phone the light model farther off, nothing of it behind the camera)
       A.o = o; A.mixer = new THREE.AnimationMixer(o);
       for (const k of ['idle', 'walk', 'trot', 'graze', 'sniff']) { const c = THREE.AnimationClip.findByName(src.animations, k); if (c) A.acts[k] = A.mixer.clipAction(c); }
       this.animClip(A, aid === 'dog' ? 'sniff' : aid === 'cow' || aid === 'goat' ? 'graze' : 'idle');
