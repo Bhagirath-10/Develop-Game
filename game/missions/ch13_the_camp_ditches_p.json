@@ -604,9 +604,22 @@
           "location": "loc_pandava_camp_ditch",
           "radius_m": 40,
           "params": {
-            "patrol_points": 4
+            "patrol_points": 4,
+            "start_at": "loc_pandava_ditch_south"
           }
-        },
+        }
+      ],
+      "next": "boy_runs"
+    },
+    {
+      "id": "boy_runs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "counter_boy", "task": "flee" },
+        { "do": "start_timer", "timer": "counter_boy", "seconds": 75 }
+      ],
+      "on_exit": [{ "do": "stop_timer", "timer": "counter_boy" }],
+      "objectives": [
         {
           "id": "catch",
           "type": "defeat",
@@ -618,6 +631,7 @@
           "target": "npc_x_kaurava_counter",
           "count": 1,
           "params": {
+            "must_catch": true,
             "nonlethal": true
           }
         },
@@ -650,9 +664,11 @@
         {
           "id": "boy_escaped",
           "when": {
-            "type": "distance_greater",
-            "entity": "counter_boy",
-            "meters": 200
+            "type": "all",
+            "of": [
+              { "type": "any", "of": [{ "type": "timer_expired", "timer": "counter_boy" }, { "type": "distance_greater", "entity": "counter_boy", "meters": 200 }] },
+              { "type": "not", "of": [{ "type": "objective_done", "objective": "catch" }] }
+            ]
           },
           "reason": {
             "key": "m.ch13_the_camp_ditches_p.f.boy_escaped",
