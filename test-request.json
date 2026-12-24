@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch08_word_from_anga-ch0",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch08_word_from_anga,ch06_race_of_the_new_city,ch02_race_for_anga,side_act_chariot_race,side_w_old_charioteer,ch13_prep_escort_riders,ch07_the_road_to_girivraja,ch13_deed_envoys_road,ch03_word_to_hastinapura,ch13_sanjayas_embassy_p"
+   }
+  }
+ ]
+}
