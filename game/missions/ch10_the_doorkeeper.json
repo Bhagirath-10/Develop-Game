@@ -658,12 +658,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_duhshasana",
+          "speaker": "npc_duhshasana", "to": "hero",
           "mood": "angry",
           "text": {"key": "d.ch10_the_doorkeeper.c_door_barred.1", "en": "A doorkeeper! Guards, move him.", "hi": "एक द्वारपाल! पहरेदारो, इसे हटाओ।"}
         },
         {
-          "speaker": "npc_draupadi",
+          "speaker": "npc_draupadi", "to": "hero",
           "mood": "calm",
           "text": {
             "key": "d.ch10_the_doorkeeper.c_door_barred.2",
@@ -672,7 +672,7 @@
           }
         },
         {
-          "speaker": "npc_s_doorkeeper",
+          "speaker": "npc_s_doorkeeper", "to": "hero",
           "mood": "sad",
           "text": {
             "key": "d.ch10_the_doorkeeper.c_door_barred.3",
