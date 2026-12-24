@@ -187,7 +187,7 @@ export class Game {
       },
       world: {
         heroId: 'p_sainik',
-        playerPosition: () => this.f0ToKm(this.heroF0()),
+        playerPosition: () => this.f0ToKm(this.heroF0()), ring: (p, r) => (this.places && this.places.ring ? this.places.ring(p, r) : r),
         resolveLocation: (id) => this.location(id),
         // the road of this goal is still to be cut, or being cut (systems.js planCut): whom he follows stands at its other end
         roadToCut: (goal) => !!this.sys && (!!this.sys.dark || this.sys.cutsNow.some((k) => k.d.id === goal)),
@@ -1632,6 +1632,8 @@ export class Game {
     // epic's own, the hero's friends, and whom the goal is about (plates on each other: ui/label_declutter.js)
     const battle = this.army && this.army.on && this.army.state !== 'none';
     const goal = new Set(); if (battle) for (const o of (this.runner.ctx && this.runner.ctx.stage && this.runner.ctx.stage.objectives) || []) if (o.target && o.type !== 'defeat') goal.add(o.target);
+    // while he rides or drives a race only his rivals have names (nine names hung over the horses at the start and hid the course)
+    const race = this.sys.race && !this.sys.race.done && this.sys.race.on && this.seated() ? new Set(this.sys.race.rivals.flatMap((r) => this.sys.entities(r.id))) : null;
     // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2" (not three jackals)
     const same = new Map();
     for (const n of this.npcs.values()) { n.nameNo = 0; if (n.down || n.dead || n.gone || n.animal) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
@@ -1643,7 +1645,7 @@ export class Game {
       const file = battle && (!n.npcId || /^npc_[sx]_/.test(n.npcId) || !!n.group) && !goal.has(n.npcId) && !goal.has(n.localId) && !goal.has(n.group);
       el.dataset.goal = battle && (goal.has(n.npcId) || goal.has(n.localId) || goal.has(n.group)) ? '1' : '';
       // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
-      const show = !file && n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      const show = !file && !(race && !race.has(n)) && n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
       if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
       const html = `${this.hud.name(n.npcId)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
