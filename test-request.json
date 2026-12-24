@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-7-ch07_deed_captive_ki",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "7",
+    "REVIEW_ONLY": "ch07_deed_captive_kings_scout",
+    "REVIEW_SHOTS": "survey:1,survey:4,survey:6,survey:8,survey:10,survey:13,survey:16,survey:19,survey:23,prison_wall:2,prison_wall:10,prison_wall:20,prison_wall:30,choose_way:1"
+   }
+  }
+ ]
+}

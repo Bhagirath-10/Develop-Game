@@ -3,8 +3,10 @@
 //   node test_look.mjs                                  (this page only: out/look/<tier>_<shot>.png)
 //   LOOK_BEFORE=<site folder> node test_look.mjs        (also that copy: out/look/<tier>_<shot>_ab.png, before | after)
 //   LOOK_TAG=before LOOK_SITE=<site folder> node test_look.mjs   (that copy's pictures named _before, for a later run to pair with)
-// Env: LOOK_TIERS=high,phone0 (which tiers; phone0 / phone1: the phone tier at that step, phone: the step the GPU gets), LOOK_SHOTS=start,field,huts (which shots), LOOK_TIME=afternoon|morning|noon|evening
+// Env: LOOK_TIERS=high,phone0 (which tiers; phone0 / phone1: the phone tier at that step, phone: the step the GPU gets), LOOK_SHOTS=start,field,huts (which shots), LOOK_TIME=afternoon|morning|noon|evening|night
 // (each shot's time of day is its own unless this is set).  The HUD is hidden in the pictures (only the world counts).
+//      LOOK_AT=name/x/y/deg/time[/scan],...  (spots of your own instead of the shots; scan: turns a full round there and takes the heaviest
+//      look; each line also has the textures, geometries, script memory and the seconds until the ground, houses and trees were there)
 // Fails (exit 1) on a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +27,8 @@ const SHOTS = {
   field: { x: 8.66, y: 9.24, deg: 200, time: 'evening' },
   huts: { x: 8.70, y: 9.30, deg: 60, time: 'morning' },
 };
+for (const a of (process.env.LOOK_AT || '').split(',').filter(Boolean)) { const [n, x, y, deg, time, scan] = a.split('/'); SHOTS[n] = { x: +x, y: +y, deg: +deg, time: time || 'afternoon', scan: !!scan, own: true }; }
+if (process.env.LOOK_AT) for (const n of Object.keys(SHOTS)) if (!SHOTS[n].own) delete SHOTS[n];
 const NAMES = (process.env.LOOK_SHOTS || Object.keys(SHOTS).join(',')).split(',');
 let failed = false;
 const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail) : ''}`); };
@@ -60,17 +64,24 @@ for (const [tag, dir] of sites) {
     for (const name of NAMES) {
       const s = SHOTS[name];
       await page.evaluate(({ s, time }) => {
-        const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening'].indexOf(time);
+        const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening', 'night'].indexOf(time);
         if (i >= 0) P.setTime(i);
         P.placeKm(s.x, s.y, null, s.deg); P.setView('follow');
       }, { s, time: process.env.LOOK_TIME || s.time });
       // the tiles and the near trees round the new place, then the camera settled
+      const t1 = Date.now(); let load = null;
+      if (s.own) {        // (the ground, built or of the land, and the pieces of the map round it; the towns come one in a quarter of a second; then he is put there once more, on the floor that came)
+        await page.evaluate(({ x, y }) => window.__preview.land && window.__preview.land.ready(x, y), s); await page.waitForTimeout(500);
+        await page.waitForFunction(() => !window.__preview.streaming, null, { timeout: 300000, polling: 500 }).catch(() => console.log(`  ${name}: the ground was not there after 300 s`));
+        load = ((Date.now() - t1) / 1000).toFixed(0); await page.waitForTimeout(8000); await page.evaluate((s) => window.__preview.placeKm(s.x, s.y, null, s.deg), s);
+      }
       for (let k = 0; k < 3; k++) { const d0 = await page.evaluate(() => window.__preview.drawn); await page.waitForFunction((d) => window.__preview.drawn >= d + 6, d0); }
       const f = path.join(OUT, `${tier}_${name}_${tag}.png`);
       await page.screenshot({ path: f });
       (files[`${tier}_${name}`] ||= {})[tag] = f;
-      const q = await page.evaluate(() => { const x = window.__preview.quality(); return { calls: x.calls, tris: x.triangles }; });
-      console.log(`  ${name}: draws ${q.calls} triangles ${q.tris} -> ${path.relative(HERE, f)}`);
+      const num = () => page.evaluate(() => { const x = window.__preview.quality(), m = x.memory; return { calls: x.calls, tris: x.triangles, tex: m.textures, geo: m.geometries, heap: m.heapMB, tiles: m.tiles, js: x.js }; });
+      let q = await num(); if (s.scan) for (let a = 45; a < 360; a += 45) { await page.evaluate(({ s, a }) => { const P = window.__preview; P.placeKm(s.x, s.y, null, s.deg + a); }, { s, a }); const d0 = await page.evaluate(() => window.__preview.drawn); await page.waitForFunction((d) => window.__preview.drawn >= d + 4, d0); const w = await num(); if (w.tris > q.tris) q = { ...w, calls: Math.max(w.calls, q.calls) }; }
+      console.log(`  ${name}: draws ${q.calls} triangles ${q.tris} -> ${path.relative(HERE, f)}${s.own ? ` | textures ${q.tex} geometries ${q.geo} script ${q.heap} MB, pieces ${q.tiles}, js ${q.js} ms, there after ${load} s` : ''}`);
     }
     check(`${tag} ${tier} without page errors`, !errs.length, errs.slice(0, 3));
     await ctx.close();
