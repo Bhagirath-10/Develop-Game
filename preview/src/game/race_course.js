@@ -58,12 +58,13 @@ export function courseSpots(g, r) {
     over = lap[i + 1].mark ? step / 2 : Math.max(0, s - len);          // (round a house the poles go on at their distance, not from its corner)
   }
   const gate = (c, d) => { const side = new THREE.Vector3(d.z, 0, -d.x), put = (k) => { for (const w of GATE) { const p = free(c, side, k * w); if (p) return p; } return null; }, a = put(-1), b = put(1); if (a || b) gates.push({ a, b, yaw: Math.atan2(d.x, d.z) }); };
+  const end = lap[lap.length - 1].p, round = lap.length > 1 && lap[0].p.distanceTo(end) <= 25;          // (the line he starts from is the finish too: its red side is on his left as he starts)
   for (let i = 1; i < lap.length; i++) {
     if (!lap[i].mark) continue; const from = way(lap[i - 1].p, lap[i].p).d, to = i + 1 < lap.length ? way(lap[i].p, lap[i + 1].p).d : null;
-    if (to && from.dot(to) < -0.3) turns.push({ p: lap[i].p, yaw: Math.atan2(from.x, from.z) }); else gate(lap[i].p, from);
+    if (to && from.dot(to) < -0.3) turns.push({ p: lap[i].p, yaw: Math.atan2(from.x, from.z) }); else gate(lap[i].p, i === lap.length - 1 && round ? way(lap[0].p, lap[1].p).d : from);
   }
   // the start, when it is not the line itself
-  const end = lap[lap.length - 1].p; if (lap.length > 1 && lap[0].p.distanceTo(end) > 25) gate(lap[0].p, way(lap[0].p, lap[1].p).d);
+  if (lap.length > 1 && !round) gate(lap[0].p, way(lap[0].p, lap[1].p).d);
   return { pairs, gates, turns };
 }
 
