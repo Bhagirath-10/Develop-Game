@@ -50,7 +50,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 6 | ch06_measuring_the_city | - | 2026-12-23 21:04 | ? | 378 | 0 | ? | too old |
 | 6 | ch06_picket_at_the_fire | - | 2026-12-23 12:32 | ? | 404 | 0 | ? | too old |
 | 6 | ch06_prep_dugouts_for_the_nagas | - | 2026-12-23 22:05 | 266f70c | 88 | ? | 33307077 | too old |
-| 6 | ch06_race_of_the_new_city | - | 2026-12-24 15:47 | 7b73c48 | 513 | ? | 27592cea | counts |
+| 6 | ch06_race_of_the_new_city | - | 2026-12-24 16:11 | e14c29f | 660 | ? | 27592cea | counts |
 | 6 | ch06_the_half_kingdom | - | 2026-12-24 03:07 | 59e88c4 | 421 | ? | bbeb1d86 | counts |
 | 6 | ch06_warn_the_naga_village | - | 2026-12-23 22:05 | 266f70c | 370 | ? | b12c88c3 | too old |
 | 7 | ch07_deed_captive_kings | - | 2026-12-24 11:55 | b95d745 | 830 | 0 | 13e3e288 | counts |
@@ -146,8 +146,8 @@ Rule before an APK is ready: every mission has an honest win on a commit of 2026
 | 15 | ch15_karna_takes_the_field | Kaurava | 2026-12-24 14:51 | a1b3a8d | 732 | ? | 58bcda2e | mission changed since |
 | 15 | ch15_outside_the_wheel_k | Kaurava | 2026-12-24 14:43 | fc2a37e | 606 | ? | 94ce5b3a | counts |
 | 15 | ch15_outside_the_wheel_p | Pandava | 2026-12-24 14:43 | fc2a37e | 772 | ? | a7559205 | counts |
-| 15 | ch15_the_elephant_screen_k | Kaurava | 2026-12-24 15:23 | 231f419 | 552 | ? | 95f7460c | counts; lost since (2026-12-24 15:38) |
-| 15 | ch15_the_elephant_screen_p | Pandava | 2026-12-24 11:50 | 2be237b | 457 | ? | b349b86d | counts |
+| 15 | ch15_the_elephant_screen_k | Kaurava | 2026-12-24 16:07 | 0a92ec5 | 554 | ? | 95f7460c | counts |
+| 15 | ch15_the_elephant_screen_p | Pandava | 2026-12-24 16:07 | 0a92ec5 | 457 | ? | b349b86d | counts |
 | 15 | ch15_the_horse_lines_at_night | - | - | - | - | - | - | never |
 | 15 | ch15_the_needles_eye | - | 2026-12-24 14:27 | fc2a37e | 365 | ? | 680865ef | mission changed since |
 | 15 | ch15_the_night_of_torches | - | 2026-12-24 14:27 | fc2a37e | 445 | ? | a301fbf1 | mission changed since |
