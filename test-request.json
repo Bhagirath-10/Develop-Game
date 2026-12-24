@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-17-18-water_for_karna-",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "17,18",
+    "REVIEW_ONLY": "water_for_karna,the_turning_of_the_sun,the_old_kings_gifts,a_month_by_the_ganga",
+    "REVIEW_SHOTS": "the_ganga:2,the_ganga:15,the_ganga:40,the_offer:2,the_offer:8,the_solstice:2,the_solstice:60,grabbers:5,the_ghat:2,the_ghat:7,the_ghat:16,the_ghat:26,brief:2,brief:8,camp:20,camp:60,gandhari:3,gandhari:12"
+   }
+  }
+ ]
+}
