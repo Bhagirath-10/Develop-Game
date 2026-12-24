@@ -1,0 +1,182 @@
+// The classic open-world bugs of docs/design/21-open-world-bugs.md that a rule can check without a browser: the game's
+// own code (mount.js, placed.js, camclear.js, heat.js, encounters.js, controls.js) run in node on a small flat world
+// with walls.  About two seconds.  Run: node test_openworld.mjs
+import * as THREE from 'three';
+import { readFileSync, mkdirSync, rmSync } from 'node:fs';
+import { buildSync } from 'esbuild';
+
+globalThis.navigator ??= { webdriver: true }; globalThis.matchMedia ??= () => ({ matches: false }); globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720;
+let pass = 0, fail = 0;
+const check = (what, ok, info) => { if (ok) { pass++; console.log('PASS ' + what); } else { fail++; console.log('FAIL ' + what + (info === undefined ? '' : ' ' + JSON.stringify(info))); } };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+// (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
+mkdirSync('out/openworld', { recursive: true });
+const file = `out/openworld/code_${process.pid}.mjs`;
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
+  bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
+let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Carry, MissionRunner, Bus, Campaign } = mod;
+
+// ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
+const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
+function hero(walls = [], trees = []) {
+  const ray = new THREE.Raycaster(); const mv = { waterDepth: () => 0, action: null, dashState: null };
+  const inWall = (p) => walls.some((m) => { const g = m.geometry.parameters; return Math.abs(p.x - m.position.x) < g.width / 2 + 0.2 && Math.abs(p.z - m.position.z) < g.depth / 2 + 0.2; });
+  const treeAt = (p, pad = 0) => trees.find((t) => Math.hypot(t.x - p.x, t.z - p.z) < 0.5 + pad) ? 'tree' : null;
+  const tile = { group: { position: V() }, place: { trees: trees.map((t) => ({ pos: [t.x, -t.z], size: 0.6 })) } };
+  const model = () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.5, 2.2).translate(0, 0.75, 0))); return { scene: g, animations: [] }; };
+  const h = {
+    base: '', scene: new THREE.Scene(), state: { pos: V(), yaw: 0, camYaw: 0, speed: 0 }, moves: mv, said: [], people: [],
+    world: { heightAt: () => 0, toWorldKm: () => ({ x: 0, y: 0 }), tileAt: () => tile, animals: { src: new Map([['horse', { g: model() }]]) } }, game: null,
+    say(k) { this.said.push(k); }, sound() {}, weapons: { refresh() {} }, melee: { unlock() {} }, floorAt: () => 0, treeAt, actorsNear: () => [],
+    wallAhead: (p, dir, dist) => { ray.set(V(p.x, p.y + 0.75, p.z), dir.clone().normalize()); ray.far = dist + 0.3; const i = ray.intersectObjects(walls, false)[0]; return i ? i.face.normal.clone() : null; },
+    freeSpot: (p, r = 3) => { for (let d = 0; d <= r; d += 0.5) for (let a = 0; a < 6.28; a += 0.4) { const q = p.clone().add(V(Math.sin(a) * d, 0, Math.cos(a) * d)); if (!inWall(q)) return q; } return p.clone(); },
+    bumpInto: (p) => (h.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.55) ? 'person' : treeAt(p)),
+  };
+  h.mount = new Mount(h); h.inWall = inWall; return h;
+}
+const horses = (h) => h.scene.children.length;
+
+// ---- 1: put somewhere while mounted (a journey, Retry, the watch): he stays there
+{
+  const h = hero(); await h.mount.spawnHorse(); h.mount.horse.pos.copy(h.state.pos); h.mount.mount(); h.mount.transit = null; h.mount.gait = 4; h.mount.horse.speed = 12;
+  const at = V(500, 0, -300); h.state.pos.copy(at); placed(h, at, 1); h.mount.drive(1 / 60, { mag: 0 });
+  check('a journey from the saddle takes the horse along', h.state.pos.distanceTo(at) < 0.5 && h.mount.horse.pos.distanceTo(at) < 0.5, h.state.pos);
+  const c = hero(); await c.mount.missionVehicle; c.mount.wanted = 'obj_car'; await c.mount.missionVehicle('obj_car'); c.mount.gait = 3; c.mount.chariot.speed = 9;
+  c.state.pos.copy(at); placed(c, at); c.mount.drive(1 / 60, { mag: 0 });
+  check('Retry on a chariot puts him back at the checkpoint, standing', c.state.pos.distanceTo(at) < 0.5 && c.mount.chariot.speed < 1, c.state.pos);
+  const man = { heldDown: true, busy: true }; const s = hero(); s.acts = { busy: { kind: 'takedown', a: { kind: 'walker', ref: man } } }; s.moves.action = { kind: 'climb' };
+  placed(s, at); check('a climb or a hold under way ends, and the man held goes free', !s.moves.action && !s.acts.busy && !man.heldDown && !man.busy);
+}
+// ---- 2: one horse, one chariot
+{
+  const h = hero(); h.mount.whistle(); h.mount.whistle(); h.mount.whistle(); await new Promise((r) => setTimeout(r, 20));
+  check('three whistles while the model loads: one horse', horses(h) === 1, horses(h));
+  h.state.pos.set(900, 0, 0); h.mount.whistle(); await new Promise((r) => setTimeout(r, 20));
+  check('a horse left 900 m behind comes, no second one is made', horses(h) === 1 && h.mount.horse.pos.distanceTo(h.state.pos) < 40, { n: horses(h), d: h.mount.horse.pos.distanceTo(h.state.pos) });
+  const c = hero(); c.mount.callChariot(); c.mount.callChariot(); await new Promise((r) => setTimeout(r, 20)); check('two calls: one chariot', horses(c) === 1, horses(c));
+}
+// ---- 3: the mission's chariot
+{
+  const h = hero(); h.mount.wanted = 'a'; await h.mount.missionVehicle('a'); h.mount.leaveChariot(); h.state.pos.set(800, 0, 0);
+  h.mount.wanted = 'b'; await h.mount.missionVehicle('b');
+  check('a mission chariot comes to him: he is not taken back to where he left the last one', h.mount.driving && h.state.pos.distanceTo(V(800, 0, 0)) < 1, h.state.pos);
+  const q = hero(); q.mount.wanted = 'a'; const p = q.mount.missionVehicle('a'); q.mount.wanted = null; await p;
+  check('a mission that ended while the chariot loaded does not put him on it', !q.mount.driving);
+}
+// ---- 4: getting off
+{
+  const on = async (walls, trees, people) => { const h = hero(walls, trees); await h.mount.spawnHorse(); h.mount.horse.pos.set(0, 0, 0); h.mount.horse.yaw = 0; h.mount.mount(); h.people = people; h.mount.dismount(); return h; };
+  const free = (h) => !h.inWall(h.state.pos) && !h.bumpInto(h.state.pos);
+  check('off the horse in the open: on its left, close by', await on([], [], []).then((h) => free(h) && Math.abs(h.state.pos.x - 1.1) < 0.01));
+  check('a tree at its left: not into the trunk', free(await on([], [V(1.1)], [])));
+  check('a wall at its left: not behind it', (await on([box(1.0, 0, 0.3, 8)], [], [])).state.pos.x < 0.8);
+  check('people at both sides: into none of them', free(await on([], [], [V(1.1), V(-1.1)])));
+}
+// ---- 5: a called chariot does not drive through a house
+{
+  const wall = box(0, -9, 30, 1); const h = hero([wall]); await h.mount.spawnChariot('chariot', 18); h.mount.chariot.pos.set(0, 0, -18); h.mount.callChariot();
+  let crossed = false; for (let i = 0; i < 1500 && h.mount.chariot.state === 'coming'; i++) { h.mount.update(1 / 30); crossed ||= h.inWall(h.mount.chariot.pos); }
+  check('a called chariot: never inside the wall, and it arrives', !crossed && h.mount.chariot.state === 'waiting' && h.mount.chariot.pos.distanceTo(h.state.pos) < 14, { crossed, p: h.mount.chariot.pos });
+}
+// ---- 5b: a called horse in a street of trees, with a wall to go round
+{
+  const wall = box(0, -9, 12, 1); const trunks = [V(6, 0, -12), V(-6.6, 0, -7), V(2, 0, -5), V(-2, 0, -4), V(0, 0, -14)];
+  let bad = 0, far = 0, worst = 0;
+  for (let k = 0; k < 20; k++) {
+    const h = hero([wall], trunks); await h.mount.spawnHorse(); const x = h.mount.horse; x.pos.set(Math.sin(k) * 9, 0, -18 - (k % 5)); h.state.camYaw = Math.PI * (k % 2); h.mount.comeTo(x);
+    let last = x.pos.clone(), i = 0; for (; i < 1200 && x.state === 'coming'; i++) { h.mount.update(1 / 30); const jump = x.pos.distanceTo(last); if (jump > 1.5) worst = Math.max(worst, x.pos.z < 0 === (Math.cos(h.state.camYaw) > 0) ? 0 : 1); last = x.pos.clone(); if (h.inWall(x.pos) || h.treeAt(x.pos)) bad++; }
+    if (x.state !== 'waiting' || x.pos.distanceTo(h.state.pos) > 3.2) far++;
+  }
+  check('twenty whistles: the horse is never in a wall or a trunk, and stands by him each time', bad === 0 && far === 0, { bad, far });
+  check('and is never set down before his eyes', worst === 0, worst);
+}
+// ---- 5c: turning a chariot and a horse by a wall
+{
+  const wall = box(0, 3.1, 40, 0.4); const h = hero([wall]); h.mount.wanted = 'a'; await h.mount.missionVehicle('a'); const c = h.mount.chariot; c.yaw = Math.PI / 2; c.pos.set(0, 0, 1.6);
+  const nose = () => c.pos.z + Math.cos(c.yaw) * 3.7; let deep = 0; for (let i = 0; i < 900; i++) { h.mount.drive(1 / 30, { mag: 1, dir: V(-1, 0, 0.02) }); h.mount.gait = 0; c.speed = 0; deep = Math.max(deep, nose()); }
+  check('a team turned by a wall: it backs and turns, its front never through the wall', deep < 3.0 && Math.abs(Math.sin(c.yaw) + 1) < 0.1, { deep, yaw: c.yaw });
+  const y = hero([box(0, 2.5, 6, 0.4), box(0, -2.5, 6, 0.4), box(3, 0, 0.4, 6), box(-3, 0, 0.4, 6)]); y.mount.wanted = 'a'; await y.mount.missionVehicle('a'); y.mount.chariot.yaw = 0; const y0 = y.mount.chariot;
+  for (let i = 0; i < 900; i++) { y.mount.drive(1 / 30, { mag: 1, dir: V(0, 0, -1) }); y.mount.gait = 0; y0.speed = 0; } check('shut in on all sides he still turns: never held for good', Math.cos(y0.yaw) < -0.9, y0.yaw);
+  // a beam at 2.2 m: the rider's head stops there, a man on foot goes under
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 0.4), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); beam.position.set(0, 2.3, 6); beam.updateMatrixWorld(true);
+  const b = hero([beam]); const ray = new THREE.Raycaster(); b.wallAhead = (p, dir, dist) => { for (const hh of [0.75, 1.4]) { ray.set(V(p.x, p.y + hh, p.z), dir.clone().normalize()); ray.far = dist + 0.3; const hit = ray.intersectObject(beam, false)[0]; if (hit) return hit.face.normal.clone(); } return null; };
+  await b.mount.spawnHorse(); b.mount.horse.pos.set(0, 0, 0); b.mount.horse.yaw = 0; b.mount.mount(); for (let i = 0; i < 300; i++) { b.mount.gait = Math.max(b.mount.gait, 2); b.mount.drive(1 / 30, { mag: 1 }); }
+  check('a low beam stops the rider before his head', b.mount.horse.pos.z < 5.8 && b.mount.horse.pos.z > 4.5, b.mount.horse.pos.z); check('a man on foot goes under it', !b.wallAhead(V(0, 0, 5), V(0, 0, 1), 1));
+}
+// ---- 5d: Settings > Riding camera
+{
+  const look = (swing) => {
+    const h = { state: { camYaw: 1, yaw: 0, view: 'follow' }, c: { tune: swing === undefined ? {} : { swing } }, mount: { riding: true, horse: { speed: 6 }, seat: () => ({ yaw: 0 }) }, bow: {}, moves: {} };
+    const v = new View(h); for (let i = 0; i < 30; i++) v.update(1 / 30); return h.state.camYaw;
+  };
+  const on = look(), slow = look(0.35), off = look(0); check('riding camera: On swings back behind the horse, Slow does it slower, Off leaves the look alone', on < 0.2 && slow > on + 0.2 && slow < 1 && off === 1, { on, slow, off });
+}
+// ---- 6: the aim and cutscene cameras
+{
+  const wall = box(0, -1, 20, 0.4); const g = { solidsAt: () => [wall], world: { heightAt: () => 0 } };
+  const c = camClear(g, V(0, 1.6, 0), V(0, 1.6, -1.9)); check('a wall 0.8 m behind him: the aim camera stays on his side of it', c.z > -0.8 && c.z < -0.25, c);
+  check('nothing behind him: the camera keeps its distance', Math.abs(camClear(g, V(0, 1.6, 5), V(0, 1.6, 3.1)).z - 3.1) < 1e-6);
+  { // the watch's men are near and fight him, but no tactics lead them: the sword that came out stays out
+    const w = { drawn: false, current: null, selected: 'sword', waist: 'sword', back: null, def: { lethal: true }, carried: () => true, choose(id) { this.drawn = true; this.current = id; return true; }, holster() { this.drawn = false; } };
+    const h = { weapons: w, said: [], say(k) { this.said.push(k); }, mount: {}, moves: {}, carry: {}, melee: {}, bow: {} }, t = { h, g: {}, log: [], calmT: 0, noKill: () => false }, run = (near, any, s) => { for (let i = 0; i < s * 10; i++) Tactics.prototype.autoDraw.call(t, near, any, 0.1); };
+    run(true, false, 20); check('a fight with the watch: the sword comes out once and stays out', w.drawn && h.said.length === 1, h.said);
+    run(false, false, 6); check('the fight is over: it is put away', !w.drawn && h.said.length === 2, h.said); }
+  // the next man of a group beside a wall: the free place on that side lies 4 m from the hero, he comes from the other
+  { const at = (x, z) => new THREE.Vector3(x, 0, z), hero = at(0, 0), n = { pos: at(0, 2) }, me = { g: { free: (q) => (q.x < 0 ? q.clone().setLength(4) : q) } }; let near = 99;
+    for (let i = 0; i < 300; i++) near = Math.min(near, Tactics.prototype.nextAt.call(me, n, hero).length()); check('beside a wall the next man of a group still comes in from 6 m or more', near >= 6, near); }
+  { const e = new EaveDrop(); let y = 0; for (let i = 0; i < 90; i++) y = e.update(0.06, 1.4, 1 / 30); check('close under an eave the camera sinks until there is air over it', y > 0.8 && y < 0.95, y);
+    for (let i = 0; i < 90; i++) y = e.update(0.06, 0.3, 1 / 30); check('but not under his chest', Math.abs(y - 0.3) < 0.01, y);
+    for (let i = 0; i < 90; i++) y = e.update(Infinity, 1.4, 1 / 30); check('in the open it is where it was', y === 0, y); }
+  check('never under the ground', camClear({ ...g, solidsAt: () => [] }, V(0, 1.6, 0), V(0, -1, 2)).y >= 0.3);
+}
+{
+  const obj = { visible: true }, n = new NearHide(), cam = (z) => ({ position: V(0, 1.6, z) }), head = V(0, 1.6, 0);
+  n.update(obj, head, cam(4)); const a = obj.visible; n.update(obj, head, cam(0.6)); const b = obj.visible; n.update(obj, head, cam(0.93)); const c = obj.visible; n.update(obj, head, cam(1.1)); const d = obj.visible;
+  check('back to a wall: his back does not fill the picture, and he does not flicker', a && !b && !c && d, [a, b, c, d]);
+  n.update(obj, head, cam(0.5)); n.update(obj, head, cam(0.5), true); check('a menu or his own eyes: he is given back', obj.visible === true);
+  check('a camera is never under the water', camClear({ solidsAt: () => [], world: { heightAt: () => -2 } }, V(0, 1, 0), V(0, -1, 2)).y >= 0.85);
+}
+// ---- 7: nobody made before the player's eyes (the rule as the two spawners have it)
+{
+  const heat = readFileSync('src/game/player/heat.js', 'utf8'), enc = readFileSync('src/game/encounters.js', 'utf8'), ctl = readFileSync('src/ui/controls.js', 'utf8');
+  check('the watch: a spot in plain sight is never taken', /if \(this\.inView\(q\) && this\.plain\(q\)\) continue;/.test(heat) && !/k < 10 && this\.inView/.test(heat));
+  check('chance meetings: a fallback spot is one hidden by a house', /!fallback && !g\.lineOfSight\(/.test(enc));
+  check('the touch stick lets go when the app is put away', /addEventListener\('blur', drop\)/.test(ctl) && /'hidden'\) drop\(\)/.test(ctl));
+}
+// ---- 8: beaten outside a mission he gets up again (player/tactics.js)
+{
+  const h = hero(); h.melee.flinch = 0; const sys = { heroHp: 0 }; h.heal = (n) => { sys.heroHp += n; };
+  const me = { g: { sys, runner: { ctx: null } }, h, downFor: 0, log: [] }, up = (n) => { for (let i = 0; i < n; i++) Tactics.prototype.getUp.call(me, 0.1); };
+  up(20); check('beaten on the road: up again with a little strength, told once', sys.heroHp === 30 && h.said.filter((x) => x === 'hero_down').length === 1, sys.heroHp);
+  sys.heroHp = 0; me.g.runner.ctx = {}; up(40); check('in a mission the fail card decides, not this', sys.heroHp === 0);
+}
+// ---- 9: a thrown stone stops at a wall
+{
+  const wall = box(0, 4, 20, 0.4); const h = hero([wall]); const C = new Carry(h); h.w = (k) => k; h.toast = () => {}; h.weapons.refresh = () => {}; h.state.yaw = h.state.camYaw = 0;
+  C.add('stone', V()); C.pickUp(C.things[0]); C.throw(); for (let i = 0; i < 80 && C.flying.length; i++) C.update(1 / 15);
+  check('a stone thrown at a house lands on his side of it', C.things.length === 1 && C.things[0].pos.z < 3.8 && C.things[0].pos.z > 2, C.things[0] && C.things[0].pos);
+}
+// ---- 9b: the one he follows gets away: he is told in time, and the note goes when he is close again
+{
+  const seen = []; let me = { x: 0, y: 0 }; const him = { x: 0.01, y: 0 }; const bus = new Bus(); const none = () => {};
+  const hud = new Proxy({ farWarning: (l) => seen.push(l) }, { get: (t, k) => t[k] ?? none });
+  const hub = { bus, flags: new Map(), progress: { standing: {}, skill: {} }, hud, log: none, clock: { hour: 9 }, inventory: { count: () => 0, give: none, take: none, addNishka: none, nishka: () => 0 },
+    world: { heroId: 'p_sainik', playerPosition: () => me, resolveLocation: () => ({ x: 5, y: 5 }), position: () => null, spawnProp: none, despawn: none },
+    npcs: { spawn: none, setTask: none, position: () => him, isDead: () => false, wasHurtByPlayer: () => false, exists: () => true, despawn: none } };
+  const def = { id: 'm', start_stage: 's', dialogue: [], stages: [{ id: 's', next: 'pass', objectives: [{ id: 'o', type: 'follow', target: 'npc_x', location: 'loc_end', hud: { en: 'Follow' }, params: { max_distance_m: 40, lost_after_s: 8 } }] }] };
+  const r = new MissionRunner(hub, { m: def }); r.start('m'); const run = (s) => { for (let t = 0; t < s; t += 0.25) r.tick(0.25); };
+  run(1); check('close by: no warning', seen.every((x) => x === null), seen);
+  me = { x: 0.2, y: 0 }; run(3); const told = seen.filter((x) => x !== null).length; me = { x: 0, y: 0 }; run(1);
+  check('too far: warned with the seconds left, gone when he is close again', told > 5 && seen.at(-1) === null && r.state === 'stage', seen.slice(-3));
+  me = { x: 0.2, y: 0 }; run(9); check('left behind for good: the mission fails, and the warning is gone', r.state === 'failed' && seen.at(-1) === null, r.state);
+}
+// ---- 9c: the hour goes on in free play and stands still in the opening (a fight of 90 s at the gate brought the day)
+{
+  const run = (coldOpen) => { const g = { hour: 8, coldOpen, runner: { busy: false }, setHour(h) { this.hour = h; } }, c = Object.assign(Object.create(Campaign.prototype), { g, freeT: 0, acc: -1e9, clockBucket: null, watchNumbers() {} }); for (let t = 0; t < 100; t += 0.5) c.tick(0.5); return +g.hour.toFixed(2); };
+  check('the hour goes on in free play', run(false) > 9, run(false)); check('the opening stays one night, however long the fight lasts', run(true) === 8, run(true));
+}
+// ---- 10: the review keys are not the player's
+check('fast review travel and the views from above need the debug view', /if \(game && !document\.body\.classList\.contains\('debug'\) && e\.code !== 'Escape'\) return;\s+if \(e\.code === 'Backquote'\)/.test(readFileSync('src/main.js', 'utf8')));
+console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
