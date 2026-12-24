@@ -97,6 +97,12 @@ const CHECKS = {
     const a = [mk(1), mk(2), mk(3), mk(4, true)]; S.updateMatrixWorld(true); a[1].root.visible = false; const e = new THREE.Matrix4(), list = () => { const f = S.getObjectByName('feet_patches'); return f && f.visible ? Array.from({ length: f.count }, (_, i) => { f.getMatrixAt(i, e); return e.elements[12]; }).join() : '-'; }, masks = () => a.map((r) => r.contact.layers.mask).join('');
     M.setCrowdPhone(true); a[1].root.visible = false; M.drawFeet(S); if (list() !== '1,3' || masks() !== '0000') bad.push(`${list()} ${masks()}`); a[1].root.visible = true; a[0].root.position.x = 9; S.updateMatrixWorld(true); M.drawFeet(S); if (list() !== '9,2,3') bad.push(list());
     M.setCrowdPhone(false); M.drawFeet(S); if (list() !== '-' || masks() !== '1110') bad.push(`off: ${list()} ${masks()}`); return bad; },
+  // a spear put away is not on the simplified figure either; another who wears the same body keeps his
+  'what he has put away is not on his simplified figure either (away)': (M) => { const bad = [], tri = (n) => Array.from({ length: n * 3 }, (_, i) => i), geo = (order) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(27 * 3), 3)); g.setIndex(order); g.userData.loose = [{ v0: 9, v1: 15 }, { v0: 15, v1: 21 }]; return g; };
+    const mk = (g) => { const root = new THREE.Group(), body = new THREE.Mesh(g), bow = new THREE.Mesh(g), spear = new THREE.Mesh(g), mesh = new THREE.Mesh(g); mesh.name = 'far_body'; bow.userData.farLoose = 0; spear.userData.farLoose = 1; root.add(body, bow, spear, mesh); const rig = { root, height: 1.8, footY: 0, far: { mesh, hide: [body, bow, spear] } }; M.track(rig); return { mesh, bow, spear }; }, g = geo(tri(9)), a = mk(g), b = mk(g);
+    const range = (x) => { x.mesh.onBeforeRender(); const n = Math.min(x.mesh.geometry.drawRange.count, 27), seen = [...x.mesh.geometry.index.array].slice(0, n); x.mesh.onAfterRender(); if (x.mesh.geometry.drawRange.count !== Infinity) bad.push('the range is left behind'); return ['body', 'bow', 'spear'].filter((_, k) => seen.some((v) => (k === 0 ? v < 9 || v >= 21 : k === 1 ? v >= 9 && v < 15 : v >= 15 && v < 21))).join(); };
+    a.spear.userData.away = true; const r = [range(a), range(b)]; a.spear.userData.away = false; a.bow.userData.away = true; r.push(range(a)); a.bow.userData.away = false; r.push(range(a)); const laid = geo(tri(9).reverse()); a.mesh.geometry = laid; a.spear.userData.away = true; r.push(range(a)); if ([...laid.index.array].sort((x, y) => x - y).join() !== tri(9).join()) bad.push('triangles lost');
+    if (r.join(' ') !== 'body,bow body,bow,spear body body,bow,spear body,bow') bad.push(r.join(' ')); return bad; },
   // the weapons in people's hands: one draw, each where it is held; one put away, one that throws a shadow and one in another scene left alone
   'the weapons in the hands are one draw together (held)': (M) => { const bad = [], S = new THREE.Scene(), other = new THREE.Scene(), mat = new THREE.MeshStandardMaterial({ vertexColors: true }), geo = (h) => { const g = new THREE.BoxGeometry(0.1, h, 0.1).toNonIndexed(); g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.5), 3)); return g; };
     const sword = geo(1), shield = geo(0.4), mk = (g, x, s = S) => { const hand = new THREE.Group(), m = M.holdMesh(new THREE.Mesh(g, mat)); hand.add(m); hand.position.x = x; s.add(hand); return m; }, a = [mk(sword, 1), mk(shield, 2), mk(sword, 3), mk(shield, 4), mk(sword, 5, other)]; a[2].parent.visible = false; a[3].castShadow = true; S.updateMatrixWorld(true); other.updateMatrixWorld(true); const e = new THREE.Matrix4();
@@ -220,6 +226,8 @@ const CUTS = [
   ['whole', 'render/crowd.js', ': FULL_M; }', ': 1e9; }'],
   ['held', 'render/held.js', 'if (!room || !shown) continue;', 'if (!room) continue;'],
   ['held', 'render/held.js', '&& !m.castShadow', ''],
+  ['away', 'render/crowd.js', 'mesh.onBeforeRender = mesh.onBeforeShadow = on;', ''],
+  ['away', 'render/crowd.js', 'if (cut) cut.setDrawRange(0, Infinity);', ''],
   ['held', 'render/held.js', 'm.layers.mask = room ? 0 : 1;', ''],
   ['small', 'render/in_view.js', 'if (dist > (o.far || Infinity)) continue;', ''],
   ['feet', 'render/crowd.js', 'room && shown', 'room'],

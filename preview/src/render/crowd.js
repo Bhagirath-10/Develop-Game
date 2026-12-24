@@ -37,8 +37,22 @@ export function track(rig) {
     const sz = g.boundingBox.getSize(_p); const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (Math.max(sz.x, sz.y, sz.z) < 0.16 || DETAIL.test((m && m.name) || '') || DETAIL.test(o.name)) detail.push(o);
   });
-  rig.detail = detail; rig.face = faceOf(rig);
+  rig.detail = detail; rig.face = faceOf(rig); awayFar(rig);
   items.add(new WeakRef(rig));
+}
+// What he has put away (acting.js: his own spear while a sword is in his hand) is not on his simplified figure either: it had it, and a spear came out of
+// nothing beside him whenever he was drawn simply.  These parts are the last triangles of the figure's list and are left off by its draw range, only
+// while this one is drawn: the shape is shared by all who wear the same body
+const TAIL = new WeakMap();               // shape -> where each of its loose parts begins (a figure laid over a saddle has the same corners in another order)
+function tailOf(geo, loose) {
+  let t = TAIL.get(geo); if (t) return t; const I = geo.index, A = I.array, rows = [[], ...loose.map(() => [])];
+  for (let i = 0; i < A.length; i += 3) rows[1 + loose.findIndex((r) => A[i] >= r.v0 && A[i] < r.v1)].push(A[i], A[i + 1], A[i + 2]);
+  let k = 0; t = rows.map((l) => { const at = k; for (const v of l) A[k++] = v; return at; }).slice(1); I.needsUpdate = true; TAIL.set(geo, t); return t;
+}
+function awayFar(rig) {
+  const mesh = rig.far && rig.far.mesh, loose = mesh && mesh.geometry.userData.loose; if (!loose) return; const parts = rig.far.hide.filter((o) => o.userData.farLoose !== undefined); let cut = null;
+  const on = () => { const l = parts.filter((o) => o.userData.away).map((o) => o.userData.farLoose); if (!l.length || !mesh.geometry.index) return; cut = mesh.geometry; cut.setDrawRange(0, tailOf(cut, loose)[Math.min(...l)]); }, off = () => { if (cut) cut.setDrawRange(0, Infinity); cut = null; };
+  mesh.onBeforeRender = mesh.onBeforeShadow = on; mesh.onAfterRender = mesh.onAfterShadow = off;
 }
 // The parts of a face (eyes, their shine, lashes, brows, a moustache: up to seven draws a person) are not drawn while he
 // is seen from behind, as the hero nearly always is, and the shine and the lashes not past 4.5 m.  By the draw layers, so
