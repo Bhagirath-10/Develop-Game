@@ -184,7 +184,10 @@
             "hi": "पांचाल पैदल सैनिकों को लौटाओ (7)।"
           },
           "target": "panchala_foot",
-          "count": 7
+          "count": 7,
+          "params": {
+            "strikes_at_once": 2
+          }
         },
         {
           "id": "kings",
