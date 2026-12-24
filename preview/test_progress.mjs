@@ -665,12 +665,15 @@ async function phone() {
   await E((p) => window.__preview.game.teleport(p, 0.5), b.place);
   let o = await P.st(); for (let i = 0; i < 12 && o.offered !== b.next; i++) { await P.tick(0.5); await P.frames(1); o = await P.st(); }
   await P.shot('offer', 'phone: in the next mission\'s circle: the Start prompt');
-  // the prompt is a button on touch: tapped, the mission starts
-  const sel = await E(() => { const b = [...document.querySelectorAll('#game-ui .g-prompt, [data-hc="ctx"], .hc-ctx')].find((x) => x.offsetParent); return b ? (b.dataset.hc ? `[data-hc="${b.dataset.hc}"]` : null) : null; });
-  if (sel) await P.tap(sel).catch(() => {}); else await E(() => window.__preview.game._game.interact());
+  // the context button says Start: a finger on it starts the mission.  (Before, the test did not find the button and called
+  // the action itself: a tap that went elsewhere stayed unseen.)
+  const sel = '#hero-ui .hc-btn.on[data-hc="context"]';
+  const before = await E((q) => { const b = document.querySelector(q), h = window.__preview.game._game.c.heroControls || {}; return { button: b ? b.textContent.trim() : null, act: h.contextAction ? h.contextAction() : null }; }, sel);
+  if (before.button !== null) await P.tap(sel).catch((e) => { before.tap = String(e).slice(0, 120); });
   for (let i = 0; i < 10 && (await P.st()).runner === 'idle'; i++) await P.frames(2);
   const r = await P.st();
-  check('phone: tapping Start starts the next story mission', r.runner !== 'idle' && r.def === b.next, { r, sel });
+  const after = await E(() => { const g = window.__preview.game._game, h = g.c.heroControls || {}; return { act: h.contextAction ? h.contextAction() : null, menu: !!(h.social && h.social.menu), riding: !!(h.mount && h.mount.riding), locked: g.inputLocked() }; });
+  check('phone: tapping Start starts the next story mission', before.button !== null && r.runner !== 'idle' && r.def === b.next, { before, after, r });
   await E(() => window.__preview.game._game.hud.card.classList.remove('on'));
   await E(() => { const r = window.__preview.game._game.runner; if (r.ctx) { r.dialogue.stopAll(); r.quit(); } });
   await P.frames(2);
