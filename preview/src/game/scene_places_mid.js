@@ -110,9 +110,16 @@ const stack = (T, x, z, k = 1) => {          // a rick of straw: a bulging round
 const sheaf = (T, x, z, k = 1) => { const y = T.y(x, z); part(T.P, new THREE.CylinderGeometry(0.12 * k, 0.34 * k, 0.6 * k, 8), 0xa88a4a, x, y + 0.3 * k, z); part(T.P, new THREE.CylinderGeometry(0.36 * k, 0.12 * k, 0.5 * k, 8), 0xc2a45c, x, y + 0.84 * k, z); part(T.P, new THREE.ConeGeometry(0.36 * k, 0.22 * k, 8), 0xd0b468, x, y + 1.2 * k, z); part(T.P, new THREE.CylinderGeometry(0.15 * k, 0.15 * k, 0.07 * k, 8), 0x6b4a2c, x, y + 0.6 * k, z); };
 // Something to hide behind, 1.5 m high (a guard at 15 m does not see a man who stands within 5 m behind it): its broad side
 // to the middle of the set, where the guard stands.  The shade stops his eye (scene_places.js set_cap) and the camera.
+// rock: boulders leaning together; wall: a piece of an old river wall of brick; reeds: a clump, too thick to look through; boat: drawn
+// up on the bank and tipped on its side; hay: a rick by the stable
 function cover(T, kind, x, z) {
   sub(T, x, z, Math.atan2(x, z), (Q) => {
-    const y = Q.y(0, 0) - 0.12, w = kind === 'hedge' ? 6 : kind === 'cart' ? 3 : 3.4;
+    const y = Q.y(0, 0) - 0.12, w = { hedge: 6, cart: 3, reeds: 5, boat: 5.2, wall: 4.4, hay: 2.8 }[kind] || 3.4;
+    if (kind === 'rock') for (const [a, b, r, h] of [[-0.95, 0.1, 1.05, 1.7], [0.55, -0.1, 1.2, 2.0], [1.55, 0.35, 0.75, 1.2], [-1.7, 0.4, 0.6, 0.9], [0.1, 0.75, 0.6, 0.8]]) { const q = Math.min(Q.y(a, b), Q.y(a, b - r), Q.y(a, b + r)); part(Q.P, new THREE.DodecahedronGeometry(1, 1).scale(r, (h + Q.y(a, b) - q) * 0.62, r * 0.8), [0x7d7466, 0x6d6558, 0x877d6c][Math.round(r * 10) % 3], a, q + (h + Q.y(a, b) - q) * 0.4, b, 0.2 * a, a * 1.3, 0); }
+    if (kind === 'wall') { for (let i = 0; i < 5; i++) { const h = [1.35, 1.7, 1.8, 1.65, 1.1][i]; Q.box(i % 2 ? 0xa35f3f : K.brick, 0.9, h + 0.3, 0.5, -1.76 + i * 0.88, y - 0.2, 0); } for (const [a, b] of [[-2.7, 0.3], [2.5, -0.3], [1.7, 0.6]]) Q.box(K.brick, 0.42, 0.2, 0.26, a, Q.y(a, b) - 0.02, b, a); }
+    if (kind === 'reeds') { const R = []; for (let i = 0; i < 11; i++) for (const b of [-0.5, 0, 0.5]) R.push([-2.5 + i * 0.5 + b * 0.3, b]); reeds(Q, R); for (let i = 0; i < 26; i++) { const a = -2.5 + i * 0.2, b = ((i * 7) % 5 - 2) * 0.14; part(Q.P, new THREE.ConeGeometry(0.2, 1.9 + 0.1 * (i % 4), 4), i % 3 ? 0x6f7d3c : 0x8f8a4a, a, Q.y(a, b) + 0.85, b, 0.08 * ((i % 3) - 1), i, 0); } }
+    if (kind === 'boat') { const g = new THREE.SphereGeometry(1, 16, 7, 0, PI * 2, PI / 2, PI / 2).scale(0.85, 0.7, 2.7); part(Q.P, g, C.wood, 0, y + 0.86, 0.12, 0, PI / 2, 0); part(Q.P, new THREE.TorusGeometry(1, 0.05, 4, 22).rotateX(PI / 2).scale(0.83, 1, 2.66), C.pale, 0, y + 0.88, 0.12, 0, PI / 2, 0); for (const k of [-1.5, 0, 1.5]) Q.stick(C.dark, [k, y - 0.1, 0.75], [k, y + 0.95, 0.2], 0.05, 0.04, 5); for (const k of [-1, 1]) Q.box(C.wood, 0.3, 1.5, 0.9, k * 1.2, y - 0.1, 0.1); Q.hang(C.straw, 4.6, 0.9, 0, y + 1.75, 0.1, 0, 4); }
+    if (kind === 'hay') stack(Q, 0, 0, 0.85);
     if (kind === 'woodpile') { for (let r = 0; r < 5; r++) for (let i = 0; i < 4 - (r > 3 ? 1 : 0); i++) { const d = (i - 1.5 + (r % 2) * 0.24) * 0.36; Q.stick([C.wood, C.bark ?? C.dark, 0x7a5a38][(r + i) % 3], [-1.6 + 0.09 * ((r * 3 + i) % 3), y + 0.18 + r * 0.31, d], [1.55 + 0.08 * ((r + i * 2) % 3), y + 0.18 + r * 0.31, d], 0.18, 0.17, 7); } for (const k of [-1, 1]) for (const e of [-0.86, 0.86]) Q.stick(C.dark, [k * 1.15, y - 0.2, e], [k * 1.15, y + 1.75, e], 0.05, 0.045, 5); }
     if (kind === 'cart') { Q.chariot(0, 0, PI / 2, true); part(Q.P, new THREE.SphereGeometry(1, 12, 7).scale(1.35, 0.62, 0.8), 0xa88a4a, 0, y + 1.15, 0); part(Q.P, new THREE.SphereGeometry(1, 10, 6).scale(0.8, 0.45, 0.62), 0xbf9f5a, 0.25, y + 1.55, 0.05); for (let i = 0; i < 7; i++) part(Q.P, new THREE.ConeGeometry(0.13, 0.7, 4), i % 2 ? 0xbf9f5a : 0x94763e, -1.1 + i * 0.36, y + 0.8, 0.78 * (i % 2 ? 1 : -1), i % 2 ? 2.6 : -2.6, 0, 0.3); }
     if (kind === 'hedge') {          // a field's thorn fence: posts, withies woven between them, cut thorn branches laid over it
@@ -120,7 +127,7 @@ function cover(T, kind, x, z) {
       for (let r = 0; r < 9; r++) for (let i = 0; i < 7; i++) { const a = -2.8 + i * 0.8, k = (i + r) % 2 ? 0.07 : -0.07, h = y + 0.2 + r * 0.14; Q.stick([0x6b5232, 0x5a4428, 0x77603c][(r + i) % 3], [a, h, k], [a + 0.82, h + 0.03 * (i % 2), -k], 0.068, 0.06, 4); }
       for (let i = 0; i < 30; i++) { const a = -2.9 + i * 0.2, t = (i * 7) % 5 / 5 - 0.4, u = (i % 2 ? 1 : -1) * (0.1 + 0.08 * (i % 3)), h = y + 0.75 + 0.12 * (i % 4), e = [a + t, h + 0.75 + 0.1 * (i % 3), u * 1.7]; Q.stick(0x4d3d28, [a, h, u * 0.4], e, 0.022, 0.008, 3); for (const m of [0.55, 0.95]) part(Q.P, new THREE.TetrahedronGeometry(0.15 + 0.04 * (i % 3), 1).scale(1.3, 0.6, 1), [0x3f4a24, 0x4a5229, 0x565a31][(i + (m > 0.6 ? 1 : 0)) % 3], a + t * m, h + (0.75 + 0.1 * (i % 3)) * m, u * (0.4 + 1.3 * m), i, i * 1.7, 0); }
     }
-    Q.shades.push([0, 0, w, 1.5, 0.7, 0]); for (let a = -w / 2 + 0.4; a <= w / 2 - 0.3; a += 0.8) Q.solids.push([a, 0, 0.6]);
+    Q.shades.push([0, 0, w, kind === 'reeds' ? 2.1 : 1.6, 0.7, 0]); for (let a = -w / 2 + 0.4; a <= w / 2 - 0.3; a += 0.8) Q.solids.push([a, 0, 0.6]);
   });
 }
 // a big store jar, tied over with cloth
@@ -163,6 +170,7 @@ const day = (h) => h >= 6 && h < 19;
 // a post carved as a serpent with a hood, on a low round of earth, flowers before it (ch06; how the forest people lived is ours)
 function nagaPost(T, x, z) {
   const y = T.y(x, z); part(T.P, new THREE.CylinderGeometry(1.3, 1.5, 0.35, 12), 0x8d7a5c, x, y + 0.12, z); T.stick(C.dark, [x, y, z], [x, y + 3.4, z], 0.24, 0.2, 8); for (let i = 0; i < 26; i++) { const a = i * 0.62; part(T.P, new THREE.SphereGeometry(0.12, 6, 5), i % 2 ? 0x4f6b3a : C.ochre, x + Math.cos(a) * 0.3, y + 0.4 + i * 0.105, z + Math.sin(a) * 0.3); } part(T.P, new THREE.SphereGeometry(0.62, 12, 8).scale(1, 1.05, 0.24), 0x4f6b3a, x, y + 3.75, z + 0.1); part(T.P, new THREE.SphereGeometry(0.2, 8, 6).scale(0.8, 0.7, 1.5), C.ochre, x, y + 3.75, z + 0.42); for (const k of [-1, 1]) part(T.P, new THREE.SphereGeometry(0.05, 5, 4), 0x1a1412, x + k * 0.1, y + 3.83, z + 0.62); T.solids.push([x, z, 1.4]); for (let i = 0; i < 6; i++) part(T.P, new THREE.TorusGeometry(0.1, 0.03, 4, 9), i % 2 ? C.ochre : C.linen, x + Math.cos(i) * 1.1, y + 0.33, z + Math.sin(i) * 1.1, PI / 2); }
+export { cover };
 export const SETS_MID = {
   // ------------------------------------------------------------------ chapter 4
   // The yard of the king's store north-east of the palace (ch04): a long walled store, the great jars under seal in rows, bales,
@@ -486,6 +494,15 @@ export const SETS_MID = {
       cover(T, 'hedge', -20.5, 7); cover(T, 'woodpile', -14.5, -4.6); cover(T, 'cart', -11.6, 8.4);
     },
   },
+
+  // The lookout on Vaihara's ridge (ch07): boulders and thorn on both sides of the watch, close enough to go from one to the next.
+  hill_lookout: { see: 130, keep: 180, state: only('ch07_deed_captive_kings_scout'), make(T) { for (const [x, z] of [[5, -8.7], [-5, 8.7], [10.5, -16], [-10, 16.4], [16.4, -25], [-15.6, 25.6], [-12.4, -5.6], [11.4, 6.4]]) cover(T, 'rock', x, z); cover(T, 'hedge', -21, -9); cover(T, 'hedge', 20, 11); } },
+
+  // Where Karna prays at the river, before dawn (ch13): an old wall of the ghat, broken; boats drawn up; reeds along the water.
+  prayer_bank: { see: 130, keep: 180, state: only('ch13_kuntis_message'), make(T) { for (const [x, z] of [[-10.4, 3], [-19, -5.4], [-17, 13], [-30, 3.4]]) cover(T, 'wall', x, z); for (const [x, z] of [[9.5, -13], [11, 14.6]]) cover(T, 'boat', x, z); for (const [x, z] of [[-3, -18], [4, 23], [22, -21], [21, 27], [-12, 27], [-11, -28]]) cover(T, 'reeds', x, z); } },
+
+  // The reeds before the Pramana banyan (ch11, the Kaurava's way): from where he leaves the road to where he hears the fire.
+  banyan_reeds: { see: 160, keep: 210, state: only('ch11_shadow_on_the_forest_road_k'), make(T) { for (const [r, k] of [[25, -3], [27, 5], [33, 0.5], [40, -5], [42, 4], [49, 0], [56, -5.5], [58, 4.5]]) cover(T, 'reeds', -0.8 * r + 0.6 * k, 0.6 * r + 0.8 * k); } },
 
   // The great drums on Chaityaka (ch07), before Bhima breaks them.  The critical edition: a holy place on the peak and three
   // drums with the hide of the bull-shaped man-eater.  Their frames and the awning are ours.

@@ -1003,6 +1003,7 @@ export class Game {
     const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const d = b.clone().sub(a); const len = d.length();
     ray.set(a, d.normalize()); ray.far = len - 0.3;
     const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3, true) < Infinity) return false;          // a wall or a house of the big land between them
+    const L = this.world.land; if (L && L.heightAt) for (let s = 1.5; s < len - 1; s += 1.5) { const p = a.clone().addScaledVector(d, s), k = this.world.toWorldKm(p); if (!this.world.tileAt(k.x, k.y) && L.heightAt(p) > p.y) return false; }          // the hills of the big land: they are in no list of walls, and a guard on the ridge saw through it
     return ray.intersectObjects(this.solidsAt(a).concat((this.places && this.places.blockers) || []).filter((o) => o.name !== 'set_veil' && o.name !== 'set_front'), false).length === 0;      // (and the walls of the story's halls: scene_places.js)
   }
   solidsAt(p) {
