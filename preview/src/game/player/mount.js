@@ -14,6 +14,7 @@ import { mountBlocked, turnBlocked, solidAt } from './mountcollide.js';
 import { keepOut, makeWay, clearWay, standsAhead } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
+import { covered } from '../set_down.js';
 import { bolt } from './loose.js';
 import { deeperIn, roundFree, mountAt, backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot, talkRoom } from './ridepath.js';
 
@@ -193,8 +194,10 @@ export class Mount {
   // is that step in through the door of a room of the story?  A horse or a team stops before it, he goes in on his feet (he
   // drove up the steps into the king's hall, and the chariot stood beside him before the throne).  Out it always may
   atDoor(from, to) {
-    const g = this.h.game, P = g && g.places, r = g && g.root && g.root.position; if (!P || !P.indoors || !P.indoors(to.clone().sub(r))) return null;
-    return P.indoors(from.clone().sub(r)) ? null : 'door';
+    const g = this.h.game, P = g && g.places, r = g && g.root && g.root.position; if (!r) return null; const a = from.clone().sub(r), b = to.clone().sub(r);
+    if (P && P.indoors && P.indoors(b)) return P.indoors(a) ? null : 'door';
+    // (nor into the palace's outer stairs and the plinth behind them: a stone floor over the ground, lower than his head)
+    const stone = (p) => covered(g, g.onGround(p), 2.1, 0.6); return g.solidsAt && stone(b) && !stone(a) ? 'door' : null;
   }
   // where a called one comes to: beside him, or before the door of the room he is in
   callGoal(goal) { const g = this.h.game, q = g && g.places && g.places.outside(this.h.state.pos.clone().sub(g.root.position), true); return q ? q.pos.clone().add(g.root.position) : goal; }

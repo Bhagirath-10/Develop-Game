@@ -22,7 +22,7 @@ export function dry(g, p, wade = WADE) { const q = g.onGround(p.clone()), L = g.
 // is there a floor or a roof close over his head at p?  The ground goes on inside the palace's great plinth, whose underside is
 // 1.7 m over it: a way over the open land ended there, he was set down in the stone and drove out through its face
 const _up = new THREE.Vector3(0, 1, 0), upRay = new THREE.Raycaster(); upRay.firstHitOnly = true;
-export function covered(g, p, h = 3) { if (!g.solidsAt) return false; const q = g.sceneOf(p); q.y += 0.3; upRay.set(q, _up); upRay.far = h - 0.3; return upRay.intersectObjects(twoFaced(g.solidsAt(q)), false).length > 0; }
+export function covered(g, p, h = 3, from = 0.3) { if (!g.solidsAt) return false; const q = g.sceneOf(p); q.y += from; upRay.set(q, _up); upRay.far = h - from; return upRay.intersectObjects(twoFaced(g.solidsAt(q)), false).length > 0; }
 // room for the whole of it at p (frame 0), facing yaw: no wall, trunk, stall, step or water under or in it
 export function roomFor(g, p, yaw, body, wade = WADE) {
   const B = BODY[body] || BODY.foot, f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), s = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), at = (a, b) => g.onGround(p.clone().addScaledVector(f, a).addScaledVector(s, b));
