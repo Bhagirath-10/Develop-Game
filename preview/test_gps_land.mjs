@@ -2,6 +2,7 @@
 // village (game/world/locations.json) from eight sides, 0.7 km away.  It never runs through a wall, a tower, a house or
 // deep water, it goes in through a gate, and it is not much longer than it must be (src/game/nav_land.js).
 //   node preview/test_gps_land.mjs        GPS_RAW=1: the line as it was before, straight and by road only (it must fail)
+import './cpu_clock.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

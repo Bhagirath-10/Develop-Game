@@ -426,13 +426,15 @@ export class ScenePlaces {
   // the walls of the rooms, for the ways of the people and the gold line of the radar: always, also while a room is
   // not put together yet (a way is planned 2 km ahead); again when a room comes or goes with the story
   plans() {
-    const g = this.g, w = g.world, on = this.list.filter((l) => { const S = SETS[l.set]; if (!S.plan) return false; const st = S.state ? S.state(g) : 'on'; return st && st !== 'raw'; }), key = on.map((l) => l.id).join(); if (key === this.planned) return;
+    const g = this.g, w = g.world, on = this.list.filter((l) => { const S = SETS[l.set]; if (!S.plan) return false; const st = S.state ? S.state(g) : 'on'; return st && st !== 'raw'; }), stand = [...this.live].filter(([, L]) => !L.tile && L.wall), key = on.map((l) => l.id).join() + '|' + stand.map(([id, L]) => id + L.group.id).join(); if (key === this.planned) return;
     const out = [], yards = []; let all = true; for (const l of on) {
       const at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) { all = false; continue; }
       const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) });
       const box = ([x, z, hw, hd], door) => ({ x: x * c + z * s, y: x * s - z * c, hw, hd, rot: a, ...(door ? { door } : {}) });
       out.push({ id: 'room_' + l.id, x: at.x, y: at.y, size: 0, walled: false, L: { solids: [...P.walls.map((b) => box(b)), box(P.door, true)], R: P.R }, tile: !!g.sys.builtTile(at), hw: S.plan.w / 2 + 0.36, hd: S.plan.d / 2 + 0.36, rot: a });
     }
+    // (and what stands in the other places out on the open land, a market, a well, a camp: the ways led through it.  On a built tile the walk grid has it)
+    for (const [, L] of stand) out.push(L.wall);
     if (all) this.planned = key; this.yards = yards; setFloors(w, yards); w.rooms = out; w.roomsAt = (w.roomsAt || 0) + 1;
   }
   // a cart, a chariot, a horse that a mission puts at a place with a room of ours stands before its door, not between the beds
@@ -471,6 +473,7 @@ export class ScenePlaces {
       const [a, b] = at2(x, z); if (!e) { L.solids.push({ x: o.x + a, z: o.z + b, r, room: !!S.plan }); continue; }          // (room: its walls are told by its plan, nav.js bars)
       for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r, room: !!S.plan }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
     }
+    if (!e && !S.plan && L.solids.length) L.wall = { id: 'set_' + l.id, x: km.x, y: km.y, size: 0, walled: false, tile: false, rot: 0, L: { solids: L.solids.map((q) => ({ x: q.x - o.x, y: o.z - q.z, hw: q.r * 0.9, hd: q.r * 0.9, rot: 0 })), R: Math.max(...L.solids.map((q) => Math.hypot(q.x - o.x, q.z - o.z) + q.r)) } };
     this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
   }
   tilesRound(at) { const out = []; for (const e of this.g.world.tiles.values()) if (e.place && at.x > e.tile.x - 0.06 && at.x < e.tile.x + 1.06 && at.y > e.tile.y - 0.06 && at.y < e.tile.y + 1.06) out.push(e); return out; }

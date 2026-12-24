@@ -222,6 +222,10 @@ for (const lane of [false, true]) {
   const S = scene(), sol = S.solid;
   check('a step across a wall is seen from either side', sol.crossWall(139, -100, 141, -100, 0.9) && sol.crossWall(141, -100, 139, -100, 0.9));
   check('a step inside the lane crosses nothing', !sol.crossWall(141, -100, 142, -100, 0.9));
+  // (pushed by another at a wall 0.45 m before him: never into it; in the open the whole way)
+  { const n = S.npc(V(140.7, 0, -100)); S.step(); const B = { pos: n.pos.clone(), ref: n, kind: 'mission', state: 'stand', yaw: 0, obj: n.obj }, put = sol.put; sol.put = (b, x, z) => { b.pos.x = x; b.pos.z = z; };
+    sol.ease(B, -0.4, 0); const x1 = B.pos.x; B.pos.set(141.4, 0, -100); const went = sol.ease(B, 0.1, 0); sol.put = put; S.g.npcs.clear();
+    check('a man pushed at a wall is not pushed into it; with room he goes the whole way', x1 >= 140.25 + 0.2 && went && Math.abs(B.pos.x - 141.5) < 1e-6, [x1, went, B.pos.x]); }
   const p = V(140.05, 0, -100); const was = sol.outOfThin(p);
   check('a man whose middle is inside a wall 0.5 m thick comes out through its nearer face', was && Math.abs(p.x - 140) >= 0.5, { was, x: p.x });
   const q = V(141.4, 0, -100); check('a man in the lane between two walls is not "inside" anything', !sol.outOfThin(q) && q.x === 141.4, q.x);

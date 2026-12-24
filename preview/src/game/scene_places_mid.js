@@ -108,6 +108,21 @@ const stack = (T, x, z, k = 1) => {          // a rick of straw: a bulging round
 };
 // a sheaf of barley on end, tied in the middle, its ears on top
 const sheaf = (T, x, z, k = 1) => { const y = T.y(x, z); part(T.P, new THREE.CylinderGeometry(0.12 * k, 0.34 * k, 0.6 * k, 8), 0xa88a4a, x, y + 0.3 * k, z); part(T.P, new THREE.CylinderGeometry(0.36 * k, 0.12 * k, 0.5 * k, 8), 0xc2a45c, x, y + 0.84 * k, z); part(T.P, new THREE.ConeGeometry(0.36 * k, 0.22 * k, 8), 0xd0b468, x, y + 1.2 * k, z); part(T.P, new THREE.CylinderGeometry(0.15 * k, 0.15 * k, 0.07 * k, 8), 0x6b4a2c, x, y + 0.6 * k, z); };
+// Something to hide behind, 1.5 m high (a guard at 15 m does not see a man who stands within 5 m behind it): its broad side
+// to the middle of the set, where the guard stands.  The shade stops his eye (scene_places.js set_cap) and the camera.
+function cover(T, kind, x, z) {
+  sub(T, x, z, Math.atan2(x, z), (Q) => {
+    const y = Q.y(0, 0) - 0.12, w = kind === 'hedge' ? 6 : kind === 'cart' ? 3 : 3.4;
+    if (kind === 'woodpile') { for (let r = 0; r < 5; r++) for (let i = 0; i < 4 - (r > 3 ? 1 : 0); i++) { const d = (i - 1.5 + (r % 2) * 0.24) * 0.36; Q.stick([C.wood, C.bark ?? C.dark, 0x7a5a38][(r + i) % 3], [-1.6 + 0.09 * ((r * 3 + i) % 3), y + 0.18 + r * 0.31, d], [1.55 + 0.08 * ((r + i * 2) % 3), y + 0.18 + r * 0.31, d], 0.18, 0.17, 7); } for (const k of [-1, 1]) for (const e of [-0.86, 0.86]) Q.stick(C.dark, [k * 1.15, y - 0.2, e], [k * 1.15, y + 1.75, e], 0.05, 0.045, 5); }
+    if (kind === 'cart') { Q.chariot(0, 0, PI / 2, true); part(Q.P, new THREE.SphereGeometry(1, 12, 7).scale(1.35, 0.62, 0.8), 0xa88a4a, 0, y + 1.15, 0); part(Q.P, new THREE.SphereGeometry(1, 10, 6).scale(0.8, 0.45, 0.62), 0xbf9f5a, 0.25, y + 1.55, 0.05); for (let i = 0; i < 7; i++) part(Q.P, new THREE.ConeGeometry(0.13, 0.7, 4), i % 2 ? 0xbf9f5a : 0x94763e, -1.1 + i * 0.36, y + 0.8, 0.78 * (i % 2 ? 1 : -1), i % 2 ? 2.6 : -2.6, 0, 0.3); }
+    if (kind === 'hedge') {          // a field's thorn fence: posts, withies woven between them, cut thorn branches laid over it
+      for (let i = 0; i < 8; i++) { const a = -2.8 + i * 0.8; Q.stick(C.dark, [a, y - 0.2, 0], [a + 0.05 * (i % 3 - 1), y + 1.5 + 0.12 * (i % 2), 0], 0.05, 0.04, 5); }
+      for (let r = 0; r < 9; r++) for (let i = 0; i < 7; i++) { const a = -2.8 + i * 0.8, k = (i + r) % 2 ? 0.07 : -0.07, h = y + 0.2 + r * 0.14; Q.stick([0x6b5232, 0x5a4428, 0x77603c][(r + i) % 3], [a, h, k], [a + 0.82, h + 0.03 * (i % 2), -k], 0.068, 0.06, 4); }
+      for (let i = 0; i < 30; i++) { const a = -2.9 + i * 0.2, t = (i * 7) % 5 / 5 - 0.4, u = (i % 2 ? 1 : -1) * (0.1 + 0.08 * (i % 3)), h = y + 0.75 + 0.12 * (i % 4), e = [a + t, h + 0.75 + 0.1 * (i % 3), u * 1.7]; Q.stick(0x4d3d28, [a, h, u * 0.4], e, 0.022, 0.008, 3); for (const m of [0.55, 0.95]) part(Q.P, new THREE.TetrahedronGeometry(0.15 + 0.04 * (i % 3), 1).scale(1.3, 0.6, 1), [0x3f4a24, 0x4a5229, 0x565a31][(i + (m > 0.6 ? 1 : 0)) % 3], a + t * m, h + (0.75 + 0.1 * (i % 3)) * m, u * (0.4 + 1.3 * m), i, i * 1.7, 0); }
+    }
+    Q.shades.push([0, 0, w, 1.5, 0.7, 0]); for (let a = -w / 2 + 0.4; a <= w / 2 - 0.3; a += 0.8) Q.solids.push([a, 0, 0.6]);
+  });
+}
 // a big store jar, tied over with cloth
 const bigJar = (T, x, z, seal = C.linen, k = 1, y = T.y(x, z)) => { part(T.P, new THREE.LatheGeometry([[0, 0], [0.22, 0.02], [0.42, 0.38], [0.4, 0.68], [0.2, 0.92], [0.24, 1]].map(([r, h]) => new THREE.Vector2(r * k, h * k)), 12), C.clay, x, y, z); part(T.P, new THREE.SphereGeometry(0.25 * k, 9, 4, 0, 2 * PI, 0, PI / 2).scale(1, 0.5, 1), seal, x, y + 0.98 * k, z); };
 // a string of little flags between two poles
@@ -463,10 +478,12 @@ export const SETS_MID = {
     },
   },
   // The post of Purochana's guards (ch04): a hut, a rack of spears, benches at the fire, a heap of wood, a flag.
+  // On the side from which the scout creeps up (west) a hedge, a cart of straw and a pile of wood, the way between them free.
   guard_post: {
     see: 120, keep: 170,
     make(T) {
       T.shed(0, -8.6, 5.6, 3.4, 0, { h: 2.4, walls: true }); T.thing('weapons', -4.8, -6.8, 0.3); T.arms(5.4, -7.6, 0, 5); T.thing('bench', -3.4, 2.6, 0.7); T.thing('bench', 3.6, 2.2, -0.8); T.thing('logs', 6.6, -4.6, 1.2); T.thing('jar', -3.6, -6.2); T.thing('jar', -4.2, -5.8); T.flag(7.4, -9.4, 6, C.red, 1.9); T.lamp(3.4, -6.4, 1.6); ridge(T, -9.4, -5.2, 0.7, 0xcbb894, C.red); T.beast('horse', 10.2, -5.4, -0.6, 1); T.box('timber', 1.6, 0.4, 0.6, 9.2, T.y(9.2, -3.4) + 0.02, -3.4, 0.5);
+      cover(T, 'hedge', -20.5, 7); cover(T, 'woodpile', -14.5, -4.6); cover(T, 'cart', -11.6, 8.4);
     },
   },
 
