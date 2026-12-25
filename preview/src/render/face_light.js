@@ -28,7 +28,7 @@ export function lightFace(at, eye, night, fire, moon) {
 
 // By day under a roof (Draupadi in the hall of the dice, black against the white street): the light of the open door or the open side of the
 // hall, soft and nearly white; is there none, of the nearest lamp, warm.  In a room of the story the walls give back light already (room > 1): less.
-const DAY = { hall: 1.15, room: 0.35, back: 0.6, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 24 };
+const DAY = { hall: 1.15, room: 0.35, back: 0.6, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 24, enough: 0.35 };          // (enough: what is as bright as that without it, before the film's curve, gets none of it; under a seventh of that all)
 let roofed = null;                       // { x, y, z, on, open: bearings }: asked once where somebody speaks, kept for all who speak near there
 function roofAt(g, at) {
   // (no roof: asked again after a second, the hall may only just have come in; in the open field that is all it ever costs)
@@ -43,7 +43,7 @@ export const roofNow = () => roofed;
 export function lightHall(at, eye, open, lamp, w) {
   const a0 = Math.atan2(eye.x - at.x, eye.z - at.z), side = open.slice().sort((p, q) => Math.abs(turn(p - a0)) - Math.abs(turn(q - a0)))[0], from = side !== undefined ? side : lamp ? Math.atan2(lamp.x - at.x, lamp.z - at.z) : a0 + 0.8;
   const a = sideOf(a0, from), l = Math.hypot(1, UP), c = side === undefined && lamp ? DAY.lamp : DAY.col;
-  Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l }); FACE.dir.w = 0; Object.assign(FACE.col, { x: c[0], y: c[1], z: c[2], w: 2.5 });
+  Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l }); FACE.dir.w = -DAY.enough; Object.assign(FACE.col, { x: c[0], y: c[1], z: c[2], w: 2.5 });
 }
 
 // In the open by day with the sun behind him: what the bright land before him throws back, from the side the sun is on (Arjuna at the release of the
