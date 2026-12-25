@@ -28,7 +28,7 @@ export function lightFace(at, eye, night, fire, moon) {
 
 // By day under a roof (Draupadi in the hall of the dice, black against the white street): the light of the open door or the open side of the
 // hall, soft and nearly white; is there none, of the nearest lamp, warm.  In a room of the story the walls give back light already (room > 1): less.
-const DAY = { hall: 1.15, room: 0.35, back: 0.6, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 24, enough: 0.35 };          // (enough: what is as bright as that without it, before the film's curve, gets none of it; under a seventh of that all)
+const DAY = { hall: 1.15, room: 0.35, back: 0.6, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 24, enough: 0.25 };          // (enough: what is as bright as that without it, before the film's curve, gets none of it; under a seventh of that all)
 let roofed = null;                       // { x, y, z, on, open: bearings }: asked once where somebody speaks, kept for all who speak near there
 function roofAt(g, at) {
   // (no roof: asked again after a second, the hall may only just have come in; in the open field that is all it ever costs)
