@@ -230,6 +230,8 @@ export function bodiesReady(holding) {
 // down and begins at once began with an empty place: the queen was not in the first picture of her own question.  The scene waits for them (mission.js waits), WAIT_MS after the body is
 // read in at the most; two pictures at the least, for only then it is known what is missing
 const WAIT_MS = 500, LOOK_MS = 70, unready = (n) => { let c = false; if (n.obj) n.obj.traverse((o) => { if (o.userData.coming) c = true; }); return c; };
+// ... and in the same half second, no longer, for the whole body of the one who speaks first (since: when the scene was called for): warmup.js makes it ahead while he still stands there with the light one
+export function wholeSoon(n, since, now = performance.now()) { const rig = n.rig; if (!rig || !rig.far || !crowd.on) return true; rig.soon = true; return !!rig.made || now - Math.max(since, n.loadedAt ?? -1e9) >= WAIT_MS; }
 export function firstShown(n, all = [], now = performance.now()) {
   for (const x of [n, ...all]) { if (!x.loaded || x.gone || x !== n && (!x.pos || !n.pos || Math.hypot(x.pos.x - n.pos.x, x.pos.z - n.pos.z) > 6)) continue; const t = now - (x.loadedAt ?? -1e9); if (t < WAIT_MS && (t < LOOK_MS || unready(x))) return false; }
   return true;

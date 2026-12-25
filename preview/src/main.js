@@ -1182,7 +1182,7 @@ function frame(now) {
   }
   day.follow(frozen ? 0 : dt);
   if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour, looks.time.night || 0);
-  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') { warmer.hold(scene); if (crowd.scene && game && P.get('ahead') !== '0') for (const n of game.npcs.values()) if (n.rig && n.rig.far && n.obj && n.obj.visible) warmer.ahead([...n.rig.far.hide, ...(n.rig.detail || [])]); } bodiesReady(warmer.holding || 0);
+  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') { warmer.hold(scene); if (game && P.get('ahead') !== '0') for (const n of game.npcs.values()) if (n.rig && n.rig.far && (n.rig.soon || crowd.scene && n.pos.distanceTo(camera.position) < 40)) warmer.ahead(n.rig); } bodiesReady(warmer.holding || 0);
   if (skip) warmer.noFrame(); else warmer.tick(rawDt * 1000);       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of

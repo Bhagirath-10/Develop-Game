@@ -184,9 +184,9 @@ export class ShaderWarmer {
   }
   // The whole bodies of a scene's people while they stand there with the light one: their shaders are made one after the other in the background, or the first picture of a new speaker
   // showed him as a doll until they were (hold keeps the old body so long)
-  ahead(parts) {
-    const L = parts.filter((o) => o && o.material && !o.visible && !this.asked.has(o)); if (!L.length) return; for (const o of L) this.asked.add(o);
-    this.line = (this.line || Promise.resolve()).then(() => this.run({ traverse: (f) => L.forEach(f) })).catch(() => null);
+  ahead(rig) {
+    if (this.asked.has(rig.far)) return; this.asked.add(rig.far); const L = [...rig.far.hide, ...(rig.detail || [])].filter((o) => o && o.material && !this.known.has(o)), rest = () => sleep(16), make = () => this.run({ traverse: (f) => L.forEach(f) }, rest).catch(() => null).then(() => { rig.made = true; }).then(rest);
+    if (rig.soon) make(); else this.line = (this.line || Promise.resolve()).then(make);          // (a pause for a picture after each new shader and each person; who speaks first waits for nobody)
   }
   // in a frame, before its picture is made (the picture clears what is drawn here): the next waiting draw
   tick(frameMs = 0) {
