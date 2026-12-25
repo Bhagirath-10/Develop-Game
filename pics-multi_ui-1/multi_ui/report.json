@@ -1,0 +1,980 @@
+{
+ "checks": [
+  {
+   "name": "no room while the ground of the Sabha is still to download",
+   "ok": true,
+   "detail": {
+    "ok": false,
+    "why": "world"
+   }
+  },
+  {
+   "name": "he reads why (en)",
+   "ok": true,
+   "detail": {
+    "text": "The world is still downloading. Try again soon.",
+    "in": true
+   }
+  },
+  {
+   "name": "he reads why (hi)",
+   "ok": true,
+   "detail": {
+    "text": "दुनिया अभी डाउनलोड हो रही है। थोड़ी देर में आएँ।",
+    "in": true
+   }
+  },
+  {
+   "name": "door 640x360 en (2 screens long)",
+   "ok": true
+  },
+  {
+   "name": "door 640x360 hi (2 screens long)",
+   "ok": true
+  },
+  {
+   "name": "door 760x360 en (2 screens long)",
+   "ok": true
+  },
+  {
+   "name": "door 760x360 hi (2 screens long)",
+   "ok": true
+  },
+  {
+   "name": "door 800x360 en (2 screens long)",
+   "ok": true
+  },
+  {
+   "name": "door 800x360 hi (2 screens long)",
+   "ok": true
+  },
+  {
+   "name": "door 1280x720 en (1 screens long)",
+   "ok": true
+  },
+  {
+   "name": "door 1280x720 hi (1 screens long)",
+   "ok": true
+  },
+  {
+   "name": "door: back to play",
+   "ok": true
+  },
+  {
+   "name": "the ground at sabha is built, dry and open",
+   "ok": true,
+   "detail": {
+    "low": null,
+    "free_m": 20,
+    "want_m": 10
+   }
+  },
+  {
+   "name": "the ground at arena is built, dry and open",
+   "ok": true,
+   "detail": {
+    "low": null,
+    "free_m": 146,
+    "want_m": 40
+   }
+  },
+  {
+   "name": "the ground at race is built, dry and open",
+   "ok": true,
+   "detail": {
+    "low": null,
+    "free_m": 58,
+    "want_m": 25
+   }
+  },
+  {
+   "name": "the ground at school is built, dry and open",
+   "ok": true,
+   "detail": {
+    "low": null,
+    "free_m": 93,
+    "want_m": 30
+   }
+  },
+  {
+   "name": "the ground at raid is built, dry and open",
+   "ok": true,
+   "detail": {
+    "low": null,
+    "free_m": 69,
+    "want_m": 40
+   }
+  },
+  {
+   "name": "the ground at defend is built, dry and open",
+   "ok": true,
+   "detail": {
+    "low": null,
+    "free_m": 46,
+    "want_m": 40
+   }
+  },
+  {
+   "name": "the ground at escort is built, dry and open",
+   "ok": true,
+   "detail": {
+    "low": null,
+    "free_m": 22,
+    "want_m": 9
+   }
+  },
+  {
+   "name": "a room",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "H72QC",
+    "id": "d0b607772769"
+   }
+  },
+  {
+   "name": "room 640x360 en (4 screens long)",
+   "ok": true
+  },
+  {
+   "name": "room 640x360 hi (4 screens long)",
+   "ok": true
+  },
+  {
+   "name": "room 800x360 en (3 screens long)",
+   "ok": true
+  },
+  {
+   "name": "room 800x360 hi (3 screens long)",
+   "ok": true
+  },
+  {
+   "name": "room: back to play",
+   "ok": true
+  },
+  {
+   "name": "arrive 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "arrive 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "arrive 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "arrive 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "ask 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "ask 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "ask 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "ask 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "bout 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "bout 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "bout 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "bout 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "round 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "round 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "round 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "round 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "come_back 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "come_back 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "come_back 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "come_back 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "again 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "again 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "again 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "again 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "race_lobby 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "race_lobby 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "race_lobby 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "race_lobby 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "race_run 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "race_run 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "race_run 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "race_run 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "archery 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "archery 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "archery 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "archery 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "call 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "call 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "call 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "call 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "riddle 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "riddle 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "riddle 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "riddle 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "riddle_answer 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "riddle_answer 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "riddle_answer 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "riddle_answer 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "work 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "work 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "work 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "work 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "bind 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "bind 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "bind 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "bind 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "called 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "called 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "called 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "called 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "hold 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "hold 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "hold 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "hold 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "call_lost 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "call_lost 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "call_lost 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "call_lost 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "fire 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "fire 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "fire 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "fire 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "wheel 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "wheel 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "wheel 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "wheel 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "herdsman 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "herdsman 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "herdsman 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "herdsman 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "tally 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "tally 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "tally 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "tally 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "tally_lost 640x360 en",
+   "ok": true
+  },
+  {
+   "name": "tally_lost 800x360 en",
+   "ok": true
+  },
+  {
+   "name": "tally_lost 640x360 hi",
+   "ok": true
+  },
+  {
+   "name": "tally_lost 800x360 hi",
+   "ok": true
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "screens": [
+  {
+   "file": "door_640_en_0.png",
+   "bad": []
+  },
+  {
+   "file": "door_640_en_1.png",
+   "bad": []
+  },
+  {
+   "file": "door_640_hi_0.png",
+   "bad": []
+  },
+  {
+   "file": "door_640_hi_1.png",
+   "bad": []
+  },
+  {
+   "file": "door_760_en_0.png",
+   "bad": []
+  },
+  {
+   "file": "door_760_en_1.png",
+   "bad": []
+  },
+  {
+   "file": "door_760_hi_0.png",
+   "bad": []
+  },
+  {
+   "file": "door_760_hi_1.png",
+   "bad": []
+  },
+  {
+   "file": "door_800_en_0.png",
+   "bad": []
+  },
+  {
+   "file": "door_800_en_1.png",
+   "bad": []
+  },
+  {
+   "file": "door_800_hi_0.png",
+   "bad": []
+  },
+  {
+   "file": "door_800_hi_1.png",
+   "bad": []
+  },
+  {
+   "file": "door_1280_en_0.png",
+   "bad": []
+  },
+  {
+   "file": "door_1280_hi_0.png",
+   "bad": []
+  },
+  {
+   "file": "room_640_en_0.png",
+   "bad": []
+  },
+  {
+   "file": "room_640_en_1.png",
+   "bad": []
+  },
+  {
+   "file": "room_640_en_2.png",
+   "bad": []
+  },
+  {
+   "file": "room_640_en_3.png",
+   "bad": []
+  },
+  {
+   "file": "room_640_hi_0.png",
+   "bad": []
+  },
+  {
+   "file": "room_640_hi_1.png",
+   "bad": []
+  },
+  {
+   "file": "room_640_hi_2.png",
+   "bad": []
+  },
+  {
+   "file": "room_640_hi_3.png",
+   "bad": []
+  },
+  {
+   "file": "room_800_en_0.png",
+   "bad": []
+  },
+  {
+   "file": "room_800_en_1.png",
+   "bad": []
+  },
+  {
+   "file": "room_800_en_2.png",
+   "bad": []
+  },
+  {
+   "file": "room_800_hi_0.png",
+   "bad": []
+  },
+  {
+   "file": "room_800_hi_1.png",
+   "bad": []
+  },
+  {
+   "file": "room_800_hi_2.png",
+   "bad": []
+  },
+  {
+   "file": "arrive_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "arrive_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "arrive_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "arrive_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "ask_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "ask_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "ask_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "ask_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "bout_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "bout_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "bout_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "bout_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "round_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "round_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "round_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "round_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "come_back_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "come_back_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "come_back_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "come_back_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "again_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "again_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "again_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "again_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "race_lobby_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "race_lobby_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "race_lobby_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "race_lobby_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "race_run_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "race_run_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "race_run_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "race_run_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "archery_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "archery_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "archery_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "archery_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "call_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "call_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "call_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "call_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "riddle_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "riddle_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "riddle_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "riddle_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "riddle_answer_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "riddle_answer_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "riddle_answer_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "riddle_answer_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "work_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "work_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "work_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "work_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "bind_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "bind_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "bind_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "bind_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "called_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "called_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "called_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "called_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "hold_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "hold_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "hold_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "hold_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "call_lost_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "call_lost_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "call_lost_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "call_lost_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "fire_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "fire_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "fire_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "fire_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "wheel_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "wheel_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "wheel_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "wheel_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "herdsman_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "herdsman_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "herdsman_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "herdsman_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "tally_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "tally_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "tally_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "tally_800_hi.png",
+   "bad": []
+  },
+  {
+   "file": "tally_lost_640_en.png",
+   "bad": []
+  },
+  {
+   "file": "tally_lost_800_en.png",
+   "bad": []
+  },
+  {
+   "file": "tally_lost_640_hi.png",
+   "bad": []
+  },
+  {
+   "file": "tally_lost_800_hi.png",
+   "bad": []
+  }
+ ]
+}
