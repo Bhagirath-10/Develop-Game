@@ -93,6 +93,7 @@ jobs:
           node test_room_ways.mjs
           node test_eyes.mjs
           node test_set_ways_land.mjs
+          node test_flames.mjs
           node test_turns.mjs
           node test_places.mjs
           node test_beside.mjs
