@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-ch14_the_grandsires_secr",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "SCENES": "ch14_the_grandsires_secret_p:day10:loc_kurukshetra_middle:c_fall:bhishma/ch14_the_grandsires_secret_k:day10:loc_kurukshetra_middle:c_fall:bhishma/ch12_deed_herds_of_matsya:hold_ford:loc_banganga_ford::herd"
+   }
+  }
+ ]
+}
