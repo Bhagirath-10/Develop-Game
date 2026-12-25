@@ -51,10 +51,14 @@ for (const [name, q, viewport] of [['phone', 'phone', { width: 760, height: 340 
       const h = g.c.state.pos, dx = h.x - cam.position.x, dz = h.z - cam.position.z, l = Math.hypot(dx, dz), p = cam.position.clone(); p.x += dx * t - dz / l * side; p.z += dz * t + dx / l * side; p.y = h.y; w.obj.parent.worldToLocal(p); w.obj.position.copy(p); await new Promise((r) => setTimeout(r, 0)); seen = w.rig.root.visible; } return seen; };
     out.m = Math.hypot(g.c.state.pos.x - cam.position.x, g.c.state.pos.z - cam.position.z).toFixed(1);
     out.behind = await at(0.5, 0.3); out.beside = await at(0.5, 1.3); out.before = await at(1.4, 0);
+    // a step beside the line: he stands there, but not while the hero aims a bow (crowd.aims, main.js says it every frame)
+    const C = window.__preview.three.crowd; out.step = await at(0.5, 0.95); Object.defineProperty(C, 'aims', { get: () => true, set() {}, configurable: true, enumerable: true });
+    out.aimed = await at(0.5, 0.95); out.aimedFar = await at(0.5, 1.6); delete C.aims; C.aims = false;
     ctl.melee.isFoe = (a) => a.ref === w || isFoe.call(ctl.melee, a); out.foe = await at(0.5, 0.3); ctl.melee.isFoe = isFoe;
     const was = w.down; w.down = true; out.fallen = await at(0.5, 0.3); w.down = was; w.obj.position.copy(home); await window.__fr(3); return out;
   });
   check(`[${name}] one at the hero's back does not stand before him in the picture; a foe or a fallen man is always drawn`, line.behind === false && line.beside && line.before && line.foe && line.fallen, line);
+  check(`[${name}] while he aims a bow a spectator's back a step beside the line is not before him either; two steps off he is drawn`, line.step && line.aimed === false && line.aimedFar, line);
   // a mission's cow: the cow, not the person whose place she takes
   const c = await E(async () => {
     const g = window.__preview.game._game; const id = g.spawnNpc({ npcId: 'cow', model: 'cow', localId: 'cow_1', entityId: 'lens_cow' }); const n = g.npcs.get(id);

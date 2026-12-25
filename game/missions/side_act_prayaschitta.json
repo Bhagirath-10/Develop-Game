@@ -214,7 +214,7 @@
           "id": "slipping_boy",
           "npc": "npc_x_slipping_boy",
           "model": "boy_small",
-          "location": "loc_hastina_ghat"
+          "location": "loc_hastina_ghat_current"
         },
         {
           "do": "start_timer",
@@ -379,7 +379,10 @@
           "target": "obj_fodder",
           "location": "loc_kuru_goshtha",
           "radius_m": 20,
-          "count": 4
+          "count": 4,
+          "params": {
+            "carry_to": "loc_kuru_goshtha"
+          }
         },
         {
           "id": "water",
@@ -392,7 +395,12 @@
           "target": "obj_water_pot",
           "location": "loc_kuru_goshtha",
           "radius_m": 20,
-          "count": 3
+          "count": 3,
+          "params": {
+            "after": "fodder",
+            "carry_to": "loc_kuru_goshtha",
+            "walk_only": true
+          }
         }
       ],
       "next": "cow_loose"

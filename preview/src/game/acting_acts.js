@@ -62,6 +62,8 @@ export const ACTS = {
   embrace: { pose: both(A([0.45, -0.25, 0.85], [-0.85, 0.05, 0.5])) },
   kneel: { pose: { ...ON_THIGHS, legs: KNEEL_LEGS }, ground: 'kneel' },
   sit: { clip: 'sit_cross', ground: 'sit' },
+  // (for the figures of onlookers.js: one with his hand at the plate, one with it at his mouth)
+  eat: { clip: 'sit_cross', ground: 'sit', pose: k(2.4, [0, { armR: A([0.2, -0.7, 0.65], [0.05, -0.5, 0.85]), spine: [0, 0.3, 0] }], [1, { armR: A([0.35, -0.55, 0.6], [-0.4, 0.85, 0.2]), spine: [0, 0.12, 0] }]) },
   lie: { ground: 'lie' },
   sleep: { ground: 'lie' },
   dead: { ground: 'lie', still: true },

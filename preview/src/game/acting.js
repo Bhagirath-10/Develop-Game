@@ -25,6 +25,7 @@ import { makeProp } from './acting_props.js';
 import { holdMesh } from '../render/held.js';
 import { poseHands } from './acting_hands.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
+import { isWhite, whiteCar } from './white_coat.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
 import { bolt, falling, rightOf } from './player/loose.js';
 import { propLook } from './prop_looks.js';
@@ -54,7 +55,7 @@ const ARMS = new Set(['sword', 'spear', 'mace', 'bow', 'shield']);
 const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim', 'sad']);                          // those this near the speaker turn to him
 
 // who drives whom, where the driver is a person of the mission (model `charioteer`)
-const DRIVES = { npc_krishna: 'npc_arjuna' };
+const DRIVES = { npc_krishna: 'npc_arjuna', npc_uttara: 'npc_arjuna' };
 export class Acting {
   constructor(g) {
     this.g = g;
@@ -223,7 +224,7 @@ export class Acting {
       n.height = 0.6; return;
     }
     if (id === 'chariot') {
-      const c = propLook('chariot', g.c.heroControls); if (c) n.animalObj.add(c); n.height = 1.6; return;
+      const c = propLook('chariot', g.c.heroControls, isWhite(n.model)); if (c) n.animalObj.add(c); n.height = 1.6; return;
     }
     n.animalObj.visible = false;
     const H = new Herd(g, n, n.animalObj, { id, count: role.count, line: role.line, row: role.row, mates: role.mates, ...(role.look || {}) });
@@ -304,7 +305,7 @@ export class Acting {
   }
   // a chariot under the warrior or the driver (prop_looks.js: the hero's chariot with its two horses)
   mountChariot(n) {
-    const c = propLook(/white/.test(n.model || '') ? 'chariot_pair_white' : 'chariot', this.g.c.heroControls); if (!c) return;
+    const c = propLook('chariot', this.g.c.heroControls, whiteCar(n)); if (!c) return;
     this.mounted.chariot.add(n.id); this.counts.chariots++;
     n.mountObj = c; c.position.z = -0.05; n.obj.add(c);
     n.act.lift = CHARIOT.deck + 0.04; n.height = n.act.baseH + n.act.lift;
@@ -606,9 +607,11 @@ export function onHead(mesh, obj, rig, k = 1) {
   bone.updateWorldMatrix(true, false); bone.worldToLocal(_h); mesh.position.copy(_h);
 }
 
-// a cobra (a tube along a spiral; encounters.js has the same on a well's rim)
-function makeSnake() {
-  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; const ang = t * Math.PI * 3.2; const r = 0.28 - t * 0.12; pts.push(V(Math.cos(ang) * r, t < 0.8 ? 0.05 : (t - 0.8) * 2.2, Math.sin(ang) * r)); }
-  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.035, 6, false), new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.55 }));
-  m.castShadow = true; return m;
+// a cobra, the hood up (a tube along a spiral; encounters.js lays her on a well's rim)
+export function makeSnake() {
+  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; const a = t * Math.PI * 3.2; const r = 0.28 - t * 0.12; pts.push(V(Math.cos(a) * r, t < 0.8 ? 0.05 : (t - 0.8) * 2.2, Math.sin(a) * r)); }
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.035, 6, false);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.55 })); m.castShadow = true;
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6).scale(1.3, 1, 0.5), m.material); hood.position.copy(pts[pts.length - 1]).add(V(0, 0.02, 0)); m.add(hood);
+  return m;
 }
