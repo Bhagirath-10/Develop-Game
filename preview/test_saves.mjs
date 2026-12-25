@@ -108,7 +108,8 @@ async function run(name, ctxOpts) {
   await E(() => document.querySelector('.ui-modal [data-ui="modal_no"], .ui-modal [data-ui="modal_yes"]')?.click());
   await edit('manual_01', 'v.format_version = 99;');
   await E(() => window.__preview.ui.loadSlot('manual_01')); await sleep(600);
-  const m8 = await E(() => ({ mode: window.__preview.ui.mode(), modal: document.querySelector('.ui-modal p')?.textContent || '' }));
+  const m8 = await E(() => ({ mode: window.__preview.ui.mode(), modal: document.querySelector('.ui-modal p')?.textContent || '', buttons: [...document.querySelectorAll('.ui-modal button')].map((b) => b.textContent) }));
+  check(`${name}: what is only said has one button, OK`, m8.buttons.join() === 'OK', m8.buttons);
   check(`${name}: M8 a save of a newer game is not opened, and the player is told`, m8.mode === 'title' && /newer game/.test(m8.modal), m8);
   await E(() => document.querySelector('.ui-modal [data-ui="modal_no"], .ui-modal [data-ui="modal_yes"]')?.click());
   await edit('manual_01', 'delete v.format_version;');
@@ -205,6 +206,8 @@ async function run(name, ctxOpts) {
   E(() => window.__preview.ui.loadSlot('manual_05')).catch(() => {});
   await page.waitForSelector('[data-ui="load_back"]', { timeout: 60000 * SLOW }).catch(() => {});
   const hang = !!(await page.$('[data-ui="load_back"]'));
+  const lie = await E(() => { const v = [...document.querySelectorAll('#loading .ls-tip, #loading .ls-stuck, #loading .bar, #loadtext')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.className || e.id, e.getBoundingClientRect()]); return v.flatMap(([a, p], i) => v.slice(0, i).filter(([, q]) => p.height && q.height && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom).map(([b]) => a + ' on ' + b)); });
+  check(`${name}: O7 its words lie on nothing else of the loading screen`, hang && !lie.length, lie);
   if (hang) { await shot('load_hang', 'a load that hangs: "Still loading…" and Back to title'); await page.click('[data-ui="load_back"]'); await waitMode('title').catch(() => {}); }
   check(`${name}: O7 a load that hangs offers Back to title, and it works`, hang && (await mode()) === 'title', { hang, mode: await mode() });
   await ctx.close();
