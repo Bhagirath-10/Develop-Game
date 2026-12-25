@@ -1,0 +1,719 @@
+{
+  "started": "2026-12-25T17:10:12.860Z",
+  "checks": [
+    {
+      "name": "later: a long line of speech is shown in pages of 13 words or less, every word kept",
+      "ok": true,
+      "detail": [
+        [
+          "Eat. Then eat again. Nobody fights well on an empty belly,",
+          "and nobody knows when the next meal is."
+        ],
+        [
+          "Standing guard at the door of the hall, the Sainik hears Krishna's counsel:",
+          "before any rajasuya, Jarasandha of Magadha and his",
+          "eighty-six captive kings must be dealt with."
+        ],
+        [
+          "आज रात अपने स्वामी के रथ के पास सोना।",
+          "कोई पट्टा काट सकता है और फिर हम",
+          "सब हार जाएँगे इस दौड़ में कल सुबह।"
+        ]
+      ]
+    },
+    {
+      "name": "later: the chapters screen fits (chapter 2; nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "later: chapter 2 has its Play button (its save is kept)",
+      "ok": true
+    },
+    {
+      "name": "later ch02: the story's next mission is ch02_race_for_anga",
+      "ok": true,
+      "detail": {
+        "next": "ch02_race_for_anga",
+        "chapter": 2
+      }
+    },
+    {
+      "name": "later ch02: a chapter loads with the hero on foot (not on the chariot of the last mission)",
+      "ok": true,
+      "detail": "Go there"
+    },
+    {
+      "name": "later ch02: back in the chapter, far from the mission, the context button offers Travel (none when it is near)",
+      "ok": true,
+      "detail": {
+        "word": "Go there",
+        "near": false,
+        "waited_s": 0,
+        "hud": {
+          "objective": null,
+          "prompt": "Go there",
+          "chapter": null
+        }
+      }
+    },
+    {
+      "name": "later ch02: at the marker the context button offers the mission",
+      "ok": true,
+      "detail": {
+        "word": "Start",
+        "walk": {
+          "d0": 7.4999999999999405,
+          "d": 2.9096497404454484
+        }
+      }
+    },
+    {
+      "name": "later ch02: the chariot moves on the stick and Faster (the mark comes nearer)",
+      "ok": true,
+      "detail": {
+        "first": {
+          "d": 247,
+          "gait": 4,
+          "speed": 11
+        },
+        "min": 54,
+        "driving": true
+      }
+    },
+    {
+      "name": "later ch02: ch02_race_for_anga is played to its end",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "mission": "idle",
+        "why": "talk_karna: talking to npc_karna",
+        "stage": "karna_word",
+        "seen": [
+          "intro",
+          "night_check",
+          "slip_out",
+          "race"
+        ],
+        "fails": []
+      }
+    },
+    {
+      "name": "later ch02: the Start at the story marker starts the story mission (not a side job on the same spot)",
+      "ok": true,
+      "detail": {
+        "def": "ch02_race_for_anga",
+        "last": "ch02_race_for_anga"
+      }
+    },
+    {
+      "name": "later ch02: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": 0.45,
+          "cine": false,
+          "cam": [
+            732.2,
+            5.7,
+            -551.36
+          ],
+          "head": [
+            731.5,
+            5.66,
+            -550
+          ],
+          "dist": 1.53,
+          "los": true,
+          "roof": 0,
+          "loc": "revenge",
+          "moved": []
+        },
+        "title": "This choice is remembered",
+        "big": true,
+        "rows": [
+          "Leave it. Beat him on the road, where everyone can see.",
+          "Cut the strap halfway. Let his horses decide."
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch02: the Mission complete card fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "later: no page errors",
+      "ok": false,
+      "detail": [
+        "later: TypeError: Cannot read properties of null (reading 'scrollHeight')"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/realplay/later_01_title.png",
+      "note": "the title with a save: Continue, Menu, the player",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/realplay/later_02_menu.png",
+      "note": "the main menu with saves: Continue first",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay/later_03_ch2_select.png",
+      "note": "Chapters: chapter 2 chosen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: The princes show their skill. Karna challenges Arjuna. Duryodhana makes him king of Anga.",
+          "13 words: Meet Bhanu, a young driver. Try the new horses, race Ashu, fetch Karna.",
+          "14 words: The day of the display of arms. Hold the gate. Keep the crowd back.",
+          "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+        ],
+        "n": 79
+      }
+    },
+    {
+      "file": "out/realplay/later_04_ch2_loading.png",
+      "note": "loading chapter 2",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+        ],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/realplay/later_05_ch02_back.png",
+      "note": "chapter 2 loaded: what a returning player sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay/later_06_ch02_travelled.png",
+      "note": "after Travel: by the mission",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay/later_07_ch02_marker.png",
+      "note": "at the marker: the start prompt",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay/later_08_ch02_card.png",
+      "note": "the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/realplay/later_09_ch02_night_check.png",
+      "note": "stage night_check: Check both axle pins.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/realplay/later_10_ch02_choice1.png",
+      "note": "an answer to pick: Leave it. Beat him on the road, where everyone can see. | Cut the strap halfway. Let his horses decide.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/realplay/later_11_ch02_slip_out.png",
+      "note": "stage slip_out: Get out unseen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay/later_12_ch02_drive_on.png",
+      "note": "on the chariot: before it moves",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay/later_13_ch02_driving1.png",
+      "note": "driving: 105 m to the mark",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay/later_14_ch02_driving2.png",
+      "note": "driving: 102 m to the mark",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay/later_15_ch02_driving3.png",
+      "note": "driving: 68 m to the mark",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay/later_16_ch02_race.png",
+      "note": "stage race: Race three laps",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay/later_17_ch02_done.png",
+      "note": "Mission complete",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay/later_18_ch02_after.png",
+      "note": "after the mission: the next goal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    }
+  ],
+  "errors": [
+    "later: TypeError: Cannot read properties of null (reading 'scrollHeight')"
+  ],
+  "audit": [
+    {
+      "file": "later_01_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "later_02_menu.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_03_ch2_select.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: The princes show their skill. Karna challenges Arjuna. Duryodhana makes him king of Anga.",
+        "13 words: Meet Bhanu, a young driver. Try the new horses, race Ashu, fetch Karna.",
+        "14 words: The day of the display of arms. Hold the gate. Keep the crowd back.",
+        "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+      ],
+      "n": 79
+    },
+    {
+      "file": "later_04_ch2_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+      ],
+      "n": 24
+    },
+    {
+      "file": "later_05_ch02_back.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_06_ch02_travelled.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_07_ch02_marker.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_08_ch02_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "later_09_ch02_night_check.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "later_10_ch02_choice1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "later_11_ch02_slip_out.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_12_ch02_drive_on.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "later_13_ch02_driving1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_14_ch02_driving2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_15_ch02_driving3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_16_ch02_race.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_17_ch02_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_18_ch02_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    }
+  ],
+  "times": {
+    "chapter_2_load_s": 8.6
+  },
+  "later": [
+    {
+      "id": "ch02_race_for_anga",
+      "chapter": 2,
+      "next": "ch02_race_for_anga",
+      "hud": {
+        "objective": null,
+        "prompt": "Go there",
+        "chapter": null
+      },
+      "loadedOn": "Go there",
+      "travelWord": "Go there",
+      "travelWaitS": 0,
+      "walk": {
+        "d0": 7.4999999999999405,
+        "d": 2.9096497404454484
+      },
+      "startWord": "Start",
+      "card": null,
+      "talkTaps": 0,
+      "drive": {
+        "word0": "Get off",
+        "driving0": true,
+        "driving": true,
+        "path": [
+          {
+            "d": 247,
+            "gait": 4,
+            "speed": 11
+          },
+          {
+            "d": 191,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 135,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 104,
+            "gait": 1,
+            "speed": 1.6
+          },
+          {
+            "d": 102,
+            "gait": 1,
+            "speed": 1.6
+          },
+          {
+            "d": 86,
+            "gait": 1,
+            "speed": 1.6
+          },
+          {
+            "d": 76,
+            "gait": 1,
+            "speed": 1.6
+          },
+          {
+            "d": 63,
+            "gait": 1,
+            "speed": 1.6
+          },
+          {
+            "d": 57,
+            "gait": 1,
+            "speed": 1.6
+          }
+        ],
+        "race": {
+          "next": 0,
+          "marks": 6,
+          "t": 329,
+          "len": 1558
+        },
+        "mount": {
+          "riding": false,
+          "driving": true,
+          "gait": 1,
+          "horse": null,
+          "chariot": {
+            "state": "driven",
+            "dist": 0,
+            "speed": 1.6,
+            "vehicle": "obj_bhanu_chariot_race"
+          }
+        }
+      },
+      "seconds": 300,
+      "status": "passed",
+      "why": "talk_karna: talking to npc_karna",
+      "fails": [],
+      "stages": [
+        "intro",
+        "night_check",
+        "slip_out",
+        "race"
+      ],
+      "choices": [
+        {
+          "cam": {
+            "ang": 0.45,
+            "cine": false,
+            "cam": [
+              732.2,
+              5.7,
+              -551.36
+            ],
+            "head": [
+              731.5,
+              5.66,
+              -550
+            ],
+            "dist": 1.53,
+            "los": true,
+            "roof": 0,
+            "loc": "revenge",
+            "moved": []
+          },
+          "title": "This choice is remembered",
+          "big": true,
+          "rows": [
+            "Leave it. Beat him on the road, where everyone can see.",
+            "Cut the strap halfway. Let his horses decide."
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [],
+            "off": []
+          }
+        }
+      ],
+      "simSeconds": 594,
+      "notes": {
+        "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it",
+        "talk-direct": "the TalkedTo of E was sent for him: npc_o_dyuman is not offered, nobody is: ch02_race_for_anga/blessing see_father"
+      },
+      "doneCard": "Mission completeThe Race on the Arena RoadCopperWin the race.Stay unseen in the stableNever touch the turning post.New+1 Nishka+3 Dharma+220 XPChapter 24 / 5Story 5.7%ReplayContinue",
+      "after": {
+        "next": "ch02_the_dice_hall",
+        "feed": []
+      }
+    }
+  ],
+  "passed": false,
+  "passes": 12,
+  "fails": 1,
+  "seconds": 737
+}
