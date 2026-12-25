@@ -119,7 +119,7 @@ export class MissionWorld {
     this.beside = new Beside(game);          // after Retry, Skip or a load his companions stand beside him (beside.js)
     const self = this;
     // the clock gets game days (wait params.game_days) and the hero can be switched (wait params.switch_to)
-    Object.defineProperty(game.hub.clock, 'day', { get: () => self.day, configurable: true });
+    Object.defineProperty(game.hub.clock, 'day', { get: () => self.day, configurable: true }); game.hub.clock.restDay = () => self.restDay();
   }
   async init() {
     const base = 'assets/game/';

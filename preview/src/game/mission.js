@@ -663,22 +663,33 @@ class Minigame extends Objective {
 // wait: done when every rule the file gives is met (with no rule: at once): the time (time_limit_s / params.seconds;
 // with params.stay_in_radius_m, or stay_in_radius = true for 5 m, time only counts while the player stays near where he
 // started, and leaving sets params.moved_flag / fail_flag), params.until_timer ran out, params.switch_to is the hero now,
-// params.game_days game days passed. A wait with a location and moved_flag / fail_flag but no stay radius is a post:
+// params.game_days game days passed: they pass by themselves while he waits, one each DAY_S, when all that stands before this
+// goal in its stage is done and nobody of the story speaks (no clock runs in a mission, and a player has no bed: he stood
+// there for ever, only the tests' robot turned the days).  The goal's line counts them. A wait with a location and moved_flag / fail_flag but no stay radius is a post:
 // leaving the location's radius_m after being inside sets that flag (time counts as usual).
+const DAY_S = 2;
 class Wait extends Objective {
+  get days() { return PNum(this.def, 'game_days', 0); }
+  get daysGone() { return (this.ctx.hub.clock.day ?? 1) - this.startDay; }
+  get note() { const n = this.days; if (!(n > 0) || !this.dayT) return null; const k = Math.min(n, this.daysGone + 1); return { en: `Day ${k} of ${n}`, hi: `दिन ${k} / ${n}` }; }
+  dayGoesBy(dt) {
+    if (!(this.days > 0) || this.daysGone >= this.days || !this.myTurn() || this.ctx.runner.dialogue.current) return;
+    this.dayT = (this.dayT || 0) + dt; if (this.dayT < DAY_S * ((this.turned || 0) + 1) - 1e-6) return;
+    this.turned = (this.turned || 0) + 1; this.ctx.hub.clock.restDay();
+  }
   onStart() { this.counted = 0; this.work = !!(P(this.def, 'activity') && this.placeId); this.post = new Post(this, true); this.startDay = this.ctx.hub.clock.day ?? 1; this.check(); }
   onTick(dt) {
     // work with the hands (params.activity at a place): only there, and only while he stands still (works.js shows it)
     if (this.work) { const p = this.ctx.playerPosition(), q = this.last || p; this.last = { ...p }; this.working = flatM(p, q) < 0.6 * dt + 0.002 && this.playerNear(this.placeId, Math.max(3, this.radius(5))); }
     if (this.post.inside(dt) && (!this.work || this.working)) this.counted += dt;
-    this.check();
+    this.dayGoesBy(dt); this.check();
   }
   check() {
     const need = this.durationS;
     if (need > 0 && this.counted < need) return;
     const t = P(this.def, 'until_timer'); if (t && !this.ctx.timerExpired(t)) return;
     const hero = P(this.def, 'switch_to'); if (hero && this.ctx.heroId !== hero) return;
-    const days = PNum(this.def, 'game_days', 0); if (days > 0 && (this.ctx.hub.clock.day ?? 1) - this.startDay < days) return;
+    if (this.days > 0 && this.daysGone < this.days) return;
     this.met();
   }
 }
@@ -1012,7 +1023,8 @@ class Tracker {
     let show = null;
     for (const o of this.active) { if (o.state !== 'active') continue; if (!show || (show.def.optional && !o.def.optional)) show = o; }
     const text = show ? this.ctx.text(show.def.hud) : null;
-    if (text !== this.hudText) { this.hudText = text; this.ctx.hub.hud.setObjective(text, show && show.def.id, show && !!P(show.def, 'during')); }
+    if (text !== this.hudText) { this.hudText = text; this.ctx.hub.hud.setObjective(text, show && show.def.id, show && !!P(show.def, 'during')); this.noteText = null; }
+    const note = show && show.note ? this.ctx.text(show.note) : null; if (note !== (this.noteText || null)) { this.noteText = note; this.ctx.hub.hud.setObjectiveNote(note); }          // ("Day 3 of 13" beside the goal)
     for (const o of this.active) {
       const id = 'obj:' + o.def.id;
       const want = o.state === 'active' && o.def.show_blip !== false;

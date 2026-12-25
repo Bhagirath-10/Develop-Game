@@ -653,8 +653,6 @@ export class Autopilot {
     if (d.location && (o.work || o.post.counts) && !o.playerNear(d.location, Math.min(2.5, o.post.r || 2.5))) { this.travel(this.posOf(d.location), this.speedFor(o), dt, 1.5, `${d.id}: to the place`); return; }
     this.g.state.speed = 0;
     const hero = P(d, 'switch_to'); if (hero && this.g.hub.world.heroId !== hero) sys.switchHero(hero);
-    const days = Number(P(d, 'game_days')) || 0;
-    if (days > 0 && this.ready('rest', 2)) { sys.restDay(); this.note('rest', 'wait game_days: the autopilot rests a day'); }
     const c = o.post.counts && o.post.centre; this.why = `${d.id}: waiting${c ? `, ${flatM(o.ctx.playerPosition(), c).toFixed(1)} m from his post, ${Math.round(o.counted)} of ${o.durationS} s counted` : ''}`;
   }
   guard(o, dt) {
