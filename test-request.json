@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch14_the_kalinga_da",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch14_the_kalinga_day/clash,ch16_the_arrow_carrier_k/carry,ch16_the_road_of_the_women/raid,ch16_water_for_the_womens_tents/jars,ch17_prep_the_ditch_gap/p_looter"
+   }
+  }
+ ]
+}

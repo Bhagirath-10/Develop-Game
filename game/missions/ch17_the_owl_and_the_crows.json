@@ -22,13 +22,32 @@
     "driving",
     "day_18"
   ],
-  "giver": { "npc": "npc_kripa", "location": "loc_samantapanchaka", "blip": { "icon": "story", "letter": "S", "color": "gold" } },
+  "giver": {
+    "npc": "npc_kripa",
+    "location": "loc_samantapanchaka",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
   "availability": {
-    "requires": [ { "type": "flag", "flag": "ch17_the_last_chariot.done", "equals": true } ],
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17_the_last_chariot.done",
+        "equals": true
+      }
+    ],
     "repeatable": false,
     "max_kings_men": 0
   },
-  "trigger": { "type": "enter_blip", "location": "loc_samantapanchaka", "radius_m": 8, "ask_to_start": true },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_samantapanchaka",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
   "player": {
     "start_as": "p_bhanu",
     "outfit": "own",
@@ -40,7 +59,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_banyan",
   "stages": [
     {
@@ -115,7 +136,9 @@
           "location": "loc_raiders_banyan",
           "radius_m": 15,
           "params": {
-            "lights": false
+            "passenger": ["kripa", "kritavarma", "ashvatthama"],
+            "lights": false,
+            "cut_to_m": 370
           }
         }
       ],
@@ -171,6 +194,11 @@
         {
           "do": "play_cutscene",
           "conversation": "c_council"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "ashvatthama",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -233,7 +261,73 @@
             "items": [
               "item_cl_uttariya_plain"
             ],
-            "difficulty": 2
+            "difficulty": 2,
+            "lost_flag": "ch17.the_owl_and_the_crows_yoke_again_lost"
+          }
+        }
+      ],
+      "next": "pickets"
+    },
+    {
+      "id": "pickets",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_gate_pickets",
+          "npc": "npc_x_pandava_picket",
+          "model": "soldier",
+          "location": "loc_pandava_gate_reeds"
+        },
+        { "do": "set_npc_task", "id": "kripa", "task": "follow_player" },
+        {
+          "do": "set_npc_task",
+          "id": "obj_gate_pickets",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kritavarma",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pickets"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pickets_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch17_the_owl_and_the_crows.o.pickets_slip",
+            "en": "Bring the chariot to the ditch past the pickets.",
+            "hi": "पहरेदारों से बचाकर रथ को खाई तक लाओ।"
+          },
+          "location": "loc_ditch_drain",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_gate_pickets"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch17.pickets_seen",
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "pickets_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch17.pickets_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch17_the_owl_and_the_crows.f.pickets_seen",
+            "en": "A picket saw the chariot.",
+            "hi": "एक पहरेदार ने रथ देख लिया।"
           }
         }
       ],
@@ -246,7 +340,10 @@
         {
           "do": "set_time",
           "hour": 0
-        }
+        },
+        { "do": "set_npc_task", "id": "kripa", "task": "idle" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "idle" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "idle" }
       ],
       "objectives": [
         {
@@ -254,12 +351,14 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.drive_gate",
-            "en": "Drive to the gate of the Pandava camp. Slowly. No sound.",
+            "en": "Slowly. No sound. Drive to the gate of the Pandava camp.",
             "hi": "पांडव शिविर के द्वार तक चलो। धीरे। कोई आवाज़ नहीं।"
           },
           "location": "loc_pandava_camp_gate",
-          "radius_m": 40,
+          "radius_m": 12,
           "params": {
+            "passenger": ["kripa", "kritavarma", "ashvatthama"],
+            "noise_counter": "horse_noise",
             "lights": false,
             "max_speed": "walk",
             "noise_meter": true
@@ -298,7 +397,9 @@
             "hi": "शिविर चीखता हुआ जागता है। घोड़ों को शांत रखो।"
           },
           "params": {
-            "seconds": 120,
+            "noise_counter": "horse_noise",
+            "seconds": 20,
+            "after": "reeds",
             "calm_meter": true,
             "fire_glow": true
           }
@@ -322,6 +423,11 @@
           "npc": "npc_x_panchala_groom",
           "model": "groom_young_burned",
           "location": "loc_pandava_gate_reeds"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kritavarma",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -349,16 +455,16 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
           "do": "set_time",
           "hour": 4
         },
         {
           "do": "set_weather",
           "value": "smoke"
-        },
-        {
-          "do": "fade_out",
-          "seconds": 1.5
         },
         {
           "do": "fade_in",
@@ -377,7 +483,9 @@
           "location": "loc_samantapanchaka",
           "radius_m": 20,
           "params": {
-            "lights": false
+            "passenger": ["kripa", "kritavarma", "ashvatthama"],
+            "lights": false,
+            "cut_to_m": 370
           }
         },
         {
@@ -754,13 +862,16 @@
               "flag": "ch17.bhanu_groom",
               "value": "called"
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_the_owl_and_the_crows.prayaschitta.c_runner.call",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -901,8 +1012,8 @@
           "mood": "sad",
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_dawn.4",
-            "en": "Now we part. I go to Hastinapura. Kritavarma to his own country. And you, nephew?",
-            "hi": "अब हम अलग होते हैं। मैं हस्तिनापुर जाता हूँ। कृतवर्मा अपने देश। और तुम, भांजे?"
+            "en": "We go to the old king first, and tell him. Then we part. And you, nephew?",
+            "hi": "पहले हम बूढ़े राजा के पास जाकर उन्हें बताएँगे। फिर बिछड़ेंगे। और तुम, भांजे?"
           }
         },
         {
@@ -910,8 +1021,8 @@
           "mood": "sad",
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_dawn.5",
-            "en": "To the Ganga. To Vyasa. Somewhere they cannot follow.",
-            "hi": "गंगा की ओर। व्यास के पास। कहीं जहाँ वे पीछा न कर सकें।"
+            "en": "Then to the Ganga. To Vyasa. Somewhere they cannot follow.",
+            "hi": "फिर गंगा की ओर। व्यास के पास। कहीं जहाँ वे पीछा न कर सकें।"
           }
         },
         {
@@ -942,6 +1053,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_pickets",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_kritavarma",
+          "text": {
+            "en": "Pickets by the ditch. Not a sound, suta.",
+            "hi": "खाई के पास पहरेदार। कोई आवाज़ नहीं, सूत।"
+          },
+          "mood": "stern"
+        }
+      ]
     }
   ],
   "medals": [
@@ -952,10 +1078,31 @@
         "en": "Keep the horses quiet through the whole burning.",
         "hi": "पूरी आग के दौरान घोड़ों को शांत रखो।"
       },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "horse_noise", "value": 1 } ] }
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "horse_noise",
+            "value": 1
+          }
+        ]
+      }
     }
   ],
-  "rewards": { "nishka": 2, "xp": 390, "skill_xp": { "ratha": 30, "gudha": 10, "ashva": 10, "vak": 5 }, "standing": { "kuru": 1 } },
+  "rewards": {
+    "nishka": 2,
+    "xp": 390,
+    "skill_xp": {
+      "ratha": 30,
+      "gudha": 10,
+      "ashva": 10,
+      "vak": 5
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
   "outcomes": [
     {
       "id": "hid_groom",
@@ -1029,5 +1176,16 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "pickets_seen": {
+      "en": "Wait for the picket to turn.",
+      "hi": "पहरेदार के मुड़ने की प्रतीक्षा करो।"
+    },
+    "left_horses": {
+      "en": "Stay near the horses.",
+      "hi": "घोड़ों के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }
