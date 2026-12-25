@@ -89,7 +89,7 @@ const wipe = () => E(() => { const g = window.__preview.game._game, S = g.sabha;
 
 // ---------------------------------------------------------------- the door, the room
 const openPanel = async () => { await page.tap('.ui-pausebtn'); await page.waitForFunction(() => window.__preview.ui.mode() === 'pause'); await page.tap('[data-ui="together"]'); await page.waitForSelector('.sb-p'); };
-const panelShots = async (n) => { for (const [w, h] of SIZES) for (const l of LANGS) {
+const panelShots = async (n, sizes = SIZES) => { for (const [w, h] of sizes) for (const l of LANGS) {
   await page.setViewportSize({ width: w, height: h }); await E((x) => window.__preview.game.lang(x), l); await E(() => { const u = window.__preview.game._game.sabha; void u; }); await sleep(200);
   await toPlay();
   await openPanel(); await sleep(250);
@@ -98,7 +98,7 @@ const panelShots = async (n) => { for (const [w, h] of SIZES) for (const l of LA
   for (let i = 0; i < Math.min(4, parts); i++) { await E((k) => { const b = document.querySelector('.sb-p'); let s = b; while (s && s.scrollHeight <= s.clientHeight + 4) s = s.parentElement; if (s) s.scrollTop = k * s.clientHeight * 0.9; }, i); await sleep(100); const file = `${n}_${w}_${l}_${i}.png`; await page.screenshot({ path: path.join(OUT, file) }); report.screens.push({ file, bad: i ? [] : bad }); }
   check(`${n} ${w}x${h} ${l} (${parts} screens long)`, bad.length === 0, bad.length ? bad : undefined);
 } check(`${n}: back to play`, await toPlay() === 'play'); };
-await panelShots('door');
+await panelShots('door', [[640, 360], [760, 360], [800, 360], [1280, 720]]);          // (760: two columns begin there, the kingdoms' names have the least room)
 {
   // the places he is sent to (server/sabha/venues.js): built, dry ground, and no house, wall or tree in the way
   const V = loadVenues(), at = (f) => fetch(`http://127.0.0.1:${server.port}/assets/${f}`).then((r) => r.json()), solid = [];

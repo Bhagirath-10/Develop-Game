@@ -53,10 +53,12 @@ export class Aboard {
   keeps(n) { const car = this.car(), d = this.turn(); return this.comes(n) || (n.task === 'follow_player' && !!car && Math.abs(car.speed || 0) > 0.8 && !(d && this.asks(n, d))); }          // (he does not jump off while it rolls)
   // the places kept for those the goal names who are not up yet
   kept() { return this.sys.passengers ? this.sys.passengers().filter((x) => x.rig !== undefined && !x.gone && !x.down && !x.dead && !this.on.has(x)).length : 0; }
+  // (a camera lent to one who speaks out of sight is no scene: nobody steps down for it, seen_speaker.js)
+  scene() { const c = this.sys.g.cine; return !!c && !c.lent; }
   // asked by keepNear for everyone who keeps by the player: true = he is on the chariot (or stepping up)
   take(n) {
     if (this.on.has(n)) return true;
-    const car = this.car(); if (!car || this.sys.g.cine || n.rig === undefined || n.down || n.dead) return false;
+    const car = this.car(); if (!car || this.scene() || n.rig === undefined || n.down || n.dead) return false;
     const named = this.named(n); if (!named && !this.comes(n)) return false;
     const p = car.pos.clone().sub(this.sys.g.root.position); if (Math.hypot(p.x - n.pos.x, p.z - n.pos.z) > REACH) return false;
     if (!named && this.on.size + this.kept() >= PLACES.length) return false;
@@ -65,7 +67,7 @@ export class Aboard {
     this.on.set(n, { place, t: 0, from: n.pos.clone(), comes: !named }); return true;
   }
   stays(n) {
-    if (n.gone || n.retired || n.down || n.dead || this.sys.g.cine) return false; const S = this.on.get(n), named = this.named(n);
+    if (n.gone || n.retired || n.down || n.dead || this.scene()) return false; const S = this.on.get(n), named = this.named(n);
     if (S && S.comes && named) S.comes = false; return named || (S && S.comes ? this.keeps(n) : STAYS.has(n.task));
   }
   down(n) {
@@ -86,7 +88,7 @@ export class Aboard {
   // a scene in which somebody of that chariot speaks: he steps down for it.  In one that only looks at it they stay on ("One chariot. A
   // boy in armour too big for him": the boy came without his driver)
   talking(d) {
-    const g = this.sys.g; if (!g.cine) return false; const c = ((g.def && g.def.dialogue) || []).find((x) => x.id === g.cine.conv); if (!c) return true;
+    const g = this.sys.g; if (!this.scene()) return false; const c = ((g.def && g.def.dialogue) || []).find((x) => x.id === g.cine.conv); if (!c) return true;
     const on = [d.target, d.params.driver, ...(d.params.riders || [])].flatMap((id) => (id ? this.sys.entities(id) : [])); return c.lines.some((l) => on.includes(g.npcByMission(l.speaker)));
   }
   // who holds the reins of a chariot that goes with him, and who stands on it (params.driver, params.riders of a follow or an escort).

@@ -22,7 +22,7 @@ function part(P, geo, colour, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute('uv');
   g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
   const c = new THREE.Color(colour), n = g.attributes.position.count, a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const s = 0.92 + 0.08 * ((Math.floor(i / 3) * 7) % 5) / 4; a[i * 3] = c.r * s; a[i * 3 + 1] = c.g * s; a[i * 3 + 2] = c.b * s; }
+  for (let i = 0; i < n; i++) { const s = g.attributes.stuff ? 0.96 : 0.92 + 0.08 * ((Math.floor(i / 3) * 7) % 5) / 4; a[i * 3] = c.r * s; a[i * 3 + 1] = c.g * s; a[i * 3 + 2] = c.b * s; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); P.push(g);
 }
 const cyl = (r, h, n = 8, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);

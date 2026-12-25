@@ -355,6 +355,9 @@ export class GroundLife {
     }
   }
 
+  // the worn ground where he stands, in one go behind a loading screen (wear.js whole): the paths are there at the first look
+  whole(world, centre, most) { return wear.whole(world, centre, most); }
+
   // the same in pieces with a break between them (pause: async), for streaming after the title
   async prepareAsync(world, centre, pause) {
     const km = world.toWorldKm(centre), r = (this.s.radius + 60) / 1000;
@@ -368,7 +371,7 @@ export class GroundLife {
     this.t += dt;
     for (const m of Object.values(this.mats)) m.userData.uniforms.uTime.value = this.t;
     this.puffMat.uniforms.px.value = (camera && camera.userData.pxScale) || 1;
-    this.updatePuffs(dt); wear.update(world, centre, dt, this.busy); world.wear = wear; this.soil(world, centre);
+    this.updatePuffs(dt); wear.update(world, centre, dt, this.busy, this.dark); world.wear = wear; this.soil(world, centre);
     if (this.s.off) return;
     if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.floorsSeen === floorsAt && this.originSeen === `${world.origin.x},${world.origin.y}` && this.wearSeen === wear.stats.made) return;
     this.at = centre.clone(); this.wearSeen = wear.stats.made; this.floorsSeen = floorsAt; this.originSeen = `${world.origin.x},${world.origin.y}`;

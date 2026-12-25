@@ -25,7 +25,7 @@ import { setDull } from './render/burning.js';
 import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
-import { TownHidden } from './render/town_hidden.js';
+import { TownHidden } from './render/town_hidden.js'; import { roofNow } from './render/face_light.js';
 import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks, cameraCut, bodiesReady } from './render/crowd.js';
 import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
@@ -262,6 +262,8 @@ let world, manifest, hero, npcs = [], ground = null, land = null;
 let green = null;           // the plants of the open land round the camera (src/render/green.js); ?green=0: without
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
+// is the picture really black: a jump through the dark (game/dark.js) or the menus' own, once it has come up; not any more as soon as it gets light
+const blackNow = (e) => !!e && e.classList.contains('on') && +getComputedStyle(e).opacity > 0.99, isBlack = () => blackNow(game && game.fadeEl) || blackNow(ui.fade);
 const inFight = () => !!ctl && !!ctl.melee && ctl.melee.foes().some((a) => a.pos(_foe).distanceToSquared(state.pos) < 1600), _foe = new THREE.Vector3();          // foes within 40 m
 let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
 let feel = null, sky = null; // the moments' feel (src/game/feel.js), the sky's life (src/render/feel_look.js)
@@ -282,7 +284,8 @@ const ui = createUi({
   timeName: () => TIMES[timeIdx].name, setMoon, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
   placeKm: (x, y, z, deg) => placeKm(x, y, z, deg),
   // play waits for the streamed rest (under the loading screen); the performance readout (Settings)
-  whenLoaded: () => loaded, showPerf: (on) => perfOverlay.show(on),
+  whenLoaded: () => loaded, groundHere: () => !!ground && ground.whole(world, state.pos),          // (the paths where he will stand, under the loading screen: wear.js)
+  showPerf: (on) => perfOverlay.show(on),
   loadAroundKm: async (x, y, onProgress) => {
     const ids = manifest.tiles.filter((t) => Math.abs(t.x - Math.floor(x)) <= 1 && Math.abs(t.y - Math.floor(y)) <= 1 && !world.tiles.has(t.id)).map((t) => t.id);
     if (ids.length) { await world.load(ids, { ...OPT, pause, warm: (g) => warm(g) }, onProgress); world.nearAt = null; updateFarLand(); }
@@ -421,7 +424,9 @@ async function boot() {
   progress(0.97, loadW('prep'));
   world.updateTrees(state.pos); world.cull(camera.position);
   if (green) green.prepare(world, state.pos);
-  if (ground && !STREAM) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
+  if (ground && !STREAM) ground.prepare(world, state.pos);
+  if (ground) ground.whole(world, state.pos);          // (the first look has its paths; under 0.2 s)
+  if (ground && !STREAM) ground.update(0, world, state.pos, camera);
   await early;
   await precompile();
   mark('compiled');
@@ -1153,10 +1158,11 @@ function frame(now) {
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
   world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
+  if (ground && ground.s && !ground.s.off) { const R = crowd.scene && looks.T.phone && roofNow(); ground.group.visible = !(R && R.on && Math.hypot(R.x - camera.position.x, R.z - camera.position.z) < 15); }          // (a scene in a hall: no tufts and stones for four draws, the few seen through the door are dots)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
-    ground.busy = inFight;          // (the picture of the worn ground is not made while foes are at hand)
+    ground.dark = isBlack; ground.busy = inFight;          // (the picture of the worn ground is not made while foes are at hand)
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
   }
