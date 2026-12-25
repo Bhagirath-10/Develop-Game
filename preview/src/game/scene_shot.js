@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { camClear } from './camclear.js';
 import { WATER_Y } from './player/moves.js';
+import { burning } from '../render/burning.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -102,9 +103,10 @@ function bigBefore(g, c, f, who, skip, lens) {
 // the bodies themselves, as boxes in the beast's own frame [from z, to z, half its width, from y, to y], measured on the models: an
 // elephant's head and trunk reach 2.7 m before its middle (Arjuna answered the old king from inside his elephant's head)
 const CAR = [-0.8, 0.5, 0.95, 0, 1.25], NAG = [[-1.1, 0.65, 0.25, 0, 1.6], [0.5, 1.3, 0.12, 1, 2.03]], OX = [[-1, 1.3, 0.31, 0, 1.65]];
-const BODY = { elephant: [[-1.5, 1.25, 0.83, 0, 3], [1.25, 1.75, 0.5, 1.4, 2.95], [1.75, 2.7, 0.3, 0.1, 2.45]], horse: NAG, bullock: OX, cow: OX }, LENS_IN = 0.2, FILLS = 0.1;       // (FILLS: so much of the picture, no more, may a beast before him cover)
+const BODY = { elephant: [[-1.5, 1.25, 0.83, 0, 3], [1.25, 1.75, 0.5, 1.4, 2.95], [1.75, 2.7, 0.3, 0.1, 2.45]], horse: NAG, bullock: OX, cow: OX, fire: [[-0.4, 0.4, 0.4, 0, 1.9]] }, LENS_IN = 0.2, FILLS = 0.1;       // (FILLS: so much of the picture, no more, may a beast before him cover)
 // every beast and car near a face: { x, y, z, yaw, B: its boxes, id, own: the speaker sits on it, big: an elephant }
 function bodiesNear(g, f, who, streets) { return once(streets ? 'all beasts' : 'beasts', () => bodiesOf(g, f, who, streets)); }
+const topOf = (o) => { while (o.parent) o = o.parent; return o; };
 function bodiesOf(g, f, who, streets) {
   const out = [], add = (x, y, z, yaw, kind, id, own, thing) => { if (BODY[kind] && Math.hypot(x - f.x, z - f.z) < FAR + 9) out.push({ x, y, z, yaw, B: BODY[kind], id, own, big: thing || kind === 'elephant' }); };
   const team = (x, y, z, yaw, id, own) => { if (Math.hypot(x - f.x, z - f.z) > FAR + 9) return; const s = Math.sin(yaw), k = Math.cos(yaw); out.push({ x, y, z, yaw, B: [CAR], id, own }); for (const [lx, lz] of TEAM) add(x + lx * k + lz * s, y, z - lx * s + lz * k, yaw, 'horse', id, own); };
@@ -122,6 +124,8 @@ function bodiesOf(g, f, who, streets) {
   // (and the bullocks in the yoke of the mission's carts: teams.js)
   const teams = g.sys && g.sys.teams && g.sys.teams.list; if (teams) for (const [q, T] of teams) { if (q.gone || q.driven || !q.obj || q.obj.visible === false) continue; for (const U of T.units) { if (!U.room || !U.ox || !U.ox.length) continue; const o = g.sceneOf ? g.sceneOf(U.at) : U.at, si = Math.sin(U.yaw), k = Math.cos(U.yaw);
     for (const m of U.ox) { const at = m.o ? m.o.position : { x: m.elements[12], z: m.elements[14] }; add(o.x + at.x * k + at.z * si, o.y, o.z - at.x * si + at.z * k, U.yaw, 'bullock', `a cart (${q.localId || q.id})`, false, true); } } }
+  // (and a camp fire: the lens stood in its flames, and the whole picture of the exiles under the banyan was pale)
+  for (const { o, kind } of g.root ? burning(topOf(g.root)) : []) if (kind === 'fire') { const p = o.getWorldPosition(V()); add(p.x, p.y - 0.35, p.z, 0, 'fire', 'a fire', false, true); }
   const herd = streets && g.world.animals && g.world.animals.live; if (herd) for (const { o, id } of herd.values()) if (BEAST[id] && o.visible) add(o.position.x, o.position.y, o.position.z, o.rotation.y, id, `the street (${id})`, false);
   return out;
 }
