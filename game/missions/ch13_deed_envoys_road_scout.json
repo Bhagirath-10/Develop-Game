@@ -77,7 +77,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "word_from_court",
   "stages": [
     {
@@ -185,6 +187,14 @@
         {
           "do": "play_dialogue",
           "conversation": "c_ride"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch13_deed_envoys_road_scout.hint.whistle",
+            "en": "Press Whistle and your horse comes.",
+            "hi": "सीटी बजाओ, तुम्हारा घोड़ा आ जाएगा।"
+          }
         }
       ],
       "objectives": [
@@ -200,7 +210,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 160
           }
         },
         {
@@ -233,7 +244,8 @@
           "minigame": "tracking",
           "params": {
             "difficulty": 2,
-            "to": "loc_ferry_watchers_camp"
+            "to": "loc_ferry_watchers_camp",
+            "lost_flag": "ch13.deed_envoys_road_scout_tracks_lost"
           }
         }
       ],
@@ -295,7 +307,8 @@
             "fail_flag": "ch13.scout_seen",
             "half_flag": "ch13.scout_half_seen",
             "half_seen_flag": "ch13.scout_half_seen",
-            "seen_flag": "ch13.scout_seen"
+            "seen_flag": "ch13.scout_seen",
+            "cut_to_m": 129
           }
         },
         {
@@ -348,6 +361,11 @@
           "value": "hazy"
         },
         {
+          "do": "set_npc_task",
+          "id": "dridha",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_ford"
         }
@@ -364,7 +382,8 @@
           "location": "loc_khandava_reed_ford",
           "radius_m": 15,
           "params": {
-            "mount": "obj_riding_horse"
+            "mount": "obj_riding_horse",
+            "cut_to_m": 160
           }
         },
         {
@@ -406,13 +425,6 @@
           "location": "loc_vrikasthala_pavilions"
         },
         {
-          "do": "spawn_npc",
-          "id": "dridha2",
-          "npc": "npc_o_dridha",
-          "model": "captain",
-          "location": "loc_vrikasthala"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_headman"
         },
@@ -434,7 +446,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 160
           }
         },
         {
@@ -456,7 +469,8 @@
             "en": "Speak to the headman of Vrikasthala.",
             "hi": "वृकस्थल के मुखिया से बात करो।"
           },
-          "target": "npc_x_vrikasthala_headman"
+          "target": "npc_x_vrikasthala_headman",
+          "location": "loc_vrikasthala"
         },
         {
           "id": "plan",
@@ -850,8 +864,20 @@
     },
     {
       "id": "quiet_road",
-      "text": { "key": "m.ch13_deed_envoys_road_scout.medal.quiet_road", "en": "Scout the whole road without drawing the king's men.", "hi": "राजा के सिपाहियों का ध्यान खींचे बिना पूरे मार्ग की टोह लो।" },
-      "check": { "type": "not", "of": [ { "type": "kings_men_at_least", "value": 1 } ] }
+      "text": {
+        "key": "m.ch13_deed_envoys_road_scout.medal.quiet_road",
+        "en": "Scout the whole road without drawing the king's men.",
+        "hi": "राजा के सिपाहियों का ध्यान खींचे बिना पूरे मार्ग की टोह लो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "kings_men_at_least",
+            "value": 1
+          }
+        ]
+      }
     }
   ],
   "rewards": {

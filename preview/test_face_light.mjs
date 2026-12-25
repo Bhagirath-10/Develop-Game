@@ -1,0 +1,55 @@
+// The faces of who speaks under the open sky by night, and in a dim hall by day, can be read (src/render/face_light.js): the first talks
+// of missions that begin at night and Draupadi's question, on a phone: how bright the speaker's face is in the picture, with the light on it and without.
+//   FACE_MISSIONS=<mission>[/<stage>/<who speaks>],... FACE_PARTS=rules,talks FACE_STEP=0 SITE_DIR=<built site> node preview/test_face_light.mjs
+// Writes preview/out/face_light/<mission>_<with|without>.png; exits with 1 on a failed check or a page error.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url); let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const sharp = require('sharp'), HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'face_light'); fs.mkdirSync(OUT, { recursive: true });
+const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch15_the_night_of_torches,ch10_the_doorkeeper/the_question/draupadi').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
+let failed = false; const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
+
+if (PARTS.includes('rules')) {
+  // the rule itself, read out of the file (its imports need a page)
+  const src = fs.readFileSync(path.join(HERE, 'src/render/face_light.js'), 'utf8').replace(/^import .*$/gm, '').replace(/export /g, ''), FACE = { at: {}, dir: {}, col: {} };
+  const M = new Function('FACE', `${src}; return { sideOf, lightFace, lightHall, LEAST, MOST };`)(FACE), off = [];
+  for (let e = -3; e <= 3; e += 0.5) for (let l = -3.1; l <= 3.1; l += 0.2) { const d = Math.abs(Math.atan2(Math.sin(M.sideOf(e, l) - e), Math.cos(M.sideOf(e, l) - e))); if (d < M.LEAST - 1e-6 || d > M.MOST + 1e-6) off.push([e, l, d]); }
+  check('rules: the light never comes from the lens nor from behind him', !off.length, off.slice(0, 3));
+  const at = { x: 0, y: 1.6, z: 0 }, eye = { x: 0, z: 3 }, moon = { x: 1, z: -1 };
+  M.lightFace(at, eye, 1, { x: -5, z: -2, d: 5.4 }, moon); check('rules: a fire behind him on the left lights his left cheek, warm', FACE.dir.x < -0.4 && FACE.dir.z > 0 && FACE.col.x > FACE.col.z * 2, FACE);
+  M.lightFace(at, eye, 1, null, moon); check('rules: with no fire the moon, from its side, cool', FACE.dir.x > 0.4 && FACE.dir.z > 0 && FACE.col.z > FACE.col.x, FACE);
+  M.lightHall(at, eye, [Math.PI * 0.9, -2.2], null, 1); check('rules: in a hall by day the light comes from the open door, nearly white', FACE.dir.x < -0.4 && FACE.dir.z > 0 && FACE.col.z > 0.85, FACE);
+  M.lightHall(at, eye, [], { x: 4, z: 1 }, 1); check('rules: with no door open, from the lamp, warm', FACE.dir.x > 0.4 && FACE.col.x > FACE.col.z * 1.5, FACE);
+  M.lightFace(at, eye, 0, null, moon); check('rules: by day nothing of it', FACE.at.w === 0, FACE.at);
+}
+if (PARTS.includes('talks')) {
+  const server = await serve(Number(process.env.PORT || 0)), port = server.address().port, browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const ID of IDS) { const [id, stage, who] = ID.split('/');          // (a stage: that one, by day in a hall)
+    const page = await (await browser.newContext({ viewport: { width: 800, height: 360 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })).newPage(), errors = []; page.setDefaultTimeout(240000); page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
+    await page.goto(`http://127.0.0.1:${port}/?q=phone&step=${process.env.FACE_STEP || 0}&title=0&events=0&encounters=0&dynres=0&mission=${id}`); await page.waitForFunction(() => window.__preview && window.__preview.ready && window.__preview.game, null, { timeout: 300000 });
+    await page.evaluate(async ([id, stage]) => {
+      const P = window.__preview, g = window.G = P.game._game, wait = (ms) => new Promise((r) => setTimeout(r, ms)), R = g.runner, d = R.missions[id]; if (P.ui && P.ui.skipToPlay) P.ui.skipToPlay();
+      const s = document.createElement('style'); s.textContent = 'body > *:not(canvas):not(#view) { opacity: 0 !important; }'; document.head.append(s);
+      if (R.state === 'idle') { const at = g.locF0((d.giver || {}).location); if (at) g.placeHero(g.onGround(at)); await wait(500); if (R.state === 'idle') R.start(id); }
+      if (stage) { await wait(1500); R.dialogue.stopAll(); g.endCine(true); R.enterStage(stage); }
+    }, [id, stage]);
+    await page.waitForFunction(([day, who]) => { const w = window.G.cine && window.G.cine.who; return w && w.speaker && w.speaker !== 'hero' && w.way && (!who || String(w.speaker.npcId).includes(who)) && (day || window.G.c.looks.byDay < 0.5); }, [!!stage, who], { timeout: 240000 }).catch(() => {});
+    await page.waitForTimeout(2500);
+    const face = () => page.evaluate(() => {
+      const g = window.G, w = g.cine && g.cine.who, x = w && w.speaker; if (!x) return null; const c = g.camera, f = g.face(x); c.updateMatrixWorld(); const r = new f.constructor(1, 0, 0).applyQuaternion(c.quaternion).multiplyScalar(0.08).add(f).project(c), q = f.clone().project(c);
+      let U = null; const M = window.__preview.three.renderer.properties; if (x.rig) x.rig.root.traverse((o) => { const u = o.material && !U && M.get(o.material).uniforms; if (u && u.phFaceAt) U = u.phFaceAt.value; }); window.FACE_AT = U;
+      return { x: (q.x * 0.5 + 0.5) * innerWidth, y: (0.5 - q.y * 0.5) * innerHeight, r: Math.max(3, (r.x - q.x) * 0.5 * innerWidth), d: +c.position.distanceTo(f).toFixed(2), who: x.npcId, w: U && U.w, dir: U && [g.c.looks.byDay, g.hour] };
+    });
+    const lum = async (name) => { const f = await face(); if (!f) return null; const b = await page.screenshot({ path: path.join(OUT, `${id}_${name}.png`), timeout: 300000 }), { data, info } = await sharp(b).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let s = 0, n = 0;
+      for (let y = Math.round(f.y - f.r); y <= f.y + f.r; y++) for (let x = Math.round(f.x - f.r); x <= f.x + f.r; x++) { if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue; const o = (y * info.width + x) * 3; s += 0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]; n++; } return { ...f, lum: +(s / Math.max(1, n)).toFixed(1) }; };
+    const lit = await lum('with'); await page.evaluate(() => { if (window.FACE_AT) Object.defineProperty(window.FACE_AT, 'w', { get: () => 0, set() {} }); }); await page.waitForTimeout(1500); const bare = await lum('without');
+    check(`${id}: somebody speaks`, !!(lit && bare), lit); if (lit && bare) { check(`${id}: his face can be read`, lit.lum >= LEAST, [lit.lum, LEAST]); check(`${id}: without the light the check fails`, bare.lum < LEAST, bare.lum); }
+    check(`${id}: no error in the page`, !errors.length, errors); await page.context().close();
+  }
+  await browser.close(); server.close();
+}
+console.log(failed ? 'FAILED' : 'PASSED'); process.exit(failed ? 1 : 0);

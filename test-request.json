@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "landmarks-phone",
+   "file": "test_landmarks.mjs",
+   "env": {
+    "MARK_Q": "phone"
+   }
+  }
+ ]
+}

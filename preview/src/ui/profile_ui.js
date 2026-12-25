@@ -5,7 +5,7 @@
 import { listProfiles, activeProfile, hasProfiles, createProfile, setActive, updateProfile, deleteProfile, MAX_PROFILES, CRESTS, COLORS, reloadProfiles } from './profiles.js';
 import { pw, crestSvg } from './profile_words.js';
 import { journeyState, srcFromGame, srcFromSave, emptySrc, buildJourney, missionCard, curiosity, crestBadge, pctText, playText } from './journey.js';
-import { loadSettings, applyCss, pickLanguage } from './settings.js';
+import { loadSettings, storeSettings, applyCss, pickLanguage } from './settings.js';
 import { CHAIN, chapterFlag } from '../game/campaign.js';
 import { tierOf } from '../game/medals.js';
 import * as SV from './saves.js';
@@ -34,10 +34,12 @@ export class ProfileUi {
   renderWho(layer) {
     const u = this.u; const n = listProfiles().length + 1;
     const v = el('div', 'pf-who', layer);
-    v.innerHTML = `<div class="pf-box"><h2>${esc(this.w('who'))}</h2>` +
-      `<label class="pf-name"><span>${esc(this.w('name'))}</span><input type="text" maxlength="16" autocomplete="off" spellcheck="false" data-ui="who_name" value="${esc(this.w('player_n', { n }))}"></label>` +
+    // (a choice of the language draws the screen again: a name already typed and the crest stay)
+    const K = this.whoKeep || {}; this.whoKeep = null;
+    v.innerHTML = `<div class="pf-box"><div class="pf-head"><h2>${esc(this.w('who'))}</h2><div class="pf-lang" role="radiogroup"></div></div>` +
+      `<label class="pf-name"><span>${esc(this.w('name'))}</span><input type="text" maxlength="16" autocomplete="off" spellcheck="false" data-ui="who_name" value="${esc(K.name || this.w('player_n', { n }))}"></label>` +
       `<div class="pf-crests" role="radiogroup"></div><div class="pf-btns"></div></div>`;
-    const row = v.querySelector('.pf-crests'); let pick = CRESTS[(n - 1) % CRESTS.length];
+    const row = v.querySelector('.pf-crests'); let pick = K.pick || CRESTS[(n - 1) % CRESTS.length];
     const crests = CRESTS.map((c) => {
       const b = el('button', 'pf-cbtn', row, `<span class="pf-badge" style="--pc:${COLORS[CREST_COLOR[c]]}">${crestSvg(c)}</span>`);
       b.type = 'button'; b.dataset.f = 'who'; b.dataset.ui = 'crest_' + c; b.setAttribute('aria-label', this.w('c_' + c));
@@ -47,17 +49,23 @@ export class ProfileUi {
     crests[CRESTS.indexOf(pick)].classList.add('on');
     const inp = v.querySelector('input');
     inp.addEventListener('focus', () => inp.select());
+    const own = this.w('player_n', { n });
+    for (const [l, name] of [['en', 'English'], ['hi', 'हिन्दी']]) {
+      const b = el('button', 'pf-lbtn' + (u.lang === l ? ' on' : ''), v.querySelector('.pf-lang'), name); b.type = 'button'; b.dataset.f = 'who'; b.dataset.ui = 'who_lang_' + l; b.lang = l; b.setAttribute('aria-pressed', String(u.lang === l));
+      b.addEventListener('click', () => { if (u.lang === l) return; audio.ui('tick'); this.whoKeep = { name: inp.value.trim() === own ? null : inp.value, pick }; u.chooseLanguage(l); });
+    }
     const btns = v.querySelector('.pf-btns');
     if (this.whoFrom) { const bk = el('button', 'ui-btn', btns, esc(this.w('cancel'))); bk.type = 'button'; bk.dataset.f = 'who'; bk.dataset.ui = 'who_cancel'; bk.addEventListener('click', () => this.whoBack()); }
     const go = el('button', 'ui-btn gold pf-play', btns, esc(this.w('play'))); go.type = 'button'; go.dataset.f = 'who'; go.dataset.ui = 'who_play';
     go.addEventListener('click', () => {
       const p = createProfile({ name: inp.value, crest: pick, color: CREST_COLOR[pick] }); if (!p) return;
+      storeSettings({ ...loadSettings(null), language: u.lang });       // the language chosen here is this player's
       audio.ui('confirm'); this.applyProfile();
       if (this.whoFrom) { this.whoFrom = null; this.u.stack = ['main']; this.u.setMode('menu'); } else this.u.setMode('title');
     });
     this.whoInput = inp; this.whoGo = go;
     // the crests are a row: left and right (keys, the d-pad) go along it as up and down do
-    return { el: v, group: 'who', innerBack: () => { this.whoBack(); return true; }, left: () => { u.move(-1); return true; }, right: () => { u.move(1); return true; } };
+    return { el: v, group: 'who', focusFirst: () => crests[CRESTS.indexOf(pick)], innerBack: () => { this.whoBack(); return true; }, left: () => { u.move(-1); return true; }, right: () => { u.move(1); return true; } };
   }
   whoBack() { if (!this.whoFrom) return; this.whoFrom = null; this.u.stack = ['main', 'players']; this.u.setMode('menu'); }
   // keys typed into a name box: the box keeps them (Enter plays or saves, Esc leaves the box)
@@ -117,7 +125,7 @@ export class ProfileUi {
     });
     const btns = back.querySelector('.md-btns'); const inp = back.querySelector('input');
     const mk = (id, label, fn, cls) => { const b = el('button', 'ui-btn ' + cls, btns, esc(label)); b.type = 'button'; b.dataset.f = 'modal'; b.dataset.ui = 'edit_' + id; b.addEventListener('click', fn); return b; };
-    mk('delete', this.w('delete'), () => { close(); u.confirm(this.w('delete_q', { name: p.name }), () => this.remove(p.id)); }, 'pf-del');
+    mk('delete', this.w('delete'), () => { close(); u.confirm(this.w('delete_q', { name: p.name }), () => this.remove(p.id), null, true); }, 'pf-del');
     const sv = mk('save', this.w('save'), () => { updateProfile(p.id, { name: inp.value, crest: pick, color: CREST_COLOR[pick] }); close(); u.render(); }, 'gold');
     u.modal = { cancel: close };
     u.focusGroup = 'modal'; u.focusEl(sv);
@@ -167,7 +175,7 @@ export class ProfileUi {
 
   // ---------------------------------------------------------------- the game: the "Mission complete" card
   listen(g) {
-    g.bus.on('MissionStarted', () => { this.atStart = { money: g.money, dharma: g.progress.dharma, xp: g.progress.xp }; });
+    g.bus.on('MissionStarted', () => { this.atStart = { money: g.money, dharma: g.progress.dharma, xp: g.progress.xp, side: g.campaign ? g.campaign.sideMet() : null }; });
     const hud = g.hud; const orig = hud.passedScreen.bind(hud);
     hud.passedScreen = (result, def, text, onContinue) => {
       try { this.card(g, result, def, text, onContinue); } catch (e) { console.warn('mission card', e); orig(result, def, text, onContinue); }
@@ -179,7 +187,7 @@ export class ProfileUi {
     const src = srcFromGame(g, { playTime: u.playTime });
     const after = journeyState(D, src);
     const passed0 = new Map(src.passed); passed0.delete(def.id);
-    const before = journeyState(D, { ...src, passed: passed0, open: null });
+    const before = journeyState(D, { ...src, passed: passed0, open: null, keep: def.id });     // (the mission just passed is counted in both)
     const meta = D.missions.find((m) => m.id === def.id);
     const kind = def.kind || meta?.kind || 'story';
     // what was earned: the purse, Dharma and XP since the start, the things given
@@ -198,15 +206,17 @@ export class ProfileUi {
     const run = new Set(result.medals); const rec = g.hub.missionLog.passed.get(def.id); const best = new Set(rec && rec.medals ? rec.medals : result.medals);
     const medals = (def.medals || []).map((m) => ({ id: m.id, text: text(m.text), state: run.has(m.id) ? (at.has(m.id) ? 'got' : 'new') : best.has(m.id) ? 'kept' : 'no' }));
     const max = (def.medals || []).length, got = medals.filter((m) => m.state !== 'no').length;
+    // what it opened: work, contests and tales that wait on the map now and did not before
+    const opened = !replay && s0.side && g.campaign ? [...g.campaign.sideMet()].filter((id) => !s0.side.has(id) && id !== def.id).map((id) => u.tx(g.campaign.meta(id).title)) : [];
     const closed = () => { this.lastCard = { ...this.lastCard, closed: true }; onContinue(); };
-    const info = { id: def.id, lang, title: text(def.title), kind, got, max, earned: replay ? [] : earned.slice(0, 4), before, after, chapter, medals, tier: tierOf(got, max), replay,
+    const info = { id: def.id, lang, title: text(def.title), kind, got, max, earned: replay ? [] : earned.slice(0, 4), opened, before, after, chapter, medals, tier: tierOf(got, max), replay,
       chapterDone: !!(chapter && g.flags.get(chapterFlag(chapter))), nextTitle: '', nextLine: nx && nx.id !== def.id ? curiosity(u.tx(nx.summary)) : '',
       onContinue: () => { closed(); if (M) M.cardClosed(def); },
       onReplay: replay ? () => { closed(); M.again(); } : M && M.canReplay(def.id, g) ? () => { closed(); M.replay(def.id); } : null };
     g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // a start card still fading goes at once
     missionCard(g.hud.screen, info);
     this.lastCard = { id: def.id, title: info.title, got, run: result.medals.length, max, tier: info.tier, medals: medals.map((m) => m.state), replay, canReplay: !!info.onReplay,
-      earned: info.earned, before: before.story.pct, after: after.story.pct, sideBefore: before.side.done, sideAfter: after.side.done, chapter, chapterDone: info.chapterDone, next: nx ? nx.id : null, nextLine: info.nextLine, closed: false };
+      earned: info.earned, opened, before: before.story.pct, after: after.story.pct, sideBefore: before.side.done, sideAfter: after.side.done, chapter, chapterDone: info.chapterDone, next: nx ? nx.id : null, nextLine: info.nextLine, closed: false };
     this.atStart = null;
   }
 
@@ -250,6 +260,10 @@ function injectCss() {
   .pf-who { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(14, 10, 6, 0.45), rgba(6, 4, 2, 0.85)); animation: ufade 0.5s; }
   .pf-box { width: min(460px, 92vw); padding: 22px 24px; background: rgba(14, 10, 6, 0.82); border: 1px solid var(--u-line); border-radius: 8px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6); text-align: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .pf-box h2 { margin: 0 0 16px; font: 400 24px/1.2 var(--disp); letter-spacing: 0.04em; color: #fbf0d6; }
+  .pf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; } .pf-head h2 { margin: 0 !important; text-align: left; }
+  .pf-lang { display: flex; flex: none; gap: 8px; }
+  .pf-lbtn { min-width: 76px; min-height: 48px; padding: 0 12px; border: 1px solid rgba(217, 164, 65, 0.4); border-radius: 6px; background: none; color: var(--u-dim); font: 600 15px/1 var(--sans); cursor: pointer; }
+  .pf-lbtn.on { border-color: var(--u-gold2); background: rgba(224, 173, 79, 0.22); color: #fff; } .pf-lbtn.focus { box-shadow: 0 0 0 2px rgba(243, 208, 138, 0.5); }
   .ui-layer.hi .pf-box h2 { font-family: var(--deva); font-weight: 600; }
   .pf-name { display: flex; align-items: center; gap: 12px; padding: 0 4px 0 14px; border: 1px solid rgba(217, 164, 65, 0.45); border-radius: 6px; background: rgba(0, 0, 0, 0.35); }
   .pf-name:focus-within { border-color: var(--u-gold2); box-shadow: 0 0 0 2px rgba(243, 208, 138, 0.3); }
@@ -312,6 +326,7 @@ function injectCss() {
   .jy-node.locked > b { opacity: 0.55; }
   .jy-node.sel > b { transform: scale(1.14); outline: 2px solid #fff; outline-offset: 3px; }
   .jy-node.focus > b { outline: 2px solid var(--u-gold2); outline-offset: 3px; }
+  html[lang="hi"] .jy-node small { margin-top: 5px; }
   .jy-node small { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--u-gold2); white-space: nowrap; }
   @keyframes jypulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(224, 173, 79, 0.22), 0 0 14px rgba(224, 173, 79, 0.4); } 50% { box-shadow: 0 0 0 7px rgba(224, 173, 79, 0.12), 0 0 24px rgba(224, 173, 79, 0.7); } }
   .jy-main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr); gap: 14px; align-items: start; }
@@ -361,6 +376,8 @@ function injectCss() {
   .pfc-earn { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 14px; }
   .pfc-earn span { padding: 5px 12px; border: 1px solid rgba(224, 173, 79, 0.4); border-radius: 999px; background: rgba(224, 173, 79, 0.12); font-size: 14px; color: var(--u-dim); }
   .pfc-earn b { color: #fff; }
+  .pfc-new { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--u-ink); } .pfc-new small { display: block; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #8fcdee; }
+  .pfc-new span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pfc-new em { font-style: normal; color: var(--u-dim); }
   .pfc-prog { text-align: left; }
   .pfc-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-dim); }
   .pfc-row b { font: 600 18px/1 var(--sans); letter-spacing: 0; color: var(--u-gold2); }
@@ -384,6 +401,7 @@ function injectCss() {
   @media (max-height: 500px) {
     .pfc { width: min(720px, 94vw); display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; align-items: start; padding: 14px 22px 12px; }
     .pfc-k, .g-screen .pfc h2, .pfc-stars, .pfc-earn { grid-column: 1; }
+    .pfc-new { grid-column: 2; grid-row: 4 / 6; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid rgba(224, 173, 79, 0.25); min-width: 0; }
     .pfc-prog { grid-column: 2; grid-row: 1 / 4; margin-top: 4px; } .pfc-next { grid-column: 2; grid-row: 4 / 6; margin-top: 8px; padding-top: 8px; }
     .pfc .btns { grid-column: 1 / -1; margin-top: 10px; }
     .g-screen .pfc h2 { font-size: 22px; } .pfc-stars { font-size: 20px; } .pfc-earn { margin: 8px 0 0; } .pfc-earn span { font-size: 13px; padding: 4px 10px; }
