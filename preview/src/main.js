@@ -31,6 +31,7 @@ import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
 import { speaker } from './render/people_work.js';
+import { LOOK } from './render/people_look.js';
 import { GroundLife } from './render/groundlife.js';
 import { ShaderWarmer } from './render/warmup.js';
 import { createUi } from './ui/ui.js';
@@ -1125,6 +1126,7 @@ function frame(now) {
     crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
     crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
     speaks(game && game.acting && game.acting.line && (game.acting.line.kind === 'scripted' || crowd.scene) ? game.acting.line : null);      // (never a simplified face that speaks)
+    LOOK.w = looks.byDay === undefined ? 0 : 1 - looks.byDay;          // (their skin and metal by night: render/people_look.js)
     { const l = game && game.acting && game.acting.line, w = game && game.cine && game.cine.who; speaker.rig = (l && l.n && l.n.rig) || (w && w.speaker && w.speaker.rig) || null; }          // (the first to get his marks: render/people_work.js)
     crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
     updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)

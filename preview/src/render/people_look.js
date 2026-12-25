@@ -16,7 +16,7 @@ import { KIND } from './people_marks.js';          // (what it knows of each cor
 import './feel_look.js';          // (first: its lines and the haze's, phone.js, stand round the ones added below)
 
 export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.0 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
-export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust
+export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust; w: how much night it is (main.js)
 const N = 256;
 // value noise that repeats: cx by cy cells over the picture
 function noise(cx, cy, seed) {
@@ -94,20 +94,21 @@ if ( plNear > 0.0 ) {
   #else
     const int plK = PEOPLE_LOOK;
   #endif
+  float plDay = plNear * ( 1.0 - plOn.w );          // (skin and metal by night as they were: under the moon the new ones were 5 to 15 of 255 darker; the hairline stays)
   vec3 P = vPLp, bn = abs( normalize( vPLn ) ), plV = normalize( vViewPosition ); float side = smoothstep( 0.35, 0.65, bn.x / max( 1e-4, bn.x + bn.z ) ), edge = vPL.y, hollow = vPL.z;
   vec3 dx = dFdx( P ), dy = dFdy( P );
   vec4 cloud = texture2D( plNoise, vec2( P.x + P.z, P.y ) * ( plK == 1 ? 1.1 : 2.3 ) );
   float dust = plOn.y * smoothstep( 0.42, 0.0, P.y ) * ( 0.25 + 0.75 * cloud.r ) * 0.62 * plT2.w;
   if ( plK == 1 ) {
-    float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.27, 0.93, 0.68 ) * l, plT1.x ) * plT1.y, plNear ); } fine *= plT1.z; big *= plT1.z; float oil = max( 0.0, 1.0 - 2.0 * hollow ); hollow = min( 1.0, max( 0.0, 2.0 * hollow - 1.0 ) * plT1.w );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.13 * big + 0.05 * fine, 1.0 + 0.04 * big + 0.05 * fine, 1.0 - 0.06 * big + 0.04 * fine ), plNear );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plNear );
-    diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.5, 0.5, 0.44 );
+    float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.27, 0.93, 0.68 ) * l, plT1.x ) * plT1.y, plDay ); } fine *= plT1.z; big *= plT1.z; float oil = max( 0.0, 1.0 - 2.0 * hollow ); hollow = min( 1.0, max( 0.0, 2.0 * hollow - 1.0 ) * plT1.w );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.13 * big + 0.05 * fine, 1.0 + 0.04 * big + 0.05 * fine, 1.0 - 0.06 * big + 0.04 * fine ), plDay );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plDay );
+    diffuseColor.rgb *= 1.0 - hollow * plDay * vec3( 0.5, 0.5, 0.44 );
     #if PEOPLE_LOOK == 1
       if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.465, 0.53, vPL.y + st * mix( 0.045, 0.1, side ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear ); fine *= 1.0 - hr; }
     #endif
-    roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.1 + 0.15 - 0.24 * oil ), 0.42, 1.0 );
-    normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
+    roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + fine * 0.1 + 0.15 - 0.24 * oil, 0.42, 1.0 ), plDay );
+    normal = plBend( normal, plDay * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
   } else if ( plK == 2 ) {
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), plT0.w ); c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }
     // (on pale cloth a strong thread is a grey check, and a cloud a stain)
@@ -146,10 +147,10 @@ if ( plNear > 0.0 ) {
     { float f = dot( normal, plV ); normal = normalize( normal + plV * plNear * max( 0.0, 0.55 - f ) ); }
     roughnessFactor = clamp( roughnessFactor - plNear * ( 0.1 + s * 0.12 ), 0.3, 1.0 );
   } else if ( plK == 4 ) {
-    float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * 9.0 ).r - 0.5; normal = plBend( normal, plNear * 0.12 * d * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) );
+    float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * 9.0 ).r - 0.5; normal = plBend( normal, plDay * 0.12 * d * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) );
     vec3 r = reflect( - plV, normal ); float up = ( vec4( r, 0.0 ) * viewMatrix ).y;
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.7, 0.54, 0.36 ) / plT2.y, vec3( 1.2 ), smoothstep( -0.35, 0.6, up ) ) * ( 1.0 - 0.5 * hollow ) * ( 1.0 + 0.2 * d ), plNear );      // (what mirrors the ground is brown, not olive)
-    roughnessFactor = clamp( roughnessFactor + plNear * ( d * 0.3 ), 0.12, 1.0 );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.7, 0.54, 0.36 ) / plT2.y, vec3( 1.2 ), smoothstep( -0.35, 0.6, up ) ) * ( 1.0 - 0.5 * hollow ) * ( 1.0 + 0.2 * d ), plDay );      // (what mirrors the ground is brown, not olive)
+    roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + d * 0.3, 0.12, 1.0 ), plDay );
   } else if ( plK == 5 ) {
     float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); vec4 h = texture2D( plNoise, mix( P.zy, P.xy, 1.0 - side ) * vec2( 7.0, 3.2 ) );
     diffuseColor.rgb *= 1.0 + plNear * plT2.z * ( ( h.a - 0.5 ) * 0.24 + ( cloud.r - 0.5 ) * 0.34 );

@@ -113,6 +113,7 @@ shader alone: no new models, pictures or draws.
 - **Nobody waits for his marks** (`render/people_work.js`): a body is worn at once with the plain look. The marks are made
   in a worker and grow in over a third of a second. The one who speaks is first, then the nearest in the picture. A
   worker that fails, or is silent for 10 s, is not asked again: then the page makes them, 12 ms at a time.
+- **By night** skin and metal are as they were (`LOOK.w`): under the moon the new ones were 5 to 15 of 255 darker.
 - **White, yellow and gold cloth** keeps its folds in full sun: the brightest part is pressed below white. Skin is left out
   of that rule.
 - **The light on a speaker's face in a hall by day** (`render/face_light.js`, `enough`) gives only what is missing, as by
