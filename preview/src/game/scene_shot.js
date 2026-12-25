@@ -262,8 +262,7 @@ function* before(tight) { for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1
 // the pictures to choose from, the best first
 function* ways(g, speaker, listener, told, kind) {
   // who lies there (a dying king, Bhishma on the arrows): low beside his head, never along his legs, where one saw his cloth and a hand
-  if (liesThere(speaker)) for (const [d, rise] of told ? [[2.4, 0.9], [1.6, 0.9]] : kind ? [[1.3, 0.55], [1.1, 0.95], [1.2, 1.4]] : [[1.9, 0.75], [1.3, 0.55], [1.1, 0.95], [1.2, 1.4]]) for (const a of [1.75, -1.75, 2.2, -2.2, 2.8, -2.8, 1.6, -1.6])          // (never from his feet: the grandsire's last words were spoken by his cloth and his soles)
-      yield { a, r: d, rise, lies: true, close: !!kind };
+  if (liesThere(speaker)) for (const [d, rise] of told ? [[2.4, 0.9], [1.6, 0.9]] : kind ? [[1.3, 0.55], [1.1, 0.95], [1.2, 1.4]] : [[1.9, 0.75], [1.3, 0.55], [1.1, 0.95], [1.2, 1.4]]) for (const a of [1.75, -1.75, 2.2, -2.2, 1.3, -1.3, 2.8, -2.8]) yield { a, r: d, rise, lies: true, close: !!kind };
   if (told) { for (const r of [3.2, 2.4]) for (const a of [0.6, -0.6, 1.05, -1.05, 0.2, 1.5, -1.5]) yield { a, r }; return; }
   if (kind === 'low') {
     // from the side where the sun stands behind him, as near to it as his face is still seen
@@ -341,6 +340,7 @@ function best(g, w, speaker, listener, beasts) {
   let first = null, plain = null, kind, tried = 0;
   const kindAsked = w.speaker ? kindOf(g, w) : null; let cut = false;
   for (const way of ways(g, speaker, listener, !w.speaker, kindAsked)) {
+    if (plain && plain.way.lies && !way.lies) break;
     const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind && !(plain.ill > 4)) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
     way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
     if (!first || (fault && WORST.test(first.fault) && !WORST.test(fault))) first = { way, fault }; if (fault) continue;
@@ -348,8 +348,9 @@ function best(g, w, speaker, listener, beasts) {
     cut = cut || /stands cut off/.test(less || '');
     if (!less) { plain = { way, fault, good: true }; break; } if (++tried > CARTS_AT) break; if (!plain || plain.ill > ill) plain = { way, fault, ill };       // (carts, riders on every side: where the least of them is seen)
   }
+  // (not for one who lies there: the grandsire's last words were spoken by his cloth and his soles)
   // (somebody is cut off beside him in every one of them, the player up on his car behind a king who sits: the close picture, if it is free of him)
-  if (cut && plain && !plain.good && w.speaker && !kindAsked) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1, 1.4, -1.4]) { const way = { a, r: CLOSE_M, close: true, yaw: yawOf(g, speaker) }; see(g, eye, place(g, way, speaker, listener, false)); if (!shotFault(g, eye, speaker, listener, true, beasts)) return { way, fault: null }; }
+  if (cut && plain && !plain.good && w.speaker && !kindAsked && !liesThere(speaker)) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1, 1.4, -1.4]) { const way = { a, r: CLOSE_M, close: true, yaw: yawOf(g, speaker) }; see(g, eye, place(g, way, speaker, listener, false)); if (!shotFault(g, eye, speaker, listener, true, beasts)) return { way, fault: null }; }
   return plain || first;
 }
 // the picture for a line (w: speaker, listener); chosen once for a line, so it stands still; is none good, it is asked again
