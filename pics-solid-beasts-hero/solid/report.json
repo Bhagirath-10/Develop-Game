@@ -1,0 +1,270 @@
+{
+ "started": "2026-12-25T18:09:36.325Z",
+ "fix": true,
+ "parts": {
+  "beasts": {
+   "total": 0,
+   "seconds": 33.7,
+   "samples": 690,
+   "by": {},
+   "exempt": {
+    "riding": 424
+   },
+   "events": []
+  },
+  "hero": {
+   "fromMan": 1.41,
+   "fromFallen": 1.41,
+   "pastFallen": 1.88,
+   "stopAtMan": 0.59,
+   "longStepAtMan": 0.6,
+   "longStepFree": 1.6,
+   "fromTrunk": 1.41,
+   "longStepAtTrunk": 0.6,
+   "props": {
+    "well": {
+     "dist": 0.96,
+     "need": 0.95,
+     "blocked": "prop"
+    },
+    "straw_heap": {
+     "dist": 1.16,
+     "need": 1.15,
+     "blocked": "prop"
+    },
+    "firewood_stack": {
+     "dist": 0.36,
+     "need": 0.35,
+     "blocked": "prop"
+    },
+    "fodder_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "water_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "shrine": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_solid": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_spoked": {
+     "dist": 2.61,
+     "need": 1.05,
+     "blocked": "wall"
+    },
+    "stall_vegetables": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_cloth": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_pottery": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_metalware": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    }
+   },
+   "freeSpot": {
+    "asked": 300,
+    "bad": 0
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "beasts: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "beasts: no body in a body, a wall, a tree or a prop (a herd, the elephant)",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 33.7,
+    "by": {},
+    "exempt": {
+     "riding": 424
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "hero: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "hero: 0.2 m from a standing man he can walk away (1 m in a second)",
+   "ok": true,
+   "detail": 1.41,
+   "counted": true
+  },
+  {
+   "name": "hero: a man on the ground does not hold him",
+   "ok": true,
+   "detail": [
+    1.41,
+    1.88
+   ],
+   "counted": true
+  },
+  {
+   "name": "hero: walking at a standing man he still stops before him (0.5 m or more)",
+   "ok": true,
+   "detail": 0.59,
+   "counted": true
+  },
+  {
+   "name": "hero: 0.2 m from a trunk he can walk away",
+   "ok": true,
+   "detail": 1.41,
+   "counted": true
+  },
+  {
+   "name": "hero: steps of 1.6 m (4 frames a second) do not carry him through a man or a trunk",
+   "ok": true,
+   "detail": [
+    0.6,
+    0.6
+   ],
+   "counted": true
+  },
+  {
+   "name": "hero: a long step in the open goes the whole way (1.6 m)",
+   "ok": true,
+   "detail": 1.6,
+   "counted": true
+  },
+  {
+   "name": "hero: carts, stalls, wells and troughs stop him (12 kinds near)",
+   "ok": true,
+   "detail": {
+    "well": {
+     "dist": 0.96,
+     "need": 0.95,
+     "blocked": "prop"
+    },
+    "straw_heap": {
+     "dist": 1.16,
+     "need": 1.15,
+     "blocked": "prop"
+    },
+    "firewood_stack": {
+     "dist": 0.36,
+     "need": 0.35,
+     "blocked": "prop"
+    },
+    "fodder_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "water_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "shrine": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_solid": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_spoked": {
+     "dist": 2.61,
+     "need": 1.05,
+     "blocked": "wall"
+    },
+    "stall_vegetables": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_cloth": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_pottery": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_metalware": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "hero: the free-spot finder never answers a spot in a wall, a trunk, a prop or a person",
+   "ok": true,
+   "detail": {
+    "asked": 300,
+    "bad": 0
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_beasts_herd.png",
+   "note": "the hero walks into a herd of cattle"
+  },
+  {
+   "file": "out/solid/after_beasts_elephant.png",
+   "note": "the hero on the elephant"
+  }
+ ],
+ "errors": [],
+ "beasts": {
+  "herd": {
+   "ok": true,
+   "herds": 1
+  },
+  "ele": {
+   "ok": true,
+   "state": true
+  },
+  "seenHerd": 4,
+  "seenEle": 1,
+  "riding": true
+ },
+ "seconds": 183,
+ "passes": 12,
+ "failed": false
+}
