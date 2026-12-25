@@ -21,6 +21,7 @@ import { Headway } from './headway.js';      // never a stuck mission: no headwa
 import * as THREE from 'three';
 import { LaneChase, runSpeed } from './chase.js';
 import { flatM, isChase, routeEnd, between } from './mission.js';
+import { worldModel } from './acting_rules.js';
 import { strawTarget } from './archery.js';
 import { bodyOn, dry, lane, noteCar, onLine, parkAt, roomFor } from './set_down.js';
 import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
@@ -33,7 +34,7 @@ import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
 import { cover, rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
-import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
+import { drawCourse, forSport, removeCourse } from './race_course.js';      // flags along a race's course
 import { Lanes, laneOf, cornersOf, stillAhead, comesIn } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp, MUGGER_DEEP } from './prop_plain.js';
@@ -48,6 +49,7 @@ import { Works } from './works.js';      // work with the hands: the pose and th
 import { Folk } from './folk_groups.js';      // a group of people put down as one thing
 import { Apart, isApart } from './apart.js';      // things of one goal that stand apart (params.apart_m)
 import { Loads } from './loads.js';      // loading by hand: one jar at a time (params.carry_to)
+import { fordDeep, KNEE } from './dry_ground.js';
 import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
 import { darken } from './dark.js';
 import { content } from '../ui/content.js';
@@ -224,7 +226,7 @@ export class MissionWorld {
     if (!target.startsWith('npc_') && (why === 'defeat' || why === 'talk_to') && def) return this.worldGroup(target, def, near);
     if (!target.startsWith('npc_')) { this.gap('systems', 'missing:' + target, `${why}: '${target}' was never spawned by the mission`); return null; }
     const loc = near && near.startsWith('loc_') && c.resolveLocation(near) ? near : null;
-    const id = g.spawnNpc({ npcId: target, model: 'world', location: loc, entityId: target });
+    const id = g.spawnNpc({ npcId: target, model: worldModel(target), location: loc, entityId: target });
     this.gap('systems', 'world:' + target, `world person ${target} (${why}) placed by the preview${loc ? ' at ' + loc : ' near the player'}`);
     return id;
   }
@@ -511,7 +513,11 @@ export class MissionWorld {
     const bank = () => { for (const t of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI]) { const r = look(false, g.onGround(k.goal.clone().add(back.clone().applyAxisAngle(V(0, 1, 0), t).multiplyScalar(k.m * 2 + 300)))); if (r) return r; } return null; };
     // (the way from there can be longer than the one that was looked at from the goal's side: then he stands k.m before the end of that one)
     if (body === 'foot' && !P(k.d, 'boat_ride') && this.wayLong(at, k.goal) > k.m * 1.3) { const W = this.ways, c = [W.km(at), ...W.whole(W.km(at), W.km(k.goal), true)].reverse(); let left = k.m / 1000; for (let i = 0; i + 1 < c.length; i++) { const p = c[i], q = c[i + 1], l = Math.hypot(q.x - p.x, q.y - p.y); if (left > l) { left -= l; continue; } const s = W.stand({ x: p.x + (q.x - p.x) * left / l, y: p.y + (q.y - p.y) * left / l }); if (s && dry(g, s)) { at = g.onGround(s); yaw = Math.atan2(p.x - q.x, q.y - p.y); } break; } }
-    const fit = body !== 'boat' && ((body !== 'foot' && (look(false) || bank())) || look(true));          // (one who drives or rides: a way without a swim first, a lake lay on the straight one)
+    // (and on wheels or a horse the way from there is dry or a ford to the knee, if any side of the goal has one: the old king's car
+    // went through the river to the ferry, up to the axles, ch07: asked with the way he will be led, dry_ground.js)
+    const deep = (r) => { const A = this.ways.km(r.at), B = this.ways.km(k.goal); return fordDeep(g, [A, ...(this.ways.ford(A, B) || this.ways.whole(A, B, false) || [])]); };
+    const ford = () => { const f = look(false) || bank(); if (!f || deep(f) <= KNEE) return f; const s = this.ways.shallow(() => look(false) || bank()); return s && deep(s) < deep(f) ? s : f; };
+    const fit = body !== 'boat' && ((body !== 'foot' && ford()) || look(true));          // (one who drives or rides: a way without a swim first, a lake lay on the straight one)
     if (fit) { yaw = fit.yaw; if (body !== 'foot' || !dry(g, at)) at = fit.at; } else if (body !== 'foot' && body !== 'boat') g.hub.log(`road of ${k.d.id} cut: no room for a ${body} on the way there`);
     // (two ways are as long: he shall face the one he is led along from here, the gold line's)
     if (fit && body !== 'foot' && body !== 'boat') { const c = this.ways.whole(this.ways.km(at), this.ways.km(k.goal), false), q = c && c.map((r) => this.ways.f0(r)).find((r) => Math.hypot(r.x - at.x, r.z - at.z) > 4), w = q ? Math.atan2(q.x - at.x, q.z - at.z) : yaw; if (Math.cos(w - yaw) < 0.4) for (const t of [0, 0.4, -0.4, 0.8, -0.8]) if (roomFor(g, at, w + t, body)) { yaw = w + t; break; } }
@@ -863,7 +869,7 @@ export class MissionWorld {
     this.gap('systems', 'race', 'race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first');
     // params.stay_with: they ride to the same place at the player's pace (they walked, and he galloped away from them)
     if (horses && finish && P(d, 'stay_with')) for (const n of g.npcs.values()) if (!n.gone && n.task === 'walk_to' && n.taskArgs && n.taskArgs.location === d.location) n.pace = { objectiveId: d.id, goal: g.kmToF0(finish) };
-    this.race.course = drawCourse(g, this.race);
+    this.race.sport = forSport(d); if (this.race.sport) this.race.course = drawCourse(g, this.race);
     this.raceMark(this.race);
   }
   // the race's next mark is the objective's marker (radar, map, the ring and the distance); "Lap 2 / 3" as one ends
@@ -877,7 +883,7 @@ export class MissionWorld {
     // both stand while he watches the scene before the race: Kichaka was at the court door before the cry was over
     if (this.watching) return;
     if (!r.on) { r.on = true; this.raceMark(r);          // (the mission's own marker, at the finish, was set after it: the metres grew as he drove to the post)
-      this.g.hud.toast(mgw(this.g.hud.lang, r.laps > 1 ? 'race_go_laps' : 'race_go', { n: r.laps }), 3); }
+      this.g.hud.toast(mgw(this.g.hud.lang, r.laps > 1 ? 'race_go_laps' : r.sport ? 'race_go' : 'race_hurry', { n: r.laps }), 3); }
     r.t += dt;
     if (r.horses && !r.taken) this.takeHorse(r);
     const me = this.ctx.playerPosition();

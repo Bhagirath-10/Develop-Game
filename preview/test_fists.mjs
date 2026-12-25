@@ -28,11 +28,11 @@ function fight(params, own = 'sword') {
   const mesh = (name) => { const m = new T.Mesh(); m.name = name; return m; };
   const man = (id) => { const root = new T.Group(); root.add(mesh('SpearWood')); return { id, localId: 'man', model: id === 'h' ? 'huntsman' : 'guard', rig: { root, bones: {} }, obj: new T.Group(), hp: 100, pos: new T.Vector3(), task: 'fight_player' }; };
   const men = [man('a'), man('h')], other = man('o'), def = { id: 'g', type: 'defeat', target: 'man', count: 2, params }, on = { v: true };
-  const sys = { ctx: { runner: {} }, activeDefeat: () => (on.v ? [{ def }] : []), defeatEntities: () => men, hurtHero() {}, npcTask() {}, heroHp: 100 };
+  const sys = { ctx: { runner: {} }, activeDefeat: () => (on.v ? [{ def }] : []), defeatEntities: () => men, hurtHero(x) { this.took = x; }, npcTask() {}, heroHp: 100 };
   const W = { drawn: true, current: own, holster() { this.drawn = false; } }, said = [];
   const h = { game: null, weapons: W, melee: {}, say: (k) => said.push(k), lang: () => 'en', ui: null }; const g = h.game = { sys, npcs: new Map([...men, other].map((x) => [x.id, x])), bus: { on() {} }, hud: {} };
   const F = h.fair = new M.FairFight(h), tac = Object.create(M.Tactics.prototype); Object.assign(tac, { h, log: [], diff: 'normal' }); tac.g; tac.kindOf = (x) => (/hunt/.test(x.model) ? 'archer' : 'soldier'); tac.standsForMany = () => false;
-  for (const x of [...men, other]) tac.init(x); F.update(0.05); return { men, other, W, F, said, on, tac, spear: (x) => x.rig.root.children[0].visible };
+  for (const x of [...men, other]) tac.init(x); F.update(0.05); return { men, other, W, F, said, on, tac, sys, spear: (x) => x.rig.root.children[0].visible };
 }
 {
   const a = fight({ nonlethal: true, fists: 'all' }); check('all: his sword goes back, and he is told why', !a.W.drawn && a.said.includes('fair_fists'));
@@ -44,6 +44,9 @@ function fight(params, own = 'sword') {
 { const a = fight({ nonlethal: true, fists: 'mine' }); check('mine: his sword goes back, the other keeps his knife', !a.W.drawn && a.men.every((x) => !x.unarmed && a.spear(x) && x.tac.K.weapon !== 'fists')); }
 { const a = fight({ nonlethal: true, fists: 'mine', weapons_allowed: ['goad'] }, 'goad'); check('the goad of the driver stays in his hand', a.W.drawn); }
 { const a = fight({ fists: 'all' }); check('also where a blow could kill (the thieves of the iron)', !a.W.drawn && a.men.every((x) => x.unarmed)); }
+{ // the numbers a mission gives its own fight: the toughs of the arena, whose bodies are wrestlers (200 to beat down with fists, 48 s and 5 of 100 prana left), and the knife that touched nobody
+  const a = fight({ nonlethal: true, fists: 'all' }), b = fight({ nonlethal: true, fists: 'mine', men_hp: 105, men_poise: 80, blow: 1 }); a.sys.hurtHero(8); b.sys.hurtHero(8);
+  check('men_hp, men_poise: his men only; blow: whole, for half without it', b.men.every((x) => x.maxHp === 105 && x.tac.poise === 80) && b.other.maxHp === 90 && a.men.every((x) => x.maxHp !== 105 && x.tac.poise !== 80) && a.sys.took === 4 && b.sys.took === 8, [b.men[0].maxHp, b.other.maxHp, a.sys.took, b.sys.took]); }
 { const a = fight({ unarmed: true }); check('unarmed: the men have none; what he has drawn himself is his own deed', a.W.drawn && a.men.every((x) => x.unarmed) && !!a.F.rule()); }
 { const a = fight({ nonlethal: true, fists: true }); check('the lesson of the first fight is as it was', !!a.F.fists() && !a.W.drawn && a.F.isMan(a.men[0]) && a.F.men.length === 1); }
 { const a = fight({ nonlethal: true }); check('a fight without the word: the sword stays', a.W.drawn && a.men.every((x) => !x.unarmed && a.spear(x)) && !a.F.rule()); }

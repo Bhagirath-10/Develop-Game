@@ -181,7 +181,8 @@
           "count": 2,
           "params": {
             "nonlethal": true,
-            "fists": "all"
+            "fists": "all",
+            "blow": 1
           }
         }
       ],
@@ -221,7 +222,10 @@
           "count": 1,
           "params": {
             "nonlethal": true,
-            "fists": "mine"
+            "fists": "mine",
+            "blow": 1,
+            "men_hp": 100,
+            "men_poise": 80
           },
           "hud": {
             "key": "m.side_re_sura_brawl.o.disarm",

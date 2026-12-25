@@ -177,6 +177,7 @@ export class Tactics {
   init(n) {
     const bare = !!(this.h.fair && this.h.fair.empty && this.h.fair.empty(n)); let kind = this.kindOf(n); if (bare && kind === 'archer') kind = 'bandit';          // (fists only, fair_fight.js: a hunter without his bow is a man with two fists)
     let K = kind === 'bandit' ? BANDITS[this.tier()] : KINDS[kind]; if (bare && K.weapon) { n.unarmed = true; K = { ...K, weapon: 'fists', shield: false }; } const D = this.D;
+    const own = this.h.fair && this.h.fair.numbers ? this.h.fair.numbers(n) : {}; if (own.men_hp || own.men_poise) K = { ...K, hp: own.men_hp || K.hp, poise: own.men_poise || K.poise };
     // health: the kind's (a 100 nobody set is the old default); a number a system set (an encounter's 60) is kept
     const base = n.hp == null || (n.hp === 100 && !n.hurt) ? K.hp : n.hp;
     // a body that stands for several men of a group (a battle: "stop the spearmen (4)" with one body): the rank and

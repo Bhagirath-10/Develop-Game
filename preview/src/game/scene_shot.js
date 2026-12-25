@@ -262,7 +262,7 @@ function* before(tight) { for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1
 // the pictures to choose from, the best first
 function* ways(g, speaker, listener, told, kind) {
   // who lies there (a dying king, Bhishma on the arrows): low beside his head, never along his legs, where one saw his cloth and a hand
-  if (liesThere(speaker)) for (const [d, rise] of told ? [[2.4, 0.9], [1.6, 0.9]] : kind ? [[1.3, 0.55], [1.1, 0.95]] : [[1.9, 0.75], [1.3, 0.55], [1.1, 0.95]]) for (const a of [1.75, -1.75, 2.2, -2.2, 1.3, -1.3, 2.8]) yield { a, r: d, rise, lies: true, close: !!kind };
+  if (liesThere(speaker)) for (const [d, rise] of told ? [[2.4, 0.9], [1.6, 0.9]] : kind ? [[1.3, 0.55], [1.1, 0.95], [1.2, 1.4]] : [[1.9, 0.75], [1.3, 0.55], [1.1, 0.95], [1.2, 1.4]]) for (const a of [1.75, -1.75, 2.2, -2.2, 1.3, -1.3, 2.8, -2.8]) yield { a, r: d, rise, lies: true, close: !!kind };
   if (told) { for (const r of [3.2, 2.4]) for (const a of [0.6, -0.6, 1.05, -1.05, 0.2, 1.5, -1.5]) yield { a, r }; return; }
   if (kind === 'low') {
     // from the side where the sun stands behind him, as near to it as his face is still seen
@@ -340,6 +340,7 @@ function best(g, w, speaker, listener, beasts) {
   let first = null, plain = null, kind, tried = 0;
   const kindAsked = w.speaker ? kindOf(g, w) : null; let cut = false;
   for (const way of ways(g, speaker, listener, !w.speaker, kindAsked)) {
+    if (plain && plain.way.lies && !way.lies) break;
     const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind && !(plain.ill > 4)) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
     way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
     if (!first || (fault && WORST.test(first.fault) && !WORST.test(fault))) first = { way, fault }; if (fault) continue;
@@ -347,8 +348,9 @@ function best(g, w, speaker, listener, beasts) {
     cut = cut || /stands cut off/.test(less || '');
     if (!less) { plain = { way, fault, good: true }; break; } if (++tried > CARTS_AT) break; if (!plain || plain.ill > ill) plain = { way, fault, ill };       // (carts, riders on every side: where the least of them is seen)
   }
+  // (not for one who lies there: the grandsire's last words were spoken by his cloth and his soles)
   // (somebody is cut off beside him in every one of them, the player up on his car behind a king who sits: the close picture, if it is free of him)
-  if (cut && plain && !plain.good && w.speaker && !kindAsked) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1, 1.4, -1.4]) { const way = { a, r: CLOSE_M, close: true, yaw: yawOf(g, speaker) }; see(g, eye, place(g, way, speaker, listener, false)); if (!shotFault(g, eye, speaker, listener, true, beasts)) return { way, fault: null }; }
+  if (cut && plain && !plain.good && w.speaker && !kindAsked && !liesThere(speaker)) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1, 1.4, -1.4]) { const way = { a, r: CLOSE_M, close: true, yaw: yawOf(g, speaker) }; see(g, eye, place(g, way, speaker, listener, false)); if (!shotFault(g, eye, speaker, listener, true, beasts)) return { way, fault: null }; }
   return plain || first;
 }
 // the picture for a line (w: speaker, listener); chosen once for a line, so it stands still; is none good, it is asked again
@@ -395,16 +397,25 @@ export function shotCamera(g) { const sh = g.shot(); return sh && see(g, g.camer
 // it, or does it hang in a crown (a banyan filled the left third), it goes round to the side with the freest view, the least turn
 export function freeBack(g) {
   // (the walking camera's true place: on a car or a horse it is further back and higher, main.js)
-  const S = g.state, H = g.sceneOf(g.heroF0()).add(V(0, 1.55 + (S.camLift || 0), 0)), d = (S.camDist || 4.2) * (S.camFar || 1), e = S.camPitch ?? -0.25, F = g.world.land && g.world.land.flora;
-  const trunk = (p) => !!((F && F.treeAt && F.treeAt(p, 0.15)) || (g.solid && g.solid.trunkAt && g.solid.trunkAt(p, 0)));
-  const near = new Set(); if (F && F.crowns) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const c of F.crowns.get((Math.floor(H.x / 8) + i) * 4096 + Math.floor(H.z / 8) + j) || []) near.add(c);
-  const leaves = (p) => { for (const c of near) if (Math.hypot(p.x - c.x, p.z - c.z) < c.rh && p.y > c.y - c.rv * 1.25 && p.y < c.y + c.rv) return true; return false; };       // (the drawn leaves hang lower than the crown's ellipsoid, a banyan's by more than a metre)
-  const cost = (a) => { const y = S.camYaw + a, f = V(Math.sin(y) * Math.cos(e), Math.sin(e), Math.cos(y) * Math.cos(e)), side = V(f.z, 0, -f.x).normalize(), c = H.clone().addScaledVector(f, -d); let n = leaves(c) ? 2 : 0; if (!g.lineOfSight(H, c)) n += 3;
-    for (const t of [0.4, 0.8, 1.3, 2, 3, 4.5]) for (const k of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]) { const p = c.clone().addScaledVector(f, t).addScaledVector(side, k * t * 1.1); if (trunk(p)) n += 0.6 / Math.max(0.6, t); for (const up of [0, 0.35]) if (leaves(p.clone().add(V(0, up * t, 0)))) n += 0.12 / Math.max(0.6, t); } return n; };
+  const S = g.state, H = g.sceneOf(g.heroF0()).add(V(0, 1.55 + (S.camLift || 0), 0)), d = (S.camDist || 4.2) * (S.camFar || 1), e = S.camPitch ?? -0.25, air = airOf(g, H);
+  const cost = (a) => { const y = S.camYaw + a, f = V(Math.sin(y) * Math.cos(e), Math.sin(e), Math.cos(y) * Math.cos(e)), c = H.clone().addScaledVector(f, -d); return (g.lineOfSight(H, c) ? 0 : 3) + air(c, f); };
   const now = cost(0); if (now < 0.2) return 0; let best = 0, least = now;
   for (const a of [0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8]) { const n = cost(a) + Math.abs(a) * 0.15; if (n < least - 0.1) { least = n; best = a; } }
   S.camYaw += best; return best;
 }
+// how much of trunks and leaves a picture from c the way f has close before it (near H): 0 = none
+export function airOf(g, H, far = 2) {
+  const F = g.world.land && g.world.land.flora, trunk = (p) => !!((F && F.treeAt && F.treeAt(p, 0.15)) || (g.solid && g.solid.trunkAt && g.solid.trunkAt(p, 0)));
+  const near = new Set(); if (F && F.crowns) for (let i = -far; i <= far; i++) for (let j = -far; j <= far; j++) for (const c of F.crowns.get((Math.floor(H.x / 8) + i) * 4096 + Math.floor(H.z / 8) + j) || []) near.add(c);
+  const leaves = (p) => { for (const c of near) if (Math.hypot(p.x - c.x, p.z - c.z) < c.rh && p.y > c.y - c.rv * 1.25 && p.y < c.y + c.rv) return true; return false; };       // (the drawn leaves hang lower than the crown's ellipsoid, a banyan's by more than a metre)
+  return (c, f, len = 0) => { const side = V(f.z, 0, -f.x).normalize(); let n = leaves(c) ? 2 : 0;
+    for (let t = 5.5; t < len - 1.5; t += 1.5) for (const k of [-0.2, 0, 0.2]) { const p = c.clone().addScaledVector(f, t).addScaledVector(side, k * t); if (leaves(p) || trunk(p)) n += 0.4; }          // (a wide picture: all the way to what it shows)
+    for (const t of [0.4, 0.8, 1.3, 2, 3, 4.5]) for (const k of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]) { const p = c.clone().addScaledVector(f, t).addScaledVector(side, k * t * 1.1); if (trunk(p)) n += 0.6 / Math.max(0.6, t); for (const up of [0, 0.35]) if (leaves(p.clone().add(V(0, up * t, 0)))) n += 0.12 / Math.max(0.6, t); } return n; };
+}
+// does the lens at c (scene) stand in a beast or a car
+// a picture of one who stands on a car (big_scenes.js viewShot): a beast before him, or its back over a third of the picture
+export function beastFills(g, c, look) { eye = eye || g.camera.clone(); eye.aspect = g.camera.aspect; see(g, eye, { pos: c, look }); return !!bodyFault(g, eye, null, look, '', true, true); }
+export const inBeast = (g, c) => bodiesNear(g, c, null, true).some((a) => meets(a, c, V(0, 0, 0), LENS_IN) !== null);
 
 // a line the teller speaks (nobody in the scene says it): the picture shows the one it is about, not the hero's back: who
 // spoke last, else who speaks next, else who stands nearest; nobody near: the walking camera stays

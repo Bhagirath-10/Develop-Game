@@ -392,7 +392,8 @@
           },
           "params": {
             "nonlethal": true,
-            "fists": "all"
+            "fists": "all",
+            "men_hp": 105
           }
         }
       ],
