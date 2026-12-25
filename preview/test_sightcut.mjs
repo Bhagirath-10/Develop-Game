@@ -36,5 +36,14 @@ for (const pitch of [-0.28, 0, 0.5]) for (const [x, z] of [[0, -2], [2.5, 0], [-
   const cam = camera(), fwd = V(0, 0, -1).applyQuaternion(cam.quaternion); fwd.y = 0; fwd.normalize(); const p = cam.position.clone().addScaledVector(fwd, 26).add(V(fwd.z, 0, -fwd.x).multiplyScalar(4.6)), a = { x: p.x, y: p.y + 0.5, z: p.z, rh: 4, rv: 2.8, X: 1, Z: 1 }; settle(cam, []); let was = 0, most = 0, top = 0;
   for (let i = 0; i < 150; i++) { cam.position.addScaledVector(fwd, 8 / 30); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); setSight(cam, V(0, 0, 0)); leafCut(cam, [a], 1 / 30); const k = Math.max(...CROWNS.k.value.toArray()); most = Math.max(most, Math.abs(k - was)); top = Math.max(top, k); was = k; }
   ok(top > 0.5 && most < 0.09 && was === 0, 'past a tree at 8 m/s: in and out softly', `most ${top.toFixed(2)}, ${most.toFixed(2)} in a frame`); }
+{ // the camera swings round him, past a crown beside the way: the leaves come and go once a turn, softly, never to and fro
+  let most = 0, turns = 0, seen = 0, worst = 0;
+  for (const [who, back, up] of [['chariot', 7.7, 2.6], ['far', 12, 5], ['foot', 4.2, 1.6]]) for (const speed of [0.5, 2, 4]) for (const off of [3, 5, 8, 11]) for (const high of [3.5, 4.5, 6]) for (const fps of [20, 30, 60]) {
+    const cam = camera(), a = { x: off, y: high, z: 1, rh: 4, rv: 2.8, X: 1, Z: 1 }; settle(cam, []); let was = 0, dir = 0, flips = 0, end = 0; const n = Math.round((2 * Math.PI) / speed * fps);
+    for (let i = 0; i < n; i++) { const y = (i / n) * 2 * Math.PI; cam.position.set(Math.sin(y) * back, up + 1.5, Math.cos(y) * back); cam.rotation.set(-Math.atan2(up, back), y, 0, 'YXZ'); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); setSight(cam, V(0, 1.5, 0)); leafCut(cam, [a], 1 / fps); const k = Math.max(...CROWNS.k.value.toArray()), d = k - was; if ((k - end) * (dir || 1) >= 0) { end = k; dir = dir || (k > 0.02 ? 1 : 0); } else if (dir && Math.abs(k - end) > 0.08) { flips++; dir = -dir; end = k; }          // (less is a look more or less of the 91 through the picture: 0.2 m)
+      most = Math.max(most, Math.abs(d) * fps); was = k; }
+    if (flips || dir) { turns++; seen = Math.max(seen, flips); if (flips > 2) worst++; }
+  }
+  ok(turns > 40 && most < 2.6 && !worst, 'the camera swings past a crown: in and out softly, not to and fro', `${turns} swings with leaves out, at most ${seen} changes of direction in a whole turn, ${most.toFixed(2)} a second`); }
 { const cam = camera(), a = crown(cam, 0, 0, 0); ok(fillOf(cam, a) === 1, 'the lens in a crown: all of the picture'); }
 console.log(bad ? `FAILED: ${bad} of ${n}` : `PASSED: ${n} checks`); process.exit(bad ? 1 : 0);

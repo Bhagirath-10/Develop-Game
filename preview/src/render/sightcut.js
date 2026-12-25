@@ -97,12 +97,14 @@ export function inTheWay(camera, c, was = false) {
 }
 const wish = (f) => Math.max(0, Math.min(1, (f - LEAF.full[0]) / (LEAF.full[1] - LEAF.full[0])));
 // every frame, after setSight: `crowns` near the lens (each with X, Z: its place on the map in metres, by which it is known again)
+// (the share is counted in 91 looks and goes up and down by one or two as the camera swings: a change smaller than STEADY is none, so the edge does not go to and fro)
+const STEADY = 0.15;
 let live = []; const EASE = 2.5;          // in less than half a second, so nothing pops at a gallop
 export function leafCut(camera, crowns, dt) {
   camera.updateMatrixWorld(); for (const s of live) s.to = 0;
   for (const c of crowns) {
     let s = live.find((x) => Math.abs(x.X - c.X) < 0.5 && Math.abs(x.Z - c.Z) < 0.5); if (!inTheWay(camera, c, !!s && s.on)) { if (s) { s.on = false; s.c = c; } continue; }
-    if (!s) live.push((s = { X: c.X, Z: c.Z, k: 0 })); s.on = true; s.to = LEAF.on * wish(fillOf(camera, c)); s.c = c;
+    if (!s) live.push((s = { X: c.X, Z: c.Z, k: 0 })); const f = wish(fillOf(camera, c)); if (!s.on || Math.abs(f - s.want) > STEADY) s.want = f; s.on = true; s.to = LEAF.on * s.want; s.c = c;
   }
   for (const s of live) s.k += Math.max(-dt * EASE, Math.min(dt * EASE, s.to - s.k));
   live = live.filter((s) => s.k > 0.001 && crowns.includes(s.c)).sort((a, b) => b.k - a.k);
