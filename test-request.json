@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "face_light-0-talks-ch02_the_dice_hal",
+   "file": "test_face_light.mjs",
+   "env": {
+    "FACE_STEP": "0",
+    "FACE_PARTS": "talks",
+    "FACE_MISSIONS": "ch02_the_dice_hall,ch12_deed_herds_of_matsya/muster/yudhishthira,ch10_the_doorkeeper/the_question/draupadi,ch14_the_grandsires_secret_p/night/krishna,ch17_the_guest_by_night/the_door/gandhari"
+   }
+  }
+ ]
+}

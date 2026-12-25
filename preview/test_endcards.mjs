@@ -18,6 +18,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('ENDCARDS_PARTS', ['desktop', 'phone']);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -173,6 +174,10 @@ async function partDesktop() {
   const end = await P.playEnding('dharma');
   check('CE5: the ending is taken and counted', !!end && end.found.includes('dharma'), end);
   await waitFor('CE5: the ending plays', () => E(() => window.__preview.ui.mode() === 'ending'), 60000);
+  // what the ending names is there to be seen, over the words (game/ending_scene.js)
+  const seen = await waitFor('CE5: the people of the ending are drawn', () => E(() => { const l = [...window.__preview.game._game.npcs.values()].filter((n) => n.id.startsWith('end_')); return l.length === 5 && l.every((n) => n.rig && n.rig.root.visible) ? l.map((n) => n.id) : null; }), 30000);
+  const words = await E(() => document.querySelector('.en-card h1').getBoundingClientRect().top / innerHeight);
+  check('CE5: the master and his boys are drawn, the words are in the lowest third or so', !!seen && words > 0.55, { seen, words: +words.toFixed(2) });
   const cr = await P.toCredits();
   const credits = await E(() => ({ found: document.querySelector('.en-found > b')?.textContent, eve: document.querySelector('[data-ui="ending_eve"]')?.textContent || null, keep: !!document.querySelector('[data-ui="ending_keep"]'),
     slot: window.__preview.ui.saves().length >= 0 && !!localStorage.length }));
@@ -185,6 +190,7 @@ async function partDesktop() {
   step('CE5: keep playing, after the war');
   await page.click('[data-ui="ending_keep"]');
   await waitFor('CE5: back in play', () => E(() => window.__preview.ui.mode() === 'play'), 90000);
+  check('CE5: the people of the ending are gone', await E(() => ![...window.__preview.game._game.npcs.keys()].some((i) => String(i).startsWith('end_'))));
   await frames(4);
   s = await S();
   const after = await E(() => document.querySelector('.g-chapter')?.textContent || '');
@@ -250,7 +256,16 @@ async function partPhone() {
     await sleep(500);
     const w = await E(() => { const r = (el) => (el ? el.getBoundingClientRect().toJSON() : null); return { wheel: r(document.getElementById('ob6')), line: r(document.querySelector('#ob6 span')), choices: [...document.querySelectorAll('.g-choice')].map(r), kbd: !!document.querySelector('.g-choices kbd, #ob6 kbd') }; });
     check(`phone ${tag}: the wheel in view, above the answers, nothing overlaps, no key letters`, inView(w.wheel, W, H) && inView(w.line, W, H) && w.choices.length >= 2 && w.choices.every((c) => !overlap(c, w.wheel)) && !w.kbd, w);
+    // the hero (head, chest, hips) is seen beside the answers, and the stick and the buttons wait
+    const f = await E(() => { const h = window.__preview.hero._h, cam = h.camera, at = (y) => { const p = h.state.pos.clone(); p.y += y; p.project(cam); return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight]; };
+      const on = [...document.querySelectorAll('.g-choice, .g-sub.on, #ob6, #minimap')].map((x) => x.getBoundingClientRect()), body = [1.6, 1.25, 0.95].map(at); return { body: body.map((b) => b.map(Math.round)), hidden: body.filter(([x, y]) => on.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)).length, stick: [...document.querySelectorAll('#hero-ui .hc-stick, #hero-ui .hc-btn')].filter((b) => b.checkVisibility({ visibilityProperty: true })).length }; });
+    check(`phone ${tag}: the hero is seen beside the answers, no stick and no button over them`, f.hidden === 0 && f.stick === 0, f);
     await shot(`02_wheel_${tag}`);
+    // a long objective (ch10's potter: two lines on a small phone): the wheel is not on it
+    await E(() => window.__preview.game._game.hud.setObjective('A potter has a stone in his hand and his eyes on the balcony.')); await sleep(1500); await frames(2);
+    const w2 = await E(() => { const o = document.querySelector('.g-objective'), q = document.getElementById('ob6'); const r = (el) => el.getBoundingClientRect().toJSON(); return { wheel: r(q), obj: getComputedStyle(o).visibility === 'hidden' ? null : r(o), row: q.classList.contains('row') }; });
+    check(`phone ${tag}: the wheel stands clear of a long objective`, inView(w2.wheel, W, H) && (!w2.obj || !overlap(w2.obj, w2.wheel)), w2);
+    await shot(`02b_wheel_long_${tag}`);
     await E(() => { const g = window.__preview.game._game; g.choose(g.choice.choiceIds[0]); });
     await waitFor(`phone ${tag}: the wheel goes`, async () => !(await S()).wheel.on, 30000);
     await E(() => { const g = window.__preview.game._game; if (g.runner.busy) g.runner.quit(); g.hud.failScreen(null); g.passResult = null; g.passShown = false; });
