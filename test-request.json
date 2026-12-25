@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-zzlens-only-car-town-hastina",
+   "file": "test_several.mjs",
+   "env": {
+    "SEVERAL": "zzlens*ONLY=CAR*TOWN=Hastinapura*PROVE=0*PICS=out/zzlens:zzcam*ONLY=CAM*PROVE=0*TRIES=90000"
+   }
+  }
+ ]
+}
