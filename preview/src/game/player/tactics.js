@@ -191,7 +191,7 @@ export class Tactics {
   }
   // one body of a defeat objective that counts more men than it has bodies (systems.damage gets him up as the next)
   standsForMany(n) {
-    const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
+    if (n.standsFor > 1) return true; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
     const o = sys.activeDefeat().find((x) => sys.defeatEntities(x.def).includes(n));
     return !!(o && (o.def.count || 1) > sys.defeatEntities(o.def).length);
   }

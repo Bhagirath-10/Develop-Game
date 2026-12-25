@@ -107,8 +107,9 @@
           "target": "loc_sadas_door",
           "location": "loc_sadas_door",
           "radius_m": 6,
-          "time_limit_s": 90,
-          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
+          "time_limit_s": 60,
+          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true,
+            "press": {"who": "npc_s_padati", "model": "soldier_chedi", "n": 3, "from": "loc_rajasuya_gate", "count_in": "door_left"}, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
         },
         {
           "id": "calm_captain",

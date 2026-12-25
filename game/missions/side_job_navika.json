@@ -92,7 +92,21 @@
           "do": "spawn_npc",
           "id": "pilgrims",
           "npc": "npc_a_pilgrim",
-          "model": "pilgrim_x3",
+          "model": "pilgrim",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pilgrim_2",
+          "npc": "npc_a_pilgrim",
+          "model": "pilgrim",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pilgrim_3",
+          "npc": "npc_a_pilgrim",
+          "model": "pilgrim",
           "location": "loc_hastina_ferry"
         },
         {
@@ -132,7 +146,9 @@
             "boat_ride": {
               "boat": "obj_ferry_boat",
               "with": [
-                "pilgrims"
+                "pilgrims",
+                "pilgrim_2",
+                "pilgrim_3"
               ]
             },
             "after": "board",
@@ -215,7 +231,8 @@
           "params": {
             "fragile_counter": "pots_broken",
             "boat_ride": {
-              "boat": "obj_ferry_boat"
+              "boat": "obj_ferry_boat",
+              "load": { "kind": "pots", "count": 9, "from": "set_pots" }
             },
             "after": "who_first",
             "cut_to_m": 160
@@ -303,25 +320,13 @@
           "location": "loc_ganga_far_landing",
           "radius_m": 10,
           "params": {
-            "goat_jumps": true,
             "boat_ride": {
-              "boat": "obj_ferry_boat"
+              "boat": "obj_ferry_boat",
+              "load": { "kind": "goats", "count": 4, "from": "obj_goats" }
             },
             "after": "goats_in",
             "cut_to_m": 160
           }
-        },
-        {
-          "id": "swimmer",
-          "type": "collect",
-          "hud": {
-            "key": "m.side_job_navika.o.swimmer",
-            "en": "Optional: a goat jumped! Pull her out.",
-            "hi": "चाहो तो: एक बकरी कूद गई! उसे निकालो।"
-          },
-          "target": "obj_goat_swimming",
-          "count": 1,
-          "optional": true
         }
       ],
       "next": "paid",
@@ -680,18 +685,6 @@
             "value": 1
           }
         ]
-      }
-    },
-    {
-      "id": "goat",
-      "text": {
-        "key": "m.side_job_navika.medal.goat",
-        "en": "Save the goat that jumped.",
-        "hi": "कूदी हुई बकरी को बचाओ।"
-      },
-      "check": {
-        "type": "objective_done",
-        "objective": "swimmer"
       }
     },
     {

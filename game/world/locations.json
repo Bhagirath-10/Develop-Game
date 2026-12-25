@@ -438,6 +438,20 @@
    "chapters": [12, 12]
   },
   {
+   "id": "loc_banganga_far_bank",
+   "name": {
+    "en": "Beyond the Banganga ford",
+    "hi": "बाणगंगा घाट के पार"
+   },
+   "at": {
+    "poi": "banganga_ford"
+   },
+   "offset_m": [-77, 141],
+   "kind": "field",
+   "chapters": [12, 12],
+   "note": "Where the riders wait who come over the ford. [DESIGN]"
+  },
+  {
    "id": "loc_banyan_road_cutting",
    "name": {
     "en": "Road cutting",
@@ -1622,6 +1636,20 @@
    "kind": "forest",
    "chapters": [4, 9],
    "note": "South rim of the Kuru hunting forest, between the city and the deer meadow. [DESIGN]"
+  },
+  {
+   "id": "loc_forest_edge_neem",
+   "name": {
+    "en": "Neem tree at the forest edge",
+    "hi": "वन-किनारे का नीम"
+   },
+   "at": {
+    "poi": "deer_meadow"
+   },
+   "offset_m": [186, -572],
+   "kind": "forest",
+   "chapters": [4, 9],
+   "note": "18 m from the herbs, away from the bear: the neem tree of The Physician. [DESIGN]"
   },
   {
    "id": "loc_forest_edge_bear",
@@ -3759,6 +3787,188 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_day10_p_arjuna",
+   "name": {
+    "en": "Arjuna's chariot, tenth day",
+    "hi": "अर्जुन का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-90.9, -142.2],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_wheel",
+   "name": {
+    "en": "The wheel of Arjuna's chariot",
+    "hi": "अर्जुन के रथ का पहिया"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-90.7, -144.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_krishna",
+   "name": {
+    "en": "Beside Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-93.3, -140.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_shikhandi",
+   "name": {
+    "en": "Before Arjuna's chariot",
+    "hi": "अर्जुन के रथ के आगे"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-85.6, -137.6],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_bhishma",
+   "name": {
+    "en": "Bhishma's chariot, tenth day",
+    "hi": "भीष्म का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-77.2, -130.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_kuru",
+   "name": {
+    "en": "Beside Bhishma's chariot",
+    "hi": "भीष्म के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-74.7, -134.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_bhishma",
+   "name": {
+    "en": "Bhishma's chariot, tenth day",
+    "hi": "भीष्म का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-102.7, -146.8],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_wheel",
+   "name": {
+    "en": "The left wheel of Bhishma's chariot",
+    "hi": "भीष्म के रथ का बायाँ पहिया"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-101.7, -148.7],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_duhshasana",
+   "name": {
+    "en": "By Bhishma's left wheel",
+    "hi": "भीष्म के बाएँ पहिये के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-98.0, -152.3],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_arjuna",
+   "name": {
+    "en": "Arjuna's chariot, tenth day",
+    "hi": "अर्जुन का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-122.8, -169.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_krishna",
+   "name": {
+    "en": "Beside Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-120.3, -170.8],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_shikhandi",
+   "name": {
+    "en": "Before Arjuna's chariot",
+    "hi": "अर्जुन के रथ के आगे"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-117.5, -165.0],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_foot",
+   "name": {
+    "en": "The Pandava foot by Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास पांडव पैदल"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-122.3, -163.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
   "id": "loc_pyre_smoke",
   "name": {
    "en": "In the smoke of the pyres",
@@ -4449,6 +4659,20 @@
    "note": "[EPIC] (mem) the Pandavas halt at the banyan Pramana. ch10 says north of hastina_steps; ch11 notes say near hastina_ghat (south): north of the steps taken."
   },
   {"id": "loc_pramana_bank", "name": {"en": "The Ganga's bank below the banyan", "hi": "बरगद के नीचे गंगा-तट"}, "at": {"poi": "hastina_steps"}, "offset_m": [-77, 495], "spot": true, "kind": "river", "chapters": [11, 11], "note": "Dry ground at the water's edge, 45 m from the banyan: the water jar is filled here. [DESIGN]"},
+  {
+   "id": "loc_pramana_bilva",
+   "name": {
+    "en": "Bilva tree by the great banyan",
+    "hi": "वटवृक्ष के पास का बेल"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-140, 516],
+   "kind": "field",
+   "chapters": [11, 11],
+   "note": "26 m from the banyan, away from the water: the fruit for the followers. [DESIGN]"
+  },
   {
    "id": "loc_pramana_reeds",
    "name": {

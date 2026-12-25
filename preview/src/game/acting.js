@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped, MOVES } from './player/body.js';
 import { ACTS, DROP } from './acting_acts.js';
-import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js';
+import { roleOf, taskAct, lineAct, listenAct, crowdAct, stageWords, ACT_IDS } from './acting_rules.js';
 import { makeProp } from './acting_props.js';
 import { holdMesh } from '../render/held.js';
 import { poseHands } from './acting_hands.js';
@@ -58,7 +58,7 @@ export class Acting {
     this.g = g;
     this.performs = new Map();               // entity id -> { act, target, loop, left (game s) }
     this.line = null;                        // { n | null, hero, act, left (game s), conv, kind, line, listen, speakers }
-    this.phone = !!RQ.phone; this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 1 : 3 };
+    this.phone = !!RQ.phone; this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 2 : 3 };
     this.mounted = { horse: new Set(), chariot: new Set() }; this.loose = [];
     this.counts = { performs: 0, lines: 0, gestures: {}, acts: {}, animals: 0, horses: 0, chariots: 0, props: 0 };
     this.log = [];
@@ -102,6 +102,19 @@ export class Acting {
     if (n && conv.kind !== 'cutscene') n.lookUntil = performance.now() + secs * 1000;
   }
   endLine() { this.line = null; }
+  // one of a crowd: what they do was read once from the stage that brought them (acting_rules.js crowdAct).  Those who only look
+  // on say a word to each other now and then, each in his own time
+  crowd(n) {
+    if (!n.crowdAct) { const c = this.g.runner && this.g.runner.ctx, e = c && c.cleanup.find((x) => x.entityId === n.id), a = (e && e.spawnAction) || {}; n.crowdAct = crowdAct(`${n.model} ${n.localId || ''} ${a.location || ''}`, stageWords(c && c.def, c && c.stageId)); n.crowdT = Math.random() * 9; }
+    if (n.crowdAct !== 'idle') return n.crowdAct; const t = (this.g.simT + n.crowdT) % 9; return t < 2.4 ? 'talk' : 'idle';
+  }
+  // what a crowd looks at: who lies or stands in the middle of it, else the place of the goal
+  middle(n) {
+    if (n.midT > this.g.simT) return n.mid; n.midT = this.g.simT + 1.5; const g = this.g; let best = null, bd = 14;
+    for (const m of g.npcs.values()) { if (m === n || m.gone || (m.role && m.role.crowd) || (m.speed > 1 && !m.down)) continue; const d = Math.hypot(m.pos.x - n.pos.x, m.pos.z - n.pos.z) - (m.role && m.role.act === 'lie' ? 8 : 0); if (d < bd) { bd = d; best = m.pos; } }
+    if (!best) { const o = g.runner && g.runner.tracker.active.find((x) => x.state === 'active' && x.def.location), km = o && g.location(o.def.location), p = km && g.kmToF0(km); if (p && Math.hypot(p.x - n.pos.x, p.z - n.pos.z) < 60) best = p; }
+    return (n.mid = best && Math.hypot(best.x - n.pos.x, best.z - n.pos.z) > 1 ? best : null);
+  }
   // where the speaker is (F0), or null
   speakerPos() {
     const L = this.line; if (!L || L.left <= 0) return null;
@@ -127,7 +140,7 @@ export class Acting {
       if ((n.down || n.dead) && (foeRides || (n.mountObj && (n.horse || role.mount === 'elephant')))) this.unseat(n);
       if (n.mountObj && role.mount === 'elephant') this.onElephant(n, dt);
       if (n.fall && (!(n.down || n.dead) || !falling(n.fall, n.obj, dt))) n.fall = null;
-      if (n.down || n.dead || n.ai || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
+      if (n.down || n.dead || (n.ai && !n.inBoat) || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
       const a = n.act; a.t += dt;
       // what he does now
       const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));
@@ -138,7 +151,7 @@ export class Acting {
       let want, why;
       if (a.pf) { want = pf.act; why = 'perform'; }
       else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
-      else { want = role.act; why = 'role'; }
+      else { want = role.crowd ? this.crowd(n) : role.act; why = 'role'; }
       // who shoots at the range lowers his bow while he looks round or turns to a speaker: no drawn bow in anybody's face
       if (want === 'shoot_bow' && why === 'task' && n.model === 'prince' && g.rangeDir && (n.headTurn || Math.abs(wrap(Math.atan2(g.rangeDir.x, g.rangeDir.z) - n.yaw)) > 0.3)) want = 'hold_bow';
       if (want === 'spear_guard' && n.tac && n.tac.blade && n.tac.K.weapon !== 'spear') want = 'hold_weapon';      // (on guard after a fight: he has a sword, no spear to lean on)
@@ -175,9 +188,12 @@ export class Acting {
     if (role.animal) { this.becomeAnimal(n, role); return; }
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
     if (n.mountObj) return;                                   // (his own body came in: he is on his horse already)
-    if (role.mount === 'horse' && this.mounted.horse.size < this.caps.horse) this.mountHorse(n);
-    else if (role.mount === 'chariot' && this.mounted.chariot.size < this.caps.chariot) this.mountChariot(n);
+    if (role.mount === 'horse' && this.room('horse')) this.mountHorse(n);
+    else if (role.mount === 'chariot' && this.room('chariot')) this.mountChariot(n);
   }
+  // may one more be mounted?  Who is gone or stands on foot now does not count (nobody took them off the list when they went: on a
+  // phone the first chariot of the day was the last one, and Bhishma stood on foot in the middle of the battle)
+  room(kind) { const S = this.mounted[kind]; for (const id of [...S]) { const n = this.g.npcs.get(id); if (!n || n.gone || !(n.mountObj || (n.tac && n.tac.mounted))) S.delete(id); } return S.size < this.caps[kind]; }
   // the animal's own model in place of the body, alone or as a herd (acting_animals.js).  The body is taken out of the
   // scene, not only hidden (the crowd's own switch showed it again), and nothing is shown (nor named) until it is in
   becomeAnimal(n, role) {
@@ -400,6 +416,7 @@ export class Acting {
       } else if (Math.hypot(sp.x - n.pos.x, sp.z - n.pos.z) < LISTEN_R) at = sp;
     }
     if (!at && n.lookUntil && now < n.lookUntil) at = hero;
+    if (!at && n.role.crowd && n.crowdAct && n.crowdAct !== 'cheer' && !n.task && !(n.speed > 0.05)) at = this.middle(n);
     // the body turns (unless he walks, sits, lies or rides); the head turns the rest of the way
     const ground = a.def && a.def.ground;
     if (at && !(n.speed > 0.05) && !ground && n.task !== 'fight_player' && n.task !== 'flee' && !n.mountObj && !a.props.front) {
