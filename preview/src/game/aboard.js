@@ -3,7 +3,11 @@
 // player drives and nothing else is asked of him, and steps down beside the wheel when a scene begins (its camera needs people
 // who stand apart), when the player gets off, or when he has to walk, fight or flee.
 // The floor holds two at the sides; a third stands behind them at the open back, and the two then stand further forward.  A fourth
-// keeps by the chariot as before (systems.js keepNear).  Check: test_aboard.mjs.
+// keeps by the chariot as before (systems.js keepNear).
+// A person of the story who walks with him (task follow_player) comes up too while a goal has him drive: Dyuman, who teaches
+// him to hold the reins, ran behind the wheels for 1.4 km.  Those the goal names have the first places; no beast, no troop, no
+// nameless man, nobody a goal needs on the ground.  He steps down as that goal is over and the chariot stands, at once when
+// something asks for him (a talk with him, a fight).  Check: test_aboard.mjs.
 import { onDry, ANKLE } from './dry_ground.js';
 import * as THREE from 'three';
 import { CHARIOT } from './player/mount.js';
@@ -11,6 +15,8 @@ import { plainProp } from './prop_plain.js';
 export const PLACES = [[0.33, -0.3], [-0.33, -0.3], [0, -0.42]], FULL = [[0.38, -0.1], [-0.38, -0.1], [0, -0.42]], REACH = 4.5, STEP_S = 0.45;          // [to the side, forward] on the floor; metres; seconds
 const DRIVER = [0.24, 0.24], WARRIOR = [-0.22, -0.24];          // on the chariot of the one who is followed (params.driver)
 const STAYS = new Set([null, undefined, '', 'idle', 'follow_player']);          // the tasks of one who has nothing else to do
+const DRIVES = new Set(['drive_chariot', 'race']), FIGHTS = new Set(['defeat', 'survive', 'defend']);
+const NAMELESS = /^npc_[as]_|^npc_horse/, MANY = /_x\d+$/;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // Who comes along to a place (task walk_to, the place of a way goal of this stage) sets out when that goal has its turn: he
@@ -33,15 +39,35 @@ export class Aboard {
     const [x, z] = ([...this.on.values()].some((o) => o.place === 2) ? FULL : PLACES)[place], s = Math.sin(car.yaw), c = Math.cos(car.yaw), p = car.pos.clone().sub(this.sys.g.root.position);
     return p.add(V(c * x + s * z, CHARIOT.deck + 0.04, -s * x + c * z));
   }
+  // the goal says he rides (params.passenger)
+  named(n) { const s = this.sys; return s.passengers ? !!s.vehicle && s.passengers().includes(n) : s.passengerOf(n); }
+  // the goal whose turn it is (a stage opens all its goals at once: the talk at the tent stands open during the drive there)
+  turn() { const c = this.sys.ctx, T = c && c.runner && c.runner.tracker, o = T && T.active.find((x) => x.state === 'active' && !x.def.optional); return o ? o.def : null; }
+  asks(n, d) { return FIGHTS.has(d.type) || !!d.target && (d.target === n.localId || d.target === n.npcId); }
+  // one who only walks with him: may he ride now?
+  comes(n) {
+    if (n.task !== 'follow_player' || n.escort || !n.npcId || NAMELESS.test(n.npcId) || MANY.test(n.model || '') || n.animalObj || (n.role && (n.role.animal || n.role.mount)) || n.raceCar || n.paceCar || n.pace || n.carFor || n.mounted || n.rideOn || n.borne || n.folk || n.reins) return false;
+    const d = this.turn(); if (!d || !DRIVES.has(d.type)) return false;
+    return this.sys.entities(n.localId).length < 2;
+  }
+  keeps(n) { const car = this.car(), d = this.turn(); return this.comes(n) || (n.task === 'follow_player' && !!car && Math.abs(car.speed || 0) > 0.8 && !(d && this.asks(n, d))); }          // (he does not jump off while it rolls)
+  // the places kept for those the goal names who are not up yet
+  kept() { return this.sys.passengers ? this.sys.passengers().filter((x) => x.rig !== undefined && !x.gone && !x.down && !x.dead && !this.on.has(x)).length : 0; }
   // asked by keepNear for everyone who keeps by the player: true = he is on the chariot (or stepping up)
   take(n) {
     if (this.on.has(n)) return true;
-    const car = this.car(); if (!car || this.sys.g.cine || n.rig === undefined || n.down || n.dead || !this.sys.passengerOf(n)) return false;
+    const car = this.car(); if (!car || this.sys.g.cine || n.rig === undefined || n.down || n.dead) return false;
+    const named = this.named(n); if (!named && !this.comes(n)) return false;
     const p = car.pos.clone().sub(this.sys.g.root.position); if (Math.hypot(p.x - n.pos.x, p.z - n.pos.z) > REACH) return false;
+    if (!named && this.on.size + this.kept() >= PLACES.length) return false;
+    if (named && this.on.size >= PLACES.length) { const last = [...this.on].reverse().find(([, S]) => S.comes); if (last) this.down(last[0]); }
     const taken = new Set([...this.on.values()].map((s) => s.place)), place = PLACES.findIndex((_, i) => !taken.has(i)); if (place < 0) return false;
-    this.on.set(n, { place, t: 0, from: n.pos.clone() }); return true;
+    this.on.set(n, { place, t: 0, from: n.pos.clone(), comes: !named }); return true;
   }
-  stays(n) { return !n.gone && !n.retired && !n.down && !n.dead && !this.sys.g.cine && (this.sys.passengerOf(n) || STAYS.has(n.task)); }
+  stays(n) {
+    if (n.gone || n.retired || n.down || n.dead || this.sys.g.cine) return false; const S = this.on.get(n), named = this.named(n);
+    if (S && S.comes && named) S.comes = false; return named || (S && S.comes ? this.keeps(n) : STAYS.has(n.task));
+  }
   down(n) {
     const S = this.on.get(n); if (!S) return; this.on.delete(n); if (n.gone) return;
     const g = this.sys.g, m = g.c.heroControls.mount, car = m && m.chariot, [side, back] = [[1.9, 0], [-1.9, 0], [0, 2]][S.place], sin = Math.sin(car && car.yaw), cos = Math.cos(car && car.yaw);          // each to his own place: beside the one wheel, the other, behind the car

@@ -139,7 +139,7 @@ async function DOOR(M, tell) {
     for (const e of w.tiles.values()) for (const d of e.place.doors || []) { const half = 1.5, put = (a, b) => { const v = { x: e.tile.x + (d.x + d.dy * a - d.dx * b) / 1000, y: e.tile.y + (d.y - d.dx * a - d.dy * b) / 1000 }, p = w.toLocal(v.x, v.y); p.y = g.sceneOf(g.onGround(g.kmToF0(v))).y; return p; }; door(d.dy ? 'the hall, south' : 'the hall, east', half, V(-d.dx, 0, d.dy), put, X, B.drawn); }
     g.ground = own; B.gone(); }
   for (const [set, q] of kinds) { const B = build(q); if (!B) continue; const D0 = { x: 0, w: 3.2, ...(q.Z.plan.door || {}) }; B.L.deep = false; SP.walls(); door(set, D0.w / 2, V(B.n, 0, B.c), (a, b) => B.put(D0.x + a, B.D + 0.18 + b), B.Y, B.drawn); B.gone(); }
-  tell(doors >= 14 && long <= looks * 0.0005, `DOOR ${doors} doors of the great houses: he stands in the door and at its posts, his head and breast are free to be seen`, { looks, bad: all, longer_than_half_a_second: long, ...bad, where: ex.slice(0, 8) });
+  tell(doors >= 14 && long <= looks * 0.0003 /* (36 with headRoom, 81 without, of 177,408) */, `DOOR ${doors} doors of the great houses: he stands in the door and at its posts, his head and breast are free to be seen`, { looks, bad: all, longer_than_half_a_second: long, ...bad, where: ex.slice(0, 8) });
 }
 
 
@@ -206,7 +206,7 @@ const RUN = { CAR, ROOM, GATE, WALL, DOOR, EAVE }, CUT = {
   CAR: ['main.js', 'const car = !!(ctl && ctl.mount.driving && !(ctl.elephants && ctl.elephants.on)) && !state.fast;', 'const car = false;'],
   GATE: ['land/towns.js', 'paint(bank(0.62, 0.78, 0.4), EARTH)', 'paint(new THREE.CylinderGeometry(0.62, 0.78, 0.4, 4, 1, false).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.2, 0), EARTH)'],
   DOOR: ['main.js', 'if (solid && !state.fast && !car) headRoom(cast, head, back);', ''],
-  WALL: ['main.js', 'if (solid && !state.fast) { const hs', 'if (objs.length && !state.fast) { const hs'],
+  WALL: ['main.js', 'if (solid && !state.fast) {\n    const hs', 'if (objs.length && !state.fast) {\n    const hs'],
   EAVE: ['main.js', 'if (land && land.towns.eaves && !state.fast && !car) cam.eaves.update', 'if (false) cam.eaves.update'],
   ROOM: ['game/scene_places.js', 'if (l[i].boundingBox.max.y > 0.35) l[i].userData.open = true;', ''],
 };

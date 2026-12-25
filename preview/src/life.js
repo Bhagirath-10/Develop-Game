@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { gltfLoader, lineLost } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
+import { beastsDrawn } from './render/beasts_drawn.js';
 import { sightCut } from './render/sightcut.js';
 import { footOf, stillShade, shadeUnder } from './render/ground_shade.js';
 import { content } from './ui/content.js';
@@ -152,7 +153,7 @@ export class NearAnimals {
         if (d2 < this.far * this.far) near.push({ key: t, t, x, z, y: (t.z ?? 0) + e.group.position.y, d2 });
       }
     }
-    near.sort((a, b) => a.d2 - b.d2); const keep = new Map(near.slice(0, this.max).map((n) => [n.key, n]));
+    near.sort((a, b) => a.d2 - b.d2); const keep = beastsDrawn(near, this.live, this.max, (n) => animalView(this.live.get(n.key).o.position).seen);          // (never one that he sees: render/beasts_drawn.js)
     for (const [key, a] of this.live) if (!keep.has(key)) {                // gone out of range: back to the pool
       this.group.remove(a.o); a.mixer.stopAllAction(); this.live.delete(key);
       if (!this.free.has(a.id)) this.free.set(a.id, []); this.free.get(a.id).push(a);

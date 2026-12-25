@@ -51,7 +51,7 @@ import { Folk } from './folk_groups.js';      // a group of people put down as o
 import { Apart, isApart } from './apart.js';      // things of one goal that stand apart (params.apart_m)
 import { Loads } from './loads.js';      // loading by hand: one jar at a time (params.carry_to)
 import { fordDeep, KNEE } from './dry_ground.js';
-import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
+import { stepDownForFight, holdsOnFoot } from './fight_on_foot.js';      // off the chariot for a fight on foot
 import { darken } from './dark.js';
 import { content } from '../ui/content.js';
 import { wallBetween } from './player/sight.js';      // no blow through a wall (doc 21 C3)
@@ -327,7 +327,7 @@ export class MissionWorld {
     if (t === 'hit_targets' || (t === 'minigame' && d.minigame === 'archery')) this.setupTargets(d);
     if (t === 'choose' && (P(d, 'from') ?? (d.target === 'approaches' || d.target === 'crew' ? d.target : null))) this.showBoard(d);
     if (t === 'wait' && P(d, 'switch_to')) this.boards.push({ kind: 'switch', objectiveId: d.id, hero: P(d, 'switch_to') });
-    if (t === 'defeat') stepDownForFight(this.g, d, c.stage);
+    if (t === 'defeat' || holdsOnFoot(d, c.stage)) stepDownForFight(this.g, d, c.stage);
     if (t === 'defeat') for (const x of this.defeatEntities(d)) {
       if (x.hp == null) x.hp = 100; x.hostileFor = d.id;
       // PREVIEW: foes spawned at a far place of the stand-in field (ch14: "the foot soldiers in front of your prong" stood
@@ -1336,7 +1336,7 @@ export class MissionWorld {
     if (!n.raceLift && this.g.acting && this.g.acting.release) this.g.acting.release(n); const id = `obj_${String(n.npcId).replace(/^npc_/, '')}_chariot`, own = [...this.g.props.values()].find((p) => p.localId === id && p.look);
     if (own && !own.driven) takeStanding([own]); rideRival(n, ahead, this.g.c.heroControls, whiteCar(n) || (!!own && isWhite(own.model, id)));
   }
-  passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
+  passengerOf(n) { return this.vehicle && (this.passengers().includes(n) || !!(this.aboard && this.aboard.on.has(n))); }          // (named by the goal, or up beside him: aboard.js)
   keepNear(n, hero, dt, gap) {
     if (this.aboard && this.aboard.take(n)) return true;          // on the floor of the player's chariot (aboard.js)
     if (this.g.cine && this.g.cine.stay === n) { n.speed = 0; return true; }       // (the car stepped back from him for this scene: he does not walk up to the horses' noses again, scene_shot.js carBack)

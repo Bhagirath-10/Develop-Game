@@ -416,6 +416,7 @@ function waitsAtGoal(conv, c) {
   }
   return -1;
 }
+const FIGHTS = new Set(['survive', 'defend', 'defeat']);
 class Objective {
   constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; this.heard = new Set(); }
   begin() {
@@ -455,6 +456,9 @@ class Objective {
   fail() { if (this.state === 'active') this.state = 'failed'; }
   checkDone() {
     if (this.state !== 'active' || !this.ruleMet) return;
+    // he lies at 0 prana: the mission fails in 2 s (tactics.js getUp).  The clock of a goal ran out in them, or a friend felled the last
+    // foe, and it was "won" (ch12 the Trigarta riders, ch14 the banner)
+    if (this.ctx.lying && FIGHTS.has(this.def.type)) return;
     if (this.def.done_when && !this.ctx.eval(this.def.done_when)) return;
     this.state = 'done'; this.ctx.doneObjectives.add(this.def.id);
     for (const p of DONE_FLAGS) this.setFlagParam(p, true);
@@ -719,7 +723,7 @@ export class Post {
 function targetLost(o) { const t = o.def.target; return !!t && !t.startsWith('loc_') && o.ctx.isGoneOrDead(t); }
 class Defend extends Objective {
   onStart() { this.held = 0; this.post = new Post(this, true); this.check(); }
-  onTick(dt) { if (this.post.inside(dt)) this.held += dt; this.check(); }
+  onTick(dt) { if (this.post.inside(dt) && !this.ctx.lying) this.held += dt; this.check(); }
   check() {
     if (targetLost(this)) { this.fail(); return; }
     const need = this.durationS; const c = this.ctx;
@@ -732,7 +736,7 @@ class Defend extends Objective {
 // survive: the time ran out and the target (if any) is alive.
 class Survive extends Objective {
   onStart() { this.check(); }
-  onTick() { this.check(); }
+  onTick(dt) { if (this.ctx.lying) this.elapsed -= dt; this.check(); }
   check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS) this.met(); }
 }
 // defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).  params.must_catch: he is to be
@@ -1268,8 +1272,9 @@ export class MissionRunner {
   }
   // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
   // 100 s let him leave before he had said goodbye.  Not for a talk on the way (params.during, params.at).
+  // Nor does it run under the black bars of any other scene (barsOn, game.js), where it is not shown either.
   get inScene() {
-    if (this.ending) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
+    if (this.ending || (this.barsOn && this.barsOn())) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
     return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
   }
   beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.tracker.startStage(this.ctx.stage, this.ctx); }

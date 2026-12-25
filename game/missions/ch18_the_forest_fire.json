@@ -304,6 +304,7 @@
           "location": "loc_gangadvara_forest",
           "radius_m": 200,
           "params": {
+            "start_at": "loc_elders_hermitage",
             "cut_to_m": 78,
             "apart_m": 16
           }
