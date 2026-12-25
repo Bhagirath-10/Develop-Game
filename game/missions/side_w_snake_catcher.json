@@ -136,17 +136,18 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
-          "id": "obj_cobra",
-          "model": "cobra_black",
-          "location": "loc_shmashana_woodpile"
+          "do": "spawn_npc",
+          "id": "cobra",
+          "npc": "npc_cobra",
+          "model": "cobra",
+          "location": "loc_shmashana_cobra"
         },
         {
           "do": "show_hint",
           "text": {
             "key": "hint.side_w_snake_catcher.catch",
-            "en": "Walk up behind the hood to pin her.",
-            "hi": "फन के पीछे से पास जाओ: लकड़ी उसे दबा लेगी।"
+            "en": "Go round her. Crouch, and come from behind.",
+            "hi": "घूमकर उसके पीछे जाओ। झुककर पास पहुँचो।"
           }
         }
       ],
@@ -156,14 +157,53 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_snake_catcher.o.pin_cobra",
-            "en": "Pin the cobra behind her hood with Nagadatta's forked stick and lift her into his basket.",
-            "hi": "नागदत्त की दोशाखी लकड़ी से नागिन को फन के पीछे दबाओ और उसकी टोकरी में उठा रखो।"
+            "en": "Come up behind the cobra. Pin her behind the hood.",
+            "hi": "नागिन के पीछे से जाओ। उसे फन के पीछे दबाओ।"
           },
-          "target": "obj_cobra",
-          "count": 1
+          "target": "npc_cobra",
+          "count": 1,
+          "params": {
+            "watchers": [
+              "cobra"
+            ],
+            "sight_m": 9,
+            "detect_meter_s": 1.2,
+            "seen_flag": "wan.snake.struck"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "struck",
+          "when": {
+            "type": "flag",
+            "flag": "wan.snake.struck",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_snake_catcher.f.struck",
+            "en": "The cobra saw you and slid back into the wood.",
+            "hi": "नागिन ने तुम्हें देख लिया और लकड़ी में सरक गई।"
+          }
+        },
+        {
+          "id": "cobra_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_cobra"
+          },
+          "reason": {
+            "key": "m.side_w_snake_catcher.f.cobra_dead",
+            "en": "You killed the cobra. Nagadatta will not forgive it.",
+            "hi": "तुमने नागिन को मार दिया। नागदत्त यह क्षमा नहीं करेगा।"
+          }
         }
       ],
       "on_exit": [
+        {
+          "do": "despawn",
+          "id": "cobra"
+        },
         {
           "do": "play_cutscene",
           "conversation": "c_fangs"
@@ -224,8 +264,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.side_w_snake_catcher.o.creep_close",
-            "en": "Kumbhaka sells pyre wood by the ferry hamlet. Get close enough to hear him boast, without him or his boy seeing you.",
-            "hi": "कुम्भक घाट-बस्ती के पास चिता की लकड़ी बेचता है। इतना पास पहुँचो कि उसकी डींग सुन सको, पर वह या उसका लड़का तुम्हें देख न पाए।"
+            "en": "Creep up behind Kumbhaka's wood stacks. Hear him boast.",
+            "hi": "कुम्भक के लकड़ी के ढेरों के पीछे से पास जाओ। उसकी डींग सुनो।"
           },
           "location": "loc_hastina_ghat",
           "radius_m": 9,
@@ -236,7 +276,8 @@
             ],
             "detect_meter_s": 2.5,
             "seen_flag": "wan.snake.seen",
-            "half_seen_flag": "wan.snake.half"
+            "half_seen_flag": "wan.snake.half",
+            "cover": "woodpiles"
           }
         }
       ],
@@ -374,7 +415,8 @@
           "target": "npc_x_kumbhaka_porter",
           "count": 2,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           },
           "hud": {
             "key": "m.side_w_snake_catcher.o.beat_porters",
@@ -407,6 +449,15 @@
     },
     {
       "id": "judge",
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "kumbhaka",
+          "act": "kneel",
+          "target": "player",
+          "loop": true
+        }
+      ],
       "objectives": [
         {
           "id": "judge_kumbhaka",
@@ -905,7 +956,7 @@
     },
     {
       "kind": "design",
-      "note": "Objectives: talk, catch (collect), stealth (reach_unseen with two watchers, fail when seen), a chase to the ferry (fail if he escapes), a three-way choice (public justice: city standing and a nishka; quiet penance: Dharma; a cut: two nishka, Dharma -4, city standing -1). Places: loc_shmashana_woodpile, loc_hastina_shmashana, loc_hastina_ghat, loc_hastina_ferry."
+      "note": "Objectives: talk, catch (collect), stealth (reach_unseen with two watchers, fail when seen), a chase to the ferry (fail if he escapes), a three-way choice (public justice: city standing and a nishka; quiet penance: Dharma; a cut: two nishka, Dharma -4, city standing -1). Places: loc_shmashana_woodpile, loc_shmashana_cobra (she turns to whoever walks upright near her: he goes round and crouches), loc_hastina_shmashana, loc_hastina_ghat, loc_hastina_ferry."
     },
     {
       "kind": "design",
@@ -913,6 +964,11 @@
     }
   ],
   "fail_tips": {
+    "struck": {
+      "key": "m.side_w_snake_catcher.tip.struck",
+      "en": "Stay ten steps off till you are behind her. Then crouch.",
+      "hi": "पीछे पहुँचने तक दस क़दम दूर रहो। फिर झुको।"
+    },
     "porter_dead": {
       "key": "m.side_w_snake_catcher.tip.porter_dead",
       "en": "Fists in the mud.",

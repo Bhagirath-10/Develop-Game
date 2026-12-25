@@ -20,6 +20,7 @@ import { releaseBody } from '../people.js';
 import { plainClothes, inBark, BARK_CLOTHES } from './townsfolk.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
+import { isWhite } from './white_coat.js';
 import { openView } from './openview.js';
 import { realTrees, treesOf, trunkHit, guardTrunks } from './mission_trees.js';      // the neem and the bilva of a stage
 import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
@@ -504,7 +505,7 @@ export class Game {
       this.spent = p;
     } else if (model.startsWith('dropped:')) {
       const m = this.carryMesh(model.slice(8)); m.position.copy(p.pos).add(V(0, 0.12, 0)); m.rotation.z = Math.PI / 2; p.obj.add(m); p.item = model.slice(8);
-    } else if ((p.look = propLook(model, this.c.heroControls))) {
+    } else if ((p.look = propLook(model, this.c.heroControls, isWhite(model, p.localId)))) {
       if (this.places) this.places.ensure(this.f0ToKm(p.pos), 90);          // (the stables and yards round it first: it was stood on open ground, and their posts and troughs came up round it)
       // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
       if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.spot(p.pos, 8, 1.6)); p.car = true;
@@ -530,6 +531,9 @@ export class Game {
       for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.7, 5), wood); b.position.set((i % 3 - 1) * 0.045, 0, (Math.floor(i / 3) - 0.5) * 0.045); b.rotation.z = (i - 2.5) * 0.02; g.add(b); }
       const cord = new THREE.MeshStandardMaterial({ color: 0xd8c9a3 });
       for (const y of [-0.45, 0.45]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 5, 12).rotateX(Math.PI / 2), cord); r.position.y = y; g.add(r); }
+    } else if (item === 'item_kuru_standard') {          // over his shoulder, the cloth behind him
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 2.9, 7), new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.8 })), cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.95, 4, 1), new THREE.MeshStandardMaterial({ color: 0xa8281c, roughness: 0.9, side: THREE.DoubleSide }));
+      cloth.rotation.y = Math.PI / 2; cloth.position.set(0, 0.9, -0.32); g.add(pole, cloth);
     } else if (item === 'item_wooden_bird') { const b = woodenBird(); b.scale.setScalar(0.9); g.add(b); }
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     return g;
@@ -537,13 +541,14 @@ export class Game {
   onItems() {
     const hold = QUEST_ITEMS.filter((i) => (this.items.get(i) || 0) > 0);
     this.hud.carry(hold);
+    if (!hold.length && (this.items.get('item_kuru_standard') || 0) > 0) hold.push('item_kuru_standard');          // (seen on him; he does not put it down on the way)
     const key = hold.join(',');
     if (key === this.heldKey) return; this.heldKey = key;
     if (this.held) this.c.hero.obj.remove(this.held);
     this.held = null;
     if (!hold.length) return;
     const m = this.carryMesh(hold[0]);
-    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else { m.position.set(0.28, 0.95, 0.32); }
+    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else if (hold[0] === 'item_kuru_standard') { m.position.set(0.2, 1.72, -0.3); m.rotation.set(-0.95, 0, 0); } else { m.position.set(0.28, 0.95, 0.32); }
     this.c.hero.obj.add(m); this.held = m;
   }
 

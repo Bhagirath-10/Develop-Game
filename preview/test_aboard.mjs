@@ -20,7 +20,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 function world() {
   const car = { pos: V(100, 5, 50), yaw: 0.7 }, mount = { driving: true, chariot: car }, list = new Set();
-  const g = { root: { position: V(10, 0, 20) }, c: { heroControls: { mount } }, cine: null, onGround: (p) => { p.y = 5; return p; }, free: (p) => p };
+  const g = { root: { position: V(10, 0, 20) }, c: { heroControls: { mount } }, cine: null, onGround: (p) => { p.y = 5; return p; }, ground: () => 5, free: (p) => p };
   const sys = { g, vehicle: 'obj_karna_chariot', ox: null, passengerOf: (x) => list.has(x), moveThing: (x, p) => { x.pos.copy(p); x.obj.position.copy(p); } };
   const man = (side) => { const m = { id: 'm' + side, rig: {}, task: null, pos: V(90 + side, 5, 32), obj: new THREE.Group(), yaw: 0, speed: 3 }; list.add(m); return m; };
   const A = new Aboard(sys), run = (s) => { for (let t = 0; t < s; t += 0.05) A.update(0.05); };
@@ -62,7 +62,7 @@ void PLACES;
     M.onObjective({ def: d }); const up = on.join() === 'true' && n.carFor === d.id && far >= 12 && far > least; M.onObjectiveEnd({ objectiveId: d.id, def: d }); return !(up && on.join() === 'true,false' && !n.carFor); }).map((q) => q[0]);
   ok(L.length >= 6 && !walk.length, `${L.length} follow goals name the driver: the one he follows is on his chariot, as far before him as the goal asks, and off it at the end ${walk.join()}`); }
 // he stands on the floor of it, not on the ground with his legs through it: what he did before (acting.js) lets go of his body first
-{ const root = new THREE.Group(), n = { id: 'k', rig: { root, bones: {} }, obj: new THREE.Group(), act: { id: 'talk', base: -0.02, props: {}, clip: null } }, Ac = Object.create(Acting.prototype), M = Object.create(MissionWorld.prototype); root.position.y = -0.02; Ac.props = () => {}; M.g = { acting: Ac, c: { heroControls: null } }; M.isProp = () => false;
+{ const root = new THREE.Group(), n = { id: 'k', rig: { root, bones: {} }, obj: new THREE.Group(), act: { id: 'talk', base: -0.02, props: {}, clip: null } }, Ac = Object.create(Acting.prototype), M = Object.create(MissionWorld.prototype); root.position.y = -0.02; Ac.props = () => {}; M.g = { acting: Ac, npcs: new Map(), props: new Map(), c: { heroControls: null } }; M.isProp = () => false;
   M.paceCar(n, true); Ac.release(n); const up = root.position.y; M.paceCar(n, false); ok(Math.abs(up + 0.02 - CHARIOT.deck) < 1e-6 && Math.abs(root.position.y + 0.02) < 1e-6, `on the chariot his feet are on its floor (${up.toFixed(2)} m), after it on the ground`); }
 // "Wait with the horses" (ch13, on the road behind Krishna's chariot): he followed on foot and stood alone in the field.  He follows on his
 // chariot, and it is there when the wait begins, also after a start at that checkpoint

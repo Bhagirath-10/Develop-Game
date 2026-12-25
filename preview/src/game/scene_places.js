@@ -22,6 +22,7 @@ import { TalkRoom } from './talk_room.js';
 import { storyChapter } from './story_chapter.js';
 import { SETS_OWL } from './owl_tree.js';          // the night under the banyan (ch17)
 import { SETS_MID, cover } from './scene_places_mid.js';          // chapters 4 to 6
+import { SETS_LATE } from './scene_places_late.js';          // chapters 7 and later
 import { SETS_LAKES } from './scene_places_lakes.js';          // the banks of the story's lakes
 import { rooms } from './scene_rooms.js';
 import { wallsOfRoom } from './scene_rooms_plan.js';                  // the rooms: halls, chambers, houses, a kitchen
@@ -88,7 +89,7 @@ export class Maker {
     const n = this.P.length, at = (this.bins.lists.get('timber') || []).length; f();
     for (const [l, i0] of [[this.P, n], [this.bins.lists.get('timber') || [], at]]) for (let i = i0; i < l.length; i++) { l[i].computeBoundingBox(); if (l[i].boundingBox.max.y > 0.35) l[i].userData.open = true; }
   }
-  seat(x, z, yaw, act = 'sit', y = this.y(x, z), s = 1) { this.seats.push({ x, y, z, yaw, act, s }); }
+  seat(x, z, yaw, act = 'sit', y = this.y(x, z), s = 1, woman) { this.seats.push({ x, y, z, yaw, act, s, woman }); }
   // one who looks at (tx, tz)
   watch(x, z, tx, tz, act = 'sit', y = this.y(x, z)) { this.seat(x, z, Math.atan2(tx - x, tz - z), act, y); }
   beast(kind, x, z, yaw, t = 0) { this.beasts.push({ kind, x, y: this.y(x, z), z, yaw, t }); this.solids.push([x, z, 0.7]); }
@@ -357,11 +358,10 @@ export const SETS = {
     }
     T.stick(C.wood, [2.4, y + 0.5, d + 2], [3.2, y + 0.8, d + 8.6], 0.04, 0.035, 6); T.lamp(-3.4, -1.6, 1.5);
   } },
-  // Ahichchhatra hears its new lord (ch03): a cloth on the ground, the first grain and the cattle of the king's share, a bare pole for the standard, the people of the town.  Only in that mission.
+  // Ahichchhatra hears its new lord (ch03): a cloth on the ground, the first grain and the cattle of the king's share, the people of the town.  Only in that mission.
   assembly: { see: 150, keep: 210, crowd: { plain: true, near: true }, state: (g) => (g.def && g.def.id === 'ch03_the_new_border' ? 'on' : null),
     make(T) {
       T.lay(C.red, 5.4, 3, 0, -1.6); T.lay(C.linen, 4.6, 2.2, 0, -1.6, 0, 0.035); for (let i = 0; i < 6; i++) T.thing(i % 2 ? 'basket' : 'sack', -4.4 - (i % 3) * 0.7, -2.6 + Math.floor(i / 3) * 0.8, i); for (const x of [3.4, 4.1]) T.thing('jar', x, -2.8, x);
-      T.stick(C.wood, [6.2, T.y(6.2, -3.4) - 0.2, -3.4], [6.2, T.y(6.2, -3.4) + 7.4, -3.4], 0.09, 0.05, 8); T.stick(C.linen, [6.27, T.y(6.2, -3.4) + 0.6, -3.35], [6.23, T.y(6.2, -3.4) + 7.2, -3.36], 0.014, 0.014, 4); T.solids.push([6.2, -3.4, 0.2]);
       for (const [x, z, a, t] of [[-9, -4.6, 1.2, 0], [-10.6, -2.6, 1.0, 1]]) T.beast('bullock', x, z, a, t);
     },
     people(T) { for (let r = 0; r < 3; r++) for (let i = 0; i < 9 + r; i++) { const a = -1.15 + (i + (r % 2) * 0.5) * (2.3 / (8 + r)), R = 7.4 + r * 1.5; T.watch(Math.sin(a) * R, -1.4 + Math.cos(a) * R, 0, -1.6, r === 0 && i % 3 === 1 ? 'sit' : i % 4 === 0 ? 'attend' : 'idle'); } },
@@ -384,7 +384,7 @@ export const SETS = {
     open: () => true,
   },
 };
-Object.assign(SETS, SETS_MID, SETS_OWL, SETS_LAKES, rooms());
+Object.assign(SETS, SETS_MID, SETS_OWL, SETS_LAKES, SETS_LATE, rooms());
 // a low hip roof with a thick edge, its eaves at y = 0
 export function hip(w, d, h, th = 0.34) {
   const W = w / 2, D = d / 2, r = Math.max(0.3, W - D), p = [], uv = [], k = 1 / 1.6, sl = Math.hypot(D, h);
