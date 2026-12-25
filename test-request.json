@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-sidespots-spots_part-1-3-sid",
+   "file": "test_several.mjs",
+   "env": {
+    "SEVERAL": "sidespots*SPOTS_PART=1/3:sidespots*SPOTS_PART=2/3"
+   }
+  }
+ ]
+}
