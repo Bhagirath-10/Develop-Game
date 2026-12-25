@@ -442,7 +442,7 @@ export class Game {
         if (rig) { n.standIn = alt !== own; n.charId = alt.id; break; }
       }
     }
-    if (rig) { if (n.plain) n.plainAway = plainClothes(rig); this.wear(n, rig); }
+    if (rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); this.wear(n, rig); }
     else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
