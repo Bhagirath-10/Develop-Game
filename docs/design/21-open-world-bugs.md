@@ -559,6 +559,7 @@ Later on the same branch, from pictures of the full page:
 - A race rival's chariot is a body of its own for the detector (`game/solid_bodies.js`). They keep lanes of their own since (`game/race_lane.js`).
 - The rider sits 6 cm higher (`game/player/mount.js` seat).
 - An act of touch that the story asks for (`n.contact` of `game/acting.js`) is on the list of deliberate contact (`EXEMPT.touch`).
+- **After the APK:** in the 2.4 m lane with three men down a fighter steps on a fallen one (test_solid brawl_lane, run cj_solid 25 December: two men of the same band, 0.68 s and 0.53 s, 21.2 cm and 13.3 cm deep); the lens in a head 0.7 s, 22.6 cm (0.15 to 0.7 s in the runs before). Never the companion. The brawl is another one in every run: a run without these touches proves nothing.
 - **Still open:** a townsman's cart that stands with its pole in a wall; a follower of the test robot, which walks through houses.
 - A man knocked back does not end at a wall's face (`game/player/melee.js` knock asks `solid.clearAt`); a fallen man's feet come off the wall before he is laid, and both his sides are checked along him (`game/solid.js` offWall, lieClear). The lane case is 0 now, with no allowance for the fall.
 - A race that names no vehicle drives the mission's own chariot (`game/systems.js` missionCar): the hero drove a second one of his own on the spot of the standing one (the first charge, 142 s).
