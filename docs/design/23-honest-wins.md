@@ -38,7 +38,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 4 | ch04_purochanas_mule_car | - | 2026-12-24 15:57 | a960bb2 | 371 | 0 | cf09856d | counts |
 | 4 | ch04_the_buyers_of_lac | - | 2026-12-24 21:52 | 6f085d6 | 334 | ? | 9c098bef | counts |
 | 4 | ch04_the_cart_for_baka | - | 2026-12-24 11:50 | 2be237b | 420 | ? | 42eba338 | counts |
-| 4 | ch04_words_in_a_strange_tongue | - | 2026-12-24 21:39 | 8ef7144 | 220 | ? | de45adf6 | mission changed since |
+| 4 | ch04_words_in_a_strange_tongue | - | 2026-12-25 04:22 | cbd5263 | 170 | ? | a71723f5 | counts |
 | 5 | ch05_a_stall_in_the_market | - | 2026-12-25 00:39 | f466984 | 166 | ? | fb3d3865 | counts |
 | 5 | ch05_fodder_at_kampilya | - | 2026-12-24 21:55 | 8ca2e59 | 353 | ? | 6b1ffe77 | counts |
 | 5 | ch05_karna_at_the_bow | - | 2026-12-24 21:49 | 8ca2e59 | 565 | ? | 0f9fc895 | counts |
@@ -68,7 +68,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 8 | ch08_the_abhira_wells | - | 2026-12-25 01:29 | 2dcbdc4 | 536 (0 s: ride_west) | ? | fcaa9f05 | a stage took 0 s, it was not played |
 | 8 | ch08_the_elephant_king | - | 2026-12-25 01:21 | 1a97fe2 | 434 | ? | 99524afc | counts |
 | 8 | ch08_the_kamboja_horses | - | 2026-12-24 23:28 | 8b08879 | 200 | ? | 4ad4072b | counts |
-| 8 | ch08_the_lame_relay_horse | - | 2026-12-24 21:54 | 8ca2e59 | 221 | ? | b30c96a5 | mission changed since |
+| 8 | ch08_the_lame_relay_horse | - | 2026-12-25 04:22 | cbd5263 | 223 | ? | 2618466c | counts |
 | 8 | ch08_the_nishada_king | - | 2026-12-24 23:17 | 8b08879 | 528 | ? | 5239cbed | mission changed since |
 | 8 | ch08_the_treasure_home | - | 2026-12-24 20:06 | ecfe64c | 600 | ? | e330a492 | mission changed since |
 | 8 | ch08_the_tribute_column | - | 2026-12-24 13:01 | 392fee1 | 447 | ? | 0fdd4f25 | counts |
@@ -79,7 +79,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 9 | ch09_the_first_honour | - | 2026-12-24 12:18 | 63033a4 | 442 | ? | 6be48ffb | mission changed since |
 | 9 | ch09_the_ladies_of_chedi | - | 2026-12-24 13:01 | 392fee1 | 265 | ? | 679b7b34 | mission changed since |
 | 9 | ch09_the_steward_of_the_sacrifice | - | 2026-12-24 17:50 | a1b3a8d | 273 | ? | acc99480 | counts |
-| 9 | ch09_the_tribute_count | - | 2026-12-25 03:50 | c4751cd | 466 | ? | 99773525 | counts |
+| 9 | ch09_the_tribute_count | - | 2026-12-25 04:22 | cbd5263 | 463 | ? | 99773525 | counts |
 | 9 | ch09_whispers_in_the_camps | - | 2026-12-25 03:29 | cde3f1f | 302 | ? | 1cf6bb5b | counts |
 | 10 | ch10_cushions_for_the_new_hall | - | 2026-12-24 11:31 | b2674e5 | 299 | ? | f616bebc | code changed since: who is chased has a start now, before he was caught in the first seconds |
 | 10 | ch10_the_doorkeeper | - | 2026-12-24 14:03 | 3369656 | 516 | ? | 89340705 | mission changed since |
@@ -109,7 +109,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 12 | ch12_the_cattle_raid | - | 2026-12-23 16:07 | 71ecea1 | 484 | 0 | ccab311a | too old |
 | 12 | ch12_the_festival_of_brahma | - | 2026-12-24 23:06 | 0ca6807 | 261 | ? | 8bbd28c0 | counts |
 | 12 | ch12_the_new_sairandhri | - | 2026-12-24 21:54 | 8ca2e59 | 467 | ? | 16f4c399 | counts |
-| 12 | ch12_the_night_watch | - | 2026-12-24 23:10 | 8b08879 | 466 | ? | 00978b86 | counts |
+| 12 | ch12_the_night_watch | - | 2026-12-24 23:10 | 8b08879 | 466 | ? | 00978b86 | mission changed since |
 | 12 | ch12_the_northern_raid | - | 2026-12-25 03:44 | cde3f1f | 284 | ? | 70c817c1 | counts |
 | 12 | ch12_the_queens_brother | Pandava | 2026-12-24 13:30 | 91841b1 | 256 | ? | 12484714 | counts |
 | 12 | ch12_the_spies_return | - | 2026-12-24 10:54 | 9fbc1ce | 380 | ? | 03e8d330 | counts |
@@ -134,7 +134,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 14 | ch14_the_eighth_day_k | Kaurava | 2026-12-24 13:40 | 3369656 | 387 | ? | f48fd1c6 | mission changed since |
 | 14 | ch14_the_eighth_day_p | Pandava | 2026-12-24 13:40 | 3369656 | 362 | ? | bc74a753 | mission changed since; lost since (2026-12-24 19:52) |
 | 14 | ch14_the_first_morning_k | Kaurava | 2026-12-24 22:52 | 0ca6807 | 604 | ? | ff43861b | mission changed since |
-| 14 | ch14_the_first_morning_p | Pandava | 2026-12-25 03:01 | 4969e43 | 718 | ? | 8031a2a5 | counts |
+| 14 | ch14_the_first_morning_p | Pandava | 2026-12-25 03:01 | 4969e43 | 718 | ? | 8031a2a5 | mission changed since |
 | 14 | ch14_the_grandsires_secret_k | Kaurava | 2026-12-24 22:58 | 0ca6807 | 562 | ? | c64f4ee7 | mission changed since |
 | 14 | ch14_the_grandsires_secret_p | Pandava | 2026-12-24 22:58 | 0ca6807 | 688 | ? | 2bce592d | mission changed since |
 | 14 | ch14_the_healers_for_the_grandsire | Pandava | 2026-12-24 11:09 | 0553a4b | 279 | ? | ce5272cb | counts |
