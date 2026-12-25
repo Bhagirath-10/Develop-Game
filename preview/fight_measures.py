@@ -17,7 +17,7 @@ def fight_of(st):          # (kind, men, optional) of the goal the balance playe
     for o in O:
         if o['type'] == 'drive_chariot' and P(o).get('seconds'): return ('drive', P(o).get('band') or 0, False)
     for o in O:
-        if o['type'] == 'defeat': return ('duel', 1, bool(o.get('optional')))
+        if o['type'] == 'defeat': return ('chase' if P(o).get('must_catch') else 'duel', 1, bool(o.get('optional')))          # (one man to be caught: the balance player goes only for who fights him)
     for o in O:
         if o['type'] in ('defend', 'survive'): return ('hold', 0, bool(o.get('optional')))
 NOW = {}
@@ -71,7 +71,9 @@ ALONE = {'ch08_the_nishada_king/free_drivers', 'ch08_the_western_march/the_gate_
 def good(c): return c[0] in NOW and c[11] == NOW[c[0]][4]
 def verdict(fight):          # (the newest run counts, and what ran on the same commit: the fight's rules change too, not only its stage)
     if fight in ALONE: return 'not measured: it begins after another goal, only the honest play tells', 0, 0, []
-    ch, kind, men, opt, p = NOW[fight]; R = [c for (f, d, _), c in rows.items() if f == fight and d == 'normal' and good(c)]
+    ch, kind, men, opt, p = NOW[fight]
+    if kind == 'chase': return 'a chase, no fight: see the check of the chases', 0, 0, []
+    R = [c for (f, d, _), c in rows.items() if f == fight and d == 'normal' and good(c)]
     if R and all(c[10].endswith('?') for c in R): return 'only by the old count', 0, 0, []
     R = [c for c in R if not c[10].endswith('?')]
     if R: new = max(R, key=lambda c: c[12]); R = [c for c in R if c[9] == new[9]]

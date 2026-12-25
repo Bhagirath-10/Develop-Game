@@ -13,11 +13,11 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 |---|---|---|---|---|---|---|---|
 | ch01_ekalavya/the_boar | duel (optional) | 1 | 0 | 0 | - | - | never |
 | ch01_iron_for_the_smith/ambush | men | 3 | 0 | 0 | - | - | only an older state |
-| ch01_iron_for_the_smith/through_market | duel (optional) | 1 | 0 | 0 | - | - | never |
+| ch01_iron_for_the_smith/through_market | chase (optional) | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch01_raising_the_arena/raise_pavilion | hold | - | 0 | 0 | - | - | never |
 | ch01_school_of_arms/the_shove | men | 2 | 0 | 0 | - | - | never |
 | ch02_crowd_guard/both_sides | men | 2 | 0 | 0 | - | - | never |
-| ch02_crowd_guard/gate_watch | duel (optional) | 1 | 0 | 0 | - | - | never |
+| ch02_crowd_guard/gate_watch | chase (optional) | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch02_crowd_guard/mace_bout | men | 3 | 0 | 0 | - | - | never |
 | ch02_karnas_challenge/the_lane | men | 2 | 0 | 0 | - | - | never |
 | ch02_race_for_anga/grooms_wake | men | 2 | 0 | 0 | - | - | never |
@@ -60,7 +60,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch08_the_kamboja_horses/paktha_men | men | 2 | 0 | 0 | - | - | never |
 | ch08_the_lame_relay_horse/horse_thieves | men | 2 | 0 | 0 | - | - | never |
 | ch08_the_nishada_king/dusk_raid | hold | - | 0 | 0 | - | - | never |
-| ch08_the_nishada_king/free_drivers | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
+| ch08_the_nishada_king/free_drivers | chase | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch08_the_nishada_king/loud_way | men | 8 | 3 | 3 | 76 | 92 | easier than wanted (3 tries) |
 | ch08_the_treasure_home/the_procession | men (optional) | 2 | 0 | 0 | - | - | never |
 | ch08_the_tribute_column/night_raid | men | 4 | 3 | 3 | 100 | 100 | easier than wanted (3 tries) |
@@ -72,9 +72,9 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch08_the_western_march/the_gate_watch | men | 3 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch08_word_from_anga/the_saboteur | duel | 1 | 0 | 0 | - | - | never |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | 3 | 3 | 82 | 87 | in the goal (3 tries) |
-| ch09_gates_of_the_rajasuya/the_thief | duel | 1 | 0 | 0 | - | - | never |
+| ch09_gates_of_the_rajasuya/the_thief | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch09_the_first_honour/hold_the_door | hold | - | 0 | 0 | - | - | never |
-| ch10_the_doorkeeper/courier_chase | men | 2 | 0 | 0 | - | - | never |
+| ch10_the_doorkeeper/courier_chase | men | 2 | 1 | 1 | 55 | 55 | in the goal (1 try) |
 | ch10_the_doorkeeper/the_crowd | hold | - | 0 | 0 | - | - | never |
 | ch10_the_doorkeeper/the_push | men | 3 | 3 | 3 | 65 | 68 | easier than wanted (3 tries) |
 | ch10_the_invitation/horse_thieves | men | 3 | 3 | 3 | 100 | 100 | easier than wanted (3 tries) |
@@ -87,7 +87,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch11_the_armour_and_the_earrings/noon | hold | - | 0 | 0 | - | - | never |
 | ch11_the_cattle_expedition/battle | drive | 40 | 3 | 1 | 0 | 0 | too hard (3 tries) |
 | ch11_the_cattle_expedition/the_pursuit | hold | - | 0 | 0 | - | - | never |
-| ch11_the_gandharva_grove/k_looters | men | 3 | 0 | 0 | - | - | never |
+| ch11_the_gandharva_grove/k_looters | men | 3 | 1 | 1 | 71 | 71 | easier than wanted (1 try) |
 | ch11_the_gandharva_grove/p_fight | men | 8 | 3 | 3 | 42 | 71 | easier than wanted (3 tries) |
 | ch11_the_gandharva_grove/p_second_wave | hold | - | 0 | 0 | - | - | never |
 | ch11_the_kings_regret/roof_chase | hold | - | 0 | 0 | - | - | never |
@@ -100,13 +100,13 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | 10 | 9 | 0 | 32.5 | in the goal |
 | ch12_the_blood_on_the_dice/watch_him | hold | - | 0 | 0 | - | - | never |
 | ch12_the_cattle_raid/the_slingers | hold | - | 0 | 0 | - | - | never |
-| ch12_the_festival_of_brahma/the_cutpurse | duel | 1 | 0 | 0 | - | - | never |
+| ch12_the_festival_of_brahma/the_cutpurse | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch12_the_night_watch/block_gate | men | 3 | 1 | 1 | 76 | 76 | easier than wanted (1 try) |
 | ch12_the_spies_return/trigarta_riders | hold | - | 0 | 0 | - | - | never |
 | ch12_wine_from_kichakas_house/night_kitchen | hold | - | 0 | 0 | - | - | never |
-| ch13_deed_envoys_road/ferry_bank | men | 8 | 0 | 0 | - | - | only an older state |
+| ch13_deed_envoys_road/ferry_bank | men | 8 | 1 | 1 | 87 | 87 | easier than wanted (1 try) |
 | ch13_prep_check_fords/mugger | hold | - | 0 | 0 | - | - | never |
-| ch13_prep_check_fords/watcher_runs | duel | 1 | 0 | 0 | - | - | never |
+| ch13_prep_check_fords/watcher_runs | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch13_prep_fresh_horses/night_drive | men | 3 | 10 | 9 | 0 | 48 | in the goal |
 | ch13_sanjayas_embassy_k/assembly | hold | - | 0 | 0 | - | - | never |
 | ch13_sanjayas_embassy_k/night_road | men | 6 | 0 | 0 | - | - | only an older state |
@@ -114,10 +114,10 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch13_sanjayas_embassy_p/hall_door | hold | - | 0 | 0 | - | - | never |
 | ch13_sanjayas_embassy_p/the_crowd | men | 5 | 3 | 3 | 91 | 93 | easier than wanted (3 tries) |
 | ch13_the_camp_ditches_k/council | hold | - | 0 | 0 | - | - | never |
-| ch13_the_camp_ditches_p/bank_slip | men | 3 | 0 | 0 | - | - | never |
-| ch13_the_camp_ditches_p/boy_runs | duel | 1 | 0 | 0 | - | - | never |
+| ch13_the_camp_ditches_p/bank_slip | men | 3 | 1 | 1 | 94 | 94 | easier than wanted (1 try) |
+| ch13_the_camp_ditches_p/boy_runs | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch13_the_camp_ditches_p/uluka | hold | - | 0 | 0 | - | - | never |
-| ch13_the_envoys_road_k/river_toughs | men | 3 | 0 | 0 | - | - | never |
+| ch13_the_envoys_road_k/river_toughs | men | 3 | 1 | 1 | 95 | 95 | easier than wanted (1 try) |
 | ch13_the_mother_at_the_river/the_bank | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch14_linen_for_the_field/the_door | men | 2 | 1 | 1 | 95 | 95 | easier than wanted (1 try) |
 | ch14_the_eighth_day_k/charge | men | 6 | 3 | 3 | 9 | 27 | in the goal (3 tries) |
@@ -239,6 +239,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 6 | 5 | 75 76 80 84 86 88 | 82 | 25.5 | 2435039~ | bal_9t? | other player | 12-23 12:45 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 10 | 10 | 82 84 90 90 92 93 97 97 98 100 | 92.5 | 14 | e560933 | fm_brawl | 71fa7dfb | 12-24 12:51 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 3 | 3 | 82 87 94 | 87 | 18 | ce45fdd | gt_8 | 71fa7dfb | 12-24 18:23 |
+| ch10_the_doorkeeper/courier_chase | men | 2 | normal | 1 | 1 | 55 | 55 | 29 | 6dbc9be | b-bs01 | d9aedd6b | 12-25 01:17 |
 | ch10_the_doorkeeper/the_push | men | 3 | normal | 3 | 3 | 65 68 69 | 68 | 21 | 76a62a4 | gt_6 | 48701247 | 12-24 17:41 |
 | ch10_the_invitation/horse_thieves | men | 3 | normal | 3 | 3 | 100 100 100 | 100 | 30 | 76a62a4 | gt_6 | 7b9503be | 12-24 17:41 |
 | ch10_the_road_to_exile/the_riot | men | 5 | normal | 3 | 0 | 82 87 93 | 87 | 15 | 13d8256 | gt_5 | f4624608 | 12-24 17:26 |
@@ -253,6 +254,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 10 | 7 | 0 0 0 31 49 80 81 88 88 95 | 64.5 | 120 | 13d8256 | gd_11e | bd3c1a9d | 12-24 17:26 |
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 93 | 0 | 117 | 327a730 | rf_2 | 7178c407 | 12-24 18:45 |
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 58 | 0 | 84 | 42d5358+ | rf_5 | 7431f3ef | 12-24 20:34 |
+| ch11_the_gandharva_grove/k_looters | men | 3 | normal | 1 | 1 | 71 | 71 | 19 | 6dbc9be | b-bs01 | a4c1bdc0 | 12-25 01:17 |
 | ch11_the_gandharva_grove/p_fight | men | 8 | normal | 3 | 3 | 42 71 83 | 71 | 39 | e560933 | fm_big | b838982d | 12-24 12:51 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | cc72ee8~ | gf_n | other player | 12-23 23:03 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | a7db868~ | gi_c | other player | 12-24 00:54 |
@@ -280,7 +282,9 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | normal | 10 | 6 | 0 0 0 0 1 8 19 21 35 47 | 4.5 | 59.5 | 7ab9ce8 | gk_12 | 268b5616 | 12-24 10:52 |
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | normal | 10 | 9 | 0 10 17 26 30 35 36 43 59 67 | 32.5 | 46 | e59cff7 | gm_13 | 0145fed3 | 12-24 12:56 |
 | ch12_the_night_watch/block_gate | men | 3 | normal | 1 | 1 | 76 | 76 | 21 | ec8fe54 | b-gw2 | 7ab90dc1 | 12-24 03:29 |
+| ch13_deed_envoys_road/ferry_bank | men | 8 | normal | 1 | 1 | 87 | 87 | 32 | 6dbc9be | b-bs01 | 3575848c | 12-25 01:17 |
 | ch13_deed_envoys_road/ferry_bank | men | 8 | normal | 3 | 3 | 93 93 94 | 93 | 49 | 6fef2fc | b-gfb | f24a3c12 | 12-24 01:28 |
+| ch13_prep_check_fords/watcher_runs | chase | 1 | normal | 1 | 0 | 100 | 100 | 85 | 6dbc9be | b-bs01 | 24cf7f46 | 12-25 01:17 |
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 3 | 0 | 0 0 100 | 0 | 29 | 6fef2fc | b-gfb | 9f32a1f8 | 12-24 01:28 |
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 2 | 2 | 17 65 | 41 | 39.5 | 59e88c4~ | gi_n | other player | 12-24 01:46 |
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 10 | 9 | 0 5 38 46 48 48 55 57 70 81 | 48 | 38 | 7ab9ce8 | gk_12 | 2484de7b | 12-24 10:52 |
@@ -289,6 +293,9 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch13_sanjayas_embassy_p/dawn_road | men | 6 | normal | 3 | 3 | 10 32 69 | 32 | 28 | e267042 | b-gfc | 2d697a63 | 12-24 03:07 |
 | ch13_sanjayas_embassy_p/dawn_road | men | 6 | normal | 3 | 3 | 26 38 92 | 38 | 29 | 4b27854 | gt_3 | 2d697a63 | 12-24 17:14 |
 | ch13_sanjayas_embassy_p/the_crowd | men | 5 | normal | 3 | 3 | 91 93 93 | 93 | 19 | e267042 | b-gfc | 377ce359 | 12-24 03:07 |
+| ch13_the_camp_ditches_p/bank_slip | men | 3 | normal | 1 | 1 | 94 | 94 | 14 | 6dbc9be | b-bs01 | f43224aa | 12-25 01:17 |
+| ch13_the_camp_ditches_p/boy_runs | chase | 1 | normal | 1 | 0 | 100 | 100 | 85 | 6dbc9be | b-bs01 | dca3c92d | 12-25 01:17 |
+| ch13_the_envoys_road_k/river_toughs | men | 3 | normal | 1 | 1 | 95 | 95 | 6 | 6dbc9be | b-bs01 | 65cfa7b9 | 12-25 01:17 |
 | ch14_linen_for_the_field/the_door | men | 2 | normal | 1 | 1 | 95 | 95 | 11 | 937ce98 | sv_01 | 9d116f36 | 12-24 23:23 |
 | ch14_the_eighth_day_k/charge | men | 6 | normal | 3 | 3 | 7 38 49 | 38 | 43 | e267042 | b-gfc | 737f9887 | 12-24 03:07 |
 | ch14_the_eighth_day_k/charge | men | 6 | normal | 3 | 3 | 9 27 38 | 27 | 47 | 2c4943c | gt_9 | eaa2deaa | 12-24 18:58 |
