@@ -64,7 +64,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "east_road",
   "stages": [
     {
@@ -107,6 +109,10 @@
           "model": "horse_white_sacrificial",
           "location": "loc_east_road_escort_camp"
         },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_manipura_river_ford" },
+        { "do": "set_npc_task", "id": "ashvajit", "task": "walk_to", "location": "loc_manipura_river_ford" },
+        { "do": "set_npc_task", "id": "vrishaketu", "task": "walk_to", "location": "loc_manipura_river_ford" },
+        { "do": "set_npc_task", "id": "horse", "task": "walk_to", "location": "loc_manipura_river_ford" },
         {
           "do": "play_dialogue",
           "conversation": "c_vrishaketu"
@@ -125,7 +131,8 @@
           "radius_m": 30,
           "params": {
             "convoy_follow": "escort",
-            "time_skips": 3
+            "time_skips": 3,
+            "cut_to_m": 265
           }
         }
       ],
@@ -134,6 +141,11 @@
     {
       "id": "the_ford",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_manipura_gate" },
+        { "do": "set_npc_task", "id": "ashvajit", "task": "walk_to", "location": "loc_manipura_gate" },
+        { "do": "set_npc_task", "id": "horse", "task": "walk_to", "location": "loc_manipura_gate" }
+      ],
       "objectives": [
         {
           "id": "ford",
@@ -147,7 +159,8 @@
           "radius_m": 40,
           "params": {
             "water_depth": "axle",
-            "wheel_damage": true
+            "wheel_damage": true,
+            "cut_to_m": 370
           }
         }
       ],
@@ -157,6 +170,8 @@
       "id": "the_gifts",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "vrishaketu" },
+        { "do": "spawn_npc", "id": "vrishaketu", "npc": "npc_x_vrishaketu", "model": "young_warrior_anga", "location": "loc_manipura_field" },
         {
           "do": "spawn_npc",
           "id": "babhruvahana",
@@ -207,18 +222,86 @@
           "conversation": "c_gifts"
         }
       ],
+      "next": "cut_off"
+    },
+    {
+      "id": "cut_off",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "t_cut_off",
+          "seconds": 50
+        },
+        { "do": "set_npc_task", "id": "manipuris", "task": "walk_to", "location": "loc_manipura_field" },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cut_off"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_off_go",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.cut_off_go",
+            "en": "Vrishaketu is cut off by archers. Drive to him!",
+            "hi": "वृषकेतु धनुर्धरों से घिर गया। उसके पास रथ ले चलो!"
+          },
+          "location": "loc_manipura_field",
+          "radius_m": 20
+        }
+      ],
+      "fail": [
+        {
+          "id": "cut_off_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cut_off"
+          },
+          "reason": {
+            "key": "m.ch18_the_son_at_manipura.f.cut_off_late",
+            "en": "The archers shot down his horses.",
+            "hi": "धनुर्धरों ने उसके घोड़े गिरा दिए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cut_off"
+        }
+      ],
       "next": "the_battle"
     },
     {
       "id": "the_battle",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "manipuris", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_1", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_2", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_3", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
         {
           "do": "spawn_npc",
           "id": "escort",
           "npc": "npc_s_cavalry",
           "model": "horse_escort_x10",
           "location": "loc_manipura_field"
+        },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_manipura_field" },
+        { "do": "set_npc_task", "id": "babhruvahana", "task": "walk_to", "location": "loc_manipura_field" },
+        { "do": "set_npc_task", "id": "chitrangada", "task": "walk_to", "location": "loc_manipura_field" },
+        { "do": "set_npc_task", "id": "ulupi", "task": "walk_to", "location": "loc_manipura_field" },
+        {
+          "do": "set_npc_task",
+          "id": "ashvajit",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "vrishaketu",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -237,8 +320,12 @@
           "location": "loc_manipura_field",
           "radius_m": 60,
           "params": {
+            "passenger": "vrishaketu",
             "combat_driving": true,
             "seconds": 120,
+            "range_of": ["manipuris", "field_archers"],
+            "range_m": [0, 60],
+            "band": 40,
             "arrow_cover": true
           }
         },
@@ -253,6 +340,8 @@
           "target": "npc_s_cavalry",
           "count": 3,
           "params": {
+            "late_after_s": 60,
+            "late_flag": "ch18.riders_late",
             "pickup_moving": true
           }
         },
@@ -308,16 +397,18 @@
       "id": "the_horses",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "manipuris", "task": "stand_guard" },
+        { "do": "despawn", "id": "field_archers" },
         {
           "do": "spawn_prop",
           "id": "obj_runaway_chariot",
           "model": "chariot_arjuna_runaway",
-          "location": "loc_manipura_field"
+          "location": "loc_manipura_river_ford"
         },
         {
           "do": "start_timer",
           "timer": "runaway_fast",
-          "seconds": 85
+          "seconds": 90
         }
       ],
       "objectives": [
@@ -396,7 +487,7 @@
       ],
       "objectives": [
         {
-          "id": "watch",
+          "id": "watch_the_gem",
           "type": "defend",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.watch",
@@ -465,7 +556,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_x_vrishaketu"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_horse_ashvamedha" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_horse_ashvamedha"
+          }
         ]
       },
       "reason": {
@@ -815,6 +909,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_cut_off",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_vrishaketu",
+          "text": {
+            "en": "Bhanu! To me! They are all round me!",
+            "hi": "भानु! मेरे पास! वे मुझे घेरे हुए हैं!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -822,13 +931,18 @@
       "id": "all_riders",
       "text": {
         "key": "m.ch18_the_son_at_manipura.medal.all_riders",
-        "en": "Pick up every unhorsed rider.",
-        "hi": "हर गिरे सवार को उठाओ।"
+        "en": "Pick up the three fallen riders within 60 seconds.",
+        "hi": "60 सेकंड में तीनों गिरे सवारों को उठाओ।"
       },
       "check": {
-        "type": "counter_at_least",
-        "counter": "riders_saved",
-        "value": 5
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch18.riders_late",
+            "equals": true
+          }
+        ]
       }
     },
     {
@@ -852,8 +966,8 @@
       "id": "fast_catch",
       "text": {
         "key": "m.ch18_the_son_at_manipura.medal.fast_catch",
-        "en": "Catch the runaway horses within a minute.",
-        "hi": "भागते घोड़ों को एक मिनट में पकड़ो।"
+        "en": "Catch the runaway horses within 90 seconds.",
+        "hi": "भागते घोड़ों को 90 सेकंड में पकड़ो।"
       },
       "check": {
         "type": "not",
@@ -866,6 +980,50 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_manipura_field",
+      "ahead_m": 0,
+      "formation": "wedge",
+      "size": 30000,
+      "morale": 60,
+      "chariots": 10,
+      "horse": 30,
+      "elephants": 0,
+      "banners": 8
+    },
+    "foe": {
+      "side": "manipura",
+      "formation": "krauncha",
+      "size": 50000,
+      "morale": 70,
+      "chariots": 16,
+      "horse": 30,
+      "elephants": 6,
+      "banners": 10
+    },
+    "gap_m": 220,
+    "stages": {
+      "east_road": "none",
+      "the_ford": "none",
+      "the_gifts": "form",
+      "cut_off": {
+        "state": "fall_back",
+        "volleys": "hero"
+      },
+      "the_battle": {
+        "state": "fall_back",
+        "foe_morale": 85
+      },
+      "the_horses": "hold",
+      "bring_back": "hold",
+      "the_gem": {
+        "state": "hold",
+        "fall": 0
+      }
+    }
+  },
   "rewards": {
     "nishka": 25,
     "xp": 900,
@@ -921,5 +1079,20 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cut_off_late": {
+      "en": "Go straight. Do not stop.",
+      "hi": "सीधे चलो। रुको मत।"
+    },
+    "struck_boy_king": {
+      "en": "Do not strike the boy king.",
+      "hi": "बालक राजा पर वार मत करो।"
+    },
+    "vrishaketu_lost": {
+      "en": "Keep on Vrishaketu's flank.",
+      "hi": "वृषकेतु के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }

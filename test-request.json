@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_re_cattle_thief-0-cha",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_re_cattle_thief:0:chapter=8/side_re_runaway_bull:0:chapter=5/ch17_water_for_karna:0:chapter=17/ch17_deed_night_raid:0:chapter=17/ch17_prep_the_ditch_gap:0:chapter=17",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
