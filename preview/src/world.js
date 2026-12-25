@@ -180,7 +180,7 @@ export class NearTrees {
       bark_oak: new THREE.MeshStandardMaterial({ map: tex('bark_oak.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.8, 0.72, 0.62) }),
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
-    for (const [k, m] of Object.entries(mats)) sightCut(m, /^leaf/.test(k) ? 'true' : null);          // the follow camera sees through a crown it is in (render/sightcut.js)
+    for (const [k, m] of Object.entries(mats)) sightCut(m, /^leaf/.test(k) ? 'true' : 'false');          // the follow camera sees through a crown it is in (render/sightcut.js)
     // (the tree models still to come in the phone app's download: the far trees stand in until they are in)
     const url = base + manifest.trees.glb, here = content.has(url);
     const get = (n) => loadGLB(url).then(async (g) => {
@@ -531,13 +531,20 @@ export class World {
   // the real trees, props and animals round the walker: their models start loading
   startLife(opts) {
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
-    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0 }); this.root.add(this.props.group); }
+    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0, ends: opts.nearGoods }); this.root.add(this.props.group); }
     if (!this.animals) { this.animals = new NearAnimals(this.m, this.base, { shadows: opts.shadows, max: opts.nearAnimals }); this.root.add(this.animals.group); }
     // a model that comes in later (the phone app's download): placed at the next update
     for (const x of [this.near, this.props, this.animals]) x.onLate = () => { this.nearAt = null; };
   }
   async lifeLoading() {
     for (const x of [this.near, this.props, this.animals]) if (x && x.loading) await x.loading;
+  }
+
+  // the goods of the streets on a phone (life.js): laid out anew every 4 m, their ends lie near; whole in a scene and through a lens
+  lookProps(camera, phone, centre, scene) {
+    const p = this.props; if (!p || !p.ready || !phone || !p.ends) return;
+    const whole = !!scene || camera.projectionMatrix.elements[5] > 3; if (p.whole !== whole || (p.at && p.at.distanceToSquared(centre) > 16)) { p.whole = whole; p.update(this, centre); }
+    p.look(camera);
   }
 
   // Swap far tree shapes for real tree models around the walker (every 8 m of movement).
