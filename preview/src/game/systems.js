@@ -21,6 +21,7 @@ import { Headway } from './headway.js';      // never a stuck mission: no headwa
 import * as THREE from 'three';
 import { LaneChase, runSpeed } from './chase.js';
 import { flatM, isChase, routeEnd, between } from './mission.js';
+import { worldModel } from './acting_rules.js';
 import { strawTarget } from './archery.js';
 import { bodyOn, dry, lane, noteCar, onLine, parkAt, roomFor } from './set_down.js';
 import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
@@ -225,7 +226,7 @@ export class MissionWorld {
     if (!target.startsWith('npc_') && (why === 'defeat' || why === 'talk_to') && def) return this.worldGroup(target, def, near);
     if (!target.startsWith('npc_')) { this.gap('systems', 'missing:' + target, `${why}: '${target}' was never spawned by the mission`); return null; }
     const loc = near && near.startsWith('loc_') && c.resolveLocation(near) ? near : null;
-    const id = g.spawnNpc({ npcId: target, model: 'world', location: loc, entityId: target });
+    const id = g.spawnNpc({ npcId: target, model: worldModel(target), location: loc, entityId: target });
     this.gap('systems', 'world:' + target, `world person ${target} (${why}) placed by the preview${loc ? ' at ' + loc : ' near the player'}`);
     return id;
   }

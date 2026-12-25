@@ -985,7 +985,7 @@
           "speaker": "narrator",
           "mood": "afraid",
           "view": "bhima",
-          "view_m": 7,
+          "view_m": 8,
           "shake": true,
           "acts": [
             { "id": "bhima", "act": "angry", "target": "hero", "hold": "tree" },
