@@ -28,7 +28,7 @@ export const SETS_OWL = {
 };
 
 // one crow asleep: its head drawn in, grey neck, the tail over the branch; its feet at 0
-function crowShape() {
+export function crowShape() {
   const P = [], black = 0x474b5c, neck = 0xa6a8b6;
   part(P, new THREE.IcosahedronGeometry(0.1, 1).scale(0.85, 0.95, 1.45), black, 0, 0.13, 0, -0.5); part(P, new THREE.IcosahedronGeometry(0.068, 0), neck, 0, 0.225, 0.075); part(P, new THREE.IcosahedronGeometry(0.063, 0).scale(1, 0.9, 1.1), black, 0, 0.255, 0.105);
   part(P, new THREE.ConeGeometry(0.02, 0.08, 4), 0x3a3a40, 0, 0.235, 0.185, PI / 2 + 0.35); part(P, new THREE.BoxGeometry(0.09, 0.015, 0.2), black, 0, 0.04, -0.17, -0.75);
@@ -42,7 +42,7 @@ function owlShape() {
   part(P, new THREE.ConeGeometry(0.022, 0.07, 4), 0x2a2018, 0, 0.075, 0.43, PI - 0.4); part(P, new THREE.BoxGeometry(0.24, 0.02, 0.3), dark, 0, 0, -0.36, 0.1);
   const g = mergeGeometries(P, false); for (const q of P) q.dispose(); return g;
 }
-function wingShape(s) {
+export function wingShape(s) {
   const P = [], tawny = 0xbd8f58, dark = 0x94693f;
   for (let i = 0; i < 6; i++) { const w = 0.15, l = 0.5 - 0.035 * i + (i === 5 ? -0.06 : 0); part(P, new THREE.BoxGeometry(w, 0.018, l), i % 2 ? tawny : dark, s * (0.12 + i * 0.135), 0.01 * i, -0.09 + 0.02 * i - l * 0.12, 0, s * -0.11 * i); }
   part(P, new THREE.BoxGeometry(0.82, 0.05, 0.11), tawny, s * 0.5, 0.02, 0.13, 0, s * 0.06); const g = mergeGeometries(P, false); for (const q of P) q.dispose(); return g;

@@ -555,7 +555,10 @@
           "npc": "npc_s_camp_follower",
           "model": "camp_followers_x12",
           "location": "loc_dvaipayana_lake"
-        }
+        },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "flee" },
+        { "do": "set_npc_task", "id": "kripa", "task": "flee" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "flee" }
       ],
       "objectives": [
         {

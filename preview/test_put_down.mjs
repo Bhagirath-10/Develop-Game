@@ -83,17 +83,39 @@ async function look(cut, only, moved = false) {
       }
     }
   }
-  // and the test's own player (autopilot_walk.js) comes to all three marks on the chariot's wheels, round the chariot, however it stands
-  const round = { tries: 0, stuck: [] }; if (!cut && M.Feet && (!only || only.some((o) => 'ch04_horses_for_varanavata'.startsWith(o)))) {
+  // and the test's own player (autopilot_walk.js) comes to every piece that lies by a chariot or a cart, round it, however it stands: the pieces are
+  // laid out while he is still far off (the bodies the solid world knows end 20 m from him), as in the game, and taken with the hand's reach
+  const round = { tries: 0, stages: new Set(), stuck: [] }; if (!cut && M.Feet) {
     w.tiles = after; hold = false; g.locCache.clear(); s.ways = new M.Ways(g); g.hud.name = (x) => x; const h = { state, world: w, wallAhead: near.wallAhead, floorAt: near.floorAt, bumpInto: (p, f) => g.bump(p, f), treeAt: () => null, freeSpot: near.freeSpot, solidsNear: near.solidsNear, hero: { obj: new T.Group(), rig: null }, game: g, input: {}, melee: {}, mount: { riding: false, driving: false } };
-    h.moves = new M.Moves(h); g.c.heroControls = h; g.state = state; solid.c.ctl = () => h; const st = JSON.parse(fs.readFileSync(path.join(GAME, 'missions/ch04_horses_for_varanavata.json'), 'utf8')).stages.find((x) => x.id === 'stables'), o = st.objectives.find((x) => x.type === 'collect');
-    for (let k = 0; k < 24; k++) {
-      g.npcs.clear(); g.props.clear(); g.slots.clear(); g.settled.clear(); g.root.clear(); cleanup.length = 0; s.pickups = []; s.loads.reset(); s.ways.shun = [];
-      for (const a of st.on_enter) if (a.do === 'spawn_npc') { const pos = g.slotFor({ location: a.location, model: a.model }), n = { id: `n${g.nextId++}`, npcId: a.npc, localId: a.id, pos, home: pos.clone(), obj: new T.Group() }; g.npcs.set(n.id, n); cleanup.push({ kind: 'npc', entityId: n.id, npcId: a.npc, localId: a.id }); g.settled.put(n, 'npc'); } else if (a.do === 'spawn_prop') cleanup.push({ kind: 'prop', entityId: g.spawnProp(a.model, g.location(a.location), { localId: a.id }), localId: a.id, model: a.model });
-      state.pos.copy(g.sceneOf(g.onGround([...g.npcs.values()][0].pos.clone().add(V(Math.sin(k) * 2, 0, Math.cos(k) * 2))))); s.setupCollect(o); const feet = new M.Feet({ g, opts: { step: 0.1 }, simT: 0 }); feet.refuse = () => {}; let t = 0; const me = () => g.heroF0(), d = (p) => Math.hypot(p.pos.x - me().x, p.pos.z - me().z);
-      for (; t < 60 && s.pickups.some((p) => !p.taken); t += 0.1) { const p = s.pickups.find((x) => !x.taken); if (d(p) > 0.35) feet.go(p.pos, 3.6, 0.1, 0.3); frame++; solid.step(0.05); for (const q of s.pickups) if (d(q) < 1.3) q.taken = true; }
-      round.tries++; if (s.pickups.some((p) => !p.taken)) round.stuck.push(+[...g.props.values()].find((p) => p.car).look.rotation.y.toFixed(2));
+    h.moves = new M.Moves(h); g.c.heroControls = h; g.state = state; solid.c.ctl = () => h;
+    for (const f of files(path.join(GAME, 'missions'))) {
+      const d = JSON.parse(fs.readFileSync(f, 'utf8')), id = path.basename(f, '.json'); if ((only && !only.some((o) => id.startsWith(o))) || !d.stages) continue; const kept = [];
+      for (const st of d.stages) {
+        const on = (st.on_enter || []).filter((a) => /^spawn_(npc|prop)$/.test(a.do) && a.location && spot.has(a.location) && w.tileAt(spot.get(a.location).x, spot.get(a.location).y)); for (const a of on) { const i = kept.findIndex((k) => k.id === a.id); if (i >= 0) kept.splice(i, 1); kept.push(a); }
+        for (const x of (st.on_enter || []).filter((a) => a.do === 'despawn')) { const i = kept.findIndex((k) => k.id === x.id && !on.includes(k)); if (i >= 0) kept.splice(i, 1); }
+        for (const o of st.objectives || []) {
+          const P = o.params || {}, own = kept.find((a) => a.id === o.target && a.do === 'spawn_prop'); if (o.type !== 'collect' || !own || P.drift || P.spot_by || P.trail_to || P.herd_from) continue; const at = spot.get(own.location), by = kept.filter((a) => { const k = spot.get(a.location); return Math.hypot(k.x - at.x, k.y - at.y) < 0.03; });
+          for (let k = 0; k < Number(process.env.TURNS || 12); k++) {
+            g.npcs.clear(); g.props.clear(); g.slots.clear(); g.settled.clear(); g.root.clear(); cleanup.length = 0; s.pickups = []; s.loads.reset(); s.ways.shun = [];
+            const T0 = g.kmToF0(at), a0 = k * 1.9, far = V(T0.x + Math.sin(a0) * 60, 0, T0.z + Math.cos(a0) * 60); far.y = w.heightAt(g.sceneOf(far), false) ?? T0.y; state.pos.copy(g.sceneOf(far)); solid.step(0.05);
+            for (const a of by) if (a.do === 'spawn_npc') { if (/horse|cow|dog|mule|deer|bull|goat|elephant|buffalo/.test(a.model || '')) continue; const pos = g.slotFor({ location: a.location, model: a.model }), n = { id: `n${g.nextId++}`, npcId: a.npc, localId: a.id, pos, home: pos.clone(), obj: new T.Group() }; g.npcs.set(n.id, n); cleanup.push({ kind: 'npc', entityId: n.id, npcId: a.npc, localId: a.id }); g.settled.put(n, 'npc'); } else cleanup.push({ kind: 'prop', entityId: g.spawnProp(a.model || a.prop || 'jar', g.location(a.location), { localId: a.id }), localId: a.id, model: a.model });
+            const C = [...g.props.values()].filter((p) => p.car && p.look); if (!C.length) break; round.stages.add(`${id}/${o.id}`); s.setupCollect(o); const laid = s.pickups.map((p) => [+(p.pos.x - T0.x).toFixed(1), +(p.pos.z - T0.z).toFixed(1)]);
+            for (let q = 0; q < 3; q++) g.settled.update(0.1);
+            const from = g.free(T0.clone().add(V(Math.sin(a0) * 9, 0, Math.cos(a0) * 9)), 8, 0.6); state.pos.copy(g.sceneOf(g.onGround(from))); const feet = new M.Feet({ g, opts: { step: 0.1 }, simT: 0 }); feet.refuse = () => {}; let t = 0; const me = () => g.heroF0(), dist = (p) => Math.hypot(p.pos.x - me().x, p.pos.z - me().z);
+            for (; t < 90 && s.pickups.some((p) => !p.taken); t += 0.1) { const p = s.pickups.find((x) => !x.taken); if (dist(p) > 0.35) feet.go(p.pos, 3.6, 0.1, 0.3); frame++; solid.step(0.05); for (const q of s.pickups) if (dist(q) < 1.3) q.taken = true; }
+            round.tries++; if (s.pickups.some((p) => !p.taken)) round.stuck.push([`${id}/${o.id}`, 'yaw ' + C.map((c) => c.look.rotation.y.toFixed(2)).join('/'), 'left ' + JSON.stringify(s.pickups.map((p, i) => (p.taken ? null : laid[i])).filter(Boolean)), `he ${(me().x - T0.x).toFixed(1)} ${(me().z - T0.z).toFixed(1)}`].join(' '));
+          }
+        }
+      }
     }
+    // and to a piece as near to the wheel as settled.js lets it lie, on the side away from him (a play: chapter 2, the second linchpin, chariot at 5.07)
+    for (let k = 0; k < 16; k++) {
+      g.npcs.clear(); g.props.clear(); g.slots.clear(); g.settled.clear(); g.root.clear(); cleanup.length = 0; s.pickups = []; s.loads.reset(); s.ways.shun = []; const at = spot.get('loc_royal_stables'); if (!at) break; const T0 = g.kmToF0(at);
+      g.spawnProp('chariot', g.location('loc_royal_stables'), { localId: 'c' }); const c = [...g.props.values()][0], y = c.look.rotation.y = 5.07 + k * Math.PI / 8, sd = k % 2 ? 1 : -1, by = (a, b) => g.onGround(V(c.pos.x + a * Math.sin(y) + b * Math.cos(y), 0, c.pos.z + a * Math.cos(y) - b * Math.sin(y))), pin = { pos: by((k % 4) * 0.5, sd * 0.98) };
+      if (!g.settled.open(pin.pos, 0.6)) continue; state.pos.copy(g.sceneOf(by(0.3, -sd * 3))); const feet = new M.Feet({ g, opts: { step: 0.1 }, simT: 0 }); feet.refuse = () => {}; let t = 0; const d = () => Math.hypot(pin.pos.x - g.heroF0().x, pin.pos.z - g.heroF0().z);
+      for (; t < 60 && d() >= 1.3; t += 0.1) { feet.go(pin.pos, 3.6, 0.1, 0.3); frame++; solid.step(0.05); } round.tight = (round.tight || 0) + 1; if (d() >= 1.3) round.stuck.push(`close by the wheel, yaw ${y.toFixed(2)}, side ${sd}: ${d().toFixed(1)} m short`);
+    }
+    round.stages = [...round.stages];
   }
   return { bad, off, count, sets, round, towns: [...after.keys()] };
 }
@@ -106,7 +128,7 @@ if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
   const bad = r.bad.filter((b) => !MEANT[b[0]]); for (const b of bad) console.log('  ', b.join(' '));
   say('a man can come to every person, thing and piece the missions put down in the built town, put down before or after its houses are gone', !bad.length && (only ? r.count.people + r.count.things + r.count.pieces > 0 : r.count.people > 400 && r.count.pieces > 100), { ...r.count, sets: r.sets.length, out_of_reach: bad.length });
-  if (r.round.tries) say("the test's own player comes to all marks on the chariot's wheels, round the chariot", !r.round.stuck.length, { tries: r.round.tries, stuck: r.round.stuck.length, the_chariots_yaw: r.round.stuck });
+  if (r.round.tries) say("the test's own player comes to every piece by a chariot or a cart, round it, however it stands", !r.round.stuck.length && (only || r.round.stages.length > 6), { stages: r.round.stages.length, tries: r.round.tries, close_by_the_wheel: r.round.tight, stuck: r.round.stuck.length, which: r.round.stuck.slice(0, 12) });
   say('every place on these tiles is where the map data say, though the list of the page is older', !r.off.length, r.off);
   if (process.env.PROVE !== '0') { const a = await look(null, ['ch04_deed_the_tunnel'], true), c = await look(OLD, ['ch04'], true); say('a place moved since the town was built: found where it is now, and not without the repair', !a.off.length && c.off.length > 0, { now: a.off, before: c.off, out_of_reach_before: c.bad.map((b) => b.join(' ')).slice(0, 12) }); }
   if (process.env.PROVE !== '0') { const c = await look([['game/settled.js', '    if (!this.list.size) return; const g', '    return; const g'], ['game/settled.js', '  aside(unseen = false) {', '  aside(unseen = false) { return false;'], ['game/settled.js', '  piece(p) { ', '  piece(p) { return p; '], ['game/systems.js', "const on = P(d, 'on') &&", 'const on = false &&']], ['ch02', 'ch04', 'ch11']); say('without the second look and the look at each piece the check fails', c.bad.some((b) => b[1] !== 'error'), c.bad.map((b) => b.slice(0, 3).join(' '))); }

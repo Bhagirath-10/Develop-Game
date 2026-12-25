@@ -62,8 +62,9 @@ export class Landmarks {
     if (this.mesh) { this.root.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.dispose(); }
     const P = [], C = [], ranges = [], bounds = []; this.list = []; const first = [...this.tiles.values()][0]; this.at = first;
     for (const t of this.tiles.values()) t.marks.forEach((m, i) => {
-      const o = t.out[i], start = P.length / 3; if (!o.P.length) return; const dx = (t.x - first.x) * 1000, dz = -(t.y - first.y) * 1000, box = new THREE.Box3(), p = new THREE.Vector3();
-      for (let k = 0; k < o.P.length; k += 3) { p.set(o.P[k] + dx, o.P[k + 1], o.P[k + 2] + dz); box.expandByPoint(p); P.push(p.x, p.y, p.z); C.push(o.C[k], o.C[k + 1], o.C[k + 2]); }
+      const o = t.out[i], start = P.length / 3; if (!o.P.length) return; const dark = m.kind === 'gate' ? 0.8 : 1;          // (the sun lies on a gate's lime: it was as pale as the haze behind it)
+      const dx = (t.x - first.x) * 1000, dz = -(t.y - first.y) * 1000, box = new THREE.Box3(), p = new THREE.Vector3();
+      for (let k = 0; k < o.P.length; k += 3) { p.set(o.P[k] + dx, o.P[k + 1], o.P[k + 2] + dz); box.expandByPoint(p); P.push(p.x, p.y, p.z); C.push(o.C[k] * dark, o.C[k + 1] * dark, o.C[k + 2] * dark); }
       ranges.push({ start, count: o.P.length / 3 }); bounds.push({ boxInitialized: true, box, sphereInitialized: true, sphere: box.getBoundingSphere(new THREE.Sphere()) });
       const b = markBox(m); this.list.push({ kind: m.kind, tile: t.id, foot: m.foot ?? box.min.y + 1.5, town: m.town && { x: m.town.x + dx, z: m.town.z + dz, half: m.town.half }, box: [b[0] + dx, b[1] + dx, b[2] + dz, b[3] + dz], triangles: o.P.length / 9 });
     });

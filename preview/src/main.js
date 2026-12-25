@@ -7,9 +7,9 @@ import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
-import { crownLimit, bumpSolid } from './game/player/mountcollide.js';
+import { crownLimit, crownsNear, bumpSolid } from './game/player/mountcollide.js';
 import * as THREE from 'three';
-import { setSight, SIGHT } from './render/sightcut.js';
+import { setSight, SIGHT, leafCut, LEAF, CROWNS } from './render/sightcut.js';
 import { World } from './world.js';
 import { Land } from './land/land.js';
 import { Green } from './render/green.js';
@@ -25,7 +25,8 @@ import { setDull } from './render/burning.js';
 import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
-import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks } from './render/crowd.js';
+import { TownHidden } from './render/town_hidden.js';
+import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks, cameraCut, bodiesReady } from './render/crowd.js';
 import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
@@ -118,6 +119,7 @@ const scene = new THREE.Scene();
 const LAND = P.get('land') !== '0';         // the land round the built tiles (src/land); ?land=0: the old flat plain
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, LAND ? 48000 : 9000);
 const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS, phoneStep: stepPick.step });
+const townHidden = new TownHidden(renderer);
 const governor = new FpsGovernor((tier, fps, dir) => {
   if (!tierPick.auto) return;
   setQuality(tier); tierPick.autoTier = tier;
@@ -973,6 +975,7 @@ function updateCamera(dt) {
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
+  if (!state.fast) leafCut(camera, crownsBy(camera.position), dt);      // and the near side of a crown right beside the lens
   // a wider view when running and in fast travel
   // (and wider again at a gallop or a chariot's run: the speed is felt; feel.js, Dec 22)
   const gallop = state.fast ? 0 : THREE.MathUtils.clamp((state.speed - S.run * 1.1) / 7, 0, 1);
@@ -980,6 +983,8 @@ function updateCamera(dt) {
 }
 // who is drawn though he stands between the camera and the hero: a foe, one who lies on the ground (render/crowd.js)
 function keepInLine(rig) { const a = ctl.actorsNear(state.pos, 9).find((x) => x.rig === rig); return !!a && (a.down || ctl.melee.isFoe(a)); }
+// the tree crowns round a scene point, on the built tile and on the open land
+function crownsBy(p) { const L = crownsNear(world, p); return land ? land.flora.crownsNear(p, world.toWorldKm(p), L) : L; }
 function setFov(f, k) {
   const nf = cam.fov + (f - cam.fov) * Math.min(1, k);
   if (Math.abs(nf - camera.fov) > 0.01) { cam.fov = nf; camera.fov = nf; camera.updateProjectionMatrix(); }
@@ -1110,15 +1115,18 @@ function frame(now) {
   const t0 = performance.now();
   // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
   const frozen = ui.frozen();
-  crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
-  crowd.scene = !!(game && (game.cine || game.bigChoice) && !game.endingRunning && !game.coldOpen) && !(api.ui && api.ui.mode() !== 'play');
-  crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
-  crowd.aims = !!(game && (game.arch || game.aiming));
-  crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
-  crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
-  speaks(game && game.acting && game.acting.line && (game.acting.line.kind === 'scripted' || crowd.scene) ? game.acting.line : null);      // (never a simplified face that speaks)
-  crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
-  updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
+  const people = () => {
+    crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
+    crowd.scene = !!(game && (game.cine || game.bigChoice) && !game.endingRunning && !game.coldOpen) && !(api.ui && api.ui.mode() !== 'play');
+    crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
+    crowd.aims = !!(game && (game.arch || game.aiming));
+    crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
+    crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
+    speaks(game && game.acting && game.acting.line && (game.acting.line.kind === 'scripted' || crowd.scene) ? game.acting.line : null);      // (never a simplified face that speaks)
+    crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
+    updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
+  };
+  people();
   if (!frozen) {
     // (each for itself: a fault in one of them leaves the others, the camera and the menu going: game/go_on.js)
     goOn(() => updateHero(dt));
@@ -1130,6 +1138,7 @@ function frame(now) {
     if (solid) goOn(() => solid.step(dt));          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
+  if (looks.T.phone && cameraCut(camera)) people();          // (a new shot: who is in this picture, not in the last one)
   if (game && game.army) game.army.eye(dt);      // (who of the ranks is too near to it)
   if (sky) sky.update(frozen ? 0 : dt, state.pos);
   // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
@@ -1137,7 +1146,7 @@ function frame(now) {
   if (solidProbe && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.tick(dt);   // the tests' overlap detector (game/solid_probe.js)
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
-  world.cull(camera.position);
+  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy);          // (what stands behind the walls in a heavy scene)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
@@ -1172,7 +1181,7 @@ function frame(now) {
   }
   day.follow(frozen ? 0 : dt);
   if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour, looks.time.night || 0);
-  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') warmer.hold(scene);
+  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') warmer.hold(scene); bodiesReady(warmer.holding || 0);
   if (skip) warmer.noFrame(); else warmer.tick(rawDt * 1000);       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
@@ -1254,7 +1263,7 @@ Object.assign(api, {
   // the Graphics setting as Settings sets it (auto | high | balanced | battery), without the menu
   qualityMode: (m) => setQualityMode(m),
   look,
-  three: { scene, camera, renderer, look: looks, dynres, crowd, updateCrowd, inView },
+  three: { scene, camera, renderer, look: looks, townHidden, dynres, crowd, updateCrowd, inView },
   underCloth, bodyPose: applyPose, MOVES,       // (for the tests: test_cast part legsby)
   setTime, setHour, setMoon,
   // the time of day as it is shown now (test_night.mjs)
@@ -1271,6 +1280,7 @@ Object.assign(api, {
   heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false),
   // the see-through of leaves and awnings (render/sightcut.js): the head in view space, on; the camera's pivot (test_roamfix.mjs)
   sight: () => ({ x: SIGHT.value.x, y: SIGHT.value.y, z: SIGHT.value.z, on: SIGHT.value.w > 0.5, pivot: { x: camTarget.x, y: camTarget.y, z: camTarget.z }, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }),
+  leafCut: (on) => { if (on !== undefined) LEAF.on = on; return { on: LEAF.on, k: CROWNS.k.value.toArray(), at: CROWNS.at.value.map((v) => v.toArray()) }; },          // (0: without the rule for the crown beside the lens, for the check)
   placeKm,
   teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); },
 });

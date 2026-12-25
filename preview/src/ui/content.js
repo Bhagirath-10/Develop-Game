@@ -92,6 +92,7 @@ export const content = {
     const like = c && standFor(c.id, sex, (id) => here.some((x) => x.id === id));
     if (like) { st.standIns.push({ want: c.id, body: like }); return base + here.find((x) => x.id === like).glb; }
     let pool = here.filter((x) => (x.sex || 'male') === sex && x.id !== manifest.hero);
+    if (!pool.length) pool = here.filter((x) => (x.sex || 'male') === sex);          // (the hero's own body before one of the other sex: Kunti and Gandhari were two men while Vasanti was played)
     if (!pool.length) pool = here.filter((x) => x.id !== manifest.hero);
     if (!pool.length) pool = here;
     const key = (c && c.id) || url; let h = 0; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;

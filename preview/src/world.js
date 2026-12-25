@@ -182,7 +182,7 @@ export class NearTrees {
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
     leafLight(mats.leaf_neem); leafLight(mats.leaf_fig);
-    for (const m of Object.values(mats)) sightCut(m);          // the follow camera sees through a crown it is in (render/sightcut.js)
+    for (const [k, m] of Object.entries(mats)) sightCut(m, /^leaf/.test(k) ? 'true' : null);          // the follow camera sees through a crown it is in (render/sightcut.js)
     // (the tree models still to come in the phone app's download: the far trees stand in until they are in)
     const url = base + manifest.trees.glb, here = content.has(url);
     const get = (n) => loadGLB(url).then(async (g) => {
@@ -573,7 +573,8 @@ export class World {
       if (!e.group.visible) continue;
       for (const c of e.pieces || []) {
         const B = c.userData.boxes; let any = false;
-        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = f === Infinity || d2(lx, lz, B[i]) < f * f; c.setVisibleAt(i, v); any = any || v; }
+        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
+          any = any || v; }
         c.visible = any;
       }
       // the roads' faded edges: only where a road is near enough for them to be seen

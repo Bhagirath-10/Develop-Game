@@ -38,7 +38,7 @@ export class Rathin {
     const o = this.goal(), g = this.sys.g; if (this.o && o !== this.o) this.end(); if (!o) return; if (!this.o) this.begin(o);
     for (const x of this.foes()) if (x.tac && !x.tac.engaged) x.tac.alerted = true;
     g.hud.showTimer('battle:' + o.def.id, '', Math.max(0, o.durationS - o.held)); g.hud.farWarning(o.far && !g.cine ? 0 : null);
-    for (const [n, S] of this.sys.aboard.on) if (this.sys.passengerOf(n) && n.rig) this.warrior(n, S, g);
+    for (const [n, S] of this.sys.aboard.on) if (this.sys.aboard.named(n) && n.rig) this.warrior(n, S, g);
     for (const A of [...this.arrows]) this.fly(A, dt, g);
   }
   warrior(n, S, g) {

@@ -765,6 +765,9 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "urgent",
+          "view": "karna",
+          "view_m": 8,
+          "acts": [{ "id": "karna", "act": "aim_bow", "target": "arjuna", "seconds": 20 }],
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_crown.1",
             "en": "O king, both armies stood back and lowered their weapons to watch, as men watch a storm on the hills.",
@@ -774,6 +777,8 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "calm",
+          "view": "arjuna",
+          "view_m": 7,
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_crown.2",
             "en": "Karna loosed his best arrow at Arjuna's head. Keshava pressed the chariot down into the earth with his foot, and the arrow took only Arjuna's crown.",

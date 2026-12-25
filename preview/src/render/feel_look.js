@@ -4,7 +4,7 @@
 //   water     the river's surface moves: small waves bend its normal, so the low sun breaks into glints on it
 //             (materials.js: the water material)
 //   sky life  smoke from the kitchen fires of the camps and houses, Kuru banners
-//             (crimson and turmeric gold) on the gates, palaces and the arena, moving in the wind
+//             (crimson and turmeric gold) on the gates and palaces, moving in the wind
 //   shafts    rays of light through the trees and past the houses toward a low sun (the computer's image chain, medium
 //             and high tiers only: look.js)
 // The phone pays little: the rim and the water are a few sums in shaders already drawn; the smoke and the banners
@@ -143,7 +143,7 @@ export class ShaftsEffect extends Effect {
 // ---------------------------------------------------------------- birds, smoke, banners
 const PUFFS = 16, MAX_SMOKE = 8, MAX_BANNERS = 14;
 const SMOKE_KINDS = new Set(['camp', 'house']);
-const BANNER_KINDS = new Set(['gate', 'palace', 'arena']);
+const BANNER_KINDS = new Set(['gate', 'palace']);          // (the arena has flags of its own: these stood there on roofs that are cleared away, poles in the sky over Karna)
 const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 let _puffTex = null;
@@ -221,6 +221,7 @@ export class SkyLife {
       let p = null; try { p = g.rawLocation ? g.rawLocation(l.id, 0) : null; } catch { p = null; }
       if (!p || Math.hypot(p.x - km.x, p.y - km.y) > 1.2 || !w.tileAt(p.x, p.y)) continue;
       const local = w.toLocal(p.x, p.y); const gy = w.heightAt(local, false); if (gy == null) continue;
+      if (bn && w.land && w.land.beingCleared && w.land.beingCleared(p, 12)) continue;          // (the old houses there go in a moment: a pole on such a roof hung in the sky)
       this.seen.add(l.id);
       if (sm && this.places.smoke.length < MAX_SMOKE) { this.places.smoke.push({ x: p.x + 0.004, y: p.y + 0.003, h: gy }); added = true; }
       if (bn && this.places.banners.length < MAX_BANNERS) {
