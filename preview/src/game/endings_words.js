@@ -32,7 +32,7 @@ export const ENDW = {
     },
     cost: {
       dharma: 'He never went home. His mother\'s wheel stood still.',
-      kuru: 'Years later a snake came for the king. No spear at a door stops a snake.',
+      kuru: 'Years later a snake came for the king. No spear stops a snake.',
       soldier: 'He never held a spear again. Nor a title.',
       shadow: 'He was free of every king, and of every friend.',
     },
@@ -40,17 +40,17 @@ export const ENDW = {
     song: { loved: 'Ruru sang of the man who stopped to help.', feared: 'Ruru sang of a hard man. Children hid.', mocked: 'Ruru sang a funny song of him. He laughed too.', plain: 'Ruru sang of the war. He was one line in it.' },
   },
   hi: {
-    bond_pandava: 'पाण्डुपुत्र', bond_kuru: 'कुरु-सभा', bonds: 'नाते',
+    bond_pandava: 'पांडुपुत्र', bond_kuru: 'कुरु-सभा', bonds: 'नाते',
     tier_close: 'गहरा', tier_warm: 'अच्छा', tier_cold: 'ठंडा',
     because: {
       walk_school: 'क्योंकि अंत में तुम पुराने विद्यालय की ओर चले।',
       walk_home: 'क्योंकि अंत में तुम घर, चाक की ओर चले।',
-      walk_road: 'क्योंकि अंत में तुम उनके पीछे फाटक से बाहर चले।',
-      bond_pandava: 'क्योंकि पाण्डुपुत्र तुम्हें मित्र कहते थे।',
-      bond_kuru: 'क्योंकि कुरु-सभा तुम पर भरोसा करती थी।',
+      walk_road: 'क्योंकि अंत में तुम उनके पीछे नगर-द्वार से निकल चले।',
+      bond_pandava: 'क्योंकि पांडुपुत्र तुम्हें मित्र कहते थे।',
+      bond_kuru: 'क्योंकि कुरु-सभा तुम पर विश्वास करती थी।',
       bond_none: 'क्योंकि सभा में कोई तुम्हारे पक्ष में नहीं बोलता था।',
     },
-    who: { palace: 'महल', pandava: 'पाण्डुपुत्र', parikshit: 'परीक्षित', cost: 'इसका मूल्य', morning: 'अंतिम सुबह' },
+    who: { palace: 'महल', pandava: 'पांडुपुत्र', parikshit: 'परीक्षित', cost: 'इसका मूल्य', morning: 'अंतिम सुबह' },
     open: {
       dharma_road: 'वह थोड़ी दूर उनके पीछे चला। फिर लौटा, पुराने विद्यालय में सिखाने।',
       kuru_road: 'वह फाटक से बाहर गया। साँझ तक लौट आया, बालक राजा के द्वार पर।',
@@ -67,7 +67,7 @@ export const ENDW = {
     },
     cost: {
       dharma: 'वह कभी घर नहीं लौटा। माँ का चाक थम गया।',
-      kuru: 'बरसों बाद एक नाग राजा के लिए आया। द्वार का भाला नाग को नहीं रोकता।',
+      kuru: 'बरसों बाद एक नाग राजा के लिए आया। नाग को कोई भाला नहीं रोकता।',
       soldier: 'उसने फिर कभी भाला नहीं उठाया। न कोई उपाधि पाई।',
       shadow: 'वह हर राजा से मुक्त था, और हर मित्र से भी।',
     },
