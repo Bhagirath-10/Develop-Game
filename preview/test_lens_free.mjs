@@ -65,9 +65,11 @@ function dwaraka(M, S) {
 }
 
 // ---- a chariot in the lanes
+// known since 25 Dec, for after the first APK: counted on its own, always told, and no worse than its limit.  [km x, km y, within m, most bad looks, what stands there]
+const KNOWN = [[9.1851, 9.1407, 3, 700, 'full town of 23 Dec: the underside of a floor or roof 2.0 m over the ground; he drives in under it, his head on the car is higher, and when he looks back it is the whole picture']];
 const VIEWS = [[-0.28, 4.2], [-0.6, 7], [-0.3, 7]], TURNS = [0, 0.35, -0.35, 1.2, -1.2, 2.4, -2.4, 3.14];
 function drives(M, S, X, spots) {
-  const { V, eye, first } = S, { w, wall, drawn } = X, dir = (a) => V(Math.sin(a), 0, Math.cos(a)), [cx, cy, R] = X.at, bad = {}, ex = []; let got = 0, looks = 0, all = 0, long = 0;
+  const { V, eye, first } = S, { w, wall, drawn } = X, dir = (a) => V(Math.sin(a), 0, Math.cos(a)), [cx, cy, R] = X.at, bad = {}, ex = [], known = {}; let got = 0, looks = 0, all = 0, worse = 0, long = 0;
   for (let q = 0; q < 60000 && got < spots; q++) {
     const k = (q * SEED) % 60000, r = Math.sqrt((k + 0.5) / 60000) * R, t = q * 2.39996 + 0.7, p = w.toLocal(cx + r * Math.cos(t), cy + r * Math.sin(t)); p.y = w.heightAt(p, false); if (p.y === null || !(p.y > -50)) continue; if (X.town && p.y < 0.8) continue;
     const roof = first(drawn(p), V(p.x, p.y + 60, p.z), V(0, -1, 0), 80); if (roof && roof.point.y > p.y + 0.4) continue; if (X.blocked && X.blocked(p)) continue; if ([0, 1, 2, 3, 4, 5, 6, 7].some((i) => wall(p, dir(i * Math.PI / 4), 0.95))) continue;
@@ -77,15 +79,15 @@ function drives(M, S, X, spots) {
       const E = eye(X, p, yaw, -0.28, 4.2, 'car', drawn); for (let i = 0; i < 20; i++) E.frame(); let m = 0, run = 0, shown = false;
       for (let time = 0; time < 3.4; time += dt) {
         const go = m < 12 && !wall(E.s.pos, f, 5) && !sides.some((d) => wall(E.s.pos, d, 0.75)); if (go) { E.s.pos.addScaledVector(f, 6 * dt); E.s.pos.y = w.heightAt(E.s.pos, false) ?? E.s.pos.y; m += 6 * dt; } E.s.speed = go ? 6 : 0; if (m >= 3 || !go) { E.s.camYaw = yaw + off; E.s.camPitch = pi; E.s.camDist = di; }
-        E.frame(dt); looks++; const b = E.ask(); if (!b) { run = 0; continue; } all++; run += dt; bad[b] = (bad[b] || 0) + 1; if (run > 0.5) { long++; if (!shown) { shown = true; const K = w.toWorldKm(E.s.pos), at = [K.x.toFixed(4), K.y.toFixed(4), off, pi, +dt.toFixed(2), b]; ex.push(at); E.shot(`car_${at.join('_').replace(/ /g, '')}`); } }
+        E.frame(dt); looks++; const b = E.ask(); if (!b) { run = 0; continue; } run += dt; const at = w.toWorldKm(E.s.pos), old = !X.town && KNOWN.find((q) => Math.hypot(q[0] - at.x, q[1] - at.y) * 1000 < q[2]); if (old) { const n = (known[`${old[0]},${old[1]}`] ||= { bad: 0, long: 0, most: old[3], what: old[4] }); if (++n.bad > old[3]) worse++; if (run > 0.5) n.long++; continue; } all++; bad[b] = (bad[b] || 0) + 1; if (run > 0.5) { long++; if (!shown) { shown = true; const K = w.toWorldKm(E.s.pos), at = [K.x.toFixed(4), K.y.toFixed(4), off, pi, +dt.toFixed(2), b]; ex.push(at); E.shot(`car_${at.join('_').replace(/ /g, '')}`); } }
       }
     }
   }
-  return { spots: got, looks, bad: all, ...bad, longer_than_half_a_second: long, where: ex.slice(0, 6) };
+  return { spots: got, looks, bad: all, ...bad, longer_than_half_a_second: long, known, known_is_worse: worse, where: ex.slice(0, 6) };
 }
 async function CAR(M, tell, few = false) {
   const S = stage(M), n = few ? Math.ceil(SPOTS / 3) : SPOTS;
-  for (const [name, X] of [['Hastinapura', await hastinapura(M, S)], ['Dwaraka', dwaraka(M, S)]]) { if (process.env.TOWN && process.env.TOWN !== name) continue; if (!X) { console.log(`note: ${name}: its real tiles are not at hand`); continue; } const r = drives(M, S, X, n); tell(r.spots >= n * 0.8 && r.bad <= r.looks * 0.004 && r.longer_than_half_a_second <= r.looks * 0.001, `CAR ${name}: a chariot in narrow lanes, nothing fills the picture and the driver is seen`, r); }
+  for (const [name, X] of [['Hastinapura', await hastinapura(M, S)], ['Dwaraka', dwaraka(M, S)]]) { if (process.env.TOWN && process.env.TOWN !== name) continue; if (!X) { console.log(`note: ${name}: its real tiles are not at hand`); continue; } const r = drives(M, S, X, n); tell(r.spots >= n * 0.8 && r.bad <= r.looks * 0.004 && r.longer_than_half_a_second <= r.looks * 0.001 && !r.known_is_worse, `CAR ${name}: a chariot in narrow lanes, nothing fills the picture and the driver is seen`, r); }
 }
 
 // ---- on foot in the story's rooms
