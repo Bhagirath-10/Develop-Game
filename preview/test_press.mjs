@@ -53,8 +53,15 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
 // The riders of the ford (chapter 12) come to the player who stands at the ford, also while the herd he guards is far behind.
 { const to = (cow, hero) => { const h = new Vector3(hero, 0, 0), g = { bus: { on() {} }, heroF0: () => h, kmToF0: () => new Vector3(0, 0, 0) }, F = new FoesCome({ g, ctx: { resolveLocation: () => ({ x: 0, y: 0 }) }, entities: () => [{ pos: new Vector3(cow, 0, 0) }] }), p = F.guarded({ target: 'npc_cow', location: 'loc_ford' }); return p && p.x; };
   const r = [to(4000, 5), to(9, 5), to(4000, 900)]; say('they come to the ford, to the herd when it is there, to nobody while he is far off', r[0] === 0 && r[1] === 9 && r[2] === null, r); }
-// A chariot under a warrior is not lost for the day when another who had one has gone.
-{ const npcs = new Map(), A = Object.create(Acting.prototype); Object.assign(A, { g: { npcs }, caps: { chariot: 1, horse: 1 }, mounted: { chariot: new Set(['a', 'x']), horse: new Set(['b']) } }); npcs.set('b', { mountObj: null, tac: { mounted: true } });
-  const free = A.room('chariot'); npcs.set('c', { mountObj: {} }); A.mounted.chariot.add('c'); say('who is gone keeps no chariot, who rides keeps his', free && !A.room('chariot') && !A.room('horse'), [free, A.mounted.chariot.size]); }
+// Who gets a chariot or a horse under him (acting.js setup, room), on a phone with room for two of each: the game's own setup, the horse without its model.
+// Red with the old list, that nobody left: the first of the day were the last.
+{ const NEW = () => { const npcs = new Map(), A = Object.create(Acting.prototype); let id = 0; Object.assign(A, { g: { npcs, c: {} }, caps: { chariot: 2, horse: 2 }, counts: { horses: 0, chariots: 0 }, mounted: { chariot: new Set(), horse: new Set() } });
+    A.mountHorse = (n) => { A.mounted.horse.add(n.id); n.mountObj = {}; };
+    const come = (mount, id0) => { const n = { id: id0 || 'n' + ++id, obj: { add() {}, remove() {} }, rig: { root: { position: { y: 0 }, scale: { setScalar() {} } }, height: 1.75 } }; npcs.set(n.id, n); A.setup(n, { mount }); return n; }, go = (n) => { n.gone = true; npcs.delete(n.id); }; return { come, go }; };
+  for (const kind of ['chariot', 'horse']) { const up = (n) => !!n.mountObj;
+    { const { come, go } = NEW(), r = []; for (let i = 0; i < 3; i++) { const n = come(kind); r.push(up(n)); go(n); } say(`${kind}: three one after the other, each gone before the next: all three have theirs`, r.every(Boolean), r); }
+    { const { come, go } = NEW(), a = come(kind), b = come(kind), c = come(kind), r = [up(a), up(b), up(c)]; go(a); const d = come(kind); say(`${kind}: two at once both have it, the third stands on foot and holds no place: when one goes the next has his`, r[0] && r[1] && !r[2] && up(d), [...r, up(d)]); }
+    { const { come, go } = NEW(), a = come(kind, 'bhishma'); go(a); const b = come(kind, 'bhishma'), c = come(kind); say(`${kind}: the same man again (a stage puts him down anew, a mission begun again) counts once`, up(b) && up(c), [up(b), up(c)]); }
+    { const { come } = NEW(), a = come(kind), b = come(kind); a.mountObj = null; a.unseated = true; const c = come(kind); b.mountObj = null; b.tac = { mounted: true }; const d = come(kind); say(`${kind}: who was thrown off or got down holds no place, who fights from the saddle does`, up(c) && !up(d), [up(c), up(d)]); } } }
 say('there are such goals', list.length >= 2, list.map((e) => e.at));
 console.log(bad ? 'FAILED' : 'PASSED'); process.exit(bad ? 1 : 0);
