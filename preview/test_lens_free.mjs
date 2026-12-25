@@ -206,7 +206,7 @@ const RUN = { CAR, ROOM, GATE, WALL, DOOR, EAVE }, CUT = {
   CAR: ['main.js', 'const car = !!(ctl && ctl.mount.driving && !(ctl.elephants && ctl.elephants.on)) && !state.fast;', 'const car = false;'],
   GATE: ['land/towns.js', 'paint(bank(0.62, 0.78, 0.4), EARTH)', 'paint(new THREE.CylinderGeometry(0.62, 0.78, 0.4, 4, 1, false).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.2, 0), EARTH)'],
   DOOR: ['main.js', 'if (solid && !state.fast && !car) headRoom(cast, head, back);', ''],
-  WALL: ['main.js', 'if (solid && !state.fast) { const hs', 'if (objs.length && !state.fast) { const hs'],
+  WALL: ['main.js', 'if (solid && !state.fast) {\n    const hs', 'if (objs.length && !state.fast) {\n    const hs'],
   EAVE: ['main.js', 'if (land && land.towns.eaves && !state.fast && !car) cam.eaves.update', 'if (false) cam.eaves.update'],
   ROOM: ['game/scene_places.js', 'if (l[i].boundingBox.max.y > 0.35) l[i].userData.open = true;', ''],
 };
