@@ -18,14 +18,14 @@ import { dull } from './burning.js';      // (the smoke's flat colour follows th
 // ---------------------------------------------------------------- the rim on people
 export const RIM = { dir: { x: 0, y: 1, z: 0, w: 0 }, col: { x: 0, y: 0, z: 0, w: 1 } };
 // the light on the face of who speaks by night (face_light.js): where his face is and how strong, from where, its colour
-export const FACE = { at: { x: 0, y: 0, z: 0, w: 0 }, dir: { x: 0, y: 1, z: 0 }, col: { x: 1, y: 1, z: 1 } };
+export const FACE = { at: { x: 0, y: 0, z: 0, w: 0 }, dir: { x: 0, y: 1, z: 0, w: 0 }, col: { x: 1, y: 1, z: 1, w: 2.5 } };          // (dir.w: how bright a skin may get by it, 0: no end; col.w: how far down his body it reaches, m)
 for (const k of ['standard', 'physical']) {
   const u = THREE.ShaderLib[k].uniforms; u.phRimDir = { value: RIM.dir }; u.phRimCol = { value: RIM.col };
   u.phFaceAt = { value: FACE.at }; u.phFaceDir = { value: FACE.dir }; u.phFaceCol = { value: FACE.col };
 }
 {
   const C = THREE.ShaderChunk;
-  C.lights_pars_begin = '#if defined( RIM_LIGHT ) || defined( LEAF_LIGHT )\nuniform vec4 phRimDir;\nuniform vec4 phRimCol;\n#endif\n#ifdef RIM_LIGHT\nuniform vec4 phFaceAt;\nuniform vec3 phFaceDir;\nuniform vec3 phFaceCol;\n#endif\n' + C.lights_pars_begin;
+  C.lights_pars_begin = '#if defined( RIM_LIGHT ) || defined( LEAF_LIGHT )\nuniform vec4 phRimDir;\nuniform vec4 phRimCol;\n#endif\n#ifdef RIM_LIGHT\nuniform vec4 phFaceAt;\nuniform vec4 phFaceDir;\nuniform vec4 phFaceCol;\n#endif\n' + C.lights_pars_begin;
   // after the lights, before the haze
   C.opaque_fragment = `#ifdef RIM_LIGHT
 {
@@ -41,9 +41,14 @@ for (const k of ['standard', 'physical']) {
   float allUp = dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) * 0.5 + 0.5;
   outgoingLight += diffuseColor.rgb * mix( vec3( 1.12, 0.9, 0.68 ), vec3( 0.78, 0.92, 1.16 ), allUp ) * dot( phRimCol.rgb, vec3( 0.3333 ) ) * phRimDir.w * ( 1.0 - 0.6 * clamp( dot( normal, rimS ), 0.0, 1.0 ) );
   if ( phFaceAt.w > 0.0 ) {
-    float faceD = 1.0 - smoothstep( 0.6, 2.5, length( ( viewMatrix * vec4( phFaceAt.xyz, 1.0 ) ).xyz + vViewPosition ) );
-    float faceN = clamp( dot( normal, normalize( ( viewMatrix * vec4( phFaceDir, 0.0 ) ).xyz ) ) * 0.8 + 0.2, 0.0, 1.0 );
-    outgoingLight += diffuseColor.rgb * phFaceCol * ( faceD * faceN * phFaceAt.w );
+    float faceD = 1.0 - smoothstep( phFaceCol.w * 0.24, phFaceCol.w, length( ( viewMatrix * vec4( phFaceAt.xyz, 1.0 ) ).xyz + vViewPosition ) );
+    float faceN = clamp( dot( normal, normalize( ( viewMatrix * vec4( phFaceDir.xyz, 0.0 ) ).xyz ) ) * 0.8 + 0.2, 0.0, 1.0 );
+    vec3 faceL = diffuseColor.rgb * phFaceCol.rgb * ( faceD * faceN * phFaceAt.w );
+    if ( phFaceDir.w > 0.0 ) {          // only what is missing: a light skin or a white cloth that can be seen already gets little or none of it
+      float faceA = dot( faceL, vec3( 0.2126, 0.7152, 0.0722 ) ), faceR = max( 0.0, phFaceDir.w - dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) );
+      faceL *= faceR / ( faceA + faceR + 1e-5 );
+    }
+    outgoingLight += faceL;
   }
 }
 #endif
