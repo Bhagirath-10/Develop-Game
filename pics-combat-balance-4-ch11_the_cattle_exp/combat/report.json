@@ -1,0 +1,52 @@
+{
+ "started": "2026-12-25T12:13:54.165Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch11_the_cattle_expedition/battle, normal: 4 of 4 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch11_the_cattle_expedition",
+      "stage": "battle",
+      "diff": "normal",
+      "wins": 4,
+      "tries": 4,
+      "lows": [
+       68,
+       70,
+       77,
+       80
+      ],
+      "median": 73.5
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch11_the_cattle_expedition/battle": {
+     "mission": "ch11_the_cattle_expedition",
+     "stage": "battle",
+     "diff": "normal",
+     "wins": 4,
+     "tries": 4,
+     "lows": [
+      68,
+      70,
+      77,
+      80
+     ],
+     "median": 73.5
+    }
+   }
+  }
+ },
+ "passed": true
+}
