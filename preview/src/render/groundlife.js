@@ -152,7 +152,7 @@ export function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
     prev(sh, r);
     // both sides of a blade lit like the ground it grows from (no dark back faces)
     // at its foot it has the colour of the ground there, further up some of it: no hard dark line where it comes out
-    if (!flat) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSoil;\nvarying float vUp;').replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(vSoil, diffuseColor.rgb, 0.12 + 0.88 * smoothstep(0.0, 0.42, vUp));').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );');
+    if (!flat) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSoil;\nvarying float vUp;').replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(vSoil, mix(vSoil, diffuseColor.rgb * 0.7, 0.82), 0.12 + 0.88 * smoothstep(0.0, 0.42, vUp));').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );');
   };
   mat.customProgramCacheKey = () => 'groundlife-' + (flat ? 'flat' : 'sway');       // (one shader for the grass and the flowers)
   return mat;

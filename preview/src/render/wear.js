@@ -54,6 +54,7 @@ export class Wear {
     const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, L = world.land || null, t0 = performance.now();
     const sig = `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].map((e) => (e.groundLife ? 2 : 1)).join('')}`;
     const far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
+    if (this.job && far > 60) this.job = null;          // (he was set down elsewhere meanwhile: that picture is of no use)
     if (!this.job && (far > 22 || (sig !== this.sig && t0 - (this.last || 0) > 1500))) { this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.rush = far > 60 || sig !== this.sig; this.sig = sig; this.last = t0; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
     if (!this.job) return; const end = t0 + (this.rush ? 5 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; break; }
     const ms = performance.now() - t0; this.stats.ms += ms; this.stats.max = Math.max(this.stats.max, ms);
