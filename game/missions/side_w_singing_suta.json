@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_w_singing_suta.summary",
-    "en": "Ruru the singing suta is making the song of the display of arms but was not there. Bhanu finds three witnesses, gets the old bard's lute out of pledge, drives him past robbers to the fair at the great banyan, and chooses how the song ends.",
-    "hi": "गायक सूत रुरु शस्त्र-प्रदर्शन का गीत बना रहा है पर वह वहाँ नहीं था। भानु तीन साक्षी खोजता है, बूढ़े गायक की वीणा गिरवी से छुड़ाता है, लुटेरों से बचाकर उसे बड़े बरगद के मेले तक ले जाता है, और चुनता है कि गीत कैसे ख़त्म हो।"
+    "en": "Ruru sings of Karna's day. Find three who saw it, and choose the ending.",
+    "hi": "रुरु कर्ण के दिन का गीत बना रहा है। तीन साक्षी खोजो, और गीत का अंत चुनो।"
   },
   "kingdom": "city",
   "tags": [
@@ -80,7 +80,9 @@
     "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "meet",
   "stages": [
     {
@@ -150,8 +152,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.side_w_singing_suta.witnesses",
-            "en": "Talk to the three witnesses in any order. A bard wants many eyes, not one mouth.",
-            "hi": "तीनों साक्षियों से किसी भी क्रम में बात करो। गायक को कई आँखें चाहिए, एक मुँह नहीं।"
+            "en": "Talk to the witnesses in any order.",
+            "hi": "तीनों साक्षियों से मिलो, जिससे चाहो पहले।"
           }
         }
       ],
@@ -191,15 +193,16 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_singing_suta.o.driver",
-            "en": "Find a charioteer at the royal stables who saw the old man come in.",
-            "hi": "शाही अस्तबल में वह सारथी खोजो जिसने बूढ़े पिता को आते देखा था।"
+            "en": "Optional: find a charioteer who saw him.",
+            "hi": "चाहो तो: कोई सारथी ढूँढो जिसने उसे देखा।"
           },
           "target": "npc_s_sarathi",
           "location": "loc_royal_stables",
           "radius_m": 4,
           "params": {
             "conversation": "c_driver"
-          }
+          },
+          "optional": true
         }
       ],
       "fail": [
@@ -224,8 +227,8 @@
           },
           "reason": {
             "key": "m.side_w_singing_suta.f.hit_witness",
-            "en": "You struck a witness. No one will speak to a bully, and Ruru will not sing for one.",
-            "hi": "तुमने एक साक्षी पर हाथ उठाया। धौंस जमाने वाले से कोई बात नहीं करेगा।"
+            "en": "You struck a witness. Ruru will not sing.",
+            "hi": "तुमने एक साक्षी पर हाथ उठाया। अब रुरु नहीं गाएगा।"
           }
         }
       ],
@@ -259,8 +262,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_singing_suta.o.to_sura_house",
-            "en": "Ruru pledged his lute at the sura house for a debt. Go and get it back.",
-            "hi": "रुरु ने कर्ज़ के बदले अपनी वीणा सुरा-घर में गिरवी रखी है। जाकर वापस लाओ।"
+            "en": "Get Ruru's lute from the sura house.",
+            "hi": "सुरा-घर से रुरु की वीणा छुड़ाओ।"
           },
           "location": "loc_hastinapura_sura_house",
           "radius_m": 5
@@ -271,22 +274,11 @@
           "hud": {
             "key": "m.side_w_singing_suta.o.redeem",
             "en": "Talk to the keeper of the sura house.",
-            "hi": "सुरा-घर के मालिक से बात करो।"
+            "hi": "सुरा-घर वाले से बात करो।"
           },
           "params": {
             "conversation": "c_pledge"
           }
-        },
-        {
-          "id": "take_lute",
-          "type": "collect",
-          "hud": {
-            "key": "m.side_w_singing_suta.o.take_lute",
-            "en": "Take the lute.",
-            "hi": "वीणा उठाओ।"
-          },
-          "target": "obj_ruru_lute",
-          "count": 1
         }
       ],
       "on_exit": [
@@ -295,12 +287,82 @@
           "conversation": "c_pledge"
         }
       ],
+      "next": "snatched"
+    },
+    {
+      "id": "snatched",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "snatcher",
+          "npc": "npc_x_lute_snatcher",
+          "model": "porter_boy",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "snatcher",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "lute_fast",
+          "seconds": 35
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_snatch"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_snatcher",
+          "type": "follow",
+          "target": "npc_x_lute_snatcher",
+          "location": "loc_market_lane",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_w_singing_suta.o.catch_snatcher",
+            "en": "A boy snatched the lute at the door! After him!",
+            "hi": "द्वार पर एक लड़का वीणा छीन ले गया! पीछा करो!"
+          },
+          "params": {
+            "head_start_m": 40,
+            "catch": true,
+            "lose_distance_m": 130,
+            "lost_flag": "wan.singing_suta.lute_gone"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lute_gone",
+          "when": {
+            "type": "flag",
+            "flag": "wan.singing_suta.lute_gone",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_singing_suta.f.lute_gone",
+            "en": "The lute is sold again before dark.",
+            "hi": "अँधेरे से पहले वीणा फिर बिक गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "lute_fast"
+        }
+      ],
       "next": "the_road"
     },
     {
       "id": "the_road",
       "checkpoint": true,
       "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.side_w_singing_suta.lute", "en": "Drive gently. Too many knocks and the lute breaks.", "hi": "धीरे हाँको। बहुत टक्करें लगीं तो वीणा टूट जाएगी।" } },
         {
           "do": "spawn_prop",
           "id": "obj_bhanu_chariot",
@@ -364,7 +426,7 @@
           },
           "location": "loc_great_banyan_kuru",
           "radius_m": 25,
-          "params": {
+          "params": {"cut_to_m": 500,
             "passenger": "ruru",
             "vehicle": "obj_bhanu_chariot",
             "jolt_counter": "lute_hits"
@@ -375,8 +437,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.side_w_singing_suta.o.robbers",
-            "en": "Optional: drive off the robbers at the road cutting (3).",
-            "hi": "वैकल्पिक: सड़क के कटाव पर लुटेरों को भगाओ (3)।"
+            "en": "Optional: drive off the robbers (3).",
+            "hi": "चाहो तो: लुटेरों को भगाओ (3)।"
           },
           "target": "npc_a_bandit",
           "count": 3,
@@ -390,12 +452,12 @@
           "when": {
             "type": "counter_at_least",
             "counter": "lute_hits",
-            "value": 4
+            "value": 8
           },
           "reason": {
             "key": "m.side_w_singing_suta.f.lute_broken",
-            "en": "You drove so hard the lute split on the chariot rail.",
-            "hi": "तुमने रथ इतना तेज़ हाँका कि वीणा रेलिंग से टकराकर फट गई।"
+            "en": "You drove too hard. The lute broke.",
+            "hi": "तुमने रथ इतना तेज़ हाँका कि वीणा टूट गई।"
           }
         }
       ],
@@ -405,6 +467,9 @@
       "id": "the_song",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "robber_1", "task": "flee" },
+        { "do": "set_npc_task", "id": "robber_2", "task": "flee" },
+        { "do": "set_npc_task", "id": "robber_3", "task": "flee" },
         {
           "do": "spawn_npc",
           "id": "crowd",
@@ -438,7 +503,7 @@
             "en": "Stand with the crowd while Ruru sings.",
             "hi": "जब रुरु गाए, भीड़ के साथ खड़े रहो।"
           },
-          "time_limit_s": 40,
+          "time_limit_s": 20,
           "show_blip": false
         }
       ],
@@ -504,8 +569,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_w_singing_suta.c_meet.1",
-            "en": "A young suta with the dust of the arena road still on his feet. Sit, son of Adhiratha's house. Sit.",
-            "hi": "रंगभूमि-मार्ग की धूल अभी भी पैरों पर लिए एक युवा सूत। बैठो, अधिरथ के घर के बेटे। बैठो।"
+            "en": "Arena dust still on your feet, young suta. Sit, son of Adhiratha's house.",
+            "hi": "पैरों पर अब भी रंगभूमि की धूल है, युवा सूत। बैठो, अधिरथ के घर के बेटे।"
           }
         },
         {
@@ -531,8 +596,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_w_singing_suta.c_meet.4",
-            "en": "I am making the song of the display of arms. The prince who split the boar. The stranger in golden armour who stepped into the ring. The crown of Anga.",
-            "hi": "मैं शस्त्र-प्रदर्शन का गीत बना रहा हूँ। वह राजकुमार जिसने निशाना भेदा। सोने के कवच वाला अजनबी जो घेरे में उतरा। अंग का मुकुट।"
+            "en": "My song: the prince's arrows, the stranger in golden armour, the crown of Anga.",
+            "hi": "मेरे गीत में राजकुमार के बाण हैं, सोने के कवच वाला अनजान वीर, और अंग का मुकुट।"
           }
         },
         {
@@ -549,8 +614,8 @@
           "mood": "sad",
           "text": {
             "key": "d.side_w_singing_suta.c_meet.6",
-            "en": "That too. That is why I need witnesses. I was not there; my knees would not climb the stands. Find me three who saw it, and I will pay you from what the crowd gives.",
-            "hi": "वह भी। इसीलिए मुझे साक्षी चाहिए। मैं वहाँ नहीं था; मेरे घुटने सीढ़ियाँ नहीं चढ़ पाए। मुझे तीन लोग लाओ जिन्होंने देखा, और भीड़ जो देगी उसमें से तुम्हें दूँगा।"
+            "en": "That too. I was not there. Bring three who saw it. I pay.",
+            "hi": "वह भी। मैं वहाँ नहीं था, घुटनों ने साथ नहीं दिया। तीन लोग लाओ जिन्होंने देखा हो। तुम्हारा भाग दूँगा।"
           }
         },
         {
@@ -558,8 +623,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_w_singing_suta.c_meet.7",
-            "en": "One more thing. My lute is at the sura house. I owe the keeper. Do not ask.",
-            "hi": "एक बात और। मेरी वीणा सुरा-घर में है। मैं मालिक का कर्ज़दार हूँ। पूछना मत।"
+            "en": "One more thing. My lute is at the sura house, for a debt.",
+            "hi": "एक बात और। मेरी वीणा सुरा-घर में है। मुझ पर वहाँ का ऋण है। पूछना मत।"
           }
         }
       ]
@@ -597,8 +662,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_w_singing_suta.c_doorkeeper.1",
-            "en": "I was at the royal stand. Prince Duryodhana stood up and said: if a man must be a king to fight a prince, let him be a king.",
-            "hi": "मैं राजमंच पर था। राजकुमार दुर्योधन उठे और बोले: अगर राजकुमार से लड़ने के लिए राजा होना ज़रूरी है, तो यह राजा बने।"
+            "en": "Prince Duryodhana said: Arjuna fights only kings? Then I make him a king.",
+            "hi": "राजकुमार दुर्योधन बोले: अर्जुन राजा से ही लड़ेंगे? तो मैं इसे अंग का राजा बनाता हूँ।"
           }
         },
         {
@@ -606,8 +671,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_w_singing_suta.c_doorkeeper.2",
-            "en": "They brought rice and gold and water and made him lord of Anga there and then. I held back the crowd myself.",
-            "hi": "चावल, सोना और जल लाए गए और उसे वहीं अंग का स्वामी बना दिया गया। भीड़ को मैंने खुद रोका था।"
+            "en": "They made him king of Anga there and then. I held back the crowd.",
+            "hi": "उसे वहीं अंग का राजा बना दिया गया। भीड़ को मैंने ही रोका था।"
           }
         }
       ]
@@ -621,8 +686,8 @@
           "mood": "sad",
           "text": {
             "key": "d.side_w_singing_suta.c_driver.1",
-            "en": "Old Adhiratha came in shaking, his upper cloth slipping, calling his son. The new king bent his head to the old man's feet, crown and all.",
-            "hi": "बूढ़े अधिरथ काँपते हुए आए, उनका उत्तरीय खिसक रहा था, बेटे को पुकार रहे थे। नया राजा मुकुट समेत उस बूढ़े के चरणों में झुक गया।"
+            "en": "Adhiratha came in shaking. The new king bowed to his feet, crown and all.",
+            "hi": "बूढ़े अधिरथ काँपते हुए आए। नए राजा ने मुकुट समेत सिर उनके चरणों में रख दिया।"
           }
         },
         {
@@ -630,8 +695,8 @@
           "mood": "angry",
           "text": {
             "key": "d.side_w_singing_suta.c_driver.2",
-            "en": "Then the big prince laughed and said a suta's son should take a whip, not a bow. We drivers heard it. We all heard it.",
-            "hi": "फिर बड़े राजकुमार ने हँसकर कहा कि सूत के बेटे को कोड़ा उठाना चाहिए, धनुष नहीं। हम सारथियों ने सुना। हम सबने सुना।"
+            "en": "Then Prince Bhima laughed: suta's son, take the whip. We all heard it.",
+            "hi": "तब राजकुमार भीम हँसे: सूतपुत्र, धनुष छोड़, चाबुक उठा। हम सब सारथियों ने सुना।"
           }
         },
         {
@@ -640,7 +705,7 @@
           "text": {
             "key": "d.side_w_singing_suta.c_driver.3",
             "en": "I was there too. Thank you, brother.",
-            "hi": "मैं भी वहाँ था। धन्यवाद, भाई।"
+            "hi": "मैं भी वहीं था। भला हो तुम्हारा, भाई।"
           }
         }
       ]
@@ -654,8 +719,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_w_singing_suta.c_pledge.1",
-            "en": "Ruru's lute? He drank a whole festival on it. One nishka and it is yours.",
-            "hi": "रुरु की वीणा? उसने इसके दम पर पूरा उत्सव पी डाला। एक निष्क दो और ले जाओ।"
+            "en": "Ruru's lute? He drank a whole festival on it. One nishka.",
+            "hi": "रुरु की वीणा? इसके बदले वह पूरे उत्सव भर पीता रहा। एक निष्क दो और ले जाओ।"
           }
         },
         {
@@ -697,7 +762,7 @@
           "text": {
             "key": "d.side_w_singing_suta.c_pledge.bargain",
             "en": "Remind him who sang at his own wedding for nothing.",
-            "hi": "उसे याद दिलाओ कि उसकी अपनी शादी में किसने मुफ़्त गाया था।"
+            "hi": "याद दिलाओ कि उसके विवाह में रुरु ने बिना कुछ लिए गाया था।"
           },
           "requires": {
             "type": "skill_at_least",
@@ -753,8 +818,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_w_singing_suta.c_road.1",
-            "en": "Do you know why kings feed us, boy? Because a king dies and his deeds die with him, unless a suta remembers them.",
-            "hi": "जानते हो राजा हमें क्यों खिलाते हैं, बेटा? क्योंकि राजा मरता है और उसके कर्म भी साथ मरते हैं, जब तक कोई सूत उन्हें याद न रखे।"
+            "en": "Why do kings feed us? Their deeds die, unless a suta remembers them.",
+            "hi": "जानते हो, राजा हमें क्यों पालते हैं? सूत याद न रखे, तो उनके काम भी मर जाते हैं।"
           }
         },
         {
@@ -780,8 +845,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.side_w_singing_suta.c_road.4",
-            "en": "Men in the cutting ahead. Not pilgrims. Drive through, or drive at them, but do not stop.",
-            "hi": "आगे कटाव में लोग हैं। तीर्थयात्री नहीं। निकल चलो, या उन पर रथ चढ़ाओ, पर रुको मत।"
+            "en": "Men ahead. Not pilgrims. Drive on, and do not stop!",
+            "hi": "आगे लोग खड़े हैं। तीर्थयात्री नहीं हैं। निकल चलो, पर रुकना मत!"
           }
         }
       ]
@@ -795,8 +860,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_w_singing_suta.c_how.1",
-            "en": "The crowd is thick. Listen, Bhanu. I can end the song two ways, and you were there. You choose.",
-            "hi": "भीड़ घनी है। सुनो, भानु। मैं गीत दो तरह से ख़त्म कर सकता हूँ, और तुम वहाँ थे। तुम चुनो।"
+            "en": "The crowd is thick. I can end the song two ways. You choose.",
+            "hi": "भीड़ घनी है, भानु। गीत का अंत दो तरह से हो सकता है। तुम वहाँ थे, तुम चुनो।"
           }
         },
         {
@@ -804,8 +869,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_w_singing_suta.c_how.2",
-            "en": "The crown, the cheering, the new lord of Anga. The lords like that ending. Or the old father in the dust, and the laugh, and the son who bowed anyway.",
-            "hi": "मुकुट, जयकार, अंग का नया स्वामी। स्वामियों को वह अंत पसंद है। या धूल में बूढ़ा पिता, वह हँसी, और वह बेटा जो फिर भी झुका।"
+            "en": "The crown and the cheers? Or the old father, and the son who bowed?",
+            "hi": "मुकुट और जयकार? या वह बूढ़ा पिता, वह हँसी, और वह बेटा जो फिर भी झुका?"
           }
         }
       ],
@@ -834,7 +899,7 @@
           "text": {
             "key": "d.side_w_singing_suta.c_how.crown_only",
             "en": "Leave the old man out. Sing the crown; the lords pay better.",
-            "hi": "बूढ़े को छोड़ दो। मुकुट गाओ; स्वामी अच्छा देते हैं।"
+            "hi": "पिता की बात छोड़ दो। मुकुट का गीत गाओ, दान अच्छा मिलेगा।"
           },
           "effects": [
             {
@@ -857,7 +922,7 @@
           "text": {
             "key": "d.side_w_singing_suta.c_how.sing_with",
             "en": "Let me sing the father's part myself.",
-            "hi": "पिता वाला भाग मैं खुद गाऊँगा।"
+            "hi": "पिता वाला भाग मैं ख़ुद गाऊँगा।"
           },
           "requires": {
             "type": "skill_at_least",
@@ -893,7 +958,7 @@
           "text": {
             "key": "d.side_w_singing_suta.c_after.1",
             "en": "Did you see them? The garland seller wept. The guards pretended not to.",
-            "hi": "देखा तुमने? माला वाली रो पड़ी। पहरेदारों ने न रोने का दिखावा किया।"
+            "hi": "देखा तुमने? माला वाली रो पड़ी। पहरेदार आँखें पोंछकर मुँह फेर रहे थे।"
           }
         },
         {
@@ -901,8 +966,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_w_singing_suta.c_after.2",
-            "en": "Here is your share. And a promise: when you do something worth a song, I will find you.",
-            "hi": "यह तुम्हारा हिस्सा। और एक वचन: जब तुम कुछ गाने लायक करोगे, मैं तुम्हें ढूँढ लूँगा।"
+            "en": "Your share. And a promise: earn a song, and I will find you.",
+            "hi": "यह तुम्हारा हिस्सा। और एक वचन: गाने योग्य कुछ करोगे, तो मैं तुम्हें ढूँढ लूँगा।"
           }
         },
         {
@@ -919,8 +984,24 @@
           "mood": "amused",
           "text": {
             "key": "d.side_w_singing_suta.c_after.4",
-            "en": "Bards are patient. Kings are not. That is why we outlive them.",
-            "hi": "गायक धैर्यवान होते हैं। राजा नहीं। इसीलिए हम उनसे ज़्यादा जीते हैं।"
+            "en": "Bards can wait. Kings cannot. That is why we outlive them.",
+            "hi": "गायक धीरज रखते हैं। राजा नहीं। इसीलिए गीत राजाओं से लंबा जीते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_snatch",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_sura_keeper",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_singing_suta.c_snatch.1",
+            "en": "Did I say it was paid for? My boy thinks not.",
+            "hi": "क्या मैंने कहा था दाम चुक गया? मेरा लड़का नहीं मानता।"
           }
         }
       ]
@@ -949,19 +1030,48 @@
       "id": "no_debt_paid",
       "text": {
         "key": "m.side_w_singing_suta.medal.no_debt_paid",
-        "en": "Get the lute back without paying and without stealing it.",
-        "hi": "बिना पैसे दिए और बिना चुराए वीणा वापस लाओ।"
+        "en": "Regain the lute: no payment, no theft.",
+        "hi": "बिना दाम दिए और बिना चुराए वीणा लौटा लाओ।"
       },
       "check": {
         "type": "flag",
         "flag": "wan.singing_suta.talked_free",
         "equals": true
       }
+    },
+    {
+      "id": "all_witnesses",
+      "text": {
+        "key": "m.side_w_singing_suta.medal.all_witnesses",
+        "en": "Find all three witnesses.",
+        "hi": "तीनों साक्षी ढूँढो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "driver"
+      }
+    },
+    {
+      "id": "lute_fast",
+      "text": {
+        "key": "m.side_w_singing_suta.medal.lute_fast",
+        "en": "Get the lute back within 35 seconds.",
+        "hi": "वीणा 35 सेकंड में वापस लो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "lute_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "nishka": 3,
-    "xp": 120,
+    "nishka": 4,
+    "xp": 135,
     "skill_xp": {
       "vak": 25,
       "ratha": 20
@@ -993,8 +1103,8 @@
           "do": "send_message",
           "text": {
             "key": "msg.side_w_singing_suta.stole",
-            "en": "A boy from the sura house: the keeper says Ruru may drink elsewhere from now on, and names you as the reason.",
-            "hi": "सुरा-घर से एक लड़का: मालिक कहता है कि अब रुरु कहीं और पिए, और इसकी वजह तुम्हें बताता है।"
+            "en": "From the sura house: Ruru may drink elsewhere now. They name you.",
+            "hi": "सुरा-घर से संदेश: रुरु अब कहीं और पिए। कारण तुम हो।"
           }
         }
       ]
@@ -1048,6 +1158,18 @@
     {
       "kind": "design",
       "note": "New places: loc_hastinapura_sura_house = sura house in the market quarter of Hastinapura (settlement hastinapura, near poi arena); loc_banyan_road_cutting = road cutting about 400 m south of poi great_banyan_kuru on the road from the city."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the sura keeper's boy snatches the redeemed lute at the door (the lute is got back by the chase)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "lute_broken": { "key": "m.side_w_singing_suta.tip.lute_broken", "en": "Slow down at bends. Keep off walls and trees.", "hi": "मोड़ पर धीमे चलो। दीवारों और पेड़ों से बचो।" },
+    "lute_gone": {
+      "key": "m.side_w_singing_suta.tip.lute_gone",
+      "en": "He cuts through the stalls. Follow close.",
+      "hi": "वह दुकानों के बीच से भागता है। पीछे लगे रहो।"
+    }
+  }
 }
