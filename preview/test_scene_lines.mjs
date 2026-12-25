@@ -20,6 +20,8 @@ for (const [n, c] of LIST.entries()) {
     const ch = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', c.m + '.json'), 'utf8')).chapter;
     await page.goto(`http://127.0.0.1:${server.address().port}/?q=phone&step=${c.step}&mission=${c.m}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
     await E(async ([c, ch]) => { const W = window.__preview, G = W.game._game; G.progress.chapter = ch; W.game.teleport(c.at, 1); if (G.world.land) await G.world.land.ready(G.f0ToKm(G.heroF0()), 30000).catch(() => {}); G.triggers.accept(c.m); G.step(0.05); W.game.teleport(c.at, 1); G.step(0.05); for (const s of c.stage.split(/[+*]/)) { W.game.card.enterStage(s); if (/[+*]/.test(c.stage)) for (let i = 0; i < 20; i++) G.step(0.05); }
+      // (a stage may begin by setting him down elsewhere, params.start_at: the scene was then played there, without the people of its place)
+      if (c.conv) { await new Promise((r) => setTimeout(r, 4000)); W.game.teleport(c.at, 1); G.step(0.05); }
       window.__at = () => { const d = G.runner.dialogue; return d.current ? { id: d.current, line: d.index ?? d.i ?? d.line, text: (G.hud.subBox.textContent || '').trim() } : null; }; }, [c, ch]);
     if (c.look) {
       const t = await E(() => window.__preview.game._game.simT); for (const at of [6, 16, 30]) {
