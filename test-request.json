@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thermal-1",
+   "file": "test_thermal.mjs",
+   "env": {
+    "CI": "1"
+   }
+  }
+ ]
+}
