@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-doc21-lens_free",
+   "file": "test_several.mjs",
+   "env": {
+    "SEVERAL": "doc21:lens_free"
+   }
+  }
+ ]
+}
