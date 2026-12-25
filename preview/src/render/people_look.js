@@ -112,6 +112,8 @@ if ( plNear > 0.0 ) {
     #if PEOPLE_LOOK == 3
       float fine = texture2D( plNoise, vec2( u * 3.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.62 + fine * 0.48 ) discard;
     #endif
+    // (a moustache is loose hairs that look every way: seen along their side they mirrored the sky, a grey patch in a black beard)
+    { float f = dot( normal, plV ); normal = normalize( normal + plV * plNear * max( 0.0, 0.55 - f ) ); }
     roughnessFactor = clamp( roughnessFactor - plNear * ( 0.1 + s * 0.12 ), 0.3, 1.0 );
   } else if ( plK == 4 ) {
     float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * 9.0 ).r - 0.5; normal = plBend( normal, plNear * 0.12 * d * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) );
@@ -137,7 +139,7 @@ if ( plNear > 0.0 ) {
 // pl, 4 bytes a corner: x skin: how red; hair: how light most of its picture is; y: at an open edge of the piece; skin: how
 // near the hair's edge; z: in a hollow; w: what it is; skin: how light the hair there is.  (Lightness as its root, 8 bits are few.)
 // All of this is done once for a body, in steps of STEP_MS with a pause between them (a phone reads in several at once)
-const STEP_MS = 4, SOME = 1024;
+const STEP_MS = 3, SOME = 256;
 const nameOf = (b) => (b.userData && b.userData.name) || b.name;
 // places and edges: a table of whole numbers (three times as fast as a Map)
 class Table {
