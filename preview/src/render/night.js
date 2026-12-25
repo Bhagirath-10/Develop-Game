@@ -26,7 +26,7 @@ export const NIGHT = {
 // the same without a moon (a mission's weather clear_no_moon: amavasya, or the moon is not up yet): a black-blue sky full of
 // stars; the light has no side, it comes from nearly overhead and throws hardly a shadow
 export const DARK = {
-  ...NIGHT, el: 76, az: 20, exposure: 1.22, sun: [0.36, 0.58, 1.0], sunI: 1.02, env: 2.2,          // (sunI: from overhead it lies flat on the ground, the moon's from 33 degrees: with the moon's number the ground was a third brighter than under the moon)
+  ...NIGHT, el: 76, az: 20, exposure: 1.22, sun: [0.36, 0.58, 1.0], sunI: 1.08, env: 2.2,          // (sunI: from overhead it lies flat on the ground, the moon's from 33 degrees: with the moon's number the ground was a third brighter than under the moon)
   fog: [0.029, 0.060, 0.124], glow: 0, bounce: 0.24, cloud: 0.05, top: [0.005, 0.015, 0.054], low: [0.034, 0.074, 0.158], moon: 0, stars: 3, shade: 0.3, desk: 0.7,
 };
 // the sun on the horizon, red; the first lamps
