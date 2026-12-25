@@ -191,7 +191,7 @@ if ( any( isnan( outgoingLight ) ) )`);
 // near the hair's edge; z: in a hollow (skin: over a half; under it, how much it shines); w: what it is; skin: how light the
 // hair there is; hair: how it is combed.  (Lightness as its root, 8 bits are few.)
 // All of this is done once for a body, in steps of STEP_MS with a pause between them (a phone reads in several at once)
-const STEP_MS = 3, SOME = 256;
+const STEP_MS = 2, SOME = 256;
 const nameOf = (b) => (b.userData && b.userData.name) || b.name;
 // places and edges: a table of whole numbers (three times as fast as a Map)
 class Table {
