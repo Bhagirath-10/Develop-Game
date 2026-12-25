@@ -244,7 +244,7 @@ export function lineActs(g, line) {
     if (a.hold === 'tree' && n.obj) { const o = tornTree(); o.scale.setScalar(tallness(n.npcId)); o.position.multiplyScalar(tallness(n.npcId)); n.obj.add(o); (g.tornTrees = g.tornTrees || []).push(o); }
     g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 });
   }
-  acts([...((line && line.acts) || []).map((a) => a.id), line && line.view].filter((id) => id && id !== 'hero').map((id) => g.npcByMission(id)).filter(Boolean));          // (they are whole in the picture, render/crowd.js)
+  acts([...((line && line.acts) || []).map((a) => a.id), line && line.view].filter(Boolean).map((id) => (id === 'hero' ? g.c.hero : g.npcByMission(id))).filter(Boolean));          // (they are whole in the picture, render/crowd.js)
 }
 // "view" with the shot "two": he who speaks in front, turned half to us, and small behind him the one he speaks of ("Look. The
 // bow is up."): from the side where nothing is before his face

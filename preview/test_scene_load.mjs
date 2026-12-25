@@ -6,7 +6,7 @@
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sl_'));
 await build({ stdin: { contents: "export * from './src/render/crowd.js'; export * as THREE from 'three';", resolveDir: HERE }, outfile: path.join(tmp, 'o.mjs'), bundle: true, format: 'esm', platform: 'browser', logLevel: 'error' });
-const { crowd, updateCrowd, speaks, setCrowdStep, THREE } = await import(pathToFileURL(path.join(tmp, 'o.mjs'))); const { track } = await import(pathToFileURL(path.join(tmp, 'o.mjs'))); fs.rmSync(tmp, { recursive: true, force: true });
+const { crowd, updateCrowd, speaks, acts, setCrowdStep, THREE } = await import(pathToFileURL(path.join(tmp, 'o.mjs'))); const { track } = await import(pathToFileURL(path.join(tmp, 'o.mjs'))); fs.rmSync(tmp, { recursive: true, force: true });
 let bad = 0; const say = (what, ok, extra) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${extra === undefined ? '' : ' ' + JSON.stringify(extra)}`); };
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 2, 0.1, 500); scene.add(cam); cam.position.set(0, 1.6, 0); cam.lookAt(0, 1.6, 10); cam.updateMatrixWorld(true);
 const box = () => new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.7, 0.3), new THREE.MeshBasicMaterial());
@@ -27,4 +27,8 @@ for (const step of ['', 'low']) { setCrowdStep(step); const S = { staged: true, 
   say('a picture that grows heavy in the middle of a shot is light four pictures later', 300000 + n() * 90000 < 495000 && n() >= 2, n()); for (const r of men) for (const b of r.far.hide) b.geometry = part; }
 speaks(null); setCrowdStep(''); for (const r of men.splice(5)) scene.remove(r.root); look(-600000, { staged: true, scene: true }); await new Promise((r) => setTimeout(r, 3200));
 const light = look(50000, { staged: true, scene: true }); say('a scene of five in a light picture keeps all of them whole', light.whole.length === 5, light);
+// the hero in a scene is one of its people: behind the camera he is not drawn; in a heavy picture, 9 m away and silent, he has the light body; near, speaking or acting the whole one; after it he is drawn whole again
+{ const h = men[4]; h.isHero = true; h.root.position.set(4.6, 0, 8.6); const S = { staged: true, scene: true }, st = () => (h.root.visible ? (h.detailOn !== false ? 'whole' : 'light') : 'away'), H = { rig: h }, tail = { conv: 'c', n: { rig: men[0] } };
+  look(400000, S, tail); const far = st(); look(400000, S, { conv: 'c', hero: true }); const speaks1 = st(); look(400000, S, { conv: 'd', n: { rig: men[0] } }); const after = st(); look(400000, S, { conv: 'd', n: { rig: men[1] } }); acts([H]); for (let i = 0; i < 4; i++) updateCrowd(cam); const does = st(); acts([]); h.root.position.set(0.4, 0, -6); look(400000, S, tail); const behind = st(), turns = h.root.matrixWorldAutoUpdate; look(400000, {}); const play = st(); h.root.position.set(0.4, 0, 2); look(400000, S, tail); const near = st();
+  say('the hero in a heavy scene: far and silent light, speaking, just before and acting whole, behind the camera away; in play always whole', far === 'light' && speaks1 === 'whole' && after === 'whole' && does === 'whole' && behind === 'away' && turns && play === 'whole' && near === 'whole', { far, speaks1, after, does, behind, turns, play, near }); }
 console.log(bad ? `${bad} FAILED` : 'PASSED'); process.exit(bad ? 1 : 0);

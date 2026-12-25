@@ -125,7 +125,7 @@ export function castSimple(on) {
   }
   for (const w of items) {
     const rig = w.deref(); if (!rig || !rig.isHero || !rig.far || !rig.root.visible || !inScene(rig.root)) continue; const all = [];
-    rig.root.traverse((o) => { if (o.isSkinnedMesh && o.castShadow && o.visible && o !== rig.far.mesh) all.push(o); }); if (!all.length) continue;
+    rig.root.traverse((o) => { if (o.isSkinnedMesh && o.castShadow && o.visible && o !== rig.far.mesh) all.push(o); }); if (!all.length && !rig.far.mesh.visible) continue;
     for (const o of all) put(o, o.visible, false); put(rig.far.mesh, true, true);
   }
 }
@@ -139,14 +139,17 @@ const FULL_M = 4, FULL_S = 3, FULL_KEEP = 0.8, HEAVY = [420000, 445000], WHOLE =
 // Who speaks to him in a talk counts as the nearest, and so does the one who spoke before in the same talk (else the two change their bodies with every line): never a simplified
 // face that speaks.  talk = game/acting.js line, n the one who speaks (null: the hero himself)
 let talkOf = null, spoke = [];
+let lineOf = null, heroSaid = 0;
 export function speaks(talk) {
-  if (!talk) { talkOf = null; if (spoke.length) spoke = []; if (doing.length) doing = []; return; }
+  if (!talk) { talkOf = null; lineOf = null; heroSaid = 0; if (spoke.length) spoke = []; if (doing.length) doing = []; return; }
+  if (talk !== lineOf) { lineOf = talk; heroSaid = talk.hero ? 2 : Math.max(0, heroSaid - 1); }          // (the hero's own line, and the one after it)
   if (talk.conv !== talkOf) { talkOf = talk.conv; spoke = []; } const rig = talk.n && talk.n.rig; if (rig && spoke[0] !== rig) spoke = [rig, ...spoke.filter((r) => r !== rig)].slice(0, 2);
 }
 // who does something of his own in the line that is spoken, or is shown by it (game/big_scenes.js lineActs): whole as long as the line lasts, like the one who speaks
 let doing = [];
 export function acts(people) { doing = people || []; }
 const does = (rig) => doing.some((n) => n && n.rig === rig);
+// (the hero too: in a scene he is one of them.  Outside the picture he is not drawn, and in a heavy one he has the light body unless he is near, speaks or acts; he was 68,000 triangles behind the camera)
 const SCENE = [2, 6], ROOM = [470000, 96], MOST = [495000, 99]; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0, fewerF = 0; const lastCam = new THREE.Vector3();
 // how many, and who: reckoned from the picture as the camera has jumped to a new place, then held for that shot (nobody changes his body before one's eyes), and
 // one fewer only where the picture is over the limit.  Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve)
@@ -258,7 +261,7 @@ export function updateCrowd(camera) {
     root.matrixWorldAutoUpdate = true; root.getWorldPosition(_p);       // (left off below on its frames off)
     const h = rig.height || 1.8;
     _s.center.set(_p.x, _p.y + (rig.footY || 0) + h * 0.5, _p.z); _s.radius = h * 0.75 + 0.4;
-    let seen = rig.isHero || _f.intersectsSphere(_s);
+    let seen = rig.isHero && !crowd.scene || _f.intersectsSphere(_s);
     const d = _p.distanceTo(crowd.cam);
     if (seen && !rig.isHero && !rig.mounted && !rig.named && d * camera.fov > SPECK && !spoke.includes(rig) && !does(rig)) seen = false;
     if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; c.capped++; } }
@@ -270,12 +273,12 @@ export function updateCrowd(camera) {
     L.wait = (L.wait + 1) % k; L.skipped = L.wait !== 0;
     // its few hundred bones and parts are not walked on the frames it is not posed (nor while it is not drawn): it
     // stands as it was posed, and one that walks moves on at its animation's pace
-    root.matrixWorldAutoUpdate = seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
+    root.matrixWorldAutoUpdate = rig.isHero || seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
     const act = crowd.scene && does(rig), all = (LITE ? 6.5 : LOW ? 8 : 11.5) * (act || crowd.scene && spoke.includes(rig) ? 1.75 : 1), plain = rig.plain && rig.far;      // (plain: always the simple body, passengers in the hero's boat, boat.js)
-    const says = spoke.includes(rig) && crowd.force !== 'all', whole = sceneWhole && !says ? (sceneWhole.has(rig) ? Infinity : 0) : says ? Infinity : fullCut;
-    setDetail(rig, rig.isHero || !plain && d < (rig.detailOn === false ? Math.min(all - 1.5, whole) : Math.min(all, whole + FULL_KEEP)));
-    if (seen && !lens && !rig.isHero && !plain && rig.far && d < all) { _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) sceneNow.push([says ? -200 : act ? -150 : d - (rig.detailOn === false ? 0 : FULL_KEEP) - (rig.named && middle(rig, camera) ? 100 : 0), rig]); }
+    const inIt = !rig.isHero || crowd.scene && !!rig.far, says = (rig.isHero ? inIt && heroSaid > 0 : spoke.includes(rig)) && crowd.force !== 'all', whole = sceneWhole && !says ? (sceneWhole.has(rig) ? Infinity : 0) : says ? Infinity : fullCut;
+    setDetail(rig, rig.isHero && !(sceneWhole && inIt) || !plain && d < (rig.detailOn === false ? Math.min(all - 1.5, whole) : Math.min(all, whole + FULL_KEEP)));
+    if (seen && !lens && inIt && !plain && rig.far && d < all) { if (!rig.isHero) _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) sceneNow.push([says ? -200 : act ? -150 : d - (rig.detailOn === false ? 0 : FULL_KEEP) - ((rig.named || rig.isHero) && middle(rig, camera) ? 100 : 0), rig]); }
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
