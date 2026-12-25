@@ -81,6 +81,7 @@ async function phone() {
   await press('chapters'); await sleep(400); await look('chapters');
   check('chapters: the list and the chapter side by side, the start button in view', await E(() => { const a = document.querySelector('.ch-list').getBoundingClientRect(), b = document.querySelector('.ch-detail').getBoundingClientRect(), p = document.querySelector('[data-ui^="play_"]').getBoundingClientRect(); return b.left >= a.right - 1 && p.bottom <= innerHeight; }));
   check('chapters: a sign that the list goes on', await E(() => { const c = document.querySelector('.ch-list'); return c.classList.contains('more-dn') && getComputedStyle(c.querySelector('.u-more-dn')).display !== 'none'; }));
+  { const n = T.R.errors.length, back = await E(async () => { const c = document.querySelector('.ch-list'), row = [...c.children].find((x) => x.offsetHeight > 0 && !x.classList.contains('u-more-dn')), next = row.nextSibling, nap = () => new Promise((r) => setTimeout(r, 400)); row.remove(); await nap(); c.insertBefore(row, next); await nap(); return c.contains(row) && c.classList.contains('more-dn'); }); check('chapters: a row taken out of the list raises no error, and the sign stays', back && T.R.errors.length === n, T.R.errors.slice(n)); }
   await T.shot('chapters_hi'); await press('back');
   await press('settings'); await look('settings');
 
@@ -145,7 +146,7 @@ async function pad() {
   await T.press('who_play'); await T.waitMode('title'); await sleep(500); await tap(0); await T.waitMode('menu'); await sleep(700);
   await T.press('new_game'); await tap(8); await T.page.waitForFunction(() => { const f = window.__preview.ui.fight(); return f && f.on; }, null, { timeout: 200000 });
   await tap(5);
-  let hint = ''; for (let i = 0; i < 40 && !hint; i++) { hint = await T.E(() => document.querySelector('#game-ui .g-hint.on')?.textContent || ''); await sleep(400); }
+  let hint = ''; for (let i = 0; i < 225 && !hint; i++) { hint = await T.E(() => document.querySelector('#game-ui .g-hint.on')?.textContent || ''); await sleep(400); }          // (it comes when the first man has walked up to 4 m: on a slow machine 16 s were not enough)
   T.check('a controller: the first lesson names its button', /\b(RB|RT|B)\b/.test(hint) && !/click|mouse/i.test(hint), hint); await T.shot('hint');
   await T.E(() => window.__pad(9, true)); let over = false; for (let i = 0; i < 30 && !over; i++) { await sleep(400); over = !(await T.E(() => window.__preview.ui.fight().on)); } await T.E(() => window.__pad(9, false));
   T.check('a controller: the Menu button held skips the fight', over);
