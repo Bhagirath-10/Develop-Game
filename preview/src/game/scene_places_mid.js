@@ -601,14 +601,15 @@ export const SETS_MID = {
     },
     people(T) { let i = 0; for (const [x, z] of [[-3, -8.8], [-4.4, -9.3], [-6, -8.7], [-8.2, -9], [-11, -8.8], [-13.4, -9.4], [-15.6, -8.9], [-2, 8.8], [-3.8, 8.6], [-7, 8.9], [-10.8, 8.7], [-12.6, 9.2], [-15.4, 8.8], [-17, 9.4]]) T.watch(x, z, x < -9 ? -22 : -6, 0, ['cheer', 'idle', 'talk', 'point', 'idle', 'cheer', 'listen'][i++ % 7]); T.watch(-14.4, 11.6, -14, 0, 'sell'); }, open: day,
   },
-  // The start of the track on the arena road (ch06): a tent of the grooms, a trough, straw, hurdles and flags on both sides; the track itself (north and south) is free.
+  // The start of the track on the arena road (ch02, the side races): in the north-west corner, 30 m and more off the line, the camp of the grooms: tents, a
+  // trough, straw, spears.  Everything else is free: one comes from the town in the west with a car, and the track goes south (test_set_ways_land.mjs, race_starts.mjs).
   road_start: {
     see: 160, keep: 220, crowd: { bodies: 3, tris: 420 },
     make(T) {
-      ridge(T, -14, -5, 1.4, K.white, C.blue); ridge(T, -14.4, 3.6, 1.7, K.white, C.red); T.box('timber', 2.6, 0.45, 0.8, -10.6, T.y(-10.6, 8.4), 8.4, 0.2); T.box(0x24404a, 2.3, 0.04, 0.55, -10.6, T.y(-10.6, 8.4) + 0.42, 8.4, 0.2); T.solids.push([-10.6, 8.4, 1.2]); stack(T, -15.6, 11, 0.85); T.thing('bundle', -11.6, 11.4, 0.4); T.thing('bundle', -12.6, 11.8, 1.1); T.arms(-10.4, -9.6, 1.5, 4); T.wheel(-9.8, -1.2, 1.2, 0.2); T.thing('jar', -11, 1.4);
-      for (const k of [-1, 1]) for (const z of [-15, 0, 15]) T.flag(k * 9.4, z, 5.6, k < 0 ? C.red : C.ochre, 1.7); T.rope([[10, -14], [10, -7], [10, 0], [10, 7], [10, 14]]); T.shed(15.4, 0, 6, 3.4, -PI / 2, { h: 2.4 }); T.thing('bench', 14.6, -1.6, PI / 2); T.thing('bench', 14.6, 1.6, PI / 2); tree(T, 15.6, 12, 4.6, 8.8, 93); T.beast('horse', -11.8, 14.6, 1.2, 1);
+      ridge(T, -31, -20, 2.2, K.white, C.blue); ridge(T, -24.6, -28, 2.5, K.white, C.red); T.box('timber', 2.6, 0.45, 0.8, -26, T.y(-26, -18.6), -18.6, 0.7); T.box(0x24404a, 2.3, 0.04, 0.55, -26, T.y(-26, -18.6) + 0.42, -18.6, 0.7); T.solids.push([-26, -18.6, 1.2]); stack(T, -33, -27, 0.85); T.thing('bundle', -30, -26, 0.4); T.thing('bundle', -30.8, -25.2, 1.1); T.arms(-19.4, -25.6, 0.9, 4); T.wheel(-27.6, -22.6, 1.2, 0.2); T.thing('jar', -24.4, -20.4);
+      for (const [x, z] of [[-9.4, -15], [-9.4, 15], [9.4, -15], [9.4, 0], [9.4, 15]]) T.flag(x, z, 5.6, x < 0 ? C.red : C.ochre, 1.7); T.rope([[10, -14], [10, -7], [10, 0], [10, 7], [10, 14]]); T.shed(15.4, 0, 6, 3.4, -PI / 2, { h: 2.4 }); T.thing('bench', 14.6, -1.6, PI / 2); T.thing('bench', 14.6, 1.6, PI / 2); tree(T, 15.6, 12, 4.6, 8.8, 93); T.beast('horse', -28.6, -15.8, 1.2, 1);
     },
-    people(T) { for (const [x, z, tx, tz, k] of [[-11.6, 7.4, -10.6, 8.4, 'carry_pot'], [-12.4, 13.6, -11.8, 14.6, 'tend'], [11.2, -5, 0, -4, 'point'], [11.4, -3.8, 0, -4, 'talk'], [11.2, 6, 0, 3, 'idle'], [14.8, -1.2, 0, 0, 'sit'], [14.8, 1.8, 0, 0, 'sit']]) T.watch(x, z, tx, tz, k); }, open: day,
+    people(T) { for (const [x, z, tx, tz, k] of [[-25, -19.8, -26, -18.6, 'carry_pot'], [-29.6, -17, -28.6, -15.8, 'tend'], [11.2, -5, 0, -4, 'point'], [11.4, -3.8, 0, -4, 'talk'], [11.2, 6, 0, 3, 'idle'], [14.8, -1.2, 0, 0, 'sit'], [14.8, 1.8, 0, 0, 'sit']]) T.watch(x, z, tx, tz, k); }, open: day,
   },
   // The line of the race round the new city (ch06, only in that mission): the king's stand and the town behind a rope on the west side, flags; the moat lies east.
   race_line: {
