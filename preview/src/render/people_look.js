@@ -115,8 +115,8 @@ if ( plNear > 0.0 ) {
     vec4 fx = texture2D( plNoise, vec2( P.x * 1.9, P.y * 0.55 ) ), fz = texture2D( plNoise, vec2( P.z * 1.9 + 0.37, P.y * 0.55 ) );
     float sx = ( fx.g - 0.5 ) * ( 1.0 - side ), sz = ( fz.g - 0.5 ) * side, high = mix( fx.b, fz.b, side );
     normal = plBend( normal, plNear * hang * plT0.x * vec2( dx.x * sx + dx.z * sz, dy.x * sx + dy.z * sz ) );
-    vec2 w = mix( P.xy, P.zy, side ) * 7.0; float thread = texture2D( plNoise, w ).a + texture2D( plNoise, w.yx ).a - 1.0;
-    plFold = 1.0 + plNear * max( -0.42, hang * ( high - 0.62 ) * plT0.y + thread * 0.26 + ( cloud.r - 0.5 ) * 0.16 - hollow * 0.5 ); diffuseColor.rgb *= plFold;
+    float pale = smoothstep( 0.2, 0.42, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ); vec2 w = mix( P.xy, P.zy, side ) * 12.0;          // (on pale cloth a strong thread is a grey check, and a cloud a stain) float thread = texture2D( plNoise, w ).a + texture2D( plNoise, w.yx ).a - 1.0;
+    plFold = 1.0 + plNear * max( -0.42, hang * ( high - 0.62 ) * plT0.y + thread * mix( 0.2, 0.12, pale ) + ( cloud.r - 0.5 ) * mix( 0.12, 0.02, pale ) - hollow * 0.5 ); diffuseColor.rgb *= plFold;
     diffuseColor.rgb *= 1.0 - plNear * 0.3 * smoothstep( 0.72, 0.95, edge );
     float graze = 1.0 - abs( dot( normal, plV ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.02, plNear * graze * graze );
     roughnessFactor = min( 1.0, roughnessFactor + plNear * 0.1 );
@@ -218,7 +218,7 @@ function* cornersOf(geo, bind, kind, red, tone) {
   const nm = new THREE.Matrix3().getNormalMatrix(bind), skin = kind === KIND.skin;
   for (let i = 0; i < n; i++) {
     const a = id[i]; let h = 0; if (Q) w.fromBufferAttribute(Q, i).applyMatrix3(nm).normalize(); if (Q && C[a] && !open[a]) { h = (w.x * S[a * 3] + w.y * S[a * 3 + 1] + w.z * S[a * 3 + 2]) / Math.max(1e-6, L[a]); }
-    v.set(X[i * 3], X[i * 3 + 1], X[i * 3 + 2]); out[i * 4] = 255 * Math.min(1, skin && red ? red(v) : tone); out[i * 4 + 1] = open[a] && !skin ? 255 : 0; h = Math.min(1, Math.max(0, h * 2.6 - 0.08)); if (skin) { const q = red && red.shade ? red.shade(v, w) : 0; h = q < 0 && h < 0.05 ? 0.5 + 0.5 * q : 0.5 + 0.5 * Math.min(1, h + Math.max(0, q)); } out[i * 4 + 2] = 255 * h; out[i * 4 + 3] = kind;
+    v.set(X[i * 3], X[i * 3 + 1], X[i * 3 + 2]); out[i * 4] = 255 * Math.min(1, skin && red ? red(v) : tone); out[i * 4 + 1] = open[a] && !skin ? 255 : 0; h = Math.min(1, Math.max(0, h * 2.6 - 0.08)); if (skin) { const q = red && red.shade ? red.shade(v, w) : 0; if (red && red.less) h *= red.less(v); h = q < 0 && h < 0.05 ? 0.5 + 0.5 * q : 0.5 + 0.5 * Math.min(1, h + Math.max(0, q)); } out[i * 4 + 2] = 255 * h; out[i * 4 + 3] = kind;
     if (i % SOME === 0) yield;
   }
   geo.setAttribute('pl', new THREE.BufferAttribute(out, 4, true)); return line;
@@ -272,11 +272,13 @@ function redOf(o, X) {
     for (let i = 0; i < X.length; i += 3) if (Math.abs(X[i]) < 0.02 && X[i + 1] > head.y - 0.02 && X[i + 1] < head.y + 0.16 && (!nose || X[i + 2] > nose.z)) nose = V(X[i], X[i + 1], X[i + 2]);
     if (nose) { spots.push([nose, 0.035, 0.35], [V(0, nose.y - 0.042, nose.z - 0.014), 0.024, 0.7]); for (const s of [1, -1]) { spots.push([V(s * 0.045, nose.y - 0.005, nose.z - 0.035), 0.035, 0.22]); let ear = null; for (let i = 0; i < X.length; i += 3) if (Math.abs(X[i + 1] - nose.y - 0.01) < 0.05 && X[i + 2] < nose.z - 0.06 && X[i] * s > 0 && (!ear || X[i] * s > ear.x * s)) ear = V(X[i], X[i + 1], X[i + 2]); if (ear) spots.push([ear, 0.04, 0.6]); } }
   }
-  // darker: round the eyes, beside the nose, under the lip and the chin (up to a tenth); and where skin shines a little: the forehead, the nose, the cheeks, the shoulders
-  const deep = [], oil = arms.map((p) => [p, 0.12, 0.75]); if (nose) { for (const e of eyes) deep.push([V(e.x, e.y + 0.003, e.z + 0.014), 0.026, 0.045]); for (const s of [1, -1]) { deep.push([V(s * 0.02, nose.y - 0.008, nose.z - 0.023), 0.015, 0.07]); oil.push([V(s * 0.043, nose.y + 0.014, nose.z - 0.036), 0.024, 0.5]); } deep.push([V(0, nose.y - 0.062, nose.z - 0.02), 0.013, 0.1]); oil.push([V(0, nose.y + 0.072, nose.z - 0.028), 0.055, 0.8], [nose, 0.02, 0.8]); }
+  // darker: beside the nose, under the lip and the chin (up to a tenth); and where skin shines a little: the forehead, the nose, the cheeks, the shoulders
+  const deep = [], oil = arms.map((p) => [p, 0.12, 0.75]); if (nose) { for (const s of [1, -1]) { deep.push([V(s * 0.02, nose.y - 0.008, nose.z - 0.023), 0.015, 0.07]); oil.push([V(s * 0.043, nose.y + 0.014, nose.z - 0.036), 0.024, 0.5]); } deep.push([V(0, nose.y - 0.062, nose.z - 0.02), 0.013, 0.1]); oil.push([V(0, nose.y + 0.072, nose.z - 0.028), 0.055, 0.8], [nose, 0.02, 0.8]); }
   const most = (L, p) => { let r = 0; for (const [c, d, k] of L) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; };
   const shade = (p, n) => { let d = most(deep, p); if (nose && p.y < nose.y - 0.055 && p.y > nose.y - 0.15 && n.y < -0.15) d = Math.max(d, 0.07 * Math.min(1, -1.3 * n.y)); return d || -most(oil, p) * Math.min(1, Math.max(0, n.y + 0.6)); };
-  return [(p) => { let r = 0; for (const [c, d, k] of spots) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; }, nose ? nose.y : -Infinity, shade];
+  // the hollows of the body itself, how much of them: under half on the neck (its sinews were dark spots, like dirt), a quarter round the eyes (they sank into a dark face)
+  const pits = eyes.map((e) => V(e.x, e.y, e.z + 0.012)), less = (p) => { if (!nose || p.y < nose.y - 0.34) return 1; let k = 0.45 + 0.55 * Math.min(1, Math.max(0, Math.max((p.y - nose.y + 0.09) / 0.03, (nose.y - 0.28 - p.y) / 0.05))); for (const e of pits) { const d = p.distanceTo(e); if (d < 0.045) k = Math.min(k, 0.25 + 0.75 * Math.max(0, (d - 0.028) / 0.017)); } return k; };
+  return [(p) => { let r = 0; for (const [c, d, k] of spots) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; }, nose ? nose.y : -Infinity, shade, less];
 }
 // how light most of a hair's picture is (the middle one of its points, without the clear ones), linear
 const mids = new Map();
@@ -292,7 +294,7 @@ function* marks(root, kindOf) {
   let dark = 1; for (const [o, k] of list) if (k === 'hair') { dark = Math.min(dark, middleOf(o.material)); yield; }
   for (const [o, k] of list) {
     let red = null, tone = 0; if (k === 'hair') { tone = middleOf(o.material); if (tone < 0.08) tone = dark; }          // (all dark hair of a man is one colour; white hair stays)
-    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; if (o.material.map) { skin = o; nose = y; } yield; }
+    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade, less] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; red.less = less; if (o.material.map) { skin = o; nose = y; } yield; }
     const at = yield* cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : one, KIND[k], red, Math.sqrt(tone));
     if (k === 'hair' && o.isSkinnedMesh && at && at.length) lines.push({ o, at, tone: tone * lightOf(o.material.color) });
   }
