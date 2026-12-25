@@ -21,7 +21,7 @@ export const SIGHT_R = { near: 1.5, cam: 0.7, hero: 1.35 };       // metres: rou
 // leaves: only a crown at the height of the lens stands in the way); reach: how far from the lens its leaves are out of the way,
 // the more of the picture it takes the further (metres when it takes full[1] of it), all there again at soft times that.  What
 // lies behind stays, so a tree on his way is never bare, with single leaves hanging in the air.
-export const LEAF = { edge: [3, 3.8], fill: [0.2, 0.12], under: [0.3, 0.1], full: [0.12, 0.45], reach: 6.5, soft: 1.35, on: 1 };
+export const LEAF = { edge: [3, 3.8], fill: [0.2, 0.12], under: [0.3, 0.1], full: [0.12, 0.45], reach: 6.5, soft: 1.35, wheels: 3.5 / 6.5, on: 1 };
 export const CROWNS = { at: { value: [new THREE.Vector4(), new THREE.Vector4()] }, k: { value: new THREE.Vector2() } };
 const LEAF_AT = /* glsl */ `
   float leafAt( vec3 p ) { vec3 c = floor( ( p * mat3( viewMatrix ) + cameraPosition ) * 4.5 ); c = fract( c * vec3( 0.1031, 0.1030, 0.0973 ) ); c += dot( c, c.yzx + 33.33 ); return fract( ( c.x + c.y ) * c.z ); }`;
@@ -97,21 +97,23 @@ export function fillOf(camera, c) {
 function edgeOf(camera, c) {
   const e = camera.matrixWorld.elements; return Math.hypot(Math.max(0, Math.hypot(e[12] - c.x, e[14] - c.z) - c.rh), Math.max(0, c.y - c.rv * HANG - e[13], e[13] - c.y - c.rv * TOP));
 }
-// is a crown in the way?  (was: it was so a moment ago; the numbers to come out of it are further off, so it does not go to and fro)
-export function inTheWay(camera, c, was = false) {
-  const e = camera.matrixWorld.elements, i = was ? 1 : 0; if (e[13] - (c.y - c.rv * LOWER) < LEAF.under[i]) return false;
-  return edgeOf(camera, c) < LEAF.edge[i] && fillOf(camera, c) > LEAF.fill[i];
+// is a crown in the way?  (was: what it was a moment ago; the numbers to come out of it are further off, so it does not go to and fro)
+// 0: no; 1: yes; LEAF.wheels: yes, on a chariot under its lowest leaves (his lens is high and far behind him, and drives into them): only 3.5 m
+// round the lens, so the crown over him is not bare
+export function inTheWay(camera, c, was = 0, wheels = false) {
+  const e = camera.matrixWorld.elements, i = was ? 1 : 0; const under = e[13] - (c.y - c.rv * LOWER) < LEAF.under[was === 1 ? 1 : 0]; if (under && !wheels) return 0;
+  return edgeOf(camera, c) < LEAF.edge[i] && fillOf(camera, c) > LEAF.fill[i] ? (under ? LEAF.wheels : 1) : 0;
 }
 const wish = (f) => Math.max(0, Math.min(1, (f - LEAF.full[0]) / (LEAF.full[1] - LEAF.full[0])));
 // every frame, after setSight: `crowns` near the lens (each with X, Z: its place on the map in metres, by which it is known again)
 // (the share is counted in 91 looks and goes up and down by one or two as the camera swings: a change smaller than STEADY is none, so the edge does not go to and fro)
 const STEADY = 0.15;
 let live = []; const EASE = 2.5;          // in less than half a second, so nothing pops at a gallop
-export function leafCut(camera, crowns, dt) {
+export function leafCut(camera, crowns, dt, wheels = false) {
   camera.updateMatrixWorld(); for (const s of live) s.to = 0;
   for (const c of crowns) {
-    let s = live.find((x) => Math.abs(x.X - c.X) < 0.5 && Math.abs(x.Z - c.Z) < 0.5); if (!inTheWay(camera, c, !!s && s.on)) { if (s) { s.on = false; s.c = c; } continue; }
-    if (!s) live.push((s = { X: c.X, Z: c.Z, k: 0 })); const f = wish(fillOf(camera, c)); if (!s.on || Math.abs(f - s.want) > STEADY) s.want = f; s.on = true; s.to = LEAF.on * s.want; s.c = c;
+    let s = live.find((x) => Math.abs(x.X - c.X) < 0.5 && Math.abs(x.Z - c.Z) < 0.5); const most = inTheWay(camera, c, s && s.on ? s.most : 0, wheels); if (!most) { if (s) { s.on = false; s.c = c; } continue; }
+    if (!s) live.push((s = { X: c.X, Z: c.Z, k: 0 })); const f = wish(fillOf(camera, c)); if (!s.on || Math.abs(f - s.want) > STEADY) s.want = f; s.on = true; s.most = most; s.to = LEAF.on * Math.min(most, s.want); s.c = c;
   }
   for (const s of live) s.k += Math.max(-dt * EASE, Math.min(dt * EASE, s.to - s.k));
   live = live.filter((s) => s.k > 0.001 && crowns.includes(s.c)).sort((a, b) => b.k - a.k);
