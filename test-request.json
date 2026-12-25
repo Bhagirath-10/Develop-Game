@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-ch04_deed_the_tunnel-fea",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "SCENES": "ch04_deed_the_tunnel:feast:loc_lac_house_yard:c_feast"
+   }
+  }
+ ]
+}
