@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "idle_goals-6-16-30-ch16_the_search_a",
+   "file": "test_idle_goals.mjs",
+   "env": {
+    "PICS": "6,16,30",
+    "GOALS": "ch16_the_search_at_the_lake_p/ring,ch16_shalya_takes_the_reins/duhshasana,ch17_deed_night_raid/k_gate_hold,ch17_deed_night_raid/k_ditch_hold,ch17_the_jewel_p/the_queen,ch18_the_turning_of_the_sun/the_road,ch18_the_turning_of_the_sun/the_bed,ch18_the_white_horse/wander,ch12_deed_herds_of_matsya/hold_ford"
+   }
+  }
+ ]
+}
