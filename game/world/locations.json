@@ -6324,6 +6324,27 @@
   "chapters": [1, 13],
   "note": "side_w_snake_catcher: 12 m from Nagadatta, room all round her [DESIGN]"
  },
+  {
+   "id": "loc_ghat_wood_stacks",
+   "set": "kumbhaka_wood",
+   "name": {
+    "en": "Kumbhaka's wood by the ferry",
+    "hi": "घाट पर कुंभक की लकड़ी"
+   },
+   "at": {
+    "settlement": "hastina_ghat"
+   },
+   "offset_m": [
+    0,
+    0
+   ],
+   "kind": "other",
+   "chapters": [
+    1,
+    18
+   ],
+   "note": "side_w_snake_catcher: his stacks of pyre wood, on the side of the cremation ground: behind them the player creeps up. [DESIGN]"
+  },
  {
   "id": "loc_hastina_ghat_current",
   "name": {

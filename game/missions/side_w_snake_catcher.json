@@ -264,8 +264,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.side_w_snake_catcher.o.creep_close",
-            "en": "Kumbhaka sells pyre wood by the ferry hamlet. Get close enough to hear him boast, without him or his boy seeing you.",
-            "hi": "कुम्भक घाट-बस्ती के पास चिता की लकड़ी बेचता है। इतना पास पहुँचो कि उसकी डींग सुन सको, पर वह या उसका लड़का तुम्हें देख न पाए।"
+            "en": "Creep up behind Kumbhaka's wood stacks. Hear him boast.",
+            "hi": "कुम्भक के लकड़ी के ढेरों के पीछे से पास जाओ। उसकी डींग सुनो।"
           },
           "location": "loc_hastina_ghat",
           "radius_m": 9,
@@ -276,7 +276,8 @@
             ],
             "detect_meter_s": 2.5,
             "seen_flag": "wan.snake.seen",
-            "half_seen_flag": "wan.snake.half"
+            "half_seen_flag": "wan.snake.half",
+            "cover": "woodpiles"
           }
         }
       ],
