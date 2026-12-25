@@ -6970,6 +6970,20 @@
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
+  "id": "loc_matsya_north_pastures_host",
+  "name": {
+   "en": "North pastures of Matsya, where the host stands",
+   "hi": "मत्स्य के उत्तरी चरागाह, जहाँ सेना खड़ी है"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [386, 1014],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "The front rank of the Kuru host, some twenty steps behind its lords, facing the shami tree. [DESIGN]"
+ },
+ {
   "id": "loc_virata_palace_gate_east",
   "name": {
    "en": "Main gate of the palace, east side",
