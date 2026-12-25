@@ -138,6 +138,14 @@ try {
     const no = await E(async () => { const g = window.__preview.game._game, h = window.__preview.heroes, c = g.c.heroControls, out = {}; g.heat.level = 2; out.heat = h.why('p_bhanu'); out.went = h.go('p_bhanu'); g.heat.level = 0; await c.mount.spawnHorse(); c.mount.horse.pos.copy(c.state.pos); c.mount.mount(); out.horse = h.why('p_bhanu'); c.mount.dismount(true); g.progress.chapter = 3; out.early = h.why('p_vasanti'); g.progress.chapter = 5; g.sabha = { on: true }; out.room = h.why('p_bhanu'); g.sabha = null; return out; });
     check('not while wanted, on a horse, in a room, before she is met', no.heat === 'danger' && !no.went && no.horse === 'get_off' && no.early === 'not_met' && no.room === 'not_in_room', no);
     const w = await watched(); check('no frame without a body, with two, or beside himself', !w.none && !w.two && !w.twice, w);
+    // a change in a narrow lane: not through the house behind him, and nothing jumps when the camera is down; under a thatch it is a dark moment
+    for (const [what, x, y, yaw, dark] of [['a house close behind him', 9.3337, 9.2457, 5.5, false], ['under the thatch of its veranda', 9.3337, 9.2457, 5.5, true]]) {
+      const r = await E(async ([x, y, yaw, under]) => { const P = window.__preview, g = P.game._game, H = g.heroes; P.teleportKm(x, y); if (P.land) await P.land.ready(x, y); await new Promise((q) => setTimeout(q, 1500)); const S = g.state; S.yaw = yaw; S.camYaw = yaw; S.camPitch = -0.28; S.camDist = 4.2;
+        if (under) { const V0 = S.pos.clone(); let best = null; for (let r = 0.5; r <= 5 && !best; r += 0.5) for (let a = 0; a < 16 && !best; a++) { const p = V0.clone(); p.x += Math.sin(a * Math.PI / 8) * r; p.z += Math.cos(a * Math.PI / 8) * r; const y = g.c.world.heightAt(p, false); if (y === null || Math.abs(y - V0.y) > 0.4) continue; p.y = y; const h = p.clone(); h.y += 1.6; const u = h.clone(); u.y += 6; const e = V0.clone(); e.y += 1.6; if (!g.lineOfSight(h, u) && g.lineOfSight(e, h)) best = p; } if (best) S.pos.copy(best); } await new Promise((q) => setTimeout(q, 1500));
+        const k = g.c.world.toWorldKm(S.pos), A = { x: k.x, y: k.y }, head = S.pos.clone(); head.y += 1.6; const done = H.fly({ id: H.active, A, B: A, plan: { km: 0, height: 46, up: 1.2, pan: 0, down: 1.2 }, lines: [] }), dark = !!document.querySelector('.hs-dark.on'); if (H.flight) H.flight.yaw = yaw; await done;
+        const b = H.below().pos; return { dark, clear: g.lineOfSight(head, b), m: +b.distanceTo(head).toFixed(1) }; }, [x, y, yaw, dark]);
+      check(`a change of hero, ${what}`, r.dark === dark && r.clear && r.m < 4.5, r);
+    }
   }
 
   if (PARTS.includes('saves')) {
