@@ -64,7 +64,8 @@ export class TownHidden {
   // Returns true once for each shot, in the second picture after the houses have gone: the crowd may count again who has room to be whole (render/crowd.js)
   update(world, camera, scene, heavy) {
     if (this.stats.off) return false; this.prepare(camera); if (this.made === 1.5) { this.draw([this.first.pop()], [1], camera, [[0, 0]], 1); if (!this.first.length) this.made = 2; }
-    if (!scene) { this.views.length = 0; if (this.on || this.any) this.show(world, camera); this.on = false; this.age = 1e9; return false; }
+    if (!scene || this.talk !== this.talkWas) { this.views.length = 0; this.talkWas = this.talk; }          // (what it remembers is for this talk only)
+    if (!scene) { if (this.on || this.any) this.show(world, camera); this.on = false; this.age = 1e9; return false; }
     camera.getWorldDirection(this.d); camera.getWorldPosition(this.now); const cut = this.now.distanceTo(this.pos0) > CUT[0] || this.d.angleTo(this.dir0) > CUT[1] || this.age > 1e8; this.pos0.copy(this.now); this.dir0.copy(this.d);
     if (cut) { this.show(world, camera); const back = this.recall(world, camera); this.stats.shots++; this.runs = this.age < CALM; this.age = 0; this.seen = back; this.tries = back ? 1 : 0; this.next = 1; } else this.age++;
     this.on = this.on || !!heavy;
@@ -100,7 +101,7 @@ export class TownHidden {
     const v = this.v.copy(this.now).sub(this.pos), ahead = v.dot(this.dir), side = Math.sqrt(Math.max(0, v.lengthSq() - ahead * ahead));
     return side > STAY[0] || ahead > STAY[1] || ahead < -STAY[0] || this.d.angleTo(this.dir) > this.bend || camera.projectionMatrix.elements[0] < this.zoom * 0.95 || this.formOf(world) !== this.form;
   }
-  formOf(world) { let n = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) { const g = c.geometry; n += 1 + (g.index ? g.index.version : 0) + (g.attributes.position && g.attributes.position.version || 0); } for (const o of world.props && world.props.group ? world.props.group.children : []) if (o.instanceMatrix) n += o.instanceMatrix.version; return n; }          // (or the goods of the street have been laid out anew: only the kinds that stand there get a new version, life.js)
+  formOf(world) { let n = 0; for (const e of world.tiles.values()) { n += (e.group.id || 0) * 1009 + (e.dressed ? (e.dressed.root.id || 0) * 9973 + e.dressed.root.children.length : 0); for (const c of e.pieces || []) { const g = c.geometry; n += 1 + (g.index ? g.index.version : 0) + (g.attributes.position && g.attributes.position.version || 0); } } for (const o of world.props && world.props.group ? world.props.group.children : []) if (o.instanceMatrix) n += o.instanceMatrix.version; return n; }          // (or the goods of the street have been laid out anew: only the kinds that stand there get a new version, life.js)
   show(world, camera) { this.turn++; this.fresh = 0; if (!this.any) return; this.any = false; this.stats.hidden = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) c.userData.hid = null; for (const o of this.gone) o.layers.mask = 1; this.gone = []; world.cullAt = null; world.cull(camera.position); }
   // all that is looked at: the solid pieces of the houses and of the earth, and the things
   all(world) { const L = []; for (const e of world.tiles.values()) if (e.group.visible) { for (const c of e.pieces || []) if (c.visible && solid(c)) L.push(c); if (e.dressed) for (const o of e.dressed.root.children) if (thing(o)) L.push(o); } if (world.props && world.props.group) for (const o of world.props.group.children) if (thing(o)) L.push(o); return L; }

@@ -1147,7 +1147,7 @@ function frame(now) {
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
-  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
+  townHidden.talk = game && game.cine ? game.cine.conv : null; world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
@@ -1182,7 +1182,7 @@ function frame(now) {
   }
   day.follow(frozen ? 0 : dt);
   if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour, looks.time.night || 0);
-  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') { warmer.hold(scene); if (crowd.scene && game) for (const n of game.npcs.values()) if (n.rig && n.rig.far && n.obj && n.obj.visible) warmer.ahead([...n.rig.far.hide, ...(n.rig.detail || [])]); } bodiesReady(warmer.holding || 0);
+  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') { warmer.hold(scene); if (crowd.scene && game && P.get('ahead') !== '0') for (const n of game.npcs.values()) if (n.rig && n.rig.far && n.obj && n.obj.visible) warmer.ahead([...n.rig.far.hide, ...(n.rig.detail || [])]); } bodiesReady(warmer.holding || 0);
   if (skip) warmer.noFrame(); else warmer.tick(rawDt * 1000);       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
