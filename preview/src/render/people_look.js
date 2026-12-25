@@ -196,7 +196,7 @@ if ( any( isnan( outgoingLight ) ) )`);
 // near the hair's edge; z: in a hollow (skin: over a half; under it, how much it shines); w: what it is; skin: how light the
 // hair there is; hair: how it is combed.  (Lightness as its root, 8 bits are few.)
 // All of this is done once for a body, in steps of STEP_MS with a pause between them (a phone reads in several at once)
-const STEP_MS = 2, SOME = 256;
+const STEP_MS = 2, SOME = 64;
 const nameOf = (b) => (b.userData && b.userData.name) || b.name;
 // places and edges: a table of whole numbers (three times as fast as a Map)
 class Table {
@@ -217,7 +217,7 @@ function* cornersOf(geo, bind, kind, red, tone) {
     }
     if (t % (3 * SOME) === 0) yield;
   }
-  for (let k = 0; k < E.n; k++) if (times[k] === 1) { open[E.K[k * 3]] = 1; open[E.K[k * 3 + 1]] = 1; }
+  for (let k = 0; k < E.n; k++) { if (k % (16 * SOME) === 0) yield; if (times[k] === 1) { open[E.K[k * 3]] = 1; open[E.K[k * 3 + 1]] = 1; } }
   yield;
   // (a long beard is all strands, each corner on an edge: it is not cut again)
   const line = [], into = []; if (kind === KIND.hair) { const got = new Uint8Array(m); let c = 0; for (let i = 0; i < n; i++) if (open[id[i]] && !got[id[i]]) { got[id[i]] = 1; c++; const a = id[i]; line.push(new THREE.Vector3(X[i * 3], X[i * 3 + 1], X[i * 3 + 2])); into.push(new THREE.Vector3(S[a * 3], S[a * 3 + 1], S[a * 3 + 2]).normalize()); } if (c > m * 0.3) open.fill(0); else line.into = into; }          // (into: the way from its edge into the piece; none for loose strands)
@@ -248,19 +248,18 @@ function* hairline(skin, lines, face, thin) {
     // (the edge of the head's hair, one point for every 8 mm: four shells of hair lie over each other there)
     const soft = [], edge = new Map(); if (l.at.into && l.scalp) for (let j = 0; j < l.at.length; j++) { const p = l.at[j]; if (p.y <= face) continue; const k = `${Math.round(p.x / 0.008)},${Math.round(p.y / 0.008)},${Math.round(p.z / 0.008)}`, e = edge.get(k); if (e) e[1].add(l.at.into[j]); else edge.set(k, [p, l.at.into[j].clone()]); }
     let j = 0; for (const [p] of edge.values()) {
-      if (++j % 8 === 0) yield; let on = false; for (const q of round(p)) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 + (q.z - p.z) ** 2 < (ON_M * 1.5) ** 2) { on = true; break; } if (!on) continue;
+      if (++j % 4 === 0) yield; let on = false; for (const q of round(p)) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 + (q.z - p.z) ** 2 < (ON_M * 1.5) ** 2) { on = true; break; } if (!on) continue;
       const m = new THREE.Vector3(), g = new THREE.Vector3(); let n = 0; for (const [o, into] of edge.values()) { const d = p.distanceTo(o); if (d >= MIDDLE_M) continue; const w = 1 - d / MIDDLE_M; m.addScaledVector(o, w); g.addScaledVector(into, w / (into.length() || 1)); n += w; } if (g.length() > 0.2 * n) soft.push([m.divideScalar(n), g.normalize()]);
     }
-    const had = new Set(); for (let j = 0; j < l.at.length; j++) {          // (a beard's strands stand close: one for every 4 mm)
-      const p = l.at[j], near = []; if (edge.size && p.y > face) continue; const c = (Math.round(p.x / 0.004) + 500) * 1e6 + Math.round(p.y / 0.004) * 1e3 + Math.round(p.z / 0.004) + 500; if (had.has(c)) continue; had.add(c); let on = Infinity;
-      for (const q of round(p)) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); on = Math.min(on, d); const w = p.y < face ? d * (q.y < p.y ? 3 : 1.8) : d * thin; if (w < q.d) near.push([q, w]); }
-      if (on < ON_M * 1.5) for (const [q, d] of near) { q.d = d; q.t = l.tone; }
-      if (j % 16 === 0) yield;
+    const had = new Set(), nq = [], nw = []; let some = 0; for (let j = 0; j < l.at.length; j++) {          // (a beard's strands stand close: one for every 4 mm)
+      const p = l.at[j]; if (edge.size && p.y > face) continue; const c = (Math.round(p.x / 0.004) + 500) * 1e6 + Math.round(p.y / 0.004) * 1e3 + Math.round(p.z / 0.004) + 500; if (had.has(c)) continue; had.add(c); let on = Infinity, near = 0; if (++some % 4 === 0) yield;
+      for (const q of round(p)) { const d = Math.sqrt((q.x - p.x) ** 2 + (q.y - p.y) ** 2 + (q.z - p.z) ** 2); if (d < on) on = d; const w = p.y < face ? d * (q.y < p.y ? 3 : 1.8) : d * thin; if (w < q.d) { nq[near] = q; nw[near++] = w; } }
+      if (on < ON_M * 1.5) for (let i = 0; i < near; i++) { nq[i].d = nw[i]; nq[i].t = l.tone; }
     }
     if (!soft.length) continue;
     // (the temples: before the ears and above the eyes, his hair is thin there)
-    { let k = 0; for (const q of X) { if (q.y < face - 0.05) continue; if (++k % 24 === 0) yield; for (const [m, g] of soft) { const d = (q.x - m.x) ** 2 + (q.y - m.y) ** 2 + (q.z - m.z) ** 2; if (d < q.e) { q.e = d; q.s = (q.x - m.x) * g.x + (q.y - m.y) * g.y + (q.z - m.z) * g.z - 0.003 * Math.min(1, Math.max(0, (Math.abs(m.x) - 0.035) / 0.02)) * Math.min(1, Math.max(0, m.z / 0.03)); q.u = l.tone; } } } }
-    const H = l.o.geometry.attributes.position, B = l.o.geometry.attributes.pl; for (let i = 0; i < H.count; i++) { if (i % 32 === 0) yield; v.fromBufferAttribute(H, i).applyMatrix4(l.o.bindMatrix); let e = LINE_M * 1.6, s = 0; for (const [m, g] of soft) { const d = v.distanceTo(m); if (d < e) { e = d; s = (v.x - m.x) * g.x + (v.y - m.y) * g.y + (v.z - m.z) * g.z; } } if (e < LINE_M * 1.6) B.array[i * 4 + 1] = 255 * Math.min(1, Math.max(0, 1 - s / 0.012)); }
+    { let k = 0; for (const q of X) { if (q.y < face - 0.05) continue; if (++k % 12 === 0) yield; for (const [m, g] of soft) { const d = (q.x - m.x) ** 2 + (q.y - m.y) ** 2 + (q.z - m.z) ** 2; if (d < q.e) { q.e = d; q.s = (q.x - m.x) * g.x + (q.y - m.y) * g.y + (q.z - m.z) * g.z - 0.003 * Math.min(1, Math.max(0, (Math.abs(m.x) - 0.035) / 0.02)) * Math.min(1, Math.max(0, m.z / 0.03)); q.u = l.tone; } } } }
+    const H = l.o.geometry.attributes.position, B = l.o.geometry.attributes.pl; for (let i = 0; i < H.count; i++) { if (i % 12 === 0) yield; v.fromBufferAttribute(H, i).applyMatrix4(l.o.bindMatrix); let e = LINE_M * 1.6, s = 0; for (const [m, g] of soft) { const d = v.distanceTo(m); if (d < e) { e = d; s = (v.x - m.x) * g.x + (v.y - m.y) * g.y + (v.z - m.z) * g.z; } } if (e < LINE_M * 1.6) B.array[i * 4 + 1] = 255 * Math.min(1, Math.max(0, 1 - s / 0.012)); }
   }
   for (const q of X) { const b = q.d < LINE_M ? 0.007 - q.d / 1.8 : -1, s = Math.max(b, q.s), y = 0.5 + s / (2 * SIGNED_M) - 0.4 * (A.array[q.i * 4] / 255); if (y > 0) { A.array[q.i * 4 + 1] = 255 * Math.min(1, y); A.array[q.i * 4 + 3] = 255 * Math.min(1, Math.sqrt(b > q.s ? q.t : q.u)); } }
 }
