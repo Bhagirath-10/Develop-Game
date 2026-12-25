@@ -438,6 +438,20 @@
    "chapters": [12, 12]
   },
   {
+   "id": "loc_banganga_herd",
+   "name": {
+    "en": "The herd at the Banganga ford",
+    "hi": "बाणगंगा घाट पर झुंड"
+   },
+   "at": {
+    "poi": "banganga_ford"
+   },
+   "offset_m": [7.5, -13.5],
+   "kind": "field",
+   "chapters": [12, 12],
+   "note": "Where the cattle stand behind him who holds the ford. [DESIGN]"
+  },
+  {
    "id": "loc_banganga_far_bank",
    "name": {
     "en": "Beyond the Banganga ford",
@@ -2256,10 +2270,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [64, -29],
+   "offset_m": [16, -75],
    "kind": "river",
    "chapters": [11, 11],
-   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays. [DESIGN]"
+   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays; the water is 1 m deep here, the hero can stand and lift him out. [DESIGN]"
   },
   {
    "id": "loc_hastina_ferry",
@@ -3786,6 +3800,36 @@
    "kind": "field",
    "chapters": [17, 17],
    "note": "[EPIC] the women and Dhritarashtra come to the field; place [DESIGN]"
+  },
+  {
+   "id": "loc_gita_chariot_k",
+   "name": {
+    "en": "Between the two armies",
+    "hi": "दोनों सेनाओं के बीच"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [-626, -22],
+   "spot": true,
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "[EPIC] Arjuna's chariot between the two armies. 34 m before the grandsire's line, so that the line sees it; the exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_gita_chariot_p",
+   "name": {
+    "en": "Between the two armies",
+    "hi": "दोनों सेनाओं के बीच"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [626, 22],
+   "spot": true,
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "[EPIC] Arjuna's chariot between the two armies. 34 m before the sons of Pandu's line, so that the line sees it; the exact spot is [DESIGN]"
   },
   {
    "id": "loc_kurukshetra_middle",
@@ -5548,6 +5592,66 @@
    "kind": "field",
    "chapters": [16, 16],
    "note": "Story place for later visits. [EPIC]; place [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_karna",
+   "name": {
+    "en": "Karna beside his wheel",
+    "hi": "अपने पहिये के पास कर्ण"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [60.9, -489.3],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_shalya",
+   "name": {
+    "en": "Shalya, behind the wheel",
+    "hi": "पहिये के पीछे शल्य"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [56.8, -487.2],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_arjuna",
+   "name": {
+    "en": "Arjuna before the sunken wheel",
+    "hi": "धँसे पहिये के सामने अर्जुन"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [67, -496.5],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_krishna",
+   "name": {
+    "en": "Krishna beside Arjuna",
+    "hi": "अर्जुन के पास कृष्ण"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [69.2, -495],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
   },
   {
    "id": "loc_suta_quarter",

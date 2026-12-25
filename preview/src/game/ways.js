@@ -230,6 +230,10 @@ export class Ways {
   }
   // a whole long way, piece by piece (km points without the first), or null
   whole(a, b, swim) { const c = []; let at = a; for (let i = 0; i < 20; i++) { const r = this.planNow(at, b, swim); if (!r.ok) return null; c.push(...r.path.slice(1)); if (!r.more) return c; at = r.end; } return null; }
+  // the same for wheels and a horse, through water to the knee at the most (deep: metres): or null when there is none
+  ford(a, b, deep) { return this.shallow(() => this.whole(a, b, false), deep); }
+  // whatever is planned in f goes through water this deep at the most (at once: no plan of somebody else runs in between)
+  shallow(f, deep = 0.42) { const y = 0.65 - deep, W = this.walls, N = this.planner.nav, had = [W.deepY, N.deepY]; W.deepY = N.deepY = y; try { return f(); } finally { [W.deepY, N.deepY] = had; } }
   // the course of a race with the walls and rivers in it gone round: the marks' points with the corners between (km)
   course(start, marks) {
     const out = [], known = new Map(); let a = start;

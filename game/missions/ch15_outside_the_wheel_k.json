@@ -467,6 +467,12 @@
       ],
       "on_exit": [
         {
+          "do": "spawn_prop",
+          "id": "obj_abhimanyu_wheel",
+          "model": "broken_chariot_wheel_gold",
+          "location": "loc_chakravyuha_inner"
+        },
+        {
           "do": "play_cutscene",
           "conversation": "c_inside"
         }
@@ -498,6 +504,10 @@
           "npc": "npc_x_kaurava_jeerer",
           "model": "soldier",
           "location": "loc_chakravyuha_inner"
+        },
+        {
+          "do": "despawn",
+          "id": "obj_abhimanyu_wheel"
         },
         {
           "do": "spawn_prop",
@@ -928,6 +938,8 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",
+          "view": "obj_abhimanyu_wheel",
+          "view_m": 3.2,
           "text": {
             "key": "d.ch15_outside_the_wheel_k.c_inside.1",
             "en": "O king, his horses fell and his driver with them. He fought with a sword, and when it broke he lifted a wheel of his chariot.",
@@ -937,6 +949,8 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",
+          "view": "obj_abhimanyu_wheel",
+          "view_m": 3.2,
           "text": {
             "key": "d.ch15_outside_the_wheel_k.c_inside.2",
             "en": "He fell at last as he was rising from the ground, struck by the son of Duhshasana.",
@@ -955,6 +969,8 @@
         {
           "speaker": "narrator",
           "mood": "sad",
+          "view": "obj_abhimanyu_wheel",
+          "view_m": 3.2,
           "text": {
             "key": "d.ch15_outside_the_wheel_k.c_inside.4",
             "en": "Sainik looks at the wheel in the dust, and does not look away.",
