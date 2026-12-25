@@ -89,14 +89,16 @@ function fallLine(g, e) {
   const at = () => g.runner && g.runner.ctx && g.runner.ctx.stageId, stage = at();
   darkUntil(g, new Promise((ok) => setTimeout(() => { if (n.gone || at() !== stage) { ok(); return; } const m = layDown(g, n), t0 = performance.now(), look = () => (m.loaded || m.gone || performance.now() - t0 > BODY_MS ? setTimeout(ok, 120) : setTimeout(look, 50)); look(); }, LAY_MS)));
 }
-// who speaks from behind the horses of a car (from the front board to their noses) steps out to his side of it, level with the axle
-export function clearOfTeam(n, car) {
+// who speaks from behind the horses of a car (from the front board to their noses) steps out to a side of it, there where most room is round him
+export function clearOfTeam(n, car, others = []) {
   const s = Math.sin(car.yaw || 0), c = Math.cos(car.yaw || 0), dx = n.pos.x - car.pos.x, dz = n.pos.z - car.pos.z, x = dx * c - dz * s, z = dx * s + dz * c; if (z < 0.3 || z > 5.4 || Math.abs(x) > 2.6) return null;
-  const k = x < 0 ? -3.2 : 3.2; return { x: car.pos.x + k * c - 0.4 * s, z: car.pos.z - k * s - 0.4 * c };
+  const own = x < 0 ? -1 : 1, at = (k, m) => ({ x: car.pos.x + k * c + m * s, z: car.pos.z - k * s + m * c }), room = (q) => Math.min(2.6, ...others.map((o) => Math.hypot(o.x - q.x, o.z - q.z)));
+  return [[own * 3.2, -0.4], [own * 4.4, 0.6], [-own * 3.2, -0.4], [-own * 4.4, 0.6], [own * 4.4, -2.4], [-own * 4.4, -2.4]].map(([k, m], i) => { const q = at(k, m); return [room(q) - i * 0.01, q]; }).sort((a, b) => b[0] - a[0])[0][1];
 }
 function besideTeam(g, e) {
   if (e.conversation !== 'c_fall' || e.index > 1) return; const n = g.npcByMission(e.speaker); if (!n || n.mountObj || !n.pos) return;
-  for (const car of g.npcs.values()) { if (car === n || car.gone || !car.mountObj || !car.role || car.role.mount !== 'chariot') continue; const q = clearOfTeam(n, car); if (q) { const p = g.onGround(g.free(new THREE.Vector3(q.x, n.pos.y, q.z), 2.5, 0.5)); g.placeNpc(n, p); n.home = p.clone(); return; } }
+  const others = [...g.npcs.values()].filter((m) => m !== n && !m.gone && m.pos).map((m) => m.pos).concat(g.heroF0());
+  for (const car of g.npcs.values()) { if (car === n || car.gone || !car.mountObj || !car.role || car.role.mount !== 'chariot') continue; const q = clearOfTeam(n, car, others); if (q) { const p = g.onGround(g.free(new THREE.Vector3(q.x, n.pos.y, q.z), 2.5, 0.5)); g.placeNpc(n, p); n.home = p.clone(); return; } }
 }
 export function bedLine(g, e) {
   besideTeam(g, e); fallLine(g, e);

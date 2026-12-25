@@ -141,13 +141,13 @@ export function speaks(talk) {
   if (!talk) { talkOf = null; if (spoke.length) spoke = []; return; }
   if (talk.conv !== talkOf) { talkOf = talk.conv; spoke = []; } const rig = talk.n && talk.n.rig; if (rig && spoke[0] !== rig) spoke = [rig, ...spoke.filter((r) => r !== rig)].slice(0, 2);
 }
-const SCENE = [3, 6], ROOM = [470000, 96], MOST = [495000, 99], FACED = 10; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0; const lastCam = new THREE.Vector3();
+const SCENE = [3, 6], ROOM = [470000, 96], MOST = [495000, 99], FACED = 10; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0, fewerF = 0; const lastCam = new THREE.Vector3();
 // how many, and who: reckoned from the picture as the camera has jumped to a new place, then held for that shot (nobody changes his body before one's eyes), and
 // one fewer only where the picture is over the limit.  FACED: the pieces of a whole one whose face is seen (seven to twelve; the eyes, the brows, the beard)
 function wholeInScene(I) {
   if (crowd.cam.distanceTo(lastCam) > 0.6) shotF = crowd.frame; lastCam.copy(crowd.cam); const since = crowd.frame - shotF, L = sceneNow.sort((a, b) => a[0] - b[0]), now = L.filter((x) => x[1].detailOn !== false).length;
   if (since === 2) sceneN = Math.max(SCENE[0], Math.min(SCENE[1], now + Math.floor(Math.min((ROOM[0] - I.triangles) / WHOLE, (ROOM[1] - I.calls) / FACED))));
-  else if (since > 2 && since % 20 === 0 && now >= sceneN && (I.triangles > MOST[0] || I.calls > MOST[1])) sceneN = Math.max(SCENE[0], sceneN - 1);
+  else if (crowd.frame - fewerF > 8 && now >= sceneN && (I.triangles > MOST[0] || I.calls > MOST[1])) { fewerF = crowd.frame; sceneN = Math.max(SCENE[0], sceneN - 1); }
   return new Set(L.slice(0, sceneN).map((x) => x[1]));
 }
 const _near = []; let fullCut = Infinity, heavySince = -1e9;

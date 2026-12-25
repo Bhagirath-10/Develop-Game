@@ -256,16 +256,16 @@ function noLining(o, idx) {
 // The eyes on the far body: each corner has the colour its picture has there (white, iris, pupil), and they are thinned so that the edge of the iris stays
 const EYES = /high-?poly/i, eyesOf = new WeakMap();
 function eyeColours(o) {
-  const U = o.geometry.attributes.uv, t = o.material.map, n = o.geometry.attributes.position.count, out = new Float32Array(n * 3).fill(0.55); if (!U || !t || !t.image) return out;
+  const U = o.geometry.attributes.uv, t = o.material.map, n = o.geometry.attributes.position.count, out = new Float32Array(n * 3).fill(0.3); if (!U || !t || !t.image) return out;
   try {
     let d = eyesOf.get(t); if (!d) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, 0, 0, 128, 128); d = g.getImageData(0, 0, 128, 128).data; eyesOf.set(t, d); }
-    for (let i = 0; i < n; i++) { const w = (x) => Math.min(127, Math.floor((x - Math.floor(x)) * 128)), k = (w(t.flipY ? 1 - U.getY(i) : U.getY(i)) * 128 + w(U.getX(i))) * 4; for (let c = 0; c < 3; c++) out[i * 3 + c] = TO[d[k + c]]; }
+    for (let i = 0; i < n; i++) { const w = (x) => Math.min(127, Math.floor((x - Math.floor(x)) * 128)), k = (w(t.flipY ? 1 - U.getY(i) : U.getY(i)) * 128 + w(U.getX(i))) * 4; for (let c = 0; c < 3; c++) out[i * 3 + c] = TO[d[k + c]] * 0.62; }          // (in the shade of the lid and the lashes, which this body has not)
   } catch { /* a picture that cannot be read: plain */ }
   return out;
 }
 function thinEyes(g, colours, most) {
   const p = g.attributes.position, F = new Float32Array(p.count * 3), idx = new Uint32Array(g.index.array); for (let i = 0; i < p.count; i++) { F[i * 3] = p.getX(i); F[i * 3 + 1] = p.getY(i); F[i * 3 + 2] = p.getZ(i); }
-  try { const [x] = MeshoptSimplifier.simplifyWithAttributes(idx, F, 3, colours, 3, [0.4, 0.4, 0.4], null, most * 3, 0.2); if (x && x.length >= 3) return x; } catch { /* as they are */ } return idx;
+  try { const [x] = MeshoptSimplifier.simplifyWithAttributes(idx, F, 3, colours, 3, [3, 3, 3], null, most * 3, 0.2); if (x && x.length >= 3) return x; } catch { /* as they are */ } return idx;
 }
 // fine: the same body for a figure that is looked at from a few metres (game/onlookers.js), on every quality step
 export async function farBody(root, fine = false) {
