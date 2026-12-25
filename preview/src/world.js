@@ -431,6 +431,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     group.add(collider);
   }
 
+  for (const o of st.scene.children) if (o.isMesh && WALLS.has(o.material.name)) { timed('tile_feet', () => dirtyFeet(o, ground, group, tile)); await pause(); }
   // the roads' edges faded into the ground (before the road's mesh is cut in pieces)
   const edges = [];
   for (const o of st.scene.children.slice()) if (o.isMesh && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
@@ -456,6 +457,20 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   const trees = makeTrees(place.trees || [], opts.shadows);
   group.add(trees);
   return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene };
+}
+// The foot of a house's wall takes the colour of the street: dust and splashed mud, less and less up to the wall's next corner (in the corners' own
+// colours: no picture, no shader).
+const WALLS = new Set(['mud', 'lime', 'ochre', 'brick']);
+export function dirtyFeet(o, ground, group, tile) {
+  const c = o.geometry.attributes.color, p = o.geometry.attributes.position, G = ground.geometry.attributes.position, n = tile.grid_n, s = tile.grid_m; if (!c || !n) return 0;
+  const H = new Float32Array(n * n).fill(NaN); for (let k = 0; k < G.count; k++) { const i = Math.round(G.getX(k) / s), j = Math.round(-G.getZ(k) / s); if (i >= 0 && j >= 0 && i < n && j < n) H[j * n + i] = G.getY(k); }
+  group.updateMatrixWorld(true); o.updateMatrixWorld(true); const e = new THREE.Matrix4().copy(group.matrixWorld).invert().multiply(o.matrixWorld).elements; let many = 0;
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k), y = p.getY(k), z = p.getZ(k), fx = (e[0] * x + e[4] * y + e[8] * z + e[12]) / s, fz = -(e[2] * x + e[6] * y + e[10] * z + e[14]) / s, i = Math.floor(fx), j = Math.floor(fz); if (i < 0 || j < 0 || i > n - 2 || j > n - 2) continue;
+    const u = fx - i, v = fz - j, h = (H[j * n + i] * (1 - u) + H[j * n + i + 1] * u) * (1 - v) + (H[(j + 1) * n + i] * (1 - u) + H[(j + 1) * n + i + 1] * u) * v, up = e[1] * x + e[5] * y + e[9] * z + e[13] - h; if (!(up < 0.55)) continue;
+    const q = 0.5 + 0.5 * Math.sin(fx * s * 0.9 + 1.7 * Math.sin(fz * s * 0.6)); c.setXYZ(k, c.getX(k) * (0.7 + 0.12 * q), c.getY(k) * (0.62 + 0.12 * q), c.getZ(k) * (0.52 + 0.12 * q)); many++;
+  }
+  c.needsUpdate = true; return many;
 }
 // A town material without a picture (cloth, gold, goods) gets plain ones, so the phone makes one shader for the whole
 // town instead of one for each mix of pictures; it looks the same (white, flat, and 1 for the shine).
