@@ -649,6 +649,7 @@
       "id": "k_help_priest",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "kotikasya", "task": "idle" },
         {
           "do": "spawn_prop",
           "id": "obj_trail_fork",

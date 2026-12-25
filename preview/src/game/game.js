@@ -238,7 +238,7 @@ export class Game {
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
     this.settled = new Settled(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
-    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden);
+    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine;
     this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
@@ -444,7 +444,7 @@ export class Game {
         if (rig) { n.standIn = alt !== own; n.charId = alt.id; break; }
       }
     }
-    if (rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); this.wear(n, rig); }
+    if (rig) this.wear(n, rig);
     else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
@@ -462,7 +462,8 @@ export class Game {
     else dyeRig(rig, n.dye);
     return rig;
   }
-  wear(n, rig) { const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
+  // (his gold and crown go here, not where he is first loaded: they came back with his own body, when its download was in)
+  wear(n, rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
   // one just laid down at the goal (bearing.js), whom the next stage sets there anew: he lies where he was laid
   laidHere(req) { const L = this.wasLaid; if (!L || L.npc !== req.npcId || performance.now() - L.t > 1500 || !req.location) return null; const at = this.locF0(req.location); this.wasLaid = null; return at && Math.hypot(at.x - L.pos.x, at.z - L.pos.z) < 25 ? L.pos : null; }
   despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; if (n.laid) this.wasLaid = { npc: n.npcId, pos: n.pos.clone(), t: performance.now() }; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
@@ -1619,7 +1620,7 @@ export class Game {
       if (!m) { m = this.makeMarker(mk); this.markers.set(id, m); this.root.add(m); }
       const p = this.blipPos(b); if (!p) continue;
       const v = this.onGround(this.kmToF0(p));
-      if (b.kind === 'npc') { const n = this.npcByMission(b.follow); if (n) v.copy(n.pos); v.y += (n?.height || 1.8) + 0.6; }
+      const n = b.kind === 'npc' ? this.npcByMission(b.follow) : null; if (b.kind === 'npc') { if (n) v.copy(n.pos); v.y += (n?.height || 1.8) + 0.6; }
       m.position.copy(v); m.visible = true;
       const dist = flat(v).distanceTo(flat(this.heroF0()));
       m.userData.icon.position.y = (b.kind === 'npc' ? 0 : 3.4) + 0.15 * Math.sin(t * 2.2);
@@ -1627,7 +1628,7 @@ export class Game {
       // (a beam near the camera is a wall of light over half the picture: it fades out from 16 m to 9 m)
       if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
       poseMarker(m, b.radius, t, dist < 200 + (b.radius || 0) ? (this.markGround ||= new Map()).get(id) || this.lieOf(id, m) : null);
-      m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > (b.follow ? 4.5 : GEM_M);          // (near a place its ring is enough: the gem stood man-high beside the people there)
+      m.userData.icon.visible = b.kind === 'npc' ? dist > 8 && !(n && n.task === 'follow_player') : dist > (b.follow ? 4.5 : GEM_M);          // (one who walks with him: Bhadra went nine stages under a blue stone as big as his head) (near a place its ring is enough: the gem stood man-high beside the people there)
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); }

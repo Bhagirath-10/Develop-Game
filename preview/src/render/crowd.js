@@ -116,6 +116,15 @@ function stepHorses(on) {
 // The phone's sun shadow is as sharp as a hand is wide, but it was drawn from the heaviest bodies: 60,000 triangles for the hero, 11,000 for each horse,
 // also the horses far outside its small map.  While the map is drawn (look.js, before and after) the simplified body and the light horse stand in for them
 const SHADOW_M = 23, swapped = [];
+// On the phone only the hero throws a sun shadow; in a scene the two or three persons of the story who stand nearest to the camera do too (a pair in white in the middle of a sunny
+// street seemed to float), with their light body in the sun's map only, one piece and 6,000 triangles each, as many as the picture has room for.  Who: chosen when the shot begins, and kept
+const SHADE = [3, 14, 91, 474000, 6500]; let shade = [], shadeNow = [], shadeShot = 0; const shadeCam = new THREE.Vector3();
+function shadeOf(I) {
+  if (!crowd.scene || crowd.shadows || crowd.plain || !I) { shade = []; shadeNow = []; shadeShot = 9; return; }
+  if (crowd.cam.distanceTo(shadeCam) > 0.6) { shadeShot = 0; shade = []; } else shadeShot++; shadeCam.copy(crowd.cam);
+  if (shadeShot === 3 || crowd.again && shadeShot < 14) { const room = Math.min(SHADE[0], SHADE[2] - I.calls + shade.length, Math.floor((SHADE[3] - I.triangles) / SHADE[4]) + shade.length); shade = shadeNow.sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, room)).map((x) => x[1]); }
+  shadeNow = [];
+}
 export function castSimple(on) {
   if (!on) { for (const [o, visible, cast] of swapped) { o.visible = visible; o.castShadow = cast; } swapped.length = 0; return; }
   if (!crowd.on || crowd.plain || crowd.shadows || swapped.length) return; const put = (o, visible, cast) => { swapped.push([o, o.visible, o.castShadow]); o.visible = visible; o.castShadow = cast; };
@@ -123,9 +132,10 @@ export function castSimple(on) {
     const o = w.deref(); if (!o || !inScene(o)) continue; const [heavy, light] = o.horseStep.lods; if (!heavy[0].castShadow && !light[0].castShadow) continue;
     const near = o.getWorldPosition(_p).distanceTo(crowd.cam) < SHADOW_M; for (const c of heavy) put(c, c.visible, false); light.forEach((c, i) => put(c, i === 0 && near || c.visible, i === 0 && near));
   }
+  for (const rig of shade) if (rig.root.visible && !rig.bare && inScene(rig.root)) put(rig.far.mesh, true, true);
   for (const w of items) {
-    const rig = w.deref(); if (!rig || !rig.isHero || !rig.far || !rig.root.visible || !inScene(rig.root)) continue; const all = [];
-    rig.root.traverse((o) => { if (o.isSkinnedMesh && o.castShadow && o.visible && o !== rig.far.mesh) all.push(o); }); if (!all.length) continue;
+    const rig = w.deref(); if (!rig || !rig.isHero || !rig.far || rig.bare || !rig.root.visible || !inScene(rig.root)) continue; const all = [];
+    rig.root.traverse((o) => { if (o.isSkinnedMesh && o.castShadow && o.visible && o !== rig.far.mesh) all.push(o); }); if (!all.length && !rig.far.mesh.visible) continue;
     for (const o of all) put(o, o.visible, false); put(rig.far.mesh, true, true);
   }
 }
@@ -139,14 +149,17 @@ const FULL_M = 4, FULL_S = 3, FULL_KEEP = 0.8, HEAVY = [420000, 445000], WHOLE =
 // Who speaks to him in a talk counts as the nearest, and so does the one who spoke before in the same talk (else the two change their bodies with every line): never a simplified
 // face that speaks.  talk = game/acting.js line, n the one who speaks (null: the hero himself)
 let talkOf = null, spoke = [];
+let lineOf = null, heroSaid = 0;
 export function speaks(talk) {
-  if (!talk) { talkOf = null; if (spoke.length) spoke = []; if (doing.length) doing = []; return; }
+  if (!talk) { talkOf = null; lineOf = null; heroSaid = 0; if (spoke.length) spoke = []; if (doing.length) doing = []; return; }
+  if (talk !== lineOf) { lineOf = talk; heroSaid = talk.hero ? 2 : Math.max(0, heroSaid - 1); }          // (the hero's own line, and the one after it)
   if (talk.conv !== talkOf) { talkOf = talk.conv; spoke = []; } const rig = talk.n && talk.n.rig; if (rig && spoke[0] !== rig) spoke = [rig, ...spoke.filter((r) => r !== rig)].slice(0, 2);
 }
 // who does something of his own in the line that is spoken, or is shown by it (game/big_scenes.js lineActs): whole as long as the line lasts, like the one who speaks
 let doing = [];
 export function acts(people) { doing = people || []; }
 const does = (rig) => doing.some((n) => n && n.rig === rig);
+// (the hero too: in a scene he is one of them.  Outside the picture he is not drawn, and in a heavy one he has the light body unless he is near, speaks or acts; he was 68,000 triangles behind the camera)
 const SCENE = [2, 6], ROOM = [470000, 96], MOST = [495000, 99]; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0, fewerF = 0; const lastCam = new THREE.Vector3();
 // how many, and who: reckoned from the picture as the camera has jumped to a new place, then held for that shot (nobody changes his body before one's eyes), and
 // one fewer only where the picture is over the limit.  Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve)
@@ -159,7 +172,7 @@ let sceneF = -9;
 const mustBe = (L) => Math.max(SCENE[0], Math.min(SCENE[1], L.filter((x) => x[0] <= -150).length));
 function wholeInScene(I) {
   if (crowd.cam.distanceTo(lastCam) > 0.6) shotF = crowd.frame; lastCam.copy(crowd.cam); const since = crowd.frame - shotF, first = crowd.frame - sceneF > 1, L = sceneNow.sort((a, b) => a[0] - b[0]), now = L.filter((x) => x[1].detailOn !== false).length; sceneF = crowd.frame;
-  if (since === 2 || first) {
+  if (since === 2 || first || crowd.again && since < 12) {          // (again: the houses behind the walls have just gone out of the picture, town_hidden.js: there is more room)
     const W = L.map((x) => weigh(x[1])); let t = I.triangles, n = I.calls; L.forEach((x, i) => { if (x[1].detailOn !== false) { t -= W[i][0]; n -= W[i][1]; } });
     const must = mustBe(L); for (sceneN = 0; sceneN < Math.min(SCENE[1], L.length); sceneN++) { t += W[sceneN][0]; n += W[sceneN][1]; if (sceneN >= must && (t > ROOM[0] || n > ROOM[1])) break; }
     sceneN = Math.max(must, sceneN);
@@ -169,7 +182,7 @@ function wholeInScene(I) {
 }
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
 function fullOf() {
-  const I = crowd.info, now = performance.now() / 1000; if (!I || (crowd.staged && !crowd.scene) || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; sceneWhole = null; sceneNow = []; return; }
+  const I = crowd.info, now = performance.now() / 1000; shadeOf(I); if (!I || (crowd.staged && !crowd.scene) || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; sceneWhole = null; sceneNow = []; return; }
   const all = I.triangles + (crowd.simple || 0) * WHOLE, draws = (I.calls || 0) + (crowd.simple || 0) * PARTS;
   if (all > HEAVY[1] || draws > DRAWS[1] || crowd.force) { crowd.heavy = true; heavySince = now; } else if (crowd.heavy && all < HEAVY[0] && draws < DRAWS[0] && now - heavySince > FULL_S) crowd.heavy = false;
   fullCut = Infinity; if (crowd.heavy) { _near.sort((a, b) => a - b); fullCut = _near[2] < FULL_M ? Math.min(_near[1] + 0.15, _near[2]) : FULL_M; }
@@ -184,11 +197,25 @@ export function drawFeet(scene) {
   const on = crowd.on && !crowd.plain; let n = 0;
   for (const w of items) {
     const rig = w.deref(), c = rig && rig.contact; if (!c || c.userData.city) continue; if (!on) { if (c.userData.listed) { c.userData.listed = false; c.layers.mask = 1; } continue; }
-    let up = c, shown = true; while (up && !up.isScene) { if (!up.visible) shown = false; up = up.parent; } if (up !== scene) { if (c.userData.listed) { c.userData.listed = false; c.layers.mask = 1; } continue; }
+    let up = c, shown = !rig.bare; while (up && !up.isScene) { if (!up.visible) shown = false; up = up.parent; } if (up !== scene) { if (c.userData.listed) { c.userData.listed = false; c.layers.mask = 1; } continue; }
     if (!feet) { feet = new THREE.InstancedMesh(c.geometry.clone(), c.material.clone(), FEET); feet.name = 'feet_patches'; feet.frustumCulled = false; feet.renderOrder = c.renderOrder; feet.raycast = () => {}; feet.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
     const room = n < FEET; c.userData.listed = room; c.layers.mask = room ? 0 : 1; if (room && shown) feet.setMatrixAt(n++, c.matrixWorld);
   }
   if (!feet) return; if (feet.parent !== scene) { scene.add(feet); feet.updateMatrixWorld(true); } feet.count = n; feet.visible = n > 0; feet.instanceMatrix.needsUpdate = n > 0;
+}
+
+// After warmup.js hold: a body whose shaders are not made yet is left out of the picture for some frames.  Who changes his body in that moment keeps the one he had until the other is
+// ready (he was gone, and only the shadow and the soft patch lay on the ground), and who has none yet has no shadow and no patch either.  holding: does anything wait now
+let waited = false;
+export function bodiesReady(holding) {
+  if (!holding && !waited) return; waited = false;
+  for (const w of items) {
+    const rig = w.deref(); if (!rig || !rig.far || !rig.root.visible && !rig.keeps) continue;
+    const whole = rig.detailOn !== false, mine = whole ? [...rig.far.hide, ...(rig.detail || [])] : [rig.far.mesh], wait = !!holding && mine.some((o) => o.userData.coming), had = rig.stood !== undefined && rig.stood !== whole;
+    if (wait) waited = true; else rig.stood = whole;
+    const keep = wait && had; if (keep || rig.keeps === whole) { if (whole) rig.far.mesh.visible = keep; else for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = keep && !o.userData.away; }
+    rig.keeps = keep ? whole : undefined; rig.bare = wait && !had;
+  }
 }
 
 // shadows: the metres within which a person throws a sun shadow (the low tier of slow computers); without it only the hero
@@ -231,6 +258,9 @@ function atLens(rig, p, cam) {
 
 // in the picture's middle third, from side to side
 const middle = (rig, camera) => Math.abs(_s.center.clone().project(camera).x) < 0.36;
+// has the camera jumped since the people were looked at?  Then they are looked at once more before the picture is made: who had stood beside the old picture was missing in the first one of the new shot
+const _dir = new THREE.Vector3(), _at = new THREE.Vector3();
+export function cameraCut(camera) { camera.updateMatrixWorld(); return crowd.on && (camera.getWorldPosition(_at).distanceTo(crowd.cam) > 0.6 || camera.getWorldDirection(_at).dot(_dir) < 0.94); }
 export function updateCrowd(camera) {
   crowd.frame++;
   camera.updateMatrixWorld();
@@ -245,7 +275,7 @@ export function updateCrowd(camera) {
     return;
   }
   _f.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-  camera.getWorldPosition(crowd.cam);
+  camera.getWorldPosition(crowd.cam); camera.getWorldDirection(_dir);
   fullOf(); stepHorses(!!crowd.info && !crowd.plain); const c = crowd.counts; c.drawn = c.hidden = c.slow = 0; c.capped = 0; c.lens = 0;
   // the lite step: the distance within which the LITE_MAX nearest people in view past LITE_NEAR are (last frame's
   // people, a frame late: cheap, and nobody pops for more than a frame)
@@ -258,7 +288,7 @@ export function updateCrowd(camera) {
     root.matrixWorldAutoUpdate = true; root.getWorldPosition(_p);       // (left off below on its frames off)
     const h = rig.height || 1.8;
     _s.center.set(_p.x, _p.y + (rig.footY || 0) + h * 0.5, _p.z); _s.radius = h * 0.75 + 0.4;
-    let seen = rig.isHero || _f.intersectsSphere(_s);
+    let seen = rig.isHero && !crowd.scene || _f.intersectsSphere(_s);
     const d = _p.distanceTo(crowd.cam);
     if (seen && !rig.isHero && !rig.mounted && !rig.named && d * camera.fov > SPECK && !spoke.includes(rig) && !does(rig)) seen = false;
     if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; c.capped++; } }
@@ -270,12 +300,13 @@ export function updateCrowd(camera) {
     L.wait = (L.wait + 1) % k; L.skipped = L.wait !== 0;
     // its few hundred bones and parts are not walked on the frames it is not posed (nor while it is not drawn): it
     // stands as it was posed, and one that walks moves on at its animation's pace
-    root.matrixWorldAutoUpdate = seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
+    root.matrixWorldAutoUpdate = rig.isHero || seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
-    const act = crowd.scene && does(rig), all = (LITE ? 6.5 : LOW ? 8 : 11.5) * (act || crowd.scene && spoke.includes(rig) ? 1.75 : 1), plain = rig.plain && rig.far;      // (plain: always the simple body, passengers in the hero's boat, boat.js)
-    const says = spoke.includes(rig) && crowd.force !== 'all', whole = sceneWhole && !says ? (sceneWhole.has(rig) ? Infinity : 0) : says ? Infinity : fullCut;
-    setDetail(rig, rig.isHero || !plain && d < (rig.detailOn === false ? Math.min(all - 1.5, whole) : Math.min(all, whole + FULL_KEEP)));
-    if (seen && !lens && !rig.isHero && !plain && rig.far && d < all) { _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) sceneNow.push([says ? -200 : act ? -150 : d - (rig.detailOn === false ? 0 : FULL_KEEP) - (rig.named && middle(rig, camera) ? 100 : 0), rig]); }
+    const act = crowd.scene && does(rig), near = LITE ? 6.5 : LOW ? 8 : 11.5, all = act || crowd.scene && spoke.includes(rig) ? (crowd.heavy ? 13 : near * 1.75) : near, plain = rig.plain && rig.far;      // (plain: always the simple body, passengers in the hero's boat, boat.js)
+    const inIt = !rig.isHero || crowd.scene && !!rig.far, says = (rig.isHero ? inIt && heroSaid > 0 : spoke.includes(rig)) && crowd.force !== 'all', whole = sceneWhole && !says ? (sceneWhole.has(rig) ? Infinity : 0) : says ? Infinity : fullCut;
+    setDetail(rig, rig.isHero && !(sceneWhole && inIt) || !plain && d < (rig.detailOn === false ? Math.min(all - 1.5, whole) : Math.min(all, whole + FULL_KEEP)));
+    if (seen && !lens && inIt && !plain && rig.far && d < all) { if (!rig.isHero) _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) sceneNow.push([says ? -200 : act ? -150 : d - (rig.detailOn === false ? 0 : FULL_KEEP) - ((rig.named || rig.isHero) && middle(rig, camera) ? 100 : 0), rig]); }
+    if (seen && !lens && crowd.scene && rig.named && !rig.isHero && rig.far && d < SHADE[1]) shadeNow.push([d, rig]);
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
