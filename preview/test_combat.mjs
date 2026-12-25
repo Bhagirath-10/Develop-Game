@@ -98,8 +98,11 @@ async function balance(R, check) {
         window.__botTick = (dt) => {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
           // BALANCE_FALL=1: he is felled one second before a goal that only lasts is over (it was "won" while he lay there): he has to get the fail screen, and Retry the fight again
-          if (B.fall && !B.fell) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal), p = o && o.def.params; if (o && o.state === 'active' && p && p.seconds > 0 && Math.max(o.elapsed, 0) >= p.seconds - 1) { B.fell = B.t; g.sys.hurtHero(500); } }
-          if (g.failInfo) { B.end = { win: false, ...(B.fell ? { fell_s: Math.round(B.fell * 10) / 10, screen_s: Math.round((B.t - B.fell) * 10) / 10 } : {}), why: g.failInfo.reason || 'fail', ...(B.ctx ? {} : { empty: 'he fell before he was in the stage' }), t: Math.round(B.t) }; return; }
+          if (B.fall && !B.fell) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal), p = o && o.def.params; if (o && o.state === 'active' && p && p.seconds > 0 && Math.max(o.elapsed, 0) >= p.seconds - 1) { B.fell = B.t; g.sys.hurtHero(500); }
+            // (a goal to fell them: he falls first, a second later a friend of his has felled the last of them)
+            if (o && o.def.type === 'defeat' && B.t > 4 && !B.fell) { B.fell = B.t; g.sys.hurtHero(500); } }
+          if (B.fall && B.fell && !B.friends && B.t > B.fell + 1) { B.friends = true; const o = g.runner.tracker.active.find((x) => x.def.id === B.goal); if (o && o.def.type === 'defeat') for (const n of g.sys.defeatEntities(o.def)) for (let q = 0; q < 12 && !n.down && !n.dead && !n.gone; q++) g.sys.damage(n, 1e4, false, true); B.friends = o ? { felled: o.n, wanted: o.def.count || 1, met: !!o.ruleMet, state: o.state } : true; }
+          if (g.failInfo) { B.end = { win: false, ...(B.fell ? { fell_s: Math.round(B.fell * 10) / 10, friends: B.friends, screen_s: Math.round((B.t - B.fell) * 10) / 10 } : {}), why: g.failInfo.reason || 'fail', ...(B.ctx ? {} : { empty: 'he fell before he was in the stage' }), t: Math.round(B.t) }; return; }
           // (won is only what the mission itself has written down as done: with "not among the goals now" or "another stage now" for won, a stage never entered,
           // a goal not begun yet and one that failed were all wins.  Empty: it says nothing about the fight)
           const now = g.runner.ctx, inIt = now && now.stageId === B.stage0; if (inIt) B.ctx = now; const done = !!(B.goal && B.ctx && B.ctx.doneObjectives.has(B.goal));
