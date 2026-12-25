@@ -7,7 +7,7 @@ import { FACE } from './feel_look.js';
 const FIRE_M = 26;                       // how near a fire must be to be the one he is lit by
 const LEAST = 0.6, MOST = 1.05;          // how far from the camera's side the light comes (radians): never from the lens itself, never from behind him
 const UP = 0.3;                          // a fire's light comes from a little above the eyes, or it would draw a ghost's face
-const WARM = [1.0, 0.62, 0.34], MOON = [0.62, 0.76, 1.0], HOW = 0.62;
+const WARM = [1.0, 0.62, 0.34], MOON = [0.62, 0.76, 1.0], HOW = 1.0;
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // from where the light comes: the bearing (x east, z south) of the fire seen from the face, brought round to the side of
@@ -24,11 +24,11 @@ export function lightFace(at, eye, night, fire, moon) {
 
 // By day under a roof (Draupadi in the hall of the dice, black against the white street): the light of the open door or the open side of the
 // hall, soft and nearly white; is there none, of the nearest lamp, warm.  In a room of the story the walls give back light already (room > 1): less.
-const DAY = { hall: 0.95, room: 0.3, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 30, high: 9 };
+const DAY = { hall: 1.15, room: 0.35, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 30, high: 9 };
 let roofed = null;                       // { x, y, z, on, open: bearings }: asked once where somebody speaks, kept for all who speak near there
 function roofAt(g, at) {
   if (roofed && Math.hypot(at.x - roofed.x, at.z - roofed.z) < 3 && Math.abs(at.y - roofed.y) < 2) return roofed;
-  const to = (x, y, z) => { const q = at.clone(); q.x += x; q.y += y; q.z += z; return q; }, R = roofed = { x: at.x, y: at.y, z: at.z, on: !g.lineOfSight(at, to(0, DAY.high, 0)), open: [] };
+  const to = (x, y, z) => { const q = at.clone(); q.x += x; q.y += y; q.z += z; return q; }, R = roofed = { x: at.x, y: at.y, z: at.z, on: !g.lineOfSight(at, to(0, DAY.high, 0)) || g.world.heightAt(at, true) > at.y + 1.2, open: [] };          // (from above too: a palace's ceiling is hollow from below)
   if (R.on) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; if (g.lineOfSight(at, to(Math.sin(a) * DAY.far, 0.3, Math.cos(a) * DAY.far))) R.open.push(a); }
   return R;
 }

@@ -10,7 +10,7 @@ import { serve } from './serve.mjs';
 
 const require = createRequire(import.meta.url); let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const sharp = require('sharp'), HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'face_light'); fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch12_the_night_watch,ch10_the_doorkeeper/the_question/draupadi').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
+const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,side_job_wheels_before_dawn,ch10_the_doorkeeper/the_question/draupadi').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
 let failed = false; const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
 
 if (PARTS.includes('rules')) {
