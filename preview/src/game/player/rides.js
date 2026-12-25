@@ -172,7 +172,7 @@ export class Rides {
         pos = h.freeSpot(post ? post.p.clone().add(V(Math.sin(post.rot) * 1.4, 0, Math.cos(post.rot) * 1.4)) : centre, 10, 1.4); yaw = post ? post.rot + Math.PI / 2 : Math.atan2(s.pos.x - pos.x, s.pos.z - pos.z) + 1.4;
         R.post = post ? post.p : null;
       } else {
-        const route = await this.road(centre, role === 'cart' ? 45 : 60, role === 'cart') || (role === 'cart' ? await this.road(centre, 26, true) : null);
+        const cart = role === 'cart', route = await this.road(centre, cart ? 45 : 60, cart) || await this.road(centre, cart ? 24 : 32, cart);
         if (!route) return null;
         R.route = route; pos = route.a.clone(); yaw = Math.atan2(route.b.x - route.a.x, route.b.z - route.a.z);
       }
@@ -180,19 +180,7 @@ export class Rides {
       // never in a room of the story, nor in the palace's hall (render/doorways.js place.halls): a pack horse stood tied in the assembly hall
       const hall = [...h.world.tiles.values()].some((e) => ((e.place && e.place.halls) || []).some((H) => Math.abs(pos.x - e.group.position.x - H.x) < H.w / 2 + 2 && Math.abs(e.group.position.z - pos.z - H.y) < H.d / 2 + 2));
       if (hall || (g && g.places && g.root && g.places.outside(pos.clone().sub(g.root.position)))) return null;
-      const K = KINDS[R.kind];
-      if (R.kind === 'cart') {
-        const [gb, C] = [await loadBullock(h.base, h.world), makeChariot(true)];
-        const team = [makeHorse(gb), makeHorse(gb)];
-        for (const [i, b] of team.entries()) { C.g.add(b.o); b.o.position.set((i ? 1 : -1) * 0.56, 0, CHARIOT.horseZ + 0.1 - b.minZ); }
-        R.x = { C, horses: team, pos, yaw, speed: 0, state: 'world', vehicleId: 'cart', wheelA: 0, speeds: K.speeds, R };
-        C.g.position.copy(pos); C.g.rotation.y = yaw; this.scene.add(C.g);
-      } else {
-        const H = makeHorse(await loadHorse(h.base, h.world));
-        this.dress(H, R.kind);
-        R.x = { H, pos, yaw, speed: 0, state: 'world', stamina: 100, grazeT: 0, speeds: K.speeds, stam: K.stam, R };
-        H.o.position.copy(pos); H.o.rotation.y = yaw; this.scene.add(H.o);
-      }
+      await this.make(R, pos, yaw);
       // the owner: there with his horse or cart (a tied horse is now and then alone: its keeper is away)
       const alone = role === 'tether' && R.post && !at && this.seq % 3 === 0;
       if (g && !alone) {
@@ -206,6 +194,23 @@ export class Rides {
       this.log.push(`spawned ${R.id} ${role} ${Math.round(flatDist(pos, s.pos))} m`);
       return R;
     } catch (e) { this.log.push('spawn failed: ' + (e && e.message)); return null; } finally { this.busy = false; }
+  }
+  // the body: the cart with its two bullocks, or the horse
+  async make(R, pos, yaw) {
+    const h = this.h;
+    const K = KINDS[R.kind];
+    if (R.kind === 'cart') {
+      const [gb, C] = [await loadBullock(h.base, h.world), makeChariot(true)];
+      const team = [makeHorse(gb), makeHorse(gb)];
+      for (const [i, b] of team.entries()) { C.g.add(b.o); b.o.position.set((i ? 1 : -1) * 0.56, 0, CHARIOT.horseZ + 0.1 - b.minZ); }
+      R.x = { C, horses: team, pos, yaw, speed: 0, state: 'world', vehicleId: 'cart', wheelA: 0, speeds: K.speeds, R };
+      C.g.position.copy(pos); C.g.rotation.y = yaw; this.scene.add(C.g);
+    } else {
+      const H = makeHorse(await loadHorse(h.base, h.world));
+      this.dress(H, R.kind);
+      R.x = { H, pos, yaw, speed: 0, state: 'world', stamina: 100, grazeT: 0, speeds: K.speeds, stam: K.stam, R };
+      H.o.position.copy(pos); H.o.rotation.y = yaw; this.scene.add(H.o);
+    }
   }
   // a pack horse carries two bundles; each horse its own coat (the copy's own material, the same shader)
   dress(H, kind) {
@@ -252,9 +257,11 @@ export class Rides {
   async road(p, len, cart) { const L = this.roads(p, len, cart), n = this.moves0; for (;;) { const t = performance.now(); let r; do r = L.next(); while (!r.done && performance.now() - t < 2); if (this.moves0 !== n) return null; if (r.done) return r.value; await new Promise((ok) => setTimeout(ok, 16)); } }
   * roads(p, len, cart) {
     const h = this.h, w = h.world; let best = null, bs = -1;
-    for (let i = 0; i < 18; i++) {
-      const ang = i * 2.39996, r = 4 + (i % 6) * 7;
+    // (no room near the middle of it: further out, up to 95 m, there where he does not look)
+    for (let i = 0; i < 72 && !(i >= 18 && best); i++) {
+      const ang = i * 2.39996, r = i < 18 ? 4 + (i % 6) * 7 : 30 + (i % 9) * 8;
       const a = p.clone().add(V(Math.cos(ang) * r, 0, Math.sin(ang) * r)); const y = w.heightAt(a, false); if (y === null) continue; a.y = y;
+      if (i >= 18 && h.camera && (flatDist(a, h.state.pos) > FAR - 20 || inPicture(h.camera, a, 2, FAR))) continue;
       if (h.moves.waterDepth(a) > 0.3) continue;
       const onRoad = groundKind(w, a, y) === 'packed';
       for (let k = 0; k < 8; k++) {
