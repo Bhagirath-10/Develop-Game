@@ -194,7 +194,7 @@
         {
           "do": "start_timer",
           "timer": "t_smoke",
-          "seconds": 145
+          "seconds": 190
         },
         {
           "do": "play_dialogue",
