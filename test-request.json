@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-3-ch12_the_spies_retu",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_FIGHTS": "ch12_the_spies_return/trigarta_riders,ch11_karnas_conquest/the_sons"
+   }
+  }
+ ]
+}

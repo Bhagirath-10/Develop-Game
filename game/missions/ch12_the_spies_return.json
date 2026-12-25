@@ -23,6 +23,9 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "axle_failed": { "key": "m.ch12_the_spies_return.tip.axle_failed", "en": "Press when the pin lines up.", "hi": "जब कील सीध में हो, तब दबाओ।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "orders",
@@ -67,13 +70,13 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_the_spies_return.o.drive",
-            "en": "Drive down the Kuru road to the relay station where the spies are waiting.",
-            "hi": "कुरु मार्ग से उस पड़ाव तक रथ ले चलो जहाँ गुप्तचर प्रतीक्षा कर रहे हैं।"
+            "en": "Drive to the relay station.",
+            "hi": "दूत-पड़ाव तक रथ चलाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_relay_station_kj",
           "radius_m": 12,
-          "params": { "fast_travel_after_km": 4, "horse_stamina": true }
+          "params": { "spent_flag": "ch12.sr_horses_spent", "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
         },
         {
           "id": "gentle",
@@ -111,19 +114,54 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_the_spies_return.o.the_boy",
-            "en": "The spies have brought a cowherd boy from Matsya, tied across a horse's back.",
-            "hi": "गुप्तचर मत्स्य से एक ग्वाले लड़के को घोड़े की पीठ पर आड़ा बाँधकर लाए हैं।"
+            "en": "The spies have a cowherd boy, tied.",
+            "hi": "जासूसों के पास एक बँधा ग्वाला लड़का है।"
           },
           "target": "npc_x_matsya_cowherd",
           "params": { "conversation": "c_boy" }
         }
       ],
+      "next": "the_axle"
+    },
+    {
+      "id": "the_axle",
+      "checkpoint": true,
+      "on_enter": [{ "do": "start_timer", "timer": "axle", "seconds": 80 }, { "do": "play_dialogue", "conversation": "c_axle" }, { "do": "start_timer", "timer": "axle_fast", "seconds": 40 }],
+      "objectives": [
+        {
+          "id": "fix_axle",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_the_spies_return.o.fix_axle",
+            "en": "The axle pin is loose. Fix it before the road.",
+            "hi": "धुरे की कील ढीली है। राह से पहले ठीक करो।"
+          },
+          "target": "obj_chariot",
+          "minigame": "wheel_fitting",
+          "params": { "difficulty": 3, "variant": "axle_pin", "lost_flag": "ch12.the_spies_return_fix_axle_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "axle_failed",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "axle" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fix_axle" }] }]
+          },
+          "reason": {
+            "key": "m.ch12_the_spies_return.f.axle_failed",
+            "en": "Kanaka took the spies home on horses. Your word comes too late.",
+            "hi": "कनक जासूसों को घोड़ों पर ले गया। तुम्हारी बात देर से पहुँचेगी।"
+          }
+        }
+      ],
+      "on_exit": [{ "do": "stop_timer", "timer": "axle_fast" }],
       "next": "home"
     },
     {
       "id": "home",
       "checkpoint": true,
-      "on_enter": [ { "do": "play_dialogue", "conversation": "c_road" } ],
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_road" }, { "do": "set_npc_task", "id": "spies", "task": "follow_player" } ],
       "objectives": [
         {
           "id": "drive_home",
@@ -132,7 +170,7 @@
           "target": "obj_chariot",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 12,
-          "params": { "passenger": "kanaka", "fast_travel_after_km": 4, "horse_stamina": true }
+          "params": { "spent_flag": "ch12.sr_horses_spent", "passenger": "kanaka", "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
         },
         {
           "id": "gentle_home",
@@ -140,6 +178,43 @@
           "hud": { "key": "m.ch12_the_spies_return.o.gentle_home", "en": "Keep the horses fresh.", "hi": "घोड़ों को ताज़ा रखो।" },
           "optional": true,
           "params": { "horse_stamina_above": 0.5, "sets_flag_on_fail": "ch12.sr_horses_spent" }
+        }
+      ],
+      "next": "trigarta_riders"
+    },
+    {
+      "id": "trigarta_riders",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "trigarta_riders_1", "npc": "npc_x_trigarta_rider_tall", "model": "horseman", "location": "loc_hastinapura_west_gate" },
+        {
+          "do": "spawn_npc",
+          "id": "trigarta_riders_2",
+          "npc": "npc_x_trigarta_rider_old",
+          "model": "horseman",
+          "location": "loc_hastinapura_west_gate_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "trigarta_riders_3",
+          "npc": "npc_x_trigarta_rider_young",
+          "model": "horseman",
+          "location": "loc_hastinapura_west_gate_west"
+        },
+        { "do": "set_npc_task", "id": "trigarta_riders", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "kanaka", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_riders" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_riders",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch12_the_spies_return.o.hold_riders",
+            "en": "Trigarta riders shadow the chariot. Keep them off.",
+            "hi": "त्रिगर्त सवार रथ के पीछे। उन्हें दूर रखो।"
+          },
+          "params": { "seconds": 30, "charge_every_s": 9, "strikes_at_once": 1 }
         }
       ],
       "next": "council"
@@ -151,16 +226,28 @@
         { "do": "set_time", "hour": 17 },
         { "do": "spawn_npc", "id": "duryodhana2", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall" },
         { "do": "spawn_npc", "id": "susharma", "npc": "npc_susharma", "model": "king_trigarta", "location": "loc_sabha_hall" },
-        { "do": "spawn_npc", "id": "ministers", "npc": "npc_s_minister", "model": "minister", "location": "loc_sabha_hall" }
+        { "do": "spawn_npc", "id": "ministers", "npc": "npc_s_minister", "model": "minister", "location": "loc_sabha_hall" },
+        { "do": "show_hint", "text": { "key": "hint.ch12_the_spies_return.2", "en": "A chariot cannot climb steps. Get off and walk in.", "hi": "रथ सीढ़ियाँ नहीं चढ़ सकता। उतरो और पैदल अंदर जाओ।" } }
       ],
       "objectives": [
         {
           "id": "to_hall",
           "type": "go_to",
-          "hud": { "key": "m.ch12_the_spies_return.o.to_hall", "en": "Bring Kanaka into the assembly hall.", "hi": "कनक को सभा-भवन में ले चलो।" },
+          "hud": { "key": "m.ch12_the_spies_return.o.to_hall", "en": "Bring Kanaka up the steps into the assembly hall.", "hi": "कनक को सीढ़ियों से सभा-भवन में ले चलो।" },
+          "params": { "cut_to_m": 150 },
           "location": "loc_sabha_hall",
           "radius_m": 10
-        },
+        }
+      ],
+      "next": "the_council"
+    },
+    {
+      "id": "the_council",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_sabha_hall" },
+        { "do": "play_cutscene", "conversation": "c_council" }
+      ],
+      "objectives": [
         {
           "id": "report",
           "type": "watch_cutscene",
@@ -213,7 +300,7 @@
           "text": {
             "key": "d.ch12_the_spies_return.c_orders.1",
             "en": "The thirteenth year is almost over, Bhanu, and my spies have searched every forest, every hermitage and every river town from here to the sea. If the sons of Pandu are found before the year ends, they go back to the forest for twelve more.",
-            "hi": "तेरहवाँ वर्ष लगभग पूरा हो चला है, भानु, और मेरे गुप्तचरों ने यहाँ से समुद्र तक हर वन, हर आश्रम और हर नदी-नगर छान मारा है। यदि वर्ष पूरा होने से पहले पाण्डु के पुत्र मिल गए, तो वे बारह वर्ष और वन जाएँगे।"
+            "hi": "तेरहवाँ वर्ष लगभग पूरा हो चला है, भानु, और मेरे गुप्तचरों ने यहाँ से समुद्र तक हर वन, हर आश्रम और हर नदी-नगर छान मारा है। यदि वर्ष पूरा होने से पहले पांडु के पुत्र मिल गए, तो वे बारह वर्ष और वन जाएँगे।"
           }
         },
         { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch12_the_spies_return.c_orders.2", "en": "And the spies, lord?", "hi": "और गुप्तचर, स्वामी?" } },
@@ -341,7 +428,7 @@
           "text": {
             "key": "d.ch12_the_spies_return.c_council.1",
             "en": "Lord, we have searched every forest and every town. We have not found the sons of Pandu. Perhaps they are dead. But in Matsya the general Kichaka was killed by night, with his brothers, and they say by Gandharvas who guard a woman of the queen.",
-            "hi": "स्वामी, हमने हर वन और हर नगर छान मारा। हमें पाण्डु के पुत्र नहीं मिले। शायद वे मर गए। पर मत्स्य में सेनापति कीचक को उसके भाइयों के साथ रात में मारा गया, और कहते हैं, रानी की एक स्त्री की रक्षा करने वाले गंधर्वों ने।"
+            "hi": "स्वामी, हमने हर वन और हर नगर छान मारा। हमें पांडु के पुत्र नहीं मिले। शायद वे मर गए। पर मत्स्य में सेनापति कीचक को उसके भाइयों के साथ रात में मारा गया, और कहते हैं, रानी की एक स्त्री की रक्षा करने वाले गंधर्वों ने।"
           }
         },
         {
@@ -359,7 +446,7 @@
           "text": {
             "key": "d.ch12_the_spies_return.c_council.3",
             "en": "Yes. And if the sons of Pandu are hiding in Matsya, they will not stand by and watch the cattle of their host driven away. They will come out, before the year is over.",
-            "hi": "हाँ। और यदि पाण्डु के पुत्र मत्स्य में छिपे हैं, तो वे अपने आश्रयदाता के पशुओं को हाँके जाते नहीं देखेंगे। वे बाहर आएँगे, वर्ष पूरा होने से पहले।"
+            "hi": "हाँ। और यदि पांडु के पुत्र मत्स्य में छिपे हैं, तो वे अपने आश्रयदाता के पशुओं को हाँके जाते नहीं देखेंगे। वे बाहर आएँगे, वर्ष पूरा होने से पहले।"
           }
         }
       ]
@@ -394,6 +481,38 @@
           "effects": [ { "do": "set_flag", "flag": "ch12.sr_answer", "value": "doubt" }, { "do": "add_dharma", "amount": 1 } ]
         }
       ]
+    },
+    {
+      "id": "c_axle",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_axle.1",
+            "en": "Your wheels wobble, suta. Like the prince's hopes.",
+            "hi": "तुम्हारे पहिये डगमगाते हैं, सूत। राजकुमार की आशा जैसे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_riders",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_riders.1",
+            "en": "Trigarta men. Susharma wants Virata's cattle, not us. Drive!",
+            "hi": "त्रिगर्त के आदमी। सुशर्मा को विराट की गायें चाहिए, हमें नहीं। चलाओ!"
+          }
+        }
+      ]
     }
   ],
 
@@ -407,6 +526,15 @@
       "id": "the_short_way",
       "text": { "key": "m.ch12_the_spies_return.medal.the_short_way", "en": "Send the cowherd boy home on the relay horse.", "hi": "ग्वाले लड़के को पड़ाव के घोड़े पर घर भेजो।" },
       "check": { "type": "flag", "flag": "ch12.sr_boy_home", "equals": true }
+    },
+    {
+      "id": "quick_pin",
+      "text": {
+        "key": "m.ch12_the_spies_return.medal.quick_pin",
+        "en": "Fix the axle pin in under forty breaths.",
+        "hi": "चालीस साँसों में धुरे की कील ठीक करो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "axle_fast" }] }
     }
   ],
 
@@ -431,6 +559,10 @@
     {
       "kind": "design",
       "note": "Bhanu fetching the spies, the relay station, Kanaka as their leader, the cowherd boy and the talk on the road are our own design. Duryodhana's reason (the Pandavas will show themselves to defend their host's cattle) follows the epic's council in spirit. Inserted after ch12_the_night_watch, before ch12_deed_herds_scout and ch12_the_northern_raid (doc 16 item 5, hero balance)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the loose axle at the relay and the Trigarta riders on the road are our invention; Susharma of the Trigartas asks for Virata's cattle in the epic (Virata Parva)."
     }
   ]
 }
