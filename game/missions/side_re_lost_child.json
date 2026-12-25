@@ -125,6 +125,57 @@
           }
         }
       ],
+      "next": "runs"
+    },
+    {
+      "id": "runs",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_monkey"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_boy",
+          "type": "follow",
+          "target": "npc_x_lost_boy",
+          "location": "loc_karna_prayer_place",
+          "radius_m": 3,
+          "hud": {
+            "key": "m.side_re_lost_child.o.catch_boy",
+            "en": "He runs after a monkey, toward the water!",
+            "hi": "वह एक बंदर के पीछे पानी की ओर भागा!"
+          },
+          "params": {
+            "head_start_m": 30,
+            "catch": true,
+            "lose_distance_m": 90,
+            "lost_flag": "re.child.in_water"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "in_water",
+          "when": {
+            "type": "flag",
+            "flag": "re.child.in_water",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_re_lost_child.f.in_water",
+            "en": "He went into the river.",
+            "hi": "वह नदी में चला गया।"
+          }
+        }
+      ],
       "next": "find"
     },
     {
@@ -322,6 +373,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_monkey",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_lost_boy",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_lost_child.c_monkey.1",
+            "en": "A monkey! It has my sweet!",
+            "hi": "बंदर! उसके पास मेरी मिठाई है!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -354,10 +421,27 @@
         "flag": "re.child.asked_name",
         "equals": true
       }
+    },
+    {
+      "id": "no_fright",
+      "text": {
+        "key": "m.side_re_lost_child.medal.no_fright",
+        "en": "Catch him without knocking him down.",
+        "hi": "उसे गिराए बिना पकड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_lost_boy"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 30,
+    "xp": 40,
     "dharma": 3,
     "skill_xp": {
       "vak": 10
@@ -392,6 +476,17 @@
     {
       "kind": "design",
       "note": "Places: loc_hastina_steps and loc_ganga_eastern_steps (40 m apart) on the Ganga at Hastinapura."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the boy runs after a monkey toward the water."
     }
-  ]
+  ],
+  "fail_tips": {
+    "in_water": {
+      "key": "m.side_re_lost_child.tip.in_water",
+      "en": "Run along the top step, not the crowd.",
+      "hi": "भीड़ नहीं, ऊपर की सीढ़ी पर दौड़ो।"
+    }
+  }
 }
