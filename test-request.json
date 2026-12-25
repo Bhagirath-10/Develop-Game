@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-small",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "small"
+   }
+  }
+ ]
+}
