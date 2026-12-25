@@ -10,6 +10,7 @@ import { bedView } from './arrow_bed.js';
 import { acts } from '../render/crowd.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { open as openTo, viewFault, beastFills, liesThere } from './scene_shot.js';
+import { crowdFigure } from './onlookers.js';
 import { owlRoost } from './owl_tree.js';
 import { walkAway, awayShot } from './walk_away.js';          // they go away in a file (ch18)
 
@@ -238,22 +239,38 @@ function tornTree() {
   const o = torn.clone(); o.position.set(-0.34, 1.35, 0.42); o.rotation.set(0.5, 0, 0.35); return o;
 }
 
+// A street full of people: 144 of the figures of the stands (onlookers.js crowdFigure: legs under the cloth, a face, arms), standing in four rows in a
+// ring of 14.5 to 18 m round the place and looking to its middle; before them stand real ones (folk_groups.js street_front).  One piece of 24 different people,
+// laid down six times round the ring: 1 draw, 28,600 triangles.  Most throw up their arms; the vertex shader lets each jump and sway in his own time.
+function streetCrowd() {
+  const N = 24, TIMES = 6, R = rnd(77), P = [], N3 = [], C3 = [], PH = [], I = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
+  for (let k = 0; k < N; k++) {
+    const row = k % 4, f = crowdFigure(k % 7 === 3 ? 'idle' : 'cheer', (k * 7) % 24, row === 0), a = (k + 0.5 + (R() - 0.5) * 0.6) / N * Math.PI * 2 / TIMES, r = 14.5 + row * 1.05 + R() * 0.4, s = 0.94 + R() * 0.12, l = 0.85 + R() * 0.25, ph = R(), b = P.length / 3;
+    m.compose(v.set(Math.sin(a) * r, 0, Math.cos(a) * r), q.setFromAxisAngle(up, a + Math.PI + (R() - 0.5) * 0.5), new THREE.Vector3(s, s, s));
+    for (let i = 0; i < f.p.length; i += 3) { v.set(f.p[i], f.p[i + 1], f.p[i + 2]).applyMatrix4(m); P.push(v.x, v.y, v.z); v.set(f.n[i], f.n[i + 1], f.n[i + 2]).applyQuaternion(q); N3.push(v.x, v.y, v.z); C3.push(f.c[i] * l, f.c[i + 1] * l, f.c[i + 2] * l); PH.push(ph); }
+    for (const i of f.i) I.push(i + b);
+  }
+  const geo = new THREE.BufferGeometry(); for (const [n, x, k] of [['position', P, 3], ['normal', N3, 3], ['color', C3, 3], ['ph', PH, 1]]) geo.setAttribute(n, new THREE.Float32BufferAttribute(x, k)); geo.setIndex(I);
+  const t = { value: 0 }, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, name: 'street_crowd' });
+  mat.onBeforeCompile = (sh) => { sh.uniforms.uT = t; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float ph; uniform float uT;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      transformed.y += 0.09 * max(0.0, sin(uT * (4.0 + ph * 2.0) + ph * 20.0)) * step(0.35, ph); transformed.x += sin(uT * (0.6 + ph) + ph * 30.0) * 0.035 * transformed.y;`); };
+  const o = new THREE.InstancedMesh(geo, mat, TIMES); for (let i = 0; i < TIMES; i++) o.setMatrixAt(i, m.makeRotationY(i / TIMES * Math.PI * 2));
+  o.name = 'street_crowd'; o.frustumCulled = false; o.raycast = () => {}; o.onBeforeRender = () => { t.value = (performance.now() / 1000) % 5000; }; return o;
+}
 // The people in the stands of a contest field (land/towns.js, kind contest: four stands 50 m out, 46 m long, three rows):
 // about 390 seated people, 1 draw call, 22,700 triangles; the vertex shader moves them.  glad: they all throw up their arms.
-// around: instead, 170 people standing in a ring of 14 to 18 m round the place (a street full of people; before them stand real ones, folk_groups.js street_front): 1 draw, 13,600 triangles.
-function crowd(glad, around) {
+function crowd(glad) {
   const P = [], R = rnd(77), add = (geo, kind, arm, x, y, z, rx = 0, rz = 0) => { part(P, geo, 0xffffff, x, y, z, rx, 0, rz); const g = P[P.length - 1], n = g.attributes.position.count; g.setAttribute('bit', new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => (i % 2 ? arm : kind)), 2)); };
   // a cloth from the waist (or folded legs), a trunk wide at the shoulders (bare or in a cloth), neck and head, hair or a turban, arms
-  if (around) add(new THREE.CylinderGeometry(0.15, 0.23, 0.95, 6, 1, true).scale(1, 1, 0.8), 1, 0, 0, -0.29, 0); else add(box(0.46, 0.17, 0.52), 1, 0, 0, 0.1, -0.2);
-  add(new THREE.CylinderGeometry(0.21, 0.14, 0.46, around ? 6 : 5, 1, true).scale(1, 1, 0.62), 3, 0, 0, 0.4, 0); if (around) add(new THREE.ConeGeometry(0.21, 0.13, 6, 1, true).scale(1, 1, 0.62), 3, 0, 0, 0.69, 0);
-  add((around ? new THREE.IcosahedronGeometry(0.125, 0) : new THREE.OctahedronGeometry(0.14, 0)).scale(0.9, 1.12, 1), 0, 0, 0, 0.86, 0); add(new THREE.SphereGeometry(around ? 0.145 : 0.16, around ? 6 : 5, around ? 2 : 1, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(1, 1, 1.08), 2, 0, 0, 0.9, 0.025, 0.22);
+  add(box(0.46, 0.17, 0.52), 1, 0, 0, 0.1, -0.2);
+  add(new THREE.CylinderGeometry(0.21, 0.14, 0.46, 5, 1, true).scale(1, 1, 0.62), 3, 0, 0, 0.4, 0);
+  add(new THREE.OctahedronGeometry(0.14, 0).scale(0.9, 1.12, 1), 0, 0, 0, 0.86, 0); add(new THREE.SphereGeometry(0.16, 5, 1, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(1, 1, 1.08), 2, 0, 0, 0.9, 0.025, 0.22);
   for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 3, 1, true), 0, 1, s * 0.25, 0.38, -0.05, 0.35, s * 0.12);
   const geo = mergeGeometries(P, false), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = [], tint = [], cap = [], ph = [], c = new THREE.Color();
   const cloth = [0xe9dfca, 0xd9c49a, 0xb5532b, 0xd98a1c, 0x8f2d25, 0x35608c, 0x4f7a4a, 0xe3d6b4, 0x7a4a6a], caps = [0xe9dfca, 0xb03a26, 0xd99a2b, 0x1a1412, 0x1a1412, 0x1a1412];
   const look = () => { c.set(cloth[Math.floor(R() * cloth.length)]); tint.push(c.r, c.g, c.b); c.set(caps[Math.floor(R() * caps.length)]); cap.push(c.r, c.g, c.b); ph.push(R()); };
-  if (around) for (let k = 0; k < 170; k++) {
-    const a = k / 170 * Math.PI * 2 + (R() - 0.5) * 0.05, r = 14.5 + (k % 4) * 0.95 + R() * 0.7, s = 0.94 + R() * 0.14; q.setFromAxisAngle(up, a + (R() - 0.5) * 0.4); at.push(M.clone().compose(new THREE.Vector3(Math.sin(a) * r, 0.76 * s, Math.cos(a) * r), q, new THREE.Vector3(s, s, s))); look();
-  } else for (let side = 0; side < 4; side++) for (let row = 0; row < 3; row++) for (let k = 0; k < 41; k++) {
+  for (let side = 0; side < 4; side++) for (let row = 0; row < 3; row++) for (let k = 0; k < 41; k++) {
     if (R() > 0.8) continue; const a = side * Math.PI / 2, x = (k - 20) * 1.08 + (R() - 0.5) * 0.4, z = 48.35 + row * 1.65 + (R() - 0.5) * 0.25, y = [0.91, 1.77, 2.6][row] - 0.02, s = 0.92 + R() * 0.2;
     q.setFromAxisAngle(up, a + (R() - 0.5) * 0.5); at.push(M.clone().compose(new THREE.Vector3(x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)), q, new THREE.Vector3(s, s, s)));
     look();
@@ -284,7 +301,7 @@ export function bigProp(model) {
   if (model === 'owl_and_crows_roost') return owlRoost();
   if (model === 'baka_lair') { const g = lair(); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = [0, 0, -1.5]; return g; }
   if (/pyre/.test(model)) { const g = pyres(model); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = /field/.test(model) ? [-7, 0.4, 2] : [0, 0.6, 0]; return g; }
-  if (model === 'street_crowd') { const g = new THREE.Group(); g.add(crowd(true, true)); g.name = 'big:' + model; g.userData.big = true; return g; }
+  if (model === 'street_crowd') { const g = new THREE.Group(); g.add(streetCrowd()); g.name = 'big:' + model; g.userData.big = true; return g; }
   const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/fire_(\d+)/.exec(model) || [])[1] || 60)), (/_(low|high)/.exec(model) || [])[1]);
   const turn = /^wood_on_fire.*_t(\d+)$/.exec(model); if (turn) g.rotation.y = Number(turn[1]) * Math.PI / 180;          // (_t90: the line runs north and south, _t143 north-west; without it east and west)
   g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev && dev[1] !== 'copy' ? [0, 0, -9] : [0, 0, 0]; return g;

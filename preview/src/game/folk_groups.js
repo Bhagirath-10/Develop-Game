@@ -51,6 +51,7 @@ export class Folk {
     const { G, i } = n.folk, g = this.sys.g, p = G.p, was = n.pos; n.speed = 0;
     if (n.freed) { n.freed += dt; if (n.freed > 1.5) this.sys.step(n, n.freedTo, dt, G.hurt ? 1.1 : 2.4, 0.5); return true; }          // (a wounded man limps)
     if (G.boat) { this.seat(n); return true; }
+    if (n.rig && /^street_front/.test(p.model)) n.rig.plain = true;          // (ten together, 6 to 10 m from the ones they greet: the light body each, or they cost 400,000 triangles)
     if (G.ring) { if (far(was, G.ring[i]) > 0.5) this.sys.moveThing(n, G.ring[i].clone()); n.yaw = Math.atan2(p.pos.x - n.pos.x, p.pos.z - n.pos.z); n.obj.rotation.y = n.yaw; return true; }
     const mark = G.marks && G.marks[i], to = mark ? mark.pos.clone().add(V(Math.cos(i * 2.1) * 0.7, 0, Math.sin(i * 2.1) * 0.7)) : p.pos.clone().add(G.line ? inLine(i, G.yaw) : slot(i, G.yaw)), d = far(was, to);
     if (G.hurt) { if (d > 0.6) this.sys.moveThing(n, g.onGround(to)); return true; }          // (they lie and sit where they fell)
