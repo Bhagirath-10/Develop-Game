@@ -269,10 +269,11 @@ export function viewShot(g, w) {
   if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
   const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (!line || !line.view) return null;
   if (line.shot === 'two' && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
+  if (w.view && w.view.of && w.view.of.gone) w.view = null;          // (another body lies there now: Bhishma came off his car onto the arrows)
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
-    if (n && n.arrowBed) { w.view = { ...bedView(g, n), t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
-    if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); return viewShot(g, w); }
+    if (n && n.arrowBed) { w.view = { ...bedView(g, n), of: n, t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
+    if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); w.view.of = n; return viewShot(g, w); }
     const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
     const d = g.heroF0().sub(c).setY(0); if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
     const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5) + high; return cam; };
@@ -286,7 +287,7 @@ export function viewShot(g, w) {
       const q = (x === 'hero' ? g.sceneOf(g.heroF0()) : g.sceneOf(x.pos)).sub(C), t = q.x * L.x + q.z * L.z, away = Math.abs(q.x * L.z - q.z * L.x); return t > -0.4 && t < len * 0.9 && away < 0.5 + t * 0.2; }); };
     const turn = p && !side && [[near, 0], [[1.6, -1.6, 2.2, -2.2, Math.PI], 0], [[...near, 1.6, -1.6, 2.2, -2.2, Math.PI], 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])).find(clear);
     const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || turn || [0, 0];
-    w.view = { cam: from(...way), look: eye, t: performance.now() }; if (p && p.look && p.look.userData.seen) p.look.userData.seen(performance.now(), g.runner.dialogue.seconds({ lines: [line] }, g.runner.ctx));          // (what waits for the eyes: the owl)
+    w.view = { cam: from(...way), look: eye, of: n, t: performance.now() }; if (p && p.look && p.look.userData.seen) p.look.userData.seen(performance.now(), g.runner.dialogue.seconds({ lines: [line] }, g.runner.ctx));          // (what waits for the eyes: the owl)
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
   if (line.shake) { const t = performance.now() / 1000, b = Math.max(0, Math.sin(t * 2.6)) ** 6 * 0.13; pos.y += Math.sin(t * 47) * b; pos.x += Math.sin(t * 39) * b; }      // line.shake: the earth shakes
