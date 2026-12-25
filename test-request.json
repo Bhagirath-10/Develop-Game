@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-2-packed_places-put_down",
+   "file": "test_several.mjs",
+   "env": {
+    "AT_ONCE": "2",
+    "SEVERAL": "packed_places:put_down"
+   }
+  }
+ ]
+}
