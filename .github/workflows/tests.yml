@@ -127,6 +127,7 @@ jobs:
           node test_at_once.mjs
           node test_talk_there.mjs
           node test_comes_goes.mjs
+          node test_raw_names.mjs
           node test_press.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
