@@ -56,7 +56,7 @@ export class Rides {
     this.list = [];               // { id, kind, role, x (the horse or cart record mount.js drives), owner, os, ... }
     this.taken = null; this.stash = undefined; this.stashC = undefined;   // the hero's own horse / chariot while he is on another's
     this.max = RQ.phone ? 2 : 3; this.next = 0; this.t = 0; this.spawnT = 1.5; this.busy = false; this.seq = 0; this.lines = 0;
-    this.roles = ['tether', 'cart', 'rider']; this.turn = Math.floor(Math.random() * 3);
+    this.roles = Math.random() < 0.5 ? ['tether', 'cart', 'rider'] : ['tether', 'rider', 'cart']; this.turn = 0;          // (the tied horse first: he can take it at once)
     this.log = []; this.crimes = [];
     this.off = typeof location !== 'undefined' && new URLSearchParams(location.search).get('rides') === '0';
   }
