@@ -28,12 +28,14 @@ for (const [n, c] of LIST.entries()) {
       console.log('      on wheels or in the saddle: ' + (await E(() => [...window.__preview.game._game.npcs.values()].filter((x) => !x.gone && x.mountObj).map((x) => x.localId || x.npcId).join(', '))));
     }
     if (c.conv) await E((id) => { const G = window.__preview.game._game, q = G.runner.dialogue; if (q.current && q.current !== id) G.bus.emit('SkipConversation', {}); if (!q.isQueuedOrPlaying(id)) window.__preview.game.card.play ? window.__preview.game.card.play(id) : G.runner.dialogue.play(G.runner.ctx.conversation(id), G.runner.ctx); }, c.conv);
-    let was = '', lines = 0; const t0 = Date.now(); let quiet = Date.now();
-    while (Date.now() - t0 < 200000 && lines < 14 && Date.now() - quiet < 25000) {
+    let was = '', lines = 0; const t0 = Date.now(); let quiet = Date.now(); const state = () => E(() => { const G = window.__preview.game._game, d = G.runner.dialogue; return `stage ${G.runner.ctx && G.runner.ctx.stageId}, talk ${d.current} line ${d.line}, waiting ${d.queue.map((q) => q.conv.id).join(' ')}, scene ${!!G.cine}, words "${(G.hud.subBox.textContent || '').trim().slice(0, 60)}", ${G.simT.toFixed(1)} s`; }), told = [await state()];
+    while (Date.now() - t0 < 200000 && lines < 14 && Date.now() - quiet < (lines ? 25000 : 150000)) {
+      if (!lines && told.length < 40) { const t = await state(); if (t.replace(/, [\d.]+ s$/, '') !== told.at(-1).replace(/, [\d.]+ s$/, '')) told.push(t); }
       const x = await E(() => window.__at()); if (!x || !x.text || x.text === was) { if (x) quiet = Date.now(); await sleep(250); if (x && x.text === was && lines) await E(() => { const G = window.__preview.game._game; G.runner.dialogue.nextLine(); }); continue; }
       was = x.text; quiet = Date.now(); await sleep(1500); lines++; console.log(`      line ${lines}: ${x.text.slice(0, 120)}`); await shot('line_' + String(lines).padStart(2, '0'));
     }
     const who = await E(() => { const G = window.__preview.game._game, h = G.heroF0(); return [...G.npcs.values()].filter((x) => !x.gone && x.pos && Math.hypot(x.pos.x - h.x, x.pos.z - h.z) < 60).map((x) => `${x.localId || x.npcId || x.id} ${Math.round(Math.hypot(x.pos.x - h.x, x.pos.z - h.z))} m`); });
+    if (!lines) console.log('      no line was seen: ' + told.join(' | ') + ' | ' + await state());
     const none = !lines && !(c.look && !c.conv); if (none) failed++; console.log(`${none ? 'FAIL' : 'PASS'} ${c.m}/${c.stage}, step ${c.step}: ${lines} lines; near: ${who.join(', ')}`); await sleep(1500); await shot('after');
     for (const [k, a] of [1.6, 3.14, 4.7].entries()) { await E((a) => { const s = window.__preview.game._game.state; s.camYaw += 1.57; void a; }, a); await sleep(500); await shot('round_' + (k + 1)); }
   } catch (e) { failed++; console.log(`FAIL ${c.m}: ${String(e).slice(0, 300)}`); }

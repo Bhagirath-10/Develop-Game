@@ -225,6 +225,15 @@ export function bodiesReady(holding) {
   }
 }
 
+// Can he be in the next picture, and who has just come to stand beside him?  A body is left out of the picture until its shaders are made (warmup.js hold), and a scene that puts its people
+// down and begins at once began with an empty place: the queen was not in the first picture of her own question.  The scene waits for them (mission.js waits), WAIT_MS after the body is
+// read in at the most; two pictures at the least, for only then it is known what is missing
+const WAIT_MS = 500, LOOK_MS = 70, unready = (n) => { let c = false; if (n.obj) n.obj.traverse((o) => { if (o.userData.coming) c = true; }); return c; };
+export function firstShown(n, all = [], now = performance.now()) {
+  for (const x of [n, ...all]) { if (!x.loaded || x.gone || x !== n && (!x.pos || !n.pos || Math.hypot(x.pos.x - n.pos.x, x.pos.z - n.pos.z) > 6)) continue; const t = now - (x.loadedAt ?? -1e9); if (t < WAIT_MS && (t < LOOK_MS || unready(x))) return false; }
+  return true;
+}
+
 // shadows: the metres within which a person throws a sun shadow (the low tier of slow computers); without it only the hero
 export function setCrowdPhone(on, shadows = 0) {
   crowd.on = on; crowd.shadows = shadows; if (!on) stepHorses(false);

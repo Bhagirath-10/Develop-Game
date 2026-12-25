@@ -4,13 +4,30 @@
 // of its own, from the camera and from half a metre to its left and its right and a step before it, a little wider than the shot; a piece without a single dot in the
 // four is left out while the camera stays between them.  If it goes farther, or turns, all is drawn again for the rest of the shot.  The answer is
 // read when the graphics card has it (nothing waits), one to three pictures later.  Outside scenes, where the player turns the camera, nothing of this is done.
+// The earth is looked at in the same way, with all its layers: a third of the picture in a closed hall, 18 pieces and 142,000 triangles under a floor.  So is the furniture of a dressed place and
+// each kind of goods in the market: a draw each, for a few pots behind three walls.
 // One look took 7.5 to 12.4 ms in the middle and 41.3 ms at the worst, once at a cut (the processor's part, on a computer without a graphics card; not measured on a phone).  After the APK: spread it over two pictures.
 import * as THREE from 'three';
 const W = 422, H = 195, WIDE = 1.2, AT = [[0, 0], [0.5, 0], [-0.5, 0], [0, 1.4]];          // (dots of each of the four; how much wider; metres to the right and forward)
 const CUT = [0.6, 0.35], STAY = [0.45, 1.3, 0.85], BEGIN = 4, CALM = 4;          // (metres and radians from one picture to the next: a cut; how far to the side or up and forward it may go, and round: so much of what the look was wider; pictures in which a shot may begin to be looked at; a camera that jumps in every picture runs: not looked at before it has stood so many)
 const FLAT = /^(road|street|river|water|moat|yard|crop|sand)/;
 // a piece that may stand before others and be left out itself: solid, closed, and without a shadow of its own in the picture
-const solid = (c) => { const m = c.material; return !!c.isBatchedMesh && !c.userData.isGround && m && !Array.isArray(m) && !m.transparent && !m.alphaTest && !m.alphaMap && !FLAT.test(m.name || ''); };
+const full = (m) => m && !Array.isArray(m) && !m.transparent && !m.alphaTest && !m.alphaMap;
+const solid = (c) => !!c.isBatchedMesh && full(c.material) && (!!c.userData.isGround || !FLAT.test(c.material.name || ''));
+// the furniture of a dressed place and the goods of the market (life.js): a kind is one draw, and is seen or not as one
+const thing = (o) => (o.isMesh || o.isInstancedMesh) && !o.isSkinnedMesh && !o.isBatchedMesh && o.visible && o.layers.mask === 1 && !(o.isInstancedMesh && !o.count) && !o.userData.coming && !o.castShadow && full(o.material);
+const parts = (c) => (c.isBatchedMesh ? c.userData.boxes.length : 1);
+// The layers of the ground (grass, sand, paths) let light through and are not looked at: a piece of one goes out where every piece of the earth under it is out
+const over = (a, b) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 0.5 && Math.min(a[3], b[3]) - Math.max(a[2], b[2]) > 0.5;
+export function layersOut(pieces) {
+  let n = 0; const earth = pieces.filter((c) => c.userData.isGround && c.isBatchedMesh); if (!earth.some((c) => c.userData.hid)) return n;
+  for (const c of pieces) {
+    if (!c.isBatchedMesh || c.userData.isGround || c.userData.hid || !c.parent || c.parent.name !== 'ground_layers') continue; const B = c.userData.boxes, h = new Uint8Array(B.length);
+    B.forEach((b, i) => { let under = 0, seen = 0; for (const g of earth) g.userData.boxes.forEach((q, k) => { if (over(b, q)) { under++; if (!g.userData.hid || !g.userData.hid[k]) seen++; } }); if (under && !seen) { h[i] = 1; n++; } });
+    c.userData.hid = h;
+  }
+  return n;
+}
 const VERT = `#include <common>
 #include <batching_pars_vertex>
 uniform float base; flat varying vec3 vId;
@@ -38,7 +55,7 @@ export function holeOf(w, h, at) {
 
 export class TownHidden {
   constructor(renderer) {
-    this.r = renderer; this.on = false; this.turn = 0; this.age = 1e9; this.calm = 0; this.any = false; this.fresh = 0; this.mats = {}; this.zoom = 0; this.form = 0;
+    this.r = renderer; this.on = false; this.turn = 0; this.age = 1e9; this.calm = 0; this.any = false; this.gone = []; this.fresh = 0; this.mats = {}; this.zoom = 0; this.form = 0;
     this.stats = { shots: 0, looks: 0, left: 0, hidden: 0, ms: [], off: null }; this.pos = new THREE.Vector3(); this.dir = new THREE.Vector3(); this.pos0 = new THREE.Vector3(0, 1e9, 0); this.dir0 = new THREE.Vector3(0, 0, 1); this.now = new THREE.Vector3(); this.d = new THREE.Vector3(); this.v = new THREE.Vector3();
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(); this.cam.matrixAutoUpdate = this.cam.matrixWorldAutoUpdate = false;
   }
@@ -59,29 +76,32 @@ export class TownHidden {
     const v = this.v.copy(this.now).sub(this.pos), ahead = v.dot(this.dir), side = Math.sqrt(Math.max(0, v.lengthSq() - ahead * ahead));
     return side > STAY[0] || ahead > STAY[1] || ahead < -STAY[0] || this.d.angleTo(this.dir) > this.bend || camera.projectionMatrix.elements[0] < this.zoom * 0.95 || this.formOf(world) !== this.form;
   }
-  formOf(world) { let n = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) { const g = c.geometry; n += 1 + (g.index ? g.index.version : 0) + (g.attributes.position && g.attributes.position.version || 0); } return n; }
-  show(world, camera) { this.turn++; this.fresh = 0; if (!this.any) return; this.any = false; this.stats.hidden = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) c.userData.hid = null; world.cullAt = null; world.cull(camera.position); }
+  formOf(world) { let n = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) { const g = c.geometry; n += 1 + (g.index ? g.index.version : 0) + (g.attributes.position && g.attributes.position.version || 0); } const p = world.props && world.props.group && world.props.group.children[0]; return n + (p && p.instanceMatrix ? p.instanceMatrix.version : 0); }          // (or the goods of the street have been laid out anew)
+  show(world, camera) { this.turn++; this.fresh = 0; if (!this.any) return; this.any = false; this.stats.hidden = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) c.userData.hid = null; for (const o of this.gone) o.layers.mask = 1; this.gone = []; world.cullAt = null; world.cull(camera.position); }
+  // all that is looked at: the solid pieces of the houses and of the earth, and the things
+  all(world) { const L = []; for (const e of world.tiles.values()) if (e.group.visible) { for (const c of e.pieces || []) if (c.visible && solid(c)) L.push(c); if (e.dressed) for (const o of e.dressed.root.children) if (thing(o)) L.push(o); } if (world.props && world.props.group) for (const o of world.props.group.children) if (thing(o)) L.push(o); return L; }
+  // for the tests: the whole town for a moment; what it returns puts all back as it was
+  whole(world, camera) { const hid = new Map(), gone = this.gone; for (const e of world.tiles.values()) for (const c of e.pieces || []) { hid.set(c, c.userData.hid); c.userData.hid = null; } for (const o of gone) o.layers.mask = 1; world.cullAt = null; world.cull(camera.position); return () => { for (const [c, h] of hid) c.userData.hid = h; for (const o of gone) o.layers.mask = 0; world.cullAt = null; world.cull(camera.position); }; }
   look(world, camera) {
-    const t0 = performance.now(), list = [], base = []; for (const e of world.tiles.values()) if (e.group.visible) for (const c of e.pieces || []) if (c.visible && solid(c)) list.push(c); if (!list.length) return;
-    let n = 1; for (const c of list) { base.push(n); n += c.userData.boxes.length; }
+    const t0 = performance.now(), list = this.all(world), base = []; if (!list.length) return;
+    let n = 1; for (const c of list) { base.push(n); n += parts(c); }
     this.pos.copy(this.now); this.dir.copy(this.d); this.zoom = camera.projectionMatrix.elements[0]; const t = 1 / camera.projectionMatrix.elements[5]; this.bend = STAY[2] * (Math.atan(t * WIDE) - Math.atan(t)); this.form = this.formOf(world); const turn = ++this.turn, S = this.stats; S.looks++;
     try {
       this.draw(list, base, camera); const px = new Uint8Array(W * H * 4 * AT.length), wait = this.r.readRenderTargetPixelsAsync(this.rt, 0, 0, W * 2, H * 2, px); S.ms.push(performance.now() - t0); if (S.ms.length > 40) S.ms.shift();
       wait.then(() => {
         if (turn !== this.turn || !this.on) return;          // (another shot by now, or the camera has gone on)
         const t1 = performance.now(), see = new Uint8Array(n), q = new Uint32Array(px.buffer); let last = -1; for (let i = 0; i < q.length; i++) if (q[i] !== last) { last = q[i]; const id = last & 0xffffff; if (id < n) see[id] = 1; }
-        let hid = 0; list.forEach((c, k) => { if (c.castShadow) return; const m = c.userData.boxes.length, h = new Uint8Array(m); for (let i = 0; i < m; i++) if (!see[base[k] + i]) { h[i] = 1; hid++; } c.userData.hid = h; });          // (one whose shadow is drawn stays: it may fall into the picture)
-        this.any = hid > 0; S.hidden = hid; this.fresh = this.any && this.age < 8 ? 3 : 0; world.cullAt = null; world.cull(camera.position); S.ms[S.ms.length - 1] += performance.now() - t1;
+        let hid = 0; list.forEach((c, k) => { if (c.castShadow) return; if (!c.isBatchedMesh) { if (!see[base[k]] && c.layers.mask === 1) { c.layers.mask = 0; this.gone.push(c); hid++; } return; } const m = c.userData.boxes.length, h = new Uint8Array(m); for (let i = 0; i < m; i++) if (!see[base[k] + i]) { h[i] = 1; hid++; } c.userData.hid = h; });          // (one whose shadow is drawn stays: it may fall into the picture)
+        for (const e of world.tiles.values()) hid += layersOut(e.pieces || []); this.any = hid > 0; S.hidden = hid; this.fresh = this.any && this.age < 8 ? 3 : 0; world.cullAt = null; world.cull(camera.position); S.ms[S.ms.length - 1] += performance.now() - t1;
       }).catch((e) => this.fault(e, world, camera));
     } catch (e) { this.fault(e, world, camera); }
   }
   // for the tests (test_town_seen.mjs): this very picture with the whole town in it, and how many of its dots belong to a piece that is left out just now: none may
   missing(world, camera) {
-    const hid = new Map(), list = [], base = []; let n = 1, dots = 0, pieces = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) { if (c.userData.hid) hid.set(c, c.userData.hid); c.userData.hid = null; } world.cullAt = null; world.cull(camera.position);
-    for (const e of world.tiles.values()) if (e.group.visible) for (const c of e.pieces || []) if (c.visible && solid(c)) { list.push(c); base.push(n); n += c.userData.boxes.length; }
-    if (list.length) this.draw(list, base, camera, [[0, 0]], 1); for (const [c, h] of hid) c.userData.hid = h; world.cullAt = null; world.cull(camera.position); if (!list.length) return { dots, pieces, hole: 0, seen: 0, hidden: 0 };
+    const back = this.whole(world, camera), list = this.all(world), base = [], gone1 = new Set(this.gone); let n = 1, dots = 0, pieces = 0; for (const c of list) { base.push(n); n += parts(c); }
+    if (list.length) this.draw(list, base, camera, [[0, 0]], 1); back(); if (!list.length) return { dots, pieces, hole: 0, seen: 0, hidden: 0 };
     const px = new Uint8Array(W * H * 16), count = new Uint32Array(n); this.r.readRenderTargetPixels(this.rt, 0, 0, W * 2, H * 2, px); for (let i = 0; i < px.length; i += 4) { const id = px[i] + px[i + 1] * 256 + px[i + 2] * 65536; if (id < n) count[id]++; }
-    const gone = new Set(); list.forEach((c, k) => { const h = hid.get(c); if (h) h.forEach((x, i) => { if (x && count[base[k] + i]) { dots += count[base[k] + i]; pieces++; gone.add(base[k] + i); } }); });
+    const gone = new Set(); list.forEach((c, k) => { const h = c.isBatchedMesh ? c.userData.hid : gone1.has(c) ? [1] : null; if (h) h.forEach((x, i) => { if (x && count[base[k] + i]) { dots += count[base[k] + i]; pieces++; gone.add(base[k] + i); } }); });
     return { dots, pieces, hole: gone.size ? holeOf(W * 2, H * 2, (i) => gone.has(px[i * 4] + px[i * 4 + 1] * 256 + px[i * 4 + 2] * 65536)) : 0, seen: count.filter((x) => x).length, hidden: this.stats.hidden };
   }
   fault(e, world, camera) { this.stats.off = String(e).slice(0, 120); this.on = false; this.any = true; this.show(world, camera); console.warn('town_hidden: off', e); }
@@ -89,7 +109,7 @@ export class TownHidden {
     const r = this.r, cam = this.cam, R = r.info.render, was = [R.calls, R.triangles, R.points, R.lines], auto = r.info.autoReset, target = r.getRenderTarget(), back = r.getClearColor(this.col || (this.col = new THREE.Color())).clone(), alpha = r.getClearAlpha(), clear = r.autoClear, mats = list.map((c) => c.material);
     if (!this.rt) this.rt = new THREE.WebGLRenderTarget(W * 2, H * 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
     camera.updateMatrixWorld(); cam.projectionMatrix.copy(camera.projectionMatrix); cam.projectionMatrix.elements[0] /= wide; cam.projectionMatrix.elements[5] /= wide; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    list.forEach((c, k) => { const s = c.material.side, key = s + ' ' + k, m = this.mats[key] || (this.mats[key] = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { base: { value: 0 } }, side: s })); m.uniforms.base.value = base[k]; c.updateWorldMatrix(true, false); c.material = m; });
+    list.forEach((c, k) => { const s = c.material.side, key = s + (c.isBatchedMesh ? ' ' : c.isInstancedMesh ? ' many ' : ' one ') + k, m = this.mats[key] || (this.mats[key] = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { base: { value: 0 } }, side: s })); m.uniforms.base.value = base[k]; c.updateWorldMatrix(true, false); c.material = m; });
     this.scene.children = list;          // (they stay the town's: only this one picture is taken of them)
     try {
       r.info.autoReset = false; r.setClearColor(0xffffff, 1);
