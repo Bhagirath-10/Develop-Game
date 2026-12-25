@@ -160,9 +160,11 @@ export function viewFault(g, c, n, nice) {
 // beside him (f: the face of him who speaks), and only an arm and a hip are to be seen, or a man up to his eyes, his head above
 // the picture or under the dark bar over it; the listener as well
 function cutOff(g, cam, f, n) { return cutAt(cam, g.face(n)); }
+const SHOULDERS = 0.32;
 function cutAt(cam, h) {
-  const c = cam.position; if (Math.hypot(h.x - c.x, h.z - c.z) > CUT_M) return false; const b = h.clone().setY(Math.min(h.y - 0.35, c.y)).project(cam);
-  return b.z < 1 && Math.abs(b.x) < 1 && h.clone().setY(h.y + CROWN).project(cam).y > BAR;
+  const c = cam.position; if (Math.hypot(h.x - c.x, h.z - c.z) > CUT_M) return false; const b = h.clone().setY(Math.min(h.y - 0.35, c.y)).project(cam), x = b.x;
+  if (b.z >= 1) return false; const side = SHOULDERS * cam.projectionMatrix.elements[0] / Math.max(0.2, -b.unproject(cam).applyMatrix4(cam.matrixWorldInverse).z);       // (his arm and his cloth are at the edge before his middle is)
+  return Math.abs(x) < 1 + side && h.clone().setY(h.y + CROWN).project(cam).y > BAR;
 }
 // is there no side from which he is not cut off, he goes some steps back (as the line begins, in the cut): beside and behind
 // him who speaks, seen from the lens, to the nearest place where he is whole, or out of the picture.  The hero as well; not the
