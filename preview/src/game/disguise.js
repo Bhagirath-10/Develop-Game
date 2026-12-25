@@ -16,10 +16,13 @@ export const HIDDEN = {
   ch12_the_blood_on_the_dice: { who: COURT, until: { npc_draupadi: ['third_day'], '*': ['thrones', 'c_reveal', 1] } },
 };
 const told = new Set();          // `mission stage` whose telling line has been said
+const ruleOf = (m) => HIDDEN[m] || (/^ch12_/.test(m || '') ? { who: COURT } : null);
+// the name he hides behind in this mission, told already or not (the storyteller's words may use either), or null
+export const hiddenName = (id, mission) => { const H = ruleOf(mission); return (H && H.who[id]) || null; };
 // ctx = { mission, stage, stages: [ids in order], talk: id of the running talk, line } ; null = he goes by his own name
 export function disguised(id, ctx) {
   if (!ctx || !ctx.mission) return null;
-  const H = HIDDEN[ctx.mission] || (/^ch12_/.test(ctx.mission) ? { who: COURT } : null); const name = H && H.who[id]; if (!name) return null;
+  const H = ruleOf(ctx.mission), name = H && H.who[id]; if (!name) return null;
   const u = H.until && (H.until[id] || H.until['*']); if (!u) return name;
   const [stage, talk, line] = u, now = ctx.stages.indexOf(ctx.stage), at = ctx.stages.indexOf(stage), key = `${ctx.mission} ${stage}`;
   if (now < at) { told.delete(key); return name; }
