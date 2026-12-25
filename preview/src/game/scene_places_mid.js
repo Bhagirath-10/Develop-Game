@@ -458,7 +458,7 @@ export const SETS_MID = {
   // over the road, flags.  The wall of the town stands behind it in the east.
   gate_ground: {
     see: 150, keep: 210, crowd: { bodies: 5, tris: 420 },
-    crowdIn: { farewell: { bodies: 6, tris: 760 } },
+    crowdIn: { farewell: { bodies: 6, tris: 1400 } },
     // the sons of Pandu leave for good (ch18): no market, no bunting; the people of the city stand still on the side of the walls, the way to the road is free
     state: (g) => (g.def && g.def.id === 'ch18_the_caravan_from_dwaraka' && g.runner && g.runner.state !== 'idle' ? 'farewell' : 'on'),
     make(T, state) {
@@ -471,7 +471,7 @@ export const SETS_MID = {
       if (!bye) pennants(T, -14.6, 7.6, -7.6, -13.6, 4.4); T.lamp(-7.6, 7.8, 1.8); T.lamp(7.4, -9, 1.8);
     },
     people(T, state) {
-      if (state === 'farewell') { for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const a = -0.45 + (i + r * 0.5) * 0.2, R = 14.5 + r * 1.5 + (i * 7 % 3) * 0.4; T.watch(Math.cos(a) * R, Math.sin(a) * R, 0, 0, (i + r) % 4 === 2 ? 'attend' : 'idle'); } return; }
+      if (state === 'farewell') { for (let q = 0; q < 6; q++) for (let i = 0; i < 3; i++) { const a = -0.42 + q * 0.31 + i * 0.068 + (q % 2) * 0.03, R = 14.4 + (q * 5 % 3) * 0.7 + (i === 1 ? 0.9 : 0); T.watch(Math.cos(a) * R, Math.sin(a) * R, 0, 0, (i + q) % 4 === 2 ? 'attend' : 'idle'); } return; }
       for (const [x, z, tx, tz, k] of [[-12.3, 5, 0, 2, 'sell'], [-13.2, -1.6, 0, -1, 'sell'], [-11, -8, 0, -4, 'sell'], [9.8, -12.2, 4, 0, 'sell'], [-9.6, 3.4, -11.6, 4.6, 'talk'], [-9.8, -2.4, -12, -1.6, 'point'], [2, -12.6, 0, 0, 'sit'], [4.4, -12.5, 0, 0, 'sit'], [11.4, 1.8, 12.6, 3.4, 'carry'], [13.4, 7, 14.8, 6, 'tend']]) T.watch(x, z, tx, tz, k); }, open: (h, state) => state === 'farewell' || day(h),
   },
   // The resting place at the ford of the Hindon (ch04, ch06): a shed for travellers, a tree, a cart, stakes that show the way through the water.
