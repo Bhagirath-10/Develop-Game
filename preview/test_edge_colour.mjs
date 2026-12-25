@@ -31,4 +31,9 @@ check('a plain tile without layers: null (its colour file is read)', layerEdges(
   check('the land: the same colour deep under water, no field and no wood on it', near(deep.col, bed) && deep.aux.every((v) => v === 0), deep);
   check('the land: dry and shallow ground keep their own', !near(dry.col, bed) && !near(shallow.col, bed) && dry.aux.some((v) => v > 0), { dry, shallow });
 }
+// right at a built tile's edge the land has the tile's colour and nothing on top of it: no packed earth of a village, no wet edge, no wood, no meadow
+{
+  const at = (tile) => { const fn = { sample: (x, y, o) => Object.assign(o, { h: WATER_Y + 0.2, r: 0.15, g: 0.11, b: 0.06, farm: 0, forest: 0.9, road: 0, town: 1, sand: 0, wet: 0, rock: 0, street: 1, tile }), inTile: () => false }; return [...buildChunk(fn, 0, 0, 1, 2).col.slice(0, 3)]; };
+  check('the land at a tile\'s edge: the tile\'s colour alone', near(at(1), [0.15, 0.11, 0.06]), at(1)); check('away from the tile the village\'s earth and the wet edge are there', !near(at(0), [0.15, 0.11, 0.06]), at(0));
+}
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

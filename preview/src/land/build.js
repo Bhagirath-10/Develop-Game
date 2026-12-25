@@ -57,7 +57,7 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
     const wetDark = lerp(Math.min(1 - 0.2 * L.wet * (1 - L.sand), 0.58 + 0.42 * smooth(WATER_Y - 0.1, wl, h)), 1, L.tile);          // (beside a built tile its colour has the wet edge in it already)
     r *= wetDark; g *= wetDark; b *= wetDark;
     // packed earth of roads, yards and streets
-    const ro = Math.max(L.road * 0.9, L.street * 0.5, smooth(0.5, 1, L.town) * 0.3);
+    const ro = Math.max(L.road * 0.9, L.street * 0.5, smooth(0.5, 1, L.town) * 0.3) * (1 - L.tile);          // (a built tile's edge has its own: with it twice the land stood paler all along the tile)
     const E = L.road > L.town ? ROAD : EARTH;
     r = lerp(r, E[0], ro); g = lerp(g, E[1], ro); b = lerp(b, E[2], ro);
     const bed = bedAt(h); if (bed) { r = lerp(r, BED[0] / PHOTO, bed); g = lerp(g, BED[1] / PHOTO, bed); b = lerp(b, BED[2] / PHOTO, bed); }
