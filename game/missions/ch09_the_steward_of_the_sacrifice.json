@@ -68,6 +68,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "store_thief_gone": {
+      "key": "m.ch09_the_steward_of_the_sacrifice.tip.store_thief_gone",
+      "en": "Sprint. He is slower than you.",
+      "hi": "पूरी ताक़त से दौड़ो। वह तुमसे धीमा है।"
+    }
+  },
   "replay": {
     "allowed": true
   },
@@ -87,6 +94,18 @@
           "npc": "npc_vidura",
           "model": "minister",
           "location": "loc_vidura_lodging_ip"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cook_fires",
+          "model": "camp_fire_x3",
+          "location": "loc_cook_row_ip"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cook_pots",
+          "model": "cooking_pot_x12",
+          "location": "loc_cook_pots_ip"
         }
       ],
       "objectives": [
@@ -133,7 +152,10 @@
             "hi": "यज्ञ की रसोई की आग तक जाओ।"
           },
           "location": "loc_cook_lines_ip",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 80
+          }
         },
         {
           "id": "meet_cook",
@@ -152,8 +174,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch09_the_steward_of_the_sacrifice.o.count_pots",
-            "en": "Count the rice pots and the ghee jars. One jar of ghee is missing from last night.",
-            "hi": "चावल के बर्तन और घी के घड़े गिनो। कल रात का एक घी का घड़ा कम है।"
+            "en": "Count the rice pots and ghee jars.",
+            "hi": "चावल के बर्तन और घी के घड़े गिनो।"
           },
           "location": "loc_cook_lines_ip",
           "radius_m": 5,
@@ -186,8 +208,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch09_the_steward_of_the_sacrifice.o.tail_cook",
-            "en": "The head cook slips away with a covered jar. Follow him to see where the ghee goes, and do not let him see you.",
-            "hi": "मुख्य रसोइया एक ढका घड़ा लेकर चुपके से निकलता है। उसके पीछे जाओ और देखो कि घी कहाँ जाता है; उसे तुम्हें देखने मत देना।"
+            "en": "Follow the cook. Do not be seen.",
+            "hi": "रसोइए का पीछा करो। दिखो मत।"
           },
           "target": "npc_x_head_cook",
           "location": "loc_rajasuya_gate",
@@ -198,7 +220,8 @@
             "detect_meter_s": 2.5,
             "seen_flag": "ch09.ss_seen",
             "half_seen_flag": "ch09.ss_half",
-            "lost_flag": "ch09.ss_lost"
+            "lost_flag": "ch09.ss_lost",
+            "cut_to_m": 40
           }
         }
       ],
@@ -253,8 +276,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch09_the_steward_of_the_sacrifice.o.watch_gate",
-            "en": "At the kings' gate a boy with an empty cart is waiting for the jar.",
-            "hi": "राजाओं के द्वार पर एक खाली गाड़ी लिए लड़का घड़े की राह देख रहा है।"
+            "en": "A boy waits at the gate.",
+            "hi": "द्वार पर एक लड़का राह देख रहा है।"
           },
           "params": {
             "conversation": "c_gate"
@@ -276,6 +299,72 @@
           },
           "params": {
             "conversation": "c_cook"
+          }
+        }
+      ],
+      "next": "store_back"
+    },
+    {
+      "id": "store_back",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "store_man", "npc": "npc_x_store_skimmer", "model": "townsman", "location": "loc_tribute_store" },
+        { "do": "set_npc_task", "id": "store_man", "task": "stand_guard" },
+        { "do": "play_dialogue", "conversation": "c_store" }
+      ],
+      "objectives": [
+        {
+          "id": "creep_store",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch09_the_steward_of_the_sacrifice.o.creep_store",
+            "en": "Creep to the store's back room unseen.",
+            "hi": "छिपकर भंडार के पिछले कमरे तक जाओ।"
+          },
+          "location": "loc_tribute_store",
+          "radius_m": 4,
+          "params": { "watchers": ["store_man"], "detect_meter_s": 2.0, "seen_flag": "ch09.ss_store_seen", "half_seen_flag": "ch09.ss_store_half", "cut_to_m": 150 }
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch09.ss_store_seen", "equals": true }, "goto": "store_thief" }, { "goto": "store" }]
+    },
+    {
+      "id": "store_thief",
+      "checkpoint": true,
+      "on_enter": [{ "do": "set_npc_task", "id": "store_man", "task": "flee" }, { "do": "play_dialogue", "conversation": "c_store_run" }],
+      "objectives": [
+        {
+          "id": "store_thief_go",
+          "type": "wait",
+          "hud": { "key": "m.ch09_the_steward_of_the_sacrifice.o.store_thief_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "store_thief_run"
+    },
+    {
+      "id": "store_thief_run",
+      "on_enter": [{ "do": "start_timer", "timer": "store_thief", "seconds": 120 }],
+      "objectives": [
+        {
+          "id": "catch_store_man",
+          "type": "follow",
+          "hud": { "key": "m.ch09_the_steward_of_the_sacrifice.o.catch_store_man", "en": "Catch the man with the gold!", "hi": "सोने वाले आदमी को पकड़ो!" },
+          "target": "npc_x_store_skimmer",
+          "location": "loc_rajasuya_gate",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch09.ss_store_man_gone" }
+        }
+      ],
+      "on_exit": [{ "do": "set_npc_task", "id": "store_man", "task": "idle" }],
+      "fail": [
+        {
+          "id": "store_thief_gone",
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "store_thief" }, { "type": "flag", "flag": "ch09.ss_store_man_gone", "equals": true }] },
+          "reason": {
+            "key": "m.ch09_the_steward_of_the_sacrifice.f.store_thief_gone",
+            "en": "He got away with the queen's gold.",
+            "hi": "वह रानी का सोना लेकर भाग गया।"
           }
         }
       ],
@@ -476,11 +565,12 @@
           "mood": "afraid"
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "cook",
           "text": {
             "key": "d.ch09_the_steward_of_the_sacrifice.c_gate.3",
-            "en": "(The boy runs. The cook turns round, and sees the steward's woman.)",
-            "hi": "(लड़का भाग जाता है। रसोइया मुड़ता है और कारभारी की स्त्री को देखता है।)"
+            "en": "The boy runs. The cook turns round and sees Vasanti.",
+            "hi": "लड़का भाग जाता है। रसोइया मुड़ता है और वसंती को देखता है।"
           }
         }
       ]
@@ -579,6 +669,34 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_store",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_steward_of_the_sacrifice.c_store.1",
+            "en": "The ghee was one jar. The gold scale is light too.",
+            "hi": "घी तो एक घड़ा था। सोने का तराज़ू भी हल्का है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_store_run",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_store_skimmer",
+          "mood": "afraid",
+          "text": { "key": "d.ch09_the_steward_of_the_sacrifice.c_store_run.1", "en": "Who is there? (He runs.)", "hi": "कौन है? (वह भागता है।)" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -628,6 +746,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "quiet_feet",
+      "text": {
+        "key": "m.ch09_the_steward_of_the_sacrifice.medal.quiet_feet",
+        "en": "Reach the store's back room unseen.",
+        "hi": "बिना दिखे भंडार के पिछले कमरे तक पहुँचो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch09.ss_store_seen", "equals": true }] }
     }
   ],
   "rewards": {
@@ -669,6 +796,7 @@
     {
       "kind": "design",
       "note": "GTA pass: the ghee is found by tailing the cook unseen (a follow with a detect meter, fail when seen or lost) to the kings' gate, where his son waits with an ox cart; then the choice. loc_rajasuya_gate is the kings' gate of the sacrifice ground."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the store man skimming gold, and the chase when he sees Vasanti, are our invention." }
   ]
 }
