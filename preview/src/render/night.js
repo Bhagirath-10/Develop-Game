@@ -32,10 +32,10 @@ export const DARK = {
 // the sun on the horizon, red; the first lamps
 const DUSK = {
   name: 'evening', el: 1.6, az: 272, exposure: 1.45,
-  sun: [1.0, 0.4, 0.2], sunI: 1.1, env: 0.85, turbidity: 7, rayleigh: 3.0, mie: 0.011, mieG: 0.86,
-  fog: [0.52, 0.36, 0.36], fogD: 0.00078, glow: 1.5, skyHaze: 0.7, motes: 0.6,
+  sun: [1.0, 0.48, 0.26], sunI: 1.1, env: 1.0, turbidity: 7, rayleigh: 3.0, mie: 0.011, mieG: 0.86,
+  fog: [0.46, 0.40, 0.46], fogD: 0.00078, glow: 1.1, skyHaze: 0.7, motes: 0.6,
   lit: 0.1, bounce: 0.36, cloud: 0.62, night: 0.35, top: [0.05, 0.075, 0.17], low: [0.24, 0.17, 0.22], band: [0.30, 0.10, 0.03], moon: 0.1, lamps: 0.45,
-  grade: { sat: 1.02, vib: 0.2, contrast: 1.08, warm: [0.05, 0.014, -0.03], cool: [-0.022, 0.0, 0.05], gain: [1.02, 0.98, 0.95] },
+  grade: { sat: 1.02, vib: 0.2, contrast: 1.07, warm: [0.022, 0.006, -0.012], cool: [-0.014, 0.0, 0.026], gain: [1.01, 0.99, 0.98] },
 };
 // the blue hour: no light but the sky's; here the sun's light has gone and the moon's has not come yet
 const BLUE = {
@@ -48,9 +48,9 @@ const BLUE = {
 // the same before sunrise, in the east: cooler, and paler at the horizon
 const FIRST = { ...BLUE, az: 96, sunAz: 92, fog: [0.14, 0.16, 0.22], low: [0.16, 0.18, 0.26], band: [0.26, 0.14, 0.08], moon: 0.4, lamps: 0.6 };
 const DAWN = {
-  ...DUSK, name: 'night', el: 3.5, az: 97, exposure: 1.28, sun: [1.0, 0.55, 0.32], sunI: 1.6, fog: [0.62, 0.48, 0.42], glow: 1.1, skyHaze: 0.6, motes: 0.7,
+  ...DUSK, name: 'night', el: 3.5, az: 97, exposure: 1.28, sun: [1.0, 0.64, 0.42], sunI: 1.6, fog: [0.56, 0.54, 0.58], glow: 0.8, skyHaze: 0.6, motes: 0.7,
   cloud: 0.6, night: 0.25, band: [0.22, 0.11, 0.05], moon: 0, lamps: 0.25,
-  grade: { sat: 1.02, vib: 0.22, contrast: 1.1, warm: [0.045, 0.018, -0.03], cool: [-0.022, 0.0, 0.044], gain: [1.03, 0.99, 0.93] },
+  grade: { sat: 1.02, vib: 0.22, contrast: 1.07, warm: [0.02, 0.008, -0.012], cool: [-0.014, 0.0, 0.022], gain: [1.01, 1.0, 0.98] },
 };
 
 // the same two on a night without a moon
