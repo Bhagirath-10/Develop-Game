@@ -1,6 +1,6 @@
 // A scene of a mission line by line as the player sees it: one picture for each spoken line, how many pieces and triangles it costs, and
 // who stands near.  A line of a scene must have a speaker in the picture's neighbourhood; the look of it is for the eyes.
-//   STEP=0,2: the phone's steps.  <stage>: a+b enters a before b, so that whoever a put down stands there too (without it the numbers are too kind)
+//   STEP=0,2: the phone's steps.  <stage>: a*b (or a+b, not on the GitHub line) enters a before b, so that whoever a put down stands there too (without it the numbers are too kind)
 //   SCENES=<mission>:<stage>:<place to stand>[:<scene>[:<whom he looks at>]][;...] node test_scene_lines.mjs      pictures in out/scene_lines/      ('/' works like ';')
 // With whom he looks at: first pictures 6, 16 and 30 s into the stage as the player stands there; then the scene, if one is named (else the stage's own).
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs';
@@ -18,7 +18,7 @@ for (const [n, c] of LIST.entries()) {
   try {
     const ch = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', c.m + '.json'), 'utf8')).chapter;
     await page.goto(`http://127.0.0.1:${server.address().port}/?q=phone&step=${c.step}&mission=${c.m}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
-    await E(async ([c, ch]) => { const W = window.__preview, G = W.game._game; G.progress.chapter = ch; W.game.teleport(c.at, 1); if (G.world.land) await G.world.land.ready(G.f0ToKm(G.heroF0()), 30000).catch(() => {}); G.triggers.accept(c.m); G.step(0.05); W.game.teleport(c.at, 1); G.step(0.05); for (const s of c.stage.split('+')) { W.game.card.enterStage(s); if (c.stage.includes('+')) for (let i = 0; i < 20; i++) G.step(0.05); }
+    await E(async ([c, ch]) => { const W = window.__preview, G = W.game._game; G.progress.chapter = ch; W.game.teleport(c.at, 1); if (G.world.land) await G.world.land.ready(G.f0ToKm(G.heroF0()), 30000).catch(() => {}); G.triggers.accept(c.m); G.step(0.05); W.game.teleport(c.at, 1); G.step(0.05); for (const s of c.stage.split(/[+*]/)) { W.game.card.enterStage(s); if (/[+*]/.test(c.stage)) for (let i = 0; i < 20; i++) G.step(0.05); }
       window.__at = () => { const d = G.runner.dialogue; return d.current ? { id: d.current, line: d.index ?? d.i ?? d.line, text: (G.hud.subBox.textContent || '').trim() } : null; }; }, [c, ch]);
     if (c.look) {
       const t = await E(() => window.__preview.game._game.simT); for (const at of [6, 16, 30]) {

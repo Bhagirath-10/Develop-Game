@@ -14,17 +14,17 @@ const PLAYS = (process.env.PLAYS || 'ch06_a_bride_comes_to_hastinapura/garlands+
 let failed = 0; const check = (what, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d) : ''}`); };
 const server = await serve(0), browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [id, stage, at, chapter, list] of PLAYS) for (const step of STEPS) {
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); page.setDefaultTimeout(600000); const errs = [], rows = [], notes = [], things = list.split('+'); page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); page.setDefaultTimeout(600000); const errs = [], rows = [], notes = [], things = list.split(/[+*]/); page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}/?q=phone&step=${step}&mission=${id}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
     await page.evaluate(async ([id, stage, at, ch]) => { const W = window.__preview, G = W.game._game; G.progress.chapter = +ch; W.game.teleport(at, 2); if (G.world.land) await G.world.land.ready(G.f0ToKm(G.heroF0()), 20000).catch(() => {}); G.triggers.accept(id); W.game.teleport(at, 2);
-      for (const s of stage.split('+')) { W.game.card.enterStage(s); for (let i = 0; i < 20; i++) G.step(0.05); } W.game.autopilot({ simPerFrame: 0.05, realMsPerFrame: 60, honest: true, choice: 0, retries: 3 }); G.autopilot.paused = true; }, [id, stage, at, chapter]);
+      for (const s of stage.split(/[+*]/)) { W.game.card.enterStage(s); for (let i = 0; i < 20; i++) G.step(0.05); } W.game.autopilot({ simPerFrame: 0.05, realMsPerFrame: 60, honest: true, choice: 0, retries: 3 }); G.autopilot.paused = true; }, [id, stage, at, chapter]);
     await sleep(8000); const t0 = Date.now(); let was = -9;
     while (rows.length < VIEWS && Date.now() - t0 < 420000) {
       await page.evaluate(() => { window.__preview.game._game.autopilot.paused = false; });
       await page.waitForFunction((t) => { const G = window.__preview.game._game; return G.simT >= t || !G.runner.ctx; }, was + 5, { timeout: 120000, polling: 100 }).catch(() => {});
       const r = await page.evaluate(async ([things, stage]) => {
-        const W = window.__preview, G = W.game._game; G.autopilot.paused = true; if (!G.runner.ctx || G.runner.ctx.stageId !== stage.split('+').pop()) return { not: G.runner.ctx ? G.runner.ctx.stageId : 'no mission' };
+        const W = window.__preview, G = W.game._game; G.autopilot.paused = true; if (!G.runner.ctx || G.runner.ctx.stageId !== stage.split(/[+*]/).pop()) return { not: G.runner.ctx ? G.runner.ctx.stageId : 'no mission' };
         const X = [...G.props.values()].filter((x) => things.includes(x.localId) && !x.gone), folk = [...G.npcs.values()].filter((n) => !n.gone && n.folk && !n.folk.own && X.includes(n.folk.G.p)), look = W.three.look, R = W.three.renderer, orig = look.render, own = [...X.flatMap((x) => [x.obj, x.look]), ...folk.map((n) => n.obj)].filter(Boolean); let off = false, L = [];
         look.render = function (...a) { const put = off ? own.filter((o) => o.visible) : []; for (const o of put) o.visible = false; const v = orig.apply(look, a); for (const o of put) o.visible = true; L.push([R.info.render.calls, Math.round(R.info.render.triangles / 1000)]); return v; };
         const shot = async (o) => { off = o; const ask = async (n) => { L = []; for (let i = 0; i < 200 && L.length < n; i++) { G.autopilot.renderLeft = 8; if (W.draw) W.draw(8); await new Promise((r) => setTimeout(r, 60)); } }; await ask(2); await ask(3); return [Math.max(0, ...L.map((x) => x[0])), Math.max(0, ...L.map((x) => x[1]))]; };
