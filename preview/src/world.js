@@ -576,6 +576,8 @@ export class World {
       }
       // the roads' faded edges: only where a road is near enough for them to be seen
       for (const f of e.edges || []) { const A = f.userData.at, R2 = far === Infinity ? 200 * 200 : 80 * 80; f.visible = false; for (let i = 0; i < A.length && !f.visible; i += 2) f.visible = (A[i] - lx) ** 2 + (A[i + 1] - lz) ** 2 < R2; const B = f.userData.bank; for (let i = 0; i < B.length && !f.visible; i += 2) f.visible = (B[i] - lx) ** 2 + (B[i + 1] - lz) ** 2 < 500 * 500; }
+      // a dressed place (the school of arms): from 140 m on without its small things, from 90 m on it throws no shadow into the picture
+      if (e.dressed) for (const m of e.dressed.root.children) { const b = m.userData.ground; if (!b) continue; const q = far === Infinity ? 0 : d2(lx, lz, b); m.visible = !m.userData.small || q < 140 * 140; m.castShadow = m.userData.shade && q < 90 * 90; }
       const U = e.trees.userData;
       if (far === Infinity) { if (U.cut) setFarTrees(e.trees, undefined, null); }
       else if (!U.cut || U.cut.r !== far || (U.cut.x - lx) ** 2 + (U.cut.z - lz) ** 2 > 40 * 40) setFarTrees(e.trees, undefined, { x: lx, z: lz, r: far });
