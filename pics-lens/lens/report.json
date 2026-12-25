@@ -1,0 +1,258 @@
+{
+ "checks": [
+  {
+   "name": "[phone] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[phone] a walker right before the lens is not drawn, and is himself again when he has gone by",
+   "ok": true,
+   "detail": {
+    "at_lens": false,
+    "lens_y": 2.71,
+    "crowd_staged": "play",
+    "lens_after": false
+   }
+  },
+  {
+   "name": "[phone] one at the hero's back does not stand before him in the picture; a foe or a fallen man is always drawn",
+   "ok": false,
+   "detail": {
+    "m": "4.1",
+    "behind": true,
+    "beside": true,
+    "before": true,
+    "step": true,
+    "aimed": true,
+    "aimedFar": true,
+    "foe": true,
+    "fallen": true
+   }
+  },
+  {
+   "name": "[phone] while he aims a bow a spectator's back a step beside the line is not before him either; two steps off he is drawn",
+   "ok": false,
+   "detail": {
+    "m": "4.1",
+    "behind": true,
+    "beside": true,
+    "before": true,
+    "step": true,
+    "aimed": true,
+    "aimedFar": true,
+    "foe": true,
+    "fallen": true
+   }
+  },
+  {
+   "name": "[phone] a mission's cow is a cow, with no person standing in her",
+   "ok": true,
+   "detail": {
+    "shown": 2,
+    "meshes": [
+     [
+      "cow_LOD0_1",
+      true,
+      1,
+      "3.7"
+     ],
+     [
+      "cow_LOD0_2",
+      true,
+      1,
+      "3.7"
+     ],
+     [
+      "cow_LOD1_1",
+      false,
+      1,
+      "3.7"
+     ],
+     [
+      "cow_LOD1_2",
+      false,
+      1,
+      "3.7"
+     ]
+    ],
+    "h": 1.345728561282158,
+    "keys": [
+     "g",
+     "n",
+     "group",
+     "o",
+     "m",
+     "t",
+     "height",
+     "groundAt",
+     "calm",
+     "cry",
+     "big",
+     "bird"
+    ],
+    "animal": true,
+    "person_drawn": false
+   }
+  },
+  {
+   "name": "[phone] no animal is drawn in both its fine and its simple version",
+   "ok": true,
+   "detail": {
+    "beasts": 8,
+    "both": [],
+    "simple": 0
+   }
+  },
+  {
+   "name": "[phone] a herd's cow is fine near by and simple a street away, never both",
+   "ok": true,
+   "detail": [
+    {
+     "fine": 2,
+     "simple": 0
+    },
+    {
+     "fine": 0,
+     "simple": 2
+    },
+    {
+     "fine": 2,
+     "simple": 0
+    }
+   ]
+  },
+  {
+   "name": "[phone] no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[desktop] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[desktop] a walker right before the lens is not drawn, and is himself again when he has gone by",
+   "ok": true,
+   "detail": {
+    "at_lens": false,
+    "lens_y": 2.71,
+    "crowd_staged": "play",
+    "lens_after": false
+   }
+  },
+  {
+   "name": "[desktop] one at the hero's back does not stand before him in the picture; a foe or a fallen man is always drawn",
+   "ok": false,
+   "detail": {
+    "m": "4.1",
+    "behind": true,
+    "beside": true,
+    "before": true,
+    "step": true,
+    "aimed": true,
+    "aimedFar": true,
+    "foe": true,
+    "fallen": true
+   }
+  },
+  {
+   "name": "[desktop] while he aims a bow a spectator's back a step beside the line is not before him either; two steps off he is drawn",
+   "ok": false,
+   "detail": {
+    "m": "4.1",
+    "behind": true,
+    "beside": true,
+    "before": true,
+    "step": true,
+    "aimed": true,
+    "aimedFar": true,
+    "foe": true,
+    "fallen": true
+   }
+  },
+  {
+   "name": "[desktop] a mission's cow is a cow, with no person standing in her",
+   "ok": true,
+   "detail": {
+    "shown": 2,
+    "meshes": [
+     [
+      "cow_LOD0_1",
+      true,
+      1,
+      "3.7"
+     ],
+     [
+      "cow_LOD0_2",
+      true,
+      1,
+      "3.7"
+     ],
+     [
+      "cow_LOD1_1",
+      false,
+      1,
+      "3.7"
+     ],
+     [
+      "cow_LOD1_2",
+      false,
+      1,
+      "3.7"
+     ]
+    ],
+    "h": 1.345728561282158,
+    "keys": [
+     "g",
+     "n",
+     "group",
+     "o",
+     "m",
+     "t",
+     "height",
+     "groundAt",
+     "calm",
+     "cry",
+     "big",
+     "bird"
+    ],
+    "animal": true,
+    "person_drawn": false
+   }
+  },
+  {
+   "name": "[desktop] no animal is drawn in both its fine and its simple version",
+   "ok": true,
+   "detail": {
+    "beasts": 10,
+    "both": [],
+    "simple": 0
+   }
+  },
+  {
+   "name": "[desktop] a herd's cow is fine near by and simple a street away, never both",
+   "ok": true,
+   "detail": [
+    {
+     "fine": 2,
+     "simple": 0
+    },
+    {
+     "fine": 0,
+     "simple": 2
+    },
+    {
+     "fine": 2,
+     "simple": 0
+    }
+   ]
+  },
+  {
+   "name": "[desktop] no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}
