@@ -75,5 +75,6 @@ function stand(g, T, first) {
 }
 export function friendsShot(g) {
   const T = g.friends; if (!T || T.cine !== g.cine) return null; const k = Math.min(1, (performance.now() - T.t) / 16000), cam = T.at.clone().addScaledVector(T.dir, 3.9 - 0.7 * k); cam.y += 1.62;
-  const look = T.at.clone(); look.y += 1.28; return { pos: g.sceneOf(cam), look: g.sceneOf(look) };
+  // (while he chooses, their faces are over the answers)
+  if (g.bigChoice) T.low = Math.min(1, (T.low || 0) + 0.02); const look = T.at.clone(); look.y += 1.28 - 0.62 * (T.low || 0); return { pos: g.sceneOf(cam), look: g.sceneOf(look) };
 }
