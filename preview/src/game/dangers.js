@@ -141,7 +141,8 @@ export class Dangers {
       this.drop = { at: g.onGround(to), t: 0 }; this.fire(1); b.last = this.drop.at.clone(); b.t = b.every * (0.8 + Math.random() * 0.4);
       if (this.drop.at.y < WATER_Y) this.drop.at.y = WATER_Y; this.ring.position.copy(this.drop.at).add(V(0, 0.09, 0)); this.ring.visible = true; this.beam.rotation.y = Math.random() * 6.3;
     }
-    const D = this.drop; if (!D) return; D.t += dt; this.ring.material.opacity = 0.45 + 0.4 * Math.sin(D.t * 14);
+    const D = this.drop; if (!D) return; if (!D.down && this.manAt(D.at.x, D.at.z, OFF_M)) { this.ring.visible = this.beam.visible = false; this.drop = null; return; }          // (one of them walks there now: it does not fall)
+    D.t += dt; this.ring.material.opacity = 0.45 + 0.4 * Math.sin(D.t * 14);
     if (D.t > 1.25 && !D.down) { const k = (D.t - 1.25) / 0.35; this.beam.visible = true; this.beam.position.copy(D.at).add(V(0, Math.max(0.2, 9 * (1 - k * k)), 0)); if (k >= 1) { D.down = true; this.ring.visible = false; audio.play && audio.play('hit_wood', { pos: g.sceneOf(D.at), gain: 0.8 }); if (flat(hero).distanceTo(flat(D.at)) < 1.7) { this.sys.hurtHero(20); this.g.sys.shake && this.g.sys.shake(); } } }
     // (it is burnt out before one of them walks over it)
     if (D.down && !D.out && this.manAt(D.at.x, D.at.z, OFF_M)) D.out = D.t; if (D.out) { this.fire(Math.max(0, 1 - (D.t - D.out) / 0.4)); if (D.t - D.out > 0.4) D.t = Math.max(D.t, 4.01); }
