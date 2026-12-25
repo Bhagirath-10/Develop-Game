@@ -32,7 +32,7 @@ async function source(g, id) {
     const have = A && ((A.src && A.src.get(k)) || (A.need && await A.need(k)));
     if (have) return { id: k, g: have.g, clips: have.clips || {} };
     if (A && A.list && A.list.size) continue;                                   // the build has a list and this one is not on it
-    if (!other.has(k)) other.set(k, loadGlb(`${g.c.base}animals/${k}.glb`).then((s) => ({ id: k, g: s, clips: {} })).catch(() => null));
+    if (!other.has(k)) other.set(k, loadGlb(`${g.c.base}animals/${k}.glb`).then((s) => ({ id: k, g: s, clips: {} })).catch(() => { other.delete(k); return null; }));
     const s = await other.get(k); if (s) return s;
   }
   return null;
@@ -65,6 +65,8 @@ function whiteShades(geo) {
   g.setAttribute('color', new THREE.BufferAttribute(C, 3)); shaded.set(geo, g); return g;
 }
 
+export function whiten(c) { const skin = !/hair/.test([].concat(c.material)[0].name), w = (x) => { const m = x.clone(); if (x.map) m.map = whiteCoat(x.map); if (skin) m.vertexColors = true; return m; }; if (skin) c.geometry = whiteShades(c.geometry); c.material = Array.isArray(c.material) ? c.material.map(w) : w(c.material); }
+
 const live = new Set();                                                          // herds in the world (their skeletons are given back when they leave)
 export function animalCount(id, want) { const c = CAP[BIG.test(id) ? 'big' : BIRD.test(id) ? 'bird' : 'other']; return Math.max(1, Math.min(want || 1, c[RQ.phone ? 1 : 0])); }
 
@@ -90,7 +92,7 @@ export class Herd {
     o.traverse((c) => {
       if (!c.isMesh) return;
       c.frustumCulled = false; c.castShadow = !RQ.phone; c.receiveShadow = true; lod[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c);
-      if (white) { const skin = !/hair/.test([].concat(c.material)[0].name), w = (x) => { const m = x.clone(); if (x.map) m.map = whiteCoat(x.map); if (skin) m.vertexColors = true; return m; }; if (skin) c.geometry = whiteShades(c.geometry); c.material = Array.isArray(c.material) ? c.material.map(w) : w(c.material); }
+      if (white) whiten(c);
       if (tint) { c.material = Array.isArray(c.material) ? c.material.map((x) => x.clone()) : c.material.clone(); for (const x of [].concat(c.material)) if (x.color) x.color.multiply(new THREE.Color(...tint)); }
     });
     o.updateMatrixWorld(true); for (const c of lod[1]) c.visible = false; for (const c of lod[0]) c.visible = true;
@@ -126,7 +128,7 @@ export class Herd {
   update(dt) {
     const { g, n } = this; if (!this.m.length) return;
     this.t += dt;
-    const down = !!(n.dead || n.down); const v = down ? 0 : n.speed || 0; const fight = !down && (n.task === 'fight_player' || !!n.ai);
+    const down = !!(n.dead || (n.down && !n.fled)); const v = down ? 0 : n.speed || 0; const fight = !down && (n.task === 'fight_player' || !!n.ai);
     // the ground under each of them (looked at again when he has gone a step, turned, or the land has come in)
     const at = this.groundAt; const now = this.t;
     if (this.m.length > 1 || this.big) if (!at || now > at.t + 3 || Math.hypot(at.x - n.pos.x, at.z - n.pos.z) > 0.8 || Math.abs(at.yaw - n.yaw) > 0.2) {

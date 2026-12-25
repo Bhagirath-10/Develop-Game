@@ -64,8 +64,8 @@ export class ArmyElephants {
   // called when the army's meshes are made: once the model is in, the box elephant mesh is given the real one
   async want() {
     if (this.wanted) return; this.wanted = true;
-    const s = await loadModel(this.g);
-    if (!s || !s.scene) return;
+    const s = await loadModel(this.g).catch(() => null);
+    if (!s || !s.scene) { SOURCE = null; this.wanted = false; return; }          // (a bad line: the army asks again, army.js askAgain)
     const r = rankGeometry(s.scene); if (!r) return;
     let full = 0; s.scene.traverse((c) => { if (c.isMesh && !/_LOD[1-9]/.test(c.name)) full++; });
     this.model = { scene: s.scene, clips: s.animations || [], full, ...r };

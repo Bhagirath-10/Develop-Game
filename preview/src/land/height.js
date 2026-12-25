@@ -9,7 +9,7 @@
 // valley that widens in the hills; shallow at the fords), a moat round the walled towns, and at last blended into
 // the built tiles' own edges (their ground as built, sampled when a tile loads), so the two meet without a step.
 import { vnoise, fbm, ridged, smooth, lerp, clamp, hash2 } from './noise.js';
-import { DOMAIN, WATER_Y, ROAD_HALF } from './spec.js';
+import { DOMAIN, WATER_Y, ROAD_HALF, LAKES } from './spec.js';
 
 // per biome: hills (m), how ridged, their size (1/km), trees (0..1), fields (0..1), dunes, gullies, mountains, colour (sRGB)
 const B = {
@@ -45,7 +45,7 @@ export class LandFn {
     for (let i = 0; i < this.cells.length; i++) this.cells[i] = { riv: [], road: [], sett: [], ford: [], spot: [], spit: [] };
     this.tiles = [];                     // loaded built tiles: { id, x, y, edges: { S, N, W, E: Float32Array(n) }, col }
     // river legs: [ax, ay, bx, by, half width a, half width b (km), valley reach (km)]
-    for (const r of spec.rivers) for (let i = 0; i < r.pts.length - 1; i++) {
+    for (const r of [...spec.rivers, ...LAKES]) for (let i = 0; i < r.pts.length - 1; i++) {
       const a = r.pts[i], b = r.pts[i + 1];
       const leg = { ax: a[0], ay: a[1], bx: b[0], by: b[1], wa: Math.max(0.014, a[2] / 2000), wb: Math.max(0.014, b[2] / 2000), river: r };
       // how far the valley reaches: as far as the land beside it stands above the valley's sides

@@ -177,7 +177,7 @@
         {
           "id": "grab_ropes", "type": "collect",
           "hud": { "key": "m.ch01a.o.ropes", "en": "The post slips! Grab a rope", "hi": "खंभा फिसल रहा है! रस्सी पकड़िए" },
-          "target": "obj_pole_rope", "count": 1, "params": { "on_foot": true }
+          "target": "obj_pole_rope", "count": 1, "params": { "from": "obj_pavilion_post", "on_foot": true }
         },
         {
           "id": "hold_post", "type": "defend",

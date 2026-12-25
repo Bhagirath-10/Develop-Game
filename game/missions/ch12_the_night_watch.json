@@ -975,6 +975,9 @@
         {
           "speaker": "narrator",
           "mood": "afraid",
+          "view": "bhima",
+          "view_m": 8,
+          "acts": [{"id": "bhima", "act": "proud", "seconds": 25, "hold": "tree"}],
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.1",
             "en": "A huge shape comes over the wall. It carries a whole tree. The torches go out.",

@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { open as openTo, viewFault } from './scene_shot.js';
+import { open as openTo, viewFault, beastFills } from './scene_shot.js';
+import { owlRoost } from './owl_tree.js';
 
 const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
@@ -214,16 +215,17 @@ function crowd(glad, around) {
   const m = new THREE.InstancedMesh(geo, mat, at.length); at.forEach((x, i) => m.setMatrixAt(i, x)); m.name = 'stand_crowd'; m.frustumCulled = false; m.raycast = () => {}; m.onBeforeRender = () => { t.value = (performance.now() / 1000) % 5000; }; for (const g of P) g.dispose(); return m;
 }
 
-export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$|^baka_lair$/;
+export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$|^baka_lair$|^owl_and_crows_roost$/;
 export function bigProp(model) {
   if (!BIG.test(model)) return null;
+  if (model === 'owl_and_crows_roost') return owlRoost();
   if (model === 'baka_lair') { const g = lair(); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = [0, 0, -1.5]; return g; }
   if (model === 'street_crowd') { const g = new THREE.Group(); g.add(crowd(true, true)); g.name = 'big:' + model; g.userData.big = true; return g; }
   const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
   g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev ? [0, 0, -9] : [0, 0, 0]; return g;
 }
-// how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at]
-export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
+// how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at, from which side (x, z; else the hero's)]
+export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : /wheel_sunk/.test(model) ? [4.6, 1.5, 0.75] : model === 'owl_and_crows_roost' ? [5.8, -2.6, -0.6, [-0.64, 0.77]] : /under_banyan/.test(model) ? [8, 2.2, 0, [0.35, 1]] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
 
 // ---------------------------------------------------------------- a cutscene's line that shows a thing, not a face
 // line.view: the id of a prop, a person or a place; the camera stands back from it on the hero's side (view_m metres),
@@ -240,25 +242,55 @@ export function lineActs(g, line) {
     g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 });
   }
 }
+// "view" with the shot "two": he who speaks in front, turned half to us, and small behind him the one he speaks of ("Look. The
+// bow is up."): from the side where nothing is before his face
+function before(g, w, n) {
+  if (!n || !n.pos) return null; const S = w.speaker;
+  if (!w.view) {
+    const out = S.pos.clone().sub(n.pos).setY(0).normalize(), a0 = Math.atan2(out.x, out.z), up = V(0, g.face(S).y - g.sceneOf(S.pos).y, 0); let first = null;
+    for (const s of [1, -1]) for (const a of [0.24, 0.12, 0.4]) for (const m of [2.1, 2.7]) { if (w.view) break;
+      const cam = S.pos.clone().add(V(Math.sin(a0 + s * a) * m, up.y + 0.55, Math.cos(a0 + s * a) * m)), look = S.pos.clone().add(up).add(V(Math.cos(a0) * s * 0.45, -0.12, -Math.sin(a0) * s * 0.45)), v = { cam, look, yaw: a0 - s * 0.75, t: performance.now() }; first = first || v;
+      if (openTo(g, g.sceneOf(cam), g.sceneOf(look), 0.3) && !viewFault(g, g.sceneOf(cam), S, true)) w.view = v; }
+    w.view = w.view || first; S.yaw = w.view.yaw; S.faceTarget = S.pos.clone().add(V(Math.sin(S.yaw) * 4, 0, Math.cos(S.yaw) * 4));
+  }
+  const k = 0.07 * Math.min(1, (performance.now() - w.view.t) / 7000); return { pos: g.sceneOf(w.view.cam.clone().lerp(w.view.look, k)), look: g.sceneOf(w.view.look) };
+}
+// one who rides or stands on a car: his face at its own height, from beside the team, not over the horses' backs
+function aboardView(g, n, m) {
+  const O = g.sceneOf(V()), F = g.face(n).sub(O), look = F.clone().add(V(0, -0.34, 0)), a0 = (n.yaw || 0) + n.rig.root.rotation.y; let first = null;
+  // (first the side from which one looks past him to where the player stands: there is his line, the camp, the people; from the other the field is empty)
+  const H = g.heroF0().sub(F), side = Math.sin(a0 + 0.8) * H.x + Math.cos(a0 + 0.8) * H.z > Math.sin(a0 - 0.8) * H.x + Math.cos(a0 - 0.8) * H.z ? -1 : 1;
+  for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of [0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1].map((x) => x * side)) {
+    const cam = look.clone().add(V(Math.sin(a0 + a) * m * far, high, Math.cos(a0 + a) * m * far)), c = g.sceneOf(cam), v = { cam, look, t: performance.now() }; first = first || v;
+    if (openTo(g, c, g.sceneOf(look), 0.45) && !viewFault(g, c, n, true) && !beastFills(g, c, g.sceneOf(look))) return v; }
+  return first;
+}
 export function viewShot(g, w) {
   if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
   const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (!line || !line.view) return null;
+  if (line.shot === 'two' && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
+  if (w.view && w.view.of && w.view.of.gone) w.view = null;          // (another body lies there now: Bhishma came off his car onto the arrows)
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.onGround(g.kmToF0(km)) : null; if (!at) return null;
-    if (n && n.arrowBed) { w.view = { ...bedView(g, n), t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
-    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
-    const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
+    if (n && n.arrowBed) { w.view = { ...bedView(g, n), of: n, t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
+    if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); w.view.of = n; return viewShot(g, w); }
+    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
+    const d = g.heroF0().sub(c).setY(0); if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
     const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5) + high; return cam; };
     // a person or a beast: past the pillar of a hall, from where nobody stands between; round it on the hero's side first, then
     // from higher up; a person not from behind.  Is no side free, the first that is open, as before
     const near = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1], round = [...near, 1.6, -1.6, 2.2, -2.2, Math.PI], ways = n ? [[near, 0], [round, 0], [round, 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])) : [];
-    const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a); return n.animalObj || Math.abs(Math.atan2(Math.sin(Math.atan2(v.x, v.z) - (n.yaw || 0)), Math.cos(Math.atan2(v.x, v.z) - (n.yaw || 0)))) < 1.6; };
+    const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a), y = Math.atan2(v.x, v.z) - (n.yaw || 0) - ((n.rig && n.rig.root.rotation.y) || 0); return n.animalObj || Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) < 1.6; };
     const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice));
-    const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || [0, 0];
+    // a thing: from the hero's side (or its own); does somebody or a beast stand before it there, from the first side where nobody does
+    const clear = ([a, high]) => { const C = g.sceneOf(from(a, high)), E = g.sceneOf(eye), L = E.clone().sub(C), len = L.length(); L.divideScalar(len); return openTo(g, C, E, 0.45) && !beastFills(g, C, E) && !['hero', ...g.npcs.values()].some((x) => { if (x !== 'hero' && (x.gone || !x.loaded || !x.pos)) return false;
+      const q = (x === 'hero' ? g.sceneOf(g.heroF0()) : g.sceneOf(x.pos)).sub(C), t = q.x * L.x + q.z * L.z, away = Math.abs(q.x * L.z - q.z * L.x); return t > -0.4 && t < len * 0.9 && away < 0.5 + t * 0.2; }); };
+    const turn = p && !side && [[near, 0], [[1.6, -1.6, 2.2, -2.2, Math.PI], 0], [[...near, 1.6, -1.6, 2.2, -2.2, Math.PI], 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])).find(clear);
+    const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || turn || [0, 0];
     // (a place: the player does not stand before the camera with his shield, it goes round him)
     if (!n && !p) { const h = g.heroF0(), covers = (a) => { const e = from(a).sub(eye).setY(0), L = e.length(), q = h.clone().sub(eye).setY(0), t = q.dot(e) / L; return t > 0.5 && t < L + 1 && Math.abs(q.x * e.z - q.z * e.x) / L < Math.max(1.1, t * 0.2); };
       const a = [...round, 0.5, -0.5].sort((x, y) => Math.abs(x) - Math.abs(y)).find((x) => !covers(x) && openTo(g, g.sceneOf(from(x)), g.sceneOf(eye), 0.45)); if (a) way[0] = a; }
-    w.view = { cam: from(...way), look: eye, t: performance.now() };
+    w.view = { cam: from(...way), look: eye, of: n, t: performance.now() }; if (p && p.look && p.look.userData.seen) p.look.userData.seen(performance.now(), g.runner.dialogue.seconds({ lines: [line] }, g.runner.ctx));          // (what waits for the eyes: the owl)
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
   if (line.shake) { const t = performance.now() / 1000, b = Math.max(0, Math.sin(t * 2.6)) ** 6 * 0.13; pos.y += Math.sin(t * 47) * b; pos.x += Math.sin(t * 39) * b; }      // line.shake: the earth shakes

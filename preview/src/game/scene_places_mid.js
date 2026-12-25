@@ -665,3 +665,4 @@ export const SETS_MID = {
     people(T) { for (const [x, z, tx, tz, k] of [[-7.4, -7.4, -9, -11, 'hammer'], [-8.6, -6.6, -9, -11, 'carry'], [-7.2, 9, -9.6, 11, 'hammer'], [-6.2, 10.6, -9.6, 11, 'hammer'], [7.4, 9.6, 8.6, 12, 'hammer'], [-14, 1.4, 0, 0, 'sit'], [-10.6, 5.4, 0, 0, 'carry'], [6.4, -6, 0, 0, 'point']]) T.watch(x, z, tx, tz, k); }, open: day,
   },
 };
+export { bank, reeds };

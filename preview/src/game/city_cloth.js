@@ -151,7 +151,7 @@ function* folkSteps(rig, runs) {
   } if (choliR && cloth.length) { 
     // (its edges drawn straight: the lower one all round, the sleeves' ends)
     yield* take(choliR, cloth, SHARE.choli, 0.011, undefined, (v, P, i) => { if (cover[v]) return; if (/upper_arm|forearm|elbow/i.test(main(v))) { const [s, d] = reach(P[i], P[i + 1], P[i + 2]), j = joint[s], k = j ? sleeve[s] / Math.max(d, 1e-3) : 1; if (k < 1) { P[i] = j.x + (P[i] - j.x) * (0.25 + 0.75 * k); P[i + 1] = j.y + (P[i + 1] - j.y) * k; P[i + 2] = j.z + (P[i + 2] - j.z) * (0.25 + 0.75 * k); } } else if (P[i + 1] < bb) P[i + 1] = bb - 0.006; }); doneRuns.add(choliR.mat); }
-  for (const r of runs) { if (SKIN.test(r.mat) || [...doneRuns].some((m) => m === r.mat)) continue; const s = TURBAN.test(r.mat) ? 'turban' : /^hair.*shell/i.test(r.mat) ? 'shell' : /^hair/i.test(r.mat) ? 'cap' : WRAP.test(r.mat) || LOWER.test(r.mat) || SASH.test(r.mat) || CHOLI.test(r.mat) ? 'wrap' : 'small'; yield* take(r, trisOf((x) => x === r), SHARE[s], s === 'wrap' && woman ? 0.012 : s === 'cap' ? 0.013 : 0); }
+  for (const r of runs) { if (SKIN.test(r.mat) || r.mat === 'far_eyes' || [...doneRuns].some((m) => m === r.mat)) continue; const s = TURBAN.test(r.mat) ? 'turban' : /^hair.*shell/i.test(r.mat) ? 'shell' : /^hair/i.test(r.mat) ? 'cap' : WRAP.test(r.mat) || LOWER.test(r.mat) || SASH.test(r.mat) || CHOLI.test(r.mat) ? 'wrap' : 'small'; yield* take(r, trisOf((x) => x === r), SHARE[s], s === 'wrap' && woman ? 0.012 : s === 'cap' ? 0.013 : 0); }
   yield;
   // what people.js leaves out of a far body: a woman's braid, and the eyes (else two holes through the head)
   for (const o of rig.far.hide) {

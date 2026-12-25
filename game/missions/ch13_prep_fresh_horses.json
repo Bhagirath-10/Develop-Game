@@ -147,6 +147,7 @@
           "target": "obj_sound_horse",
           "count": 6,
           "params": {
+            "from": "obj_horse_line",
             "inspect": true,
             "horses_in_line": 9,
             "lame_hidden": 2,

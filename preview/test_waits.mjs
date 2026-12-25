@@ -10,6 +10,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE,
 const MOST = 8, WATCH = 20, STAND_S = 4;
 const watch = 'he keeps a watch or his post, and that is the scene', hides = 'he hides and may not stir', prays = 'a prayer or an offering, in silence', pause = 'a pause before what comes';
 const QUIET = {
+  'ch17_the_owl_and_the_crows/the_watch/watch': watch,
   'ch01_raising_the_arena/the_rite/stand_silent': prays, 'ch01_teacher_in_the_river/wait_bath/hold_cloth': prays, 'ch02_sons_of_the_reins/karna_prayer/wait_prayer': prays, 'side_act_prayaschitta/stand_in_water/stand': prays,
   'ch03_the_new_border/crossing/cross': 'the raft crosses the river',
   'ch04_prep_digging_tools/wait_sleep/hide_wait': hides, 'ch12_prep_the_stable_gate/lift_key/wait_sleep': hides,
@@ -22,17 +23,32 @@ const QUIET = {
 // not a wait at all: the time he has for what he does in it
 const LIMIT = { 'ch01_teacher_in_the_river/one_arrow/too_late': 'his one arrow at the crocodile' };
 // still to be repaired, by whom
-const OPEN = { 'ch17_the_owl_and_the_crows/the_watch/watch': 'the helper of the owl mission makes it shorter' };
+const OPEN = {};
 // what happens to him while he waits, and who does it; a name nobody reads any more does not count
-const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js', press: 'press.js' };
-let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
+const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js', press: 'press.js', stampede: 'press.js' };
+// ---- the timed goals "defend" and "survive": he holds something, and there has to be something to hold it against.  Longer than 22 s
+// after the talk of the stage's start, it needs one of these: people who press or run past (COMES), foes (one the goal names in
+// params.attackers, one of the stage who attacks, a fight of the stage: foes_come.js brings them to him), or work of the same time
+// (somebody to lead, something to carry, a small game).  test_idle_goals.mjs found 45 of 137 with 20 s and more of nothing.
+const TIMED = /^(defend|survive)$/, EMPTY = 22, BESIDE = /^(escort|follow|collect|deliver|drive_chariot|ride|reach_unseen|recite|defeat|chase|race|scout|protect)/;
+const ALONE = {
+  'ch14_the_grandsires_secret_p/day9/hold': 'the grandsire\'s arrows strike him all the time (measured: never 10 s without a blow or a word)',
+};
+const held = []; function timed(m, st, o, s, C) {
+  if (!TIMED.test(o.type) || o.optional || !s) return; const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, talk = Math.max(...['en', 'hi'].map((g) => [...new Set((st.on_enter || []).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))].reduce((x, c) => x + spoken(C.get(c), g), 0) + (st.objectives || []).filter((x) => x !== o && x.type === 'watch_cutscene' && (P(x, 'during') || !P(x, 'after'))).reduce((q, x) => q + spoken(C.get(P(x, 'conversation')), g), 0)));
+  const tasks = new Map(); for (const a of [...(m.stages || []).slice(0, m.stages.indexOf(st)).flatMap((x) => x.on_enter || []), ...(st.on_enter || [])]) { if (a.do === 'spawn_npc') tasks.set(a.id, a.task || null); if (a.do === 'set_npc_task') tasks.set(a.id, a.task); if (a.do === 'despawn') tasks.delete(a.id); }
+  const watch = (st.on_enter || []).some((a) => a.do === 'set_kings_men' && a.amount > 0), foe = watch ? ['the king\'s men'] : [...tasks].find(([, k]) => k === 'fight_player'), named = typeof P(o, 'attackers') === 'string' && P(o, 'attackers'), beside = (st.objectives || []).find((x) => x !== o && !x.optional && (!P(x, 'after') || P(x, 'after') === P(o, 'after')) && BESIDE.test(x.type));
+  const why = Object.keys(COMES).find((k) => P(o, k)) || (named ? 'attackers: ' + named : foe ? 'foe: ' + foe[0] : beside ? `beside: ${beside.type} ${beside.id}` : s <= talk + EMPTY ? 'short' : ''); held.push(`${at} | ${o.type} ${s} s | talk ${Math.round(talk)} s | ${why || ALONE[at] || 'NOTHING'}`);
+  if (!why && !ALONE[at]) fail(`${at}: ${s} s to hold and nobody comes, the talk is over after ${Math.round(talk)} s (${(o.hud || {}).en})`); if (ALONE[at]) alone.add(at);
+}
+const alone = new Set(); let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
 for (const [k, f] of Object.entries(COMES)) if (!SRC(f).includes(`'${k}'`)) fail(`${f} does not read ${k} any more`);
 const rule = SRC('mission.js').match(/lineSeconds\(text\) \{ (.*) \}\n/), line = rule ? new Function('text', rule[1]) : fail('mission.js has another rule for the seconds of a line'), still = SRC('mission.js').match(/STAND_S = (\d+)/); if (!still || Number(still[1]) !== STAND_S) fail('a talk "during" begins at another second');
 const spoken = (c, g) => (c ? c.lines.reduce((s, l) => s + subtitlePages((l.text || {})[g] || '').reduce((q, t) => q + line(t), 0), 0) : 0), rows = [], quiet = new Set(); let n = 0;
 for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), C = new Map((m.dialogue || []).map((c) => [c.id, c])), P = (o, k) => (o.params || {})[k], T = new Map(); for (const st of m.stages || []) for (const a of [...(st.on_enter || []), ...(st.on_exit || [])]) if (a.do === 'start_timer') T.set(a.timer, a.seconds);          // (a wait "until_timer": found at once, he stood by the garland seller for 59 s)
   for (const st of m.stages || []) for (const o of st.objectives || []) {
-    const s = Number(P(o, 'seconds') || o.time_limit_s || T.get(P(o, 'until_timer')) || 0); if (o.type !== 'wait' || o.optional || !s) continue; n++;
+    const s = Number(P(o, 'seconds') || o.time_limit_s || T.get(P(o, 'until_timer')) || 0); if (o.type !== 'wait') timed(m, st, o, s, C); if (o.type !== 'wait' || o.optional || !s) continue; n++;
     const at = `${m.id}/${st.id}/${o.id}`, one = (g) => {
       const id = (x) => P(x, 'conversation') ?? x.target, during = (st.objectives || []).filter((x) => /^(watch_cutscene|choose)$/.test(x.type) && P(x, 'during')), first = [...new Set((st.on_enter || []).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))].filter((c) => !during.some((x) => id(x) === c));
       let t = first.reduce((x, c) => x + spoken(C.get(c), g), 0); const talks = P(o, 'after') || !t ? [] : [[0, t]]; if (P(o, 'after')) t = 0;
@@ -45,6 +61,7 @@ for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
   }
 }
 for (const k of [...Object.keys(QUIET), ...Object.keys(OPEN), ...Object.keys(LIMIT)]) if (!quiet.has(k)) fail(`${k} is no longer a quiet wait: take it off the list`);
+for (const k of Object.keys(ALONE)) if (!alone.has(k)) fail(`${k} has something in it now: take it off the list`); if (held.length < 100) fail(`only ${held.length} goals of defend and survive looked at`);
 if (n < 60) fail(`only ${n} waits looked at`);
-if (process.env.LIST) for (const x of rows) console.log(`${x.at} | ${x.s} s | spoken ${x.words} | silent at a stretch ${x.silence} | ${QUIET[x.at] ? 'quiet: ' + QUIET[x.at] : x.why}${x.talk_after ? ` | the talk is ${x.talk_after} s longer than the wait` : ''}`);
-console.log(bad ? `FAILED: ${bad}` : `PASSED: ${n} waits, ${Object.keys(QUIET).length} quiet ones by name, ${Object.keys(OPEN).length} open`); process.exit(bad ? 1 : 0);
+if (process.env.LIST) for (const x of held) console.log(x); if (process.env.LIST) for (const x of rows) console.log(`${x.at} | ${x.s} s | spoken ${x.words} | silent at a stretch ${x.silence} | ${QUIET[x.at] ? 'quiet: ' + QUIET[x.at] : x.why}${x.talk_after ? ` | the talk is ${x.talk_after} s longer than the wait` : ''}`);
+console.log(bad ? `FAILED: ${bad}` : `PASSED: ${n} waits, ${held.length} goals to hold, ${Object.keys(QUIET).length} quiet ones by name, ${Object.keys(OPEN).length} open`); process.exit(bad ? 1 : 0);

@@ -270,9 +270,21 @@
     },
     {
       "id": "the_gift",
+      "checkpoint": true,
       "on_enter": [ { "do": "set_time", "hour": 6.5 }, { "do": "play_cutscene", "conversation": "c_gift" } ],
       "objectives": [
-        { "id": "watch_gift", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.gift", "en": "Bring the pot to the steps.", "hi": "कमंडल सीढ़ियों पर लाओ।" }, "params": { "conversation": "c_gift" }, "show_blip": false }
+        {
+          "id": "to_steps",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch01r.o.gift",
+            "en": "Bring the pot to the steps.",
+            "hi": "कमंडल सीढ़ियों पर लाओ।"
+          },
+          "location": "loc_hastina_steps",
+          "radius_m": 6
+        },
+        { "id": "watch_gift", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.gift_words", "en": "Hear what Drona says.", "hi": "सुनो, द्रोण क्या कहते हैं।" }, "params": { "conversation": "c_gift" }, "show_blip": false }
       ],
       "next": "rumour"
     },

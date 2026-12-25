@@ -7,6 +7,7 @@
 // "from_afar": true at the conversation: the player watches them from far away (Bhima and Baka from the ridge); nobody is
 // fetched.
 import * as THREE from 'three';
+import { onDry, tooDeep } from './dry_ground.js';
 export const FAR = 150, NEAR = 60, BACK = 70;
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -19,10 +20,11 @@ export function missing(people, hero) {
 
 // a free spot 1.5 to 4 m beside `at`, not in a wall and not in anybody, on the side of `to` first
 function spot(g, at, to) {
+  if (tooDeep(g, at)) at = onDry(g, tooDeep(g, to) ? at : to);          // (he speaks from the water, or the player swims: on the bank)
   const a0 = Math.atan2(to.x - at.x, to.z - at.z), W = g.sys && g.sys.ways, hero = g.heroF0();
   for (const r of [1.7, 2.6, 3.6]) for (const k of [0.8, -0.8, 1.5, -1.5, 2.3, -2.3, 3.1]) {
     const q = g.onGround(new THREE.Vector3(at.x + Math.sin(a0 + k) * r, at.y, at.z + Math.cos(a0 + k) * r));
-    if (d2(q, hero) < 1.2 || Math.abs(q.y - at.y) > 1 || (W && !W.clear(at, q, 0.3)) || [...g.npcs.values()].some((m) => !m.gone && d2(m.pos, q) < 0.9)) continue;
+    if (d2(q, hero) < 1.2 || tooDeep(g, q) || Math.abs(q.y - at.y) > 1 || (W && !W.clear(at, q, 0.3)) || [...g.npcs.values()].some((m) => !m.gone && d2(m.pos, q) < 0.9)) continue;
     return q;
   }
   return g.onGround(g.free(at.clone(), 3, 0.5));

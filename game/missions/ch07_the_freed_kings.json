@@ -104,7 +104,7 @@
         { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem and cool water (3).", "hi": "नीम और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3 },
         { "id": "tend", "type": "talk_to", "hud": { "key": "m.ch07_the_freed_kings.o.tend", "en": "Sit with the king by the fire.", "hi": "आग के पास राजा के साथ बैठो।" }, "target": "npc_x_captive_king", "location": "loc_doab_waystation", "radius_m": 3 }
       ],
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_fire" } ],
+      "on_exit": [ { "do": "despawn", "id": "obj_neem_branches" }, { "do": "play_cutscene", "conversation": "c_fire" } ],
       "next": "the_ring"
     },
     {

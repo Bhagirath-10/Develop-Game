@@ -253,6 +253,20 @@ function noLining(o, idx) {
   }
   return out.length > idx.length * 0.35 && out.length < idx.length * 0.8 ? new Uint32Array(out) : idx;           // (a garment of one layer keeps all)
 }
+// The eyes on the far body: each corner has the colour its picture has there (white, iris, pupil), and they are thinned so that the edge of the iris stays
+const EYES = /high-?poly/i, eyesOf = new WeakMap();
+function eyeColours(o) {
+  const U = o.geometry.attributes.uv, t = o.material.map, n = o.geometry.attributes.position.count, out = new Float32Array(n * 3).fill(0.3); if (!U || !t || !t.image) return out;
+  try {
+    let d = eyesOf.get(t); if (!d) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, 0, 0, 128, 128); d = g.getImageData(0, 0, 128, 128).data; eyesOf.set(t, d); }
+    for (let i = 0; i < n; i++) { const w = (x) => Math.min(127, Math.floor((x - Math.floor(x)) * 128)), k = (w(t.flipY ? 1 - U.getY(i) : U.getY(i)) * 128 + w(U.getX(i))) * 4; for (let c = 0; c < 3; c++) out[i * 3 + c] = TO[d[k + c]] * 0.62; }          // (in the shade of the lid and the lashes, which this body has not)
+  } catch { /* a picture that cannot be read: plain */ }
+  return out;
+}
+function thinEyes(g, colours, most) {
+  const p = g.attributes.position, F = new Float32Array(p.count * 3), idx = new Uint32Array(g.index.array); for (let i = 0; i < p.count; i++) { F[i * 3] = p.getX(i); F[i * 3 + 1] = p.getY(i); F[i * 3 + 2] = p.getZ(i); }
+  try { const [x] = MeshoptSimplifier.simplifyWithAttributes(idx, F, 3, colours, 3, [3, 3, 3], null, most * 3, 0.2); if (x && x.length >= 3) return x; } catch { /* as they are */ } return idx;
+}
 // fine: the same body for a figure that is looked at from a few metres (game/onlookers.js), on every quality step
 export async function farBody(root, fine = false) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
@@ -274,6 +288,7 @@ export async function farBody(root, fine = false) {
   // his own bow and spear come last: they can be put away while he holds something else (acting.js), and are left off then (render/crowd.js awayFar)
   const rank = (o) => (/^Spear(Wood|Steel)/.test(baseName(o.material)) ? 2 : /^bow$/.test(o.name) ? 1 : 0), loose = [];
   parts.sort((a, b) => rank(a) - rank(b));
+  const eyes = skinned.find((o) => keyOf(o) === main && EYES.test(o.material.name || '')); if (eyes) parts.unshift(eyes);          // (the simple face had two holes: beside a speaker it is seen from two metres)
   const P = [], N = [], SI = [], SW = [], C = [], T = [], U = [], I = [], runs = [], pic = farPicture(parts);
   let base = 0;
   // about a quarter of the triangles (the phone tier's low step, RQ.low: an eighth), and never more than FAR_MOST in all:
@@ -282,9 +297,9 @@ export async function farBody(root, fine = false) {
   for (const o of parts) {
     const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
     if (!nor || !si || !sw) continue;
-    const n = g.index.count;
-    let idx = new Uint32Array(g.index.array); if (LINED.test(o.material.name || '')) idx = noLining(o, idx);
-    if (n / 3 > 400) {
+    const n = g.index.count, seeing = o === eyes ? eyeColours(o) : null;
+    let idx = seeing ? thinEyes(g, seeing, rough ? 110 : 220) : new Uint32Array(g.index.array); if (LINED.test(o.material.name || '')) idx = noLining(o, idx);
+    if (n / 3 > 400 && !seeing) {
       const F = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
       const want = Math.max(rough ? 150 : 300, Math.floor((n * share) / 3)) * 3;
@@ -301,13 +316,13 @@ export async function farBody(root, fine = false) {
         remap.set(v, base + remap.size);
         P.push(pos.getX(v), pos.getY(v), pos.getZ(v)); N.push(nor.getX(v), nor.getY(v), nor.getZ(v));
         SI.push(si.getX(v), si.getY(v), si.getZ(v), si.getW(v)); SW.push(sw.getX(v), sw.getY(v), sw.getZ(v), sw.getW(v));
-        U.push(g.attributes.under ? g.attributes.under.array[v] : 0); C.push(col.r, col.g, col.b); if (cell) T.push(cell[0] + cell[2] * Math.min(1, Math.max(0, (uv.getX(v) - cell[5]) / cell[4])), cell[1] + cell[3] * Math.min(1, Math.max(0, (uv.getY(v) - cell[7]) / cell[6]))); else T.push(0, 0);
+        U.push(g.attributes.under ? g.attributes.under.array[v] : 0); if (seeing) C.push(seeing[v * 3], seeing[v * 3 + 1], seeing[v * 3 + 2]); else C.push(col.r, col.g, col.b); if (cell) T.push(cell[0] + cell[2] * Math.min(1, Math.max(0, (uv.getX(v) - cell[5]) / cell[4])), cell[1] + cell[3] * Math.min(1, Math.max(0, (uv.getY(v) - cell[7]) / cell[6]))); else T.push(0, 0);
       }
       I.push(remap.get(v));
     }
     base += remap.size;
     if (base > v0 && rank(o)) { o.userData.farLoose = loose.length; loose.push({ v0, v1: base }); }
-    if (base > v0) runs.push({ v0, v1: base, mat: baseName(o.material), name: (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b], cell });          // (which corners are the skirt's, the skin's: dye.js)
+    if (base > v0) runs.push({ v0, v1: base, mat: seeing ? 'far_eyes' : baseName(o.material), name: seeing ? 'far_eyes' : (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b], cell });          // (which corners are the skirt's, the skin's: dye.js)
   }
   if (!I.length) return null;
   const geo = new THREE.BufferGeometry(); geo.userData.runs = runs; if (loose.length) geo.userData.loose = loose;

@@ -126,6 +126,7 @@
             "en": "Fix torches and oil on the reserve chariot (4 torches).",
             "hi": "सुरक्षित रथ पर मशालें और तेल लगाओ (4 मशालें)।"
           },
+          "params": { "from": "obj_reserve_chariot" },
           "target": "item_torch",
           "count": 4
         },
