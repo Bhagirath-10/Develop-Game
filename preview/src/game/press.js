@@ -65,7 +65,7 @@ export class Press {
   }
   // for the autopilot: where a player would go now, or null
   goal(hero) {
-    if (this.on && this.on.kind === 'press') { const at = this.guarded(); if (!at) return null; const best = this.on.list.filter((x) => !x.gone && x.pr.wait <= 0.5 && x.pr.back <= 0).sort((a, b) => flat(a.pos).distanceTo(flat(at)) - flat(b.pos).distanceTo(flat(at)))[0]; const p = best && best.pos.clone(); if (p) p.key = best.id; return p || null; }
+    if (this.on && this.on.kind === 'press') { const at = this.guarded(); if (!at) return null; const post = Number(P(this.on.d, 'stay_in_radius_m')) || 0; const best = this.on.list.filter((x) => !x.gone && x.pr.wait <= 0.5 && x.pr.back <= 0 && !(post && flat(x.pos).distanceTo(flat(at)) > post - 1.5)).sort((a, b) => flat(a.pos).distanceTo(flat(at)) - flat(b.pos).distanceTo(flat(at)))[0]; const p = best && best.pos.clone(); if (p) p.key = best.id; else if (post && flat(hero).distanceTo(flat(at)) > post - 2) { const m = at.clone(); m.key = 'post'; return m; } return p || null; }          // (he keeps the door from inside: not one step after them out of his post)
     return null;
   }
 }
