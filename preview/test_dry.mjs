@@ -11,6 +11,7 @@ const WET = {
   loc_karna_noon: 'Karna worships the sun up to his shins in the river (chapter 11)',
   loc_noon_brahmin: 'at the edge of the river, before Karna (chapter 11)',
   loc_hastina_current: 'in the stream: the pot drifts, the hero swims after it (chapter 1)',
+  loc_hastina_ghat_current: 'to the knee in the stream below the bathing ghat: the boy of the atonement floats there and is lifted out (side_act_prayaschitta)',
   loc_khandava_reed_deep: 'the crocodile lies there, in the shallows by the ford (chapter 13)',
   loc_dvaipayana_water: 'Duryodhana hides in the lake and speaks from the water, bent and wounded, to his chest in it (chapter 16)',
   loc_hastina_child: 'in the stream, where the hero can stand: a child floats there and is lifted out (chapter 11)',
