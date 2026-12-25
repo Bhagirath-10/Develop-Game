@@ -40,9 +40,10 @@ export async function markPeople(root, kindOf) {
     const parts = list.map(({ o, k, middle, light, pic }) => ({ k, middle, light, pic, geo: at(geos, o.geometry), skel: o.isSkinnedMesh ? at(skels, o.skeleton) : -1, bind: o.isSkinnedMesh ? o.bindMatrix.elements.slice() : null }));
     const G = geos.map((g) => { const r = { position: plain(g.attributes.position), normal: g.attributes.normal ? plain(g.attributes.normal) : null, index: g.index.array.slice(0, g.index.count) }; send.push(r.position.array.buffer, r.index.buffer); if (r.normal) send.push(r.normal.array.buffer); return r; });
     const S = skels.map((s) => ({ names: s.bones.map(nameOf), inverses: s.boneInverses.map((m) => m.elements.slice()) })), id = nextId++;
-    const got = new Promise((ok) => jobs.set(id, ok)); w.postMessage({ id, parts, geos: G, skels: S, woman }, send); span('people_marks', performance.now() - t);
+    const got = new Promise((ok) => { jobs.set(id, ok); setTimeout(() => { if (jobs.delete(id)) ok({ error: true }); }, 10000); });          // (no answer: a phone short of memory may have stopped it)
+    w.postMessage({ id, parts, geos: G, skels: S, woman }, send); span('people_marks', performance.now() - t);
     const { error, pl } = await got; if (!error) { geos.forEach((g, i) => { if (pl[i]) g.setAttribute('pl', new THREE.BufferAttribute(pl[i], 4, true)); }); return; }
   }
-  const it = marks({}, list, woman); let from = performance.now();
+  const it = marks(list, woman); let from = performance.now();
   while (!it.next().done) if (performance.now() - from > 4) { span('people_marks', performance.now() - from); await new Promise((ok) => setTimeout(ok, 0)); from = performance.now(); }
 }

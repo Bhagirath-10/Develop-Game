@@ -9,20 +9,18 @@ export const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, f
 // hair there is; hair: how it is combed.  (Lightness as its root, 8 bits are few.)
 const SOME = 64;
 export const nameOf = (b) => (b.userData && b.userData.name) || b.name;
-// The working memory (room) is kept from body to body: two new megabytes each time made the browser clean up more often
-function get(room, name, Kind, n) { let a = room[name]; if (!a || a.length < n) a = room[name] = new Kind(Math.ceil(n * 1.3)); else a.fill(0, 0, n); return a; }
 // places and edges: a table of whole numbers (three times as fast as a Map)
 class Table {
-  constructor(room, name, n) { let k = 1024; while (k < n * 2) k *= 2; this.mask = k - 1; this.at = get(room, `${name} at`, Int32Array, k); this.K = get(room, `${name} K`, Int32Array, n * 3 + 3); this.n = 0; }
+  constructor(n) { let k = 1024; while (k < n * 2) k *= 2; this.mask = k - 1; this.at = new Int32Array(k); this.K = new Int32Array(n * 3 + 3); this.n = 0; }
   id(a, b, c) { const K = this.K; let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)); h = (h ^ (h >>> 15)) & this.mask; for (;;) { const q = this.at[h] - 1; if (q < 0) { const i = this.n++; K[i * 3] = a; K[i * 3 + 1] = b; K[i * 3 + 2] = c; this.at[h] = i + 1; return i; } if (K[q * 3] === a && K[q * 3 + 1] === b && K[q * 3 + 2] === c) return q; h = (h + 1) & this.mask; } }
 }
-function* cornersOf(room, geo, bind, kind, red, tone) {
+function* cornersOf(geo, bind, kind, red, tone) {
   if (geo.attributes.pl || !geo.index) return null;
   const P = geo.attributes.position, Q = geo.attributes.normal, I = geo.index.array, n = P.count, out = new Uint8Array(n * 4), v = new THREE.Vector3(), w = new THREE.Vector3();
   // (corners at one place are one: a seam of the picture is no edge)
-  const at = new Table(room, 'places', n), id = get(room, 'id', Uint32Array, n), X = get(room, 'X', Float32Array, n * 3); yield;
+  const at = new Table(n), id = new Uint32Array(n), X = new Float32Array(n * 3); yield;
   for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(bind); X[i * 3] = v.x; X[i * 3 + 1] = v.y; X[i * 3 + 2] = v.z; id[i] = at.id(Math.round(v.x * 4000), Math.round(v.y * 4000), Math.round(v.z * 4000)); if (i % SOME === 0) yield; }
-  const m = at.n, S = get(room, 'S', Float32Array, m * 3), C = get(room, 'C', Uint16Array, m), L = get(room, 'L', Float32Array, m), E = new Table(room, 'edges', I.length), times = get(room, 'times', Uint8Array, I.length), open = get(room, 'open', Uint8Array, m); yield;
+  const m = at.n, S = new Float32Array(m * 3), C = new Uint16Array(m), L = new Float32Array(m), E = new Table(I.length), times = new Uint8Array(I.length), open = new Uint8Array(m); yield;
   for (let t = 0; t < I.length; t += 3) {
     for (let e = 0; e < 3; e++) {
       const i = I[t + e], j = I[t + ((e + 1) % 3)], a = id[i], b = id[j]; if (a === b) continue; const dx = X[j * 3] - X[i * 3], dy = X[j * 3 + 1] - X[i * 3 + 1], dz = X[j * 3 + 2] - X[i * 3 + 2], l = Math.hypot(dx, dy, dz);
@@ -95,12 +93,12 @@ function redOf(o, X) {
 }
 // list: { o: the mesh (or what stands for it in the worker), k: what it is, middle: how light most of a hair's picture is, light: how
 // light its colour is, pic: has a picture }.  Writes the attribute pl of each; rests wherever it says yield
-export function* marks(room, list, woman) {
+export function* marks(list, woman) {
   const lines = [], v = new THREE.Vector3(), one = new THREE.Matrix4(); let skin = null, nose = -Infinity, dark = 1; for (const { k, middle } of list) if (k === 'hair') dark = Math.min(dark, middle);
   for (const { o, k, middle, light, pic } of list) {
     let red = null, tone = 0; if (k === 'hair') { tone = middle; if (tone < 0.08) tone = dark; }          // (all dark hair of a man is one colour; white hair stays)
-    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = get(room, 'body', Float32Array, P.count * 3).subarray(0, P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade, less] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; red.less = less; if (pic) { skin = o; nose = y; } yield; }
-    const at = yield* cornersOf(room, o.geometry, o.isSkinnedMesh ? o.bindMatrix : one, KIND[k], red, Math.sqrt(tone));
+    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade, less] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; red.less = less; if (pic) { skin = o; nose = y; } yield; }
+    const at = yield* cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : one, KIND[k], red, Math.sqrt(tone));
     if (k === 'hair' && o.isSkinnedMesh && at && at.length) lines.push({ o, at, tone: tone * light });
   }
   // (a woman's skin is smoother, and her hair is combed back: a fine edge of 1.2 cm, no fringe)
