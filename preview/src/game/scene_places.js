@@ -526,7 +526,7 @@ export class ScenePlaces {
   life(L, S, d, hour) {
     if (!S.people) return; const on = d < (S.seen || 90) && (!S.open || S.open(hour, L.state)); if (on === !!L.who) return;
     if (!on) { L.group.remove(L.who); L.who.userData.gone = true; L.who.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); L.who = null; return; }
-    L.who = new THREE.Group(); L.group.add(L.who); L.T.seats = []; S.people(L.T, L.state, this.g); onlookers(this.g, L.who, L.T.seats, plainMat, S.crowd || {}).catch(() => {});
+    L.who = new THREE.Group(); L.group.add(L.who); L.T.seats = []; S.people(L.T, L.state, this.g); onlookers(this.g, L.who, L.T.seats, plainMat, { ...S.crowd, ...(S.crowdIn && S.crowdIn[L.state]) }).catch(() => {});
   }
   // a carpet over a floor (S.floor: a rectangle of the place, and how far over the floor it lies): who stands at v (the
   // mission's frame) on the floor at y stands that much higher

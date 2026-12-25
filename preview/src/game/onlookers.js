@@ -23,6 +23,13 @@ const poseOf = (act, k) => {
   const a = ACTS[act] || ACTS.idle, p = a.pose, keys = p && p.keys;
   return { clip: a.clip || 'idle', pose: keys ? keys[k % keys.length][1] : p || null, t: 0.4 + k * 0.9 };
 };
+// The head is a small part of a body, so the few triangles went to the cloth and the head shrank to a needle: for the count alone it is three times as big
+function bigHead(rig, P) {
+  let b = null; rig.root.traverse((o) => { if (o.isBone && o.name.replace(/\W/g, '') === 'DEFspine006') b = o; }); if (!b) return P;
+  const c = b.getWorldPosition(V()), Q = P.slice(); c.y += 0.08;
+  for (let i = 0; i < Q.length; i += 3) { const x = P[i] - c.x, y = P[i + 1] - c.y, z = P[i + 2] - c.z; if (x * x + y * y + z * z < 0.05) { Q[i] += x * 2; Q[i + 1] += y * 2; Q[i + 2] += z * 2; } }
+  return Q;
+}
 async function figure(g, ch, act, k, tris) {
   const key = `${ch.id}|${act}|${k}|${tris}`; if (kept.has(key)) return kept.get(key);
   const made = (async () => {
@@ -37,7 +44,7 @@ async function figure(g, ch, act, k, tris) {
     const pos = mesh.geometry.attributes.position, n = pos.count, P = new Float32Array(n * 3), v = V();
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, v); v.applyMatrix4(mesh.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
     let ix = new Uint32Array(mesh.geometry.index.array);
-    if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, P, 3, tris * 3, 0.03, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
+    if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, bigHead(rig, P), 3, tris * 3, 0.03, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
     // only the corners that are left, and their colours
     const C = mesh.geometry.attributes.color, at = new Map(), p2 = [], c2 = [], i2 = [];
     for (const i of ix) { let q = at.get(i); if (q === undefined) { q = at.size; at.set(i, q); p2.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); c2.push(C.getX(i), C.getY(i), C.getZ(i)); } i2.push(q); }

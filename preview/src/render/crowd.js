@@ -92,6 +92,8 @@ let LOW = false, LITE = false;
 const LITE_NEAR = 20, LITE_MAX = 12;
 const every = (d, seen) => (LITE ? (!seen ? 16 : d < 7 ? 1 : d < 16 ? 2 : 6) : LOW ? (!seen ? 12 : d < 9 ? 1 : d < 22 ? 2 : 4) : (!seen ? 8 : d < 14 ? 1 : d < 32 ? 2 : 4));
 export function setCrowdStep(level) { LITE = level === 'lite'; LOW = LITE || level === 'low'; crowd.liteCut = Infinity; }
+// a man on foot is some four points high at 180 m on a phone's picture: not drawn past it (the people of the school of arms stood in every picture of the west gate, 400 m off, 50,000 triangles)
+const SPECK = 180 * 55;          // metres times the lens's angle
 const _far = [];                          // distances of the people in view past LITE_NEAR (lite step), reused
 
 // The horses of riders, chariots and foes (player/mount.js makeHorse) on the phone: nothing of one out of view is drawn, and one past HORSE_M m is its lighter
@@ -130,7 +132,7 @@ export function castSimple(on) {
 
 // So many whole people at once while the picture is too heavy: a whole one near the camera has some 48,000 triangles, his simplified body 5,000, and four
 // foes round the hero were over the phone's 450,000 alone.  The two nearest stay whole while they are within FULL_M; no more, and none farther (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people and 40 draws
-// of their parts).  Counted is what the picture would weigh with all of them whole, triangles and draws, so that the cut does not end itself; it holds FULL_S s at the least.  In a scene of the story (crowd.scene) three to six, as many as the picture has room for: who speaks, who spoke
+// of their parts).  Counted is what the picture would weigh with all of them whole, triangles and draws, so that the cut does not end itself; it holds FULL_S s at the least.  In a scene of the story (crowd.scene) two to six, as many as the picture has room for: who speaks, who spoke
 // before, the named persons in the picture's middle third (Draupadi in the hall, who says nothing) and then the nearest
 // (at the bed of arrows eleven whole men stood round it, 720,000 triangles)
 const FULL_M = 4, FULL_S = 3, FULL_KEEP = 0.8, HEAVY = [420000, 445000], WHOLE = 43000, DRAWS = [80, 87], PARTS = 7;      // (FULL_KEEP: who is whole stays it until another is so much nearer)
@@ -141,7 +143,7 @@ export function speaks(talk) {
   if (!talk) { talkOf = null; if (spoke.length) spoke = []; return; }
   if (talk.conv !== talkOf) { talkOf = talk.conv; spoke = []; } const rig = talk.n && talk.n.rig; if (rig && spoke[0] !== rig) spoke = [rig, ...spoke.filter((r) => r !== rig)].slice(0, 2);
 }
-const SCENE = [3, 6], ROOM = [470000, 96], MOST = [495000, 99], FACED = 10; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0, fewerF = 0; const lastCam = new THREE.Vector3();
+const SCENE = [2, 6], ROOM = [470000, 96], MOST = [495000, 99], FACED = 10; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0, fewerF = 0; const lastCam = new THREE.Vector3();
 // how many, and who: reckoned from the picture as the camera has jumped to a new place, then held for that shot (nobody changes his body before one's eyes), and
 // one fewer only where the picture is over the limit.  FACED: the pieces of a whole one whose face is seen (seven to twelve; the eyes, the brows, the beard)
 function wholeInScene(I) {
@@ -242,6 +244,7 @@ export function updateCrowd(camera) {
     _s.center.set(_p.x, _p.y + (rig.footY || 0) + h * 0.5, _p.z); _s.radius = h * 0.75 + 0.4;
     let seen = rig.isHero || _f.intersectsSphere(_s);
     const d = _p.distanceTo(crowd.cam);
+    if (seen && !rig.isHero && !rig.mounted && d * camera.fov > SPECK) seen = false;
     if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; c.capped++; } }
     const lens = atLens(rig, _p, crowd.cam); if (seen && lens) c.lens++;
     root.visible = seen && !lens;

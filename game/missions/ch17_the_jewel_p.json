@@ -148,7 +148,7 @@
           "id": "soldiers",
           "npc": "npc_s_padati",
           "model": "survivors_burned_x8",
-          "location": "loc_oghavati_bank"
+          "location": "loc_vow_soldiers"
         }
       ],
       "objectives": [

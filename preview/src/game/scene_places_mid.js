@@ -434,6 +434,7 @@ export const SETS_MID = {
   // over the road, flags.  The wall of the town stands behind it in the east.
   gate_ground: {
     see: 150, keep: 210, crowd: { bodies: 5, tris: 420 },
+    crowdIn: { farewell: { bodies: 6, tris: 760 } },
     // the sons of Pandu leave for good (ch18): no market, no bunting; the people of the city stand still on the side of the walls, the way to the road is free
     state: (g) => (g.def && g.def.id === 'ch18_the_caravan_from_dwaraka' && g.runner && g.runner.state !== 'idle' ? 'farewell' : 'on'),
     make(T, state) {

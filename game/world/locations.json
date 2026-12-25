@@ -4457,6 +4457,20 @@
    "note": "Draupadi sits on the ground, her chariot stands behind her. [DESIGN]"
   },
   {
+   "id": "loc_vow_soldiers",
+   "name": {
+    "en": "The soldiers who are left",
+    "hi": "बचे हुए सैनिक"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [-1509, 6],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "They sit apart, not between the queen and those who speak with her. [DESIGN]"
+  },
+  {
    "id": "loc_oghavati_bank",
    "name": {
     "en": "Bank of the Oghavati",

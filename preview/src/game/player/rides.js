@@ -314,6 +314,8 @@ export class Rides {
       }
     }
     for (const R of this.list) this.step(R, dt);
+    // while a scene of the story is shown the tied horse, the cart and the horseman of the street are not drawn, nor who is with them: they stood between the ones who speak
+    const away = !!(g && (g.cine || g.bigChoice)); if (away || this.hid) { this.hid = away; for (const R of this.list) { const show = !away || !!R.taken || !!R.left; for (const o of [R.x.C && R.x.C.g, R.x.H && R.x.H.o, ...(R.x.horses || []).map((b) => b.o || (b.H && b.H.o)), R.owner && R.owner.obj]) if (o) o.visible = show; } }
   }
   step(R, dt) {
     const h = this.h, g = this.game, x = R.x, s = h.state;
