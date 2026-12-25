@@ -20,20 +20,20 @@ export function cropPlot(L, x, y, fn) {
 
 // ---------------------------------------------------------------- the plots (the same numbers as terrain.js landPlot)
 // ---------------------------------------------------------------- the shapes (1 m units)
-function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0) {
+function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0, wide = 0.16) {
   const pos = [], col = [], nrm = []; let s = seed;
   const R = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; };
   for (let i = 0; i < n; i++) {
-    const a = R() * Math.PI * 2, r = R() * 0.16, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const a = R() * Math.PI * 2, r = Math.sqrt(R()) * wide, x = Math.cos(a) * r, z = Math.sin(a) * r;
     const hh = h * (0.75 + R() * 0.4), ln = lean * (0.5 + R()), ta = R() * Math.PI * 2;
     const tx = x + Math.cos(ta) * ln, tz = z + Math.sin(ta) * ln;
     const px = -Math.sin(ta) * w, pz = Math.cos(ta) * w;
     pos.push(x - px, 0, z - pz, x + px, 0, z + pz, tx, hh, tz);
     col.push(...baseCol, ...baseCol, ...tipCol);
     for (let k = 0; k < 3; k++) nrm.push(Math.cos(ta) * 0.3, 0.9, Math.sin(ta) * 0.3);
-    if (head) {               // an ear of grain at the tip
+    if (head && i % 2) {               // an ear of grain at the tip
       const hy = hh - head, hx = x + (tx - x) * (hy / hh), hz = z + (tz - z) * (hy / hh);
-      pos.push(hx - px * 1.15, hy, hz - pz * 1.15, hx + px * 1.15, hy, hz + pz * 1.15, tx, hh + 0.06, tz);
+      pos.push(hx - px * 1.6, hy, hz - pz * 1.6, hx + px * 1.6, hy, hz + pz * 1.6, tx, hh + 0.06, tz);
       col.push(...tipCol, ...tipCol, ...tipCol.map((c) => c * 1.15));
       for (let k = 0; k < 3; k++) nrm.push(0, 1, 0);
     }
@@ -57,10 +57,11 @@ export class LandCover {
     this.group = new THREE.Group(); this.group.name = 'land_cover'; o.group.add(this.group);
     this.Rc = this.phone ? 15 : 30; this.Rg = this.phone ? 18 : 38;
     this.cc = this.phone ? 0.75 : 0.55; this.cg = this.phone ? 1.4 : 0.95;
+    // (thin stalks spread over the clump's own ground: ten of 3 cm in one bundle stood there like dark stakes)
     // (the grass, flowers and low growth of the open ground are the green life's: src/life; here the sown fields)
     const max = this.phone ? { crop: 1400 } : { crop: 9000 };
     const make = (name, geo, n) => { const im = new THREE.InstancedMesh(geo, coverMaterial(), n); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.name = 'land_cover_' + name; this.group.add(im); return im; };
-    this.m = { crop: make('crop', blades(10, 0.8, 0.016, 0.1, 3, [0.3, 0.33, 0.14], [0.1, 0.13, 0.05], 0.16), max.crop) };
+    this.m = { crop: make('crop', blades(this.phone ? 20 : 24, 0.8, 0.0075, 0.16, 3, [0.4, 0.41, 0.19], [0.2, 0.2, 0.095], 0.12, 0.4), max.crop) };
     this.max = max; this.at = null; this.counts = {};
   }
   // the chunk numbers at a km point: { h, farm, forest, road, town } (0..1), or null where no finest chunk is

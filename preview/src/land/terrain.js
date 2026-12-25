@@ -128,6 +128,9 @@ function landMaterial(far = false) {
           vec2 f = fract(q / sz); vec2 e = min(f, 1.0 - f) * sz;
           float bund = 1.0 - smoothstep(0.5, 1.2 + dd * 3.0, min(e.x, e.y));
           vec3 fieldC = crop * rows * (1.0 + 0.12 * (hs - 0.5)) * mix(0.9, 1.08, texture2D(landPhoto, vLandAbs / 13.0).r);
+          // (no field stands evenly: thicker here, thin and dry there)
+          vec4 nf = texture2D(uNoise, G_TURN * vLandAbs / 83.0); float thin = smoothstep(0.42, 0.7, nf.r * 0.55 + nf.g * 0.45);
+          fieldC *= mix(0.8, 1.12, nf.b * 0.6 + nf.a * 0.4); fieldC = mix(fieldC, dot(fieldC, vec3(0.3, 0.55, 0.15)) * vec3(1.45, 1.16, 0.62), thin * 0.6);
           fieldC = mix(fieldC, vec3(0.27, 0.23, 0.15), bund * 0.65);
           diffuseColor.rgb = mix(diffuseColor.rgb, fieldC * 1.12, smoothstep(0.05, 0.45, farm) * 0.85);
         }

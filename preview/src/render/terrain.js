@@ -84,9 +84,9 @@ function relief(m) {
 export const SOIL = /* glsl */ `
 vec3 gSoil(vec4 a, vec4 b) {
   float dry = smoothstep(0.42, 0.66, a.r * 0.55 + b.g * 0.45), damp = smoothstep(0.52, 0.74, a.b * 0.5 + b.r * 0.5) * (1.0 - 0.7 * dry), red = smoothstep(0.48, 0.72, a.a * 0.6 + b.a * 0.4);
-  vec3 c = mix(vec3(0.86, 0.87, 0.86), vec3(1.24, 1.19, 1.08), dry);
-  c *= mix(vec3(1.0), vec3(0.66, 0.67, 0.66), damp);
-  return c * mix(vec3(0.98, 1.0, 1.03), vec3(1.09, 0.97, 0.87), red);
+  vec3 c = mix(vec3(0.82, 0.83, 0.82), vec3(1.36, 1.28, 1.1), dry);
+  c *= mix(vec3(1.0), vec3(0.58, 0.59, 0.6), damp) * mix(0.88, 1.12, b.g * 0.5 + b.b * 0.5);
+  return c * mix(vec3(0.97, 1.0, 1.04), vec3(1.14, 0.95, 0.8), red);
 }
 const mat2 G_TURN = mat2(0.788, -0.616, 0.616, 0.788);`;
 
@@ -179,20 +179,20 @@ export function addGroundDetail(mat, opts = {}) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.05, 1.0) * 1.2, pebble * 0.5);
         // trodden earth: paler, greyer, its grain pressed flat; a path more so.  Under trees and at the foot of walls: dark mould and dead leaves
         float gl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gl) * vec3(1.2, 1.02, 0.8) * 1.14, max(wr.g * 0.45, wr.r * 0.7));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gl) * vec3(1.32, 1.03, 0.7) * mix(1.12, 1.34, wr.r), max(wr.g * 0.6, wr.r * 0.88));
         float leafy = wr.b * smoothstep(0.35, 0.65, nC.a * 0.6 + nS.g * 0.4 + 0.18 * wr.b);
         diffuseColor.rgb *= 1.0 - 0.3 * wr.b * (1.0 - wr.r * 0.6);
         diffuseColor.rgb = mix(diffuseColor.rgb, gl * mix(vec3(1.25, 0.86, 0.5), vec3(1.7, 1.2, 0.66), crumb), leafy * 0.5);
         // sun-baked dust is a little greyer than the photos
         diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.94);
         // its height, for the light (below): clods and crumbs, a rut and a path a little lower
-        gBump = (clods * 0.05 + crumb * 0.02) * (1.0 - 0.65 * max(wr.r, wr.g * 0.6)) - 0.05 * wr.r; gBumpK = 1.0 - smoothstep(6.0, 42.0, far);
+        gBump = (clods * 0.11 + crumb * 0.045 + nS.g * 0.12) * (1.0 - 0.6 * max(wr.r, wr.g * 0.5)) - 0.09 * wr.r; gBumpK = 1.0 - smoothstep(6.0, 42.0, far);
         ${paint}
       }`);
     fs = fs.replace('#include <roughnessmap_fragment>', matte).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (gBumpK > 0.01) {          // (as three.js does a bump map: the surface tilted by the slope of gBump, a height in metres)
         vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), rx = cross(sy, normal), ry = cross(normal, sx); float det = dot(sx, rx);
-        vec3 g = sign(det) * (clamp(dFdx(gBump), -0.03, 0.03) * rx + clamp(dFdy(gBump), -0.03, 0.03) * ry) * gBumpK;
+        vec3 g = sign(det) * (clamp(dFdx(gBump), -0.05, 0.05) * rx + clamp(dFdy(gBump), -0.05, 0.05) * ry) * gBumpK;
         normal = normalize(abs(det) * normal - g * ${GROUND_Q.min ? '0.8' : '1.0'});
       }`);
     sh.fragmentShader = fs;

@@ -65,7 +65,7 @@ export class Wear {
     // the built tiles: their own 1 m map of houses, walls and roads (groundlife.js), their trees
     for (const e of world.tiles.values()) {
       const G = e.groundLife, ox = e.tile.x * 1000 - X, oy = e.tile.y * 1000 - Y; if (!G || ox > M || oy > M || ox + G.N < 0 || oy + G.N < 0) continue;
-      for (let j = Math.max(0, oy); j < Math.min(M, oy + G.N); j++) for (let i = Math.max(0, ox); i < Math.min(M, ox + G.N); i++) { const k = G.mask[(j - oy) * G.N + i - ox]; if (k === 2) solid[j * M + i] = 1; else if (k === 3) trod[j * M + i] = 0.4; }
+      for (let j = Math.max(0, oy); j < Math.min(M, oy + G.N); j++) for (let i = Math.max(0, ox); i < Math.min(M, ox + G.N); i++) { const k = G.mask[(j - oy) * G.N + i - ox]; if (k === 2) solid[j * M + i] = 1; else if (k === 3) trod[j * M + i] = 0.8; }
       yield; for (const t of G.trees) { const x = ox + t.x, y = oy + t.y; if (x > -6 && y > -6 && x < M + 6 && y < M + 6) disc(lit, x, y, Math.min(5.5, t.r), 0.85); }
     }
     yield;
@@ -99,8 +99,8 @@ export class Wear {
         const x = P[a * 2], y = P[a * 2 + 1], u = P[a * 2 + 2], v = P[a * 2 + 3], l = Math.hypot(u - x, v - y) || 1, t = (a + 0.5) / n, ends = Math.min(1, (W.a0 ? 1 : t * 3), (W.a1 ? 1 : (1 - t) * 3)); if (Math.max(x, u) < X - 3 || Math.min(x, u) > X + SIZE + 3 || Math.max(y, v) < Y - 3 || Math.min(y, v) > Y + SIZE + 3) continue;
         const i = Math.floor((x + u) / 2 - X), j = Math.floor((y + v) / 2 - Y); if (i >= 0 && j >= 0 && i < M && j < M && solid[j * M + i]) continue; if (high(x, y) < WATER_Y + 0.25) continue;
         // (some stretches are walked less: grass comes over them)
-        const s = ends * (0.45 + 0.55 * vnoise(x / 23, y / 23, 308)), ox = -(v - y) / l * side, oy = (u - x) / l * side, line = (w, r, gg) => { g.strokeStyle = `rgb(${Math.round(255 * r * s)},${Math.round(255 * gg * s)},0)`; g.lineWidth = w * k; g.beginPath(); g.moveTo((x + ox - X) * k, (Y + SIZE - y - oy) * k); g.lineTo((u + ox - X) * k, (Y + SIZE - v - oy) * k); g.stroke(); };
-        g.lineCap = 'butt'; line(W.cart ? 0.95 : W.w * 4.6, 0.16, 0.22); line(W.cart ? 0.5 : W.w * 2.6, 0.32, 0.1); line(W.cart ? 0.3 : W.w * 1.3, 0.4, 0);
+        const s = ends * (0.6 + 0.4 * vnoise(x / 23, y / 23, 308)), ox = -(v - y) / l * side, oy = (u - x) / l * side, line = (w, r, gg) => { g.strokeStyle = `rgb(${Math.round(255 * r * s)},${Math.round(255 * gg * s)},0)`; g.lineWidth = w * k; g.beginPath(); g.moveTo((x + ox - X) * k, (Y + SIZE - y - oy) * k); g.lineTo((u + ox - X) * k, (Y + SIZE - v - oy) * k); g.stroke(); };
+        g.lineCap = 'butt'; line(W.cart ? 1.0 : W.w * 4.8, 0.2, 0.34); line(W.cart ? 0.55 : W.w * 2.8, 0.4, 0.12); line(W.cart ? 0.32 : W.w * 1.4, 0.4, 0);
       }
       yield;
     }
