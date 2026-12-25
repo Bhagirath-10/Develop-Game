@@ -149,7 +149,7 @@
           "id": "shoot_straw", "type": "hit_targets",
           "hud": { "key": "m.ch01.o.shoot", "en": "Hit the straw targets (3 of 5)" },
           "target": "straw_targets", "count": 3, "minigame": "archery",
-          "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits" }
+          "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits", "start_at": "loc_school_range", "start_near_m": 6 }
         }
       ],
       "fail": [
