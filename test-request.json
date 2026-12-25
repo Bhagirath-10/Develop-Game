@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-side_job_gopa-0-sid",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "side_job_gopa:0/side_re_wounded_traveller:0/side_tale_banyan_vow:0/side_w_horse_trader:0"
+   }
+  }
+ ]
+}
