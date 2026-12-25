@@ -1,5 +1,6 @@
 // How many whole people (43,000 triangles and seven pieces each) a scene of the story shows on a phone while the picture is too heavy (render/crowd.js fullOf): who
-// speaks, who spoke before and the two nearest; the others are drawn as their simplified body.  At Bhishma's bed of arrows eleven whole men stood round him: 720,000
+// speaks, who spoke before, the named persons in the middle third (Draupadi in the hall, who says nothing) and the nearest: four, up to six while
+// the picture has room for them; the others are drawn as their simplified body.  At Bhishma's bed of arrows eleven whole men stood round him: 720,000
 // triangles, the limit is 495,000.  In a light scene everybody near stays whole; in a fight two at the most, as before; in a menu or the opening nothing is changed.
 // node test_scene_load.mjs      no browser
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
@@ -14,7 +15,9 @@ crowd.on = true;
 // some pictures of it: what it would weigh follows from who is whole
 const look = (rest, set, line = null) => { Object.assign(crowd, { staged: false, scene: false, heavy: false, plain: false, info: null }, set); for (let i = 0; i < 6; i++) { const whole = men.filter((r) => r.detailOn !== false).length; crowd.info = { triangles: rest + whole * 48000 + (men.length - whole) * 5000, calls: 25 + whole * 7 + (men.length - whole) }; speaks(line); updateCrowd(cam); } return { whole: men.map((r, i) => (r.detailOn ? i : -1)).filter((i) => i >= 0), triangles: crowd.info.triangles, pieces: crowd.info.calls }; };
 for (const step of ['', 'low']) { setCrowdStep(step); const S = { staged: true, scene: true }; look(0, S);
-  const bed = look(190000, S, { conv: 'c', n: { rig: men[10] } }); say(`step ${step || 0}: a heavy scene keeps four whole, the one who speaks among them`, bed.whole.length <= 4 && bed.whole.length >= 3 && bed.whole.includes(10) && bed.whole.includes(0) && bed.triangles < 495000 && bed.pieces <= 99, bed);
+  const bed = look(190000, S, { conv: 'c', n: { rig: men[10] } }); say(`step ${step || 0}: a heavy scene keeps four to six whole, the one who speaks among them`, bed.whole.length <= 6 && bed.whole.length >= 4 && bed.whole.includes(10) && bed.whole.includes(0) && bed.triangles < 495000 && bed.pieces <= 99, bed);
+  men[7].named = men[6].named = true; men[7].root.position.x = 0; men[6].root.position.x = 2.4; const hall = look(150000, S, { conv: 'c', n: { rig: men[10] } }); men[7].root.position.x = 0; men[6].root.position.x = -1; men[7].named = men[6].named = false;
+  say(`step ${step || 0}: who has a name stays whole in the middle third though he is silent and far; more than four where there is room, never over the limit`, hall.whole.includes(7) && !hall.whole.includes(6) && hall.whole.length >= 5 && hall.whole.length <= 6 && hall.triangles < 495000 && hall.pieces <= 99, hall);
   const menu = look(190000, { staged: true, scene: false }); say(`step ${step || 0}: in a menu or the opening nobody is made simple for the weight`, menu.whole.length >= 9, menu.whole.length);
   const fight = look(190000, {}); say(`step ${step || 0}: in a fight two at the most, as before`, fight.whole.length <= 2, fight.whole); }
 speaks(null); setCrowdStep(''); for (const r of men.splice(5)) scene.remove(r.root); look(-600000, { staged: true, scene: true }); await new Promise((r) => setTimeout(r, 3200));

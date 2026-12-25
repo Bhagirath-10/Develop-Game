@@ -130,8 +130,9 @@ export function castSimple(on) {
 
 // So many whole people at once while the picture is too heavy: a whole one near the camera has some 48,000 triangles, his simplified body 5,000, and four
 // foes round the hero were over the phone's 450,000 alone.  The two nearest stay whole while they are within FULL_M; no more, and none farther (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people and 40 draws
-// of their parts).  Counted is what the picture would weigh with all of them whole, triangles and draws, so that the cut does not end itself; it holds FULL_S s at the least.  In a scene of the story (crowd.scene) four, at any
-// distance at which one is whole at all: who speaks, who spoke before, and the two nearest (at the bed of arrows eleven whole men stood round it, 720,000 triangles)
+// of their parts).  Counted is what the picture would weigh with all of them whole, triangles and draws, so that the cut does not end itself; it holds FULL_S s at the least.  In a scene of the story (crowd.scene) four to six: who speaks, who spoke
+// before, the named persons in the picture's middle third (Draupadi in the hall, who says nothing) and then the nearest; five and six only while the picture has room for them
+// (at the bed of arrows eleven whole men stood round it, 720,000 triangles)
 const FULL_M = 4, FULL_S = 3, FULL_KEEP = 0.8, HEAVY = [420000, 445000], WHOLE = 43000, DRAWS = [80, 87], PARTS = 7;      // (FULL_KEEP: who is whole stays it until another is so much nearer)
 // Who speaks to him in a talk counts as the nearest, and so does the one who spoke before in the same talk (else the two change their bodies with every line): never a simplified
 // face that speaks.  talk = game/acting.js line, n the one who speaks (null: the hero himself)
@@ -140,15 +141,15 @@ export function speaks(talk) {
   if (!talk) { talkOf = null; if (spoke.length) spoke = []; return; }
   if (talk.conv !== talkOf) { talkOf = talk.conv; spoke = []; } const rig = talk.n && talk.n.rig; if (rig && spoke[0] !== rig) spoke = [rig, ...spoke.filter((r) => r !== rig)].slice(0, 2);
 }
-const SCENE_N = 4, SCENE_M = 12;
+const SCENE = [4, 6], ROOM = [470000, 95]; let sceneWhole = null, sceneNow = [];
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
 function fullOf() {
-  const I = crowd.info, now = performance.now() / 1000; if (!I || (crowd.staged && !crowd.scene) || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; return; }
+  const I = crowd.info, now = performance.now() / 1000; if (!I || (crowd.staged && !crowd.scene) || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; sceneWhole = null; sceneNow = []; return; }
   const all = I.triangles + (crowd.simple || 0) * WHOLE, draws = (I.calls || 0) + (crowd.simple || 0) * PARTS;
   if (all > HEAVY[1] || draws > DRAWS[1] || crowd.force) { crowd.heavy = true; heavySince = now; } else if (crowd.heavy && all < HEAVY[0] && draws < DRAWS[0] && now - heavySince > FULL_S) crowd.heavy = false;
   fullCut = Infinity; if (crowd.heavy) { _near.sort((a, b) => a - b); fullCut = _near[2] < FULL_M ? Math.min(_near[1] + 0.15, _near[2]) : FULL_M; }
-  if (crowd.heavy && crowd.scene) fullCut = _near[SCENE_N] < SCENE_M ? Math.min(_near[SCENE_N - 1] + 0.15, _near[SCENE_N]) : SCENE_M;
-  if (crowd.force === 'all') fullCut = 0; _near.length = 0; crowd.simple = 0;
+  sceneWhole = null; if (crowd.heavy && crowd.scene) { const L = sceneNow.sort((a, b) => a[0] - b[0]), n = Math.floor(Math.min((ROOM[0] - all) / WHOLE, (ROOM[1] - draws) / PARTS)) + L.length; fullCut = Infinity; sceneWhole = new Set(L.slice(0, Math.max(SCENE[0], Math.min(SCENE[1], n))).map((x) => x[1])); }
+  if (crowd.force === 'all') { fullCut = 0; sceneWhole = null; } _near.length = 0; crowd.simple = 0; sceneNow = [];
 }
 
 // The soft patches under the feet are one draw together: each was a draw of its own, up to ten in a fight.  They stay where they hang (they give the
@@ -202,6 +203,8 @@ function atLens(rig, p, cam) {
   return rig.lens;
 }
 
+// in the picture's middle third, from side to side
+const middle = (rig, camera) => Math.abs(_s.center.clone().project(camera).x) < 0.36;
 export function updateCrowd(camera) {
   crowd.frame++;
   camera.updateMatrixWorld();
@@ -243,9 +246,9 @@ export function updateCrowd(camera) {
     root.matrixWorldAutoUpdate = seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
     const all = LITE ? 6.5 : LOW ? 8 : 11.5, plain = rig.plain && rig.far;      // (plain: always the simple body, passengers in the hero's boat, boat.js)
-    const says = spoke.includes(rig) && crowd.force !== 'all', whole = says ? Infinity : fullCut;
+    const says = spoke.includes(rig) && crowd.force !== 'all', whole = sceneWhole && !says ? (sceneWhole.has(rig) ? Infinity : 0) : says ? Infinity : fullCut;
     setDetail(rig, rig.isHero || !plain && d < (rig.detailOn === false ? Math.min(all - 1.5, whole) : Math.min(all, whole + FULL_KEEP)));
-    if (seen && !lens && !rig.isHero && !plain && rig.far && d < all) { _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; }
+    if (seen && !lens && !rig.isHero && !plain && rig.far && d < all) { _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) sceneNow.push([says ? -200 : d - (rig.detailOn === false ? 0 : FULL_KEEP) - (rig.named && middle(rig, camera) ? 100 : 0), rig]); }
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
