@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "solid-follow-brawl",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "follow,brawl"
+   }
+  }
+ ]
+}
