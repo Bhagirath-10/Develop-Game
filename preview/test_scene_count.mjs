@@ -26,7 +26,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
 const SET = E.COUNT_SET, mine = every.filter((x) => !SET || x[3] === (SET === 'busy'));
 const [part, of] = (E.COUNT_PART || '1/1').split('/').map(Number), LIST = E.COUNT ? E.COUNT.split('/').map((x) => x.split(':')) : mine.filter((x, i) => i % of === part - 1);
 console.log(`${LIST.length} scenes of ${every.length}, ${every.filter((x) => x[3]).length} of them busy`); if (E.COUNT_LIST) { console.log(LIST.map((x) => x.slice(0, 3).join(':')).join('\n')); process.exit(0); }
-const T0 = Date.now(), server = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), R = [], open = [];
+const T0 = Date.now(), server = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), R = [], open = []; let told = 0;
 for (const [id, stage, conv] of LIST) {
   const page = await (await b.newContext({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true })).newPage(); page.setDefaultTimeout(200000); let seen = 0;
   try {
@@ -69,6 +69,7 @@ for (const [id, stage, conv] of LIST) {
         const turned = w.speaker === 'hero' ? null : (w.speaker.yaw || 0) + ((w.speaker.rig && w.speaker.rig.root && w.speaker.rig.root.rotation.y) || 0), back = turned === null ? false : (Math.sin(turned) * (V.x - F0.x) + Math.cos(turned) * (V.z - F0.z)) / Math.hypot(V.x - F0.x, V.z - F0.z) < -0.35;
         const f = g.face(w.speaker), low = w.speaker !== 'hero' && f.y - g.sceneOf(w.speaker.pos).y < 1.3; return { who: name(w.speaker), sits: low, ms: +ms.toFixed(1), cut, before: hide[0] > 4 || hide[1] > 12 ? [...by].join('+') : null, back, fault: g.sceneFault(false), ill: g.sceneFault(false, true) };
       });
+      if (!x) { seen++; told++; }          // (a line of a teller who is not there in body: a wide picture)
       if (x) { seen++; const wrong = x.cut.length || x.ill || x.before || x.back, line = { id, conv, i: last, ...x }; R.push(line); if (wrong || E.COUNT_DRAW) { console.log((wrong ? 'SEE  ' : 'line ') + JSON.stringify(line)); await page.evaluate(async () => { window.DRAW = true; for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); }); await page.screenshot({ path: path.join(OUT, `${id}_${conv}_${last}.jpg`), type: 'jpeg', quality: 70 }); await page.evaluate(() => { window.DRAW = false; }); } }
       await page.evaluate(() => { const D = window.G.runner.dialogue; D.page = 99; D.lineLeft = 0; });
     }
@@ -77,5 +78,5 @@ for (const [id, stage, conv] of LIST) {
 }
 await b.close(); server.close?.(); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ lines: R, open }, null, 1));
 const n = (f) => R.filter(f).length, slow = [...R].sort((a, c) => c.ms - a.ms)[0], beast = (x) => /beast|cart|horse|cow|bullock/.test(x.ill || ''), name = (x) => `${x.id} ${x.conv} ${x.i}`;
-console.log(`COUNT ${R.length} lines, ${n((x) => x.sits)} by one who sits; heads cut off ${n((x) => x.cut.length)} (sitting ${n((x) => x.sits && x.cut.length)}); a beast or a cart before him ${n(beast)}; somebody stands before him ${n((x) => x.before)}; he is seen from behind ${n((x) => x.back)}; the speaker not seen ${n((x) => x.fault)}; ${((Date.now() - T0) / 60000 / Math.max(1, LIST.length)).toFixed(2)} minutes a scene; longest choice ${slow ? `${slow.ms} ms (${name(slow)})` : '-'}; scenes without a line seen ${open.length}: ${open.join(' ')}`);
+console.log(`COUNT ${R.length} lines and ${told} of a teller who is not there; ${n((x) => x.sits)} by one who sits; heads cut off ${n((x) => x.cut.length)} (sitting ${n((x) => x.sits && x.cut.length)}); a beast or a cart before him ${n(beast)}; somebody stands before him ${n((x) => x.before)}; he is seen from behind ${n((x) => x.back)}; the speaker not seen ${n((x) => x.fault)}; ${((Date.now() - T0) / 60000 / Math.max(1, LIST.length)).toFixed(2)} minutes a scene; longest choice ${slow ? `${slow.ms} ms (${name(slow)})` : '-'}; scenes without a line seen ${open.length}: ${open.join(' ')}`);
 const bad = R.filter((x) => x.cut.length || x.before || x.fault || x.ms >= MS || beast(x)); console.log(bad.length || !R.length ? `SCENE COUNT: ${bad.length} FAILED` : 'SCENE COUNT: PASSED'); process.exit(bad.length || !R.length ? 1 : 0);

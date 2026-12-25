@@ -126,6 +126,7 @@ jobs:
           node test_chase.mjs
           node test_carried.mjs
           node test_at_once.mjs
+          node test_crowds.mjs
           node test_talk_there.mjs
           node test_foes_come.mjs
           node test_comes_goes.mjs
