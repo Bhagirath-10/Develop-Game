@@ -7,7 +7,7 @@ import { FACE } from './feel_look.js';
 const FIRE_M = 26;                       // how near a fire must be to be the one he is lit by
 const LEAST = 0.6, MOST = 1.05;          // how far from the camera's side the light comes (radians): never from the lens itself, never from behind him
 const UP = 0.3;                          // a fire's light comes from a little above the eyes, or it would draw a ghost's face
-const WARM = [1.0, 0.62, 0.34], MOON = [0.62, 0.76, 1.0], HOW = 3.6, HOW_MOON = 1.6, TOP = 0.08, REACH = 1.4;
+const WARM = [1.0, 0.77, 0.56], MOON = [0.62, 0.76, 1.0], HOW = 3.6, HOW_MOON = 1.6, TOP = 0.145, REACH = 1.4;
 // TOP: the brightness this light fills up to (the scene's own, before the film's curve): a face comes to about 52 of 255, whether his skin is dark or
 // light, near a fire or under the moon; REACH: it is gone 1.4 m from his face.  (The same sum for everybody made three men at the muster of Matsya shine as if by a flash)
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
