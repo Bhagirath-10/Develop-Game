@@ -768,10 +768,10 @@
           "type": "survive",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.survive",
-            "en": "Get out alive. Do not fight them (60 s).",
-            "hi": "जीवित निकलो। उनसे मत लड़ो (60 से)।"
+            "en": "Get out alive. Do not fight them (20 s).",
+            "hi": "जीवित निकलो। उनसे मत लड़ो (20 से)।"
           },
-          "time_limit_s": 60,
+          "time_limit_s": 20,
           "params": {
             "no_attack_on": [
               "npc_bhima",

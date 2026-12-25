@@ -321,7 +321,7 @@
             "detect_flag": "ch04.earth_seen",
             "sight_m": 15,
             "detect_meter_s": 1.8,
-            "comes_and_goes": {"who": "purochana_men", "at": "loc_earth_ditch", "away_m": 32, "gone_s": 14, "stay_s": 4}
+            "comes_and_goes": {"who": "purochana_men", "at": "loc_earth_ditch", "away_m": 32, "gone_s": 17, "stay_s": 4}
           }
         }
       ],
@@ -692,7 +692,7 @@
             "tow": "obj_vidura_boat",
             "start_at": "loc_reed_bed_hindon",
             "sight_m": 17,
-            "comes_and_goes": {"who": "river_watch", "at": "loc_hindon_river_watch", "away_m": 34, "gone_s": 13, "stay_s": 6}
+            "comes_and_goes": {"who": "river_watch", "at": "loc_hindon_river_watch", "away_m": 34, "gone_s": 27, "stay_s": 6}
           }
         }
       ],

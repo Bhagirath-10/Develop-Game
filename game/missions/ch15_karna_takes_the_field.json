@@ -703,6 +703,7 @@
             "en": "Optional: rub down the horses with salve.",
             "hi": "वैकल्पिक: घोड़ों पर मलहम मलो।"
           },
+          "params": { "from": "obj_karna_chariot", "after": "back_camp" },
           "target": "item_horse_salve",
           "count": 1,
           "optional": true

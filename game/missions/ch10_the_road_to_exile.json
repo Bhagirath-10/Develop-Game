@@ -21,7 +21,7 @@
   "trigger": {"type": "enter_blip", "location": "loc_hastinapura_palace_gate", "radius_m": 5, "ask_to_start": true},
   "player": {"start_as": "p_sainik", "outfit": "own", "loadout": ["item_guard_staff"], "keep_loadout_after": true},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
-  "retry": {"from": "checkpoint", "skip_after_fails": 0, "on_death": "fail_mission"},
+  "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "fail_tips": {
     "jeerer_gone": {
       "key": "m.ch10_the_road_to_exile.tip.jeerer_gone",

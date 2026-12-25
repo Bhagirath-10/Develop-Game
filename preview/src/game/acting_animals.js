@@ -32,7 +32,7 @@ async function source(g, id) {
     const have = A && ((A.src && A.src.get(k)) || (A.need && await A.need(k)));
     if (have) return { id: k, g: have.g, clips: have.clips || {} };
     if (A && A.list && A.list.size) continue;                                   // the build has a list and this one is not on it
-    if (!other.has(k)) other.set(k, loadGlb(`${g.c.base}animals/${k}.glb`).then((s) => ({ id: k, g: s, clips: {} })).catch(() => null));
+    if (!other.has(k)) other.set(k, loadGlb(`${g.c.base}animals/${k}.glb`).then((s) => ({ id: k, g: s, clips: {} })).catch(() => { other.delete(k); return null; }));
     const s = await other.get(k); if (s) return s;
   }
   return null;
@@ -126,7 +126,7 @@ export class Herd {
   update(dt) {
     const { g, n } = this; if (!this.m.length) return;
     this.t += dt;
-    const down = !!(n.dead || n.down); const v = down ? 0 : n.speed || 0; const fight = !down && (n.task === 'fight_player' || !!n.ai);
+    const down = !!(n.dead || (n.down && !n.fled)); const v = down ? 0 : n.speed || 0; const fight = !down && (n.task === 'fight_player' || !!n.ai);
     // the ground under each of them (looked at again when he has gone a step, turned, or the land has come in)
     const at = this.groundAt; const now = this.t;
     if (this.m.length > 1 || this.big) if (!at || now > at.t + 3 || Math.hypot(at.x - n.pos.x, at.z - n.pos.z) > 0.8 || Math.abs(at.yaw - n.yaw) > 0.2) {

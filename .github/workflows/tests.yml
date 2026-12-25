@@ -87,6 +87,7 @@ jobs:
           node test_wall_feet.mjs
           node test_street_lanes.mjs
           node test_solid_rules.mjs
+          node test_runs_on.mjs
           node test_heroes_rules.mjs
           node test_elephant_rules.mjs
           node test_wild_mind.mjs
@@ -101,6 +102,7 @@ jobs:
           node test_river_edges.mjs
           node test_shore.mjs
           node test_scene_beasts.mjs
+          node test_owl.mjs
           node test_scene_near.mjs
           node test_edge_colour.mjs
           node test_tallies.mjs
@@ -125,10 +127,16 @@ jobs:
           node test_chase.mjs
           node test_carried.mjs
           node test_at_once.mjs
+          node test_crowds.mjs
           node test_talk_there.mjs
+          node test_foes_come.mjs
+          node test_comes_goes.mjs
+          node test_raw_names.mjs
           node test_press.mjs
+          node test_chase_start.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
+          node test_by_reading.mjs
           node test_apart.mjs
           node test_asides.mjs
           node test_carry_cut.mjs

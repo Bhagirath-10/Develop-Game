@@ -660,3 +660,4 @@ export const SETS_MID = {
   },
 };
 export { stall, GOODS, tree, palm, pennants, house, stack, only, day, K };          // (scene_places_late.js)
+export { bank, reeds };

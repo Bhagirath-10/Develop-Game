@@ -385,7 +385,7 @@
           "id": "duryodhana",
           "npc": "npc_duryodhana",
           "model": "warrior_prince_wounded",
-          "location": "loc_dvaipayana_lake"
+          "location": "loc_dvaipayana_water"
         },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }
       ],
@@ -483,8 +483,10 @@
           "location": "loc_samantapanchaka",
           "radius_m": 25,
           "params": {
-            "seconds": 90,
-            "crowd_push": true
+            "seconds": 40,
+            "after": "walk",
+            "crowd_push": true,
+            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3}
           }
         },
         {
@@ -498,8 +500,7 @@
           "show_blip": false,
           "params": {
             "conversation": "c_duel",
-            "during": true,
-            "after": "walk"
+            "after": "hold_ring"
           }
         }
       ],
@@ -896,6 +897,8 @@
       "lines": [
         {
           "speaker": "npc_yudhishthira",
+          "view": "npc_duryodhana",
+          "view_m": 5.5,
           "mood": "stern",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_p.c_water.1",

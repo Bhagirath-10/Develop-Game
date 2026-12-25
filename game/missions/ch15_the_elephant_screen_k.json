@@ -574,11 +574,11 @@
           "type": "survive",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.cover",
-            "en": "Arrows fall around the dying elephant. Get your men behind the shields.",
-            "hi": "मरते हाथी के चारों ओर बाण गिरते हैं। अपने आदमियों को ढालों के पीछे करो।"
+            "en": "The elephant dies. Keep your men behind the shields.",
+            "hi": "हाथी मर रहा है। अपने आदमियों को ढालों के पीछे रखो।"
           },
           "params": {
-            "seconds": 45
+            "seconds": 20
           }
         },
         {
