@@ -87,7 +87,7 @@ vec3 plBend( vec3 n, vec2 dh ) {
 float plNear = plOn.x * ( 1.0 - smoothstep( 6.5, 9.5, length( vViewPosition ) ) );
 if ( plNear > 0.0 ) {
   #if PEOPLE_LOOK == 9
-    int plK = int( vPL.w * 255.0 + 0.5 );
+    int plK = int( vPL.w * 255.0 + 0.5 ); if ( plK > 20 ) plK = 3;
   #else
     const int plK = PEOPLE_LOOK;
   #endif
@@ -96,14 +96,14 @@ if ( plNear > 0.0 ) {
   vec4 cloud = texture2D( plNoise, vec2( P.x + P.z, P.y ) * ( plK == 1 ? 1.1 : 2.3 ) );
   float dust = plOn.y * smoothstep( 0.42, 0.0, P.y ) * ( 0.25 + 0.75 * cloud.r ) * 0.62 * plT2.w;
   if ( plK == 1 ) {
-    float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.16, 0.97, 0.84 ) * l, plT1.x ) * plT1.y, plNear ); } fine *= plT1.z; big *= plT1.z; hollow = min( 1.0, hollow * plT1.w );
+    float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.16, 0.97, 0.84 ) * l, plT1.x ) * plT1.y, plNear ); } fine *= plT1.z; big *= plT1.z; float oil = max( 0.0, 1.0 - 2.0 * hollow ); hollow = min( 1.0, max( 0.0, 2.0 * hollow - 1.0 ) * plT1.w );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.13 * big + 0.05 * fine, 1.0 + 0.04 * big + 0.05 * fine, 1.0 - 0.06 * big + 0.04 * fine ), plNear );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plNear );
-    diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.42, 0.56, 0.6 );
+    diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.5, 0.5, 0.44 );
     #if PEOPLE_LOOK == 1
-      if ( vPL.y > 0.02 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.25, 0.7, vPL.y * ( 1.0 + st * 1.8 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.05, 0.98, 0.92 ) + 0.012 + max( 0.0, st ) * 0.08, 0.92 * hr * plNear ); fine *= 1.0 - hr; }
+      if ( vPL.y > 0.02 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.25, 0.7, vPL.y * ( 1.0 + st * 1.6 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.05, 0.98, 0.92 ) + 0.012 + max( 0.0, st ) * 0.08, 0.92 * hr * plNear ); fine *= 1.0 - hr; }
     #endif
-    roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.1 + 0.13 - 0.05 * vPL.x ), 0.46, 1.0 );
+    roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.1 + 0.15 - 0.24 * oil ), 0.42, 1.0 );
     normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
   } else if ( plK == 2 ) {
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), plT0.w ); c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }
@@ -119,8 +119,19 @@ if ( plNear > 0.0 ) {
   } else if ( plK == 3 ) {
     // (a moustache's picture has light hairs in black ones, on so few points it looked grey: none is lighter than most of his hair)
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), most = 1.3 * vPL.x * vPL.x * dot( diffuse, vec3( 0.3, 0.6, 0.1 ) ) + 0.003; diffuseColor.rgb *= mix( 1.0, min( 1.0, most / max( l, 0.001 ) ), plNear ); }
-    float u = atan( P.x, P.z + 0.01 ) * 0.795775; vec4 h = texture2D( plNoise, vec2( u * 2.0, P.y * 1.9 ) ); float s = h.a - 0.5;
-    vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1; normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
+    float u = atan( P.x, P.z + 0.01 ) * 0.795775, s = texture2D( plNoise, vec2( u * 2.0, P.y * 1.9 ) ).a - 0.5;
+    vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1;
+    // (what hangs, a beard or long hair, runs down.  On the head a man's is combed back from the forehead, a woman's from the parting to both sides)
+    #if PEOPLE_LOOK == 3 || PEOPLE_LOOK == 9
+      float way = vPL.w < 0.3 ? 0.5 : ( vPL.w * 255.0 - 100.0 ) / 155.0, lady = step( 0.5, way ), comb = abs( way - 0.5 ) * 2.0;
+      if ( comb > 0.02 ) { float ax = abs( P.x );
+        vec2 top = mix( vec2( P.x, P.y + P.z ), vec2( 0.7 * ( P.y - P.z ), ax ), lady ), flank = mix( vec2( 0.8 * P.y - 0.6 * P.z, P.z ), vec2( 0.5 * P.y - 0.87 * P.z, P.y ), lady );
+        float sc = mix( texture2D( plNoise, top * vec2( 14.0, 1.9 ) ).a, texture2D( plNoise, flank * vec2( 14.0, 1.9 ) ).a, side ) - 0.5;
+        vec2 dt = mix( vec2( dx.x, dy.x ), 0.7 * vec2( dx.y - dx.z, dy.y - dy.z ), lady ), df = mix( vec2( 0.8 * dx.y - 0.6 * dx.z, 0.8 * dy.y - 0.6 * dy.z ), vec2( 0.5 * dx.y - 0.87 * dx.z, 0.5 * dy.y - 0.87 * dy.z ), lady );
+        s = mix( s, sc, comb ); du = mix( du, mix( dt, df, side ), comb );
+        if ( lady > 0.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.07, 0.046 ), 0.85 * plNear * comb * smoothstep( 0.0032, 0.0012, ax + s * 0.0016 ) * smoothstep( 0.0, 0.03, P.z ) ); }
+    #endif
+    normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
     float brown = smoothstep( 0.012, 0.03, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) );          // (black hair needs lighter ones in it to be hair; in brown hair the same looked grey)
     diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * mix( 1.5, 0.6, brown ) : s * 0.7 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 ); diffuseColor.rgb += plNear * max( 0.0, s ) * ( 1.0 - 0.85 * brown ) * vec3( 0.06, 0.047, 0.038 );
     // toward its edge the hair ends in single strands, and his skin is under it
@@ -152,7 +163,8 @@ if ( plNear > 0.0 ) {
 
 // ---------------------------------------------------------------- what the shader has to know of each corner
 // pl, 4 bytes a corner: x skin: how red; hair: how light most of its picture is; y: at an open edge of the piece; skin: how
-// near the hair's edge; z: in a hollow; w: what it is; skin: how light the hair there is.  (Lightness as its root, 8 bits are few.)
+// near the hair's edge; z: in a hollow (skin: over a half; under it, how much it shines); w: what it is; skin: how light the
+// hair there is; hair: how it is combed.  (Lightness as its root, 8 bits are few.)
 // All of this is done once for a body, in steps of STEP_MS with a pause between them (a phone reads in several at once)
 const STEP_MS = 3, SOME = 256;
 const nameOf = (b) => (b.userData && b.userData.name) || b.name;
@@ -178,30 +190,44 @@ function* cornersOf(geo, bind, kind, red, tone) {
   for (let k = 0; k < E.n; k++) if (times[k] === 1) { open[E.K[k * 3]] = 1; open[E.K[k * 3 + 1]] = 1; }
   yield;
   // (a long beard is all strands, each corner on an edge: it is not cut again)
-  const line = []; if (kind === KIND.hair) { const got = new Uint8Array(m); let c = 0; for (let i = 0; i < n; i++) if (open[id[i]] && !got[id[i]]) { got[id[i]] = 1; c++; line.push(new THREE.Vector3(X[i * 3], X[i * 3 + 1], X[i * 3 + 2])); } if (c > m * 0.3) open.fill(0); }
+  const line = [], into = []; if (kind === KIND.hair) { const got = new Uint8Array(m); let c = 0; for (let i = 0; i < n; i++) if (open[id[i]] && !got[id[i]]) { got[id[i]] = 1; c++; const a = id[i]; line.push(new THREE.Vector3(X[i * 3], X[i * 3 + 1], X[i * 3 + 2])); into.push(new THREE.Vector3(S[a * 3], S[a * 3 + 1], S[a * 3 + 2]).normalize()); } if (c > m * 0.3) open.fill(0); else line.into = into; }          // (into: the way from its edge into the piece; none for loose strands)
   const nm = new THREE.Matrix3().getNormalMatrix(bind), skin = kind === KIND.skin;
   for (let i = 0; i < n; i++) {
-    const a = id[i]; let h = 0; if (Q && C[a] && !open[a]) { w.fromBufferAttribute(Q, i).applyMatrix3(nm).normalize(); h = (w.x * S[a * 3] + w.y * S[a * 3 + 1] + w.z * S[a * 3 + 2]) / Math.max(1e-6, L[a]); }
-    v.set(X[i * 3], X[i * 3 + 1], X[i * 3 + 2]); out[i * 4] = 255 * Math.min(1, skin && red ? red(v) : tone); out[i * 4 + 1] = open[a] && !skin ? 255 : 0; out[i * 4 + 2] = 255 * Math.min(1, Math.max(0, h * 2.6 - 0.08)); out[i * 4 + 3] = kind;
+    const a = id[i]; let h = 0; if (Q) w.fromBufferAttribute(Q, i).applyMatrix3(nm).normalize(); if (Q && C[a] && !open[a]) { h = (w.x * S[a * 3] + w.y * S[a * 3 + 1] + w.z * S[a * 3 + 2]) / Math.max(1e-6, L[a]); }
+    v.set(X[i * 3], X[i * 3 + 1], X[i * 3 + 2]); out[i * 4] = 255 * Math.min(1, skin && red ? red(v) : tone); out[i * 4 + 1] = open[a] && !skin ? 255 : 0; h = Math.min(1, Math.max(0, h * 2.6 - 0.08)); if (skin) { const q = red && red.shade ? red.shade(v, w) : 0; h = q < 0 && h < 0.05 ? 0.5 + 0.5 * q : 0.5 + 0.5 * Math.min(1, h + Math.max(0, q)); } out[i * 4 + 2] = 255 * h; out[i * 4 + 3] = kind;
     if (i % SOME === 0) yield;
   }
   geo.setAttribute('pl', new THREE.BufferAttribute(out, 4, true)); return line;
 }
-// The hair and the beard are caps cut out of the head's own corners: their edge ran in hard steps over the skin.  So the skin
-// itself is hairy round that edge, for 2.5 cm.  A beard's and a moustache's edge (under the nose's height: face) is narrower,
-// 1.4 cm, and 8 mm downward, on the neck.  Not the ears, the nose and the lips.  Only where the hair lies on the skin (8 mm):
-// what hangs free, a long beard over the chest, leaves no shadow of hair there
-const LINE_M = 0.025, ON_M = 0.008;
+// The hair and the beard are caps cut out of the head's own corners: their edge ran in hard steps over the skin.
+//   a beard, a moustache, and the hair under the nose's height (face): the skin itself is hairy round that edge, for 1.4 cm, and
+//     8 mm downward, on the neck
+//   the hair of the head: the steps are drawn to one soft line (the middle of the edge within 2.8 cm).  On the hair's side of it the
+//     skin is hair, on the other it is bare after 1 cm, at the temples more slowly; and the cap ends at the same line
+// Not the ears, the nose and the lips.  Only where the hair lies on the skin (8 mm): what hangs free, a long beard over the
+// chest, leaves no shadow of hair there
+const LINE_M = 0.025, ON_M = 0.008, MIDDLE_M = 0.028;
 function* hairline(skin, lines, face, thin) {
   const P = skin.geometry.attributes.position, A = skin.geometry.attributes.pl, v = new THREE.Vector3(), cell = (x) => Math.floor(x / LINE_M), key = (x, y, z) => (x + 500) * 1e6 + (y + 500) * 1e3 + z + 500, grid = new Map(), X = []; let low = Infinity;
   for (const l of lines) for (const p of l.at) low = Math.min(low, p.y); low -= LINE_M; if (!(low < Infinity)) return;
-  for (let i = 0; i < P.count; i++) { if (i % SOME === 0) yield; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (v.y < low) continue; const q = { i, x: v.x, y: v.y, z: v.z, d: LINE_M, t: 0 }; X.push(q); const k = key(cell(v.x), cell(v.y), cell(v.z)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(q); }
-  for (const l of lines) for (let j = 0; j < l.at.length; j++) {
-    const p = l.at[j], near = []; let on = Infinity; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const q of grid.get(key(cell(p.x) + a, cell(p.y) + b, cell(p.z) + c)) || []) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); on = Math.min(on, d); const w = p.y < face ? d * (q.y < p.y ? 3 : 1.8) : d * thin; if (w < q.d) near.push([q, w]); }
-    if (on < ON_M * 1.5) for (const [q, d] of near) { q.d = d; q.t = l.tone; }
-    if (j % 32 === 0) yield;
+  for (let i = 0; i < P.count; i++) { if (i % SOME === 0) yield; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (v.y < low) continue; const q = { i, x: v.x, y: v.y, z: v.z, d: LINE_M, t: 0, e: LINE_M, s: 0, w: 1 }; X.push(q); const k = key(cell(v.x), cell(v.y), cell(v.z)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(q); }
+  const round = function* (p) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) yield* grid.get(key(cell(p.x) + a, cell(p.y) + b, cell(p.z) + c)) || []; };
+  for (const l of lines) {
+    const soft = [];
+    for (let j = 0; j < l.at.length; j++) {
+      const p = l.at[j], near = [], head = l.at.into && l.scalp && p.y > face; let on = Infinity;
+      for (const q of round(p)) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); on = Math.min(on, d); const w = p.y < face ? d * (q.y < p.y ? 3 : 1.8) : d * thin; if (!head && w < q.d) near.push([q, w]); }
+      if (on < ON_M * 1.5) { for (const [q, d] of near) { q.d = d; q.t = l.tone; }
+        if (head) { const m = new THREE.Vector3(), g = new THREE.Vector3(); let n = 0; for (let k = 0; k < l.at.length; k++) { const d = p.distanceTo(l.at[k]); if (d >= MIDDLE_M) continue; const w = 1 - d / MIDDLE_M; m.addScaledVector(l.at[k], w); g.addScaledVector(l.at.into[k], w); n += w; } if (g.length() > 0.2 * n) soft.push([m.divideScalar(n), g.normalize()]); } }
+      if (j % 16 === 0) yield;
+    }
+    if (!soft.length) continue;
+    // (the temples: before the ears and above the eyes, his hair is thin there)
+    for (const [m, g] of soft) { const w = thin > 1.5 ? 0.7 : 1 + 0.7 * Math.min(1, Math.max(0, (Math.abs(m.x) - 0.035) / 0.02)) * Math.min(1, Math.max(0, m.z / 0.03)); for (const q of round(m)) { const d = Math.hypot(q.x - m.x, q.y - m.y, q.z - m.z); if (d < q.e) { q.e = d; q.s = (q.x - m.x) * g.x + (q.y - m.y) * g.y + (q.z - m.z) * g.z; q.w = w; q.t = l.tone; } } }
+    yield;
+    const H = l.o.geometry.attributes.position, B = l.o.geometry.attributes.pl; for (let i = 0; i < H.count; i++) { if (i % 32 === 0) yield; v.fromBufferAttribute(H, i).applyMatrix4(l.o.bindMatrix); let e = LINE_M * 1.6, s = 0; for (const [m, g] of soft) { const d = v.distanceTo(m); if (d < e) { e = d; s = (v.x - m.x) * g.x + (v.y - m.y) * g.y + (v.z - m.z) * g.z; } } if (e < LINE_M * 1.6) B.array[i * 4 + 1] = 255 * Math.min(1, Math.max(0, 1 - s / 0.012)); }
   }
-  for (const q of X) if (q.d < LINE_M) { A.array[q.i * 4 + 1] = 255 * (1 - q.d / LINE_M) * (1 - A.array[q.i * 4] / 255); A.array[q.i * 4 + 3] = 255 * Math.min(1, Math.sqrt(q.t)); }
+  for (const q of X) { let y = q.d < LINE_M ? 1 - q.d / LINE_M : 0; if (q.e < LINE_M) y = Math.max(y, Math.min(1, Math.max(0, 0.5 + q.s / (0.02 * q.w)))); if (y > 0) { A.array[q.i * 4 + 1] = 255 * y * (1 - A.array[q.i * 4] / 255); A.array[q.i * 4 + 3] = 255 * Math.min(1, Math.sqrt(q.t)); } }
 }
 // The same skin for a man of the street without that beard, or with grey hair (game/city_look.js): one for all of his kind, the
 // corners shared.  off(y, z): is the beard gone there; light: how much lighter his hair is than it was made
@@ -215,13 +241,17 @@ export function skinWith(geo, name, off, light) {
 // where his skin is redder: round the elbows, knees, knuckles and heels, the nose and the ears.  X: the skin's corners on the
 // standing body.  -> [spots, how high his nose is]
 function redOf(o, X) {
-  const inv = o.skeleton.boneInverses, m = new THREE.Matrix4(), spots = [], V = (x, y, z) => new THREE.Vector3(x, y, z); let head = null, nose = null;
-  o.skeleton.bones.forEach((b, i) => { const n = nameOf(b), p = V().setFromMatrixPosition(m.copy(inv[i]).invert()); if (/^DEF-(forearm|shin)\.[LR]$/.test(n)) spots.push([p, 0.07, 0.75]); else if (/^DEF-f_\w+\.0[12]\.[LR]$/.test(n)) spots.push([p, 0.022, 0.8]); else if (/^DEF-foot\.[LR]$/.test(n)) spots.push([p, 0.08, 0.6]); else if (/^DEF-hand\.[LR]$/.test(n)) spots.push([p, 0.09, 0.35]); else if (n === 'DEF-spine.006') head = p; });
+  const inv = o.skeleton.boneInverses, m = new THREE.Matrix4(), spots = [], V = (x, y, z) => new THREE.Vector3(x, y, z); let head = null, nose = null; const eyes = [], arms = [];
+  o.skeleton.bones.forEach((b, i) => { const n = nameOf(b), p = V().setFromMatrixPosition(m.copy(inv[i]).invert()); if (/^DEF-(forearm|shin)\.[LR]$/.test(n)) spots.push([p, 0.07, 0.75]); else if (/^DEF-f_\w+\.0[12]\.[LR]$/.test(n)) spots.push([p, 0.022, 0.8]); else if (/^DEF-foot\.[LR]$/.test(n)) spots.push([p, 0.08, 0.6]); else if (/^DEF-hand\.[LR]$/.test(n)) spots.push([p, 0.09, 0.35]); else if (n === 'DEF-spine.006') head = p; else if (/^DEF-eye/.test(n)) eyes.push(p); else if (/^DEF-upper_arm\.[LR]$/.test(n)) arms.push(p); });
   if (head) {
     for (let i = 0; i < X.length; i += 3) if (Math.abs(X[i]) < 0.02 && X[i + 1] > head.y - 0.02 && X[i + 1] < head.y + 0.16 && (!nose || X[i + 2] > nose.z)) nose = V(X[i], X[i + 1], X[i + 2]);
     if (nose) { spots.push([nose, 0.035, 0.8], [V(0, nose.y - 0.042, nose.z - 0.014), 0.024, 0.8]); for (const s of [1, -1]) { spots.push([V(s * 0.045, nose.y - 0.005, nose.z - 0.035), 0.035, 0.45]); let ear = null; for (let i = 0; i < X.length; i += 3) if (Math.abs(X[i + 1] - nose.y - 0.01) < 0.05 && X[i + 2] < nose.z - 0.06 && X[i] * s > 0 && (!ear || X[i] * s > ear.x * s)) ear = V(X[i], X[i + 1], X[i + 2]); if (ear) spots.push([ear, 0.04, 0.8]); } }
   }
-  return [(p) => { let r = 0; for (const [c, d, k] of spots) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; }, nose ? nose.y : -Infinity];
+  // darker: round the eyes, beside the nose, under the lip and the chin (up to a tenth); and where skin shines a little: the forehead, the nose, the cheeks, the shoulders
+  const deep = [], oil = arms.map((p) => [p, 0.12, 0.75]); if (nose) { for (const e of eyes) deep.push([V(e.x, e.y + 0.003, e.z + 0.014), 0.026, 0.13]); for (const s of [1, -1]) { deep.push([V(s * 0.02, nose.y - 0.008, nose.z - 0.023), 0.015, 0.15]); oil.push([V(s * 0.043, nose.y + 0.014, nose.z - 0.036), 0.024, 0.5]); } deep.push([V(0, nose.y - 0.062, nose.z - 0.02), 0.013, 0.1]); oil.push([V(0, nose.y + 0.072, nose.z - 0.028), 0.055, 0.8], [nose, 0.02, 0.8]); }
+  const most = (L, p) => { let r = 0; for (const [c, d, k] of L) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; };
+  const shade = (p, n) => { let d = most(deep, p); if (nose && p.y < nose.y - 0.055 && p.y > nose.y - 0.15 && n.y < -0.15) d = Math.max(d, 0.15 * Math.min(1, -1.3 * n.y)); return d || -most(oil, p) * Math.min(1, Math.max(0, n.y + 0.6)); };
+  return [(p) => { let r = 0; for (const [c, d, k] of spots) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; }, nose ? nose.y : -Infinity, shade];
 }
 // how light most of a hair's picture is (the middle one of its points, without the clear ones), linear
 const mids = new Map();
@@ -237,12 +267,15 @@ function* marks(root, kindOf) {
   let dark = 1; for (const [o, k] of list) if (k === 'hair') { dark = Math.min(dark, middleOf(o.material)); yield; }
   for (const [o, k] of list) {
     let red = null, tone = 0; if (k === 'hair') { tone = middleOf(o.material); if (tone < 0.08) tone = dark; }          // (all dark hair of a man is one colour; white hair stays)
-    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y] = redOf(o, X); red = woman ? (p) => 0.45 * f(p) : f; if (o.material.map) { skin = o; nose = y; } yield; }
+    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; if (o.material.map) { skin = o; nose = y; } yield; }
     const at = yield* cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : one, KIND[k], red, Math.sqrt(tone));
-    if (k === 'hair' && o.isSkinnedMesh && at && at.length) lines.push({ at, tone: tone * lightOf(o.material.color) });
+    if (k === 'hair' && o.isSkinnedMesh && at && at.length) lines.push({ o, at, tone: tone * lightOf(o.material.color) });
   }
   // (a woman's skin is smoother, and her hair is combed back: a fine edge of 1.2 cm, no fringe)
-  if (skin) { for (let i = 0, A = skin.geometry.attributes.pl.array; i < A.length; i += 4) { A[i + 3] = 0; if (woman) A[i + 2] *= 0.55; } if (lines.length) yield* hairline(skin, lines, nose + 0.01, woman ? 2.1 : 1); }
+  if (skin) { for (let i = 0, A = skin.geometry.attributes.pl.array; i < A.length; i += 4) { A[i + 3] = 0; if (woman && A[i + 2] > 128) A[i + 2] = 128 + (A[i + 2] - 128) * 0.55; }
+    // how far hair is combed (100 and up, so that a joined piece still tells it from the kinds): the middle not at all (a beard; what hangs lower than the nose), 100 a man's, 255 a woman's
+    for (const [o, k] of list) { if (k !== 'hair') continue; const P = o.geometry.attributes.position, A = o.geometry.attributes.pl, Y = new Float32Array(P.count), Z = new Float32Array(P.count); if (!A) continue; let top = -Infinity; for (let i = 0; i < P.count; i++) { if (i % SOME === 0) yield; v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) v.applyMatrix4(o.bindMatrix); Y[i] = v.y; Z[i] = v.z; top = Math.max(top, v.y); } const scalp = top > nose + 0.06; for (const l of lines) if (l.o === o) l.scalp = scalp; const S = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a))); for (let i = 0; i < P.count; i++) A.array[i * 4 + 3] = 100 + 155 * (0.5 + (scalp ? (woman ? 0.5 * S(Z[i], -0.07, -0.01) : -0.5) * S(Y[i], nose - 0.03, nose + 0.02) : 0)); yield; }
+    if (lines.length) yield* hairline(skin, lines, nose + 0.01, woman ? 2.1 : 1); }
 }
 // a body that was just read in (before its copies): kindOf says what a material is
 export async function markPeople(root, kindOf) {

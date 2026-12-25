@@ -33,6 +33,10 @@ const CLOTH = /^(dhoti|sash|uttariya|choli|turban|yajnopavita|blouse|kamarband|c
 const METAL = /(gold|silver|brass|bronze|copper|steel|iron|metal)/i;
 const HAIR = /^(hair|haircap|beard|brow|lash)/i;
 const SKIN = /^human\.body/i, EYE = /^human\.high-poly/i, SKIN_GAIN = 1.8;
+// Everybody's skin had the same strong red-brown.  c: his own colour in the roster; -> what his picture is multiplied by: a third of
+// the way to a plainer brown, and the dark ones a little darker, the fair ones fairer than the plain middle (0.168)
+const BROWN = [1.16, 0.97, 0.84];
+function skinTone(c) { const l = 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2], t = Math.min(1.18, Math.max(0.86, (l / 0.168) ** 0.45)); return c.slice(0, 3).map((x, i) => SKIN_GAIN * t * (0.65 + (0.35 * BROWN[i] * l) / Math.max(0.01, x))); }
 const baseName = (m) => (m.name || '').replace(/_glb/g, '').replace(/\.\d+$/, '').replace(/_mat$/, '');
 // (for render/people_look.js; the eyes, lashes and brows, and the simple far body, stay as they are)
 const kindOf = (m) => { const n = baseName(m); return !m.isMeshStandardMaterial || m.transparent || EYE.test(n) || /far_body|lash|brow|cornea|eye/i.test(n) ? null : SKIN.test(n) ? 'skin' : METAL.test(n) ? 'metal' : CLOTH.test(n) ? 'cloth' : HAIR.test(n) ? 'hair' : 'other'; };
@@ -41,7 +45,7 @@ const kindOf = (m) => { const n = baseName(m); return !m.isMeshStandardMaterial 
 // so faces and arms are soft instead of plastic.
 const WRAP = /* glsl */ `
   float wrapNL = dot( geometryNormal, directLight.direction );
-  vec3 wrapW = vec3( 0.42, 0.22, 0.16 );
+  vec3 wrapW = vec3( 0.34, 0.22, 0.18 );
   vec3 wrapI = clamp( ( vec3( wrapNL ) + wrapW ) / ( 1.0 + wrapW ), 0.0, 1.0 );
   reflectedLight.directDiffuse += wrapI * wrapI * directLight.color * BRDF_Lambert( material.diffuseColor ) * 1.05;`;
 function skinShading(m) {
@@ -94,7 +98,7 @@ function paint(root, colours) {
       if (SKIN.test(name)) {
         // the skin picture is baked at half the roster's colour (lib_scene.real_skin_mpfb k: Blender's studio lights are
         // strong): brought back here, or everybody is twice as dark as he was made
-        if (m.map && m.color) m.color.setScalar(SKIN_GAIN);
+        if (m.map && m.color) { if (c) m.color.setRGB(...skinTone(c)); else m.color.setScalar(SKIN_GAIN); }
         m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.75; skinShading(m); return m;
       }
       // the eyes: nothing here darkens the ball under the lids, so the white is taken down, or they stare
