@@ -153,8 +153,9 @@ function softShore(m) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uShoreT;\nvarying float vDepth;\nvarying vec2 vShoreP;\n${UNEVEN}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       if (vDepth < 0.75) {
-        float on = vDepth - 0.24 * shoreUneven(vShoreP) + 0.015 * sin(uShoreT * 0.9 + vShoreP.x * 0.35), foam = smoothstep(0.0, 0.03, on) * (1.0 - smoothstep(0.04, 0.1, on));
-        diffuseColor.a *= smoothstep(0.0, 0.42, on); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.6, 0.52), foam * 0.7); diffuseColor.a = max(diffuseColor.a, foam * 0.3);
+        float on = vDepth - 0.24 * shoreUneven(vShoreP) + 0.015 * sin(uShoreT * 0.9 + vShoreP.x * 0.35), steep = length(vec2(dFdx(vDepth), dFdy(vDepth))) / max(0.0001, length(vec2(length(dFdx(vShoreP)), length(dFdy(vShoreP))))),
+          foam = smoothstep(0.0, 0.03, on) * (1.0 - smoothstep(0.04, 0.09, on)) * smoothstep(0.015, 0.06, steep);          // (on a flat bank the pale edge was metres wide, in loops)
+        diffuseColor.a *= smoothstep(0.0, 0.02, on) * mix(0.22, 1.0, smoothstep(0.0, 0.34, on)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.6, 0.52), foam * 0.7); diffuseColor.a = max(diffuseColor.a, foam * 0.3);
       }`);
   };
   m.customProgramCacheKey = () => 'land-water-shore';
