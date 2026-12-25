@@ -3571,6 +3571,37 @@
    "note": "Below the overlook. [DESIGN]"
   },
   {
+   "id": "loc_khandava_ford_landing",
+   "name": {
+    "en": "Landing of the reed ford",
+    "hi": "सरकंडा घाट का पार-किनारा"
+   },
+   "at": {
+    "poi": "khandava_overlook"
+   },
+   "offset_m": [254, -70],
+   "kind": "river",
+   "chapters": [13, 13],
+   "clear_radius_m": 8,
+   "note": "The east bank straight across the shallows from loc_khandava_reed_ford, where the stakes end. [DESIGN]"
+  },
+  {
+   "id": "loc_khandava_ford_watch",
+   "name": {
+    "en": "Watchers' post above the reed ford",
+    "hi": "सरकंडा घाट के ऊपर पहरा"
+   },
+   "at": {
+    "poi": "khandava_overlook"
+   },
+   "set": "khandava_ford",
+   "offset_m": [262, -84],
+   "kind": "river",
+   "chapters": [13, 13],
+   "clear_radius_m": 8,
+   "note": "On the bank a little downstream of the landing; Kanaka's men walk down to it and back. [DESIGN]"
+  },
+  {
    "id": "loc_khandava_reed_bundle",
    "name": {
     "en": "Stakes by the reed ford",
