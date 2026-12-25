@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { crowShape, wingShape } from './owl_tree.js';
 import { part, plainMat } from './prop_plain.js';
+import { setSight } from '../render/sightcut.js';
 import { plainClothes } from './townsfolk.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rad = Math.PI / 180, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // at: a place and metres east / north of it; look: the way the camera looks (0 north, 90 east); cam: [metres back, to the right, up] at the
@@ -70,7 +71,8 @@ export class EndingScene {
     const yaw = Math.atan2(this.A.on.x, this.A.on.z), add = (geo, p, ry) => { const m = new THREE.Mesh(geo, plainMat); m.position.copy(p); m.rotation.y = ry; g.root.add(m); this.things.push(m); return m; };
     add(mudWall(...M.wall), this.o, yaw);
     if (bird === 'crow') { const p = spot(this.o, this.A, M.crow, 0); p.y += M.wall[1] + 0.02; this.crow = add(crowShape(), p, yaw + 1.9); this.crow.scale.setScalar(1.25); this.crowYaw = this.crow.rotation.y; }
-    else { const F = this.flyer = new THREE.Group(), white = bird === 'swan'; F.add(new THREE.Mesh(flyerBody(white), plainMat)); for (const s of [-1, 1]) { const w = new THREE.Mesh(tint(wingShape(s), white ? 0xf4f1e8 : 0x4a3a2c), plainMat); w.userData.s = s; F.add(w); } F.userData.white = white; F.scale.setScalar(white ? 1.5 : 2); g.root.add(F); this.things.push(...F.children); }
+    else { const F = this.flyer = new THREE.Group(), white = bird === 'swan'; F.add(new THREE.Mesh(flyerBody(white), plainMat)); for (const s of [-1, 1]) { const w = new THREE.Mesh(tint(wingShape(s), white ? 0xf4f1e8 : 0x4a3a2c), plainMat); w.userData.s = s; F.add(w); } F.userData.white = white; if (white) for (const m of F.children) { const q = m.geometry.attributes.color.array; for (let i = 0; i < q.length; i++) q[i] *= 2.6; } F.scale.setScalar(white ? 1.5 : 2);          // (against the low sun a white bird was brown: lighter than white)
+      g.root.add(F); this.things.push(...F.children); }
     this.shots.push(M); this.part = 1; this.t = 0;
   }
   // the swan goes up over the wall and away; the vulture turns in the sky, its wings still
@@ -81,7 +83,8 @@ export class EndingScene {
   update(dt) {
     const S = this.shots[this.part]; if (!S || !this.o) return false; this.t += dt; const g = this.g, e = Math.min(1, this.t / 45), k = e * (2 - e), [a, b] = S.cam, m = (i) => a[i] + (b[i] - a[i]) * k;
     const cam = spot(this.o, this.A, m(1), -m(0)), gr = g.ground(cam), look = this.o.clone(); cam.y = Math.max(this.o.y + m(2), (gr ?? -99) + 1); look.y += S.aim;
-    this.camera.position.copy(g.sceneOf(cam)); this.camera.lookAt(g.sceneOf(look)); if (this.looks) this.looks.overview = false;
+    this.camera.position.copy(g.sceneOf(cam)); this.camera.lookAt(g.sceneOf(look)); setSight(this.camera, null);          // (the line to the hero's head of the play before: whoever stood on it was not drawn, crowd.js inLine)
+    if (this.looks) this.looks.overview = false;
     if (this.flyer) this.fly();
     if (this.crow) { const s = Math.floor(this.t / 1.7); this.crow.rotation.y = this.crowYaw + [0, 0.5, 0.1, -0.6, -0.2][s % 5]; }          // (it turns, as a crow does, in one go)
     return true;
