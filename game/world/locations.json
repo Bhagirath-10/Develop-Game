@@ -2270,10 +2270,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [64, -29],
+   "offset_m": [16, -75],
    "kind": "river",
    "chapters": [11, 11],
-   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays. [DESIGN]"
+   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays; the water is 1 m deep here, the hero can stand and lift him out. [DESIGN]"
   },
   {
    "id": "loc_hastina_ferry",
