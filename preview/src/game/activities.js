@@ -20,7 +20,13 @@ import { NAMES, ORGS } from './text.js';
 import { JW } from './activities_words.js';
 import { loadHorse, makeHorse, animateHorse } from './player/mount.js';
 import { MOVES, applyPose, skipped } from './player/body.js';
+import { saddleOf, sitOn, wearRiding, swayRiding } from './player/riding.js';
+import { withPlace } from './hindi.js';
 import { inTopBand } from '../ui/labelzone.js';
+import { ActivityTwists } from './activities_twists.js';
+import { burns } from '../render/burning.js';
+import { Maker, setMeshes } from './scene_places.js';
+import { ridge } from './scene_places_mid.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -76,6 +82,7 @@ export class Activities {
     this.g = g; this.run = null; this.menu = null; this.offered = null; this.people = new Map(); this.acc = 1; this.simT = 0;
     this.cool = {}; this.lastTo = null; this.escT = 0; this.statText = null; this.labelKind = null;
     this.reset();
+    this.tw = new ActivityTwists(this);          // the twists and metals of the jobs (activities_twists.js)
     const hud = g.hud;
     if (!document.getElementById('g-jobs-css')) { const s = document.createElement('style'); s.id = 'g-jobs-css'; s.textContent = CSS; document.head.appendChild(s); }
     this.card = document.createElement('div'); this.card.className = 'g-jobcard'; hud.root.appendChild(this.card);
@@ -102,7 +109,7 @@ export class Activities {
   // ------------------------------------------------------------ words, money, Dharma
   get hero() { return this.g.c.heroControls || null; }
   get lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
-  w(k, vars) { let s = (JW[this.lang] && JW[this.lang][k]) ?? JW.en[k] ?? k; if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; }
+  w(k, vars) { let s = (JW[this.lang] && JW[this.lang][k]) ?? JW.en[k] ?? k; if (vars && vars.place) s = withPlace(s, vars.place); if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; }
   money(n) {
     const whole = Math.floor(n + 1e-9), k = Math.round((n - whole) * 100);
     return [whole ? `${whole} ${this.w('nishka')}` : '', k ? `${k} ${this.w('krishnala')}` : ''].filter(Boolean).join(' ') || `0 ${this.w('nishka')}`;
@@ -144,7 +151,9 @@ export class Activities {
       if (off) base = g.free(base.add(V(off[0], 0, -off[1])), 25, 3);
     }
     const km0 = g.f0ToKm(base);
-    if (!g.world.tileAt(km0.x, km0.y)) return km0;                    // (the tile is not there yet: the plain spot for now)
+    // the tile is on its way: the plain spot for now.  A place on no built tile (the arena road in a small build) never
+    // gets one: cleared of the missions' places as it is
+    if (!g.world.tileAt(km0.x, km0.y) && g.sys.builtTile(km0)) return km0;
     const km = kind === 'bounty' ? km0 : g.f0ToKm(this.clearOf(kind, g.onGround(base)));
     (this.spotCache = this.spotCache || {})[kind] = km;                // kept once its tile is there
     return km;
@@ -158,7 +167,7 @@ export class Activities {
     const near = []; const km0 = g.f0ToKm(at);
     for (const m of cam.data.missions || []) {
       if (!m.place || m.kind === 'random_event' || m.ask === false) continue;
-      const raw = g.rawLocation(m.place, 0); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
+      const raw = g.rawLocation(m.place, 0) ?? g.sys.rawPlace(m.place); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
       near.push(g.kmToF0(raw));
     }
     const ok = (p) => near.every((q) => flat(p).distanceTo(flat(q)) >= CLEAR_M);
@@ -168,7 +177,7 @@ export class Activities {
     if (kind === 'race') { const P = g.locF0('loc_arena_road_post'); if (P) { const back = flat(at).sub(flat(P)).normalize(); dirs = [back, ...dirs]; } }
     for (const dist of [CLEAR_M + 2, CLEAR_M + 6, CLEAR_M + 10]) for (const d of dirs) {
       const q = at.clone().addScaledVector(d, dist);
-      const p = kind === 'archery' ? q : g.free(q, 4, 2);
+      const p = kind === 'archery' || !g.world.tileAt(km0.x, km0.y) ? q : g.free(q, 4, 2);
       if (ok(p) && flat(p).distanceTo(flat(q)) < 4.5) return g.onGround(p);
     }
     return at;
@@ -236,6 +245,7 @@ export class Activities {
       if (d < nearD && this.available(k)) { nearD = d; near = k; }
     }
     this.labelKind = nearD < 70 ? near : null;
+    this.tw.dress();
     // the offer: standing on a spot (or by its person), nothing else going on
     let off = null;
     if (!this.run && !this.blocked()) {
@@ -330,6 +340,7 @@ export class Activities {
     if (this.run || this.blocked()) return false;
     if (wager > 0 && !this.spend(wager, 'wager: ' + kind)) { g.hud.toast(this.w('not_enough'), 1.5); return false; }
     const r = this.run = { kind, wager, t: 0, stage: 'run' };
+    this.card.classList.remove('on'); this.cardLeft = 0;            // the last job's card goes when a new one starts
     this.blips(false); this.offered = null;
     const hud = g.hud;
     if (kind === 'courier') {
@@ -377,6 +388,7 @@ export class Activities {
       this.objective(() => this.w('o_bounty', { name: g.hud.name(n.npcId) }));
       hud.toast(this.w('bounty_seen'), 3);
     }
+    this.tw.begin(r);
     g.bus.emit('ActivityStarted', { kind, wager });
     return true;
   }
@@ -390,6 +402,7 @@ export class Activities {
   placeName(id) { const l = this.g.locs.get(id); return l && l.name ? (this.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : id; }
   update(dt) {
     const r = this.run, g = this.g, h = this.hero; r.t += dt;
+    if (!this.tw.pre(dt, r)) return;
     const me = g.heroF0();
     switch (r.kind) {
       case 'courier': {
@@ -451,6 +464,7 @@ export class Activities {
         break;
       }
     }
+    if (this.run === r) this.tw.post(dt, r);
   }
   // ---- the race: the rider's horse along the route, the player's marks
   updateRace(dt, r, me) {
@@ -524,12 +538,12 @@ export class Activities {
     if (x) {
       x.yaw += Math.atan2(Math.sin(yaw - x.yaw), Math.cos(yaw - x.yaw)) * Math.min(1, dt * 4);
       x.H.o.position.copy(p); x.H.o.rotation.y = x.yaw; animateHorse(x.H, speed, dt);
-      // the rider in the saddle (the hero's own seat, mount.js seat())
-      const rig = n.rig; const hh = rig ? rig.height : 1.75;
-      n.pos.copy(p).add(V(0, x.H.height * 0.6 - hh * 0.53, 0)).addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.12);
+      // the rider in the saddle (player/riding.js)
+      const rig = n.rig, sd = rig && saddleOf(x.H.o);
+      if (sd) g.root.worldToLocal(sitOn(n.pos, sd, rig, speed)); else n.pos.copy(p).add(V(0, 0.4, 0));
       n.yaw = x.yaw; n.faceTarget = n.pos.clone().add(V(Math.sin(x.yaw) * 10, 0, Math.cos(x.yaw) * 10));
       n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw;
-      if (rig && !skipped(rig)) applyPose(rig, n.obj, MOVES.ride);
+      if (rig && !skipped(rig)) { wearRiding(rig, sd, MOVES.ride.legs); applyPose(rig, n.obj, MOVES.ride); swayRiding(rig, speed, performance.now() / 1000); }
     } else { n.pos.copy(p); n.obj.position.copy(p); }
   }
   clearHorse() { if (this.horse) { this.g.root.remove(this.horse.H.o); this.horse = null; } }
@@ -537,13 +551,18 @@ export class Activities {
   makeCamp(at) {
     this.clearCamp();
     const grp = new THREE.Group();
-    const tent = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.2, 5, 1, true), new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 1, side: THREE.DoubleSide }));
-    tent.position.set(-2.5, 1.1, -1.5); tent.castShadow = true;
+    // the ridge tent of the story's camps in old brown cloth: its own had one flat colour, from the side a plain yellow box
+    const T = new Maker(() => 0); ridge(T, -2.8, -1.8, 0.5, 0x8d7550, 0x5c3b26, 3, 3.4, 1.9); grp.add(...setMeshes(T, this.g));
     const fire = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.12, 5, 9).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a3330, roughness: 1, emissive: 0x401000 }));
     fire.position.set(0.5, 0.08, 0.5);
-    grp.add(tent, fire); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;
+    // the embers and a low flame in the ring, and two logs to sit on
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 6), new THREE.MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff5a10, emissiveIntensity: 1.6, roughness: 1 }));
+    flame.position.set(0.5, 0.32, 0.5); burns(flame, 'fire');
+    const logs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 6).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 }));
+    logs.position.set(0.5, 0.16, 2.0);
+    grp.add(fire, flame, logs); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;
   }
-  clearCamp() { if (this.camp) { this.g.root.remove(this.camp); this.camp = null; } }
+  clearCamp() { if (this.camp) { this.g.root.remove(this.camp); this.camp.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); this.camp = null; } }
 
   // ---- archery: each arrow in a butt scores by its ring (the miss distance of its line from the centre)
   onArrow() {
@@ -556,7 +575,7 @@ export class Activities {
   archeryDone() {
     const r = this.run; if (!r || r.kind !== 'archery' || r.ended) return;
     r.ended = true; this.rec.archery.rounds++;
-    const nb = this.rec.archery.best == null || r.score > this.rec.archery.best; if (nb) this.rec.archery.best = r.score;
+    const nb = r.score > (this.rec.archery.best ?? 0); if (nb || this.rec.archery.best == null) this.rec.archery.best = r.score;
     const rows = [[this.w('score'), `${r.score} / 50`], [this.w('best'), `${this.rec.archery.best}`]];
     if (r.score > r.rival) {
       this.rec.archery.wins++; const pay = PRIZE.archery + r.wager * 2; this.earn(pay, 'archery'); this.standing(1);
@@ -568,6 +587,7 @@ export class Activities {
   // a run ends: the result card, the save (ui.js autosaves on ActivityEnded), everything cleaned up
   finish(won, info) {
     const r = this.run; if (!r) return;
+    this.tw.finish(r, won, info);
     if (!won && r.wager > 0 && !info.noLoss) info.rows = [[this.w('wager'), `−${this.money(r.wager)}`], ...(info.rows || [])];
     this.showCard(r.kind, info, won);
     this.cleanup(r);
@@ -593,6 +613,7 @@ export class Activities {
     if (r.kind === 'archery' && g.arch && g.arch.objectiveId === 'job_archery') g.stopArchery();
     if (r.kind === 'race') { this.clearHorse(); this.despawnPerson('race'); }
     if (r.kind === 'bounty') { this.despawnPerson('bounty'); this.clearCamp(); }
+    this.tw.cleanup(r);
     this.acc = 1;
   }
   showCard(kind, info, won) {
@@ -600,8 +621,8 @@ export class Activities {
     const rows = [...(info.pay ? [[this.w('pay'), `+${this.money(info.pay)}`]] : []), ...(info.rows || [])];
     this.card.innerHTML = `<small>${esc(this.w(kind + '_short'))}</small><b class="t">${esc(this.w(kind))}</b><div class="res ${won ? '' : 'bad'}">${esc(info.res)}</div>` +
       rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('') + (info.nb ? `<div class="row"><span></span><b class="nb">${esc(this.w('new_best'))}</b></div>` : '');
-    this.card.classList.add('on'); this.lastCard = { kind, won: !!won, res: info.res, pay: info.pay || 0, nb: !!info.nb };
-    this.cardLeft = 8;                       // seconds of game time (tick), so a slow computer still shows it
+    this.card.classList.add('on'); this.lastCard = { kind, won: !!won, res: info.res, pay: info.pay || 0, nb: !!info.nb, metal: info.metal || null, bonus: info.bonus || 0 };
+    this.cardLeft = 10;                      // seconds of game time (tick), so a slow computer still shows it
   }
 
   // ------------------------------------------------------------ hooks for the automatic test (test_jobs.mjs)
@@ -629,6 +650,7 @@ export class Activities {
         for (let d = 0; d <= L; d += 5) { const q = g.sceneOf(A.clone().lerp(P, d / L)); const top = g.world.heightAt(q, true), gr = g.world.heightAt(q, false); if (top !== null && gr !== null && top - gr > 1.2) n++; } return { blocked: n, len: Math.round(L) }; },
       reset: () => j.reset(), toJson: () => j.toJson(), fromJson: (x) => j.fromJson(x),
       back: () => j.back(), pick: (id) => j.pick(id),
+      ...j.tw.testApi(),
     };
   }
 }

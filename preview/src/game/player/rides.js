@@ -11,9 +11,11 @@
 // Phone first: at most 2 of them near the hero on the phone tier (3 elsewhere), far ones are taken away.
 // ?rides=0 turns them off.
 import * as THREE from 'three';
+import { inPicture } from '../comings.js';
 import { gltfLoader } from '../../gltf.js';
 import { loadHorse, makeHorse, animateHorse, makeChariot, CHARIOT, HORSE_SPEED } from './mount.js';
 import { MOVES, applyPose, skipped } from './body.js';
+import { saddleOf, sitOn, wearRiding, swayRiding } from './riding.js';
 import { groundKind } from '../../render/groundlife.js';
 import { RQ } from '../../render/quality.js';
 import './rides_words.js';
@@ -30,9 +32,9 @@ const KINDS = {
 };
 // the owners: the body (a built commoner) and the name (rides_words.js NAMES)
 const OWNER = {
-  tether: { body: 'npc_o_bahu', name: 'npc_o_ashvapala', cloth: { Dhoti: [0.55, 0.47, 0.33], Uttariya: [0.3, 0.12, 0.04], Sash: [0.3, 0.12, 0.04] } },
-  rider: { body: 'npc_o_armoury_master', name: 'npc_o_sadi', cloth: { Dhoti: [0.5, 0.44, 0.32], Uttariya: [0.36, 0.03, 0.02], Sash: [0.36, 0.03, 0.02] } },
-  cart: { body: 'npc_o_bahu', name: 'npc_o_shakatika', cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.1, 0.16, 0.2], Sash: [0.1, 0.16, 0.2] } },
+  tether: { body: 'npc_x_ride_groom', name: 'npc_o_ashvapala', cloth: { Dhoti: [0.55, 0.47, 0.33], Uttariya: [0.3, 0.12, 0.04], Sash: [0.3, 0.12, 0.04] } },
+  rider: { body: 'npc_x_ride_horseman', name: 'npc_o_sadi', cloth: { Dhoti: [0.5, 0.44, 0.32], Uttariya: [0.36, 0.03, 0.02], Sash: [0.36, 0.03, 0.02] } },
+  cart: { body: 'npc_x_ride_carter', name: 'npc_o_shakatika', cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.1, 0.16, 0.2], Sash: [0.1, 0.16, 0.2] } },
 };
 const FAR = 170;                 // further than this from the hero (and not his now): taken away
 const TAKE_HORSE = 2.6, TAKE_CART = 3.4;
@@ -43,6 +45,7 @@ function loadBullock(base, world) {
   if (bullockSrc) return bullockSrc;
   const have = world.animals && world.animals.src && world.animals.src.get('bullock');
   bullockSrc = have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(base + 'animals/bullock.glb', ok, undefined, fail));
+  bullockSrc.catch(() => { bullockSrc = null; });
   return bullockSrc;
 }
 
@@ -69,7 +72,8 @@ export class Rides {
   missionFirst() { const g = this.game; return !!(g && (g.triggers.offered || g.droppedNear() || this.h.social.missionWants())); }
 
   // ---------------------------------------------------------------- what the context button does by a mount
-  // the nearest mount that is not his within reach; null if his own horse or chariot is nearer
+  // the mount within reach that is not his; null if his own horse or chariot is the one he means: the nearer one counts, and
+  // the one he faces first (he looked at his own horse, a carter's cart stood closer behind his back, and the button stole it)
   nearest() {
     const h = this.h, m = h.mount, s = h.state;
     if (this.off || m.riding || m.driving || h.moves.swim || h.carry.held) return null;
@@ -77,11 +81,11 @@ export class Rides {
     for (const R of this.list) {
       if (R.taken || !R.x) continue;
       const d = flatDist(R.x.pos, s.pos); const reach = R.kind === 'cart' ? TAKE_CART : TAKE_HORSE;
-      if (d < reach && d < bd) { bd = d; best = R; }
+      if (d < reach && h.faceScore(R.x.pos) < bd) { bd = h.faceScore(R.x.pos); best = R; }
     }
     if (!best) return null;
-    if (m.horse && m.horse.state !== 'ridden' && flatDist(m.horse.pos, s.pos) < Math.min(bd, 3)) return null;
-    if (m.chariot && flatDist(m.chariot.pos, s.pos) < Math.min(bd, 3.4)) return null;
+    if (m.horseNear(3) && h.faceScore(m.horse.pos) < bd) return null;
+    if (m.chariotNear() && h.faceScore(m.chariot.pos) < bd) return null;
     return best;
   }
   contextAction() { const R = this.nearest(); return R ? (R.kind === 'cart' ? 'take_cart' : 'take_horse') : null; }
@@ -173,6 +177,9 @@ export class Rides {
         R.route = route; pos = route.a.clone(); yaw = Math.atan2(route.b.x - route.a.x, route.b.z - route.a.z);
       }
       if (h.world.heightAt(pos, false) === null || h.moves.waterDepth(pos) > 0.4) return null;
+      // never in a room of the story, nor in the palace's hall (render/doorways.js place.halls): a pack horse stood tied in the assembly hall
+      const hall = [...h.world.tiles.values()].some((e) => ((e.place && e.place.halls) || []).some((H) => Math.abs(pos.x - e.group.position.x - H.x) < H.w / 2 + 2 && Math.abs(e.group.position.z - pos.z - H.y) < H.d / 2 + 2));
+      if (hall || (g && g.places && g.root && g.places.outside(pos.clone().sub(g.root.position)))) return null;
       const K = KINDS[R.kind];
       if (R.kind === 'cart') {
         const [gb, C] = [await loadBullock(h.base, h.world), makeChariot(true)];
@@ -264,7 +271,8 @@ export class Rides {
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
       this.spawnT = 2;
-      for (const R of [...this.list]) if (!R.taken && flatDist(R.x.pos, h.state.pos) > FAR) this.despawn(R);
+      // (only out of the picture: doc 21 G6, looking back at 175 m they are still there)
+      for (const R of [...this.list]) if (!R.taken && flatDist(R.x.pos, h.state.pos) > FAR && !inPicture(h.camera, R.x.pos, 2, FAR * 1.6)) this.despawn(R);
       const quiet = !g || (!g.cine && !(g.autopilot && g.autopilot.on) && !g.inputLocked());
       if (!this.busy && quiet && this.list.length < this.max && h.world.tiles.size) {
         const have = new Set(this.list.map((R) => R.role));
@@ -278,6 +286,7 @@ export class Rides {
     const h = this.h, g = this.game, x = R.x, s = h.state;
     if (!R.taken) {
       if (R.os === 'ride' || R.os === 'drive') this.travel(R, dt);
+      else if (x.shy) h.mount.shyStep(x, dt);
       else x.speed = 0;
       if (R.kind === 'cart') {
         x.C.g.position.copy(x.pos); x.C.g.rotation.y = x.yaw;
@@ -291,6 +300,7 @@ export class Rides {
     const o = R.owner; if (!o || !g) return;
     if (o.gone) { R.owner = null; return; }
     if (o.loaded && !R.dressed) { R.dressed = true; this.cloth(o, R.cloth); }
+    if (o.rig && (R.os !== 'ride' || o.down || o.dead)) wearRiding(o.rig, null);
     if (o.down || o.dead) return;
     // the owner, by what he is doing
     const op = g.sceneOf(o.pos);
@@ -299,9 +309,10 @@ export class Rides {
         // in the saddle, or standing in the cart behind the oxen
         const fwd = _a.set(Math.sin(x.yaw), 0, Math.cos(x.yaw));
         const rh = o.height || 1.75;
-        const p = R.os === 'ride' ? x.pos.clone().add(V(0, x.H.height * 0.6 - rh * 0.53, 0)).addScaledVector(fwd, -0.12) : x.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(fwd, 0.05);
+        const sd = R.os === 'ride' && o.rig ? saddleOf(x.H.o) : null;
+        const p = R.os === 'ride' ? (sd ? sitOn(V(), sd, o.rig, x.speed) : x.pos.clone().add(V(0, x.H.height * 0.6 - rh * 0.53, 0))) : x.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(fwd, 0.05);
         o.pos.copy(p).sub(g.root.position); o.obj.position.copy(o.pos); o.yaw = x.yaw; o.obj.rotation.y = x.yaw;
-        if (o.rig && !skipped(o.rig)) applyPose(o.rig, o.obj, MOVES[R.os === 'ride' ? 'ride' : 'drive']);
+        if (o.rig && !skipped(o.rig)) { wearRiding(o.rig, sd, MOVES.ride.legs); applyPose(o.rig, o.obj, MOVES[R.os === 'ride' ? 'ride' : 'drive']); if (sd) swayRiding(o.rig, x.speed, this.t); }
         break;
       }
       case 'shoved': {
