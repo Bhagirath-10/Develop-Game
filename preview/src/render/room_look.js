@@ -59,7 +59,7 @@ if ( vStuff.x > 0.5 ) {
   vec3 sc = diffuseColor.rgb; float stDark = clamp( ( vStuff.x - float( stK ) ) / 0.45, 0.0, 1.0 );
   if ( stK == 1 ) {
     float big = stNoise( st * 0.45 + 7.0 ) * 0.62 + stNoise( st * 1.9 ) * 0.38, worn = max( sw, 0.0 ), dark = max( - sw, 0.0 );
-    sc *= 0.66 + 0.56 * big; sc = mix( sc, sc * vec3( 1.05, 0.98, 0.88 ), stNoise( st * 0.8 + 31.0 ) );
+    sc *= 0.66 + 0.56 * big; sc = mix( vec3( dot( sc, vec3( 0.2126, 0.7152, 0.0722 ) ) ), sc, 0.78 ); sc = mix( sc, sc * vec3( 1.05, 0.98, 0.88 ), stNoise( st * 0.8 + 31.0 ) );
     sc *= 1.0 + 0.34 * worn * ( 0.55 + 0.6 * big );
     if ( fine > 0.0 ) { float n1 = stNear( px, 22.0 ), n2 = stNear( px, 90.0 ); sc *= 1.0 + n1 * 0.16 * ( stNoise( st * 22.0 ) - 0.5 ) + n2 * 0.14 * ( stNoise( st * 90.0 ) - 0.5 ); }
     sc *= 1.0 - 0.68 * dark * ( 0.4 + 0.6 * dark );
@@ -79,7 +79,7 @@ if ( vStuff.x > 0.5 ) {
     sc = mix( sc, sc * vec3( 0.34, 0.2, 0.2 ), k * ( 1.0 - smoothstep( 0.05, 0.12, px ) * 0.5 ) );
   } else if ( stK == 4 || stK == 5 ) {
     float sway = ( stNoise( vec2( st.x * 1.3, st.y * 0.8 ) ) - 0.5 ) * 0.9, f = 0.5 - 0.5 * cos( 18.85 * st.x / max( sw, 0.05 ) + 2.6 * sway * min( st.y, 1.5 ) + 2.0 * stNoise( vec2( st.x * 1.7, 3.0 ) ) );
-    float f2 = stNoise( vec2( st.x * 9.0 + sway, st.y * 0.7 ) ); sc = stBath( stDye( sc ), st ) * ( 1.0 + 0.26 * f * f * ( 3.0 - 2.0 * f ) + 0.24 * f2 ); sc *= 0.9 + 0.2 * stNoise( st * vec2( 1.2, 4.0 ) );
+    float f2 = stNoise( vec2( st.x * 9.0 + sway, st.y * 0.7 ) ); sc = stDye( sc ); sc = mix( sc, stBath( sc, st ), 0.5 ) * ( 1.0 + 0.26 * f * f * ( 3.0 - 2.0 * f ) + 0.24 * f2 ); sc *= 0.9 + 0.2 * stNoise( st * vec2( 1.2, 4.0 ) );
     if ( stK == 5 ) { float t = abs( fract( st.x / 0.15 ) - 0.5 ) * 2.0; sc = mix( sc, sc * vec3( 0.36, 0.2, 0.2 ), smoothstep( 0.0, 0.03 + px * 1.5, t * 0.14 - st.y ) ); }
     if ( fine > 0.0 ) { float n = stNear( px, 45.0 ); if ( n > 0.0 ) sc *= 1.0 + n * 0.12 * sin( st.y * 283.0 ) * sin( st.x * 283.0 ); }
   } else if ( stK == 6 ) {
