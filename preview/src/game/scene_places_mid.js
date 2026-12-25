@@ -141,6 +141,24 @@ const pennants = (T, x0, z0, x1, z1, h = 3.6, cols = [C.red, C.ochre, C.linen, C
   for (let i = 0; i < 6; i++) T.stick(C.straw, at(i / 6), at((i + 1) / 6), 0.012, 0.012, 3);
   for (let i = 1; i < n; i++) { const [x, y, z] = at(i / n), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.17, 0, 0, 0.17, 0, 0, 0, -0.42, 0.04, -0.17, 0, 0, 0, -0.42, 0.04, 0.17, 0, 0], 3)); g.computeVertexNormals(); part(T.P, g, cols[i % cols.length], x, y, z, 0, ry, 0); }
 };
+// a shelter of dry palm leaves over a ridge pole: four rows of narrow leaves a side, laid over each other from below like tiles, no two edges alike
+const LEAF = [0x6b5f36, 0x57532e, 0x7a6a3e, 0x6b5f36, 0x4c5a2c, 0x57532e, 0x7a6a3e];
+function leafShelter(Q) {
+  const y = Q.y(0, 0), rnd = (i) => { const v = Math.sin(i * 91.7 + 3.1) * 4375.85; return v - Math.floor(v); }, by = new Map(); let n = 0;
+  for (const k of [-1, 1]) {
+    // (s: metres down the slope from the ridge, lift: off the slope)
+    const at = (x, s, lift) => [x, y + 1.84 - s * 0.783 + lift * 0.622, k * (s * 0.622 + lift * 0.783)];
+    for (let r = 3; r >= 0; r--) for (let i = 0; i < 6; i++) {
+      n++; const w = 0.3 + 0.06 * rnd(n), x = -1.15 + i * 0.46 + (r % 2) * 0.1 + 0.1 * (rnd(n + 7) - 0.5), top = r * 0.56 - (r ? 0.12 : 0), end = top + 0.76 + 0.2 * rnd(n + 31), lean = 0.14 * (rnd(n + 3) - 0.5), up = 0.03 + (3 - r) * 0.012, c = LEAF[Math.floor(rnd(n + 17) * LEAF.length)];
+      const A = at(x - w, top, up), M = at(x, top, up + 0.05), B = at(x + w, top, up), a = at(x - w * 0.8 + lean, end - 0.07 * rnd(n + 5), up + 0.03), m = at(x + lean, end + 0.06, up + 0.08), b = at(x + w * 0.8 + lean, end - 0.09 * rnd(n + 9), up + 0.03);
+      if (!by.has(c)) by.set(c, []); by.get(c).push(...(k > 0 ? [A, a, M, M, a, m, M, m, B, B, m, b] : [A, M, a, M, m, a, M, B, m, B, b, m]).flat());
+    }
+    { const c = 0x3a3220, A = at(-1.3, 0, 0), B = at(1.3, 0, 0), D = at(1.3, 2.3, 0), E = at(-1.3, 2.3, 0); if (!by.has(c)) by.set(c, []); by.get(c).push(...(k > 0 ? [A, B, D, A, D, E] : [A, D, B, A, E, D]).flat()); }          // (its underside, in the shade)
+    Q.stick(C.wood, at(-1.35, 1.1, 0.16), at(1.4, 1.02, 0.16), 0.03, 0.022, 4); if (k > 0) Q.stick(C.wood, at(-1.3, 2, 0.14), at(1.35, 1.92, 0.14), 0.028, 0.02, 4);
+  }
+  for (const [c, P] of by) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); part(Q.P, g, c, 0, 0, 0); }
+  Q.stick(C.wood, [-1.5, y + 1.86, 0], [1.5, y + 1.86, 0], 0.06, 0.05, 5); Q.solids.push([0, 0, 1.3]);
+}
 // reeds along the water: a line of tufts
 const reeds = (T, pts) => { for (const [i, [x, z]] of pts.entries()) for (let k = 0; k < 9; k++) { const a = k * 2.4 + i, r = 0.12 + 0.09 * k, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, y = Math.max(T.y(px, pz), (T.sea ?? -9) - 0.5), h = 1.3 + 0.7 * Math.abs(Math.sin(k * 5 + i)); T.stick(k % 3 ? 0x7c8a45 : 0xa89a55, [px, y - 0.1, pz], [px + 0.16 * Math.cos(a), y + h, pz + 0.16 * Math.sin(a)], 0.025, 0.006, 3); } };
 // a river boat on the water at (x, z), its length along ry
@@ -617,7 +635,7 @@ export const SETS_MID = {
     make(T) {
       nagaPost(T, -5.4, -6.8);
       T.fire(-1.4, 7.6, 0.5); T.thing('jar', -2.6, 8.2); T.thing('basket', 0.2, 8.6); T.thing('basket', 0.8, 8.1, 0, null, 0x7f6a3a); for (const [x, z, a] of [[7.6, -7.2, -0.6], [-9.6, 1.2, 1.4]]) sub(T, x, z, a, (Q) => { const y = Q.y(0, 0); for (const k of [-1, 1]) { Q.stick(C.wood, [k * 0.9, y - 0.2, 0], [k * 0.9, y + 2.1, 0], 0.05, 0.045, 5); Q.solids.push([k * 0.9, 0, 0.25]); } for (const h of [0.35, 2]) Q.stick(C.wood, [-1, y + h, 0], [1, y + h, 0], 0.04, 0.04, 5); Q.box(0x8a5f3c, 1.4, 1.4, 0.03, 0, y + 0.48, 0); });
-      for (const [x, z, a] of [[10.6, 5.4, -1.2], [-9.4, 9.6, 2]]) sub(T, x, z, a, (Q) => { const y = Q.y(0, 0); for (const k of [-1, 1]) Q.box(0x5f6b38, 2.6, 0.08, 2.4, 0, y + 0.86, k * 0.72, 0, k * 0.9); Q.stick(C.wood, [-1.5, y + 1.86, 0], [1.5, y + 1.86, 0], 0.06, 0.05, 5); Q.solids.push([0, 0, 1.3]); }); tree(T, 3, -13.6, 5.2, 9.6, 98); tree(T, -14.6, -5, 4.6, 9, 99); T.beast('goat', 8.8, 9.6, 1, 0); T.beast('goat', 10, 10.6, -0.6, 1);
+      for (const [x, z, a] of [[10.6, 5.4, -1.2], [-9.4, 9.6, 2]]) sub(T, x, z, a, (Q) => { leafShelter(Q); }); tree(T, 3, -13.6, 5.2, 9.6, 98); tree(T, -14.6, -5, 4.6, 9, 99); T.beast('goat', 8.8, 9.6, 1, 0); T.beast('goat', 10, 10.6, -0.6, 1);
     },
     people(T) { for (const [x, z, tx, tz, k] of [[-2.8, 6.8, -1.4, 7.6, 'sit'], [-0.2, 6.6, -1.4, 7.6, 'sit'], [6.8, -6.2, 7.6, -7.2, 'tend'], [8, 8.4, 8.8, 9.6, 'tend']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5 && h < 21,
   },
@@ -626,7 +644,7 @@ export const SETS_MID = {
     see: 150, keep: 210,
     make(T) {
       bank(T, (Q) => { sub(Q, -7.5, 0, 0, (J) => jetty(J, 5, 1.6)); boat(Q, -10, 3, 0.15, 0.85); reedBelt(Q, 12, 30, 2.2); for (const [x, z, w] of [[-4.6, -3, 'basket'], [-4, -2.4, 'bundle'], [5.6, -2.8, 'basket'], [6.2, -2.2, 'jar'], [6.4, -3.2, 'bundle']]) Q.thing(w, x, z, x); });
-      nagaPost(T, -11, 3.4); for (const [x, z, a] of [[-10.6, -5.6, 1.9], [-17, 1.6, 1.4]]) sub(T, x, z, a, (Q) => { const y = Q.y(0, 0); for (const k of [-1, 1]) Q.box(0x5f6b38, 2.6, 0.08, 2.4, 0, y + 0.86, k * 0.72, 0, k * 0.9); Q.stick(C.wood, [-1.5, y + 1.86, 0], [1.5, y + 1.86, 0], 0.06, 0.05, 5); Q.solids.push([0, 0, 1.3]); });
+      nagaPost(T, -11, 3.4); for (const [x, z, a] of [[-10.6, -5.6, 1.9], [-17, 1.6, 1.4]]) sub(T, x, z, a, (Q) => { leafShelter(Q); });
       tree(T, -16.4, -7.6, 5, 9.4, 211); tree(T, -15.6, 9.6, 4.6, 9, 212); tree(T, -2.4, -15.4, 4.8, 9.2, 213); T.thing('basket', -8.6, -3); T.thing('jar', -8, -3.6); T.fire(-12.6, -1.6, 0.3); T.thing('logs', -13.4, 7, 0.9);
     }, open: () => true,
   },
