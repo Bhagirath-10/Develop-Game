@@ -259,7 +259,7 @@ const CUTS = [
   ['army', 'game/army_look.js', "...horse(0, 0), box(0.6", "box(0.4, 0.55, 1.5, 0, 1.25, 0, HORSE), box(0.6"],
   [5, 'game/openview.js', 'return yaw + t;', 'return yaw;'],
   [6, 'game/game.js', ' || (this.jobs && this.jobs.run)) return null;', ') return null;'],
-  [13, 'game/hud.js', 'plain(id, this.lang) ||', ''],
+  [13, 'game/hud.js', 'plain(id, this.lang); return', "''; return"],
   [18, 'game/hud.js', '\\u00a0', ' '],
   [21, 'game/scene_shot.js', 'if (held(x)) return', 'if (false) return'],
   [23, 'game/player/tactics.js', 'return this.nkDead.length > 0 &&', 'return false &&'],

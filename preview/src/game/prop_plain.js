@@ -193,7 +193,8 @@ export function plainProp(model, hc) {
   const k = plainKind(model), g = new THREE.Group(); g.name = 'plain:' + model;
   if (k.none) return g;
   if (k.big) return bigProp(model);
-  if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.position.set(x, 0, z); g.add(C.g); }); return g; }
+  if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.userData.car = { wheels: C.wheels, horses: [] }; C.g.position.set(x, 0, z); g.add(C.g);          // (teams.js turns them)
+    }); return g; }
   if (k.animal) {
     if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); })).catch(() => {});
     return g;

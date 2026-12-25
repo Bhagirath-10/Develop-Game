@@ -20,7 +20,7 @@ import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
 import { TalkRoom } from './talk_room.js';
 import { storyChapter } from './story_chapter.js';
-import { SETS_MID } from './scene_places_mid.js';          // chapters 4 to 6
+import { SETS_MID, cover } from './scene_places_mid.js';          // chapters 4 to 6
 import { rooms } from './scene_rooms.js';
 import { wallsOfRoom } from './scene_rooms_plan.js';                  // the rooms: halls, chambers, houses, a kitchen
 
@@ -263,7 +263,7 @@ export const SETS = {
   // The king's stables east of the palace (ch02): a long open stall with the Sindhu horses, the harness rail, hay, a car being greased.
   royal_stables: { see: 95, keep: 125, make(T) { stable(T, C.red, 4); T.chariot(8.6, 0.5, -1.9); T.flag(-9, 1.5, 5.2, C.red, 1.7); } },
   // The stables of Shakuni's horsemen (ch02, the stolen pin): the same work, darker cloths, lamps for the two grooms on watch.
-  gandhara_stable: { see: 95, keep: 125, turn: Math.PI, make(T) { stable(T, C.blue, 3); T.chariot(-8.4, 0.8, 1.3); T.flag(8.6, 1.4, 5.2, C.blue, 1.7); } },
+  gandhara_stable: { see: 95, keep: 125, turn: Math.PI, make(T) { stable(T, C.blue, 3); T.chariot(-8.4, 0.8, 1.3); T.flag(8.6, 1.4, 5.2, C.blue, 1.7); cover(T, 'hay', 6.2, 5.6); cover(T, 'hay', -5.4, 7.2); } },          // (two ricks to hide behind: ch02, ch06)
   // A smith's yard (ch01): the hearth with its goatskin bellows, the block, water, charcoal, bars and what is ready.  Iron is new and dear.
   smithy: {
     see: 95, keep: 125, turn: -Math.PI / 2,
