@@ -1,5 +1,5 @@
-// In every scene of every mission, on the phone's step, in a picture that is too heavy and in a light one: who speaks and who does something of his own in the
-// line is drawn, and with his whole body; whoever has a name is drawn, also when he is 250 m away (the people of the street are not drawn past 180 m).
+// In every scene of every mission, on the phone's step, in a picture that is too heavy and in a light one: who speaks when a shot begins is drawn with his whole body, who does something of his
+// own in the line is drawn, whoever is largest in the picture has his whole body, and more than those two are whole only while it stays under 99 pieces and 495,000 triangles; whoever has a name is drawn, also when he is 250 m away (the people of the street are not drawn past 180 m).
 // The game's own rule (render/crowd.js) with the people the mission has put down by then.  node test_scene_faces.mjs      no browser
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sf_')), out = path.join(tmp, 'o.mjs');
@@ -25,10 +25,12 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
         const n = at.get([...live.values()].find((a) => a.npc === l.speaker || a.id === l.speaker)?.id), who = [...(l.acts || []).map((a) => a.id), l.view].filter(Boolean).map((x) => at.get(x)).filter(Boolean); if (!heavy && k) continue; lines++;
         // (between two lines: nobody speaks; the camera jumps)
         cam.position.y = 1.6 + (k % 2) * 0.7; Object.assign(crowd, { staged: true, scene: true, plain: false }); acts(who.map((rig) => ({ rig })));
-        for (let i = 0; i < 14; i++) { const W = cast.filter((a, j) => man(j).detailOn !== false && man(j).root.visible).length; crowd.info = heavy ? { triangles: 230000 + W * 51000 + cast.length * 5000, calls: 44 + W * 9 + cast.length } : { triangles: 90000, calls: 40 }; speaks({ conv: id, n: n ? { rig: n } : null }); updateCrowd(cam); }
+        const talk = { conv: id, n: n ? { rig: n } : null }; cam.position.y += 9; crowd.info = { triangles: 1, calls: 1 }; updateCrowd(cam); cam.position.y -= 9;
+        for (let i = 0; i < 14; i++) { const W = cast.filter((a, j) => man(j).detailOn !== false && man(j).root.visible).length; crowd.info = heavy ? { triangles: 230000 + W * 51000 + cast.length * 5000, calls: 44 + W * 9 + cast.length } : { triangles: 90000, calls: 40 }; speaks(talk); updateCrowd(cam); }
         const no = (r, what) => wrong.push(`${d.id} ${id} line ${k + 1}: ${what} (${heavy ? 'heavy' : 'light'}, ${away || 4} m, step ${step || 0})`);
         if (n) { spoken++; if (!n.root.visible) no(n, `${l.speaker} speaks and is not drawn`); else if (!away && n.detailOn === false) no(n, `${l.speaker} speaks with a simple body`); }
-        for (const r of who) { acted++; if (!r.root.visible) no(r, 'one who acts is not drawn'); else if (!away && r.detailOn === false) no(r, 'one who acts has a simple body'); }
+        for (const r of who) { acted++; if (!r.root.visible) no(r, 'one who acts is not drawn'); }
+        if (!away) { const near = cast.map((a, i) => man(i)).filter((r) => r.root.visible && cam.position.distanceTo(r.root.position) < 6.5).sort((a, b) => cam.position.distanceTo(a.root.position) - cam.position.distanceTo(b.root.position)), W = cast.filter((a, i) => man(i).detailOn !== false && man(i).root.visible).length; if (near.length && !near.some((r) => r.detailOn !== false)) no(near[0], 'nobody near has a whole body'); if (heavy && W > 2 && (230000 + W * 51000 + cast.length * 5000 > 495000 || 44 + W * 9 + cast.length > 99)) no(near[0], `${W} whole people in a picture that has no room for them`); }
         cast.forEach((a, i) => { if (man(i).named && !man(i).root.visible) no(man(i), `${a.id} has a name and is not drawn`); });
         if (heavy && !away) { most = Math.max(most, crowd.info.triangles); if (crowd.info.triangles > 495000 || crowd.info.calls > 99) over++; }
       }
@@ -38,6 +40,6 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   for (const s of d.stages) { put(s.on_enter); for (const o of s.objectives || []) if (o.type === 'watch_cutscene') show((o.params || {}).conversation); put(s.on_exit); }
 }
 say('there are scenes, lines, speakers and people who act', scenes > 150 && lines > 2000 && spoken > 1000 && acted > 40, { scenes, lines, spoken, acted });
-say('who speaks and who acts is drawn with his whole body, whoever has a name is drawn', !wrong.length, [...new Set(wrong)].slice(0, 12)); if (wrong.length) console.log(`      ${wrong.length} in all`);
+say('who speaks is drawn with his whole body, who acts and whoever has a name is drawn, and no more whole people than there is room for', !wrong.length, [...new Set(wrong)].slice(0, 12)); if (wrong.length) console.log(`      ${wrong.length} in all`);
 console.log(`      (with 230,000 triangles of place and 51,000 more for a whole body: the heaviest picture after 14 frames ${Math.round(most / 1000)},000; ${over} pictures over 495,000 or 99 pieces because of those who must be whole)`);
 console.log(bad ? `${bad} FAILED` : 'PASSED'); process.exit(bad ? 1 : 0);
