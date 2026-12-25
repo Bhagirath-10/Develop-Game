@@ -101,4 +101,13 @@ if (only.includes('busy')) for (const ms of [500, 4500]) {
   // (each entry: ms since it opened, its buttons, how many sleep, as a frame begins)
   const woke = r[r.length - 1]; check(`a page held for ${ms} ms in every frame: the buttons wake all the same`, woke[1] === 2 && woke[2] === 0 && woke[0] < 3000 + 2.5 * ms, r);
 }
+// a phone that stands still once, just as the answers come up: they are to be seen after that, and so are the taps of that time
+if (only.includes('busy')) for (const ms of [800, 3500]) {
+  await menu(); const r = await E((hold) => new Promise((done) => {
+    const g = window.__preview.game._game, asleep = () => [...g.hud.choiceBox.querySelectorAll('.g-choice')].some((b) => b.disabled);
+    requestAnimationFrame(() => { g.jobs.openMenu('courier'); requestAnimationFrame(() => setTimeout(() => { const e = performance.now() + hold; while (performance.now() < e); const t = performance.now();
+      const id = setInterval(() => { const n = performance.now() - t; if (!asleep() || n > 20000) { clearInterval(id); g.jobs.closeMenu(); done(Math.round(n)); } }, 5); }, 20)); });
+  }), ms);
+  check(`the page stands still for ${ms} ms as the answers come up: they still sleep for a moment after it`, r >= 280 && r < 1500, r);
+}
 console.log(bad ? `FAILED: ${bad} of ${n}` : `PASSED: ${n} checks`); await b.close(); server.close(); process.exit(bad ? 1 : 0);
