@@ -1,0 +1,355 @@
+{
+ "started": "2026-12-25T06:53:19.194Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "O2: far tiles are let go on a long ride",
+     "ok": true,
+     "detail": {
+      "dropped": 16,
+      "tiles": 8
+     }
+    },
+    {
+     "name": "O2: the second round does not grow the memory on the GPU (geometries, textures within 10%)",
+     "ok": true,
+     "detail": {
+      "m1": {
+       "geometries": 287,
+       "textures": 475,
+       "heapMB": 441,
+       "tiles": 8,
+       "dropped": 8,
+       "frameMs": 33.3,
+       "frameMean": 2102.4,
+       "calls": 189,
+       "tris": 950783
+      },
+      "m2": {
+       "geometries": 287,
+       "textures": 488,
+       "heapMB": 441,
+       "tiles": 8,
+       "dropped": 16,
+       "frameMs": 33.3,
+       "frameMean": 2066.6,
+       "calls": 129,
+       "tris": 688787
+      }
+     }
+    },
+    {
+     "name": "O2: the frame time does not grow on the second round",
+     "ok": true,
+     "detail": {
+      "m1": {
+       "ms": 33.3,
+       "mean": 2102.4,
+       "calls": 189,
+       "tris": 950783
+      },
+      "m2": {
+       "ms": 33.3,
+       "mean": 2066.6,
+       "calls": 129,
+       "tris": 688787
+      }
+     }
+    },
+    {
+     "name": "O2: the track of his steps stays short",
+     "ok": true
+    },
+    {
+     "name": "N2: a goal no way reaches: the line is dashed (no solid line through a wall)",
+     "ok": true,
+     "detail": {
+      "routeOk": true,
+      "legs": 0,
+      "n": 3
+     }
+    },
+    {
+     "name": "the arena and the Indra pole ground are open (no roof over them within 25 m)",
+     "ok": true,
+     "detail": {
+      "arena": {
+       "inside": 0,
+       "of": 48,
+       "loaded": true
+      },
+      "indra_pole": {
+       "inside": 0,
+       "of": 48,
+       "loaded": true
+      }
+     }
+    },
+    {
+     "name": "P2: a resting worn stick (0.3) does not move him",
+     "ok": true,
+     "detail": {
+      "speed": 0
+     }
+    },
+    {
+     "name": "P2: the stick pushed moves him; at rest after a key, he stands",
+     "ok": true,
+     "detail": {
+      "pushed": 1.39,
+      "after": 0
+     }
+    },
+    {
+     "name": "I3: a body that will not load is another built body, never a grey dummy",
+     "ok": true,
+     "detail": {
+      "loaded": true,
+      "rig": true,
+      "dummy": false,
+      "char": "abhimanyu",
+      "s": 39
+     }
+    },
+    {
+     "name": "H2: a person turning to him: the same after 1 s at 30 and 120 frames a second (within 5 degrees)",
+     "ok": true,
+     "detail": {
+      "at30": 0.000058228491993471597,
+      "at120": 0.000058228491993471935
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "perf": {
+    "loadS": 16,
+    "longRide": {
+     "m1": {
+      "geometries": 287,
+      "textures": 475,
+      "heapMB": 441,
+      "tiles": 8,
+      "dropped": 8,
+      "frameMs": 33.3,
+      "frameMean": 2102.4,
+      "calls": 189,
+      "tris": 950783
+     },
+     "m2": {
+      "geometries": 287,
+      "textures": 488,
+      "heapMB": 441,
+      "tiles": 8,
+      "dropped": 16,
+      "frameMs": 33.3,
+      "frameMean": 2066.6,
+      "calls": 129,
+      "tris": 688787
+     },
+     "terrain": {
+      "chunks": 49,
+      "shown": 1,
+      "bySegs": {
+       "64": 1
+      },
+      "tris": 9216,
+      "farTris": 130784,
+      "built": 515,
+      "avgMs": 1859,
+      "farMs": 906,
+      "worker": true,
+      "busy": 0
+     }
+    }
+   }
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "O2: far tiles are let go on a long ride",
+     "ok": true,
+     "detail": {
+      "dropped": 8,
+      "tiles": 4
+     }
+    },
+    {
+     "name": "O2: the second round does not grow the memory on the GPU (geometries, textures within 10%)",
+     "ok": true,
+     "detail": {
+      "m1": {
+       "geometries": 209,
+       "textures": 369,
+       "heapMB": 527,
+       "tiles": 4,
+       "dropped": 4,
+       "frameMs": 33.4,
+       "frameMean": 882.2,
+       "calls": 75,
+       "tris": 323286
+      },
+      "m2": {
+       "geometries": 206,
+       "textures": 367,
+       "heapMB": 527,
+       "tiles": 4,
+       "dropped": 8,
+       "frameMs": 33.4,
+       "frameMean": 776.1,
+       "calls": 75,
+       "tris": 323286
+      }
+     }
+    },
+    {
+     "name": "O2: the frame time does not grow on the second round",
+     "ok": true,
+     "detail": {
+      "m1": {
+       "ms": 33.4,
+       "mean": 882.2,
+       "calls": 75,
+       "tris": 323286
+      },
+      "m2": {
+       "ms": 33.4,
+       "mean": 776.1,
+       "calls": 75,
+       "tris": 323286
+      }
+     }
+    },
+    {
+     "name": "O2: the track of his steps stays short",
+     "ok": true
+    },
+    {
+     "name": "N2: a goal no way reaches: the line is dashed (no solid line through a wall)",
+     "ok": true,
+     "detail": {
+      "routeOk": true,
+      "legs": 0,
+      "n": 3
+     }
+    },
+    {
+     "name": "the arena and the Indra pole ground are open (no roof over them within 25 m)",
+     "ok": true,
+     "detail": {
+      "arena": {
+       "inside": 0,
+       "of": 48,
+       "loaded": true
+      },
+      "indra_pole": {
+       "inside": 0,
+       "of": 48,
+       "loaded": true
+      }
+     }
+    },
+    {
+     "name": "P2: a resting worn stick (0.3) does not move him",
+     "ok": true,
+     "detail": {
+      "speed": 0
+     }
+    },
+    {
+     "name": "P2: the stick pushed moves him; at rest after a key, he stands",
+     "ok": true,
+     "detail": {
+      "pushed": 1.39,
+      "after": 0
+     }
+    },
+    {
+     "name": "I3: a body that will not load is another built body, never a grey dummy",
+     "ok": true,
+     "detail": {
+      "loaded": true,
+      "rig": true,
+      "dummy": false,
+      "char": "abhimanyu",
+      "s": 5
+     }
+    },
+    {
+     "name": "H2: a person turning to him: the same after 1 s at 30 and 120 frames a second (within 5 degrees)",
+     "ok": true,
+     "detail": {
+      "at30": 0.000058228491993471597,
+      "at120": 0.000058228491993471935
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "perf": {
+    "loadS": 12,
+    "longRide": {
+     "m1": {
+      "geometries": 209,
+      "textures": 369,
+      "heapMB": 527,
+      "tiles": 4,
+      "dropped": 4,
+      "frameMs": 33.4,
+      "frameMean": 882.2,
+      "calls": 75,
+      "tris": 323286
+     },
+     "m2": {
+      "geometries": 206,
+      "textures": 367,
+      "heapMB": 527,
+      "tiles": 4,
+      "dropped": 8,
+      "frameMs": 33.4,
+      "frameMean": 776.1,
+      "calls": 75,
+      "tris": 323286
+     },
+     "terrain": {
+      "chunks": 9,
+      "shown": 0,
+      "bySegs": {},
+      "tris": 0,
+      "farTris": 65416,
+      "built": 234,
+      "avgMs": 519,
+      "farMs": 610,
+      "worker": true,
+      "busy": 0
+     }
+    }
+   }
+  }
+ },
+ "passes": 24,
+ "failed": false
+}
