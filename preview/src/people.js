@@ -35,9 +35,9 @@ const METAL = /(gold|silver|brass|bronze|copper|steel|iron|metal)/i;
 const HAIR = /^(hair|haircap|beard|brow|lash)/i;
 const SKIN = /^human\.body/i, EYE = /^human\.high-poly/i, SKIN_GAIN = 1.8;
 // Everybody's skin had the same strong red-brown.  c: his own colour in the roster; -> what his picture is multiplied by: a third of
-// the way to a plainer brown, and the dark ones a little darker than the plain middle (0.168); nobody is lighter than that (in a bright hall they were chalk)
+// the way to a plainer brown, and the dark ones a little darker, the fair ones fairer than the plain middle (0.168)
 const BROWN = [1.3, 0.92, 0.62];
-function skinTone(c) { const l = 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2], t = 1.08 * Math.min(1.0, Math.max(0.86, (l / 0.168) ** 0.45)); return c.slice(0, 3).map((x, i) => SKIN_GAIN * t * (0.7 + (0.3 * BROWN[i] * l) / Math.max(0.01, x))); }
+function skinTone(c) { const l = 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2], t = 1.08 * Math.min(1.18, Math.max(0.86, (l / 0.168) ** 0.45)); return c.slice(0, 3).map((x, i) => SKIN_GAIN * t * (0.7 + (0.3 * BROWN[i] * l) / Math.max(0.01, x))); }
 const baseName = (m) => (m.name || '').replace(/_glb/g, '').replace(/\.\d+$/, '').replace(/_mat$/, '');
 // (for render/people_look.js; the eyes, lashes and brows, and the simple far body, stay as they are)
 const kindOf = (m) => { const n = baseName(m); return !m.isMeshStandardMaterial || m.transparent || EYE.test(n) || /far_body|lash|brow|cornea|eye/i.test(n) ? null : SKIN.test(n) ? 'skin' : METAL.test(n) ? 'metal' : CLOTH.test(n) ? 'cloth' : HAIR.test(n) ? 'hair' : 'other'; };
