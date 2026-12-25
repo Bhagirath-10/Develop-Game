@@ -76,7 +76,7 @@ async function look(cut, only, moved = false) {
           }
           for (const o of st.objectives || []) {
             if (o.type !== 'collect' || (o.params && (o.params.drift || o.params.spot_by || o.params.herd_from)) || !o.target || (o.location && !(spot.has(o.location) && w.tileAt(spot.get(o.location).x, spot.get(o.location).y)))) continue; if (early) hold2(); s.pickups = []; s.loads.reset(); s.setupCollect(o); if (early) clear();
-            const E = s.entities(o.target); if (E.length && E[0].kind === 'npc') continue; for (const p of s.pickups) if (p.objectiveId === o.id) { count.pieces++; if (!out(p.pos, 0.75)) bad.push([`${id}/${o.id}`, 'piece', early ? 'early' : 'late', ...Object.values(g.f0ToKm(p.pos)).map((x) => +x.toFixed(4))]); }
+            const E = s.entities(o.target); if (E.length && E[0].kind === 'npc') continue; for (const p of s.pickups) if (p.objectiveId === o.id) { count.pieces++; const under = !free(p.pos); if (under || !out(p.pos, 0.75)) bad.push([`${id}/${o.id}`, under ? 'piece under a chariot or its horses' : 'piece', early ? 'early' : 'late', ...Object.values(g.f0ToKm(p.pos)).map((x) => +x.toFixed(4))]); }
           }
         } catch (x) { bad.push([`${id}/${st.id}`, 'error', String(x && x.stack).slice(0, 260)]); }
         for (const [x, kind, reach] of mine) { count[kind]++; if (!out(x.pos, reach)) bad.push([`${id}/${st.id}/${x.localId}`, kind, early ? 'early' : 'late', x.model || '', ...Object.values(g.f0ToKm(x.pos)).map((v) => +v.toFixed(4))]); }

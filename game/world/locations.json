@@ -807,6 +807,21 @@
    "note": "[EPIC] Kichaka is killed here."
   },
   {
+   "id": "loc_dance_hall_body",
+   "name": {
+    "en": "Dancing hall, where Kichaka lies",
+    "hi": "नृत्यशाला, जहाँ कीचक पड़ा है"
+   },
+   "at": {
+    "poi": "dance_hall"
+   },
+   "offset_m": [4, 1],
+   "spot": true,
+   "kind": "hall",
+   "chapters": [12, 12],
+   "note": "Some steps from where Draupadi stands with the torch. [DESIGN]"
+  },
+  {
    "id": "loc_deer_meadow",
    "name": {
     "en": "Deer meadow",
@@ -2270,10 +2285,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [64, -29],
+   "offset_m": [16, -75],
    "kind": "river",
    "chapters": [11, 11],
-   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays. [DESIGN]"
+   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays; the water is 1 m deep here, the hero can stand and lift him out. [DESIGN]"
   },
   {
    "id": "loc_hastina_ferry",
@@ -6716,6 +6731,36 @@
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
+  {
+   "id": "loc_last_road",
+   "name": {
+    "en": "The last road, by the west gate",
+    "hi": "अंतिम मार्ग, पश्चिमी द्वार के पास"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [-645, 58],
+   "spot": true,
+   "kind": "road",
+   "chapters": [18, 18],
+   "note": "Where the sons of Pandu set out: the king's road past the west gate. [DESIGN]"
+  },
+  {
+   "id": "loc_last_road_north",
+   "name": {
+    "en": "The last road, toward the mountains",
+    "hi": "अंतिम मार्ग, पर्वतों की ओर"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [-745, 153],
+   "spot": true,
+   "kind": "road",
+   "chapters": [18, 18],
+   "note": "Along the same road to the north-west. [DESIGN]"
+  },
  {
   "id": "loc_hastinapura_west_gate_east",
   "name": {
