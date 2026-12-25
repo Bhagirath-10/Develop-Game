@@ -1,0 +1,252 @@
+{
+ "started": "2026-12-25T01:09:39.492Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch12_the_cattle_raid": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 104,
+    "total": 1,
+    "bodies": 1,
+    "measured": 0,
+    "by": {
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.4,
+      "worstCm": 22,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc6",
+       "b": "chariot",
+       "cm": 22,
+       "s": 0.4,
+       "from": 61.3,
+       "mission": "ch12_the_cattle_raid",
+       "stage": "the_slingers",
+       "cine": false,
+       "where": {
+        "x_km": 2.1947,
+        "y_km": 2.9982,
+        "y": 7.7
+       },
+       "names": [
+        "npc_x_matsya_slinger_tall",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 182,
+     "riding": 838,
+     "passenger": 797,
+     "hidden": 661,
+     "robots mount": 1,
+     "dark": 2
+    },
+    "events": [
+     {
+      "type": "person/mount",
+      "a": "mission:npc6",
+      "b": "chariot",
+      "cm": 22,
+      "s": 0.4,
+      "from": 61.3,
+      "mission": "ch12_the_cattle_raid",
+      "stage": "the_slingers",
+      "cine": false,
+      "where": {
+       "x_km": 2.1947,
+       "y_km": 2.9982,
+       "y": 7.7
+      },
+      "names": [
+       "npc_x_matsya_slinger_tall",
+       "the hero's chariot"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch02_race_for_anga": {
+    "status": "passed",
+    "stage": "karna_word",
+    "sim_s": 304,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 885,
+     "dark": 4,
+     "hidden": 478,
+     "riding": 2136,
+     "passenger": 1528
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch06_race_of_the_new_city": {
+    "status": "passed",
+    "stage": "the_report",
+    "sim_s": 244,
+    "total": 1,
+    "bodies": 1,
+    "measured": 0,
+    "by": {
+     "mount/prop": {
+      "count": 1,
+      "seconds": 1.12,
+      "worstCm": 72.8,
+      "worst": {
+       "type": "mount/prop",
+       "a": "chariot",
+       "b": "solid",
+       "cm": 72.8,
+       "s": 1.12,
+       "from": 243.9,
+       "mission": "ch06_race_of_the_new_city",
+       "stage": "the_report",
+       "cine": false,
+       "where": {
+        "x_km": 8.9944,
+        "y_km": 9.5961,
+        "y": 5.79
+       },
+       "names": [
+        "the hero's chariot",
+        "solid"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 682,
+     "hidden": 906,
+     "passenger": 2689,
+     "riding": 1761
+    },
+    "events": [
+     {
+      "type": "mount/prop",
+      "a": "chariot",
+      "b": "solid",
+      "cm": 72.8,
+      "s": 1.12,
+      "from": 243.9,
+      "mission": "ch06_race_of_the_new_city",
+      "stage": "the_report",
+      "cine": false,
+      "where": {
+       "x_km": 8.9944,
+       "y_km": 9.5961,
+       "y": 5.79
+      },
+      "names": [
+       "the hero's chariot",
+       "solid"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 2
+ },
+ "checks": [
+  {
+   "name": "m_ch12_the_cattle_raid: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch02_race_for_anga: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch06_race_of_the_new_city: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch12_the_cattle_raid: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch02_race_for_anga: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 5 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch12_the_cattle_raid": [
+     [
+      "person/mount",
+      [
+       "npc_x_matsya_slinger_tall",
+       "the hero's chariot"
+      ],
+      22,
+      0.4,
+      "the_slingers"
+     ]
+    ],
+    "ch06_race_of_the_new_city": [
+     [
+      "mount/prop",
+      [
+       "the hero's chariot",
+       "solid"
+      ],
+      72.8,
+      1.12,
+      "the_report"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 194,
+ "passes": 7,
+ "failed": true
+}
