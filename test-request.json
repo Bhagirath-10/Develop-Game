@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "speed-ch06_a_bride_comes_to_hastinap",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_MISSION": "ch06_a_bride_comes_to_hastinapura/arrival"
+   }
+  }
+ ]
+}

@@ -75,6 +75,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "bier_spotted": {
+      "key": "m.ch12_the_night_watch.tip.bier_spotted",
+      "en": "Keep far back. Crouch when a torch turns.",
+      "hi": "दूर रहो। मशाल मुड़े तो झुको।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "rounds",
   "stages": [
@@ -85,6 +92,10 @@
         {
           "do": "set_time",
           "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
         },
         {
           "do": "give_item",
@@ -118,8 +129,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_the_night_watch.o.posts",
-            "en": "First watch. Walk the palace rounds and trim the lamps at the four posts (4).",
-            "hi": "पहला पहर। महल का चक्कर लगाओ और चारों चौकियों के दीये ठीक करो (4)।"
+            "en": "Trim the lamps at the four posts (4).",
+            "hi": "चारों चौकियों के दीपक ठीक करो (4)।"
           },
           "target": "obj_watch_post",
           "count": 4,
@@ -160,8 +171,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_night_watch.o.noise",
-            "en": "Second watch. A sound like a falling beam from the dancing hall. Go and look.",
-            "hi": "दूसरा पहर। नृत्यशाला से गिरती शहतीर जैसी आवाज़। जाकर देखो।"
+            "en": "A crash in the dancing hall. Go!",
+            "hi": "नृत्यशाला में धमाका। जाओ!"
           },
           "location": "loc_dance_hall",
           "radius_m": 6,
@@ -196,6 +207,7 @@
       "id": "kinsmen",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_hall_torches", "model": "torch_stand_x4", "location": "loc_dance_hall" },
         {
           "do": "spawn_npc",
           "id": "upakichakas",
@@ -289,8 +301,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_the_night_watch.o.hold",
-            "en": "Stand in the gate and knock down the kinsmen who come at you, without killing (3).",
-            "hi": "द्वार में खड़े होकर तुम पर आने वाले संबंधियों को बिना मारे गिराओ (3)।"
+            "en": "Hold the gate. Kill no one (3).",
+            "hi": "द्वार थामो। किसी को मत मारो (3)।"
           },
           "target": "npc_x_kichaka_kinsman",
           "count": 3,
@@ -311,8 +323,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_night_watch.o.kitchen",
-            "en": "Run to the kitchen court and wake the big cook. He is the strongest man in the palace.",
-            "hi": "रसोई के आँगन तक दौड़ो और बड़े रसोइए को जगाओ। वह महल का सबसे बलवान आदमी है।"
+            "en": "Wake the big cook in the kitchen.",
+            "hi": "रसोई में बड़े रसोइए को जगाओ।"
           },
           "location": "loc_virata_kitchen",
           "radius_m": 8
@@ -343,6 +355,7 @@
       "id": "procession",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_virata_shmashana" },
         {
           "do": "spawn_prop",
           "id": "obj_bier",
@@ -366,15 +379,23 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_night_watch.o.follow_bier",
-            "en": "Follow the kinsmen's torches out of the west gate toward the cremation ground. Not too close.",
-            "hi": "संबंधियों की मशालों के पीछे पश्चिमी द्वार से श्मशान की ओर चलो। बहुत पास नहीं।"
+            "en": "Follow the torches. Not too close.",
+            "hi": "मशालों के पीछे चलो। बहुत पास नहीं।"
           },
           "target": "obj_bier",
           "location": "loc_virata_shmashana",
           "radius_m": 40,
-          "params": {
-            "min_gap_m": 40,
-            "max_gap_m": 150
+          "params": { "min_gap_m": 40, "max_gap_m": 150, "watchers": ["upakichakas"], "detect_meter_s": 2.2, "count_spotted_in": "bier_spotted", "cut_to_m": 140 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bier_spotted",
+          "when": { "type": "counter_at_least", "counter": "bier_spotted", "value": 2 },
+          "reason": {
+            "key": "m.ch12_the_night_watch.f.bier_spotted",
+            "en": "The kinsmen saw you twice and turned on you.",
+            "hi": "संबंधियों ने तुम्हें दो बार देखा और पलट पड़े।"
           }
         }
       ],
@@ -393,8 +414,12 @@
           "id": "bhima",
           "npc": "npc_bhima",
           "model": "gandharva_shadow",
-          "location": "loc_virata_shmashana"
+          "location": "loc_virata_shmashana_wall"
         },
+        { "do": "spawn_prop", "id": "obj_kichakas_pyre", "model": "burning_pyre", "location": "loc_virata_shmashana_pyre" },
+        { "do": "spawn_npc", "id": "kin_a", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_kin" },
+        { "do": "spawn_npc", "id": "kin_b", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_kin" },
+        { "do": "spawn_npc", "id": "kin_c", "npc": "npc_x_kichaka_kinsman", "model": "warrior", "location": "loc_virata_shmashana_kin" },
         {
           "do": "spawn_prop",
           "id": "obj_bier_ropes",
@@ -439,24 +464,20 @@
     {
       "id": "other_road",
       "checkpoint": true,
+      "on_enter": [{ "do": "set_npc_task", "id": "draupadi", "task": "follow_player" }],
       "objectives": [
         {
           "id": "other_road",
           "type": "escort",
           "hud": {
             "key": "m.ch12_the_night_watch.o.other_road",
-            "en": "Walk her back to the city by the other road, ahead of the crowd that is coming to see.",
-            "hi": "उसे दूसरे रास्ते से नगर वापस ले चलो, देखने आ रही भीड़ से आगे।"
+            "en": "Walk her home by the other road.",
+            "hi": "उसे दूसरी राह से घर ले चलो।"
           },
           "target": "npc_draupadi",
           "location": "loc_sudeshna_quarters",
           "radius_m": 8,
-          "params": {
-            "avoid": "crowd",
-            "route": "river_path",
-            "walk_behind": true,
-            "seen_flag": "ch12.crowd_saw_her"
-          }
+          "params": { "avoid": "crowd", "route": "river_path", "walk_behind": true, "seen_flag": "ch12.crowd_saw_her", "cut_to_m": 150 }
         }
       ],
       "next": [
@@ -477,6 +498,11 @@
       "id": "p_question",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "kin_a" },
+        { "do": "despawn", "id": "kin_b" },
+        { "do": "despawn", "id": "kin_c" },
+        { "do": "set_time", "hour": 4.7 },
+        {"do": "despawn", "id": "draupadi"},
         {
           "do": "set_time",
           "hour": 6
@@ -513,6 +539,7 @@
       "id": "k_ford",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "draupadi"},
         {
           "do": "set_time",
           "hour": 5
@@ -542,18 +569,12 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_night_watch.o.ford",
-            "en": "Before dawn, slip down to the Banganga ford. The runner will have heard by now.",
-            "hi": "भोर से पहले चुपके से बाणगंगा घाट जाओ। हरकारे ने अब तक सुन लिया होगा।"
+            "en": "Slip down to the Banganga ford.",
+            "hi": "छिपकर बाणगंगा घाट जाओ।"
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,
-          "params": {
-            "watchers": [
-              "night_watch"
-            ],
-            "detect_meter_s": 2.5,
-            "seen_flag": "ch12.k_seen_at_ford"
-          }
+          "params": { "watchers": ["night_watch"], "detect_meter_s": 2.5, "seen_flag": "ch12.k_seen_at_ford", "cut_to_m": 150 }
         },
         {
           "id": "k_answer",
@@ -700,12 +721,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_night_watch.c_rounds.4",
-            "en": "(The dark of the moon. The hall unbarred. You know this is not a night to sleep at your post.)",
-            "hi": "(अमावस। नृत्यशाला की कुंडी खुली। तुम जानते हो यह चौकी पर सोने की रात नहीं।)"
+            "en": "The night has no moon, and the hall is not barred. Do not sleep at your post.",
+            "hi": "रात बिना चाँद की है, और नृत्यशाला खुली है। चौकी पर सोना मत।"
           }
         }
       ]
@@ -724,12 +745,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_night_watch.c_body.2",
-            "en": "(On the floor of the dancing hall lies Kichaka. There is no wound of any weapon on him. His body is broken, like a cart run over by a herd. You look away.)",
-            "hi": "(नृत्यशाला के फ़र्श पर कीचक पड़ा है। उस पर किसी शस्त्र का घाव नहीं। उसका शरीर टूटा हुआ है, जैसे झुंड के नीचे कुचली गाड़ी। तुम नज़र फेर लेते हो।)"
+            "en": "Kichaka lies on the floor of the hall. No weapon has touched him. You look away.",
+            "hi": "कीचक नृत्यशाला के फ़र्श पर पड़ा है। किसी शस्त्र का घाव नहीं। तुम नज़र फेर लेते हो।"
           }
         },
         {
@@ -908,12 +929,12 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_night_watch.c_wake.1",
-            "en": "(The cook's mat is empty and still warm. Beyond the kitchen wall, a sound like someone pulling a tree out of the ground, roots and all.)",
-            "hi": "(रसोइए की चटाई ख़ाली है और अभी गर्म है। रसोई की दीवार के पार, जैसे कोई पेड़ को जड़ों समेत उखाड़ रहा हो।)"
+            "en": "The cook's mat is empty and still warm. Outside, somebody pulls up a tree by its roots.",
+            "hi": "रसोइए की चटाई ख़ाली है और अभी गर्म है। बाहर कोई पेड़ को जड़ से उखाड़ रहा है।"
           }
         }
       ]
@@ -949,17 +970,34 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "afraid",
+          "view": "bhima",
+          "view_m": 7,
+          "shake": true,
+          "acts": [
+            { "id": "bhima", "act": "angry", "target": "hero", "hold": "tree" },
+            { "id": "kin_a", "act": "afraid", "target": "bhima" },
+            { "id": "kin_b", "act": "cower", "target": "bhima" },
+            { "id": "kin_c", "act": "afraid", "target": "bhima" }
+          ],
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.1",
-            "en": "(Over the cremation ground wall comes a shape as big as two men, with a whole tree in its hands. The torches go out one after another.)",
-            "hi": "(श्मशान की दीवार पर से दो आदमियों जितनी बड़ी एक आकृति आती है, हाथों में पूरा पेड़। मशालें एक के बाद एक बुझ जाती हैं।)"
+            "en": "A huge shape comes over the wall. It carries a whole tree. The torches go out.",
+            "hi": "दीवार पर से एक विशाल आकृति आती है, हाथों में पूरा पेड़। मशालें बुझ जाती हैं।"
           }
         },
         {
           "speaker": "npc_x_kichaka_kinsman",
           "mood": "afraid",
+          "view": "kin_a",
+          "view_m": 6,
+          "acts": [
+            { "id": "bhima", "act": "angry", "target": "kin_a", "hold": "tree" },
+            { "id": "kin_a", "act": "flee", "run": true },
+            { "id": "kin_b", "act": "flee", "run": true },
+            { "id": "kin_c", "act": "flee", "run": true }
+          ],
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.2",
             "en": "The gandharva! The gandharva has come! Run!",
@@ -967,17 +1005,22 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "sad",
+          "view": "obj_kichakas_pyre",
+          "view_m": 9,
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.3",
-            "en": "(The screaming does not last long. Then there is only the river and the smell of smoke.)",
-            "hi": "(चीख़ें ज़्यादा देर नहीं चलतीं। फिर बस नदी है और धुएँ की गंध।)"
+            "en": "The screams do not last long. Then there is only the river and the smoke.",
+            "hi": "चीख़ें ज़्यादा देर नहीं चलतीं। फिर बस नदी है और धुआँ।"
           }
         },
         {
           "speaker": "npc_bhima",
           "mood": "calm",
+          "view": "bhima",
+          "view_m": 4.5,
+          "acts": [{ "id": "bhima", "act": "talk", "target": "hero" }],
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.4",
             "en": "(A deep voice from the dark, not unkind:) Go back by the other road, Malini. Someone will walk with you. I go the way I came.",
@@ -985,12 +1028,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_night_watch.c_gandharva.5",
-            "en": "(It is you he means. You saw nothing. You saw a gandharva.)",
-            "hi": "(वह तुम्हारी बात कर रहा है। तुमने कुछ नहीं देखा। तुमने एक गंधर्व देखा।)"
+            "en": "He means you. You saw nothing. You saw a gandharva.",
+            "hi": "वह तुम्हारी बात कर रहा है। तुमने कुछ नहीं देखा। तुमने एक गंधर्व देखा।"
           }
         }
       ]
@@ -1225,6 +1268,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "unseen_follow",
+      "text": {
+        "key": "m.ch12_the_night_watch.medal.unseen_follow",
+        "en": "Follow the torches without being seen.",
+        "hi": "बिना दिखे मशालों का पीछा करो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "bier_spotted", "value": 1 }] }
     }
   ],
   "rewards": {
@@ -1328,6 +1380,7 @@
     {
       "kind": "design",
       "note": "Places: loc_virata_palace = palace of Viratanagara; loc_virata_palace_gate = main gate of that palace; loc_dance_hall = poi dance_hall; loc_virata_kitchen = royal kitchen court of the palace; loc_virata_shmashana = cremation ground outside the west gate of Viratanagara, by the Banganga; loc_sudeshna_quarters = queen's quarters; loc_banganga_ford = poi banganga_ford."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the kinsmen look back along the road to the cremation ground (seen twice fails)." }
   ]
 }
