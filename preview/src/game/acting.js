@@ -58,7 +58,7 @@ export class Acting {
     this.g = g;
     this.performs = new Map();               // entity id -> { act, target, loop, left (game s) }
     this.line = null;                        // { n | null, hero, act, left (game s), conv, kind, line, listen, speakers }
-    this.phone = !!RQ.phone; this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 1 : 3 };
+    this.phone = !!RQ.phone; this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 2 : 3 };
     this.mounted = { horse: new Set(), chariot: new Set() }; this.loose = [];
     this.counts = { performs: 0, lines: 0, gestures: {}, acts: {}, animals: 0, horses: 0, chariots: 0, props: 0 };
     this.log = [];
@@ -189,9 +189,12 @@ export class Acting {
     if (role.animal) { this.becomeAnimal(n, role); return; }
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
     if (n.mountObj) return;                                   // (his own body came in: he is on his horse already)
-    if (role.mount === 'horse' && this.mounted.horse.size < this.caps.horse) this.mountHorse(n);
-    else if (role.mount === 'chariot' && this.mounted.chariot.size < this.caps.chariot) this.mountChariot(n);
+    if (role.mount === 'horse' && this.room('horse')) this.mountHorse(n);
+    else if (role.mount === 'chariot' && this.room('chariot')) this.mountChariot(n);
   }
+  // may one more be mounted?  Who is gone or stands on foot now does not count (nobody took them off the list when they went: on a
+  // phone the first chariot of the day was the last one, and Bhishma stood on foot in the middle of the battle)
+  room(kind) { const S = this.mounted[kind]; for (const id of [...S]) { const n = this.g.npcs.get(id); if (!n || n.gone || !(n.mountObj || (n.tac && n.tac.mounted))) S.delete(id); } return S.size < this.caps[kind]; }
   // the animal's own model in place of the body, alone or as a herd (acting_animals.js).  The body is taken out of the
   // scene, not only hidden (the crowd's own switch showed it again), and nothing is shown (nor named) until it is in
   becomeAnimal(n, role) {
