@@ -1,0 +1,819 @@
+{
+ "started": "2026-12-25T14:27:41.109Z",
+ "phone_site": "/home/runner/work/Develop-Game/Develop-Game/preview/site",
+ "checks": [
+  {
+   "name": "the split makes the first pack and the download packs",
+   "ok": true,
+   "detail": [
+    "rathayuga-town-a9e8a954dab1.zip 1.64 MB",
+    "rathayuga-world-77587303cf14.zip 17.18 MB",
+    "rathayuga-people1-fe5a9fcd92c1.zip 1.22 MB",
+    "rathayuga-people2-9f40c5edd5bd.zip 1.65 MB"
+   ]
+  },
+  {
+   "name": "the first pack as an APK is under 18 MB (17.78 MB; downloaded later: 21.69 MB)",
+   "ok": true,
+   "detail": {
+    "files": 338,
+    "mb": 39.99,
+    "apk_estimate_mb": 17.78,
+    "budget_mb": 18,
+    "by_folder_zipped_mb": {
+     "assets/tiles/t_08_09": 3.33,
+     "assets/tiles/textures": 2.27,
+     "(page)": 1.98,
+     "assets/game": 1.57,
+     "assets/chars/o_armoury_master": 0.86,
+     "assets/chars/drona": 0.85,
+     "assets/chars/kripa": 0.84,
+     "assets/chars/bhima": 0.71,
+     "assets/chars/duryodhana": 0.65,
+     "assets/chars/arjuna": 0.65,
+     "assets/chars/p_sainik": 0.54,
+     "assets/chars/b_townsman_old": 0.54,
+     "assets/chars/yudhishthira": 0.54,
+     "assets/chars/b_townswoman_1": 0.39,
+     "assets/chars/b_padati_1": 0.38,
+     "assets/tiles/t_08_10": 0.27,
+     "assets/trees": 0.26,
+     "assets/animals": 0.25,
+     "assets/tex": 0.23,
+     "assets/props": 0.16,
+     "assets/tiles/t_09_09": 0.13,
+     "assets/tiles/t_07_09": 0.07,
+     "assets/tiles/t_09_08": 0.06,
+     "assets/tiles/t_08_08": 0.04,
+     "assets/tiles/t_09_10": 0.04,
+     "assets/tiles/t_07_08": 0.03
+    }
+   }
+  },
+  {
+   "name": "the people of the cold open and chapter 1 are in the first pack",
+   "ok": true,
+   "detail": [
+    "arjuna",
+    "b_padati_1",
+    "b_townsman_old",
+    "b_townswoman_1",
+    "b_townswoman_2",
+    "bhima",
+    "drona",
+    "duryodhana",
+    "kripa",
+    "o_armoury_master",
+    "p_sainik",
+    "yudhishthira"
+   ]
+  },
+  {
+   "name": "A: the game loads from the first pack alone",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "A: the page knows the rest is still to come and that there is no network",
+   "ok": true,
+   "detail": {
+    "split": true,
+    "bridge": true,
+    "ready": false,
+    "online": false,
+    "packs": [
+     {
+      "id": "town",
+      "state": "waiting",
+      "seen": [
+       "waiting"
+      ],
+      "got": 0,
+      "bytes": 1638125,
+      "files": 4,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "world",
+      "state": "waiting",
+      "seen": [
+       "waiting"
+      ],
+      "got": 0,
+      "bytes": 17179129,
+      "files": 66,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "people1",
+      "state": "waiting",
+      "seen": [
+       "waiting"
+      ],
+      "got": 0,
+      "bytes": 1217146,
+      "files": 2,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "people2",
+      "state": "waiting",
+      "seen": [
+       "waiting"
+      ],
+      "got": 0,
+      "bytes": 1652948,
+      "files": 3,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "A: only the tiles of the first pack are loaded (the others wait for their pack)",
+   "ok": true,
+   "detail": {
+    "loaded": [
+     "t_08_09",
+     "t_08_10"
+    ],
+    "later": [
+     "t_07_08",
+     "t_07_09",
+     "t_08_08",
+     "t_09_08",
+     "t_09_09",
+     "t_09_10"
+    ]
+   }
+  },
+  {
+   "name": "A: the title shows the small chip \"More world when online\"",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "text": "More world when online"
+   }
+  },
+  {
+   "name": "A: the cold open's people in their own bodies (first pack)",
+   "ok": true,
+   "detail": [
+    {
+     "id": "npc_o_armoury_master",
+     "char": "o_armoury_master",
+     "standIn": false,
+     "loaded": true
+    },
+    {
+     "id": "npc_kripa",
+     "char": "kripa",
+     "standIn": false,
+     "loaded": true
+    },
+    {
+     "id": "npc_x_camp_soldier",
+     "char": "b_padati_1",
+     "standIn": false,
+     "loaded": true
+    }
+   ]
+  },
+  {
+   "name": "A: chapter 1 begins; its people in their own bodies, none borrowed",
+   "ok": true,
+   "detail": {
+    "def": "ch01_school_of_arms",
+    "npcs": [
+     {
+      "id": "npc_o_armoury_master",
+      "char": "o_armoury_master",
+      "standIn": false,
+      "loaded": true
+     },
+     {
+      "id": "npc_drona",
+      "char": "drona",
+      "standIn": false,
+      "loaded": true
+     },
+     {
+      "id": "npc_kripa",
+      "char": "kripa",
+      "standIn": false,
+      "loaded": true
+     },
+     {
+      "id": "npc_arjuna",
+      "char": "arjuna",
+      "standIn": false,
+      "loaded": true
+     },
+     {
+      "id": "npc_yudhishthira",
+      "char": "yudhishthira",
+      "standIn": false,
+      "loaded": true
+     },
+     {
+      "id": "npc_duryodhana",
+      "char": "duryodhana",
+      "standIn": false,
+      "loaded": true
+     },
+     {
+      "id": "npc_bhima",
+      "char": "bhima",
+      "standIn": false,
+      "loaded": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "A: chapter 1 plays to its end with no network (autopilot)",
+   "ok": true,
+   "detail": {
+    "status": "reached",
+    "played": [
+     "ch01_school_of_arms"
+    ],
+    "why": "played 1"
+   }
+  },
+  {
+   "name": "A: the pass lends the master's horse",
+   "ok": true
+  },
+  {
+   "name": "A: no file still to come was asked for, no error",
+   "ok": true,
+   "detail": {
+    "asked": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "B: the pause screen shows the chip with how far the download is and how big it is",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "text": "Downloading world 15% of 22 MB"
+   }
+  },
+  {
+   "name": "B: a phone without room is told, and no longer when the download goes on",
+   "ok": true,
+   "detail": {
+    "full": "No space on the phone",
+    "on": "Downloading world 23% of 22 MB"
+   }
+  },
+  {
+   "name": "B: every pack comes in (downloaded, checked by SHA-256, unpacked)",
+   "ok": true,
+   "detail": {
+    "packs": [
+     {
+      "id": "town",
+      "state": "ready",
+      "seen": [
+       "waiting",
+       "downloading",
+       "ready"
+      ],
+      "got": 1638125,
+      "bytes": 1638125,
+      "files": 4,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "world",
+      "state": "ready",
+      "seen": [
+       "waiting",
+       "downloading",
+       "ready"
+      ],
+      "got": 17179129,
+      "bytes": 17179129,
+      "files": 66,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "people1",
+      "state": "ready",
+      "seen": [
+       "waiting",
+       "downloading",
+       "ready"
+      ],
+      "got": 1217146,
+      "bytes": 1217146,
+      "files": 2,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "people2",
+      "state": "ready",
+      "seen": [
+       "waiting",
+       "downloading",
+       "ready"
+      ],
+      "got": 1652948,
+      "bytes": 1652948,
+      "files": 3,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     }
+    ],
+    "java": [
+     "LOG pack people1 in: /tmp/ry-download-RF6bPz/files/people1-fe5a9fcd92c1",
+     "LOG pack people2: Premature EOF",
+     "LOG pack people2 in: /tmp/ry-download-RF6bPz/files/people2-9f40c5edd5bd",
+     "DONE"
+    ]
+   }
+  },
+  {
+   "name": "B: the page followed the download (bytes so far, or the state \"downloading\")",
+   "ok": true,
+   "detail": {
+    "sample": {
+     "id": "town",
+     "got": 933764,
+     "bytes": 21687348,
+     "fraction": 0.04
+    },
+    "seen": [
+     "town: waiting > downloading > ready",
+     "world: waiting > downloading > ready",
+     "people1: waiting > downloading > ready",
+     "people2: waiting > downloading > ready"
+    ]
+   }
+  },
+  {
+   "name": "B: a connection dropped half way was resumed with a Range request",
+   "ok": true,
+   "detail": {
+    "dropped": [
+     "rathayuga-town-a9e8a954dab1.zip",
+     "rathayuga-world-77587303cf14.zip",
+     "rathayuga-people1-fe5a9fcd92c1.zip",
+     "rathayuga-people2-9f40c5edd5bd.zip"
+    ],
+    "ranges": [
+     {
+      "name": "rathayuga-town-a9e8a954dab1.zip",
+      "start": 737156
+     },
+     {
+      "name": "rathayuga-world-77587303cf14.zip",
+      "start": 7730608
+     },
+     {
+      "name": "rathayuga-people1-fe5a9fcd92c1.zip",
+      "start": 547715
+     },
+     {
+      "name": "rathayuga-people2-9f40c5edd5bd.zip",
+      "start": 743826
+     }
+    ]
+   }
+  },
+  {
+   "name": "B: play went on while it downloaded (frames, the hero walked)",
+   "ok": true,
+   "detail": {
+    "frames": 69,
+    "walked_m": 9.3
+   }
+  },
+  {
+   "name": "B: the big tiles near the hero come into the world",
+   "ok": true,
+   "detail": {
+    "near": [
+     "t_07_08",
+     "t_07_09",
+     "t_08_08",
+     "t_09_08",
+     "t_09_09",
+     "t_09_10"
+    ],
+    "loaded": [
+     "t_08_09",
+     "t_08_10",
+     "t_08_08",
+     "t_09_09",
+     "t_09_08",
+     "t_07_09",
+     "t_07_08",
+     "t_09_10"
+    ]
+   }
+  },
+  {
+   "name": "B: every prop and animal model and the near trees come in",
+   "ok": true,
+   "detail": {
+    "props": "39/39",
+    "animals": "7/7",
+    "trees": true
+   }
+  },
+  {
+   "name": "B: a character of the download is served from the app's files",
+   "ok": true,
+   "detail": {
+    "file": "assets/chars/gandhari/gandhari.glb",
+    "status": 200,
+    "glb": "glTF"
+   }
+  },
+  {
+   "name": "B: no error while the rest came in",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "C: everything is there from the start, offline",
+   "ok": true,
+   "detail": {
+    "ready": true,
+    "packs": [
+     {
+      "id": "town",
+      "state": "ready",
+      "seen": [
+       "ready"
+      ],
+      "got": 1638125,
+      "bytes": 1638125,
+      "files": 4,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "world",
+      "state": "ready",
+      "seen": [
+       "ready"
+      ],
+      "got": 17179129,
+      "bytes": 17179129,
+      "files": 66,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "people1",
+      "state": "ready",
+      "seen": [
+       "ready"
+      ],
+      "got": 1217146,
+      "bytes": 1217146,
+      "files": 2,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     },
+     {
+      "id": "people2",
+      "state": "ready",
+      "seen": [
+       "ready"
+      ],
+      "got": 1652948,
+      "bytes": 1652948,
+      "files": 3,
+      "error": null,
+      "fullAt": null,
+      "full": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "C: the big tiles round the start load with the rest of the start area",
+   "ok": true,
+   "detail": {
+    "want": [
+     "t_07_08",
+     "t_07_09",
+     "t_08_08",
+     "t_09_08",
+     "t_09_09",
+     "t_09_10"
+    ],
+    "loaded": [
+     "t_09_10",
+     "t_07_08",
+     "t_08_10",
+     "t_08_08",
+     "t_09_08",
+     "t_08_09",
+     "t_07_09",
+     "t_09_09"
+    ]
+   }
+  },
+  {
+   "name": "C: every prop and animal model and the near trees, no borrowed bodies",
+   "ok": true,
+   "detail": {
+    "props": 39,
+    "animals": 7,
+    "trees": true,
+    "standIns": []
+   }
+  },
+  {
+   "name": "C: no chip (nothing to download)",
+   "ok": true
+  },
+  {
+   "name": "C: the release was never asked (no network needed)",
+   "ok": true,
+   "detail": {
+    "asked": 0,
+    "refused": 0
+   }
+  },
+  {
+   "name": "C: no error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/download/a_first_01_title_offline.png",
+   "note": "first run without a network: the title, the chip says the rest comes when online"
+  },
+  {
+   "file": "out/download/a_first_02_cold_open.png",
+   "note": "the cold open at the west gate, on the first pack"
+  },
+  {
+   "file": "out/download/a_first_03_ch01.png",
+   "note": "chapter 1 at the school of arms, on the first pack"
+  },
+  {
+   "file": "out/download/a_first_04_pause_downloading.png",
+   "note": "the network came: the pause screen's chip shows the download"
+  },
+  {
+   "file": "out/download/a_first_04b_pause_no_space.png",
+   "note": "no room on the phone: the chip says so"
+  },
+  {
+   "file": "out/download/a_first_05_world_in.png",
+   "note": "the download is in: the palace quarter and the tree models in the world"
+  },
+  {
+   "file": "out/download/c_offline_06_offline_after.png",
+   "note": "offline after the download: a new launch has the whole world"
+  }
+ ],
+ "split": {
+  "src": "/tmp/ry-download-RF6bPz/phone",
+  "out": "/tmp/ry-download-RF6bPz/split",
+  "first_pack": {
+   "files": 338,
+   "mb": 39.99,
+   "apk_estimate_mb": 17.78,
+   "budget_mb": 18,
+   "by_folder_zipped_mb": {
+    "assets/tiles/t_08_09": 3.33,
+    "assets/tiles/textures": 2.27,
+    "(page)": 1.98,
+    "assets/game": 1.57,
+    "assets/chars/o_armoury_master": 0.86,
+    "assets/chars/drona": 0.85,
+    "assets/chars/kripa": 0.84,
+    "assets/chars/bhima": 0.71,
+    "assets/chars/duryodhana": 0.65,
+    "assets/chars/arjuna": 0.65,
+    "assets/chars/p_sainik": 0.54,
+    "assets/chars/b_townsman_old": 0.54,
+    "assets/chars/yudhishthira": 0.54,
+    "assets/chars/b_townswoman_1": 0.39,
+    "assets/chars/b_padati_1": 0.38,
+    "assets/tiles/t_08_10": 0.27,
+    "assets/trees": 0.26,
+    "assets/animals": 0.25,
+    "assets/tex": 0.23,
+    "assets/props": 0.16,
+    "assets/tiles/t_09_09": 0.13,
+    "assets/tiles/t_07_09": 0.07,
+    "assets/tiles/t_09_08": 0.06,
+    "assets/tiles/t_08_08": 0.04,
+    "assets/tiles/t_09_10": 0.04,
+    "assets/tiles/t_07_08": 0.03
+   }
+  },
+  "packs": [
+   {
+    "id": "town",
+    "file": "rathayuga-town-a9e8a954dab1.zip",
+    "url": "http://127.0.0.1:40791/rathayuga-town-a9e8a954dab1.zip",
+    "bytes": 1638125,
+    "sha256": "a9e8a954dab1239b4e7dd46792b537f984a0e5653086c063fbe58baff85fee76",
+    "files": 4,
+    "unpacked": 3113292,
+    "mb": 1.64,
+    "unpacked_mb": 3.11
+   },
+   {
+    "id": "world",
+    "file": "rathayuga-world-77587303cf14.zip",
+    "url": "http://127.0.0.1:40791/rathayuga-world-77587303cf14.zip",
+    "bytes": 17179129,
+    "sha256": "77587303cf14194115f9020b78312ba4142f3eaf5f02550f8db7687bc414b8d2",
+    "files": 66,
+    "unpacked": 34568168,
+    "mb": 17.18,
+    "unpacked_mb": 34.57
+   },
+   {
+    "id": "people1",
+    "file": "rathayuga-people1-fe5a9fcd92c1.zip",
+    "url": "http://127.0.0.1:40791/rathayuga-people1-fe5a9fcd92c1.zip",
+    "bytes": 1217146,
+    "sha256": "fe5a9fcd92c1b2b521518afff100be96ffd995eeabcfca85505cef4c6de8bdab",
+    "files": 2,
+    "unpacked": 2084900,
+    "mb": 1.22,
+    "unpacked_mb": 2.08
+   },
+   {
+    "id": "people2",
+    "file": "rathayuga-people2-9f40c5edd5bd.zip",
+    "url": "http://127.0.0.1:40791/rathayuga-people2-9f40c5edd5bd.zip",
+    "bytes": 1652948,
+    "sha256": "9f40c5edd5bdae3c92b3299c8758ece80d2c1251ea63280d007590584a7ac627",
+    "files": 3,
+    "unpacked": 2857652,
+    "mb": 1.65,
+    "unpacked_mb": 2.86
+   }
+  ],
+  "characters_first": [
+   "arjuna",
+   "b_padati_1",
+   "b_townsman_old",
+   "b_townswoman_1",
+   "b_townswoman_2",
+   "bhima",
+   "drona",
+   "duryodhana",
+   "kripa",
+   "o_armoury_master",
+   "p_sainik",
+   "yudhishthira"
+  ],
+  "tiles": [
+   {
+    "id": "t_07_08",
+    "first": false,
+    "models_mb": 0.24
+   },
+   {
+    "id": "t_07_09",
+    "first": false,
+    "models_mb": 1.81
+   },
+   {
+    "id": "t_08_08",
+    "first": false,
+    "models_mb": 0.56
+   },
+   {
+    "id": "t_08_09",
+    "first": true,
+    "models_mb": 3.22
+   },
+   {
+    "id": "t_08_10",
+    "first": true,
+    "models_mb": 0.24
+   },
+   {
+    "id": "t_09_08",
+    "first": false,
+    "models_mb": 0.6
+   },
+   {
+    "id": "t_09_09",
+    "first": false,
+    "models_mb": 3.77
+   },
+   {
+    "id": "t_09_10",
+    "first": false,
+    "models_mb": 0.26
+   }
+  ],
+  "total_download_mb": 21.69
+ },
+ "a": {
+  "standIns": [
+   {
+    "want": "b_girl",
+    "body": "b_townswoman_1"
+   },
+   {
+    "want": "b_girl",
+    "body": "b_townswoman_1"
+   },
+   {
+    "want": "b_merchant",
+    "body": "b_padati_1"
+   },
+   {
+    "want": "b_merchant",
+    "body": "b_padati_1"
+   },
+   {
+    "want": "b_merchant",
+    "body": "b_padati_1"
+   },
+   {
+    "want": "b_girl",
+    "body": "b_townswoman_1"
+   }
+  ],
+  "requests": 114,
+  "hostRefused": 0
+ },
+ "b_chip": {
+  "on": true,
+  "text": "Downloading world 15% of 22 MB"
+ },
+ "b": {
+  "requests": [
+   {
+    "name": "rathayuga-town-a9e8a954dab1.zip",
+    "range": null
+   },
+   {
+    "name": "rathayuga-town-a9e8a954dab1.zip",
+    "range": "bytes=737156-"
+   },
+   {
+    "name": "rathayuga-world-77587303cf14.zip",
+    "range": null
+   },
+   {
+    "name": "rathayuga-world-77587303cf14.zip",
+    "range": "bytes=7730608-"
+   },
+   {
+    "name": "rathayuga-people1-fe5a9fcd92c1.zip",
+    "range": null
+   },
+   {
+    "name": "rathayuga-people1-fe5a9fcd92c1.zip",
+    "range": "bytes=547715-"
+   },
+   {
+    "name": "rathayuga-people2-9f40c5edd5bd.zip",
+    "range": null
+   },
+   {
+    "name": "rathayuga-people2-9f40c5edd5bd.zip",
+    "range": "bytes=743826-"
+   }
+  ],
+  "files": [
+   "people1-fe5a9fcd92c1",
+   "people2-9f40c5edd5bd",
+   "town-a9e8a954dab1",
+   "world-77587303cf14"
+  ]
+ },
+ "passed": true,
+ "seconds": 674
+}
