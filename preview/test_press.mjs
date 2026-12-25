@@ -43,5 +43,12 @@ for (const e of list) { const p = e.o.params, S = e.o.time_limit_s || p.seconds 
   say(`${e.at}: who stands in their way keeps it to the end`, first(C) === Infinity && (!e.post || (C.far <= e.r && C.held > S - 1)), { lost: sec(first(C)), farthest: Math.round(C.far * 10) / 10, turned_back: C.turned, through: C.got, post: e.post ? e.r : null, seconds: S, held: Math.round(C.held) }); }
 // (and where leaving the place is the end, the end does come: 10 s and more away is away)
 for (const e of list.filter((x) => x.post)) { const set = []; let at = 30; const o = { def: { ...e.o, location: 'loc' }, ctx: { setFlag: (k) => set.push(k), resolveLocation: () => ({ x: 0, y: 0 }), playerPosition: () => ({ x: at / 1000, y: 0 }), hub: {} } }, post = new Post(o, true); at = 1; post.inside(1); at = 30; for (let i = 0; i < 15; i++) post.inside(1); say(`${e.at}: 15 s away is lost`, set.includes(e.flag), {}); }
+// On a horse or a car he stands in nobody's way: he is told to get down, not to stand there.
+{ const say1 = (mount) => { const told = [], P = Object.create(Press.prototype), g = { c: { heroControls: { mount } } }; Object.assign(P, { g, sys: { g }, on: { c: { words: 'lamps' }, d: {} } }); P.guarded = () => new Vector3(); P.say = (k) => told.push(k); P.near(new Vector3(3, 0, 0)); return told.join(); };
+  const r = [say1({ driving: true }), say1({ riding: true }), say1({}), say1(undefined)]; say('from a seat he is told to get down first', r.join() === 'down,down,lamps,lamps', r); }
+// The line on the screen is the first goal's: while people press, no goal before it may call him somewhere else.
+for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) { const d = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+  for (const s of d.stages) (s.objectives || []).forEach((o, i) => { const p = o.params || {}; if (!p.press) return; const need = new Set(), up = (id) => { const x = s.objectives.find((q) => q.id === id), a = x && x.params && x.params.after; for (const k of [].concat(a || [])) if (!need.has(k)) { need.add(k); up(k); } }; up(o.id);
+    const calls = s.objectives.slice(0, i).filter((x) => !x.optional && !need.has(x.id) && !(x.location && x.location === (o.location || p.press.at))); say(`${d.id}/${s.id}/${o.id}: nothing before it on the screen calls him away`, !calls.length, calls.map((x) => x.id)); }); }
 say('there are such goals', list.length >= 2, list.map((e) => e.at));
 console.log(bad ? 'FAILED' : 'PASSED'); process.exit(bad ? 1 : 0);
