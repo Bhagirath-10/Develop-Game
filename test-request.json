@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "face_light-0-ch02_the_dice_hall-ch12",
+   "file": "test_face_light.mjs",
+   "env": {
+    "FACE_STEP": "0",
+    "FACE_MISSIONS": "ch02_the_dice_hall,ch12_deed_herds_of_matsya/muster/yudhishthira"
+   }
+  }
+ ]
+}
