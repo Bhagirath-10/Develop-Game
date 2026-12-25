@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch17_deed_night_rai",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch17_deed_night_raid:0:chapter=17,dharma.side=pandava/ch17_the_last_chariot:0:chapter=17,dharma.side=kaurava"
+   }
+  }
+ ]
+}
