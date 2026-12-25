@@ -125,7 +125,20 @@ const S = {
   // a herb in the grass: a tuft of narrow leaves bent outwards, three stalks with pale flower heads, knee high (it was a bush of three round lumps, and five of them lay there like melons)
   herb(P, x, z) { for (let i = 0; i < 16; i++) { const a = i * 2.4 + x, l = 0.3 + 0.14 * ((i * 7) % 5) / 4, b = 0.35 + 0.5 * (i / 16), g = new THREE.ConeGeometry(0.032, l, 3); g.scale(1, 1, 0.35); g.translate(0, l / 2, 0); g.rotateX(b); g.rotateY(a); part(P, g, i % 3 ? LEAF : 0x7d9a4a, x + Math.sin(a) * 0.05, 0, z + Math.cos(a) * 0.05); }
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + z, d = 0.09 + i * 0.03; part(P, cyl(0.008, 0.52, 4), LEAF, x + Math.sin(a) * d, 0.26, z + Math.cos(a) * d); part(P, new THREE.IcosahedronGeometry(0.045, 0), 0xe9dfb4, x + Math.sin(a) * d, 0.53, z + Math.cos(a) * d); } },
-  bush(P, x, z) { for (const [a, b, r] of [[0, 0, 0.5], [0.4, 0.15, 0.36], [-0.35, 0.2, 0.4]]) part(P, new THREE.IcosahedronGeometry(r, 1), LEAF, x + a, r * 0.75, z + b, a * 3, b * 7); },
+// a thorn bush: thin stems that rise from one foot, bend outwards and carry small dry leaves (it was three smooth green balls, and Drona stood among them)
+  bush(P, x, z) {
+    const N = [0x5d6630, 0x6f7238, 0x4d5a2b, 0x857a42], up = new THREE.Vector3(0, 1, 0);
+    const stick = (A, B, r, r2, c) => { const d = B.clone().sub(A), l = d.length(), g = new THREE.CylinderGeometry(r2, r, l, 3, 1, true).translate(0, l / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.normalize())); part(P, g, c, x + A.x, A.y, z + A.z); };
+    for (let i = 0; i < 13; i++) {
+      const w = i * 2.4 + x * 3 + z, k = ((i * 5) % 7) / 6, out = 0.18 + 0.5 * ((i * 3) % 5) / 4, h = 0.5 + 0.42 * k - out * 0.2, S = Math.sin(w), C = Math.cos(w);
+      const foot = new THREE.Vector3(S * 0.06, 0, C * 0.06), mid = new THREE.Vector3(S * out * 0.55, h * 0.72, C * out * 0.55), tip = new THREE.Vector3(S * (out + 0.16), h, C * (out + 0.16));
+      stick(foot, mid, 0.02, 0.013, i % 2 ? DARK : WOOD); stick(mid, tip, 0.013, 0.004, WOOD);
+      for (let j = 0; j < 9; j++) {
+        const t = 0.25 + j * 0.09, q = t < 0.55 ? foot.clone().lerp(mid, t / 0.55) : mid.clone().lerp(tip, (t - 0.55) / 0.42), v = w + j * 2.2, r = 0.05 + 0.05 * ((i + j) % 3) / 2;
+        part(P, new THREE.ConeGeometry(0.055, 0.15, 3, 1, true).scale(1, 1, 0.45).rotateX(1.0 + 0.3 * (j % 3)).rotateY(v), N[(i * 2 + j) % 4], x + q.x + Math.sin(v) * r, q.y + 0.03, z + q.z + Math.cos(v) * r);
+      }
+    }
+  },
   // (a cut branch of the neem, on the ground: side twigs with rows of narrow leaves to both sides, seen from above and below)
   branch(P, x, z) {
     const y = 0.1, a0 = 0.5 + x, dir = (a) => [Math.sin(a), Math.cos(a)], [ux, uz] = dir(a0); part(P, cyl(0.022, 1.5, 5, 0.008).rotateX(Math.PI / 2).rotateY(a0), DARK, x, y, z); const N = [0x3f5a26, 0x4c6a2c, 0x5a7834];

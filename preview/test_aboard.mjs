@@ -20,7 +20,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 function world() {
   const car = { pos: V(100, 5, 50), yaw: 0.7 }, mount = { driving: true, chariot: car }, list = new Set();
-  const g = { root: { position: V(10, 0, 20) }, c: { heroControls: { mount } }, cine: null, onGround: (p) => { p.y = 5; return p; }, free: (p) => p, ground: () => 5 };
+  const g = { root: { position: V(10, 0, 20) }, c: { heroControls: { mount } }, cine: null, onGround: (p) => { p.y = 5; return p; }, ground: () => 5, free: (p) => p };
   const sys = { g, vehicle: 'obj_karna_chariot', ox: null, passengerOf: (x) => list.has(x), moveThing: (x, p) => { x.pos.copy(p); x.obj.position.copy(p); } };
   const man = (side) => { const m = { id: 'm' + side, rig: {}, task: null, pos: V(90 + side, 5, 32), obj: new THREE.Group(), yaw: 0, speed: 3 }; list.add(m); return m; };
   const A = new Aboard(sys), run = (s) => { for (let t = 0; t < s; t += 0.05) A.update(0.05); };
@@ -62,7 +62,7 @@ void PLACES;
     M.onObjective({ def: d }); const up = on.join() === 'true' && n.carFor === d.id && far >= 12 && far > least; M.onObjectiveEnd({ objectiveId: d.id, def: d }); return !(up && on.join() === 'true,false' && !n.carFor); }).map((q) => q[0]);
   ok(L.length >= 6 && !walk.length, `${L.length} follow goals name the driver: the one he follows is on his chariot, as far before him as the goal asks, and off it at the end ${walk.join()}`); }
 // he stands on the floor of it, not on the ground with his legs through it: what he did before (acting.js) lets go of his body first
-{ const root = new THREE.Group(), n = { id: 'k', rig: { root, bones: {} }, obj: new THREE.Group(), act: { id: 'talk', base: -0.02, props: {}, clip: null } }, Ac = Object.create(Acting.prototype), M = Object.create(MissionWorld.prototype); root.position.y = -0.02; Ac.props = () => {}; M.g = { acting: Ac, npcs: new Map(), props: new Map(), c: { heroControls: null } }; M.isProp = () => false;
+{ const root = new THREE.Group(), n = { id: 'k', rig: { root, bones: {} }, obj: new THREE.Group(), act: { id: 'talk', base: -0.02, props: {}, clip: null } }, Ac = Object.create(Acting.prototype), M = Object.create(MissionWorld.prototype); root.position.y = -0.02; Ac.props = () => {}; M.g = { acting: Ac, c: { heroControls: null } }; M.isProp = () => false;
   M.paceCar(n, true); Ac.release(n); const up = root.position.y; M.paceCar(n, false); ok(Math.abs(up + 0.02 - CHARIOT.deck) < 1e-6 && Math.abs(root.position.y + 0.02) < 1e-6, `on the chariot his feet are on its floor (${up.toFixed(2)} m), after it on the ground`); }
 // "Wait with the horses" (ch13, on the road behind Krishna's chariot): he followed on foot and stood alone in the field.  He follows on his
 // chariot, and it is there when the wait begins, also after a start at that checkpoint
@@ -124,7 +124,7 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json')).sort()) {
   const car = foe('car', 120, false); list = [car]; run(0.1); Math.random = () => 0.1; k.act.cycle = 3; run(0.1); k.act.cycle = 2; run(1.5); Math.random = rnd; ok(cnt.hits === 2 && !car.down, 'a chariot that stands there is hit and stands'); ok(W.said === '2 / 10', `his good shots are told: ${W.said}`);
   { const at = (stage) => { try { MissionWorld.prototype.setupTargets.call({ warriorsShots: MissionWorld.prototype.warriorsShots, ctx: { stage }, g: {}, armTargets() {} }, shots.def); return 'left alone'; } catch { return 'butts and a bow'; } }; ok(at({ objectives: [o.def, shots.def] }) === 'left alone' && at({ objectives: [shots.def] }) === 'butts and a bow', 'the driver whose warrior shoots gets no bow of his own'); }
   k.act.cycle = 3; run(0.1); k.act.cycle = 2; run(0.05); o.state = 'done'; run(0.1); ok(W.time === null && !W.g.acting.performs.size && !R.arrows.length && !W.g.root.children.length, 'the battle is over: bow down, no arrow in the air, no time shown'); }
-{ const moved = [], men = ['m_1', 'm_2', 'arch_1', 'old'].map((id, i) => ({ localId: id, npcId: id.startsWith('arch') ? 'npc_archer' : 'npc_foot', pos: V(i, 0, 1) })), R = new Rathin({ g: { heroF0: () => V(), onGround: (p) => p, free: (p) => p, ground: () => 5 }, ctx: { stage: { on_enter: ['m_1', 'm_2', 'arch_1'].map((id) => ({ do: 'spawn_npc', id })) } }, moveThing: (x, p) => { x.pos = p; moved.push(x.localId); } });
+{ const moved = [], men = ['m_1', 'm_2', 'arch_1', 'old'].map((id, i) => ({ localId: id, npcId: id.startsWith('arch') ? 'npc_archer' : 'npc_foot', pos: V(i, 0, 1) })), R = new Rathin({ g: { heroF0: () => V(), onGround: (p) => p, free: (p) => p }, ctx: { stage: { on_enter: ['m_1', 'm_2', 'arch_1'].map((id) => ({ do: 'spawn_npc', id })) } }, moveThing: (x, p) => { x.pos = p; moved.push(x.localId); } });
   R.around(men); ok(moved.join() === 'm_1,m_2,arch_1' && Math.round(men[0].pos.length()) === 20 && Math.round(men[2].pos.length()) === 30 && men[0].pos.distanceTo(men[1].pos) > 15, `who comes with the battle comes from round about, not at his wheels: ${moved}`); }
 // their arrows at a chariot (tactics.js): who drives straight on is hit now and then, who turns seldom, who stands nearly always; the rail
 // takes half of an arrow, nothing of a sword; the tip on the fail card says how to drive, not "Block first"
