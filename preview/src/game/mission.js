@@ -679,21 +679,25 @@ class Wait extends Objective {
 // The place a wait or defend keeps the player at (StayPost): params.stay_in_radius_m (stay_in_radius = true: 5 m)
 // around its location, if it has one, else where he stood when it started: time only counts inside, and
 // being outside sets moved_flag / fail_flag. With no stay radius but a location and one of those flags: leaving the
-// location's radius_m after being inside sets the flag, and time counts everywhere.
+// location's radius_m after being inside sets the flag, and time counts everywhere.  params.left_after_s: only when he was
+// out so long in one go (where leaving fails the stage: one step too far after a man who presses lost the door at once).
 // A post with no named place has no mark, so nobody can be sent back to it: moved out of it (a scene, a talk, a push of
 // the crowd), he has a new one where he then stands still for STILL_S, and the time goes on from where it was (the flag
 // stays set).  A named place stays the post: its mark is on the map and in the world while the goal is open.
 const STILL_S = 1.5;
-class Post {
+const BACK = { en: 'Back to your place!', hi: 'अपनी जगह लौटो!' };
+export class Post {
   constructor(o, atLocation) {
     const d = o.def; this.o = o; this.was = false;
-    this.flag = PFirst(d, 'moved_flag', 'fail_flag');
+    this.flag = PFirst(d, 'moved_flag', 'fail_flag'); this.after = PNum(d, 'left_after_s', 0);
     this.r = PNum(d, 'stay_in_radius_m', 0); if (this.r <= 0 && P(d, 'stay_in_radius') === true) this.r = d.location && d.radius_m > 0 ? d.radius_m : 5;
     const loc = d.location ? o.ctx.resolveLocation(d.location) : null;
     if (this.r > 0) { const named = atLocation && loc; this.centre = named || { ...o.ctx.playerPosition() }; this.counts = true; this.moves = !named; }
     else if (loc && this.flag) { this.centre = loc; this.r = d.radius_m > 0 ? d.radius_m : 5; this.counts = false; }
   }
-  // true while the time counts; sets the flag when the player is out
+  // (he is told at once that he is out, and again every 3 s)
+  callBack(dt) { const h = this.o.ctx.hub.hud; this.toldS = this.outS <= dt ? 0 : (this.toldS || 0) - dt; if (this.toldS <= 0) { this.toldS = 3; if (h && h.toast) h.toast(BACK[h.lang] || BACK.en, 2.2); } }
+  // true while the time counts; sets the flag when the player is out (longer than params.left_after_s, if given)
   inside(dt = 0) {
     if (!this.centre) return true;
     const p = this.o.ctx.playerPosition(), inR = flatM(p, this.centre) <= this.r;
@@ -702,8 +706,8 @@ class Post {
       if (this.still >= STILL_S) { this.centre = { ...p }; this.still = 0; }
     }
     if (inR) this.was = true;
-    const out = !inR && (this.counts || this.was);
-    if (out && this.flag) this.o.ctx.setFlag(this.flag, true);
+    const out = !inR && (this.counts || this.was); this.outS = out ? (this.outS || 0) + dt : 0;
+    if (out && this.flag && this.outS > this.after) this.o.ctx.setFlag(this.flag, true); else if (out && this.after > 0) this.callBack(dt);
     return this.counts ? inR : true;
   }
 }
