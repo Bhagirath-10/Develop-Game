@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "face_light-talks",
+   "file": "test_face_light.mjs",
+   "env": {
+    "FACE_PARTS": "talks"
+   }
+  }
+ ]
+}
