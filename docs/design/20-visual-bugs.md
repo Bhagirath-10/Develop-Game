@@ -91,14 +91,13 @@ the small map (`[dev] realplay/small_16_pause_map.png`); "Message from A pilgrim
 - Real light and speed: every picture was drawn by software (SwiftShader), many at the low step.
 - Sound, and Hindi text beyond "it fits".
 
-## Loads that are known and left as they are
+## Loads that were asked about
 
-- **ch17, the night under the banyan** (phone look, low step, software drawing, 25 Dec; limit 495,000 triangles and 99
-  draws). The watch from the car: 498,090 triangles and 88 draws, 494,450 without the banyan's own things. The scene's
-  first picture, with four people close: 618,741 and 123 draws, 615,101 without them;
-  the walk to wake the two sleepers is the same (618,783 and 124 draws). The owl, the crows and their
-  branches are 3,640 triangles in one draw; the rest is the land (about 340,000) and the four bodies at full detail
-  (about 125,000).
+- **ch17, the night under the banyan**: inside the limit of 495,000 triangles and 99 draws (`?q=phone&step=0` and `1`,
+  software drawing, 25 Dec; triangles / draws at step 0, then step 1). The watch from the car 157,254 / 55, 113,946 / 43.
+  The scene's first picture 201,541 / 73, 187,867 / 69. The walk to the two sleepers 195,023 / 68, 160,528 / 58. The
+  owl, the crows and their branches are 3,640 of the triangles, in one draw. (`?q=low` is the weak computer's setting,
+  not a phone's: there the same pictures have 498,000 to 619,000. Measure with `q=phone`.)
 
 ## So that it does not happen again
 
