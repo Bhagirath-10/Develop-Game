@@ -5594,6 +5594,66 @@
    "note": "Story place for later visits. [EPIC]; place [DESIGN]"
   },
   {
+   "id": "loc_sunken_wheel_karna",
+   "name": {
+    "en": "Karna beside his wheel",
+    "hi": "अपने पहिये के पास कर्ण"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [60.9, -489.3],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_shalya",
+   "name": {
+    "en": "Shalya, behind the wheel",
+    "hi": "पहिये के पीछे शल्य"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [56.8, -487.2],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_arjuna",
+   "name": {
+    "en": "Arjuna before the sunken wheel",
+    "hi": "धँसे पहिये के सामने अर्जुन"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [67, -496.5],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_krishna",
+   "name": {
+    "en": "Krishna beside Arjuna",
+    "hi": "अर्जुन के पास कृष्ण"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [69.2, -495],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
    "id": "loc_suta_quarter",
    "name": {
     "en": "Sutas' quarter",

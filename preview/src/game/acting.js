@@ -137,14 +137,15 @@ export class Acting {
       const role = n.role || (n.role = roleOf(n.model, n.localId, n.npcId));
       if (!n.act) this.setup(n, role);
       if (n.animalObj) { this.animal(n, dt); continue; }
+      const fell = n.dead || (n.down && !n.fled);          // (who got away counts as beaten, and runs or rides on)
       const foeRides = n.tac && n.tac.mounted;                     // (the horse of the fight, player/tactics.js: he has one, not two)
       if (foeRides && n.horse) this.endHorse(n);
-      if ((n.down || n.dead) && (foeRides || (n.mountObj && (n.horse || role.mount === 'elephant')))) this.unseat(n);
+      if (fell && (foeRides || (n.mountObj && (n.horse || role.mount === 'elephant')))) this.unseat(n);
       if (n.mountObj && role.mount === 'elephant') this.onElephant(n, dt);
       if (n.mountObj && role.aboard) this.onCar(n);
       if (n.drives) this.withLord(n);
-      if (n.fall && (!(n.down || n.dead) || !falling(n.fall, n.obj, dt))) n.fall = null;
-      if (n.down || n.dead || (n.ai && !n.inBoat) || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
+      if (n.fall && (!fell || !falling(n.fall, n.obj, dt))) n.fall = null;
+      if (fell || (n.ai && !n.inBoat) || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
       const a = n.act; a.t += dt;
       // what he does now
       const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));
@@ -194,7 +195,7 @@ export class Acting {
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
     if (role.aboard) { if (!n.mountObj) { n.mountObj = new THREE.Group(); n.obj.add(n.mountObj); } return; }
     if (n.mountObj) return;                                   // (his own body came in: he is on his horse already)
-    if (role.mount === 'chariot' && /charioteer/.test(n.model || '') && DRIVES[n.npcId]) { n.drives = DRIVES[n.npcId]; return; }          // (withLord)
+    if (role.mount === 'chariot' && /charioteer$/.test(n.model || '') && DRIVES[n.npcId]) { n.drives = DRIVES[n.npcId]; return; }          // (withLord; charioteer_white_horses brings the car himself: the first morning)
     if (role.mount === 'horse' && this.room('horse')) this.mountHorse(n);
     else if (role.mount === 'chariot' && this.room('chariot')) this.mountChariot(n);
   }

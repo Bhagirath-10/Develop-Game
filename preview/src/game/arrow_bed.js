@@ -71,7 +71,9 @@ export function bedView(g, n) {
   const [e, l] = u.water.visible ? [[-2.5, 1.25, -1.7], [-0.35, 0.72, -0.55]] : [[-1.5, 0.95, -1.75], [0, 0.6, -0.68]], look = at(...l), others = [...g.npcs.values()].filter((m) => m !== n && !m.gone && m.pos).map((m) => m.pos).concat(g.heroF0());
   // (how many stand before him in the picture, not only on the line to him: one at its edge filled a third of it)
   const before = (p) => others.filter((o) => { const dx = look.x - p.x, dz = look.z - p.z, l = Math.hypot(dx, dz), f = ((o.x - p.x) * dx + (o.z - p.z) * dz) / l; return f > -0.3 && f < l * 0.9 && Math.abs((o.x - p.x) * dz - (o.z - p.z) * dx) / l < Math.max(0, f) * 0.85 + 0.45; }).length;
-  const from = (a) => { const x = e[0] - l[0], z = e[2] - l[2]; return at(l[0] + x * Math.cos(a) + z * Math.sin(a), e[1], l[2] - x * Math.sin(a) + z * Math.cos(a)); }, a = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9].map((k) => [before(from(k)), k]).sort((p, q) => p[0] - q[0] || Math.abs(p[1]) - Math.abs(q[1]))[0][1];
+  // (and who stands beside or behind him so near that his head is over the picture's edge)
+  const cut = (p) => others.filter((o) => { const dx = look.x - p.x, dz = look.z - p.z, l = Math.hypot(dx, dz), f = ((o.x - p.x) * dx + (o.z - p.z) * dz) / l; return f > 0.3 && f < 3.6 && Math.abs((o.x - p.x) * dz - (o.z - p.z) * dx) / l < f * 0.85 + 0.45; }).length * 0.4;
+  const from = (a) => { const x = e[0] - l[0], z = e[2] - l[2]; return at(l[0] + x * Math.cos(a) + z * Math.sin(a), e[1], l[2] - x * Math.sin(a) + z * Math.cos(a)); }, a = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2].map((k) => [before(from(k)) + cut(from(k)), k]).sort((p, q) => p[0] - q[0] || Math.abs(p[1]) - Math.abs(q[1]))[0][1];
   return { cam: from(a), look };
 }
 // The tenth day, c_fall.  As somebody says "He is falling", a short dark, and he lies on the arrows where his car stood: he stood on it

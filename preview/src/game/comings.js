@@ -48,7 +48,8 @@ export class Leavers {
     n.retired = true; n.localId = null; n.group = null; n.escort = null; n.lead = null; n.faceTarget = null; n.lookUntil = 0;
     // (doc 20 #10: the last lines of a mission are often spoken after its end: he stays where he is while a talk or a
     // cutscene plays, so the speaker is still there, and walks off after it)
-    n.task = null; this.list.set(id, { t: 0, walking: false }); this.counts.kept++;
+    n.task = null; if (n.fled && !n.dead) n.down = false;          // (who had run away walks off like the others)
+    this.list.set(id, { t: 0, walking: false }); this.counts.kept++;
     return true;
   }
   // the first self of somebody the mission has just made again elsewhere: he leaves in the same way, but not while a goal that
