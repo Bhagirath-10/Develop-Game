@@ -1165,6 +1165,7 @@ export class MissionWorld {
     return x;
   }
   damage(x, amount, byPlayer, lethal = false) {
+    if (x.fled && x.down && !x.dead) { this.fellRunner(x); return; }
     if (x.hp == null) x.hp = 100;
     x.hp -= amount;
     if (byPlayer) { x.hurt = true; this.g.bus.emit('NpcHurt', { entityId: x.id, byPlayer: true }); }
@@ -1193,6 +1194,8 @@ export class MissionWorld {
     if (x.task === 'fight_player') x.task = null;
     if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
+  // who ran away and was caught up with: one blow and he lies there.  He was counted when he got away, so nobody counts him again
+  fellRunner(x) { x.fled = false; x.flight = null; x.task = null; x.speed = 0; x.hp = 0; }
   threat(x) { const c = this.ctx; return !!c && c.runner.tracker.active.some((o) => o.state === 'active' && o.def.type === 'defend' && (x.hired === o.def.id || P(o.def, 'threat') && this.entities(P(o.def, 'threat')).includes(x))); }
   // he watches or answers a scene the stage asks for: he cannot fight then, so nobody hurts him, nor does a blow already on
   // its way (the slingers of the stage before killed him while he heard the elders).  A talk while he walks, drives or flees
@@ -1233,7 +1236,9 @@ export class MissionWorld {
   }
   npcTask(n, hero, dt) {
     if (n.flight && n.fled && !n.dead && n.task === 'flee') {
-      const d = flat(n.pos).distanceTo(flat(hero)); if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) { if (!this.wantedLater(n)) this.g.despawnNpc(n.id); else n.speed = 0; } else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
+      // (nobody sees him, or he is 60 m off, or he has run 20 s and is far: he is gone, looked at or not, so that no list grows)
+      const F = n.flight; F.off = (F.off || 0) + dt;
+      const d = flat(n.pos).distanceTo(flat(hero)); if (d > 60 || (d > 25 && (F.off > 20 || !this.g.leavers.seen(n)))) { if (!this.wantedLater(n)) this.g.despawnNpc(n.id); else n.speed = 0; } else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
       return true;
     }
     if (n.down || n.dead || n.borne) { n.speed = 0; return true; }

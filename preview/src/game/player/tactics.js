@@ -557,6 +557,24 @@ export class Tactics {
     this.log.push(`fled ${n.id} x${times}`);
   }
 
+  // He who got away is no foe any more (no lock, no sign, nobody in the way).  But a blow that meets him as he runs fells him.  Asked once for
+  // each blow, when it lands; a foe close by has it, not he (melee.js resolve, the same reach)
+  strikeRunner() {
+    const h = this.h, g = this.g, at = h.melee.attack; if (!g || !at || !at.done || at.ranSeen) return null; at.ranSeen = true;
+    const w = h.weapons.def || {}, reach = (at.weapon === 'kick' ? 1.1 : w.reach || 1.2) + 0.45, me = flat(h.state.pos), fx = Math.sin(h.state.yaw), fz = Math.cos(h.state.yaw);
+    if (g.sys.foes().some((x) => flat(g.sceneOf(x.pos)).distanceTo(me) < reach + 2.5)) return null;
+    let best = null, bd = reach;
+    for (const n of g.npcs.values()) {
+      if (!n.fled || !n.down || n.dead || n.gone || n.animal) continue;
+      const p = g.sceneOf(n.pos), x = p.x - me.x, z = p.z - me.z, d = Math.hypot(x, z); if (d > bd || (d > 0.05 && (x * fx + z * fz) / d < 0.55)) continue;
+      if (wallBetween(h.wallAhead, h.state.pos, p)) continue;
+      best = n; bd = d;
+    }
+    if (!best) return null;
+    g.sys.damage(best, at.kind === 'heavy' ? 40 : 25, true); h.sound(at.weapon === 'fists' || at.weapon === 'kick' ? 'punch' : 'cut'); h.buzz(20); this.log.push('felled runner ' + best.id);
+    return best;
+  }
+
   // a rider: rides wide, charges through, turns slowly (open), gets down when hurt
   // who waits his turn at the side: up and down a few steps, a look at the hero at each end, and he says why he waits
   lurk(n, hero, dt) {
@@ -897,7 +915,7 @@ export class Tactics {
     const h = this.h, g = this.g; if (!g) return;
     const foes = g.sys.foes().filter((n) => n.tac && n.tac.engaged && !n.down && n.task === 'fight_player');
     // a fight: a man fighting him (tactics), or a mission's foe to defeat, within 12 m
-    this.getUp(dt);
+    this.getUp(dt); this.strikeRunner();
     // (no weapon by itself while he sneaks past men who have not turned on him, nor for a calm watchman: tactics.hostile)
     const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && this.hostile(n) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
     this.autoDraw(near, foes.length > 0, dt);
