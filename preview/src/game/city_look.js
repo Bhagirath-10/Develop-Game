@@ -190,7 +190,7 @@ export class Wardrobe {
       if (cards && !woman) this.show(e, beard === 'dark' || beard === 'grey' || beard === 'moustache');
       else if (cards) this.show(e, !hd || !this.canVeil());
       else e.o.geometry = beard === 'dark' || beard === 'grey' || woman ? e.geo : hairVariant(e.geo, this.head.y, this.head.z, beard);
-      if (grey) e.m.color.setRGB(...(e.m.map ? [GREYER, GREYER, GREYER * 1.02] : [0.15, 0.148, 0.146]));          // (a cap without a picture was chalk white)
+      if (grey) e.m.color.setRGB(...(e.m.map ? [GREYER, GREYER, GREYER * 1.02] : [0.2, 0.172, 0.145]));          // (a cap without a picture was chalk white)
       else e.m.color.copy(e.base);
     }
     // the made cloth

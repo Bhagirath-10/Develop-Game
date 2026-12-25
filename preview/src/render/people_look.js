@@ -96,12 +96,12 @@ if ( plNear > 0.0 ) {
   vec4 cloud = texture2D( plNoise, vec2( P.x + P.z, P.y ) * ( plK == 1 ? 1.1 : 2.3 ) );
   float dust = plOn.y * smoothstep( 0.42, 0.0, P.y ) * ( 0.25 + 0.75 * cloud.r ) * 0.62 * plT2.w;
   if ( plK == 1 ) {
-    float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.16, 0.97, 0.84 ) * l, plT1.x ) * plT1.y, plNear ); } fine *= plT1.z; big *= plT1.z; float oil = max( 0.0, 1.0 - 2.0 * hollow ); hollow = min( 1.0, max( 0.0, 2.0 * hollow - 1.0 ) * plT1.w );
+    float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.27, 0.93, 0.68 ) * l, plT1.x ) * plT1.y, plNear ); } fine *= plT1.z; big *= plT1.z; float oil = max( 0.0, 1.0 - 2.0 * hollow ); hollow = min( 1.0, max( 0.0, 2.0 * hollow - 1.0 ) * plT1.w );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.13 * big + 0.05 * fine, 1.0 + 0.04 * big + 0.05 * fine, 1.0 - 0.06 * big + 0.04 * fine ), plNear );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plNear );
     diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.5, 0.5, 0.44 );
     #if PEOPLE_LOOK == 1
-      if ( vPL.y > 0.02 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.25, 0.7, vPL.y * ( 1.0 + st * 1.6 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.05, 0.98, 0.92 ) + 0.012 + max( 0.0, st ) * 0.08, 0.92 * hr * plNear ); fine *= 1.0 - hr; }
+      if ( vPL.y > 0.02 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.28, 0.7, vPL.y * ( 1.0 + st * 1.2 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.012 + max( 0.0, st ) * 0.08, 0.92 * hr * plNear ); fine *= 1.0 - hr; }
     #endif
     roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.1 + 0.15 - 0.24 * oil ), 0.42, 1.0 );
     normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
@@ -128,7 +128,7 @@ if ( plNear > 0.0 ) {
         vec2 top = mix( vec2( P.x, P.y + P.z ), vec2( 0.7 * ( P.y - P.z ), ax ), lady ), flank = mix( vec2( 0.8 * P.y - 0.6 * P.z, P.z ), vec2( 0.5 * P.y - 0.87 * P.z, P.y ), lady );
         float sc = mix( texture2D( plNoise, top * vec2( 14.0, 1.9 ) ).a, texture2D( plNoise, flank * vec2( 14.0, 1.9 ) ).a, side ) - 0.5;
         vec2 dt = mix( vec2( dx.x, dy.x ), 0.7 * vec2( dx.y - dx.z, dy.y - dy.z ), lady ), df = mix( vec2( 0.8 * dx.y - 0.6 * dx.z, 0.8 * dy.y - 0.6 * dy.z ), vec2( 0.5 * dx.y - 0.87 * dx.z, 0.5 * dy.y - 0.87 * dy.z ), lady );
-        s = mix( s, sc, comb ); du = mix( du, mix( dt, df, side ), comb );
+        s = mix( s, sc * 0.6, comb ); du = mix( du, mix( dt, df, side ), comb );
         if ( lady > 0.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.07, 0.046 ), 0.85 * plNear * comb * smoothstep( 0.0032, 0.0012, ax + s * 0.0016 ) * smoothstep( 0.0, 0.03, P.z ) ); }
     #endif
     normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
@@ -227,14 +227,14 @@ function* hairline(skin, lines, face, thin) {
     yield;
     const H = l.o.geometry.attributes.position, B = l.o.geometry.attributes.pl; for (let i = 0; i < H.count; i++) { if (i % 32 === 0) yield; v.fromBufferAttribute(H, i).applyMatrix4(l.o.bindMatrix); let e = LINE_M * 1.6, s = 0; for (const [m, g] of soft) { const d = v.distanceTo(m); if (d < e) { e = d; s = (v.x - m.x) * g.x + (v.y - m.y) * g.y + (v.z - m.z) * g.z; } } if (e < LINE_M * 1.6) B.array[i * 4 + 1] = 255 * Math.min(1, Math.max(0, 1 - s / 0.012)); }
   }
-  for (const q of X) { let y = q.d < LINE_M ? 1 - q.d / LINE_M : 0; if (q.e < LINE_M) y = Math.max(y, Math.min(1, Math.max(0, 0.5 + q.s / (0.02 * q.w)))); if (y > 0) { A.array[q.i * 4 + 1] = 255 * y * (1 - A.array[q.i * 4] / 255); A.array[q.i * 4 + 3] = 255 * Math.min(1, Math.sqrt(q.t)); } }
+  for (const q of X) { let y = q.d < LINE_M ? 1 - q.d / LINE_M : 0; if (q.e < LINE_M) y = Math.max(y, Math.min(1, Math.max(0, 0.42 + q.s / (0.02 * q.w)))); if (y > 0) { A.array[q.i * 4 + 1] = 255 * y * (1 - A.array[q.i * 4] / 255); A.array[q.i * 4 + 3] = 255 * Math.min(1, Math.sqrt(q.t)); } }
 }
 // The same skin for a man of the street without that beard, or with grey hair (game/city_look.js): one for all of his kind, the
 // corners shared.  off(y, z): is the beard gone there; light: how much lighter his hair is than it was made
 const skins = new WeakMap();
 export function skinWith(geo, name, off, light) {
   const A = geo.attributes.pl; if (!A) return geo; let v = skins.get(geo); if (!v) skins.set(geo, (v = {})); if (v[name]) return v[name];
-  const P = geo.attributes.position, a = A.array.slice(); for (let i = 0; i < P.count; i++) { if (!a[i * 4 + 1]) continue; if (off && off(P.getY(i), P.getZ(i))) a[i * 4 + 1] = 0; else a[i * 4 + 3] = Math.min(255, a[i * 4 + 3] * Math.sqrt(light)); }
+  const P = geo.attributes.position, a = A.array.slice(); for (let i = 0; i < P.count; i++) { if (!a[i * 4 + 1]) continue; if (off && off(P.getY(i), P.getZ(i))) a[i * 4 + 1] = 0; else a[i * 4 + 3] = Math.min(255, a[i * 4 + 3] * Math.sqrt(light * 1.25)); }
   const g = new THREE.BufferGeometry(); for (const [k, x] of Object.entries(geo.attributes)) g.setAttribute(k, k === 'pl' ? new THREE.BufferAttribute(a, 4, true) : x);
   g.setIndex(geo.index); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; g.userData = geo.userData; return (v[name] = g);
 }
@@ -248,7 +248,7 @@ function redOf(o, X) {
     if (nose) { spots.push([nose, 0.035, 0.8], [V(0, nose.y - 0.042, nose.z - 0.014), 0.024, 0.8]); for (const s of [1, -1]) { spots.push([V(s * 0.045, nose.y - 0.005, nose.z - 0.035), 0.035, 0.45]); let ear = null; for (let i = 0; i < X.length; i += 3) if (Math.abs(X[i + 1] - nose.y - 0.01) < 0.05 && X[i + 2] < nose.z - 0.06 && X[i] * s > 0 && (!ear || X[i] * s > ear.x * s)) ear = V(X[i], X[i + 1], X[i + 2]); if (ear) spots.push([ear, 0.04, 0.8]); } }
   }
   // darker: round the eyes, beside the nose, under the lip and the chin (up to a tenth); and where skin shines a little: the forehead, the nose, the cheeks, the shoulders
-  const deep = [], oil = arms.map((p) => [p, 0.12, 0.75]); if (nose) { for (const e of eyes) deep.push([V(e.x, e.y + 0.003, e.z + 0.014), 0.026, 0.13]); for (const s of [1, -1]) { deep.push([V(s * 0.02, nose.y - 0.008, nose.z - 0.023), 0.015, 0.15]); oil.push([V(s * 0.043, nose.y + 0.014, nose.z - 0.036), 0.024, 0.5]); } deep.push([V(0, nose.y - 0.062, nose.z - 0.02), 0.013, 0.1]); oil.push([V(0, nose.y + 0.072, nose.z - 0.028), 0.055, 0.8], [nose, 0.02, 0.8]); }
+  const deep = [], oil = arms.map((p) => [p, 0.12, 0.75]); if (nose) { for (const e of eyes) deep.push([V(e.x, e.y + 0.003, e.z + 0.014), 0.026, 0.06]); for (const s of [1, -1]) { deep.push([V(s * 0.02, nose.y - 0.008, nose.z - 0.023), 0.015, 0.15]); oil.push([V(s * 0.043, nose.y + 0.014, nose.z - 0.036), 0.024, 0.5]); } deep.push([V(0, nose.y - 0.062, nose.z - 0.02), 0.013, 0.1]); oil.push([V(0, nose.y + 0.072, nose.z - 0.028), 0.055, 0.8], [nose, 0.02, 0.8]); }
   const most = (L, p) => { let r = 0; for (const [c, d, k] of L) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; };
   const shade = (p, n) => { let d = most(deep, p); if (nose && p.y < nose.y - 0.055 && p.y > nose.y - 0.15 && n.y < -0.15) d = Math.max(d, 0.15 * Math.min(1, -1.3 * n.y)); return d || -most(oil, p) * Math.min(1, Math.max(0, n.y + 0.6)); };
   return [(p) => { let r = 0; for (const [c, d, k] of spots) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; }, nose ? nose.y : -Infinity, shade];
