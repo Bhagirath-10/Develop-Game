@@ -49,6 +49,8 @@ const mission = (full, spent, second = {}) => ({ id: 'm', title: { en: 'm' }, st
     objectives: [{ id: 'hear', type: 'watch_cutscene', hud: { en: 'a' }, params: { conversation: 'c' } }, { id: 'tail', type: 'follow', hud: { en: 'b' }, target: 'npc_k', location: 'loc_k', params: { max_gap_m: 60 } }], next: 'pass' }] };
   const W = run(d); W.R.ctx.playerDistanceTo = () => far; W.tick(12); ok(W.R.state === 'stage' && !!W.R.inScene, 'who hears a scene does not lose the man he is to follow afterwards');
   for (let i = 0; i < 600 && W.R.inScene; i++) W.tick(0.1); W.tick(12); ok(W.R.state === 'failed', 'after the scene he has ten seconds as before'); }
+// under the black bars of a scene that is no goal's own the clock stands; when they go it runs on
+{ const W = run(mission(60, 55)); W.tick(2); const a = W.left('t'); let bars = true; W.R.barsOn = () => bars; W.tick(5); ok(near(W.left('t'), a), 'under the black bars of a scene the count-down stands'); bars = false; W.tick(5); ok(near(W.left('t'), a - 5), 'when they go it runs on'); }
 // the clock of a medal ("catch the boy in half the time") ends with what it measures: one that nobody stopped ran on after the
 // catch and expired later in the mission, so the medal could not be won.  Here: the ones that run to the end on purpose
 { const TO_THE_END = { 'ch04_deed_the_tunnel/dawn': 'its stage is the last', 'ch06_warn_the_naga_village/ring_fast': 'everybody out of the forest', 'ch17_prep_the_ditch_gap/moonrise': 'finished before the moon', 'side_job_suta_driver/court_early': 'at the palace, some stages later' };
