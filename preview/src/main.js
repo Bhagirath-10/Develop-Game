@@ -1114,7 +1114,7 @@ function frame(now) {
   const frozen = ui.frozen();
   const people = () => {
     crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
-    crowd.scene = !!(game && (game.cine || game.bigChoice) && !game.endingRunning && !game.coldOpen) && !(api.ui && api.ui.mode() !== 'play');
+    crowd.scene = !!(game && (game.cine || game.bigChoice || game.endingRunning) && !game.coldOpen) && !(api.ui && api.ui.mode() !== 'play');
     crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
     crowd.aims = !!(game && (game.arch || game.aiming));
     crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
