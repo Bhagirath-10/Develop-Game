@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**92 of 172 count.** 80 are won but too old or changed since, 0 were never won in the logs we have.
+**96 of 172 count.** 76 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
@@ -14,18 +14,18 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 1 | ch01_ekalavya | - | 2026-12-24 14:03 | 3369656 | 473 | ? | c4e157f9 | mission changed since |
 | 1 | ch01_iron_for_the_smith | - | 2026-12-25 06:20 | db73b26 | 424 | ? | 6b6ca5ee | counts |
 | 1 | ch01_raising_the_arena | - | 2026-12-25 06:34 | 0b5769a | 371 | ? | b33ba7a6 | counts |
-| 1 | ch01_school_of_arms | - | 2026-12-24 20:26 | 89c9d79 | 152 | ? | f3583d97 | counts |
+| 1 | ch01_school_of_arms | - | 2026-12-25 12:57 | 3bb0c20 | 149 | ? | f3583d97 | counts |
 | 1 | ch01_teacher_in_the_river | - | 2026-12-25 02:13 | b955f9a | 334 | ? | 5e50acbf | mission changed since |
-| 2 | ch02_crowd_guard | - | 2026-12-25 06:39 | 8feccc7 | 363 | ? | 6ff9d963 | counts |
+| 2 | ch02_crowd_guard | - | 2026-12-25 12:50 | 7d4a204 | 359 | ? | 6ff9d963 | counts |
 | 2 | ch02_karnas_challenge | - | 2026-12-25 06:38 | 8feccc7 | 574 | ? | d19bcd91 | counts |
 | 2 | ch02_race_for_anga | - | 2026-12-25 06:38 | 8feccc7 | 473 | ? | 9c3ee462 | counts |
 | 2 | ch02_sons_of_the_reins | - | 2026-12-25 06:39 | 8feccc7 | 602 | ? | e44989a0 | mission changed since |
 | 2 | ch02_the_dice_hall | - | 2026-12-25 07:01 | 8feccc7 | 327 | ? | 4375fbdf | counts |
 | 3 | ch03_karnas_charge | - | 2026-12-25 05:50 | 15af028 | 578 | ? | eb342d44 | counts |
-| 3 | ch03_march_of_the_levy | - | 2026-12-24 23:22 | 8b08879 | 480 | ? | 0dcc27f8 | counts |
+| 3 | ch03_march_of_the_levy | - | 2026-12-25 12:02 | 8f20b27 | 543 | ? | 0dcc27f8 | counts |
 | 3 | ch03_the_new_border | - | 2026-12-25 05:09 | 5053b5c | 409 | ? | e4fdc72e | counts |
 | 3 | ch03_the_second_assault | - | 2026-12-24 22:14 | dc9d709 | 430 | ? | 495d3f6f | mission changed since |
-| 3 | ch03_wheels_for_the_levy | - | 2026-12-25 07:01 | 8feccc7 | 222 | ? | d125225a | counts |
+| 3 | ch03_wheels_for_the_levy | - | 2026-12-25 12:07 | 8f20b27 | 222 | ? | d125225a | counts |
 | 3 | ch03_word_to_hastinapura | - | 2026-12-24 21:13 | 0b5cd05 | 339 | ? | d6e6414d | counts |
 | 4 | ch04_ashes_of_varanavata | - | 2026-12-25 00:54 | f466984 | 222 | ? | 264fcd2f | counts |
 | 4 | ch04_deed_the_tunnel | - | 2026-12-25 00:54 | f466984 | 411 | ? | 6ffe196c | mission changed since |
@@ -54,7 +54,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 6 | ch06_race_of_the_new_city | - | 2026-12-24 17:12 | 5f961f1 | 694 | ? | 27592cea | mission changed since |
 | 6 | ch06_the_half_kingdom | - | 2026-12-25 00:39 | f466984 | 392 | ? | 2c42b1c3 | counts |
 | 6 | ch06_warn_the_naga_village | - | 2026-12-25 01:21 | f95605f | 369 | ? | b12c88c3 | counts |
-| 7 | ch07_deed_captive_kings | - | 2026-12-25 04:10 | cde3f1f | 724 | ? | a583edfd | mission changed since |
+| 7 | ch07_deed_captive_kings | - | 2026-12-25 12:50 | 7d4a204 | 726 | ? | 1888bb68 | counts |
 | 7 | ch07_deed_captive_kings_scout | - | 2026-12-25 03:17 | beb1281 | 380 | ? | 5beeefca | mission changed since |
 | 7 | ch07_gifts_for_the_hall | - | 2026-12-24 21:13 | 0b5cd05 | 449 | ? | 8ab57cb8 | counts |
 | 7 | ch07_prep_gate_servant | - | 2026-12-24 12:43 | b95d745 | 332 | ? | 1e8c334b | mission changed since |
@@ -76,7 +76,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 8 | ch08_word_from_anga | - | 2026-12-24 14:40 | 5138060 | 511 | ? | 0dfc31ae | counts |
 | 9 | ch09_gates_of_the_rajasuya | - | 2026-12-25 01:59 | 4d3ef49 | 411 | ? | 9b160917 | counts |
 | 9 | ch09_the_crystal_floor | - | 2026-12-24 20:54 | 2429a9c | 354 | ? | ea3c5ece | counts |
-| 9 | ch09_the_first_honour | - | 2026-12-24 12:18 | 63033a4 | 442 | ? | 6be48ffb | mission changed since |
+| 9 | ch09_the_first_honour | - | 2026-12-25 13:01 | 36d126b | 466 | ? | 7dd86d7e | counts |
 | 9 | ch09_the_ladies_of_chedi | - | 2026-12-24 13:01 | 392fee1 | 265 | ? | 679b7b34 | mission changed since |
 | 9 | ch09_the_steward_of_the_sacrifice | - | 2026-12-24 17:50 | a1b3a8d | 273 | ? | acc99480 | counts |
 | 9 | ch09_the_tribute_count | - | 2026-12-25 05:30 | fda0311 | 447 | ? | 99773525 | counts |
@@ -89,7 +89,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 10 | ch10_the_pale_prince | - | 2026-12-25 03:29 | cde3f1f | 474 | ? | af0e1fa1 | counts |
 | 10 | ch10_the_road_to_exile | - | 2026-12-24 20:43 | 0b5cd05 | 550 | ? | 37efcc70 | mission changed since |
 | 10 | ch10_the_second_summons | - | 2026-12-25 05:29 | 14311b7 | 490 | ? | a2f71dbd | mission changed since |
-| 11 | ch11_karnas_conquest | Kaurava | 2026-12-24 11:31 | b2674e5 | 395 | ? | db054e5c | mission changed since |
+| 11 | ch11_karnas_conquest | Kaurava | 2026-12-25 13:01 | 36d126b | 406 | ? | a6e3525b | counts |
 | 11 | ch11_kirmiras_road_p | Pandava | 2026-12-25 00:53 | e95446d | 560 | ? | 03fab435 | mission changed since |
 | 11 | ch11_shadow_on_the_forest_road_k | Kaurava | 2026-12-25 06:52 | 096f9e6 | 496 | ? | 4f3c9414 | mission changed since |
 | 11 | ch11_the_armour_and_the_earrings | - | 2026-12-24 10:36 | ac3bbbc* | 625 | 0 | 1f2eb6cf | mission changed since |
@@ -138,7 +138,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 14 | ch14_the_grandsires_secret_k | Kaurava | 2026-12-24 22:58 | 0ca6807 | 562 | ? | c64f4ee7 | mission changed since |
 | 14 | ch14_the_grandsires_secret_p | Pandava | 2026-12-24 22:58 | 0ca6807 | 688 | ? | 2bce592d | mission changed since |
 | 14 | ch14_the_healers_for_the_grandsire | Pandava | 2026-12-24 11:09 | 0553a4b | 279 | ? | ce5272cb | counts |
-| 14 | ch14_the_idle_chariot | - | 2026-12-25 04:35 | cbd5263 | 364 | ? | e05b348e | mission changed since |
+| 14 | ch14_the_idle_chariot | - | 2026-12-25 12:50 | 7d4a204 | 395 | ? | 605e1103 | counts |
 | 14 | ch14_the_kalinga_day | Kaurava | 2026-12-25 06:12 | 335f3af | 394 | ? | 5e80e7bd | counts |
 | 14 | ch14_the_news_at_night | Kaurava | 2026-12-25 02:50 | 4969e43 | 408 | ? | 6cbf35fa | counts |
 | 15 | ch15_a_draught_for_the_king | - | 2026-12-24 22:53 | 0ca6807 | 218 | ? | 5a3fdce1 | counts |

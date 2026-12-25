@@ -184,7 +184,7 @@
         {
           "id": "the_chief", "type": "defeat",
           "hud": { "key": "m.ch11_karnas_conquest.o.the_chief", "en": "Run down the chief's chariot.", "hi": "सरदार के रथ को घेर लो।" },
-          "target": "npc_x_ford_chief"
+          "target": "npc_x_ford_chief", "params": { "non_lethal": true }
         }
       ],
       "fail": [

@@ -1086,12 +1086,6 @@ namespace Rathayuga.Tests.Robot
                     W.ActiveHeroId = hero;
                     _run.Note("wait " + d.Id + ": switched hero to " + hero);
                 }
-                double days = d.PNum("game_days", 0);
-                if (days > 0 && !b.Did)
-                {
-                    b.Did = true;
-                    Hub.Clock.AdvanceGameMinutes(days * GameClock.MinutesPerDay + 1);
-                }
                 if (b.Start == null) b.Start = W.PlayerPosition;
                 double stay = d.PNum("stay_in_radius_m", 0);
                 if (stay <= 0 && d.PBool("stay_in_radius")) stay = 5;

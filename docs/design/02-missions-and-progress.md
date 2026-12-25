@@ -759,7 +759,7 @@ Both runners (the C# `MissionRunner` and the preview's `preview/src/game/mission
 | `race` | crossed the finish line. Place 1 sets `win_flag`, else `lost_flag` / `lose_flag`; `place_flag` gets the place. `params.place`: finishing behind it sets the lost flag, else the stage's first fail flag, else fails. `lead_flag` {flag, meters}: won that far ahead |
 | `hit_targets` | `count` hits; with a minigame the round must be over, or every arrow (`arrows`, else `max_shots`) hit. A round that ends with fewer hits than `count` fails (retry gives a new round), so `arrows` must be at least `count` |
 | `reach_unseen` | reached the place unseen (see "Unseen" below) |
-| `wait` | time passed (and `until_timer`, `switch_to`, `game_days` if given); with a stay radius, only time at the post counts |
+| `wait` | time passed (and `until_timer`, `switch_to`, `game_days` if given: the days pass by themselves, one each 2 s, after the goals before it); with a stay radius, only time at the post counts |
 | `choose` | a choice was made (in a `choice` conversation, or among `approaches`) |
 | `minigame` | the minigame reported success (sets `success_flag` / `win_flag`, adds 1 to `win_counter`). A loss with `lost_flag` / `lose_flag` sets it and counts as done; without one it fails. The score is added to `wins_counter`, `count_good_in`, `count_falls_won_in`, `count_hits_in` |
 | `drive_chariot` | reached the place by chariot; or, with `params.chase` (a thing) and `catch_m`, came within `catch_m` of it on a vehicle |

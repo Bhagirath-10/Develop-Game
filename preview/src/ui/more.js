@@ -4,6 +4,7 @@
 let ro = null;
 const seen = new WeakSet();
 function look(box) {
+  if (!box) return;          // (a row of a list that was drawn anew: it is watched once more after it has left the page)
   const room = box.scrollHeight - box.clientHeight;
   box.classList.toggle('more-up', room > 6 && box.scrollTop > 6);
   box.classList.toggle('more-dn', room > 6 && box.scrollTop < room - 6);

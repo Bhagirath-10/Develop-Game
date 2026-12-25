@@ -15,8 +15,12 @@ const sharp = require('sharp'), HERE = path.dirname(fileURLToPath(import.meta.ur
 // The old armoury master 39 (25 Dec 2026, by the picture): his lamp stands behind him; with 42.6 his eyes, moustache and mouth can be read, and filled up to 48 he was
 // of one tone, a man of clay.  Better a face with a dark side than a flat one
 const OWN = { npc_draupadi: 37, npc_o_armoury_master: 39 };
-const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch12_deed_herds_of_matsya/muster/yudhishthira,ch10_the_doorkeeper/the_question/draupadi,ch13_the_plot_in_the_hall/the_vision/krishna,ch18_the_white_horse/release/arjuna').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
-let failed = false; const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
+// What the light may do by night (25 Dec 2026).  It is there because a face that cannot be read is the worst fault: no face ends below its floor.  But it gives
+// only what is missing.  A face that the moon or a fire shows already (CLEAR or more without it) gets nothing: Yudhishthira with the moon before him was
+// 72 and became 82, as if a lamp hung on the camera.  (3 at most: the number is the middle of his whole face, and from the side a bright face has a dark half
+// that is filled a little: 64.0 -> 65.1 and Krishna 70.5 -> 72.1 on GitHub, no eye sees it; the old light gave 9 and 19 there.)  Between the floor and CLEAR it only fills the dark side, 8 at most.
+const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch12_deed_herds_of_matsya/muster/yudhishthira,ch10_the_doorkeeper/the_question/draupadi,ch13_the_plot_in_the_hall/the_vision/krishna,ch14_the_grandsires_secret_p/night/krishna,ch18_the_white_horse/release/arjuna/eye').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
+const CLEAR = 62; let needed = 0, failed = false; const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
 
 if (PARTS.includes('rules')) {
   // the rule itself, read out of the file (its imports need a page)
@@ -38,7 +42,7 @@ if (PARTS.includes('rules')) {
 }
 if (PARTS.includes('talks')) {
   const server = await serve(Number(process.env.PORT || 0)), port = server.address().port, browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  for (const ID of IDS) { const [id, stage, who] = ID.split('/');          // (a stage: that one, by day in a hall)
+  for (const ID of IDS) { const [id, stage, who, eye] = ID.split('/');          // (a stage: that one, by day in a hall; eye: seen from his own height, where the scene looks down on his hair)
     const page = await (await browser.newContext({ viewport: { width: 800, height: 360 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })).newPage(), errors = []; page.setDefaultTimeout(240000); page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
     await page.goto(`http://127.0.0.1:${port}/?q=phone&step=${process.env.FACE_STEP || 0}&title=0&events=0&encounters=0&dynres=0&mission=${id}`); await page.waitForFunction(() => window.__preview && window.__preview.ready && window.__preview.game, null, { timeout: 300000 });
     await page.evaluate(async ([id, stage]) => {
@@ -50,18 +54,32 @@ if (PARTS.includes('talks')) {
     await page.waitForFunction(([day, who]) => { const w = window.G.cine && window.G.cine.who; return w && w.speaker && w.speaker !== 'hero' && w.way && (!who || String(w.speaker.npcId).includes(who)) && (day || window.G.c.looks.byDay < 0.5); }, [!!stage, who], { timeout: 240000 }).catch(() => {});
     await page.waitForTimeout(2500);
     const face = () => page.evaluate(() => {
-      const g = window.G, w = g.cine && g.cine.who, x = w && w.speaker; if (!x) return null; const c = g.camera, f = g.face(x); c.updateMatrixWorld(); const r = new f.constructor(1, 0, 0).applyQuaternion(c.quaternion).multiplyScalar(0.08).add(f).project(c), q = f.clone().project(c);
+      const g = window.G, w = g.cine && g.cine.who, x = window.WHO || (w && w.speaker); if (!x) return null; const c = g.camera, f = g.face(x); c.updateMatrixWorld(); const r = new f.constructor(1, 0, 0).applyQuaternion(c.quaternion).multiplyScalar(0.08).add(f).project(c), q = f.clone().project(c);
       let U = null; const M = window.__preview.three.renderer.properties; if (x.rig) x.rig.root.traverse((o) => { const u = o.material && !U && M.get(o.material).uniforms; if (u && u.phFaceAt) U = u.phFaceAt.value; }); window.FACE_AT = U;
       return { x: (q.x * 0.5 + 0.5) * innerWidth, y: (0.5 - q.y * 0.5) * innerHeight, r: Math.max(3, (r.x - q.x) * 0.5 * innerWidth), d: +c.position.distanceTo(f).toFixed(2), who: x.npcId, w: U && U.w, dir: U && [g.c.looks.byDay, g.hour] };
     });
-    const lum = async (name) => { const f = await face(); if (!f) return null; const b = await page.screenshot({ path: path.join(OUT, `${id}_${name}.png`), timeout: 300000 }), { data, info } = await sharp(b).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let s = 0, n = 0;
-      for (let y = Math.round(f.y - f.r); y <= f.y + f.r; y++) for (let x = Math.round(f.x - f.r); x <= f.x + f.r; x++) { if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue; const o = (y * info.width + x) * 3; s += 0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]; n++; } return { ...f, lum: +(s / Math.max(1, n)).toFixed(1) }; };
-    const lit = await lum('with'); await page.evaluate(() => { if (window.FACE_AT) Object.defineProperty(window.FACE_AT, 'w', { get: () => 0, set() {} }); }); await page.waitForTimeout(1500); const bare = await lum('without');
-    check(`${id}: somebody speaks`, !!(lit && bare), lit); if (lit && bare) { check(`${id}: ${lit.dir && lit.dir[0] < 0.5 ? 'by night' : 'by day under this roof or against the sun'} the light on his face is on`, lit.w > 0.2, lit.w); const least = OWN[lit.who] || LEAST; check(`${id}: his face can be read`, lit.lum >= least, [lit.lum, least]); if (stage) check(`${id}: the light does it (at least 4 more than without, if he could not be read without it)`, lit.lum - bare.lum >= 4 || bare.lum >= least, [bare.lum, lit.lum]); else check(`${id}: without the light the check fails`, bare.lum < least, bare.lum);
-      if (lit.dir && lit.dir[0] < 0.5) check(`${id}: no lamp on the camera: by night the face is no brighter than 62`, lit.lum <= Math.max(62, bare.lum + 1), [bare.lum, lit.lum]);
-      if (OWN[lit.who]) check(`${id}: the light gives this face at least 6`, lit.lum - bare.lum >= 6, [bare.lum, lit.lum]); }
+    // The camera is held where the scene has it, and the picture with the light and the one without it are of the same moment (the scene went on between two
+    // screenshots: another line, another camera).  By night he is looked at from two more sides: under the moon a face is dark from one and bright from the other
+    const lum = async (f, b, name) => { fs.writeFileSync(path.join(OUT, `${id}_${name}.png`), b); const { data, info } = await sharp(b).removeAlpha().raw().toBuffer({ resolveWithObject: true }), q = info.width / 800; let s = 0, n = 0;
+      for (let y = Math.round((f.y - f.r) * q); y <= (f.y + f.r) * q; y++) for (let x = Math.round((f.x - f.r) * q); x <= (f.x + f.r) * q; x++) { if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue; const o = (y * info.width + x) * 3; s += 0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]; n++; } return { ...f, lum: +(s / Math.max(1, n)).toFixed(1) }; };
+    const hold = (turn) => page.evaluate(async (turn) => { const g = window.G, c = g.camera, x = window.WHO = window.WHO || g.cine.who.speaker, H = window.HOLD = window.HOLD || { pos: c.position.clone(), dir: c.getWorldDirection(c.position.clone()) }, f = g.face(x).clone(); g.setLens = () => {}; g.runner.dialogue.tick = () => {};
+      const p = H.pos.clone(), look = p.clone().add(H.dir); if (turn) { const a = Math.atan2(p.x - f.x, p.z - f.z) + turn, r = Math.max(1.6, Math.min(3, Math.hypot(p.x - f.x, p.z - f.z))); p.set(f.x + Math.sin(a) * r, f.y + 0.1, f.z + Math.cos(a) * r); look.copy(f); }
+      // (who stands between is left out: it is his face that is measured, not a horse's neck)
+      g.root.children.forEach((o) => { let s = false, own = false; o.traverse((q) => { if (q.isSkinnedMesh) s = true; if (q === x.obj) own = true; }); if (!s || own) return; const q = o.getWorldPosition(p.clone()), dx = f.x - p.x, dz = f.z - p.z, l = dx * dx + dz * dz, t = ((q.x - p.x) * dx + (q.z - p.z) * dz) / l; if (o.userData.left) { o.visible = true; o.userData.left = false; } if (o.visible && t > -0.2 && t < 1 && Math.hypot(q.x - p.x - dx * t, q.z - p.z - dz * t) < 1.3) { o.visible = false; o.userData.left = true; } });
+      g.camOverride = () => ({ pos: p, look }); await new Promise((r) => setTimeout(r, 1500)); }, turn);
+    const both = () => page.evaluate(() => { const g = window.G, r = window.__preview.three.renderer, u = window.FACE_AT, shot = () => { r.render(g.c.scene, g.camera); return r.domElement.toDataURL('image/png').split(',')[1]; }; if (!u) return null; const a = shot(), w = u.w; u.w = 0; const b = shot(); u.w = w; return [a, b]; });
+    for (const turn of [0, -0.8, 0.8]) {
+      await hold(turn || (eye ? 1e-6 : 0)); const at = turn ? (turn < 0 ? ' from his left' : ' from his right') : '', side = turn ? turn < 0 ? '_l' : '_r' : '', f = await face(), two = f && await both();
+      const lit = two && await lum(f, Buffer.from(two[0], 'base64'), 'with' + side), bare = two && await lum(f, Buffer.from(two[1], 'base64'), 'without' + side);
+      check(`${id}${at}: somebody speaks`, !!(lit && bare), lit); if (!(lit && bare)) break; const night = lit.dir && lit.dir[0] < 0.5, least = OWN[lit.who] || LEAST;
+      check(`${id}${at}: ${night ? 'by night' : 'by day under this roof or against the sun'} the light on his face is on`, lit.w > 0.2 || (!night && bare.lum >= least), lit.w);
+      check(`${id}${at}: his face can be read (its floor)`, lit.lum >= least, [bare.lum, lit.lum, least]); if (bare.lum < least - 4 && lit.lum >= least) needed++;
+      if (night) { const most = bare.lum >= CLEAR ? bare.lum + 3 : bare.lum >= LEAST ? bare.lum + 8 : CLEAR; check(`${id}${at}: by night only what is missing (${bare.lum >= CLEAR ? 'he is seen already: next to nothing, 3 at most' : bare.lum >= LEAST ? 'he can be read already: 8 at most' : 'up to ' + CLEAR})`, lit.lum <= most, [bare.lum, lit.lum, +most.toFixed(1)]); }
+      if (!night) break;
+    }
     check(`${id}: no error in the page`, !errors.length, errors); await page.context().close();
   }
+  if (!process.env.FACE_MISSIONS) check('one of these faces at least could not be read without the light (else this list proves nothing)', needed > 0, needed);
   await browser.close(); server.close();
 }
 console.log(failed ? 'FAILED' : 'PASSED'); process.exit(failed ? 1 : 0);

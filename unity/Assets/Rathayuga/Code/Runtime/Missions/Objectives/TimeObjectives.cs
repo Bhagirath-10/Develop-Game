@@ -12,7 +12,9 @@ namespace Rathayuga.Missions
     ///   the player is at his post.
     /// - params.until_timer: that mission timer ran out.
     /// - params.switch_to: the player now controls that hero.
-    /// - params.game_days: that many game days passed (sleep / rest skips count).
+    /// - params.game_days: that many game days passed (sleep / rest skips count). They pass by themselves while
+    ///   he waits, one each DayS, when all that stands before this goal in its stage is done and nobody of the
+    ///   story speaks: the player has no bed in a mission.
     /// </summary>
     public sealed class WaitObjective : Objective
     {
@@ -21,6 +23,9 @@ namespace Rathayuga.Missions
         private bool _work;
         private WorldPos _last;
         private int _startDay;
+        private double _dayT;
+        /// <summary>Real seconds a game day takes while he waits for days (preview: mission.js DAY_S).</summary>
+        public const double DayS = 2;
 
         protected override void OnStart()
         {
@@ -38,7 +43,32 @@ namespace Rathayuga.Missions
             bool working = !_work || (now.FlatDistanceM(_last) < 0.6 * dt + 0.002 && PlayerNear(PlaceId, Math.Max(3, Radius(5))));
             _last = now;
             if (_post.Inside(dt) && working) _counted += dt;
+            DayGoesBy(dt);
             Check();
+        }
+
+        private void DayGoesBy(float dt)
+        {
+            double days = Def.PNum("game_days", 0);
+            if (days <= 0 || Ctx.Hub.Clock == null || Ctx.Hub.Clock.Day - _startDay >= days) return;
+            if (!MyTurn() || Ctx.Dialogue?.Current != null) return;
+            _dayT += dt;
+            if (_dayT < DayS - 1e-6) return;
+            _dayT -= DayS;
+            Ctx.Hub.Clock.AdvanceGameMinutes(GameClock.MinutesPerDay);
+        }
+
+        /// <summary>All required objectives the file writes before this one in the stage are done.</summary>
+        private bool MyTurn()
+        {
+            StageDef stage = Ctx.Stage;
+            if (stage == null || Def.Optional || stage.CompleteWhen == "any") return true;
+            foreach (ObjectiveDef o in stage.Objectives)
+            {
+                if (o.Id == Def.Id) return true;
+                if (!o.Optional && !Ctx.DoneObjectives.Contains(o.Id)) return false;
+            }
+            return true;
         }
 
         private void Check()
