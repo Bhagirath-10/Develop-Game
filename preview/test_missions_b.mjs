@@ -46,7 +46,7 @@ const STAGES = {
   ch08_the_tribute_column: ['swept_away', 'pull_out', 'night_raid'], ch08_the_western_march: ['night_alarm', 'parley_ambush', 'storm_hold'],
   ch08_word_from_anga: ['the_saboteur'], ch09_gates_of_the_rajasuya: ['the_partner', 'the_ring'], ch09_the_crystal_floor: ['the_yoke', 'the_door'],
   ch09_the_first_honour: ['the_fires', 'arsonist', 'arsonist_run'], ch09_the_ladies_of_chedi: ['the_hidden_boy', 'bring_boy'],
-  ch09_the_steward_of_the_sacrifice: ['store_back', 'store_thief', 'store_thief_run'], ch09_the_tribute_count: ['pearl_runner', 'pearl_run'],
+  ch09_the_steward_of_the_sacrifice: ['store_back', 'store_thief', 'store_thief_run'], ch09_the_tribute_count: ['pearl_run'],
   ch09_whispers_in_the_camps: ['the_search', 'the_ladies'], ch10_cushions_for_the_new_hall: ['carpet_thief', 'carpet_thief_run'],
   ch10_the_doorkeeper: ['the_push', 'courier_chase'], ch10_the_eve_of_the_game: ['the_key', 'carry_warning'], ch10_the_invitation: ['horse_thieves'],
   ch10_the_jackal_in_the_fire_house: ['save_the_fire'], ch10_the_pale_prince: ['lose_kanaka'], ch10_the_road_to_exile: ['the_followers', 'jeerer', 'jeerer_run'],
@@ -330,7 +330,7 @@ async function partPhone() {
   const F = await P.waitFor('phone: the fail card', () => E(() => window.__preview.game.card.fail() || (() => { const x = document.querySelector('.g-screen.on.sf'); return x ? { why: x.querySelector('[data-ui="fail_why"]')?.textContent || '', tip: x.querySelector('[data-ui="fail_tip"]')?.textContent || '', actions: [...x.querySelectorAll('button[data-action]')].map((b) => b.dataset.action), dom: true } : null; })()), 150000).catch(() => null);
   if (!F) console.log('the blood stage:', JSON.stringify({ before: { state: b0.state, stage: b0.stage }, timer: t0, now: await M().then((x) => ({ state: x.state, stage: x.stage, failId: x.failId })), cine: await E(() => { const g = window.__preview.game._game; return { dlg: !!g.runner.dialogue.current, paused: !!g.paused, ts: g.timeScale }; }) }));
   const box = await E(() => { const s = document.querySelector('.g-screen.on.sf'); const els = [...s.querySelectorAll('[data-ui="fail_why"], [data-ui="fail_tip"], button[data-action]')]; return els.filter((x) => x.offsetParent).map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }); });
-  check('phone: Kanka\'s blood fell - the reason, the tip and the buttons in view', F && /blood touched the floor/.test(F.why) && /kitchen is next to the court/.test(F.tip) && box.length >= 3 && box.every((b) => inView(b, 640, 360)), { why: F && F.why, tip: F && F.tip, box });
+  check('phone: Kanka\'s blood fell - the reason, the tip and the buttons in view', F && /blood touched the floor/.test(F.why) && /bowl stands by the court door/.test(F.tip) && box.length >= 3 && box.every((b) => inView(b, 640, 360)), { why: F && F.why, tip: F && F.tip, box });
   await shot('640_fail');
   await awake(P.page, RETRY);
   const rb = await E(() => { const b = document.querySelector('.g-screen.on.sf [data-action="retry"]'); const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
