@@ -390,7 +390,7 @@
               "noise"
             ],
             "breach_flag": "ch12.v_kitchen_seen",
-            "press": {"who": "night_guards", "own": true, "words": "lamps"}
+            "press": {"who": "night_guards", "own": true, "from": "loc_sudeshna_quarters", "words": "lamps"}
           }
         },
         {

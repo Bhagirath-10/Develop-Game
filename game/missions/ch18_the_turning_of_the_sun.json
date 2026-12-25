@@ -141,8 +141,9 @@
           "radius_m": 40,
           "params": {
             "hurt_counter": "crowd_struck",
-            "seconds": 120,
-            "crowd_control": true
+            "seconds": 40,
+            "crowd_control": true,
+            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3}
           }
         },
         {
@@ -360,7 +361,8 @@
           "radius_m": 30,
           "params": {
             "hurt_counter": "crowd_struck",
-            "seconds": 150,
+            "seconds": 50,
+            "press": {"who": "npc_a_pilgrim", "model": "pilgrim", "n": 3},
             "allow": [
               "npc_a_ascetic",
               "npc_vyasa"

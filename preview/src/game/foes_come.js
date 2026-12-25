@@ -78,7 +78,9 @@ export class FoesCome {
     if (x.path) x.path = null; this.s.moveThing(x, at); x.way = null; const w = flat(to).sub(flat(at)); if (x.yaw !== undefined) { x.yaw = Math.atan2(w.x, w.z); if (x.obj) x.obj.rotation.y = x.yaw; }
     this.go(d, x, how); this.log.push(`${d.id}: ${x.localId || x.id} was ${Math.round(was)} m off, comes from ${Math.round(w.length())} m`); return true;
   }
-  go(d, x, how) { x.comes = { id: d.id, d, v: how.v, big: !!how.big, t: 0 }; if (how.big && !x.charges && Number(P(d, 'waves')) > 1) x.charges = { goal: d.id, left: Number(P(d, 'waves')) - 1, from: x.pos.clone(), t: 0, v: how.v }; }
+  // men in waves (params.waves, enemy_waves): as one falls the next of the band comes (systems.damage, tactics.restand), three at the most
+  go(d, x, how) { const W = Number(P(d, 'waves') || P(d, 'enemy_waves')) || 1; if (!how.big && W > 1 && !x.standsFor && !x.tac) x.standsFor = Math.min(3, W);
+    x.comes = { id: d.id, d, v: how.v, big: !!how.big, t: 0 }; if (how.big && !x.charges && Number(P(d, 'waves')) > 1) x.charges = { goal: d.id, left: Number(P(d, 'waves')) - 1, from: x.pos.clone(), t: 0, v: how.v }; }
   update(dt) {
     const s = this.s, g = this.g; if (!s.ctx || !g.runner || g.runner.state !== 'stage' || g.cine || s.dark || s.cutsNow.length) return;
     this.t = (this.t || 0) - dt; if (this.t > 0) return; this.t = 0.5;

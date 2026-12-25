@@ -79,8 +79,9 @@
         {
           "id": "hold_rope", "type": "defend",
           "hud": { "key": "m.ch02g.o.rope", "en": "Keep the crowd behind the rope", "hi": "भीड़ को रस्सी के पीछे रखिए" },
-          "target": "obj_crowd_rope", "time_limit_s": 90,
-          "params": { "pressure": "rising", "calm_skill": "vak", "struck_counter": "struck" }
+          "target": "obj_crowd_rope", "time_limit_s": 60,
+          "params": { "pressure": "rising",
+            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3, "from": "loc_hastinapura_west_gate"}, "calm_skill": "vak", "struck_counter": "struck" }
         },
         {
           "id": "catch_cutpurse", "type": "defeat", "optional": true,

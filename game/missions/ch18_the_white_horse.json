@@ -231,7 +231,8 @@
           "location": "loc_kurujangala_marsh",
           "radius_m": 40,
           "params": {
-            "seconds": 60,
+            "seconds": 50,
+            "after": "follow",
             "targets": [
               "npc_s_hunter"
             ],

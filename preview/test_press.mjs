@@ -23,9 +23,9 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
     const post = /^(wait|defend)$/.test(o.type) && flag && fails(flag); if (post || p.press) list.push({ at: `${d.id}/${s.id}/${o.id}`, o, post, flag, lost: p.press && fails(p.press.lost_flag) ? p.press.lost_flag : null }); } }
 // how: 'stands' where he begins, 'runs' to the nearest man wherever he is, 'sensible' (the game's own goal for the test player)
 function play(e, how, S) {
-  const set = new Map(), hero = new Vector3(e.r - 1, 0, 0), npcs = new Map(), g = { bus: { on() {} }, state: { yaw: 0, pos: new Vector3() }, hud: { lang: 'en', toast() {} }, kmToF0: () => new Vector3(), onGround: (p) => p, free: (p) => p, heroF0: () => hero.clone(), npcs, simT: 1 };
+  const from = (e.o.params.press || {}).from, set = new Map(), hero = new Vector3(e.r - 1, 0, 0), npcs = new Map(), g = { bus: { on() {} }, state: { yaw: 0, pos: new Vector3() }, hud: { lang: 'en', toast() {} }, kmToF0: (k) => new Vector3(k.x * 100, 0, 0), onGround: (p) => p, free: (p) => p, heroF0: () => hero.clone(), npcs, simT: 1 };
   g.spawnNpc = (q) => { npcs.set(q.entityId, { id: q.entityId, pos: new Vector3(), loaded: true }); return q.entityId; }; let t = 0; const flags = { setFlag: (k) => { if (!set.has(k)) set.set(k, t); } };
-  const ctx = { ...flags, resolveLocation: () => ({ x: 0, y: 0 }), playerPosition: () => ({ x: hero.x / 1000, y: hero.z / 1000 }), hub: { hud: g.hud } };
+  const ctx = { ...flags, resolveLocation: (id) => (id === from ? { x: 1, y: 0 } : { x: 0, y: 0 }), playerPosition: () => ({ x: hero.x / 1000, y: hero.z / 1000 }), hub: { hud: g.hud } };
   const sys = { g, ctx, entities: (id) => (e.o.params.press && e.o.params.press.own && id === e.o.params.press.who ? [one] : []), isProp: () => false, moveThing: (x, p) => x.pos.copy(p), step: (x, goal, dt, v, stop) => { const to = F(goal).sub(F(x.pos)), L = to.length(); if (L > stop) x.pos.addScaledVector(to.normalize(), Math.min(L - stop, v * dt)); } };
   const one = { id: 'one', pos: new Vector3(40, 0, 0), loaded: true }; npcs.set('one', one); if (!(e.o.params.press && e.o.params.press.own)) npcs.delete('one'); const P = new Press(sys), def = { ...e.o, location: 'loc' }, post = new Post({ def, ctx }, true); P.say = () => {}; delete def.target; P.begin(def); let far = 0, held = 0;
   for (; t < S; t += DT) {

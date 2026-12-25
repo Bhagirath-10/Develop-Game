@@ -1181,7 +1181,7 @@ export class MissionWorld {
     // a group shown by fewer bodies than the count: each body still standing goes down as often as it stands for
     // people (the ones the objective still needs, shared by the bodies still up)
     if (x.downFor !== (def ? def.id : null)) {
-      const left = def ? Math.max(1, (def.count || 1) - (obj.n || 0)) : 1;
+      const left = def ? Math.max(1, (def.count || 1) - (obj.n || 0)) : x.standsFor || 1;          // (standsFor: the men of a goal that lasts, foes_come.js)
       const up = def ? this.defeatEntities(def).filter((e) => !e.down && !e.dead).length : 1;
       x.downFor = def ? def.id : null; x.downsLeft = Math.ceil(left / Math.max(1, up));
     }

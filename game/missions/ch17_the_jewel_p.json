@@ -164,7 +164,7 @@
           "params": {
             "seconds": 40,
             "crowd_control": true,
-            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3}
+            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3, "at": "draupadi"}
           }
         },
         {
