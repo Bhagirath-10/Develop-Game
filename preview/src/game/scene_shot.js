@@ -225,15 +225,17 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   if (hard && (!g.lineOfSight(c, f) || !g.lineOfSight(f, c))) return `a wall covers ${name}`;
   // (a spear held before the face: thin, so also a little to the left and right of the line)
   if (nice) for (const x of near) { const parts = carried(obj(x)); if (parts.length) for (const s of [-0.07, 0.07, -0.14, 0.14]) { const q = d.clone().multiplyScalar(len).add(V(-d.z, 0, d.x).multiplyScalar(s)); ray.set(c, q.normalize()); if (held(x)) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries stands before the face of ${name}`; } }
+  let cut = null; if (nice) coverN = 0;          // (all who are cut off are counted, the near ones more: where nothing better is found, the fewest and the farthest)
   if (nice) for (const n of ['hero', ...g.npcs.values()]) {
     if (n === who || (n !== 'hero' && (n.gone || !n.loaded || !n.pos))) continue;
     const h = faceOf(g, n), nearer = h.distanceTo(c) < f.distanceTo(c); if (h.distanceTo(f) > 7) continue;
-    if (cutOff(g, cam, f, n)) { coverN = 30 / Math.max(1, h.distanceTo(c)); return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands cut off before ${name}`; }
+    if (cutOff(g, cam, f, n)) { coverN += 30 / Math.max(1, h.distanceTo(c)); cut = cut || n; continue; }
     h.project(cam);
     // (a third one stands in the picture before him: backs in a row, and he small behind them)
     if (nearer) { if (n !== listener && h.z < 1 && Math.abs(h.x) < 0.7 && h.y > -0.8) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} stands before ${name}`; continue; }
     if (Math.abs(h.x - p.x) < 0.1 && Math.abs(h.y - p.y) < 0.3) return `${n === 'hero' ? 'the hero' : n.npcId || n.id} looks out behind ${name}`;
   }
+  if (cut) return `${cut === 'hero' ? 'the hero' : cut.npcId || cut.id} stands cut off before ${name}`;
   return null;
 }
 const SHOULDER_M = 3.2;          // further from the listener than this he is small behind his shoulder: then from before him
