@@ -23,12 +23,17 @@ await E(() => {
   g.choose = (id) => { if (g.choice && D.taken === null) { D.taken = performance.now(); D.id = id; } return D.was(id); };
   setInterval(() => { const c = document.querySelector('#game-ui .g-choices.on'); if (g.choice && c && c.getClientRects().length && Number(getComputedStyle(c).opacity) >= 0.5) D.seen ??= performance.now(); }, 10);
 });
-const TALKS = [['ch09_the_first_honour', 'the_groom', 'c_groom', 'a great choice'], ['ch01_school_of_arms', 'intro', 'c_retainer', 'an answer list']];
+const TALKS = [['ch09_the_first_honour', 'the_groom', 'c_groom', 'a great choice'], ['ch01_school_of_arms', 'report', 'c_retainer', 'an answer list']];
 const begin = async ([id, stage, conv]) => {
   await E(async ([id, stage, conv]) => { const W = window.__preview, g = W.game._game; if (g.runner.busy) g.runner.quit(); g.hud.failScreen(null); g.failInfo = null; W.game.campaign().jumpToMission(id, {}); await g.campaign.load(id); g.def = g.campaign.defs.get(id);
     W.game.teleport(g.def.giver.location, 2); g.triggers.accept(id); g.hud.card.click(); W.game.card.enterStage(stage); g.runner.dialogue.stopAll(); }, [id, stage, conv]);
-  await frames(4); await E((conv) => { const g = window.__preview.game._game, c = g.runner.ctx; g.runner.dialogue.stopAll(); g.endCine(true); Object.assign(window.__deaf, { seen: null, taken: null, id: null }); g.runner.dialogue.play(c.conversation(conv), c); }, conv);
-  await page.waitForSelector('.g-sub.on'); await frames(2);
+  await frames(4);
+  // beside him who speaks (from afar his words are not shown)
+  await page.waitForFunction((conv) => { const g = window.__preview.game._game, c = g.runner.ctx; return c.conversation(conv).lines.some((l) => { const n = g.npcByMission(l.speaker); return n && !n.gone && n.loaded; }); }, conv, { timeout: 60000 }).catch(() => {});
+  const by = await E((conv) => { const W = window.__preview, g = W.game._game, c = g.runner.ctx, n = c.conversation(conv).lines.map((l) => g.npcByMission(l.speaker)).find((x) => x && !x.gone); g.runner.dialogue.stopAll(); g.endCine(true); if (!n) return null; W.game.teleport(n.localId, 1.8); W.game.face(n.localId); return n.localId; }, conv);
+  if (!by) throw new Error(`${id}/${stage}: nobody of ${conv} is there`);
+  await frames(6); await E((conv) => { const g = window.__preview.game._game, c = g.runner.ctx; g.runner.dialogue.stopAll(); g.endCine(true); Object.assign(window.__deaf, { seen: null, taken: null, id: null }); g.runner.dialogue.play(c.conversation(conv), c); }, conv);
+  await page.waitForSelector('.g-sub.on', { timeout: 60000 }).catch(() => { throw new Error(`${id}/${conv}: his words are not on the screen`); }); await frames(2);
 };
 const state = () => E(() => { const D = window.__deaf, g = window.__preview.game._game, r = document.querySelector('.g-sub.on')?.getBoundingClientRect(); return { choice: !!g.choice, after_ms: D.seen !== null && D.taken !== null ? Math.round(D.taken - D.seen) : null, taken: D.taken !== null, unseen: D.taken !== null && D.seen === null, id: D.id, sub: r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null }; });
 // presses every 150 ms until an answer is taken (at the latest 6 s after the answers are there)
@@ -38,10 +43,12 @@ const good = (s) => s.taken && !s.unseen && s.after_ms >= 480;
 for (const T of TALKS) {
   const name = `${T[0]}/${T[2]} (${T[3]})`;
   if (only.includes('touch')) { await begin(T); let at = null, on = null;
-    // the thumb stays where the words were; the answers come up beside or under it (it goes to the nearest one, as a thumb that means to go on would find it)
-    const s = await hammer(async (s) => { if (s.sub) at = s.sub; else { on = await E((p) => { const h = document.elementFromPoint(p[0], p[1]); const c = document.querySelector('#game-ui .g-choices.on .g-choice'); if (h && h.closest('.g-choice')) return { same: true, p }; if (!c) return null; const r = c.getBoundingClientRect(); return { same: false, p: [r.left + r.width / 2, r.top + r.height / 2] }; }, at); }
-      const p = !s.sub && on ? on.p : at; await touch('touchStart', p[0], p[1]); await sleep(50); await touch('touchEnd'); });
-    check(`${name}: a thumb that taps every 150 ms answers only after it has seen the answers for half a second`, good(s), { ...s, sub: undefined, under_the_words: on && on.same }); }
+    // the thumb is on the words; the answers come up, and it goes to the one that is nearest (the last words stay on the screen under the answers).
+    // under_the_words: whether an answer came up under the thumb itself
+    const s = await hammer(async (s) => { if (!s.choice) at = s.sub || at; else on ??= await E((p) => { const h = document.elementFromPoint(p[0], p[1]), far = (r) => Math.hypot(Math.max(r.left - p[0], 0, p[0] - r.right), Math.max(r.top - p[1], 0, p[1] - r.bottom));
+        const near = [...document.querySelectorAll('#game-ui .g-choices.on .g-choice')].map((e) => e.getBoundingClientRect()).sort((a, b) => far(a) - far(b))[0]; return { same: !!(h && h.closest('.g-choice')), px: Math.round(far(near)), p: [near.left + near.width / 2, near.top + near.height / 2] }; }, at);
+      const p = on ? on.p : at; await touch('touchStart', p[0], p[1]); await sleep(50); await touch('touchEnd'); });
+    check(`${name}: a thumb that taps every 150 ms answers only after it has seen the answers for half a second`, good(s), { ...s, sub: undefined, under_the_words: on && on.same, nearest_answer_px: on && on.px }); }
   if (only.includes('down')) { await begin(T); let s = await state(); const at = s.sub; await touch('touchStart', at[0], at[1]);
     await E(() => { const d = window.__preview.game._game.runner.dialogue; for (let i = 0; i < 9; i++) d.lineLeft = 0; }); await page.waitForFunction(() => { const d = window.__preview.game._game; if (!d.choice) d.runner.dialogue.nextLine(); return !!d.choice; }, null, { polling: 100 });
     await sleep(1500); const p = await E(() => { const r = document.querySelector('#game-ui .g-choices.on .g-choice').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
@@ -49,7 +56,7 @@ for (const T of TALKS) {
     if (only.includes('looks')) { const L = await E(() => [...document.querySelectorAll('#game-ui .g-choices.on .g-choice')].map((e) => { const c = getComputedStyle(e); return [e.disabled, c.opacity, c.color, c.backgroundColor]; })); check(`${name}: awake, the answers are at full strength`, L.length > 1 && L.every((x) => !x[0] && x[1] === '1'), L); await page.screenshot({ path: path.join(OUT, T[2] + '_awake.jpg'), type: 'jpeg' });
       await E(() => { const g = window.__preview.game._game; g.showChoices(); }); const A = await E(() => [...document.querySelectorAll('#game-ui .g-choices.on .g-choice')].map((e) => { const c = getComputedStyle(e); return [e.disabled, c.color, c.backgroundColor]; })); await page.screenshot({ path: path.join(OUT, T[2] + '_asleep.jpg'), type: 'jpeg' });
       check(`${name}: asleep, they have the same colours (not a grey "forbidden")`, A.every((x, i) => x[0] && x[1] === L[i][2] && x[2] === L[i][3]), { asleep: A, awake: L }); } }
-  if (only.includes('keys')) { await begin(T); const s = await hammer(async (s) => { await page.keyboard.press(s.sub ? 'Enter' : 'Digit1'); });
+  if (only.includes('keys')) { await begin(T); const s = await hammer(async (s) => { await page.keyboard.press(s.choice ? 'Digit1' : 'Enter'); });
     check(`${name}: with Enter and then 1 every 150 ms`, good(s), { ...s, sub: undefined }); }
   if (only.includes('pad')) { await begin(T);
     await E(() => { const p = { id: 'Test pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), axes: [0, 0, 0, 0] }; window.__pads = navigator.getGamepads; navigator.getGamepads = () => [p, null, null, null]; window.__padA = (on) => { p.buttons[0] = { pressed: on, touched: on, value: on ? 1 : 0 }; p.timestamp++; }; });
