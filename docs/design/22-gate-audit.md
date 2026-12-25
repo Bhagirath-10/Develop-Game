@@ -1,7 +1,7 @@
 # 22 · Audit of the two bug lists
 
 Every item of `20-visual-bugs.md` and `21-open-world-bugs.md`, looked at one by one on 24 December 2026.
-State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2. Every row was gone through again on 25 December against `second/join4` a9cc111.
+State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2. Every row was gone through again on 25 December against `second/join4` a9cc111; the last table was added on 8dc2eb5.
 
 | state | meaning | count |
 |---|---|---|
@@ -284,6 +284,26 @@ What the check for bodies in bodies still found in whole missions, one by one:
 - Whoever is to be caught gets away first and can then be caught: the looter with Karna's sword (5 seconds, another looter was counted), the man at the treasury (nobody could catch him), the man at the fire (he never ran).
 - Day 10: Bhishma, Arjuna, Krishna, Shikhandi and Duhshasana stand where their sides stand and look at whom they fight (13 new places).
 - `test_mapflow.mjs` measured the pulse that runs in the goal's ring, not the ring.
+
+### Found in plays and pictures, repaired on 24 and 25 December
+
+None of these had a row in the two lists. "Seen" means that somebody opened pictures after the repair; nothing was measured on a phone.
+
+| what a player saw | repaired in | check |
+|---|---|---|
+| Who speaks is a doll with a simple face in the first picture of a shot | `crowd.js`, `warmup.js`, `mission.js` | scene_bodies (browser), scene_load, scene_speakers; seen |
+| Somebody changes his body while one looks at him, in the middle of a shot | `crowd.js` | scene_bodies, scene_load, scene_faces; seen |
+| Scenes in the hall, on the road of the exiles and at the bride's arrival are too heavy (up to 126 draws) | `crowd.js`, `town_hidden.js`: houses behind walls, people and rides that no one sees are not drawn | scene_bodies, town_seen, folk_draws (browser); town_hidden; seen |
+| People and the hero are missing for a moment after a cut in a scene | `crowd.js` | scene_load |
+| A shadow without a person; a scene without the shadow of the nearest | `crowd.js` | scene_load |
+| Gold and steel look like dull paint on the simple body | `people.js` | none, only pictures; seen |
+| The goods of a stall lie elsewhere when he comes back | `life.js` | goods_near; seen |
+| The hall has no ceiling when the camera looks up | the rooms' own files | none, only pictures; seen |
+| The mission is over in the first moment of its last scene, the last words are cut off | `mission.js` | last_scene |
+
+Known and left: in the first shot from a new place the houses can come back after the choice, then the picture is a little heavier than planned; for up to
+ten pictures after a cut a heavy place may be over the limit, until the look behind the walls has answered (the test prints them); on a phone slower
+than 20 pictures a second a scene waits up to ten pictures before it opens.
 
 New checks: `test_eyes.mjs` and `test_set_ways_land.mjs` (no browser), `test_cards.mjs` (browser, phone size), `test_saddle_talk.mjs`, `test_drive_out.mjs`, `test_foe_car.mjs` and `test_at_once.mjs` (no browser),
 `test_walk_places.mjs` (browser: a
