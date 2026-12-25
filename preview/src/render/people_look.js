@@ -16,7 +16,7 @@ import { span } from './perf.js';
 
 export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.7 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust
-const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, joined: 9 };
+const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, feather: 7, joined: 9 };
 const N = 256;
 // value noise that repeats: cx by cy cells over the picture
 function noise(cx, cy, seed) {
@@ -67,6 +67,20 @@ vec3 plBend( vec3 n, vec2 dh ) {
 }
 #endif
 ` + C.color_pars_fragment;
+  // the peacock's feather: a card cut out of a picture whose shaft and threads are 3 mm wide.  From two metres on they fell out
+  // of the picture's small sizes, and its eye floated over the crown: here the shaft is never thinner than a point of the
+  // screen, and the threads count sooner the smaller the picture is taken.  (u across, the tip at v = 0)
+  C.map_fragment += `
+#ifdef PEOPLE_LOOK
+#if PEOPLE_LOOK == 7
+#ifdef USE_MAP
+  if ( plOn.x > 0.5 ) { float across = abs( vMapUv.x - 0.5 ), up = 1.0 - vMapUv.y, dot1 = fwidth( vMapUv.x );
+    if ( up < 0.64 ) diffuseColor.a = min( 1.0, diffuseColor.a * ( 1.0 + 1.4 * min( 1.0, dot1 * 20.0 ) ) );
+    if ( up < 0.74 && across < max( 0.028, 0.75 * dot1 ) ) diffuseColor = vec4( diffuse * vec3( 0.36, 0.34, 0.2 ), 1.0 ); }
+#endif
+#endif
+#endif
+`;
   // after the roughness, the metal and the normal are known, before the light
   C.normal_fragment_maps += `
 #ifdef PEOPLE_LOOK
@@ -107,7 +121,8 @@ if ( plNear > 0.0 ) {
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), most = 1.3 * vPL.x * vPL.x * dot( diffuse, vec3( 0.3, 0.6, 0.1 ) ) + 0.003; diffuseColor.rgb *= mix( 1.0, min( 1.0, most / max( l, 0.001 ) ), plNear ); }
     float u = atan( P.x, P.z + 0.01 ) * 0.795775; vec4 h = texture2D( plNoise, vec2( u * 2.0, P.y * 1.9 ) ); float s = h.a - 0.5;
     vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1; normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
-    diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * 1.5 : s * 0.7 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 ); diffuseColor.rgb += plNear * max( 0.0, s ) * vec3( 0.06, 0.047, 0.038 );      // (black hair too has lighter ones in it)
+    float brown = smoothstep( 0.012, 0.03, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) );          // (black hair needs lighter ones in it to be hair; in brown hair the same looked grey)
+    diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * mix( 1.5, 0.6, brown ) : s * 0.7 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 ); diffuseColor.rgb += plNear * max( 0.0, s ) * ( 1.0 - 0.85 * brown ) * vec3( 0.06, 0.047, 0.038 );
     // toward its edge the hair ends in single strands, and his skin is under it
     #if PEOPLE_LOOK == 3
       float fine = texture2D( plNoise, vec2( u * 3.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.62 + fine * 0.48 ) discard;
@@ -239,7 +254,7 @@ export const peak = { ms: 0 };          // (the longest step so far)
 // their materials (a copy of a material loses its defines: again for every copy)
 export function peopleLook(root, kindOf) {
   root.traverse((o) => {
-    if (!o.isMesh || Array.isArray(o.material) || !o.geometry.attributes.pl) return; const m = o.material, k = m.name === 'joined_parts' ? 'joined' : kindOf(m); if (!k || !(m.isMeshStandardMaterial) || (m.defines && 'PEOPLE_LOOK' in m.defines)) return;
+    if (!o.isMesh || Array.isArray(o.material) || !o.geometry.attributes.pl) return; const m = o.material, k = m.name === 'joined_parts' ? 'joined' : m.map && /^peacock/i.test(m.name) ? 'feather' : kindOf(m); if (!k || !(m.isMeshStandardMaterial) || (m.defines && 'PEOPLE_LOOK' in m.defines)) return;
     if (/^moustache/.test(o.name)) { m.roughness = 1; m.envMapIntensity = 0.1; }          // (loose hairs: the sky on them was a grey patch in a black beard)
     m.defines = { ...(m.defines || {}), PEOPLE_LOOK: KIND[k] }; m.needsUpdate = true;
   });
