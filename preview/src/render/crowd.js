@@ -155,9 +155,9 @@ export function acts(people) { doing = people || []; }
 const does = (rig) => doing.some((n) => n && n.rig === rig);
 // (the hero too: in a scene he is one of them.  Outside the picture he is not drawn; he was 68,000 triangles behind the camera)
 // The budget of a scene's picture on the phone.  When a shot begins, the one who speaks, the one who is largest in the picture and every face higher than 45 dots of a phone's 390 have their whole
-// body, all others get theirs, the largest in the picture first, as long as it stays under PLAN; the rest have the light one.  What the place weighs is taken from the same picture earlier in the talk (recall), and known when the houses behind the walls have gone out of the new one (crowd.wait, town_hidden.js: six pictures, ten at the most; three where nothing goes out): then it is put right once, if it must be.  Then nobody changes any more before one's eyes: only who begins to speak in the same shot gets his (if there is room up to MOST), and a face that comes that near.
+// body, all others get theirs, the largest in the picture first, as long as it stays under PLAN; the rest have the light one.  What the place weighs is taken from the same picture earlier in the talk (recall), and known when the houses behind the walls have gone out of the new one (crowd.wait, town_hidden.js: six pictures, ten at the most; three where nothing goes out).  Then those for whom there is room get theirs too, once a shot and only within a third of a second after the cut (GROW_MS, by the clock: a slow phone has made few pictures by then); nobody ever loses his before the next cut.  Later only who begins to speak gets his, and a face that comes that near.
 // Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve).  Who does something of his own in the line (weeps, falls) counts as three times as large, who has a name and stands in the middle third half as large again
-const PLAN = [480000, 96], MOST = [495000, 99], FACE_PART = 45 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, convOf = null, planned = false, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
+const PLAN = [480000, 96], GROW_MS = 340, FACE_PART = 45 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, convOf = null, planned = false, grown = false, shotT = 0, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
 const triOf = (o) => { const g = o.geometry; return g ? (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3 : 0; };
 function weigh(rig) {
   let t = -triOf(rig.far.mesh), n = -1; for (const o of new Set([...(rig.detail || []), ...rig.far.hide])) if (!o.userData.away && (o.layers.mask || o.userData.coming)) { t += triOf(o); n += Array.isArray(o.material) ? o.material.length : 1; }
@@ -170,25 +170,22 @@ const jumped = () => { const cut = crowd.cam.distanceTo(lastCam) > 0.6 || lastDi
 const views = []; const heldView = (p, d) => { let best = null, b = 1; for (const v of views) { const q = Math.max(v.pos.distanceTo(p) / 2.5, v.dir.angleTo(d) / 0.35); if (q < b) { b = q; best = v; } } return best; };
 const recall = () => { const v = heldView(crowd.cam, _dir); return v ? v.rest.slice() : [250000, 84]; };
 const keepView = (r) => { let v = views.find((x) => x.pos.distanceTo(crowd.cam) < 0.8 && x.dir.angleTo(_dir) < 0.12); if (!v) { v = { pos: new THREE.Vector3(), dir: new THREE.Vector3() }; views.push(v); if (views.length > 24) views.shift(); } v.pos.copy(crowd.cam); v.dir.copy(_dir); v.rest = r.slice(); };
-// at the end of the weighing somebody loses his whole body only for more than a few pieces: five over the limit in a picture that is light in triangles are less bad than a man who changes before one's eyes
-const FEW = [450000, 105], tooMuch = (t, n) => t > MOST[0] || n > FEW[1] || n > MOST[1] && t > FEW[0];
 function wholeInScene(I) {
   const L = sceneNow.sort((a, b) => b[0] - a[0]), who = speaker(), says = (x) => (who === 'hero' ? x[1].isHero : x[1] === who), face = (x) => x[3] && HEAD / (2 * x[2] * tan) >= FACE_PART, first = crowd.frame - sceneF > 1; sceneF = crowd.frame;
   let t = Math.max(I.triangles, lastI[0]), n = Math.max(I.calls, lastI[1]); lastI[0] = I.triangles; lastI[1] = I.calls;          // (of two pictures the heavier: the sun's map is drawn in every second one)
-  if (jumped() || first || talkOf && talkOf !== convOf) { convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = false; shade = []; rest = recall(); }
+  if (jumped() || first || talkOf && talkOf !== convOf) { if (first || talkOf && talkOf !== convOf) views.length = 0; convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = grown = false; shotT = performance.now(); shade = []; rest = recall(); }
   const since = crowd.frame - shotF, fresh = since < 2 || !sceneWhole, set = fresh ? new Set(L.filter((x, i) => !i || says(x) || face(x)).map((x) => x[1])) : sceneWhole;
   const add = (x, most) => { const w = weigh(x[1]); if (t + w[0] > most[0] || n + w[1] > most[1]) return false; t += w[0]; n += w[1]; set.add(x[1]); return true; };
-  const less = () => { for (const x of L.filter((y, i) => i && set.has(y[1]) && !says(y) && !face(y)).reverse()) { if (t <= PLAN[0] && n <= PLAN[1]) break; const w = weigh(x[1]); t -= w[0]; n -= w[1]; set.delete(x[1]); } };
   if (fresh && rest) { [t, n] = rest; for (const rig of set) { const w = weigh(rig); t += w[0]; n += w[1]; } for (const x of L) if (!set.has(x[1]) && !add(x, PLAN)) break; }          // (until this shot is weighed)
   for (const x of L) if (!set.has(x[1])) { if (face(x) || says(x)) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); } }
-  // (again: the houses behind the walls have just gone out of the picture, town_hidden.js; or the camera has glided on: there may be more room, and nobody loses his body by it)
-  if (planned && planF < crowd.frame && (crowd.again && since < FIRST || crowd.cam.distanceTo(planCam) > 3)) { planF = crowd.frame + 2; planCam.copy(crowd.cam); }
+  // (again: the houses behind the walls have just gone out of the picture, town_hidden.js; or the camera has glided on, or a second has gone: the place is weighed anew, for the next time it is seen)
+  if (planned && planF < crowd.frame && (crowd.again && since < FIRST || crowd.cam.distanceTo(planCam) > 3 || crowd.frame - planF > 30)) { planF = crowd.frame + 2; planCam.copy(crowd.cam); }
   if (!planned && crowd.frame >= planF ? !(crowd.wait && since < 10) : planned && crowd.frame === planF) {
-    planned = true; planCam.copy(crowd.cam);
-    if (crowd.frame - castF < 5) for (const [, rig] of shadeNow.sort((a, b) => a[0] - b[0])) if (shade.length < SHADE[0] && !shade.includes(rig) && t + SHADE[2] <= PLAN[0] && n < PLAN[1]) { shade.push(rig); t += SHADE[2]; n++; }
-    if (tooMuch(t, n)) { if (since < FIRST) less(); } else if (t <= PLAN[0] && n <= PLAN[1]) for (const x of L) if (!set.has(x[1]) && !add(x, PLAN)) break;
     rest = [t, n]; for (const x of L) if (set.has(x[1])) { const w = weigh(x[1]); rest[0] -= w[0]; rest[1] -= w[1]; } keepView(rest);
-  } else if (planned && since < FIRST && since % 3 === 0 && tooMuch(t, n)) less();          // (bodies that came while the shot began)
+    if (since < 2 * FIRST && crowd.frame - castF < 5) for (const [, rig] of shadeNow.sort((a, b) => a[0] - b[0])) if (shade.length < SHADE[0] && !shade.includes(rig) && t + SHADE[2] <= PLAN[0] && n < PLAN[1]) { shade.push(rig); t += SHADE[2]; n++; }
+    if (!grown && performance.now() - shotT < GROW_MS && t <= PLAN[0] && n <= PLAN[1]) for (const x of L) if (!set.has(x[1])) { if (!add(x, PLAN)) break; grown = true; }
+    planned = true; planCam.copy(crowd.cam);
+  }
   return set;
 }
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
