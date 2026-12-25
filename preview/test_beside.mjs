@@ -13,7 +13,7 @@ ${cut('function solidsNear(p) {', '// floating origin\nfunction recentre')}
 ${cut('function clearAround(q, room) {', '// ---------------------------------------------------------------- input')}
 return { wallAhead, freeSpot, openFloor, inHall }; }`;
 const page = path.join(dir, 'main_parts.js'); fs.writeFileSync(page, parts);
-fs.writeFileSync(entry, `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export { onlyOnce, oneMan, Leavers } from ${J('comings.js')}; export * as THREE from 'three'; export { near } from ${JSON.stringify(page)}; export { Game } from ${J('game.js')}; export { World } from ${S('world.js')}; export { LandTowns } from ${S('land/towns.js')};
+fs.writeFileSync(entry, `export * from ${J('mission.js')}; export { Beside, PLACES } from ${J('beside.js')}; export { roleOf } from ${J('acting_rules.js')}; export { cpToJson, cpFromJson } from ${S('ui/saves.js')}; export { onlyOnce, oneMan, Leavers } from ${J('comings.js')}; export * as THREE from 'three'; export { near } from ${JSON.stringify(page)}; export { Game } from ${J('game.js')}; export { World } from ${S('world.js')}; export { LandTowns } from ${S('land/towns.js')};
   export { makeSpec } from ${S('land/spec.js')}; export { LandFn } from ${S('land/height.js')}; export { LandWalls } from ${J('ways_land.js')}; export { openPalace } from ${S('render/doorways.js')}; export { positions } from ${S('render/bvh.js')}; export { openNow } from ${S('land/open_ground.js')};
   export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' } });
@@ -32,7 +32,7 @@ function world(def, rule, G = null) {
     world: { heroId: 'p_sainik', playerPosition: () => km(hero), resolveLocation: (l) => place(l), position: (l) => { const x = npcs.get(l) || props.get(l); return x ? km(x.pos) : place(l); }, spawnProp: (model, at, r) => make(props, { ...r, model }, at), despawn: (e) => props.delete(e) },
     npcs: { spawn: (r) => { M.onlyOnce(g, r, V(r.position)); return make(npcs, r, r.position); },          // (nobody exists twice, as in the page)
       setTask: (e, task) => { const n = npcs.get(e); if (n) n.task = task; }, position: (e) => { const n = npcs.get(e); return n ? km(n.pos) : null; }, isDead: () => false, wasHurtByPlayer: () => false, exists: (e) => npcs.has(e), despawn: (e) => npcs.delete(e) } };
-  const runner = new MissionRunner(hub, { [def.id]: def }), g = G ? G.game({ bus, runner, npcs, props, hero }) : { bus, runner, npcs, props, state: { yaw: 0.7 }, c: {}, world: { heightAt: () => 4 }, heroF0: () => hero.clone(), sceneOf: (v) => v.clone(), onGround: (v) => v, free: (v) => v.clone() }; g.despawnNpc = (e) => npcs.delete(e); g.state = g.state || {}; g.state.pos = hero; g.f0ToKm = g.f0ToKm || km; g.leavers = new M.Leavers(g); g.sys = { moveThing: (x, to) => { x.pos.copy(to); } };
+  const runner = new MissionRunner(hub, { [def.id]: def }), g = G ? G.game({ bus, runner, npcs, props, hero }) : { bus, runner, npcs, props, state: { yaw: 0.7 }, c: {}, world: { heightAt: () => 4 }, ground: () => 4, heroF0: () => hero.clone(), sceneOf: (v) => v.clone(), onGround: (v) => v, free: (v) => v.clone() }; g.despawnNpc = (e) => npcs.delete(e); g.state = g.state || {}; g.state.pos = hero; g.f0ToKm = g.f0ToKm || km; g.kmToF0 = g.kmToF0 || V; g.leavers = new M.Leavers(g); g.sys = { moveThing: (x, to) => { x.pos.copy(to); } };
   return { bus, hero, npcs, props, runner, g, beside: rule ? new Beside(g) : null };
 }
 // the stages on the shortest way to one stage
@@ -81,6 +81,41 @@ say('in a run without a fail nobody is moved', r.free === 0, r.free);
   const def = { id: 'made', chapter: 1, start_stage: 'a', retry: { skip_after_fails: 1 }, dialogue: [], stages: [{ id: 'a', on_enter: [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', model: 'soldier', location: 'loc_abhira_ghosha', task: 'follow_player' }, { do: 'spawn_npc', id: 'guard', npc: 'npc_s_guard', model: 'soldier', location: 'loc_abhira_ghosha' }], objectives: [{ id: 'w', type: 'wait', params: { until_timer: 'never' } }], next: 'b' }, { id: 'b', checkpoint: true, on_enter: [], objectives: [{ id: 'w', type: 'wait', params: { until_timer: 'never' } }], next: 'pass' }] };
   const W = world(def, true), R = W.runner, [k, guard] = (R.start('made'), [...W.npcs.values()]); W.hero.copy(k.home).add(new THREE.Vector3(900, 0, 0)); R.failMission('t', 't', false); R.canSkip = true; R.skip();
   say('after Skip as well, and the guard stays at his post', R.ctx.stageId === 'b' && k.pos.distanceTo(W.hero) < 5 && guard.pos.distanceTo(guard.home) < 0.01, { stage: R.ctx.stageId, his: +k.pos.distanceTo(W.hero).toFixed(1) });
+}
+// Who stood quietly somewhere else at the checkpoint (led there, walked there) stands there again after Retry or a loaded save.  At every
+// checkpoint of every mission everybody was set 120 m off before it was taken (a runner who was caught stands, as in systems.js); foes, who follows, animals and things come back as ever
+const stood = (how) => {
+  const D = path.join(HERE, '../game/missions'), r = { checkpoints: 0, back: 0, walks: 0, led: [], at: new Set(), written: new Set(), away: [], foes: [], things: [], free: [], bytes: 0, most: '' };
+  for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
+    const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), keep = (l) => (l || []).filter((a) => /spawn|npc_task/.test(a.do)), def = { ...m, global_fail: [], approaches: undefined, dialogue: [], stages: m.stages.map((s) => ({ ...s, fail: [], on_exit: keep(s.on_exit), on_enter: keep(s.on_enter) })) };
+    for (const st of m.stages) {
+      if (!st.checkpoint || st.id === m.start_stage || (m.retry || {}).from === 'start') continue; const way = wayTo(def, st.id); if (!way) continue; r.checkpoints++; const W = world(def, true), R = W.runner, at = `${m.id}/${st.id}`, hold = def.stages.find((s) => s.id === st.id), own = hold.on_enter; hold.on_enter = [];
+      R.start(m.id); let prev = null; for (const id of way.slice(1)) { const s = def.stages.find((x) => x.id === (prev || m.start_stage)); R.tracker.stop(); for (const a of s.on_exit) R.queue.start([a], R.ctx); prev = id;
+        if (id === st.id) { const h = place(st.objectives.map((o) => o.location).find((l) => l && place(l))); if (h) W.hero.copy(V(h)); let k = 0; for (const x of [...W.npcs.values(), ...W.props.values()]) { x.pos.copy(x.home).add(new THREE.Vector3(120, 0, 3 * k++)); x.was = x.pos.clone(); x.walks = x.task === 'walk_to' && k % 2 === 0; if (x.task === 'walk_to' && !x.walks) x.task = null; if (x.task === 'flee' && (s.objectives || []).some((o) => o.type === 'follow' && R.ctx.matches(o.target, x.id, x.npcId, null))) x.task = null; } }
+        R.enterStage(id); }
+      for (const x of W.npcs.values()) if (x.was && x.pos.distanceTo(x.was) > 0.01) r.free.push(`${at}: ${x.localId}`);          // (without a fail nobody is moved)
+      const cp = R.cp; if (cp.entities.some((e) => 'place' in e)) r.written.add(at); const was = new Map(R.ctx.cleanup.filter((e) => !e.past).map((e) => [e.spawnAction, W.npcs.get(e.entityId) || W.props.get(e.entityId)])), text = JSON.stringify(M.cpToJson(cp)), less = JSON.stringify(M.cpToJson({ ...cp, entities: cp.entities.map(({ place: _, ...e }) => e) })); if (text.length - less.length > r.bytes) { r.bytes = text.length - less.length; r.most = `${at}, ${cp.entities.length} people and things`; }
+      if (how === 'saved') { R.start(m.id); const c = M.cpFromJson(JSON.parse(text)); c.entities.forEach((e, i) => was.set(e.spawnAction, was.get(cp.entities[i].spawnAction))); R.restoreTo(c); W.bus.emit('MissionRetry', { missionId: m.id, stageId: c.stageId }); R.enterStage(c.stageId); } else { if (how === 'broken') cp.entities.forEach((e, i) => { if (e.place) e.place = [null, [1, 2], 'x', [NaN, 1, 2, 3], ['a', 0, 0, 0], {}][i % 6]; }); if (how === 'old') cp.entities.forEach((e) => { delete e.place; }); for (let i = how === 'retry' ? 2 : 1; i > 0; i--) { R.failMission('t', 't', false); R.retry(); } }          // (Retry a second time as well)
+      hold.on_enter = own; for (const x of [...W.npcs.values(), ...W.props.values()]) {
+        const e = R.ctx.cleanup.find((q) => q.entityId === x.id), o = e && was.get(e.spawnAction); if (!o) continue; const R2 = M.roleOf(x.model, x.localId, x.npcId), foe = o.task === 'fight_player' || o.task === 'flee' || st.objectives.some((q) => q.type === 'defeat' && R.ctx.matches(q.target, x.id, x.npcId, null)), off = x.pos.distanceTo(o.was), mate = x.pos.distanceTo(W.hero) < 8;
+        if (W.props.has(x.id) || R2.animal || foe) { if (!mate && x.pos.distanceTo(x.home) > 0.01 && off < 1) (foe ? r.foes : r.things).push(`${at}: ${x.localId}`); }
+        else if (!mate && o.task !== 'follow_player' && !/^(sleep|lie|go_home)/.test(o.task || '') && !R2.mount && !R2.aboard && !/lying/.test(x.model || '') && !st.objectives.some((q) => [(q.params || {}).attackers, (q.params || {}).threat].flat().some((t) => t && R.ctx.matches(t, x.id, x.npcId, null)))) { if (o.walks !== undefined && !st.on_enter?.some((q) => q.do === 'set_npc_task') && (x.task === 'walk_to') !== o.walks && (o.walks || !x.task)) r.led.push(`${at}: ${x.localId}`); if (o.walks) r.walks++; if (off < 0.05) { r.back++; r.at.add(at); } else r.away.push(`${at}: ${x.localId} ${Math.round(off)} m`); }
+      }
+    }
+  }
+  return r;
+};
+{
+  const list = M.PLACES.only, l = stood('retry'); M.PLACES.only = null; const a = stood('retry'), b = stood('saved'), o = stood('old'), x = stood('broken'); M.PLACES.only = new Set(); const n = stood('retry'); M.PLACES.only = list;
+  const others = l.away.filter((x) => ![...list].some((k) => x.startsWith(k + ':')));
+  say('only at the checkpoints of the list, and at each of them; everywhere else as before', list.size === 5 && [...list].every((k) => l.at.has(k)) && others.length === l.away.length && l.at.size === list.size && [...l.written].every((k) => list.has(k)), { back: l.back, at: [...l.at], as_before: l.away.length });
+  say('who stood quietly elsewhere stands there again after Retry, at every checkpoint', a.back > 1000 && !a.away.length && a.walks > 50 && !a.led.length, { checkpoints: a.checkpoints, back: a.back, walking_on: a.walks, led_off: few(a.led), away: few(a.away) });
+  say('foes, animals and things come back where the mission puts them', !a.foes.length && !a.things.length, { foes: few(a.foes), things: few(a.things) });
+  say('as the places are written down nobody is moved', !a.free.length, few(a.free));
+  say('a loaded save the same', b.back === a.back && !b.away.length && !b.foes.length && !b.things.length, { back: b.back, away: few(b.away) });
+  say('what it adds to a save', a.bytes > 0 && a.bytes < 4000, { bytes: a.bytes, at: a.most });
+  say('a save without the places, or with broken ones, behaves as before', o.back === 0 && x.back === 0 && !o.free.length, { old: o.back, broken: x.back });
+  say('and switched off by the list nobody is set back: the check would fail', n.back === 0 && n.away.length > 1000, { back: n.back, away: n.away.length });
 }
 // Whoever comes along is not made a second time: a later stage that brings the same person under another name finds him with
 // the player, and he met his own double there (Dridha in the Envoy's Road).  Over every way through every mission.
