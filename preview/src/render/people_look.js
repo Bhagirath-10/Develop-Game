@@ -104,7 +104,7 @@ if ( plNear > 0.0 ) {
   } else if ( plK == 3 ) {
     float u = atan( P.x, P.z + 0.01 ) * 0.795775; vec4 h = texture2D( plNoise, vec2( u * 2.0, P.y * 1.9 ) ); float s = h.a - 0.5;
     vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1; normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
-    diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * 2.2 : s * 0.5 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 ); diffuseColor.rgb += plNear * max( 0.0, s ) * vec3( 0.13, 0.1, 0.08 );      // (black hair too has lighter ones in it)
+    diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * 2.2 : s * 0.5 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 ); diffuseColor.rgb += plNear * max( 0.0, s ) * vec3( 0.08, 0.062, 0.05 );      // (black hair too has lighter ones in it)
     // toward its edge the hair ends in single strands, and his skin is under it
     #if PEOPLE_LOOK == 3
       float fine = texture2D( plNoise, vec2( u * 3.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.62 + fine * 0.48 ) discard;
