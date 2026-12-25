@@ -5,23 +5,84 @@ plugins {
 // versionCode comes from the workflow's run number (-PversionCode=N); 1 for a local build
 def vc = (project.findProperty('versionCode') ?: '1') as Integer
 
+// ---- the Play Store build (gradle -Pstore bundleRelease; .github/workflows/release.yml; docs/release/) ----
+// Without -Pstore nothing below changes the preview app.
+def store = project.hasProperty('store')
+// The app id can never change again after the first upload to the store. The preview app keeps its own, so both can be on
+// one phone. (The Java package stays com.rathayuga.preview: players never see it.)
+def storeId = project.findProperty('storeId') ?: 'com.rathayuga.game'
+def storeName = project.findProperty('versionName') ?: '1.0.0'     // the version the players see
+// The owner's upload key: a file and its password, handed over by the workflow in the environment only. Never in a file
+// of the project, never printed. No key here: the release bundle is built without a signature, and the store refuses it.
+def keyFile = System.getenv('RATHAYUGA_KEYSTORE_FILE')
+def keyPass = System.getenv('RATHAYUGA_KEYSTORE_PASSWORD')
+def keyName = System.getenv('RATHAYUGA_KEY_ALIAS') ?: 'upload'
+def haveKey = keyFile && keyPass && file(keyFile).isFile()
+
 android {
     namespace 'com.rathayuga.preview'
-    compileSdk 35
+    // the store takes only apps made for Android 16 (API 36) since 31 August 2026
+    compileSdk store ? 36 : 35
 
     defaultConfig {
-        applicationId 'com.rathayuga.preview'
+        applicationId store ? storeId : 'com.rathayuga.preview'
         minSdk 26
-        targetSdk 35
+        targetSdk store ? 36 : 35
         versionCode vc
-        versionName "0.1.${vc}"
+        versionName store ? storeName : "0.1.${vc}"
+    }
+    signingConfigs {
+        if (haveKey) {
+            upload {
+                storeFile file(keyFile)
+                storePassword keyPass
+                keyAlias keyName
+                keyPassword keyPass          // a PKCS12 key file (keytool's own kind) has one password for both
+            }
+        }
     }
     buildTypes {
         debug { debuggable true }
+        release {
+            // not debuggable: MainActivity then keeps the WebView's devtools shut and takes no page settings from outside
+            debuggable false
+            // The app's own code is a handful of small classes without a library, so there is nothing to shrink, and the page calls
+            // some of it by name (@JavascriptInterface). The game's code is the page's app.js, already minified by esbuild.
+            minifyEnabled false
+            shrinkResources false
+            if (haveKey) signingConfig signingConfigs.upload
+        }
+    }
+    if (store) {
+        // the page is not in the app itself (at most 200 MB there) but in the pack page/, which the store installs together
+        // with the app: the same assets/site/, read by the same code (AssetManager), up to 1.5 GB, and no download later
+        assetPacks = [':page']
+        // the store's name, icon and manifest lines, also for the test build that the phone test plays
+        sourceSets {
+            debug { manifest.srcFile 'src/store/AndroidManifest.xml'; res.srcDirs = ['src/store/res'] }
+            release { manifest.srcFile 'src/store/AndroidManifest.xml'; res.srcDirs = ['src/store/res'] }
+        }
+        // every phone gets the same files: nothing here differs by language or screen
+        bundle { language { enableSplit = false }; density { enableSplit = false } }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+    // the app's own classes tested on a computer: gradle testDebugUnitTest (android.yml, job classes: the release needs it green)
+    sourceSets { test { java.srcDirs = ['../test/unit'] } }
+    testOptions {
+        unitTests {
+            includeAndroidResources = false
+            all {
+                // Robolectric's own downloader has no cache and gives up when Maven Central says "too many requests": Gradle
+                // fetches Android's image (robolectricJars) and Robolectric takes it from there, without the internet
+                dependsOn 'robolectricJars'
+                systemProperty 'robolectric.offline', 'true'
+                systemProperty 'robolectric.dependency.dir', layout.buildDirectory.dir('robolectric').get().asFile.path
+                systemProperty 'robolectric.logging.enabled', 'true'
+            }
+        }
     }
     androidResources {
         // The page's files are read as streams. Images, fonts and sound are compressed formats already: stored as they
@@ -29,4 +90,17 @@ android {
         // which makes them about a third smaller still; JSON and JS are zipped too.
         noCompress += ['ktx2', 'jpg', 'jpeg', 'png', 'webp', 'woff2', 'ogg', 'mp3']
     }
+}
+
+// only for the tests above: nothing of it goes into the app
+configurations { robolectricAndroid { canBeConsumed = false; transitive = false } }
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.test:monitor:1.7.2'               // Robolectric's own version of it, from google()
+    robolectricAndroid 'org.robolectric:android-all-instrumented:14-robolectric-10818077-i7'   // Android 14 (sdk = 34 in the tests) as Robolectric 4.14 asks for it
+}
+tasks.register('robolectricJars', Sync) {
+    from configurations.robolectricAndroid
+    into layout.buildDirectory.dir('robolectric')
 }

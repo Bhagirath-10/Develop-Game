@@ -7,13 +7,15 @@
 # mission tests passed, so to build an APK on demand, start "Review preview" by hand. preview/mobile_pack.mjs then makes the
 # phone copy of that page (simplified characters, meshopt models, WebP textures: about 30 MB instead of 300), and
 # preview/pack_split.mjs splits it (doc 18 MO4): the first pack (the cold open, chapter 1 and the town round the school,
-# an APK under 15 MB) goes into the app; the rest (the other tiles, characters, props and animals) into packs the app
+# an APK near 18 MB) goes into the app; the rest (the other tiles, characters, props and animals) into packs the app
 # downloads once, in the background, on first play, from this repository's release android-preview (uploaded with the
 # APK; android/ ContentPacks.java). Output: the artifact rathayuga-preview-android (an APK signed with the runner's
 # debug key: install it by side-loading; uninstall the old one first, as each run signs with a new key) and the
 # artifact rathayuga-content (the packs). The job "phone" then installs it on an Android emulator and plays
-# it with touch input (android/test/); only when that passes is it published as the rolling pre-release
-# "android-preview" on this repository. The phone pictures go to the branch results-phone.
+# it with touch input (android/test/); only when that passes, and only on the branch game-pipeline, the job "publish"
+# makes it the rolling pre-release "android-preview" on this repository. On any other branch the APK stays an artifact.
+# The phone pictures go to the branch results-phone (job "phone-pictures"). These two small jobs are the only ones that
+# may write, and nothing is built, installed or tested in them.
 name: Android preview app
 
 on:
@@ -40,23 +42,25 @@ jobs:
     permissions:
       contents: read
       actions: read
+    outputs:
+      sha: ${{ steps.apk.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - name: The tested page (artifact preview-site of this run)
         if: ${{ !inputs.preview_run }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: preview-site
           path: res/site
       - name: The tested page (artifact preview-site of the given preview run)
         if: ${{ inputs.preview_run }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: preview-site
           path: res/site
           run-id: ${{ inputs.preview_run }}
           github-token: ${{ github.token }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
           cache: npm
@@ -104,17 +108,18 @@ jobs:
           rm -rf "$A" && mkdir -p "$A" && cp -r res/site/. "$A/"
           find "$A" -name '*.map' -delete
           echo "Page in the APK: $(du -sh "$A" | cut -f1), $(find "$A" -type f | wc -l) files" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4.4.3
         with:
           gradle-version: "8.14.3"
       - name: Build (gradle assembleDebug)
         working-directory: android
         run: gradle --no-daemon --stacktrace assembleDebug -PversionCode=${{ github.run_number }}
       - name: Check the APK
+        id: apk
         run: |
           set -e
           APK=android/app/build/outputs/apk/debug/app-debug.apk
@@ -126,21 +131,55 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging out/rathayuga-preview.apk | grep -E "^(package|sdkVersion|targetSdkVersion|application-label|uses-permission)" | tee -a "$GITHUB_STEP_SUMMARY"
           "$BT/apksigner" verify out/rathayuga-preview.apk
+          echo "sha=$(sha256sum out/rathayuga-preview.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"     # the job publish checks it
           echo "APK size: $(du -h out/rathayuga-preview.apk | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
           S=$(stat -c %s out/rathayuga-preview.apk)
-          [ "$S" -le 15000000 ] || echo "::warning::the APK is $S bytes, over the 15 MB the first pack aims for (preview/pack_split.mjs)"
-      - uses: actions/upload-artifact@v4
+          [ "$S" -le 18500000 ] || echo "::warning::the APK is $S bytes, over the 18 MB the first pack aims for (preview/pack_split.mjs)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: rathayuga-preview-android
           path: out/rathayuga-preview.apk
           retention-days: 30
           compression-level: 0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: rathayuga-content
           path: out/packs/*.zip
           retention-days: 30
           compression-level: 0
+
+  classes:
+    # A job of its own, not a step before the APK: what these tests bring from the internet can be refused for a while, and
+    # then there would be no APK and no phone test to look at.  It is as binding as they are: red here is a red run, and the
+    # job publish needs it green.
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: The app's own classes against Android's code
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4.4.3
+        with:
+          gradle-version: "8.14.3"
+          cache-read-only: false      # Android's image is 150 MB and more: fetched once, then from this cache on every branch
+      - name: Android's image for the tests (Maven Central answers 429, too many requests, now and then - five tries)
+        working-directory: android
+        run: |
+          for i in 1 2 3 4 5; do
+            gradle --no-daemon robolectricJars && exit 0
+            echo "::warning::try $i: Android's image did not come"; [ "$i" = 5 ] || sleep $((i * 60))
+          done
+          exit 1
+      - name: gradle testDebugUnitTest (android/test/unit)
+        working-directory: android
+        run: gradle --no-daemon --stacktrace testDebugUnitTest
 
   phone:
     # public repositories only: no job runs in a private repository (owner's rule)
@@ -153,21 +192,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: write
+      contents: read      # other people's code runs here (the emulator action, npm, pip): it may read, never write
+    outputs:
+      pictures: ${{ steps.pics.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: rathayuga-preview-android
           path: out
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: rathayuga-content
           path: packs
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
       - name: Pillow (the phone test checks its pictures show a drawn world)
@@ -178,7 +219,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install, start and play the app on an emulated phone (Android 14, Pixel 6 size)
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d  # v2.38.0
         with:
           api-level: 34
           target: google_apis
@@ -191,10 +232,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash android/test/phone_test.sh out/rathayuga-preview.apk phone
-      - name: Phone test pictures and logs (artifact and branch results-phone)
+      - name: Phone test pictures and logs (artifact, and the branch results-phone in the job phone-pictures)
         if: ${{ !cancelled() }}
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           test -d phone || { echo "no phone results"; exit 0; }
@@ -204,12 +243,8 @@ jobs:
             python3 -c "import json;r=json.load(open('phone/report.json'));print('Result: **%s** in %s s' % ('passed' if r['ok'] else 'FAILED', r['seconds']));print();print('| check | result | detail |');print('|---|---|---|');[print('| %s | %s | \x60%s\x60 |' % (c['name'], 'pass' if c['ok'] else '**FAIL**', json.dumps(c.get('detail'))[:160].replace('|','/'))) for c in r['checks']];print();[print('**%s**\n\n![%s](%s)\n' % (s['note'], s['file'], s['file'])) for s in r['shots']]" 2>/dev/null || echo "No report.json: the test did not finish."
           } > phone/README.md
           cat phone/README.md >> "$GITHUB_STEP_SUMMARY"
-          cd phone
-          git init -q -b results-phone
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Phone test of run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-phone
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        id: pics
         if: ${{ !cancelled() }}
         with:
           name: phone-test
@@ -218,6 +253,59 @@ jobs:
       - name: Phone test result
         run: |
           test "$(cat phone/code 2>/dev/null)" = "0" || { echo "The phone test failed (see phone/report.json on the branch results-phone)."; exit 1; }
+
+  phone-pictures:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.phone.outputs.pictures != '') }}
+    name: Phone test pictures to the branch "results-phone"
+    needs: [phone]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write     # the branch results-phone; no code of the game or of others runs here
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: phone-test
+          path: phone
+      - name: Pictures to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd phone && rm -rf .git
+          git init -q -b results-phone
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Phone test of run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-phone
+
+  publish:
+    # Only the branch game-pipeline may replace the APK players download, and only after its phone test and the tests of its classes passed.  Every
+    # other branch builds and tests its APK and stops there (artifact rathayuga-preview-android).
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (github.ref == 'refs/heads/game-pipeline' && needs.apk.result == 'success' && needs.classes.result == 'success' && needs.phone.result == 'success') }}
+    name: The APK to the release android-preview
+    needs: [apk, classes, phone]
+    concurrency:
+      group: android-release
+      cancel-in-progress: false      # one after the other: a release is never left half written
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write     # the release; no code of the game or of others runs here
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: rathayuga-preview-android
+          path: out
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: rathayuga-content
+          path: packs
+      - name: It is the APK the job apk built
+        env:
+          APK_SHA: ${{ needs.apk.outputs.sha }}
+        run: echo "$APK_SHA  out/rathayuga-preview.apk" | sha256sum -c -
       - name: Pre-release android-preview (a direct download link for the phone)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -225,7 +313,15 @@ jobs:
         run: |
           set -e
           TITLE="Rathayuga preview for Android (build ${GITHUB_RUN_NUMBER})"
-          NOTES="The browser preview of chapter 1 (the school of arms) as an Android app. Side-load it: allow installs from this source, then open the file. Uninstall an older build first (each build is signed with a new debug key). Needs Android 8 or newer with OpenGL ES 3. The APK holds the cold open, chapter 1 and the town round the school; on first play it downloads the rest of the world once in the background (the rathayuga-*.zip files here); after that it plays offline. This is a preview, not the Unreal Engine game."
+          MB=$(( $(cat packs/rathayuga-*.zip | wc -c) / 1000000 ))
+          # (the menu's own words: Load > "To a file" / "From a file", preview/src/ui/saves_safe.js; build 51 and older do not have them)
+          NOTES="The preview of Rathayuga as an Android app: 18 chapters, side missions and four endings, in English and Hindi. A preview, not the Unreal Engine game.
+
+          **Install:** download rathayuga-preview.apk, allow installs from this source, open the file. Needs Android 8 or newer with OpenGL ES 3.
+
+          **You have an older build? Save your game first.** In the old app: Load > To a file (from the main menu or the pause menu), and keep the file in Downloads. Then uninstall the old build: every build is signed with a new key, so Android does not put it over the old one, and uninstalling deletes the saves in the app. Install the new build, then Load > From a file. Build 51 and older have no To a file: their saves are lost.
+
+          **The first play:** the cold open, chapter 1 and the town round the school are in the app and play at once. The rest of the world (${MB} MB, the rathayuga-*.zip files here) is downloaded once in the background, on mobile data too, so start it on Wi-Fi. After that the game needs no network."
           # the packs the app downloads (pack_split.mjs), named by their hash: put up before the APK that names them
           PACKS=$(ls packs/rathayuga-*.zip 2>/dev/null | tr '\n' ' ')
           # keep the release and replace its file: the old link stays valid at every moment, and no tag is made again
@@ -236,7 +332,7 @@ jobs:
           else
             # the workflow token may not create a tag on a commit that changes workflow files (HTTP 403), so the tag goes
             # on a small separate commit that holds only a README, and the release is made on that existing tag
-            if ! git ls-remote --exit-code --tags origin android-preview >/dev/null 2>&1; then
+            if ! git ls-remote --exit-code --tags "https://github.com/${GITHUB_REPOSITORY}.git" android-preview >/dev/null 2>&1; then
               T=$(mktemp -d)
               printf '# Rathayuga preview for Android\n\nThe APK is attached to the release android-preview. Built from %s.\n' "$SHA" > "$T/README.md"
               git -C "$T" init -q
@@ -249,7 +345,7 @@ jobs:
           # packs no build uses any more: deleted two weeks after the last build that used them put them up (each build
           # uploads its packs again, which dates them), as an older APK may still fetch them
           NOW=$(date +%s)
-          gh release view android-preview -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | test("^rathayuga-[a-z]+-[0-9a-f]{12}[.]zip$")) | [.name, .updatedAt] | @tsv' |
+          gh release view android-preview -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | test("^rathayuga-[a-z0-9]+-[0-9a-f]{12}[.]zip$")) | [.name, .updatedAt] | @tsv' |
           while IFS=$'\t' read -r NAME AT; do
             case " $PACKS " in *"packs/$NAME "*) continue ;; esac
             if [ $(( NOW - $(date -d "$AT" +%s) )) -gt $(( 14 * 86400 )) ]; then gh release delete-asset android-preview "$NAME" -R "$GITHUB_REPOSITORY" -y || true; fi
