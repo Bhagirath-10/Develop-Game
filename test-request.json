@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-saves-session-opening-screen",
+   "file": "test_several.mjs",
+   "env": {
+    "SEVERAL": "saves:session:opening:screens"
+   }
+  }
+ ]
+}
