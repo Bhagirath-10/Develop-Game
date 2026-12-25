@@ -41,6 +41,7 @@ import { Press } from './press.js';      // people who press forward, run across
 import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
 import { dryStart } from './shore.js';     // a scene's start on dry ground
+import { FoesCome } from './foes_come.js';      // who attacks in a goal that only lasts is on his way when it begins
 import { Rings } from './rings.js';      // a horse to calm, sparks to beat out
 import { Tow } from './tow.js';          // a boat pulled along the bank (params.tow)
 import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
@@ -106,7 +107,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.foesCome = new FoesCome(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     this.teams = new Teams(this);            // the mission's carts on the road, their bullocks, a column one behind the other (teams.js)
@@ -1175,6 +1176,7 @@ export class MissionWorld {
     // a beast that is only to be kept off (params.threat of a defend goal: the crocodile at the ford): at 40 % it has enough, and goes back to where it
     // came from for a while; it lay there dead or senseless after three blows, with half the time to go.  Who strikes to kill kills it
     if (x.den && (x.hp > 0 ? x.hp <= 0.4 * (x.maxHp || 100) : !lethal) && this.threat(x)) { x.hp = x.maxHp || 100; x.hurt = false; x.task = null; x.offT = 4; const T = this.g.c.heroControls && this.g.c.heroControls.tactics; if (x.tac) { if (T) T.release(x); x.tac.state = 'idle'; x.tac.engaged = false; } return; }
+    if (x.charges && this.foesCome.enough(x, lethal)) return;
     if (x.hp > 0) return;
     const obj = this.activeDefeat().find((o) => this.defeatEntities(o.def).includes(x)); const def = obj?.def;
     // (the men mission_twists.js sends beside a group's body are of the same goal: the sword killed them in a fight without killing, and the riot of chapter 10 was lost by it)
@@ -1184,7 +1186,7 @@ export class MissionWorld {
     // a group shown by fewer bodies than the count: each body still standing goes down as often as it stands for
     // people (the ones the objective still needs, shared by the bodies still up)
     if (x.downFor !== (def ? def.id : null)) {
-      const left = def ? Math.max(1, (def.count || 1) - (obj.n || 0)) : 1;
+      const left = def ? Math.max(1, (def.count || 1) - (obj.n || 0)) : x.standsFor || 1;          // (standsFor: the men of a goal that lasts, foes_come.js)
       const up = def ? this.defeatEntities(def).filter((e) => !e.down && !e.dead).length : 1;
       x.downFor = def ? def.id : null; x.downsLeft = Math.ceil(left / Math.max(1, up));
     }
@@ -1196,7 +1198,7 @@ export class MissionWorld {
     if (x.task === 'fight_player') x.task = null;
     if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
-  threat(x) { const c = this.ctx; return !!c && c.runner.tracker.active.some((o) => o.state === 'active' && o.def.type === 'defend' && P(o.def, 'threat') && this.entities(P(o.def, 'threat')).includes(x)); }
+  threat(x) { const c = this.ctx; return !!c && c.runner.tracker.active.some((o) => o.state === 'active' && o.def.type === 'defend' && (x.hired === o.def.id || P(o.def, 'threat') && this.entities(P(o.def, 'threat')).includes(x))); }
   // he watches or answers a scene the stage asks for: he cannot fight then, so nobody hurts him, nor does a blow already on
   // its way (the slingers of the stage before killed him while he heard the elders).  A talk while he walks, drives or flees
   // is no scene: there he is in danger as before.
@@ -1259,6 +1261,7 @@ export class MissionWorld {
     if (n.task === 'walk_to' && a.x_km != null && !(a.location && this.g.runner && notYet(this.g.runner.tracker, a.location))) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, this.paceOf(n, a.run ? SPEED.run : SPEED.walk, hero), a.location);
     if (n.task === 'fight_player' && !n.loaded) return true;             // nobody strikes before he can be seen
     if (n.task === 'fight_player') {
+      if ((n.comes || n.charges) && this.foesCome.walk(n, hero, dt)) return true;
       const tac = this.g.c.heroControls?.tactics;
       if (!n.watch && tac && tac.safe('drive', () => tac.drive(n, hero, dt))) return true;    // how foes fight (player/tactics.js)
       const d = flat(n.pos).distanceTo(flat(hero));
@@ -1378,7 +1381,7 @@ export class MissionWorld {
     const g = this.g; const hero = g.heroF0();
     (this.headway || (this.headway = new Headway(g))).frame(t);
     this.ways.tick(dt);
-    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.works.update(dt); this.dangers.update(dt); this.tow.update(dt); this.rings.update(dt); this.boat.update(dt);
+    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.works.update(dt); this.dangers.update(dt); this.foesCome.update(dt); this.tow.update(dt); this.rings.update(dt); this.boat.update(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace || n.carFor) this.paceCar(n, !!seat || !!n.carFor);

@@ -238,11 +238,13 @@
           "location": "loc_kurujangala_marsh",
           "radius_m": 40,
           "params": {
-            "seconds": 60,
+            "seconds": 50,
+            "after": "follow",
             "targets": [
               "npc_s_hunter"
             ],
-            "nonlethal": true
+            "nonlethal": true,
+            "press": {"who": "npc_s_hunter", "model": "hunters_nets", "n": 3, "at": "npc_horse_ashvamedha", "from_m": 34, "words": "nets"}
           }
         }
       ],

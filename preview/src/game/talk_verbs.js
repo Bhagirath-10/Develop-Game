@@ -1,3 +1,6 @@
+// The name over a head.  People who stand for a group of the world ("obj_market_gossips", systems.worldGroup) are nobody of the
+// story: they have one only while a goal of the moment is about them.
+export function nameOver(n, hud, goals) { return n.group && n.npcId === n.group && !goals.has(n.group) ? '' : hud.name(n.npcId); }
 // The word on the button of a goal that names what the hands do (talk_to with params.verb): "Pour: Bhishma", not "Talk: Bhishma".
 const V = {
   pour: { en: 'Pour', hi: 'जल दो' }, mount: { en: 'Mount', hi: 'चढ़ो' }, calm: { en: 'Calm', hi: 'शांत करो' }, pull_clear: { en: 'Pull clear', hi: 'खींचो' },
