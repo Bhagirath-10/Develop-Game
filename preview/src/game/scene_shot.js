@@ -105,6 +105,9 @@ function bodiesOf(g, f, who, streets) {
   for (const q of g.props ? g.props.values() : []) { const H = !q.gone && q.look && q.obj && q.obj.visible !== false && q.look.userData.herd; if (H) for (const b of H) { const o = b.o.getWorldPosition(V()), z = b.o.getWorldDirection(V()); add(o.x, o.y, o.z, Math.atan2(z.x, z.z), b.kind, `a string (${q.id || q.model})`, false, true); } }
   for (const q of g.props ? g.props.values() : []) if (isCart(q)) { let car = null; q.obj.traverse((m) => { car = car || (m.userData.car && m.userData.car.horses && m.userData.car.horses.length ? m : null); }); if (!car) continue;
     for (const h of car.userData.car.horses) { const o = h.o.getWorldPosition(V()), z = h.o.getWorldDirection(V()); add(o.x, o.y, o.z, Math.atan2(z.x, z.z), 'horse', `a car (${q.id || q.model})`, false, true); } }
+  // (and the bullocks in the yoke of the mission's carts: teams.js)
+  const teams = g.sys && g.sys.teams && g.sys.teams.list; if (teams) for (const [q, T] of teams) { if (q.gone || q.driven || !q.obj || q.obj.visible === false) continue; for (const U of T.units) { if (!U.room || !U.ox || !U.ox.length) continue; const o = g.sceneOf ? g.sceneOf(U.at) : U.at, si = Math.sin(U.yaw), k = Math.cos(U.yaw);
+    for (const m of U.ox) { const at = m.o ? m.o.position : { x: m.elements[12], z: m.elements[14] }; add(o.x + at.x * k + at.z * si, o.y, o.z - at.x * si + at.z * k, U.yaw, 'bullock', `a cart (${q.localId || q.id})`, false, true); } } }
   const herd = streets && g.world.animals && g.world.animals.live; if (herd) for (const { o, id } of herd.values()) if (BEAST[id] && o.visible) add(o.position.x, o.position.y, o.position.z, o.rotation.y, id, `the street (${id})`, false);
   return out;
 }
