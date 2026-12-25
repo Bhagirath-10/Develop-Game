@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch11_the_sindhu_kin",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch11_the_sindhu_kings_raid/p_battle,ch13_sanjayas_embassy_k/night_road,ch13_sanjayas_embassy_p/dawn_road,ch14_the_first_morning_k/the_banner,ch14_the_first_morning_p/breach,ch14_the_healers_for_the_grandsire/the_rush"
+   }
+  }
+ ]
+}

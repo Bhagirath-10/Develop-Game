@@ -23,9 +23,32 @@
     "bhanu",
     "kaurava_side"
   ],
-  "giver": { "npc": "npc_karna", "location": "loc_jayadratha_rear", "blip": { "icon": "story", "letter": "S", "color": "gold" } },
-  "availability": { "requires": [ { "type": "flag", "flag": "ch15_the_needles_eye.done", "equals": true } ], "repeatable": false, "max_kings_men": 0 },
-  "trigger": { "type": "enter_blip", "location": "loc_jayadratha_rear", "radius_m": 8, "ask_to_start": true },
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_jayadratha_rear",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch15_the_needles_eye.done",
+        "equals": true
+      }
+    ],
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_jayadratha_rear",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
   "player": {
     "start_as": "p_bhanu",
     "outfit": "own",
@@ -37,13 +60,16 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "torches",
   "stages": [
     {
       "id": "torches",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "karna_driver", "npc": "npc_s_sarathi", "model": "suta", "location": "loc_jayadratha_rear"},
         {
           "do": "spawn_npc",
           "id": "karna",
@@ -59,7 +85,7 @@
         },
         {
           "do": "set_time",
-          "hour": 19
+          "hour": 21.5
         },
         {
           "do": "set_weather",
@@ -115,12 +141,14 @@
           "location": "loc_field_middle",
           "radius_m": 40,
           "params": {
+            "driver": "karna_driver", "vehicle": "obj_reserve_chariot", "left_m": 90,
+            "left_counter": "karna_lost",
             "keep_distance_m": [
               20,
               80
             ],
             "by_chariot": true,
-            "torches_lit_counter": "torches_out"
+            "cut_to_m": 160
           }
         },
         {
@@ -135,7 +163,7 @@
             "seconds": 120
           }
         }
-      ],
+      ], "on_exit": [{"do": "despawn", "id": "karna_driver"}],
       "fail": [
         {
           "id": "lost_karna",
@@ -157,16 +185,110 @@
           "warn_seconds": 25
         }
       ],
+      "next": "torch_down"
+    },
+    {
+      "id": "torch_down",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_torch_bearer",
+          "npc": "npc_x_torch_bearer",
+          "model": "torch_bearer_lying",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_torch_down",
+          "seconds": 115
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_torch_down"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "torch_down_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.torch_down_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_kurukshetra_middle",
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "torch_down_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_torch_down"
+          },
+          "reason": {
+            "key": "m.ch15_the_night_of_torches.f.torch_down_lost",
+            "en": "The dark took him.",
+            "hi": "अँधेरा उसे निगल गया।"
+          }
+        }
+      ],
+      "next": "torch_down_out"
+    },
+    {
+      "id": "torch_down_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "torch_down_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.torch_down_carry",
+            "en": "Karna's torch-bearer fell in the dark. Fetch him.",
+            "hi": "कर्ण का मशालवाहक अँधेरे में गिरा। उसे लाओ।"
+          },
+          "target": "obj_torch_bearer",
+          "location": "loc_field_middle",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true,
+            "cut_to_m": 129
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "torch_down_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_torch_down"
+          },
+          "reason": {
+            "key": "m.ch15_the_night_of_torches.f.torch_down_lost",
+            "en": "The dark took him.",
+            "hi": "अँधेरा उसे निगल गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_torch_down"
+        }
+      ],
       "next": "the_dart"
     },
     {
       "id": "the_dart",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_ghatotkacha"
-        },
         {
           "do": "spawn_npc",
           "id": "duryodhana_night",
@@ -180,6 +302,10 @@
           "npc": "npc_s_padati",
           "model": "wounded_soldier_group_4",
           "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_ghatotkacha"
         }
       ],
       "objectives": [
@@ -209,7 +335,8 @@
           "time_limit_s": 12,
           "params": {
             "checkpoints": 2,
-            "by_chariot": true
+            "by_chariot": true,
+            "cut_to_m": 507
           }
         },
         {
@@ -224,7 +351,10 @@
           "count": 3,
           "location": "loc_kaurava_camp",
           "radius_m": 30,
-          "optional": true
+          "optional": true,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "next": "after"
@@ -242,6 +372,11 @@
           "value": "clear_night"
         },
         {
+          "do": "set_npc_task",
+          "id": "karna",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_after"
         }
@@ -256,7 +391,11 @@
             "hi": "कर्ण को उनके तंबू तक वापस ले चलो।"
           },
           "location": "loc_karna_tent",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "passenger": "karna",
+            "cut_to_m": 265
+          }
         },
         {
           "id": "words",
@@ -419,8 +558,8 @@
           "mood": "sad",
           "text": {
             "key": "d.ch15_the_night_of_torches.c_after.3",
-            "en": "Indra took my armour and my earrings for it. I gave my skin for one throw, and I spent it on a night.",
-            "hi": "इंद्र ने इसके लिए मेरा कवच और कुंडल लिए थे। मैंने एक प्रहार के लिए अपनी त्वचा दी, और उसे एक रात पर खर्च कर दिया।"
+            "en": "I paid Indra for it with what I was born with. One throw. And I spent it on a night.",
+            "hi": "जो मेरे साथ जन्मा था, वह इंद्र को देकर मैंने इसे पाया। बस एक प्रहार। और उसे मैंने एक रात पर खर्च कर दिया।"
           }
         }
       ],
@@ -529,6 +668,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_torch_down",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "text": {
+            "en": "Our torch is down! Without light they cannot see us!",
+            "hi": "हमारी मशाल गिरी! बिना रोशनी के वे हमें नहीं देखेंगे!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -536,10 +690,19 @@
       "id": "lit",
       "text": {
         "key": "m.ch15_the_night_of_torches.medal.lit",
-        "en": "Never let a torch go out in the night battle.",
-        "hi": "रात्रि-युद्ध में एक भी मशाल बुझने मत दो।"
+        "en": "Never fall behind Karna in the dark.",
+        "hi": "अँधेरे में कर्ण से कभी पीछे न छूटो।"
       },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "torches_out", "value": 1 } ] }
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "karna_lost",
+            "value": 1
+          }
+        ]
+      }
     },
     {
       "id": "pulled",
@@ -548,10 +711,60 @@
         "en": "Pull three crushed men out from under the fallen giant.",
         "hi": "गिरे हुए विशालकाय के नीचे से तीन दबे लोगों को निकालो।"
       },
-      "check": { "type": "objective_done", "objective": "pull_men" }
+      "check": {
+        "type": "objective_done",
+        "objective": "pull_men"
+      }
     }
   ],
-  "rewards": { "nishka": 7, "xp": 380, "skill_xp": { "ratha": 35, "vak": 10, "bala": 5 }, "standing": { "kuru": 2 } },
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 1093500,
+      "morale": 52,
+      "chariots": 18,
+      "horse": 20,
+      "elephants": 6,
+      "banners": 10
+    },
+    "foe": {
+      "side": "rakshasa",
+      "at": "loc_field_pandava_front",
+      "formation": "wedge",
+      "size": 874800,
+      "morale": 70,
+      "chariots": 10,
+      "horse": 10,
+      "elephants": 2,
+      "banners": 8
+    },
+    "stages": {
+      "torches": {
+        "state": "clash",
+        "volleys": false
+      },
+      "torch_down": {
+        "state": "fall_back",
+        "foe_morale": 85
+      },
+      "the_dart": "hold",
+      "after": "night"
+    }
+  },
+  "rewards": {
+    "nishka": 7,
+    "xp": 380,
+    "skill_xp": {
+      "ratha": 35,
+      "vak": 10,
+      "bala": 5
+    },
+    "standing": {
+      "kuru": 2
+    }
+  },
   "outcomes": [
     {
       "id": "bow",
@@ -616,5 +829,16 @@
       "kind": "design",
       "note": "Places: loc_karna_tent = Karna's tent in settlement kaurava_camp; loc_jayadratha_rear = the needle's eye at the rear of the Kaurava array on day 14, between poi samantapanchaka and settlement kaurava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front line before kaurava_camp; loc_kaurava_camp = settlement kaurava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "torch_down_lost": {
+      "en": "Follow the last torch light.",
+      "hi": "अंतिम मशाल की रोशनी के पीछे जाओ।"
+    },
+    "lost_karna": {
+      "en": "Keep his torches in sight.",
+      "hi": "उनकी मशालें नज़र में रखो।"
+    }
+  },
+  "est_minutes": 7
 }
