@@ -5,8 +5,8 @@
   "title": {"key": "m.ch09_gates_of_the_rajasuya.title", "en": "The Gates of the Rajasuya", "hi": "राजसूय के द्वार"},
   "summary": {
     "key": "m.ch09_gates_of_the_rajasuya.summary",
-    "en": "Kings from every quarter are coming to Indraprastha for Yudhishthira's rajasuya. Sudatta the gate steward puts the Sainik on the east gate of the sacrifice ground: receive the kings, walk Bhagadatta's elephants through the crowd, keep two proud retinues from coming to blows, decide by which gate the Nishada king Ekalavya comes in, and run down a thief who robbed a tribute bearer.",
-    "hi": "हर दिशा से राजा युधिष्ठिर के राजसूय के लिए इंद्रप्रस्थ आ रहे हैं। द्वार-प्रमुख सुदत्त सैनिक को यज्ञभूमि के पूर्वी द्वार पर लगाता है: राजाओं का स्वागत करो, भीड़ के बीच से भगदत्त के हाथियों को ले चलो, दो अभिमानी दलों को आपस में भिड़ने से रोको, तय करो कि निषादराज एकलव्य किस द्वार से भीतर आए, और कर लाने वाले को लूटने वाले चोर को पकड़ो।"
+    "en": "Kings from every quarter are coming to Indraprastha for Yudhishthira's rajasuya. Sudatta the gate steward puts the Sainik on the kings' gate of the sacrifice ground: receive the kings, walk Bhagadatta's elephants through the crowd, keep two proud retinues from coming to blows, decide by which gate the Nishada king Ekalavya comes in, and run down a thief who robbed a tribute bearer.",
+    "hi": "हर दिशा से राजा युधिष्ठिर के राजसूय के लिए इंद्रप्रस्थ आ रहे हैं। द्वार-प्रमुख सुदत्त सैनिक को यज्ञभूमि के राजद्वार पर लगाता है: राजाओं का स्वागत करो, भीड़ के बीच से भगदत्त के हाथियों को ले चलो, दो अभिमानी दलों को आपस में भिड़ने से रोको, तय करो कि निषादराज एकलव्य किस द्वार से भीतर आए, और कर लाने वाले को लूटने वाले चोर को पकड़ो।"
   },
   "chapter": 9,
   "kingdom": "pandava",
@@ -17,6 +17,18 @@
   "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff", "item_shield_hide"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "tail_seen": {
+      "key": "m.ch09_gates_of_the_rajasuya.tip.tail_seen",
+      "en": "Stay far back. Stop when he turns.",
+      "hi": "दूर रहो। वह मुड़े तो रुक जाओ।"
+    },
+    "tail_lost": {
+      "key": "m.ch09_gates_of_the_rajasuya.tip.tail_lost",
+      "en": "Keep him in sight. Closer than seventy steps.",
+      "hi": "उसे नज़र में रखो। सत्तर कदम के भीतर।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "intro",
   "stages": [
@@ -60,10 +72,11 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch09_gates_of_the_rajasuya.slow",
-            "en": "Elephants follow a calm man. Walk, do not run, and keep the crowd off their feet with your staff.",
-            "hi": "हाथी शांत आदमी के पीछे चलते हैं। चलो, दौड़ो मत, और लाठी से भीड़ को उनके पैरों से दूर रखो।"
+            "en": "Elephants follow a calm man. Walk, do not run. Keep the crowd off their feet with your staff.",
+            "hi": "हाथी शांत आदमी के पीछे चलते हैं। चलो, दौड़ो मत। लाठी से भीड़ को उनके पैरों से दूर रखो।"
           }
-        }
+        },
+        { "do": "set_npc_task", "id": "mahouts", "task": "walk_to", "location": "loc_elephant_lines" }
       ],
       "objectives": [
         {
@@ -83,13 +96,13 @@
           "type": "escort",
           "hud": {
             "key": "m.ch09_gates_of_the_rajasuya.o.lead_elephants",
-            "en": "Lead the six tribute elephants through the crowd to the elephant lines by the Yamuna.",
-            "hi": "छह कर-हाथियों को भीड़ के बीच से यमुना किनारे हाथियों की पंक्ति तक ले चलो।"
+            "en": "Lead the elephants to their lines.",
+            "hi": "हाथियों को उनकी कतार तक ले चलो।"
           },
           "target": "obj_tribute_elephants",
           "location": "loc_elephant_lines",
           "radius_m": 25,
-          "params": {"walk_ahead": true, "crowd": "dense", "push_with": "staff", "bump_counter": "bumps", "drum_spots": 2}
+          "params": { "walk_ahead": true, "crowd": "dense", "push_with": "staff", "block_counter": "bumps", "drum_spots": 2, "cut_to_m": 150 }
         }
       ],
       "next": "the_quarrel"
@@ -108,6 +121,7 @@
           "id": "back_to_gate",
           "type": "go_to",
           "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.back_to_gate", "en": "Shouting at the gate. Go back quickly.", "hi": "द्वार पर शोर है। जल्दी लौटो।"},
+          "params": { "cut_to_m": 150 },
           "location": "loc_rajasuya_gate",
           "radius_m": 10
         },
@@ -141,9 +155,9 @@
           "id": "stop_brawl",
           "type": "defeat",
           "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.stop_brawl", "en": "Knock down the brawlers (4).", "hi": "झगड़ने वालों को गिराओ (4)।"},
-          "target": "obj_brawlers",
+          "target": "obj_chedi_men",
           "count": 4,
-          "params": {"nonlethal": true, "group": ["obj_chedi_men", "kamboja_groom"], "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_gate"}
+          "params": {"nonlethal": true, "group": ["kamboja_groom"], "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_gate"}
         }
       ],
       "next": "ekalavya"
@@ -193,7 +207,7 @@
         {"do": "set_npc_task", "id": "cutpurse", "task": "flee"},
         {"do": "play_dialogue", "conversation": "c_thief"},
         {"do": "start_timer", "timer": "thief", "seconds": 120},
-        {"do": "start_timer", "timer": "thief_fast", "seconds": 85}
+        {"do": "start_timer", "timer": "thief_fast", "seconds": 90}
       ],
       "objectives": [
         {
@@ -201,13 +215,13 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch09_gates_of_the_rajasuya.o.catch_thief",
-            "en": "Catch the thief in the grey cloth before he is lost in the crowd.",
-            "hi": "धूसर कपड़े वाले चोर को भीड़ में खो जाने से पहले पकड़ो।"
+            "en": "Catch the thief!",
+            "hi": "चोर को पकड़ो!"
           },
           "target": "npc_x_gate_cutpurse",
           "count": 1,
           "time_limit_s": 120,
-          "params": {"chase": "on_foot", "route": ["loc_kings_camps_ip", "loc_ip_ghat"], "tackle": true}
+          "params": {"must_catch": true, "chase": "on_foot", "route": ["loc_kings_camps_ip", "loc_ip_ghat"], "tackle": true}
         }
       ],
       "fail": [
@@ -248,6 +262,74 @@
           "radius_m": 4
         }
       ],
+      "next": "the_partner"
+    },
+    {
+      "id": "the_partner",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "partner", "npc": "npc_x_cutpurse_partner", "model": "a_townsman", "location": "loc_rajasuya_gate" },
+        { "do": "set_npc_task", "id": "partner", "task": "walk_to", "location": "loc_kings_camps_ip" },
+        { "do": "play_dialogue", "conversation": "c_partner" }
+      ],
+      "objectives": [
+        {
+          "id": "tail_partner",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.tail_partner",
+            "en": "Follow his partner to the fence. Unseen.",
+            "hi": "उसके साथी के पीछे चलो। छिपकर।"
+          },
+          "target": "npc_x_cutpurse_partner",
+          "location": "loc_kings_camps_ip",
+          "radius_m": 10,
+          "params": {
+            "min_gap_m": 8,
+            "max_gap_m": 70,
+            "detect_meter_s": 2.5,
+            "seen_flag": "ch09.gr_tail_seen",
+            "half_seen_flag": "ch09.gr_tail_half",
+            "lost_flag": "ch09.gr_tail_lost",
+            "cut_to_m": 40
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "tail_seen",
+          "when": { "type": "flag", "flag": "ch09.gr_tail_seen", "equals": true },
+          "reason": {
+            "key": "m.ch09_gates_of_the_rajasuya.f.tail_seen",
+            "en": "He saw you, and the ring went into the river.",
+            "hi": "उसने तुम्हें देख लिया, अँगूठी नदी में गई।"
+          }
+        },
+        {
+          "id": "tail_lost",
+          "when": { "type": "flag", "flag": "ch09.gr_tail_lost", "equals": true },
+          "reason": { "key": "m.ch09_gates_of_the_rajasuya.f.tail_lost", "en": "You lost him in the camps.", "hi": "तुमने उसे डेरों में खो दिया।" }
+        }
+      ],
+      "next": "the_ring"
+    },
+    {
+      "id": "the_ring",
+      "on_enter": [{ "do": "spawn_prop", "id": "bearer_ring", "model": "gold_ring", "location": "loc_kings_camps_ip" }],
+      "objectives": [
+        {
+          "id": "take_ring",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.take_ring",
+            "en": "Take the bearer's ring from the fence's mat.",
+            "hi": "ठग की चटाई से वाहक की अँगूठी लो।"
+          },
+          "target": "obj_bearer_ring",
+          "location": "loc_kings_camps_ip",
+          "count": 1
+        }
+      ],
       "next": "report"
     },
     {
@@ -274,6 +356,7 @@
           "id": "to_sudatta",
           "type": "talk_to",
           "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.to_sudatta", "en": "Report to Sudatta.", "hi": "सुदत्त को सूचना दो।"},
+          "params": { "cut_to_m": 150 },
           "target": "npc_o_sudatta",
           "location": "loc_rajasuya_gate",
           "radius_m": 3
@@ -285,7 +368,7 @@
   "global_fail": [
     {
       "id": "left_gate",
-      "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 500},
+      "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 600},
       "reason": {"key": "m.ch09_gates_of_the_rajasuya.f.left_gate", "en": "You left the gate during your watch.", "hi": "तुम पहरे के बीच द्वार छोड़कर चले गए।"},
       "warn_first": {"key": "m.ch09_gates_of_the_rajasuya.w.left_gate", "en": "Go back to the sacrifice ground.", "hi": "यज्ञभूमि पर लौटो।"},
       "warn_seconds": 15
@@ -662,8 +745,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.ch09_gates_of_the_rajasuya.c_thief.1",
-            "en": "My gold! The nishka for the king! That man in the grey cloth!",
-            "hi": "मेरा सोना! राजा के लिए निष्क! वह धूसर कपड़े वाला आदमी!"
+            "en": "My gold! The nishka for the king! Stop that man!",
+            "hi": "मेरा सोना! राजा के लिए निष्क! उस आदमी को रोको!"
           }
         },
         {
@@ -736,6 +819,31 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_partner",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_tribute_bearer",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_partner.1",
+            "en": "My ring is gone too. The other one, in blue.",
+            "hi": "मेरी अँगूठी भी गई। दूसरा वाला, नीले में।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_partner.2",
+            "en": "Let him walk. He will lead you to his buyer.",
+            "hi": "उसे चलने दो। वह ख़रीदार तक ले जाएगा।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -752,15 +860,24 @@
       "id": "gentle_giants",
       "text": {
         "key": "m.ch09_gates_of_the_rajasuya.medal.gentle_giants",
-        "en": "Lead the elephants without one bump from the crowd.",
-        "hi": "भीड़ से एक भी टक्कर के बिना हाथियों को ले चलो।"
+        "en": "Lead the elephants on; let no crowd stop you.",
+        "hi": "हाथियों को ले चलो; भीड़ से न रुको।"
       },
       "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "bumps", "value": 1}]}
     },
     {
       "id": "fast_thief",
-      "text": {"key": "m.ch09_gates_of_the_rajasuya.medal.fast_thief", "en": "Catch the thief within 60 seconds.", "hi": "60 सेकंड के भीतर चोर को पकड़ो।"},
+      "text": {"key": "m.ch09_gates_of_the_rajasuya.medal.fast_thief", "en": "Catch the thief within 90 seconds.", "hi": "90 सेकंड के भीतर चोर को पकड़ो।"},
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "thief_fast"}]}
+    },
+    {
+      "id": "shadow",
+      "text": {
+        "key": "m.ch09_gates_of_the_rajasuya.medal.shadow",
+        "en": "Follow the partner without a glance back.",
+        "hi": "बिना मुड़कर देखे साथी का पीछा करो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch09.gr_tail_half", "equals": true }] }
     }
   ],
   "rewards": {"nishka": 6, "xp": 300, "skill_xp": {"shakti": 25, "vak": 25, "bala": 20}, "standing": {"pandava": 1}, "unlocks": ["job:gate_steward_ip"]},
@@ -804,7 +921,8 @@
     },
     {
       "kind": "design",
-      "note": "Sudatta, the gate, the elephant walk, the Chedi-Kamboja quarrel, the gate guard, the thief and every choice are our own design. New places: loc_rajasuya_gate (east gate of poi rajasuya_ground, Indraprastha), loc_rajasuya_ground (poi rajasuya_ground), loc_elephant_lines (elephant lines on the Yamuna bank north of poi rajasuya_ground), loc_kings_camps_ip (tent camps of the visiting kings between poi rajasuya_ground and poi ip_ghat). Extras: npc_x_chedi_captain (s_swordsman), npc_x_kamboja_groom (s_ashvapala), npc_x_ip_gate_guard (s_doorkeeper), npc_x_tribute_bearer (a_porter), npc_x_gate_cutpurse (a_townsman)."
-    }
+      "note": "Sudatta, the gate, the elephant walk, the Chedi-Kamboja quarrel, the gate guard, the thief and every choice are our own design. New places: loc_rajasuya_gate (west gate of poi rajasuya_ground, Indraprastha), loc_rajasuya_ground (poi rajasuya_ground), loc_elephant_lines (elephant lines on the Yamuna bank north of poi rajasuya_ground), loc_kings_camps_ip (tent camps of the visiting kings between poi rajasuya_ground and poi ip_ghat). Extras: npc_x_chedi_captain (s_swordsman), npc_x_kamboja_groom (s_ashvapala), npc_x_ip_gate_guard (s_doorkeeper), npc_x_tribute_bearer (a_porter), npc_x_gate_cutpurse (a_townsman)."
+    },
+    { "kind": "design", "note": "Wave 8: the cutpurse's partner and the fence in the kings' camps are our invention." }
   ]
 }
