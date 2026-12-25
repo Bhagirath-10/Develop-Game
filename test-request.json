@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "heroes-wheel-inside-far",
+   "file": "test_heroes.mjs",
+   "env": {
+    "HEROES_PARTS": "wheel,inside,far"
+   }
+  }
+ ]
+}
