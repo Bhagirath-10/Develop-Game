@@ -332,6 +332,9 @@ export class Mount {
     if (side) turn = side * maxTurn * dt;
     else if (rear) { this.back = Math.max(this.back || 0, 0.35); this.tight = 2.5; turn = 0; }
     else if (held && !(this.heldT > 2)) { if (held === 'nose' || room || !stand) turn = 0; if (room) this.back = Math.max(this.back || 0, 0.35); }
+    // a race rival's car beside him: he does not turn into it, he drives on along it (race_lane.js)
+    const race = h.game && h.game.sys && h.game.sys.race, lanes = race && (!isHorse || race.horses) && race.lanes, into = (yaw) => !!lanes && lanes.turns(x.pos.clone().sub(h.game.root.position), x.yaw, yaw);
+    if (turn && into(x.yaw + turn)) turn = 0;
     x.yaw += turn;
     const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)); x.backV = 0;
     if (this.back > 0) { this.back = this.gait > 1 ? 0 : this.back - dt; x.speed = 0; if (stepBack(h, x, dt, isHorse)) x.backV = 0.8; else this.back = 0; }
@@ -345,7 +348,7 @@ export class Mount {
       clearWay(h, x, fwd, nose, isHorse ? 0.42 : 0.92, dt);          // the town's people step out of the way in time
       const wall = h.wallAhead(x.pos, fwd, len + step + 0.2), slide = wall && alongWall(h, x, fwd, wall, len + 0.2);
       if (slide) {          // met at a slant: on along it, turning with it, a little slower
-        let d = Math.atan2(slide.x, slide.z) - x.yaw; d = THREE.MathUtils.clamp(Math.atan2(Math.sin(d), Math.cos(d)), -2.2 * dt, 2.2 * dt); if (!turnBlocked(h, x, x.yaw, x.yaw + d, isHorse, len)) x.yaw += d;
+        let d = Math.atan2(slide.x, slide.z) - x.yaw; d = THREE.MathUtils.clamp(Math.atan2(Math.sin(d), Math.cos(d)), -2.2 * dt, 2.2 * dt); if (!turnBlocked(h, x, x.yaw, x.yaw + d, isHorse, len) && !into(x.yaw + d)) x.yaw += d;
         x.speed = Math.max(Math.min(x.speed, 1.6), x.speed * (1 - 1.2 * dt)); if (this.gait > 3) this.gait = 3;
       }
       // (one that it touches already is no wall: solid.js eases the two apart)
@@ -355,7 +358,7 @@ export class Mount {
       if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: typeof blocked === 'string' ? blocked : 'wall', vehicle: !isHorse });     // a knock (tallies.js)
       if (blocked) { x.speed = 0; if (!making) this.gait = 0; else if (fast) this.gait = Math.min(this.gait, 2); s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
       else {          // (a race rival's chariot, or horse in a race on horseback, before him: at that one's pace, never into it: race_lane.js)
-        const R = h.game && h.game.sys.race, L = R && (!isHorse || R.horses) && R.lanes, pace = L ? L.stops(x.pos.clone().sub(h.game.root.position), x.yaw, step) : null;
+        const pace = lanes ? lanes.stops(x.pos.clone().sub(h.game.root.position), x.yaw, step) : null;
         if (pace === null) x.pos.addScaledVector(slide || fwd, step); else x.speed = Math.min(x.speed, pace);
       }
       if (blocked && h.moves.waterDepth(ahead) > 0.9 && !(this.deepT > performance.now())) { this.deepT = performance.now() + 9000; h.say('too_deep', 1.6); }

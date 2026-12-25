@@ -253,6 +253,14 @@ for (const lane of [false, true]) {
     for (const gap of [0.75, 1.05]) for (const dz of [-0.45, 0.45]) { const S = scene(); drive('trunk', S, V(60 - gap, 0, -72), V(0, 0, 1), S.npc(V(60 + off, 0, -60 + dz), { task: 'fight_player' }), v, dt); }
     { const S = scene(); drive('wall', S, V(88, 0, -118.6 + off), V(1, 0, 0), S.npc(V(100, 0, -119.35), { task: 'fight_player' }), v, dt); }
     { const S = scene(), foe = S.npc(V(60 + off, 0, -40), { task: 'fight_player' }); S.npc(V(60.8 + off, 0, -40), { task: 'fight_player' }); drive('next man', S, V(60, 0, -52), V(0, 0, 1), foe, v, dt); } }
+  // the car stands and turns as fast as a player can turn a standing team (player/mount.js: 0.8 m/s on a round of 3.5 m, half as much again): whoever is in its circle is moved first, the fallen too (he slides 1.5 m a
+  // second: only when the nose goes on over his middle, after a turn of 90 degrees and more, he is in it for 0.3 s, on his way to the other side)
+  const inTurn = {}; let tn = 0;
+  for (const dt of [1 / 30, 0.1]) for (const way of [1, -1]) for (const who of ['stands', 'lies']) for (const a of [0.45, 0.8, 1.2]) for (const r of [1.5, 2.2, 3, 3.6]) { tn++;
+    const S = scene(), ch = { pos: V(60, 0, -60), yaw: 0, C: { g: new THREE.Group() } }, h = { mount: { driving: true, riding: false, chariot: ch }, acts: {}, moves: {}, rides: { list: [] } }; S.c.ctl = () => h; S.state.pos.copy(ch.pos);
+    const foe = S.npc(V(60 + way * Math.sin(a) * r, 0, -60 + Math.cos(a) * r), { task: 'fight_player', yaw: a * 2 }); if (who === 'lies') S.drop(foe); for (let t = 0; t < 2; t += dt) S.step(dt); let run = 0, most = 0;
+    for (let t = 0; t < 6; t += dt) { ch.yaw += way * (0.8 / 3.5) * 1.5 * dt; S.step(dt); run = S.faults(/person\/mount/).some((f) => f.cm > 8) ? run + dt : 0; most = Math.max(most, run); } if (most > (who === 'lies' ? 0.35 : 0.12)) inTurn[`${who} ${r} m off, ${a}, ${way}, ${dt.toFixed(2)}`] = +most.toFixed(2); }
+  check(`a standing chariot turns: whoever stands or lies within its circle is out of its way, ${tn} times`, !Object.keys(inTurn).length, inTurn);
   check('the chariot drives at a man who fights him and cannot step back (a trunk, a wall, the next man): he is beside it, not in it', n.trunk + n.wall + n['next man'] === 216 && !Object.keys(bad).length && beside > 0 && far < 3, { n, bad, beside, moved_at_once: +far.toFixed(1) });
 }
 

@@ -11,8 +11,8 @@ import { code, worldOf } from './doc21_world.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), src = (f) => JSON.stringify(path.join(HERE, 'src', f));
 const M = await code(), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'drive_chase_'));
-await build({ stdin: { contents: `export { Feet } from ${src('game/autopilot_walk.js')}; export { buildTrees } from ${src('land/build.js')}; export { LandFlora } from ${src('land/flora.js')};`, resolveDir: HERE }, outfile: path.join(tmp, 'o.mjs'), bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' } });
-const { Feet, buildTrees, LandFlora } = await import(pathToFileURL(path.join(tmp, 'o.mjs'))); fs.rmSync(tmp, { recursive: true, force: true });
+await build({ stdin: { contents: `export { Feet } from ${src('game/autopilot_walk.js')}; export { buildTrees } from ${src('land/build.js')}; export { LandFlora } from ${src('land/flora.js')}; export { Lanes } from ${src('game/race_lane.js')}; export { capsule, segDist, SHAPE } from ${src('game/solid_bodies.js')};`, resolveDir: HERE }, outfile: path.join(tmp, 'o.mjs'), bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' } });
+const { Feet, buildTrees, LandFlora, Lanes, capsule, segDist, SHAPE } = await import(pathToFileURL(path.join(tmp, 'o.mjs'))); fs.rmSync(tmp, { recursive: true, force: true });
 const spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')), fn = new M.LandFn(spec), spot = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0], y: q[1] }]));
 let n = 0, bad = 0; const check = (ok, t) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${t}`); };
 const chunks = new Map(), chunk = (X, Y, cell) => { const k = [X, Y, cell].join(); if (!chunks.has(k)) chunks.set(k, { x: X, y: Y, list: ((t) => t.list || t)(buildTrees(fn, X, Y, cell, cell > 0.012 ? 2200 : 6500)) }); return chunks.get(k); };
@@ -66,4 +66,21 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.ends
     const start = p.lead_m > 0 ? p.lead_m : d.type === 'follow' && p.head_start_m > 0 && d.location ? p.head_start_m * (p.by_chariot ? 2.89 : 1) : d.type === 'follow' && comes ? 25 : d.type === 'go_to' && d.location ? 999 : 0;          // (go_to: done at the place, test_at_once.mjs)
     if (start < reach + START && !(p.head_start_m > 0 && start >= reach + 4)) odd.push(`${m.id}/${st.id}/${d.id}: ${Math.round(start)} m ahead, caught at ${reach} m`); } }
   check(!odd.length && all > 50, `${all} chases that end by distance: each begins with a real start ${odd.join('; ')}`); }
+// In a race a rival drives beside him: he turns into him, or drives up from behind and swings across.  A step forward was held
+// (race_lane.js stops), a turn was not: his pole swept into the other car, and from there on nothing held either of them (96 cm, half a second)
+{ const bad = [], stuck = []; let n2 = 0, deepest = 0, met = 0;
+  for (const side of [-1, 1]) for (const ahead of [-6, -3, 0, 3, 6]) for (const beside of [2.2, 2.8, 3.6]) for (const gait of [0, 1, 2, 3, 4]) for (const hard of ['stick', 'key']) { n2++;
+    const state = { pos: V(), yaw: 0, camYaw: 0, speed: 0 }, flat = () => 1, w = { origin: { x: 0, y: 0 }, heightAt: flat, tileAt: () => null, toWorldKm: (p) => ({ x: p.x / 1000, y: -p.z / 1000 }) };
+    const g = { c: {}, world: w, root: { position: V() }, heroF0: () => state.pos.clone(), sceneOf: (p) => p.clone(), onGround: (p) => { p.y = 1; return p; }, bus: { emit() {} }, sys: {}, npcs: new Map(), props: new Map() };
+    const h = { state, world: w, game: g, wallAhead: () => null, treeAt: () => null, bumpInto: () => null, floorAt: flat, moves: { waterDepth: () => 0 }, say() {}, sound() {}, scene: new T.Group(), weapons: { refresh() {} }, melee: { unlock() {} }, actorsNear: () => [] };
+    const m = h.mount = Object.assign(Object.create(M.Mount.prototype), { h, log: [], riding: false, driving: true, gait, back: 0, horse: null }), L = new Lanes(g, (u) => ({ x: 0, z: u }), 600, [0, 600], false, false), rv = {}, v0 = [0, 2, 4, 7, 9][gait]; g.sys.race = { lanes: L }; g.c.heroControls = h;
+    const x = m.chariot = { C: { g: new T.Group() }, horses: [], pos: V(-500, 1, 0), yaw: 0, speed: v0, state: 'driven' }; let z = 0; for (let t = 0; t < 8; t += 0.05) { L.t = t; z = L.drive(rv, t * 6.75, 0, { x: -500, z: 0, yaw: 0 }, 0.05).pos.z; }
+    x.pos.set(side * beside, 1, z + ahead); state.pos.copy(x.pos); let deep = 0, gone = 0, was = x.pos.clone();
+    for (let t = 8; t < 18; t += 0.05) { const turning = t < 13; L.t = t;
+      const dir = turning ? V(-side, 0, 0.15).normalize() : V(side * 0.2, 0, 1).normalize(); m.gait = gait; m.drive(0.05, hard === 'key' && turning ? { turn: side, mag: 0 } : { dir, mag: 1, hold: gait > 0 });
+      const q = L.drive(rv, t * 6.75, 0, { x: x.pos.x, z: x.pos.z, yaw: x.yaw }, 0.05), A = capsule({ pos: x.pos, yaw: x.yaw, shape: SHAPE.chariot }), B = capsule({ pos: q.pos.setY(1), yaw: q.yaw, shape: SHAPE.chariot }), d = segDist(A.a, A.b, B.a, B.b, V(), V()); if (!rv.thru || rv.thru <= 0) deep = Math.max(deep, (A.r + B.r - d) * 100); if (d < A.r + B.r + 0.4) met++;
+      if (t >= 13) { gone += was.distanceTo(x.pos); } was.copy(x.pos); }
+    deepest = Math.max(deepest, deep); if (deep > 8) bad.push(`${side < 0 ? 'left' : 'right'} ${beside} m, ${ahead} m ahead, gait ${gait}, ${hard}: ${deep.toFixed(0)} cm`); if (gait > 1 && gone < 5) stuck.push([side, ahead, beside, gait, hard, +gone.toFixed(1)].join()); }
+  check(!bad.length && met > 200, `beside a rival of a race he turns into him, ${n2} times: never in his car (deepest ${deepest.toFixed(0)} cm, ${met} looks closer than 40 cm) ${bad.length} ${bad.slice(0, 6).join('; ')}`);
+  check(!stuck.length, `and he drives on after it ${stuck.length} ${stuck.slice(0, 4).join('; ')}`); }
 console.log(bad ? `FAILED: ${bad} of ${n} checks` : `PASSED: ${n} checks of the chases by chariot`); process.exit(bad ? 1 : 0);

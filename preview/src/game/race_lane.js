@@ -51,10 +51,21 @@ export class Lanes {
     return Math.abs(dx * fx + dz * fz) < l + gap + c * bl + s * B.w && Math.abs(dx * fz - dz * fx) < B.w + gap + s * bl + c * B.w && Math.abs(dx * sx + dz * cz) < bl + gap + c * l + s * B.w && Math.abs(dx * cz - dz * sx) < B.w + gap + s * l + c * B.w;
   }
   hits(F, lane, others, more = 0) { const x = F.p.x + F.sx * lane, z = F.p.z + F.sz * lane; return others.some((o) => this.meet(x, z, F.x, F.z, o, GAP, o.hero ? more : 0)); }
-  // the player's chariot at p (frame 0) goes `step` m along his yaw: into a rival's?  -> that rival's pace, else null
-  stops(p, yaw, step) {
-    const x = Math.sin(yaw), z = Math.cos(yaw); for (const c of this.cars.values()) if (!c.thru && this.meet(p.x + x * step, p.z + z * step, x, z, c, 0.1) && !this.meet(p.x, p.z, x, z, c, 0.1)) return c.v; return null;
+  // how deep (m) does b reach into it, with 0.1 m of air?  0 or less: they are apart
+  over(x, z, fx, fz, b) {
+    const B = this.B, l = (B.f + B.b) / 2, o = (B.f - B.b) / 2, sx = Math.sin(b.yaw), cz = Math.cos(b.yaw), dx = b.x + sx * o - x - fx * o, dz = b.z + cz * o - z - fz * o; if (dx * dx + dz * dz > 400) return -1;
+    const c = Math.abs(sx * fx + cz * fz), s = Math.abs(sx * fz - cz * fx), L = l + 0.1 + c * l + s * B.w, W = B.w + 0.1 + s * l + c * B.w;
+    return Math.min(L - Math.abs(dx * fx + dz * fz), W - Math.abs(dx * fz - dz * fx), L - Math.abs(dx * sx + dz * cz), W - Math.abs(dx * cz - dz * sx));
   }
+  // from (x, z, yaw) to there: into b, or deeper into it?  (out of it he may always)
+  into(x0, z0, yaw0, x1, z1, yaw1, b) { const d = this.over(x1, z1, Math.sin(yaw1), Math.cos(yaw1), b); return d > 0 && d > this.over(x0, z0, Math.sin(yaw0), Math.cos(yaw0), b) + 1e-4; }
+  // the player's chariot at p (frame 0) goes `step` m along his yaw: into a rival's?  -> that rival's pace, else null
+  stops(p, yaw, step) { for (const c of this.cars.values()) if (!c.thru && this.into(p.x, p.z, yaw, p.x + Math.sin(yaw) * step, p.z + Math.cos(yaw) * step, yaw, c)) return c.v; return null; }
+  // he turns from yaw0 to yaw1 on the spot: does his team or his box sweep into a rival's?  (Forward he was held, and the pole
+  // swung into the other car all the same; once in it nothing held either of them)
+  turns(p, yaw0, yaw1) { for (const c of this.cars.values()) if (!c.thru && this.into(p.x, p.z, yaw0, p.x, p.z, yaw1, c)) return true; return false; }
+  // the player is close beside him, and he drives on: not over into him
+  presses(rv, F, lane, hero) { const q = this.cars.get(rv); return !!q && this.into(q.x, q.z, q.yaw, F.p.x + F.sx * lane, F.p.z + F.sz * lane, Math.atan2(F.x, F.z), hero); }
   isPost(c) { const [ax, az] = this.dir(c - 5, c - 0.1), [bx, bz] = this.dir(c + 0.1, c + 5); return ax * bx + az * bz < -0.3; }
   // a turning post ahead of metre m with another team in the turn (a team is 5.5 m long): how far he may go now, else null.
   // One at a time round it; who has waited 8 s (3 s for the player) goes all the same.  (Horses are short: no waiting)
@@ -96,7 +107,7 @@ export class Lanes {
         const u = to - back; if (u < 0 && !this.behind(-u)) break; const F = this.at(u), [lo, hi] = this.room(u), w = Math.max(lo, Math.min(hi, want)), near = this.room(u + 7), aim = Math.max(lo, Math.min(hi, Math.max(near[0], Math.min(near[1], w))));      // (he moves over before the wall comes)
         for (let k = 0; k < 30; k++) {
           const c = aim + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.6; if (c < lo - 1e-6 || c > hi + 1e-6) continue; if (this.hits(F, c, !first && Math.abs(c - rv.lane) < 0.05 ? [...H, ...fore] : [...H, ...all], more)) continue;
-          const lane = first ? c : rv.lane + Math.max(-EASE * dt, Math.min(EASE * dt, c - rv.lane)), l = Math.max(lo, Math.min(hi, lane)); if (first || !this.hits(F, l, [...(more && !(rv.thru > 0) ? [hero] : H), ...(Math.abs(l - rv.lane) < 0.05 ? fore : all)])) best = { m: u, lane: l, F }; break;
+          const lane = first ? c : rv.lane + Math.max(-EASE * dt, Math.min(EASE * dt, c - rv.lane)), l = Math.max(lo, Math.min(hi, lane)); if (first || !(this.hits(F, l, [...(more && !(rv.thru > 0) ? [hero] : H), ...(Math.abs(l - rv.lane) < 0.05 ? fore : all)]) || (mode < 0 && !(rv.thru > 0) && this.presses(rv, F, l, hero)))) best = { m: u, lane: l, F }; break;
         }
       }
       if (best) break;
