@@ -23,6 +23,9 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "seen_lane": { "key": "m.ch10_the_pale_prince.tip.seen_lane", "en": "Move when his back is turned.", "hi": "जब उसकी पीठ मुड़ी हो, तब चलो।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "brief",
@@ -53,7 +56,8 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "king", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_raja_nivesana" },
         { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_raja_nivesana" },
-        { "do": "spawn_npc", "id": "prince", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" },
+        {"do": "spawn_npc", "id": "prince", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana"},
+        {"do": "spawn_prop", "id": "obj_king_jar", "model": "water_jar", "location": "loc_palace_corridor_women"},
         {
           "do": "show_hint",
           "text": {
@@ -65,12 +69,33 @@
       ],
       "objectives": [
         {
+          "id": "fetch_water",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.fetch_water",
+            "en": "Take the king's water jar in the women's corridor.",
+            "hi": "स्त्रियों के गलियारे से राजा का जलपात्र लो।"
+          },
+          "target": "obj_king_jar",
+          "count": 1,
+          "location": "loc_palace_corridor_women",
+          "radius_m": 3
+        },
+        {
           "id": "carry_water",
           "type": "deliver",
-          "hud": { "key": "m.ch10_the_pale_prince.o.carry_water", "en": "Carry the king's evening water to his hall.", "hi": "राजा का साँझ का जल उनके कक्ष तक ले जाओ।" },
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.carry_water",
+            "en": "Carry the king's evening water to his hall.",
+            "hi": "राजा का साँझ का जल उनके कक्ष तक ले जाओ।"
+          },
           "target": "item_water_jar",
           "location": "loc_raja_nivesana",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {
+            "after": "fetch_water",
+            "walk_only": true
+          }
         }
       ],
       "next": "listen"
@@ -82,8 +107,16 @@
         {
           "id": "stand",
           "type": "wait",
-          "hud": { "key": "m.ch10_the_pale_prince.o.stand", "en": "Stand by the pillar and listen. Do not move.", "hi": "खंभे के पास खड़ी होकर सुनो। हिलो मत।" },
-          "params": { "seconds": 55, "stay_in_radius_m": 4, "moved_flag": "ch10.pp_moved" }
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.stand",
+            "en": "Stand by the pillar and listen. Do not move.",
+            "hi": "खंभे के पास खड़ी होकर सुनो। हिलो मत।"
+          },
+          "params": {
+            "seconds": 62,
+            "stay_in_radius_m": 4,
+            "moved_flag": "ch10.pp_moved"
+          }
         }
       ],
       "next": "shakuni_house"
@@ -104,8 +137,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch10_the_pale_prince.o.reach_window",
-            "en": "Shakuni leaves for his own house with Kanaka. Get under his window unseen.",
-            "hi": "शकुनि कनक के साथ अपने घर जाता है। बिना दिखे उसकी खिड़की के नीचे पहुँचो।"
+            "en": "Get under Shakuni's window unseen.",
+            "hi": "छिपकर शकुनि की खिड़की तक जाओ।"
           },
           "location": "loc_shakuni_house_window",
           "radius_m": 3,
@@ -114,7 +147,8 @@
             "cover": ["wall_shadow", "well", "cart"],
             "detect_meter_s": 1.6,
             "seen_flag": "ch10.pp_seen",
-            "half_seen_flag": "ch10.pp_half_seen"
+            "half_seen_flag": "ch10.pp_half_seen",
+            "cut_to_m": 150
           }
         }
       ],
@@ -138,8 +172,56 @@
         {
           "id": "hear",
           "type": "wait",
-          "hud": { "key": "m.ch10_the_pale_prince.o.hear", "en": "Listen.", "hi": "सुनो।" },
-          "params": { "seconds": 40, "stay_in_radius_m": 4 }
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.hear",
+            "en": "Listen.",
+            "hi": "सुनो।"
+          },
+          "location": "loc_shakuni_house_window",
+          "radius_m": 4,
+          "params": {
+            "seconds": 21,
+            "stay_in_radius_m": 4
+          }
+        }
+      ],
+      "next": "lose_kanaka"
+    },
+    {
+      "id": "lose_kanaka",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "kanaka", "task": "walk_to", "location": "loc_hastina_royal_road" },
+        { "do": "play_dialogue", "conversation": "c_lane" }
+      ],
+      "objectives": [
+        {
+          "id": "get_away",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.get_away",
+            "en": "Kanaka comes out. Slip away down the lane.",
+            "hi": "कनक बाहर आया। गली से छिपकर निकलो।"
+          },
+          "location": "loc_dice_hall_lane",
+          "radius_m": 6,
+          "params": {
+            "watchers": ["kanaka", "gandhara_guard"],
+            "detect_meter_s": 1.6,
+            "seen_flag": "ch10.pp_seen_lane",
+            "half_seen_flag": "ch10.pp_half_lane"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_lane",
+          "when": { "type": "flag", "flag": "ch10.pp_seen_lane", "equals": true },
+          "reason": {
+            "key": "m.ch10_the_pale_prince.f.seen_lane",
+            "en": "Kanaka saw a woman of the palace under the window.",
+            "hi": "कनक ने खिड़की के नीचे महल की एक स्त्री देख ली।"
+          }
         }
       ],
       "next": "the_builders"
@@ -335,7 +417,7 @@
       "id": "c_shakuni",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 8,
+      "max_distance_m": 15,
       "lines": [
         {
           "speaker": "npc_shakuni",
@@ -445,6 +527,18 @@
           "effects": [ { "do": "set_flag", "flag": "ch10.pp_vidura", "value": "told_nuts" }, { "do": "add_skill_xp", "skill": "vak", "amount": 10 } ]
         }
       ]
+    },
+    {
+      "id": "c_lane",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": { "key": "d.ch10_the_pale_prince.c_lane.1", "en": "A lamp in the lane? Who walks so late?", "hi": "गली में दीपक? इतनी रात कौन?" }
+        }
+      ]
     }
   ],
 
@@ -471,6 +565,11 @@
       "id": "word_perfect",
       "text": { "key": "m.ch10_the_pale_prince.medal.word_perfect", "en": "Tell Vidura without a single mistake.", "hi": "विदुर को बिना एक भी भूल के बताओ।" },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "mistakes", "value": 1 } ] }
+    },
+    {
+      "id": "ghost_lane",
+      "text": { "key": "m.ch10_the_pale_prince.medal.ghost_lane", "en": "Leave the lane without a glance.", "hi": "बिना किसी नज़र के गली से निकलो।" },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch10.pp_half_lane", "equals": true }] }
     }
   ],
 
@@ -496,6 +595,7 @@
     {
       "kind": "design",
       "note": "Vasanti at the king's pillar, the talk at Shakuni's window, the carpenter and her report to Vidura are our own design and change no event of the epic. First mission of chapter 10, between ch09_the_crystal_floor and ch10_the_invitation (whose summary says the hall is already finished) (doc 16 item 5, hero balance). Places: loc_raja_nivesana, loc_shakuni_house, loc_sabha_hall, loc_vidura_house."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: Kanaka coming out into the lane after the talk under Shakuni's window is our invention." }
   ]
 }

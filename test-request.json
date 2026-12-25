@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "night_parts-talks-ch12_deed_herds_of",
+   "file": "test_night_parts.mjs",
+   "env": {
+    "FACE_PARTS": "talks",
+    "FACE_MISSIONS": "ch12_deed_herds_of_matsya/muster/yudhishthira,ch14_the_grandsires_secret_p/night/krishna,ch02_the_dice_hall"
+   }
+  }
+ ]
+}
