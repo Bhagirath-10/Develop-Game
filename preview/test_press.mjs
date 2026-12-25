@@ -5,8 +5,8 @@ import * as esbuild from 'esbuild';
 import path from 'node:path'; import { fileURLToPath } from 'node:url'; import fs from 'node:fs'; import os from 'node:os';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'press')), 'p.mjs');
 globalThis.window = globalThis; globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.document ??= { createElement: () => ({ style: {}, getContext: () => null }), addEventListener() {} }; globalThis.addEventListener ??= () => {};
-await esbuild.build({ stdin: { contents: "export { Press } from './src/game/press.js'; export { Post } from './src/game/mission.js'; export { Vector3 } from 'three';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'browser', outfile: out, logLevel: 'error', loader: { '.txt': 'text' } });
-const { Press, Post, Vector3 } = await import(out); let bad = 0, n = 0;
+await esbuild.build({ stdin: { contents: "export { Press } from './src/game/press.js'; export { Post } from './src/game/mission.js'; export { FoesCome } from './src/game/foes_come.js'; export { Acting } from './src/game/acting.js'; export { Vector3 } from 'three';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'browser', outfile: out, logLevel: 'error', loader: { '.txt': 'text' } });
+const { Press, Post, FoesCome, Acting, Vector3 } = await import(out); let bad = 0, n = 0;
 for (const at of [null, new Vector3(0, 0, 0), new Vector3(0.6, 0, 0), new Vector3(40, 0, 9)]) for (let i = 0; i < 3600; i++) {
   const yaw = i / 3600 * 6.2831853, g = { bus: { on() {} }, state: { yaw }, kmToF0: () => at, onGround: (p) => p }, sys = { g, moveThing() {}, ctx: { resolveLocation: () => at } }, P = Object.create(Press.prototype);
   Object.assign(P, { g, sys, on: { d: { location: at ? 'loc' : null } } }); const x = { pr: {} }; P.lane(x, new Vector3(0, 0, 0), 9); n++; if (!x.pr.dir || !(Math.abs(x.pr.dir.length() - 1) < 1e-6) || !(x.pr.left > 0)) bad++;
@@ -43,5 +43,25 @@ for (const e of list) { const p = e.o.params, S = e.o.time_limit_s || p.seconds 
   say(`${e.at}: who stands in their way keeps it to the end`, first(C) === Infinity && (!e.post || (C.far <= e.r && C.held > S - 1)), { lost: sec(first(C)), farthest: Math.round(C.far * 10) / 10, turned_back: C.turned, through: C.got, post: e.post ? e.r : null, seconds: S, held: Math.round(C.held) }); }
 // (and where leaving the place is the end, the end does come: 10 s and more away is away)
 for (const e of list.filter((x) => x.post)) { const set = []; let at = 30; const o = { def: { ...e.o, location: 'loc' }, ctx: { setFlag: (k) => set.push(k), resolveLocation: () => ({ x: 0, y: 0 }), playerPosition: () => ({ x: at / 1000, y: 0 }), hub: {} } }, post = new Post(o, true); at = 1; post.inside(1); at = 30; for (let i = 0; i < 15; i++) post.inside(1); say(`${e.at}: 15 s away is lost`, set.includes(e.flag), {}); }
+// On a horse or a car he stands in nobody's way: he is told to get down, not to stand there.
+{ const say1 = (mount) => { const told = [], P = Object.create(Press.prototype), g = { c: { heroControls: { mount } } }; Object.assign(P, { g, sys: { g }, on: { c: { words: 'lamps' }, d: {} } }); P.guarded = () => new Vector3(); P.say = (k) => told.push(k); P.near(new Vector3(3, 0, 0)); return told.join(); };
+  const r = [say1({ driving: true }), say1({ riding: true }), say1({}), say1(undefined)]; say('from a seat he is told to get down first', r.join() === 'down,down,lamps,lamps', r); }
+// The line on the screen is the first goal's: while people press, no goal before it may call him somewhere else.
+for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) { const d = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+  for (const s of d.stages) (s.objectives || []).forEach((o, i) => { const p = o.params || {}; if (!p.press) return; const need = new Set(), up = (id) => { const x = s.objectives.find((q) => q.id === id), a = x && x.params && x.params.after; for (const k of [].concat(a || [])) if (!need.has(k)) { need.add(k); up(k); } }; up(o.id);
+    const calls = s.objectives.slice(0, i).filter((x) => !x.optional && !need.has(x.id) && !(x.location && x.location === (o.location || p.press.at))); say(`${d.id}/${s.id}/${o.id}: nothing before it on the screen calls him away`, !calls.length, calls.map((x) => x.id)); }); }
+// The riders of the ford (chapter 12) come to the player who stands at the ford, also while the herd he guards is far behind.
+{ const to = (cow, hero) => { const h = new Vector3(hero, 0, 0), g = { bus: { on() {} }, heroF0: () => h, kmToF0: () => new Vector3(0, 0, 0) }, F = new FoesCome({ g, ctx: { resolveLocation: () => ({ x: 0, y: 0 }) }, entities: () => [{ pos: new Vector3(cow, 0, 0) }] }), p = F.guarded({ target: 'npc_cow', location: 'loc_ford' }); return p && p.x; };
+  const r = [to(4000, 5), to(9, 5), to(4000, 900)]; say('they come to the ford, to the herd when it is there, to nobody while he is far off', r[0] === 0 && r[1] === 9 && r[2] === null, r); }
+// Who gets a chariot or a horse under him (acting.js setup, room), on a phone with room for two of each: the game's own setup, the horse without its model.
+// Red with the old list, that nobody left: the first of the day were the last.
+{ const NEW = () => { const npcs = new Map(), A = Object.create(Acting.prototype); let id = 0; Object.assign(A, { g: { npcs, c: {} }, caps: { chariot: 2, horse: 2 }, counts: { horses: 0, chariots: 0 }, mounted: { chariot: new Set(), horse: new Set() } });
+    A.mountHorse = (n) => { A.mounted.horse.add(n.id); n.mountObj = {}; };
+    const come = (mount, id0) => { const n = { id: id0 || 'n' + ++id, obj: { add() {}, remove() {} }, rig: { root: { position: { y: 0 }, scale: { setScalar() {} } }, height: 1.75 } }; npcs.set(n.id, n); A.setup(n, { mount }); return n; }, go = (n) => { n.gone = true; npcs.delete(n.id); }; return { come, go }; };
+  for (const kind of ['chariot', 'horse']) { const up = (n) => !!n.mountObj;
+    { const { come, go } = NEW(), r = []; for (let i = 0; i < 3; i++) { const n = come(kind); r.push(up(n)); go(n); } say(`${kind}: three one after the other, each gone before the next: all three have theirs`, r.every(Boolean), r); }
+    { const { come, go } = NEW(), a = come(kind), b = come(kind), c = come(kind), r = [up(a), up(b), up(c)]; go(a); const d = come(kind); say(`${kind}: two at once both have it, the third stands on foot and holds no place: when one goes the next has his`, r[0] && r[1] && !r[2] && up(d), [...r, up(d)]); }
+    { const { come, go } = NEW(), a = come(kind, 'bhishma'); go(a); const b = come(kind, 'bhishma'), c = come(kind); say(`${kind}: the same man again (a stage puts him down anew, a mission begun again) counts once`, up(b) && up(c), [up(b), up(c)]); }
+    { const { come } = NEW(), a = come(kind), b = come(kind); a.mountObj = null; a.unseated = true; const c = come(kind); b.mountObj = null; b.tac = { mounted: true }; const d = come(kind); say(`${kind}: who was thrown off or got down holds no place, who fights from the saddle does`, up(c) && !up(d), [up(c), up(d)]); } } }
 say('there are such goals', list.length >= 2, list.map((e) => e.at));
 console.log(bad ? 'FAILED' : 'PASSED'); process.exit(bad ? 1 : 0);
