@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-25T05:28:17.075Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch11_the_sindhu_kings_raid/p_battle, normal: 2 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch11_the_sindhu_kings_raid",
+      "stage": "p_battle",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 3,
+      "lows": [
+       0,
+       12,
+       36
+      ],
+      "median": 12
+     }
+    },
+    {
+     "name": "balance ch14_the_first_morning_k/the_banner, normal: 0 of 3 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch14_the_first_morning_k",
+      "stage": "the_banner",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 3,
+      "lows": [
+       100,
+       100,
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch11_the_sindhu_kings_raid/p_battle": {
+     "mission": "ch11_the_sindhu_kings_raid",
+     "stage": "p_battle",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 3,
+     "lows": [
+      0,
+      12,
+      36
+     ],
+     "median": 12
+    },
+    "ch14_the_first_morning_k/the_banner": {
+     "mission": "ch14_the_first_morning_k",
+     "stage": "the_banner",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 3,
+     "lows": [
+      100,
+      100,
+      100
+     ],
+     "median": 100
+    }
+   }
+  }
+ },
+ "passed": false
+}
