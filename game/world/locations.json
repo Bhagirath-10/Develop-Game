@@ -3737,11 +3737,11 @@
    "at": {
     "settlement": "kaurava_camp"
    },
-   "offset_m": [-634, -29],
+   "offset_m": [-626, -22],
    "spot": true,
    "kind": "field",
    "chapters": [14, 14],
-   "note": "[EPIC] Arjuna's chariot between the two armies. 45 m before the grandsire's line, so that the line sees it; the exact spot is [DESIGN]"
+   "note": "[EPIC] Arjuna's chariot between the two armies. 34 m before the grandsire's line, so that the line sees it; the exact spot is [DESIGN]"
   },
   {
    "id": "loc_gita_chariot_p",
@@ -3752,11 +3752,11 @@
    "at": {
     "settlement": "pandava_camp"
    },
-   "offset_m": [634, 29],
+   "offset_m": [626, 22],
    "spot": true,
    "kind": "field",
    "chapters": [14, 14],
-   "note": "[EPIC] Arjuna's chariot between the two armies. 45 m before the sons of Pandu's line, so that the line sees it; the exact spot is [DESIGN]"
+   "note": "[EPIC] Arjuna's chariot between the two armies. 34 m before the sons of Pandu's line, so that the line sees it; the exact spot is [DESIGN]"
   },
   {
    "id": "loc_kurukshetra_middle",

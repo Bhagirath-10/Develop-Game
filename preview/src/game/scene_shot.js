@@ -365,6 +365,8 @@ export function airOf(g, H, far = 2) {
     for (const t of [0.4, 0.8, 1.3, 2, 3, 4.5]) for (const k of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]) { const p = c.clone().addScaledVector(f, t).addScaledVector(side, k * t * 1.1); if (trunk(p)) n += 0.6 / Math.max(0.6, t); for (const up of [0, 0.35]) if (leaves(p.clone().add(V(0, up * t, 0)))) n += 0.12 / Math.max(0.6, t); } return n; };
 }
 // does the lens at c (scene) stand in a beast or a car
+// a picture of one who stands on a car (big_scenes.js viewShot): a beast before him, or its back over a third of the picture
+export function beastFills(g, c, look) { eye = eye || g.camera.clone(); eye.aspect = g.camera.aspect; see(g, eye, { pos: c, look }); return !!bodyFault(g, eye, null, look, '', true, true); }
 export const inBeast = (g, c) => bodiesNear(g, c, null, true).some((a) => meets(a, c, V(0, 0, 0), LENS_IN) !== null);
 
 // a line the teller speaks (nobody in the scene says it): the picture shows the one it is about, not the hero's back: who

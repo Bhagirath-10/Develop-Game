@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { open as openTo, viewFault } from './scene_shot.js';
+import { open as openTo, viewFault, beastFills } from './scene_shot.js';
 
 const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
@@ -247,11 +247,19 @@ function before(g, w, n) {
   if (!w.view) {
     const out = S.pos.clone().sub(n.pos).setY(0).normalize(), a0 = Math.atan2(out.x, out.z), up = V(0, g.face(S).y - g.sceneOf(S.pos).y, 0); let first = null;
     for (const s of [1, -1]) for (const a of [0.24, 0.12, 0.4]) for (const m of [2.1, 2.7]) { if (w.view) break;
-      const cam = S.pos.clone().add(V(Math.sin(a0 + s * a) * m, up.y + 0.12, Math.cos(a0 + s * a) * m)), look = S.pos.clone().add(up).add(V(Math.cos(a0) * s * 0.35, -0.12, -Math.sin(a0) * s * 0.35)), v = { cam, look, yaw: a0 - s * 0.75, t: performance.now() }; first = first || v;
+      const cam = S.pos.clone().add(V(Math.sin(a0 + s * a) * m, up.y + 0.55, Math.cos(a0 + s * a) * m)), look = S.pos.clone().add(up).add(V(Math.cos(a0) * s * 0.45, -0.12, -Math.sin(a0) * s * 0.45)), v = { cam, look, yaw: a0 - s * 0.75, t: performance.now() }; first = first || v;
       if (openTo(g, g.sceneOf(cam), g.sceneOf(look), 0.3) && !viewFault(g, g.sceneOf(cam), S, true)) w.view = v; }
     w.view = w.view || first; S.yaw = w.view.yaw; S.faceTarget = S.pos.clone().add(V(Math.sin(S.yaw) * 4, 0, Math.cos(S.yaw) * 4));
   }
   const k = 0.07 * Math.min(1, (performance.now() - w.view.t) / 7000); return { pos: g.sceneOf(w.view.cam.clone().lerp(w.view.look, k)), look: g.sceneOf(w.view.look) };
+}
+// one who rides or stands on a car: his face at its own height, from beside the team, not over the horses' backs
+function aboardView(g, n, m) {
+  const O = g.sceneOf(V()), F = g.face(n).sub(O), look = F.clone().add(V(0, -0.34, 0)), a0 = (n.yaw || 0) + n.rig.root.rotation.y; let first = null;
+  for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of [0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1]) {
+    const cam = look.clone().add(V(Math.sin(a0 + a) * m * far, high, Math.cos(a0 + a) * m * far)), c = g.sceneOf(cam), v = { cam, look, t: performance.now() }; first = first || v;
+    if (openTo(g, c, g.sceneOf(look), 0.45) && !viewFault(g, c, n, true) && !beastFills(g, c, g.sceneOf(look))) return v; }
+  return first;
 }
 export function viewShot(g, w) {
   if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
@@ -260,6 +268,7 @@ export function viewShot(g, w) {
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
     if (n && n.arrowBed) { w.view = { ...bedView(g, n), t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
+    if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); return viewShot(g, w); }
     const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
     const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
     const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5) + high; return cam; };
@@ -268,8 +277,7 @@ export function viewShot(g, w) {
     const near = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1], round = [...near, 1.6, -1.6, 2.2, -2.2, Math.PI], ways = n ? [[near, 0], [round, 0], [round, 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])) : [];
     const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a), y = Math.atan2(v.x, v.z) - (n.yaw || 0) - ((n.rig && n.rig.root.rotation.y) || 0); return n.animalObj || Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) < 1.6; };
     const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice));
-    const faced = n && n.mountObj && ways.find(([a, high]) => front(a) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, true));          // (one on his car: his face, if there is a side)
-    const way = faced || (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || [0, 0];
+    const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || [0, 0];
     w.view = { cam: from(...way), look: eye, t: performance.now() };
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
