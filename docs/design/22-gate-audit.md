@@ -43,7 +43,7 @@ How to read the table:
 Every row was asked three things: is the check it names a file of today, does anything run it, and if it has no check, is the reason written down.
 
 - Every check named here is a file of today. All of them run in a workflow, but one: `test_labels.mjs` (doc 20 row 11, N3) runs only in the big run.
-- Of the 15 rows "safe, by reading" 14 have a check since 25 December (`test_by_reading.mjs`, about a minute without a browser). The reading had been wrong twice (D6, D11). One is still only read: G1, the street that is another one when he looks away.
+- Of the 15 rows "safe, by reading" 14 have a check since 25 December (`test_by_reading.mjs`, about a minute without a browser). The reading had been wrong twice (D6, D11). One is still only read: G1, the street that is another one when he looks away. And O3 (houses that pop up) is checked for the map pieces being asked for in time, not on a slow network.
 - S9 (whole houses in a story's place) has its rule in `test_whole_houses.mjs`, but the fault itself was never seen. If it came back, he would stand in a house in the middle of a yard.
 - Doc 20 row 30 (flames in the air) and S19 (promised cover) had neither a check nor a reason; both have a check since the same night (`test_flames.mjs`, `test_cover.mjs`).
 - Doc 20 rows 1 and 28 have no check; the reason is that only the eye can say it. Looked at on 24 December, on the computer (not on a phone screen): the start of seven stages of the missions in the old pictures of row 1 (ch07, ch08 twice, ch09, ch11, ch14, a side job) shows trees, tents, houses, walls or fields, no empty round plain; for row 28 one face with the sun behind it in the evening (Nakula, ch08): brow, eyes and mouth are to be seen.
@@ -216,7 +216,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | N6 | Left-over test keys and parts of other versions | fixed and checked | openworld (24 Dec) **x** | – |  |
 | O1 | Minutes of loading | safe, with a check | speed (before the joins, day not noted) | – |  |
 | O2 | Slower and slower the longer you play | waits for the big run | world (23 Dec (2 of 96 red)) | – | the memory of the page itself is not measured |
-| O3 | Buildings pop in while riding fast | safe, with a check | by_reading (25 Dec) | – | 12 s at a gallop |
+| O3 | Buildings pop in while riding fast | safe, with a check | by_reading (25 Dec) | – | asked for 12 s before it comes into view at a gallop; how long a slow phone or a slow network needs for it is not measured |
 | O4 | Black screen, no way on | safe, with a check | dark (before the joins, day not noted) | – |  |
 | O5 | Crashes and bad speed at the start on PC and phones | safe, with a check | thermal (before the joins, day not noted) | – |  |
 | O6 | An update makes it slower | safe, with a check | speed (before the joins, day not noted) | – |  |
