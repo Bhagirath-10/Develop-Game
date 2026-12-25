@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_bodies-1-0-240-ch11_kirmiras_r",
+   "file": "test_scene_bodies.mjs",
+   "env": {
+    "WHO": "1",
+    "STEP": "0",
+    "SECS": "240",
+    "SCENES": "ch11_kirmiras_road_p:with_the_exiles*the_vessel:loc_hastinapura_west_gate:c_vessel"
+   }
+  }
+ ]
+}
