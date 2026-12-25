@@ -138,7 +138,8 @@
         { "do": "set_npc_task", "id": "slingers_1", "task": "flee" },
         { "do": "set_npc_task", "id": "slingers_2", "task": "flee" },
         { "do": "set_npc_task", "id": "slingers_3", "task": "flee" },
-        { "do": "play_cutscene", "conversation": "c_one_chariot" }
+        { "do": "play_cutscene", "conversation": "c_one_chariot" },
+        { "do": "set_npc_task", "id": "karna", "task": "idle" }
       ],
       "objectives": [
         {

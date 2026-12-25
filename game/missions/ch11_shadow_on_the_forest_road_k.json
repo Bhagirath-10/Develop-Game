@@ -961,6 +961,7 @@
             "hi": "भाला नीचे करो और उसे जाने दो।"
           },
           "effects": [
+            { "do": "set_npc_task", "id": "clansman", "task": "flee" },
             {
               "do": "add_dharma",
               "amount": 3

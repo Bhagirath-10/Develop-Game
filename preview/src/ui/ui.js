@@ -741,6 +741,7 @@ class Ui {
   }
 
   // ---------------------------------------------------------------- confirm dialog
+  // yes = null: nothing is asked, only said ("Your saves are in the file."): one button, OK
   // safe: what cannot be undone (a player removed, the settings wiped): "No" is the golden button and has the focus
   confirm(msg, yes, no, safe = false) {
     const back = el('div', 'ui-modal' + (safe ? ' safe' : ''), this.layer, `<div class="md-box"><p>${esc(msg)}</p><div class="md-btns"></div></div>`);
@@ -748,9 +749,9 @@ class Ui {
     const prevGroup = this.focusGroup, prevFocus = this.layer.querySelector('[data-f].focus');
     const close = () => { back.remove(); this.modal = null; this.focusGroup = prevGroup; if (prevFocus && prevFocus.isConnected) this.focusEl(prevFocus); };
     const mk = (id, label, fn, cls) => { const b = el('button', 'ui-btn ' + cls, btns, esc(label)); b.type = 'button'; b.dataset.f = 'modal'; b.dataset.ui = 'modal_' + id; b.addEventListener('click', () => { close(); fn && fn(); }); return b; };
-    const y = mk('yes', this.t('yes'), yes, safe ? '' : 'gold'), n = mk('no', this.t('no'), no, safe ? 'gold' : '');
+    const y = mk('yes', this.t(yes ? 'yes' : 'ok'), yes, safe ? '' : 'gold'), n = yes && mk('no', this.t('no'), no, safe ? 'gold' : '');
     this.modal = { cancel: () => { close(); no && no(); } };
-    this.focusGroup = 'modal'; this.focusEl(safe ? n : y);
+    this.focusGroup = 'modal'; this.focusEl(safe && n ? n : y);
   }
 
   // ---------------------------------------------------------------- the opening
