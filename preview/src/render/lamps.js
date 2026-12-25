@@ -79,7 +79,8 @@ export class LampField {
       vertexShader: /* glsl */ `
         uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG;
         void main() {
-          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz); vS = vec2(0.0); vT = time * 6.0 + kind.z; vG = 1.0;
+          // (vS.y: the glow is thin air lit by the flame: with the lens inside it there is hardly any between; three torches 1 m off made a whole scene white. From 2.8 m it is whole)
+          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz); vS = vec2(0.0, smoothstep(0.3, 2.8, d)); vT = time * 6.0 + kind.z; vG = 1.0;
           if (position.z > 0.5) {
             float H = kind.w, W = H > 1.5 ? 0.27 : 0.17, a = 1.0 - smoothstep(${(STAND * 0.8).toFixed(1)}, ${STAND.toFixed(1)}, d);
             if (H <= 0.0 || a <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); vQ = vec2(0.0); vK = vec4(0.0, 1.0, 0.0, 1.0); return; }
@@ -109,7 +110,7 @@ export class LampField {
             gl_FragColor = vec4(col * a, a);
           } else {
             float r = length(vQ) / vK.y; if (r >= 1.0) discard;
-            float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0)) * smoothstep(0.0, 0.95, vG);
+            float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0)) * smoothstep(0.0, 0.95, vG) * vS.y;
             // the tongue: wide at the foot, drawn out to a point that leans in the air
             if (vK.x > 0.0) { vec2 p = vQ / vK.x; p.y = p.y / vK.w + 0.35; p.x += 0.10 * sin(vT) * max(p.y, 0.0);
               float w = 0.34 * sqrt(max(p.y + 0.28, 0.0)) * (1.0 - smoothstep(0.0, 1.25, p.y)); float e = 1.0 - smoothstep(w * 0.45, w, abs(p.x));
