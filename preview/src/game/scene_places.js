@@ -380,7 +380,7 @@ export const SETS = {
   // the bundle was in its branches.  "Climb, prince", and there was only grass.  Beside the place, so that a car has room at it
   shami_tree: {
     see: 760, keep: 860,          // (seen from the pastures, when the conch sounds there)
-    make(T) { const x = 7, z = -7, y = T.y(x, z); for (const s of peepal(T.bins, { x, y, z, r: 6, h: 13, seed: 12 })) T.solids.push([s.p.x, s.p.z, s.r]); for (const [bx, bz, s] of [[11, -10, 1.3], [12.5, -4, 1.1], [4, -13, 1.2]]) bush(T.bins, { x: bx, y: T.y(bx, bz), z: bz, s, seed: 60 + bx }); },
+    make(T) { const x = 5.5, z = 1, y = T.y(x, z); for (const s of peepal(T.bins, { x, y, z, r: 6, h: 13, seed: 12 })) T.solids.push([s.p.x, s.p.z, s.r]); for (const [bx, bz, s] of [[11, -10, 1.3], [12.5, -4, 1.1], [4, -13, 1.2]]) bush(T.bins, { x: bx, y: T.y(bx, bz), z: bz, s, seed: 60 + bx }); },
     open: () => true,
   },
 };
