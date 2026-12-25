@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-4-ch11_the_cattle_exp",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "4",
+    "BALANCE_FIGHTS": "ch11_the_cattle_expedition/battle"
+   }
+  }
+ ]
+}
