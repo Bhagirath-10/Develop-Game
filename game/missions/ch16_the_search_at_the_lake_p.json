@@ -500,8 +500,7 @@
           "show_blip": false,
           "params": {
             "conversation": "c_duel",
-            "during": true,
-            "after": "walk"
+            "after": "hold_ring"
           }
         }
       ],

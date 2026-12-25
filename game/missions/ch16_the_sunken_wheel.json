@@ -559,10 +559,11 @@
             "en": "A looter grabbed Karna's sword. Get it back!",
             "hi": "एक लुटेरा कर्ण की तलवार ले भागा। उसे वापस लाओ!"
           },
-          "target": "npc_x_pandava_looter",
+          "target": "obj_sword_looter",
           "params": {
             "catch_m": 3,
-            "chase": true
+            "chase": true,
+            "on_foot": true
           }
         }
       ],
