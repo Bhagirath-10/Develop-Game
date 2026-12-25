@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { part } from './prop_plain.js';
 import { C, hip } from './scene_places.js';
+import { IS, stuff } from '../render/room_look.js';
 import { PLANS } from './scene_rooms_plan.js';
 
 const PI = Math.PI, K = { lac: 0x9a3f28, lime: 0xd9ccb2, soot: 0x6e5a48, earth: 0x8a6446, dye: 0x6a241b, brown: 0x6b4a38, plum: 0x6a3550, green: 0x4f6b3a, bronze: 0xa9793a, ceiling: 0x9c7a56 };
@@ -38,7 +39,7 @@ function forecourt(T, w, D, low, t = 0.36) {
 function shell(T, o) {
   const { w, d, H } = o, t = 0.36, W = w / 2, D = d / 2, door = { x: 0, w: 3.2, h: Math.min(2.7, H - 0.35), ...(o.door || {}) }, low = T.low ?? -0.3; o.door = door;
   T.box('plinth', w + t * 2 + 0.5, -low + 0.3, d + t * 2 + 0.5, 0, low - 0.32, 0, 0, 0, 0, 2);
-  { const g = new THREE.PlaneGeometry(w, d, Math.ceil(w / 2), Math.ceil(d / 2)).rotateX(-PI / 2).translate(0, 0.004, 0); part(T.P, g, o.floor || K.earth); }
+  T.floor(o.floor || K.earth, -W, W, -D, D, 0.004, { worn: (x, z) => Math.min(1, 0.9 * Math.exp(-Math.hypot(x - door.x, D - z) / 2.6) + 0.55 * Math.exp(-(((x - door.x * 0.5) / (w * 0.2)) ** 2) - ((z / (d * 0.3)) ** 2))), feet: o.feet, list: T.P });          // (the way in and the middle)
   if (!o.porch) T.box('stone', door.w + 0.6, 0.16, 0.7, door.x, Math.min(-0.16, low * 0.6), D + t + 0.55);
   const wall = (ax, az, bx, bz, y0 = low - 0.3, y1 = H + 0.1) => {
     const L = Math.hypot(bx - ax, bz - az); if (L < 0.05) return; const n = Math.max(1, Math.round(L / 3.4)), ry = -Math.atan2(bz - az, bx - ax);
@@ -59,7 +60,7 @@ function shell(T, o) {
   for (let i = 0, n = Math.round(door.w / 0.17); i <= n; i++) part(T.P, new THREE.OctahedronGeometry(1).scale(0.1, 0.17 + 0.05 * (i * 7 % 3), 0.02), i % 3 ? 0x6f7f3c : K.green, door.x + (i / n - 0.5) * (door.w - 0.1), door.h - 0.24 - 0.04 * (i * 7 % 3), F + t / 2 + (i % 2 ? 0.12 : 0.16), 0, 0, (i * 5 % 4 - 1.5) * 0.12);
   });
   // inside: a painted foot, the lime over it, a band under the ceiling (thin linings, 1 cm before the mud)
-  const line1 = (x, z, len, ry, y, h, c, out = 0.02) => { const n = Math.max(1, Math.round(len / 2.6)); part(T.P, new THREE.PlaneGeometry(len, h, n, 1), c, x + Math.sin(ry) * out, y + h / 2, z + Math.cos(ry) * out, 0, ry, 0); };
+  const line1 = (x, z, len, ry, y, h, c, out = 0.02) => { const n = Math.max(1, Math.round(len / 2.6)); part(T.P, stuff(new THREE.PlaneGeometry(len, h, n, 1), h < 0.4 ? IS.WOOD : IS.WALL, (a, b) => (h < 0.4 ? [a, b, 9] : [a + x + z, y + h / 2 + b])), c, x + Math.sin(ry) * out, y + h / 2, z + Math.cos(ry) * out, 0, ry, 0); };
   const sides = [[-W, 0, d, PI / 2], [W, 0, d, -PI / 2]]; if (o.back === undefined) sides.push([0, -D, w, 0]); else sides.push([(-W + o.back - 0.9) / 2, -D, o.back - 0.9 + W, 0], [(W + o.back + 0.9) / 2, -D, W - o.back - 0.9, 0]);
   if (!o.open) for (const [a, b] of [[-W, holes[0][0] - 0.12], [holes[0][1] + 0.12, W]]) sides.push([(a + b) / 2, D, b - a, PI]);
   { const m = holes[0], over = (x, z, w1, ry, y) => line1(x, z, w1, ry, y, H - y, o.wall || K.lime); over((m[0] + m[1]) / 2, D, m[1] - m[0] + 0.3, PI, door.h + 0.14); if (o.back !== undefined) over(o.back, -D, 1.9, 0, 2.2); }
@@ -70,7 +71,7 @@ function shell(T, o) {
   // the front as a whole, never drawn: the camera of one who is well inside stays in with him (scene_places.js tick), not out between the posts of the door
   part(T.fronts || (T.fronts = []), new THREE.BoxGeometry(w, H, 0.06), C.linen, 0, H / 2, D - 0.03);
   // the ceiling: boards and beams; a plane under the beams, never drawn, keeps the camera below them (one beam before the lens filled a third of the picture)
-  for (const [P, y] of [[T.P, H], [T.caps || (T.caps = []), H - 0.32]]) part(P, new THREE.PlaneGeometry(w + 0.1, d + 0.1, Math.ceil(w / 3), Math.ceil(d / 3)).rotateX(PI / 2), K.ceiling, 0, y, 0);
+  for (const [P, y] of [[T.P, H], [T.caps || (T.caps = []), H - 0.32]]) part(P, stuff(new THREE.PlaneGeometry(w + 0.1, d + 0.1, Math.ceil(w / 3), Math.ceil(d / 3)), IS.WOOD, (a, b) => [a, b, 9]).rotateX(PI / 2), K.ceiling, 0, y, 0);
   for (const x of line(-W + 1, W - 1, 2.6)) T.box(K.ceiling, 0.2, 0.2, d, x, H - 0.2, 0);
   // before a great hall (o.porch): a row of pillars under a roof of its own, a painted band along the wall, long cloths beside the door
   if (o.porch) {
@@ -115,9 +116,10 @@ export function court(T, o) {
   const { W, N, S, H, X, Z, aisle = 1.72, lift = 0.045, lac = K.lac, a = C.red, b = C.blue, rug = K.brown, dye = K.dye, seats = 8.5 } = o, top = Math.min(4.5, H - 0.6), drop = Math.min(3.3, top - 1.05), mid = (N + S) / 2, len = S - N;
   const cloth = (c, x, z, ry) => T.open(() => { T.hang(c, 2.7, drop, x, top, z, ry, 3); T.hang(C.gold, 2.7, 0.24, x - Math.sin(ry) * Math.sign(x) * 0.02, top - drop + 0.1, z - Math.cos(ry) * Math.sign(z) * 0.02, ry, 3); });
   // (the carpets lie side by side, one height for all: `floor` tells everybody to stand on them; dark dyes, the lamps make a wide floor glare)
+  const feet = Z.flatMap((z) => X.map((x) => [x, z, (o.r || 0.24) * 1.5]));
   const front = N + (o.throneAt ?? 1.3) + 2.4 * (o.s ?? 1), run = S - 0.1 - front; T.lay(dye, aisle * 2, run, 0, front + run / 2, 0, lift, 8);
-  for (const k of [-1, 1]) { T.lay(C.gold, 0.16, run, k * (aisle + 0.08), front + run / 2, 0, lift, 8); T.lay(rug, W - aisle - 0.36, len - 0.4, k * (W + aisle - 0.04) / 2, mid, 0, lift, 8); }
-  T.open(() => { for (const z of Z) for (const x of X) { T.pillar(x, z, H, o.r || 0.24); const r = (o.r || 0.24) / 0.24; part(T.P, new THREE.CylinderGeometry(0.225 * r, 0.262 * r, H - 1.45, 10, 1, true), lac, x, H / 2, z); } });
+  for (const k of [-1, 1]) { T.lay(C.gold, 0.16, run, k * (aisle + 0.08), front + run / 2, 0, lift, 8); { const a0 = k * (aisle + 0.16), b0 = k * (W - 0.2); T.floor(rug, Math.min(a0, b0), Math.max(a0, b0), N + 0.2, S - 0.2, lift, { dark: [k < 0, k > 0, 1, 1], feet, worn: (x, z) => Math.min(1, 0.75 * Math.exp(-(((Math.abs(x) - aisle) / 1.5) ** 2)) + 0.6 * Math.exp(-Math.hypot(x, S - z) / 4)) }); } }
+  T.open(() => { for (const z of Z) for (const x of X) { T.pillar(x, z, H, o.r || 0.24); const r = (o.r || 0.24) / 0.24; part(T.P, stuff(new THREE.CylinderGeometry(0.225 * r, 0.262 * r, H - 1.45, 10, 1, true), IS.WOOD, (a, b, c) => [b + x * 3 + z, Math.atan2(a, c) * 0.25 * r, b + H / 2]), lac, x, H / 2, z); } });
   for (let i = 0, n = Math.round((W * 2 - 5.4) / 3.8); i <= n; i++) { const x = (i - n / 2) * 3.8, c = i % 2 ? b : a; if (Math.abs(x) > 3 && !(Math.abs(x - o.back) < 2.2)) cloth(c, x, N + 0.1, 0); if (!o.open && (!o.door || Math.abs(x) > 1.6 + o.door.w / 2)) cloth(c, x, S - 0.1, 0); }
   for (const k of [-1, 1]) for (let i = 0, n = Math.round((len - 6.2) / 3.8); i <= n; i++) { const z = mid + (i - n / 2) * 3.8; if (k < 0 || !(Math.abs(z - o.side) < 1.6)) cloth(i % 2 ? C.ochre : a, k * (W - 0.1), z, PI / 2); }          // (`side`: a door in the east wall)
   if (!o.bare) T.open(() => throne(T, N + (o.throneAt ?? 1.3), { s: o.s ?? 1, H: Math.min(4.1, H - 0.9), red: o.high || a }));
