@@ -81,6 +81,7 @@ async function phone() {
   await press('chapters'); await sleep(400); await look('chapters');
   check('chapters: the list and the chapter side by side, the start button in view', await E(() => { const a = document.querySelector('.ch-list').getBoundingClientRect(), b = document.querySelector('.ch-detail').getBoundingClientRect(), p = document.querySelector('[data-ui^="play_"]').getBoundingClientRect(); return b.left >= a.right - 1 && p.bottom <= innerHeight; }));
   check('chapters: a sign that the list goes on', await E(() => { const c = document.querySelector('.ch-list'); return c.classList.contains('more-dn') && getComputedStyle(c.querySelector('.u-more-dn')).display !== 'none'; }));
+  { const n = T.R.errors.length, back = await E(async () => { const c = document.querySelector('.ch-list'), row = [...c.children].find((x) => x.offsetHeight > 0 && !x.classList.contains('u-more-dn')), next = row.nextSibling, nap = () => new Promise((r) => setTimeout(r, 400)); row.remove(); await nap(); c.insertBefore(row, next); await nap(); return c.contains(row) && c.classList.contains('more-dn'); }); check('chapters: a row taken out of the list raises no error, and the sign stays', back && T.R.errors.length === n, T.R.errors.slice(n)); }
   await T.shot('chapters_hi'); await press('back');
   await press('settings'); await look('settings');
 
