@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "preview-medium",
+   "file": "test_preview.mjs",
+   "env": {
+    "PREVIEW_Q": "medium"
+   }
+  }
+ ]
+}
