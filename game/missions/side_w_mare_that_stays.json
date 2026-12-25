@@ -726,6 +726,9 @@
         {
           "speaker": "narrator",
           "mood": "neutral",
+          "view": "rider",
+          "shot": "two",
+          "view_m": 4.4,
           "text": {
             "key": "d.side_w_mare_that_stays.c_breath.1",
             "en": "She will not eat. She pushes the green stalks to the rider’s face.",
@@ -745,6 +748,9 @@
         {
           "speaker": "narrator",
           "mood": "urgent",
+          "view": "rider",
+          "shot": "two",
+          "view_m": 4,
           "text": {
             "key": "d.side_w_mare_that_stays.c_breath.3",
             "en": "The stalks move. In, and out.",
