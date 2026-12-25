@@ -104,7 +104,7 @@ export class Wear {
     const soft = function* (r) { const A = Float32Array.from(solid), B = new Float32Array(M * M); for (let pass = 0; pass < 2; pass++) for (const [I, O, a, b] of [[A, B, 1, M], [B, A, M, 1]]) { for (let q = 0; q < M; q++) { let sum = 0; const o = q * b; for (let k = -r; k < M; k++) { if (k + r < M) sum += I[o + (k + r) * a]; if (k - r - 1 >= 0) sum -= I[o + (k - r - 1) * a]; if (k >= 0) O[o + k * a] = sum / (2 * r + 1); } } yield; } return A; };
     const wide = yield* soft(4), foot = yield* soft(1);
     const small = document.createElement('canvas'); small.width = small.height = M; const sg = small.getContext('2d', { willReadFrequently: true }), im = sg.createImageData(M, M);
-    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const s = j * M + i, o = ((M - 1 - j) * M + i) * 4, near = Math.min(1, wide[s] * 2.6); im.data[o + 1] = 255 * Math.max(trod[s], near * 0.9); im.data[o + 2] = 255 * Math.max(lit[s], Math.min(0.9, foot[s] * 1.7)); im.data[o + 3] = 255; }
+    for (let j = 0; j < M; j++) { if (j % 48 === 47) yield; for (let i = 0; i < M; i++) { const s = j * M + i, o = ((M - 1 - j) * M + i) * 4, near = Math.min(1, wide[s] * 2.6); im.data[o + 1] = 255 * Math.max(trod[s], near * 0.9); im.data[o + 2] = 255 * Math.max(lit[s], Math.min(0.9, foot[s] * 1.7)); im.data[o + 3] = 255; } }
     sg.putImageData(im, 0, 0); yield;
     const cv = this.cv || (this.cv = document.createElement('canvas')); cv.width = cv.height = N; const g = this.cg || (this.cg = cv.getContext('2d', { willReadFrequently: true })), k = N / SIZE;
     g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, N, N); yield;
@@ -125,7 +125,7 @@ export class Wear {
     // (row 0 of the picture is its north side, row 0 of the texture its south)
     const out = this.spare || new Uint8Array(N * N * 4); for (let j = 0; j < N; j++) out.set(D.subarray((N - 1 - j) * N * 4, (N - j) * N * 4), j * N * 4); yield;
     // (the damp in between the squares of 1 m: the picture's own four points round each)
-    for (let j = 0; j < N; j++) { const v = Math.min(M - 1.001, Math.max(0, j * M / N - 0.3)), b = Math.floor(v), g1 = v - b; for (let i = 0; i < N; i++) { const u = Math.min(M - 1.001, Math.max(0, i * M / N - 0.3)), a = Math.floor(u), f1 = u - a, o = b * M + a; out[(j * N + i) * 4 + 3] = 255 * ((wet[o] * (1 - f1) + wet[o + 1] * f1) * (1 - g1) + (wet[o + M] * (1 - f1) + wet[o + M + 1] * f1) * g1); } if (j % 128 === 127) yield; }
+    for (let j = 0; j < N; j++) { if (j % 64 === 63) yield; const v = Math.min(M - 1.001, Math.max(0, j * M / N - 0.3)), b = Math.floor(v), g1 = v - b; for (let i = 0; i < N; i++) { const u = Math.min(M - 1.001, Math.max(0, i * M / N - 0.3)), a = Math.floor(u), f1 = u - a, o = b * M + a; out[(j * N + i) * 4 + 3] = 255 * ((wet[o] * (1 - f1) + wet[o + 1] * f1) * (1 - g1) + (wet[o + M] * (1 - f1) + wet[o + M + 1] * f1) * g1); } if (j % 128 === 127) yield; }
     let T = this.tex; if (!T) { T = this.tex = new THREE.DataTexture(out, N, N, THREE.RGBAFormat); T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.anisotropy = 2; T.name = 'wear'; }
     this.spare = this.px; this.px = out; this.X = X; this.Y = Y; T.image = { data: out, width: N, height: N }; T.needsUpdate = true; WEAR_U.uWear.value = T; WEAR_U.uWearBox.value.set(X, Y, SIZE);
   }
