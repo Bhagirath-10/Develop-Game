@@ -7,13 +7,13 @@
 import * as THREE from 'three';
 import { inPicture } from './comings.js';
 import { darken } from './dark.js';
-import { roomFor, lane, standAt, turnAt, dry, noteCar } from './set_down.js';
+import { byCars, roomFor, lane, standAt, turnAt, dry, noteCar } from './set_down.js';
 
 export const LOOK_S = 8, DARK_S = 0.45;          // (so long he waits for the player to look away; the short dark)
 const PICK_M = 0.6, OUT_M = 7, CELL = 0.5, ASIDE_M = 6.5;          // (a piece is taken from 1.3 m, he shall come close to it from any side he likes; so far out the ground is open; the step of the look)
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // is a man at q (scene) in the mission's standing chariot or cart p, or in its team?
-const inCar = (p, q) => { if (p.look) p.look.getWorldPosition(_w); else _w.copy(p.pos); const y = p.look ? p.look.rotation.y : p.yaw, dx = q.x - _w.x, dz = q.z - _w.z, a = dx * Math.sin(y) + dz * Math.cos(y), b = dx * Math.cos(y) - dz * Math.sin(y); return a > -1.1 && a < (!p.look || /chariot/.test(p.model) ? 3.6 : 2.7) && Math.abs(b) < 0.97; };
+const inCar = (p, q) => { if (p.look) p.look.getWorldPosition(_w); else _w.copy(p.pos); const y = p.look ? p.look.rotation.y : p.yaw, dx = q.x - _w.x, dz = q.z - _w.z, a = dx * Math.sin(y) + dz * Math.cos(y), b = dx * Math.cos(y) - dz * Math.sin(y); return a > -1.34 && a < (!p.look || /chariot|^ox_cart/.test(p.model) ? 4.1 : 3.2) && Math.abs(b) < 0.97; };
 const _w = new THREE.Vector3();
 export class Settled {
   constructor(g) { this.g = g; this.list = new Map(); this.counts = { early: 0, fitted: 0, moved: 0, dark: 0, aside: 0 }; }
@@ -27,7 +27,7 @@ export class Settled {
   fits(x, L) {
     const g = this.g; if (!(g.solid && g.solid.on)) return true;
     if (L.kind === 'piece') return this.open(x.pos, PICK_M);
-    if (x.car && !(roomFor(g, x.pos, x.look.rotation.y, 'stood') && lane(g, x.pos, x.look.rotation.y, 'team'))) return false;
+    if (x.car && !(roomFor(g, x.pos, x.look.rotation.y, 'stood') && lane(g, x.pos, x.look.rotation.y, 'team') && byCars(g, x.pos, x.look.rotation.y, x))) return false;
     return g.solid.clearAt(g.sceneOf(x.pos), { r: L.room, self: x, people: false }) && this.open(x.pos, L.room + 1.2, x);
   }
   // the player's own chariot, kept from the road before and left close to what the mission has stood here, waits a little
@@ -47,6 +47,7 @@ export class Settled {
   open(p, near, self = null) {
     const g = this.g, S = g.solid; if (!(S && S.on)) return true; const c = g.sceneOf(p.clone()), y0 = g.world.heightAt(c, false); if (y0 === null) return true;
     const cars = [...g.props.values()].filter((p) => p.car && p.look && p !== self && p.obj.visible !== false), own = g.c.heroControls && g.c.heroControls.mount; if (own && own.chariot && own.chariot.pos && !own.driving) cars.push(own.chariot);          // (the bodies the solid world knows end 20 m from the player)
+    if (near === PICK_M && cars.some((p) => inCar(p, c))) return false;          // (a piece lies beside a cart, not under its edge)
     const h = new Map(), at = (i, j) => { const k = i * 1000 + j; if (h.has(k)) return h.get(k); const q = new THREE.Vector3(c.x + i * CELL, y0, c.z + j * CELL), y = g.world.heightAt(q, false); let v = null; if (y !== null) { q.y = y; if (S.clearAt(q, { r: 0.3, self, things: true }) && !cars.some((p) => inCar(p, q))) v = y; } h.set(k, v); return v; };
     const todo = [], been = new Set(), n = Math.ceil(near / CELL); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if (Math.hypot(i, j) * CELL <= near && at(i, j) !== null) { todo.push([i, j]); been.add(i * 1000 + j); }
     todo.sort((a, b) => Math.hypot(...b) - Math.hypot(...a));
@@ -73,7 +74,7 @@ export class Settled {
     }
   }
   move(x, L) {
-    const g = this.g, car = x.car && g.solid && g.solid.on && standAt(g, x.pos, x.look.rotation.y), to = (car && car.at) || (g.solid && g.solid.on && this.near(x.pos, L.kind === 'piece' ? PICK_M : L.room + 1.2, L.room, x)) || g.onGround(g.free(x.pos, 8, L.room)), by = to.clone().sub(x.pos);
+    const g = this.g, car = x.car && g.solid && g.solid.on && standAt(g, x.pos, x.look.rotation.y, x), to = (car && car.at) || (g.solid && g.solid.on && this.near(x.pos, L.kind === 'piece' ? PICK_M : L.room + 1.2, L.room, x)) || g.onGround(g.free(x.pos, 8, L.room)), by = to.clone().sub(x.pos);
     g.hub.log(`${x.localId || x.tag || x.id}: a house stood there when it was put down; now ${flatD(to, x.pos).toFixed(1)} m on, clear of what stands there`);
     if (L.kind === 'pickup' || L.kind === 'piece') { x.pos.copy(to); x.mesh.position.add(by); return; }
     if (x.car) noteCar(g, car ? 'moved to' : 'moved, no place found', to, car ? car.yaw : x.look.rotation.y);
