@@ -1,0 +1,50 @@
+{
+ "started": "2026-12-25T10:14:48.981Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch12_the_spies_return/trigarta_riders, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch12_the_spies_return",
+      "stage": "trigarta_riders",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       43,
+       49,
+       82
+      ],
+      "median": 49
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch12_the_spies_return/trigarta_riders": {
+     "mission": "ch12_the_spies_return",
+     "stage": "trigarta_riders",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      43,
+      49,
+      82
+     ],
+     "median": 49
+    }
+   }
+  }
+ },
+ "passed": true
+}
