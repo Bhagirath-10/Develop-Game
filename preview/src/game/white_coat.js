@@ -4,8 +4,8 @@ import * as THREE from 'three';
 
 // is this team white?  model: the model's name in the mission; who: his ids (Arjuna's car is white under every name)
 export const isWhite = (model, ...who) => (/white/.test(model || '') && /hors|chariot/.test(model)) || [model, ...who].some((x) => /(^|_)(arjuna|partha)(_|$)/.test(x || ''));
-// the same for a man on a car of his own: also Uttara's on the day he drives for Arjuna (Krishna stands on Arjuna's: acting.js withLord)
-export const whiteCar = (g, n) => isWhite(n.model, n.npcId, n.localId) || (n.npcId === 'npc_uttara' && [...g.npcs.values()].some((m) => m.npcId === 'npc_arjuna' && !m.gone));
+// the same for a man on a car of his own (who drives Arjuna stands on Arjuna's: acting.js withLord)
+export const whiteCar = (n) => isWhite(n.model, n.npcId, n.localId);
 
 // a white coat out of a dark one: the same hair and shade, light (each picture once)
 const coats = new Map();

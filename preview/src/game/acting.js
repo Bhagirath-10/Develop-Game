@@ -55,7 +55,7 @@ const ARMS = new Set(['sword', 'spear', 'mace', 'bow', 'shield']);
 const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim', 'sad']);                          // those this near the speaker turn to him
 
 // who drives whom, where the driver is a person of the mission (model `charioteer`)
-const DRIVES = { npc_krishna: 'npc_arjuna' };
+const DRIVES = { npc_krishna: 'npc_arjuna', npc_uttara: 'npc_arjuna' };
 export class Acting {
   constructor(g) {
     this.g = g;
@@ -305,7 +305,7 @@ export class Acting {
   }
   // a chariot under the warrior or the driver (prop_looks.js: the hero's chariot with its two horses)
   mountChariot(n) {
-    const c = propLook('chariot', this.g.c.heroControls, whiteCar(this.g, n)); if (!c) return;
+    const c = propLook('chariot', this.g.c.heroControls, whiteCar(n)); if (!c) return;
     this.mounted.chariot.add(n.id); this.counts.chariots++;
     n.mountObj = c; c.position.z = -0.05; n.obj.add(c);
     n.act.lift = CHARIOT.deck + 0.04; n.height = n.act.baseH + n.act.lift;
