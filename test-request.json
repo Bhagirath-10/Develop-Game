@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-2-economy-endcards-jobs-kirt",
+   "file": "test_several.mjs",
+   "env": {
+    "AT_ONCE": "2",
+    "SEVERAL": "economy:endcards:jobs:kirti"
+   }
+  }
+ ]
+}
