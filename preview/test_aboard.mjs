@@ -20,7 +20,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 function world() {
   const car = { pos: V(100, 5, 50), yaw: 0.7 }, mount = { driving: true, chariot: car }, list = new Set();
-  const g = { root: { position: V(10, 0, 20) }, c: { heroControls: { mount } }, cine: null, onGround: (p) => { p.y = 5; return p; }, free: (p) => p };
+  const g = { root: { position: V(10, 0, 20) }, c: { heroControls: { mount } }, cine: null, onGround: (p) => { p.y = 5; return p; }, ground: () => 5, free: (p) => p };
   const sys = { g, vehicle: 'obj_karna_chariot', ox: null, passengerOf: (x) => list.has(x), moveThing: (x, p) => { x.pos.copy(p); x.obj.position.copy(p); } };
   const man = (side) => { const m = { id: 'm' + side, rig: {}, task: null, pos: V(90 + side, 5, 32), obj: new THREE.Group(), yaw: 0, speed: 3 }; list.add(m); return m; };
   const A = new Aboard(sys), run = (s) => { for (let t = 0; t < s; t += 0.05) A.update(0.05); };
