@@ -95,7 +95,8 @@ the small map (`[dev] realplay/small_16_pause_map.png`); "Message from A pilgrim
 
 - **ch17, the night under the banyan** (phone look, low step, software drawing, 25 Dec; limit 495,000 triangles and 99
   draws). The watch from the car: 498,090 triangles and 88 draws, 494,450 without the banyan's own things. The scene's
-  first picture, with four people close: 618,741 and 123 draws, 615,101 without them. The owl, the crows and their
+  first picture, with four people close: 618,741 and 123 draws, 615,101 without them;
+  the walk to wake the two sleepers is the same (618,783 and 124 draws). The owl, the crows and their
   branches are 3,640 triangles in one draw; the rest is the land (about 340,000) and the four bodies at full detail
   (about 125,000).
 
