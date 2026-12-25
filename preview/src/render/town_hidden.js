@@ -80,7 +80,8 @@ export class TownHidden {
     if (this.made) return; this.made = 1; const r = this.r, g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), L = [];
     for (const side of [THREE.FrontSide, THREE.DoubleSide]) { const m = () => material(side), b = new THREE.BatchedMesh(1, 3, 3, m()); b.addInstance(b.addGeometry(g)); L.push(b, new THREE.InstancedMesh(g, m(), 1), new THREE.Mesh(g, m())); } for (const o of L) o.frustumCulled = false;
     const s = new THREE.Scene(); s.add(...L); const target = r.getRenderTarget(), rt = this.target(), done = () => { this.made = 2; }; let wait = null;
-    try { r.setRenderTarget(rt); wait = r.compileAsync ? r.compileAsync(s, camera) : null; } catch (e) { wait = null; } finally { r.setRenderTarget(target); }
+    // (three.js does just this where the extension is missing, but writes a warning about it into the page's log)
+    try { r.setRenderTarget(rt); wait = r.compileAsync ? (r.extensions && !r.extensions.has('KHR_parallel_shader_compile') ? (r.compile(s, camera), new Promise((ok) => setTimeout(ok, 10))) : r.compileAsync(s, camera)) : null; } catch (e) { wait = null; } finally { r.setRenderTarget(target); }
     this.kept = L; if (!wait) { done(); return; } wait.then(() => { this.first = L; this.made = 1.5; }, done);
   }
   target() { return this.rt || (this.rt = new THREE.WebGLRenderTarget(W * 2, H * 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false })); }
