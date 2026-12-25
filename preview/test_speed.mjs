@@ -109,6 +109,7 @@ const report = { tier: Q, at: new Date().toISOString() };
     return [...rows.entries()].map(([k, v]) => ({ k, draws: v.draws, tris: Math.round(v.tris) })).sort((a, b) => b.draws - a.draws);
   });
   report.frame = brk;
+  if (process.env.SPEED_MISSION) console.log('  (this frame is taken before the walk; ' + JSON.stringify(await E(() => { const g = window.__preview.game._game, s = window.__preview.state(); return { at: [+s.x_km.toFixed(3), +s.y_km.toFixed(3)], road_to_be_cut: g.sys.cuts.length, dark: !!g.sys.inDark, still_loading: window.__preview.streaming }; })) + ')');
   console.log('one frame: ' + brk.reduce((a, c) => a + c.draws, 0) + ' draws, ' + brk.reduce((a, c) => a + c.tris, 0) + ' triangles; by draws: ' + brk.slice(0, 14).map((r) => `${r.k} ${r.draws}/${Math.round(r.tris / 1000)}k`).join(' · '));
   console.log('  by triangles: ' + brk.slice().sort((a, b) => b.tris - a.tris).slice(0, 8).map((r) => `${r.k} ${r.draws}/${Math.round(r.tris / 1000)}k`).join(' · '));
   await page.mouse.move(430, 180);
@@ -121,7 +122,7 @@ const report = { tier: Q, at: new Date().toISOString() };
   while (Date.now() < wEnd) {
     await sleep(2500);
     if (++turn % 3 === 0) await E(() => window.__preview.look(140, 0));
-    stats.push(await E(() => { const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles, js: q.js }; }));
+    stats.push(await E(() => { const q = window.__preview.quality(), g = window.__preview.game && window.__preview.game._game, R = g && g.army && g.army.riders ? g.army.riders.api() : {}; return { calls: q.calls, tris: q.triangles, js: q.js, riders: Object.values(R).reduce((a, x) => a + x.now, 0), foes: g && g.sys ? g.sys.foes().length : 0 }; }));
   }
   await page.keyboard.up('KeyW');
   const w = await E(() => {
@@ -134,7 +135,7 @@ const report = { tier: Q, at: new Date().toISOString() };
   const pct = (p) => (dts.length ? Math.round(dts[Math.min(dts.length - 1, Math.floor(p * dts.length))]) : null);
   const avg = dts.length ? dts.reduce((a, c) => a + c, 0) / dts.length : null;
   const mean = (k) => Math.round(stats.reduce((a, c) => a + (c[k] || 0), 0) / Math.max(1, stats.length));
-  if (process.env.SPEED_MISSION) { const top = (k) => Math.max(...stats.map((x) => x[k] || 0)); check('the stage keeps to the phone (99 draws, 495k triangles at most)', top('calls') <= 99 && top('tris') <= 495000, { draws: top('calls'), triangles: top('tris'), army: await E(() => window.__preview.game.army().meshes) }); }
+  if (process.env.SPEED_MISSION) { const top = (k) => Math.max(...stats.map((x) => x[k] || 0)); check('the stage keeps to the phone (99 draws, 495k triangles at most)', top('calls') <= 99 && top('tris') <= 495000, { draws: top('calls'), triangles: top('tris'), near_riders: top('riders'), foes: top('foes'), each: stats.map((x) => `${Math.round(x.tris / 1000)}k/${x.riders}/${x.foes}`).join(' '), army: await E(() => window.__preview.game.army().meshes) }); }
   report.walk = { seconds: WALK_S, frames: dts.length, fps: avg ? +(1000 / avg).toFixed(2) : 0, frame_ms: { avg: avg && Math.round(avg), p50: pct(0.5), p90: pct(0.9), p99: pct(0.99), max: dts.length ? Math.round(dts[dts.length - 1]) : null },
     long: { n: w.long.length, max: w.long.reduce((a, c) => Math.max(a, c[1]), 0) }, draws: mean('calls'), triangles: mean('tris'), js_ms: +(stats.reduce((a, c) => a + (c.js || 0), 0) / Math.max(1, stats.length)).toFixed(1),
     programs: w.programs, textures: w.textures, buffer: w.buffer, moved_m: Math.round(Math.hypot((w.pos.x_km - posA.x_km) * 1000, (w.pos.y_km - posA.y_km) * 1000)) };

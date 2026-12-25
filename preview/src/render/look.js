@@ -36,13 +36,13 @@ export const TIMES = [
     name: 'afternoon', el: 38, az: 225, exposure: 0.8,
     sun: [1.0, 0.86, 0.68], sunI: 5.0, env: 0.8, turbidity: 2.4, rayleigh: 2.9, mie: 0.005, mieG: 0.82,
     fog: [0.72, 0.70, 0.66], fogD: 0.0006, glow: 0.6, skyHaze: 0.3, motes: 0.45,
-    grade: { sat: 1.08, vib: 0.32, contrast: 1.17, warm: [0.045, 0.016, -0.035], cool: [-0.03, -0.004, 0.04], gain: [1.04, 1.0, 0.93] },
+    grade: { sat: 1.08, vib: 0.32, contrast: 1.17, warm: [0.045, 0.016, -0.035], cool: [-0.018, -0.003, 0.03], gain: [1.04, 1.0, 0.93] },
   },
   {
     name: 'morning', el: 11, az: 100, exposure: 1.08,
     sun: [1.0, 0.7, 0.42], sunI: 3.9, env: 0.8, turbidity: 5.5, rayleigh: 2.4, mie: 0.008, mieG: 0.86,
     fog: [0.86, 0.72, 0.58], fogD: 0.00055, glow: 0.95, skyHaze: 0.5, motes: 1.0,
-    grade: { sat: 1.07, vib: 0.32, contrast: 1.17, warm: [0.07, 0.03, -0.04], cool: [-0.035, 0.004, 0.055], gain: [1.06, 1.0, 0.9] },
+    grade: { sat: 1.07, vib: 0.32, contrast: 1.17, warm: [0.07, 0.03, -0.04], cool: [-0.015, 0.0, 0.028], gain: [1.06, 1.0, 0.9] },
   },
   {
     name: 'noon', el: 72, az: 180, exposure: 0.7,
@@ -54,7 +54,7 @@ export const TIMES = [
     name: 'evening', el: 7, az: 268, exposure: 1.38,
     sun: [1.0, 0.5, 0.24], sunI: 3.0, env: 0.85, turbidity: 7.5, rayleigh: 3.0, mie: 0.012, mieG: 0.88,
     fog: [0.84, 0.6, 0.44], fogD: 0.00065, glow: 1.9, skyHaze: 0.68, motes: 1.0,
-    grade: { sat: 1.08, vib: 0.28, contrast: 1.15, warm: [0.09, 0.03, -0.05], cool: [-0.045, 0.0, 0.065], gain: [1.08, 0.97, 0.86] },
+    grade: { sat: 1.08, vib: 0.28, contrast: 1.15, warm: [0.09, 0.03, -0.05], cool: [-0.012, -0.004, 0.028], gain: [1.08, 0.97, 0.86] },
   },
   NIGHT,          // night.js: the moon's light, and the hours between the evening and the night, the night and the morning
 ];
@@ -257,7 +257,7 @@ export class Look {
     scene.add(this.bounce);
 
     this.sunDir = new THREE.Vector3(0, 1, 0);
-    this.lightDir = new THREE.Vector3(0, 1, 0); this.sunLow = SUN_LOW; this.roomNight = ROOM_NIGHT;      // (the phone: where its light comes from, below)
+    this.lightDir = new THREE.Vector3(0, 1, 0); this.sunLow = SUN_LOW; this.roomNight = ROOM_NIGHT; this.openNight = OPEN_NIGHT;      // (the phone: where its light comes from, below)
     this.time = TIMES[0];
     this.mood = null;          // a mood over the time of day (setMood: after the war, src/game/endcards.js)
     this.pmrem = new THREE.PMREMGenerator(renderer);
@@ -466,10 +466,13 @@ export class Look {
   // a mood over every time of day: { sat, contrast, warm, exposure, gain: [r, g, b] } as factors (null: none)
   // a scene in a room (k > 1): the floor throws more light into the faces (they were almost black under a roof by day); by night the light of its
   // lamps comes back from the walls, and less of the blue sky comes in (who had the lamp behind her, Gandhari, stood blue in a warm room).  1: as ever
-  fillFaces(k) {
-    this.filled = k; if (this.bounceOf === undefined) return; const night = k > 1 ? 1 - this.byDay : 0, B = this.bounce;
+  // A scene under the open sky by night (open): a little of the moon's light comes back from the ground, on faces only, for the ground itself takes
+  // none of it (who had the moon behind her, Shona at the village well, had a black face)
+  fillFaces(k, open = false) {
+    this.filled = k; this.openScene = open; if (this.bounceOf === undefined) return; const night = k > 1 ? 1 - this.byDay : 0, B = this.bounce;
     B.intensity = this.bounceOf * (1 + (k - 1) * this.byDay) + ROOM_NIGHT.fill * night;
     B.color.setRGB(0.25, 0.3, 0.38).lerp(_sc.setRGB(...ROOM_NIGHT.warm), night); B.groundColor.setRGB(0.55, 0.42, 0.3).multiply(this.sunColor).lerp(_sc, night);
+    const moon = open && k <= 1 ? (1 - this.byDay) * OPEN_NIGHT.fill : 0; if (moon > 0) { const was = B.intensity; B.intensity += moon; const o = was / B.intensity; B.color.multiplyScalar(o); B.groundColor.multiplyScalar(o).add(_sc.setRGB(...OPEN_NIGHT.moon).multiplyScalar(1 - o)); }
     this.scene.environmentIntensity = this.envLit * (1 - (1 - ROOM_NIGHT.sky) * night);
   }
   setMood(m) { this.mood = m || null; if (this.time) this.setTime(this.time); }
@@ -515,7 +518,7 @@ export class Look {
     if (B === A) this.envMix.free();
     this.scene.environment = (B === A ? ea : this.envMix.mix(ea, eb, m.k)).texture;
     this.envLit = t.env * (this.T.phone ? 1 : (1 + 0.8 * t.night) * t.desk);        // (the desktop's shadows are real ones: more of the night sky in them)
-    this.bounceOf = t.bounce; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1);
+    this.bounceOf = t.bounce; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1, this.openScene);
     // haze, exposure, grade
     const U = this.atmos.uniforms;
     U.get('fogCol').value.setRGB(t.fog[0], t.fog[1], t.fog[2]).multiplyScalar(1.1 + 1.1 * t.lit);
@@ -615,6 +618,7 @@ function fitBias(sh) { const c = sh.camera; sh.bias = -1.2 * ((c.right - c.left)
 // The phone's light (every step the same): it comes from where the sun is, but not from lower than SUN_LOW[0] degrees.  The sun of the morning
 // and the evening is 7 to 11 degrees high: flat ground took next to nothing of it and lay almost black under bright people.
 const ROOM_NIGHT = { fill: 1.05, sky: 0.25, warm: [1, 0.6, 0.34] };      // a scene in a room by night: what comes back from the walls, what is left of the sky's light
+const OPEN_NIGHT = { fill: 1.5, moon: [0.5, 0.62, 0.85] };          // a scene under the open sky by night: what the ground gives back
 const SUN_LOW = [22, 33];             // a sun on the horizon lights from the first; from the second on it is as it is
 const litEl = (el, L) => (el >= L[1] ? el : L[0] + (Math.max(0, el) / L[1]) * (L[1] - L[0]));
 const _sc = new THREE.Color();

@@ -135,6 +135,8 @@ function cover(T, kind, x, z) {
 // a big store jar, tied over with cloth
 const bigJar = (T, x, z, seal = C.linen, k = 1, y = T.y(x, z)) => { part(T.P, new THREE.LatheGeometry([[0, 0], [0.22, 0.02], [0.42, 0.38], [0.4, 0.68], [0.2, 0.92], [0.24, 1]].map(([r, h]) => new THREE.Vector2(r * k, h * k)), 12), C.clay, x, y, z); part(T.P, new THREE.SphereGeometry(0.25 * k, 9, 4, 0, 2 * PI, 0, PI / 2).scale(1, 0.5, 1), seal, x, y + 0.98 * k, z); };
 // a string of little flags between two poles
+// (the feast: where the brahmins sit along their mats; the Nishada woman and her five sons: x, z, how tall)
+const SEATED = [1.8, 3.1, 4.4, 5.7, 7.0, 8.3], FAMILY = [[-10.9, 6.5, 0.97], [-10.1, 5.4, 0.86], [-8.8, 5.2, 0.74], [-7.3, 6.4, 0.9], [-8.4, 8, 0.66], [-9.8, 8, 0.6]];
 const pennants = (T, x0, z0, x1, z1, h = 3.6, cols = [C.red, C.ochre, C.linen, C.blue]) => {
   const y0 = T.y(x0, z0), y1 = T.y(x1, z1), L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 0.55), ry = -Math.atan2(z1 - z0, x1 - x0), at = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + h - 0.7 * Math.sin(t * PI), z0 + (z1 - z0) * t];
   for (const [x, z, y] of [[x0, z0, y0], [x1, z1, y1]]) { T.stick(C.wood, [x, y - 0.2, z], [x, y + h + 0.1, z], 0.06, 0.045, 6); T.solids.push([x, z, 0.14]); }
@@ -218,6 +220,28 @@ export const SETS_MID = {
     },
     people(T) { for (const [x, z, tx, tz, k] of [[5.4, -10.6, 5.4, 0, 'sell'], [-2.4, -11.2, -2.4, 0, 'sell'], [4.7, -8.1, 5.4, -11, 'listen'], [-1.6, -8.5, -2.4, -11, 'point'], [-3.3, -8.4, -2.4, -11, 'talk'], [-8.6, -4.7, -4, 0, 'sit'], [-8.4, -6.4, -3, -5, 'sit'], [-9.4, -3.9, -5, 0, 'sit'], [9.4, -6.4, 10.4, -5.4, 'talk'], [10.6, -5.3, 9.4, -6.4, 'laugh'], [12, -7.2, 6, -8, 'carry_pot']]) T.watch(x, z, tx, tz, k); },
     open: (h) => h >= 6 && h < 22,
+  },
+  // The feast in the house of lac's yard (ch04, the last night): two rows of brahmins on long mats before their leaf plates, a lane
+  // between them up to the porch, those who serve, the great pots on the hearth, lamps and strings of cloth over them; and apart from
+  // them all, at the far end, the Nishada woman and her five sons round one mat.  Only in that stage: the house burns after it.
+  lac_feast: {
+    see: 150, keep: 210, crowd: { bodies: 6, tris: 900 }, state: (g) => (g.def && g.def.id === 'ch04_deed_the_tunnel' && g.runner.ctx && g.runner.ctx.stageId === 'feast' ? 'on' : null),
+    make(T) {
+      const plate = (x, z) => { const y = T.y(x, z) + 0.035; part(T.P, new THREE.CylinderGeometry(0.25, 0.22, 0.02, 9), C.leaf, x, y, z); part(T.P, new THREE.SphereGeometry(0.11, 7, 4, 0, PI * 2, 0, PI / 2), C.linen, x, y + 0.01, z); part(T.P, new THREE.CylinderGeometry(0.05, 0.035, 0.05, 7), C.ochre, x + 0.13, y + 0.03, z + 0.08); part(T.P, new THREE.CylinderGeometry(0.055, 0.035, 0.09, 7), C.clay, x - 0.2, y + 0.04, z + 0.2); };
+      for (const s of [-1, 1]) {
+        T.lay(C.mat, 0.8, 8, s * 2.0, 5); T.lay(C.red, 0.07, 8, s * 1.62, 5, 0, 0.026); T.lay(C.ochre, 1, 8, s * 2.95, 5); for (const z of SEATED) plate(s * 2.05, z);
+        pennants(T, s * 4.3, 0.4, s * 4.3, 9.6, 3.3, [C.ochre, C.gold, C.red]); for (const z of [0.6, 5, 9.4]) T.lamp(s * 3.95, z, 1.5);
+      }
+      for (const z of [2.6, 5.4, 8.2]) T.thing('lamp', 0.95, z); for (const z of [3.9, 6.8]) T.thing('lamp', -0.95, z);
+      for (const [i, [x, z]] of [[7.4, 2.6], [8.9, 3.4]].entries()) { T.fire(x, z, 0.45); for (let k = 0; k < 3; k++) part(T.P, new THREE.DodecahedronGeometry(0.2), C.stone, x + Math.cos(k * 2.1 + i) * 0.34, T.y(x, z) + 0.14, z + Math.sin(k * 2.1 + i) * 0.34); T.thing('jar', x, z, 0, T.y(x, z) + 0.42, C.dark); }
+      for (let i = 0; i < 4; i++) T.thing(i % 2 ? 'jar' : 'basket', 10.2 + (i % 2) * 0.6, 2.6 + i * 0.55, i, null, ...(i % 2 ? [] : [C.linen])); T.thing('logs', 9.8, 5.6, 0.5);
+      T.lay(C.mat, 2.6, 1.5, -9, 6.6, 0.2); T.lamp(-7.1, 5.1, 1.2); for (const [x, z] of FAMILY) plate(-9 + (x + 9) * 0.5, 6.6 + (z - 6.6) * 0.45);
+    },
+    people(T) {
+      SEATED.forEach((z, i) => { for (const s of [-1, 1]) T.seat(s * 2.95, z, s > 0 ? -PI / 2 : PI / 2, 'eat', undefined, 1, /priest|brahmin|townsman_old/); });
+      T.seat(1.25, 6.2, 0.9, 'give', undefined, 1, true); T.seat(-1.2, 2.9, -1.2, 'give', undefined, 1, true); T.seat(6.6, 3.6, 2.2, 'cook', undefined, 1, true); T.seat(5.4, 7.4, -1.8, 'carry_pot', undefined, 1, true);
+      FAMILY.forEach(([x, z, s], i) => T.seat(x, z, Math.atan2(-9 - x, 6.6 - z), 'eat', undefined, s, i === 0 ? true : /smith|townsman|porter/));
+    },
   },
   // The hut of the miner outside the wall (ch04): baskets of earth, a spade, his small forge, a rush mat where he pretends to sleep.
   miner_hut: {
@@ -511,6 +535,8 @@ export const SETS_MID = {
   prayer_bank: { see: 130, keep: 180, state: only('ch13_kuntis_message'), make(T) { for (const [x, z] of [[-10.4, 3], [-19, -5.4], [-17, 13], [-30, 3.4]]) cover(T, 'wall', x, z); for (const [x, z] of [[9.5, -13], [11, 14.6]]) cover(T, 'boat', x, z); for (const [x, z] of [[-3, -18], [4, 23], [22, -21], [21, 27], [-12, 27], [-11, -28]]) cover(T, 'reeds', x, z); } },
 
   // The reeds before the Pramana banyan (ch11, the Kaurava's way): from where he leaves the road to where he hears the fire.
+  // Kumbhaka's stacks of pyre wood by the ferry hamlet, on the side the player comes from (test_cover.mjs)
+  kumbhaka_wood: { see: 130, keep: 180, state: only('side_w_snake_catcher'), make(T) { for (const [r, k] of [[8.2, 0], [13.5, 2.4], [14, -3], [19.5, 0.4], [25, 3.6], [25.5, -3]]) cover(T, 'woodpile', -0.78 * r + 0.63 * k, 0.63 * r + 0.78 * k); } },
   banyan_reeds: { see: 160, keep: 210, state: only('ch11_shadow_on_the_forest_road_k'), make(T) { for (const [r, k] of [[25, -3], [27, 5], [33, 0.5], [40, -5], [42, 4], [49, 0], [56, -5.5], [58, 4.5]]) cover(T, 'reeds', -0.8 * r + 0.6 * k, 0.6 * r + 0.8 * k); } },
 
   // The great drums on Chaityaka (ch07), before Bhima breaks them.  The critical edition: a holy place on the peak and three

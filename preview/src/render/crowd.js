@@ -197,14 +197,15 @@ function setCast(rig, cast) {
 // never the hero.  He goes on moving and fighting as before.
 // The same for one who stands in the line from the camera to the hero (a companion at his back in a fight: his long spear cut
 // the hero in two), up to 62 % of the way.  Never a foe or a fallen one (crowd.keep, main.js), nor while the hero rides or
-// drives (crowd.between: his passengers stand there).
-const LENS_M = 0.95, LENS_EYES_M = 0.35, LENS_BACK = 1.2, LINE = { to: 0.62, side: 0.65, back: 1.3 };
+// drives (crowd.between: his passengers stand there).  While he aims a bow or shoots at a mark (crowd.aims) the line is wider and longer: a
+// spectator's back a step beside it covered a third of the picture.
+const LENS_M = 0.95, LENS_EYES_M = 0.35, LENS_BACK = 1.2, LINE = { to: 0.62, side: 0.65, back: 1.3 }, AIM = { to: 0.8, side: 1.1, back: 1.2 };
 const _h = new THREE.Vector3();
 function inLine(rig, p, cam) {
   if (!crowd.between || SIGHT.value.w < 0.5 || crowd.eyes) return false;
-  const hx = _h.x - cam.x, hz = _h.z - cam.z, l2 = hx * hx + hz * hz; if (l2 < 1) return false;
-  const k = rig.lens ? LINE.back : 1, x = p.x - cam.x, z = p.z - cam.z, t = (x * hx + z * hz) / l2; if (t < 0 || t > LINE.to * (rig.lens ? 1.08 : 1)) return false;
-  if (Math.hypot(x - hx * t, z - hz * t) > LINE.side * k) return false;
+  const L = crowd.aims ? AIM : LINE, hx = _h.x - cam.x, hz = _h.z - cam.z, l2 = hx * hx + hz * hz; if (l2 < 1) return false;
+  const k = rig.lens ? L.back : 1, x = p.x - cam.x, z = p.z - cam.z, t = (x * hx + z * hz) / l2; if (t < 0 || t > L.to * (rig.lens ? 1.08 : 1)) return false;
+  if (Math.hypot(x - hx * t, z - hz * t) > L.side * k) return false;
   return cam.y + (_h.y - cam.y) * t < p.y + (rig.footY || 0) + (rig.height || 1.8) + 0.5 && !(crowd.keep && crowd.keep(rig));
 }
 function atLens(rig, p, cam) {

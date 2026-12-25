@@ -31,6 +31,20 @@
    "note": "Fire hall inside the palace. [EPIC] daily fire rite; place [DESIGN]"
   },
   {
+   "id": "loc_ahi_wall_standard",
+   "name": {
+    "en": "By the west gate of Ahichchhatra",
+    "hi": "अहिच्छत्र के पश्चिमी द्वार के पास"
+   },
+   "at": {
+    "poi": "ahi_rampart"
+   },
+   "offset_m": [45, 5],
+   "kind": "gate",
+   "chapters": [3, 3],
+   "note": "Where the Kuru standard is raised, before the wall. [DESIGN]"
+  },
+  {
    "id": "loc_ahi_rampart",
    "name": {
     "en": "Brick rampart of Ahichchhatra",
@@ -805,6 +819,21 @@
    "kind": "hall",
    "chapters": [12, 12],
    "note": "[EPIC] Kichaka is killed here."
+  },
+  {
+   "id": "loc_dance_hall_body",
+   "name": {
+    "en": "Dancing hall, where Kichaka lies",
+    "hi": "नृत्यशाला, जहाँ कीचक पड़ा है"
+   },
+   "at": {
+    "poi": "dance_hall"
+   },
+   "offset_m": [4, 1],
+   "spot": true,
+   "kind": "hall",
+   "chapters": [12, 12],
+   "note": "Some steps from where Draupadi stands with the torch. [DESIGN]"
   },
   {
    "id": "loc_deer_meadow",
@@ -4086,6 +4115,50 @@
    "note": "[DESIGN] where carts stand and unload; the house itself lies north of it."
   },
   {
+   "id": "loc_lac_feast",
+   "name": {
+    "en": "The feast before the house of lac",
+    "hi": "लाक्षागृह के आँगन का भोज"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "set": "lac_feast",
+   "trodden_m": 13,
+   "offset_m": [4, -1.5],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[EPIC] Kunti feeds the brahmins of the town on the last night. That they sit in the yard before the porch: [DESIGN]."
+  },
+  {
+   "id": "loc_lac_feast_door",
+   "name": {
+    "en": "Before the door of the house of lac",
+    "hi": "लाक्षागृह के द्वार के आगे"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "offset_m": [7.6, -1.2],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[DESIGN] where Purochana stands and looks on."
+  },
+  {
+   "id": "loc_lac_feast_end",
+   "name": {
+    "en": "The far end of the feast",
+    "hi": "भोज का दूर वाला छोर"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "offset_m": [-5, -8.1],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[EPIC] the Nishada woman and her five sons eat here, apart from the others; the place in the yard is ours. [DESIGN]"
+  },
+  {
    "id": "loc_lac_house_inner",
    "name": {
     "en": "Inner room of the house of lac",
@@ -6319,10 +6392,73 @@
   "at": {
    "poi": "hastina_shmashana"
   },
-  "offset_m": [-65, 33],
+  "offset_m": [-74, 37],
   "kind": "field",
   "chapters": [1, 13],
-  "note": "Scenery of side_w_snake_catcher, 6 m from its people: on their spot the logs hid the snake catcher. [DESIGN]"
+  "note": "Scenery of side_w_snake_catcher, 15 m from its people: the cobra lies before it. [DESIGN]"
+ },
+ {
+  "id": "loc_shmashana_cobra",
+  "name": {
+   "en": "Cobra by the pyre wood",
+   "hi": "चिता की लकड़ी के पास नागिन"
+  },
+  "at": {
+   "poi": "hastina_shmashana"
+  },
+  "offset_m": [-71, 34],
+  "kind": "field",
+  "chapters": [1, 13],
+  "note": "side_w_snake_catcher: 12 m from Nagadatta, room all round her [DESIGN]"
+ },
+  {
+   "id": "loc_ghat_wood_stacks",
+   "set": "kumbhaka_wood",
+   "name": {
+    "en": "Kumbhaka's wood by the ferry",
+    "hi": "घाट पर कुंभक की लकड़ी"
+   },
+   "at": {
+    "settlement": "hastina_ghat"
+   },
+   "offset_m": [
+    0,
+    0
+   ],
+   "kind": "other",
+   "chapters": [
+    1,
+    18
+   ],
+   "note": "side_w_snake_catcher: his stacks of pyre wood, on the side of the cremation ground: behind them the player creeps up. [DESIGN]"
+  },
+ {
+  "id": "loc_hastina_ghat_current",
+  "name": {
+   "en": "Current below the bathing ghat",
+   "hi": "स्नान-घाट के नीचे की धारा"
+  },
+  "at": {
+   "settlement": "hastina_ghat"
+  },
+  "offset_m": [27, -20],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Knee-deep, 34 m downstream of the ghat: the boy of side_act_prayaschitta [DESIGN]"
+ },
+ {
+  "id": "loc_kaurava_horse_lines",
+  "name": {
+   "en": "Horse lines of the Kaurava camp",
+   "hi": "कौरव शिविर की अश्व-पंक्ति"
+  },
+  "at": {
+   "settlement": "kaurava_camp"
+  },
+  "offset_m": [126, 11],
+  "kind": "other",
+  "chapters": [13, 17],
+  "note": "ch17_the_last_chariot: the horses stray 40 m from the chariot, by the road [DESIGN]"
  },
  {
   "id": "loc_shmashana_woodpile",
@@ -6742,6 +6878,36 @@
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
+  {
+   "id": "loc_last_road",
+   "name": {
+    "en": "The last road, by the west gate",
+    "hi": "अंतिम मार्ग, पश्चिमी द्वार के पास"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [-645, 58],
+   "spot": true,
+   "kind": "road",
+   "chapters": [18, 18],
+   "note": "Where the sons of Pandu set out: the king's road past the west gate. [DESIGN]"
+  },
+  {
+   "id": "loc_last_road_north",
+   "name": {
+    "en": "The last road, toward the mountains",
+    "hi": "अंतिम मार्ग, पर्वतों की ओर"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [-745, 153],
+   "spot": true,
+   "kind": "road",
+   "chapters": [18, 18],
+   "note": "Along the same road to the north-west. [DESIGN]"
+  },
  {
   "id": "loc_hastinapura_west_gate_east",
   "name": {

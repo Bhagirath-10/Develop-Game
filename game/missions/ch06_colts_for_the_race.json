@@ -198,7 +198,7 @@
           "hud": { "key": "m.ch06c.o.gate", "en": "His friends block the gate! Clear it (2)", "hi": "उसके साथी द्वार रोकते हैं! हटाओ (2)" },
           "target": "obj_stable",
           "count": 2,
-          "params": { "non_lethal": true }
+          "params": { "non_lethal": true, "fists": "all" }
         },
         {
           "id": "keep_colts",

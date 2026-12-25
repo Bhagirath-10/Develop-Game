@@ -530,12 +530,12 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch03_the_new_border.o.raise_standard",
-            "en": "Raise the Kuru standard on the wall",
-            "hi": "दीवार पर कुरु ध्वज फहराइए"
+            "en": "Carry the Kuru standard to the city wall",
+            "hi": "कुरु ध्वज नगर की दीवार तक ले जाइए"
           },
           "target": "item_kuru_standard",
-          "location": "loc_ahi_rampart",
-          "radius_m": 4
+          "location": "loc_ahi_wall_standard",
+          "radius_m": 2.5
         }
       ],
       "on_exit": [
@@ -547,7 +547,29 @@
           "do": "spawn_prop",
           "id": "obj_kuru_standard",
           "model": "standard_kuru",
-          "location": "loc_ahi_rampart"
+          "location": "loc_ahi_wall_standard"
+        }
+      ],
+      "next": "raised"
+    },
+    {
+      "id": "raised",
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "set_firm",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.set_firm",
+            "en": "Set the standard firm in the earth",
+            "hi": "ध्वज को मिट्टी में मज़बूती से गाड़िए"
+          },
+          "location": "loc_ahi_wall_standard",
+          "radius_m": 5,
+          "params": {
+            "seconds": 5,
+            "activity": "raise_standard"
+          }
         }
       ],
       "next": "pass"

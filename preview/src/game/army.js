@@ -23,6 +23,7 @@ import { audio } from '../audio/audio.js';
 import { armyUniforms, armyMaterial, eyeStep, dressAs, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
 import { AW } from './army_words.js';
 import { Twists } from './mission_twists.js';     // carried comrades, champions (the wave-8 twists)
+import { ArmyRiders, riderNote } from './army_riders.js';      // the near horsemen and chariots: the game's own horse, the men of the ranks
 import { ArmyElephants } from './army_elephants.js';   // the real war elephant (ranks instanced, the near one full)
 import { WATER_Y } from './player/moves.js';
 import { nearMen, nearBudget, menNote } from './army_men.js';      // the near ranks: the game's own foot soldier, made light
@@ -115,7 +116,7 @@ export class Army {
   constructor(g) {
     this.g = g; this.on = false; this.U = armyUniforms(); this.t = 0;
     this.meshes = {}; this.sides = []; this.state = 'none'; this.spec = null; this.volley = null; this.arrows = []; this.hits = 0;
-    this.twists = new Twists(g); this.eleph = new ArmyElephants(this);
+    this.twists = new Twists(g); this.eleph = new ArmyElephants(this); this.riders = new ArmyRiders(this);
     const b = g.bus;
     b.on('MissionStarted', (e) => this.setup(e.missionId));
     b.on('StageStarted', (e) => this.stage(e.stageId));
@@ -153,7 +154,7 @@ export class Army {
       this.g.root.add(m); if (RQ.phone) this.onlySeen(m, { banner: 6, chariot: 5, elephant: 6 }[kind] || 3.5, far);
       return m;
     };
-    this.meshes = { foot: mk('foot', () => soldierGeometry(!!RQ.phone), 0.8, 0, 1), chariot: mk('chariot', chariotGeometry, 0.95, 0, 0, 1), horse: mk('horse', horsemanGeometry, 0.95, 0, 0, 1), elephant: mk('elephant', elephantGeometry, 1.4, 30, 0, 0.3), banner: mk('banner', bannerGeometry, 0) };
+    this.meshes = { foot: mk('foot', () => soldierGeometry(!!RQ.phone), 0.8, 0, 1), chariot: mk('chariot', chariotGeometry, 0.95, 0, 1, 1), horse: mk('horse', horsemanGeometry, 0.95, 0, 1, 1), elephant: mk('elephant', elephantGeometry, 1.4, 30, 0, 0.3), banner: mk('banner', bannerGeometry, 0) };
     // arrows in the air: short lines (one draw call, only while a volley flies)
     const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(new Float32Array(140 * 6), 3));
     this.arrowLines = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ color: 0x2a2016 })); this.arrowLines.frustumCulled = false; this.arrowLines.visible = false; this.arrowLines.name = 'army_arrows';
@@ -161,13 +162,13 @@ export class Army {
     // the ring where a volley will fall (only while it is coming): red dots on the ground, drawn with the dust (no draw of its own)
     this.ring = { visible: false, position: V() };
     this.makeFx();
-    this.wantMen(); this.asks = { t: ASK.every, n: ASK.most };
+    this.wantMen(); this.riders.want(); this.asks = { t: ASK.every, n: ASK.most };
     this.layout();
     this.bar();
     if (this.meshes.elephant) { if (this.eleph.model) this.eleph.apply(); else this.eleph.want(); }
   }
   clear() {
-    if (this.eleph) this.eleph.clear();
+    if (this.eleph) this.eleph.clear(); if (this.riders) this.riders.clear();
     for (const m of Object.values(this.meshes)) if (m) { this.g.root.remove(m); m.geometry.dispose(); m.material.dispose(); }
     if (this.arrowLines) { this.g.root.remove(this.arrowLines); this.arrowLines.geometry.dispose(); this.arrowLines = null; }
     this.ring = null; this.nearSet = null;
@@ -382,7 +383,7 @@ export class Army {
     if (fresh || jumped || this.freeT <= 0) { this.freeT = 0.5; this.freeAt = stage; this.freeGround(); }
     if (fresh && !jumped) for (const k of ['chariot', 'horse', 'elephant']) if (this.meshes[k]) this.groundRange(this.meshes[k], 0, this.meshes[k].count, true);
     this.reground(jumped); this.holdHalted();
-    this.pickNear(dt);
+    this.riders.tick(dt, jumped || fresh); this.pickNear(dt);
     this.updateFx(dt, hero);
     if (FIGHTING.has(st)) for (const sd of this.sides) { sd.wreckT = (sd.wreckT ?? 20 + Math.random() * 20) - dt; if (sd.wreckT <= 0) { sd.wreckT = 25 + Math.random() * 25; this.wreck(sd); } }
     this.updateVolleys(dt, hero);
@@ -400,11 +401,11 @@ export class Army {
       } });
   }
   // ------------------------------------------------------------ the near men (army_men.js): the real body within ~30 m
-  // a model that did not come (a bad line): the elephants stayed boxes, the men near him small figures, for the rest
+  // a model that did not come (a bad line): the elephants stayed boxes, the riders and the men near him small figures, for the rest
   // of the battle.  Whatever is still missing is asked for again, a few times
   askAgain(dt) {
     const A = this.asks, M = this.meshes; if (!A || A.n <= 0 || (A.t -= dt) > 0) return; A.t = ASK.every; A.n--;
-    if (M.foot && !M.near) this.wantMen(); if (M.elephant && !this.eleph.model) this.eleph.want();
+    if (M.foot && !M.near) this.wantMen(); if ((M.horse || M.chariot) && !this.riders.m.horse && !this.riders.m.chariot) this.riders.want(); if (M.elephant && !this.eleph.model) this.eleph.want();
   }
   wantMen() {
     const B = nearBudget(); if (!B.n || !this.meshes.foot) return;
@@ -445,7 +446,7 @@ export class Army {
     const idx = []; for (let k = 0; k < cand.length; k += 2) idx.push(k);
     idx.sort((a, b) => cand[a] - cand[b]);
     const want = new Set(); const nA = nm.geometry.attributes.aA.array, nB = nm.geometry.attributes.aB.array, nM = nm.instanceMatrix.array, fc = fm.instanceColor.array, nc = nm.instanceColor.array;
-    const n = Math.min(idx.length, nm.instanceMatrix.count, this.nearCap ?? Infinity);      // (nearCap: fewer of them, test_near_men.mjs)
+    this.nearHere = idx.length; const n = Math.min(idx.length, nm.instanceMatrix.count, this.nearCap ?? Infinity);      // (nearCap: army_riders.js, on a phone with horsemen near by)
     for (let k = 0; k < n; k++) {
       const i = cand[idx[k] + 1]; want.add(i);
       nM.set(arr.subarray(i * 16, i * 16 + 16), k * 16); nA.set(A.subarray(i * 4, i * 4 + 4), k * 4);
@@ -662,7 +663,7 @@ export class Army {
     }
     // at the hero: the ring shows where, then the arrows fall there; standing in it hurts
     const v = this.volley;
-    if (v && this.g.sys.inDark) { v.phase = 'wait'; v.t = Math.max(v.t, 2.5); this.ring.visible = false; }          // (the road is being cut: first he sees where he is)
+    if (v && (this.g.sys.inDark || this.g.sys.watching)) { v.phase = 'wait'; v.t = Math.max(v.t, 2.5); this.ring.visible = false; }          // (the road is being cut: first he sees where he is; a scene is played: no ring, no "Arrows hit you" over Sanjaya's words)
     else if (v && this.g.runner.state === 'stage') {
       v.t -= dt;
       if (v.phase === 'wait' && v.t <= 0) {
@@ -731,7 +732,7 @@ export class Army {
   }
 
   // every living, drawn figure of the army (kind, its place in the scene's frame, the scene position)
-  figures(kinds = ['foot', 'near', 'chariot', 'horse', 'elephant', 'banner']) {
+  figures(kinds = ['foot', 'near', 'chariot', 'horse', 'elephant', 'banner']) {      // (a horseman or a chariot is told of by the far mesh, whichever draws him)
     const out = []; const U = this.U; if (!this.on || U.uHideAlive.value > 0.5) return out;
     const bub = U.uBub.value; const m4 = new THREE.Matrix4(), p = V();
     for (const k of kinds) {
@@ -739,7 +740,7 @@ export class Army {
       const A = m.geometry.attributes.aA.array, B = m.geometry.attributes.aB.array;
       for (let i = 0; i < m.count; i++) {
         if (B[i * 4] > 0.5 || B[i * 4 + 2] > 0.5) continue;             // fallen (lying: no pole, no man standing), or left out: his place is in the water
-        if (k !== 'near' && B[i * 4 + 1] > 0.5) continue;               // drawn by the near figures
+        if (k === 'foot' && B[i * 4 + 1] > 0.5) continue;               // drawn by the near figures
         m.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0) continue;      // a gap in the ranks
         p.setFromMatrixPosition(m4).add(this.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off);
         let hid = false; for (const b of bub) if (b.w > 0 && (p.x - b.x) ** 2 + (p.z - b.z) ** 2 < b.w * b.w) { hid = true; break; }
@@ -773,7 +774,7 @@ export class Army {
     return {
       on: this.on, state: this.state, spec: this.spec, t: this.t, twists: this.twists.testApi(), hits: this.hits, arrows: this.arrows.length, volley: this.volley ? this.volley.phase : null, ring: !!(this.ring && this.ring.visible),
       meshes: Object.entries(this.meshes).filter(([, m]) => m).map(([k, m]) => ({ kind: k, count: k === 'near' ? m.instanceMatrix.count : m.count, visible: m.visible, tris: Math.round(((m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3) * (k === 'near' ? m.instanceMatrix.count : m.count)) })),
-      menNote: { ...menNote },
+      menNote: { ...menNote }, riders: this.riders.api(), riderNote: { ...riderNote },
       men: this.men ? { body: this.men.body, tris: Math.round(this.men.tris), standIn: this.men.standIn, now: this.meshes.near ? this.meshes.near.count : 0, r: this.nearR } : null,
       instances: count('foot') + count('chariot') + count('horse') + count('elephant') + count('banner'),
       sides: this.sides.map((s) => ({ side: s.cfg.side, form: s.form, foot: s.foot, fallen: s.fallen, morale: Math.round(s.morale), mode: s.mode, turn: s.turn, off: [Math.round(s.off.x), Math.round(s.off.z)] })),

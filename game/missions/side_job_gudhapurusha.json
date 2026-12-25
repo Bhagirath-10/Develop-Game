@@ -328,7 +328,8 @@
           "target": "npc_x_gandhara_thug",
           "count": 2,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           },
           "hud": {
             "key": "m.side_job_gudhapurusha.o.beat_thugs",
