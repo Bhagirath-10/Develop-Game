@@ -280,7 +280,7 @@ export function viewShot(g, w) {
   if (line.shot === 'two' && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
   if (w.view && w.view.of && w.view.of.gone) w.view = null;          // (another body lies there now: Bhishma came off his car onto the arrows)
   if (!w.view) {
-    const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
+    const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.onGround(g.kmToF0(km)) : null; if (!at) return null;
     if (n && n.arrowBed) { w.view = { ...bedView(g, n), of: n, t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
     if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); w.view.of = n; return viewShot(g, w); }
     const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? (liesThere(n) ? [4.2, 1.7, 0.4] : [4.2, 1.9, 1.1]) : viewOf(p ? p.model : ''); const m = line.view_m || back;
@@ -296,6 +296,9 @@ export function viewShot(g, w) {
       const q = (x === 'hero' ? g.sceneOf(g.heroF0()) : g.sceneOf(x.pos)).sub(C), t = q.x * L.x + q.z * L.z, away = Math.abs(q.x * L.z - q.z * L.x); return t > -0.4 && t < len * 0.9 && away < 0.5 + t * 0.2; }); };
     const turn = p && !side && [[near, 0], [[1.6, -1.6, 2.2, -2.2, Math.PI], 0], [[...near, 1.6, -1.6, 2.2, -2.2, Math.PI], 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])).find(clear);
     const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || turn || [0, 0];
+    // (a place: the player does not stand before the camera with his shield, it goes round him)
+    if (!n && !p) { const h = g.heroF0(), covers = (a) => { const e = from(a).sub(eye).setY(0), L = e.length(), q = h.clone().sub(eye).setY(0), t = q.dot(e) / L; return t > 0.5 && t < L + 1 && Math.abs(q.x * e.z - q.z * e.x) / L < Math.max(1.1, t * 0.2); };
+      const a = [...round, 0.5, -0.5].sort((x, y) => Math.abs(x) - Math.abs(y)).find((x) => !covers(x) && openTo(g, g.sceneOf(from(x)), g.sceneOf(eye), 0.45)); if (a) way[0] = a; }
     w.view = { cam: from(...way), look: eye, of: n, t: performance.now() }; if (p && p.look && p.look.userData.seen) p.look.userData.seen(performance.now(), g.runner.dialogue.seconds({ lines: [line] }, g.runner.ctx));          // (what waits for the eyes: the owl)
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
