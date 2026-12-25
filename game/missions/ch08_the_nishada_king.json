@@ -91,6 +91,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 18 },
+        { "do": "despawn", "id": "obj_south_carts" },
+        { "do": "spawn_prop", "id": "obj_south_carts", "model": "ox_cart_column_x6", "location": "loc_ravine_ruts" },
         { "do": "spawn_npc", "id": "robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_ravine_ruts" },
         { "do": "set_npc_task", "id": "robbers", "task": "fight_player" },
         { "do": "set_npc_task", "id": "bhadra", "task": "follow_player" },
@@ -299,6 +301,8 @@
       "on_enter": [
         { "do": "fade_out" },
         { "do": "set_time", "hour": 6 },
+        { "do": "despawn", "id": "obj_south_carts" },
+        { "do": "spawn_prop", "id": "obj_south_carts", "model": "ox_cart_column_x6", "location": "loc_charmanvati_ford" },
         { "do": "spawn_npc", "id": "sahadeva_dawn", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_charmanvati_ford" },
         { "do": "fade_in" }
       ],

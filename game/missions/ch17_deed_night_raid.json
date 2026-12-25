@@ -884,7 +884,8 @@
           "radius_m": 20,
           "params": {
             "cut_to_m": 129,
-            "seconds": 150,
+            "seconds": 40,
+            "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 4,
             "strike_counter": "struck_fleeing",
             "pass_counter": "saved",
@@ -967,7 +968,9 @@
           "location": "loc_ditch_drain",
           "radius_m": 15,
           "params": {
-            "seconds": 120,
+            "seconds": 40,
+            "after": "the_drain",
+            "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 3,
             "only_if_flag": "ch17.gap_open",
             "strike_counter": "struck_fleeing",

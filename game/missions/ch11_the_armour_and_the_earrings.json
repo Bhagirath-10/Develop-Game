@@ -217,13 +217,14 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.hold_back",
-            "en": "Keep the crowd back from the river (90 s).",
-            "hi": "भीड़ को नदी से पीछे रखो (90 से)।"
+            "en": "Keep the crowd back from the river (60 s).",
+            "hi": "भीड़ को नदी से पीछे रखो (60 से)।"
           },
           "target": "npc_karna",
-          "time_limit_s": 90,
+          "time_limit_s": 60,
           "params": {
             "crowd_push": true,
+            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3, "at": "loc_hastina_steps", "from": "loc_hastinapura_palace_gate", "count_in": "crowd_slips"},
             "push_counter": "crowd_slips"
           }
         },

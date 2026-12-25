@@ -32,13 +32,28 @@ export class Dangers {
     if (r && r.who) {
       const n = this.sys.entities(r.who).find((x) => !this.sys.isProp(x)); const post = this.place(r.at) || at;
       if (n && post) {
-        let away = this.place(r.to); if (!away || r.away_m) { const dir = away ? flat(away).sub(flat(post)) : flat(post).sub(flat(g.heroF0())); if (dir.lengthSq() < 1) dir.set(0, 0, -1); away = g.onGround(g.free(post.clone().addScaledVector(dir.normalize(), r.away_m || 24), 5, 0.8)); }
-        n.path = null; n.faceTarget = null; this.sys.moveThing(n, away.clone()); this.rounds.set(d.id, { n, post, away, state: 'away', t: 0, gone: r.gone_s || 14, stay: r.stay_s || 7, sight: Number(P(d, 'sight_m')) || 45 }); n.round = d.id;
+        // (away: on the side the player does not come from, start_at when the mission sets him down there)
+        let away = this.place(r.to), dir = null; if (!away || r.away_m) { dir = away ? flat(away).sub(flat(post)) : flat(post).sub(flat(this.place(P(d, 'start_at')) || g.heroF0())); if (dir.lengthSq() < 1) dir.set(0, 0, -1); dir.normalize(); away = this.wayOut(post, dir, r.away_m || 24); }
+        n.path = null; n.faceTarget = null; this.sys.moveThing(n, away.clone()); this.rounds.set(d.id, { n, post, away, dir, m: r.away_m || 24, state: 'away', t: 0, gone: r.gone_s || 14, stay: r.stay_s || 7, sight: Number(P(d, 'sight_m')) || 45 }); n.round = d.id;
       }
     }
     if (f) this.falls = { id: d.id, at: this.place(f.at), within: f.within_m || 40, every: f.every_s || 5, t: 2.5, told: false };
     if (w && typeof w === 'object' && at) this.startFront(d, w, at);
   }
+  // where he goes: the open way out of the place that is nearest to dir, so that he comes and goes straight.  (He was sent straight
+  // away from the player, behind a palace or into the next yard: his way back led round the walls, 40 s instead of 18, or never
+  // ended, and past the player who waited for him.)  No open way at all: from where his way is shortest
+  wayOut(post, dir, m) {
+    const g = this.g, W = this.sys.ways; if (!W || !W.on) return g.onGround(g.free(post.clone().addScaledVector(dir, m), 5, 0.8));
+    for (const k of [1, 0.8, 0.65]) for (let i = 0; i < 64; i++) { const q = g.onGround(post.clone().addScaledVector(dir.clone().applyAxisAngle(V(0, 1, 0), (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 32), m * k)); if (q.y >= WATER_Y && W.clear(post, q, 0.35)) return q; }
+    let best = null; for (let i = 0; i < 16; i++) {          // (a house with a crooked way out: Vidura's)
+      const q = g.onGround(g.free(post.clone().addScaledVector(dir.clone().applyAxisAngle(V(0, 1, 0), (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8), m), 5, 0.8)); if (q.y < WATER_Y) continue; const w = W.planNow(g.f0ToKm(q), g.f0ToKm(post), false); if (!w.ok || w.more || !w.path) continue;
+      let c = i, a = g.f0ToKm(q); for (const b of w.path) { c += Math.hypot(b.x - a.x, b.y - a.y) * 1000; a = b; } if (!best || c < best.c) best = { q, c };
+    }
+    return best ? best.q : g.onGround(g.free(post.clone().addScaledVector(dir, m), 5, 0.8));
+  }
+  // the walls of a room are there only when the player is near: is his way still straight?  If not, another
+  look2(r) { const W = this.sys.ways; if (r.dir && W && W.on && !W.clear(r.post, r.away, 0.3)) r.away = this.wayOut(r.post, r.dir, r.m); }
   end(id) {
     const r = this.rounds.get(id); if (r) { r.n.round = null; r.n.faceTarget = null; r.n.leftPost = { at: r.n.pos.clone(), post: r.post.clone() }; this.rounds.delete(id); }
     if (this.falls && (id === null || this.falls.id === id)) { this.falls = null; if (this.ring) { this.ring.visible = this.beam.visible = false; this.drop = null; } }
@@ -47,11 +62,12 @@ export class Dangers {
   // ---- somebody comes and goes (called by systems.js npcTask; true = he was moved here)
   round(n, dt) {
     const r = this.rounds.get(n.round); if (!r) { n.round = null; return false; } r.t += dt;
-    const near = (p) => flat(n.pos).distanceTo(flat(p)) < 1.2, out = () => { n.faceTarget = r.away.clone().add(flat(r.away).sub(flat(r.post))); };
-    if (r.state === 'away') { n.speed = 0; out(); if (r.t > r.gone) { r.state = 'in'; r.t = 0; n.faceTarget = null; this.say('comes'); } }
-    else if (r.state === 'in') { if (near(r.post)) { r.state = 'look'; r.t = 0; } else this.sys.step(n, r.post, dt, 1.7, 0); }
-    else if (r.state === 'look') { n.speed = 0; const a = r.t / r.stay * Math.PI * 2; const back = flat(r.post).sub(flat(r.away)).normalize().applyAxisAngle(V(0, 1, 0), a); n.faceTarget = n.pos.clone().addScaledVector(back, 6); if (r.t > r.stay) { r.state = 'out'; r.t = 0; n.faceTarget = null; } }
-    else if (near(r.away)) { r.state = 'away'; r.t = 0; this.say('gone', 1.8); } else this.sys.step(n, r.away, dt, 1.9, 0);
+    const near = (p) => flat(n.pos).distanceTo(flat(p)) < 1.2, late = (a, b, v) => flat(a).distanceTo(flat(b)) / v * 1.6 + 4, out = () => { n.faceTarget = r.away.clone().add(flat(r.away).sub(flat(r.post))); };
+    if (r.state === 'away') { n.speed = 0; out(); if (r.t > r.gone) { const a = r.away; this.look2(r); if (a !== r.away && !(this.sys.ways.seen(n.pos) || this.sys.ways.seen(r.away))) { n.path = null; n.way = null; this.sys.moveThing(n, r.away.clone()); } r.state = 'in'; r.t = 0; r.may = late(n.pos, r.post, 1.7); n.faceTarget = null; this.say('comes'); } }
+    // (something holds him on his way in or out: he looks round where he is, or turns back; he never keeps the player waiting for good)
+    else if (r.state === 'in') { if (near(r.post) || (r.t > r.may && flat(n.pos).distanceTo(flat(r.post)) < 5)) { r.state = 'look'; r.t = 0; } else if (r.t > r.may) { r.state = 'out'; r.t = 0; this.look2(r); r.may = late(n.pos, r.away, 1.9); } else this.sys.step(n, r.post, dt, 1.7, 0); }
+    else if (r.state === 'look') { n.speed = 0; const a = r.t / r.stay * Math.PI * 2; const back = flat(r.post).sub(flat(r.away)).normalize().applyAxisAngle(V(0, 1, 0), a); n.faceTarget = n.pos.clone().addScaledVector(back, 6); if (r.t > r.stay) { r.state = 'out'; r.t = 0; this.look2(r); r.may = late(n.pos, r.away, 1.9); n.faceTarget = null; } }
+    else if (near(r.away) || (r.t > r.may && flat(n.pos).distanceTo(flat(r.post)) > r.m * 0.6)) { r.state = 'away'; r.t = 0; this.say('gone', 1.8); } else this.sys.step(n, r.away, dt, 1.9, 0);
     return true;
   }
   // somebody who is on his way here or looks round now (for the autopilot): a place where he does not see

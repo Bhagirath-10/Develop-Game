@@ -245,6 +245,7 @@
             "en": "Hand out the digging tools to your foot soldiers.",
             "hi": "अपने पैदल सैनिकों को खुदाई के औज़ार बाँटो।"
           },
+          "params": { "from": "obj_spades" },
           "target": "item_spade_bundle",
           "count": 1
         },
