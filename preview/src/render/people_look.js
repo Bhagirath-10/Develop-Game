@@ -111,11 +111,12 @@ if ( plNear > 0.0 ) {
     normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
   } else if ( plK == 2 ) {
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), plT0.w ); c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }
+    // (on pale cloth a strong thread is a grey check, and a cloud a stain)
     float hang = mix( 1.0, 0.42, smoothstep( 0.75, 1.05, P.y ) );
     vec4 fx = texture2D( plNoise, vec2( P.x * 1.9, P.y * 0.55 ) ), fz = texture2D( plNoise, vec2( P.z * 1.9 + 0.37, P.y * 0.55 ) );
     float sx = ( fx.g - 0.5 ) * ( 1.0 - side ), sz = ( fz.g - 0.5 ) * side, high = mix( fx.b, fz.b, side );
     normal = plBend( normal, plNear * hang * plT0.x * vec2( dx.x * sx + dx.z * sz, dy.x * sx + dy.z * sz ) );
-    float pale = smoothstep( 0.2, 0.42, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ); vec2 w = mix( P.xy, P.zy, side ) * 12.0;          // (on pale cloth a strong thread is a grey check, and a cloud a stain) float thread = texture2D( plNoise, w ).a + texture2D( plNoise, w.yx ).a - 1.0;
+    float pale = smoothstep( 0.2, 0.42, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ); vec2 w = mix( P.xy, P.zy, side ) * 12.0; float thread = texture2D( plNoise, w ).a + texture2D( plNoise, w.yx ).a - 1.0;
     plFold = 1.0 + plNear * max( -0.42, hang * ( high - 0.62 ) * plT0.y + thread * mix( 0.2, 0.12, pale ) + ( cloud.r - 0.5 ) * mix( 0.12, 0.02, pale ) - hollow * 0.5 ); diffuseColor.rgb *= plFold;
     diffuseColor.rgb *= 1.0 - plNear * 0.3 * smoothstep( 0.72, 0.95, edge );
     float graze = 1.0 - abs( dot( normal, plV ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.02, plNear * graze * graze );
