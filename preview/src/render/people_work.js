@@ -64,7 +64,13 @@ async function bring(root, list, geos, woman) {
     const mine = turn.then(async () => { const it = marks(L, woman); let from = performance.now(); while (!it.next().done) if (performance.now() - from > 12) { span('people_marks', performance.now() - from); await new Promise((ok) => setTimeout(ok, 0)); from = performance.now(); } });
     turn = mine.catch(() => {}); await mine; got = geos.map((g) => { const a = stand.get(g).attributes.pl; return a ? a.array : null; });
   }
-  const t1 = performance.now(); geos.forEach((g, i) => { if (!got[i]) return; g.attributes.pl.array.set(got[i]); g.attributes.pl.needsUpdate = true; skinsAgain(g); });
-  root.traverse((o) => { if (o.name === 'joined_parts') joinMarks(o); }); span('people_marks', performance.now() - t1);
+  // (they grow in over a third of a second: who is looked at in a close shot must not change at a stroke)
+  const was = geos.map((g) => g.attributes.pl.array.slice()), joined = []; root.traverse((o) => { if (o.name === 'joined_parts') joined.push(o); });
+  for (let n = 1; n <= STEPS; n++) {
+    const t1 = performance.now(), k = n / STEPS;
+    geos.forEach((g, i) => { if (!got[i]) return; const a = g.attributes.pl, A = a.array, X = was[i], Y = got[i]; if (n === STEPS) A.set(Y); else for (let q = 0; q < A.length; q++) A[q] = X[q] + (Y[q] - X[q]) * k; a.needsUpdate = true; skinsAgain(g); });
+    joined.forEach(joinMarks); span('people_marks', performance.now() - t1); if (n < STEPS) await new Promise((ok) => setTimeout(ok, 330 / STEPS));
+  }
 }
+const STEPS = 6;
 let turn = Promise.resolve();
