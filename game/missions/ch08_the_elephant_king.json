@@ -49,7 +49,7 @@
         { "do": "set_time", "hour": 5 },
         { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_kheda_camp" },
         { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_kheda_camp" },
-        { "do": "spawn_npc", "id": "pandava_foot", "npc": "npc_s_padati", "model": "soldier", "location": "loc_kheda_camp" },
+        { "do": "spawn_npc", "id": "pandava_foot", "npc": "npc_s_padati", "model": "soldier_torch", "location": "loc_kheda_camp" },
         { "do": "play_cutscene", "conversation": "c_arrival" }
       ],
       "objectives": [

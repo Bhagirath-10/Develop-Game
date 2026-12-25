@@ -120,6 +120,7 @@
       "id": "over_the_hill",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_watch_fire", "model": "campfire_large", "location": "loc_chaityaka_peak" },
         { "do": "set_time", "hour": 1 },
         { "do": "spawn_npc", "id": "drum_keepers", "npc": "npc_s_drummer", "model": "drum_keeper", "location": "loc_chaityaka_peak" },
         { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.hills", "en": "Follow the cairns you built. They point the way down; the drum keepers' fire is on your left.", "hi": "अपने बनाए पत्थर-ढेरों के पीछे चलो। वे नीचे का रास्ता दिखाते हैं; नगाड़े वालों की आग तुम्हारे बाएँ है।" } }

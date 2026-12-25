@@ -210,7 +210,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 23 },
-        { "do": "spawn_npc", "id": "cart_raiders_1", "npc": "npc_x_cart_raiders_tall", "model": "bandit", "location": "loc_ghosha_1" },
+        { "do": "spawn_npc", "id": "cart_raiders_1", "npc": "npc_x_cart_raiders_tall", "model": "bandit_torch", "location": "loc_ghosha_1" },
         { "do": "spawn_npc", "id": "cart_raiders_2", "npc": "npc_x_cart_raiders_old", "model": "bandit", "location": "loc_ghosha_1_east" },
         { "do": "spawn_npc", "id": "cart_raiders_3", "npc": "npc_x_cart_raiders_young", "model": "bandit", "location": "loc_ghosha_1_west" },
         { "do": "spawn_npc", "id": "cart_raiders_4", "npc": "npc_x_cart_raiders_bearded", "model": "bandit", "location": "loc_ghosha_1_north" },

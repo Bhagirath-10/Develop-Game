@@ -244,7 +244,7 @@
     {
       "id": "return_spear",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 4 }, { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }, { "do": "start_timer", "timer": "count_fast", "seconds": 150 }, { "do": "play_dialogue", "conversation": "c_kshema" }, { "do": "spawn_npc", "id": "watchman", "npc": "npc_x_night_watchman", "model": "guard_night", "location": "loc_school_armoury" }, { "do": "set_npc_task", "id": "watchman", "task": "stand_guard" }, { "do": "show_hint", "text": { "key": "hint.ch02d.watch", "en": "A watchman. Crouch and wait.", "hi": "पहरेदार। झुकिए और रुकिए।" } } ],
+      "on_enter": [ { "do": "set_time", "hour": 4 }, { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }, { "do": "start_timer", "timer": "count_fast", "seconds": 150 }, { "do": "play_dialogue", "conversation": "c_kshema" }, { "do": "spawn_npc", "id": "watchman", "npc": "npc_x_night_watchman", "model": "guard_night_torch", "location": "loc_school_armoury" }, { "do": "set_npc_task", "id": "watchman", "task": "stand_guard" }, { "do": "show_hint", "text": { "key": "hint.ch02d.watch", "en": "A watchman. Crouch and wait.", "hi": "पहरेदार। झुकिए और रुकिए।" } } ],
       "objectives": [
         {
           "id": "slip_in",
@@ -270,7 +270,7 @@
         {
           "id": "answer_watch",
           "type": "choose",
-          "hud": { "key": "m.ch02d.o.watch", "en": "The watchman holds up his lamp", "hi": "पहरेदार ने दीया उठाया" },
+          "hud": { "key": "m.ch02d.o.watch", "en": "The watchman holds up his torch", "hi": "पहरेदार ने मशाल उठाई" },
           "params": { "conversation": "c_watchman" }
         }
       ],

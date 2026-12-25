@@ -210,8 +210,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.side_w_horse_trader.o.drive",
-            "en": "Drive the horses to the relay station.",
-            "hi": "घोड़ों को दूत-पड़ाव की ओर ले चलो।"
+            "en": "Drive to the relay station.",
+            "hi": "दूत-पड़ाव तक रथ चलाओ।"
           },
           "location": "loc_relay_station_kj",
           "radius_m": 20,
@@ -360,8 +360,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.side_w_horse_trader.o.stables",
-            "en": "Bring the horses to the royal stables.",
-            "hi": "घोड़ों को राजकीय अश्वशाला तक ले चलो।"
+            "en": "Drive on to the royal stables.",
+            "hi": "राजकीय अश्वशाला तक रथ चलाओ।"
           },
           "location": "loc_royal_stables",
           "radius_m": 15,

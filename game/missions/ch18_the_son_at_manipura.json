@@ -152,8 +152,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.ford",
-            "en": "Take the chariot through the deep ford without losing a wheel.",
-            "hi": "बिना पहिया खोए रथ को गहरे घाट से पार करो।"
+            "en": "Drive on to the gate of Manipura.",
+            "hi": "मणिपुर के द्वार तक रथ चलाओ।"
           },
           "location": "loc_manipura_gate",
           "radius_m": 40,
@@ -417,8 +417,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.chase",
-            "en": "Arjuna's horses bolt with the empty chariot. Run them down before they reach the river.",
-            "hi": "अर्जुन के घोड़े खाली रथ के साथ भागते हैं। नदी तक पहुँचने से पहले उन्हें पकड़ो।"
+            "en": "Arjuna's horses ran off with the empty chariot. Drive after it.",
+            "hi": "अर्जुन के घोड़े खाली रथ लेकर भाग गए। उसके पीछे चलो।"
           },
           "location": "loc_manipura_river_ford",
           "radius_m": 25,
@@ -431,8 +431,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.catch",
-            "en": "Jump across and take the reins.",
-            "hi": "कूदकर लगाम पकड़ो।"
+            "en": "Take the reins of the empty chariot.",
+            "hi": "खाली रथ की लगाम थामो।"
           },
           "target": "obj_runaway_chariot",
           "count": 1,

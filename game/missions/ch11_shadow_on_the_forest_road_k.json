@@ -277,6 +277,7 @@
       "id": "banyan_listen",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_big_fire", "model": "campfire_large", "location": "loc_pramana_banyan" },
         {
           "do": "set_time",
           "hour": 21
@@ -337,12 +338,13 @@
     {
       "id": "hungry_guest",
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_little_fire", "model": "campfire_small", "location": "loc_pramana_reeds" },
         {
           "do": "spawn_npc",
           "id": "boy",
           "npc": "npc_x_hungry_brahmin_boy",
           "model": "brahmin",
-          "location": "loc_pramana_banyan"
+          "location": "loc_pramana_reeds"
         },
         {
           "do": "play_dialogue",
@@ -359,7 +361,7 @@
             "hi": "टोली का एक ब्राह्मण बालक तुम्हारी छोटी आग तक आ पहुँचा।"
           },
           "params": {
-            "conversation": "c_guest"
+            "conversation": "c_guest", "start_at": "loc_pramana_reeds", "start_near_m": 12
           }
         }
       ],

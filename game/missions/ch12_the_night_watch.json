@@ -164,7 +164,7 @@
           "do": "spawn_npc",
           "id": "draupadi",
           "npc": "npc_draupadi",
-          "model": "attendant",
+          "model": "attendant_torch",
           "location": "loc_dance_hall"
         },
         { "do": "spawn_npc", "id": "kichaka_body", "npc": "npc_kichaka", "model": "commander_dead", "location": "loc_dance_hall_body" }
@@ -211,7 +211,8 @@
       "id": "kinsmen",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_hall_torches", "model": "torch_stand_x4", "location": "loc_dance_hall" },
+        { "do": "spawn_npc", "id": "bearer_1", "npc": "npc_x_torch_bearer", "model": "townsman_torch", "location": "loc_dance_hall" },
+        { "do": "spawn_npc", "id": "bearer_2", "npc": "npc_x_torch_bearer", "model": "townsman_torch", "location": "loc_dance_hall" },
         {
           "do": "spawn_npc",
           "id": "upakichakas",
@@ -365,6 +366,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "despawn", "id": "kichaka_body" },
+        { "do": "set_npc_task", "id": "bearer_1", "task": "walk_to", "location": "loc_virata_shmashana" },
+        { "do": "set_npc_task", "id": "bearer_2", "task": "walk_to", "location": "loc_virata_shmashana" },
         { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_virata_shmashana" },
         {
           "do": "spawn_prop",
@@ -415,6 +418,8 @@
       "id": "cremation_ground",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "bearer_1" },
+        { "do": "despawn", "id": "bearer_2" },
         {
           "do": "set_time",
           "hour": 3

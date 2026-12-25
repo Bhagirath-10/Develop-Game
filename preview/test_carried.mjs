@@ -7,6 +7,7 @@
 //   3. nobody who lies there is a rider or a driver by his model's name (such a one sat on a horse).
 //   4. where he lies, and where he is to be laid down, the hero can stand: no water deeper than 1.1 m (from 1.15 m he swims and
 //      cannot lift anybody; the child in the river lay on its bed, 1.3 m under him), on the land and on the town's real tiles.
+//   5. nobody who is led, escorted or follows sits down at each halt as his part has it (the blind king sat on the road).
 //   node test_carried.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -15,9 +16,9 @@ const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive
 globalThis.window ??= globalThis; globalThis.self ??= globalThis; globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventListener ??= () => {}; globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 fs.mkdirSync(path.dirname(out), { recursive: true });
-await build({ stdin: { contents: "export { plainKind } from './src/game/prop_plain.js'; export { roleOf } from './src/game/acting_rules.js'; export { folkOf } from './src/game/folk_groups.js';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text', '.glsl': 'text' }, outfile: out, logLevel: 'error' });
+await build({ stdin: { contents: "export { plainKind } from './src/game/prop_plain.js'; export { roleOf, underWay } from './src/game/acting_rules.js'; export { ACTS } from './src/game/acting_acts.js'; export { folkOf } from './src/game/folk_groups.js';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text', '.glsl': 'text' }, outfile: out, logLevel: 'error' });
 let M; try { M = await import(out); } finally { fs.rmSync(out, { force: true }); }
-const { plainKind, roleOf, folkOf } = M;
+const { plainKind, roleOf, folkOf, underWay, ACTS } = M;
 // places the player goes to or looks at, no thing: he builds, marks or finds there (the mark and the metres show them); what
 // "look_point" and "lake_clear_spot" name is the river and the lake themselves, "barley_fields_edge" the field's edge he beats out
 const PLACE = /^(clue_marker_group|look_point|cairn_spot|path_fork|lake_clear_spot|barley_fields_edge)/;
@@ -29,12 +30,18 @@ async function ground() {
 }
 let failed = 0; const say = (what, bad, n) => { if (bad.length) failed++; console.log(`${bad.length ? 'FAIL' : 'PASS'} ${what} (${n} looked at)${bad.length ? ': ' + bad.join('; ') : ''}`); };
 const { h: groundAt, spot } = await ground(); const deep = []; let nPlaces = 0;
-const unseen = [], empty = [], sits = []; let nThings = 0, nCarry = 0, nLie = 0;
+const unseen = [], empty = [], sits = []; const down = []; let nLed = 0, nThings = 0, nCarry = 0, nLie = 0;
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), name = f.slice(0, -5); if (!m.stages) continue;
   const acts = []; const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.do) acts.push(o); Object.values(o).forEach(walk); } }; walk(m);
   const props = acts.filter((a) => a.do === 'spawn_prop'), people = acts.filter((a) => a.do === 'spawn_npc'), bare = (t) => t.replace(/^obj_/, '');
   for (const a of people) if (/(^|_)lying(_|$)/.test(a.model || '')) { nLie++; const r = roleOf(a.model, a.id, a.npc); if (r.act !== 'lie' || r.mount) sits.push(`${name}/${a.id} ${a.model} ${r.act} ${r.mount || ''}`); }
+  for (const s of m.stages) {
+    const way = (a, n) => { if (!a) return; const r = roleOf(a.model, a.id, a.npc), D = ACTS[r.act]; if (r.animal || r.mount || r.crowd) return; nLed++; if (D && D.ground && !/^(wounded|lie)$/.test(r.act) && !underWay(n, r.act)) down.push(`${name}/${s.id}/${a.id} ${a.model}: ${r.act}`); };
+    const one = (id) => people.find((a) => a.id === id) || people.find((a) => a.npc === id);
+    for (const a of s.on_enter || []) if ((a.do === 'set_npc_task' || a.do === 'spawn_npc') && a.task === 'follow_player') way(one(a.id), { task: a.task });
+    for (const o of s.objectives || []) if (o.type === 'escort') way(one(o.target), { escort: o.id }); else if (o.type === 'follow') way(one(o.target), { lead: {} });
+  }
   for (const s of m.stages) for (const o of s.objectives || []) {
     const t = String(o.target || ''), ps = props.filter((p) => p.id === t || p.id === bare(t)), ns = people.filter((a) => a.npc === t || a.id === t || a.id === bare(t));
     for (const p of ps) { nThings++; if (plainKind(p.model).none && !PLACE.test(p.model) && !folkOf(p.model) && o.type !== 'talk_to') unseen.push(`${name}/${s.id}/${o.id}: ${p.model}`); }
@@ -45,5 +52,5 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
     for (const p of ps) { const k = plainKind(p.model); if (k.n > 1 || k.big || k.cart) empty.push(`${name}/${o.id}: ${p.model} is too much for two arms`); }
   }
 }
-say('every thing a goal names is drawn', unseen, nThings); say('who or what is to be carried is there and can be carried', empty, nCarry); say('the hero can stand where somebody is lifted and laid down', deep, nPlaces); say('who lies there lies', sits, nLie);
+say('every thing a goal names is drawn', unseen, nThings); say('who or what is to be carried is there and can be carried', empty, nCarry); say('the hero can stand where somebody is lifted and laid down', deep, nPlaces); say('who is led or follows stands at a halt', down, nLed); say('who lies there lies', sits, nLie);
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

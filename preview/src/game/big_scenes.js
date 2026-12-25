@@ -61,6 +61,7 @@ export function makeFire(spots, o = {}) {
   const put = (q, y, s) => { at.push(q[0] + (R() * 2 - 1) * q[3], q[1] + y, q[2] + (R() * 2 - 1) * q[4]); how.push(...s); };
   for (const [x, z, m] of o.glow || []) { at.push(x, 0.12, z); how.push(R(), 1, m, 3); more.push(0, 0, 0); }
   for (let i = 0; i < (o.smoke ?? 20); i++) { const q = pick(), h = q[5]; put(q, h * 0.7, [R(), 7 + R() * 4, 2.2 + h * (0.5 + R() * 0.4), 1]); more.push(o.rise ?? 16, 2.5, R() * 6.3); }
+  if (o.pillar) for (let i = 0; i < o.pillar[0]; i++) { const q = pick(); put(q, q[5] * 0.8, [(i + R()) / o.pillar[0], 17 + R() * 3, 9 + R() * 5, 1]); more.push(o.pillar[1], 5, R() * 6.3); }
   for (let i = 0; i < (o.flames ?? 70); i++) { const q = pick(), h = q[5] * (0.6 + R() * 0.6); put(q, 0, [R(), 0.7 + R() * 0.7, 0.5 + h * 0.32, 0]); more.push(h, 0.25 + h * 0.06, (R() - 0.5) * 0.7); }
   for (let i = 0; i < (o.sparks ?? 24); i++) { const q = pick(); put(q, q[5] * 0.5, [R(), 2 + R() * 2.5, 0.07 + R() * 0.06, 2]); more.push(q[5] * 2.2, 1.6, 0); }
   const g = new THREE.InstancedBufferGeometry(), c = new THREE.PlaneGeometry(2, 2); g.index = c.index; g.attributes.position = c.attributes.position; g.attributes.uv = c.attributes.uv;
@@ -119,23 +120,52 @@ function lacHouse(mode) {
 }
 
 // a wood on fire: a line of flames `long` metres along x, black trunks burning in it
-function fireFront(long, tall = 7) {
-  const g = new THREE.Group(), P = [], R = rnd(long * 13 + 5), n = Math.round(long / 4), spots = [];
+// how: low: bushes and grass burn, 2 to 5 m high, and a flame here and there up in a trunk (beside a way); high: flames of 10 m and over them a pillar
+// of dark smoke 110 m high, leaning with the wind: seen from half a kilometre over the trees
+function fireFront(long, how = '') {
+  const low = how === 'low', high = how === 'high', tall = low ? 4 : high ? 10 : 7;
+  const g = new THREE.Group(), P = [], R = rnd(long * 13 + 5), n = Math.round(long / 4), spots = [], feet = [];
   for (let i = 0; i < n; i++) {
+    const first = P.length;
     const x = (i / (n - 1) - 0.5) * long, z = (R() - 0.5) * 7, h = 5 + R() * 5; part(P, new THREE.CylinderGeometry(0.07, 0.24, h + 1, 6), 0x140e0a, x, h / 2 - 0.5, z, (R() - 0.5) * 0.12, 0, (R() - 0.5) * 0.12);
     for (let b = 0; b < 3; b++) { const a = R() * 6.3, y = h * (0.5 + R() * 0.4), l = 1 + R() * 1.6; part(P, new THREE.CylinderGeometry(0.02, 0.07, l, 4), 0x140e0a, x + Math.sin(a) * l * 0.4, y + l * 0.25, z + Math.cos(a) * l * 0.4, Math.cos(a) * 0.95, 0, -Math.sin(a) * 0.95); }
-    spots.push([x, 0, z, 2.6, 1.6, tall * (0.55 + R() * 0.6), 1]);
+    spots.push([x, 0, z, 2.6, 1.6, tall * (0.55 + R() * 0.6), 1]); if (low && i % 3 === 1) spots.push([x, h * 0.45, z, 0.3, 0.3, 2.2, 0.45]);
+    for (const q of P.slice(first)) for (let k = q.attributes.position.count; k > 0; k--) feet.push(x, z);
   }
   g.add(done(P, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, name: 'burnt_wood' })));
-  g.add(makeFire(spots, { flames: Math.round(long * 3.2), smoke: Math.round(long * 0.55), sparks: long, rise: 26, seed: long, glow: spots.filter((_, i) => i % 4 === 1).map((q) => [q[0], q[2] + 3, 17]) }));
-  return g;
+  const fire = makeFire(spots, { flames: Math.round(long * 3.2), smoke: Math.round(long * 0.55), sparks: long, rise: 26, seed: long, pillar: high ? [Math.round(18 + long * 0.35), 110] : null, glow: spots.filter((_, i) => i % 4 === 1).map((q) => [q[0], q[2] + 3, 17]) });
+  fire.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, high ? 55 : 12, 0), long / 2 + (high ? 95 : 45)); fire.frustumCulled = true;          // (not drawn while it is behind him: a mission may have several)
+  g.add(fire); g.userData.feet = feet; g.userData.long = long; return g;
+}
+// A line of fire lies on the land: each flame and each tree stands as high as the ground under it (on a hill half of the line hung in
+// the air and half was in the earth).  up(x, z): the height there, over the line's own place
+export function layFire(o, up) {
+  const long = o.userData.long; if (!long) return; const n = Math.max(2, Math.ceil(long / 5)), rows = [-5, 5].map((z) => Array.from({ length: n + 1 }, (_, i) => up((i / n - 0.5) * long, z)));
+  const at = (x, z) => { const k = Math.min(n - 1e-6, Math.max(0, (x / long + 0.5) * n)), i = Math.floor(k), s = k - i, v = Math.min(1, Math.max(0, (z + 5) / 10)), r = rows.map((q) => q[i] * (1 - s) + q[i + 1] * s); return r[0] * (1 - v) + r[1] * v; };
+  for (const m of o.children) {
+    const fire = m.name === 'big_fire', a = m.geometry.attributes[fire ? 'at' : 'position'], feet = o.userData.feet, was = m.userData.flat || (m.userData.flat = a.array.slice());
+    for (let i = 0; i < a.count; i++) a.array[i * 3 + 1] = was[i * 3 + 1] + (fire ? at(was[i * 3], was[i * 3 + 2]) : at(feet[i * 2], feet[i * 2 + 1]));
+    a.needsUpdate = true; if (!fire) m.geometry.computeBoundingSphere();
+  }
 }
 
 // Drupada's device on the field of the svayamvara: a dais with the great bow on its stand, a mast of 11 m, a wheel with
 // one opening that turns before the target, garlands and a ring of banners.  It stands north of its place, where the
 // people are.  mode: turning | hit (the target lies on the ground, the five arrows in it).  3 draw calls, about 25,700 triangles with
-// the people in the stands.
+// the people in the stands.  copy: the one the archers practise on: a plain frame, its wheel open in the middle, the mark behind it
+// over the thing's own place (userData.mark: how high); no bow, no banners, no people: 2 draw calls, about 1,300 triangles.
+function deviceCopy() {
+  const g = new THREE.Group(), P = [], W = [], wood = 0x5a3418, gold = 0xd9a441, red = 0x9c2b1e, H = 9.35, R = 1.3, IN = 0.74;
+  for (const s of [-1, 1]) { part(P, new THREE.CylinderGeometry(0.1, 0.17, 11.5, 8), wood, s * 2.1, 5.6, 0.5); for (const k of [-1, 1]) part(P, new THREE.CylinderGeometry(0.06, 0.08, 3.4, 6), wood, s * 2.1, 1.4, 0.5 + k * 0.75, k * -0.5); part(P, new THREE.CylinderGeometry(0.21, 0.21, 0.2, 8), gold, s * 2.1, 10.6, 0.5); }
+  part(P, box(4.9, 0.24, 0.3), wood, 0, 11.1, 0.5); part(P, box(4.6, 0.18, 0.2), wood, 0, 5.2, 0.5); part(P, box(0.07, 1.3, 0.07), wood, 0, 10.4, 0);
+  part(P, new THREE.CylinderGeometry(0.62, 0.62, 0.1, 20), gold, 0, H, 0, Math.PI / 2); part(P, new THREE.CylinderGeometry(0.34, 0.34, 0.13, 16), red, 0, H, 0, Math.PI / 2);
+  part(W, new THREE.RingGeometry(IN, R, 30), 0x7a3b1c, 0, 0, 0); for (const r of [IN, R]) part(W, new THREE.TorusGeometry(r, 0.06, 6, 32), gold, 0, 0, 0);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; part(W, box(R - IN, 0.12, 0.05), i % 2 ? gold : red, Math.cos(a) * (R + IN) / 2, Math.sin(a) * (R + IN) / 2, 0.02, 0, 0, a); }
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide, name: 'device' }), wheel = done(W, mat); wheel.position.set(0, H - 0.22, 0.7); wheel.onBeforeRender = () => { wheel.rotation.z = performance.now() / 1000 * 0.7; };          // (a little lower: from the ground the mark is seen through its middle)
+  g.add(done(P, mat), wheel); g.userData.mark = H; return g;
+}
 function device(mode) {
+  if (mode === 'copy') return deviceCopy();
   const g = new THREE.Group(), P = [], W = [], wood = 0x5a3418, gold = 0xd9a441, red = 0x9c2b1e, Z = -9, hit = mode === 'hit';
   part(P, new THREE.CylinderGeometry(4.6, 5, 0.7, 28), 0xb9a182, 0, 0.1, Z); part(P, new THREE.CylinderGeometry(4.2, 4.2, 0.08, 28), red, 0, 0.48, Z); part(P, new THREE.TorusGeometry(4.6, 0.09, 5, 40), gold, 0, 0.46, Z, Math.PI / 2);
   for (const s of [-1, 1]) part(P, new THREE.CylinderGeometry(0.1, 0.17, 11.5, 8), wood, s * 2.1, 5.6, Z - 2.2);
@@ -241,10 +271,11 @@ function crowd(glad, around) {
   const m = new THREE.InstancedMesh(geo, mat, at.length); at.forEach((x, i) => m.setMatrixAt(i, x)); m.name = 'stand_crowd'; m.frustumCulled = false; m.raycast = () => {}; m.onBeforeRender = () => { t.value = (performance.now() / 1000) % 5000; }; for (const g of P) g.dispose(); return m;
 }
 
-export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$|^baka_lair$|^burning_pyre(_smoky)?$|^pyre_field(_burning)?$|^pyre_with_dead$|^owl_and_crows_roost$/;
+export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?(_low|_high)?(_t\d+)?$|^drupada_device_(turning|hit|copy)$|^street_crowd$|^baka_lair$|^burning_pyre(_smoky)?$|^pyre_field(_burning)?$|^pyre_with_dead$|^owl_and_crows_roost$/;
 // what is wide (a wood on fire, rows of pyres) follows the ground: up(x, z): how much higher it is there than at its place
 export function layOn(look, model, up) {
   if (!/^wood_on_fire|^pyre_field/.test(model || '')) return;
+  const c = Math.cos(look.rotation.y), n = Math.sin(look.rotation.y), upAt = up; up = (x, z) => upAt(x * c + z * n, z * c - x * n);          // (a line of fire turned with _t143)
   look.traverse((o) => { if (!o.isMesh) { if (o !== look) o.position.y += up(o.position.x, o.position.z); return; } const a = o.geometry.attributes.at || o.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, a.getY(i) + up(a.getX(i), a.getZ(i))); a.needsUpdate = true; if (!o.geometry.attributes.at) { o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); } });
 }
 export function bigProp(model) {
@@ -253,8 +284,9 @@ export function bigProp(model) {
   if (model === 'baka_lair') { const g = lair(); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = [0, 0, -1.5]; return g; }
   if (/pyre/.test(model)) { const g = pyres(model); g.name = 'big:' + model; g.userData.big = true; g.userData.mid = /field/.test(model) ? [-7, 0.4, 2] : [0, 0.6, 0]; return g; }
   if (model === 'street_crowd') { const g = new THREE.Group(); g.add(crowd(true, true)); g.name = 'big:' + model; g.userData.big = true; return g; }
-  const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
-  g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev ? [0, 0, -9] : [0, 0, 0]; return g;
+  const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/fire_(\d+)/.exec(model) || [])[1] || 60)), (/_(low|high)/.exec(model) || [])[1]);
+  const turn = /^wood_on_fire.*_t(\d+)$/.exec(model); if (turn) g.rotation.y = Number(turn[1]) * Math.PI / 180;          // (_t90: the line runs north and south, _t143 north-west; without it east and west)
+  g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev && dev[1] !== 'copy' ? [0, 0, -9] : [0, 0, 0]; return g;
 }
 // how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at, from which side (x, z; else the hero's)]
 export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : /wheel_sunk/.test(model) ? [4.6, 1.5, 0.75] : model === 'owl_and_crows_roost' ? [5.8, -2.6, -0.6, [-0.64, 0.77]] : /under_banyan/.test(model) ? [8, 2.2, 0, [0.35, 1]] : /^pyre_field/.test(model) ? [21, 4, 1.4] : /pyre/.test(model) ? [8, 2.2, 1] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }

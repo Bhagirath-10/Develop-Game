@@ -536,6 +536,27 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_bhishma_tent_torch",
+   "name": {
+    "en": "Torch at Bhishma's tent",
+    "hi": "भीष्म के तंबू की मशाल"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [
+    41,
+    254
+   ],
+   "spot": true,
+   "kind": "camp",
+   "chapters": [
+    14,
+    14
+   ],
+   "note": "6 m from the mark of the tent. [DESIGN]"
+  },
+  {
    "id": "loc_bhishma_tent_k",
    "name": {
     "en": "Bhishma's tent",
@@ -1051,6 +1072,27 @@
    "note": "Inside the old dice hall. [DESIGN]"
   },
   {
+   "id": "loc_ditch_drain_lamp",
+   "name": {
+    "en": "Lamp at the old drain",
+    "hi": "पुरानी नाली पर दीया"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [
+    321,
+    -43
+   ],
+   "spot": true,
+   "kind": "field",
+   "chapters": [
+    17,
+    17
+   ],
+   "note": "On the camp's side of the drain, 4 m from the digging. [DESIGN]"
+  },
+  {
    "id": "loc_ditch_drain",
    "name": {
     "en": "Old drain under the ditch",
@@ -1542,6 +1584,27 @@
    "note": "On the Yamuna bank 400 m north of the ferry. [DESIGN]"
   },
   {
+   "id": "loc_arrow_carts_flame",
+   "name": {
+    "en": "A burning cart of arrows",
+    "hi": "बाणों की जलती गाड़ी"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [
+    -613,
+    -146
+   ],
+   "spot": true,
+   "kind": "field",
+   "chapters": [
+    16,
+    16
+   ],
+   "note": "8 m from the mark of the carts. [DESIGN]"
+  },
+  {
    "id": "loc_field_arrow_carts_k",
    "name": {
     "en": "Kaurava arrow carts",
@@ -2023,6 +2086,90 @@
    "kind": "field",
    "chapters": [14, 14],
    "note": "About 1.1 km south-west of the camp: the chariots fight on dry plain, west of the pool. [EPIC] Garuda array of day 2 (mem); place [DESIGN]"
+  },
+  {
+   "id": "loc_kalinga_elephants_break",
+   "name": {
+    "en": "Where the elephants break loose",
+    "hi": "जहाँ हाथी छूटे"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [-796, -477],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "The Kalinga elephants run from here across the way to the rear of the wing. [DESIGN]"
+  },
+  {
+   "id": "loc_kalinga_elephants_past",
+   "name": {
+    "en": "Where the elephants run to",
+    "hi": "जिधर हाथी भागे"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [-898, -598],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Past the chariot, on the other side of its way. [DESIGN]"
+  },
+  {
+   "id": "loc_camp_fire_one",
+   "name": {
+    "en": "Burning tents by the gate",
+    "hi": "फाटक के पास जलते तंबू"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [210, 0],
+   "kind": "camp",
+   "chapters": [17, 17],
+   "note": "One of the three fires of the night raid. [EPIC] fire set in three places; place [DESIGN]"
+  },
+  {
+   "id": "loc_camp_fire_two",
+   "name": {
+    "en": "Burning tents by the camp road",
+    "hi": "शिविर के रास्ते पर जलते तंबू"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [140, -70],
+   "kind": "camp",
+   "chapters": [17, 17],
+   "note": "One of the three fires of the night raid. [EPIC] fire set in three places; place [DESIGN]"
+  },
+  {
+   "id": "loc_camp_fire_three",
+   "name": {
+    "en": "Burning tents of the north rows",
+    "hi": "उत्तरी पंक्ति के जलते तंबू"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [130, 70],
+   "kind": "camp",
+   "chapters": [17, 17],
+   "note": "One of the three fires of the night raid. [EPIC] fire set in three places; place [DESIGN]"
+  },
+  {
+   "id": "loc_camp_fire_four",
+   "name": {
+    "en": "Burning tents by the cook lines",
+    "hi": "रसोई के पास जलते तंबू"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [-70, -170],
+   "kind": "camp",
+   "chapters": [17, 17],
+   "note": "One of the three fires of the night raid, for him who is inside the camp. [EPIC] fire set in three places; place [DESIGN]"
   },
   {
    "id": "loc_garuda_right_wing_rear_k",
@@ -3188,6 +3335,27 @@
    "note": "On road_indraprastha_kurukshetra about 2.2 km north of the cattle camp (notes: 3 km; kept inside region dvaita). [DESIGN]"
   },
   {
+   "id": "loc_karna_tent_fire",
+   "name": {
+    "en": "Fire before Karna's tent",
+    "hi": "कर्ण के तंबू के सामने की आग"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [
+    -86,
+    325
+   ],
+   "spot": true,
+   "kind": "camp",
+   "chapters": [
+    15,
+    15
+   ],
+   "note": "8 m from the tent, off the way of the horses. [DESIGN]"
+  },
+  {
    "id": "loc_karna_tent",
    "name": {
     "en": "Karna's tent",
@@ -3960,34 +4128,6 @@
    "chapters": [17, 17],
    "note": "It burns 6 m from the place where the widow faints. [DESIGN]"
   },
- {
-  "id": "loc_hermitage_fire",
-  "name": {
-   "en": "The burning wood above the hermitage",
-   "hi": "आश्रम के ऊपर जलता वन"
-  },
-  "at": {
-   "settlement": "gangadvara_ashrama"
-  },
-  "offset_m": [170, 125],
-  "kind": "field",
-  "chapters": [18, 18],
-  "note": "48 m north of the hermitage; the way to the river stays free. [DESIGN]"
- },
-  {
-  "id": "loc_ghat_fire",
-  "name": {
-   "en": "The burning bank",
-   "hi": "जलता किनारा"
-  },
-  "at": {
-   "poi": "gangadvara_tirtha"
-  },
-  "offset_m": [287, -126],
-  "kind": "field",
-  "chapters": [18, 18],
-  "note": "Beside the way from the hermitage to the ghat. [DESIGN]"
- },
   {
    "id": "loc_day10_p_arjuna",
    "name": {
@@ -4169,6 +4309,27 @@
    "kind": "field",
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_pyres_lit",
+   "name": {
+    "en": "The burning pyres",
+    "hi": "जलती चिताएँ"
+   },
+   "at": {
+    "poi": "hiranvati"
+   },
+   "offset_m": [
+    3,
+    341
+   ],
+   "spot": true,
+   "kind": "field",
+   "chapters": [
+    17,
+    17
+   ],
+   "note": "Between the pyre grounds and the place where the widow faints, 17 m from her. [DESIGN]"
   },
   {
   "id": "loc_pyre_smoke",
@@ -4603,6 +4764,27 @@
    "chapters": [11, 11]
   },
   {
+   "id": "loc_nishada_fire_side",
+   "name": {
+    "en": "The hunters' fire",
+    "hi": "शिकारियों की आग"
+   },
+   "at": {
+    "poi": "robber_fort"
+   },
+   "offset_m": [
+    -104,
+    165
+   ],
+   "spot": true,
+   "kind": "camp",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "6 m from the place of the shooting match, beside it. [DESIGN]"
+  },
+  {
    "id": "loc_nishada_fire",
    "name": {
     "en": "Nishada hunters' fire",
@@ -4756,6 +4938,27 @@
    "kind": "field",
    "chapters": [13, 17],
    "note": "120 m south along the same ditch: the night watch begins here (ch13). [DESIGN]"
+  },
+  {
+   "id": "loc_pandava_gate_fire",
+   "name": {
+    "en": "Watch fire at the Pandava gate",
+    "hi": "द्वार पर पहरे की आग"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [
+    298,
+    7
+   ],
+   "spot": true,
+   "kind": "camp",
+   "chapters": [
+    17,
+    17
+   ],
+   "note": "Inside the gap in the palisade, 11 m from the mark of the gate, off the way through. [DESIGN]"
   },
   {
    "id": "loc_pandava_camp_gate",
@@ -9341,6 +9544,119 @@
    2
   ],
   "note": "One person's place in the scene here. [DESIGN]"
- }
+ },
+  {
+   "id": "loc_hermitage_altar",
+   "name": {
+    "en": "Fire altar of the hermitage",
+    "hi": "आश्रम की यज्ञ-वेदी"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [155, 85],
+   "spot": true,
+   "kind": "temple_grove",
+   "chapters": [18, 18],
+   "note": "A few steps beside the place where the elders sit. Place [DESIGN]"
+  },
+  {
+   "id": "loc_hermitage_smoke_view",
+   "name": {
+    "en": "Path up to the hermitage",
+    "hi": "आश्रम को जाने वाला पथ"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [165, -100],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "From here she sees the smoke stand over the hermitage. Place [DESIGN]"
+  },
+  {
+   "id": "loc_hermitage_fire_west",
+   "name": {
+    "en": "Burning wood on the hill",
+    "hi": "पहाड़ी पर जलता वन"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [98, 65],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "The forest fire behind the hermitage, on the hill. [EPIC] the fire; place [DESIGN]"
+  },
+  {
+   "id": "loc_hermitage_fire_north",
+   "name": {
+    "en": "Burning wood above the river",
+    "hi": "नदी के ऊपर जलता वन"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [165, 135],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "The forest fire beside the hermitage. [EPIC] the fire; place [DESIGN]"
+  },
+  {
+   "id": "loc_hermitage_fire_east",
+   "name": {
+    "en": "Burning wood below the hermitage",
+    "hi": "आश्रम के नीचे जलता वन"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [200, 72],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "The forest fire on the third side of the hermitage. [EPIC] the fire; place [DESIGN]"
+  },
+  {
+   "id": "loc_ghat_fire_hill",
+   "name": {
+    "en": "Burning wood on the ridge",
+    "hi": "टीले पर जलता वन"
+   },
+   "at": {
+    "poi": "gangadvara_tirtha"
+   },
+   "offset_m": [308, -177],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "Beside the way down to the river. [DESIGN]"
+  },
+  {
+   "id": "loc_ghat_fire_slope",
+   "name": {
+    "en": "Burning wood on the slope",
+    "hi": "ढलान पर जलता वन"
+   },
+   "at": {
+    "poi": "gangadvara_tirtha"
+   },
+   "offset_m": [249, -188],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "Beside the way down to the river. [DESIGN]"
+  },
+  {
+   "id": "loc_ghat_fire_bank",
+   "name": {
+    "en": "Burning wood above the bank",
+    "hi": "किनारे के ऊपर जलता वन"
+   },
+   "at": {
+    "poi": "gangadvara_tirtha"
+   },
+   "offset_m": [241, -124],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "Seen from the water while the fire passes. [DESIGN]"
+  }
 ]
 }

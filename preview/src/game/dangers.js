@@ -9,7 +9,7 @@
 // Cost: a ring and a beam (3 draw calls, 200 triangles), the line of fire 2; nothing when no param asks.
 import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
-import { bigProp, makeFire } from './big_scenes.js';
+import { bigProp, makeFire, layFire } from './big_scenes.js';
 import { WATER_Y } from './player/moves.js';
 
 const flat = (v) => new THREE.Vector3(v.x, 0, v.z);
@@ -90,7 +90,7 @@ export class Dangers {
   startFront(d, w, at) {
     const g = this.g, hero = g.heroF0(), dir = flat(at).sub(flat(hero)); if (dir.length() < 5) return; dir.normalize();
     const o = bigProp(w.model || 'wood_on_fire_70'); if (!o) return; o.rotation.y = Math.atan2(dir.x, dir.z); g.root.add(o);
-    this.front = { id: d.id, o, dir, goal: at.clone(), speed: w.speed || 2.4, behind: w.behind_m || 40, half: 35, pos: flat(hero).addScaledVector(dir, -(w.behind_m || 40)) }; this.say('front', 3);
+    this.front = { id: d.id, o, dir, goal: at.clone(), speed: w.speed || 2.4, behind: w.behind_m || 40, half: 35, last: hero.clone(), pos: flat(hero).addScaledVector(dir, -(w.behind_m || 40)) }; this.say('front', 3);
   }
   burn(dt, hp, k) { this.sys.hurtHero(hp * dt); this.hotT -= dt; if (this.hotT <= 0) { this.hotT = 3; this.say(k, 1.8); } }
   // is it too hot here (inside a burning house, in a burning wood)?  more: so many metres round it as well
@@ -98,14 +98,26 @@ export class Dangers {
     for (const x of this.g.props.values()) {
       if (!x.look || !x.look.userData.big) continue; const house = /burning/.test(x.model); if (!house && !/^wood_on_fire/.test(x.model)) continue;
       x.look.updateWorldMatrix(true, false); const q = x.look.worldToLocal(this.g.sceneOf(p).clone());
-      if (house ? Math.abs(q.x - 4) < 11.2 + more && Math.abs(q.z + 11.2) < 8.2 + more : Math.abs(q.x) < 60 + more && Math.abs(q.z) < 4 + more) return true;
+      if (house ? Math.abs(q.x - 4) < 11.2 + more && Math.abs(q.z + 11.2) < 8.2 + more : Math.abs(q.x) < x.look.userData.long / 2 + 2 + more && Math.abs(q.z) < 4 + more) return true;
     }
     return false;
   }
+  // the lines of fire lie on the land under them; the ground there may come later, and the one that comes after him moves
+  lay(dt) {
+    this.layT = (this.layT || 0) - dt; if (this.layT > 0) return; this.layT = 0.5; const g = this.g, hero = g.heroF0(), list = this.front ? [this.front.o] : [];
+    for (const x of g.props.values()) if (x.look && x.look.userData.long && (this.laid || (this.laid = new WeakMap())).get(x.look) !== true && flat(x.look.position).distanceTo(flat(hero)) < 450) list.push(x.look);
+    for (const o of list) {
+      const moving = this.front && o === this.front.o, s = Math.sin(o.rotation.y), c = Math.cos(o.rotation.y); let there = true;
+      layFire(o, (x, z) => { const h = g.world.heightAt(g.sceneOf(V(o.position.x + x * c + z * s, o.position.y, o.position.z - x * s + z * c)), false); if (h === null || h === undefined) { there = false; return 0; } return h < WATER_Y ? -60 : h - o.position.y; });          // (no fire on the water)
+      if (!moving && there) this.laid.set(o, true);
+    }
+  }
   update(dt) {
-    const g = this.g; if (!g.runner || g.runner.state !== 'stage' || this.sys.cutsNow.length) return; const hero = g.heroF0();
+    this.lay(dt); const g = this.g; if (!g.runner || g.runner.state !== 'stage' || this.sys.cutsNow.some((k) => !k.d.optional || k.due)) return; const hero = g.heroF0();
     if (this.hot(hero)) this.burn(dt, 14, 'hot');
     const f = this.front; if (f) {
+      // (a cut, a Retry: he was set down elsewhere after the line began.  It lay 700 m from him: it begins again behind him)
+      if (f.last && flat(f.last).distanceTo(flat(hero)) > 15 && flat(f.goal).distanceTo(flat(hero)) >= 5) { f.dir.copy(flat(f.goal).sub(flat(hero)).normalize()); f.pos.copy(flat(hero)).addScaledVector(f.dir, -f.behind); f.o.rotation.y = Math.atan2(f.dir.x, f.dir.z); } f.last = hero.clone();
       const gap = flat(hero).sub(f.pos).dot(f.dir); let step = f.speed * dt; if (gap > f.behind + 25) step = (gap - f.behind - 25) + step;      // it never stays far behind
       if (flat(f.goal).sub(f.pos).dot(f.dir) > 14) f.pos.addScaledVector(f.dir, step);
       const side = flat(hero).sub(f.pos); side.addScaledVector(f.dir, -side.dot(f.dir)); const c = f.pos.clone().addScaledVector(side, 0.9); g.onGround(c); f.o.position.lerp(c, Math.min(1, dt * 3)); if (f.o.position.distanceTo(c) > 30) f.o.position.copy(c);

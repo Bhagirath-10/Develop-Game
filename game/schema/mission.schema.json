@@ -502,6 +502,7 @@
         "hour": { "type": "number", "minimum": 0, "maximum": 24 },
         "text": { "$ref": "#/$defs/text" },
         "task": { "enum": ["idle", "stand_guard", "walk_to", "follow_player", "flee", "fight_player", "train_archery", "work", "sit", "pray_at_fire", "sleep"] },
+        "run": { "type": "boolean", "description": "set_npc_task walk_to: he runs there (elephants that broke loose)." },
         "outfit": { "$ref": "#/$defs/outfit" },
         "act": { "$ref": "#/$defs/act", "description": "perform: what the person does (a gesture, kneeling, the bow drawn, his trade ...)." },
         "target": { "type": "string", "description": "perform: who he faces while he acts (an entity id, a roster id, or 'hero')." },

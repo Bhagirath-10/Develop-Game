@@ -73,6 +73,7 @@
       "id": "start",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_gate_fire", "model": "campfire_small", "location": "loc_pandava_gate_fire" },
         {
           "do": "set_time",
           "hour": 22

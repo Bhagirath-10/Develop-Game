@@ -529,7 +529,7 @@
           "do": "spawn_npc",
           "id": "ford_watchers",
           "npc": "npc_x_kanaka_watcher",
-          "model": "townsman_rough",
+          "model": "townsman_rough_torch",
           "location": "loc_khandava_far_bank"
         },
         {

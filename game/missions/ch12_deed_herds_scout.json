@@ -280,6 +280,7 @@
       "id": "count",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_camp_fire", "model": "campfire_large", "location": "loc_trigarta_night_camp" },
         {
           "do": "spawn_prop",
           "id": "obj_thorn_pen",

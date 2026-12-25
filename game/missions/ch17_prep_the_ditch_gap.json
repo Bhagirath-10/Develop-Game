@@ -132,7 +132,7 @@
       "id": "p_dig",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_drain_lamp", "model": "oil_lamp", "location": "loc_ditch_drain" },
+        { "do": "spawn_prop", "id": "obj_drain_lamp", "model": "oil_lamp_clay", "location": "loc_ditch_drain_lamp" },
         {
           "do": "spawn_prop",
           "id": "obj_drain_earth",

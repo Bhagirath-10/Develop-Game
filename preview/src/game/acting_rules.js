@@ -71,7 +71,7 @@ const MOUNTS = [
 const ROLES = [
   [/(^|_)dead(_|$)|corpse|_covered|king_dead/, { act: 'dead' }],
   [/((^|_)boy|(^|_)girl|(^|_)child).*_lying(_|$)/, { act: 'lie', child: true }],
-  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)|stretcher/, { act: 'lie' }],
+  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)|stretcher(?!_pair)/, { act: 'lie' }],
   [/asleep|sleeping|sleepy|(^|_)sleep(_|$)/, { act: 'sleep' }],
   [/wounded|(^|_)hurt(_|$)|injured|burned/, { act: 'wounded' }],
   [/(^|_)bound(_|$)|captive|prisoner|chained/, { act: 'bound' }],
@@ -86,7 +86,7 @@ const ROLES = [
   [/bathing/, { act: 'pray' }],
   [/(^|_)priest|purohit|(^|_)sage|ascetic|rishi|hermit|pilgrim|vyasa|sages/, { act: 'pray' }],
   [/guru|acharya|teacher/, { act: 'teach' }],
-  [/archer|archers|bowman|levy_archer|hunter|nishada_tracker|forest_tracker/, { act: 'hold_bow', L: 'bow' }],
+  [/(^|[^e])archer|bowman|levy_archer|hunter|nishada_tracker|forest_tracker/, { act: 'hold_bow', L: 'bow' }],
   [/torch/, { act: 'hold_torch', R: 'torch' }],
   [/watchman/, { act: 'idle' }],
   [/guard|spearman|sentry|(^|_)watch(_|$)|doorkeeper|gatekeeper|keykeeper|jailer|picket|pickets/, { act: 'spear_guard', R: 'spear' }],
@@ -181,6 +181,12 @@ export function taskAct(task, role) {
     default: return null;       // idle, walk_to, follow_player: his role's act
   }
 }
+
+// Is he on a way with somebody: led, escorted, one who follows or goes along?  Then he does not sit down, kneel or cook at
+// each halt as his part has it (the blind king sat on the road at every step the player stood still).  Who is hurt or lies
+// may; so may one who still waits to be fetched, and one in a car.  A task or a perform that says so sets anybody down.
+const RESTS = new Set(['wounded', 'lie', 'dead']);
+export const underWay = (n, act, aboard = false) => !RESTS.has(act) && !aboard && !n.fetch && !!(n.escort || n.lead || n.pace || n.task === 'follow_player' || n.task === 'walk_with_player');
 
 // ---------------------------------------------------------------- the speaker's gesture for a line
 const MOOD = { calm: 'talk', neutral: 'talk', stern: 'stern', angry: 'angry', sad: 'sad', afraid: 'afraid', proud: 'proud', amused: 'laugh', urgent: 'urgent' };

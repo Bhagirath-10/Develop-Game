@@ -143,6 +143,7 @@
       "id": "row",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_watch_lamp", "model": "lamp_post", "location": "loc_hindon_river_watch" },
         {
           "do": "spawn_npc",
           "id": "river_watch",

@@ -144,6 +144,8 @@ jobs:
           node test_scene_load.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
+          node test_fires.mjs
+          node test_device.mjs
           node test_by_reading.mjs
           node test_apart.mjs
           node test_asides.mjs

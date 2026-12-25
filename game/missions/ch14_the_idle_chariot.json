@@ -165,6 +165,7 @@
       "id": "the_field",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_field_torch", "model": "torch_post", "location": "loc_kurukshetra_middle" },
         {
           "do": "set_time",
           "hour": 19

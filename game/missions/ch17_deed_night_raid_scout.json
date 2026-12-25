@@ -213,7 +213,7 @@
       "id": "p_rounds",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_cook_fires", "model": "camp_fire_x3", "location": "loc_pandava_cook_lines" },
+        { "do": "spawn_prop", "id": "obj_banked_fires", "model": "campfire_small", "location": "loc_pandava_cook_lines" },
         {
           "do": "set_time",
           "hour": 20

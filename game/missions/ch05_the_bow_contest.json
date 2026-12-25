@@ -140,7 +140,7 @@
         {
           "do": "spawn_prop",
           "id": "obj_turning_target",
-          "model": "yantra_target_copy",
+          "model": "drupada_device_copy",
           "location": "loc_archery_range_p"
         }
       ],
@@ -173,6 +173,10 @@
         {
           "do": "take_item",
           "item": "item_bow_bamboo"
+        },
+        {
+          "do": "despawn",
+          "id": "obj_turning_target"
         }
       ],
       "next": "to_the_field"
