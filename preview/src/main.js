@@ -882,7 +882,7 @@ function updateCamera(dt) {
   const dist = state.camDist * (state.fast ? 2.2 : 1) * (1 + 0.08 * run) * (state.camFar || 1);
   const back = _cv.set(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch));
   const right = _cr.set(-Math.cos(state.camYaw), 0, Math.sin(state.camYaw));
-  if (land && land.towns.eaves && !state.fast) cam.eaves.update((p, b, m) => land.towns.eaves(p, b, m), want, back, dist, dt);          // (in under the eaves of the land's houses: camclear.js)
+  if (land && land.towns.eaves && !state.fast && !car) cam.eaves.update((p, b, m) => land.towns.eaves(p, b, m), want, back, dist, dt);          // (in under the eaves of the land's houses: camclear.js; a driver sits as high as an eave)
   // over the right shoulder (less when close, none in fast travel)
   let shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
   // (on a chariot beside a house: half a metre to the right was in its thatch, and no look from there went anywhere)
@@ -908,7 +908,7 @@ function updateCamera(dt) {
     // (and seen from his head: the shoulder may reach round the end of a wall)
     if (solid) for (const from of head.distanceToSquared(camTarget) > 1e-4 ? [head, camTarget] : [head]) if (r > 0.6) { const l = _ce.copy(pivot).addScaledVector(b, r).sub(from).length(), hit = cast(from, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
     if (land) { const t = land.towns.rayDist(pivot, b, r + 0.3); if (t < Infinity) r = Math.min(r, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(b.x, b.z)))); }      // the land's walls and houses (src/land/towns.js)
-    if (land && land.towns.eaves && !state.fast && b.y > back.y + 0.05) { const e = land.towns.eaves(head, b, r + 0.2), up = b.y / Math.max(1e-4, Math.hypot(b.x, b.z)); if (up > e.rise) r = 0.3; }          // (no look from high above through a roof)
+    if (land && land.towns.eaves && !state.fast && !car && b.y > back.y + 0.05) { const e = land.towns.eaves(head, b, r + 0.2), up = b.y / Math.max(1e-4, Math.hypot(b.x, b.z)); if (up > e.rise) r = 0.3; }          // (no look from high above through a roof)
     return r;
   };
   if (solid && !state.fast) {
@@ -919,7 +919,7 @@ function updateCamera(dt) {
   }
   if (!state.fast) d = cam.swing.update(room, back, dist, dt, car ? ON_CAR : ON_FOOT);          // (pressed against a wall it comes round to the open side: camclear.js)
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
-  d = cam.eaves.near(d, dist);
+  if (!car) d = cam.eaves.near(d, dist);
   // (he walks past a house of the land: what will stand between him and the lens in half a second draws it in now, in a glide, not at the corner in one jump)
   if (land && !state.fast && (state.speed > 0.3 || cam.swing.a)) {
     const him = _him.set(state.pos.x + head.x - camTarget.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z + head.z - camTarget.z), k = Math.max(0.3, Math.hypot(back.x, back.z)), at = (t) => {
@@ -931,7 +931,7 @@ function updateCamera(dt) {
     for (let i = 1; i <= AHEAD.n; i++) {
       let hit = at((i / AHEAD.n) * AHEAD.s), a = ((i - 1) / AHEAD.n) * AHEAD.s, b = a + AHEAD.s / AHEAD.n; const now = hit;
       if (hit < was - 0.4) for (let j = 0; j < 4; j++) { const t = (a + b) / 2, h = at(t); if (h < was - 0.4) { b = t; hit = Math.min(hit, h); } else a = t; }          // (when it comes, to 6 ms)
-      if (hit < Infinity) to = Math.min(to, Math.max(0.6, hit - 0.3) + b * AHEAD.in); was = now;
+      if (hit < Infinity) to = Math.min(to, Math.max(car ? 1.6 : 0.6, hit - 0.3) + b * AHEAD.in); was = now;
     }
     d = Math.min(d, Math.max(to, cam.d - AHEAD.in * dt));
   }
