@@ -4518,6 +4518,34 @@
    "chapters": [6, 12]
   },
   {
+   "id": "loc_vow_car",
+   "name": {
+    "en": "The queen's chariot",
+    "hi": "रानी का रथ"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [-1493, -5],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "Draupadi sits on the ground, her chariot stands behind her. [DESIGN]"
+  },
+  {
+   "id": "loc_vow_soldiers",
+   "name": {
+    "en": "The soldiers who are left",
+    "hi": "बचे हुए सैनिक"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [-1509, 6],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "They sit apart, not between the queen and those who speak with her. [DESIGN]"
+  },
+  {
    "id": "loc_oghavati_bank",
    "name": {
     "en": "Bank of the Oghavati",
@@ -5576,6 +5604,8 @@
    "at": {
     "poi": "shami_tree"
    },
+   "set": "shami_tree",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "temple_grove",
    "chapters": [12, 12],
@@ -7142,6 +7172,20 @@
   "chapters": [12, 12],
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_matsya_north_pastures_host",
+  "name": {
+   "en": "North pastures of Matsya, where the host stands",
+   "hi": "मत्स्य के उत्तरी चरागाह, जहाँ सेना खड़ी है"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [386, 1014],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "The front rank of the Kuru host, some twenty steps behind its lords, facing the shami tree. [DESIGN]"
  },
  {
   "id": "loc_virata_palace_gate_east",

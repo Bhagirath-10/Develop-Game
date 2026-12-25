@@ -108,20 +108,13 @@
         {
           "do": "spawn_prop",
           "id": "obj_karna_chariot",
-          "model": "chariot_four_horse_white",
+          "model": "chariot_four_horse_white_unyoked",
           "location": "loc_karna_tent"
         },
         {
           "do": "spawn_prop",
           "id": "obj_reserve_chariot",
           "model": "chariot_two_horse_light_anga",
-          "location": "loc_karna_tent"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "white_horses",
-          "npc": "npc_horse_chariot",
-          "model": "horse_chariot_white_x4",
           "location": "loc_karna_tent"
         },
         {
@@ -145,7 +138,10 @@
           "id": "yoke",
           "type": "collect",
           "params": {
-            "spook_counter": "horses_scared"
+            "spook_counter": "horses_scared",
+            "apart_m": 4,
+            "apart_look": "horse_white",
+            "apart_done": "horse_white"
           },
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.yoke",
