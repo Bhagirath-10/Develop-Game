@@ -14,6 +14,10 @@
 //          7, 14 at 800 x 360 and 4, 10, 17 at 640 x 360: Travel, the marker, the start card, the talk tapped through,
 //          the answers tapped (the great choice of chapter 10), a fight by taps on Strike, a chariot race on the stick;
 //          Kirti from the Journey, a witness who runs for the watch, the Guide's three modes, an ending and after it.
+//   hour (on its own): what of the first hour no robot may do for him, by the thumb alone, in one language (HOUR_LANG=en|hi):
+//          arrows (Draw held, the thumb slid to the straw man, let go), fists (Block at the gold sign, then Strike), the ox
+//          cart on the stick, the river (the one arrow, a man pulled out swimming), and the game put away in the middle of
+//          ch01_raising_the_arena and gone on with.  HOUR_ONLY=arrows,cart: only these.
 // Env: REALPLAY_PARTS=first,small (default both; later on its own), REALPLAY_OUT (the pictures' folder under out/),
 // LATER_CH=2,10 (some chapters of "later" only).  Pictures: preview/out/realplay/*.png, report.json there.
 //   node preview/test_realplay.mjs            (after: npm run build)
@@ -23,7 +27,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
-import { knownParts } from './part_names.mjs'; knownParts('REALPLAY_PARTS', ['first', 'small', 'later']);
+import { knownParts } from './part_names.mjs'; knownParts('REALPLAY_PARTS', ['first', 'small', 'later', 'hour']); knownParts('HOUR_ONLY', ['arrows', 'fists', 'cart', 'river', 'away']);
 import { awake } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
@@ -160,7 +164,7 @@ async function openPhone(name, vp, query, opts = {}) {
 }
 
 // the hero walks with the stick toward a point (F0 metres) for a while, steering by the camera
-async function walkTo(P, getTarget, maxFrames = 40, near = 3) {
+async function walkTo(P, getTarget, maxFrames = 40, near = 3, push = 48) {
   const { E, cdp, frames, vp } = P;
   const st = { x: vp.width * 0.16, y: vp.height * 0.72, id: 1 };
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
@@ -170,7 +174,7 @@ async function walkTo(P, getTarget, maxFrames = 40, near = 3) {
     if (!s) break; d = s.d; if (d0 === null) d0 = d; if (d < near) break;
     // the target's bearing against the camera's yaw: the stick's x, y
     const a = s.bearing - s.camYaw; const sx = -Math.sin(a), sy = -Math.cos(a);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, x: st.x + sx * 48, y: st.y + sy * 48 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, x: st.x + sx * push, y: st.y + sy * push }] });
     await frames(2);
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(1);
@@ -832,7 +836,145 @@ async function laterNarrow(P) {
   check('later: the HUD after the war has no overlap', a.overlap.length === 0 && a.cut.length === 0, a);
 }
 
+// ================================================================= hour: the first hour by the thumb
+const HOUR_LANG = process.env.HOUR_LANG === 'hi' ? 'hi' : 'en';
+async function partHour() {
+  const only = (process.env.HOUR_ONLY || 'arrows,fists,cart,river,away').split(','), vp = { width: 800, height: 360 };
+  const P = await openPhone(`hour_${HOUR_LANG}`, vp, `?events=0&autosave=1&lang=${HOUR_LANG}`), { page, E, frames, shot, tapBtn, tapAt, cdp } = P;
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
+  const G = () => E(() => window.__preview.game.state()), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 7 }] });
+  // the talks on the way are tapped on, as a player does; false when one will not end
+  const talksOn = async () => { for (let k = 0; k < 60; k++) { const s = await G(); if (!s.conversation && !s.cine) return true; if (s.choice) return true; await tapAt({ x: vp.width * 0.5, y: vp.height * 0.4 }); await frames(2); } return false; };
+  const begin = async (id, stage, at) => {
+    await E(async ([i, st, at]) => { const W = window.__preview, g = W.game._game; W.game.autopilot({ honest: true, simPerFrame: 1.5 }).configure({ on: false }); if (g.runner.busy) g.runner.quit(); g.failInfo = null; g.choice = null; g.hud.choices(null); g.passResult = null; g.passShown = false; g.hud.failScreen(null);          // (the card of the part before came up over this one)
+      const mt = g.c.heroControls && g.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true);          // (nor its cart: he sat on it at the river and could not swim)
+      W.game.campaign().jumpToMission(i, {}); await g.campaign.load(i); g.def = g.campaign.defs.get(i); if (g.ensureGiver) g.ensureGiver(g.def); W.game.teleport((g.def.trigger && g.def.trigger.location) || g.def.giver.location, 2); g.triggers.accept(i);
+      if (at) W.game.teleport(at, 1.5); if (st && g.runner.ctx.stageId !== st) W.game.card.enterStage(st); g.hud.card.click(); }, [id, stage, at]);
+    await frames(6); await talksOn(); return (await G()).stage;
+  };
+  const open = (id) => E((i) => window.__preview.game._game.runner.tracker.active.some((o) => o.def.id === i && o.state === 'active'), id);
+  // where the gold mark on his small map is, seen from him: what a player follows
+  const mark = () => { const g = window.__preview.game._game, B = [...g.hud.blips].filter(([k]) => k.startsWith('obj:')), b = (B.find(([k]) => k === 'obj:' + g.hud.objId) || B[0] || [])[1]; if (!b || !b.pos) return null; const p = g.kmToF0(b.pos), me = g.heroF0();
+    return { d: Math.hypot(p.x - me.x, p.z - me.z), bearing: Math.atan2(p.x - me.x, p.z - me.z), camYaw: g.state.camYaw }; };
+  // one arrow by the thumb on Draw: held, slid until the straw man (or the crocodile) is under the point, a little higher for the way it falls
+  const shootOne = async (name) => {
+    const b = await P.centre('.g-tbtn.draw'); if (!b) return { no: 'no Draw button' };
+    const off = () => E(() => { const g = window.__preview.game._game, a = g.arch; if (!a) return null; const all = g.arrowTargets(), own = all.filter((t) => t.kind === 'straw'), men = all.filter((t) => t.kind === 'npc'), c = g.camera.position; let best = null;          // (a straw man or the mark on the beast, never a person: the first try shot at Drona and lost, rightly)
+      for (const t of own) { const p = t.centre, dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), y = Math.atan2(dx, dz) - g.state.camYaw, e = { yaw: Math.atan2(Math.sin(y), Math.cos(y)), pitch: Math.atan2(p.y + 0.5 * 9.81 * (d / 42) ** 2 - c.y, d) - g.state.camPitch, d: Math.round(d) }; e.behind = men.some((n) => { const nx = n.centre.x - c.x, nz = n.centre.z - c.z, l = (nx * dx + nz * dz) / d; return l > 0 && l < d && Math.hypot(nx - dx / d * l, nz - dz / d * l) < 0.5; }); if (e.behind) e.d += 200; if (!best || e.d + 20 * Math.abs(e.yaw) < best.d + 20 * Math.abs(best.yaw)) best = e; }          // (the near ones, of them the one he looks at)
+      return { ...best, draw: a.draw, left: a.left }; });
+    await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return !a || !a.look; }, null, { polling: 100, timeout: 20000 * SLOW }).catch(() => {});          // (the view turns to the targets by itself first)
+    let x = b.x, y = b.y, e = await off(); const from = e; if (!e || e.yaw === undefined) return { no: 'nothing to shoot at', e };
+    await T('touchStart', x, y); await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return !a || a.draw > 0.9; }, null, { polling: 50, timeout: 60000 * SLOW });
+    for (let k = 0; k < 25; k++) { e = await off(); if (!e || (Math.abs(e.yaw) < 0.012 && Math.abs(e.pitch) < 0.012)) break;
+      x = Math.max(4, Math.min(vp.width - 4, x - Math.max(-60, Math.min(60, e.yaw / 0.0026)))); y = Math.max(4, Math.min(vp.height - 4, y - Math.max(-60, Math.min(60, e.pitch / 0.0026)))); await T('touchMove', x, y); await frames(1); }
+    if (name) await shot(name, 'Draw held, the target under the point'); await T('touchEnd'); await frames(3); return { from, e, drag: [Math.round(x - b.x), Math.round(y - b.y)] };
+  };
+  // to the mark with the stick, the round button when it offers something, until the goal is done
+  const goByHand = async (id, tag, maxS, push = 48) => {
+    const r = { id, from: null, near: null, swam: 0, stood: 0, words: [] }; let pic = false; const t0 = Date.now();
+    while (await open(id) && Date.now() - t0 < maxS * 1000 * SLOW) {
+      await talksOn(); const m = await E(mark); if (!m) { await frames(4); continue; } r.from ??= Math.round(m.d); r.near = Math.min(r.near ?? 1e9, Math.round(m.d));
+      const w = await ctxWord(P); if (w && m.d < 6 && !r.words.includes(w)) r.words.push(w); if (w && m.d < 6) { await tapBtn('context', 0, 3000); await frames(3); if (!(await open(id))) break; }
+      await walkTo(P, mark, m.d > 15 ? 30 : 8, m.d < 6 ? 0.6 : 3, m.d > 8 ? push : 48);          // (a thumb that stays down while it is far)
+      const wet = await E(() => { const h = window.__preview.hero, q = window.__preview.game._game.c.heroControls.moves; return { deep: Math.round(q.depthUnder() * 100) / 100, swim: q.swim, talk: !!window.__preview.game._game.cine, left: Math.min(...[...(window.__preview.game._game.runner.ctx?.timers || new Map()).values()].filter((t) => t.running).map((t) => Math.round(t.left)), 9999) }; });
+      if (wet.left < 9999) (r.clock ||= []).push([wet.left, Math.round(m.d), wet.swim ? 'swims' : 'walks']);
+      if (wet.swim) r.swam++; if (wet.deep > 1.3 && !wet.swim) r.stood++; if (wet.deep > 1.15 && wet.talk) r.talkInDeep = wet.deep; if (wet.swim && !pic) { pic = true; await shot(`${tag}_swim`, 'in the deep water'); }
+    }
+    r.done = !(await open(id)); r.s = Math.round((Date.now() - t0) / 1000); r.stage = (await G()).stage; r.failed = await E(() => window.__preview.game._game.failInfo?.failId || null); return r;
+  };
+  report.hour = {}; const does = async (name, fn) => { if (!only.includes(name)) return; step(`hour: ${name}`); try { report.hour[name] = await fn(); } catch (e) { check(`hour ${name}: no crash`, false, String(e).slice(0, 300)); } };
+
+  await does('arrows', async () => {          // no. 5
+    // through the test at the tree, as he comes to it in the story: the teachers and the princes stand where that scene leaves them
+    await begin('ch01_school_of_arms', 'the_test', 'loc_school_tree_target'); for (let k = 0; k < 40 && (await G()).stage === 'the_test'; k++) { await talksOn(); await frames(4); }
+    check('hour arrows: the bow lesson begins', (await G()).stage === 'practice', await G().then((q) => q.stage)); await frames(6);
+    await page.waitForFunction(() => !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { timeout: 120000 * SLOW }); await talksOn();
+    // who stands before the straw men, from where he stands: he may not hit a person
+    const line = await E(() => { const g = window.__preview.game._game, h = g.sceneOf(g.heroF0()), all = g.arrowTargets(); return all.filter((t) => t.kind === 'straw' && Math.hypot(t.centre.x - h.x, t.centre.z - h.z) < 40).map((t) => { const dx = t.centre.x - h.x, dz = t.centre.z - h.z, d = Math.hypot(dx, dz);
+      const by = {}; for (const n of all) if (n.kind === 'npc') { const nx = n.centre.x - h.x, nz = n.centre.z - h.z, l = (nx * dx + nz * dz) / d, o = Math.abs(nx * dz - nz * dx) / d; if (l > 0.3 && l < d && o < 1) by[n.id] = [Math.round(l * 10) / 10, Math.round(o * 100) / 100]; } return { d: Math.round(d * 10) / 10, by }; }); });
+    const to = await E(() => { const g = window.__preview.game._game, h = g.heroF0(), m = (p) => p && Math.round(Math.hypot(p.x - h.x, p.z - h.z)); return { range: m(g.rangeAt), tree: m(g.tree && g.tree.pos), straw: g.straw.map((s) => [m(s.pos), !!s.temp]) }; }); step('hour arrows: m from him: ' + JSON.stringify(to));
+    step('hour arrows: straw men and who is within 1 m of the line [m away, m beside]: ' + JSON.stringify(line)); await shot('arrow_first_look', 'before he touches anything');
+    const n = () => E(() => { const g = window.__preview.game._game, o = g.runner.tracker.active.find((x) => x.def.id === 'shoot_straw'); return { left: g.arch && g.arch.left, hits: g.arch ? g.arch.hits : null, lost: g.failInfo && g.failInfo.failId, open: !!o && o.state === 'active', text: document.querySelector('#game-ui .g-objective')?.textContent || '' }; });
+    const L = []; for (let k = 0; k < 5 && (await n()).open && (await n()).left > 0; k++) { const s = await shootOne(k === 0 ? 'arrow_drawn' : ''); await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return !a || !a.inFlight; }, null, { timeout: 30000 * SLOW }).catch(() => {}); await frames(2); L.push({ ...s, ...(await n()) }); if (k === 0) await shot('arrow_landed', 'the first arrow has landed: the counter'); }
+    const end = (await G()).stage; check('hour arrows: three straw men hit by the thumb alone, the story goes on', end !== 'practice' && !(await open('shoot_straw')), { end, L }); return L;
+  });
+
+  await does('fists', async () => {          // no. 6
+    check('hour fists: the bullies stand up', (await begin('ch01_school_of_arms', 'the_shove', 'loc_school_range')) === 'the_shove'); await shot('fists_begin', 'the two bullies');
+    const foes = () => E(() => { const g = window.__preview.game._game, me = g.heroF0(); return { hp: Math.round(g.sys.heroHp), foes: g.sys.foes().map((f) => ({ d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), st: f.tac && f.tac.state, open: !!(f.tac && f.tac.openUntil > performance.now() / 1000) })).sort((a, b) => a.d - b.d) }; });
+    const near = () => { const g = window.__preview.game._game, me = g.heroF0(), f = g.sys.foes().sort((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) - Math.hypot(b.pos.x - me.x, b.pos.z - me.z))[0]; return f ? { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw } : null; };
+    const r = { blocks: 0, strikes: 0, signs: 0, held: 0 }, t0 = Date.now(); let pic = false;
+    // (this computer draws a few pictures a second: the fight is slowed by as much, or a sign of half a second falls between two of them)
+    { const f0 = await E(() => window.__preview.frames), a = Date.now(); await sleep(2000); const fps = (await E(() => window.__preview.frames) - f0) / ((Date.now() - a) / 1000); r.slowed = Math.round(Math.max(0.15, Math.min(1, fps / 15)) * 100) / 100; await E((k) => { window.__preview.game._game.timeScale = k; }, r.slowed); }
+    while (await open('beat_bullies') && Date.now() - t0 < 600000 * SLOW) {
+      const f = await foes(); if (!f.foes.length) { await frames(2); continue; }
+      if (f.foes.some((x) => x.st === 'windup' && x.d < 3.5)) { r.signs++; const b = await P.btn('second'); if (b) { await T('touchStart', b.x, b.y); await frames(1); if (await E(() => window.__preview.hero.state().blocking ?? window.__preview.game._game.c.heroControls.melee.blocking)) r.held++;
+        if (!pic) { pic = true; await shot('fists_block', 'the gold sign, Block held'); } await page.waitForFunction(() => !window.__preview.game._game.sys.foes().some((x) => x.tac && ['windup', 'strike'].includes(x.tac.state)), null, { timeout: 8000 * SLOW, polling: 50 }).catch(() => {}); await T('touchEnd'); r.blocks++; } continue; }
+      if (f.foes[0].d > 2) { await walkTo(P, near, 8, 1.8); continue; } await tapBtn('attack', 0, 3000); r.strikes++;
+    }
+    await E(() => { window.__preview.game._game.timeScale = 1; }); r.s = Math.round((Date.now() - t0) / 1000); r.hp = (await foes()).hp; r.melee = await E(() => window.__preview.game._game.c.heroControls.melee.log.slice(-12)); await shot('fists_end', 'after the fight');
+    check('hour fists: both bullies down by Block and Strike', !(await open('beat_bullies')) && !(await E(() => !!window.__preview.game._game.failInfo)), r); check('hour fists: Block is up when it is held at the gold sign', r.signs === 0 || r.held > 0, r); if (!r.signs) step('hour fists: no gold sign came: nothing proven of Block'); return r;
+  });
+
+  await does('cart', async () => {          // no. 9
+    check('hour cart: the drive begins', (await begin('ch01_iron_for_the_smith', 'to_river')) === 'to_river'); await shot('cart_begin', 'by the ox cart');
+    const on = () => E(() => { const g = window.__preview.game._game, h = window.__preview.hero.state().mount; return !!(h.driving || g.sys.vehicle || g.runner.ctx.playerVehicle); });
+    let w = await ctxWord(P); for (let k = 0; k < 25 && !(await on()); k++) { if (w) await tapBtn('context', 0, 3000); if (!(await on())) await walkTo(P, mark, 6, 1.2); w = await ctxWord(P); }
+    check('hour cart: he sits on it by the round button', await on(), { word: w }); for (let k = 0; k < 3; k++) await tapBtn('faster', 0, 3000);
+    const m0 = await E(mark), r = await goByHand('drive_cart', 'cart', 420); await shot('cart_end', 'the cart where the thumb has brought it');
+    check('hour cart: the thumb brings it nearer to the river, never stuck for long', r.done || (r.near < (m0 ? m0.d : 0) * 0.6), { from: m0 && Math.round(m0.d), ...r }); return r;
+  });
+
+  await does('river', async () => {          // no. 11
+    check('hour river: the one arrow', (await begin('ch01_teacher_in_the_river', 'one_arrow', 'loc_hastina_steps')) === 'one_arrow');
+    await page.waitForFunction(() => !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { timeout: 120000 * SLOW }).catch(() => {}); const t0 = await E(() => performance.now());          // (30 s to shoot: one picture only, it costs seconds here)
+    const s = await shootOne('river_drawn'); s.seconds = Math.round((await E(() => performance.now()) - t0) / 100) / 10; await page.waitForFunction(() => window.__preview.game.state().stage !== 'one_arrow', null, { timeout: 120000 * SLOW }).catch(() => {});
+    const flags = await E(() => ['ch01r.hit_croc', 'ch01r.missed_croc'].filter((f) => window.__preview.game._game.flags.get(f))); check('hour river: the arrow is shot by the thumb and the story knows it', flags.length === 1, { s, flags });
+    // the two men in the current, each with the thumb on the ring (1.15 m/s, who does not know better) and with it past the ring (1.9): one touch that
+    // stays down, a second to turn round when he has the man, all by the game's own clock.  HOUR_SWIMS=3: so many tries of each
+    const swims = []; let pic = 0, wet = 0, bad = null;
+    const look = () => { const g = window.__preview.game._game, B = [...g.hud.blips].find(([k]) => k === 'obj:' + g.hud.objId), q = g.c.heroControls.moves, me = g.heroF0(), p = B && B[1] && B[1].pos ? g.kmToF0(B[1].pos) : null, T = [...((g.runner.ctx && g.runner.ctx.timers) || new Map()).values()].find((t) => t.running);
+      const o = g.runner.tracker.active.find((x) => x.def.type === 'escort'), t = o && [...g.npcs.values()].find((x) => x.escort === o.def.id);
+      return { stage: g.runner.ctx && g.runner.ctx.stageId, fail: g.failInfo ? g.failInfo.failId || 'lost' : null, left: T ? Math.round(T.left * 10) / 10 : null, warned: !!document.querySelector('.g-timers .low'), has: !!t && !t.fetch, d: p ? Math.hypot(p.x - me.x, p.z - me.z) : null, a: p ? Math.atan2(p.x - me.x, p.z - me.z) - g.state.camYaw : 0, deep: q.depthUnder(), swim: q.swim, scene: !!g.cine }; };
+    const swimOut = async (stage, push) => {
+      await begin('ch01_teacher_in_the_river', stage, 'loc_hastina_steps'); const c = { x: vp.width * 0.16, y: vp.height * 0.72 }; let i = await E(look), had = false;
+      const r = { stage, thumb: push > 70 ? 'past the ring' : 'on the ring', out: Math.round(i.d), clock: i.left }, t0 = Date.now(); await T('touchStart', c.x, c.y);
+      while (i.stage === stage && !i.fail && Date.now() - t0 < 300000 * SLOW) {
+        if (i.has && !had) {
+          had = true; r.reached_with = i.left; r.back = Math.round(i.d); await T('touchEnd'); const at = i.left; for (let k = 0; k < 60 && i.left > at - 1 && !i.fail; k++) { await frames(1); i = await E(look); }
+          if (!pic++) await shot('river_swim', 'he has the man, in the deep water'); await T('touchStart', c.x, c.y);
+        }
+        if (i.d !== null) await T('touchMove', c.x - Math.sin(i.a) * push, c.y - Math.cos(i.a) * push); await frames(1); const n = await E(look);
+        if (n.swim) wet++; if ((n.deep > 1.3 && !n.swim) || (n.deep > 1.15 && n.scene)) bad = n; if (n.warned && r.warned === undefined) r.warned = n.left; if (n.stage === stage && n.left !== null) r.left = n.left; i = n;
+      }
+      await T('touchEnd'); r.lost = i.fail; r.saved = !i.fail && i.stage !== stage; r.wall_s = Math.round((Date.now() - t0) / 1000);
+      if (i.fail) {
+        const again = '[data-action="retry"]'; await page.waitForSelector(again, { timeout: 60000 * SLOW }).catch(() => {}); await awake(page, again).catch(() => {}); await shot(`river_lost_${swims.length}`, 'the river took him'); const b = await P.centre(again); if (b) await tapAt(b);
+        await page.waitForFunction(() => !window.__preview.game._game.failInfo, null, { timeout: 60000 * SLOW }).catch(() => {}); await frames(4); const q = await E(look); r.again = { stage: q.stage, clock: q.left, m_to_the_man: q.d && Math.round(q.d) };
+      }
+      swims.push(r); step('hour river: ' + JSON.stringify(r)); return r;
+    };
+    for (const stage of ['panic', 'second_bather']) for (const push of [58, 80]) for (let k = 0; k < Number(process.env.HOUR_SWIMS || 1); k++) await swimOut(stage, push);
+    check('hour river: both men pulled to the steps by the thumb, swimming fast', swims.filter((r) => r.thumb === 'past the ring').every((r) => r.saved) && wet > 0, swims);
+    check('hour river: he never stands on deep water, and no scene is held in it', !bad && wet > 0, bad || { pictures_swimming: wet }); return { s, flags, swims };
+  });
+
+  await does('away', async () => {          // no. 12
+    check('hour away: in the middle of the mission', (await begin('ch01_raising_the_arena', 'measure')) === 'measure'); await E((l) => window.__preview.ui.profiles.setSetting('language', l), HOUR_LANG);          // (as in his settings; the page's own ?lang= is not kept)
+    await P.stick(0, -1, 10);
+    const now = () => E(() => { const g = window.__preview.game._game, p = g.f0ToKm(g.heroF0()); return { m: g.runner.ctx && g.runner.ctx.def.id, stage: g.runner.ctx && g.runner.ctx.stageId, goal: document.querySelector('#game-ui .g-objective')?.textContent.trim() || '', hour: Math.round(g.hub.clock.hour * 100) / 100, x: p.x, y: p.y, hero: g.hub.world.heroId, lang: g.hud.lang }; });
+    const a = await now(); await shot('away_before', 'before the game is put away'); await E(() => window.__rathayugaSuspend());
+    await page.goto(`http://127.0.0.1:${port}/?title=1&events=0`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.ready, null, { timeout: 400000 * SLOW }); await page.waitForSelector('[data-ui="title_continue"]', { timeout: 120000 * SLOW }); await shot('away_title', 'opened again: Continue', { still: true });
+    await P.tapSel('[data-ui="title_continue"]'); await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 240000 * SLOW }); await sleep(1500); await frames(6); await talksOn(); const b = await now(); await shot('away_after', 'after Continue');
+    const d = Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 1000); check('hour away: Continue brings back the same mission, stage, hero, language and hour', a.m === b.m && a.stage === b.stage && a.hero === b.hero && a.lang === b.lang && Math.abs(a.hour - b.hour) < 0.5, { a, b, d }); return { a, b, d };
+  });
+
+  for (const s of report.shots.filter((x) => /hour_/.test(x.file))) check(`hour: nothing cut, off the screen or over each other: ${path.basename(s.file)}`, !(s.audit.cut || []).length && !(s.audit.off || []).length && !(s.audit.overlap || []).length, { cut: s.audit.cut, off: s.audit.off, overlap: s.audit.overlap });
+  check('hour: no page errors', P.errors.length === 0, P.errors.slice(0, 6)); await P.ctx.close();
+}
+
 try {
+  if (PARTS.includes('hour')) await partHour();
   if (PARTS.includes('first')) await partFirst();
   if (PARTS.includes('small')) await partSmall();
   if (PARTS.includes('later')) await partLater();
