@@ -31,6 +31,13 @@ const walk = (o, f) => { if (o && typeof o === 'object') { f(o); for (const v of
 
 // ---- the checks: name -> what is wrong (empty: nothing)
 const CHECKS = {
+  // Shona at the village well, Kritavarma at the camp's gate: the moon behind them, a black face in the middle of the picture
+  'who speaks outside by night has light in his face, and the ground, the day and the walk stay as they were (nf)': () => {
+    const body = src('render/look.js').match(/fillFaces\(k, open = false\) \{[\s\S]*?\n  \}/)[0], cs = [...src('render/look.js').matchAll(/^const (ROOM_NIGHT|OPEN_NIGHT) = .*?\};/gm)].map((x) => x[0]).join('\n');
+    const fill = new Function('THREE', `${cs}\nconst _sc = new THREE.Color(); return function ${body.replace('fillFaces', 'f')};`)(THREE), look = (byDay, k, open) => { const L = { bounceOf: 0.6, byDay, envLit: 1, sunColor: new THREE.Color(0.4, 0.5, 0.8), scene: {}, bounce: { intensity: 0, color: new THREE.Color(), groundColor: new THREE.Color() } }; fill.call(L, k, open); const B = L.bounce, lum = (c) => (c.r + c.g + c.b) * B.intensity; return { up: lum(B.color), under: lum(B.groundColor) }; };
+    const bad = [], walk0 = look(0, 1, false), out = look(0, 1, true), day = look(1, 1, true), day0 = look(1, 1, false), near = (a, b) => Math.abs(a - b) < 1e-6;
+    if (out.under < walk0.under * 3) bad.push(`a face gets ${out.under.toFixed(2)} from below, in the walk ${walk0.under.toFixed(2)}`); if (!near(out.up, walk0.up)) bad.push('the ground gets brighter in a scene'); if (!near(day.up, day0.up) || !near(day.under, day0.under)) bad.push('the day changes'); return bad;
+  },
   // the goal "Hide from the guard!" stood in 84 px, a word a line: a window of 800 x 360 without touch buttons (a phone with a controller)
   'the column of the goal is wide enough on every phone, with touch buttons and with a controller (goal)': (M) => {
     const bad = []; for (const [W, H] of [[640, 360], [740, 360], [800, 360], [844, 390], [915, 412], [932, 430], [1280, 720]]) for (const touch of [true, false]) for (const hud of [1, 1.3]) for (const l of [0, 44]) {
