@@ -74,6 +74,10 @@ for (const [name, mount] of [['the horses of his own car', { driving: true, char
   const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 0.12)); beam.position.set(L.x * 0.55, 1.2, L.z * 0.55); beam.rotation.y = Math.atan2(L.x, L.z); beam.updateMatrixWorld(true);
   const was = world([]); at(was); was.g.props.set('c', { model: 'ox_cart_heavy', obj: beam }); const f = shotFault(was.g, shotCamera(was.g), was.who, 'hero', true), m = world([]); m.g.props.set('c', { model: 'ox_cart_heavy', obj: beam }); at(m);
   check('the beam of a cart across the picture: seen, another side is taken', /a cart stands before/.test(f || '') && m.w.fault === null && !shotFault(m.g, shotCamera(m.g), m.who, 'hero', true), [f, shotFault(m.g, shotCamera(m.g), m.who, 'hero', true)]); }
+// a string of horses that is a thing of the mission (Sumukha spoke behind a horse's neck in the royal stables), beside the line to him
+{ const L = d.clone().normalize(), o = new THREE.Object3D(); o.position.set(p0[0] - L.x * 1.05 + L.z * 0.75, 0, p0[2] - L.z * 1.05 - L.x * 0.75); o.rotation.y = across[2]; const herd = () => ({ model: 'horse_string_x6', obj: new THREE.Object3D(), look: { userData: { herd: [{ o, kind: 'horse' }] } } });
+  const was = world([]); at(was); was.g.props.set('s', herd()); const f = shotFault(was.g, shotCamera(was.g), was.who, 'hero', true), m = world([]); m.g.props.set('s', herd()); at(m); const f2 = shotFault(m.g, shotCamera(m.g), m.who, 'hero', true);
+  check('a string of horses before the lens: seen, another side is taken', /string/.test(f || '') && !f2 && m.w.fault === null, [f, f2]); }
 { const m = world([[...across, 'goat']]); check('a goat hides nobody', same(at(m), p0)); }
 // the street's beasts round a person of the story who stands at (0, 0), the player `away` metres from him
 const street = (away, cine) => { const hero = V(0, 0, away), live = new Map([[2, 0], [2.9, 0], [5, 0]].map(([x, z], i) => { const o = new THREE.Object3D(); o.position.set(x + 100, 0, z); return ['c' + i, { id: 'cow', o }]; }));
