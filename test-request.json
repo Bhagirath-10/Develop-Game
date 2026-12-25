@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "campaign-phone",
+   "file": "test_campaign.mjs",
+   "env": {
+    "ONLY": "phone"
+   }
+  }
+ ]
+}
