@@ -66,8 +66,11 @@ for d in DIRS:
             log = name
             if n and n[1] == 'men' and any(q['win'] and 'felled' not in q for q in L): log = name + '?'          # (counted before the goal itself was asked: a win may have been none)
             rows.pop((fight, diff, name), None); rows[fight, diff, log] = [fight, n[1] if n else '-', str(n[2]) if n else '-', diff, str(len(L)), str(sum(bool(r['win']) for r in L)), ' '.join(map(str, lows)), f'{statistics.median(lows):g}', f"{statistics.median(r['t'] for r in L):g}", com, log, p if human else 'other player', git('log', '-1', '--date=format:%m-%d %H:%M', '--format=%cd', com.strip('+~')).strip() if com != '?' else '']
+# (the stage opens with a scene, a walk or things to gather, and his foes come only after it: the robot cannot begin there; the honest play of the mission is what tells of them)
+ALONE = {'ch08_the_nishada_king/free_drivers', 'ch08_the_western_march/the_gate_watch', 'ch13_the_mother_at_the_river/the_bank', 'ch14_the_first_morning_k/the_walk', 'ch14_the_idle_chariot/the_field', 'ch15_the_elephant_screen_p/elephant'}
 def good(c): return c[0] in NOW and c[11] == NOW[c[0]][4]
 def verdict(fight):          # (the newest run counts, and what ran on the same commit: the fight's rules change too, not only its stage)
+    if fight in ALONE: return 'not measured: it begins after another goal, only the honest play tells', 0, 0, []
     ch, kind, men, opt, p = NOW[fight]; R = [c for (f, d, _), c in rows.items() if f == fight and d == 'normal' and good(c)]
     if R and all(c[10].endswith('?') for c in R): return 'only by the old count', 0, 0, []
     R = [c for c in R if not c[10].endswith('?')]

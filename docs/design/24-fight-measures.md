@@ -60,7 +60,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch08_the_kamboja_horses/paktha_men | men | 2 | 0 | 0 | - | - | never |
 | ch08_the_lame_relay_horse/horse_thieves | men | 2 | 0 | 0 | - | - | never |
 | ch08_the_nishada_king/dusk_raid | hold | - | 0 | 0 | - | - | never |
-| ch08_the_nishada_king/free_drivers | duel | 1 | 0 | 0 | - | - | never |
+| ch08_the_nishada_king/free_drivers | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch08_the_nishada_king/loud_way | men | 8 | 3 | 3 | 76 | 92 | easier than wanted (3 tries) |
 | ch08_the_treasure_home/the_procession | men (optional) | 2 | 0 | 0 | - | - | never |
 | ch08_the_tribute_column/night_raid | men | 4 | 3 | 3 | 100 | 100 | easier than wanted (3 tries) |
@@ -69,7 +69,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch08_the_western_march/storm_gate | men | 6 | 3 | 3 | 69 | 71 | in the goal (3 tries) |
 | ch08_the_western_march/storm_hold | men (optional) | 2 | 0 | 0 | - | - | never |
 | ch08_the_western_march/the_gate_fight | hold | - | 0 | 0 | - | - | never |
-| ch08_the_western_march/the_gate_watch | men | 3 | 0 | 0 | - | - | never |
+| ch08_the_western_march/the_gate_watch | men | 3 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch08_word_from_anga/the_saboteur | duel | 1 | 0 | 0 | - | - | never |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | 3 | 3 | 82 | 87 | in the goal (3 tries) |
 | ch09_gates_of_the_rajasuya/the_thief | duel | 1 | 0 | 0 | - | - | never |
@@ -118,7 +118,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch13_the_camp_ditches_p/boy_runs | duel | 1 | 0 | 0 | - | - | never |
 | ch13_the_camp_ditches_p/uluka | hold | - | 0 | 0 | - | - | never |
 | ch13_the_envoys_road_k/river_toughs | men | 3 | 0 | 0 | - | - | never |
-| ch13_the_mother_at_the_river/the_bank | duel | 1 | 0 | 0 | - | - | never |
+| ch13_the_mother_at_the_river/the_bank | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch14_linen_for_the_field/the_door | men | 2 | 1 | 1 | 95 | 95 | easier than wanted (1 try) |
 | ch14_the_eighth_day_k/charge | men | 6 | 3 | 3 | 9 | 27 | in the goal (3 tries) |
 | ch14_the_eighth_day_k/gap | men | 3 | 3 | 3 | 28 | 33 | in the goal (3 tries) |
@@ -128,7 +128,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch14_the_first_morning_k/the_banner | men (optional) | 4 | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/the_line | men | 4 | 3 | 3 | 27 | 29 | in the goal (3 tries) |
 | ch14_the_first_morning_k/the_turn | hold | - | 0 | 0 | - | - | never |
-| ch14_the_first_morning_k/the_walk | duel | 1 | 0 | 0 | - | - | never |
+| ch14_the_first_morning_k/the_walk | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch14_the_first_morning_p/breach | men | 4 | 0 | 0 | - | - | only by the old count |
 | ch14_the_first_morning_p/clash | men | 10 | 3 | 3 | 67 | 69 | easier than wanted (3 tries) |
 | ch14_the_grandsires_secret_k/bed | hold | - | 0 | 0 | - | - | never |
@@ -140,7 +140,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch14_the_grandsires_secret_p/day9 | hold | - | 0 | 0 | - | - | never |
 | ch14_the_healers_for_the_grandsire/the_rush | men | 3 | 0 | 0 | - | - | never |
 | ch14_the_idle_chariot/ambush | duel | 1 | 3 | 3 | 65 | 65 | in the goal (3 tries) |
-| ch14_the_idle_chariot/the_field | men | 2 | 0 | 0 | - | - | never |
+| ch14_the_idle_chariot/the_field | men | 2 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch14_the_kalinga_day/clash | drive | - | 0 | 0 | - | - | never |
 | ch15_ashvatthama_is_dead_k/barred | duel | 1 | 3 | 3 | 37 | 85 | easier than wanted (3 tries) |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | 10 | 10 | 12 | 39.5 | in the goal |
@@ -157,7 +157,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch15_the_elephant_screen_k/arjuna | hold | - | 0 | 0 | - | - | never |
 | ch15_the_elephant_screen_k/bhima | hold | - | 0 | 0 | - | - | never |
 | ch15_the_elephant_screen_k/the_axes | men | 4 | 3 | 3 | 17 | 31 | in the goal (3 tries) |
-| ch15_the_elephant_screen_p/elephant | men | 8 | 0 | 0 | - | - | only an older state |
+| ch15_the_elephant_screen_p/elephant | men | 8 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch15_the_elephant_screen_p/guard_captain | duel | 1 | 3 | 3 | 42 | 56 | in the goal (3 tries) |
 | ch15_the_elephant_screen_p/hold_gap | men | 4 | 0 | 0 | - | - | never |
 | ch15_the_night_of_torches/torches | hold | - | 0 | 0 | - | - | never |
