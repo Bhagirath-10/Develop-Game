@@ -2,7 +2,7 @@
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
 import { goOn } from './game/go_on.js';          // a fault in one part of a step does not stop the loop
 import { storyChapter } from './game/story_chapter.js';
-import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, sideRoom, headRoom, twoFaced, ON_FOOT, ON_CAR } from './game/camclear.js';
+import { NearHide, WallSwing, EaveDrop, UnderEaves, camFloor, keepSide, sideRoom, headRoom, twoFaced, ON_FOOT, ON_CAR } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
@@ -809,7 +809,7 @@ function updateHero(dt) {
 // pulls in in front of walls and roofs behind him and eases back out, and bobs and sways gently with his steps.
 function setView(v, arg = 0) { state.view = v; state.viewArg = arg; }
 const camTarget = new THREE.Vector3();
-const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false, swing: new WallSwing(), eave: new EaveDrop() };
+const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false, swing: new WallSwing(), eaves: new UnderEaves(), eave: new EaveDrop() };
 // critically damped spring, implicit (stable at 1 FPS too): moves x toward `to`, returns the new velocity
 function spring(x, v, to, omega, dt) {
   const f = 1 + 2 * dt * omega, oo = omega * omega, det = 1 / (f + dt * dt * oo);
@@ -818,7 +818,8 @@ function spring(x, v, to, omega, dt) {
     v[k] = (v[k] + dt * oo * (to[k] - x[k])) * det; x[k] = nx;
   }
 }
-const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _ch = new THREE.Vector3(), _cp = new THREE.Vector3(), _cu = new THREE.Vector3(0, 1, 0);
+const _cv = new THREE.Vector3(), _him = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _ch = new THREE.Vector3(), _cp = new THREE.Vector3(), _cu = new THREE.Vector3(0, 1, 0);
+const AHEAD = { s: 0.6, n: 6, in: 7 };          // the look ahead along his way: so many seconds, in so many steps; the lens comes in so fast at most (m/s)
 const UNDER_ROOF = 0.9, TIGHT_M = 1.8;           // on a chariot: the air over the driver's head point under a roof; nearer than this to a wall the camera leaves his shoulder (m)
 function updateCamera(dt) {
   setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
@@ -881,6 +882,7 @@ function updateCamera(dt) {
   const dist = state.camDist * (state.fast ? 2.2 : 1) * (1 + 0.08 * run) * (state.camFar || 1);
   const back = _cv.set(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch));
   const right = _cr.set(-Math.cos(state.camYaw), 0, Math.sin(state.camYaw));
+  if (land && land.towns.eaves && !state.fast) cam.eaves.update((p, b, m) => land.towns.eaves(p, b, m), want, back, dist, dt);          // (in under the eaves of the land's houses: camclear.js)
   // over the right shoulder (less when close, none in fast travel)
   let shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
   // (on a chariot beside a house: half a metre to the right was in its thatch, and no look from there went anywhere)
@@ -906,11 +908,28 @@ function updateCamera(dt) {
     // (and seen from his head: the shoulder may reach round the end of a wall)
     if (solid) for (const from of head.distanceToSquared(camTarget) > 1e-4 ? [head, camTarget] : [head]) if (r > 0.6) { const l = _ce.copy(pivot).addScaledVector(b, r).sub(from).length(), hit = cast(from, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
     if (land) { const t = land.towns.rayDist(pivot, b, r + 0.3); if (t < Infinity) r = Math.min(r, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(b.x, b.z)))); }      // the land's walls and houses (src/land/towns.js)
+    if (land && land.towns.eaves && !state.fast && b.y > back.y + 0.05) { const e = land.towns.eaves(head, b, r + 0.2), up = b.y / Math.max(1e-4, Math.hypot(b.x, b.z)); if (up > e.rise) r = 0.3; }          // (no look from high above through a roof)
     return r;
   };
   if (solid && !state.fast) { const hs = cast(head, right, shoulder + 0.25); if (hs !== null) pivot.copy(head).addScaledVector(right, Math.max(0, hs - 0.25)); }
   if (!state.fast) d = cam.swing.update(room, back, dist, dt, car ? ON_CAR : ON_FOOT);          // (pressed against a wall it comes round to the open side: camclear.js)
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
+  d = cam.eaves.near(d, dist);
+  // (he walks past a house of the land: what will stand between him and the lens in half a second draws it in now, in a glide, not at the corner in one jump)
+  if (land && !state.fast && (state.speed > 0.3 || cam.swing.a)) {
+    const him = _him.set(state.pos.x + head.x - camTarget.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z + head.z - camTarget.z), k = Math.max(0.3, Math.hypot(back.x, back.z)), at = (t) => {
+      const x = Math.sin(state.yaw) * state.speed * t, z = Math.cos(state.yaw) * state.speed * t, b = _cl.copy(back).applyAxisAngle(_cu, cam.swing.soon(t)); let r = Infinity;
+      r = land.towns.rayDist(_ce.set(pivot.x + x, pivot.y, pivot.z + z), b, dist + 0.3) / k;
+      const eye = _cf.copy(pivot).addScaledVector(b, dist).sub(him), l = eye.length(), h = land.towns.rayDist(_ce.set(him.x + x, him.y, him.z + z), eye.divideScalar(l), l) / Math.max(0.3, Math.hypot(eye.x, eye.z)); return Math.min(r, (h * dist) / l);          // (from the shoulder, and from himself to the lens: the pivot follows him half a metre behind)
+    };
+    let was = dist + 1, to = d;
+    for (let i = 1; i <= AHEAD.n; i++) {
+      let hit = at((i / AHEAD.n) * AHEAD.s), a = ((i - 1) / AHEAD.n) * AHEAD.s, b = a + AHEAD.s / AHEAD.n; const now = hit;
+      if (hit < was - 0.4) for (let j = 0; j < 4; j++) { const t = (a + b) / 2, h = at(t); if (h < was - 0.4) { b = t; hit = Math.min(hit, h); } else a = t; }          // (when it comes, to 6 ms)
+      if (hit < Infinity) to = Math.min(to, Math.max(0.6, hit - 0.3) + b * AHEAD.in); was = now;
+    }
+    d = Math.min(d, Math.max(to, cam.d - AHEAD.in * dt));
+  }
   // on a horse in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
   if (objs.length && !state.fast && !car && ctl && ctl.mount.riding && !(ctl.elephants && ctl.elephants.on)) {
     const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), eye = _ce.copy(pivot).addScaledVector(back, d).sub(low), far = eye.length();
@@ -933,11 +952,11 @@ function updateCamera(dt) {
   cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);
   const bobY = Math.sin(cam.bob * 2) * 0.012 * moving, swayX = Math.sin(cam.bob) * 0.008 * moving;
   camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
-  if (objs.length && !state.fast) {
-    ray.set(camera.position, _cu); ray.far = 1; const hit = ray.intersectObjects(objs, false)[0];
+  if (solid && !state.fast) {
+    ray.set(camera.position, _cu); ray.far = 1; const hit = objs.length ? ray.intersectObjects(objs, false)[0] : null, over = Math.min(hit ? hit.distance : Infinity, land && land.towns.eaveOver ? land.towns.eaveOver(camera.position) : Infinity);
     // (close over his shoulder it does not sink into his head: 1.2 m off at least)
     const up = camera.position.y - camTarget.y, near = Math.hypot(camera.position.x - camTarget.x, camera.position.z - camTarget.z);
-    camera.position.y -= cam.eave.update(hit ? hit.distance : Infinity, near < 1.2 ? Math.max(0, up - Math.sqrt(1.44 - near * near)) : up + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
+    camera.position.y -= cam.eave.update(over, near < 1.2 ? Math.max(0, up - Math.sqrt(1.44 - near * near)) : up + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
   }
   const g = world.heightAt(camera.position, false);
   camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims

@@ -37,8 +37,9 @@ const TURN = 4.5, EVERY = 0.15;
 // near: with less room than this it looks for a side; enough: a side with so much is taken; low: less is no room; over: looks from
 // high above are tried too.  On a chariot 1.5 m off his head is still inside the car, and the wall he stands at was the whole picture
 export const ON_FOOT = { near: NEAR_M, enough: ENOUGH_M, low: LOW_M, steep: STEEP, turn: TURN, ease: 7 }, ON_CAR = { near: 3, enough: 3.8, low: 2.4, steep: [0.6, 0.85, 1.1, 1.3], turn: 9, ease: 16 };
+const BACK = { most: 1.8, gain: 5 };          // the way back behind him is free again: it sets off gently and comes round no faster (rad/s); it swept back in one go, through the house's corner
 export class WallSwing {
-  constructor() { this.L = ON_FOOT; this.a = 0; this.e = 0; this.to = 0; this.up = 0; this.wait = 0; this.on = 0; this.off = 9; }
+  constructor() { this.L = ON_FOOT; this.a = 0; this.e = 0; this.to = 0; this.up = 0; this.wait = 0; this.on = 0; this.off = 9; this.v = 9; }
   // the least turn to side s that has room enough, else the one with the most: { r, a }
   side(look, s, best, enough) { let a = 0; for (const k of [0.2, 0.4, 0.6, 0.85, 1.1, 1.4]) { const r = look(k * s, 0); if (r > best + 0.2) { best = r; a = k * s; if (r >= enough) break; } } return { r: best, a }; }
   find(room, back, low, straight, dist) {
@@ -52,11 +53,13 @@ export class WallSwing {
     if (best < L.low) for (const k of [1.7, 2.0]) for (const s of [first, -first]) for (const e of [low, L.steep[0]]) { const r = look(k * s, Math.max(e, low)); if (r > best + 0.2) { best = r; to = k * s; up = Math.max(0, e - low); } }
     this.to = to; this.up = up; if (to) this.on = Math.sign(to);
   }
+  // how far round it will have come in t seconds, from now (the look ahead: main.js)
+  soon(t) { const w = this.to - this.a; return Math.sign(w) * Math.min(Math.abs(w), (this.to ? this.v : Math.min(BACK.most, this.v + BACK.gain * t / 2)) * t); }
   update(room, back, dist, dt, limits = ON_FOOT) {
     this.L = limits;
     const straight = room(back), low = Math.asin(THREE.MathUtils.clamp(back.y, -1, 1)); this.wait -= dt; this.off = this.to ? 0 : this.off + dt;
     if (straight < Math.min(this.to || this.up ? limits.enough : limits.near, dist)) { if (this.wait <= 0) { this.wait = EVERY; this.find(room, back, low, straight, dist); } } else { this.to = this.up = this.wait = 0; }
-    const f = Math.min(1, dt * limits.ease), t = dt * limits.turn; this.a += THREE.MathUtils.clamp((this.to - this.a) * f, -t, t); this.e += (this.up - this.e) * f; if (!this.to && Math.abs(this.a) < 0.01) this.a = 0; if (!this.up && this.e < 0.01) this.e = 0;
+    const f = Math.min(1, dt * limits.ease); this.v = this.to ? limits.turn : Math.min(limits.turn, BACK.most, (this.v < limits.turn ? this.v : 0) + BACK.gain * dt); const t = dt * this.v; this.a += THREE.MathUtils.clamp((this.to - this.a) * f, -t, t); this.e += (this.up - this.e) * f; if (!this.to && Math.abs(this.a) < 0.01) this.a = 0; if (!this.up && this.e < 0.01) this.e = 0;
     if (!this.a && !this.e) return straight;
     if (this.a) back.applyAxisAngle(UP, this.a); if (this.e) steep(back, Math.min(1.35, low + this.e)); return room(back);
   }
@@ -101,6 +104,20 @@ export class EaveDrop {
     const to = Math.max(0, Math.min(ROOF_M - up, low)); this.y += (to - this.y) * Math.min(1, dt * 6);
     if (this.y < 0.005 && !to) this.y = 0; return this.y;
   }
+}
+
+// The eaves of the land's houses reach 1 to 2 m out over their walls, as low as 2.2 m: on its usual way up behind him the lens hung in the thatch.
+// It looks from lower, in under the eave, and glides there and back; and where it cannot get under one (he rides, his head is as high as the
+// eave) it comes nearer, also in a glide.  eaves(p, dir, dist): land/towns.js.  back is changed; near(d): d, or less before such a roof
+const LOWER = 7, RISE = 2.5, LEAST = 0.9;
+export class UnderEaves {
+  constructor() { this.a = 0; this.m = 0; this.on = false; }
+  update(eaves, head, back, dist, dt) {
+    const e0 = Math.asin(THREE.MathUtils.clamp(back.y, -1, 1)), E = eaves(head, back, dist + 0.3), to = E.rise < Infinity ? Math.max(0, e0 - Math.atan(E.rise)) : 0, less = E.hit < Infinity ? Math.max(0, dist - Math.max(LEAST, E.hit - 0.1)) : 0;
+    this.a += (to - this.a) * Math.min(1, dt * (to > this.a ? LOWER : RISE)); this.m += (less - this.m) * Math.min(1, dt * (less > this.m ? LOWER : RISE)); if (!to && this.a < 0.003) this.a = 0; if (!less && this.m < 0.01) this.m = 0;
+    if (this.a) steep(back, e0 - this.a); this.on = !!(to || this.a);
+  }
+  near(d, dist) { return this.m ? Math.min(d, Math.max(LEAST, dist - this.m)) : d; }
 }
 
 // In a narrow place the camera is pushed up to his head and his back filled the picture: under 0.85 m he is not drawn,

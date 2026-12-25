@@ -115,9 +115,9 @@ export const PIECES = {
 // windows, a band of red earth round the foot of the wall, thatch with a thick dark eave and a tied ridge.
 const DARK = C(34, 26, 20), GERU = C(150, 104, 76), STRAW = C(150, 124, 84), STRAW_D = C(98, 80, 52);
 SURF.set(STRAW, 2); SURF.set(STRAW_D, 2);
-// a door (z: the wall's face; w, h of the opening): the dark of the room, two posts, the lintel, a leaf half open
+// a door (z: the wall's face; w, h of the opening): the dark of the room, two posts, the lintel, the leaf swung back to the wall (it stood out across the way, and hid one who stood beside it)
 const door = (z, w, h, y0) => [box(w, h, 0.01, 0, y0, z, DARK), box(0.03, h + 0.03, 0.035, -w / 2 - 0.012, y0, z, WOOD), box(0.03, h + 0.03, 0.035, w / 2 + 0.012, y0, z, WOOD), box(w + 0.09, 0.035, 0.04, 0, y0 + h, z, WOOD),
-  paint(new THREE.BoxGeometry(w * 0.92, h * 0.97, 0.012).translate(w * 0.46, 0, 0).rotateY(-1.9).translate(w / 2, y0 + h * 0.485, z + 0.02), WOOD)];
+  paint(new THREE.BoxGeometry(w * 0.92, h * 0.97, 0.012).translate(w * 0.46, 0, 0).rotateY(-0.06).translate(w / 2, y0 + h * 0.485, z + 0.02), WOOD)];
 // a window in a side wall (sx: -1 / 1): dark, a sill and two bars
 const sideWindow = (sx, z, x = 0.5) => [box(0.01, 0.13, 0.13, sx * (x + 0.003), 0.4, z, DARK), box(0.03, 0.02, 0.17, sx * (x + 0.008), 0.38, z, WOOD), box(0.016, 0.13, 0.012, sx * (x + 0.01), 0.4, z - 0.025, WOOD), box(0.016, 0.13, 0.012, sx * (x + 0.01), 0.4, z + 0.025, WOOD)];
 const VILLAGE = {
@@ -199,6 +199,10 @@ const SMALL = new Set(['fire', 'rack', 'cart', 'stakes']);
 const SEE_THROUGH = new Set(['stall', 'post', 'banner', 'stand', 'well', 'logs', 'fire', 'rope', 'rack', 'stakes', 'canopy', 'horse', 'guard']);
 // (the cloth or thatch over the open ones, as a part of their height: a scene's camera does not look through that)
 const ROOF_AT = { stall: 0.85, canopy: 0.9, guard: 1 };
+// the roofs that reach out over their walls, as the follow camera meets them (main.js, EAVE_M below): half their width as a part of the
+// house's, the eave's underside and the top as parts of its height, half the width at the top; round: a cone.  (Both forms, near and far.)
+const HIPS = { thatch: [0.71, 0.69, 1.37, 0.19], round: [0.72, 0.7, 1.55, 0.02, true], flat: [0.58, 0.84, 1.08, 0.53], tall: [0.625, 1, 1.35, 0.09], guard: [0.575, 0.92, 1.17, 0.09], canopy: [0.525, 0.84, 1.04, 0.05], stall: [0.5, 0.82, 0.88, 0.5] };
+const EAVE_M = { side: 0.35, under: 0.28, over: 0.35 };          // the air the lens keeps to a roof: beside it, below the eave, above the slope
 const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]()); };
 const nearGeo = (k) => { if (!GEO) GEO = {}; return GEO['v_' + k] || (GEO['v_' + k] = VILLAGE[k]()); };
 // one village house, put in its place: no two walls and roofs quite the same colour (sun, rain and age)
@@ -242,8 +246,9 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!dry(x, y, rot, w, d)) return;
     if (!KEEP.has(k) && near.some(([px, py, , r]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + r)) return;
+    // (the door stands out by 0.02 of the depth: at the king's house a block of nearly a metre)
     items.push({ k, x, y, rot, w, h, d }); if (!solid) return; const [a, b] = TAKES[k] || [0.5, 0.5];
-    solids.push({ k, x, y, hw: a * w + (TAKES[k] ? 0 : 0.15), hd: b * d + (TAKES[k] ? 0 : 0.15), rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0 });
+    solids.push({ k, x, y, hw: a * w + (TAKES[k] ? 0 : 0.15), hd: b * d + (TAKES[k] ? 0 : Math.max(0.15, d * 0.021)), rot, h, w, d, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0 });
   };
   // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
   // there stands in the well), on the side away from the places
@@ -514,8 +519,7 @@ export class LandTowns {
     const base = s.h ?? this.fn.height(s.x, s.y);
     const at = (it) => {
       // each piece on the ground under it (the place is levelled; its edge may not be)
-      const inner = s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12;      // (inside the walls the ground is level)
-      const y = it.lift ? 0 : inner ? base - 0.05 : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000) - 0.05;
+      const y = it.lift ? 0 : this.foot(s, it);
       _p.set(it.x, (it.lift ? base + it.lift : y), -it.y); _q.setFromAxisAngle(_up, it.rot); _s.set(it.w, it.h, it.d);
       return _m.compose(_p, _q, _s);
     };
@@ -698,12 +702,12 @@ export class LandTowns {
     for (const pl of this.places.values()) {
       const sx = (pl.s.x - O.x) * 1000, sz = -(pl.s.y - O.y) * 1000, lx = p.x - sx, ly = -(p.z - sz);
       if (Math.abs(lx) > pl.lay.R + dist || Math.abs(ly) > pl.lay.R + dist) continue;
-      const base = pl.s.h ?? 0;
       for (const b of pl.lay.solids) {
         if (b.ring || (b.see && !(cloth && b.roof)) || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
         let t = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.hw, b.hd);
         if (t === null || t > flat || t >= best) continue;
+        const base = b.y0 ?? (b.y0 = this.foot(pl.s, b));          // (each house on its own ground: on a slope the walls asked here lay metres above or under the drawn ones)
         const top = base + (b.see ? b.roof : (b.h || 4) + 0.3);
         if (b.see || p.y + rise * t > top) {          // over its roof: only what comes down (or up) through it within its four sides
           if (!b.see && rise >= 0) continue; const tr = (top - p.y) / rise; if (!(tr >= t) || tr > flat || tr >= best || Math.abs(rise) < 1e-6) continue;
@@ -712,6 +716,34 @@ export class LandTowns {
         best = t;
       }
     }
+    return best;
+  }
+  // the ground a piece of the place s stands on (inside the walls it is level)
+  foot(s, it) { return (s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12 ? s.h ?? this.fn.height(s.x, s.y) : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000)) - 0.05; }
+  // the roofs near p: f(roof, x, y): p in the house's own directions; w, d half its roof, lo and hi the heights of the eave's underside and the top (scene)
+  roofsNear(p, dist, f) {
+    const O = this.world.origin; for (const pl of this.places.values()) {
+      const lx = p.x - (pl.s.x - O.x) * 1000, ly = -(p.z + (pl.s.y - O.y) * 1000); if (Math.abs(lx) > pl.lay.R + dist || Math.abs(ly) > pl.lay.R + dist) continue;
+      for (const b of pl.lay.solids) {
+        const H = b.k && HIPS[b.k]; if (!H) continue; const x = lx - b.x, y = ly - b.y, far = (b.hw + b.hd) * 1.5 + dist; if (Math.abs(x) > far || Math.abs(y) > far) continue; const c = Math.cos(b.rot), s = Math.sin(b.rot), base = b.y0 ?? (b.y0 = this.foot(pl.s, b));
+        f({ w: b.w * H[0], d: b.d * H[0], lo: base + b.h * H[1], hi: base + b.h * H[2], k: H[3] / H[0], round: !!H[4], c, s }, x * c + y * s, -x * s + y * c);
+      }
+    }
+  }
+  // The lens under the eaves (25 Dec: beside a hut the camera hung in its thatch, which filled the picture).  p: his head; dir: from there to the
+  // lens, dist m off.  -> { rise: the steepest way (dy a metre along) that goes in under every roof on it, or Infinity; hit: how far it is along
+  // dir to the first roof it cannot get under (he sits as high as the eave), or Infinity }
+  eaves(p, dir, dist) {
+    const hl = Math.max(1e-4, Math.hypot(dir.x, dir.z)), dx = dir.x / hl, dy = -dir.z / hl, up = dir.y / hl, flat = dist * hl, out = { rise: Infinity, hit: Infinity };
+    this.roofsNear(p, dist, (R, x, y) => {
+      const u = dx * R.c + dy * R.s, v = -dx * R.s + dy * R.c, t = hipRay(R, x, y, p.y, u, v, up, EAVE_M); if (!t || t[0] > flat) return;
+      const rise = (R.lo - EAVE_M.under - p.y) / Math.max(0.3, Math.min(flat, t[2])); if (rise >= 0) out.rise = Math.min(out.rise, rise); else if (t[0] > 0) out.hit = Math.min(out.hit, t[0] / hl);
+    });
+    return out;
+  }
+  // how far it is from p up to the underside of an eave over it (less than 0: p is in the roof), or Infinity
+  eaveOver(p) {
+    let best = Infinity; this.roofsNear(p, 1, (R, x, y) => { if (Math.abs(x) > R.w + 0.2 || Math.abs(y) > R.d + 0.2 || (R.round && Math.hypot(x, y) > R.w + 0.2)) return; const f = R.round ? Math.hypot(x, y) / R.w : Math.max(Math.abs(x) / R.w, Math.abs(y) / R.d), top = R.hi - (R.hi - R.lo) * Math.max(0, (f - R.k) / (1 - R.k)); if (p.y < top + EAVE_M.over) best = Math.min(best, R.lo - p.y); });
     return best;
   }
   // the places made now (the test)
@@ -727,4 +759,15 @@ function slab(x, y, u, v, hw, hd) {
     t0 = Math.max(t0, a); t1 = Math.min(t1, b);
   }
   return t1 >= t0 && t0 >= 0 ? t0 : null;
+}
+// a ray from (x, y, z) along (u, v), rising by `up` a metre, through a hip or cone roof with the air E round it: [where it goes in (0: he is in
+// it), where it comes out, where it leaves the roof's four sides], in metres along the ground, or null
+function hipRay(R, x, y, z, u, v, up, E) {
+  const lo = R.lo - E.under, h = R.hi - R.lo, n = [], w = R.w + E.side, d = R.d + E.side; let a = 0, b = Infinity, side = Infinity;
+  const cut = (at, by, flat) => { if (Math.abs(by) < 1e-9) { if (at > 0) b = -1; return; } const t = -at / by; if (by > 0) { b = Math.min(b, t); if (flat) side = Math.min(side, t); } else a = Math.max(a, t); };
+  cut(lo - z, -up); cut(z - R.hi - E.over, up);
+  // the slopes: |x| / w + (1 - k) (z - z0) / h < 1 and so on; and the sides themselves
+  const q = (1 - R.k) / h, z0 = R.lo + E.over; if (R.round) { for (let i = 0; i < 8; i++) { const e = i * Math.PI / 4, c = Math.cos(e), s = Math.sin(e); n.push([c, s, w]); } } else n.push([1, 0, w], [-1, 0, w], [0, 1, d], [0, -1, d]);
+  for (const [i, j, m] of n) { const o = i * x + j * y, k = i * u + j * v; cut(o - m, k, true); cut(o / m + q * (z - z0) - 1, k / m + q * up); }
+  return b > a ? [a, b, side] : null;
 }

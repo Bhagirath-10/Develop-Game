@@ -7,13 +7,14 @@
 //   GATE  the gates of every walled town of the land are open: the bank of the wall lay 3.6 m high across them
 //   WALL  on foot close to the walls, towers and gates of the land's towns
 //   DOOR  on foot in the doors of the great houses, in the middle and with his arm at the post
-//   node test_lens_free.mjs      ONLY=CAR,ROOM,GATE,WALL,DOOR   PROVE=0 (not once more with the repair taken out)   SPOTS=24   SEED=7919   PICS=<dir>
+//   EAVE  on foot beside the houses of the land's villages and towns: the roof's edge reaches 1 to 2 m over the wall
+//   node test_lens_free.mjs      ONLY=CAR,ROOM,GATE,WALL,DOOR,EAVE   PROVE=0 (not once more with the repair taken out)   SPOTS=24   SEED=7919   PICS=<dir>
 import fs from 'node:fs';
 import { code, worldOf, realTiles, clearGround } from './doc21_world.mjs';
 import { knownParts } from './part_names.mjs';
 
-knownParts('ONLY', ['CAR', 'ROOM', 'GATE', 'WALL', 'DOOR']);
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : ['CAR', 'ROOM', 'GATE', 'WALL', 'DOOR'], SPOTS = +(process.env.SPOTS || 24), SEED = +(process.env.SEED || 7919), PICS = process.env.PICS;
+knownParts('ONLY', ['CAR', 'ROOM', 'GATE', 'WALL', 'DOOR', 'EAVE']);
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : ['CAR', 'ROOM', 'GATE', 'WALL', 'DOOR', 'EAVE'], SPOTS = +(process.env.SPOTS || 24), SEED = +(process.env.SEED || 7919), PICS = process.env.PICS;
 const read = (f) => JSON.parse(fs.readFileSync(new URL('../game/' + f, import.meta.url), 'utf8')), real = performance.now.bind(performance), t0 = real(); let clock = 1e6; performance.now = () => clock;
 if (PICS) fs.mkdirSync(PICS, { recursive: true });
 let pass = 0, fail = 0, shots = 0; const say = (ok, text, info) => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${text} ${JSON.stringify(info)}`); };
@@ -39,7 +40,7 @@ function stage(M) {
     const shot = (name) => { if (!PICS || shots >= 60) return; const L = drawn(s.pos), W = 200, H = 90, body = new T.Mesh(new T.CylinderGeometry(0.22, 0.3, 1.7, 8).translate(s.pos.x, s.pos.y + 0.85 + (car ? 0.7 : 0), s.pos.z), BOTH), out = Buffer.alloc(W * H * 3); body.name = 'hero'; L.push(body);
       for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = V((i + 0.5) / W * 2 - 1, 1 - (j + 0.5) / H * 2, -1).unproject(camera).sub(camera.position), h = first(L, camera.position.clone().add(q), q.clone().normalize(), 60); let c = [120, 160, 200]; if (h) { const C = h.object.geometry.attributes.color, f = 0.6 + 0.4 * Math.abs(h.face.normal.dot(ray.ray.direction)); c = (h.object.name === 'hero' ? [255, 0, 255] : C ? [0, 1, 2].map((k) => 255 * Math.pow(Math.max(0, C.array[h.face.a * C.itemSize + k]), 1 / 2.2)) : [150, 120, 90]).map((v) => Math.min(255, v * f)); } out.set(c, (j * W + i) * 3); }
       fs.writeFileSync(`${PICS}/${String(shots++).padStart(2, '0')}_${name}.ppm`, Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), out])); };
-    return { s, frame, ask, shot };
+    return { s, frame, ask, shot, camera };
   };
   return { T, V, both, first, eye };
 }
@@ -171,11 +172,42 @@ function WALL(M, tell) {
   tell(spots > 60 && all <= looks * 0.004, `WALL on foot at the walls, towers and gates of ${towns} towns of the land: the lens is not in the bank`, { spots, looks, bad: all, ...bad, where: ex.slice(0, 6) });
 }
 
-const RUN = { CAR, ROOM, GATE, WALL, DOOR }, CUT = {
+// ---- on foot beside the houses with an eave (25 Dec: beside a hut of a herd station the lens hung in the thatch, and the whole picture was
+// its underside).  Every kind of house the land's villages, camps and towns have, he 0.4 to 3 m from its wall, all round; he stands and the
+// player looks to eight sides; and he walks along the wall: the camera does not jump
+const STEP_M = 0.5;          // so far the lens may go in a picture (1/30 s) more than he does, relative to him
+function EAVE(M, tell, few = false) {
+  const S = stage(M), { V, eye } = S, spec = M.makeSpec(...spec0), fn = new M.LandFn(spec), kinds = {}, ex = [], jumps = []; let looks = 0, all = 0, walks = 0, pics = 0, jump = 0, run = 0, long = 0;
+  const T0 = spec.settlements, some = process.env.PLACE ? process.env.PLACE.split(',') : ['matsya_ghosha_2', 'dwaraka', 'girivraja', ...['village', 'forest_village', 'herders_camp', 'ashrama', 'town'].flatMap((k) => T0.filter((s) => s.kind === k).slice(0, 2).map((s) => s.id))];
+  for (const id of new Set(some)) {
+    const s = T0.find((q) => q.id === id); if (!s) continue; const { w, towns: T, town, height } = townOf(M, S, spec, fn, s), base = s.h ?? 0, X0 = (s.x - w.origin.x) * 1000, Y0 = (s.y - w.origin.y) * 1000, land = { towns: T, heightAt: height, flora: { crownLimit: (p, b, d) => d } }, X = { w, land, near: { solidsNear: () => [] } }; w.heightAt = height;
+    const solids = T.places.get(s.id).lay.solids, free = (x, y, pad) => !solids.some((q) => { const a = x - q.x, b = y - q.y, k = Math.cos(q.rot), m = Math.sin(q.rot); return !q.ring && Math.abs(a * k + b * m) < q.hw + pad && Math.abs(-a * m + b * k) < q.hd + pad; }), put = (x, y) => { const p = V(X0 + x, 0, -(Y0 + y)); p.y = height(p) ?? base; return p; };
+    for (const k of ['round', 'thatch', 'flat', 'tall', 'leaf', 'gatehouse']) { const of = solids.filter((b) => b.k === k), step = Math.max(1, Math.floor(of.length / (few ? 1 : 3))); for (let i = 0, n = 0; i < of.length && n < (few ? 1 : 3); i += step, n++) {
+      const b = of[i], c = Math.cos(b.rot), q = Math.sin(b.rot), at = (x, y) => [b.x + x * c - y * q, b.y + x * q + y * c], K = (kinds[k] = kinds[k] || { houses: 0, looks: 0, bad: 0 }); K.houses++;
+      for (const d of [0.4, 1, 1.6, 2.2, 3]) for (const [u, v] of [[0, 1], [0, -1], [1, 0], [-1, 0], [0.8, 1], [1, -0.8], [1, 1], [-1, -1]]) {
+        const far = Math.abs(u) === 1 && Math.abs(v) === 1 ? d * 0.75 : d, [x, y] = at(u * b.hw + (Math.abs(u) === 1 ? Math.sign(u) * far : 0), v * b.hd + (Math.abs(v) === 1 ? Math.sign(v) * far : 0)); if (!free(x, y, 0.3)) continue; const p = put(x, y);
+        for (let k8 = 0; k8 < 8; k8++) for (const [pi, di] of VIEWS.slice(0, 2)) { const E = eye(X, p, k8 * Math.PI / 4 + 0.2, pi, di, 'foot', () => [town]); for (let f = 0; f < 45; f++) E.frame(); looks++; K.looks++; const r = E.ask(); if (r) { all++; K.bad++; ex.push([s.id, k, r, i, d, u, v, k8, pi]); E.shot(`eave_${s.id}_${k}_${r}_${d}_${u}_${v}_${k8}_${pi}`); } }
+      }
+      // along the wall, 1 and 2 m from it, from 7 m before the house to 7 m behind it: the camera behind him, and turned to each side
+      for (const d of [0.8, 1.6, 2.4]) for (const off of [0, 0.5, -0.5, 1.5, -1.5]) {
+        const [ax, ay] = at(-b.hw - 7, b.hd + d), [zx, zy] = at(b.hw + 7, b.hd + d), L = Math.hypot(zx - ax, zy - ay); let ok = true; for (let m = 0; m <= L; m += 0.5) if (!free(ax + (zx - ax) * m / L, ay + (zy - ay) * m / L, 0.3)) { ok = false; break; } if (!ok) continue; walks++;
+        const yaw = Math.atan2(zx - ax, -(zy - ay)), E = eye(X, put(ax, ay), yaw + off, -0.28, 4.2, 'foot', () => [town]), rel = V(); E.s.yaw = yaw; for (let f = 0; f < 40; f++) E.frame(); rel.copy(E.camera.position).sub(E.s.pos); run = 0;
+        for (let m = 0; m <= L; m += 3 / 30) { E.s.pos.copy(put(ax + (zx - ax) * m / L, ay + (zy - ay) * m / L)); E.s.speed = 3; E.frame(1 / 30); pics++; const now = E.camera.position.clone().sub(E.s.pos), j = now.distanceTo(rel); rel.copy(now); if (j > STEP_M) { jump++; jumps.push([+j.toFixed(2), s.id, k, i, d, off, +m.toFixed(1)]); } const r = E.ask(); if (r) { run += 1 / 30; if (run > 0.4 && run < 0.44) { long++; ex.push([s.id, k, 'walk ' + r, i, d, off, +m.toFixed(1)]); } } else run = 0; }
+      }
+    } }
+    town.geometry.dispose();
+  }
+  jumps.sort((a, b) => b[0] - a[0]); if (process.env.ALL) for (const e of ex) console.log('  ', e.join(' '));
+  tell(Object.keys(kinds).length >= (process.env.PLACE ? 1 : 4) && all <= looks * 0.004, 'EAVE beside every kind of house of the land: no roof between him and the lens, the lens in none', { looks, bad: all, kinds, where: ex.slice(0, 6) });
+  tell(walks > (process.env.PLACE ? 0 : 20) && jump <= pics * 0.001 && long <= walks * 0.02, `EAVE he walks along their walls: the camera does not jump, and he is seen`, { walks, pictures: pics, jumps: jump, hidden_for_0_4_s: long, worst: jumps.slice(0, 5) }); if (process.env.ALL) for (const j of jumps) console.log('  J', j.join(' '));
+}
+
+const RUN = { CAR, ROOM, GATE, WALL, DOOR, EAVE }, CUT = {
   CAR: ['main.js', 'const car = !!(ctl && ctl.mount.driving && !(ctl.elephants && ctl.elephants.on)) && !state.fast;', 'const car = false;'],
   GATE: ['land/towns.js', 'paint(bank(0.62, 0.78, 0.4), EARTH)', 'paint(new THREE.CylinderGeometry(0.62, 0.78, 0.4, 4, 1, false).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.2, 0), EARTH)'],
   DOOR: ['main.js', 'if (solid && !state.fast && !car) headRoom(cast, head, back);', ''],
   WALL: ['main.js', 'if (solid && !state.fast) { const hs', 'if (objs.length && !state.fast) { const hs'],
+  EAVE: ['main.js', 'if (land && land.towns.eaves && !state.fast) cam.eaves.update', 'if (false) cam.eaves.update'],
   ROOM: ['game/scene_places.js', 'if (l[i].boundingBox.max.y > 0.35) l[i].userData.open = true;', ''],
 };
 const M = await code(); for (const k of ONLY) await RUN[k](M, say);
