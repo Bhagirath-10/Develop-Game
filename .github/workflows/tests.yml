@@ -142,6 +142,7 @@ jobs:
           node test_chase_start.mjs
           node test_world_people.mjs
           node test_scene_load.mjs
+          node test_scene_faces.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
           node test_by_reading.mjs

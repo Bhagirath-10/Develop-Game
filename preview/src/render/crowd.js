@@ -140,9 +140,13 @@ const FULL_M = 4, FULL_S = 3, FULL_KEEP = 0.8, HEAVY = [420000, 445000], WHOLE =
 // face that speaks.  talk = game/acting.js line, n the one who speaks (null: the hero himself)
 let talkOf = null, spoke = [];
 export function speaks(talk) {
-  if (!talk) { talkOf = null; if (spoke.length) spoke = []; return; }
+  if (!talk) { talkOf = null; if (spoke.length) spoke = []; if (doing.length) doing = []; return; }
   if (talk.conv !== talkOf) { talkOf = talk.conv; spoke = []; } const rig = talk.n && talk.n.rig; if (rig && spoke[0] !== rig) spoke = [rig, ...spoke.filter((r) => r !== rig)].slice(0, 2);
 }
+// who does something of his own in the line that is spoken, or is shown by it (game/big_scenes.js lineActs): whole as long as the line lasts, like the one who speaks
+let doing = [];
+export function acts(people) { doing = people || []; }
+const does = (rig) => doing.some((n) => n && n.rig === rig);
 const SCENE = [2, 6], ROOM = [470000, 96], MOST = [495000, 99]; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0, fewerF = 0; const lastCam = new THREE.Vector3();
 // how many, and who: reckoned from the picture as the camera has jumped to a new place, then held for that shot (nobody changes his body before one's eyes), and
 // one fewer only where the picture is over the limit.  Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve)
@@ -152,13 +156,15 @@ function weigh(rig) {
   return [t, n];
 }
 let sceneF = -9;
+const mustBe = (L) => Math.max(SCENE[0], Math.min(SCENE[1], L.filter((x) => x[0] <= -150).length));
 function wholeInScene(I) {
   if (crowd.cam.distanceTo(lastCam) > 0.6) shotF = crowd.frame; lastCam.copy(crowd.cam); const since = crowd.frame - shotF, first = crowd.frame - sceneF > 1, L = sceneNow.sort((a, b) => a[0] - b[0]), now = L.filter((x) => x[1].detailOn !== false).length; sceneF = crowd.frame;
   if (since === 2 || first) {
     const W = L.map((x) => weigh(x[1])); let t = I.triangles, n = I.calls; L.forEach((x, i) => { if (x[1].detailOn !== false) { t -= W[i][0]; n -= W[i][1]; } });
-    for (sceneN = 0; sceneN < Math.min(SCENE[1], L.length); sceneN++) { t += W[sceneN][0]; n += W[sceneN][1]; if (sceneN >= SCENE[0] && (t > ROOM[0] || n > ROOM[1])) break; }
-    sceneN = Math.max(SCENE[0], sceneN);
-  } else if (crowd.frame - fewerF > 8 && now >= sceneN && (I.triangles > MOST[0] || I.calls > MOST[1])) { fewerF = crowd.frame; sceneN = Math.max(SCENE[0], sceneN - 1); }
+    const must = mustBe(L); for (sceneN = 0; sceneN < Math.min(SCENE[1], L.length); sceneN++) { t += W[sceneN][0]; n += W[sceneN][1]; if (sceneN >= must && (t > ROOM[0] || n > ROOM[1])) break; }
+    sceneN = Math.max(must, sceneN);
+  } else if (crowd.frame - fewerF > 8 && now >= sceneN && (I.triangles > MOST[0] || I.calls > MOST[1])) { fewerF = crowd.frame; sceneN = Math.max(mustBe(L), sceneN - 1); }
+  sceneN = Math.max(sceneN, mustBe(L));          // (the next line, the same picture: who acts now)
   return new Set(L.slice(0, sceneN).map((x) => x[1]));
 }
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
@@ -254,7 +260,7 @@ export function updateCrowd(camera) {
     _s.center.set(_p.x, _p.y + (rig.footY || 0) + h * 0.5, _p.z); _s.radius = h * 0.75 + 0.4;
     let seen = rig.isHero || _f.intersectsSphere(_s);
     const d = _p.distanceTo(crowd.cam);
-    if (seen && !rig.isHero && !rig.mounted && d * camera.fov > SPECK) seen = false;
+    if (seen && !rig.isHero && !rig.mounted && !rig.named && d * camera.fov > SPECK && !spoke.includes(rig) && !does(rig)) seen = false;
     if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; c.capped++; } }
     const lens = atLens(rig, _p, crowd.cam); if (seen && lens) c.lens++;
     root.visible = seen && !lens;
@@ -266,10 +272,10 @@ export function updateCrowd(camera) {
     // stands as it was posed, and one that walks moves on at its animation's pace
     root.matrixWorldAutoUpdate = seen && (!L.skipped || !!rig.mounted);      // (a rider goes with his horse, which moves in every frame: he was drawn beside it)
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
-    const all = LITE ? 6.5 : LOW ? 8 : 11.5, plain = rig.plain && rig.far;      // (plain: always the simple body, passengers in the hero's boat, boat.js)
+    const act = crowd.scene && does(rig), all = (LITE ? 6.5 : LOW ? 8 : 11.5) * (act || crowd.scene && spoke.includes(rig) ? 1.75 : 1), plain = rig.plain && rig.far;      // (plain: always the simple body, passengers in the hero's boat, boat.js)
     const says = spoke.includes(rig) && crowd.force !== 'all', whole = sceneWhole && !says ? (sceneWhole.has(rig) ? Infinity : 0) : says ? Infinity : fullCut;
     setDetail(rig, rig.isHero || !plain && d < (rig.detailOn === false ? Math.min(all - 1.5, whole) : Math.min(all, whole + FULL_KEEP)));
-    if (seen && !lens && !rig.isHero && !plain && rig.far && d < all) { _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) sceneNow.push([says ? -200 : d - (rig.detailOn === false ? 0 : FULL_KEEP) - (rig.named && middle(rig, camera) ? 100 : 0), rig]); }
+    if (seen && !lens && !rig.isHero && !plain && rig.far && d < all) { _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) sceneNow.push([says ? -200 : act ? -150 : d - (rig.detailOn === false ? 0 : FULL_KEEP) - (rig.named && middle(rig, camera) ? 100 : 0), rig]); }
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
