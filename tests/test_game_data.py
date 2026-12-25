@@ -302,7 +302,6 @@ APART_OK = {
     'ch08_the_treasure_home.the_procession.c_crowd': 'kept until the player is on the royal road; Kshema walks with him',
     'ch09_the_first_honour.the_son.c_orders_son': 'the order is given at once, the rest waits for the player at the Chedi camp',
     'ch12_deed_herds_of_matsya.to_the_pass.c_pass': 'kept until the player is at the pass; Nila walks with him',
-    'ch12_deed_herds_scout.report.c_plan': 'the talk of the goal, opened beside Sahadeva; Nila walks with the player',
     'ch13_deed_envoys_road_scout.vrikasthala.c_headman': 'kept until the player is with the headman; Dridha walks with him',
     'ch14_the_grandsires_secret_k.day10.c_day10': 'Shikhandi calls to Bhishma from the field; Bhadra and Kshema walk with the player, who guards the wheel there',
     'ch14_the_grandsires_secret_p.day10.c_day10': 'kept until the player is on the field, where Shikhandi stands; Suketu and Kshema walk with him',
