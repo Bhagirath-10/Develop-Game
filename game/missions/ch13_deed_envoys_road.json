@@ -572,7 +572,7 @@
           "location": "loc_khandava_far_bank",
           "radius_m": 15,
           "params": {
-            "follow_stakes": true,
+            "driver": "daruka", "riders": ["krishna"], "follow_stakes": true,
             "boatman_role": true,
             "deep_counter": "off_line",
             "cut_to_m": 30
@@ -650,7 +650,7 @@
           "location": "loc_hindon_ford",
           "radius_m": 20,
           "params": {
-            "road": [
+            "driver": "daruka", "riders": ["krishna"], "road": [
               "khandava_forest_track"
             ],
             "fast_travel_after_km": 2,
@@ -934,7 +934,7 @@
           "location": "loc_hastinapura_west_gate",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "daruka", "riders": ["krishna"], "mount": "obj_riding_horse",
             "crowd_on_road": true,
             "fast_travel_after_km": 2,
             "cut_to_m": 160

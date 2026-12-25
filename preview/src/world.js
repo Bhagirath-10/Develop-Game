@@ -16,6 +16,7 @@ import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
 import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
+import { seenOnly } from './render/in_view.js';
 import { roadEdge } from './render/roadedge.js';
 import { softShore } from './render/waterside.js';
 import { sameBed } from './land/edge_colour.js';
@@ -200,6 +201,8 @@ class NearTrees {
           im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NEAR_MAX * 3).fill(1), 3);
           im.onBeforeShadow = shadowCountOn; im.onAfterShadow = shadowCountOff;
           this.group.add(im); row.push(im);
+          if (!geo.boundingSphere) geo.computeBoundingSphere(); const bs = geo.boundingSphere;
+          if (RQ.phone) seenOnly(im, 1.6 * (bs.radius + bs.center.length()), { first: () => (im.castShadow ? im.userData.nShadow || 0 : 0) });      // (1.6: the largest of them)
         }
         this.meshes.push(row);
       }
@@ -347,7 +350,7 @@ export async function loadTile(tile, base, opts) {
       // the ground, is also read a second time so its repeat does not show
       addGroundDetail(m.material, { layer: i === 0 ? 'base' : /grass/.test(m.material.name) ? 'grass' : 'over', retile: i === 0 });
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
-      if (i > 0) { m.renderOrder = i; m.material.depthWrite = false; }
+      if (i > 0) { m.renderOrder = i - 20; m.material.depthWrite = false; }          // (blended before the waters, land/terrain.js: what lies under the water has it before itself)
     });
     sameBed(layers);
     const bvh = buildBvh(terrain.geometry);

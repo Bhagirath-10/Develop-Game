@@ -103,10 +103,11 @@ const S = {
     for (const dx of [-0.3, 0.3]) for (const dz of [-0.9, 0.9]) part(P, cyl(0.04, 0.62, 6), WOOD, x + dx, 0.31, z + dz); shroud(P, x, 0.66, z); },
   wheel(P, x, z) { part(P, new THREE.TorusGeometry(0.5, 0.05, 6, 20), WOOD, x, 0.5, z, -0.18); for (let i = 0; i < 6; i++) part(P, cyl(0.022, 0.96, 5), WOOD, x, 0.5, z, -0.18, 0, (i * Math.PI) / 6); part(P, cyl(0.09, 0.16, 8), DARK, x, 0.5, z, Math.PI / 2 - 0.18); },
   planks(P, x, z) { for (let i = 0; i < 6; i++) part(P, new THREE.BoxGeometry(0.16, 0.05, 1.5), i % 2 ? WOOD : DARK, x + Math.sin(i * 5) * 0.4, 0.05 + i * 0.05, z + Math.cos(i * 3) * 0.3, 0.05, i * 1.1, 0.06); S.wheel(P, x + 0.9, z); },
-  boat(P, x, z) { const h = new THREE.SphereGeometry(0.6, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); h.scale(1, 0.85, 3.4); part(P, h, WOOD, x, 0.5, z);
+  boat(P, x, z, w = 1, l = 3.4) { const h = new THREE.SphereGeometry(0.6, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); h.scale(w, 0.85, l); part(P, h, WOOD, x, 0.5, z);
     const inner = new THREE.SphereGeometry(0.55, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), ix = inner.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; }      // its inside, a floor over the water, the rim
-    inner.scale(1, 0.85, 3.4); inner.computeVertexNormals(); part(P, inner, DARK, x, 0.5, z); part(P, new THREE.CircleGeometry(0.46, 14).rotateX(-Math.PI / 2).scale(1, 1, 3.4), WOOD, x, 0.2, z); part(P, new THREE.RingGeometry(0.54, 0.62, 18).rotateX(-Math.PI / 2).scale(1, 1, 3.4), WOOD, x, 0.505, z);
-    for (const d of [-0.9, 0, 0.9]) part(P, new THREE.BoxGeometry(1.05, 0.05, 0.22), DARK, x, 0.42, z + d); },
+    inner.scale(w, 0.85, l); inner.computeVertexNormals(); part(P, inner, DARK, x, 0.5, z); part(P, new THREE.CircleGeometry(0.46, 14).rotateX(-Math.PI / 2).scale(w, 1, l), WOOD, x, 0.2, z); part(P, new THREE.RingGeometry(0.54, 0.62, 18).rotateX(-Math.PI / 2).scale(w, 1, l), WOOD, x, 0.505, z);
+    for (const d of l > 5 ? [-2.7, -0.55, 1.15] : [-0.9, 0, 0.9]) part(P, new THREE.BoxGeometry(1.05 * w * Math.sqrt(1 - (d / (0.6 * l)) ** 2), 0.05, 0.22), DARK, x, 0.42, z + d); },
+  longBoat(P, x, z) { S.boat(P, x, z, 2, 7); },          // (8.4 m long, 2.4 m wide: six people sit in it two by two, folk_groups.js SEATS)
   raft(P, x, z) { for (let i = -5; i <= 5; i++) part(P, cyl(0.13, 3.4, 7), i % 2 ? WOOD : DARK, x + i * 0.25, 0.12, z, Math.PI / 2); for (const d of [-1.1, 1.1]) part(P, cyl(0.05, 2.7, 6), JUTE, x, 0.28, z + d, 0, 0, Math.PI / 2); },
   poles(P, x, z) { for (const [dx, y] of [[-0.12, 0.07], [0.02, 0.07], [0.16, 0.07], [-0.04, 0.18], [0.09, 0.18]]) part(P, cyl(0.06, 2.8, 7, 0.045), WOOD, x + dx, y, z, Math.PI / 2); for (const d of [-0.8, 0.8]) part(P, new THREE.BoxGeometry(0.44, 0.3, 0.09), JUTE, x + 0.02, 0.13, z + d); },
   tent(P, x, z) { part(P, new THREE.ConeGeometry(2.1, 2.3, 8), LINEN, x, 1.75, z); part(P, cyl(1.95, 0.7, 8), LINEN, x, 0.35, z); part(P, new THREE.BoxGeometry(0.8, 1.2, 0.06), DARK, x, 0.6, z + 1.84); part(P, cyl(0.04, 0.6, 5), WOOD, x, 3.1, z); },
@@ -153,7 +154,7 @@ const RULES = [
   [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
   [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5], [/plank/, 'planks', 1.7], [/earth_basket|basket_earth/, 'earthBasket', 0.65],
   [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
-  [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
+  [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat_sail/, 'longBoat', 3.5], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
   [/target/, 'target', 1.6], [/standard|banner/, 'banner', 2], [/statue|figure/, 'statue'], [/tree/, 'tree', 4], [/herb_bush/, 'herb', 1.1], [/bush|thorn|neem_branch|roost/, 'bush', 1.6],
   [/jar|pot|kamandalu|gourd|oil|ghee|sura|honey/, 'jar', 0.5], [/flower|garland|fruit|food|basket|nut_heap|measure/, 'basket', 0.65], [/sack|grain|barley|rice|salt/, 'sack', 0.6], [/heap|earth|drain/, 'heap', 1.5],
   [/spade|weapon|war_kit|goad|sharpened|bow_|axle_pin|linchpin|iron/, 'weapons', 0.8], [/reed|kusha|fodder|thatch|herb|brush|bundle/, 'bundle', 0.6], [/wood|log|beam|bar_heavy/, 'logs', 1.8],
@@ -193,7 +194,8 @@ export function plainProp(model, hc) {
   const k = plainKind(model), g = new THREE.Group(); g.name = 'plain:' + model;
   if (k.none) return g;
   if (k.big) return bigProp(model);
-  if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.position.set(x, 0, z); g.add(C.g); }); return g; }
+  if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.userData.car = { wheels: C.wheels, horses: [] }; C.g.position.set(x, 0, z); g.add(C.g);          // (teams.js turns them)
+    }); return g; }
   if (k.animal) {
     if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); if (/white/.test(model)) h.o.traverse((c) => { if (c.isMesh) whiteAnimal(c); }); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); })).catch(() => {});
     return g;

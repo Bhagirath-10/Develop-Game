@@ -271,6 +271,9 @@ export async function farBody(root, fine = false) {
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
   if (!parts.length) return null;
+  // his own bow and spear come last: they can be put away while he holds something else (acting.js), and are left off then (render/crowd.js awayFar)
+  const rank = (o) => (/^Spear(Wood|Steel)/.test(baseName(o.material)) ? 2 : /^bow$/.test(o.name) ? 1 : 0), loose = [];
+  parts.sort((a, b) => rank(a) - rank(b));
   const P = [], N = [], SI = [], SW = [], C = [], T = [], U = [], I = [], runs = [], pic = farPicture(parts);
   let base = 0;
   // about a quarter of the triangles (the phone tier's low step, RQ.low: an eighth), and never more than FAR_MOST in all:
@@ -303,10 +306,11 @@ export async function farBody(root, fine = false) {
       I.push(remap.get(v));
     }
     base += remap.size;
+    if (base > v0 && rank(o)) { o.userData.farLoose = loose.length; loose.push({ v0, v1: base }); }
     if (base > v0) runs.push({ v0, v1: base, mat: baseName(o.material), name: (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b], cell });          // (which corners are the skirt's, the skin's: dye.js)
   }
   if (!I.length) return null;
-  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs;
+  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs; if (loose.length) geo.userData.loose = loose;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); if (pic) geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setIndex(I);
@@ -333,7 +337,7 @@ function contactShadow(rig) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
     map: blobTex, transparent: true, depthWrite: false, opacity: RQ.light ? 0.85 : 0.62, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
   }));
-  m.scale.set(0.75, 1, 0.62); m.position.y = rig.footY + 0.02; m.name = 'contact_shadow'; m.renderOrder = 1;
+  m.scale.set(0.75, 1, 0.62); m.position.y = rig.footY + 0.02; m.name = 'contact_shadow'; m.renderOrder = -3;
   rig.root.add(m); rig.contact = m;
 }
 

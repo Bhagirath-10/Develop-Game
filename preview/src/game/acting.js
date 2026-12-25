@@ -22,6 +22,7 @@ import { applyPose, track, skipped, MOVES } from './player/body.js';
 import { ACTS, DROP } from './acting_acts.js';
 import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js';
 import { makeProp } from './acting_props.js';
+import { holdMesh } from '../render/held.js';
 import { poseHands } from './acting_hands.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
@@ -168,7 +169,7 @@ export class Acting {
   // ---------------------------------------------------------------- his part, once
   setup(n, role) {
     const rig = n.rig;
-    n.act = { id: null, t: 0, clip: null, props: {}, ground: null, cycle: -1, base: rig.root.position.y, baseH: n.height || rig.height || 1.75, lastHit: n.hitT ?? 9, strikeT: -1, head: 0, pitch: 0, why: '' };
+    n.act = { id: null, t: 0, clip: null, props: {}, ground: null, cycle: -1, base: rig.root.position.y - (n.raceLift ? CHARIOT.deck : 0), baseH: n.height || rig.height || 1.75, lastHit: n.hitT ?? 9, strikeT: -1, head: 0, pitch: 0, why: '' };
     // a child played by a grown body is made small (one with a child's own body is not: game/characters/bodies.json)
     if (role.child && (rig.height || 1.75) > 1.45 && !cast.isChild(n.charId)) { rig.root.scale.setScalar(CHILD); rig.root.position.y *= CHILD; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * CHILD; }
     if (role.animal) { this.becomeAnimal(n, role); return; }
@@ -317,7 +318,7 @@ export class Acting {
       if (cur && cur.mesh.parent) cur.mesh.parent.remove(cur.mesh);
       a.props[k] = null;
       if (!id || !slot[k]) continue;
-      const m = makeProp(id); if (!m) continue;
+      const m = holdMesh(makeProp(id)); if (!m) continue;      // (on a phone all of them are one draw: render/held.js)
       slot[k].add(m); this.counts.props++;
       if (k === 'front') {
         // on the ground before him (a drum hangs at his waist)

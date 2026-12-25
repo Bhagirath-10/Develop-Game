@@ -7,7 +7,7 @@ import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
-import { crownLimit, solidHit } from './game/player/mountcollide.js';
+import { crownLimit, bumpSolid } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
@@ -25,7 +25,8 @@ import { setDull } from './render/burning.js';
 import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
-import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.js';
+import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks } from './render/crowd.js';
+import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
 import { GroundLife } from './render/groundlife.js';
@@ -389,7 +390,7 @@ async function boot() {
   }
   if (P.get('controls') !== '0') {
     ctl = new HeroControl({ state, hero, world, scene, camera, manifest, base: BASE, canvas, tune, keys, ui, look: (dx, dy) => look(dx, dy), game: () => game, walkers: () => npcs.filter((n) => !n.away),
-      floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
+      floorAt, wallAhead, bumpInto, solidStep, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
   }
   solid = new Solid({ state, hero, world, camera, game: () => game, ctl: () => ctl, npcs: () => npcs, floorAt, frame: () => api.frames });
@@ -729,12 +730,10 @@ function bumpInto(p, from) {
     if (n.away || (from && (n.down || n.dead))) continue; const q = n.obj.position; const d2 = (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
     if (d2 < 0.55 ** 2 && !(from && d2 >= (q.x - from.x) ** 2 + (q.z - from.z) ** 2)) return n.c.short;
   }
-  if (!from || !solid || !solid.on) return treeAt(p);
-  const t = solidHit(world, p, 0, -0.45); if (!t) return treeAt(p);          // (treeAt: off the grid's cells nothing; kept for the school's own solids)
-  // already in its circle (put there, or pushed): the steps that lead out of it are free
-  if ((t.x - p.x) ** 2 + (t.z - p.z) ** 2 >= (t.x - from.x) ** 2 + (t.z - from.z) ** 2) return null;
-  return t.kind;
+  return !from || !solid || !solid.on ? treeAt(p) : bumpSolid(world, treeAt, p, from);
 }
+// the same without the people: the solid things only (game/player/closed_in.js)
+const solidStep = (p, from) => (game && game.bumpSet(p, from)) || (from ? bumpSolid(world, treeAt, p, from) : treeAt(p));
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
 function treeAt(p, pad = 0) {
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return land ? land.treeAt(p, pad) : null;
@@ -1090,7 +1089,9 @@ function frame(now) {
   crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
   crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
   crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
-  crowd.keep = keepInLine;
+  crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
+  speaks(game && game.acting && game.acting.line && game.acting.line.kind === 'scripted' ? game.acting.line : null);      // (never a simplified face that speaks)
+  crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
   updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {
     // (each for itself: a fault in one of them leaves the others, the camera and the menu going: game/go_on.js)
@@ -1227,7 +1228,7 @@ Object.assign(api, {
   // the Graphics setting as Settings sets it (auto | high | balanced | battery), without the menu
   qualityMode: (m) => setQualityMode(m),
   look,
-  three: { scene, camera, renderer, look: looks, dynres },
+  three: { scene, camera, renderer, look: looks, dynres, crowd, updateCrowd, inView },
   underCloth, bodyPose: applyPose, MOVES,       // (for the tests: test_cast part legsby)
   setTime, setHour, setMoon,
   // the time of day as it is shown now (test_night.mjs)
