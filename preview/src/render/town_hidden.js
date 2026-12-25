@@ -8,7 +8,7 @@
 // each kind of goods in the market: a draw each, for a few pots behind three walls.
 // One look took 7.5 to 12.4 ms in the middle and 41.3 ms at the worst, once at a cut (the processor's part, on a computer without a graphics card; not measured on a phone).  After the APK: spread it over two pictures.
 import * as THREE from 'three';
-const W = 422, H = 195, WIDE = 1.2, AT = [[0, 0], [0.5, 0], [-0.5, 0], [0, 1.4]];          // (dots of each of the four; how much wider; metres to the right and forward)
+const W = 422, H = 195, WIDE = 1.2, AT = [[0, 0, 0, 0], [0.5, 0, 0.5, 0.5], [-0.5, 0, 0, 0.5], [0, 1.4, 0.5, 0]];          // (dots of each of the four; how much wider; metres to the right and forward, and parts of a dot to the side and up: the four lie between each other, or a far strip of ground two dots high, seen through a door, falls between the rows of all four)
 const CUT = [0.6, 0.35], STAY = [0.45, 1.3, 0.85], CALM = 4, TRIES = 4, REST = 12;          // (metres and radians from one picture to the next: a cut; how far to the side or up and forward it may go, and round: so much of what the look was wider; a camera that jumps in every picture runs: not looked at before it has stood so many pictures; how often one shot is looked at, at the most, and how many pictures lie between)
 const FLAT = /^(road|street|river|water|moat|yard|crop|sand)/;
 // a piece that may stand before others and be left out itself: solid, closed, and without a shadow of its own in the picture
@@ -119,12 +119,13 @@ export class TownHidden {
   draw(list, base, camera, at = AT, wide = WIDE) {
     const r = this.r, cam = this.cam, R = r.info.render, was = [R.calls, R.triangles, R.points, R.lines], auto = r.info.autoReset, target = r.getRenderTarget(), back = r.getClearColor(this.col || (this.col = new THREE.Color())).clone(), alpha = r.getClearAlpha(), clear = r.autoClear, mats = list.map((c) => c.material);
     this.target();
-    camera.updateMatrixWorld(); cam.projectionMatrix.copy(camera.projectionMatrix); cam.projectionMatrix.elements[0] /= wide; cam.projectionMatrix.elements[5] /= wide; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    camera.updateMatrixWorld(); cam.projectionMatrix.copy(camera.projectionMatrix); cam.projectionMatrix.elements[0] /= wide; cam.projectionMatrix.elements[5] /= wide;
     list.forEach((c, k) => { const s = c.material.side, key = s + (c.isBatchedMesh ? ' ' : c.isInstancedMesh ? ' many ' : ' one ') + k, m = this.mats[key] || (this.mats[key] = material(s)); m.uniforms.base.value = base[k]; c.updateWorldMatrix(true, false); c.material = m; });
     this.scene.children = list;          // (they stay the town's: only this one picture is taken of them)
     try {
       r.info.autoReset = false; r.setClearColor(0xffffff, 1);
-      at.forEach(([right, ahead], k) => {
+      at.forEach(([right, ahead, u = 0, v = 0], k) => {
+        cam.projectionMatrix.elements[8] = camera.projectionMatrix.elements[8] / wide + 2 * u / W; cam.projectionMatrix.elements[9] = camera.projectionMatrix.elements[9] / wide + 2 * v / H; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
         const e = cam.matrixWorld.copy(camera.matrixWorld).elements; for (let a = 0; a < 3; a++) e[12 + a] += e[a] * right - e[8 + a] * ahead; cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
         if (at === AT) this.rt.viewport.set(k % 2 * W, (k >> 1) * H, W, H); else this.rt.viewport.set(0, 0, W * 2, H * 2); r.setRenderTarget(this.rt); r.autoClear = k === 0; r.render(this.scene, cam);
       });
