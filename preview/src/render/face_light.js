@@ -27,7 +27,8 @@ export function lightFace(at, eye, night, fire, moon) {
 const DAY = { hall: 1.15, room: 0.35, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 30, high: 9 };
 let roofed = null;                       // { x, y, z, on, open: bearings }: asked once where somebody speaks, kept for all who speak near there
 function roofAt(g, at) {
-  const now = performance.now(); if (roofed && Math.hypot(at.x - roofed.x, at.z - roofed.z) < 3 && Math.abs(at.y - roofed.y) < 2 && (roofed.on || now - roofed.t < 1500)) return roofed;          // (no roof: asked again, the hall may only just have come in)
+  // (no roof: asked again after a second, the hall may only just have come in; in the open field that is all it ever costs)
+  const now = performance.now(), d = roofed ? Math.hypot(at.x - roofed.x, at.z - roofed.z) : 0; if (roofed && (roofed.on ? d < 3 && Math.abs(at.y - roofed.y) < 2 : d < 30 && now - roofed.t < 1000)) return roofed;
   const to = (x, y, z) => { const q = at.clone(); q.x += x; q.y += y; q.z += z; return q; }, R = roofed = { t: now, x: at.x, y: at.y, z: at.z, on: !g.lineOfSight(at, to(0, DAY.high, 0)) || g.world.heightAt(at, true) > at.y + 1.2, open: [] };          // (from above too: a palace's ceiling is hollow from below)
   if (R.on) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; if (g.lineOfSight(at, to(Math.sin(a) * DAY.far, 0.3, Math.cos(a) * DAY.far))) R.open.push(a); }
   return R;

@@ -16,7 +16,7 @@ let failed = false; const check = (what, ok, detail) => { if (!ok) failed = true
 if (PARTS.includes('rules')) {
   // the rule itself, read out of the file (its imports need a page)
   const src = fs.readFileSync(path.join(HERE, 'src/render/face_light.js'), 'utf8').replace(/^import .*$/gm, '').replace(/export /g, ''), FACE = { at: {}, dir: {}, col: {} };
-  const M = new Function('FACE', `${src}; return { sideOf, lightFace, lightHall, LEAST, MOST };`)(FACE), off = [];
+  const M = new Function('FACE', `${src}; return { sideOf, lightFace, lightHall, roofAt, LEAST, MOST };`)(FACE), off = [];
   for (let e = -3; e <= 3; e += 0.5) for (let l = -3.1; l <= 3.1; l += 0.2) { const d = Math.abs(Math.atan2(Math.sin(M.sideOf(e, l) - e), Math.cos(M.sideOf(e, l) - e))); if (d < M.LEAST - 1e-6 || d > M.MOST + 1e-6) off.push([e, l, d]); }
   check('rules: the light never comes from the lens nor from behind him', !off.length, off.slice(0, 3));
   const at = { x: 0, y: 1.6, z: 0 }, eye = { x: 0, z: 3 }, moon = { x: 1, z: -1 };
@@ -24,6 +24,9 @@ if (PARTS.includes('rules')) {
   M.lightFace(at, eye, 1, null, moon); check('rules: with no fire the moon, from its side, cool', FACE.dir.x > 0.4 && FACE.dir.z > 0 && FACE.col.z > FACE.col.x, FACE);
   M.lightHall(at, eye, [Math.PI * 0.9, -2.2], null, 1); check('rules: in a hall by day the light comes from the open door, nearly white', FACE.dir.x < -0.4 && FACE.dir.z > 0 && FACE.col.z > 0.85, FACE);
   M.lightHall(at, eye, [], { x: 4, z: 1 }, 1); check('rules: with no door open, from the lamp, warm', FACE.dir.x > 0.4 && FACE.col.x > FACE.col.z * 1.5, FACE);
+  { let asks = 0, roof = false; const P = (x, z) => ({ x, y: 1.6, z, clone() { return P(this.x, this.z); } }), g = { lineOfSight: () => { asks++; return !roof; }, world: { heightAt: () => null } }, real = performance.now.bind(performance); let t = real(); performance.now = () => t;
+    for (let i = 0; i < 300; i++) { t += 1000 / 60; M.roofAt(g, P(i % 2 ? 0 : 12, 0)); } check('rules: in the open field the roof is asked for at most once a second', asks <= 6, asks);
+    roof = true; t += 1100; const R = M.roofAt(g, P(0, 0)); asks = 0; for (let i = 0; i < 300; i++) { t += 1000 / 60; M.roofAt(g, P(0, 0)); } check('rules: a hall that came in later is found, and then not asked for again', R.on && asks === 0, [R.on, asks]); performance.now = real; }
   M.lightFace(at, eye, 0, null, moon); check('rules: by day nothing of it', FACE.at.w === 0, FACE.at);
 }
 if (PARTS.includes('talks')) {
@@ -47,7 +50,7 @@ if (PARTS.includes('talks')) {
     const lum = async (name) => { const f = await face(); if (!f) return null; const b = await page.screenshot({ path: path.join(OUT, `${id}_${name}.png`), timeout: 300000 }), { data, info } = await sharp(b).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let s = 0, n = 0;
       for (let y = Math.round(f.y - f.r); y <= f.y + f.r; y++) for (let x = Math.round(f.x - f.r); x <= f.x + f.r; x++) { if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue; const o = (y * info.width + x) * 3; s += 0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]; n++; } return { ...f, lum: +(s / Math.max(1, n)).toFixed(1) }; };
     const lit = await lum('with'); await page.evaluate(() => { if (window.FACE_AT) Object.defineProperty(window.FACE_AT, 'w', { get: () => 0, set() {} }); }); await page.waitForTimeout(1500); const bare = await lum('without');
-    check(`${id}: somebody speaks`, !!(lit && bare), lit); if (lit && bare) { check(`${id}: his face can be read`, lit.lum >= LEAST, [lit.lum, LEAST]); check(`${id}: without the light the check fails`, bare.lum < LEAST, bare.lum); }
+    check(`${id}: somebody speaks`, !!(lit && bare), lit); if (lit && bare) { check(`${id}: ${stage ? 'under this roof by day' : 'by night'} the light on his face is on`, lit.w > 0.2, lit.w); check(`${id}: his face can be read`, lit.lum >= LEAST, [lit.lum, LEAST]); check(`${id}: without the light the check fails`, bare.lum < LEAST, bare.lum); }
     check(`${id}: no error in the page`, !errors.length, errors); await page.context().close();
   }
   await browser.close(); server.close();
