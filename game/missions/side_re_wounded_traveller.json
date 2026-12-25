@@ -363,21 +363,47 @@
         {
           "do": "set_kings_men",
           "amount": 2
+        },
+        {
+          "do": "start_timer",
+          "timer": "road_watch",
+          "seconds": 60
         }
       ],
       "objectives": [
         {
           "id": "away",
-          "type": "survive",
+          "type": "go_to",
           "hud": {
             "key": "m.side_re_wounded_traveller.o.away",
-            "en": "A carter saw you. Get away before the road watch comes.",
-            "hi": "एक गाड़ीवान ने तुम्हें देख लिया। सड़क के पहरे के आने से पहले भाग निकलो।"
+            "en": "A carter saw you. Get away over the fields before the road watch comes.",
+            "hi": "एक गाड़ीवान ने तुम्हें देख लिया। सड़क के पहरे के आने से पहले खेतों से होकर भाग निकलो।"
           },
-          "time_limit_s": 60
+          "location": "loc_doab_fields",
+          "radius_m": 15
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "road_watch"
         }
       ],
       "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "watch_came",
+      "when": {
+        "type": "timer_expired",
+        "timer": "road_watch"
+      },
+      "reason": {
+        "key": "m.side_re_wounded_traveller.f.watch_came",
+        "en": "The road watch caught you beside the robbed man.",
+        "hi": "सड़क के पहरे ने तुम्हें लुटे हुए आदमी के पास पकड़ लिया।"
+      }
     }
   ],
   "dialogue": [
@@ -759,6 +785,11 @@
       "key": "m.side_re_wounded_traveller.tip.forgot",
       "en": "Say the lines in the order you heard.",
       "hi": "सुने हुए क्रम में बोलो।"
+    },
+    "watch_came": {
+      "key": "m.side_re_wounded_traveller.tip.watch_came",
+      "en": "Run at once, straight to the mark.",
+      "hi": "तुरंत भागो, सीधे निशान की ओर।"
     },
     "courier_killed": {
       "key": "m.side_re_wounded_traveller.tip.courier_killed",
