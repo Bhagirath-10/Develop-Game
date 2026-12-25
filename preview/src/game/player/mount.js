@@ -17,6 +17,7 @@ import { saddleOf, sitOn, layAhead } from './riding.js';
 import { covered } from '../set_down.js';
 import { trackHorse } from '../../render/crowd.js';
 import { bolt } from './loose.js';
+import { isWhite, whiten } from '../white_coat.js';
 import { deeperIn, roundFree, mountAt, backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot, talkRoom } from './ridepath.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -130,7 +131,7 @@ export class Mount {
     const h = this.h; if (this.riding || this.driving) return;
     h.sound('whistle');
     if (this.chariot) {
-      if (this.chariot.pos.distanceTo(h.state.pos) >= WHISTLE_M) this.chariot.pos.copy(this.startSpot(18));
+      if (this.chariot.pos.distanceTo(h.state.pos) >= WHISTLE_M) { this.chariot.pos.copy(this.startSpot(18)); if (!this.h.game || !this.h.game.sys.ctx) this.coat(false); }
       this.chariot.state = 'coming'; this.chariot.comeT = 0; this.chariot.far = false; this.chariot.side = 0; h.say('chariot_coming', 2); return;
     }
     this.spawnChariot('chariot', 18).then(() => { if (this.driving || !this.chariot) return; this.chariot.state = 'coming'; this.chariot.comeT = 0; h.say('chariot_coming', 2); });
@@ -181,7 +182,7 @@ export class Mount {
     if (this.riding) this.dismount(true);
     if (!this.chariot) await this.spawnChariot(id, 0);
     if (this.wanted !== id || !this.chariot) return;          // the mission let it go while the models came in: he stays on foot
-    this.chariot.vehicleId = id;
+    this.chariot.vehicleId = id; const p = this.h.game && [...this.h.game.props.values()].find((x) => x.localId === id); if (p || !this.driving) this.coat(isWhite(p && p.model, id));
     if (this.driving) return;
     // the one he left somewhere else is brought to him (board() took him to where it stood, a kilometre back)
     const c = this.chariot, s = this.h.state;
@@ -189,6 +190,8 @@ export class Mount {
     else if (!this.beforeDoor(c, s.pos) && c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
     this.board(true);
   }
+  // the team he drives has the coat of the one that stood there for him (white_coat.js)
+  coat(white) { for (const x of this.chariot.horses) whiten(x.o, white); }
   // a horse or a team never stands in a room of the story: before its door (game/scene_places.js).  True: it was moved
   beforeDoor(x, p = x.pos) {
     const g = this.h.game, q = g && g.places && g.places.outside(p.clone().sub(g.root.position)); if (!q) return false;

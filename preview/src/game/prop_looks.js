@@ -4,8 +4,8 @@
 // When the mission puts the hero on that vehicle (PlayerVehicleChanged), the standing copy is hidden: he drives his.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { whiten } from './acting_animals.js';
 import { makeChariot, makeHorse, loadHorse, CHARIOT } from './player/mount.js';
+import { isWhite, whiten } from './white_coat.js';
 
 // whole vehicles only (not a wheel, a wreck, a column of six or a caravan, which stay what they were)
 const WHOLE = /(chariot|cart)/;
@@ -20,17 +20,17 @@ export function cover(g) {
   const m = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })); m.castShadow = true; m.name = 'cart_cover'; g.add(m); return g;
 }
 
-export function propLook(model, hc) {
+// white: his team is white whatever the model's name says (white_coat.js).  An "unyoked" car stands without its team
+export function propLook(model, hc, white = isWhite(model)) {
   if (!WHOLE.test(model) || NOT.test(model)) return null;
   const chariot = /chariot/.test(model);
   const C = makeChariot(!chariot); C.g.userData.car = { wheels: C.wheels, horses: [] };          // (player/foe_car.js turns them)
   if (/covered/.test(model)) cover(C.g);
-  if (chariot && hc && hc.base && hc.world) {
+  if (chariot && hc && hc.base && hc.world && !/unyoked/.test(model)) {
     loadHorse(hc.base, hc.world).then((g) => {
       const hs = [makeHorse(g), makeHorse(g)];
       hs[0].o.position.set(-CHARIOT.horseX, 0, CHARIOT.horseZ - hs[0].minZ); hs[1].o.position.set(CHARIOT.horseX, 0, CHARIOT.horseZ - hs[1].minZ);
-      if (/white/.test(model)) for (const x of hs) x.o.traverse((c) => { if (c.isMesh) whiten(c); });          // (Arjuna's horses)
-      for (const x of hs) C.g.add(x.o); C.g.userData.car.horses = hs;
+      for (const x of hs) C.g.add(white ? whiten(x.o) : x.o); C.g.userData.car.horses = hs;
     }).catch(() => {});
   }
   return C.g;
@@ -52,9 +52,9 @@ export function takeStanding(list) { for (const p of list) if (p.look) { p.drive
 
 // A race's rivals drive chariots (systems.js updateRace moves their bodies along the route): a player saw men run
 // along the arena road at a chariot's speed.  The body stands on the car's floor and looks down the road.
-export function rideRival(x, ahead, hc) {
+export function rideRival(x, ahead, hc, white = false) {
   if (!x || !x.obj) return;
-  if (!x.raceCar) { x.raceCar = propLook('chariot_race', hc); if (x.raceCar) x.obj.add(x.raceCar); }
+  if (!x.raceCar) { x.raceCar = propLook('chariot_race', hc, white); if (x.raceCar) x.obj.add(x.raceCar); }
   if (x.rig && !x.raceLift) { x.rig.root.position.y += CHARIOT.deck; x.raceLift = true; }
   if (ahead) x.faceTarget = ahead;
 }
