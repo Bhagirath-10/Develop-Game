@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch07_timber_for_the",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch07_timber_for_the_hall:0:chapter=7/ch11_the_gandharva_grove:0:chapter=11,dharma.side=pandava"
+   }
+  }
+ ]
+}
