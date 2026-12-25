@@ -1087,11 +1087,12 @@ function frame(now) {
   // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
   const frozen = ui.frozen();
   crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
+  crowd.scene = !!(game && game.cine && !game.endingRunning && !game.coldOpen) && !(api.ui && api.ui.mode() !== 'play');
   crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
   crowd.aims = !!(game && (game.arch || game.aiming));
   crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
   crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
-  speaks(game && game.acting && game.acting.line && game.acting.line.kind === 'scripted' ? game.acting.line : null);      // (never a simplified face that speaks)
+  speaks(game && game.acting && game.acting.line && (game.acting.line.kind === 'scripted' || crowd.scene) ? game.acting.line : null);      // (never a simplified face that speaks)
   crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
   updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {
