@@ -8,12 +8,12 @@
 //   hair    strands from the crown down, thinner toward its edge, where the skin shows between them
 //   metal   small dents, darker in the hollows, bright where it looks at the sky and dark where it looks at the ground
 //   coat    a horse's short hair: a broken sheen, darker legs (not a white one's), dust at the hooves
-// It runs out between 8 and 12.5 m (the simple bodies begin there on a phone: crowd.js).  No draw, no material and no hook more: a
+// It runs out between 6.5 and 9.5 m (the simple bodies begin at 11 m on a phone: crowd.js).  No draw, no material and no hook more: a
 // define on people's own materials (as the rim: feel_look.js) and a few lines in the shader's own chunk.  2 to 4 looks
 // into the noise a pixel.  LOOK.x = 0: as it was (for a picture of before).
 import * as THREE from 'three';
 
-export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.34, y: 0.92, z: 1.6, w: 1.8 }, { x: 0.7, y: 2.0, z: 1.0, w: 1.3 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
+export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.34, y: 0.92, z: 1.6, w: 2.7 }, { x: 0.7, y: 2.0, z: 1.0, w: 1.3 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust
 const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, joined: 9 };
 const N = 256;
@@ -69,7 +69,7 @@ vec3 plBend( vec3 n, vec2 dh ) {
   // after the roughness, the metal and the normal are known, before the light
   C.normal_fragment_maps += `
 #ifdef PEOPLE_LOOK
-float plNear = plOn.x * ( 1.0 - smoothstep( 8.0, 12.5, length( vViewPosition ) ) );
+float plNear = plOn.x * ( 1.0 - smoothstep( 6.5, 9.5, length( vViewPosition ) ) );
 if ( plNear > 0.0 ) {
   #if PEOPLE_LOOK == 9
     int plK = int( vPL.w * 255.0 + 0.5 );
@@ -78,15 +78,15 @@ if ( plNear > 0.0 ) {
   #endif
   vec3 P = vPLp, bn = abs( normalize( vPLn ) ), plV = normalize( vViewPosition ); float side = smoothstep( 0.35, 0.65, bn.x / max( 1e-4, bn.x + bn.z ) ), edge = vPL.y, hollow = vPL.z;
   vec3 dx = dFdx( P ), dy = dFdy( P );
-  vec4 cloud = texture2D( plNoise, vec2( P.x + P.z, P.y ) * 2.3 );
+  vec4 cloud = texture2D( plNoise, vec2( P.x + P.z, P.y ) * ( plK == 1 ? 1.1 : 2.3 ) );
   float dust = plOn.y * smoothstep( 0.42, 0.0, P.y ) * ( 0.25 + 0.75 * cloud.r ) * 0.62 * plT2.w;
   if ( plK == 1 ) {
     float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.16, 0.97, 0.84 ) * l, plT1.x ) * plT1.y, plNear ); } fine *= plT1.z; big *= plT1.z; hollow = min( 1.0, hollow * plT1.w );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.16 * big + 0.12 * fine, 1.0 + 0.02 * big + 0.10 * fine, 1.0 - 0.10 * big + 0.08 * fine ), plNear );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.14, 0.84, 0.76 ), vPL.x * 0.75 * plNear );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.13 * big + 0.05 * fine, 1.0 + 0.04 * big + 0.05 * fine, 1.0 - 0.06 * big + 0.04 * fine ), plNear );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plNear );
     diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.42, 0.56, 0.6 );
-    roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.16 + 0.04 - 0.06 * vPL.x ), 0.3, 1.0 );
-    normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 26.0 );
+    roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.1 + 0.13 - 0.05 * vPL.x ), 0.46, 1.0 );
+    normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
   } else if ( plK == 2 ) {
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), plT0.w ); c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }
     float hang = mix( 1.0, 0.42, smoothstep( 0.75, 1.05, P.y ) );
@@ -101,10 +101,10 @@ if ( plNear > 0.0 ) {
   } else if ( plK == 3 ) {
     float u = atan( P.x, P.z + 0.01 ) * 0.795775; vec4 h = texture2D( plNoise, vec2( u, P.y * 1.6 ) ); float s = h.a - 0.5;
     vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1; normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
-    diffuseColor.rgb *= 1.0 + plNear * ( s * 1.5 * plT2.x + ( cloud.r - 0.5 ) * 0.3 );
+    diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * 2.2 : s * 0.5 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 );
     // toward its edge the hair ends in single strands, and his skin is under it
     #if PEOPLE_LOOK == 3
-      float fine = texture2D( plNoise, vec2( u * 2.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.5 + fine * 0.62 ) discard;
+      float fine = texture2D( plNoise, vec2( u * 2.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.72 + fine * 0.4 ) discard;
     #endif
     roughnessFactor = clamp( roughnessFactor - plNear * ( 0.1 + s * 0.12 ), 0.3, 1.0 );
   } else if ( plK == 4 ) {
@@ -119,7 +119,7 @@ if ( plNear > 0.0 ) {
     normal = plBend( normal, plNear * 0.02 * ( h.a - 0.5 ) * vec2( dx.z + dx.x, dy.z + dy.x ) );
     roughnessFactor = clamp( min( roughnessFactor, mix( roughnessFactor, 0.55, plNear ) ) + plNear * ( h.a - 0.5 ) * 0.4, 0.35, 1.0 );
   } else {
-    float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * vec2( 6.0, 1.6 ) ).a - 0.5; diffuseColor.rgb *= 1.0 + plNear * ( d * 0.5 + ( cloud.r - 0.5 ) * 0.25 - hollow * 0.4 );
+    float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * 13.0 ).r - 0.5; diffuseColor.rgb *= 1.0 + plNear * ( d * 0.45 + ( cloud.r - 0.5 ) * 0.25 - hollow * 0.4 );
   }
   if ( plK != 3 && plK != 4 ) { float light = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.27, 0.18 ) * ( 0.55 + 0.6 * light ), dust * plNear ); }
 }
@@ -157,7 +157,7 @@ function redOf(o) {
   o.skeleton.bones.forEach((b, i) => { const n = nameOf(b), p = new THREE.Vector3().setFromMatrixPosition(m.copy(inv[i]).invert()); if (/^DEF-(forearm|shin)\.[LR]$/.test(n)) spots.push([p, 0.07, 0.75]); else if (/^DEF-f_\w+\.0[12]\.[LR]$/.test(n)) spots.push([p, 0.022, 0.8]); else if (/^DEF-foot\.[LR]$/.test(n)) spots.push([p, 0.08, 0.6]); else if (/^DEF-hand\.[LR]$/.test(n)) spots.push([p, 0.09, 0.35]); else if (n === 'DEF-spine.006') head = p; });
   if (head) {
     const P = o.geometry.attributes.position, v = new THREE.Vector3(); let nose = null; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); if (Math.abs(v.x) < 0.02 && v.y > head.y - 0.02 && v.y < head.y + 0.16 && (!nose || v.z > nose.z)) nose = v.clone(); }
-    if (nose) { spots.push([nose, 0.035, 0.7]); for (const s of [1, -1]) { spots.push([new THREE.Vector3(s * 0.045, nose.y - 0.005, nose.z - 0.035), 0.035, 0.45]); let ear = null; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); if (Math.abs(v.y - nose.y - 0.01) < 0.05 && v.z < nose.z - 0.06 && v.x * s > 0 && (!ear || v.x * s > ear.x * s)) ear = v.clone(); } if (ear) spots.push([ear, 0.04, 0.8]); } }
+    if (nose) { spots.push([nose, 0.035, 0.8], [new THREE.Vector3(0, nose.y - 0.042, nose.z - 0.014), 0.024, 0.8]); for (const s of [1, -1]) { spots.push([new THREE.Vector3(s * 0.045, nose.y - 0.005, nose.z - 0.035), 0.035, 0.45]); let ear = null; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); if (Math.abs(v.y - nose.y - 0.01) < 0.05 && v.z < nose.z - 0.06 && v.x * s > 0 && (!ear || v.x * s > ear.x * s)) ear = v.clone(); } if (ear) spots.push([ear, 0.04, 0.8]); } }
   }
   return (p) => { let r = 0; for (const [c, d, k] of spots) { const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; };
 }
