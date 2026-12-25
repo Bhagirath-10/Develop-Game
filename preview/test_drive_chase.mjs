@@ -82,5 +82,21 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.ends
       if (t >= 13) { gone += was.distanceTo(x.pos); } was.copy(x.pos); }
     deepest = Math.max(deepest, deep); if (deep > 8) bad.push(`${side < 0 ? 'left' : 'right'} ${beside} m, ${ahead} m ahead, gait ${gait}, ${hard}: ${deep.toFixed(0)} cm`); if (gait > 1 && gone < 5) stuck.push([side, ahead, beside, gait, hard, +gone.toFixed(1)].join()); }
   check(!bad.length && met > 200, `beside a rival of a race he turns into him, ${n2} times: never in his car (deepest ${deepest.toFixed(0)} cm, ${met} looks closer than 40 cm) ${bad.length} ${bad.slice(0, 6).join('; ')}`);
-  check(!stuck.length, `and he drives on after it ${stuck.length} ${stuck.slice(0, 4).join('; ')}`); }
+  check(!stuck.length, `and he drives on after it ${stuck.length} ${stuck.slice(0, 4).join('; ')}`);
+  // and he gets free: the rival stands (held up himself), he has driven up to it, and asks for one thing: away from it, straight past,
+  // round behind him, or only the button for slower.  He moves or turns within 2 s, whatever it is, and is out of it
+  const fast = []; let n3 = 0, longest = 0;
+  for (const yaw0 of [0, 0.4, 0.8, 1.57, 2.4, 3.14, -0.4, -0.8, -1.57]) for (const [bx, bz] of [[-2, 0], [-2, -3], [2, 2], [-3.4, 1], [0, -6.2], [3.4, -1]]) for (const ask of ['away', 'round', 'straight past', 'slower']) {
+    const state = { pos: V(), yaw: yaw0, camYaw: 0, speed: 0 }, flat = () => 1, w = { origin: { x: 0, y: 0 }, heightAt: flat, tileAt: () => null, toWorldKm: (p) => ({ x: p.x / 1000, y: -p.z / 1000 }) };
+    const g = { c: {}, world: w, root: { position: V() }, heroF0: () => state.pos.clone(), sceneOf: (p) => p.clone(), onGround: (p) => { p.y = 1; return p; }, bus: { emit() {} }, sys: {}, npcs: new Map(), props: new Map() };
+    const h = { state, world: w, game: g, wallAhead: () => null, treeAt: () => null, bumpInto: () => null, floorAt: flat, moves: { waterDepth: () => 0 }, say() {}, sound() {}, scene: new T.Group(), weapons: { refresh() {} }, melee: { unlock() {} }, actorsNear: () => [] };
+    const m = h.mount = Object.assign(Object.create(M.Mount.prototype), { h, log: [], riding: false, driving: true, gait: 2, back: 0, horse: null }), L = new Lanes(g, (u) => ({ x: 0, z: u }), 600, [0, 600], false, false), r0 = { x: 0, z: 0, yaw: 0, v: 0, m: 0, n: 0 }; L.cars.set({}, r0); g.sys.race = { lanes: L }; g.c.heroControls = h;
+    // (up to it as near as he can)
+    const x = m.chariot = { C: { g: new T.Group() }, horses: [], pos: V(bx - Math.sin(yaw0) * 7, 1, bz - Math.cos(yaw0) * 7), yaw: yaw0, speed: 3, state: 'driven' }; state.pos.copy(x.pos); if (L.over(x.pos.x, x.pos.z, Math.sin(x.yaw), Math.cos(x.yaw), r0) > 0) continue;
+    for (let t = 0; t < 4; t += 0.05) { m.gait = 2; m.drive(0.05, { dir: V(Math.sin(yaw0), 0, Math.cos(yaw0)), mag: 1, hold: true }); if (x.speed < 0.05 && t > 0.5) break; } if (x.speed > 0.7) continue; n3++;
+    const a = x.pos.clone().setY(0), away = ask === 'round' ? V(-Math.sin(x.yaw), 0, -Math.cos(x.yaw)) : ask === 'away' ? V(Math.sign(a.x) || 1, 0, 0) : V((Math.sign(a.x) || 1) * 0.5, 0, Math.cos(x.yaw) >= 0 ? 1 : -1).normalize(); let still = 0, most = 0, t = 0; m.gait = 0; x.speed = 0;
+    for (; t < 12; t += 0.05) { const p = x.pos.clone(), y = x.yaw; if (ask === 'slower') m.drive(0.05, { slower: t < 0.04 || Math.round(t * 20) % 20 === 0, dir: null, mag: 0 }); else m.drive(0.05, { dir: away, mag: 1, hold: true });
+      still = p.distanceTo(x.pos) < 0.01 && Math.abs(x.yaw - y) < 0.004 ? still + 0.05 : 0; most = Math.max(most, still); if (ask === 'slower' ? t > 2 : Math.hypot(x.pos.x - a.x, x.pos.z - a.z) > 6) break; }
+    longest = Math.max(longest, most); if (most > 2 || t >= 11.9) fast.push(`${ask}, at ${a.x.toFixed(1)},${a.z.toFixed(1)} turned ${Math.round(yaw0 * 57)}: held ${most.toFixed(1)} s${t >= 11.9 ? ', not away in 12 s' : ''}`); }
+  check(!fast.length && n3 > 60, `up against a rival that stands, ${n3} times: he is never held for more than 2 s (longest ${longest.toFixed(1)} s) ${fast.length} ${fast.slice(0, 6).join('; ')}`); }
 console.log(bad ? `FAILED: ${bad} of ${n} checks` : `PASSED: ${n} checks of the chases by chariot`); process.exit(bad ? 1 : 0);

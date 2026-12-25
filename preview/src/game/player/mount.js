@@ -323,7 +323,9 @@ export class Mount {
     const away = swerve(h, x, dt, isHorse, len, Math.max(x.speed, target * 0.4)); if (away && (!turn || Math.sign(turn) === Math.sign(away) || Math.abs(turn) < maxTurn * dt * 1.2)) turn = away;
     // no room to turn (mountcollide.js): standing, it steps back and turns then.  The nose does not go into a wall; only one
     // shut in on all sides turns all the same after two seconds (never held for good)
-    const stand = x.speed < 0.7, held = Math.abs(turn) > 1e-5 && (noseIn(h, x, turn, len, isHorse) ? 'nose' : turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len) ? 'side' : null), room = !!held && stand && backFree(h, x, isHorse, 0.05);
+    // (a race rival's car beside him is such a thing too: he does not swing his team into it: race_lane.js)
+    const race = h.game && h.game.sys && h.game.sys.race, lanes = race && (!isHorse || race.horses) && race.lanes, into = (yaw) => !!lanes && lanes.turns(x.pos.clone().sub(h.game.root.position), x.yaw, yaw);
+    const stand = x.speed < 0.7, held = Math.abs(turn) > 1e-5 && (noseIn(h, x, turn, len, isHorse) ? 'nose' : turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len) || into(x.yaw + turn) ? 'side' : null), room = !!held && stand && backFree(h, x, isHorse, 0.05);
     // (the side the stick asks for first: always left, against his thumb, it swung to and fro on the river's edge and rolled on into the deep)
     // the stick pulled back in a tight place: round to the side where there is room, else straight back as long as he holds it
     this.tight = held || was === 'wall' ? 2.5 : Math.max(0, (this.tight || 0) - dt);
@@ -332,9 +334,6 @@ export class Mount {
     if (side) turn = side * maxTurn * dt;
     else if (rear) { this.back = Math.max(this.back || 0, 0.35); this.tight = 2.5; turn = 0; }
     else if (held && !(this.heldT > 2)) { if (held === 'nose' || room || !stand) turn = 0; if (room) this.back = Math.max(this.back || 0, 0.35); }
-    // a race rival's car beside him: he does not turn into it, he drives on along it (race_lane.js)
-    const race = h.game && h.game.sys && h.game.sys.race, lanes = race && (!isHorse || race.horses) && race.lanes, into = (yaw) => !!lanes && lanes.turns(x.pos.clone().sub(h.game.root.position), x.yaw, yaw);
-    if (turn && into(x.yaw + turn)) turn = 0;
     x.yaw += turn;
     const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)); x.backV = 0;
     if (this.back > 0) { this.back = this.gait > 1 ? 0 : this.back - dt; x.speed = 0; if (stepBack(h, x, dt, isHorse)) x.backV = 0.8; else this.back = 0; }
