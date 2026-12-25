@@ -168,6 +168,7 @@
     },
     {
       "id": "to_river",
+      "on_enter": [ { "do": "set_npc_task", "id": "colt", "task": "walk_to", "location": "loc_royal_stables" } ],
       "objectives": [
         {
           "id": "drive_river", "type": "drive_chariot",

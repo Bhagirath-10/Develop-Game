@@ -28,6 +28,22 @@ function world() {
 }
 const onFloor = (p) => Math.abs(p.x) < 0.575 && Math.abs(p.z) < 0.475 && Math.abs(p.y - CHARIOT.deck) < 0.1;
 
+// a person of the story who only walks with him rides too while the goal has him drive (Dyuman ran behind the wheels for 1.4 km)
+{
+  const make = () => { const w = world(), all = new Set(), T = { active: [] }; const goal = (...L) => { T.active = L.map((d) => ({ state: 'active', def: { params: {}, ...d } })); };
+    w.sys.ctx = { runner: { tracker: T } }; w.sys.entities = (id) => [...all].filter((x) => x.localId === id || x.npcId === id); w.sys.passengers = () => T.active.flatMap((o) => [o.def.params.passenger || []].flat()).flatMap((id) => w.sys.entities(id));
+    const one = (id, side, more = {}) => { const m = w.man(side); w.list.delete(m); Object.assign(m, { localId: id, npcId: 'npc_o_' + id, model: 'suta', task: 'follow_player' }, more); all.add(m); return m; };
+    return { ...w, goal, one }; };
+  const lap = { type: 'drive_chariot', target: 'obj_car' };
+  { const w = make(), m = w.one('dyuman', 1.5); w.goal(lap); ok(w.A.take(m), 'he who follows him steps up while he drives'); w.run(1); ok(onFloor(w.local(m)), 'and stands on the floor'); const p = w.local(m); ok(Math.hypot(p.x - 0.24, p.z - 0.24) > 0.4, 'not in the driver');
+    w.goal({ type: 'talk_to', target: 'npc_x_other' }); w.car.speed = 5; w.run(0.2); ok(w.A.on.has(m), 'the drive is over: he does not jump off while it rolls'); w.car.speed = 0; w.run(0.2); ok(!w.A.on.has(m) && Math.abs(w.local(m).x) > 1.5, 'it stands: he steps down beside the wheel'); }
+  { const w = make(), m = w.one('dyuman', 1.5); w.goal(lap); w.A.take(m); w.run(1); w.car.speed = 5; w.goal({ type: 'talk_to', target: 'npc_o_dyuman' }); w.run(0.1); ok(!w.A.on.has(m), 'a talk with him: down at once'); w.goal(lap); w.A.take(m); w.run(1); w.goal({ type: 'defeat', target: 'foes' }); w.run(0.1); ok(!w.A.on.has(m), 'a fight: down at once'); w.goal(lap); w.A.take(m); w.run(1); w.g.cine = { conv: 'c' }; w.run(0.1); ok(!w.A.on.has(m), 'a scene: down'); w.g.cine = null; m.task = null; ok(!w.A.take(m), 'told to stay: he stays'); }
+  { const w = make(), m = w.one('shalya', 1.5); w.goal(lap, { type: 'watch_cutscene' }, { type: 'talk_to', target: 'shalya' }); ok(w.A.take(m), 'the talk at the end of the road is open already: he rides there all the same'); w.goal({ type: 'watch_cutscene' }, { type: 'talk_to', target: 'shalya' }); w.run(0.1); ok(!w.A.on.has(m), 'there: he steps down'); }
+  for (const [what, id, more, goals] of [['no nameless man', 'runner', { npcId: 'npc_s_courier' }, [lap]], ['no beast', 'colts', { npcId: 'npc_horse_riding' }, [lap]], ['no troop', 'army', { model: 'host_x40' }, [lap]], ['nobody with a car of his own', 'ashu', { paceCar: true }, [lap]], ['no horseman', 'ashvajit', { role: { mount: 'horse' } }, [lap]], ['nobody the goal asks for', 'nila', { escort: {} }, [lap]], ['nobody in a fight', 'nila', {}, [{ type: 'defend', target: 'x' }, lap]], ['nobody on a goal on foot', 'nila', {}, [{ type: 'go_to', location: 'x' }]]]) { const w = make(), m = w.one(id, 1.5, more); w.goal(...goals); ok(!w.A.take(m), what); }
+  { const w = make(), a = w.one('a', 1.5), b = w.one('b', 1), c = w.one('c', 0.5), k = w.one('karna', 2, { npcId: 'npc_karna' }); w.goal({ ...lap, params: { passenger: 'npc_karna' } }); ok(w.A.take(a) && w.A.take(b) && !w.A.take(c), 'the place of the one the goal names stays free'); ok(w.A.take(k), 'and he has it'); w.run(1); ok([a, b, k].every((x) => onFloor(w.local(x))), 'three on the floor');
+    const v = make(), q = ['a', 'b', 'c'].map((id, i) => v.one(id, i * 0.5)), r = v.one('karna', 2, { npcId: 'npc_karna' }); v.goal(lap); q.forEach((x) => v.A.take(x)); v.run(1); ok(v.A.on.size === 3, 'three who follow him'); v.goal({ ...lap, params: { passenger: 'npc_karna' } }); ok(v.A.take(r) && v.A.on.size === 3, 'the one the goal names comes: the last of them makes room'); }
+}
+
 { const W = world(), k = W.man(2);
   ok(W.A.take(k), 'beside the chariot he steps up'); W.run(1);
   ok(onFloor(W.local(k)) && k.yaw === W.car.yaw && k.speed === 0, 'he stands on the floor, inside the rails, looking ahead, not walking');

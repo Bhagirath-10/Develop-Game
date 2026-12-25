@@ -412,6 +412,7 @@
     {
       "id": "k_runner",
       "on_enter": [
+        { "do": "set_npc_task", "id": "nila", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
         {
           "do": "spawn_npc",
           "id": "runner",
