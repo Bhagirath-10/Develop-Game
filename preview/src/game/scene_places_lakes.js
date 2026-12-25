@@ -20,10 +20,10 @@ const shoreOf = (wide, free) => (T) => bank(T, (Q) => {
   reeds(Q, R);
 }, 60);
 // a bed of reeds: broad blades standing close, each a thin wedge from the ground up, dry ones among the green; r: half its length, along the shore of its ring
-const BEDS = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 2 * PI + 0.3, d = i % 2 ? 4.4 : 2.7; return [Math.sin(a) * d, Math.cos(a) * d, i % 2 ? 62 : 46, i % 2 ? 1.7 : 1.05]; }), BLADE = [0x6f7d3c, 0x7c8a45, 0x5f6d33, 0x8f8a4a, 0x6f7d3c, 0xa89a55];
+const BEDS = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 2 * PI + 0.3, d = i % 2 ? 4.4 : 2.7; return [Math.sin(a) * d, Math.cos(a) * d, i % 2 ? 100 : 72, i % 2 ? 1.7 : 1.05]; }), BLADE = [0x6f7d3c, 0x7c8a45, 0x5f6d33, 0x8f8a4a, 0x6f7d3c, 0xa89a55];
 function bed(T, x, z, n, r) {
   const l = Math.hypot(x, z), ux = z / l, uz = -x / l, P = BLADE.map(() => []); for (let i = 0; i < n; i++) {
-    const s = (i / (n - 1) * 2 - 1) * r + 0.12 * (rnd(i) - 0.5), o = (rnd(i * 3 + x) - 0.5) * 0.9 * Math.sqrt(Math.max(0.05, 1 - (s / r) ** 2 * 0.8)), a = x + ux * s + uz * o, b = z + uz * s - ux * o, y = T.y(a, b) - 0.06, h = 1.25 + 0.75 * rnd(i * 5 + z), w = 0.085 + 0.05 * rnd(i * 7), t = rnd(i * 11) * PI, c = Math.cos(t) * w, d = Math.sin(t) * w, lx = (rnd(i * 13) - 0.5) * 0.5, lz = (rnd(i * 17) - 0.5) * 0.5, m = [a + lx * 0.4, y + h * 0.62, b + lz * 0.4], e = [a + lx, y + h, b + lz], A = [a - c, y, b - d], B = [a + c, y, b + d], M = [m[0] - c * 0.8, m[1], m[2] - d * 0.8], N = [m[0] + c * 0.8, m[1], m[2] + d * 0.8];
+    const s = (i / (n - 1) * 2 - 1) * r + 0.12 * (rnd(i) - 0.5), o = (rnd(i * 3 + x) - 0.5) * 0.9 * Math.sqrt(Math.max(0.05, 1 - (s / r) ** 2 * 0.8)), a = x + ux * s + uz * o, b = z + uz * s - ux * o, y = T.y(a, b) - 0.06, h = 1.25 + 0.75 * rnd(i * 5 + z), w = 0.045 + 0.035 * rnd(i * 7), t = rnd(i * 11) * PI, c = Math.cos(t) * w, d = Math.sin(t) * w, lx = (rnd(i * 13) - 0.5) * 0.5, lz = (rnd(i * 17) - 0.5) * 0.5, m = [a + lx * 0.4, y + h * 0.62, b + lz * 0.4], e = [a + lx, y + h, b + lz], A = [a - c, y, b - d], B = [a + c, y, b + d], M = [m[0] - c * 0.8, m[1], m[2] - d * 0.8], N = [m[0] + c * 0.8, m[1], m[2] + d * 0.8];
     P[i % BLADE.length].push(...A, ...B, ...N, ...A, ...N, ...M, ...M, ...N, ...e, ...B, ...A, ...N, ...N, ...A, ...M, ...N, ...M, ...e);          // (both sides: the paint shows one)
   }
   P.forEach((Q, k) => { if (!Q.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); g.computeVertexNormals(); part(T.P, g, BLADE[k], 0, 0, 0); });
