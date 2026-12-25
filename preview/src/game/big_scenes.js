@@ -233,6 +233,7 @@ function pyres(model) {
   if (field && !hot) for (let i = 0; i < 14; i++) part(P, new THREE.CylinderGeometry(0.1, 0.11, 1.9, 6), i % 2 ? 0x6b4c2c : 0x54391f, -4.4 + (i % 5) * 0.23 + Math.floor(i / 5) * 0.1, 0.1 + Math.floor(i / 5) * 0.2, -4.5, Math.PI / 2);          // (wood that is still to be laid)
   g.add(done(P, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, name: 'pyres' })));
   if (hot) {
+    g.userData.hotAt = at;          // (dangers.js: only so near is it too hot)
     g.add(makeFire(at.flatMap(([x, z], i) => flamesOf(x, z, 0.8 + (i * 5 % 4) * 0.13)), { flames: 45 + 24 * at.length, power: 0.7, smoke: 8 + 3 * at.length, sparks: 12 + 5 * at.length, rise: 17, seed: at.length, glow: at.map(([x, z]) => [x, z, 6.5]) }));
     for (const [x, z] of at.slice(0, 4)) { const o = new THREE.Object3D(); o.position.set(x, 1.4, z); g.add(burns(o, 'fire')); }
   }
