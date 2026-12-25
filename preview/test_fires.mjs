@@ -1,0 +1,46 @@
+// The lines of fire of the missions (wood_on_fire_N: big_scenes.js, dangers.js).  Without a browser:
+//   1. such a line lies on the land: each tree and each flame stands on the ground under it, also on a steep hill (half of
+//      it hung in the air and half was in the earth);
+//   2. what stands beside its flames is not burnt: the hot ground is as long as the line, not always 120 m;
+//   3. nobody and nothing of a mission stands in it, and the ways between the places of its stages do not lead through it
+//      (of a road that is cut only what he walks; a boy who runs to the fire is caught before it);
+//   4. a fire that comes after him while he leads somebody is no faster than an old man walks with him.
+//   node test_fires.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { code } from './doc21_world.mjs';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f), 'utf8'));
+let bad = 0; const ok = (yes, text) => { if (!yes) bad++; console.log(`${yes ? 'PASS' : 'FAIL'} ${text}`); };
+const M = await code(), T = M.THREE, spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')), land = new M.LandFn(spec), spot = new Map(spec.spots.filter((q) => q[3]).map((q) => [q[3], { x: q[0] * 1000, y: q[1] * 1000 }]));
+const h = (x, y) => land.height(x / 1000, y / 1000), FIRE = /^wood_on_fire(_\d+)?$/;
+const g = { bus: { on() {} }, props: new Map(), hero: new T.Vector3(), heroF0() { return this.hero; }, sceneOf: (v) => v, world: { heightAt: (v) => h(v.x, -v.z) } }, D = new M.Dangers({ g });
+const line = (model, p) => { const look = M.bigProp(model); look.position.set(p.x, h(p.x, p.y), -p.y); return { model, look }; };
+let worst = 0, steep = 0, n = 0, ways = 0; const inIt = [], fast = [];
+for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) => x.endsWith('.json')).sort()) {
+  const m = read('missions/' + f), live = new Map(), last = new Map(); let from = null;
+  for (const s of m.stages || []) {
+    { const b = (m.stages || []).filter((q) => last.has(q.id) && JSON.stringify(q.next || '').includes(`"${s.id}"`)); from = b.length ? last.get(b[b.length - 1].id) : null; }          // (the stage he comes from, not the one before it in the file: a night has two sides)
+    const puts = (s.on_enter || []).filter((a) => a.do === 'spawn_prop' || a.do === 'spawn_npc');
+    for (const a of s.on_enter || []) if (a.do === 'spawn_prop' && FIRE.test(a.model)) live.set(a.id, [a, spot.get(a.location)]); else if (a.do === 'despawn') live.delete(a.id);
+    g.props = new Map(); for (const [id, [a, p]] of live) if (p) {
+      const x = line(a.model, p); n++; g.props.set(id, x); g.hero.copy(x.look.position); D.layT = 0; D.lay(1); const tree = x.look.children.find((q) => q.name !== 'big_fire').geometry.attributes.position, feet = x.look.userData.feet, low = new Map();
+      for (let i = 0; i < tree.count; i++) { const k = feet[i * 2] + ',' + feet[i * 2 + 1]; low.set(k, Math.min(low.get(k) ?? 1e9, tree.getY(i))); }          // (a trunk goes about half a metre to one metre into the ground)
+      let a0 = 1e9, a1 = -1e9; for (const [k, y] of low) { const [lx, lz] = k.split(',').map(Number), at = h(p.x + lx, p.y - lz), off = x.look.position.y + y - at; if (at < 0.65) continue; worst = Math.max(worst, off, -1.6 - off); a0 = Math.min(a0, at); a1 = Math.max(a1, at); } steep = Math.max(steep, a1 - a0);
+    }
+    const V = (p) => new T.Vector3(p.x, h(p.x, p.y), -p.y);
+    if (g.props.size) for (const a of puts) { const p = spot.get(a.location); if (p && !(a.do === 'spawn_prop' && FIRE.test(a.model)) && D.hot(V(p), 3)) inIt.push(`${m.id}/${s.id}: ${a.id} stands in it`); }
+    for (const o of s.objectives || []) {
+      const P = o.params || {}, to = spot.get(o.location || (/^loc_/.test(o.target || '') ? o.target : null)), F = P.fire_front;
+      if (F && ['escort', 'follow'].includes(o.type) && !(F.speed <= 1.5)) fast.push(`${m.id}/${o.id}: ${F.speed} m/s`);
+      if (!to) continue; if (from && g.props.size) { ways++; const l = Math.hypot(to.x - from.x, to.y - from.y); for (let k = 0; k <= l; k += 2) { if (P.catch_m || (P.cut_to_m && l > P.cut_to_m && k > 15 && l - k > P.cut_to_m)) continue; const t = l ? k / l : 0; if (D.hot(V({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }), 3)) { inIt.push(`${m.id}/${s.id}/${o.id}: the way there leads through it`); break; } } } from = to;
+    }
+    last.set(s.id, from);
+  }
+}
+ok(n > 0 && worst < 0.7, `the trees of ${n} lines of fire stand on the ground, on up to ${steep.toFixed(0)} m from end to end (worst: ${worst.toFixed(2)} m off)`);
+{ const x = line('wood_on_fire_40', { x: 11240, y: 14640 }); g.props = new Map([['a', x]]); const at = (m) => D.hot(x.look.position.clone().add(new T.Vector3(m, 0, 0))); ok(at(0) && at(20) && !at(26) && !at(-26), 'it burns as far as its flames go, not beside them'); }
+ok(!inIt.length, `nobody stands in the fire, and none of ${ways} ways leads through it${inIt.length ? ': ' + inIt.join('; ') : ''}`);
+ok(!fast.length, `a fire behind somebody who is led comes at a walk${fast.length ? ': ' + fast.join('; ') : ''}`);
+// he is set down at the hermitage after the line behind him began (a Retry, a cut): it begins again behind him there, and still comes nearer after that
+{ const to = spot.get('loc_elders_hermitage'), P = (x, y) => new T.Vector3(x, h(x, y), -y), goal = P(to.x + 180, to.y - 40), S = { cutsNow: [], hurtHero() {} }, G = Object.assign(g, { props: new Map(), root: new T.Group(), runner: { state: 'stage' }, state: { yaw: 0 }, hud: { lang: 'en', toast() {} }, onGround: (v) => { v.y = h(v.x, -v.z); return v; } }), E = new M.Dangers(Object.assign(S, { g: G }));
+  const gap = () => G.hero.clone().sub(E.front.pos).setY(0).length(), ahead = () => G.hero.clone().sub(E.front.pos).setY(0).dot(E.front.dir); G.hero.copy(P(to.x - 600, to.y - 250)); E.startFront({ id: 'x' }, { model: 'wood_on_fire_70', speed: 1.2, behind_m: 40 }, goal); G.hero.copy(P(to.x, to.y)); E.update(0.05); const a = [gap(), ahead()]; for (let i = 0; i < 200; i++) E.update(0.05);
+  ok(Math.abs(a[0] - 40) < 1 && a[1] > 39 && ahead() < 30 && ahead() > 25 && Math.abs(E.front.o.position.distanceTo(G.hero) - ahead()) < 6, `the line of fire that comes after him is ${a[0].toFixed(0)} m behind him where he was set down, ${ahead().toFixed(0)} m after ten seconds`); }
+console.log(bad ? `${bad} FAILED` : 'PASSED'); process.exit(bad ? 1 : 0);
