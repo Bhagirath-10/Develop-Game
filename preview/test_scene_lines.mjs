@@ -2,6 +2,7 @@
 // who stands near.  A line of a scene must have a speaker in the picture's neighbourhood; the look of it is for the eyes.
 //   STEP=0,2: the phone's steps.  <stage>: a*b (or a+b, not on the GitHub line) enters a before b, so that whoever a put down stands there too (without it the numbers are too kind)
 //   SCENES=<mission>:<stage>:<place to stand>[:<scene>[:<whom he looks at>]][;...] node test_scene_lines.mjs      pictures in out/scene_lines/      ('/' works like ';')
+// (the first line may take two minutes to come where the pictures are slow: the fade before it goes by pictures)
 // With whom he looks at: first pictures 6, 16 and 30 s into the stage as the player stands there; then the scene, if one is named (else the stage's own).
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'scene_lines'); fs.mkdirSync(OUT, { recursive: true });

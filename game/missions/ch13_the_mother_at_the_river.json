@@ -218,6 +218,11 @@
     {
       "id": "drive_home",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "daruka" },
+        { "do": "despawn", "id": "krishna" },
+        { "do": "despawn", "id": "obj_krishna_chariot" }
+      ],
       "objectives": [
         {
           "id": "home",
