@@ -83,7 +83,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | 13 | Names made of code words | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 14 | The choice covers the person | waits for the big run | endcards (before the joins, day not noted) | – |  |
 | 15 | The race is empty | fixed and checked | ways (24 Dec), missions_a (23 Dec (2 of 113 red)) | – |  |
-| 15 | A cutscene with nothing in it | waits for the big run | blank (23 Dec) | – |  |
+| 16 | A cutscene with nothing in it | waits for the big run | blank (23 Dec) | – |  |
 | 17 | The Chronicle page is cut off | waits for the big run | realplay (22 Dec) | – |  |
 | 18 | The unit on a line of its own | fixed and checked | eyes (24 Dec) **x**, feel (24 Dec (1 of 52 red)) | – | one more place found and repaired on 24 December |
 | 19 | Trees in the way, trees like balls | waits for the big run | crowns (23 Dec), roamfix (before the joins, day not noted) | – |  |
