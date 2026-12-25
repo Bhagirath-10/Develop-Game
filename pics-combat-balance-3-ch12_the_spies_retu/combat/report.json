@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-25T09:15:01.058Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch12_the_spies_return/trigarta_riders, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch12_the_spies_return",
+      "stage": "trigarta_riders",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       10,
+       22,
+       47
+      ],
+      "median": 22
+     }
+    },
+    {
+     "name": "balance ch11_karnas_conquest/the_sons, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch11_karnas_conquest",
+      "stage": "the_sons",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       30,
+       61,
+       63
+      ],
+      "median": 61
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch12_the_spies_return/trigarta_riders": {
+     "mission": "ch12_the_spies_return",
+     "stage": "trigarta_riders",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      10,
+      22,
+      47
+     ],
+     "median": 22
+    },
+    "ch11_karnas_conquest/the_sons": {
+     "mission": "ch11_karnas_conquest",
+     "stage": "the_sons",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      30,
+      61,
+      63
+     ],
+     "median": 61
+    }
+   }
+  }
+ },
+ "passed": true
+}
