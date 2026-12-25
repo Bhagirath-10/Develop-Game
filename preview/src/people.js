@@ -505,7 +505,7 @@ function tidy() {
     for (const t of tex) t.dispose();
   }
 }
-async function readBody(url, colours) {
+async function readBody(url, colours, copies) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
   timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
@@ -517,7 +517,7 @@ async function readBody(url, colours) {
   if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
   const bringMarks = markPeople(root, kindOf);
   if (RQ.light) joinParts(root);
-  bringMarks();
+  bringMarks(copies);
   root.updateMatrixWorld(true);
   const clips = (g.animations || []).filter((c) => c.tracks.length); lapCloth(root, clips);          // (seated on the ground: the cloth falls over the knees)
   return { root, clips, far: !!far };
@@ -560,7 +560,7 @@ function entryOf(url, colours) {
   let e = store.get(url);
   if (!e) {
     e = { url, copies: new Set(), used: performance.now(), body: null, ready: null }; store.set(url, e); bodies.loads++;
-    e.ready = readBody(url, colours).then((b) => { e.body = b; return b; });
+    e.ready = readBody(url, colours, e.copies).then((b) => { e.body = b; return b; });
     e.ready.catch(() => store.delete(url));
   }
   return e;

@@ -6,10 +6,11 @@ import { span } from './perf.js';
 import { KIND, marks, nameOf } from './people_marks.js';
 import { joinMarks } from './joined.js';
 import { skinsAgain } from './people_look.js';
+import { crowd } from './crowd.js';
 import WORKER_SRC from '../workers/marks.worker.gen.txt';
 
-let worker = null, failed = false, nextId = 1, heard = 0; const jobs = new Map();
-// (it failed, or has not answered anybody for SILENT ms, as when a phone short of memory stopped it: everybody who waits, and who comes later, is marked here)
+let worker = null, failed = false, nextId = 1; const jobs = new Map();
+// (it failed, or has not answered for SILENT ms, as when a phone short of memory stopped it: everybody who waits, and who comes later, is marked here)
 const SILENT = 10000;
 function giveUp() { failed = true; if (worker) worker.terminate(); worker = null; const L = [...jobs.values()]; jobs.clear(); for (const ok of L) ok({ error: true }); }
 function getWorker() {
@@ -17,7 +18,7 @@ function getWorker() {
   if (typeof Worker === 'undefined' || new URLSearchParams(location.search).get('meshworkers') === '0') { failed = true; return null; }
   try {
     worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
-    worker.onmessage = ({ data }) => { heard = performance.now(); const j = jobs.get(data.id); if (j) { jobs.delete(data.id); j(data); } };
+    worker.onmessage = ({ data }) => { const j = jobs.get(data.id); if (j) { jobs.delete(data.id); j(data); } };
     worker.onerror = giveUp;
   } catch { failed = true; worker = null; }
   return worker;
@@ -45,25 +46,47 @@ export function markPeople(root, kindOf) {
   const t = performance.now(), list = []; let woman = false; root.updateMatrixWorld(true);
   root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.name === 'far_body' || !o.geometry.index || o.geometry.attributes.pl) return; const m = o.material, k = kindOf(m); if (/^(choli|blouse|sari)/i.test(m.name || '')) woman = true; if (k) list.push({ o, k, middle: k === 'hair' ? middleOf(m) : 1, light: lightOf(m.color), pic: !!m.map }); });
   const geos = [...new Set(list.map((l) => l.o.geometry))]; for (const { o, k, middle } of list) if (!o.geometry.attributes.pl) plainMarks(o.geometry, k, middle, k === 'skin');
-  span('people_marks', performance.now() - t); return () => { if (list.length) bring(root, list, geos, woman).catch((e) => { const E = window.__preview && window.__preview.errors; if (E) E.push(`the marks of a body: ${e.message || e}`); }); };
+  span('people_marks', performance.now() - t); return (copies) => { if (list.length) { waiting.push({ root, list, geos, woman, copies }); next(); } };
 }
-async function bring(root, list, geos, woman) {
+// One body after the other, and who comes next is asked when the last one is done: first the one who speaks, then the nearest in the picture; who is not in the picture when nobody in it waits
+export const speaker = { rig: null };
+const waiting = [], _s = new THREE.Sphere(new THREE.Vector3(), 1.4), _p = new THREE.Vector3(); let busy = false;
+function rank(copies) {
+  let best = 1e9; for (const w of copies) {
+    const rig = w.deref(); if (!rig) continue; if (rig === speaker.rig) return -1; let there = rig.root.visible, top = rig.root; while (top.parent) { top = top.parent; if (!top.visible) there = false; } if (!top.isScene) continue;
+    rig.root.getWorldPosition(_p); _s.center.copy(_p).y += 1; const d = _p.distanceTo(crowd.cam); best = Math.min(best, there && (!crowd.on || crowd.frustum.intersectsSphere(_s)) ? d : 1e6 + d);
+  }
+  return best;
+}
+const tell = (e) => { const E = window.__preview && window.__preview.errors; if (E) E.push(`the marks of a body: ${(e && e.message) || e}`); };
+async function next() {
+  if (busy) return; busy = true;
+  while (waiting.length) {
+    let k = 0, low = Infinity; waiting.forEach((j, i) => { const v = rank(j.copies); if (v < low) { low = v; k = i; } }); const [j] = waiting.splice(k, 1);
+    await make(j).then((got) => { grow(j, got).catch(tell); }, tell);          // (a fault: he keeps the plain look)
+  }
+  busy = false;
+}
+async function make({ list, geos, woman }) {
   const t = performance.now(), w = getWorker(); let got = null;
   if (w) {
     const skels = [], send = [], at = (L, x) => { let i = L.indexOf(x); if (i < 0) i = L.push(x) - 1; return i; };
     const parts = list.map(({ o, k, middle, light, pic }) => ({ k, middle, light, pic, geo: at(geos, o.geometry), skel: o.isSkinnedMesh ? at(skels, o.skeleton) : -1, bind: o.isSkinnedMesh ? o.bindMatrix.elements.slice() : null }));
     const G = geos.map((g) => { const r = { position: plain(g.attributes.position), normal: g.attributes.normal ? plain(g.attributes.normal) : null, index: g.index.array.slice(0, g.index.count) }; send.push(r.position.array.buffer, r.index.buffer); if (r.normal) send.push(r.normal.array.buffer); return r; });
     const S = skels.map((s) => ({ names: s.bones.map(nameOf), inverses: s.boneInverses.map((m) => m.elements.slice()) })), id = nextId++;
-    const answer = new Promise((ok) => jobs.set(id, ok)), since = performance.now(), look = () => { if (!jobs.has(id)) return; if (performance.now() - Math.max(heard, since) > SILENT) giveUp(); else setTimeout(look, 1000); }; setTimeout(look, 1000);
+    const answer = new Promise((ok) => jobs.set(id, ok)); setTimeout(() => { if (jobs.has(id)) giveUp(); }, SILENT);
     w.postMessage({ id, parts, geos: G, skels: S, woman }, send); span('people_marks', performance.now() - t);
     const { error, pl } = await answer; if (!error) got = pl;
   }
-  if (!got) {          // (one body after the other, 12 ms at a time; on stand-ins, the body itself is worn already)
+  if (!got) {          // (12 ms at a time; on stand-ins, the body itself is worn already)
     const stand = new Map(geos.map((g) => { const c = new THREE.BufferGeometry(); c.setAttribute('position', g.attributes.position); if (g.attributes.normal) c.setAttribute('normal', g.attributes.normal); c.setIndex(g.index); return [g, c]; }));
     const L = list.map((l) => ({ ...l, o: { geometry: stand.get(l.o.geometry), isSkinnedMesh: l.o.isSkinnedMesh, skeleton: l.o.skeleton, bindMatrix: l.o.bindMatrix } }));
-    const mine = turn.then(async () => { const it = marks(L, woman); let from = performance.now(); while (!it.next().done) if (performance.now() - from > 12) { span('people_marks', performance.now() - from); await new Promise((ok) => setTimeout(ok, 0)); from = performance.now(); } });
-    turn = mine.catch(() => {}); await mine; got = geos.map((g) => { const a = stand.get(g).attributes.pl; return a ? a.array : null; });
+    const it = marks(L, woman); let from = performance.now(); while (!it.next().done) if (performance.now() - from > 12) { span('people_marks', performance.now() - from); await new Promise((ok) => setTimeout(ok, 0)); from = performance.now(); }
+    got = geos.map((g) => { const a = stand.get(g).attributes.pl; return a ? a.array : null; });
   }
+  return got;
+}
+async function grow({ root, geos }, got) {
   // (they grow in over a third of a second: who is looked at in a close shot must not change at a stroke)
   const was = geos.map((g) => g.attributes.pl.array.slice()), joined = []; root.traverse((o) => { if (o.name === 'joined_parts') joined.push(o); });
   for (let n = 1; n <= STEPS; n++) {
@@ -73,4 +96,3 @@ async function bring(root, list, geos, woman) {
   }
 }
 const STEPS = 6;
-let turn = Promise.resolve();
