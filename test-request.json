@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "solid-missions-1-ch06_race_of_the_ne",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_TRACE": "1",
+    "SOLID_MISSIONS": "ch06_race_of_the_new_city"
+   }
+  }
+ ]
+}
