@@ -171,6 +171,8 @@ namespace Rathayuga.Tests.Robot
             public string Problem;
             public string Fix;
             public WorldPos? Start;
+            /// <summary>Works with his hands at the place: nothing else moves him.</summary>
+            public bool Holds;
 
             public void Set(string why) { Why = why; Cause = RobotCause.Unknown; Problem = null; }
 
@@ -663,7 +665,7 @@ namespace Rathayuga.Tests.Robot
                 if (ctx == null) return;
                 var list = new List<Objective>(Runner.Tracker.Active);
                 WorldPos? move = null;
-                bool moveRequired = false;
+                bool moveRequired = false, hold = false;
                 foreach (Objective o in list)
                 {
                     if (o.State != ObjectiveState.Active) continue;
@@ -672,13 +674,16 @@ namespace Rathayuga.Tests.Robot
                     WorldPos? want = Act(o, b, ctx);
                     b.T += _r.Dt;
                     if (Runner.Ctx != ctx) return;
+                    // hands at work (a wait at its place): he stays until it is done, whatever else is open (he went to and
+                    // fro between the two places for ever: time at work counts only while he stands still)
+                    if (b.Holds) { hold = true; continue; }
                     if (want != null && (move == null || (!moveRequired && !o.Def.Optional)))
                     {
                         move = want;
                         moveRequired = !o.Def.Optional;
                     }
                 }
-                if (move != null) MovePlayerToward(move.Value);
+                if (move != null && !hold) MovePlayerToward(move.Value);
             }
 
             private string FieldOf(Objective o, string key) => "stages[" + Runner.Ctx?.StageId + "].objectives[" + o.Def.Id + "]." + key;
@@ -697,6 +702,9 @@ namespace Rathayuga.Tests.Robot
                         {
                             Hub.Bus.Publish(new PlayerVehicleChanged { Vehicle = d.P("vehicle") ?? "chariot" });
                         }
+                        // (a battle from the chariot: near one of those he has to keep in bowshot)
+                        string foe = d.Params["range_of"] is JArray band && band.Count > 0 ? (string)band[0] : d.P("range_of");
+                        if (foe != null) return GoNear(o, b, ctx, foe, 80);
                         return GoNear(o, b, ctx, PlaceOf(d) ?? d.Target, Radius(d, 10));
                     case "deliver":
                         return Deliver(o, b, ctx);
@@ -1087,6 +1095,12 @@ namespace Rathayuga.Tests.Robot
                 if (b.Start == null) b.Start = W.PlayerPosition;
                 double stay = d.PNum("stay_in_radius_m", 0);
                 if (stay <= 0 && d.PBool("stay_in_radius")) stay = 5;
+                if (d.Location != null && (stay > 0 || d.P("activity") != null) && ctx.TryResolveLocation(d.Location, out WorldPos post))
+                {
+                    if (DistTo(post) <= 2) { b.Set("at its place"); b.Holds = !d.Optional; return null; }
+                    b.Set("to " + d.Location);
+                    return post;
+                }
                 if (stay > 0 && DistTo(b.Start.Value) > stay)
                 {
                     string mover = Runner.Tracker.Active.Where(x => x != o && x.Def.Type != "wait" && x.Def.Type != "watch_cutscene" && x.Def.Type != "choose")
