@@ -89,6 +89,8 @@ const CHECKS = {
     let named = 0; for (const m of missions) for (const s of m.stages || []) for (const a of s.on_enter || []) if (/white/.test(a.model || '') && /hors|chariot/.test(a.model)) { named++; if (!M.isWhite(a.model, a.id)) bad.push(`${m.id} ${a.model}: not white`); } if (named < 10) bad.push(`only ${named} white teams found`);
     const one = await coat(M.propLook('chariot_four_horse_white', hc)), two = await coat(M.propLook('chariot_horse_pair_white', hc)), own = await coat(M.propLook('chariot_two_horse_light', hc)), un = await coat(M.propLook('chariot_four_horse_white_unyoked', hc)), four = M.plainProp('horse_white', hc);
     if (one.n !== 6 || !one.white || !two.white) bad.push('a white car has brown horses'); if (one.mats.length !== 2 || two.mats.some((x) => !one.mats.includes(x))) bad.push('white teams do not share their materials'); if (!own.brown) bad.push('every team is white'); if (un.n) bad.push('the unyoked car has a team'); if (!(await coat(four)).white) bad.push('a white horse that stands there is brown');
+    // Karna's empty car over its sunken wheel: its two horses are white too
+    { const s = await coat(M.propLook('chariot_white_sunk_left', hc)); if (!s.white) bad.push('the horses before the sunken wheel are not white'); }
     // men on cars: Arjuna, and Krishna who brings Arjuna's car; not Bhishma
     const npcs = new Map(), A = Object.assign(Object.create(M.Acting.prototype), { g: { c: { heroControls: hc }, npcs }, mounted: { chariot: new Set() }, caps: { chariot: 9 }, counts: { chariots: 0 } });
     for (const [npcId, model, want] of [['npc_arjuna', 'archer_chariot', 'white'], ['npc_krishna', 'charioteer_white_horses', 'white'], ['npc_arjuna', 'arjuna_war_white_horses', 'white'], ['npc_bhishma', 'elder_warrior_chariot', 'brown']]) { const n = { id: npcId, npcId, model, obj: new THREE.Group(), act: { baseH: 1.7 } }; A.mountChariot(n); if (!(await coat(n.obj))[want]) bad.push(`${npcId} ${model}: his team is not ${want}`); }
@@ -283,7 +285,8 @@ const CUTS = [
   ['white', 'game/white_coat.js', 'white.set(m, w); ', ''],
   ['white', 'game/prop_looks.js', "propLook('chariot_race', hc, white)", "propLook('chariot_race', hc)"],
   ['white', 'game/systems.js', 'if (!v && this.vehicle && !this.ox', 'if (false'],
-  ['white', 'game/prop_plain.js', 'whiten(h.o)', '0'],
+  ['white', 'game/prop_plain.js', ": /white/.test(model)) whiten(h.o)", ': /white/.test(model)) 0'],
+  ['white', 'game/prop_plain.js', 'if (isWhite(model)) whiten(h.o)', 'if (isWhite(model)) 0'],
   ['small', 'render/in_view.js', 'if (dist > (o.far || Infinity)) continue;', ''],
   ['feet', 'render/crowd.js', 'room && shown', 'room'],
   ['feet', 'render/crowd.js', '!c || c.userData.city', '!c'],

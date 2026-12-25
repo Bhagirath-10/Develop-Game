@@ -206,6 +206,7 @@ export function animal(kind, hc) {
 export const MUGGER_DEEP = 0.2;      // so far its feet are under the water's face when he swims: his back and jaws are out of it (deeper, nobody saw what to shoot)
 export function plainKind(model) {
   if (BIG.test(model)) return { big: true, n: 1 };
+  if (/chariot.*_sunk_left/.test(model)) return { sunkCar: true, n: 1 };
   const n = countOf(model);
   if (/^(ox_cart|caravan_carts|settler_cart|mule_car|chariot_war)/.test(model) && !/wheel/.test(model)) return { cart: true, n: Math.min(n, 4) };
   if (!/cart|dead|marker|spare/.test(model) || /horse_dead/.test(model)) for (const [re, kind] of ANIMALS) if (re.test(model) && !/horse_dead|(^|_)pen(_|$)|drum/.test(model)) return { animal: kind, n: Math.min(n, 6) };
