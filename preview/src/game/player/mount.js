@@ -324,19 +324,21 @@ export class Mount {
     // no room to turn (mountcollide.js): standing, it steps back and turns then.  The nose does not go into a wall; only one
     // shut in on all sides turns all the same after two seconds (never held for good)
     // (a race rival's car beside him is such a thing too: he does not swing his team into it: race_lane.js)
-    const race = h.game && h.game.sys && h.game.sys.race, lanes = race && (!isHorse || race.horses) && race.lanes, into = (yaw) => !!lanes && lanes.turns(x.pos.clone().sub(h.game.root.position), x.yaw, yaw);
-    const stand = x.speed < 0.7, held = Math.abs(turn) > 1e-5 && (noseIn(h, x, turn, len, isHorse) ? 'nose' : turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len) || into(x.yaw + turn) ? 'side' : null), room = !!held && stand && backFree(h, x, isHorse, 0.05);
+    const race = h.game && h.game.sys && h.game.sys.race, lanes = race && (!isHorse || race.horses) && race.lanes, into = (yaw, look) => !!lanes && lanes.turns(x.pos.clone().sub(h.game.root.position), x.yaw, yaw, look), backs = (m) => backFree(h, x, isHorse, m) && !(lanes && lanes.stops(x.pos.clone().sub(h.game.root.position), x.yaw, -m) !== null);
+    const stand = x.speed < 0.7, held = Math.abs(turn) > 1e-5 && (noseIn(h, x, turn, len, isHorse) ? 'nose' : turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len) || into(x.yaw + turn) ? 'side' : null), room = !!held && stand && backs(0.05);
     // (the side the stick asks for first: always left, against his thumb, it swung to and fro on the river's edge and rolled on into the deep)
     // the stick pulled back in a tight place: round to the side where there is room, else straight back as long as he holds it
     this.tight = held || was === 'wall' ? 2.5 : Math.max(0, (this.tight || 0) - dt);
-    const pull = this.tight > 0 && stand && steer.dir && steer.mag > 0.6 && Math.cos(Math.atan2(steer.dir.x, steer.dir.z) - x.yaw) < -0.75, side = pull ? roundFree(h, x, isHorse, len, turn) : 0, rear = pull && !side && backFree(h, x, isHorse, 0.05);
+    const pull = this.tight > 0 && stand && steer.dir && steer.mag > 0.6 && Math.cos(Math.atan2(steer.dir.x, steer.dir.z) - x.yaw) < -0.75, side = pull ? roundFree(h, x, isHorse, len, turn, (yaw) => into(yaw, true)) : 0, rear = pull && !side && backs(0.05);
     this.heldT = held && stand && !room && !side ? (this.heldT || 0) + dt : Math.max(0, (this.heldT || 0) - dt * 0.2);
     if (side) turn = side * maxTurn * dt;
     else if (rear) { this.back = Math.max(this.back || 0, 0.35); this.tight = 2.5; turn = 0; }
     else if (held && !(this.heldT > 2)) { if (held === 'nose' || room || !stand) turn = 0; if (room) this.back = Math.max(this.back || 0, 0.35); }
+    // (a rival's car beside him is no wall that never goes: asked for room it makes some, race_lane.js give; he waits for it, 1.7 s at the most)
+    const rival = turn && into(x.yaw + turn); this.rivalT = rival ? (this.rivalT || 0) + dt : Math.max(0, (this.rivalT || 0) - dt * 0.2); if (rival && this.rivalT < 1.7) turn = 0;
     x.yaw += turn;
     const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)); x.backV = 0;
-    if (this.back > 0) { this.back = this.gait > 1 ? 0 : this.back - dt; x.speed = 0; if (stepBack(h, x, dt, isHorse)) x.backV = 0.8; else this.back = 0; }
+    if (this.back > 0) { this.back = this.gait > 1 ? 0 : this.back - dt; x.speed = 0; if (backs(dt) && stepBack(h, x, dt, isHorse)) x.backV = 0.8; else this.back = 0; }
     const step = x.speed * dt;
     if (step > 1e-4) {
       const nose = x.pos.clone().addScaledVector(fwd, len);

@@ -21,8 +21,8 @@ function wallIn(h, x, yaw, len, isHorse) {
 // would this turn put the nose, or a horse of the team, (deeper) into a wall?
 export const noseIn = (h, x, turn, len, isHorse) => { const n = wallIn(h, x, x.yaw + turn, len - 0.12, isHorse); return n > 0 && n > wallIn(h, x, x.yaw, len - 0.12, isHorse); };
 // room to turn right round where it stands: 1 to its left, -1 to its right, 0 neither; first: the side he pulls to
-export function roundFree(h, x, isHorse, len, first = 1) {
-  for (const s of first < 0 ? [-1, 1] : [1, -1]) { let ok = true; for (let k = 0.4; k < 2.9 && ok; k += 0.4) ok = !noseIn(h, x, s * k, len, isHorse) && !turnBlocked(h, x, x.yaw, x.yaw + s * k, isHorse, len); if (ok) return s; }
+export function roundFree(h, x, isHorse, len, first = 1, into = () => false) {
+  for (const s of first < 0 ? [-1, 1] : [1, -1]) { let ok = true; for (let k = 0.4; k < 2.9 && ok; k += 0.4) ok = !into(x.yaw + s * k) && !noseIn(h, x, s * k, len, isHorse) && !turnBlocked(h, x, x.yaw, x.yaw + s * k, isHorse, len); if (ok) return s; }
   return 0;
 }
 // does the step from a to b go (deeper) into a trunk, a well or a cart?  Out of its ring, or along it, it is free: a horse
