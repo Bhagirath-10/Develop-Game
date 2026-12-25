@@ -365,7 +365,7 @@ export function makeSpec(regions, locs) {
     for (const p of spec.pois) spec.spots.push([p.x, p.y]);
     for (const l of locs.locations) if (l.kind === 'ford') {
       const p = pos(l); if (!p) continue; const [d, w] = riverDist(p[0], p[1]);
-      if (d < 0.2 && w * 2000 < 300 && !spec.fords.some((f) => Math.hypot(f.x - p[0], f.y - p[1]) < 0.1)) spec.fords.push({ x: p[0], y: p[1], r: w + 0.03, river: null, road: null, loc: l.id, w: w * 2000 });
+      if (d < 0.2 && w * 2000 < 300 && !spec.fords.some((f) => Math.hypot(f.x - p[0], f.y - p[1]) < 0.1)) spec.fords.push({ x: p[0], y: p[1], r: w * 1.35 + 0.03, river: null, road: null, loc: l.id, w: w * 2000 });
     }
   }
   for (const [id, x, y] of TILE_ENDS) { const r = spec.roads.find((q) => q.id === id); if (r) r.pts = leadTo(r.pts, x, y); }
