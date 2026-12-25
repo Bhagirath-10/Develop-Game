@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { awake } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -42,7 +43,7 @@ try {
   };
   const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
   const click = async () => { await page.mouse.move(640, 360); await page.mouse.down(); await page.mouse.up(); };
-  const key = async (k) => { await page.keyboard.press(k); await frames(2); };
+  const key = async (k) => { if (/^Digit/.test(k)) await awake(page); await page.keyboard.press(k); await frames(2); };
   await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
   const home = async () => { await E(() => { const P = window.__preview; P.teleportKm(window.__home.x, window.__home.y); P.face(0); P.setView('follow'); }); await frames(3); };
   await frames(6);

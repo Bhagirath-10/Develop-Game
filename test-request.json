@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "witness-1",
+   "file": "test_witness.mjs",
+   "env": {
+    "X": "1"
+   }
+  }
+ ]
+}
