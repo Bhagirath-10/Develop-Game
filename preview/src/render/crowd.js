@@ -61,7 +61,7 @@ const FACE = /brow(?!n)|lash|cornea|high-poly|moustache|\beye/i, FINE = /lash|co
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 function faceOf(rig) {
   const parts = []; let head = null;
-  rig.root.traverse((o) => { if (o.isBone && o.name.replace(/\W/g, '') === 'DEFspine006') head = o; if (!o.isMesh || o.name === 'far_body') return; const m = Array.isArray(o.material) ? o.material[0] : o.material, n = `${o.name} ${(m && m.name) || ''}`; if (FACE.test(n)) parts.push({ o, fine: FINE.test(n), off: false }); });
+  rig.root.traverse((o) => { if (o.isBone && o.name.replace(/\W/g, '') === 'DEFspine006') head = o; if (!o.isMesh || o.name === 'far_body') return; const m = Array.isArray(o.material) ? o.material[0] : o.material, n = `${o.name} ${(m && m.name) || ''}`; if (FACE.test(n)) o.userData.facePart = true; if (FACE.test(n)) parts.push({ o, fine: FINE.test(n), off: false }); });
   if (!head || !parts.length) return null;
   head.updateWorldMatrix(true, false); rig.root.updateWorldMatrix(true, false);
   // which way of the head's own is forward: that of the body as it was made (+z)
@@ -204,7 +204,7 @@ function wholeInScene(I) {
     const kept = keepView(rest); lack = [kept[0] - rest[0], kept[1] - rest[1]]; t += lack[0]; n += lack[1]; rest = kept;
     if (!grown && since <= GROW_N) for (const w of mates()) { t += w[0]; n += w[1]; }
     if (!grown && (since <= GROW_N || performance.now() - shotT < GROW_MS) && t <= PLAN[0] && n <= PLAN[1]) for (const x of L) if (!set.has(x[1]) && !out(x)) { if (!add(x, PLAN)) break; grown = true; }
-    if (!planned) crowd.plan = [t, n]; planned = true; planCam.copy(crowd.cam);
+    if (!planned) { crowd.plan = [t, n]; crowd.knew = !!crowd.sure; } planned = true; planCam.copy(crowd.cam);
   }
   return set;
 }
@@ -242,6 +242,8 @@ export function bodiesReady(holding) {
     const whole = rig.detailOn !== false, mine = whole ? [...rig.far.hide, ...(rig.detail || [])] : [rig.far.mesh], wait = !!holding && mine.some((o) => o.userData.coming), had = rig.stood !== undefined && rig.stood !== whole;
     if (wait) waited = true; else rig.stood = whole;
     const keep = wait && had; if (keep || rig.keeps === whole) { if (whole) rig.far.mesh.visible = keep; else for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = keep && !o.userData.away; }
+    // (a whole body is shown when all of it is there, or not at all: one stood before the camera with glowing eyes, for his brows were still being made.  Whoever has stood there whole stays)
+    const leave = whole && wait && (had || rig.stood === undefined && mine.some((o) => o.userData.coming && o.userData.facePart)); for (const o of leave || rig.left ? mine : []) if (leave ? o.visible : o.userData.left) { o.visible = !leave && whole && !o.userData.away; o.userData.left = leave; } rig.left = leave;
     rig.keeps = keep ? whole : undefined; rig.bare = wait && !had;
   }
 }
