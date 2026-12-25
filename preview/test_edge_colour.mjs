@@ -17,6 +17,10 @@ const west = (a) => (a < 50 ? 1 : 0), e = layerEdges(tile(layer('ground_earth', 
 const bare = EARTH.map((v) => (v * 0.8) / 0.94), half = EARTH.map((v, i) => ((v * 0.49 + GRASS[i] * 0.51) * 0.8) / 0.94);
 check('bare earth at the edge without grass', !!e && near(at(e.E, 50), bare) && near(at(e.S, 80), bare), e && at(e.E, 50));
 check('under grass earth shows through, as drawn', !!e && near(at(e.W, 50), half) && near(at(e.N, 20), half) && at(e.W, 50)[0] > at(e.W, 50)[1], e && at(e.W, 50));
+{
+  const p = layerEdges(tile(layer('ground_earth', EARTH, () => 1), layer('ground_grass', GRASS, west)), 1000, 101, true), one = at(p.E, 50), two = at(p.W, 50), lit = at(e.W, 50).map((v, i) => v * one[i] / bare[i]);
+  check('the phone mixes the layers in the screen\'s values: darker than in light, plain earth in its own tone', two.every((v, i) => v < lit[i] && v > lit[i] * 0.8) && Math.abs(one[0] / one[1] - bare[0] / bare[1]) < 0.01, { phone: two, light: lit });
+}
 check('corners on both edges are counted once', !!e && near(at(e.W, 0), half) && near(at(e.S, 0), half));
 check('a plain tile without layers: null (its colour file is read)', layerEdges(new THREE.Group()) === null);
 // the bed of deep water: one colour on the tile and on the land beside it, whatever the ground was; shallow and dry ground stay
