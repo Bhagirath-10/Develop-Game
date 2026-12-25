@@ -2,7 +2,7 @@
 // with a stand-in for the graphics card, which says what is seen.  node test_town_hidden.mjs      no browser      (the picture itself: scene_lines, the bride's street)
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'th_')), out = path.join(tmp, 'o.mjs');
-await build({ stdin: { contents: "export { TownHidden } from './src/render/town_hidden.js'; export * as THREE from 'three';", resolveDir: HERE }, outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error' });
+await build({ stdin: { contents: "export { TownHidden, holeOf } from './src/render/town_hidden.js'; export * as THREE from 'three';", resolveDir: HERE }, outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error' });
 const { TownHidden, holeOf, THREE } = await import(pathToFileURL(out)); fs.rmSync(tmp, { recursive: true, force: true });
 let bad = 0; const say = (what, ok, extra) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${extra === undefined ? '' : ' ' + JSON.stringify(extra)}`); };
 const town = new THREE.Group(), piece = (name, n, more = {}) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ name, ...more.mat })); m.isBatchedMesh = true; m.vis = new Array(n).fill(true); m.setVisibleAt = (i, v) => { m.vis[i] = v; }; m.userData.boxes = Array.from({ length: n }, () => [0, 1, 0, 1, Infinity, false]); m.castShadow = !!more.cast; town.add(m); return m; };
