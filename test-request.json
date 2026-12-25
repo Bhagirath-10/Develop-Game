@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch17_the_blind_king",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch17_the_blind_kings_road_k/road_bandits,ch17_the_last_chariot/strippers,ch17_the_last_chariot/to_lake,ch17_water_for_karna/wood_thieves,ch18_the_caravan_from_dwaraka/abhiras,ch18_the_old_kings_gifts/grabbers,ch18_the_son_at_manipura/the_battle"
+   }
+  }
+ ]
+}
