@@ -1,0 +1,98 @@
+{
+ "started": "2026-12-25T09:01:55.769Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch10_the_second_summons/angry_road, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch10_the_second_summons",
+      "stage": "angry_road",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       26
+      ],
+      "median": 26
+     }
+    },
+    {
+     "name": "balance ch08_the_nishada_king/dusk_raid, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch08_the_nishada_king",
+      "stage": "dusk_raid",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch03_karnas_charge/the_streets, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_karnas_charge",
+      "stage": "the_streets",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       77
+      ],
+      "median": 77
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch10_the_second_summons/angry_road": {
+     "mission": "ch10_the_second_summons",
+     "stage": "angry_road",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      26
+     ],
+     "median": 26
+    },
+    "ch08_the_nishada_king/dusk_raid": {
+     "mission": "ch08_the_nishada_king",
+     "stage": "dusk_raid",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch03_karnas_charge/the_streets": {
+     "mission": "ch03_karnas_charge",
+     "stage": "the_streets",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      77
+     ],
+     "median": 77
+    }
+   }
+  }
+ },
+ "passed": true
+}
