@@ -310,6 +310,8 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
   c._geometryInitialized = true; c._geometryCount = ranges.length; c._drawRanges.push(...ranges); c._bounds.push(...bounds);
   for (let i = 0; i < ranges.length; i++) c.addInstance(i);
   c.sortObjects = false; c.frustumCulled = false; c.raycast = () => {};      // (rays go to the whole mesh and the collider)
+  // (three.js sends the list of the pieces in view to the card before every picture: only when it is another one)
+  let sent = null; c.onBeforeRender = function (...a) { const t = this._indirectTexture, v = t.version; THREE.BatchedMesh.prototype.onBeforeRender.apply(this, a); const now = t.image.data.subarray(0, this._multiDrawCount); if (sent && sent.length === now.length && now.every((x, i) => x === sent[i])) t.version = v; else sent = now.slice(); };
   c.name = mesh.name + '_piece'; c.userData.chunk = true;
   c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
   c.renderOrder = mesh.renderOrder; c.castShadow = mesh.castShadow; c.receiveShadow = mesh.receiveShadow;
