@@ -465,6 +465,7 @@
     },
     {
       "id": "report",
+      "on_enter": [ { "do": "set_npc_task", "id": "kanaka", "task": "walk_to", "location": "loc_potter_house" } ],
       "objectives": [
         {
           "id": "tell_steward",
