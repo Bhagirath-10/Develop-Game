@@ -663,7 +663,7 @@ export class Autopilot {
   do_survive(o, dt) { this.guard(o, dt); }
   fight(foe) {
     const g = this.g; const h = g.heroF0();
-    if (this.opts.honest && foe.task === 'flee' && flat(foe.pos).distanceTo(flat(h)) > 4) { this.travel(foe.pos, SPRINT, this.opts.step, 1.5, 'after ' + (foe.npcId || foe.id)); return; }      // a player sprints after him
+    if (this.opts.honest && foe.task === 'flee' && flat(foe.pos).distanceTo(flat(h)) > 2.2) { this.travel(foe.pos, SPRINT, this.opts.step, 1.5, 'after ' + (foe.npcId || foe.id)); return; }      // a player sprints after him till his blow reaches (from 4 m on he ran as fast as the other and stayed behind him)
     if (flat(foe.pos).distanceTo(flat(h)) > 2.0) { const dir = flat(h).sub(flat(foe.pos)); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); this.jump(foe.pos.clone().addScaledVector(dir.normalize(), 1.3)); }
     this.face(foe.pos);
     // to kill only when the objective needs him dead (its done_when asks npc_dead / entity_destroyed), else he goes down
