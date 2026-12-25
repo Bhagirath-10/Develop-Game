@@ -343,7 +343,7 @@ export function spawn(a, c) {
   if (!pos) pos = c.playerPosition();
   const isNpc = a.do === 'spawn_npc';
   const entityId = isNpc
-    ? c.hub.npcs.spawn({ npcId: a.npc, model: a.model, position: pos, localId: a.id, location: a.location, task: a.task })
+    ? c.hub.npcs.spawn({ npcId: a.npc, model: a.model, position: pos, localId: a.id, location: a.location, task: a.task, faces: a.faces })
     : c.hub.world.spawnProp(a.model, pos, { localId: a.id, location: a.location });
   if (!entityId) { c.info('spawn of ' + a.id + ' failed'); return null; }
   const e = { localId: a.id, entityId, kind: isNpc ? 'npc' : 'prop', npcId: a.npc, model: a.model, spawnAction: a, lastTaskAction: null };

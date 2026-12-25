@@ -393,7 +393,7 @@ export class Game {
     const pos = onlyOnce(this, req, req.location ? this.locF0(req.location) : this.heroF0()) || this.laidHere(req) || this.slotFor(req);       // (nobody exists twice: comings.js)
     const spec = castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
     const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
-      obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
+      obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, faces: req.faces || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else if (req.location === 'loc_school_range') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else n.yaw = yawTo(pos, this.heroF0());
@@ -841,7 +841,9 @@ export class Game {
       if (dHero < 60 && !n.vehicle && !n.down && !n.gone && (n.floorT = (n.floorT || 0) - dt) <= 0) { n.floorT = 2; if ((n.floorN = (n.floorN || 0) + 1) < 5) this.floorNew(n.pos); const y = this.ground(n.pos); if (y !== null && y - n.pos.y > (this.places.lift(n.pos, y) ? 0.03 : 0.3) && y - n.pos.y < 2.1) this.sys.moveThing(n, V(n.pos.x, y, n.pos.z)); }
       // where he looks
       let face = null;
+      const foe = n.faces && !(n.speed > 0.05) && this.npcByMission(n.faces);          // (spawn_npc "faces": two who fight from their chariots look at each other, not at who comes near)
       if (n.faceTarget) face = yawTo(n.pos, n.faceTarget);
+      else if (foe && !foe.gone) face = yawTo(n.pos, foe.pos);
       else if (n.speed > 0.05 && n.walkDir) face = Math.atan2(n.walkDir.x, n.walkDir.z);
       else if (n.model === 'prince' && n.task === 'train_archery' && !this.cine) {
         face = Math.atan2(this.rangeDir.x, this.rangeDir.z);

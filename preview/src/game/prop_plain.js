@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../gltf.js';
-import { makeHorse, makeChariot } from './player/mount.js';
+import { makeHorse, makeChariot, CHARIOT } from './player/mount.js';
 import { isWhite, whiten } from './white_coat.js';
 import { bigProp, BIG } from './big_scenes.js';
 import { burns } from '../render/burning.js';
@@ -212,7 +212,17 @@ export function plainKind(model) {
   return { shape: 'sack', n: 1, gap: 1, unknown: true };
 }
 
+// Karna's chariot on its last day: nobody in it, its left wheel in the earth to near the hub (that wheel stands at the prop's place),
+// the car leans over it, the team before it, towards where Arjuna's chariot stands (south-east)
+function sunkCar(model, hc) {
+  const g = new THREE.Group(), all = new THREE.Group(), C = makeChariot(), lean = Math.asin(0.34 / CHARIOT.track), P = []; g.name = 'plain:' + model;
+  C.g.rotation.z = -lean; C.g.position.set(-CHARIOT.track / 2, -CHARIOT.track / 2 * Math.sin(lean), 0); all.add(C.g); all.rotation.y = Math.PI / 4; g.add(all);
+  part(P, new THREE.SphereGeometry(0.62, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.6, 0.24, 1.1), 0x8a6a48, 0, -0.02, 0); const earth = new THREE.Mesh(mergeGeometries(P, false), mat); earth.receiveShadow = true; all.add(earth); P[0].dispose();
+  if (hc && hc.base) animal('horse', hc).then((a) => { for (const s of [-1, 1]) { const h = makeHorse(a); if (isWhite(model)) whiten(h.o); h.mixer.update(0.5 + s * 0.4); h.o.position.set(s * CHARIOT.horseX - CHARIOT.track / 2, 0, CHARIOT.horseZ - h.minZ); all.add(h.o); } }).catch(() => {});
+  return g;
+}
 export function plainProp(model, hc) {
+  if (/chariot.*_sunk_left/.test(model)) return sunkCar(model, hc);
   const k = plainKind(model), g = new THREE.Group(); g.name = 'plain:' + model;
   if (k.none) return g;
   if (k.big) return bigProp(model);
