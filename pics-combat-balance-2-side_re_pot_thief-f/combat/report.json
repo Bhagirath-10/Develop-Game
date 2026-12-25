@@ -1,0 +1,290 @@
+{
+ "started": "2026-12-25T03:24:02.986Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance side_re_pot_thief/friends, normal: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_re_pot_thief",
+      "stage": "friends",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       88,
+       91
+      ],
+      "median": 89.5
+     }
+    },
+    {
+     "name": "balance side_re_sura_brawl/fight, normal: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_re_sura_brawl",
+      "stage": "fight",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       97,
+       97
+      ],
+      "median": 97
+     }
+    },
+    {
+     "name": "balance side_re_sura_brawl/knife, normal: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_re_sura_brawl",
+      "stage": "knife",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       100,
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance side_w_nishada_boy/brawl, normal: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_w_nishada_boy",
+      "stage": "brawl",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       79,
+       81
+      ],
+      "median": 80
+     }
+    },
+    {
+     "name": "balance side_act_wrestling_bout/tunnel, normal: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_act_wrestling_bout",
+      "stage": "tunnel",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       5,
+       22
+      ],
+      "median": 13.5
+     }
+    },
+    {
+     "name": "balance side_job_gudhapurusha/trap, normal: 0 of 2 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "side_job_gudhapurusha",
+      "stage": "trap",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 2,
+      "lows": [
+       100,
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "try 2 of ch03_the_second_assault/stop_looters: his hands were free (he fought with his fists because the page held them: this try says nothing)",
+     "ok": false,
+     "detail": {
+      "selected": "sword",
+      "waist": "sword",
+      "back": "bow",
+      "declined": false,
+      "auto": null,
+      "held": null,
+      "swim": false,
+      "aiming": false,
+      "locked": true,
+      "lesson": false,
+      "noKill": false,
+      "ctx": "melee"
+     }
+    },
+    {
+     "name": "balance ch03_the_second_assault/stop_looters, normal: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_the_second_assault",
+      "stage": "stop_looters",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       71,
+       76
+      ],
+      "median": 73.5
+     }
+    },
+    {
+     "name": "balance ch05_karna_at_the_bow/the_wheel_men, normal: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch05_karna_at_the_bow",
+      "stage": "the_wheel_men",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       64,
+       68
+      ],
+      "median": 66
+     }
+    },
+    {
+     "name": "balance ch01_iron_for_the_smith/ambush, normal: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch01_iron_for_the_smith",
+      "stage": "ambush",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       64,
+       94
+      ],
+      "median": 79
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "side_re_pot_thief/friends": {
+     "mission": "side_re_pot_thief",
+     "stage": "friends",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      88,
+      91
+     ],
+     "median": 89.5
+    },
+    "side_re_sura_brawl/fight": {
+     "mission": "side_re_sura_brawl",
+     "stage": "fight",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      97,
+      97
+     ],
+     "median": 97
+    },
+    "side_re_sura_brawl/knife": {
+     "mission": "side_re_sura_brawl",
+     "stage": "knife",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      100,
+      100
+     ],
+     "median": 100
+    },
+    "side_w_nishada_boy/brawl": {
+     "mission": "side_w_nishada_boy",
+     "stage": "brawl",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      79,
+      81
+     ],
+     "median": 80
+    },
+    "side_act_wrestling_bout/tunnel": {
+     "mission": "side_act_wrestling_bout",
+     "stage": "tunnel",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      5,
+      22
+     ],
+     "median": 13.5
+    },
+    "side_job_gudhapurusha/trap": {
+     "mission": "side_job_gudhapurusha",
+     "stage": "trap",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 2,
+     "lows": [
+      100,
+      100
+     ],
+     "median": 100
+    },
+    "ch03_the_second_assault/stop_looters": {
+     "mission": "ch03_the_second_assault",
+     "stage": "stop_looters",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      71,
+      76
+     ],
+     "median": 73.5
+    },
+    "ch05_karna_at_the_bow/the_wheel_men": {
+     "mission": "ch05_karna_at_the_bow",
+     "stage": "the_wheel_men",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      64,
+      68
+     ],
+     "median": 66
+    },
+    "ch01_iron_for_the_smith/ambush": {
+     "mission": "ch01_iron_for_the_smith",
+     "stage": "ambush",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      64,
+      94
+     ],
+     "median": 79
+    }
+   }
+  }
+ },
+ "passed": false
+}
