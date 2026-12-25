@@ -123,6 +123,12 @@ const S = {
   herb(P, x, z) { for (let i = 0; i < 16; i++) { const a = i * 2.4 + x, l = 0.3 + 0.14 * ((i * 7) % 5) / 4, b = 0.35 + 0.5 * (i / 16), g = new THREE.ConeGeometry(0.032, l, 3); g.scale(1, 1, 0.35); g.translate(0, l / 2, 0); g.rotateX(b); g.rotateY(a); part(P, g, i % 3 ? LEAF : 0x7d9a4a, x + Math.sin(a) * 0.05, 0, z + Math.cos(a) * 0.05); }
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + z, d = 0.09 + i * 0.03; part(P, cyl(0.008, 0.52, 4), LEAF, x + Math.sin(a) * d, 0.26, z + Math.cos(a) * d); part(P, new THREE.IcosahedronGeometry(0.045, 0), 0xe9dfb4, x + Math.sin(a) * d, 0.53, z + Math.cos(a) * d); } },
   bush(P, x, z) { for (const [a, b, r] of [[0, 0, 0.5], [0.4, 0.15, 0.36], [-0.35, 0.2, 0.4]]) part(P, new THREE.IcosahedronGeometry(r, 1), LEAF, x + a, r * 0.75, z + b, a * 3, b * 7); },
+  // (a cut branch of the neem, on the ground: side twigs with rows of narrow leaves to both sides, seen from above and below)
+  branch(P, x, z) {
+    const y = 0.1, a0 = 0.5 + x, dir = (a) => [Math.sin(a), Math.cos(a)], [ux, uz] = dir(a0); part(P, cyl(0.022, 1.5, 5, 0.008).rotateX(Math.PI / 2).rotateY(a0), DARK, x, y, z); const N = [0x3f5a26, 0x4c6a2c, 0x5a7834];
+    for (let i = 0; i < 9; i++) { const t = -0.5 + i * 0.15, s = i % 2 ? 1 : -1, a = i === 8 ? a0 : a0 + s * (0.75 + (i % 3) * 0.12), [vx, vz] = dir(a), L = 0.5 - i * 0.02, bx = x + ux * t, bz = z + uz * t;
+      for (let k = 0; k < 7; k++) for (const e of k === 6 ? [0] : [1, -1]) { const d = 0.08 + k * L / 7, b = a + e * 1.05, leaf = new THREE.PlaneGeometry(0.05, 0.2).translate(0, 0.1, 0).rotateX(Math.PI / 2 - 0.12 - (k % 3) * 0.13).rotateY(b), back = leaf.clone(); back.setIndex([...leaf.index.array].reverse()); back.attributes.normal.array.forEach((n, q, A) => { A[q] = -n; }); for (const g of [leaf, back]) part(P, g, N[(i + k) % 3], bx + vx * d, y + 0.02 + (i % 4) * 0.012, bz + vz * d); } }
+  },
   tree(P, x, z) { part(P, cyl(0.16, 2.4, 7, 0.1), DARK, x, 1.2, z); for (const [a, y, b, r] of [[0, 3.1, 0, 1.1], [0.7, 2.7, 0.3, 0.75], [-0.6, 2.8, -0.4, 0.8]]) part(P, new THREE.IcosahedronGeometry(r, 1), LEAF, x + a, y, z + b, a, b); },
   statue(P, x, z, c = IRON) { part(P, new THREE.BoxGeometry(0.7, 0.3, 0.7), STONE, x, 0.15, z); part(P, cyl(0.2, 1.0, 9, 0.27), c, x, 0.8, z); part(P, ball(0.15), c, x, 1.48, z); for (const d of [-0.32, 0.32]) part(P, cyl(0.06, 0.8, 6), c, x + d, 0.95, z, 0, 0, d * 0.4); },
   lute(P, x, z) { const b = ball(0.17); b.scale(1, 0.55, 1.3); part(P, b, WOOD, x, 0.1, z); part(P, new THREE.BoxGeometry(0.05, 0.04, 0.75), DARK, x, 0.14, z + 0.5); },
@@ -154,7 +160,7 @@ const RULES = [
   [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5], [/plank/, 'planks', 1.7], [/earth_basket|basket_earth/, 'earthBasket', 0.65],
   [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
   [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat_sail/, 'longBoat', 3.5], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
-  [/target/, 'target', 1.6], [/standard|banner/, 'banner', 2], [/statue|figure/, 'statue'], [/tree/, 'tree', 4], [/herb_bush/, 'herb', 1.1], [/bush|thorn|neem_branch|roost/, 'bush', 1.6],
+  [/target/, 'target', 1.6], [/standard|banner/, 'banner', 2], [/statue|figure/, 'statue'], [/tree/, 'tree', 4], [/herb_bush/, 'herb', 1.1], [/neem_branch/, 'branch', 0.9], [/bush|thorn|roost/, 'bush', 1.6],
   [/jar|pot|kamandalu|gourd|oil|ghee|sura|honey/, 'jar', 0.5], [/flower|garland|fruit|food|basket|nut_heap|measure/, 'basket', 0.65], [/sack|grain|barley|rice|salt/, 'sack', 0.6], [/heap|earth|drain/, 'heap', 1.5],
   [/spade|weapon|war_kit|goad|sharpened|bow_|axle_pin|linchpin|iron/, 'weapons', 0.8], [/reed|kusha|fodder|thatch|herb|brush|bundle/, 'bundle', 0.6], [/wood|log|beam|bar_heavy/, 'logs', 1.8],
   [/rope|net|bonds|tack/, 'rope', 0.7], [/post|pole|pillar/, 'post', 1.5], [/cairn/, 'cairn', 2], [/stone|block/, 'stone', 0.9], [/wall|cell_door|press_shop/, 'wall', 3.6],

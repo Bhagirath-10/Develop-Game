@@ -21,12 +21,14 @@ import { plainClothes } from './townsfolk.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { openView } from './openview.js';
+import { realTrees, treesOf, trunkHit, guardTrunks } from './mission_trees.js';      // the neem and the bilva of a stage
 import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
+import { onDry, tooDeep } from './dry_ground.js';       // nobody is set down in the river
 import { lineActs, viewShot, tallness } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
@@ -402,8 +404,8 @@ export class Game {
     return id;
   }
   slotFor(req) {
-    const loc = req.location; const base = loc ? this.locF0(loc) : this.heroF0();
-    if (!base) return this.heroF0();
+    const loc = req.location; const base = loc ? this.locF0(loc) : onDry(this, this.heroF0());          // (the hero swims: on the bank, dry_ground.js)
+    if (!base) return onDry(this, this.heroF0());
     const k = this.slots.get(loc) || { prince: 0, other: 0 }; this.slots.set(loc, k);
     let p;
     if (loc === 'loc_school_range' && this.rangeDir) {
@@ -414,7 +416,7 @@ export class Game {
       const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.spot(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
-    p = this.onGround(this.spot(p, 4, 0.5)); return this.places ? this.places.yard(p, req.model) : p;
+    p = this.onGround(this.spot(p, 4, 0.5)); if (!tooDeep(this, base)) p = onDry(this, p); return this.places ? this.places.yard(p, req.model) : p;
   }
   async loadBody(n) {
     // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
@@ -511,7 +513,7 @@ export class Game {
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
-    this.root.add(p.obj); this.props.set(id, p); cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
+    this.root.add(p.obj); this.props.set(id, p); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
   whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)
@@ -1287,7 +1289,7 @@ export class Game {
   }
   // from (the hero's own step, main.js bumpInto): only a step nearer to the one he touches is refused, and a man on the ground is not in the way
   // the posts and walls of the story's sets off the built tiles; who is in one already may walk out
-  bumpSet(p, from) { if (!this.places) return null; const o = this.root.position, at = (v) => this.places.bump({ x: v.x - o.x, z: v.z - o.z }, 0.2); return from && at(from) ? null : at(p); }
+  bumpSet(p, from) { if (!this.places) return null; const o = this.root.position, at = (v) => { const q = { x: v.x - o.x, z: v.z - o.z }; return this.places.bump(q, 0.2) || trunkHit(this, q); }; return from && at(from) ? null : at(p); }
   bump(p, from) {
     const q = p.clone().sub(this.root.position); const f = from ? from.clone().sub(this.root.position) : null;
     for (const n of this.npcs.values()) {
