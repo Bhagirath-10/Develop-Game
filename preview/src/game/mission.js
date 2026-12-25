@@ -931,7 +931,9 @@ class ConversationObjective extends Objective {
     if (!this.started && this.person && P(this.def, 'during') && this.playerNear(this.def.target, 10)) this.play();
     if (!this.started && this.convId && P(this.def, 'at') != null && this.playerNear(P(this.def, 'at'), 5)) this.play();
   }
-  whom() { return this.person && !this.waits && !this.started && P(this.def, 'at') == null ? this.nextOf(this.def.target) : null; }
+  // it waits for him to talk to that person now (game.js talkGoals)
+  get awaits() { return !!this.person && !this.waits && !this.started && P(this.def, 'at') == null; }
+  whom() { return this.awaits ? this.nextOf(this.def.target) : null; }
   play() { this.started = true; runAction({ do: 'play_dialogue', conversation: this.convId }, this.ctx); }
 }
 class WatchCutscene extends ConversationObjective {

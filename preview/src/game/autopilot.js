@@ -594,10 +594,13 @@ export class Autopilot {
     if (this.ready('talk:' + n.id, 1.0)) {
       n.apTalked = (n.apTalked || 0) + 1;
       const best = g.nearestTalkable();
-      if (best === n) g.interact();
-      else {          // another person stood closer in front: the same event as E, for the wanted one
-        g.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId });
-        this.note('talk-direct', 'talk: another person stood closer, the TalkedTo of E was sent for the wanted one');
+      if (best === n && (this.opts.tap || []).includes(why)) { this.tap = why; this.why = `${why}: he stands there, a finger is to press Talk`; return; }          // (test_side_late.mjs TAP)
+      if (best === n) { g.interact(); this.unheard = null; }
+      else {          // the Talk button is not for the one he wants: a player cannot go on here
+        const c = g.runner.ctx, tells = `${n.npcId || n.id}${n.down ? ' (beaten)' : n.task ? ` (${n.task})` : ''} is not offered, ${best ? `${best.npcId || best.id} is` : 'nobody is'}: ${c ? c.def.id + '/' + c.stageId : ''} ${why}`;
+        if (!this.unheard || this.unheard.n !== n || this.simT - this.unheard.last > 4) this.unheard = { n, at: this.simT }; this.unheard.last = this.simT;
+        if (!this.opts.honest) { g.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); this.note('talk-direct', `the TalkedTo of E was sent for him: ${tells}`); }
+        else if (this.simT - this.unheard.at > 20) { this.note('no-talk-button', tells); this.status = 'failed'; this.why = `no Talk button: ${tells}`; return; }
       }
     }
     this.why = `${why}: talking to ${n.npcId || n.id}`;
@@ -781,7 +784,7 @@ export class Autopilot {
     const active = r.ctx ? r.tracker.active.map((o) => ({ id: o.def.id, type: o.def.type, state: o.state, optional: !!o.def.optional })) : [];
     return {
       mode: this.opts.honest ? 'honest' : 'shortcuts', jumps: this.feet.report(), held: this.feet.held(), ways: g.sys.ways.state(),
-      status: this.status, why: this.why, paused: this.paused, played: (this.played || []).slice(), def: g.def ? g.def.id : null, shot: this.shot, startMode: this.startMode, mission: r.state, stage: c ? c.stageId : null, stages: c ? [...c.stagesReached] : [],
+      status: this.status, why: this.why, tap: this.tap || null, paused: this.paused, played: (this.played || []).slice(), def: g.def ? g.def.id : null, shot: this.shot, startMode: this.startMode, mission: r.state, stage: c ? c.stageId : null, stages: c ? [...c.stagesReached] : [],
       objectives: active, done: c ? [...c.doneObjectives] : [], fails: this.fails, result: r.lastResult,
       simSeconds: Math.round(this.simT), stageAt: { ...(this.stageAt || {}) }, frames: this.frames, teleports: this.teleports, skippedKm: Math.round(this.skippedKm * 10) / 10,
       choices: this.choices.slice(-20), prereqs: this.prereqs.slice(0, 30), notes: Object.fromEntries(this.notes), unknown, gaps: g.sys.gaps, sys: g.sys.state(),

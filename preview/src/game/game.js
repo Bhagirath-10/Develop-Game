@@ -69,6 +69,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const WATER_LINE = 0.65;          // the rivers' surface (player/moves.js WATER_Y)
 const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
+const TALK_GOALS = new Set(['talk_to', 'watch_cutscene', 'choose']);
 const POLE = /standard|banner|flag|dhvaja|pennant|pole\b|totem/i;      // (spawnProp: tall things on a pole)
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const GEM_M = 25;      // the turning gem over a place is for finding it from afar
@@ -217,7 +218,7 @@ export class Game {
       },
       npcs: {
         spawn: (req) => this.spawnNpc(req),
-        setTask: (id, task, args) => { const n = this.npcs.get(id); if (n) { n.task = task; n.taskArgs = args; } else { const p = this.props.get(id); if (p) p.lead = task === 'walk_to' && args.x_km != null ? { objectiveId: null, goal: { x: args.x_km, y: args.y_km }, location: args.location, speed: 1.6 } : null; } },          // (a cart drives on to its place)
+        setTask: (id, task, args) => { const n = this.npcs.get(id); if (n) { this.getsUp(n); n.task = task; n.taskArgs = args; } else { const p = this.props.get(id); if (p) p.lead = task === 'walk_to' && args.x_km != null ? { objectiveId: null, goal: { x: args.x_km, y: args.y_km }, location: args.location, speed: 1.6 } : null; } },          // (a cart drives on to its place)
         position: (id) => { const n = this.npcs.get(id); return n && !n.gone ? this.f0ToKm(n.pos) : null; },
         isDead: (id) => !!(this.npcs.get(id) || {}).dead, isDown: (id) => !!(this.npcs.get(id) || {}).down,
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
@@ -866,7 +867,23 @@ export class Game {
       if (n.model === 'prince' && n.task === 'train_archery') this.princeShoots(n, dt);
     }
   }
-  talkTargets() { return new Set((this.runner.tracker.active || []).filter((o) => o.state === 'active' && o.def.type === 'talk_to').map((o) => o.def.target)); }
+  // whom the goals of now want him to talk to: the one of a talk_to, and the one a scene or a question waits for (whom he has
+  // to tap; only when it is its turn).  A goal of the second kind gave no button for a man who lies there, sleeps or fights
+  talkGoals() { return (this.runner.tracker.active || []).filter((o) => o.state === 'active' && (o.def.type === 'talk_to' || o.awaits)); }
+  talkTargets() { return new Set(this.talkGoals().map((o) => o.def.target)); }
+  // is he one of them?  By the same rule by which the goal takes the talk (roster id, name in the mission, group); never in
+  // the middle of a fight that is a goal itself; one who lies there beaten only when no other one of them is up
+  wantsTalk(n, goals = this.talkGoals()) {
+    const c = this.runner.ctx; if (!c || !goals.length || n.dead || n.gone) return false;
+    const is = (o, x) => c.matches(o.def.target, x.id, x.npcId, null), foe = () => !n.down && this.sys.activeDefeat().some((o) => this.sys.defeatEntities(o.def).includes(n));
+    return goals.some((o) => is(o, n) && !(n.down && [...this.npcs.values()].some((x) => x !== n && !x.down && !x.dead && !x.gone && !x.retired && is(o, x))) && (o.def.type === 'talk_to' || !foe()));
+  }
+  // the story goes on with somebody who was beaten down (the chief at the ford comes with his hands joined): he is up again
+  getsUp(n) {
+    const c = this.runner.ctx, st = c && c.stage; if (!n.down || n.dead || !st) return;
+    if (!(st.objectives || []).some((o) => TALK_GOALS.has(o.type) && o.target && c.matches(o.target, n.id, n.npcId, null))) return;
+    n.down = n.fled = n.hurt = false; n.hp = n.maxHp || 100; n.downT = 0; n.downFor = n.downsLeft = undefined; if (n.obj) n.obj.rotation.z = 0;
+  }
   moveToward(n, target, dt, speed = 1.35) {
     const d = flat(target).sub(flat(n.pos)); const len = d.length();
     if (len < 1e-3) return true;
@@ -1419,13 +1436,13 @@ export class Game {
   }
   nearestTalkable(max = this.talkReach()) {
     const hero = this.heroF0(); const fwd = V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw));
-    const wanted = this.talkTargets();
+    const wanted = this.talkGoals();
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
       if (n.gone || !n.loaded || n.retired || n.borne) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
       // nobody talks to a man on the ground, or to one who fights him or runs from him (unless the objective is to talk to him)
-      const want = wanted.has(n.npcId) || wanted.has(n.localId);
-      if (n.down || n.dead || (!want && (LYING.test(n.model || '') || n.task === 'sleep' || n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
+      const want = this.wantsTalk(n, wanted);
+      if (n.dead || (!want && n.down) || (!want && (LYING.test(n.model || '') || n.task === 'sleep' || n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
       const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (want ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }
