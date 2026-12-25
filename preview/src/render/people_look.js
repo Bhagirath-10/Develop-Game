@@ -13,6 +13,7 @@
 // into the noise a pixel.  LOOK.x = 0: as it was (for a picture of before).
 import * as THREE from 'three';
 import { span } from './perf.js';
+import './feel_look.js';          // (first: its lines and the haze's, phone.js, stand round the ones added below)
 
 export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.7 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust
@@ -41,6 +42,9 @@ function noisePicture() {
 for (const k of ['standard', 'physical']) { const u = THREE.ShaderLib[k].uniforms; u.plNoise = { value: noisePicture() }; u.plOn = { value: LOOK }; TUNE.forEach((t, i) => { u['plT' + i] = { value: t }; }); }
 {
   const C = THREE.ShaderChunk;
+  const FAR = '#if defined( RIM_LIGHT ) && ! defined( PEOPLE_LOOK )\n';          // (the simple body, and the few parts that are of no kind)
+  C.color_pars_vertex = FAR + 'varying vec3 vPLp;\n#endif\n' + C.color_pars_vertex; C.color_pars_fragment = FAR + 'uniform sampler2D plNoise;\nuniform vec4 plOn;\nvarying vec3 vPLp;\n#endif\n' + C.color_pars_fragment;
+  C.project_vertex = FAR + '#ifdef USE_SKINNING\n  vPLp = ( bindMatrix * vec4( position, 1.0 ) ).xyz;\n#else\n  vPLp = position;\n#endif\n#endif\n' + C.project_vertex;
   C.color_pars_vertex = '#ifdef PEOPLE_LOOK\nattribute vec4 pl;\nvarying vec4 vPL;\nvarying vec3 vPLp;\nvarying vec3 vPLn;\n#endif\n' + C.color_pars_vertex;
   C.project_vertex = `#ifdef PEOPLE_LOOK
   vPL = pl;
@@ -84,7 +88,7 @@ vec3 plBend( vec3 n, vec2 dh ) {
   // after the roughness, the metal and the normal are known, before the light
   C.normal_fragment_maps += `
 #ifdef PEOPLE_LOOK
-float plNear = plOn.x * ( 1.0 - smoothstep( 6.5, 9.5, length( vViewPosition ) ) );
+float plNear = plOn.x * ( 1.0 - smoothstep( 6.5, 9.5, length( vViewPosition ) ) ), plFold = 1.0;
 if ( plNear > 0.0 ) {
   #if PEOPLE_LOOK == 9
     int plK = int( vPL.w * 255.0 + 0.5 ); if ( plK > 20 ) plK = 3;
@@ -101,7 +105,7 @@ if ( plNear > 0.0 ) {
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plNear );
     diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.5, 0.5, 0.44 );
     #if PEOPLE_LOOK == 1
-      if ( vPL.y > 0.02 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.28, 0.7, vPL.y * ( 1.0 + st * 1.2 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.012 + max( 0.0, st ) * 0.08, 0.92 * hr * plNear ); fine *= 1.0 - hr; }
+      if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.465, 0.53, vPL.y + st * 0.1 ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear ); fine *= 1.0 - hr; }
     #endif
     roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.1 + 0.15 - 0.24 * oil ), 0.42, 1.0 );
     normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
@@ -112,7 +116,7 @@ if ( plNear > 0.0 ) {
     float sx = ( fx.g - 0.5 ) * ( 1.0 - side ), sz = ( fz.g - 0.5 ) * side, high = mix( fx.b, fz.b, side );
     normal = plBend( normal, plNear * hang * plT0.x * vec2( dx.x * sx + dx.z * sz, dy.x * sx + dy.z * sz ) );
     vec2 w = mix( P.xy, P.zy, side ) * 7.0; float thread = texture2D( plNoise, w ).a + texture2D( plNoise, w.yx ).a - 1.0;
-    diffuseColor.rgb *= 1.0 + plNear * max( -0.42, hang * ( high - 0.62 ) * plT0.y + thread * 0.26 + ( cloud.r - 0.5 ) * 0.16 - hollow * 0.5 );
+    plFold = 1.0 + plNear * max( -0.42, hang * ( high - 0.62 ) * plT0.y + thread * 0.26 + ( cloud.r - 0.5 ) * 0.16 - hollow * 0.5 ); diffuseColor.rgb *= plFold;
     diffuseColor.rgb *= 1.0 - plNear * 0.3 * smoothstep( 0.72, 0.95, edge );
     float graze = 1.0 - abs( dot( normal, plV ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.02, plNear * graze * graze );
     roughnessFactor = min( 1.0, roughnessFactor + plNear * 0.1 );
@@ -128,7 +132,7 @@ if ( plNear > 0.0 ) {
         vec2 top = mix( vec2( P.x, P.y + P.z ), vec2( 0.7 * ( P.y - P.z ), ax ), lady ), flank = mix( vec2( 0.8 * P.y - 0.6 * P.z, P.z ), vec2( 0.5 * P.y - 0.87 * P.z, P.y ), lady );
         float sc = mix( texture2D( plNoise, top * vec2( 14.0, 1.9 ) ).a, texture2D( plNoise, flank * vec2( 14.0, 1.9 ) ).a, side ) - 0.5;
         vec2 dt = mix( vec2( dx.x, dy.x ), 0.7 * vec2( dx.y - dx.z, dy.y - dy.z ), lady ), df = mix( vec2( 0.8 * dx.y - 0.6 * dx.z, 0.8 * dy.y - 0.6 * dy.z ), vec2( 0.5 * dx.y - 0.87 * dx.z, 0.5 * dy.y - 0.87 * dy.z ), lady );
-        s = mix( s, sc * 0.6, comb ); du = mix( du, mix( dt, df, side ), comb );
+        s = mix( s, sc * 0.42, comb ); du = mix( du, mix( dt, df, side ), comb );
         if ( lady > 0.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.07, 0.046 ), 0.85 * plNear * comb * smoothstep( 0.0032, 0.0012, ax + s * 0.0016 ) * smoothstep( 0.0, 0.03, P.z ) ); }
     #endif
     normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
@@ -160,6 +164,26 @@ if ( plNear > 0.0 ) {
 #endif
 `;
 }
+
+// White cloth, turbans and beards in full sun, near and far: a wall of light without a fold (Gandhari in the evening sun was
+// plaster).  What is brighter than WHITE_M on the screen's scale grows only with its root: the lit side stays under pure white,
+// the shaded side is as it was, and the folds keep their whole depth.  (No horse, no metal; phones, whose materials do their own exposure)
+const WHITE_M = 0.25;
+THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace('if ( any( isnan( outgoingLight ) ) )', `#if defined( RIM_LIGHT ) && defined( TONE_MAPPING ) && defined( STANDARD )
+if ( plOn.x > 0.5 ) {
+  vec3 wd = diffuseColor.rgb; float wm = max( wd.r, max( wd.g, wd.b ) ), white = smoothstep( 0.16, 0.34, dot( wd, vec3( 0.3, 0.6, 0.1 ) ) ) * ( 1.0 - smoothstep( 0.5, 0.8, ( wm - min( wd.r, min( wd.g, wd.b ) ) ) / max( wm, 0.01 ) ) ) * ( 1.0 - metalnessFactor );
+  #ifdef PEOPLE_LOOK
+    float wf = plFold;
+    #if PEOPLE_LOOK == 5
+      white = 0.0;
+    #endif
+  #else
+    float wf = 1.0; if ( white > 0.0 ) outgoingLight *= 1.0 + white * 1.1 * ( texture2D( plNoise, vec2( ( vPLp.x + vPLp.z ) * 1.9, vPLp.y * 0.55 ) ).b - 0.6 );
+  #endif
+  if ( white > 0.0 ) { float wl = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) * toneMappingExposure / wf; if ( wl > ${WHITE_M} ) outgoingLight *= mix( 1.0, sqrt( ${WHITE_M} / wl ), white ); }
+}
+#endif
+if ( any( isnan( outgoingLight ) ) )`);
 
 // ---------------------------------------------------------------- what the shader has to know of each corner
 // pl, 4 bytes a corner: x skin: how red; hair: how light most of its picture is; y: at an open edge of the piece; skin: how
@@ -203,14 +227,16 @@ function* cornersOf(geo, bind, kind, red, tone) {
 //   a beard, a moustache, and the hair under the nose's height (face): the skin itself is hairy round that edge, for 1.4 cm, and
 //     8 mm downward, on the neck
 //   the hair of the head: the steps are drawn to one soft line (the middle of the edge within 2.8 cm).  On the hair's side of it the
-//     skin is hair, on the other it is bare after 1 cm, at the temples more slowly; and the cap ends at the same line
+//     skin is hair, on the other it is bare; and the cap ends at the same line
+// Written in each corner: how far it is inside that line (a half: on it; 0 and 1: 4 cm outside and inside), so that the line runs
+// true between corners that lie 3 cm apart; the strands' picture makes it uneven by 4 mm
 // Not the ears, the nose and the lips.  Only where the hair lies on the skin (8 mm): what hangs free, a long beard over the
 // chest, leaves no shadow of hair there
-const LINE_M = 0.025, ON_M = 0.008, MIDDLE_M = 0.028;
+const LINE_M = 0.025, ON_M = 0.008, MIDDLE_M = 0.028, FAR_M = 0.06, SIGNED_M = 0.04;
 function* hairline(skin, lines, face, thin) {
   const P = skin.geometry.attributes.position, A = skin.geometry.attributes.pl, v = new THREE.Vector3(), cell = (x) => Math.floor(x / LINE_M), key = (x, y, z) => (x + 500) * 1e6 + (y + 500) * 1e3 + z + 500, grid = new Map(), X = []; let low = Infinity;
   for (const l of lines) for (const p of l.at) low = Math.min(low, p.y); low -= LINE_M; if (!(low < Infinity)) return;
-  for (let i = 0; i < P.count; i++) { if (i % SOME === 0) yield; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (v.y < low) continue; const q = { i, x: v.x, y: v.y, z: v.z, d: LINE_M, t: 0, e: LINE_M, s: 0, w: 1 }; X.push(q); const k = key(cell(v.x), cell(v.y), cell(v.z)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(q); }
+  for (let i = 0; i < P.count; i++) { if (i % SOME === 0) yield; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (v.y < low) continue; const q = { i, x: v.x, y: v.y, z: v.z, d: LINE_M, t: 0, e: FAR_M * FAR_M, s: -1, u: 0 }; X.push(q); const k = key(cell(v.x), cell(v.y), cell(v.z)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(q); }
   const round = function* (p) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) yield* grid.get(key(cell(p.x) + a, cell(p.y) + b, cell(p.z) + c)) || []; };
   for (const l of lines) {
     const soft = [];
@@ -223,11 +249,10 @@ function* hairline(skin, lines, face, thin) {
     }
     if (!soft.length) continue;
     // (the temples: before the ears and above the eyes, his hair is thin there)
-    for (const [m, g] of soft) { const w = thin > 1.5 ? 0.7 : 1 + 0.7 * Math.min(1, Math.max(0, (Math.abs(m.x) - 0.035) / 0.02)) * Math.min(1, Math.max(0, m.z / 0.03)); for (const q of round(m)) { const d = Math.hypot(q.x - m.x, q.y - m.y, q.z - m.z); if (d < q.e) { q.e = d; q.s = (q.x - m.x) * g.x + (q.y - m.y) * g.y + (q.z - m.z) * g.z; q.w = w; q.t = l.tone; } } }
-    yield;
+    { let k = 0; for (const q of X) { if (q.y < face - 0.05) continue; if (++k % 24 === 0) yield; for (const [m, g] of soft) { const d = (q.x - m.x) ** 2 + (q.y - m.y) ** 2 + (q.z - m.z) ** 2; if (d < q.e) { q.e = d; q.s = (q.x - m.x) * g.x + (q.y - m.y) * g.y + (q.z - m.z) * g.z - 0.003 * Math.min(1, Math.max(0, (Math.abs(m.x) - 0.035) / 0.02)) * Math.min(1, Math.max(0, m.z / 0.03)); q.u = l.tone; } } } }
     const H = l.o.geometry.attributes.position, B = l.o.geometry.attributes.pl; for (let i = 0; i < H.count; i++) { if (i % 32 === 0) yield; v.fromBufferAttribute(H, i).applyMatrix4(l.o.bindMatrix); let e = LINE_M * 1.6, s = 0; for (const [m, g] of soft) { const d = v.distanceTo(m); if (d < e) { e = d; s = (v.x - m.x) * g.x + (v.y - m.y) * g.y + (v.z - m.z) * g.z; } } if (e < LINE_M * 1.6) B.array[i * 4 + 1] = 255 * Math.min(1, Math.max(0, 1 - s / 0.012)); }
   }
-  for (const q of X) { let y = q.d < LINE_M ? 1 - q.d / LINE_M : 0; if (q.e < LINE_M) y = Math.max(y, Math.min(1, Math.max(0, 0.42 + q.s / (0.02 * q.w)))); if (y > 0) { A.array[q.i * 4 + 1] = 255 * y * (1 - A.array[q.i * 4] / 255); A.array[q.i * 4 + 3] = 255 * Math.min(1, Math.sqrt(q.t)); } }
+  for (const q of X) { const b = q.d < LINE_M ? 0.007 - q.d / 1.8 : -1, s = Math.max(b, q.s), y = 0.5 + s / (2 * SIGNED_M) - 0.4 * (A.array[q.i * 4] / 255); if (y > 0) { A.array[q.i * 4 + 1] = 255 * Math.min(1, y); A.array[q.i * 4 + 3] = 255 * Math.min(1, Math.sqrt(b > q.s ? q.t : q.u)); } }
 }
 // The same skin for a man of the street without that beard, or with grey hair (game/city_look.js): one for all of his kind, the
 // corners shared.  off(y, z): is the beard gone there; light: how much lighter his hair is than it was made
@@ -245,12 +270,12 @@ function redOf(o, X) {
   o.skeleton.bones.forEach((b, i) => { const n = nameOf(b), p = V().setFromMatrixPosition(m.copy(inv[i]).invert()); if (/^DEF-(forearm|shin)\.[LR]$/.test(n)) spots.push([p, 0.07, 0.75]); else if (/^DEF-f_\w+\.0[12]\.[LR]$/.test(n)) spots.push([p, 0.022, 0.8]); else if (/^DEF-foot\.[LR]$/.test(n)) spots.push([p, 0.08, 0.6]); else if (/^DEF-hand\.[LR]$/.test(n)) spots.push([p, 0.09, 0.35]); else if (n === 'DEF-spine.006') head = p; else if (/^DEF-eye/.test(n)) eyes.push(p); else if (/^DEF-upper_arm\.[LR]$/.test(n)) arms.push(p); });
   if (head) {
     for (let i = 0; i < X.length; i += 3) if (Math.abs(X[i]) < 0.02 && X[i + 1] > head.y - 0.02 && X[i + 1] < head.y + 0.16 && (!nose || X[i + 2] > nose.z)) nose = V(X[i], X[i + 1], X[i + 2]);
-    if (nose) { spots.push([nose, 0.035, 0.8], [V(0, nose.y - 0.042, nose.z - 0.014), 0.024, 0.8]); for (const s of [1, -1]) { spots.push([V(s * 0.045, nose.y - 0.005, nose.z - 0.035), 0.035, 0.45]); let ear = null; for (let i = 0; i < X.length; i += 3) if (Math.abs(X[i + 1] - nose.y - 0.01) < 0.05 && X[i + 2] < nose.z - 0.06 && X[i] * s > 0 && (!ear || X[i] * s > ear.x * s)) ear = V(X[i], X[i + 1], X[i + 2]); if (ear) spots.push([ear, 0.04, 0.8]); } }
+    if (nose) { spots.push([nose, 0.035, 0.35], [V(0, nose.y - 0.042, nose.z - 0.014), 0.024, 0.7]); for (const s of [1, -1]) { spots.push([V(s * 0.045, nose.y - 0.005, nose.z - 0.035), 0.035, 0.22]); let ear = null; for (let i = 0; i < X.length; i += 3) if (Math.abs(X[i + 1] - nose.y - 0.01) < 0.05 && X[i + 2] < nose.z - 0.06 && X[i] * s > 0 && (!ear || X[i] * s > ear.x * s)) ear = V(X[i], X[i + 1], X[i + 2]); if (ear) spots.push([ear, 0.04, 0.6]); } }
   }
   // darker: round the eyes, beside the nose, under the lip and the chin (up to a tenth); and where skin shines a little: the forehead, the nose, the cheeks, the shoulders
-  const deep = [], oil = arms.map((p) => [p, 0.12, 0.75]); if (nose) { for (const e of eyes) deep.push([V(e.x, e.y + 0.003, e.z + 0.014), 0.026, 0.06]); for (const s of [1, -1]) { deep.push([V(s * 0.02, nose.y - 0.008, nose.z - 0.023), 0.015, 0.15]); oil.push([V(s * 0.043, nose.y + 0.014, nose.z - 0.036), 0.024, 0.5]); } deep.push([V(0, nose.y - 0.062, nose.z - 0.02), 0.013, 0.1]); oil.push([V(0, nose.y + 0.072, nose.z - 0.028), 0.055, 0.8], [nose, 0.02, 0.8]); }
+  const deep = [], oil = arms.map((p) => [p, 0.12, 0.75]); if (nose) { for (const e of eyes) deep.push([V(e.x, e.y + 0.003, e.z + 0.014), 0.026, 0.045]); for (const s of [1, -1]) { deep.push([V(s * 0.02, nose.y - 0.008, nose.z - 0.023), 0.015, 0.07]); oil.push([V(s * 0.043, nose.y + 0.014, nose.z - 0.036), 0.024, 0.5]); } deep.push([V(0, nose.y - 0.062, nose.z - 0.02), 0.013, 0.1]); oil.push([V(0, nose.y + 0.072, nose.z - 0.028), 0.055, 0.8], [nose, 0.02, 0.8]); }
   const most = (L, p) => { let r = 0; for (const [c, d, k] of L) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; };
-  const shade = (p, n) => { let d = most(deep, p); if (nose && p.y < nose.y - 0.055 && p.y > nose.y - 0.15 && n.y < -0.15) d = Math.max(d, 0.15 * Math.min(1, -1.3 * n.y)); return d || -most(oil, p) * Math.min(1, Math.max(0, n.y + 0.6)); };
+  const shade = (p, n) => { let d = most(deep, p); if (nose && p.y < nose.y - 0.055 && p.y > nose.y - 0.15 && n.y < -0.15) d = Math.max(d, 0.07 * Math.min(1, -1.3 * n.y)); return d || -most(oil, p) * Math.min(1, Math.max(0, n.y + 0.6)); };
   return [(p) => { let r = 0; for (const [c, d, k] of spots) { const x = Math.abs(p.x - c.x), y = Math.abs(p.y - c.y); if (x > d || y > d) continue; const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; }, nose ? nose.y : -Infinity, shade];
 }
 // how light most of a hair's picture is (the middle one of its points, without the clear ones), linear
