@@ -590,6 +590,8 @@
     "poi": "cattle_fair"
    },
    "offset_m": [0, 0],
+   "set": "cattle_fair",
+   "clear_radius_m": 22,
    "kind": "field",
    "chapters": [4, 13]
   },
@@ -5894,6 +5896,8 @@
     "settlement": "upaplavya"
    },
    "offset_m": [45, 30],
+   "set": "upaplavya_guests",
+   "clear_radius_m": 14,
    "kind": "house",
    "chapters": [13, 13],
    "note": "[DESIGN]"
@@ -6056,6 +6060,8 @@
     "poi": "virata_arena"
    },
    "offset_m": [0, 0],
+   "set": "brahma_festival",
+   "clear_radius_m": 20,
    "kind": "arena",
    "chapters": [12, 12],
    "note": "[EPIC] festival of Brahma."
@@ -6324,6 +6330,8 @@
     "poi": "wrestling_pit"
    },
    "offset_m": [0, 0],
+   "set": "wrestling_pit",
+   "clear_radius_m": 13,
    "kind": "arena",
    "chapters": [7, 7],
    "note": "[EPIC]"
