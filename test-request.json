@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch13_deed_envoys_ro",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch13_deed_envoys_road:0:chapter=13,approach=hidden_road/ch13_deed_envoys_road:0:chapter=13,approach=hidden_road,ch13.kanaka_thinks_ford_drowned=true"
+   }
+  }
+ ]
+}
