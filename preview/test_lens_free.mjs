@@ -199,7 +199,7 @@ function EAVE(M, tell, few = false) {
   }
   jumps.sort((a, b) => b[0] - a[0]); if (process.env.ALL) for (const e of ex) console.log('  ', e.join(' '));
   tell(Object.keys(kinds).length >= (process.env.PLACE ? 1 : 4) && all <= looks * 0.004, 'EAVE beside every kind of house of the land: no roof between him and the lens, the lens in none', { looks, bad: all, kinds, where: ex.slice(0, 6) });
-  tell(walks > (process.env.PLACE ? 0 : 20) && jump <= pics * 0.001 && long <= walks * 0.02, `EAVE he walks along their walls: the camera does not jump, and he is seen`, { walks, pictures: pics, jumps: jump, hidden_for_0_4_s: long, worst: jumps.slice(0, 5) }); if (process.env.ALL) for (const j of jumps) console.log('  J', j.join(' '));
+  tell(walks > (process.env.PLACE ? 0 : 20) && jump <= pics * 0.0007 && !(jumps[0] && jumps[0][0] > 1.2) && long <= walks * 0.02, `EAVE he walks along their walls: the camera does not jump, and he is seen`, { walks, pictures: pics, jumps: jump, hidden_for_0_4_s: long, worst: jumps.slice(0, 5) }); if (process.env.ALL) for (const j of jumps) console.log('  J', j.join(' '));
 }
 
 const RUN = { CAR, ROOM, GATE, WALL, DOOR, EAVE }, CUT = {

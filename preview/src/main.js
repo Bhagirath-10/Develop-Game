@@ -911,7 +911,12 @@ function updateCamera(dt) {
     if (land && land.towns.eaves && !state.fast && b.y > back.y + 0.05) { const e = land.towns.eaves(head, b, r + 0.2), up = b.y / Math.max(1e-4, Math.hypot(b.x, b.z)); if (up > e.rise) r = 0.3; }          // (no look from high above through a roof)
     return r;
   };
-  if (solid && !state.fast) { const hs = cast(head, right, shoulder + 0.25); if (hs !== null) pivot.copy(head).addScaledVector(right, Math.max(0, hs - 0.25)); }
+  if (solid && !state.fast) {
+    const hs = cast(head, right, shoulder + 0.25); let sh = hs !== null ? Math.max(0, hs - 0.25) : shoulder;
+    // (at the end of a wall close at his right hand the shoulder swung out at once, and the lens stood behind that wall: it goes out in a glide, and only where the look back from there is as free)
+    if (cam.sh !== undefined && sh > cam.sh) { const to = Math.min(sh, cam.sh + dt * 1.5), look = (m) => cast(_ro.copy(head).addScaledVector(right, m), back, dist) ?? dist; sh = look(to) >= look(cam.sh) - 0.3 ? to : cam.sh; }
+    cam.sh = sh; pivot.copy(head).addScaledVector(right, sh);
+  }
   if (!state.fast) d = cam.swing.update(room, back, dist, dt, car ? ON_CAR : ON_FOOT);          // (pressed against a wall it comes round to the open side: camclear.js)
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
   d = cam.eaves.near(d, dist);
