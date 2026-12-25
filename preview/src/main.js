@@ -975,7 +975,7 @@ function updateCamera(dt) {
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
-  if (!state.fast) leafCut(camera, crownsBy(camera.position), dt);      // and the near side of a crown right beside the lens
+  if (!state.fast) leafCut(camera, crownsBy(camera.position), dt, car || !!(ctl && ctl.mount.riding));      // and the near side of a crown right beside the lens
   // a wider view when running and in fast travel
   // (and wider again at a gallop or a chariot's run: the speed is felt; feel.js, Dec 22)
   const gallop = state.fast ? 0 : THREE.MathUtils.clamp((state.speed - S.run * 1.1) / 7, 0, 1);
