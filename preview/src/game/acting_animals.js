@@ -9,6 +9,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { gltfLoader } from '../gltf.js';
 import { animalView } from '../render/crowd.js';
 import { RQ } from '../render/quality.js';
+import { ROW_M } from './set_down.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), clamp = THREE.MathUtils.clamp;
@@ -109,7 +110,7 @@ export class Herd {
     const L = size.z * k; const at = V(0, 0, this.big ? -(L * 0.5 - 0.7) : 0);
     if (this.o.seat) at.set(0, 0, 0);
     if (i && line) at.z -= i * (L + 1.6);
-    else if (i && this.o.row) { at.x = (this.n.rowSide || 1) * i * (size.x * k + 0.75); at.z = (rnd - 0.5) * 0.3; }          // (side by side with a man's width between, away from the car they stand by: settled.js beside)
+    else if (i && this.o.row) { at.x = (this.n.rowSide || 1) * i * ROW_M; at.z = (rnd - 0.5) * 0.3; }          // (side by side with a man's width between, away from the car they stand by: settled.js beside)
     else if (i && this.big) { const side = Math.ceil(i / 2) * (i % 2 ? 1 : -1); at.x = side * (size.x * k + 2.2); at.z -= Math.abs(side) * 1.6; }
     else if (i) { const gap = GAP[s.id] || 2.3, a = i * 2.39996 + rnd; at.set(Math.cos(a) * gap * Math.sqrt(i) * 1.15, 0, Math.sin(a) * gap * Math.sqrt(i) * 1.15); }
     o.position.copy(at); this.group.add(o);

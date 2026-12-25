@@ -9,6 +9,7 @@ import { inPicture } from './comings.js';
 import { darken } from './dark.js';
 import { byCars, stepBeside, roomFor, lane, standAt, turnAt, dry, noteCar } from './set_down.js';
 import { roleOf } from './acting_rules.js';
+import { animalCount } from './acting_animals.js';
 
 export const LOOK_S = 8, DARK_S = 0.45;          // (so long he waits for the player to look away; the short dark)
 const PICK_M = 0.6, OUT_M = 7, CELL = 0.5, ASIDE_M = 6.5;          // (a piece is taken from 1.3 m, he shall come close to it from any side he likes; so far out the ground is open; the step of the look)
@@ -26,7 +27,7 @@ export class Settled {
     const g = this.g; if (kind !== 'npc' && !x.car) return;
     for (const n of kind === 'npc' ? [x] : g.npcs.values()) {
       if (n.gone || n.dead || n.down || n.path || n.raceCar || n.reins || n.mounted || n.rideOn || n.borne || n.heldDown || (g.sys && g.sys.passengerOf && g.sys.passengerOf(n))) continue;
-      n.beast = !!roleOf(n.model, n.localId, n.npcId).animal; const s = stepBeside(g, n, n.beast); if (!s) continue;
+      const R = roleOf(n.model, n.localId, n.npcId); n.beast = !!R.animal; n.rowN = R.row ? animalCount(R.animal, R.count) : 1; const s = stepBeside(g, n, n.beast, n.rowN); if (!s) continue;
       if (n.home && flatD(n.home, n.pos) < 1) n.home.copy(s.at); n.pos.copy(s.at); if (n.obj) n.obj.position.copy(s.at); if (s.yaw !== null) { n.yaw = s.yaw; n.rowSide = s.side; if (n.obj) n.obj.rotation.y = s.yaw; } this.counts.beside = (this.counts.beside || 0) + 1;
       const L = this.list.get(n); if (L) L.was.copy(s.at);
     }
