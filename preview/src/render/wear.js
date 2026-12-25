@@ -1,6 +1,6 @@
 // Where the ground is worn: footpaths and cart tracks that wander over the open land, the bare trodden earth round houses, wells,
 // tents and the places people come to, and the dead leaves and small stones that gather at the foot of walls and trees.  A picture of
-// 192 m round him (512 x 512), read by the ground's shader (terrain.js): r worn hard (a path, a rut), g trodden, b litter.
+// 192 m round him (512 x 512), read by the ground's shader (terrain.js): r worn hard (a path, a rut), g trodden, b litter, a damp (round wells and water pots).
 // It is made again when he has gone 22 m, in slices of about a millisecond a frame; the same place always has the same paths
 // (their net is seeded), so the new picture is the old one, moved.  The plants keep off the paths too (green_place.js, groundlife.js).
 import * as THREE from 'three';
@@ -8,6 +8,7 @@ import { hash2, vnoise } from '../land/noise.js';
 import { WATER_Y } from '../land/spec.js';
 
 export const SIZE = 192, N = 512, STEP = 24;          // metres a side, points a side, the steps it moves in (m)
+const WET = /^(well|water_pot|pot_group|fodder_trough|trough)/;
 const NET = 58;                            // m between the knots of the net of paths
 const AWAY = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1]];
 
@@ -59,14 +60,24 @@ export class Wear {
   }
   net(land) { return this.paths && this.paths.land === land ? this.paths : (this.paths = new Paths(land)); }
   * make(world, X, Y) {
-    const M = SIZE, solid = new Uint8Array(M * M), trod = new Float32Array(M * M), lit = new Float32Array(M * M), L = world.land;          // (squares of 1 m; row 0 the south)
+    const M = SIZE, solid = new Uint8Array(M * M), trod = new Float32Array(M * M), lit = new Float32Array(M * M), wet = new Float32Array(M * M), boxes = [], L = world.land;          // (squares of 1 m; row 0 the south)
     // round a point: strength k in the middle, none at r
     const disc = (A, x, y, r, k) => { const i0 = Math.max(0, Math.floor(x - r)), i1 = Math.min(M - 1, Math.ceil(x + r)), j0 = Math.max(0, Math.floor(y - r)), j1 = Math.min(M - 1, Math.ceil(y + r)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = 1 - Math.hypot(i + 0.5 - x, j + 0.5 - y) / r; if (d > 0) A[j * M + i] = Math.max(A[j * M + i], k * Math.min(1, d * 1.8)); } };
     // the built tiles: their own 1 m map of houses, walls and roads (groundlife.js), their trees
     for (const e of world.tiles.values()) {
       const G = e.groundLife, ox = e.tile.x * 1000 - X, oy = e.tile.y * 1000 - Y; if (!G || ox > M || oy > M || ox + G.N < 0 || oy + G.N < 0) continue;
       for (let j = Math.max(0, oy); j < Math.min(M, oy + G.N); j++) for (let i = Math.max(0, ox); i < Math.min(M, ox + G.N); i++) { const k = G.mask[(j - oy) * G.N + i - ox]; if (k === 2) solid[j * M + i] = 1; else if (k === 3) trod[j * M + i] = 0.8; }
-      yield; for (const t of G.trees) { const x = ox + t.x, y = oy + t.y; if (x > -6 && y > -6 && x < M + 6 && y < M + 6) disc(lit, x, y, Math.min(5.5, t.r), 0.85); }
+      yield; for (const t of G.trees) { const x = ox + t.x, y = oy + t.y; if (x > -6 && y > -6 && x < M + 6 && y < M + 6) disc(lit, x, y, Math.min(5.5, t.r), 0.6); }
+      const P = e.place || {}; for (const q of P.life || []) if (WET.test(q.id)) { const x = ox + q.pos[0], y = oy + q.pos[1]; if (x > -4 && y > -4 && x < M + 4 && y < M + 4) disc(wet, x, y, /well/.test(q.id) ? 4.5 : 1.7, 1); }
+      for (const b of P.buildings || []) if (b.box) { const [x0, y0, x1, y1] = b.box; boxes.push([ox + Math.min(x0, x1), oy + Math.min(y0, y1), ox + Math.max(x0, x1), oy + Math.max(y0, y1)]); }
+    }
+    yield;
+    // the streets of a built town, the open strips between two blocks of houses: trodden from side to side, with tracks along the middle
+    const streets = []; for (const [f, s] of [[0, 1], [1, 0]]) for (const a of boxes) {          // (f: across the street, s: along it)
+      let best = null; for (const b of boxes) { const gap = b[f] - a[f + 2], lo = Math.max(a[s], b[s]), hi = Math.min(a[s + 2], b[s + 2]); if (gap > 2 && gap < 46 && hi - lo > 8 && (!best || gap < best[0])) best = [gap, lo, hi]; }
+      if (!best || best[2] < -30 || best[1] > M + 30 || a[f + 2] > M || a[f + 2] + best[0] < 0) continue; const [gap, lo, hi] = best, m = a[f + 2] + gap / 2, r0 = Math.max(0, Math.floor(a[f + 2])), r1 = Math.min(M - 1, Math.ceil(a[f + 2] + gap)), q0 = Math.max(0, Math.floor(lo - 14)), q1 = Math.min(M - 1, Math.ceil(hi + 14));
+      for (let q = q0; q <= q1; q++) for (let r = r0; r <= r1; r++) { const o = f === 0 ? q * M + r : r * M + q; trod[o] = Math.max(trod[o], 1); }
+      for (const o of gap > 16 ? [-0.13, 0.12] : [0]) { const p = []; for (let q = lo - 14; q <= hi + 14; q += 4) { const u = m + o * gap + (vnoise((q + (f ? X : Y)) / 17, (m + (f ? Y : X)) / 40 + o * 9, 309) - 0.5) * Math.min(5, gap * 0.28); if (f === 0) p.push(X + u, Y + q); else p.push(X + q, Y + u); } streets.push({ p, cart: gap > 8, w: 0.4, a0: 1, a1: 1 }); }
     }
     yield;
     if (L) {
@@ -79,7 +90,11 @@ export class Wear {
           for (let j = Math.max(0, Math.floor(y - w)); j <= Math.min(M - 1, Math.ceil(y + w)); j++) for (let i = Math.max(0, Math.floor(x - w)); i <= Math.min(M - 1, Math.ceil(x + w)); i++) { const dx = i + 0.5 - x, dy = j + 0.5 - y; if (b.ring ? Math.abs(Math.hypot(dx, dy) - w) < 0.8 : Math.abs(dx * C + dy * S) < b.hw + 0.3 && Math.abs(-dx * S + dy * C) < b.hd + 0.3) solid[j * M + i] = 1; }
         } yield;
       }
-      for (const q of spots) { const x = q.ax * 1000 - X, y = q.ay * 1000 - Y; if (x > -12 && y > -12 && x < M + 12 && y < M + 12) disc(trod, x, y, Math.max(6, (q.trod || 0) + 3), 0.75); }
+      for (const q of spots) { const x = q.ax * 1000 - X, y = q.ay * 1000 - Y; if (x > -12 && y > -12 && x < M + 12 && y < M + 12) disc(trod, x, y, Math.max(6, (q.trod || 0) + 3), 0.75); else continue;
+        // (a place by the water: the way down to it)
+        let to = null; for (let k = 0; k < 16; k++) for (let r = 6; r <= 60 && (!to || r < to[0]); r += 4) { const u = x + X + Math.cos(k * 0.3927) * r, v = y + Y + Math.sin(k * 0.3927) * r; if (L.fn.height(u / 1000, v / 1000) < WATER_Y + 0.2) { to = [r, u, v]; break; } }
+        if (to) { const p = [], n = Math.max(3, Math.round(to[0] / 3)); for (let k = 0; k <= n; k++) { const t = k / n, b = Math.sin(t * 3.1416) * 0.09 * to[0]; p.push(x + X + (to[1] - x - X) * t - (to[2] - y - Y) / to[0] * b, y + Y + (to[2] - y - Y) * t + (to[1] - x - X) / to[0] * b); } streets.push({ p, cart: false, w: 0.55, a0: 1, a1: 1 }); }
+      }
       yield;
       for (const ch of L.flora.chunks.values()) { const l = ch.list; if (!l || !l.length || ch.x === undefined || world.tileAt(ch.x + 0.5, ch.y + 0.5)) continue; const ox = ch.x * 1000 - X, oy = ch.y * 1000 - Y; if (ox > M || oy > M || ox < -1000 || oy < -1000) continue; for (let k = 0; k < l.length; k += 6) { const x = ox + l[k], y = oy - l[k + 2]; if (x > -5 && y > -5 && x < M + 5 && y < M + 5) disc(lit, x, y, 4.6 * Math.min(1.2, l[k + 3]), 0.8); } yield; }
     }
@@ -93,7 +108,7 @@ export class Wear {
     g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, N, N); yield;
     // the paths and the tracks: soft at the sides, two ruts for a cart, with a strip of grass between
     g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round'; const paths = this.net(L), high = (x, y) => (L ? L.fn.height(x / 1000, y / 1000) : 9);
-    for (const W of paths.in(X, Y, X + SIZE, Y + SIZE)) {
+    for (const W of [...paths.in(X, Y, X + SIZE, Y + SIZE), ...streets]) {
       const P = W.p, n = P.length / 2;
       for (const side of W.cart ? [-0.76, 0.76] : [0]) for (let a = 0; a < n - 1; a++) {
         const x = P[a * 2], y = P[a * 2 + 1], u = P[a * 2 + 2], v = P[a * 2 + 3], l = Math.hypot(u - x, v - y) || 1, t = (a + 0.5) / n, ends = Math.min(1, (W.a0 ? 1 : t * 3), (W.a1 ? 1 : (1 - t) * 3)); if (Math.max(x, u) < X - 3 || Math.min(x, u) > X + SIZE + 3 || Math.max(y, v) < Y - 3 || Math.min(y, v) > Y + SIZE + 3) continue;
@@ -107,6 +122,8 @@ export class Wear {
     const D = g.getImageData(0, 0, N, N).data; yield;
     // (row 0 of the picture is its north side, row 0 of the texture its south)
     const out = this.spare || new Uint8Array(N * N * 4); for (let j = 0; j < N; j++) out.set(D.subarray((N - 1 - j) * N * 4, (N - j) * N * 4), j * N * 4); yield;
+    // (the damp in between the squares of 1 m: the picture's own four points round each)
+    for (let j = 0; j < N; j++) { const v = Math.min(M - 1.001, Math.max(0, j * M / N - 0.3)), b = Math.floor(v), g1 = v - b; for (let i = 0; i < N; i++) { const u = Math.min(M - 1.001, Math.max(0, i * M / N - 0.3)), a = Math.floor(u), f1 = u - a, o = b * M + a; out[(j * N + i) * 4 + 3] = 255 * ((wet[o] * (1 - f1) + wet[o + 1] * f1) * (1 - g1) + (wet[o + M] * (1 - f1) + wet[o + M + 1] * f1) * g1); } if (j % 128 === 127) yield; }
     let T = this.tex; if (!T) { T = this.tex = new THREE.DataTexture(out, N, N, THREE.RGBAFormat); T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.anisotropy = 2; T.name = 'wear'; }
     this.spare = this.px; this.px = out; this.X = X; this.Y = Y; T.image = { data: out, width: N, height: N }; T.needsUpdate = true; WEAR_U.uWear.value = T; WEAR_U.uWearBox.value.set(X, Y, SIZE);
   }

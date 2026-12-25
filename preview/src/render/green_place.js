@@ -262,7 +262,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       } else if (dune > 0.4) {                    // the desert: tussocks of sewan
         this.tint(0.46 + 0.1 * r2, 0.36 + 0.07 * r2, 0.17, 0.2); this.put(G_, x, z, y, (0.6 + 0.45 * r3) * (r1 < 0.7 ? 1 : 0.6), r1 < 0.7 ? 0.32 + 0.26 * r2 : 0.2, fade);
       } else if (wood > 0.45 && (this.shade > 0.1 || r1 < wood * 0.55)) {          // the forest's floor: low leafy things and thin grass
-        if (r2 < 0.2 + 0.12 * smooth(0.45, 0.65, n2)) this.tint(0.17 + 0.06 * r3, 0.25 + 0.06 * r3, 0.07, 0.15), this.put(B_, x, z, y, 0.95 * s, -(0.4 + 0.35 * r1) * s, fade * 0.8);
+        if (r2 < 0.2 + 0.12 * smooth(0.45, 0.65, n2)) this.tint(0.24 + 0.14 * r3, 0.33 + 0.08 * r3, 0.1 + 0.03 * r1, 0.3), this.put(B_, x, z, y, 0.95 * s, -(0.4 + 0.35 * r1) * s, fade * 0.8);
         else if (r2 < 0.55) this.tint(0.18 + 0.05 * r3, 0.26 + 0.05 * r3, 0.07, 0.2), this.put(G_, x, z, y, 0.85 * s, 0.38 * s, fade);
         else this.tint(0.27 + 0.1 * r3, 0.29 + 0.05 * r3, 0.1, 0.25), this.put(G_, x, z, y, 0.66 * s, (0.4 + 0.3 * n2) * s, fade);
       } else if (r1 < grazed) {                  // cropped short by the herds, with a few flowers they leave
@@ -294,7 +294,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       if (!this.open(G, x, z)) continue; const up = g.h - WATER_Y;
       if (up < 0.4 || !G.col) continue; const f = this.field(x, z, e, 0.7); if (r0 > f) continue;
       const wood = smooth(0.3, 0.7, e[FOREST]), leafy = Math.max(this.shade, wood * 0.42 * vnoise(x / 9, z / 9, 222));
-      if (r1 < leafy * 1.6) { const k = 0.6 + 0.5 * r2, c = rnd(); this.r = k * (0.42 + 0.2 * c); this.gg = k * (0.27 - 0.07 * c); this.b = k * 0.09; this.put(L_, x, z, g.h + 0.01, 0.17 + 0.1 * c, 0.6, fade, false, 1.4); }
+      if (r1 < leafy * 1.6) { const k = 0.55 + 0.55 * r2, c = rnd(); this.r = k * (0.21 + 0.09 * c); this.gg = k * (0.15 + 0.03 * c); this.b = k * (0.085 - 0.02 * c); this.put(L_, x, z, g.h + 0.01, 0.1 + 0.07 * c, 0.6, fade, false, 1.4); }
     }
     for (let q = 0; q < L.stone; q++) {
       seed = this.base + Math.imul(q + 9000, 0x9e3779b1); const x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), free = this.open(G, x, z); if (!free) continue; const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8); if (g.h < WATER_Y + 0.05 || this.field(x, z, e, 0.9) < 1) continue; if (e[FOREST] > 0.5 && this.pole(x, z)) continue;

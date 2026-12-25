@@ -31,7 +31,7 @@ function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0, wide = 0.16) {
     pos.push(x - px, 0, z - pz, x + px, 0, z + pz, tx, hh, tz);
     col.push(...baseCol, ...baseCol, ...tipCol);
     for (let k = 0; k < 3; k++) nrm.push(Math.cos(ta) * 0.3, 0.9, Math.sin(ta) * 0.3);
-    if (head && i % 2) {               // an ear of grain at the tip
+    if (head && i % 3 === 0) {               // an ear of grain at the tip
       const hy = hh - head, hx = x + (tx - x) * (hy / hh), hz = z + (tz - z) * (hy / hh);
       pos.push(hx - px * 1.6, hy, hz - pz * 1.6, hx + px * 1.6, hy, hz + pz * 1.6, tx, hh + 0.06, tz);
       col.push(...tipCol, ...tipCol, ...tipCol.map((c) => c * 1.15));
@@ -42,9 +42,11 @@ function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0, wide = 0.16) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return g;
 }
-// one plain material (vertex and instance colours; no shader of its own: a new shader costs a pause at the first picture)
+// one plain material (vertex and instance colours)
 let MAT = null;
-const coverMaterial = () => MAT || (MAT = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 }));
+const coverMaterial = () => { if (MAT) return MAT; MAT = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 });
+  // (both sides of a stalk lit alike: turned away from him it was black, a field of dark stakes)
+  MAT.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  if (!gl_FrontFacing) normal = -normal;'); }; MAT.customProgramCacheKey = () => 'land-cover'; return MAT; };
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
 // crop tints (multiplied on the clump's own greens): barley, wheat, -, -, mustard
@@ -61,7 +63,7 @@ export class LandCover {
     // (the grass, flowers and low growth of the open ground are the green life's: src/life; here the sown fields)
     const max = this.phone ? { crop: 1400 } : { crop: 9000 };
     const make = (name, geo, n) => { const im = new THREE.InstancedMesh(geo, coverMaterial(), n); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.name = 'land_cover_' + name; this.group.add(im); return im; };
-    this.m = { crop: make('crop', blades(this.phone ? 20 : 24, 0.8, 0.0075, 0.16, 3, [0.4, 0.41, 0.19], [0.2, 0.2, 0.095], 0.12, 0.4), max.crop) };
+    this.m = { crop: make('crop', blades(15, 0.8, 0.0085, 0.17, 3, [0.4, 0.41, 0.19], [0.2, 0.2, 0.095], 0.12, 0.4), max.crop) };
     this.max = max; this.at = null; this.counts = {};
   }
   // the chunk numbers at a km point: { h, farm, forest, road, town } (0..1), or null where no finest chunk is

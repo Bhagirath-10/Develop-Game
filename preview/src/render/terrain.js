@@ -88,6 +88,7 @@ vec3 gSoil(vec4 a, vec4 b) {
   c *= mix(vec3(1.0), vec3(0.58, 0.59, 0.6), damp) * mix(0.88, 1.12, b.g * 0.5 + b.b * 0.5);
   return c * mix(vec3(0.97, 1.0, 1.04), vec3(1.14, 0.95, 0.8), red);
 }
+const float WATER_LINE = 0.65;          // (the rivers' surface: land/spec.js WATER_Y)
 const mat2 G_TURN = mat2(0.788, -0.616, 0.616, 0.788);`;
 
 const NOISE = /* glsl */ `
@@ -98,6 +99,7 @@ uniform sampler2D uNoise;
 uniform sampler2D uWear;
 uniform vec3 uWearBox;
 varying vec2 vGAbs;
+varying float vGH;
 float gBump = 0.0, gBumpK = 0.0;
 vec3 gPaint() {
   if (uPaintBox.z <= 0.0) return vec3(0.0);
@@ -106,11 +108,11 @@ vec3 gPaint() {
   return texture2D(uPaint, q).rgb;
 }
 // worn hard, trodden, litter (wear.js); gone 74 m from the camera, before the picture ends
-vec3 gWear(float far) {
-  if (uWearBox.z <= 0.0 || far > 74.0) return vec3(0.0);
+vec4 gWear(float far) {
+  if (uWearBox.z <= 0.0 || far > 74.0) return vec4(0.0);
   vec2 q = (vGAbs - uWearBox.xy) / uWearBox.z;
-  if (q.x <= 0.0 || q.y <= 0.0 || q.x >= 1.0 || q.y >= 1.0) return vec3(0.0);
-  return texture2D(uWear, q).rgb * (1.0 - smoothstep(50.0, 74.0, far));
+  if (q.x <= 0.0 || q.y <= 0.0 || q.x >= 1.0 || q.y >= 1.0) return vec4(0.0);
+  return texture2D(uWear, q) * (1.0 - smoothstep(50.0, 74.0, far));
 }
 ${SOIL}`;
 
@@ -126,8 +128,8 @@ export function addGroundDetail(mat, opts = {}) {
     const matte = '#include <roughnessmap_fragment>\n      roughnessFactor = max(roughnessFactor, 0.97);';
     Object.assign(sh.uniforms, GROUND_U);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform vec2 uOrigin;\nvarying vec2 vGAbs;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 gw = modelMatrix * vec4(transformed, 1.0); vGAbs = vec2(gw.x, -gw.z) + uOrigin; }');
+      .replace('#include <common>', '#include <common>\nuniform vec2 uOrigin;\nvarying vec2 vGAbs;\nvarying float vGH;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 gw = modelMatrix * vec4(transformed, 1.0); vGAbs = vec2(gw.x, -gw.z) + uOrigin; vGH = gw.y; }');
     let fs = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE);
     // the painted place: damp darker, worn paths paler with less colour, the packed clay of the ring red-brown and
     // smooth; the grass layer gives way to the paths and the ring
@@ -135,11 +137,11 @@ export function addGroundDetail(mat, opts = {}) {
         float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.16, 1.0, 0.84) * 1.16, pt.r * 0.45);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 0.86, 0.7) * 0.85, pt.b);
-        ${layer === 'grass' ? 'diffuseColor.a *= 1.0 - max(max(pt.r, pt.b), max(wr.r, wr.g * 0.6));' : ''}`;
+        ${layer === 'grass' ? 'diffuseColor.a *= (1.0 - max(max(pt.r, pt.b), max(wr.r, 0.94 * smoothstep(0.15, 0.8, wr.g)))) * smoothstep(1.0, 2.4, vGH - WATER_LINE);' : ''}`;
     if (GROUND_Q.min && layer === 'over') { sh.fragmentShader = fs.replace('#include <roughnessmap_fragment>', matte); return; }
     if (!full && layer !== 'base') {          // low: the layers blended over the base get the slow patches and the painted place only
       sh.fragmentShader = fs.replace('#include <color_fragment>', `#include <color_fragment>
-      { vec3 pt = gPaint(); vec4 nA = texture2D(uNoise, vGAbs / 240.0), nS = texture2D(uNoise, G_TURN * vGAbs / 67.0); vec3 wr = gWear(length(vViewPosition)); wr.r = smoothstep(0.12, 0.7, wr.r);
+      { vec3 pt = gPaint(); vec4 nA = texture2D(uNoise, vGAbs / 240.0), nS = texture2D(uNoise, G_TURN * vGAbs / 67.0); vec4 wr = gWear(length(vViewPosition)); wr.r = smoothstep(0.12, 0.7, wr.r);
         diffuseColor.rgb *= gSoil(nA, nS);
         ${paint} }`).replace('#include <roughnessmap_fragment>', matte);
       return;
@@ -166,22 +168,28 @@ export function addGroundDetail(mat, opts = {}) {
         ${GROUND_Q.min ? '' : 'nC = mix(nC, texture2D(uNoise, G_TURN * vGAbs / 9.1 + vec2(0.17, 0.59)), smoothstep(0.35, 0.65, nS.b));'}
         nC = mix(nC, vec4(0.5), smoothstep(18.0, 80.0, far) * 0.75);
         // where it is worn; its edge is uneven, as the grain is
-        vec3 wr = gWear(far); wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); wr.g = smoothstep(0.1, 0.85, wr.g + (nS.g - 0.5) * 0.5 * step(0.02, wr.g));
+        vec4 wr = gWear(far); wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); wr.g = smoothstep(0.1, 0.85, wr.g + (nS.g - 0.5) * 0.5 * step(0.02, wr.g));
         float bare = max(max(pt.r, pt.b), max(wr.r, wr.g));
         diffuseColor.rgb *= gSoil(nA, nS) * mix(0.93, 1.05, n3);
         // dry grass cover in patches: olive and straw tints over the bare earth (not where it is worn)
         float gp = nA.g * 0.5 + nS.r * 0.25 + nB.g * 0.25;
-        float grassy = smoothstep(0.43, 0.62, gp) * (1.0 - bare);
+        // the bank of a river: pale sand down to the water, with small stones; it ends in a dark wet edge, uneven
+        float up = vGH - WATER_LINE + (nC.g - 0.5) * 0.25 + (nS.r - 0.5) * 1.1, bank = 1.0 - smoothstep(0.9, 2.6, up), soaked = 1.0 - smoothstep(0.1, 0.55, up);
+        diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) * vec3(1.5, 1.34, 1.06), bank * 0.8);
+        // (at the foot of walls and in corners, where nobody treads, some weeds come up)
+        float weed = smoothstep(0.35, 0.7, wr.b) * smoothstep(0.5, 0.62, nS.a * 0.5 + nC.r * 0.5);
+        float grassy = max(smoothstep(0.43, 0.62, gp) * (1.0 - bare) * (1.0 - bank), weed * 0.8);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.82, 0.96, 0.5), vec3(1.1, 1.03, 0.62), n3), grassy * 0.75);
         float clods = nC.b * 0.55 + nC.g * 0.45, crumb = nC.r * 0.6 + nC.a * 0.4;
         diffuseColor.rgb *= mix(vec3(1.0), vec3(mix(0.78, 1.14, clods) * mix(0.85, 1.11, crumb)), 1.0 - 0.6 * max(wr.r, wr.g * 0.5));
-        float pebble = smoothstep(0.84, 0.9, nC.b) * (1.0 - grassy) * (1.0 - pt.b) * (1.0 - wr.r);
+        float pebble = smoothstep(mix(0.84, 0.72, bank), mix(0.9, 0.78, bank), nC.b) * (1.0 - grassy) * (1.0 - pt.b) * (1.0 - wr.r);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.05, 1.0) * 1.2, pebble * 0.5);
         // trodden earth: paler, greyer, its grain pressed flat; a path more so.  Under trees and at the foot of walls: dark mould and dead leaves
         float gl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gl) * vec3(1.32, 1.03, 0.7) * mix(1.12, 1.34, wr.r), max(wr.g * 0.6, wr.r * 0.88));
         float leafy = wr.b * smoothstep(0.35, 0.65, nC.a * 0.6 + nS.g * 0.4 + 0.18 * wr.b);
-        diffuseColor.rgb *= 1.0 - 0.3 * wr.b * (1.0 - wr.r * 0.6);
+        diffuseColor.rgb *= (1.0 - 0.3 * wr.b * (1.0 - wr.r * 0.6)) * (1.0 - 0.42 * smoothstep(0.62, 0.92, wr.b));          // (a soft dark line where a house meets the ground)
+        diffuseColor.rgb *= (1.0 - 0.36 * smoothstep(0.15, 0.7, wr.a + (nC.a - 0.5) * 0.4 * step(0.02, wr.a))) * (1.0 - 0.42 * soaked);
         diffuseColor.rgb = mix(diffuseColor.rgb, gl * mix(vec3(1.25, 0.86, 0.5), vec3(1.7, 1.2, 0.66), crumb), leafy * 0.5);
         // sun-baked dust is a little greyer than the photos
         diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.94);
@@ -209,7 +217,7 @@ export function addGroundDetail(mat, opts = {}) {
 export function roadLook(mat) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, GROUND_U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uOrigin;\nvarying vec2 vGAbs;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 gw = modelMatrix * vec4(transformed, 1.0); vGAbs = vec2(gw.x, -gw.z) + uOrigin; }');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uOrigin;\nvarying vec2 vGAbs;\nvarying float vGH;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 gw = modelMatrix * vec4(transformed, 1.0); vGAbs = vec2(gw.x, -gw.z) + uOrigin; vGH = gw.y; }');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE).replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec4 nA = texture2D(uNoise, vGAbs / 240.0), nS = texture2D(uNoise, G_TURN * vGAbs / 67.0), nC = mix(texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13)), vec4(0.5), smoothstep(18.0, 80.0, length(vViewPosition)) * 0.75);
