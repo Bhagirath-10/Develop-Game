@@ -15,6 +15,7 @@ import { keepOut, makeWay, clearWay, standsAhead } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
 import { covered } from '../set_down.js';
+import { coatLook } from '../../render/people_look.js';
 import { trackHorse } from '../../render/crowd.js';
 import { bolt } from './loose.js';
 import { isWhite, whiten } from '../white_coat.js';
@@ -40,7 +41,7 @@ export function loadHorse(base, world) {
 export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
   o.traverse((c) => { if (c.isMesh) { if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
-  trackHorse(o);
+  trackHorse(o); coatLook(o);
   const mixer = new THREE.AnimationMixer(o); const acts = {};
   for (const n of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(g.animations, n); if (c) { acts[n] = mixer.clipAction(c); acts[n].play(); acts[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }
   const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());
