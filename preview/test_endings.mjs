@@ -268,6 +268,9 @@ try {
     // the Dharma and the two bonds the whole game left
     await E((r) => { const g = window.__preview.game._game; g.progress.dharma = r.dharma; g.progress.standing.pandava = r.pa; g.progress.standing.kuru = r.ku; }, run);
     check(`${run.ending}: at the last gate (the night remembered: "${note && note.text}")`, st.ok && st.stage === 'the_departure' && note && /Kripa will remember this/.test(note.text), { st, note });
+    // (one ending with the scene before the last choice skipped before the memory looked, as on a slow phone: his line
+    // came after the choice, and the choice ends the mission)
+    if (run.ending === 'kuru') await E(() => { const m = window.__preview.game._game.memory, D = window.__preview.game._game.runner.dialogue; const t = m.tick.bind(m); m.tick = (dt) => { if (D.current === 'c_three' || (m.last && m.last.id === 'po_kripa_night_stood_by')) { delete m.tick; t(dt); } }; });
     // Kripa at the gate names the night
     await waitFor(`${run.ending}: Kripa is at the gate`, () => E(() => window.__preview.game.teleport('kripa', 2, 11)), 60000);     // (spawned by the stage: may take a moment)
     // (the gate is near: the sons of Pandu leave at once; the scene is skipped as a player can, the line comes after it)
