@@ -23,7 +23,10 @@ export const ACT_IDS = [
 // An animal the mission spawned as a "person": the animal's own model in place of a body (animals/*.glb, played by
 // acting_animals.js).  stand: a near animal stands in for one the preview has no model of (look: its size and shade).
 const ANIMALS = [
-  [/(^|_)(chariot_two_horse|horse_chariot|chariot_horse)/, { animal: 'chariot' }],
+  [/(^|_)chariot_two_horse/, { animal: 'chariot' }],
+  // (the horses of a car, not a car with its horses: those that wait to be yoked were drawn as a second chariot in the first)
+  [/(^|_)(horse_chariot|chariot_horse).*white/, { animal: 'horse', look: { white: true }, row: true }],
+  [/(^|_)(horse_chariot|chariot_horse|horse_pair)/, { animal: 'horse', row: true }],
   [/(^|_)horse_white/, { animal: 'horse', look: { white: true } }],          // (the horse of the sacrifice: the model has a bay coat)
   [/(^|_)(horse|horses|pony|mare|stallion|pair_bay|pair_grey)(_|$)|spare_horse|horse_string|horse_white|horse_bay/, { animal: 'horse' }],
   [/(^|_)(bull|bullock|ox|oxen)(_|$)|bull_zebu|ox_cart/, { animal: 'bullock' }],
@@ -124,7 +127,7 @@ export function roleOf(model, localId, npcId) {
   const m = String(model || '').toLowerCase(), s = `${m}_${localId || ''}_${String(npcId || '').replace(/^npc_/, '')}`.toLowerCase();
   r = { act: 'idle', mount: null, animal: null, stand: null, child: false, noModel: false, props: {} };
   // an animal: the spawn's model says it (its ids may name a person who keeps it: "karna_spare_horse")
-  if (!PERSON.test(m)) for (const [re, a] of ANIMALS) if (re.test(m)) { r.animal = a.animal; r.stand = a.stand || null; r.look = a.look || null; r.mates = a.mates || null; Object.assign(r, groupOf(m, String(localId || '').toLowerCase())); r.act = 'idle'; break; }
+  if (!PERSON.test(m)) for (const [re, a] of ANIMALS) if (re.test(m)) { r.animal = a.animal; r.stand = a.stand || null; r.look = a.look || null; r.mates = a.mates || null; Object.assign(r, groupOf(m, String(localId || '').toLowerCase())); if (a.row) { r.row = true; if (/(^|_)pair(_|$)/.test(m)) r.count = 2; } r.act = 'idle'; break; }
   if (!r.animal && NO_MODEL.test(m) && !/mahout|old_king|king_old|rider|on_elephant/.test(m)) r.noModel = true;
   if (!r.animal) {
     for (const [re, mt] of MOUNTS) if (re.test(m)) { r.mount = mt; break; }
