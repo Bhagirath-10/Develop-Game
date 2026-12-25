@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-rides-thumb_back",
+   "file": "test_several.mjs",
+   "env": {
+    "SEVERAL": "rides:thumb_back"
+   }
+  }
+ ]
+}
