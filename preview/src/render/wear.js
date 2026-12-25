@@ -11,7 +11,7 @@ import { WATER_Y } from '../land/spec.js';
 export const SIZE = 192, N = 512, STEP = 24;          // metres a side, points a side, the steps it moves in (m)
 const WET = /^(well|water_pot|pot_group|fodder_trough|trough)/;
 const FAST = 8;                            // m/s: a horse at a gallop, a chariot
-const BLACK_MS = 12;                       // ms a frame while the picture is black
+const BLACK_MS = 40, BLACK_ALL = 400, LATE_MS = 12;          // ms a frame while the picture is black, so much of it in one dark, and after that
 const NET = 58;                            // m between the knots of the net of paths
 const AWAY = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1]];
 
@@ -51,7 +51,7 @@ const BLANK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLANK
 export const WEAR_U = { uWear: { value: BLANK }, uWearBox: { value: new THREE.Vector3(0, 0, 0) }, uWearK: { value: 0 } };          // its south-west corner (m), its size (0: none); how far it has come up, 0..1
 
 export class Wear {
-  constructor() { this.at = null; this.job = null; this.px = null; this.down = new Map(); this.stats = { made: 0, ms: 0, max: 0 }; }
+  constructor() { this.at = null; this.job = null; this.px = null; this.down = new Map(); this.dark = 0; this.stats = { made: 0, ms: 0, max: 0 }; }
   // the state of the built ground: another one, another picture
   sigOf(world) { const L = world.land || null; return `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].map((e) => (e.groundLife ? 2 : 1)).join('')}`; }
   begin(world, x, y, far, sig, now) { this.fresh = far > SIZE / 2 - 8; this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.rush = far > 60 || sig !== this.sig; this.sig = sig; this.last = now; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
@@ -74,10 +74,10 @@ export class Wear {
     const sig = this.sigOf(world);
     const far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
     if (this.job && far > 60) this.job = null;          // (he was set down elsewhere meanwhile: that picture is of no use)
-    let black = false; if (this.job || far > 22 || sig !== this.sig) { black = !!(dark && dark()); if (!black && (this.v > FAST || (busy && busy()))) return; }
+    const black = !!(dark && dark()); if (!black) this.dark = 0; if (this.job || far > 22 || sig !== this.sig) { if (!black && (this.v > FAST || (busy && busy()))) return; }
     if (!this.job && (far > 22 || (sig !== this.sig && t0 - (this.last || 0) > 1500))) this.begin(world, x, y, far, sig, t0);
-    if (!this.job) return; const end = t0 + (black ? BLACK_MS : this.rush ? 3 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; if (black) K.value = 1; else if (this.fresh) K.value = 0; break; }
-    const ms = performance.now() - t0; this.stats.ms += ms; this.stats.max = Math.max(this.stats.max, ms);
+    if (!this.job) return; const end = t0 + (black ? (this.dark < BLACK_ALL ? BLACK_MS : LATE_MS) : this.rush ? 3 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; if (black) K.value = 1; else if (this.fresh) K.value = 0; break; }
+    const ms = performance.now() - t0; if (black) this.dark += ms; this.stats.ms += ms; this.stats.max = Math.max(this.stats.max, ms);
   }
   net(land) { return this.paths && this.paths.land === land ? this.paths : (this.paths = new Paths(land)); }
   * make(world, X, Y) {
