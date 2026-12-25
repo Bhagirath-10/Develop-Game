@@ -130,8 +130,8 @@ export function castSimple(on) {
 
 // So many whole people at once while the picture is too heavy: a whole one near the camera has some 48,000 triangles, his simplified body 5,000, and four
 // foes round the hero were over the phone's 450,000 alone.  The two nearest stay whole while they are within FULL_M; no more, and none farther (in a brawl in a lane five stood within 5.5 m: 300,000 triangles of people and 40 draws
-// of their parts).  Counted is what the picture would weigh with all of them whole, triangles and draws, so that the cut does not end itself; it holds FULL_S s at the least.  In a scene of the story (crowd.scene) four to six: who speaks, who spoke
-// before, the named persons in the picture's middle third (Draupadi in the hall, who says nothing) and then the nearest; five and six only while the picture has room for them
+// of their parts).  Counted is what the picture would weigh with all of them whole, triangles and draws, so that the cut does not end itself; it holds FULL_S s at the least.  In a scene of the story (crowd.scene) three to six, as many as the picture has room for: who speaks, who spoke
+// before, the named persons in the picture's middle third (Draupadi in the hall, who says nothing) and then the nearest
 // (at the bed of arrows eleven whole men stood round it, 720,000 triangles)
 const FULL_M = 4, FULL_S = 3, FULL_KEEP = 0.8, HEAVY = [420000, 445000], WHOLE = 43000, DRAWS = [80, 87], PARTS = 7;      // (FULL_KEEP: who is whole stays it until another is so much nearer)
 // Who speaks to him in a talk counts as the nearest, and so does the one who spoke before in the same talk (else the two change their bodies with every line): never a simplified
@@ -141,14 +141,22 @@ export function speaks(talk) {
   if (!talk) { talkOf = null; if (spoke.length) spoke = []; return; }
   if (talk.conv !== talkOf) { talkOf = talk.conv; spoke = []; } const rig = talk.n && talk.n.rig; if (rig && spoke[0] !== rig) spoke = [rig, ...spoke.filter((r) => r !== rig)].slice(0, 2);
 }
-const SCENE = [4, 6], ROOM = [470000, 95]; let sceneWhole = null, sceneNow = [];
+const SCENE = [3, 6], ROOM = [470000, 96], MOST = [495000, 99], FACED = 10; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0; const lastCam = new THREE.Vector3();
+// how many, and who: reckoned from the picture as the camera has jumped to a new place, then held for that shot (nobody changes his body before one's eyes), and
+// one fewer only where the picture is over the limit.  FACED: the pieces of a whole one whose face is seen (seven to twelve; the eyes, the brows, the beard)
+function wholeInScene(I) {
+  if (crowd.cam.distanceTo(lastCam) > 0.6) shotF = crowd.frame; lastCam.copy(crowd.cam); const since = crowd.frame - shotF, L = sceneNow.sort((a, b) => a[0] - b[0]), now = L.filter((x) => x[1].detailOn !== false).length;
+  if (since === 2) sceneN = Math.max(SCENE[0], Math.min(SCENE[1], now + Math.floor(Math.min((ROOM[0] - I.triangles) / WHOLE, (ROOM[1] - I.calls) / FACED))));
+  else if (since > 2 && since % 20 === 0 && now >= sceneN && (I.triangles > MOST[0] || I.calls > MOST[1])) sceneN = Math.max(SCENE[0], sceneN - 1);
+  return new Set(L.slice(0, sceneN).map((x) => x[1]));
+}
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
 function fullOf() {
   const I = crowd.info, now = performance.now() / 1000; if (!I || (crowd.staged && !crowd.scene) || crowd.plain) { crowd.heavy = false; fullCut = Infinity; _near.length = 0; crowd.simple = 0; sceneWhole = null; sceneNow = []; return; }
   const all = I.triangles + (crowd.simple || 0) * WHOLE, draws = (I.calls || 0) + (crowd.simple || 0) * PARTS;
   if (all > HEAVY[1] || draws > DRAWS[1] || crowd.force) { crowd.heavy = true; heavySince = now; } else if (crowd.heavy && all < HEAVY[0] && draws < DRAWS[0] && now - heavySince > FULL_S) crowd.heavy = false;
   fullCut = Infinity; if (crowd.heavy) { _near.sort((a, b) => a - b); fullCut = _near[2] < FULL_M ? Math.min(_near[1] + 0.15, _near[2]) : FULL_M; }
-  sceneWhole = null; if (crowd.heavy && crowd.scene) { const L = sceneNow.sort((a, b) => a[0] - b[0]), n = Math.floor(Math.min((ROOM[0] - all) / WHOLE, (ROOM[1] - draws) / PARTS)) + L.length; fullCut = Infinity; sceneWhole = new Set(L.slice(0, Math.max(SCENE[0], Math.min(SCENE[1], n))).map((x) => x[1])); }
+  sceneWhole = crowd.heavy && crowd.scene ? wholeInScene(I) : null; if (sceneWhole) fullCut = Infinity;
   if (crowd.force === 'all') { fullCut = 0; sceneWhole = null; } _near.length = 0; crowd.simple = 0; sceneNow = [];
 }
 
