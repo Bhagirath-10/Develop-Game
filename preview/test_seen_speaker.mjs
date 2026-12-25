@@ -70,7 +70,10 @@ for (const P of HIDDEN) {
   console.log('  game time with it: ' + each(A)); console.log('  and without it:    ' + each(B)); ok('the talk is at most a second longer', upTo(A) !== null && upTo(B) !== null && upTo(A) - upTo(B) < 1, [upTo(A), upTo(B)]); if (said) ok('a tap on the words goes on to the next ones', !!A.tap && A.tap.ok, A.tap);
   // (over the answers the player's camera leans a little to him, feel.js: it stands where it stood over them before; from where he left it it goes on settling, as it would have during the line)
   const now = off(A.answers && A.answers.own, B.answers && B.answers.own), m = [A, B].map((r) => off(r.answers && r.answers.own, r.answers && r.answers.pre));
-  ok('for the answers the picture is the player\'s, the same as before', !!A.answers && !A.answers.cine && (A.answers.big || (!A.answers.bars && near(now, [0, 0]))), [A.answers && A.answers.cine, A.answers && A.answers.big, now, ...m]);
+  // (the two plays need not begin on the same spot: horses that walk about there push his car a step aside, 1.6 m on a slow machine.  Then
+  // the way the picture went from the last one before the answers has to be the same in both)
+  const q = [A, B].map((r) => r.answers), way = q.every((r) => r && r.own && r.pre) ? off(q[0].own.map((v, i) => v - q[0].pre[i]), q[1].own.map((v, i) => v - q[1].pre[i])) : [99, 99], start = off(q[0] && q[0].pre, q[1] && q[1].pre);
+  ok('for the answers the picture is the player\'s, the same as before', !!A.answers && !A.answers.cine && (A.answers.big || (!A.answers.bars && (near(now, [0, 0]) || near(way, [0, 0])))), [A.answers && A.answers.cine, A.answers && A.answers.big, now, ...m, { way, start }]);
   ok('the answers are where they were', !!A.answers && !!B.answers && A.answers.list.length > 1 && JSON.stringify(A.answers.list) === JSON.stringify(B.answers.list), JSON.stringify(A.answers && A.answers.list).slice(0, 400) + ' before ' + JSON.stringify(B.answers && B.answers.list).slice(0, 400));
 }
 for (const P of PLAIN) {
