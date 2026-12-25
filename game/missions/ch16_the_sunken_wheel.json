@@ -562,7 +562,8 @@
           "target": "npc_x_pandava_looter",
           "params": {
             "catch_m": 3,
-            "chase": true
+            "chase": true,
+            "on_foot": true
           }
         }
       ],
