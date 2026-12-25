@@ -81,16 +81,19 @@ async function balance(R, check) {
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
         if (pl) W.game.teleport(pl); await W.game.army().start(m); if (pl && !(g.runner.ctx && g.runner.ctx.stageId === st)) W.game.teleport(pl);      // (a fight that opens the mission: he is there before it starts, its foes come to him)
         const at = (id) => g.runner.ctx && g.runner.ctx.stageId === id;      // (a stage the mission has gone to by itself is not entered again: its people stood there twice)
+        // (nobody plays him in the stages stepped through: he was killed in the clash before the banner stage, and that was written down as a fight lost with 100 prana)
+        g.sys.hpFloor = 60; try {
         for (const id of [].concat(bf || [])) { if (at(st)) break; if (!at(id)) W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
           for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
-        if (!at(st)) { if (pl) W.game.teleport(pl); W.game.army().jump(st); } g.sys.heroHp = 100;
+        if (!at(st)) { if (pl) W.game.teleport(pl); W.game.army().jump(st); }
+        } finally { g.sys.hpFloor = 0; } g.sys.heroHp = 100;
         const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, hand: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw'); if (wp === 'bow') h.weapons.arrows = 24;
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
         const foes0Now = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
         const foes0 = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player').length;
         window.__botTick = (dt) => {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
-          if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
+          if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', ...(B.ctx ? {} : { empty: 'he fell before he was in the stage' }), t: Math.round(B.t) }; return; }
           // (won is only what the mission itself has written down as done: with "not among the goals now" or "another stage now" for won, a stage never entered,
           // a goal not begun yet and one that failed were all wins.  Empty: it says nothing about the fight)
           const now = g.runner.ctx, inIt = now && now.stageId === B.stage0; if (inIt) B.ctx = now; const done = !!(B.goal && B.ctx && B.ctx.doneObjectives.has(B.goal));

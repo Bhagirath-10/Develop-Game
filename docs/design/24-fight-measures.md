@@ -92,7 +92,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch11_the_gandharva_grove/p_second_wave | hold | - | 0 | 0 | - | - | never |
 | ch11_the_kings_regret/roof_chase | hold | - | 0 | 0 | - | - | never |
 | ch11_the_sindhu_kings_raid/k_flee | hold | - | 0 | 0 | - | - | never |
-| ch11_the_sindhu_kings_raid/p_battle | men | 10 | 0 | 0 | - | - | only an older state |
+| ch11_the_sindhu_kings_raid/p_battle | men | 10 | 1 | 0 | 0 | 0 | too hard (1 try) |
 | ch11_the_sindhu_kings_raid/p_bring_back | hold | - | 0 | 0 | - | - | never |
 | ch12_deed_herds_of_matsya/hold_ford | hold | - | 0 | 0 | - | - | never |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | 10 | 9 | 0 | 25.5 | in the goal |
@@ -109,8 +109,8 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch13_prep_check_fords/watcher_runs | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch13_prep_fresh_horses/night_drive | men | 3 | 10 | 9 | 0 | 48 | in the goal |
 | ch13_sanjayas_embassy_k/assembly | hold | - | 0 | 0 | - | - | never |
-| ch13_sanjayas_embassy_k/night_road | men | 6 | 0 | 0 | - | - | only an older state |
-| ch13_sanjayas_embassy_p/dawn_road | men | 6 | 0 | 0 | - | - | only an older state |
+| ch13_sanjayas_embassy_k/night_road | men | 6 | 1 | 1 | 82 | 82 | easier than wanted (1 try) |
+| ch13_sanjayas_embassy_p/dawn_road | men | 6 | 1 | 1 | 82 | 82 | easier than wanted (1 try) |
 | ch13_sanjayas_embassy_p/hall_door | hold | - | 0 | 0 | - | - | never |
 | ch13_sanjayas_embassy_p/the_crowd | men | 5 | 3 | 3 | 91 | 93 | easier than wanted (3 tries) |
 | ch13_the_camp_ditches_k/council | hold | - | 0 | 0 | - | - | never |
@@ -125,11 +125,11 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch14_the_eighth_day_p/break_horse | men | 4 | 3 | 3 | 31 | 56 | in the goal (3 tries) |
 | ch14_the_eighth_day_p/the_turn | hold | - | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/clash | men | 7 | 3 | 3 | 25 | 38 | in the goal (3 tries) |
-| ch14_the_first_morning_k/the_banner | men (optional) | 4 | 0 | 0 | - | - | never |
+| ch14_the_first_morning_k/the_banner | men (optional) | 4 | 1 | 0 | 100 | 100 | too hard (1 try) |
 | ch14_the_first_morning_k/the_line | men | 4 | 3 | 3 | 27 | 29 | in the goal (3 tries) |
 | ch14_the_first_morning_k/the_turn | hold | - | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/the_walk | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
-| ch14_the_first_morning_p/breach | men | 4 | 0 | 0 | - | - | only by the old count |
+| ch14_the_first_morning_p/breach | men | 4 | 1 | 1 | 26 | 26 | in the goal (1 try) |
 | ch14_the_first_morning_p/clash | men | 10 | 3 | 3 | 67 | 69 | easier than wanted (3 tries) |
 | ch14_the_grandsires_secret_k/bed | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_k/day10 | hold | - | 0 | 0 | - | - | never |
@@ -138,7 +138,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch14_the_grandsires_secret_p/bed | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_p/day10 | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_p/day9 | hold | - | 0 | 0 | - | - | never |
-| ch14_the_healers_for_the_grandsire/the_rush | men | 3 | 0 | 0 | - | - | never |
+| ch14_the_healers_for_the_grandsire/the_rush | men | 3 | 1 | 1 | 77 | 77 | easier than wanted (1 try) |
 | ch14_the_idle_chariot/ambush | duel | 1 | 3 | 3 | 65 | 65 | in the goal (3 tries) |
 | ch14_the_idle_chariot/the_field | men | 2 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch14_the_kalinga_day/clash | drive | - | 0 | 0 | - | - | never |
@@ -256,6 +256,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 58 | 0 | 84 | 42d5358+ | rf_5 | 7431f3ef | 12-24 20:34 |
 | ch11_the_gandharva_grove/k_looters | men | 3 | normal | 1 | 1 | 71 | 71 | 19 | 6dbc9be | b-bs01 | a4c1bdc0 | 12-25 01:17 |
 | ch11_the_gandharva_grove/p_fight | men | 8 | normal | 3 | 3 | 42 71 83 | 71 | 39 | e560933 | fm_big | b838982d | 12-24 12:51 |
+| ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 0 | 0 | 0 | 49 | c3cf3bf | b-bs03 | 3ca0890c | 12-25 02:02 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | cc72ee8~ | gf_n | other player | 12-23 23:03 |
 | ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | a7db868~ | gi_c | other player | 12-24 00:54 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | easy | 1 | 0 | 0 | 0 | 56 | cc72ee8~ | gf_e | other player | 12-23 23:03 |
@@ -288,8 +289,10 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 3 | 0 | 0 0 100 | 0 | 29 | 6fef2fc | b-gfb | 9f32a1f8 | 12-24 01:28 |
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 2 | 2 | 17 65 | 41 | 39.5 | 59e88c4~ | gi_n | other player | 12-24 01:46 |
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 10 | 9 | 0 5 38 46 48 48 55 57 70 81 | 48 | 38 | 7ab9ce8 | gk_12 | 2484de7b | 12-24 10:52 |
+| ch13_sanjayas_embassy_k/night_road | men | 6 | normal | 1 | 1 | 82 | 82 | 31 | c3cf3bf | b-bs03 | 916eed24 | 12-25 02:02 |
 | ch13_sanjayas_embassy_k/night_road | men | 6 | normal | 3 | 0 | 0 0 0 | 0 | 27 | 6fef2fc | b-gfb | 103a33b1 | 12-24 01:28 |
 | ch13_sanjayas_embassy_k/night_road | men | 6 | normal | 2 | 2 | 56 66 | 61 | 28 | 59e88c4~ | gi_n | other player | 12-24 01:46 |
+| ch13_sanjayas_embassy_p/dawn_road | men | 6 | normal | 1 | 1 | 82 | 82 | 27 | c3cf3bf | b-bs03 | 1415e3a6 | 12-25 02:02 |
 | ch13_sanjayas_embassy_p/dawn_road | men | 6 | normal | 3 | 3 | 10 32 69 | 32 | 28 | e267042 | b-gfc | 2d697a63 | 12-24 03:07 |
 | ch13_sanjayas_embassy_p/dawn_road | men | 6 | normal | 3 | 3 | 26 38 92 | 38 | 29 | 4b27854 | gt_3 | 2d697a63 | 12-24 17:14 |
 | ch13_sanjayas_embassy_p/the_crowd | men | 5 | normal | 3 | 3 | 91 93 93 | 93 | 19 | e267042 | b-gfc | 377ce359 | 12-24 03:07 |
@@ -311,10 +314,12 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch14_the_first_morning_k/clash | men | 7 | normal | 3 | 2 | 0 17 32 | 17 | 57 | 8bea5c4 | gt_1 | 3931c9f4 | 12-24 16:02 |
 | ch14_the_first_morning_k/clash | men | 7 | normal | 3 | 2 | 0 11 57 | 11 | 64 | 4b27854 | gt_3 | 85ede03c | 12-24 17:14 |
 | ch14_the_first_morning_k/clash | men | 7 | normal | 3 | 3 | 25 38 44 | 38 | 46 | 76a62a4 | gt_6 | 3ad51cd0 | 12-24 17:41 |
+| ch14_the_first_morning_k/the_banner | men | 4 | normal | 1 | 0 | 100 | 100 | 15 | c3cf3bf | b-bs03 | e8d7fb9b | 12-25 02:02 |
 | ch14_the_first_morning_k/the_line | men | 4 | normal | 3 | 3 | 27 29 54 | 29 | 26 | 4b27854 | gt_4 | 51e7bea2 | 12-24 17:14 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 4 | 1 | 0 0 0 21 | 0 | 18 | b814312~ | bal_14h? | other player | 12-23 10:30 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 0 | 0 0 0 0 0 | 0 | 9 | d09b437~ | bal_14i | other player | 12-23 11:20 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 2 | 0 0 0 3 16 | 0 | 16 | efbd144~ | bal_14j? | other player | 12-23 11:59 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 1 | 1 | 26 | 26 | 22 | c3cf3bf | b-bs03 | 5e10cce1 | 12-25 02:02 |
 | ch14_the_first_morning_p/breach | men | 4 | normal | 10 | 10 | 6 27 38 44 50 54 60 69 74 77 | 52 | 45 | c087c6a | b-gf14? | 5e10cce1 | 12-24 02:12 |
 | ch14_the_first_morning_p/breach | men | 4 | normal | 10 | 8 | 0 0 17 18 24 47 53 54 68 74 | 35.5 | 45 | ce03275 | b-rcb14? | other player | 12-23 19:44 |
 | ch14_the_first_morning_p/breach | men | 4 | normal | 5 | 4 | 0 3 12 17 28 | 12 | 45 | 9ff740b | b-rcbal? | other player | 12-23 19:48 |
@@ -333,6 +338,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch14_the_first_morning_p/clash | men | 10 | normal | 3 | 3 | 5 26 43 | 26 | 70 | 76a62a4 | gt_6 | ac8ec31c | 12-24 17:41 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 3 | 3 | 67 69 75 | 69 | 61 | 327a730 | rf_2 | cd2e5b24 | 12-24 18:45 |
 | ch14_the_grandsires_secret_k/wheel_guard | duel | 1 | normal | 3 | 3 | 2 52 52 | 52 | 17 | 42d5358+ | rf_5 | 57a0adc9 | 12-24 20:34 |
+| ch14_the_healers_for_the_grandsire/the_rush | men | 3 | normal | 1 | 1 | 77 | 77 | 16 | c3cf3bf | b-bs03 | 76440380 | 12-25 02:02 |
 | ch14_the_idle_chariot/ambush | duel | 1 | normal | 3 | 3 | 65 65 70 | 65 | 19 | 42d5358+ | rf_5 | 26305a6b | 12-24 20:34 |
 | ch15_ashvatthama_is_dead_k/barred | duel | 1 | normal | 3 | 3 | 37 85 100 | 85 | 12 | 42d5358+ | rf_5 | 92d1ab26 | 12-24 20:34 |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 10 | 9 | 0 2 6 10 13 19 24 25 30 33 | 16 | 43.5 | 3a75c94 | b-gn2 | 31114c0c | 12-24 05:55 |
