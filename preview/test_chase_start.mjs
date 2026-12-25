@@ -76,12 +76,14 @@ function begin(d, sid, o, seat, beside, after = false) {
   const same = all.length === run.length && run.includes(x); delete s.step; if (s.chase && s.chase.clear) s.chase.clear(); s.chase = null; return { start: Math.round(start), most: Math.round(most), same, names: all.map((q) => `${q.localId}:${q.task}`) };
 }
 // (the stages on the way to this one: after a choice only the branch that leads here)
+// (a chase that is a walk to a place cannot be won by catching him: the man at the treasury of chapter 8, his 60 s always ran out)
+const CATCH = new Set(['follow', 'defeat', 'drive_chariot', 'race']);
 const next = (st) => (Array.isArray(st.next) ? st.next : [st.next]).map((x) => (x && typeof x === 'object' ? x.goto : x)).filter(Boolean);
 function road(d, sid) { const by = new Map(d.stages.map((x) => [x.id, x])), todo = [[d.stages[0].id]], seen = new Set(); while (todo.length) { const w = todo.shift(), last = w.at(-1); if (last === sid) return { ...d, stages: w.map((x) => by.get(x)) }; if (seen.has(last) || !by.get(last)) continue; seen.add(last); for (const x of next(by.get(last))) todo.push([...w, x]); } return d; }
 let at = null;
 for (const f of files) { if (ONLY && !f.startsWith(ONLY)) continue; const whole = read('missions/' + f);
   for (const st of whole.stages) for (const o of st.objectives || []) { const p = o.params || {}; if (!(p.must_catch || p.chase || p.catch || p.catch_m > 0)) continue;
-    const d = road(whole, st.id); at = places(d); const name = `${d.id}/${st.id}/${o.id}`, need = (Number(p.catch_m) || 3) + 12; const first = p.after && st.objectives.find((x) => x.id === p.after), there = first && (spots.get((first.params || {}).deliver_to) || spots.get(first.location)); if (there) at.set(st.id, there); if (!at.get(st.id)) { say(`${name}: where the player stands is known`, false, null); continue; }
+    const d = road(whole, st.id); at = places(d); if (!CATCH.has(o.type)) say(`${whole.id}/${st.id}/${o.id}: the goal is done by catching him, not by a place`, false, o.type); const name = `${d.id}/${st.id}/${o.id}`, need = (Number(p.catch_m) || 3) + 12; const first = p.after && st.objectives.find((x) => x.id === p.after), there = first && (spots.get((first.params || {}).deliver_to) || spots.get(first.location)); if (there) at.set(st.id, there); if (!at.get(st.id)) { say(`${name}: where the player stands is known`, false, null); continue; }
     const r = { foot: begin(d, st.id, o, 'foot'), saddle: begin(d, st.id, o, 'saddle'), chariot: begin(d, st.id, o, 'chariot'), ...(typeof p.chase === 'string' && o.type !== 'defeat' ? {} : { beside: begin(d, st.id, o, 'foot', true) }) };          // (a column on its road is not beside him)
     if (r.foot.none) { other.push(`${name}: made by the world (${o.type}, ${o.target})`); continue; } if (r.foot.fights) { other.push(`${name}: he fights first`); continue; }
     const all = Object.entries(r); out.push(name); say(`${name}: ${all.map(([k, v]) => `${k} ${v.start} > ${v.most} m`).join(', ')}; needs ${need}`, all.every(([, v]) => v.same && v.most >= need), all.every(([, v]) => v.same) ? '' : r.foot.names);
