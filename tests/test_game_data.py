@@ -304,6 +304,8 @@ APART_OK = {
     'ch12_deed_herds_of_matsya.to_the_pass.c_pass': 'kept until the player is at the pass; Nila walks with him',
     'ch12_deed_herds_scout.report.c_plan': 'the talk of the goal, opened beside Sahadeva; Nila walks with the player',
     'ch13_deed_envoys_road_scout.vrikasthala.c_headman': 'kept until the player is with the headman; Dridha walks with him',
+    'ch14_the_grandsires_secret_k.day10.c_day10': 'Shikhandi calls to Bhishma from the field; Bhadra and Kshema walk with the player, who guards the wheel there',
+    'ch14_the_grandsires_secret_p.day10.c_day10': 'kept until the player is on the field, where Shikhandi stands; Suketu and Kshema walk with him',
     'ch16_the_road_of_the_women.gate.c_gate': 'kept until the player is at the gate; Yuyutsu rides with him',
     'ch17_deed_night_raid.p_fire.c_p_fire': 'Nila speaks at the player\'s side, the rest waits for him at the cook lines',
     'ch17_the_guest_by_night.the_corridor.c_corridor': 'Vidura speaks at the gate, the rest waits for the player beside the women in the corridor',
