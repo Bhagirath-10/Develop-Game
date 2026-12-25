@@ -571,7 +571,8 @@ export class World {
       if (!e.group.visible) continue;
       for (const c of e.pieces || []) {
         const B = c.userData.boxes; let any = false;
-        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = f === Infinity || d2(lx, lz, B[i]) < f * f; c.setVisibleAt(i, v); any = any || v; }
+        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
+          any = any || v; }
         c.visible = any;
       }
       // the roads' faded edges: only where a road is near enough for them to be seen
