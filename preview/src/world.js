@@ -316,7 +316,7 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
   // (the ground's pieces say so: land.js clearTile takes the houses off a story place's open ground, and took the earth
   // with them, so that the water and the sky were seen through it; test_ground.mjs)
   c.userData.isGround = mesh.userData.isGround || undefined;
-  c.userData.layer = !c.userData.isGround && inLayers(mesh);          // (render/town_hidden.js)
+  c.userData.layer = !c.userData.isGround && inLayers(mesh);          // (of the ground: grass, sand, paths)
   c.userData.cast0 = mesh.castShadow; c.userData.boxes = boxes;
   mesh.parent.add(c);
   span('tile_pieces', performance.now() - t0);
@@ -471,7 +471,7 @@ function sameShader(m) {
   for (const k of ['roughnessMap', 'metalnessMap', 'aoMap']) m[k] = m[k] || PLAIN.orm;
 }
 // (the layers of a tile are the parts of one mesh: they lie in a group of their own under 'ground_layers'.  Only that group's direct children were asked for, so the layers were never cut in pieces, and all of
-// every tile's grass, sand and paths was drawn in every picture, behind the camera too)
+// every tile's grass, sand and paths was drawn in every picture, behind the camera too; test_ground_pieces.mjs)
 const inLayers = (o) => { for (let p = o.parent; p; p = p.parent) if (p.name === 'ground_layers') return true; return false; };
 const isStatic = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
 

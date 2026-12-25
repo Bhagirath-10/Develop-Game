@@ -457,17 +457,19 @@ export class Tactics {
   // (params.charge_every_s), else 6 s where three riders or more fight him, in a mission, free roam or a side fight.  Taking turns
   // they came every 2 s, and nobody got a blow in between two of them (chapters 12 and 13).  One or two riders: no pause of their own
   chargePause(n) {
-    const sys = this.g.sys, d = ((sys.activeDefeat && sys.activeDefeat().find((x) => x.def.id === n.hostileFor)) || {}).def, own = d && d.params && d.params.charge_every_s;
+    const sys = this.g.sys, d = ((sys.activeDefeat && sys.activeDefeat().find((x) => x.def.id === n.hostileFor)) || {}).def, own = ((d && d.params) || {}).charge_every_s ?? ((this.holds ? this.holds() : []).map((o) => o.def.params || {}).find((q) => q.charge_every_s != null) || {}).charge_every_s;
     const many = own == null && Math.max((d && d.count) || 0, sys.foes().filter((m) => m.tac && m.tac.kind === 'rider').length) >= 3;
     return (own != null ? Number(own) || 0 : many ? RIDERS_PAUSE : 0) * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.75 : 1);
   }
   // a fight that is too hard says itself how many may strike at once, on Normal (params.strikes_at_once of its goal; one more on
   // Hard, on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three
   // the axemen of the elephant screen won 3 of 3; the six fights on foot that had to be made easier all came right with two
+  // a goal that is held out for a time says it the same way (the three sons at the ford, chapter 11: 0, 0 and 33 prana with two at a time)
   // a drive through a battle says it with its own goal (the cattle battle of chapter 11: one blow and one arrow at a time, or it was lost by where the car stood)
   driveCap() { const r = this.g.runner, o = r && r.ctx && r.tracker && r.tracker.active.find((x) => x.state === 'active' && x.def.type === 'drive_chariot' && x.def.params && x.def.params.strikes_at_once > 0); return o ? Number(o.def.params.strikes_at_once) + (this.diff === 'hard' ? 1 : 0) : 99; }
+  holds() { const r = this.g.runner; return ((r && r.tracker && r.tracker.active) || []).filter((o) => o.state === 'active' && (o.def.type === 'survive' || o.def.type === 'defend')); }
   strikesCap() {
-    const drive = this.driveCap ? this.driveCap() : 99; if (drive < 99) return drive; const sys = this.g.sys, own = ((sys.activeDefeat && sys.activeDefeat()) || []).map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
+    const drive = this.driveCap ? this.driveCap() : 99; if (drive < 99) return drive; const sys = this.g.sys, own = [...((sys.activeDefeat && sys.activeDefeat()) || []), ...(this.holds ? this.holds() : [])].map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
     return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : this.diff !== 'hard' && this.tier() >= 2 ? 2 : 99;
   }
   turnFree(kind, n) {
@@ -930,6 +932,7 @@ export class Tactics {
   // stood back for good); in a story mission its own fail (PlayerDied) decides
   getUp(dt) {
     const g = this.g, h = this.h;
+    if (g.runner.ctx) g.runner.ctx.lying = !(g.sys.heroHp > 0 || g.coldFight || (h.fair && (h.fair.down || (h.fair.on && h.fair.on()))));      // (a goal that only lasts is not won lying down: mission.js)
     if (g.sys.heroHp > 0 || g.coldFight) { this.downFor = 0; this.downInMission = 0; return; }
     // in a story mission: its fail (player_dead) shows the fail screen with Retry; a mission with no such rule (35 of
     // them) left him lying at 0 for good: after 2 s of game time the mission fails ("You fell"), Retry restores him
