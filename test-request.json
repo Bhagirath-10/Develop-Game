@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "seen_speaker-1",
+   "file": "test_seen_speaker.mjs",
+   "env": {
+    "STEP": "1"
+   }
+  }
+ ]
+}
