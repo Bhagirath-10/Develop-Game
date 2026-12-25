@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-smallgames-cards-go_on-talli",
+   "file": "test_several.mjs",
+   "env": {
+    "SEVERAL": "smallgames:cards:go_on:tallies_live:bad_line"
+   }
+  }
+ ]
+}

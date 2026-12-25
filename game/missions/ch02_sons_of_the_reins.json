@@ -40,7 +40,8 @@
   "fail_tips": {
     "hurt_horses": { "key": "m.ch02_sons_of_the_reins.tip.hurt_horses", "en": "Never strike the horses.", "hi": "घोड़ों पर कभी वार न करें।" },
     "died": { "key": "m.ch02_sons_of_the_reins.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "disturbed": { "key": "m.ch02_sons_of_the_reins.tip.disturbed", "en": "Wait far off while Karna prays.", "hi": "कर्ण की पूजा तक दूर रुकें।" }
+    "disturbed": { "key": "m.ch02_sons_of_the_reins.tip.disturbed", "en": "Wait far off while Karna prays.", "hi": "कर्ण की पूजा तक दूर रुकें।" },
+    "colt_lost": { "key": "m.ch02_sons_of_the_reins.tip.colt_lost", "en": "Sprint. Cut him off before the lane.", "hi": "तेज़ दौड़ें। गली से पहले रोकें।" }
   },
 
   "replay": { "allowed": true},
@@ -52,8 +53,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 5 },
-        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta", "location": "loc_royal_stables" },
-        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta", "location": "loc_royal_stables_adhiratha" },
+        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables_dyuman" },
         { "do": "spawn_npc", "id": "pair", "npc": "npc_horse_chariot", "model": "horse_chariot_pair_sindhu", "location": "loc_royal_stables" },
         { "do": "spawn_prop", "id": "obj_bhanu_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" },
         { "do": "play_cutscene", "conversation": "c_intro" }
@@ -68,7 +69,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_harness_parts", "model": "harness_parts_4", "location": "loc_royal_stables" },
-        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Tap to loosen, hold to slow", "hi": "छूकर ढील दें, दबाकर धीमा करें" } }
+        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Speak to the horses until they calm.", "hi": "घोड़ों से बात कीजिए, जब तक वे शांत न हों।" } }
       ],
       "objectives": [
         {
@@ -97,7 +98,7 @@
           "id": "drive_post", "type": "drive_chariot",
           "hud": { "key": "m.ch02r.o.lap", "en": "Drive round the post and back", "hi": "स्तंभ घूमकर लौटिए" },
           "target": "obj_bhanu_chariot", "location": "loc_arena_road", "radius_m": 10,
-          "params": { "gates": 6, "turning_post": "loc_arena_road_post", "bump_counter": "lap_bumps" }
+          "params": { "gates": 6, "turning_post": "loc_arena_road_post", "bump_counter": "lap_bumps", "cut_to_m": 220 }
         }
       ],
       "next": "ashu"
@@ -131,10 +132,43 @@
           "params": { "conversation": "c_after_race" }
         }
       ],
+      "next": "loose_colt"
+    },
+    {
+      "id": "loose_colt",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "dyuman" },
+        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "colt", "npc": "npc_x_sindhu_colt", "model": "horse_riding_bay", "location": "loc_royal_stables" },
+        { "do": "set_npc_task", "id": "colt", "task": "flee" },
+        { "do": "start_timer", "timer": "colt_fast", "seconds": 40 },
+        { "do": "play_dialogue", "conversation": "c_colt" }
+      ],
+      "objectives": [
+        {
+          "id": "catch_colt",
+          "type": "follow",
+          "hud": { "key": "m.ch02r.o.colt", "en": "Run and catch the loose colt", "hi": "छूटे बछेड़े के पीछे दौड़िए और पकड़िए" },
+          "target": "obj_colt",
+          "location": "loc_market_lane",
+          "radius_m": 10,
+          "params": { "on_foot": true, "head_start_m": 15, "catch_m": 3, "lost_flag": "ch02_reins.colt_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "colt_lost",
+          "when": { "type": "flag", "flag": "ch02_reins.colt_lost", "equals": true },
+          "reason": { "key": "m.ch02r.f.colt", "en": "The colt ran into the market.", "hi": "बछेड़ा बाज़ार में भाग गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "colt_fast" }, { "do": "set_npc_task", "id": "colt", "task": "follow_player" } ],
       "next": "to_river"
     },
     {
       "id": "to_river",
+      "on_enter": [ { "do": "set_npc_task", "id": "colt", "task": "walk_to", "location": "loc_royal_stables" } ],
       "objectives": [
         {
           "id": "drive_river", "type": "drive_chariot",
@@ -156,7 +190,7 @@
         {
           "id": "wait_prayer", "type": "wait",
           "hud": { "key": "m.ch02r.o.wait", "en": "Wait for Karna", "hi": "कर्ण की प्रतीक्षा कीजिए" },
-          "location": "loc_hastina_steps", "radius_m": 30, "time_limit_s": 25
+          "location": "loc_hastina_steps", "radius_m": 30, "time_limit_s": 18
         }
       ],
       "fail": [
@@ -224,10 +258,11 @@
     {
       "id": "c_intro",
       "kind": "cutscene",
+      "hero_at": "loc_royal_stables_hero",
       "lines": [
         { "speaker": "npc_o_dyuman", "mood": "amused", "text": { "key": "d.ch02r.intro.1", "en": "Up, Bhanu. Horses do not wait for dreamers.", "hi": "उठो, भानु। घोड़े सपने देखने वालों की राह नहीं देखते।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.intro.2", "en": "A good dream, father. I won a race. The city shouted my name.", "hi": "अच्छा सपना था, पिताजी। मैं दौड़ जीता। नगर मेरा नाम पुकार रहा था।" } },
-        { "speaker": "npc_adhiratha", "mood": "calm", "text": { "key": "d.ch02r.intro.3", "en": "New horses came from the king's stable. Sindhu horses.", "hi": "राजा की अश्वशाला से नए घोड़े आए हैं। सिन्धु के।" } },
+        { "speaker": "npc_adhiratha", "mood": "calm", "text": { "key": "d.ch02r.intro.3", "en": "New horses came from the king's stable. Sindhu horses.", "hi": "राजा की अश्वशाला से नए घोड़े आए हैं। सिंधु के।" } },
         { "speaker": "npc_adhiratha", "mood": "stern", "text": { "key": "d.ch02r.intro.4", "en": "Harness them. Take them round the post and back.", "hi": "उन्हें जोतो। स्तंभ घुमाकर लौटा लाओ।" } },
         { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.intro.5", "en": "And Karna? Does he drive tomorrow?", "hi": "और कर्ण? क्या कल वे रथ चलाएँगे?" } },
         { "speaker": "npc_adhiratha", "mood": "sad", "text": { "key": "d.ch02r.intro.6", "en": "Then fetch Karna from the river. He prays to the sun there.", "hi": "फिर कर्ण को नदी से लाना। वह वहाँ सूर्य की प्रार्थना करता है।" } },
@@ -300,7 +335,7 @@
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.1", "en": "Bhanu. You waited for my prayer. Your father taught you well.", "hi": "भानु। तुमने प्रार्थना तक प्रतीक्षा की। पिता ने अच्छा सिखाया।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.karna.2", "en": "Stand back from two things: hooves, and a great man at prayer.", "hi": "दो चीज़ों से दूर रहो: खुर, और प्रार्थना करता महापुरुष।" } },
         { "speaker": "npc_karna", "mood": "amused", "text": { "key": "d.ch02r.karna.3", "en": "I am no great man. A suta's son, the city says.", "hi": "मैं कोई बड़ा आदमी नहीं। सूत का बेटा, नगर कहता है।" } },
-        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.4", "en": "The city also says the Gandhara horses are fastest.", "hi": "नगर यह भी कहता है कि गान्धार के घोड़े सबसे तेज़ हैं।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.4", "en": "The city also says the Gandhara horses are fastest.", "hi": "नगर यह भी कहता है कि गांधार के घोड़े सबसे तेज़ हैं।" } },
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.5", "en": "Tomorrow the princes shoot, and Drona will smile at Arjuna.", "hi": "कल राजकुमार बाण चलाएँगे, और द्रोण अर्जुन पर मुस्कुराएँगे।" } },
         { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.6", "en": "And you?", "hi": "और आप?" } },
         { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02r.karna.7", "en": "I will be there. Not with the reins. With the bow.", "hi": "मैं वहाँ रहूँगा। रास लेकर नहीं। धनुष लेकर।" } },
@@ -317,6 +352,23 @@
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.ride.1", "en": "Sing something, Bhanu. Not about me.", "hi": "कुछ गाओ, भानु। मेरे बारे में नहीं।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.ride.2", "en": "Then I will sing of the horse that was never thanked.", "hi": "तो मैं उस घोड़े का गीत गाऊँगा जिसे कभी धन्यवाद नहीं मिला।" } },
         { "speaker": "npc_karna", "mood": "amused", "text": { "key": "d.ch02r.ride.3", "en": "Sing the short version.", "hi": "छोटा वाला सुनाओ।" } }
+      ]
+    },
+    {
+      "id": "c_colt",
+      "max_distance_m": 80,
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "urgent",
+          "text": { "key": "d.ch02r.colt.1", "en": "The young Sindhu is loose! Before he reaches the market!", "hi": "सिंधु बछेड़ा छूट गया! बाज़ार से पहले!" }
+        },
+        {
+          "speaker": "npc_adhiratha",
+          "mood": "calm",
+          "text": { "key": "d.ch02r.colt.2", "en": "Run at his shoulder, not his tail.", "hi": "कंधे की ओर दौड़ो, पूँछ की ओर नहीं।" }
+        }
       ]
     }
   ],
@@ -336,6 +388,14 @@
       "id": "clean_lap",
       "text": { "key": "m.ch02r.medal.lap", "en": "Round the post cleanly", "hi": "स्तंभ को छुए बिना घूमिए" },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "lap_bumps", "value": 1 } ] }
+    },
+    {
+      "id": "quick_colt",
+      "text": { "key": "m.ch02r.medal.colt", "en": "Catch the colt in 40 seconds", "hi": "40 सेकंड में बछेड़ा पकड़िए" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "catch_colt" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "colt_fast" } ] } ]
+      }
     }
   ],
 
