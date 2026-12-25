@@ -423,7 +423,7 @@ async function boot() {
   world.updateTrees(state.pos); world.cull(camera.position);
   if (green) green.prepare(world, state.pos);
   if (ground && !STREAM) ground.prepare(world, state.pos);
-  if (ground) ground.whole(world, state.pos);          // (the first look has its paths; at most 0.2 s)
+  if (ground) ground.whole(world, state.pos);          // (the first look has its paths; under 0.2 s)
   if (ground && !STREAM) ground.update(0, world, state.pos, camera);
   await early;
   await precompile();

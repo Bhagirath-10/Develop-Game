@@ -57,7 +57,7 @@ export class Wear {
   begin(world, x, y, far, sig, now) { this.fresh = far > SIZE / 2 - 8; this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.rush = far > 60 || sig !== this.sig; this.sig = sig; this.last = now; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
   // the picture for where he stands, made in one go behind a loading screen, `most` ms at most: what is left over is done in slices
   // as always.  It never throws and never waits: when it does not work the game goes on without paths
-  whole(world, c, most = 200) {
+  whole(world, c, most = 170) {          // (one step more may take 30 ms: with it still under 0.2 s)
     const t0 = performance.now(); try {
       const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, sig = this.sigOf(world), far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
       if (this.job && (far > 22 || sig !== this.sig)) this.job = null; if (!this.job && far <= 22 && sig === this.sig) { WEAR_U.uWearK.value = 1; return true; }
