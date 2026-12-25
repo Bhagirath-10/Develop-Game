@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_w_old_charioteer-0-si",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_w_old_charioteer:0/side_act_chariot_race:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
