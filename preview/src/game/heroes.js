@@ -13,11 +13,12 @@ import { heroKit } from '../ui/saves_safe.js';
 import { access } from '../ui/access.js';
 import { audio } from '../audio/audio.js';
 import { darkUntil } from './dark.js';
+import { camClear, openSky } from './camclear.js';
 import { HeroWheel } from '../ui/hero_wheel.js';
 import { HORSE_STAMINA } from './player/mount.js';
 import { TAKEDOWN } from './player/acts.js';
 import { HEAT } from './player/heat.js';
-import { HEROES, FIRST, HERO, KIT, PLAY, FOCUS, OWN, SWITCH, STAYS_MIN, heroOf, missionHero, isUnlocked, blipLook, waiting, whyNot, skyPlan, clockJump, homesOf, homeFrom, startRecord, toEntry, readHeroes } from './heroes_rules.js';
+import { HEROES, FIRST, HERO, KIT, PLAY, FOCUS, OWN, SWITCH, STAYS_MIN, heroOf, missionHero, isUnlocked, blipLook, waiting, whyNot, skyPlan, overHim, clockJump, homesOf, homeFrom, startRecord, toEntry, readHeroes } from './heroes_rules.js';
 import { heroName, heroWord, PLACE_WORD } from './heroes_words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -150,8 +151,8 @@ export class Heroes {
     const look = V(); cam.getWorldDirection(look); look.multiplyScalar(8).add(cam.position);
     const at = (v) => { const k = W.toWorldKm(v); return { x: k.x, y: k.y, h: v.y }; };
     let up; const top = new Promise((r) => { up = r; });
-    // under a roof the camera does not go through the boards: the change where he stands is a dark moment, a long one is dark while it leaves or enters the room
-    const roof = !!(g.places && g.places.under(o.A)), here = o.plan.km < 0.03;
+    // under a roof or a house's thatch the camera does not go through the boards: the change where he stands is a dark moment, a long one is dark while it leaves or enters the room
+    const roof = this.roofed(o.A), here = o.plan.km < 0.03;
     const f = this.flight = { ...o, roof, phase: 'up', t: 0, from: at(cam.position), look: at(look), yaw: this.c.state.camYaw, hero0: this.c.state.pos.y, up, top, ready: false, fade: access.calm || (roof && here), t0: performance.now(), last: performance.now(), marks: {} };
     document.body.classList.add('hs-fly');
     this.wheel.card(this.card(o.id), o.lines || []);
@@ -164,15 +165,18 @@ export class Heroes {
   }
   card(id) { return { id, name: this.name(id), hex: HERO[id].hex, shape: HERO[id].shape }; }
   km(p, h) { const v = this.c.world.toLocal(p.x, p.y); v.y = h; return v; }
+  // something is over him where he stands now, at p
+  roofed(p) { return !!(this.g.places && this.g.places.under(p)) || !openSky(this.g); }
   // from above, turned the way the camera looked
   above(p, ground, H, yaw) { const l = this.km(p, ground + 1.2); return { pos: l.clone().add(V(-Math.sin(yaw) * H * 0.3, H, -Math.cos(yaw) * H * 0.3)), look: l }; }
-  // where the camera will be when it is down: the scene's own shot, or behind the hero as main.js puts it
+  // where the camera will be when it is down: the scene's own shot, or behind the hero as main.js puts it, and like there not in
+  // the wall behind him (one saw a house from inside, and then the picture jumped)
   below() {
-    const g = this.g, s = this.c.state; const sh = g.cine && g.shot(); if (sh) return { pos: sh.pos.clone(), look: sh.look.clone() };
+    const g = this.g, s = this.c.state; const sh = g.cine && g.shot(); if (sh) return { pos: sh.pos.clone(), look: sh.look.clone(), scene: true };
     const yaw = s.camYaw, pt = s.camPitch, dist = s.camDist || 4.2, right = V(-Math.cos(yaw), 0, Math.sin(yaw));
-    const pivot = V(s.pos.x, s.pos.y + 1.55 + (s.camLift || 0), s.pos.z).addScaledVector(right, 0.5 * Math.max(0.45, Math.min(1.2, dist / 4.2)));
+    const head = V(s.pos.x, s.pos.y + 1.55 + (s.camLift || 0), s.pos.z), pivot = head.clone().addScaledVector(right, 0.5 * Math.max(0.45, Math.min(1.2, dist / 4.2)));
     const back = V(-Math.sin(yaw) * Math.cos(pt), -Math.sin(pt), -Math.cos(yaw) * Math.cos(pt));
-    return { pos: pivot.clone().addScaledVector(back, dist * (s.camFar || 1)), look: pivot.clone().add(V(0, 0.12, 0)).addScaledVector(back, -2.5) };
+    return { pos: camClear(g, camClear(g, head, pivot.clone(), 0), pivot.clone().addScaledVector(back, dist * (s.camFar || 1))), look: pivot.clone().add(V(0, 0.12, 0)).addScaledVector(back, -2.5) };
   }
   flyCam() {
     const f = this.flight; if (!f) return null;
@@ -180,18 +184,18 @@ export class Heroes {
     const P = f.plan, A = f.A, B = f.B || f.A, s = this.c.state; let out;
     if (f.phase === 'up') {
       const k = ease(f.t / P.up), a = this.above(A, f.hero0, P.height, f.yaw);
-      out = { pos: this.km(f.from, f.from.h).lerp(a.pos, k), look: this.km(f.look, f.look.h).lerp(a.look, Math.min(1, k * 1.6)) };
+      out = { pos: overHim(this.km(f.from, f.from.h), a.pos, this.km(A, f.hero0), k, V()), look: this.km(f.look, f.look.h).lerp(a.look, Math.min(1, k * 1.6)) };
       if (f.t >= P.up) { f.phase = 'over'; f.t = 0; f.marks.top = now - f.t0; if (!f.fade) this.wheel.dark.classList.remove('on'); f.up(); }
     } else if (f.phase === 'over') {
       const k = P.pan ? ease(f.t / P.pan) : 1; const at = { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k };
       out = this.above(at, f.hero0, P.height, f.yaw);
       if (f.t >= P.pan + (f.first ? 1.8 : 0.25) && (f.ready || f.t > 45)) {
         f.marks.down = now - f.t0; if (f.fade) { this.endFlight(); return null; }          // (a dark moment has no way down: the story stands still during a flight, and one saw his back for that long before the scene began)
-        f.phase = 'down'; f.t = 0; f.yaw1 = s.camYaw; f.roof1 = !!(this.g.places && this.g.places.under(B));
+        f.phase = 'down'; f.t = 0; f.yaw1 = s.camYaw; f.roof1 = this.roofed(B);
       }
     } else {
       const k = f.t / P.down; if (f.roof1 && k > 0.4) this.wheel.dark.classList.add('on'); const a = this.above(B, s.pos.y, P.height, f.yaw), b = this.below();
-      out = { pos: a.pos.lerp(b.pos, ease(k)), look: a.look.lerp(b.look, ease(Math.max(0, k * 1.5 - 0.5))) };
+      out = { pos: b.scene ? a.pos.lerp(b.pos, ease(k)) : overHim(b.pos, a.pos, s.pos, 1 - ease(k), V()), look: a.look.lerp(b.look, ease(Math.max(0, k * 1.5 - 0.5))) };
       if (k >= 1) { this.endFlight(); return f.fade ? null : out; }
     }
     return f.fade ? null : out;           // less motion: a dark moment, the camera stays with him

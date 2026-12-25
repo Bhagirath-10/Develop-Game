@@ -38,6 +38,12 @@ ok(R.whyNot('p_bhanu', F) === null && R.whyNot('p_vasanti', { ...F, chapter: 3 }
 for (const [k, w] of [['mission', 'busy_story'], ['locked', 'busy_story'], ['heat', 'danger'], ['foes', 'danger'], ['mount', 'get_off'], ['swim', 'not_now'], ['air', 'not_now'], ['room', 'not_in_room'], ['job', 'busy_job']]) ok(R.whyNot('p_bhanu', { ...F, [k]: true }) === w, `not while: ${k} (${w})`);
 ok(R.clockJump(0) === 0.5 && R.clockJump(30) === 3 && R.clockJump(999) === 6 && R.clockJump(undefined) === 0.5, 'the clock: a tenth of the minutes, 0.5 to 6 hours');
 ok(R.skyPlan(0).height === R.HERE_M && R.skyPlan(1).height === 250 && R.skyPlan(5).height === 500 && R.skyPlan(50).pan === 3, 'how high and how long the camera goes');
+{ // the way up and down beside a house: a wall 2.4 m behind him, 5 m high; the camera stands 2 m behind him, the way ends 14 m behind and 47 m above
+  const him = { x: 0, y: 0, z: 0 }, low = { x: 0, y: 2, z: -2 }, high = { x: 0, y: 47, z: -13.8 }, at = (k) => R.overHim(low, high, him, k, {}), inWall = (p) => p.z < -2.4 && p.y < 5, all = Array.from({ length: 101 }, (_, i) => i / 100);
+  const straight = (k) => ({ x: 0, y: low.y + (high.y - low.y) * k, z: low.z + (high.z - low.z) * k }); const h = { x: 3, y: 2, z: -2 };
+  ok(!all.some((k) => inWall(at(k))) && all.some((k) => inWall(straight(k))) && at(0).z === -2 && at(1).y === 47, 'a change in a lane: the camera does not go through the house behind him');
+  ok(all.every((k) => !k || at(k).y > at(k - 0.01).y) && R.overHim(h, high, him, 0, {}).x === 3, 'it only rises, and begins where the picture was');
+}
 
 // ---- the saves
 const old = { header: { active_hero: 'p_sainik' }, body: { world: { chapter: 6, flags: {} }, heroes: { p_sainik: { unlocked: true, position: { region: 'x', x_km: 8.7, y_km: 9.3, z_m: 2, heading_deg: 90 }, purse: { nishka: 7, krishnala: 25 },

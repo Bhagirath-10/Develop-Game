@@ -158,8 +158,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch07_deed_captive_kings.days",
-            "en": "The duel goes on day and night. Each night, check the prison from your hiding place and sleep a little. Time passes faster while you rest.",
-            "hi": "द्वंद्व दिन-रात चलता है। हर रात अपनी छिपने की जगह से कारागार देखो और थोड़ा सो लो। आराम करते समय समय तेज़ी से बीतता है।"
+            "en": "The duel goes on day and night. The days pass while you wait.",
+            "hi": "द्वंद्व दिन-रात चलता है। तुम प्रतीक्षा करो, दिन बीतते जाएँगे।"
           }
         }
       ],
