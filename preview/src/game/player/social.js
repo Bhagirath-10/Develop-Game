@@ -211,7 +211,7 @@ export class Social {
     h.addStanding(a, standing);
     const cam = g.campaign; if (!cam || !cam.shownStanding) return;
     const key = a.rosterId || 'townsfolk'; cam.shownStanding[key] = g.progress.standing[key] || 0;
-    if (!dharma && g.hud.consequence) g.hud.consequence(`<b>${esc(this.label('respect'))} ${standing > 0 ? '+' : '−'}${Math.abs(standing)}</b>: ${esc(a.name())}`, standing > 0 ? 'info up' : 'info down', 4);
+    if (!dharma && g.hud.consequence) g.hud.consequence(`<b>${esc(this.label('respect'))} ${standing > 0 ? '+' : '−'}${Math.abs(standing)}</b>${a.name() ? `: ${esc(a.name())}` : ''}`, standing > 0 ? 'info up' : 'info down', 4);
   }
   choose(opt) {
     const h = this.h, m = this.menu; if (!m) return;
