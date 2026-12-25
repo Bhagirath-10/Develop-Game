@@ -981,6 +981,8 @@
         },
         {
           "speaker": "npc_gandhari",
+          "to": "p_vasanti",
+          "shot": "two",
           "mood": "calm",
           "text": {
             "key": "d.ch18_the_forest_fire.c_stay.3",
@@ -990,6 +992,7 @@
         },
         {
           "speaker": "npc_kunti",
+          "shot": "close",
           "mood": "calm",
           "text": {
             "key": "d.ch18_the_forest_fire.c_stay.4",
@@ -999,6 +1002,7 @@
         },
         {
           "speaker": "npc_kunti",
+          "shot": "close",
           "mood": "calm",
           "text": {
             "key": "d.ch18_the_forest_fire.c_stay.5",

@@ -5,6 +5,8 @@
 //   3. nobody and nothing of a mission stands in it, and the ways between the places of its stages do not lead through it
 //      (of a road that is cut only what he walks; a boy who runs to the fire is caught before it);
 //   4. a fire that comes after him while he leads somebody is no faster than an old man walks with him.
+//   5. it keeps 8 m behind the last of those he leads, not behind him, and no flame of it and no burning branch is on a person
+//      (Sanjaya walked in the flames while the hero was out of them).
 //   node test_fires.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { code } from './doc21_world.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f), 'utf8'));
@@ -44,4 +46,17 @@ ok(!fast.length, `a fire behind somebody who is led comes at a walk${fast.length
 { const to = spot.get('loc_elders_hermitage'), P = (x, y) => new T.Vector3(x, h(x, y), -y), goal = P(to.x + 180, to.y - 40), S = { cutsNow: [{ d: { optional: true } }], hurtHero() {} }, G = Object.assign(g, { props: new Map(), root: new T.Group(), runner: { state: 'stage' }, state: { yaw: 0 }, hud: { lang: 'en', toast() {} }, onGround: (v) => { v.y = h(v.x, -v.z); return v; } }), E = new M.Dangers(Object.assign(S, { g: G }));
   const gap = () => G.hero.clone().sub(E.front.pos).setY(0).length(), ahead = () => G.hero.clone().sub(E.front.pos).setY(0).dot(E.front.dir); G.hero.copy(P(to.x - 600, to.y - 250)); E.startFront({ id: 'x' }, { model: 'wood_on_fire_70', speed: 1.2, behind_m: 40 }, goal); G.hero.copy(P(to.x, to.y)); E.update(0.05); const a = [gap(), ahead()]; for (let i = 0; i < 200; i++) E.update(0.05);
   ok(Math.abs(a[0] - 40) < 1 && a[1] > 39 && ahead() < 30 && ahead() > 25 && Math.abs(E.front.o.position.distanceTo(G.hero) - ahead()) < 6, `the line of fire that comes after him is ${a[0].toFixed(0)} m behind him where he was set down, ${ahead().toFixed(0)} m after ten seconds`); }
+{ const run = (M2) => {
+    const to = spot.get('loc_elders_hermitage'), P = (x, y) => new T.Vector3(x, h(x, y), -y), goal = P(to.x + 400, to.y - 90), old = { pos: P(to.x, to.y), lead: {}, gone: false }, sits = { pos: P(to.x - 60, to.y + 12), gone: false };
+    const G = Object.assign(g, { hero: P(to.x + 4, to.y - 1), props: new Map(), npcs: new Map([['s', old], ['g', sits]]), root: new T.Group(), sys: {}, runner: { state: 'stage' } }), E = new M2.Dangers({ g: G, cutsNow: [], hurtHero() {} }), w = goal.clone().sub(G.hero).setY(0).normalize();
+    E.startFront({ id: 'x' }, { model: 'wood_on_fire_70', speed: 2.4, behind_m: 30 }, goal); E.falls = { id: 'x', at: null, within: 40, every: 1.5, t: 0.5, told: true }; let least = 99, burnt = 0, fell = 0, on = 0; const at = E.front.o.children.find((m) => m.name === 'big_fire').geometry.attributes.at;
+    for (let i = 0; i < 1600; i++) { G.hero.addScaledVector(w, 0.07); if (i % 400 < 250) old.pos.addScaledVector(w, 0.075); for (const v of [G.hero, old.pos]) v.y = h(v.x, -v.z); E.update(0.05);
+      const F = E.front.o; if (old.pos.distanceTo(G.hero) < 38) least = Math.min(least, old.pos.clone().sub(F.position).setY(0).dot(E.front.dir)); const D = E.drop; if (D && D.down) { fell++; if (E.beam.children[1].material.uniforms.power.value > 0.5 && Math.hypot(old.pos.x - D.at.x, old.pos.z - D.at.z) < 2.6) on++; }
+      F.updateMatrixWorld(true); for (const q of [old, sits]) for (let k = 0; k < at.count; k += 3) { const v = new T.Vector3().fromBufferAttribute(at, k).applyMatrix4(F.matrixWorld); if (Math.hypot(v.x - q.pos.x, v.z - q.pos.z) < 2.5 && v.y > h(q.pos.x, -q.pos.z) - 2) { burnt++; break; } } }
+    return { least: +least.toFixed(1), burnt, fell, on }; };
+  const now = run(M), C = await code([['game/dangers.js', 'led(hero) { return ', 'led(hero) { return []; return '], ['game/dangers.js', 'manAt(x, z, m) { ', 'manAt(x, z, m) { return null; ']]), was = run(C);
+  ok(now.least >= 8 && !now.burnt && now.fell > 20 && !now.on, `it stays behind the last of his people, and no flame and no burning branch is on a person ${JSON.stringify(now)}`); ok(was.least < 0 && was.burnt > 0 && was.on > 0, `without the rules it is on them ${JSON.stringify(was)}`); }
+{ const X = (model, m) => { const x = line(model, { x: 11240 + m, y: 14640 }); return [model + m, x]; }, seen = (list) => { g.props = new Map(list); g.npcs = new Map(); g.hero = new T.Vector3(11240, 0, -14640); const E = new M.Dangers({ g }); E.lay(1); return list.filter(([, x]) => x.look.children.every((o) => o.visible)).map(([k]) => k).join(' '); };
+  const near = [X('wood_on_fire_50_high', 55), X('wood_on_fire_60_high', 57), X('wood_on_fire_50_high_t90', 60)], far = [X('wood_on_fire_110', 455), X('wood_on_fire_30_low', 700), X('wood_on_fire_40_high', 600)], a = seen([...near, ...far]), b = seen(far);
+  ok(a.split(' ').length === 4 && /high600$/.test(a) && b === 'wood_on_fire_110455 wood_on_fire_40_high600', `far off low flames are not drawn, a wood's only when nothing burns close by: ${a} | ${b}`); }
 console.log(bad ? `${bad} FAILED` : 'PASSED'); process.exit(bad ? 1 : 0);
