@@ -1,0 +1,47 @@
+// The people who run across the hero's way (src/game/press.js): each gets a direction whichever way he looks, also when he
+// stands on the place itself (sin² + cos² is 0.9999.. for some angles: they had none, and every frame threw).  No browser:
+//   node preview/test_press.mjs
+import * as esbuild from 'esbuild';
+import path from 'node:path'; import { fileURLToPath } from 'node:url'; import fs from 'node:fs'; import os from 'node:os';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'press')), 'p.mjs');
+globalThis.window = globalThis; globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.document ??= { createElement: () => ({ style: {}, getContext: () => null }), addEventListener() {} }; globalThis.addEventListener ??= () => {};
+await esbuild.build({ stdin: { contents: "export { Press } from './src/game/press.js'; export { Post } from './src/game/mission.js'; export { Vector3 } from 'three';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'browser', outfile: out, logLevel: 'error', loader: { '.txt': 'text' } });
+const { Press, Post, Vector3 } = await import(out); let bad = 0, n = 0;
+for (const at of [null, new Vector3(0, 0, 0), new Vector3(0.6, 0, 0), new Vector3(40, 0, 9)]) for (let i = 0; i < 3600; i++) {
+  const yaw = i / 3600 * 6.2831853, g = { bus: { on() {} }, state: { yaw }, kmToF0: () => at, onGround: (p) => p }, sys = { g, moveThing() {}, ctx: { resolveLocation: () => at } }, P = Object.create(Press.prototype);
+  Object.assign(P, { g, sys, on: { d: { location: at ? 'loc' : null } } }); const x = { pr: {} }; P.lane(x, new Vector3(0, 0, 0), 9); n++; if (!x.pr.dir || !(Math.abs(x.pr.dir.length() - 1) < 1e-6) || !(x.pr.left > 0)) bad++;
+}
+console.log(`${bad ? 'FAIL' : 'PASS'} the runners: ${n}, ${bad} without a direction`);
+// Who keeps a place while people press (press) or where leaving it fails the stage (stay_in_radius_m with a flag of the stage's
+// fail).  The midwife's door was lost 4 s after it began, three times of three: the men stand 13 m off, "stand in their way", and one
+// step out of the 8 m was the end.  For every such goal of every mission, with the game's own Press and Post:
+//   nothing is lost in the first 10 s, whatever he does: standing, or running out to meet the men
+//   who does the sensible thing (stands in their way, inside his post) is never out of it, however they push, and wins
+const DIR = path.join(HERE, '../game/missions'), DT = 0.05, list = [], F = (v) => new Vector3(v.x, 0, v.z);
+for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) { const d = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+  for (const s of d.stages) for (const o of s.objectives || []) { const p = o.params || {}, flag = p.moved_flag || p.fail_flag, fails = (x) => x && JSON.stringify([s.fail || [], d.global_fail || []]).includes(`"${x}"`);
+    const post = /^(wait|defend)$/.test(o.type) && flag && fails(flag); if (post || p.press) list.push({ at: `${d.id}/${s.id}/${o.id}`, o, post, flag, lost: p.press && fails(p.press.lost_flag) ? p.press.lost_flag : null, count: p.press && p.press.count_in ? (s.fail || []).map((x) => x.when).find((w) => w && w.counter === p.press.count_in) : null }); } }
+// how: 'stands' where he begins, 'runs' to the nearest man wherever he is, 'sensible' (the game's own goal for the test player)
+function play(e, how, S) {
+  const from = (e.o.params.press || {}).from, set = new Map(), sum = {}, hero = new Vector3(e.r - 1, 0, 0), npcs = new Map(), g = { bus: { on() {} }, state: { yaw: 0, pos: new Vector3() }, hud: { lang: 'en', toast() {} }, kmToF0: (k) => new Vector3(k.x * 100, 0, 0), onGround: (p) => p, free: (p) => p, heroF0: () => hero.clone(), npcs, simT: 1 };
+  g.spawnNpc = (q) => { npcs.set(q.entityId, { id: q.entityId, pos: new Vector3(), loaded: true }); return q.entityId; }; let t = 0; const flags = { setFlag: (k) => { if (!set.has(k)) set.set(k, t); }, addCounter: (k) => { sum[k] = (sum[k] || 0) + 1; if (e.count && k === e.count.counter && sum[k] >= e.count.value) flags.setFlag(k); } };
+  const ctx = { ...flags, resolveLocation: (id) => (id === from ? { x: 1, y: 0 } : { x: 0, y: 0 }), playerPosition: () => ({ x: hero.x / 1000, y: hero.z / 1000 }), hub: { hud: g.hud } };
+  const sys = { g, ctx, entities: (id) => (e.o.params.press && e.o.params.press.own && id === e.o.params.press.who ? [one] : []), isProp: () => false, moveThing: (x, p) => x.pos.copy(p), step: (x, goal, dt, v, stop) => { const to = F(goal).sub(F(x.pos)), L = to.length(); if (L > stop) x.pos.addScaledVector(to.normalize(), Math.min(L - stop, v * dt)); } };
+  const one = { id: 'one', pos: new Vector3(40, 0, 0), loaded: true }; npcs.set('one', one); if (!(e.o.params.press && e.o.params.press.own)) npcs.delete('one'); const P = new Press(sys), def = { ...e.o, location: 'loc' }, post = new Post({ def, ctx }, true); P.say = () => {}; delete def.target; P.begin(def); let far = 0, held = 0;
+  for (; t < S; t += DT) {
+    for (const x of npcs.values()) if (x.ai) x.ai(x, hero.clone(), DT);
+    const near = [...npcs.values()].sort((a, b) => a.pos.distanceTo(hero) - b.pos.distanceTo(hero))[0], go = how === 'sensible' ? P.goal(hero) : how === 'runs' && near ? near.pos : null; if (go) { const to = F(go).sub(hero), L = to.length(); if (L > 0.5) hero.addScaledVector(to.normalize(), Math.min(L, 3.6 * DT)); }
+    far = Math.max(far, hero.length()); if (post.inside(DT)) held += DT;
+  }
+  return { set, far, held, turned: P.on ? P.on.turned || 0 : 0, got: P.on ? P.on.got : 0 };
+}
+const say = (what, ok, extra) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
+for (const e of list) { const p = e.o.params, S = e.o.time_limit_s || p.seconds || 60; e.r = Number(p.stay_in_radius_m) || e.o.radius_m || 5; const first = (r) => Math.min(Infinity, ...[e.post && e.flag, e.lost, e.count && e.count.counter].filter(Boolean).map((k) => (r.set.has(k) ? r.set.get(k) : Infinity)));
+  const A = play(e, 'stands', S), B = play(e, 'runs', S), C = play(e, 'sensible', S), early = Math.min(first(A), first(B)), sec = (x) => (x === Infinity ? 'never' : Math.round(x * 10) / 10);
+  say(`${e.at}: nothing is lost in the first 10 s`, early >= 10, { stands: sec(first(A)), runs_out: sec(first(B)) });
+  if (e.o.params.press && S >= 20) say(`${e.at}: they do come, again and again`, C.turned >= S / 25 && A.got > 0, { turned_back: C.turned, through_if_he_only_stands: A.got });
+  say(`${e.at}: who stands in their way keeps it to the end`, first(C) === Infinity && (!e.post || (C.far <= e.r && C.held > S - 1)), { lost: sec(first(C)), farthest: Math.round(C.far * 10) / 10, turned_back: C.turned, through: C.got, post: e.post ? e.r : null, seconds: S, held: Math.round(C.held) }); }
+// (and where leaving the place is the end, the end does come: 10 s and more away is away)
+for (const e of list.filter((x) => x.post)) { const set = []; let at = 30; const o = { def: { ...e.o, location: 'loc' }, ctx: { setFlag: (k) => set.push(k), resolveLocation: () => ({ x: 0, y: 0 }), playerPosition: () => ({ x: at / 1000, y: 0 }), hub: {} } }, post = new Post(o, true); at = 1; post.inside(1); at = 30; for (let i = 0; i < 15; i++) post.inside(1); say(`${e.at}: 15 s away is lost`, set.includes(e.flag), {}); }
+say('there are such goals', list.length >= 2, list.map((e) => e.at));
+console.log(bad ? 'FAILED' : 'PASSED'); process.exit(bad ? 1 : 0);
