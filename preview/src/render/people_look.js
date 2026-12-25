@@ -152,11 +152,11 @@ if ( plNear > 0.0 ) {
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.7, 0.54, 0.36 ) / plT2.y, vec3( 1.2 ), smoothstep( -0.35, 0.6, up ) ) * ( 1.0 - 0.5 * hollow ) * ( 1.0 + 0.2 * d ), plDay );      // (what mirrors the ground is brown, not olive)
     roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + d * 0.3, 0.12, 1.0 ), plDay );
   } else if ( plK == 5 ) {
-    float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); vec4 h = texture2D( plNoise, mix( P.zy, P.xy, 1.0 - side ) * vec2( 7.0, 3.2 ) );
-    diffuseColor.rgb *= 1.0 + plNear * plT2.z * ( ( h.a - 0.5 ) * 0.24 + ( cloud.r - 0.5 ) * 0.34 );
+    float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); vec4 h = texture2D( plNoise, mix( P.zy, P.xy, 1.0 - side ) * vec2( 9.0, 18.0 ) );          // (hairs of 1 to 3 cm: 15 cm long they were the grain of planed wood)
+    diffuseColor.rgb *= 1.0 + plNear * plT2.z * ( ( h.a - 0.5 ) * 0.1 + ( cloud.r - 0.5 ) * 0.34 );
     diffuseColor.rgb *= 1.0 - plNear * 0.55 * ( 1.0 - smoothstep( 0.22, 0.45, lum ) ) * smoothstep( 0.85, 0.35, P.y );
-    normal = plBend( normal, plNear * 0.02 * ( h.a - 0.5 ) * vec2( dx.z + dx.x, dy.z + dy.x ) );
-    roughnessFactor = clamp( min( roughnessFactor, mix( roughnessFactor, 0.55, plNear ) ) + plNear * ( h.a - 0.5 ) * 0.4, 0.35, 1.0 );
+    normal = plBend( normal, plNear * 0.006 * ( h.a - 0.5 ) * vec2( dx.z + dx.x, dy.z + dy.x ) );
+    roughnessFactor = clamp( min( roughnessFactor, mix( roughnessFactor, 0.55, plNear ) ) + plNear * ( h.a - 0.5 ) * 0.15, 0.35, 1.0 );
   } else {
     float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * 13.0 ).r - 0.5; diffuseColor.rgb *= 1.0 + plNear * ( d * 0.45 + ( cloud.r - 0.5 ) * 0.25 - hollow * 0.4 );
   }
