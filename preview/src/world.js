@@ -349,7 +349,7 @@ export async function loadTile(tile, base, opts) {
       m.receiveShadow = true;
       // detail over the photo layers: patches of colour, paths (src/render/terrain.js); the base photo, under most of
       // the ground, is also read a second time so its repeat does not show
-      addGroundDetail(m.material, { layer: i === 0 ? 'base' : /grass/.test(m.material.name) ? 'grass' : 'over', retile: i === 0 });
+      addGroundDetail(m.material, { layer: i === 0 ? 'base' : /grass/.test(m.material.name) ? 'grass' : /ground_town/.test(m.material.name) ? 'town' : 'over', retile: i === 0 });
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
       if (i > 0) { m.renderOrder = i - 20; m.material.depthWrite = false; }          // (blended before the waters, land/terrain.js: what lies under the water has it before itself)
     });

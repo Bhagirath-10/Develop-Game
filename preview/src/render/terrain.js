@@ -138,11 +138,20 @@ export function addGroundDetail(mat, opts = {}) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.16, 1.0, 0.84) * 1.16, pt.r * 0.45);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 0.86, 0.7) * 0.85, pt.b);
         ${layer === 'grass' ? 'diffuseColor.a *= (1.0 - max(max(pt.r, pt.b), max(wr.r, 0.94 * smoothstep(0.15, 0.8, wr.g)))) * smoothstep(1.0, 2.4, vGH - WATER_LINE);' : ''}`;
-    if (GROUND_Q.min && layer === 'over') { sh.fragmentShader = fs.replace('#include <roughnessmap_fragment>', matte); return; }
+    // the photo of a town's earth, laid over the base: on the light steps it knows the wheel tracks, the trodden middle of a street, the damp
+    // round a well and the dirt at the foot of a wall too (one read of the wear, one of the grain)
+    const worn = layer !== 'town' || full ? '' : `{ float far = length(vViewPosition); vec4 wr = gWear(far), nC = mix(texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13)), vec4(0.5), smoothstep(18.0, 80.0, far) * 0.75);
+        wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); float gl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gl) * vec3(1.42, 1.14, 0.8), max(wr.g * 0.25, wr.r * 0.8)) * mix(0.86, 1.1, nC.b * 0.55 + nC.g * 0.45);
+        diffuseColor.rgb *= (1.0 - 0.3 * wr.b * (1.0 - wr.r * 0.6)) * (1.0 - 0.42 * smoothstep(0.62, 0.92, wr.b)) * (1.0 - 0.36 * smoothstep(0.15, 0.7, wr.a + (nC.a - 0.5) * 0.4 * step(0.02, wr.a)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, gl * mix(vec3(1.25, 0.86, 0.5), vec3(1.7, 1.2, 0.66), nC.r), wr.b * smoothstep(0.4, 0.7, nC.a + 0.15 * wr.b) * 0.5);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.98, 0.52), smoothstep(0.35, 0.7, wr.b) * smoothstep(0.55, 0.66, nC.r) * 0.7); }`;
+    if (GROUND_Q.min && (layer === 'over' || layer === 'town')) { if (worn) fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\n' + worn); sh.fragmentShader = fs.replace('#include <roughnessmap_fragment>', matte); return; }
     if (!full && layer !== 'base') {          // low: the layers blended over the base get the slow patches and the painted place only
       sh.fragmentShader = fs.replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 pt = gPaint(); vec4 nA = texture2D(uNoise, vGAbs / 240.0), nS = texture2D(uNoise, G_TURN * vGAbs / 67.0); vec4 wr = gWear(length(vViewPosition)); wr.r = smoothstep(0.12, 0.7, wr.r);
         diffuseColor.rgb *= gSoil(nA, nS);
+        ${worn}
         ${paint} }`).replace('#include <roughnessmap_fragment>', matte);
       return;
     }
