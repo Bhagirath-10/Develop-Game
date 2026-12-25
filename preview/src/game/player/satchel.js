@@ -19,6 +19,9 @@ export const FOOD = {
 const START = { item_meal_odana: 2, item_apupa: 2, item_saktu: 1, item_fruit_jujube: 3, item_water_skin: 1, item_herb_paste: 1, item_honey: 1 };
 const EAT_S = 1.1;
 
+// The phone's bag button.  false: a tap eats the first quick food, a long press opens the bag; true: a tap opens the bag (the
+// quick food has its own button beside it).  Which of the two is the owner's to say; test_controls.mjs checks what stands here
+export const BAG_OPENS_AT_TAP = false;
 export class Satchel {
   constructor(h) {
     this.h = h; this.local = new Map(); this.quick = ['item_apupa', 'item_meal_odana', 'item_water_skin', 'item_herb_paste'];
@@ -117,9 +120,14 @@ export class Carry {
       // a foe struck by the stone (6, staggers), else the ground
       let hit = null;
       for (const a of h.actorsNear(next, 0.9)) { const c = a.pos(V()).add(V(0, 1.2, 0)); if (c.distanceTo(next) < 0.6) { hit = a; break; } }
+      // a wall in its way: it drops at the wall's foot (it flew through houses)
+      const go = next.clone().sub(f.pos), len = go.length(); go.y = 0; const flat = go.length();
+      const at = f.pos.clone(); at.y -= 0.75;                 // (wallAhead looks 0.75 and 1.4 m above the point given)
+      if (!hit && flat > 1e-4 && len > 0 && h.wallAhead(at, go.divideScalar(flat), Math.max(0, flat - 0.3))) { next.copy(f.pos).addScaledVector(go, -0.15); f.age = 9; }
       const gy = h.world.heightAt(next, false);
       if (hit || (gy !== null && next.y <= gy + 0.05) || f.age > 5) {
-        if (hit) { if (h.melee.isFoe(hit) && hit.kind === 'mission') h.game.sys.damage(hit.ref, 6, true, false); h.melee.react(hit, 'flinch', 0.5); }
+        if (hit && hit.revered) h.melee.spared(hit);
+        else if (hit) { if (h.melee.isFoe(hit) && hit.kind === 'mission') h.game.sys.damage(hit.ref, 6, true, false); h.melee.react(hit, 'flinch', 0.5); }
         const land = hit ? hit.pos(V()) : next.setY(gy ?? next.y);
         h.scene.remove(f.mesh); this.flying.splice(this.flying.indexOf(f), 1);
         // a pot breaks; a stone lies where it fell
