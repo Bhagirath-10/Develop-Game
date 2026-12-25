@@ -1,0 +1,176 @@
+{
+ "started": "2026-12-25T02:04:19.219Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch11_the_sindhu_kings_raid/p_battle, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch11_the_sindhu_kings_raid",
+      "stage": "p_battle",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "balance ch13_sanjayas_embassy_k/night_road, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch13_sanjayas_embassy_k",
+      "stage": "night_road",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       82
+      ],
+      "median": 82
+     }
+    },
+    {
+     "name": "balance ch13_sanjayas_embassy_p/dawn_road, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch13_sanjayas_embassy_p",
+      "stage": "dawn_road",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       82
+      ],
+      "median": 82
+     }
+    },
+    {
+     "name": "balance ch14_the_first_morning_k/the_banner, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch14_the_first_morning_k",
+      "stage": "the_banner",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch14_the_first_morning_p/breach, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch14_the_first_morning_p",
+      "stage": "breach",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       26
+      ],
+      "median": 26
+     }
+    },
+    {
+     "name": "balance ch14_the_healers_for_the_grandsire/the_rush, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch14_the_healers_for_the_grandsire",
+      "stage": "the_rush",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       77
+      ],
+      "median": 77
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch11_the_sindhu_kings_raid/p_battle": {
+     "mission": "ch11_the_sindhu_kings_raid",
+     "stage": "p_battle",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      0
+     ],
+     "median": 0
+    },
+    "ch13_sanjayas_embassy_k/night_road": {
+     "mission": "ch13_sanjayas_embassy_k",
+     "stage": "night_road",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      82
+     ],
+     "median": 82
+    },
+    "ch13_sanjayas_embassy_p/dawn_road": {
+     "mission": "ch13_sanjayas_embassy_p",
+     "stage": "dawn_road",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      82
+     ],
+     "median": 82
+    },
+    "ch14_the_first_morning_k/the_banner": {
+     "mission": "ch14_the_first_morning_k",
+     "stage": "the_banner",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch14_the_first_morning_p/breach": {
+     "mission": "ch14_the_first_morning_p",
+     "stage": "breach",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      26
+     ],
+     "median": 26
+    },
+    "ch14_the_healers_for_the_grandsire/the_rush": {
+     "mission": "ch14_the_healers_for_the_grandsire",
+     "stage": "the_rush",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      77
+     ],
+     "median": 77
+    }
+   }
+  }
+ },
+ "passed": false
+}
