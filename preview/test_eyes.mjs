@@ -33,10 +33,11 @@ const walk = (o, f) => { if (o && typeof o === 'object') { f(o); for (const v of
 const CHECKS = {
   // Shona at the village well, Kritavarma at the camp's gate: the moon behind them, a black face in the middle of the picture
   'who speaks outside by night has light in his face, and the ground, the day and the walk stay as they were (nf)': () => {
-    const body = src('render/look.js').match(/fillFaces\(k, open = false\) \{[\s\S]*?\n  \}/)[0], cs = [...src('render/look.js').matchAll(/^const (ROOM_NIGHT|OPEN_NIGHT) = .*?\};/gm)].map((x) => x[0]).join('\n');
-    const fill = new Function('THREE', `${cs}\nconst _sc = new THREE.Color(); return function ${body.replace('fillFaces', 'f')};`)(THREE), look = (byDay, k, open) => { const L = { bounceOf: 0.6, byDay, envLit: 1, sunColor: new THREE.Color(0.4, 0.5, 0.8), scene: {}, bounce: { intensity: 0, color: new THREE.Color(), groundColor: new THREE.Color() } }; fill.call(L, k, open); const B = L.bounce, lum = (c) => (c.r + c.g + c.b) * B.intensity; return { up: lum(B.color), under: lum(B.groundColor) }; };
+    const body = src('render/look.js').match(/fillFaces\(k, open = false, back = 0\) \{[\s\S]*?\n  \}/)[0], cs = [...src('render/look.js').matchAll(/^const (ROOM_NIGHT|OPEN_NIGHT|OPEN_DAY) = .*?\};/gm)].map((x) => x[0]).join('\n');
+    const fill = new Function('THREE', `${cs}\nconst _sc = new THREE.Color(); return function ${body.replace('fillFaces', 'f')};`)(THREE), look = (byDay, k, open, back) => { const L = { bounceOf: 0.6, byDay, envLit: 1, sunColor: new THREE.Color(0.4, 0.5, 0.8), scene: {}, bounce: { intensity: 0, color: new THREE.Color(), groundColor: new THREE.Color() } }; fill.call(L, k, open, back); const B = L.bounce, lum = (c) => (c.r + c.g + c.b) * B.intensity; return { up: lum(B.color), under: lum(B.groundColor) }; };
     const bad = [], walk0 = look(0, 1, false), out = look(0, 1, true), day = look(1, 1, true), day0 = look(1, 1, false), near = (a, b) => Math.abs(a - b) < 1e-6;
-    if (out.under < walk0.under * 3) bad.push(`a face gets ${out.under.toFixed(2)} from below, in the walk ${walk0.under.toFixed(2)}`); if (!near(out.up, walk0.up)) bad.push('the ground gets brighter in a scene'); if (!near(day.up, day0.up) || !near(day.under, day0.under)) bad.push('the day changes'); return bad;
+    if (out.under < walk0.under * 3) bad.push(`a face gets ${out.under.toFixed(2)} from below, in the walk ${walk0.under.toFixed(2)}`); if (!near(out.up, walk0.up)) bad.push('the ground gets brighter in a scene'); if (!near(day.up, day0.up) || !near(day.under, day0.under)) bad.push('the day changes');
+    const sun = look(1, 1, true, 1), walk = look(1, 1, false, 1), night = look(0, 1, true, 1); if (sun.under < day0.under * 2 || !near(sun.up, day0.up)) bad.push('the sun behind him by day: no light in his face, or the ground is brighter'); if (!near(walk.under, day0.under) || !near(night.under, out.under)) bad.push('the sun\'s light in the walk or by night'); return bad;
   },
   // the goal "Hide from the guard!" stood in 84 px, a word a line: a window of 800 x 360 without touch buttons (a phone with a controller)
   'the column of the goal is wide enough on every phone, with touch buttons and with a controller (goal)': (M) => {
@@ -89,6 +90,8 @@ const CHECKS = {
     let named = 0; for (const m of missions) for (const s of m.stages || []) for (const a of s.on_enter || []) if (/white/.test(a.model || '') && /hors|chariot/.test(a.model)) { named++; if (!M.isWhite(a.model, a.id)) bad.push(`${m.id} ${a.model}: not white`); } if (named < 10) bad.push(`only ${named} white teams found`);
     const one = await coat(M.propLook('chariot_four_horse_white', hc)), two = await coat(M.propLook('chariot_horse_pair_white', hc)), own = await coat(M.propLook('chariot_two_horse_light', hc)), un = await coat(M.propLook('chariot_four_horse_white_unyoked', hc)), four = M.plainProp('horse_white', hc);
     if (one.n !== 6 || !one.white || !two.white) bad.push('a white car has brown horses'); if (one.mats.length !== 2 || two.mats.some((x) => !one.mats.includes(x))) bad.push('white teams do not share their materials'); if (!own.brown) bad.push('every team is white'); if (un.n) bad.push('the unyoked car has a team'); if (!(await coat(four)).white) bad.push('a white horse that stands there is brown');
+    // Karna's empty car over its sunken wheel: its two horses are white too
+    { const s = await coat(M.plainProp('chariot_white_sunk_left', hc)); if (!s.white) bad.push('the horses before the sunken wheel are not white'); }
     // men on cars: Arjuna, and Krishna who brings Arjuna's car; not Bhishma
     const npcs = new Map(), A = Object.assign(Object.create(M.Acting.prototype), { g: { c: { heroControls: hc }, npcs }, mounted: { chariot: new Set() }, caps: { chariot: 9 }, counts: { chariots: 0 } });
     for (const [npcId, model, want] of [['npc_arjuna', 'archer_chariot', 'white'], ['npc_krishna', 'charioteer_white_horses', 'white'], ['npc_arjuna', 'arjuna_war_white_horses', 'white'], ['npc_bhishma', 'elder_warrior_chariot', 'brown']]) { const n = { id: npcId, npcId, model, obj: new THREE.Group(), act: { baseH: 1.7 } }; A.mountChariot(n); if (!(await coat(n.obj))[want]) bad.push(`${npcId} ${model}: his team is not ${want}`); }
@@ -283,7 +286,8 @@ const CUTS = [
   ['white', 'game/white_coat.js', 'white.set(m, w); ', ''],
   ['white', 'game/prop_looks.js', "propLook('chariot_race', hc, white)", "propLook('chariot_race', hc)"],
   ['white', 'game/systems.js', 'if (!v && this.vehicle && !this.ox', 'if (false'],
-  ['white', 'game/prop_plain.js', 'whiten(h.o)', '0'],
+  ['white', 'game/prop_plain.js', ": /white/.test(model)) whiten(h.o)", ': /white/.test(model)) 0'],
+  ['white', 'game/prop_plain.js', 'if (isWhite(model)) whiten(h.o)', 'if (isWhite(model)) 0'],
   ['small', 'render/in_view.js', 'if (dist > (o.far || Infinity)) continue;', ''],
   ['feet', 'render/crowd.js', 'room && shown', 'room'],
   ['feet', 'render/crowd.js', '!c || c.userData.city', '!c'],

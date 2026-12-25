@@ -301,7 +301,7 @@ export class Army {
   }
 
   // after the camera is set (main.js)
-  eye(dt) { if (this.on && this.F) eyeStep(this.U, this.seen || (this.seen = {}), this.g.camera.position.clone().sub(this.g.root.position), !!this.g.cine, this.sides[0].off, this.sides[1].off, dt); }
+  eye(dt) { if (this.on && this.F && eyeStep(this.U, this.seen || (this.seen = {}), this.g.camera.position.clone().sub(this.g.root.position), !!this.g.cine, this.sides[0].off, this.sides[1].off, dt, this.g.camera.getWorldDirection(V()))) { this.nearDirty = this.cutTo = true; this.pickNear(0); } }
 
   // ------------------------------------------------------------ every step
   tick(dt) {
@@ -423,7 +423,8 @@ export class Army {
     }).catch(() => {});
   }
   // the men of the ranks within nearR of the hero (standing or fallen; not in his clearing), nearest first: the near mesh
-  // draws them, the far one hides them (aB.y)
+  // draws them, the far one hides them (aB.y).  In a scene the picture is what counts: those in it, nearest to the camera; who was chosen
+  // as the picture began stays while it lasts, and whoever there is no room for is not drawn before the camera (army_look.js uFootM)
   pickNear(dt) {
     const nm = this.meshes.near, fm = this.meshes.foot; if (!nm || !fm) return;
     if ((this.pickT -= dt) > 0 && !this.nearDirty) return;
@@ -434,19 +435,25 @@ export class Army {
     const cam = this.g.camera, cf = V(); cam.getWorldDirection(cf); const cx = cam.position.x - this.g.root.position.x, cz = cam.position.z - this.g.root.position.z;
     const cl = Math.hypot(cf.x, cf.z) || 1, fx = cf.x / cl, fz = cf.z / cl;
     const dark = this.U.uHideAlive.value > 0.5;
+    const scene = !!this.g.cine, held = scene && !this.cutTo ? this.nearSet : new Set(), pic = scene && new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert())), at = V(), bub = this.U.uBub.value; this.cutTo = false; let kept = 0;
     if (nm.visible) for (let i = 0; i < fm.count; i++) {
       if (arr[i * 16] === 0 && arr[i * 16 + 5] === 0 && arr[i * 16 + 10] === 0) continue;      // a gap in the ranks
       const fallen = B[i * 4] > 0.5; if (dark && !fallen || !fallen && B[i * 4 + 2] > 0.5) continue;
       const off = fallen ? null : this.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off;
       const dx = arr[i * 16 + 12] + (off ? off.x : 0) - hero.x, dz = arr[i * 16 + 14] + (off ? off.z : 0) - hero.z, d2 = dx * dx + dz * dz;
-      if (!(d2 < R2 && (fallen || d2 > r0 * r0))) continue;
       const ax = dx + hero.x - cx, az = dz + hero.z - cz, al = Math.hypot(ax, az) || 1;
+      if (scene) {
+        const x = dx + hero.x, z = dz + hero.z, y = arr[i * 16 + 13] + (off ? off.y : 0); if (al > this.nearR || al < 2.65 || ![0.2, 1, 1.8].some((h) => pic.containsPoint(at.set(x, y + h, z).add(this.g.root.position)))) continue;      // (within 2.65 m nobody is drawn: army_look.js)
+        if (!fallen && bub.some((b) => b.w > 0 && (x - b.x) ** 2 + (z - b.z) ** 2 < b.w * b.w)) continue;          // (he is not there: a person of the story stands in his place)
+        const was = held.has(i); if (was) kept++; cand.push(al * al + (fallen ? 81 : 0) - (was ? 1e6 : 0), i); continue;          // (who stands right there comes before who lies there)
+      }
+      if (!(d2 < R2 && (fallen || d2 > r0 * r0))) continue;
       cand.push(d2 + ((ax * fx + az * fz) / al < 0.55 ? 4000 : 0), i);          // (out of a ~110 degree view: after all those in it)
     }
     const idx = []; for (let k = 0; k < cand.length; k += 2) idx.push(k);
     idx.sort((a, b) => cand[a] - cand[b]);
     const want = new Set(); const nA = nm.geometry.attributes.aA.array, nB = nm.geometry.attributes.aB.array, nM = nm.instanceMatrix.array, fc = fm.instanceColor.array, nc = nm.instanceColor.array;
-    this.nearHere = idx.length; const n = Math.min(idx.length, nm.instanceMatrix.count, this.nearCap ?? Infinity);      // (nearCap: army_riders.js, on a phone with horsemen near by)
+    this.nearHere = idx.length; const n = Math.min(idx.length, nm.instanceMatrix.count, Math.max(kept, this.nearCap ?? Infinity));      // (nearCap: army_riders.js, on a phone with horsemen near by)
     for (let k = 0; k < n; k++) {
       const i = cand[idx[k] + 1]; want.add(i);
       nM.set(arr.subarray(i * 16, i * 16 + 16), k * 16); nA.set(A.subarray(i * 4, i * 4 + 4), k * 4);
