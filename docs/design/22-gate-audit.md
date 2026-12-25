@@ -246,10 +246,18 @@ How to read the table:
 - The gift cart of the count of the tribute is really driven to the river and back, and the pearl thief really runs: he was caught in one second (the mission's own file).
 - The Yamuna steps of Indraprastha were an island in the page; they lie on firm ground now (`regions.json`).
 - A team whose driver pulls it back turns to the side of his thumb first (`mount.js`, `ridepath.js`), and it looks at the one it is to chase when the chase begins (`systems.js`).
+- Goals that last a time and had nobody to fight: the first foe is there within 20 seconds, elephants and riders come one after the other from 60 to 160 m off (`foes_come.js`).
+- Goals where a crowd presses, stampedes or a shadow follows have really that (`press.js`): the rope at the arena, the wheel of day 10, the ring at the lake.
+- Two or more goals of a stage no longer run at the same time where the words say one after the other; the duel at the lake is told after the ring was held (`params.after` in the missions' own files).
+- People who are talked about stand there: they walk in and out, and nobody stands in another (`comings.js`, `apart.js`).
+- On a phone every warrior of a chariot has his chariot: only the first of a session had one, all later ones fought on foot (`acting.js`).
+- Whoever is to be caught gets away first and can then be caught: the looter with Karna's sword (5 seconds, another looter was counted), the man at the treasury (nobody could catch him), the man at the fire (he never ran).
+- Day 10: Bhishma, Arjuna, Krishna, Shikhandi and Duhshasana stand where their sides stand and look at whom they fight (13 new places).
 - `test_mapflow.mjs` measured the pulse that runs in the goal's ring, not the ring.
 
 New checks: `test_eyes.mjs` and `test_set_ways_land.mjs` (no browser), `test_cards.mjs` (browser, phone size), `test_saddle_talk.mjs`, `test_drive_out.mjs`, `test_foe_car.mjs` and `test_at_once.mjs` (no browser),
 `test_walk_places.mjs` (browser: a
 person and the player walk in at Kampilya's market and well); `test_openworld.mjs` and
 `test_solid_rules.mjs` each have one more. `test_island.mjs` (no browser: is a place an island in the page?), `test_thumb_back.mjs` (browser: a team
-turned back with the thumb, at a wall and in the river). `test_drive_chase.mjs` asks every chase that ends by distance for a real start.
+turned back with the thumb, at a wall and in the river). `test_foes_come.mjs`, `test_press.mjs`, `test_waits.mjs`, `test_talk_there.mjs`,
+`test_apart.mjs` and `test_chase_start.mjs` (no browser: all 72 chases, does he get away, does a sprint have him in time). `test_drive_chase.mjs` asks every chase that ends by distance for a real start.
