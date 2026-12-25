@@ -1,6 +1,7 @@
 // Who is to be caught is caught by hand, or he gets away and the mission says so (params.must_catch): each chase once with the
 // honest player, and one where the player stands still: the thief runs off, that never counts, the clock ends it with the mission's
-// own words, and Retry begins just before the chase.  Pictures in out/chase_end/.
+// own words, and Retry begins the chase as the first time: the thief as near as then (one who comes with the stage starts 25 m off, systems.js
+// firstStart), and who runs after him now has him by hand with a quarter of the clock left.  Pictures in out/chase_end/.
 //   node test_chase_end.mjs            CHASES=<n,..> only these of the list below;  LOST=0 without the lost one
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module'; import { serve } from './serve.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/chase_end'); fs.mkdirSync(OUT, { recursive: true });
@@ -32,7 +33,7 @@ for (const [n, c] of LIST.entries()) {
         const ok = G.triggers.accept(c.m); W.game.teleport(c.at, 2);
         const L = window.__chase = { who: c.who, downs: [], stages: [] }; L.man = () => [...G.npcs.values()].find((x) => x.localId === c.who && !x.gone); L.far = () => { const x = L.man(); return x ? +Math.hypot(x.pos.x - G.heroF0().x, x.pos.z - G.heroF0().z).toFixed(1) : null; };
         G.bus.on('NpcDown', (e) => { if (e.tag === c.who) { L.downs.push({ fled: e.fled, m: L.far() }); if (L.ap) L.ap.paused = true; } }); G.bus.on('StageStarted', (e) => L.stages.push(e.stageId));
-        for (const s of c.stages) { W.game.card.enterStage(s); for (let t = 0; t < 1; t += 0.05) G.step(0.05); G.bus.emit('SkipConversation', {}); }
+        for (const s of c.stages) { W.game.card.enterStage(s); L.first = L.far(); for (let t = 0; t < 1; t += 0.05) G.step(0.05); G.bus.emit('SkipConversation', {}); }
         return { ok, stage: G.runner.ctx && G.runner.ctx.stageId };
       }, c);
       check(`${name}: the chase begins`, began.ok !== false && began.stage === c.stages.at(-1), began);
@@ -60,12 +61,13 @@ for (const [n, c] of LIST.entries()) {
         let far = 0, mid = null, over = null;
         for (let t = 0; t < 200 && !over; t += 2) { const r = await E(() => { const G = window.__preview.game._game; for (let k = 0; k < 40 && !G.failInfo; k++) G.step(0.05); return { m: window.__chase.far(), fail: G.failInfo && { ...G.failInfo }, card: window.__preview.game.card.fail() }; }); far = Math.max(far, r.m || 0); if (!mid && r.m > 20) { mid = await look(); await shot('2_he_runs'); } if (r.fail) over = r; }
         const downs = await E(() => window.__chase.downs); check(`${name}: he gets away and does not count`, far > 45 && !downs.length, { far, downs }); check(`${name}: the mission says so`, !!over && /got away/i.test(over.card ? over.card.why : over.fail.reason), over); await shot('3_got_away');
-        const again = await E(async () => { const G = window.__preview.game._game; G.retry(); for (let k = 0; k < 40; k++) G.step(0.05); return { stage: G.runner.ctx && G.runner.ctx.stageId, m: window.__chase.far(), fail: !!G.failInfo }; }); check(`${name}: Retry begins just before the chase`, again.stage === c.stages.at(-1) && again.m < 30 && !again.fail, again); await look(); await shot('4_again');
-      } else {
+        const again = await E(async () => { const G = window.__preview.game._game; G.retry(); const at_once = window.__chase.far(); for (let k = 0; k < 40; k++) G.step(0.05); return { stage: G.runner.ctx && G.runner.ctx.stageId, first: window.__chase.first, at_once, after_2_s: window.__chase.far(), fail: !!G.failInfo }; }); check(`${name}: Retry begins the chase as the first time`, again.stage === c.stages.at(-1) && again.at_once !== null && again.at_once <= again.first + 2 && !again.fail, again); await look(); await shot('4_again');
+      }
+      if (!c.wheels) {
         await E(() => { const a = window.__preview.game.autopilot({ simPerFrame: 2, realMsPerFrame: 250, honest: true, choice: 0 }); window.__preview.game.autopilot().peek((g, ap) => { window.__chase.ap = ap; }); return !!a; });
         const t0 = Date.now(); let half = false; while (Date.now() - t0 < 200000) { const r = await E(() => ({ downs: window.__chase.downs.length, sim: window.__preview.game.autopilot().status().simSeconds, m: window.__chase.far(), fail: !!window.__preview.game._game.failInfo })); if (r.downs || r.fail) break; if (!half && r.m > 6) { half = true; await E(() => { window.__chase.ap.paused = true; }); await look(); await shot('2_chase'); await E(() => { window.__chase.ap.paused = false; }); } await sleep(300); }
-        const r = await E((g) => { const G = window.__preview.game._game; return { downs: window.__chase.downs, sim_s: Math.round(window.__preview.game.autopilot().status().simSeconds), done: G.runner.ctx ? G.runner.ctx.doneObjectives.has(g) : null, fail: G.failInfo && G.failInfo.reason }; }, c.goal);
-        await look(); await shot('3_caught'); check(`${name}: caught by hand`, r.downs.length === 1 && !r.downs[0].fled && r.downs[0].m < 4 && !r.fail, r); check(`${name}: not in the first second`, r.sim_s >= 2, r.sim_s);
+        const r = await E((g) => { const G = window.__preview.game._game; return { downs: window.__chase.downs, sim_s: Math.round(window.__preview.game.autopilot().status().simSeconds), done: G.runner.ctx ? G.runner.ctx.doneObjectives.has(g) : null, left: G.runner.ctx ? Math.min(1, ...[...G.runner.ctx.timers.values()].map((x) => +(x.left / x.seconds).toFixed(2))) : null, fail: G.failInfo && G.failInfo.reason }; }, c.goal);
+        await look(); await shot('3_caught'); if (lost) check(`${name}: after Retry with a quarter of the clock left`, r.left >= 0.25, r.left); check(`${name}: caught by hand`, r.downs.length === 1 && !r.downs[0].fled && r.downs[0].m < 4 && !r.fail, r); check(`${name}: not in the first second`, r.sim_s >= 2, r.sim_s);
       }
     } catch (e) { check(`${name}: played`, false, String(e).slice(0, 300)); }
     await ctx.close().catch(() => {});

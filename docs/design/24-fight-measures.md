@@ -13,11 +13,11 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 |---|---|---|---|---|---|---|---|
 | ch01_ekalavya/the_boar | duel (optional) | 1 | 0 | 0 | - | - | never |
 | ch01_iron_for_the_smith/ambush | men | 3 | 0 | 0 | - | - | only an older state |
-| ch01_iron_for_the_smith/through_market | duel (optional) | 1 | 0 | 0 | - | - | never |
+| ch01_iron_for_the_smith/through_market | chase (optional) | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch01_raising_the_arena/raise_pavilion | hold | - | 0 | 0 | - | - | never |
 | ch01_school_of_arms/the_shove | men | 2 | 0 | 0 | - | - | never |
 | ch02_crowd_guard/both_sides | men | 2 | 0 | 0 | - | - | never |
-| ch02_crowd_guard/gate_watch | duel (optional) | 1 | 0 | 0 | - | - | never |
+| ch02_crowd_guard/gate_watch | chase (optional) | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch02_crowd_guard/mace_bout | men | 3 | 0 | 0 | - | - | never |
 | ch02_karnas_challenge/the_lane | men | 2 | 0 | 0 | - | - | never |
 | ch02_race_for_anga/grooms_wake | men | 2 | 0 | 0 | - | - | never |
@@ -60,7 +60,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch08_the_kamboja_horses/paktha_men | men | 2 | 0 | 0 | - | - | never |
 | ch08_the_lame_relay_horse/horse_thieves | men | 2 | 0 | 0 | - | - | never |
 | ch08_the_nishada_king/dusk_raid | hold | - | 0 | 0 | - | - | never |
-| ch08_the_nishada_king/free_drivers | duel | 1 | 0 | 0 | - | - | never |
+| ch08_the_nishada_king/free_drivers | chase | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch08_the_nishada_king/loud_way | men | 8 | 3 | 3 | 76 | 92 | easier than wanted (3 tries) |
 | ch08_the_treasure_home/the_procession | men (optional) | 2 | 0 | 0 | - | - | never |
 | ch08_the_tribute_column/night_raid | men | 4 | 3 | 3 | 100 | 100 | easier than wanted (3 tries) |
@@ -69,12 +69,12 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch08_the_western_march/storm_gate | men | 6 | 3 | 3 | 69 | 71 | in the goal (3 tries) |
 | ch08_the_western_march/storm_hold | men (optional) | 2 | 0 | 0 | - | - | never |
 | ch08_the_western_march/the_gate_fight | hold | - | 0 | 0 | - | - | never |
-| ch08_the_western_march/the_gate_watch | men | 3 | 0 | 0 | - | - | never |
+| ch08_the_western_march/the_gate_watch | men | 3 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch08_word_from_anga/the_saboteur | duel | 1 | 0 | 0 | - | - | never |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | 3 | 3 | 82 | 87 | in the goal (3 tries) |
-| ch09_gates_of_the_rajasuya/the_thief | duel | 1 | 0 | 0 | - | - | never |
+| ch09_gates_of_the_rajasuya/the_thief | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch09_the_first_honour/hold_the_door | hold | - | 0 | 0 | - | - | never |
-| ch10_the_doorkeeper/courier_chase | men | 2 | 0 | 0 | - | - | never |
+| ch10_the_doorkeeper/courier_chase | men | 2 | 1 | 1 | 55 | 55 | in the goal (1 try) |
 | ch10_the_doorkeeper/the_crowd | hold | - | 0 | 0 | - | - | never |
 | ch10_the_doorkeeper/the_push | men | 3 | 3 | 3 | 65 | 68 | easier than wanted (3 tries) |
 | ch10_the_invitation/horse_thieves | men | 3 | 3 | 3 | 100 | 100 | easier than wanted (3 tries) |
@@ -87,12 +87,12 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch11_the_armour_and_the_earrings/noon | hold | - | 0 | 0 | - | - | never |
 | ch11_the_cattle_expedition/battle | drive | 40 | 3 | 1 | 0 | 0 | too hard (3 tries) |
 | ch11_the_cattle_expedition/the_pursuit | hold | - | 0 | 0 | - | - | never |
-| ch11_the_gandharva_grove/k_looters | men | 3 | 0 | 0 | - | - | never |
+| ch11_the_gandharva_grove/k_looters | men | 3 | 1 | 1 | 71 | 71 | easier than wanted (1 try) |
 | ch11_the_gandharva_grove/p_fight | men | 8 | 3 | 3 | 42 | 71 | easier than wanted (3 tries) |
 | ch11_the_gandharva_grove/p_second_wave | hold | - | 0 | 0 | - | - | never |
 | ch11_the_kings_regret/roof_chase | hold | - | 0 | 0 | - | - | never |
 | ch11_the_sindhu_kings_raid/k_flee | hold | - | 0 | 0 | - | - | never |
-| ch11_the_sindhu_kings_raid/p_battle | men | 10 | 3 | 3 | 12 | 36 | in the goal (3 tries) |
+| ch11_the_sindhu_kings_raid/p_battle | men | 10 | 1 | 0 | 0 | 0 | too hard (1 try) |
 | ch11_the_sindhu_kings_raid/p_bring_back | hold | - | 0 | 0 | - | - | never |
 | ch12_deed_herds_of_matsya/hold_ford | hold | - | 0 | 0 | - | - | never |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | 10 | 9 | 0 | 25.5 | in the goal |
@@ -100,26 +100,26 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | 10 | 9 | 0 | 32.5 | in the goal |
 | ch12_the_blood_on_the_dice/watch_him | hold | - | 0 | 0 | - | - | never |
 | ch12_the_cattle_raid/the_slingers | hold | - | 0 | 0 | - | - | never |
-| ch12_the_festival_of_brahma/the_cutpurse | duel | 1 | 0 | 0 | - | - | never |
+| ch12_the_festival_of_brahma/the_cutpurse | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch12_the_night_watch/block_gate | men | 3 | 1 | 1 | 76 | 76 | easier than wanted (1 try) |
 | ch12_the_spies_return/trigarta_riders | hold | - | 0 | 0 | - | - | never |
 | ch12_wine_from_kichakas_house/night_kitchen | hold | - | 0 | 0 | - | - | never |
-| ch13_deed_envoys_road/ferry_bank | men | 8 | 0 | 0 | - | - | only an older state |
+| ch13_deed_envoys_road/ferry_bank | men | 8 | 1 | 1 | 87 | 87 | easier than wanted (1 try) |
 | ch13_prep_check_fords/mugger | hold | - | 0 | 0 | - | - | never |
-| ch13_prep_check_fords/watcher_runs | duel | 1 | 0 | 0 | - | - | never |
+| ch13_prep_check_fords/watcher_runs | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch13_prep_fresh_horses/night_drive | men | 3 | 10 | 9 | 0 | 48 | in the goal |
 | ch13_sanjayas_embassy_k/assembly | hold | - | 0 | 0 | - | - | never |
-| ch13_sanjayas_embassy_k/night_road | men | 6 | 2 | 2 | 56 | 61 | in the goal (2 tries) |
-| ch13_sanjayas_embassy_p/dawn_road | men | 6 | 3 | 3 | 26 | 38 | in the goal (3 tries) |
+| ch13_sanjayas_embassy_k/night_road | men | 6 | 1 | 1 | 82 | 82 | easier than wanted (1 try) |
+| ch13_sanjayas_embassy_p/dawn_road | men | 6 | 1 | 1 | 82 | 82 | easier than wanted (1 try) |
 | ch13_sanjayas_embassy_p/hall_door | hold | - | 0 | 0 | - | - | never |
 | ch13_sanjayas_embassy_p/the_crowd | men | 5 | 3 | 3 | 91 | 93 | easier than wanted (3 tries) |
 | ch13_the_camp_ditches_k/council | hold | - | 0 | 0 | - | - | never |
-| ch13_the_camp_ditches_p/bank_slip | men | 3 | 0 | 0 | - | - | never |
-| ch13_the_camp_ditches_p/boy_runs | duel | 1 | 0 | 0 | - | - | never |
+| ch13_the_camp_ditches_p/bank_slip | men | 3 | 1 | 1 | 94 | 94 | easier than wanted (1 try) |
+| ch13_the_camp_ditches_p/boy_runs | chase | 1 | 0 | 0 | - | - | a chase, no fight: see the check of the chases |
 | ch13_the_camp_ditches_p/uluka | hold | - | 0 | 0 | - | - | never |
-| ch13_the_envoys_road_k/river_toughs | men | 3 | 0 | 0 | - | - | never |
-| ch13_the_mother_at_the_river/the_bank | duel | 1 | 0 | 0 | - | - | never |
-| ch14_linen_for_the_field/the_door | men | 2 | 0 | 0 | - | - | never |
+| ch13_the_envoys_road_k/river_toughs | men | 3 | 1 | 1 | 95 | 95 | easier than wanted (1 try) |
+| ch13_the_mother_at_the_river/the_bank | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
+| ch14_linen_for_the_field/the_door | men | 2 | 1 | 1 | 95 | 95 | easier than wanted (1 try) |
 | ch14_the_eighth_day_k/charge | men | 6 | 3 | 3 | 9 | 27 | in the goal (3 tries) |
 | ch14_the_eighth_day_k/gap | men | 3 | 3 | 3 | 28 | 33 | in the goal (3 tries) |
 | ch14_the_eighth_day_p/break_horse | men | 4 | 3 | 3 | 31 | 56 | in the goal (3 tries) |
@@ -128,8 +128,8 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch14_the_first_morning_k/the_banner | men (optional) | 4 | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/the_line | men | 4 | 3 | 3 | 27 | 29 | in the goal (3 tries) |
 | ch14_the_first_morning_k/the_turn | hold | - | 0 | 0 | - | - | never |
-| ch14_the_first_morning_k/the_walk | duel | 1 | 0 | 0 | - | - | never |
-| ch14_the_first_morning_p/breach | men | 4 | 0 | 0 | - | - | only by the old count |
+| ch14_the_first_morning_k/the_walk | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
+| ch14_the_first_morning_p/breach | men | 4 | 1 | 1 | 26 | 26 | in the goal (1 try) |
 | ch14_the_first_morning_p/clash | men | 10 | 3 | 3 | 67 | 69 | easier than wanted (3 tries) |
 | ch14_the_grandsires_secret_k/bed | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_k/day10 | hold | - | 0 | 0 | - | - | never |
@@ -138,9 +138,9 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch14_the_grandsires_secret_p/bed | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_p/day10 | hold | - | 0 | 0 | - | - | never |
 | ch14_the_grandsires_secret_p/day9 | hold | - | 0 | 0 | - | - | never |
-| ch14_the_healers_for_the_grandsire/the_rush | men | 3 | 0 | 0 | - | - | never |
+| ch14_the_healers_for_the_grandsire/the_rush | men | 3 | 1 | 1 | 77 | 77 | easier than wanted (1 try) |
 | ch14_the_idle_chariot/ambush | duel | 1 | 3 | 3 | 65 | 65 | in the goal (3 tries) |
-| ch14_the_idle_chariot/the_field | men | 2 | 0 | 0 | - | - | never |
+| ch14_the_idle_chariot/the_field | men | 2 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch14_the_kalinga_day/clash | drive | - | 0 | 0 | - | - | never |
 | ch15_ashvatthama_is_dead_k/barred | duel | 1 | 3 | 3 | 37 | 85 | easier than wanted (3 tries) |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | 10 | 10 | 12 | 39.5 | in the goal |
@@ -157,7 +157,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch15_the_elephant_screen_k/arjuna | hold | - | 0 | 0 | - | - | never |
 | ch15_the_elephant_screen_k/bhima | hold | - | 0 | 0 | - | - | never |
 | ch15_the_elephant_screen_k/the_axes | men | 4 | 3 | 3 | 17 | 31 | in the goal (3 tries) |
-| ch15_the_elephant_screen_p/elephant | men | 8 | 0 | 0 | - | - | only an older state |
+| ch15_the_elephant_screen_p/elephant | men | 8 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
 | ch15_the_elephant_screen_p/guard_captain | duel | 1 | 3 | 3 | 42 | 56 | in the goal (3 tries) |
 | ch15_the_elephant_screen_p/hold_gap | men | 4 | 0 | 0 | - | - | never |
 | ch15_the_night_of_torches/torches | hold | - | 0 | 0 | - | - | never |
@@ -239,6 +239,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 6 | 5 | 75 76 80 84 86 88 | 82 | 25.5 | 2435039~ | bal_9t? | other player | 12-23 12:45 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 10 | 10 | 82 84 90 90 92 93 97 97 98 100 | 92.5 | 14 | e560933 | fm_brawl | 71fa7dfb | 12-24 12:51 |
 | ch09_gates_of_the_rajasuya/brawl | men | 4 | normal | 3 | 3 | 82 87 94 | 87 | 18 | ce45fdd | gt_8 | 71fa7dfb | 12-24 18:23 |
+| ch10_the_doorkeeper/courier_chase | men | 2 | normal | 1 | 1 | 55 | 55 | 29 | 6dbc9be | b-bs01 | d9aedd6b | 12-25 01:17 |
 | ch10_the_doorkeeper/the_push | men | 3 | normal | 3 | 3 | 65 68 69 | 68 | 21 | 76a62a4 | gt_6 | 48701247 | 12-24 17:41 |
 | ch10_the_invitation/horse_thieves | men | 3 | normal | 3 | 3 | 100 100 100 | 100 | 30 | 76a62a4 | gt_6 | 7b9503be | 12-24 17:41 |
 | ch10_the_road_to_exile/the_riot | men | 5 | normal | 3 | 0 | 82 87 93 | 87 | 15 | 13d8256 | gt_5 | f4624608 | 12-24 17:26 |
@@ -253,22 +254,24 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 10 | 7 | 0 0 0 31 49 80 81 88 88 95 | 64.5 | 120 | 13d8256 | gd_11e | bd3c1a9d | 12-24 17:26 |
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 93 | 0 | 117 | 327a730 | rf_2 | 7178c407 | 12-24 18:45 |
 | ch11_the_cattle_expedition/battle | drive | 40 | normal | 3 | 1 | 0 0 58 | 0 | 84 | 42d5358+ | rf_5 | 7431f3ef | 12-24 20:34 |
+| ch11_the_gandharva_grove/k_looters | men | 3 | normal | 1 | 1 | 71 | 71 | 19 | 6dbc9be | b-bs01 | a4c1bdc0 | 12-25 01:17 |
 | ch11_the_gandharva_grove/p_fight | men | 8 | normal | 3 | 3 | 42 71 83 | 71 | 39 | e560933 | fm_big | b838982d | 12-24 12:51 |
-| ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | ca363ac~ | gf_n | other player | 12-23 23:33 |
-| ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | 9f725ea~ | gi_c | 3ca0890c | 12-24 00:46 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | easy | 1 | 0 | 0 | 0 | 56 | ca363ac~ | gf_e | other player | 12-23 23:33 |
+| ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 0 | 0 | 0 | 49 | c3cf3bf | b-bs03 | 3ca0890c | 12-25 02:02 |
+| ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 1 | 1 | 22 | 22 | 59 | cc72ee8~ | gf_n | other player | 12-23 23:03 |
+| ch11_the_sindhu_kings_raid/p_battle | men | 10 | normal | 3 | 3 | 12 36 68 | 36 | 59 | a7db868~ | gi_c | other player | 12-24 00:54 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | easy | 1 | 0 | 0 | 0 | 56 | cc72ee8~ | gf_e | other player | 12-23 23:03 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 10 | 6 | 0 0 0 0 2 20 29 38 42 65 | 11 | 79.5 | e696e40 | b-gf12? | 0545ce91 | 12-24 01:03 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 2 | 2 | 54 58 | 56 | 62 | 85eead7 | b-gn4? | 3846cdc9 | 12-24 07:57 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 5 | 0 | 60 60 62 87 100 | 62 | 300 | 9ff740b | b-rcbal | other player | 12-23 19:48 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 29 | ca363ac~ | gf_n | other player | 12-23 23:33 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 36 | 0e0ee20~ | gf_s | other player | 12-23 23:54 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 38 | b5fa422~ | gf_s2 | other player | 12-24 00:12 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 51 | 08c9808~ | gh_12 | 0545ce91 | 12-24 00:28 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 1 | 0 | 0 | 0 | 46 | 06e5375~ | gh_who | 0545ce91 | 12-24 00:40 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 2 | 0 33 36 | 33 | 74 | 9f725ea~ | gi_12 | 0545ce91 | 12-24 00:46 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 1 | 0 87 87 | 87 | 52 | e3a5b0b~ | gi_b | 3846cdc9 | 12-24 02:11 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 3 | 83 83 86 | 83 | 46 | 6c5c522~ | gi_o | 3846cdc9 | 12-24 03:46 |
-| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 1 | 42 87 87 | 87 | 300 | f4ade7d~ | gi_w | 3846cdc9 | 12-24 02:40 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 29 | cc72ee8~ | gf_n | other player | 12-23 23:03 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 36 | 962ce08~ | gf_s | other player | 12-23 23:37 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 38 | 962ce08~ | gf_s2 | other player | 12-23 23:37 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 51 | bdd8f17~ | gh_12 | other player | 12-24 00:27 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 1 | 0 | 0 | 0 | 46 | bdd8f17~ | gh_who | other player | 12-24 00:27 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 2 | 0 33 36 | 33 | 74 | bdd8f17~ | gi_12 | other player | 12-24 00:27 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 1 | 0 87 87 | 87 | 52 | 59e88c4~ | gi_b | other player | 12-24 01:46 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 3 | 83 83 86 | 83 | 46 | 8aec241~ | gi_o | other player | 12-24 03:19 |
+| ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 3 | 1 | 42 87 87 | 87 | 300 | 59e88c4~ | gi_w | other player | 12-24 01:46 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 10 | 8 | 0 0 4 13 21 24 27 36 44 53 | 22.5 | 63.5 | 7ab9ce8 | gk_12 | 3846cdc9 | 12-24 10:52 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 10 | 9 | 0 4 13 19 21 30 36 50 60 60 | 25.5 | 57 | e59cff7 | gm_13 | 4607edc9 | 12-24 12:56 |
 | ch12_deed_herds_of_matsya/plain_battle | men | 8 | normal | 1 | 0 | 73 | 73 | 300 | 6881793~ | rm_b12 | other player | 12-23 21:55 |
@@ -280,15 +283,23 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | normal | 10 | 6 | 0 0 0 0 1 8 19 21 35 47 | 4.5 | 59.5 | 7ab9ce8 | gk_12 | 268b5616 | 12-24 10:52 |
 | ch12_deed_herds_of_matsya/they_knew | men | 6 | normal | 10 | 9 | 0 10 17 26 30 35 36 43 59 67 | 32.5 | 46 | e59cff7 | gm_13 | 0145fed3 | 12-24 12:56 |
 | ch12_the_night_watch/block_gate | men | 3 | normal | 1 | 1 | 76 | 76 | 21 | ec8fe54 | b-gw2 | 7ab90dc1 | 12-24 03:29 |
+| ch13_deed_envoys_road/ferry_bank | men | 8 | normal | 1 | 1 | 87 | 87 | 32 | 6dbc9be | b-bs01 | 3575848c | 12-25 01:17 |
 | ch13_deed_envoys_road/ferry_bank | men | 8 | normal | 3 | 3 | 93 93 94 | 93 | 49 | 6fef2fc | b-gfb | f24a3c12 | 12-24 01:28 |
+| ch13_prep_check_fords/watcher_runs | chase | 1 | normal | 1 | 0 | 100 | 100 | 85 | 6dbc9be | b-bs01 | 24cf7f46 | 12-25 01:17 |
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 3 | 0 | 0 0 100 | 0 | 29 | 6fef2fc | b-gfb | 9f32a1f8 | 12-24 01:28 |
-| ch13_prep_fresh_horses/night_drive | men | 3 | normal | 2 | 2 | 17 65 | 41 | 39.5 | 049d81b~ | gi_n | 2484de7b | 12-24 02:17 |
+| ch13_prep_fresh_horses/night_drive | men | 3 | normal | 2 | 2 | 17 65 | 41 | 39.5 | 59e88c4~ | gi_n | other player | 12-24 01:46 |
 | ch13_prep_fresh_horses/night_drive | men | 3 | normal | 10 | 9 | 0 5 38 46 48 48 55 57 70 81 | 48 | 38 | 7ab9ce8 | gk_12 | 2484de7b | 12-24 10:52 |
+| ch13_sanjayas_embassy_k/night_road | men | 6 | normal | 1 | 1 | 82 | 82 | 31 | c3cf3bf | b-bs03 | 916eed24 | 12-25 02:02 |
 | ch13_sanjayas_embassy_k/night_road | men | 6 | normal | 3 | 0 | 0 0 0 | 0 | 27 | 6fef2fc | b-gfb | 103a33b1 | 12-24 01:28 |
-| ch13_sanjayas_embassy_k/night_road | men | 6 | normal | 2 | 2 | 56 66 | 61 | 28 | 049d81b~ | gi_n | 103a33b1 | 12-24 02:17 |
+| ch13_sanjayas_embassy_k/night_road | men | 6 | normal | 2 | 2 | 56 66 | 61 | 28 | 59e88c4~ | gi_n | other player | 12-24 01:46 |
+| ch13_sanjayas_embassy_p/dawn_road | men | 6 | normal | 1 | 1 | 82 | 82 | 27 | c3cf3bf | b-bs03 | 1415e3a6 | 12-25 02:02 |
 | ch13_sanjayas_embassy_p/dawn_road | men | 6 | normal | 3 | 3 | 10 32 69 | 32 | 28 | e267042 | b-gfc | 2d697a63 | 12-24 03:07 |
 | ch13_sanjayas_embassy_p/dawn_road | men | 6 | normal | 3 | 3 | 26 38 92 | 38 | 29 | 4b27854 | gt_3 | 2d697a63 | 12-24 17:14 |
 | ch13_sanjayas_embassy_p/the_crowd | men | 5 | normal | 3 | 3 | 91 93 93 | 93 | 19 | e267042 | b-gfc | 377ce359 | 12-24 03:07 |
+| ch13_the_camp_ditches_p/bank_slip | men | 3 | normal | 1 | 1 | 94 | 94 | 14 | 6dbc9be | b-bs01 | f43224aa | 12-25 01:17 |
+| ch13_the_camp_ditches_p/boy_runs | chase | 1 | normal | 1 | 0 | 100 | 100 | 85 | 6dbc9be | b-bs01 | dca3c92d | 12-25 01:17 |
+| ch13_the_envoys_road_k/river_toughs | men | 3 | normal | 1 | 1 | 95 | 95 | 6 | 6dbc9be | b-bs01 | 65cfa7b9 | 12-25 01:17 |
+| ch14_linen_for_the_field/the_door | men | 2 | normal | 1 | 1 | 95 | 95 | 11 | 937ce98 | sv_01 | 9d116f36 | 12-24 23:23 |
 | ch14_the_eighth_day_k/charge | men | 6 | normal | 3 | 3 | 7 38 49 | 38 | 43 | e267042 | b-gfc | 737f9887 | 12-24 03:07 |
 | ch14_the_eighth_day_k/charge | men | 6 | normal | 3 | 3 | 9 27 38 | 27 | 47 | 2c4943c | gt_9 | eaa2deaa | 12-24 18:58 |
 | ch14_the_eighth_day_k/charge | men | 6 | normal | 3 | 2 | 0 47 56 | 47 | 47 | 7b812ce | rf_1 | 737f9887 | 12-24 17:59 |
@@ -307,53 +318,55 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch14_the_first_morning_p/breach | men | 4 | hard | 4 | 1 | 0 0 0 21 | 0 | 18 | b814312~ | bal_14h? | other player | 12-23 10:30 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 0 | 0 0 0 0 0 | 0 | 9 | d09b437~ | bal_14i | other player | 12-23 11:20 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 2 | 0 0 0 3 16 | 0 | 16 | efbd144~ | bal_14j? | other player | 12-23 11:59 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 1 | 1 | 26 | 26 | 22 | c3cf3bf | b-bs03 | 5e10cce1 | 12-25 02:02 |
 | ch14_the_first_morning_p/breach | men | 4 | normal | 10 | 10 | 6 27 38 44 50 54 60 69 74 77 | 52 | 45 | c087c6a | b-gf14? | 5e10cce1 | 12-24 02:12 |
 | ch14_the_first_morning_p/breach | men | 4 | normal | 10 | 8 | 0 0 17 18 24 47 53 54 68 74 | 35.5 | 45 | ce03275 | b-rcb14? | other player | 12-23 19:44 |
 | ch14_the_first_morning_p/breach | men | 4 | normal | 5 | 4 | 0 3 12 17 28 | 12 | 45 | 9ff740b | b-rcbal? | other player | 12-23 19:48 |
 | ch14_the_first_morning_p/breach | men | 4 | normal | 4 | 3 | 0 32 50 55 | 41 | 45 | d09b437~ | bal_14n? | other player | 12-23 11:20 |
 | ch14_the_first_morning_p/breach | men | 4 | normal | 5 | 4 | 0 10 17 25 73 | 17 | 45 | 853d79b~ | bal_14x? | other player | 12-23 16:59 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 1 | 1 | 33 | 33 | 45 | ca363ac~ | gf_14? | other player | 12-23 23:33 |
-| ch14_the_first_morning_p/breach | men | 4 | normal | 3 | 2 | 0 30 47 | 30 | 45 | 11669db~ | gh_14? | 5e10cce1 | 12-24 00:28 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 1 | 1 | 33 | 33 | 45 | cc72ee8~ | gf_14? | other player | 12-23 23:03 |
+| ch14_the_first_morning_p/breach | men | 4 | normal | 3 | 2 | 0 30 47 | 30 | 45 | bdd8f17~ | gh_14? | other player | 12-24 00:27 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 10 | 6 | 0 0 0 0 3 7 19 20 29 56 | 5 | 74 | e891ecc | b-gn1 | 6f3bb895 | 12-24 06:14 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 3 | 0 | 0 0 0 | 0 | 31 | e2c942f | b-gw1 | 6f3bb895 | 12-24 03:43 |
-| ch14_the_first_morning_p/clash | men | 10 | normal | 4 | 0 | 0 0 0 0 | 0 | 49.5 | 7515ad3~ | gi_c1 | 90da5dc4 | 12-24 05:44 |
-| ch14_the_first_morning_p/clash | men | 10 | normal | 1 | 0 | 0 | 0 | 58 | 7515ad3~ | gi_c2 | 90da5dc4 | 12-24 05:44 |
-| ch14_the_first_morning_p/clash | men | 10 | normal | 4 | 2 | 0 0 26 69 | 13 | 72 | 7515ad3~ | gi_c3 | 90da5dc4 | 12-24 05:44 |
-| ch14_the_first_morning_p/clash | men | 10 | normal | 7 | 3 | 0 0 0 0 22 25 29 | 0 | 61 | ce065f6~ | gi_c4 | 6f3bb895 | 12-24 06:07 |
-| ch14_the_first_morning_p/clash | men | 10 | normal | 10 | 10 | 8 12 13 29 39 40 46 55 56 57 | 39.5 | 74 | 59baed8~ | gi_c5 | 90da5dc4 | 12-24 06:38 |
-| ch14_the_first_morning_p/clash | men | 10 | normal | 1 | 0 | 0 | 0 | 45 | be412a2~ | gi_t | 6f3bb895 | 12-24 03:58 |
+| ch14_the_first_morning_p/clash | men | 10 | normal | 4 | 0 | 0 0 0 0 | 0 | 49.5 | 9ebd56f~ | gi_c1 | 6f3bb895 | 12-24 05:39 |
+| ch14_the_first_morning_p/clash | men | 10 | normal | 1 | 0 | 0 | 0 | 58 | 9ebd56f~ | gi_c2 | 6f3bb895 | 12-24 05:39 |
+| ch14_the_first_morning_p/clash | men | 10 | normal | 4 | 2 | 0 0 26 69 | 13 | 72 | 9ebd56f~ | gi_c3 | 6f3bb895 | 12-24 05:39 |
+| ch14_the_first_morning_p/clash | men | 10 | normal | 7 | 3 | 0 0 0 0 22 25 29 | 0 | 61 | 9ebd56f~ | gi_c4 | 6f3bb895 | 12-24 05:39 |
+| ch14_the_first_morning_p/clash | men | 10 | normal | 10 | 10 | 8 12 13 29 39 40 46 55 56 57 | 39.5 | 74 | 2439cd9~ | gi_c5 | 90da5dc4 | 12-24 06:35 |
+| ch14_the_first_morning_p/clash | men | 10 | normal | 1 | 0 | 0 | 0 | 45 | 1b855aa~ | gi_t | other player | 12-24 04:29 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 3 | 3 | 5 26 43 | 26 | 70 | 76a62a4 | gt_6 | ac8ec31c | 12-24 17:41 |
 | ch14_the_first_morning_p/clash | men | 10 | normal | 3 | 3 | 67 69 75 | 69 | 61 | 327a730 | rf_2 | cd2e5b24 | 12-24 18:45 |
 | ch14_the_grandsires_secret_k/wheel_guard | duel | 1 | normal | 3 | 3 | 2 52 52 | 52 | 17 | 42d5358+ | rf_5 | 57a0adc9 | 12-24 20:34 |
+| ch14_the_healers_for_the_grandsire/the_rush | men | 3 | normal | 1 | 1 | 77 | 77 | 16 | c3cf3bf | b-bs03 | 76440380 | 12-25 02:02 |
 | ch14_the_idle_chariot/ambush | duel | 1 | normal | 3 | 3 | 65 65 70 | 65 | 19 | 42d5358+ | rf_5 | 26305a6b | 12-24 20:34 |
 | ch15_ashvatthama_is_dead_k/barred | duel | 1 | normal | 3 | 3 | 37 85 100 | 85 | 12 | 42d5358+ | rf_5 | 92d1ab26 | 12-24 20:34 |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 10 | 9 | 0 2 6 10 13 19 24 25 30 33 | 16 | 43.5 | 3a75c94 | b-gn2 | 31114c0c | 12-24 05:55 |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 1 | 33 | 33 | 49 | e2c942f | b-gw1 | 42f1c568 | 12-24 03:43 |
-| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 3 | 0 | 0 0 0 | 0 | 14 | 9f725ea~ | gi_c | 9cf949aa | 12-24 00:46 |
-| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 0 | 6 | 6 | 300 | ab4d522~ | gi_d | 9cf949aa | 12-24 01:53 |
-| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 0 | 0 | 0 | 27 | d440ec0~ | gi_h | 9f5b9414 | 12-24 02:24 |
-| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 2 | 1 | 0 12 | 6 | 51 | 6abf53d~ | gi_i | 0493cab5 | 12-24 02:32 |
-| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 3 | 2 | 0 30 37 | 30 | 45 | f4ade7d~ | gi_j | d3def425 | 12-24 02:40 |
-| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 0 | 0 | 0 | 23 | 833e51c~ | gi_l | 42f1c568 | 12-24 03:24 |
-| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 3 | 3 | 29 43 52 | 43 | 42 | 833e51c~ | gi_m | 42f1c568 | 12-24 03:24 |
-| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 0 | 0 | 0 | 21 | 6c5c522~ | gi_p | 31114c0c | 12-24 03:46 |
+| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 3 | 0 | 0 0 0 | 0 | 14 | a7db868~ | gi_c | other player | 12-24 00:54 |
+| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 0 | 6 | 6 | 300 | 59e88c4~ | gi_d | other player | 12-24 01:46 |
+| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 0 | 0 | 0 | 27 | 59e88c4~ | gi_h | other player | 12-24 01:46 |
+| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 2 | 1 | 0 12 | 6 | 51 | 59e88c4~ | gi_i | other player | 12-24 01:46 |
+| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 3 | 2 | 0 30 37 | 30 | 45 | 59e88c4~ | gi_j | other player | 12-24 01:46 |
+| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 0 | 0 | 0 | 23 | 8aec241~ | gi_l | other player | 12-24 03:19 |
+| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 3 | 3 | 29 43 52 | 43 | 42 | 8aec241~ | gi_m | other player | 12-24 03:19 |
+| ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 1 | 0 | 0 | 0 | 21 | 8aec241~ | gi_p | other player | 12-24 03:19 |
 | ch15_ashvatthama_is_dead_k/dawn | men | 7 | normal | 10 | 10 | 12 15 23 29 38 41 45 57 63 78 | 39.5 | 44 | b149185 | gj_b15 | 8a3bebc8 | 12-24 07:55 |
 | ch15_ashvatthama_is_dead_p/elephant | men | 8 | normal | 1 | 1 | 66 | 66 | 57 | e2c942f | b-gw1 | a7cf2f1e | 12-24 03:43 |
-| ch15_ashvatthama_is_dead_p/elephant | men | 8 | normal | 3 | 3 | 16 46 69 | 46 | 53 | 833e51c~ | gi_m | a7cf2f1e | 12-24 03:24 |
+| ch15_ashvatthama_is_dead_p/elephant | men | 8 | normal | 3 | 3 | 16 46 69 | 46 | 53 | 8aec241~ | gi_m | other player | 12-24 03:19 |
 | ch15_ashvatthama_is_dead_p/elephant | men | 8 | normal | 3 | 3 | 46 59 76 | 59 | 40 | 4b27854 | gt_3 | e47cfce1 | 12-24 17:14 |
 | ch15_ashvatthama_is_dead_p/elephant | men | 8 | normal | 3 | 3 | 50 61 63 | 61 | 44 | 76a62a4 | gt_6 | e47cfce1 | 12-24 17:41 |
 | ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 10 | 5 | 0 0 0 0 0 11 12 31 34 39 | 5.5 | 46 | 3a75c94 | b-gn2 | 636a038d | 12-24 05:55 |
 | ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 1 | 33 | 33 | 46 | e2c942f | b-gw1 | 42e57f58 | 12-24 03:43 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 3 | 1 | 0 0 6 | 0 | 23 | 9f725ea~ | gi_c | 0a7a8e65 | 12-24 00:46 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 19 | 7515ad3~ | gi_c2 | 636a038d | 12-24 05:44 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 3 | 1 | 0 0 6 | 0 | 23 | a7db868~ | gi_c | other player | 12-24 00:54 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 19 | 9ebd56f~ | gi_c2 | 636a038d | 12-24 05:39 |
 | ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 10 | 8 | 0 0 6 7 10 14 31 40 42 43 | 12 | 47 | a43a1d3 | gi_c6 | c1e5ad54 | 12-24 07:11 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 45 | ab4d522~ | gi_d | 0a7a8e65 | 12-24 01:53 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 2 | 0 | 0 0 | 0 | 28 | d440ec0~ | gi_h | dcd4044f | 12-24 02:24 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 2 | 1 | 0 5 | 2.5 | 60.5 | 6abf53d~ | gi_i | 8e9ee5b8 | 12-24 02:32 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 3 | 1 | 0 0 29 | 0 | 51 | f4ade7d~ | gi_j | 1a720c07 | 12-24 02:40 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 16 | 833e51c~ | gi_l | 42e57f58 | 12-24 03:24 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 3 | 2 | 0 30 48 | 30 | 43 | 833e51c~ | gi_m | 42e57f58 | 12-24 03:24 |
-| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 17 | 6c5c522~ | gi_p | 636a038d | 12-24 03:46 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 45 | 59e88c4~ | gi_d | other player | 12-24 01:46 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 2 | 0 | 0 0 | 0 | 28 | 59e88c4~ | gi_h | other player | 12-24 01:46 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 2 | 1 | 0 5 | 2.5 | 60.5 | 59e88c4~ | gi_i | other player | 12-24 01:46 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 3 | 1 | 0 0 29 | 0 | 51 | 59e88c4~ | gi_j | other player | 12-24 01:46 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 16 | 8aec241~ | gi_l | other player | 12-24 03:19 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 3 | 2 | 0 30 48 | 30 | 43 | 8aec241~ | gi_m | other player | 12-24 03:19 |
+| ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 1 | 0 | 0 | 0 | 17 | 8aec241~ | gi_p | other player | 12-24 03:19 |
 | ch15_outside_the_wheel_k/hold_door | men | 7 | normal | 10 | 9 | 0 30 40 41 49 51 52 56 73 86 | 50 | 39.5 | b149185 | gj_b15 | 9dfcbb53 | 12-24 07:55 |
 | ch15_outside_the_wheel_k/mace | men | 4 | normal | 3 | 3 | 50 65 77 | 65 | 45 | 9ff740b | b-rcbal? | other player | 12-23 19:48 |
 | ch15_outside_the_wheel_k/mace | men | 4 | normal | 4 | 3 | 0 1 26 46 | 13.5 | 45 | b814312~ | bal_15? | other player | 12-23 10:30 |
@@ -371,7 +384,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch15_the_elephant_screen_k/the_axes | men | 4 | normal | 3 | 1 | 0 0 27 | 0 | 43 | 2c4943c | gt_9 | 4f36945d | 12-24 18:58 |
 | ch15_the_elephant_screen_k/the_axes | men | 4 | normal | 3 | 3 | 17 31 51 | 31 | 39 | 2eacce1 | rf_4 | ec90b03a | 12-24 19:46 |
 | ch15_the_elephant_screen_p/elephant | men | 8 | normal | 3 | 0 | 0 0 0 | 0 | 19 | e2c942f | b-gw1 | 6229dfde | 12-24 03:43 |
-| ch15_the_elephant_screen_p/elephant | men | 8 | normal | 1 | 1 | 45 | 45 | 42 | be412a2~ | gi_t | 6229dfde | 12-24 03:58 |
+| ch15_the_elephant_screen_p/elephant | men | 8 | normal | 1 | 1 | 45 | 45 | 42 | 1b855aa~ | gi_t | other player | 12-24 04:29 |
 | ch15_the_elephant_screen_p/guard_captain | duel | 1 | normal | 3 | 3 | 42 56 67 | 56 | 13 | 42d5358+ | rf_5 | faf0db42 | 12-24 20:34 |
 | ch16_the_arrow_carrier_k/cart_fire | men | 4 | normal | 3 | 3 | 43 47 71 | 47 | 20 | 4b27854 | gt_4 | cbeed1dd | 12-24 17:14 |
 | ch16_the_arrow_carrier_p/wounded_king | men | 6 | normal | 3 | 2 | 0 5 15 | 5 | 43 | e560933 | fm_big | 35cdea0c | 12-24 12:51 |
@@ -383,7 +396,7 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch16_the_search_at_the_lake_k/the_rout | men | 6 | normal | 3 | 3 | 26 31 53 | 31 | 52 | e560933 | fm_big | eebd37e6 | 12-24 12:51 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 8 | 0 0 7 8 12 29 34 40 48 52 | 20.5 | 72.5 | e891ecc | b-gn1 | 48b23192 | 12-24 06:14 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 1 | 1 | 52 | 52 | 75 | e2c942f | b-gw1 | 48b23192 | 12-24 03:43 |
-| ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 2 | 1 | 0 7 | 3.5 | 71.5 | 6abf53d~ | gi_i | 48b23192 | 12-24 02:32 |
+| ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 2 | 1 | 0 7 | 3.5 | 71.5 | 59e88c4~ | gi_i | other player | 12-24 01:46 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 8 | 0 0 3 7 12 24 29 43 47 53 | 18 | 74 | 7ab9ce8 | gk_sh | 687d13f9 | 12-24 10:52 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 4 9 12 16 22 27 41 | 10.5 | 60 | f76314e | gk_sh2 | 45dee939 | 12-24 11:23 |
 | ch16_the_search_at_the_lake_p/shalya | men | 12 | normal | 10 | 7 | 0 0 0 22 38 38 41 53 54 59 | 38 | 77.5 | 0a24bb7 | gm_sh | 3c888611 | 12-24 13:54 |
@@ -393,8 +406,8 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 3 | 3 | 70 82 83 | 82 | 40 | b814312~ | bal_17b? | other player | 12-23 10:30 |
 | ch17_the_blind_kings_road_k/road_bandits | men | 4 | normal | 5 | 5 | 17 67 68 69 75 | 68 | 40 | 718bee4~ | bal_17d? | other player | 12-23 11:22 |
 | ch18_the_song_for_karna/heckler | duel | 1 | normal | 3 | 3 | 91 96 96 | 96 | 13 | 42d5358+ | rf_5 | 91e59925 | 12-24 20:34 |
-| ch18_the_white_horse/trigarta | men | 7 | normal | 1 | 1 | 18 | 18 | 159 | 9f725ea~ | gi_c | f4b1f467 | 12-24 00:46 |
-| ch18_the_white_horse/trigarta | men | 7 | normal | 1 | 1 | 15 | 15 | 61 | ab4d522~ | gi_d | f4b1f467 | 12-24 01:53 |
+| ch18_the_white_horse/trigarta | men | 7 | normal | 1 | 1 | 18 | 18 | 159 | a7db868~ | gi_c | other player | 12-24 00:54 |
+| ch18_the_white_horse/trigarta | men | 7 | normal | 1 | 1 | 15 | 15 | 61 | 59e88c4~ | gi_d | other player | 12-24 01:46 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 2 | 1 | 0 4 | 2 | 61 | 7b812ce | rf_1 | 19480432 | 12-24 17:59 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 2 | 2 | 30 31 | 30.5 | 54.5 | 2eacce1 | rf_4 | 5ec9a33a | 12-24 19:46 |
 | ch18_the_white_horse/trigarta | men | 7 | normal | 3 | 2 | 0 27 43 | 27 | 57 | 42d5358+ | rf_5 | 5ec9a33a | 12-24 20:34 |

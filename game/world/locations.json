@@ -1178,6 +1178,20 @@
    "note": "Beside the barley fields of doab_grama_1, as the side mission says; road_hastina_kampilya runs 1.7 km further east (to check). [DESIGN]"
   },
   {
+   "id": "loc_doab_fields",
+   "name": {
+    "en": "Fields off the Ekachakra road",
+    "hi": "एकचक्रा मार्ग से हटकर खेत"
+   },
+   "at": {
+    "settlement": "doab_grama_1"
+   },
+   "offset_m": [430, 230],
+   "kind": "other",
+   "chapters": [2, 18],
+   "note": "184 m from the bend of the road, away from the village: the way out for whoever robbed the wounded man. [DESIGN]"
+  },
+  {
    "id": "loc_doab_station_well",
    "name": {
     "en": "Well of the road station",

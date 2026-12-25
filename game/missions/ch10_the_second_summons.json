@@ -169,7 +169,7 @@
             "hi": "अनुयायी हरकारे पर पत्थर फेंकते हैं। रोको।"
           },
           "target": "npc_x_pratikamin",
-          "params": { "seconds": 45 }
+          "params": { "seconds": 45, "strikes_at_once": 1 }
         }
       ],
       "fail": [
