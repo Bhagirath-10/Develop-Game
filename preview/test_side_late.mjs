@@ -89,7 +89,9 @@ for (const [n, p] of plays.entries()) {
     // the honest player takes the mission where it is given (the page puts the hero into the school of Hastinapura, hours of road away): where its
     // Start button is, trigger.location before giver.location as in campaign.js.  From the giver's own place he ran 1613 m to the muster of the herds
     if (process.env.HONEST === '1') { await page.evaluate(() => { const W = window.__preview; const d = W.game._game.def; W.game.teleport((d.trigger && d.trigger.location) || d.giver.location, 2); }); await sleep(3000); }
-    await page.evaluate(({ choice, honest, lose, optional }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose, optional } : { simPerFrame: 0.6, choice, lose, optional }); }, { choice: p.choice, optional: process.env.OPTIONAL === '1', honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
+    // (the road of a deed goes in with the robot: set a moment later it had chosen the other one already, on a quick machine)
+    const approach = (p.flags.find(([f]) => f === 'approach') || [])[1];
+    await page.evaluate(({ choice, honest, lose, optional, approach }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose, optional, approach } : { simPerFrame: 0.6, choice, lose, optional, approach }); }, { choice: p.choice, approach, optional: process.env.OPTIONAL === '1', honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
     await page.evaluate(({ fl, choice, pics, spotKm, atYaw, trace }) => {
       window.__preview.game.autopilot().peek((g, ap) => {

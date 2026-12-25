@@ -79,7 +79,7 @@ async function look(cut, only, moved = false) {
             const E = s.entities(o.target); if (E.length && E[0].kind === 'npc') continue; for (const p of s.pickups) if (p.objectiveId === o.id) { count.pieces++; const under = !free(p.pos); if (under || !out(p.pos, 0.75)) bad.push([`${id}/${o.id}`, under ? 'piece under a chariot or its horses' : 'piece', early ? 'early' : 'late', ...Object.values(g.f0ToKm(p.pos)).map((x) => +x.toFixed(4))]); }
           }
         } catch (x) { bad.push([`${id}/${st.id}`, 'error', String(x && x.stack).slice(0, 260)]); }
-        for (const [x, kind, reach] of mine) { count[kind]++; if (!out(x.pos, reach)) bad.push([`${id}/${st.id}/${x.localId}`, kind, early ? 'early' : 'late', x.model || '', ...Object.values(g.f0ToKm(x.pos)).map((v) => +v.toFixed(4))]); }
+        for (const [x, kind, reach] of mine) { count[kind]++; if (kind === 'people' && !free(x.pos)) bad.push([`${id}/${st.id}/${x.localId}`, 'stands in a chariot or cart', early ? 'early' : 'late', ...Object.values(g.f0ToKm(x.pos)).map((v) => +v.toFixed(4))]); if (!out(x.pos, reach)) bad.push([`${id}/${st.id}/${x.localId}`, kind, early ? 'early' : 'late', x.model || '', ...Object.values(g.f0ToKm(x.pos)).map((v) => +v.toFixed(4))]); }
       }
     }
   }

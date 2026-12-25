@@ -377,7 +377,32 @@
           "params": {
             "conversation": "c_bhima"
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "rathin_died",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_kalinga_rathin"
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.rathin_died",
+            "en": "Your warrior bled out on the floor of the chariot.",
+            "hi": "तुम्हारा योद्धा रथ के फ़र्श पर लहू बहाते मर गया।"
+          }
+        }
+      ],
+      "next": "run_wild"
+    },
+    {
+      "id": "run_wild",
+      "on_enter": [
+        { "do": "despawn", "id": "kalinga_elephants" },
+        { "do": "spawn_npc", "id": "kalinga_elephants", "npc": "npc_elephant_war", "model": "war_elephant_group", "location": "loc_kalinga_elephants_break" },
+        { "do": "set_npc_task", "id": "kalinga_elephants", "task": "walk_to", "location": "loc_kalinga_elephants_past", "run": true }
+      ],
+      "objectives": [
         {
           "id": "elephants",
           "type": "drive_chariot",
@@ -993,6 +1018,11 @@
       "the_order": "form",
       "clash": "clash",
       "bhima": {
+        "state": "fall_back",
+        "foe_morale": 80,
+        "fall": 2
+      },
+      "run_wild": {
         "state": "fall_back",
         "foe_morale": 80,
         "fall": 2

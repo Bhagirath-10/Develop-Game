@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../gltf.js';
-import { makeHorse, makeChariot } from './player/mount.js';
+import { makeHorse, makeChariot, CHARIOT } from './player/mount.js';
 import { isWhite, whiten } from './white_coat.js';
 import { bigProp, BIG } from './big_scenes.js';
 import { burns } from '../render/burning.js';
@@ -96,6 +96,8 @@ const S = {
   lamp(P, x, z) { part(P, lathe([[0, 0], [0.09, 0.02], [0.13, 0.06], [0.11, 0.06]]), CLAY, x, 0, z); P.flames.push([x, 0.1, z, 0.1]); },
   lampPost(P, x, z) { part(P, cyl(0.05, 1.9, 7), WOOD, x, 0.95, z); part(P, lathe([[0, 0], [0.09, 0.02], [0.14, 0.08], [0.12, 0.08]]), CLAY, x, 1.9, z); P.flames.push([x, 2.02, z, 0.16]); },
   fire(P, x, z) { for (let i = 0; i < 5; i++) { const a = i * 1.257; part(P, cyl(0.06, 0.9, 6), DARK, x + Math.cos(a) * 0.2, 0.17, z + Math.sin(a) * 0.2, Math.PI / 2 - 0.35, -a - Math.PI / 2); } P.flames.push([x, 0.3, z, 0.8]); },
+  pyreLit(P, x, z) { for (const d of [-0.45, 0.45]) S.logs(P, x + d, z, WOOD, 2.1); for (const [d, h] of [[-0.35, 1.3], [0.45, 1.05]]) P.flames.push([x + d * 0.8, 0.45, z + d, h]); },
+  bigFire(P, x, z) { for (let i = 0; i < 6; i++) { const a = i * 1.047; part(P, cyl(0.1, 1.5, 6), DARK, x + Math.cos(a) * 0.36, 0.26, z + Math.sin(a) * 0.36, Math.PI / 2 - 0.4, -a - Math.PI / 2); } P.flames.push([x, 0.35, z, 1.5], [x + 0.3, 0.3, z + 0.2, 0.9]); },          // (many sit round it, it is seen from the reeds)
   altar(P, x, z) { part(P, new THREE.BoxGeometry(1.2, 0.3, 1.2), CLAY, x, 0.15, z); part(P, new THREE.BoxGeometry(0.8, 0.12, 0.8), DARK, x, 0.31, z); P.flames.push([x, 0.36, z, 0.5]); },
   body(P, x, z) { shroud(P, x, 0, z); },
   horseBody(P, x, z) { shroud(P, x, 0, z, true); },
@@ -168,14 +170,14 @@ const S = {
 // the name read word by word: the first line that fits (Bhishma's bed is laid under him: arrow_bed.js).  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
   [/^clay_figure_drona/, 'clayTeacher'], [/^mugger/, 'mugger', 3], [/footprints/, 'prints', 1.5], [/bronze_bowl/, 'bowl', 0.6], [/(^|_)spear(_|$)/, 'spear', 0.5], [/(^|_)seal(_|$)/, 'seal', 0.5],
-  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],          // (places, and groups of people: folk_groups.js)
+  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|wounded_soldier_group|street_front|funeral_people|gift_crowd|torch_bearers|carter_bound)/, null],          // (places, and groups of people: folk_groups.js)
   [/(^|_)well(_|$)/, 'well', 4], [/gully/, 'gully', 12], [/shed(_|$)/, 'shed', 7], [/rice_bowls|meal_mat/, 'meal', 1.8], [/sand_ring/, 'sandRing', 10], [/furrows/, 'furrows', 5], [/grain_bin/, 'bin', 1.9], [/rope_coil/, 'coil', 1.9],
   [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
   [/gold_jar/, 'goldJar', 0.5], [/umbrella/, 'umbrella', 2.2], [/brazier/, 'brazier', 1.5], [/cloth_bundle/, 'tied', 0.6], [/(^|_)hut(_|$)/, 'hut', 5],
   [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
   [/wheel_sunk/, 'wheelSunk', 1], [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5], [/plank/, 'planks', 1.7], [/earth_basket|basket_earth/, 'earthBasket', 0.65],
-  [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
-  [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat_sail/, 'longBoat', 3.5], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
+  [/campfire_large/, 'bigFire', 4], [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
+  [/funeral_pyre|pyre_burning/, 'pyreLit', 5], [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat_sail/, 'longBoat', 3.5], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
   [/target/, 'target', 1.6], [/standard|banner/, 'banner', 2], [/statue|figure/, 'statue'], [/tree/, 'tree', 4], [/herb_bush/, 'herb', 1.1], [/neem_branch/, 'branch', 0.9], [/bush|thorn|roost/, 'bush', 1.6],
   [/jar|pot|kamandalu|gourd|oil|ghee|sura|honey/, 'jar', 0.5], [/flower|garland|fruit|food|basket|nut_heap|measure/, 'basket', 0.65], [/sack|grain|barley|rice|salt/, 'sack', 0.6], [/heap|earth|drain/, 'heap', 1.5],
   [/spade|weapon|war_kit|goad|sharpened|bow_|axle_pin|linchpin|iron/, 'weapons', 0.8], [/reed|kusha|fodder|thatch|herb|brush|bundle/, 'bundle', 0.6], [/wood|log|beam|bar_heavy/, 'logs', 1.8],
@@ -204,6 +206,7 @@ export function animal(kind, hc) {
 export const MUGGER_DEEP = 0.2;      // so far its feet are under the water's face when he swims: his back and jaws are out of it (deeper, nobody saw what to shoot)
 export function plainKind(model) {
   if (BIG.test(model)) return { big: true, n: 1 };
+  if (/chariot.*_sunk_left/.test(model)) return { sunkCar: true, n: 1 };
   const n = countOf(model);
   if (/^(ox_cart|caravan_carts|settler_cart|mule_car|chariot_war)/.test(model) && !/wheel/.test(model)) return { cart: true, n: Math.min(n, 4) };
   if (!/cart|dead|marker|spare/.test(model) || /horse_dead/.test(model)) for (const [re, kind] of ANIMALS) if (re.test(model) && !/horse_dead|(^|_)pen(_|$)|drum/.test(model)) return { animal: kind, n: Math.min(n, 6) };
@@ -211,14 +214,24 @@ export function plainKind(model) {
   return { shape: 'sack', n: 1, gap: 1, unknown: true };
 }
 
+// Karna's chariot on its last day: nobody in it, its left wheel in the earth to near the hub (that wheel stands at the prop's place),
+// the car leans over it, the team before it, towards where Arjuna's chariot stands (south-east)
+function sunkCar(model, hc) {
+  const g = new THREE.Group(), all = new THREE.Group(), C = makeChariot(), lean = Math.asin(0.34 / CHARIOT.track), P = []; g.name = 'plain:' + model;
+  C.g.rotation.z = -lean; C.g.position.set(-CHARIOT.track / 2, -CHARIOT.track / 2 * Math.sin(lean), 0); all.add(C.g); all.rotation.y = Math.PI / 4; g.add(all);
+  part(P, new THREE.SphereGeometry(0.62, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.6, 0.24, 1.1), 0x8a6a48, 0, -0.02, 0); const earth = new THREE.Mesh(mergeGeometries(P, false), mat); earth.receiveShadow = true; all.add(earth); P[0].dispose();
+  if (hc && hc.base) animal('horse', hc).then((a) => { for (const s of [-1, 1]) { const h = makeHorse(a); if (isWhite(model)) whiten(h.o); h.mixer.update(0.5 + s * 0.4); h.o.position.set(s * CHARIOT.horseX - CHARIOT.track / 2, 0, CHARIOT.horseZ - h.minZ); all.add(h.o); } }).catch(() => {});
+  return g;
+}
 export function plainProp(model, hc) {
+  if (/chariot.*_sunk_left/.test(model)) return sunkCar(model, hc);
   const k = plainKind(model), g = new THREE.Group(); g.name = 'plain:' + model;
   if (k.none) return g;
   if (k.big) return bigProp(model);
   if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.userData.car = { wheels: C.wheels, horses: [] }; C.g.position.set(x, 0, z); g.add(C.g);          // (teams.js turns them)
     }); return g; }
   if (k.animal) {
-    if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); if (k.animal === 'horse' && isWhite(model)) whiten(h.o); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); (g.userData.herd = g.userData.herd || []).push({ o: h.o, kind: k.animal }); })).catch(() => {});       // (userData.herd: a scene's lens keeps out of them, scene_shot.js)
+    if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); if (k.animal === 'horse' ? isWhite(model) : /white/.test(model)) whiten(h.o); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); (g.userData.herd = g.userData.herd || []).push({ o: h.o, kind: k.animal }); })).catch(() => {});       // (userData.herd: a scene's lens keeps out of them, scene_shot.js)
     return g;
   }
   const P = []; P.flames = [];

@@ -275,6 +275,7 @@
       "id": "rehearse",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_signal_torch", "model": "torch_post", "location": "loc_raiders_pass" },
         {
           "do": "set_time",
           "hour": 22

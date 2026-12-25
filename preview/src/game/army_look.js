@@ -20,21 +20,22 @@ export function armyUniforms() {
   return {
     uTime: { value: 0 }, uOff0: { value: new THREE.Vector3() }, uOff1: { value: new THREE.Vector3() },
     uMode0: { value: 0 }, uMode1: { value: 0 }, uTurn0: { value: 0 }, uTurn1: { value: 0 },
-    uHideAlive: { value: 0 }, uBub: { value: bub }, uEyeM: { value: 10 }, uGrain: { value: 2.5 },
+    uHideAlive: { value: 0 }, uBub: { value: bub }, uEyeM: { value: 10 }, uFootM: { value: 0 }, uGrain: { value: 2.5 },
     uEyeP: { value: new THREE.Vector3() }, uSee0: { value: new THREE.Vector3() }, uSee1: { value: new THREE.Vector3() },
   };
 }
 // Who of the ranks is too near to the eye to be drawn, every frame after the camera stands (army.js eye()). In play: from where the
 // camera is, with a grain at the edge while it moves; when it has stood for a second each one goes whole to one side. In a scene: once at
 // the start of each shot, whole or not at all, and it holds until the picture is cut. p: the camera in the root's metres
-export function eyeStep(U, S, p, scene, off0, off1, dt) {
+export function eyeStep(U, S, p, scene, off0, off1, dt, look = null) {
   if (S.p && !(dt > 0)) return;
-  const gone = S.p ? S.p.distanceTo(p) : 1e9, cut = !S.scene || gone > 1.5 || S.a.distanceTo(off0) > 3 || S.b.distanceTo(off1) > 3;      // (another shot; the lines set down elsewhere)
-  U.uEyeM.value = scene ? 14 : 10;
+  const gone = S.p ? S.p.distanceTo(p) : 1e9, cut = !S.scene || gone > 1.5 || S.a.distanceTo(off0) > 3 || S.b.distanceTo(off1) > 3 || !!(look && S.d && S.d.dot(look) < 0.96);      // (another shot; the lines set down elsewhere)
+  U.uEyeM.value = scene ? 14 : 10; U.uFootM.value = scene ? 9 : 0;      // (in a scene no plain small man of the ranks right before the camera either: the whole ones stand there, army.js pickNear)
   if (!scene || cut) { U.uEyeP.value.copy(p); U.uSee0.value.copy(off0); U.uSee1.value.copy(off1); }
   S.still = gone < 0.3 * dt ? (S.still || 0) + dt : 0;
   U.uGrain.value = scene ? 0 : Math.min(2.5, Math.max(0, U.uGrain.value + (S.still > 1 ? -5 : 5) * dt));
-  S.scene = scene; S.p = (S.p || new THREE.Vector3()).copy(p); S.a = (S.a || new THREE.Vector3()).copy(off0); S.b = (S.b || new THREE.Vector3()).copy(off1);
+  const turn = scene ? cut : S.scene; if (look) S.d = (S.d || new THREE.Vector3()).copy(look); S.scene = scene; S.p = (S.p || new THREE.Vector3()).copy(p); S.a = (S.a || new THREE.Vector3()).copy(off0); S.b = (S.b || new THREE.Vector3()).copy(off1);
+  return !!turn;          // (another picture: who is whole is chosen anew before it is drawn)
 }
 
 // a box with its part and colour; cloth: tinted by the instance colour (the side), 0..1 how much
@@ -169,7 +170,7 @@ export function armyMaterial(U, hip = 0.8, near = 0, far = 0, eye = 0.1) {
       .replace('#include <common>', `#include <common>
 attribute float aPart; attribute float aCloth; attribute vec4 aA; attribute vec4 aB;
 uniform float uTime; uniform vec3 uOff0; uniform vec3 uOff1; uniform float uMode0; uniform float uMode1; uniform float uTurn0; uniform float uTurn1;
-uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye; uniform float uEyeM; uniform float uGrain; uniform vec3 uEyeP; uniform vec3 uSee0; uniform vec3 uSee1; varying float vIn;`)
+uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye; uniform float uEyeM; uniform float uFootM; uniform float uGrain; uniform vec3 uEyeP; uniform vec3 uSee0; uniform vec3 uSee1; varying float vIn;`)
       .replace('#include <color_vertex>', `vColor = vec3(1.0);
 #ifdef USE_COLOR
 vColor = color;
@@ -203,7 +204,7 @@ vec3 io = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + off;
 float hide = max(max(uHideAlive, step(0.5, aB.z)) * alive, uFar * step(0.5, aB.y));      // (aB.z: his place is in the water)
 { vec2 dh = io.xz - uBub[0].xz; if (uNear > 0.0 && dot(dh, dh) < uNear * uNear) hide = max(hide, alive); }      // (a stand-in shape is kept off the hero's shoulder)
 for (int i = 0; i < ${BUBBLES}; i++) { vec4 b = uBub[i]; vec2 d = io.xz - b.xz; if (b.w > 0.0 && dot(d, d) < b.w * b.w) hide = max(hide, alive); }
-{ vec3 e = io - off + mix(uSee0, uSee1, side) * alive - uEyeP; float m = length(e.xz) - uEye * uEyeM - 1.25; vIn = abs(e.y) < 9.0 ? clamp(m / max(uGrain, 0.001) + 0.5, 0.0, 1.0) : 1.0; vec3 c = (modelMatrix * vec4(io, 1.0)).xyz - cameraPosition; if (vIn <= 0.0 || (abs(c.y) < 9.0 && length(c.xz) < uEye * uEyeM * 0.4)) hide = 1.0; }      // (who marches up to the camera within a shot goes 5 m before it)
+{ vec3 e = io - off + mix(uSee0, uSee1, side) * alive - uEyeP; float eM = max(uEye * uEyeM, uFar * uFootM); float m = length(e.xz) - eM - 1.25; vIn = abs(e.y) < 9.0 ? clamp(m / max(uGrain, 0.001) + 0.5, 0.0, 1.0) : 1.0; vec3 c = (modelMatrix * vec4(io, 1.0)).xyz - cameraPosition; if (vIn <= 0.0 || (abs(c.y) < 9.0 && length(c.xz) < eM * 0.4)) hide = 1.0; }      // (who marches up to the camera within a shot goes 5 m before it)
 { vec2 d0 = io.xz - uBub[0].xz; if (alive < 0.5 && dot(d0, d0) < 6.25) hide = 1.0; }      // (no body of the ranks lies under the hero's feet)
 ip.xyz = mix(ip.xyz, io - vec3(0.0, 80.0, 0.0), hide);
 vec4 mvPosition = modelViewMatrix * ip;
