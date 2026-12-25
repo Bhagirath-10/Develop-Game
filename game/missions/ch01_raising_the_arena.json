@@ -73,7 +73,7 @@
         { "do": "set_npc_task", "id": "workers", "task": "work" },
         { "do": "spawn_prop", "id": "obj_arena_stones", "model": "field_stone_group_12", "location": "loc_arena" },
         { "do": "spawn_prop", "id": "obj_thorn_bushes", "model": "thorn_bush_group_4", "location": "loc_arena" },
-        { "do": "show_hint", "text": { "key": "hint.ch01a.stones", "en": "Carry small stones two at once", "hi": "छोटे पत्थर दो-दो उठाइए" } }
+        { "do": "show_hint", "text": { "key": "hint.ch01a.stones", "en": "Pick up every stone. The ground must be clean.", "hi": "हर पत्थर उठाइए। मैदान साफ़ होना चाहिए।" } }
       ],
       "objectives": [
         {
