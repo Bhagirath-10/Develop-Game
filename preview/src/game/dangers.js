@@ -109,6 +109,8 @@ export class Dangers {
   // the lines of fire lie on the land under them; the ground there may come later, and the one that comes after him moves
   lay(dt) {
     this.layT = (this.layT || 0) - dt; if (this.layT > 0) return; this.layT = 0.5; const g = this.g, hero = g.heroF0(), list = this.front ? [this.front.o] : [];
+    // (burning grass 4 m high is not seen over half a kilometre, but drawn it was: 2 draws for each line)
+    for (const x of g.props.values()) if (x.look && x.look.userData.long && /_low/.test(x.model || '')) { const near = flat(x.look.position).distanceTo(flat(hero)) < 450; for (const m of x.look.children) m.visible = near; }
     for (const x of g.props.values()) if (x.look && x.look.userData.long && (this.laid || (this.laid = new WeakMap())).get(x.look) !== true && flat(x.look.position).distanceTo(flat(hero)) < 450) list.push(x.look);
     for (const o of list) {
       const moving = this.front && o === this.front.o, s = Math.sin(o.rotation.y), c = Math.cos(o.rotation.y); let there = true, men = false;
