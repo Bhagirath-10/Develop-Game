@@ -108,7 +108,7 @@ export class ArmyRiders {
     const free = Math.max(0, ROOM.most - L.means[L.means.length - 1]), sure = Math.max(0, ROOM.most - Math.max(...L.means)), total = free < own ? free : sure > this.total + ROOM.gap ? sure : this.total;
     // (the foot soldiers of the near row are in the same room: all of it without riders before him, half of it with them, in steps of four men, never fewer than ROOM.men)
     const cap = one ? Math.min(most, Math.max(ROOM.men, Math.floor(total / (this.seen ? 2 : 1) / one / 4) * 4)) : most, room = Math.max(0, total - Math.min(cap, here) * one);
-    if (total !== this.total || cap !== (a.nearCap ?? most) || Math.abs(room - this.room) > ROOM.gap) { this.total = total; this.room = room; a.nearCap = cap; L.at = now; }
+    if (total !== this.total || cap !== (a.nearCap ?? most) || Math.abs(room - this.room) > ROOM.gap) { this.total = total; this.room = room; a.nearCap = nm ? cap : undefined; L.at = now; }          // (their bodies have not come yet: a cap of nought stood for five seconds after they came)
   }
   // the nearest of the far meshes inside r, those before the camera first, as many as there is room for; the far mesh hides them
   choose() {
