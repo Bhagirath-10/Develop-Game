@@ -55,7 +55,7 @@ let who = null, fire = null, asked = 0;
 export function faceLight(g, room) {
   const L = g.c.looks, w = g.cine && g.cine.who, x = w && (w.speaker || w.told); if (!x || !L || L.byDay === undefined) { FACE.at.w = 0; who = null; return; }
   const at = g.face(x), now = performance.now(), night = 1 - L.byDay; if (x !== who || now - asked > 1000) { who = x; asked = now; fire = L.fireNear ? L.fireNear(at, FIRE_M) : null; }
-  if (night < 0.5) { const R = room > 1 ? null : roofAt(g, at); if (R && !R.on) lightBack(at, g.camera.position, L.sunDir, L.backLit || 0); else lightHall(at, g.camera.position, R ? R.open : [], fire, R ? DAY.hall : DAY.room * L.byDay); return; }
+  if (night < 0.5) { const R = room > 1 ? null : roofAt(g, at); if (R && !R.on) lightBack(at, g.camera.position, L.sunDir, (L.backLit || 0) * L.byDay); else lightHall(at, g.camera.position, R ? R.open : [], fire, R ? DAY.hall : DAY.room * L.byDay); return; }
   if (room > 1) { FACE.at.w = 0; return; }
   lightFace(at, g.camera.position, night, fire, L.sunDir);
 }
