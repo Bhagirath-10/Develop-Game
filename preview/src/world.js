@@ -182,7 +182,7 @@ export class NearTrees {
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
     leafLight(mats.leaf_neem); leafLight(mats.leaf_fig);
-    for (const m of Object.values(mats)) sightCut(m);          // the follow camera sees through a crown it is in (render/sightcut.js)
+    for (const [k, m] of Object.entries(mats)) sightCut(m, /^leaf/.test(k) ? 'true' : null);          // the follow camera sees through a crown it is in (render/sightcut.js)
     // (the tree models still to come in the phone app's download: the far trees stand in until they are in)
     const url = base + manifest.trees.glb, here = content.has(url);
     const get = (n) => loadGLB(url).then(async (g) => {

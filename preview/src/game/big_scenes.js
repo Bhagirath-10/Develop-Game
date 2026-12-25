@@ -13,7 +13,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { open as openTo, viewFault, beastFills, liesThere } from './scene_shot.js';
 import { crowdFigure } from './onlookers.js';
 import { owlRoost } from './owl_tree.js';
-import { walkAway, awayShot } from './walk_away.js';          // they go away in a file (ch18)
+import { walkAway, awayShot, LAST } from './walk_away.js';          // they go away in a file (ch18)
 
 const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
@@ -366,7 +366,7 @@ function aboardView(g, n, m) {
 }
 export function viewShot(g, w) {
   if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
-  const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (line && line.file) return awayShot(g); if (!line || !line.view) return null;
+  const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (line && (line.file || w.e.conversation === LAST)) return awayShot(g); if (!line || !line.view) return null;
   if (line.shot === 'two' && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
   if (w.view && w.view.of && w.view.of.gone) w.view = null;          // (another body lies there now: Bhishma came off his car onto the arrows)
   if (!w.view) {

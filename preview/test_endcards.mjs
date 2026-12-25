@@ -174,6 +174,10 @@ async function partDesktop() {
   const end = await P.playEnding('dharma');
   check('CE5: the ending is taken and counted', !!end && end.found.includes('dharma'), end);
   await waitFor('CE5: the ending plays', () => E(() => window.__preview.ui.mode() === 'ending'), 60000);
+  // what the ending names is there to be seen, over the words (game/ending_scene.js)
+  const seen = await waitFor('CE5: the people of the ending are drawn', () => E(() => { const l = [...window.__preview.game._game.npcs.values()].filter((n) => n.id.startsWith('end_')); return l.length === 5 && l.every((n) => n.rig && n.rig.root.visible) ? l.map((n) => n.id) : null; }), 30000);
+  const words = await E(() => document.querySelector('.en-card h1').getBoundingClientRect().top / innerHeight);
+  check('CE5: the master and his boys are drawn, the words are in the lowest third or so', !!seen && words > 0.55, { seen, words: +words.toFixed(2) });
   const cr = await P.toCredits();
   const credits = await E(() => ({ found: document.querySelector('.en-found > b')?.textContent, eve: document.querySelector('[data-ui="ending_eve"]')?.textContent || null, keep: !!document.querySelector('[data-ui="ending_keep"]'),
     slot: window.__preview.ui.saves().length >= 0 && !!localStorage.length }));
@@ -186,6 +190,7 @@ async function partDesktop() {
   step('CE5: keep playing, after the war');
   await page.click('[data-ui="ending_keep"]');
   await waitFor('CE5: back in play', () => E(() => window.__preview.ui.mode() === 'play'), 90000);
+  check('CE5: the people of the ending are gone', await E(() => ![...window.__preview.game._game.npcs.keys()].some((i) => String(i).startsWith('end_'))));
   await frames(4);
   s = await S();
   const after = await E(() => document.querySelector('.g-chapter')?.textContent || '');
