@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch15_ashvatthama_is",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch15_ashvatthama_is_dead_p/dawn,ch15_the_elephant_screen_k/bhima,ch15_the_night_of_torches/torches,ch18_the_white_horse/sindhu,ch11_karnas_conquest/the_sons,ch11_the_sindhu_kings_raid/p_bring_back,ch12_deed_herds_of_matsya/hold_ford"
+   }
+  }
+ ]
+}

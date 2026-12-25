@@ -21,6 +21,7 @@ GROUND_U.uPaint.value = BLACK;
 
 // The painted map: a canvas over a box of the world. box = [east0, north0, sizeEast, sizeNorth] in metres.
 export function setGroundPaint(canvas, box) {
+  const old = GROUND_U.uPaint.value; if (old && old !== BLACK) old.dispose();      // (a tile loaded again: the old picture let go)
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4;
   GROUND_U.uPaint.value = t; GROUND_U.uPaintBox.value.set(box[0], box[1], box[2], box[3]);
