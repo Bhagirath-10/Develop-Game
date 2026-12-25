@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { awake } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -45,7 +46,10 @@ try {
   };
   const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
-  const key = async (k) => { await page.keyboard.press(k); await frames(2); };
+  const key = async (k) => { if (/^Digit/.test(k)) await awake(page); await page.keyboard.press(k); await frames(2); };
+  // JOBS_BUSY=4500: every frame holds the page for so long from the first menu's opening to its answer (a machine that is busy with
+  // its first pictures); the test ends when that answer is taken
+  const BUSY = Number(process.env.JOBS_BUSY || 0);
   const money = () => E(() => window.__preview.game._game.money);
 
   // the rest of the world streams in after the start: on a slow runner its frames take many seconds each, and the people
@@ -63,16 +67,19 @@ try {
   await jobs('goTo', 'courier');
   s = await until('courier offered at its spot', (x) => x.offered === 'courier' && /Courier|courier/.test(x.prompt || ''));
   await until('the palagala stands at the gate', (x) => x.people.includes('courier'), 120000);
+  if (BUSY) await E((ms) => { window.__busy = true; const f = () => { const e = performance.now() + ms; while (performance.now() < e); if (window.__busy) requestAnimationFrame(f); }; requestAnimationFrame(f); }, BUSY);
   await key('KeyE');
   s = await until('the board opens on E', (x) => x.menu && x.menu[0] === 'go:0');
   await key('Digit1');
   s = await until('courier run started with a timer', (x) => x.run && x.run.kind === 'courier' && x.timer > 0 && x.objective);
+  if (BUSY) { check(`held for ${BUSY} ms in every frame: the menu's button wakes and takes the 1`, !!s.run, s.run); await E(() => { window.__busy = false; }); await browser.close(); server.close(); console.log(failed ? 'FAILED' : 'PASSED: the busy menu'); process.exit(failed ? 1 : 0); }
   check('courier: a named place and a time limit', !!s.run.to && s.run.left > 30, s.run);
   await shot('1_courier_run', 'courier: the HUD timer and the place to go');
   const m0 = await money();
   await jobs('toTarget');
   s = await until('courier delivered', (x) => !x.run && x.card && x.card.kind === 'courier');
-  check('courier: delivered, paid by speed', s.card.won && s.card.pay >= 1 && s.card.pay <= 3 && Math.abs((await money()) - m0 - s.card.pay) < 0.011, { card: s.card, money: await money() });
+  // (the pay: by speed, and the metal's bonus on top, activities_twists.js)
+  check('courier: delivered, paid by speed', s.card.won && s.card.pay - s.card.bonus >= 1 && s.card.pay - s.card.bonus <= 3 && Math.abs((await money()) - m0 - s.card.pay) < 0.011, { card: s.card, money: await money() });
   check('courier: record kept', s.rec.courier.runs === 1 && Object.keys(s.rec.courier.best).length === 1, s.rec.courier);
   await shot('2_courier_card', 'courier: the result card with the best time');
 
@@ -91,7 +98,7 @@ try {
   await shot('3_malla_bout', 'malla-yuddha: the bout in the arena');
   for (let i = 0; i < 12 && (await J()).run; i++) { await jobs('hitOpponent', 40); await frames(2); }
   s = await until('bout won', (x) => !x.run && x.card && x.card.kind === 'malla');
-  check('malla: won, the pot paid (prize 2 + twice the wager)', s.card.won && s.card.pay === 6 && Math.abs((await money()) - (m1 - 2 + 6)) < 0.011, { card: s.card, money: await money() });
+  check('malla: won, the pot paid (prize 2 + twice the wager, and the metal\'s bonus)', s.card.won && s.card.pay - s.card.bonus === 6 && Math.abs((await money()) - (m1 - 2 + s.card.pay)) < 0.011, { card: s.card, money: await money() });
   check('malla: record kept', s.rec.malla.wins === 1 && s.rec.malla.best != null, s.rec.malla);
 
   // ---------------------------------------------------------------- 3. archery: five arrows by the real mouse
@@ -112,7 +119,8 @@ try {
   }
   await E(() => window.__preview.game.clearAim());
   s = await until('archery round over', (x) => !x.run && x.card && x.card.kind === 'archery');
-  check('archery: rings scored, the rival beaten, prize paid', s.card.won && s.rec.archery.best >= 40 && s.card.pay === 2, { card: s.card, rec: s.rec.archery });
+  // (a gust comes across the range after the second arrow: the last three drift, so 30 and up)
+  check('archery: rings scored, the rival beaten, prize paid', s.card.won && s.rec.archery.best >= 30 && s.card.pay - s.card.bonus === 2, { card: s.card, rec: s.rec.archery });
 
   const road = await jobs('routeBlocked');
   check('the race road from the start line to the turning post is open ground', road && road.blocked === 0, road);
@@ -135,7 +143,7 @@ try {
   s = await until('race: turning post passed', (x) => x.run && x.run.next === 1);
   await jobs('toTarget');
   s = await until('race won', (x) => !x.run && x.card && x.card.kind === 'race');
-  check('race: won, pot paid (prize 3 + twice 5)', s.card.won && s.card.pay === 13 && Math.abs((await money()) - (m3 - 5 + 13)) < 0.011, { card: s.card, money: await money() });
+  check('race: won, pot paid (prize 3 + twice 5, and the metal\'s bonus)', s.card.won && s.card.pay - s.card.bonus === 13 && Math.abs((await money()) - (m3 - 5 + s.card.pay)) < 0.011, { card: s.card, money: await money() });
   check('race: best time kept', s.rec.race.best != null && s.rec.race.wins === 1, s.rec.race);
   // a race lost: the suta home first
   await key('KeyE'); s = await until('board again', (x) => !!x.menu);
@@ -166,6 +174,16 @@ try {
   s = await until('walking off the ring gives the bout up', (x) => !x.run && x.card && /left/.test(x.card.res));
   check('the wager is lost on giving up, the bout is over', Math.abs((await money()) - (m5 - 2)) < 0.011 && !(await E(() => window.__preview.hero.state().spars.some((x) => !x.over))), { money: await money() });
 
+  // on a phone there is no Esc: the pause menu has the way out
+  await jobs('goTo', 'courier'); await until('courier offered a third time', (x) => x.offered === 'courier');
+  await key('KeyE'); await until('board', (x) => !!x.menu); await key('Digit1');
+  await until('courier running', (x) => x.run && x.run.kind === 'courier');
+  await page.locator('[data-ui="pausebtn"], .ui-pausebtn').first().evaluate((b) => b.click()); await page.waitForSelector('.pz-list [data-ui="resume"]', { timeout: 60000 });
+  const row = await page.evaluate(() => { const b = document.querySelector('.pz-list [data-ui="leave"]'); if (b) b.click(); return !!b; });
+  if (row) { await page.waitForSelector('[data-ui="modal_yes"]', { timeout: 60000 }); await page.evaluate(() => document.querySelector('[data-ui="modal_yes"]').click()); }
+  s = row ? await until('"Leave this work" in the pause menu gives it up', (x) => !x.run && x.card && /Gave up/.test(x.card.res)) : await J();
+  check('the pause menu has "Leave this work" while a job runs, and it ends it', row && !s.run && (await E(() => window.__preview.ui.mode())) === 'play', { row, run: s.run });
+
   // ---------------------------------------------------------------- 6. bounty: the dasyu's camp, taken alive to the gate
   step('bounty');
   await jobs('goTo', 'bounty', 25);
@@ -177,7 +195,7 @@ try {
   const m6 = await money();
   await jobs('toTarget');
   s = await until('the dasyu brought to the gate', (x) => !x.run && x.card && x.card.kind === 'bounty', 60000);
-  check('bounty: paid 8 alive, Dharma and standing up', s.card.won && s.card.pay === 8 && Math.abs((await money()) - m6 - 8) < 0.011 && s.rec.bounty.alive === 1 && s.standing > 0, { card: s.card, rec: s.rec.bounty, standing: s.standing, dharma: s.dharma });
+  check('bounty: paid 8 alive (and the metal\'s bonus), Dharma and standing up', s.card.won && s.card.pay - s.card.bonus === 8 && Math.abs((await money()) - m6 - s.card.pay) < 0.011 && s.rec.bounty.alive === 1 && s.standing > 0, { card: s.card, rec: s.rec.bounty, standing: s.standing, dharma: s.dharma });
   check('bounty: the camp waits a while before a new dasyu', !s.blips.some((b) => b.id === 'job:bounty'), s.blips);
 
   // ---------------------------------------------------------------- 7. the records in the save (autosave after a run)
@@ -190,7 +208,7 @@ try {
     all.sort((a, b) => (b.body.jobs.rec.bounty.taken + b.body.jobs.rec.race.races) - (a.body.jobs.rec.bounty.taken + a.body.jobs.rec.race.races));
     return all[0] ? all[0].body.jobs : null;
   });
-  check('the save keeps the records', saved && saved.rec.courier.runs >= 1 && saved.rec.malla.wins === 1 && saved.rec.archery.best >= 40 && saved.rec.race.best != null && saved.rec.bounty.alive === 1, saved && saved.rec);
+  check('the save keeps the records', saved && saved.rec.courier.runs >= 1 && saved.rec.malla.wins === 1 && saved.rec.archery.best >= 30 && saved.rec.race.best != null && saved.rec.bounty.alive === 1, saved && saved.rec);
   await jobs('reset');
   s = await J(); check('a new game clears the records', s.rec.malla.wins === 0 && s.rec.race.best == null, s.rec);
   await jobs('fromJson', saved);
