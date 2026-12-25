@@ -368,7 +368,7 @@ export class GroundLife {
     this.t += dt;
     for (const m of Object.values(this.mats)) m.userData.uniforms.uTime.value = this.t;
     this.puffMat.uniforms.px.value = (camera && camera.userData.pxScale) || 1;
-    this.updatePuffs(dt); wear.update(world, centre); this.soil(world, centre);
+    this.updatePuffs(dt); wear.update(world, centre); world.wear = wear; this.soil(world, centre);
     if (this.s.off) return;
     if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.floorsSeen === floorsAt && this.originSeen === `${world.origin.x},${world.origin.y}` && this.wearSeen === wear.stats.made) return;
     this.at = centre.clone(); this.wearSeen = wear.stats.made; this.floorsSeen = floorsAt; this.originSeen = `${world.origin.x},${world.origin.y}`;
