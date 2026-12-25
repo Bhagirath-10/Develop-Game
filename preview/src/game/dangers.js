@@ -19,6 +19,7 @@ const WORDS = {
   comes: { en: 'He is coming. Out of his sight!', hi: 'वह आ रहा है। छिप जाओ!' }, gone: { en: 'He is gone. Go back.', hi: 'वह चला गया। लौट आओ।' },
   hot: { en: 'Too hot! Keep back.', hi: 'बहुत आँच है! पीछे हटो।' }, front: { en: 'The fire comes behind you. Run!', hi: 'आग पीछे आ रही है। भागो!' }, beam: { en: 'Burning wood falls. Watch the red rings!', hi: 'जलती लकड़ी गिर रही है। लाल घेरे से हटो!' },
 };
+const WITH_M = 40, BEHIND_M = 8 + 3.5, CLEAR_M = 6, OFF_M = 4.5;          // metres: so near he goes with him; the fire's middle behind the last one (its flames reach 3.5 m before it); no flames round a man; no burning branch at him
 export class Dangers {
   constructor(sys) {
     this.sys = sys; this.g = sys.g; this.rounds = new Map(); this.falls = null; this.front = null; this.hotT = 0;
@@ -87,6 +88,9 @@ export class Dangers {
     return null;
   }
   // ---- fire
+  // who goes with him: led by a goal and not left behind; and everybody the flames keep clear of
+  led(hero) { return [...(this.g.npcs || new Map()).values()].filter((n) => !n.gone && n.pos && n.lead && flat(n.pos).distanceTo(flat(hero)) < WITH_M); }
+  manAt(x, z, m) { for (const n of (this.g.npcs || new Map()).values()) if (!n.gone && n.pos && Math.hypot(n.pos.x - x, n.pos.z - z) < m) return n; return null; }
   startFront(d, w, at) {
     const g = this.g, hero = g.heroF0(), dir = flat(at).sub(flat(hero)); if (dir.length() < 5) return; dir.normalize();
     const o = bigProp(w.model || 'wood_on_fire_70'); if (!o) return; o.rotation.y = Math.atan2(dir.x, dir.z); g.root.add(o);
@@ -105,11 +109,14 @@ export class Dangers {
   // the lines of fire lie on the land under them; the ground there may come later, and the one that comes after him moves
   lay(dt) {
     this.layT = (this.layT || 0) - dt; if (this.layT > 0) return; this.layT = 0.5; const g = this.g, hero = g.heroF0(), list = this.front ? [this.front.o] : [];
+    // (burning grass 4 m high is not seen over half a kilometre, nor a wood's 7 m behind three lines that burn close by; drawn they were: 2 draws for each line)
+    const lines = [...g.props.values()].filter((x) => x.look && x.look.userData.long).map((x) => [x, flat(x.look.position).distanceTo(flat(hero))]), close = lines.filter((q) => q[1] < 200).length > 2;
+    for (const [x, m] of lines) { const near = m < 420 || !(/_low/.test(x.model || '') || (close && !/_high/.test(x.model || ''))); for (const o of x.look.children) o.visible = near; }
     for (const x of g.props.values()) if (x.look && x.look.userData.long && (this.laid || (this.laid = new WeakMap())).get(x.look) !== true && flat(x.look.position).distanceTo(flat(hero)) < 450) list.push(x.look);
     for (const o of list) {
-      const moving = this.front && o === this.front.o, s = Math.sin(o.rotation.y), c = Math.cos(o.rotation.y); let there = true;
-      layFire(o, (x, z) => { const h = g.world.heightAt(g.sceneOf(V(o.position.x + x * c + z * s, o.position.y, o.position.z - x * s + z * c)), false); if (h === null || h === undefined) { there = false; return 0; } return h < WATER_Y ? -60 : h - o.position.y; });          // (no fire on the water)
-      if (!moving && there) this.laid.set(o, true);
+      const moving = this.front && o === this.front.o, s = Math.sin(o.rotation.y), c = Math.cos(o.rotation.y); let there = true, men = false;
+      layFire(o, (x, z) => { const h = g.world.heightAt(g.sceneOf(V(o.position.x + x * c + z * s, o.position.y, o.position.z - x * s + z * c)), false); if (h === null || h === undefined) { there = false; return 0; } if (this.manAt(o.position.x + x * c + z * s, o.position.z - x * s + z * c, CLEAR_M)) { men = true; return -60; } return h < WATER_Y ? -60 : h - o.position.y; });          // (no fire on the water, and none on a man or a beast: the old king sits in a clearing of it)
+      if (!moving && there && !men) this.laid.set(o, true);
     }
   }
   update(dt) {
@@ -119,7 +126,9 @@ export class Dangers {
       // (a cut, a Retry: he was set down elsewhere after the line began.  It lay 700 m from him: it begins again behind him)
       if (f.last && flat(f.last).distanceTo(flat(hero)) > 15 && flat(f.goal).distanceTo(flat(hero)) >= 5) { f.dir.copy(flat(f.goal).sub(flat(hero)).normalize()); f.pos.copy(flat(hero)).addScaledVector(f.dir, -f.behind); f.o.rotation.y = Math.atan2(f.dir.x, f.dir.z); } f.last = hero.clone();
       const gap = flat(hero).sub(f.pos).dot(f.dir); let step = f.speed * dt; if (gap > f.behind + 25) step = (gap - f.behind - 25) + step;      // it never stays far behind
-      if (flat(f.goal).sub(f.pos).dot(f.dir) > 14) f.pos.addScaledVector(f.dir, step);
+      // (it comes behind the last of his people, not behind him: Sanjaya walked in the flames.  Does one fall back, it waits for him)
+      const last = Math.min(gap, ...this.led(hero).map((n) => flat(n.pos).sub(f.pos).dot(f.dir))); step = Math.min(step, last - BEHIND_M);
+      if (step < 0 || flat(f.goal).sub(f.pos).dot(f.dir) > 14) f.pos.addScaledVector(f.dir, step);
       const side = flat(hero).sub(f.pos); side.addScaledVector(f.dir, -side.dot(f.dir)); const c = f.pos.clone().addScaledVector(side, 0.9); g.onGround(c); f.o.position.lerp(c, Math.min(1, dt * 3)); if (f.o.position.distanceTo(c) > 30) f.o.position.copy(c);
       if (gap < 4.5) this.burn(dt, 16, 'hot');
     }
@@ -130,13 +139,19 @@ export class Dangers {
     if (b.t <= 0 && !this.drop) {
       const S = g.state, ahead = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(Math.min(4.5, (S.speed || 0) * 1.2)); const to = hero.clone().add(ahead).add(V(Math.random() - 0.5, 0, Math.random() - 0.5));
       if (b.last && flat(to).distanceTo(flat(b.last)) < 3) { const w = flat(to).sub(flat(b.last)); if (w.lengthSq() < 0.01) w.set(1, 0, 0); to.copy(b.last).addScaledVector(w.normalize(), 3); }      // (never twice in a row on the same spot)
-      this.drop = { at: g.onGround(to), t: 0 }; b.last = this.drop.at.clone(); b.t = b.every * (0.8 + Math.random() * 0.4);
+      // (on nobody who goes with him: the ring is moved off them, toward him)
+      for (let k = 0; k < 3; k++) { const n = this.manAt(to.x, to.z, OFF_M); if (!n) break; const w = flat(to).sub(flat(n.pos)); if (w.lengthSq() < 0.01) w.copy(flat(hero).sub(flat(n.pos))); if (w.lengthSq() < 0.01) w.set(1, 0, 0); to.copy(n.pos).addScaledVector(w.normalize(), OFF_M + 0.1); }
+      this.drop = { at: g.onGround(to), t: 0 }; this.fire(1); b.last = this.drop.at.clone(); b.t = b.every * (0.8 + Math.random() * 0.4);
       if (this.drop.at.y < WATER_Y) this.drop.at.y = WATER_Y; this.ring.position.copy(this.drop.at).add(V(0, 0.09, 0)); this.ring.visible = true; this.beam.rotation.y = Math.random() * 6.3;
     }
-    const D = this.drop; if (!D) return; D.t += dt; this.ring.material.opacity = 0.45 + 0.4 * Math.sin(D.t * 14);
+    const D = this.drop; if (!D) return; if (!D.down && this.manAt(D.at.x, D.at.z, OFF_M)) { this.ring.visible = this.beam.visible = false; this.drop = null; return; }          // (one of them walks there now: it does not fall)
+    D.t += dt; this.ring.material.opacity = 0.45 + 0.4 * Math.sin(D.t * 14);
     if (D.t > 1.25 && !D.down) { const k = (D.t - 1.25) / 0.35; this.beam.visible = true; this.beam.position.copy(D.at).add(V(0, Math.max(0.2, 9 * (1 - k * k)), 0)); if (k >= 1) { D.down = true; this.ring.visible = false; audio.play && audio.play('hit_wood', { pos: g.sceneOf(D.at), gain: 0.8 }); if (flat(hero).distanceTo(flat(D.at)) < 1.7) { this.sys.hurtHero(20); this.g.sys.shake && this.g.sys.shake(); } } }
+    // (it is burnt out before one of them walks over it)
+    if (D.down && !D.out && this.manAt(D.at.x, D.at.z, OFF_M)) D.out = D.t; if (D.out) { this.fire(Math.max(0, 1 - (D.t - D.out) / 0.4)); if (D.t - D.out > 0.4) D.t = Math.max(D.t, 4.01); }
     if (D.t > 4) { this.beam.visible = false; this.drop = null; }
   }
+  fire(k) { if (this.beam) this.beam.children[1].material.uniforms.power.value = k; }
   build() {
     const g = this.g; this.ring = new THREE.Mesh(new THREE.RingGeometry(1.35, 1.7, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4a1c, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); this.beam = new THREE.Group();
     const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 3, 7).rotateZ(Math.PI / 2 - 0.12), new THREE.MeshStandardMaterial({ color: 0x1a0f09, roughness: 1 })); this.beam.add(wood, makeFire([[0, 0, 0, 1.4, 0.15, 1.1, 1]], { flames: 14, smoke: 5, sparks: 10, rise: 6, glow: [[0, 0, 3]] })); this.ring.visible = this.beam.visible = false; g.root.add(this.ring, this.beam);

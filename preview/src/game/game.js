@@ -444,7 +444,7 @@ export class Game {
         if (rig) { n.standIn = alt !== own; n.charId = alt.id; break; }
       }
     }
-    if (rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); this.wear(n, rig); }
+    if (rig) this.wear(n, rig);
     else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
@@ -462,7 +462,8 @@ export class Game {
     else dyeRig(rig, n.dye);
     return rig;
   }
-  wear(n, rig) { const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
+  // (his gold and crown go here, not where he is first loaded: they came back with his own body, when its download was in)
+  wear(n, rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
   // one just laid down at the goal (bearing.js), whom the next stage sets there anew: he lies where he was laid
   laidHere(req) { const L = this.wasLaid; if (!L || L.npc !== req.npcId || performance.now() - L.t > 1500 || !req.location) return null; const at = this.locF0(req.location); this.wasLaid = null; return at && Math.hypot(at.x - L.pos.x, at.z - L.pos.z) < 25 ? L.pos : null; }
   despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; if (n.laid) this.wasLaid = { npc: n.npcId, pos: n.pos.clone(), t: performance.now() }; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
